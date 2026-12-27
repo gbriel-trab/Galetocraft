@@ -132,7 +132,7 @@ import net.minecraft.world.phys.Vec3;
  * mouse: o Tab para em tudo o que se toca ou se lê, as quatro setas chegam aos mesmos lugares, e nada sai da janela, nem a dica.
  * Depois, os costumes que valem em todas: a seta na beira de uma lista, a caixa de escrever, o Shift, o Plantel sem mouse.
  * <p>
- * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte).
+ * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte); GALETO_LINGUA=pt (ou en) fica só nesta língua.
  */
 public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
@@ -148,7 +148,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.chegar();
 		palco.acordar(16);
 		encher();
-		for (String l : List.of("pt", "en")) {
+		for (String l : List.of(System.getenv().getOrDefault("GALETO_LINGUA", "pt,en").split(","))) {
 			lingua = l;
 			final String antes = palco.lingua(l.equals("pt") ? "pt_br" : "en_us");
 			gente();

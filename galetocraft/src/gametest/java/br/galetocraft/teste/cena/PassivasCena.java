@@ -3,81 +3,287 @@ package br.galetocraft.teste.cena;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.rinha.AcessoRinha.Lado;
+import br.galetocraft.texto.Textos;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
- * As passivas numa Rinha de verdade, do jeito que quem joga vê: o que a tela conta e como a barra de Vigor anda, tique a tique.
- * GALETO_PASSIVA=renasce… roda só estas partes; GALETO_FOTO=sim fotografa a rodada inteira.
+ * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
+ * ({@code renasce…}), e cada passiva uma vez ({@code taturico}, {@code vagalo}…): a conta muda como o texto promete, e a fita com o nome
+ * dela desce do cartão de quem a tem.
+ * GALETO_PASSIVA=renasce,taturico… roda só estas; GALETO_FOTO=sim fotografa a rodada inteira em que o Pirococó renasce.
  */
 public final class PassivasCena implements CenaNoJogo {
+	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_PASSIVA", "").split(","));
 	private static final boolean FOTOS = System.getenv("GALETO_FOTO") != null;
+	/** Garra Afiada, Crina Poderosa e Grão de Pedra: um golpe físico, um mágico e um mágico de Terra, todos sem gastar fôlego. */
+	private static final String FISICO = "garra_afiada", MAGICO = "crina_poderosa", PEDRA = "G048", PARADO = "concentracao";
 
 	@Override
 	public void rodar(Palco palco) {
-		final String so = System.getenv().getOrDefault("GALETO_PASSIVA", "");
-		if (so.isEmpty() || so.contains("renasce"))
+		if (querem("renasce"))
 			renasce(palco);
+		if (querem("renasce_jeitos"))
+			renasceDeTodoJeito(palco);
+		for (Prova p : PROVAS)
+			if (querem(p.quem))
+				p.rodar(palco);
 	}
 
-	/** Uma linha do que passou na tela: em que tique, o que dizia e as duas barras. */
-	private record Visto(int tique, String fala, int meu, int dele) {}
+	private static boolean querem(String parte) {
+		return SO.getFirst().isEmpty() || SO.contains(parte);
+	}
+
+	// ------------------------------------------------------------------ a rodada, tique a tique
+
+	/** Uma linha do que passou na tela: em que tique, o que dizia, as duas barras e as duas fitas (vazio = nenhuma). */
+	private record Visto(int tique, String fala, int meu, int dele, String fita, String fitaDele) {}
 
 	/** Usa o golpe e segue a tela até a vez voltar (ou a Rinha fechar), anotando cada mudança. */
-	private static List<Visto> rodada(Palco palco, String nome, boolean atacar) {
+	private static List<Visto> rodada(Palco palco, String nome, boolean fotos) {
 		final List<Visto> visto = new ArrayList<>();
-		LutaDeTeste.jogar(palco, atacar);
+		LutaDeTeste.jogar(palco, true);
 		for (int t = 0; t < 700; t++) {
-			final JsonObject e = palco.noCliente(mc -> mc.screen instanceof TelaRinha r ? r.estado() : null);
-			if (e == null)
+			final int agora = t;
+			final Visto v = palco.noCliente(mc -> mc.screen instanceof TelaRinha r ? ver(r, agora) : null);
+			if (v == null)
 				break;
-			final JsonArray log = e.getAsJsonArray("log");
-			final Visto v = new Visto(t, log.isEmpty() ? "" : log.get(log.size() - 1).getAsString(), e.getAsJsonObject("meu").get("hp").getAsInt(), e.getAsJsonObject("adv").get("hp").getAsInt());
 			final Visto antes = visto.isEmpty() ? null : visto.getLast();
-			if (antes == null || !antes.fala().equals(v.fala()) || antes.meu() != v.meu() || antes.dele() != v.dele()) {
+			if (antes == null || !antes.fala().equals(v.fala()) || antes.meu() != v.meu() || antes.dele() != v.dele() || !antes.fita().equals(v.fita()) || !antes.fitaDele().equals(v.fitaDele())) {
 				visto.add(v);
-				palco.log(String.format(Locale.ROOT, "%s tique %3d | meu %4d | dele %4d | %s", nome, t, v.meu(), v.dele(), v.fala()));
+				if (nome != null)
+					palco.log(String.format(Locale.ROOT, "%s tique %3d | meu %4d | dele %4d | %s%s%s", nome, t, v.meu(), v.dele(), v.fala(), v.fita().isEmpty() ? "" : " [" + v.fita() + "]",
+							v.fitaDele().isEmpty() ? "" : " [dele: " + v.fitaDele() + "]"));
 			}
-			if (FOTOS && t % 6 == 0)
+			if (fotos && t % 6 == 0)
 				palco.foto(String.format(Locale.ROOT, "%s_%03d", nome, t));
-			if (t > 3 && !e.get("reproduzindo").getAsBoolean() && !palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.aguardando()))
+			if (t > 3 && palco.noCliente(mc -> mc.screen instanceof TelaRinha r && !r.aguardando()))
 				break;
 			palco.esperar(1);
 		}
 		return visto;
 	}
 
-	/** Quem luta contra quem, com o adversário fazendo só o que a prova pede. */
-	private static void lutar(Palco palco, String contra, boolean eleAtaca, String... bando) {
+	private static Visto ver(TelaRinha r, int tique) {
+		final JsonObject e = r.estado();
+		final JsonArray log = e.getAsJsonArray("log");
+		final String fita = r.fitaDaPassiva(false), dele = r.fitaDaPassiva(true);
+		return new Visto(tique, log.isEmpty() ? "" : log.get(log.size() - 1).getAsString(), e.getAsJsonObject("meu").get("hp").getAsInt(), e.getAsJsonObject("adv").get("hp").getAsInt(),
+				fita == null ? "" : fita, dele == null ? "" : dele);
+	}
+
+	/** Quem luta contra quem, cada um só com o golpe que a prova pede. */
+	private static boolean lutar(Palco palco, boolean acelerada, String contra, String meu, String dele, String... bando) {
 		palco.bando(bando);
-		palco.conferir(LutaDeTeste.contraIndomado(palco, contra), bando[0] + " contra " + contra + ": a Rinha abre");
-		LutaDeTeste.acelerar(palco, false);
+		if (!LutaDeTeste.contraIndomado(palco, contra)) {
+			palco.conferir(false, bando[0] + " contra " + contra + ": a Rinha abre");
+			return false;
+		}
+		LutaDeTeste.acelerar(palco, acelerada);
 		LutaDeTeste.suaVez(palco);
-		palco.fazerNoServidor(p -> AcessoRinha.obrigar(p, eleAtaca));
+		palco.fazerNoServidor(p -> {
+			AcessoRinha.soCom(p, meu);
+			AcessoRinha.eleUsa(p, dele);
+		});
+		return true;
 	}
 
 	private static void acabar(Palco palco) {
-		LutaDeTeste.acelerar(palco, true);
-		LutaDeTeste.suaVez(palco);
-		LutaDeTeste.ateOFim(palco, false);
-		palco.esperar(10);
+		if (palco.tela().equals("TelaRinha")) {
+			LutaDeTeste.acelerar(palco, true);
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+			palco.esperarAte(200, () -> !palco.tela().equals("TelaRinha"));
+		}
+		if (palco.tela().equals("TelaRinha"))
+			LutaDeTeste.ateOFim(palco, false);
+		palco.esperar(6);
 		palco.semNinguem();
 	}
 
+	// ------------------------------------------------------------------ o Pirococó
+
+	private static String renasceu() {
+		return Textos.em(Textos.Lingua.daTela(), "rinha.renasceu", "", "").replace("!", "").trim();
+	}
+
+	/** A cena inteira, no ritmo normal: cai, a barra zera, o fogo sobe, ele levanta. */
 	private static void renasce(Palco palco) {
-		lutar(palco, "cocorak:30", true, "pirococo:30");
-		palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 0, 100, null));
+		if (!lutar(palco, false, "cocorak:30", FISICO, FISICO, "pirococo:30"))
+			return;
+		palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
 		palco.esperar(4);
-		palco.log("antes: " + palco.noServidor(p -> AcessoRinha.passiva(p, true)));
-		final List<Visto> v = rodada(palco, "renasce", true);
-		palco.log("depois: " + palco.noServidor(p -> AcessoRinha.passiva(p, true)));
-		palco.conferir(v.stream().anyMatch(x -> x.fala().contains("renasceu")), "a tela conta que ele renasceu");
-		palco.conferir(palco.tela().equals("TelaRinha"), "e a Rinha continua");
-		rodada(palco, "depois1", true);
-		palco.log("depois da segunda: " + palco.tela());
+		final List<Visto> v = rodada(palco, "renasce", FOTOS);
+		final Visto caiu = v.stream().filter(x -> x.meu() == 0).findFirst().orElse(null), voltou = caiu == null ? null : v.stream().filter(x -> x.tique() > caiu.tique() && x.meu() > 0).findFirst().orElse(null);
+		palco.conferir(caiu != null && voltou != null && voltou.tique() - caiu.tique() >= 40, "dá tempo de ver que ele caiu: a barra fica no zero por dois segundos (" + caiu + " → " + voltou + ")");
+		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(renasceu())), "a tela conta que ele renasceu");
+		palco.conferir(v.stream().anyMatch(x -> !x.fita().isEmpty()), "e a fita mostra o nome da passiva");
+		final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
+		palco.conferirIgual((eu.inteiro() + 9) / 10, eu.vigor(), "volta com 10% do Vigor");
+		palco.conferirIgual(25, eu.danoFisico(), "e com +25% de dano");
+		palco.esperar(70);
+		palco.conferir(!palco.noServidor(p -> AcessoRinha.emCampo(p)[0].isDesmaiado() || AcessoRinha.emCampo(p)[0].isLevantando()), "e está de pé");
+		if (FOTOS)
+			palco.foto("renasce_de_pe");
+		palco.fazerNoServidor(p -> AcessoRinha.eleUsa(p, PARADO));
+		final List<Visto> forte = rodada(palco, "renasce_bate", false);
+		palco.conferir(forte.stream().anyMatch(x -> x.fala().contains("+25%")), "o golpe seguinte sai com o bônus");
 		acabar(palco);
+	}
+
+	/** Cai de todos os jeitos que a Rinha tem, e na acelerada também dá tempo de ver. */
+	private static void renasceDeTodoJeito(Palco palco) {
+		// acelerada, com mais dois no time: ninguém pede troca
+		if (lutar(palco, true, "cocorak:30", FISICO, FISICO, "pirococo:30", "taturico:30", "axococo:30")) {
+			palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
+			palco.esperar(4);
+			final List<Visto> v = rodada(palco, "acelerada", false);
+			final int zero = v.stream().filter(x -> x.meu() == 0).mapToInt(Visto::tique).findFirst().orElse(-1), de = v.stream().filter(x -> x.fala().contains(renasceu())).mapToInt(Visto::tique).findFirst().orElse(-1),
+					ate = v.stream().filter(x -> de >= 0 && x.tique() > de && !x.fala().contains(renasceu())).mapToInt(Visto::tique).findFirst().orElse(9999);
+			palco.conferir(zero >= 0 && de - zero >= 20 && ate - de >= 30, "na Rinha acelerada dá tempo de ver a queda e a volta (caiu em " + zero + ", renasceu em " + de + " e a fala ficou até " + ate + ")");
+			palco.conferir(!palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().get("trocaObrigatoria").getAsBoolean()), "com outros no time, a tela não pede troca");
+			palco.conferirIgual(0, palco.noServidor(AcessoRinha::ativo), "e quem está na arena é ele");
+			acabar(palco);
+		}
+		// de veneno, no fim da rodada
+		if (lutar(palco, true, "cocorak:30", PARADO, PARADO, "pirococo:30")) {
+			palco.fazerNoServidor(p -> {
+				AcessoRinha.deixar(p, 1, 100, "Envenenamento");
+				AcessoRinha.vigorDe(p, 0, 1);
+			});
+			palco.esperar(4);
+			renasceuAqui(palco, "de veneno");
+		}
+		// na armadilha, ao entrar no lugar de outro
+		if (lutar(palco, true, "cocorak:30", PARADO, "G055", "taturico:30", "pirococo:30")) {
+			rodada(palco, null, false);
+			palco.fazerNoServidor(p -> {
+				AcessoRinha.eleUsa(p, PARADO);
+				AcessoRinha.vigorDe(p, 1, 1);
+			});
+			palco.esperar(4);
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 1));
+			palco.esperar(6);
+			LutaDeTeste.suaVez(palco);
+			palco.conferir(palco.noServidor(p -> AcessoRinha.lado(p, true).renasceu()), "renasce de uma armadilha, ao entrar");
+			acabar(palco);
+		}
+		// nos espinhos de quem ele bateu
+		if (lutar(palco, true, "espinhoco:30", FISICO, PARADO, "pirococo:30")) {
+			palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
+			palco.esperar(4);
+			renasceuAqui(palco, "nos espinhos");
+		}
+		// o do mato também: cair não é vencer
+		if (lutar(palco, true, "pirococo:30", FISICO, PARADO, "cocorak:30")) {
+			palco.fazerNoServidor(p -> AcessoRinha.vigorDele(p, 1));
+			palco.esperar(4);
+			final List<Visto> v = rodada(palco, "dele", false);
+			palco.conferir(palco.tela().equals("TelaRinha") && palco.noServidor(p -> AcessoRinha.lado(p, false)).renasceu(), "o Pirococó do mato também renasce, e a luta continua");
+			palco.conferir(v.stream().anyMatch(x -> !x.fitaDele().isEmpty()), "com a fita do lado dele");
+			acabar(palco);
+		}
+	}
+
+	private static void renasceuAqui(Palco palco, String como) {
+		final List<Visto> v = rodada(palco, como.replace(' ', '_'), false);
+		palco.conferir(palco.tela().equals("TelaRinha") && palco.noServidor(p -> AcessoRinha.lado(p, true)).renasceu() && v.stream().anyMatch(x -> x.fala().contains(renasceu())), "renasce " + como);
+		acabar(palco);
+	}
+
+	// ------------------------------------------------------------------ cada passiva
+
+	/** Os dois lados antes e depois da rodada, e tudo o que a tela disse. */
+	private record Fim(Lado eu, Lado ele, Lado euAntes, Lado eleAntes, List<Visto> visto) {
+		boolean disse(String parte) {
+			return visto.stream().anyMatch(v -> v.fala().contains(parte));
+		}
+	}
+
+	/**
+	 * Uma passiva: quem a tem, com quem luta, o que cada um faz e o que tem de mudar. {@code tentativas} é para o que depende da sorte: repete
+	 * a rodada, com os dois inteiros, até a conta fechar.
+	 */
+	private record Prova(String quem, String bando, String contra, String meu, String dele, Consumer<ServerPlayer> preparar, int tentativas, String promessa, Predicate<Fim> certo) {
+		void rodar(Palco palco) {
+			final String[] time = (quem + ":30" + (bando.isEmpty() ? "" : "," + bando)).split(",");
+			if (!lutar(palco, true, contra, meu, dele, time))
+				return;
+			final Especie especie = DadosGaletocraft.get().especie(quem);
+			final String passiva = palco.noCliente(mc -> especie.passiva(Textos.Lingua.daTela()));
+			boolean fita = false, certo = false;
+			Fim f = null;
+			for (int i = 0; i < tentativas && !(fita && certo); i++) {
+				palco.fazerNoServidor(p -> {
+					AcessoRinha.descansarTodos(p);
+					preparar.accept(p);
+				});
+				palco.esperar(4);
+				final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true)), ele = palco.noServidor(p -> AcessoRinha.lado(p, false));
+				final List<Visto> v = rodada(palco, tentativas > 1 ? null : quem, false);
+				if (!palco.tela().equals("TelaRinha"))
+					break;
+				f = new Fim(palco.noServidor(p -> AcessoRinha.lado(p, true)), palco.noServidor(p -> AcessoRinha.lado(p, false)), eu, ele, v);
+				certo |= this.certo.test(f);
+				if (v.stream().anyMatch(x -> x.fita().equals(passiva))) {
+					fita = true;
+					if (palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.fitaDaPassiva(false) != null))
+						palco.foto("fita_" + quem);
+				}
+			}
+			palco.conferir(certo, quem + ": " + promessa + (certo ? "" : " (" + f + ")"));
+			palco.conferir(fita, quem + ": a fita \"" + passiva + "\" desce do cartão");
+			acabar(palco);
+		}
+	}
+
+	private static Consumer<ServerPlayer> nada() {
+		return p -> {};
+	}
+
+	private static final List<Prova> PROVAS = List.of(
+			new Prova("cocorrego", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 100, 20, null), 1, "aguentou um golpe e recuperou 10 de fôlego (40 + 10 + 20)",
+					f -> f.disse("−10%") && f.eu.folego() == 90),
+			new Prova("esporoco", "", "taturico:30", PARADO, PARADO, p -> {
+				AcessoRinha.deixar(p, 50, 100, null);
+				AcessoRinha.deixarDele(p, 100, 100, "Envenenamento");
+			}, 1, "o veneno do outro cura 10%", f -> f.eu.vigor() == f.euAntes.vigor() + decimo(f.eu)),
+			new Prova("cocorak", "", "cocorrego:30", FISICO, PARADO, nada(), 1, "gasta 10% do Vigor e bate com +25%", f -> f.eu.vigor() == f.eu.inteiro() - decimo(f.eu) && f.disse("+25%")),
+			new Prova("cocorion", "", "taturico:30", FISICO, FISICO, nada(), 25, "esquiva e volta com +50%", f -> f.disse("+50%")),
+			new Prova("cocorvolt", "", "cocorrego:30", "estalo_voltaico", PARADO, nada(), 8, "dois acertos elétricos deixam em Choque", f -> "Paralisia".equals(f.ele.estado())),
+			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a carapaça segura 25% do golpe físico", f -> f.disse("−25%")),
+			new Prova("axococo", "", "taturico:30", PARADO, FISICO, nada(), 4, "guarda um quarto do dano para curar", f -> f.eu.reserva() > 0 || f.disse("+")),
+			new Prova("vagalo", "cocorak:30", "taturico:30", FISICO, PARADO, nada(), 4, "acende mais uma luz a cada golpe, e cada uma dá +25%", f -> f.eu.luzes() >= 2 && f.disse("+25%")),
+			new Prova("morcegalo", "", "cocorion:30", FISICO, PARADO, nada(), 1, "marca a presa, que recebe +25%", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
+			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
+			new Prova("salambrasa", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe em quatro deixa Chamusca em quem bateu", f -> "Queimadura".equals(f.ele.estado())),
+			new Prova("quartzalo", "", "taturico:30", PEDRA, PARADO, nada(), 4, "mágico de Terra com +25%", f -> f.disse("+25%")),
+			new Prova("carangoco", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "cada golpe físico abre a armadura em 10%", f -> f.ele.recebeFisico() >= 10),
+			new Prova("faiscoco", "", "cocorrego:30", "G006", PARADO, p -> AcessoRinha.deixar(p, 100, 50, null), 4, "gasta a carga: +50%", f -> f.disse("+50%")),
+			new Prova("libeloco", "", "cocorak:30", "G105", PARADO, nada(), 1, "suporte pela metade: 40 vira 20 (e a rodada devolve 20)", f -> f.eu.folego() == 100),
+			new Prova("castoroco", "", "taturico:30", PARADO, FISICO, nada(), 4, "o segundo golpe do mesmo tipo tira 25% menos", f -> f.disse("−25%")),
+			new Prova("mariposoco", "", "taturico:30", MAGICO, PARADO, p -> AcessoRinha.deixarDele(p, 100, 100, "Queimadura"), 4, "+50% em quem está com Chamusca", f -> f.disse("+50%")),
+			new Prova("renacoco", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "queima uma chama e recupera 5%",
+					f -> f.eu.chamas() == 2 && f.eu.vigor() == f.euAntes.vigor() + (f.eu.inteiro() + 19) / 20),
+			new Prova("frankoco", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixar(p, 40, 100, null), 4, "abaixo da metade, +25%", f -> f.disse("+25%")),
+			new Prova("cabacoco", "", "cocorrego:30", "gc021o003", PARADO, nada(), 6, "o Selo tira 5% por rodada", f -> f.ele.marcas().size() == 1),
+			new Prova("sirenoco", "", "esporoco:30", "G020", PARADO, p -> AcessoRinha.soCom(p, switch (AcessoRinha.turno(p) % 3) {
+				case 0 -> "G062";
+				case 1 -> "ORIG_ARIA";
+				default -> "G020";
+			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo()),
+			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
+			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")));
+
+	private static int decimo(Lado l) {
+		return (l.inteiro() + 9) / 10;
 	}
 }

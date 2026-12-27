@@ -18,6 +18,8 @@ public final class Pinceladas {
 
 	private static final class Conta {
 		long quadros, pinceladas, conferencias, soma, pior;
+		/** Quantas conferências já foram para o log: se o jogo for cortado no meio, a conta não se perde. */
+		long contadas;
 	}
 
 	private static final Map<String, Conta> TELAS = new TreeMap<>();
@@ -46,7 +48,13 @@ public final class Pinceladas {
 		}
 		pinceladas = conferencias = durou = 0;
 		final Minecraft mc = Minecraft.getInstance();
-		tela = mc.level == null ? "" : mc.screen == null ? "(sem tela)" : mc.screen.getClass().getSimpleName();
+		final String agora = mc.level == null ? "" : mc.screen == null ? "(sem tela)" : mc.screen.getClass().getSimpleName();
+		final Conta c = agora.equals(tela) ? null : TELAS.get(tela);
+		if (c != null && c.conferencias > c.contadas * 1.1) {
+			c.contadas = c.conferencias;
+			System.out.println(linha(tela, c));
+		}
+		tela = agora;
 	}
 
 	public static void comecou() {
@@ -64,10 +72,11 @@ public final class Pinceladas {
 	}
 
 	public static void contar() {
-		TELAS.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue().conferencias)).forEach(e -> {
-			final Conta c = e.getValue();
-			System.out.println(String.format("[Pinceladas] %-24s %6d quadros | %6d pinceladas | %11d conferências | média %7.2f ms, pior %7.2f ms", e.getKey(), c.quadros, c.pinceladas, c.conferencias,
-					c.soma / 1e6 / Math.max(1, c.quadros), c.pior / 1e6));
-		});
+		TELAS.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue().conferencias)).forEach(e -> System.out.println(linha(e.getKey(), e.getValue())));
+	}
+
+	private static String linha(String tela, Conta c) {
+		return String.format("[Pinceladas] %-24s %6d quadros | %6d pinceladas | %11d conferências | média %7.2f ms, pior %7.2f ms", tela, c.quadros, c.pinceladas, c.conferencias,
+				c.soma / 1e6 / Math.max(1, c.quadros), c.pior / 1e6);
 	}
 }
