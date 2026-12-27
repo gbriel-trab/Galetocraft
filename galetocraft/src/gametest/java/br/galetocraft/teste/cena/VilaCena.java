@@ -272,6 +272,11 @@ public final class VilaCena implements CenaNoJogo {
 		});
 	}
 
+	/** Quem ia surgir na frente de quem chega sai pela porta de casa, um pouco depois: espera todos os das casas acordadas. */
+	static void todosNaRua(Palco palco) {
+		palco.esperarAte(300, () -> palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level())).stream().noneMatch(f -> f.contains("acordada true")));
+	}
+
 	/** Quem tenta andar e não sai do lugar. */
 	static List<String> emperrados(Palco palco) {
 		return palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(AcessoVilas::emperrada).map(e -> e.getName().getString() + " (" + e.oficio() + ") em " + e.position() + ": " + AcessoVilas.faz(e)).toList());
@@ -573,6 +578,7 @@ public final class VilaCena implements CenaNoJogo {
 		tudoSeAlcanca(palco, l);
 		balcoesSemEscada(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual
+		todosNaRua(palco);
 		final List<String> quem = gente(palco);
 		for (int vez = 1; vez <= 3; vez++) {
 			longe(palco, l);
@@ -581,7 +587,7 @@ public final class VilaCena implements CenaNoJogo {
 			final List<String> falta = palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level()));
 			if (!falta.isEmpty())
 				palco.log("faltam: " + falta);
-			palco.esperarAte(200, () -> gente(palco).size() >= quem.size()); // quem ia surgir na frente de quem chega sai pela porta, logo depois
+			todosNaRua(palco);
 			palco.conferirIgual(quem, gente(palco), l.tamanho + ": volta a mesma gente (" + vez + ")");
 		}
 		// dois minutos de vida

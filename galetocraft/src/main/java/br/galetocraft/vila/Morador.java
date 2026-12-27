@@ -63,6 +63,8 @@ class Morador extends Rotina {
 		final boolean temPorta = p != null && Povo.acordado(mundo, p.batente());
 		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça, e não segura as outras
 			return false;
+		if (temPorta && !chegou && Povo.naPorta(mundo, p))
+			return false;
 		final PovoEntity quem = !temPorta ? Povo.trazer(mundo, casa, vaga, Vec3.atBottomCenterOf(casa.getBlockPos().above()), 0)
 				: Povo.trazer(mundo, casa, vaga, chegou ? Vec3.atBottomCenterOf(p.fora()) : dentro(p), p.dentro().getOpposite().toYRot());
 		if (quem == null || !(quem.rotina instanceof Morador m))
