@@ -104,7 +104,10 @@ public final class PovosCena implements CenaNoJogo {
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), estilo + ": ninguém tem o nome do outro");
 		final long deFora = todos.stream().filter(p -> !p.povo().equals(dele ? estilo : "")).count();
 		final double deviam = todos.size() * DadosDaVila.deFora(dele ? "vila_de_um_povo" : "vila_de_sempre") / 10.0;
-		palco.conferir(Math.abs(deFora - deviam) <= 3 && deFora > 0, estilo + ": de " + todos.size() + " pessoas, " + deFora + " vieram de fora (deviam ser umas " + deviam + ")");
+		// quando acabam os corpos dali, vem mais gente de fora: aí o que se cobra é que todos os dali apareceram
+		final long corposDali = retratos.stream().map(r -> r.substring(r.lastIndexOf('/') + 1)).filter(c -> c.matches(estilo + "_\\d+")).distinct().count();
+		final boolean acabaram = dele && corposDali == povo.gente().size();
+		palco.conferir(deFora > 0 && deFora >= deviam - 3 && (deFora <= deviam + 3 || acabaram), estilo + ": de " + todos.size() + " pessoas, " + deFora + " vieram de fora (deviam ser umas " + deviam + "; corpos dali à vista: " + corposDali + ")");
 		if (dele)
 			palco.conferir(todos.stream().filter(p -> p.oficio() == Oficio.QUITUTES).allMatch(p -> p.povo().equals(estilo)), estilo + ": quem cozinha é dali");
 
