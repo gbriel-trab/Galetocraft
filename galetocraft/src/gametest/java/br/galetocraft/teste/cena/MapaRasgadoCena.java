@@ -457,8 +457,8 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		final BlockPos xis = new BlockPos(canto.getX() + r.xis().getX(), CHAO - 1, canto.getZ() + r.xis().getZ());
 		palco.fazerNoServidor(p -> Rasgado.testePor(p, r, AcessoRasgado.soltos(r, 1)));
 		palco.fazerNoServidor(p -> Trofeus.testePor(p, List.of()));
-		palco.carregar(xis.getX() - 20, xis.getZ() - 20, xis.getX() + 80, xis.getZ() + 20);
 		ficar(new Vec3(xis.getX() + 60, CHAO, xis.getZ()), Vec3.atCenterOf(xis));
+		palco.carregar(xis.getX() - 20, xis.getZ() - 20, xis.getX() + 80, xis.getZ() + 20);
 		palco.esperar(30);
 		palco.conferir(palco.noServidor(Rasgado::cova) == null, "a sessenta blocos não se vê nada");
 		ficar(new Vec3(xis.getX() + 5.5, CHAO, xis.getZ() + 0.5), Vec3.atCenterOf(xis));

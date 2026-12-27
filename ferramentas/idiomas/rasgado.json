@@ -68,9 +68,9 @@
   "rasgado.botao.por": ["Pôr o papel por cima do mapa.", "Lay the paper on top of the map."],
   "rasgado.botao.guardar": ["Tirar o papel de cima do mapa.", "Take the paper off the map."],
 
-  "rasgado.mapa.escorregue": ["Arraste o papel até o desenho dele bater com o mapa.\nO X fica entre os dois círculos.", "Drag the paper until its drawing matches the map.\nThe X is between the two circles."],
-  "rasgado.mapa.teclado": ["Setas: escorregar o papel. Enter: largar.\nO X fica entre os dois círculos.", "Arrows: slide the paper. Enter: let go.\nThe X is between the two circles."],
-  "rasgado.mapa.nao_casou": ["Aqui não casou.\nProcure a mesma água e a mesma mata, entre os dois círculos.", "No match here.\nLook for the same water and woods, between the two circles."],
+  "rasgado.mapa.escorregue": ["Arraste o papel até o desenho dele bater com o mapa.\nO X fica entre os dois círculos vermelhos.", "Drag the paper until its drawing matches the map.\nThe X is between the two red circles."],
+  "rasgado.mapa.teclado": ["Setas: escorregar o papel. Enter: largar.\nO X fica entre os dois círculos vermelhos.", "Arrows: slide the paper. Enter: let go.\nThe X is between the two red circles."],
+  "rasgado.mapa.nao_casou": ["Aqui não casou.\nProcure a mesma água e a mesma mata, entre os círculos vermelhos.", "No match here.\nLook for the same water and woods, between the red circles."],
   "rasgado.mapa.em_branco": ["Esta parte do seu mapa ainda está em branco.\nPasseie por lá primeiro!", "This part of your map is still blank.\nTake a walk there first!"],
   "rasgado.mapa.encaixou": ["Encaixou! O X está no seu mapa.", "It fits! The X is on your map."],
 
