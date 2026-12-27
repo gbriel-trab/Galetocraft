@@ -510,7 +510,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.conferirIgual(0, palco.noCliente(mc -> CeuDoVelho.testeNoCeu()), "em pé não há constelação nenhuma");
 		botao("sentar");
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> p.getVehicle() instanceof AssentoEntity)), "a pessoa se senta na outra pedra");
-		palco.conferir(palco.esperarAte(40, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == 24), "e as 24 aparecem no céu");
+		palco.conferir(palco.esperarAte(40, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == DadosGaletocraft.get().totalEspecies()), "e todas aparecem no céu");
 		final double lado = palco.noServidor(p -> p.position().distanceTo(VelhoDoFim.testeCorpo().position()));
 		palco.conferir(lado > 1 && lado < 2, "ao lado dele (" + lado + ")");
 		palco.esperar(100);
@@ -537,7 +537,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			else
 				palco.log("não deu para olhar a de " + e.id() + ": veio " + palco.noCliente(mc -> CeuDoVelho.testeEscolhida()));
 		}
-		palco.conferirIgual(24, achou, "sentado, dá para olhar as 24");
+		palco.conferirIgual(DadosGaletocraft.get().totalEspecies(), achou, "sentado, dá para olhar todas");
 		palco.contexto.getInput().holdKeyFor((Options o) -> o.keyShift, 6);
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> p.getVehicle() == null)), "Shift levanta");
 		palco.conferir(palco.esperarAte(60, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == 0), "e o céu volta a ser só escuro");

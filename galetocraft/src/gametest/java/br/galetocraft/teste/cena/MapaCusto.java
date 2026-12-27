@@ -97,12 +97,12 @@ public final class MapaCusto {
 			palco.log("no servidor, a cada 2 segundos, juntar os lugares de um jogador: " + lugares);
 		});
 		palco.foto("custo_24_galetos");
-		palco.conferirIgual(24, palco.noCliente(mc -> Mapa.radar().vistos().size()), "os 24 galetos estão no mapinha");
-		// a faixa de baixo do mapa grande não tem lugar para os 24
+		palco.conferirIgual(especies.size(), palco.noCliente(mc -> Mapa.radar().vistos().size()), "um de cada, todos no mapinha");
+		// a faixa de baixo do mapa grande não tem lugar para todos
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
 		palco.esperar(15);
 		final List<String> naFaixa = palco.noCliente(mc -> especies.stream().filter(e -> ((TelaMapa) mc.screen).testeToque("perto." + e) != null).toList());
-		palco.conferir(naFaixa.size() > 8 && naFaixa.size() < 24 && naFaixa.contains("quetzalcoco"), "a faixa mostra as que cabem, e a Lenda está entre elas: " + naFaixa);
+		palco.conferir(naFaixa.size() > 8 && naFaixa.size() < especies.size() && naFaixa.contains("quetzalcoco"), "a faixa mostra as que cabem, e a Lenda está entre elas: " + naFaixa);
 		palco.foto("custo_24_galetos_grande");
 		palco.conferir(quadro(palco, "mapa grande", (mc, g) -> mc.screen.render(g, 0, 0, 0)) < 2, "um quadro do mapa grande com 24 galetos gasta menos de 2 ms");
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);

@@ -108,7 +108,7 @@ class PistasTest {
 		}
 		assertEquals(28, ordem.subList(0, 28).stream().distinct().count(), "nenhuma se repete antes de todas saírem");
 		assertEquals("vagalo", ordem.get(11), "o Caipira da noite, depois dos onze que dá para achar de dia");
-		assertEquals("faiscoco", ordem.get(12), "o Raçudo, depois dos doze Caipiras");
+		assertEquals("Raro", DadosGaletocraft.get().especie(ordem.get(12)).raridade(), "os Raçudos, depois dos doze Caipiras");
 		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(15)).raridade());
 		assertEquals("Mítico", DadosGaletocraft.get().especie(ordem.get(27)).raridade());
 		assertFalse(ordem.contains("quetzalcoco"), "a Lenda fica de fora enquanto faltar outro");

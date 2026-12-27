@@ -7,12 +7,12 @@ import br.galetocraft.casa.Colo;
 import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.registro.ModEntidades;
 
-/** Os doze pequenos debaixo do braço, por fora (de frente e do lado) e pelos olhos do jogador. */
+/** Os quinze pequenos debaixo do braço, por fora (de frente e do lado) e pelos olhos do jogador. */
 public final class ColoFotosCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		final List<String> pequenos = ModEntidades.GALOS.stream().map(ModEntidades::id).filter(e -> ColoFichas.braco(e) != null).toList();
-		palco.conferirIgual(12, pequenos.size(), "doze vão no braço");
+		palco.conferirIgual(15, pequenos.size(), "quinze vão no braço");
 		palco.comando("tp @p 0.5 -60 0.5 0 5");
 		for (String e : pequenos) {
 			palco.fazerNoServidor(p -> p.setAttached(Colo.TIPO, new Colo(UUID.randomUUID(), e)));

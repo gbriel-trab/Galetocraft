@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
  * ({@code renasce…}), e cada passiva uma vez ({@code taturico}, {@code vagalo}…): a conta muda como o texto promete, e a fita com o nome
- * dela desce do cartão de quem a tem.
+ * dela desce do cartão de quem a tem. E {@code golpes}: os golpes que só uma espécie tem e que têm movimento próprio, um por um.
  * GALETO_PASSIVA=renasce,taturico… roda só estas; GALETO_FOTO=sim fotografa a rodada inteira em que o Pirococó renasce.
  */
 public final class PassivasCena implements CenaNoJogo {
@@ -37,6 +37,8 @@ public final class PassivasCena implements CenaNoJogo {
 		for (Prova p : PROVAS)
 			if (querem(p.quem))
 				p.rodar(palco);
+		if (querem("golpes"))
+			golpes(palco);
 	}
 
 	private static boolean querem(String parte) {
@@ -212,6 +214,26 @@ public final class PassivasCena implements CenaNoJogo {
 		acabar(palco);
 	}
 
+	// ------------------------------------------------------------------ os golpes de cada um
+
+	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
+			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
+			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"));
+
+	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
+	private static void golpes(Palco palco) {
+		for (List<String> l : GOLPES)
+			for (String id : l.subList(1, l.size())) {
+				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50"))
+					continue;
+				final String nome = palco.noCliente(mc -> AcessoRinha.golpe(id).nome(Textos.Lingua.daTela()));
+				final int folego = palco.noServidor(p -> AcessoRinha.lado(p, true)).folego();
+				final List<Visto> v = rodada(palco, l.getFirst() + "_" + id, FOTOS);
+				palco.conferir(v.stream().anyMatch(x -> x.fala().contains(nome)), l.getFirst() + " usa " + nome + " (tinha " + folego + " de fôlego)");
+				acabar(palco);
+			}
+	}
+
 	// ------------------------------------------------------------------ cada passiva
 
 	/** Os dois lados antes e depois da rodada, e tudo o que a tela disse. */
@@ -307,7 +329,13 @@ public final class PassivasCena implements CenaNoJogo {
 				default -> "G020";
 			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
 			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
-			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")));
+			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")),
+			new Prova("garnaparte", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem pesa o dobro dele", f -> f.disse("+50%")),
+			new Prova("karakanto", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "o terceiro fio fecha a teia", f -> f.eleAntes.fios() == 2 && f.ele.fios() == 0 && f.eu.teia()),
+			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, nada(), 6, "na Alvorada bate +25%, e na rodada seguinte vem o Eclipse",
+					f -> f.euAntes.hora().equals("ALVORADA") && f.eu.hora().equals("ECLIPSE") && f.disse("+25%")),
+			new Prova("esporacus", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "partidos os três elos, bate +25%", f -> f.euAntes.elos() == 3 && f.disse("+25%")),
+			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")));
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;

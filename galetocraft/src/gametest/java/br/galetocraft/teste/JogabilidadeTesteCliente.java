@@ -171,7 +171,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(10);
 			usarPena(contexto, servidor, "jogabilidade_4_cocorrego");
 			conferirIgual(base + 2, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "o Cocórrego também");
-			conferirIgual(24, ModEntidades.GALOS.size(), "espécies no jogo");
+			conferirIgual(br.galetocraft.dados.DadosGaletocraft.get().totalEspecies(), ModEntidades.GALOS.size(), "espécies no jogo");
 
 			// 7) Esporocó e a tela da Equipe (tecla G) com a ficha de cada galeto
 			servidor.runCommand("summon galetocraft:esporoco 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
