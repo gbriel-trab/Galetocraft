@@ -121,19 +121,29 @@ public final class QuadroCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
-	private void usar() {
-		mirava = palco.noCliente(mc -> mc.hitResult instanceof EntityHitResult e ? e.getEntity().getName().getString() + " " + e.getEntity().getType().toShortString()
+	private String mira() {
+		return palco.noCliente(mc -> mc.hitResult instanceof EntityHitResult e ? e.getEntity().getName().getString() + " " + e.getEntity().getType().toShortString()
 				: mc.hitResult instanceof BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).getBlock().getName().getString() + " em " + b.getBlockPos().toShortString() : "nada");
+	}
+
+	private void usar() {
+		mirava = mira();
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.esperar(4);
 	}
 
 	/** Clica na coisa, assim que ninguém está na frente dela: o galeto que acabou o serviço ainda está ali, e o clique o pegaria no colo. */
 	private void usar(Coisinha c) {
-		// gente parada na frente não é defeito: quem joga dá um passo para mais perto
-		if (!palco.esperarAte(120, () -> miraEm(c)))
-			diante(c, 1.5);
-		palco.conferir(palco.esperarAte(60, () -> miraEm(c)), c.id() + ": dá para clicar nela");
+		// gente parada na frente não é defeito: quem joga dá um passo para mais perto, ou para o lado
+		boolean achou = palco.esperarAte(120, () -> miraEm(c));
+		for (int giro : new int[] { 0, 35, -35 })
+			if (!achou) {
+				palco.log(c.id() + ": na frente está " + mira());
+				final Vec3 alvo = Vec3.atBottomCenterOf(c.onde());
+				diante(alvo.add(c.daFrente(1.5, 1.62).subtract(alvo).yRot((float) Math.toRadians(giro))), alvo.add(0, 0.5, 0));
+				achou = palco.esperarAte(60, () -> miraEm(c));
+			}
+		palco.conferir(achou, c.id() + ": dá para clicar nela");
 		usar();
 	}
 

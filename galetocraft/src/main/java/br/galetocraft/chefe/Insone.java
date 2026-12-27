@@ -721,9 +721,9 @@ public final class Insone extends DeTodos {
 			GerenciadorRinhas.dizer(outro, Textos.t("insone.dormiu", nome(quem()), vila.nome(), nomes).withStyle(ChatFormatting.GOLD));
 	}
 
-	/** Um canto do largo, fora da roda em que se luta e longe de quem está ali; se a vila está longe, ou não se vê, aqui mesmo. */
+	/** Um canto do largo, fora da roda em que se luta e longe de quem está ali; se a vila está longe, ou o largo não está carregado, aqui mesmo. */
 	private static BlockPos cama(ServerLevel m, BlockPos praca, BlockPos aqui) {
-		if (Viagem.longe(praca, aqui) > PERTO_DO_LARGO || !m.isPositionEntityTicking(praca))
+		if (Viagem.longe(praca, aqui) > PERTO_DO_LARGO || !m.hasChunksAt(praca.offset(-14, 0, -14), praca.offset(14, 0, 14))) // o mais longe que se olha: 12, e um para cada lado
 			return aqui;
 		BlockPos melhor = aqui;
 		double menor = Double.MAX_VALUE;
