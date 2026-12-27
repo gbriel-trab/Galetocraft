@@ -18,7 +18,7 @@
   "esporacus": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05},
   "kintsugema": {"altura": 0.66, "lado": 0.46, "cima": -0.67, "frente": 0.05}
  },
- "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira.",
+ "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira; abre = partes que viram para trás enquanto há alguém em cima, em graus (a cauda em arco do Karakanto dá lugar à cabeça de quem monta).",
  "_velocidade": "blocos por segundo, da Agilidade mais baixa à mais alta entre os grandes. Correr a pé dá 5,6; um cavalo bom, 12.",
  "velocidade": {"agilidade": [35, 165], "blocos": [6.5, 11.5]},
  "montaria": {
@@ -33,6 +33,8 @@
   "cabacoco": {"alto": 2.35, "atras": 0.00, "pernas": 22, "passo": 2.6},
   "sirenoco": {"alto": 1.18, "atras": 0.55, "pernas": 30, "passo": 3.0, "some": ["cabeca"]},
   "quetzalcoco": {"alto": 1.90, "atras": 0.78, "pernas": 35, "passo": 3.0, "some": ["pescoco"]},
+  "karakanto": {"alto": 0.94, "atras": 0.16, "pernas": 32, "passo": 3.0, "abre": {"cauda_3": 14, "cauda_5": 14}},
+  "alvorante": {"alto": 1.72, "atras": 0.50, "pernas": 30, "passo": 3.0},
   "wukoco": {"alto": 0.62, "atras": 0.64, "pernas": 30, "passo": 1.6, "osso": "nuvem", "some": ["corpo", "coxa_d", "coxa_e"]}
  }
 }

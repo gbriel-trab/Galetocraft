@@ -106,17 +106,17 @@ class PistasTest {
 			p.put(e, "Chico");
 			d = new Descobertas(d.especies(), p);
 		}
-		assertEquals(23, ordem.subList(0, 23).stream().distinct().count(), "nenhuma se repete antes de todas saírem");
-		assertEquals("vagalo", ordem.get(10), "o Caipira da noite, depois dos dez que dá para achar de dia");
-		assertEquals("faiscoco", ordem.get(11), "o Raçudo, depois dos onze Caipiras");
-		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(12)).raridade());
-		assertEquals("Mítico", DadosGaletocraft.get().especie(ordem.get(22)).raridade());
+		assertEquals(28, ordem.subList(0, 28).stream().distinct().count(), "nenhuma se repete antes de todas saírem");
+		assertEquals("vagalo", ordem.get(11), "o Caipira da noite, depois dos onze que dá para achar de dia");
+		assertEquals("faiscoco", ordem.get(12), "o Raçudo, depois dos doze Caipiras");
+		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(15)).raridade());
+		assertEquals("Mítico", DadosGaletocraft.get().especie(ordem.get(27)).raridade());
 		assertFalse(ordem.contains("quetzalcoco"), "a Lenda fica de fora enquanto faltar outro");
 	}
 
 	@Test
 	void aFraseDeCadaEspecieSaiInteiraNasDuasLinguas() {
-		assertEquals(24, TODAS.size());
+		assertEquals(29, TODAS.size());
 		for (Especie e : TODAS)
 			for (Lingua l : Lingua.values()) {
 				final String t = ler(Pistas.texto(e), l);

@@ -741,16 +741,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public static final String ACAO_DOR = "dor", ACAO_ATAQUE = "ataque", ACAO_INVESTIDA = "ataque_investida";
 	/** Entrada em cena e clipes próprios de algumas espécies (ver {@link Animacoes}). */
 	public static final String APRESENTACAO = "apresentacao", CANTO = "canto", CURA = "cura", TEMPESTADE = "tempestade",
-			BASTAO = "bastao", PROTECAO = "protecao";
+			BASTAO = "bastao", PROTECAO = "protecao", VITORIA = "vitoria", ESQUIVA = "esquiva";
 	/** Complementos aditivos, que toda espécie tem. */
 	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar", DOR_SOMADA = "dor_somado",
 			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
-			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
+			PROTECAO, VITORIA, ESQUIVA, "costura_tectonica", "veredito_da_porta_fechada", "trovoada", "poleiro", "ferrao", "marionete",
+			"esgrima", "voo", "espora", "espeto", "guarda", "mare"};
 	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
+
+	/** Só para as provas: os nomes que o controlador de ação sabe tocar. */
+	public static String[] testeClipesDeAcao() {
+		return CLIPES_ACAO.clone();
+	}
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
 	public boolean tocar(String clipe) {
@@ -855,9 +861,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return this.walkAnimation.speed() < 0.12f && !isVoando();
 	}
 
-	/** Investida com golpe da espécie (Rinha). */
-	public void investirComGolpe() {
-		tocar(ACAO_INVESTIDA);
+	/** Venceu: a comemoração da espécie, se ela tiver uma; senão, a exibição que todas têm. */
+	public void comemorarVitoria() {
+		if (!tocar(VITORIA))
+			tocar(EXIBIR);
 	}
 
 	/** Rinha: cai desmaiado (fica no chão até sair de cena) ou se levanta. */
@@ -1401,7 +1408,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		// chapéu e o raio reaparecia apagado). Os clipes já começam e terminam na pose certa.
 		final AnimationController<GaloEntity> acao = new AnimationController<>(CONTROLADOR_ACAO, 0, teste -> PlayState.STOP);
 		for (String clipe : CLIPES_ACAO)
-			if (ficha.tem(clipe))
+			if (ficha.tem(clipe) && !(clipe.equals("voo") && ficha.voa())) // o voo em laço é do controlador de movimento
 				acao.triggerableAnim(clipe, umaVez(clipe));
 		controladores.add(acao);
 

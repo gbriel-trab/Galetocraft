@@ -220,7 +220,7 @@
   "motor.ativo.elos": ["%1$s: %2$s de %3$s elos partidos", "%1$s: %2$s of %3$s links broken"],
   "motor.ativo.livre": ["Sem correntes: +25%% de dano, nada prende", "No chains: +25%% damage, can't be Pinned"],
   "motor.ativo.emendas": ["%1$s: %2$s (−%3$s%% de dano recebido)", "%1$s: %2$s (takes −%3$s%% damage)"],
-  "motor.ativo.emenda_dupla": ["A próxima emenda vale por 2", "The next seam counts as 2"],
+  "motor.ativo.emenda_dupla": ["A próxima emenda vale por 2", "The next seam is worth 2"],
 
   "regiao.cabeca.nome": ["Cabeça/Crina", "Head/Crest"],
   "regiao.cabeca.curto": ["Cabeça", "Head"],

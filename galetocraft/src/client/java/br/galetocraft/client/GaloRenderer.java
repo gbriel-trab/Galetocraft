@@ -386,6 +386,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		ossos.ifPresent(galo.especie(), osso -> sobe[0] += osso.getTranslateY());
 		ossos.ifPresent(sela.osso(), osso -> sobe[0] += osso.getTranslateY());
 		galo.balanco = sobe[0] / 16 * this.escala;
+		sela.abre().forEach((parte, graus) -> girar(ossos, parte, -graus, 0));
 		// quem monta, em primeira pessoa, não fica com a nuca dele na frente da mira
 		final var mc = net.minecraft.client.Minecraft.getInstance();
 		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo)

@@ -137,7 +137,7 @@ final class CenaFinal {
 		saiu = true;
 		levantouEm = tick;
 		dePe = tick + FESTA - DESPEDIDA;
-		vencedor.tocar(GaloEntity.EXIBIR);
+		vencedor.comemorarVitoria();
 		Vozes.festejar(vencedor);
 		minha.festa(true);
 	}
@@ -198,7 +198,7 @@ final class CenaFinal {
 		} else if (tick < cantaAte && (tick - CANTA) % PULO == 0)
 			torcidaDoVencedor().comemorar(Torcida.BRAVURA);
 		else if (tick == cantaAte + 8) {
-			vencedor.tocar(GaloEntity.EXIBIR);
+			vencedor.comemorarVitoria();
 			Vozes.festejar(vencedor);
 		}
 		if (indomado(vencedor) && vencedor.isAssustado())

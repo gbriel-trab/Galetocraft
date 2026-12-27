@@ -1658,11 +1658,16 @@ final class Rinha {
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
 				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
-			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar; os outros ataques investem
+			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar, ou avançando se for de contato
 			if (clipe != null && ent(atkMeu) != null && ent(atkMeu).tocar(clipe.nome())) {
-				// a animação já começou
-			} else if (ofensivo)
-				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
+				if (clipe.avanca())
+					investir(ent(atkMeu), ent(!atkMeu), clipe.impacto());
+			} else if (ofensivo) {
+				investir(ent(atkMeu), ent(!atkMeu), INV_PREPARA + INV_BOTE);
+				// a investida com golpe da espécie (Cocórion: corrida ninja e corte em X): o corte cai em 1,0 s, a chegada ao alvo
+				if (ent(atkMeu) != null)
+					ent(atkMeu).tocar(GaloEntity.ACAO_INVESTIDA);
+			}
 			else if (ent(atkMeu) != null)
 				ent(atkMeu).tocar(GaloEntity.EXIBIR);
 			if (ent(atkMeu) != null)
@@ -2038,6 +2043,8 @@ final class Rinha {
 				carimbo(t("rinha.carimbo.esquivou"), 0xF0E6CC);
 				passo(t("motor.esquivou", alvo), () -> {
 					voltarInvestida();
+					if (ent(!atkMeu) != null)
+						ent(!atkMeu).tocar(GaloEntity.ESQUIVA);
 					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
 				});
 				aoEsquivar(def);
@@ -3034,15 +3041,18 @@ final class Rinha {
 	 * Investida em 3 atos (estudo 3 do Cobblemon, §4: preparação, bote, volta). O galeto recua um pouco
 	 * ({@link #INV_PREPARA} ticks), avança acelerando até o alvo ({@link #INV_BOTE} ticks, o pico cai no fim do anúncio
 	 * do golpe) e SEGURA lá até o impacto, a esquiva ou o erro pedirem a volta ({@link #voltarInvestida()}), que leva
-	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks.
+	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks. No golpe de contato com
+	 * animação própria, ele chega ao alvo junto com o corte dela: espera a parte em que o clipe só arma o golpe, ou recua menos.
 	 */
 	private static final int INV_PREPARA = 12, INV_BOTE = 8, INV_VOLTA = 10, INV_MAXIMO = 40;
 	private static final double INV_RECUO = 0.15, INV_AVANCO = 0.9;
 	/** A volta da investida começou (tick da volta, deslocamento de onde voltou). */
 	private int tickVolta = -1;
 	private double deslocamento, deslocamentoNaVolta;
+	/** Ticks parado antes de recuar, e quantos o recuo leva desta vez. */
+	private int esperaInvestida, preparaInvestida = INV_PREPARA;
 
-	private void investir(GaloEntity atk, GaloEntity alvo) {
+	private void investir(@Nullable GaloEntity atk, @Nullable GaloEntity alvo, int impacto) {
 		if (atk == null || alvo == null)
 			return;
 		restaurarPosicao(investindo);
@@ -3053,9 +3063,8 @@ final class Rinha {
 		tickInvestida = 0;
 		tickVolta = -1;
 		deslocamento = 0;
-		// a investida com golpe da espécie (se tiver; Cocórion: corrida ninja e corte em X): começa junto com a investida e
-		// o corte cai em 1,0 s = tick 20, o fim do bote (INV_PREPARA + INV_BOTE), a chegada ao alvo
-		atk.investirComGolpe();
+		esperaInvestida = Math.max(0, impacto - INV_PREPARA - INV_BOTE);
+		preparaInvestida = Math.clamp(impacto - INV_BOTE, 1, INV_PREPARA);
 	}
 
 	/** O impacto (ou a esquiva, ou o erro) chegou: o atacante volta ao lugar. */
@@ -3073,6 +3082,10 @@ final class Rinha {
 			restaurarPosicao(investindo);
 			return;
 		}
+		if (esperaInvestida > 0 && tickVolta < 0) {
+			esperaInvestida--;
+			return;
+		}
 		if (tickVolta < 0 && tickInvestida >= INV_MAXIMO)
 			voltarInvestida();
 		if (tickVolta >= 0) {
@@ -3082,10 +3095,10 @@ final class Rinha {
 			}
 			final double f = (double) ++tickVolta / INV_VOLTA;
 			deslocamento = deslocamentoNaVolta * (1 - Math.sin(f * Math.PI / 2));   // sai rápido e assenta devagar
-		} else if (tickInvestida < INV_PREPARA) {
-			deslocamento = -INV_RECUO * Math.sin((double) tickInvestida / INV_PREPARA * Math.PI / 2);
-		} else if (tickInvestida < INV_PREPARA + INV_BOTE) {
-			final double f = (double) (tickInvestida - INV_PREPARA + 1) / INV_BOTE;
+		} else if (tickInvestida < preparaInvestida) {
+			deslocamento = -INV_RECUO * Math.sin((double) tickInvestida / preparaInvestida * Math.PI / 2);
+		} else if (tickInvestida < preparaInvestida + INV_BOTE) {
+			final double f = (double) (tickInvestida - preparaInvestida + 1) / INV_BOTE;
 			deslocamento = -INV_RECUO + (INV_AVANCO + INV_RECUO) * f * f;               // acelera até o alvo
 		} else {
 			deslocamento = INV_AVANCO;                                                  // segura no alvo

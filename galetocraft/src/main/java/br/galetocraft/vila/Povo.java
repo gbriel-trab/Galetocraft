@@ -108,6 +108,11 @@ final class Povo {
 		return true;
 	}
 
+	/** Quem tem um recado de verdade não espera a prosa do largo acabar: fala por cima, e os outros é que esperam. */
+	static void passarNaFrente(UUID jogador, long agora, int ticks) {
+		OUVINDO.put(jogador, agora + ticks);
+	}
+
 	/**
 	 * Alguém pode cumprimentar este jogador agora? Se pode, já conta. No largo cheio sempre há mais um para dar bom-dia: entre um e outro
 	 * sobra tempo de ouvir quem está de prosa, e quem só acena não cala ninguém.

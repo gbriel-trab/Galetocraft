@@ -45,7 +45,7 @@ class RecordesTest {
 	void comecaComGenteDasVilas() {
 		final RandomSource sorte = RandomSource.create(3);
 		final Set<String> donos = new HashSet<>();
-		assertEquals(24, new Recordes().todas(SEMENTE).size(), "24 espécies, duas marcas cada");
+		assertEquals(DadosGaletocraft.get().totalEspecies(), new Recordes().todas(SEMENTE).size(), "toda espécie, duas marcas cada");
 		for (long semente = 0; semente < 12; semente++)
 			for (Linha l : new Recordes().todas(semente)) {
 				final Especie e = especie(l.especie());

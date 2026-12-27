@@ -117,9 +117,12 @@ class Danca:
         self.joelho = lado_do_joelho(rig, anims["walk"])
 
     def _cadeia(self, pe):
+        """Coxa, canela e pé: sobe do pé até o osso que também leva o corpo (a raiz, ou o 'galeto' logo abaixo dela nas entregas de 27/12)."""
+        acima, o = {self.raiz}, self.r.papel.get("corpo")
+        while o: o = self.r.ossos[o]["pai"]; acima.add(o)
         c = [pe]
-        while self.r.ossos[c[-1]]["pai"] != self.raiz: c.append(self.r.ossos[c[-1]]["pai"])
-        return c[::-1]                                                      # coxa, canela, pé
+        while self.r.ossos[c[-1]]["pai"] not in acima: c.append(self.r.ossos[c[-1]]["pai"])
+        return c[::-1]
 
     # -------------------------------------------------------------- a coreografia, em batidas
     def coreografia(self, par):

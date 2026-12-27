@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -37,8 +38,9 @@ public final class ColoFichas {
 	 * @param passo  até quantas vezes o andar dele acelera
 	 * @param osso   a parte do corpo que balança o assento
 	 * @param some   as partes que quem monta não vê em primeira pessoa, porque tapariam a mira
+	 * @param abre   as partes que viram para trás (em graus) enquanto há alguém em cima, para não o atravessarem
 	 */
-	public record Sela(double alto, double atras, float pernas, double passo, String osso, List<String> some) {}
+	public record Sela(double alto, double atras, float pernas, double passo, String osso, List<String> some, Map<String, Float> abre) {}
 
 	/** Do assento até o alto da cabeça de quem está sentado. */
 	private static final float ACIMA_DO_ASSENTO = 1.25f;
@@ -93,7 +95,8 @@ public final class ColoFichas {
 				final JsonObject o = e.getValue().getAsJsonObject();
 				SELA.put(e.getKey(), new Sela(o.get("alto").getAsDouble(), o.get("atras").getAsDouble(), o.get("pernas").getAsFloat(), o.get("passo").getAsDouble(),
 						o.has("osso") ? o.get("osso").getAsString() : "corpo",
-						o.has("some") ? o.getAsJsonArray("some").asList().stream().map(JsonElement::getAsString).toList() : List.of()));
+						o.has("some") ? o.getAsJsonArray("some").asList().stream().map(JsonElement::getAsString).toList() : List.of(),
+						o.has("abre") ? o.getAsJsonObject("abre").entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, x -> x.getValue().getAsFloat())) : Map.of()));
 			});
 			final JsonObject v = raiz.getAsJsonObject("velocidade");
 			final JsonArray agilidade = v.getAsJsonArray("agilidade"), blocos = v.getAsJsonArray("blocos");

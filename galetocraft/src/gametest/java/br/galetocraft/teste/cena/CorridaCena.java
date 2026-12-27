@@ -686,6 +686,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 			palco.esperar(3);
 		}
 		palco.comando("give @p galetocraft:porteira_de_corrida 2");
+		palco.contexto.getInput().pressKey((Options o) -> o.keyHotbarSlots[0]); // a primeira parte deixa outro lugar da barra na mão
 		palco.esperar(3);
 		palco.conferir(por(new BlockPos(MX, CHAO, MZ), 0, -1), "a porteira que eu ponho ali perto");
 		palco.conferirIgual(1, numero(new BlockPos(MX, CHAO, MZ)), "começa uma pista minha, sem entrar na dela");

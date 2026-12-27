@@ -106,7 +106,7 @@ public final class Olhar {
 		final String gesto = g.gesto();
 		final Pose doGesto = gesto.startsWith("trabalho_") ? Pose.TRABALHANDO : switch (gesto) {
 			case GaloEntity.CANTAR, GaloEntity.CANTO, GaloEntity.NOTA, GaloEntity.DESAFINA -> Pose.CANTANDO;
-			case GaloEntity.EXIBIR, GaloEntity.APRESENTACAO -> Pose.EXIBINDO;
+			case GaloEntity.EXIBIR, GaloEntity.APRESENTACAO, GaloEntity.VITORIA -> Pose.EXIBINDO;
 			case GaloEntity.BOCEJAR -> Pose.BOCEJANDO;
 			case "ciscar" -> Pose.CISCANDO;
 			case "olhar" -> Pose.OLHANDO;
