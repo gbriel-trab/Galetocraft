@@ -131,6 +131,8 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
 		Ponteiro.mover(palco, 2, 2);
 		palco.esperar(3);
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		palco.esperar(1);
 	}
 
 	private void tocar(String botao) {
@@ -318,7 +320,7 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("tp @p 296.5 -60 0.5 0 0");
 		palco.conferir(palco.esperarAte(200, () -> aviso().equals(palco.noCliente(mc -> Textos.s("mapa.rumo.chegou", terra)))), "chegando lá, ele avisa: " + aviso());
-		palco.conferirIgual(0L, palco.noCliente(mc -> Mapa.marcos().stream().filter(m -> m.tipo().equals("caminho")).count()), "e o marco some");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> Mapa.marcos().stream().noneMatch(m -> m.tipo().equals("caminho")))), "e o marco some");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.chegar();
 

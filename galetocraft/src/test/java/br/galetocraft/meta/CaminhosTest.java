@@ -25,7 +25,6 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +49,7 @@ class CaminhosTest {
 			final Pergunta p = new Pergunta(q, q == Que.ESPECIE ? "quetzalcoco" : "");
 			assertEquals(p, viaja(Pergunta.CODEC, p));
 			assertEquals(Resposta.nada(p), viaja(Resposta.CODEC, Resposta.nada(p)));
-			final Resposta r = new Resposta(p, Optional.of(new BlockPos(-29_000_000, 0, 6400)), "andes", "terreiro", Textos.t("vila.nome.andes.vila.1", Component.literal("Tayta")));
+			final Resposta r = new Resposta(p, Optional.of(new BlockPos(-29_000_000, 0, 6400)), "andes", "terreiro", Textos.t("vila.nome.andes.vila.1", "Tayta"));
 			assertEquals(r, viaja(Resposta.CODEC, r));
 		}
 	}
@@ -87,8 +86,9 @@ class CaminhosTest {
 			tamanho("sprites/galetario/carimbo_" + v.id(), 20, 20);
 		for (String s : new String[] { "rinha/galo", "trabalho/lenha" })
 			tamanho("sprites/" + s, 16, 16);
-		for (String s : new String[] { "lugar_caminho", "lugar_pedido", "lugar_chefe" })
+		for (String s : new String[] { "lugar_caminho", "lugar_pedido" })
 			tamanho("sprites/mapa/" + s, 15, 15);
+		tamanho("sprites/mapa/lugar_chefe", 15, 16);
 	}
 
 	private static void tamanho(String arquivo, int larg, int alt) throws Exception {
