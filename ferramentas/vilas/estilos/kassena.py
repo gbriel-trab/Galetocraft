@@ -306,10 +306,10 @@ MERCADORIAS = dict(
     armarinho=dict(t1="white_carpet", t3="blue_carpet", f1=("blue_wool", "white_wool"), f3=("white_wool", "blue_wool"), l="white_wool", r="black_wool"),
     olaria=dict(t1="flower_pot", t3="decorated_pot", f1=("decorated_pot", ""), f2=("terracotta", "flower_pot"), f3=("packed_mud", "decorated_pot"), l="decorated_pot", r="packed_mud"),
     barbearia=dict(t1="potted_dead_bush", t3="candle[candles=2,lit=false]", poste=(), f1=("packed_mud", "=black_wool,brown_wool,black_wool"), f3=("packed_mud", "=brown_wool,black_wool,brown_wool"),
-        l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+        l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(t1="=bamboo,stick,bamboo", t3="candle[candles=3,lit=false]", f1=("note_block", "=paper,bamboo,paper"), f3=("note_block", "decorated_pot"), l="note_block", pendura=()),
     garimpo=dict(t1="flower_pot", t3="", f1=("terracotta", "=red_dye,white_dye,black_dye"), f2=("red_terracotta",), f3=("white_terracotta", "=white_dye,red_dye,black_dye"), l="black_terracotta", r="water_cauldron[level=2]"),
-    botequim=dict(t1="=bowl,bowl,bowl", t3="potted_dead_bush", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
+    botequim=dict(t1="=bowl,bowl,bowl", t3="potted_dead_bush", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"))
 
 
 def palhoca(e, oficio):

@@ -146,11 +146,11 @@ MERCADORIAS = dict(
     armarinho=dict(c1="white_wool", c3="white_wool", t1="white_carpet", t3="light_blue_carpet", f1=("white_wool", "white_wool"), f3=("white_wool", "yellow_wool"), l="white_wool", r="bamboo_mosaic"),
     olaria=dict(f2=("packed_mud", "decorated_pot"), f3=("terracotta", "decorated_pot"), r="packed_mud"),
     barbearia=dict(c1="smooth_sandstone_slab[type=top]", c3="smooth_sandstone_slab[type=top]", poste=(), f1=("smooth_quartz", "=black_wool,brown_wool,black_wool"), f3=("smooth_quartz", "=brown_wool,black_wool,brown_wool"),
-        l="jungle_stairs[facing=west]", r="jungle_stairs[facing=east]"),
+        l="jungle_stairs[facing=south]", r="jungle_stairs[facing=south]"),
     cordel=dict(c1="smooth_sandstone", c3="smooth_sandstone", t1="=paper,feather,paper", t3="candle[candles=2,lit=false]", f1=("bookshelf", "=paper,paper,paper"), l="decorated_pot", pendura=()),
     garimpo=dict(c3="smooth_sandstone", t3="light_blue_candle[candles=3,lit=false]", f1=("light_blue_glazed_terracotta", "=light_blue_dye,yellow_dye,red_dye"), f3=("yellow_glazed_terracotta", "potted_blue_orchid"), l="light_blue_terracotta",
         r="decorated_pot"),
-    botequim=dict(c1="smooth_sandstone", c3="smooth_sandstone", t1="=bowl,bowl,bowl", t3="potted_cornflower", f1=("decorated_pot",), f3=("decorated_pot",), l="jungle_stairs[facing=west]", r="jungle_stairs[facing=east]"))
+    botequim=dict(c1="smooth_sandstone", c3="smooth_sandstone", t1="=bowl,bowl,bowl", t3="potted_cornflower", f1=("decorated_pot",), f3=("decorated_pot",), l="jungle_stairs[facing=south]", r="jungle_stairs[facing=south]"))
 
 
 _LISA = mistura("smooth_sandstone*4|sandstone|cut_sandstone")

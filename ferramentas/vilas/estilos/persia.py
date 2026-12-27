@@ -234,10 +234,10 @@ MERCADORIAS = dict(
     raizes=dict(t1="potted_allium", t3="potted_red_tulip", f1=("barrel[facing=up]", "=glass_bottle,honey_bottle,glass_bottle"), f3=("barrel[facing=up]", "potted_pink_tulip"), l="decorated_pot", r="composter[level=6]", pendura=()),
     armarinho=dict(c1="red_wool", c3="blue_wool", t1="red_carpet", t3="blue_carpet", f1=("red_wool", "blue_wool"), f3=("orange_wool", "red_wool"), l="blue_wool", r="red_wool"),
     olaria=dict(c1="warped_planks", t1="light_blue_candle[candles=3,lit=false]", f1=("cyan_glazed_terracotta", "=flower_pot,bowl,flower_pot"), f2=("terracotta", "decorated_pot"), f3=("light_blue_glazed_terracotta", "decorated_pot"), l="decorated_pot", r="cyan_terracotta"),
-    barbearia=dict(poste=(), f1=("smooth_sandstone", "=shears,,glass_bottle"), f3=("smooth_sandstone", "potted_pink_tulip"), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+    barbearia=dict(poste=(), f1=("smooth_sandstone", "=shears,,glass_bottle"), f3=("smooth_sandstone", "potted_pink_tulip"), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(t1="=paper,feather,paper", t3="candle[candles=2,lit=false]", f1=("bookshelf", "=book,paper,book"), f3=("bookshelf", "=paper,book,paper"), l="red_wool", pendura=()),
     garimpo=dict(c3="smooth_sandstone", t3="light_blue_candle[candles=2,lit=false]", f1=("cobblestone", "=bucket,lantern,bucket"), f2=("water_cauldron[level=3]",), f3=("cobblestone", "=bucket,,bucket"), l="barrel[facing=up]", r="cobblestone"),
-    botequim=dict(c1="smooth_sandstone", c3="smooth_sandstone", t1="=bowl,sugar,bowl", t3="potted_red_tulip", f1=("waxed_copper_block", "flower_pot"), f3=("decorated_pot",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
+    botequim=dict(c1="smooth_sandstone", c3="smooth_sandstone", t1="=bowl,sugar,bowl", t3="potted_red_tulip", f1=("waxed_copper_block", "flower_pot"), f3=("decorated_pot",), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"))
 
 
 def banca_de_arco(e, oficio):
@@ -351,8 +351,8 @@ def casa_de_patio(c):
     p, y, k = Peca(17, 20, 20), C + 1, E.cores.index(c)
     cela(p, c, 0, 2, 16, 19, barra=c.faixa)
     laje(p, 0, 2, 16, 19, y + 4)
-    # o pátio: um degrau abaixo da casa, a céu aberto
-    p.encher((5, C, 8), (11, y + 6, 13), "air").encher((5, C - 1, 8), (11, C - 1, 13), E.ladrilho)
+    # o pátio, a céu aberto. Fica na altura da casa: a planta de quem constrói começa no chão, e o que estivesse abaixo dele não ia junto
+    p.encher((5, y, 8), (11, y + 6, 13), "air").encher((5, C, 8), (11, C, 13), E.ladrilho).encher((6, C, 9), (10, C, 12), AZUL)
     for x in range(4, 13):
         for z in (7, 14):
             p.encher((x, y, z), (x, y + 4, z), KAH).por(x, y + 5, z, friso(c.faixa)).por(x, y + 6, z, "mud_brick_slab[type=bottom]")
@@ -361,15 +361,11 @@ def casa_de_patio(c):
             p.encher((x, y, z), (x, y + 4, z), KAH).por(x, y + 5, z, friso(c.faixa)).por(x, y + 6, z, "mud_brick_slab[type=bottom]")
     for x in range(7, 10):
         for z in (10, 11):
-            p.por(x, C - 1, z, "water").por(x, C - 2, z, AZUL)
-    for x in (6, 10):
-        p.encher((x, C, 10), (x, C, 11), AZUL + "_slab[type=bottom]")
-    p.por(7, C, 10, "lily_pad")
-    for x in range(7, 10):                                                      # o degrau dos dois lados do pátio
-        p.por(x, C, 8, "mud_brick_stairs[facing=north]").por(x, C, 13, "mud_brick_stairs[facing=south]")
+            p.por(x, C, z, "water").por(x, C - 1, z, AZUL)
+    p.por(7, y, 10, "lily_pad")
     for x, z in ((5, 13), (11, 8)):
         p.por(x, C, z, "moss_block"), romazeira(p, x, y, z, x + k)
-    p.por(5, C, 8, "decorated_pot").por(11, C, 13, "decorated_pot").por(5, C, 9, c.flores[0]).por(11, C, 12, c.flores[1])
+    p.por(5, y, 8, "decorated_pot").por(11, y, 13, "decorated_pot").por(5, y, 9, c.flores[0]).por(11, y, 12, c.flores[1])
     # os vãos para o pátio: a passagem da rua, a sala aberta no fundo e as janelas de cor dos lados
     arco(p, 7, 9, y, 7, 4, KAH, "mud_brick", "ogiva"), arco(p, 6, 10, y, 14, 5, KAH, "mud_brick", "ogiva")
     for x in (4, 12):
@@ -892,7 +888,7 @@ def campo_de_acafrao(c):
     p, y = Peca(15, 13, 15), C + 1
     for x in range(15):
         for z in range(15):
-            p.por(x, C, z, "packed_mud" if 6 <= x <= 8 or z < 3 or z > 13 or x in (0, 14) or x % 2 == 0 else "coarse_dirt")
+            p.por(x, C, z, "packed_mud" if 6 <= x <= 8 or z < 3 or z > 13 or x in (0, 14) or x % 2 == 0 else "rooted_dirt")
             if (z < 3 and not 6 <= x <= 8) and acaso(x, 0, z, 4) < .6:
                 p.por(x, C, z, "sand")
     for x in (1, 3, 5, 9, 11, 13):

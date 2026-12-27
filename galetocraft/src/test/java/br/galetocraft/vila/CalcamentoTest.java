@@ -32,10 +32,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.junit.jupiter.api.BeforeAll;
@@ -164,13 +168,15 @@ class CalcamentoTest {
 		}));
 	}
 
-	/** O fio de lanternas: a corrente se prende nos dois lados, e a lanterna, na corrente. */
+	/** O fio de lanternas: a corrente se prende nos dois lados, e a lanterna, no que estiver em cima dela. No arco, a volta se prende na pedra do lado ou de cima. */
 	private static boolean pendurado(Mundo m, BlockPos onde, BlockState b) {
+		if (b.getBlock() instanceof StairBlock && b.getValue(StairBlock.HALF) == Half.TOP || b.getBlock() instanceof SlabBlock && b.getValue(SlabBlock.TYPE) == SlabType.TOP)
+			return !m.agora(onde.above()).isAir() || Direction.Plane.HORIZONTAL.stream().anyMatch(d -> !m.agora(onde.relative(d)).isAir());
 		if (b.getBlock() instanceof ChainBlock) {
 			final Direction.Axis eixo = b.getValue(ChainBlock.AXIS);
 			return !m.agora(onde.relative(eixo, 1)).isAir() && !m.agora(onde.relative(eixo, -1)).isAir();
 		}
-		return m.agora(onde.above()).getBlock() instanceof ChainBlock;
+		return b.getBlock() instanceof LanternBlock && b.getValue(LanternBlock.HANGING) && !m.agora(onde.above()).isAir();
 	}
 
 	/** Poste, flor, corrimão e muro têm sempre alguma coisa embaixo, e nenhum fica dentro da água. */
