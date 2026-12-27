@@ -50,9 +50,9 @@ Hoje: nenhum, ataca ao acaso. As outras 23 espécies já têm o delas. Exemplos:
 
 | Nível | Golpe hoje | Elemento | Tipo | Poder | Fôlego | O que faz hoje | O seu |
 |---|---|---|---|---|---|---|---|
-| 17 | Giro do Bastão Dourado | Terra | físico | 90 | 40 | 25% de chance de Tontura. |Poder 80, fôlego 40. O bastão cresce 2 tamanhos de uma vez. |
-| 37 | Salto da Nuvem Dourada | Ar | físico | 70 | 40 | Age primeiro. +25% de esquiva por 2 rodadas. |Fica como está. |
-| 50 | Queda da Montanha | Terra | físico | 120 | 70 | O bônus de dano do bastão vale o dobro neste golpe. |Poder 120, fôlego 70. Com o bastão no tamanho máximo, ninguém esquiva. |
+| 17 | Giro do Bastão Dourado | Terra | físico | 90 | 40 | 25% de chance de Tontura. | Poder 80, fôlego 40. O bastão cresce 2 tamanhos de uma vez. |
+| 37 | Salto da Nuvem Dourada | Ar | físico | 70 | 40 | Age primeiro. +25% de esquiva por 2 rodadas. | Fica como está. |
+| 50 | Queda da Montanha | Terra | físico | 120 | 70 | O bônus de dano do bastão vale o dobro neste golpe. | Poder 120, fôlego 70. Com o bastão no tamanho máximo, ninguém esquiva. |
 
 Régua do jogo: porcentagens só 10, 25, 50 ou 100; poder e fôlego de 10 em 10. Um golpe sem efeito tem poder = fôlego + 50; com efeito, um pouco menos.
 
