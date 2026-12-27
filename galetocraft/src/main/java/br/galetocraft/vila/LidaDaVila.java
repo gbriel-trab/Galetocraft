@@ -170,7 +170,9 @@ public final class LidaDaVila {
 			if (g == null)
 				continue;
 			final Servico s = servicos.get(g.id());
-			if (s != null && agora < s.ate && (s.ponto == null || s.ponto.serve(mundo, hora)))
+			// quem dorme de noite larga até o serviço que se faz no escuro: outro pode precisar do lugar
+			final boolean acordado = PontoDaVila.deDia(hora) || Talentos.varaANoite(g.especie());
+			if (s != null && agora < s.ate && (s.ponto == null || acordado && s.ponto.serve(mundo, hora)))
 				continue;
 			if (s != null && s.ponto != null) {
 				s.ponto.acabou(mundo);
@@ -178,7 +180,7 @@ public final class LidaDaVila {
 			}
 			servicos.remove(g.id());
 			// um de cada vez: quem ganha um serviço sai a procurar caminho
-			if (deu || !PontoDaVila.deDia(hora) && !Talentos.varaANoite(g.especie()))
+			if (deu || !acordado)
 				continue;
 			deu = true;
 			servicos.put(g.id(), escolher(mundo, c, g, corpos.size(), hora, agora));

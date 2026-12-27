@@ -21,8 +21,13 @@ public final class Ouvido {
 
 		/** Quem cantou, se foi um canto de propósito, no tom certinho da espécie; nulo no canto à toa, que varia um pouco. */
 		public @Nullable String cantor() {
+			return quem(Vozes.Som.CANTO);
+		}
+
+		/** De quem é este som, no tom certinho da espécie; nulo se não é deste tipo. */
+		public @Nullable String quem(Vozes.Som tipo) {
 			return ModEntidades.GALOS.stream().map(t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath())
-					.filter(e -> nome.equals(Vozes.nome(e, Vozes.Som.CANTO)) && tom == Vozes.tom(e, Vozes.Som.CANTO)).findFirst().orElse(null);
+					.filter(e -> nome.equals(Vozes.nome(e, tipo)) && tom == Vozes.tom(e, tipo)).findFirst().orElse(null);
 		}
 	}
 
