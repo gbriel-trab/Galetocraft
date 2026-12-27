@@ -93,6 +93,7 @@
 	"album.moldura.barro": ["Barro pintado", "Painted clay"],
 	"album.moldura.mosaico": ["Mosaico", "Mosaic"],
 	"album.moldura.latao": ["Latão", "Brass"],
+	"album.moldura.laca": ["Laca e ouro", "Lacquer and gold"],
 	"album.moldura.como.retratos": ["Encha a página %s de retratos: %s de %s", "Fill portrait page %s: %s of %s"],
 	"album.moldura.como.cenas": ["Encha a página %s de cenas: %s de %s", "Fill scene page %s: %s of %s"],
 	"album.colar.retrato": ["Usar como retrato", "Use as portrait"],

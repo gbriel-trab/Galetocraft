@@ -69,11 +69,11 @@ final class Especiais {
 	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Campo campo, List<String> notas) {
 		double f = 1;
 		if (atk.bastao > 0 && !magico(g))
-			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.bastao"), atk.bastao * ("gc024o005".equals(g.id()) ? 20 : 10), notas); // Queda da Montanha: em dobro
+			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.bastao"), atk.bastao * ("gc024o005".equals(g.id()) ? 20 : 10), notas); // Queda da Montanha: em dobro
 		if (e(atk, "frankoco") && atk.hp < atk.hpMax * 0.5)
-			f *= Passivas.bonus(atk.especie.passiva(lingua), 25, notas);
+			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "quetzalcoco") && magico(g) && campo.ativo("ventania"))
-			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.ventos"), 10, notas);
+			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.ventos"), 10, notas);
 		return f;
 	}
 
@@ -89,10 +89,10 @@ final class Especiais {
 		// o Grande Finale entra no lugar do Crescendo, sem somar
 		if (atk.grandeFinale == 1) {
 			atk.grandeFinale = 2;
-			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.finale"), 50, notas);
+			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.finale"), 50, notas);
 			atk.crescendo = false;
 		} else if (atk.crescendo) {
-			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.crescendo"), 25, notas);
+			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.crescendo"), 25, notas);
 			atk.crescendo = false;
 		}
 		return f;
@@ -109,14 +109,17 @@ final class Especiais {
 		}
 		if (e(atk, "wukoco") && fisico && atk.bastao < BASTAO_MAX && atk.vivo()) {
 			atk.bastao++;
+			atk.passivaAgiu = true;
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.bastao", ctx.nome(atk), atk.bastao * 10), atk, MotorSuporte.Visual.BUFF));
 		}
 		switch (g.id()) {
 			case "gc019o004" -> marcar(def, BRASA, ctx);
 			// o Selo é da passiva do Cabacocó: quem só aprendeu o Sussurro do Assoalho não o deixa
 			case "gc021o003" -> {
-				if (e(atk, "cabacoco"))
+				if (e(atk, "cabacoco")) {
+					atk.passivaAgiu = def.vivo();
 					marcar(def, SELO, ctx);
+				}
 			}
 			case "ORIG_ARPEJO" -> marcar(def, ECO, ctx);
 			// Curto Galvânico: com o Frankocó ferido, encarece mais
@@ -167,6 +170,7 @@ final class Especiais {
 	static void aoSobreviver(Combatente c, MotorSuporte.Contexto ctx) {
 		if (e(c, "frankoco") && !c.remendoUsado && c.vivo() && c.hp <= c.hpMax * 0.25) {
 			c.remendoUsado = true;
+			c.passivaAgiu = true;
 			blindar(c, 0.1, 0, ctx.t("motor.passiva.remendo"), ctx);
 		}
 	}
@@ -182,6 +186,7 @@ final class Especiais {
 		if (nota == 0)
 			return;
 		atk.partitura += nota;
+		atk.passivaAgiu = true;
 		atk.ganharEnergia(5);
 		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.nota", nomeNota(ctx.lingua(), nota), partitura(ctx.lingua(), atk)), atk,
 				MotorSuporte.Visual.ENERGIA));
@@ -238,6 +243,7 @@ final class Especiais {
 		if (!e(c, "quetzalcoco") || c.ventaniaInvocada)
 			return;
 		c.ventaniaInvocada = true;
+		c.passivaAgiu = true;
 		if (ctx.campo().barrado("ventania")) {
 			ctx.nota(new MotorSuporte.Nota(ctx.t("mote.chuva.nao_passa"), c, MotorSuporte.Visual.FALHA));
 			return;
@@ -254,6 +260,7 @@ final class Especiais {
 		if (!e(c, "renacoco") || !c.vivo() || c.hp >= c.hpMax || c.chamas == 0)
 			return 0;
 		c.chamas--;
+		c.passivaAgiu = true;
 		return c.curar((int) Math.ceil(c.vigorDeUm() * REGENERACAO - 1e-9));
 	}
 

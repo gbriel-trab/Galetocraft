@@ -64,7 +64,8 @@ public final class Celeiro {
 		if (ela == null || !noLargo(mundo, praca, g))
 			return null;
 		for (ServerPlayer p : mundo.players())
-			if (!p.isSpectator() && p.closerThan(ela, alcance) && quais.test(p) && ela.hasLineOfSight(p) && Povo.podeOuvir(p.getUUID(), mundo.getGameTime(), 2 * Rotina.FALA)) {
+			if (!p.isSpectator() && p.closerThan(ela, alcance) && quais.test(p) && ela.hasLineOfSight(p)) {
+				Povo.passarNaFrente(p.getUUID(), mundo.getGameTime(), 2 * Rotina.FALA);
 				falar(ela, p, fala);
 				return p;
 			}

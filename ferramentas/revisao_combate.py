@@ -133,6 +133,9 @@ CONDICAO = {
     "folego_baixo": ({"usuario_energia_menor": 50}, "se o golpe deixar o usuário com menos de 50 de fôlego"),
     "torcida": ({"torcida_minima": 50}, "com 50 ou mais de Torcida"),
     "algum_clima": ({"algum_clima": True}, "se houver um clima ativo"),
+    "repetiu": ({"alvo_repetiu": True}, "em quem repetiu o último golpe"),
+    "alvorada": ({"usuario_hora": "alvorada"}, "na Alvorada"),
+    "eclipse": ({"usuario_hora": "eclipse"}, "no Eclipse"),
 }
 for _k, (_t, _id, _o, _no) in CLIMA.items():
     CONDICAO[_k] = ({_t: _id}, _no)
@@ -168,6 +171,28 @@ def vigor_perdido(p):
 
 def usa_defesa():
     return E("Usa a Defesa Física no lugar do Ataque.", 0, {"usa_defesa": 1.0})
+
+
+def usa_defesa_magica():
+    return E("Usa a Defesa Mágica no lugar do Ataque.", 0, {"usa_defesa_magica": 1.0})
+
+
+def por_aliado(pct, teto, quais):
+    """+pct% por aliado do bando de pé na reserva ("de_pe") ou já caído ("caidos")."""
+    quem = {"de_pe": "aliado de pé na reserva", "caidos": "aliado caído"}[quais]
+    return E(f"+{pct}% de dano por {quem} (até +{teto}%).", 10, {"por_aliado": {"quais": quais, "pct": pct, "teto": teto}})
+
+
+def gasta_emendas(pct, teto):
+    return E(f"Gasta as Emendas de Ouro: +{pct}% de dano por emenda (até +{teto}%).", 10, {"gasta_emendas": {"pct": pct, "teto": teto}})
+
+
+def fios(n):
+    return E(f"Prende {n} Fios Invisíveis de uma vez.", 10, {"fios": n})
+
+
+def solta():
+    return E("Tira os redutores do usuário e o solta, se estiver Preso.", 10, efeitos=[{"tipo": "limpa_redutores", "silencioso": True}])
 
 
 def defesa_fraca():
@@ -459,6 +484,14 @@ def silencia(n):
 
 def provoca(n):
     return E(f"O adversário só pode atacar ou se concentrar {rod(n)}.", 0, efeitos=_mod("alvo", so_ataca=True, rodadas=n))
+
+
+def so_repete(n):
+    return E(f"{cap(rod(n))}, o adversário só pode repetir o último golpe ou se concentrar.", 0, efeitos=_mod("alvo", so_repete=True, rodadas=n))
+
+
+def para_a_hora(n):
+    return E(f"{cap(rod(n))}, a hora não vira: a Alvorada ou o Eclipse em curso continua.", 0, efeitos=[{"tipo": "para_a_hora", "rodadas": n}])
 
 
 def ao_esquivar(n):

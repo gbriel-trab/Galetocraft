@@ -1,13 +1,13 @@
-"""As figuras do mapa: os 24 galetos em medalhão, os lugares, as marcas da pessoa e a moldura de peneira do mapinha.
+"""As figuras do mapa: os galetos em medalhão, os lugares, as marcas da pessoa e a moldura de peneira do mapinha.
 
 Os galetos saem da arte aprovada (o ícone oficial ou, na falta dele, o retrato) e a arte não muda: aqui ela só é encolhida.
 Reduzir um retrato de 128 para 24 pixels na hora do jogo deixa o desenho serrilhado; por isso cada tamanho é feito aqui,
-pela média da área, com contorno escuro e um pouco mais de cor. O medalhão creme faz os 24 aparecerem em qualquer chão.
+pela média da área, com contorno escuro e um pouco mais de cor. O medalhão creme faz todos aparecerem em qualquer chão.
 
 Saída, em galetocraft/src/main/resources/assets/galetocraft/textures/gui/:
   mapa/galetos_<D>.png     uma folha por diâmetro do medalhão, em pixels da tela: 8 colunas, na ordem do número da espécie.
-                           Linhas 0 a 2: a figura; 3 a 5: a silhueta com "?" de quem nunca foi encontrado; 6: anéis e setas;
-                           7 e 8: os sinais ao lado do medalhão (mais acima, mais abaixo e quantos são).
+                           Linhas 0 a 4: a figura (cabem 40 espécies); 5 a 9: a silhueta com "?" de quem nunca foi encontrado;
+                           10: anéis e setas; 11 e 12: os sinais ao lado do medalhão (mais acima, mais abaixo e quantos são).
   sprites/mapa/*.png       em pontos da interface: peneira_<lado>, norte, lugar_<tipo>, nota_<0 a 7>, botao_<nome>, rosa, quadro
 Uso: python3 ferramentas/gerar_icones_mapa.py [--prova arquivo.png]
 """
@@ -28,6 +28,9 @@ FOLHAS, SPRITES = GUI / "mapa", GUI / "sprites/mapa"
 # 14 pontos no mapinha e 18 no mapa grande, nas interfaces de tamanho 1 a 4 (e um maior para telas de muitos pixels)
 DIAMETROS = (14, 18, 28, 36, 42, 54, 56, 72, 84)
 COLUNAS = 8
+# as mesmas de client/mapa/Figuras.java: quantas linhas de galetos cabem na folha, e onde ficam as outras
+DE_GALETOS = 5
+MARCAS, SINAIS, LINHAS = 2 * DE_GALETOS, 2 * DE_GALETOS + 1, 2 * DE_GALETOS + 3
 FOLGA, FOLGA_VULTO = 1.07, .98          # a figura passa um tiquinho da beira do medalhão; o vulto fica dentro
 ARO = 6               # a grossura da moldura do mapinha, em pontos
 ESCURO, FIO = (36, 20, 10), (58, 34, 16)
@@ -251,7 +254,8 @@ def aneis(n, d):
 
 def folha(d, ids):
     n = 2 * math.ceil(d * 10 / 14) + 2
-    im = np.zeros((9 * n, COLUNAS * n, 4))
+    assert len(ids) <= COLUNAS * DE_GALETOS, "não cabem mais galetos na folha: aumente DE_GALETOS aqui e VULTOS em Figuras.java"
+    im = np.zeros((LINHAS * n, COLUNAS * n, 4))
     base, pergunta = medalhao(n, d), interroga(n, d)
     for i, id_ in enumerate(ids):
         fig, _ = figura(id_, n, d, FOLGA)
@@ -262,15 +266,15 @@ def folha(d, ids):
         vulto = por(base.copy(), vulto[..., :3], vulto[..., 3] / 255)
         por(vulto, ESCURO, engordar(pergunta, max(1, d // 28)).astype(float))
         por(vulto, (255, 214, 92), pergunta.astype(float))
-        y += 3 * n
+        y += DE_GALETOS * n
         im[y:y + n, x:x + n] = vulto
     for i, m in enumerate(aneis(n, d)):
-        linha, coluna = (6, i) if i < COLUNAS else (8, COLUNAS - 1)
+        linha, coluna = (MARCAS, i) if i < COLUNAS else (LINHAS - 1, COLUNAS - 1)
         im[linha * n:(linha + 1) * n, coluna * n:(coluna + 1) * n] = m
     vezes = d // 14 if d % 14 == 0 else d // 18
     for i, s in enumerate(sinais()):
         s = s.resize((s.width * vezes, s.height * vezes), 0)
-        x, y = i % COLUNAS * n + (n - s.width) // 2, (7 + i // COLUNAS) * n + (n - s.height) // 2
+        x, y = i % COLUNAS * n + (n - s.width) // 2, (SINAIS + i // COLUNAS) * n + (n - s.height) // 2
         im[y:y + s.height, x:x + s.width] = np.asarray(s)
     return Image.fromarray(np.clip(np.round(im), 0, 255).astype(np.uint8), "RGBA")
 
@@ -776,10 +780,10 @@ def prova(caminho, folhas, soltos):
     for d in (28, 42, 56):
         f = folhas[d]
         n, z = f.width // COLUNAS, 2 if d < 56 else 1
-        for k in range(9):
+        for k in range(LINHAS):
             for i in range(COLUNAS):
-                x = (i + (k % 3 if k < 6 else 0) * COLUNAS) * n * z // (1 if d < 56 else 1)
-                yy = y + (0 if k < 3 else n * z if k < 6 else (k - 4) * n * z)
+                x = (i + (k % DE_GALETOS if k < MARCAS else 0) * COLUNAS) * n * z
+                yy = y + (k // DE_GALETOS if k < MARCAS else k - MARCAS + 2) * n * z
                 if x + n * z > im.width:
                     continue
                 quadro = Image.new("RGBA", (n * z, n * z), (*chaos[i % 6], 255))

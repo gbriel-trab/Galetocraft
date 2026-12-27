@@ -84,7 +84,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * textura e as animações "animation.&lt;id&gt;.&lt;clipe&gt;".
  * <p>
  * Comportamento: manso; passeia, olha os jogadores, dorme à noite e, se um jogador bate nele, foge sem se machucar
- * ({@link FugirGoal}). As espécies com o clipe "voo" também dão voos curtos.
+ * ({@link FugirGoal}). As espécies que voam ({@link Animacoes.Ficha#voa}) também dão voos curtos.
  * <p>
  * Cada galo é um {@link Individuo} (nível, sexo, Sangue) da espécie do banco vigente ({@link DadosGaletocraft}).
  * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
@@ -662,7 +662,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));
-		if (clipes().tem("voo"))
+		if (clipes().voa())
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
@@ -741,16 +741,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public static final String ACAO_DOR = "dor", ACAO_ATAQUE = "ataque", ACAO_INVESTIDA = "ataque_investida";
 	/** Entrada em cena e clipes próprios de algumas espécies (ver {@link Animacoes}). */
 	public static final String APRESENTACAO = "apresentacao", CANTO = "canto", CURA = "cura", TEMPESTADE = "tempestade",
-			BASTAO = "bastao", PROTECAO = "protecao";
+			BASTAO = "bastao", PROTECAO = "protecao", VITORIA = "vitoria", ESQUIVA = "esquiva";
 	/** Complementos aditivos, que toda espécie tem. */
 	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar", DOR_SOMADA = "dor_somado",
 			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
-			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
+			PROTECAO, VITORIA, ESQUIVA, "costura_tectonica", "veredito_da_porta_fechada", "trovoada", "poleiro", "ferrao", "marionete",
+			"esgrima", "voo", "espora", "espeto", "guarda", "mare"};
 	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
+
+	/** Só para as provas: os nomes que o controlador de ação sabe tocar. */
+	public static String[] testeClipesDeAcao() {
+		return CLIPES_ACAO.clone();
+	}
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
 	public boolean tocar(String clipe) {
@@ -855,9 +861,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return this.walkAnimation.speed() < 0.12f && !isVoando();
 	}
 
-	/** Investida com golpe da espécie (Rinha). */
-	public void investirComGolpe() {
-		tocar(ACAO_INVESTIDA);
+	/** Venceu: a comemoração da espécie, se ela tiver uma; senão, a exibição que todas têm. */
+	public void comemorarVitoria() {
+		if (!tocar(VITORIA))
+			tocar(EXIBIR);
 	}
 
 	/** Rinha: cai desmaiado (fica no chão até sair de cena) ou se levanta. */
@@ -1386,7 +1393,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));
@@ -1401,7 +1408,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		// chapéu e o raio reaparecia apagado). Os clipes já começam e terminam na pose certa.
 		final AnimationController<GaloEntity> acao = new AnimationController<>(CONTROLADOR_ACAO, 0, teste -> PlayState.STOP);
 		for (String clipe : CLIPES_ACAO)
-			if (ficha.tem(clipe))
+			if (ficha.tem(clipe) && !(clipe.equals("voo") && ficha.voa())) // o voo em laço é do controlador de movimento
 				acao.triggerableAnim(clipe, umaVez(clipe));
 		controladores.add(acao);
 

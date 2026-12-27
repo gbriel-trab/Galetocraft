@@ -44,6 +44,6 @@ public final class NomeRetratosCena implements CenaNoJogo {
 			palco.foto(e.id());
 			palco.fazerNoCliente(mc -> mc.setScreen(null));
 		}
-		palco.conferirIgual(24, k, "as 24 espécies");
+		palco.conferirIgual(DadosGaletocraft.get().totalEspecies(), k, "todas as espécies");
 	}
 }

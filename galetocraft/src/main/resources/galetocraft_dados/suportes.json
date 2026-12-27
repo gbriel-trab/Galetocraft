@@ -1763,6 +1763,87 @@
     }
    ]
   },
+  "gc025o004": {
+   "nome": "Canto Imperial",
+   "texto": "O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos ataques do adversário causam 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_ataca": true,
+     "rodadas": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -50,
+     "ataques": 2,
+     "parte": 2
+    }
+   ]
+  },
+  "gc026o004": {
+   "nome": "Teatro de Fios",
+   "texto": "Por 2 rodadas, o adversário só pode repetir o último golpe ou se concentrar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_repete": true,
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc027o004": {
+   "nome": "Sol Parado",
+   "texto": "Por 3 rodadas, a hora não vira: a Alvorada ou o Eclipse em curso continua.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "para_a_hora",
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc028o004": {
+   "nome": "Somos Todos Esporacus!",
+   "texto": "+25 na sua Torcida. Os 2 próximos aliados a entrar causam +50% de dano no primeiro ataque.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    },
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 2,
+     "mod": {
+      "dano": 50,
+      "ataques": 1
+     }
+    }
+   ]
+  },
+  "gc029o004": {
+   "nome": "Guarda de Porcelana",
+   "texto": "Age primeiro. O próximo golpe recebido causa 50% menos dano. Ele vale por 2 Emendas de Ouro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 1
+    },
+    {
+     "tipo": "emenda_dupla"
+    }
+   ],
+   "prioridade": true
+  },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
    "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",

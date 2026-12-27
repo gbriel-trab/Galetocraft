@@ -22,7 +22,7 @@ import br.galetocraft.spawn.HabitatGaletos.Habitat;
 /** As contas das visitas: hora, vagas e sorteio (quem chega em cada bioma e com que raridade). */
 class VisitasTest {
 	/** As espécies de encontro raro, que não chegam de visita. */
-	private static final Set<String> ENCONTROS = Set.of("renacoco", "frankoco", "sirenoco", "quetzalcoco", "wukoco");
+	private static final Set<String> ENCONTROS = Set.of("renacoco", "frankoco", "sirenoco", "quetzalcoco", "wukoco", "alvorante");
 
 	private static String raridade(String id) {
 		return DadosGaletocraft.get().especie(id).raridade();

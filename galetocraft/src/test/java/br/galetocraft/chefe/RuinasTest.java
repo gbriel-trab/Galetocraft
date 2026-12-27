@@ -53,7 +53,7 @@ class RuinasTest {
 
 	@Test
 	void osMoradoresSaoCaipirasERacudosEMudamACadaCincoDias() {
-		assertEquals(12, RuinasRegras.gente().size());
+		assertEquals(15, RuinasRegras.gente().size());
 		final List<String> hoje = N.moradores(42, 7, 10);
 		assertEquals(8, hoje.size(), "dois para cada uma das quatro primeiras lutas");
 		assertEquals(8, new HashSet<>(hoje).size(), "ninguém se repete");
@@ -63,7 +63,7 @@ class RuinasTest {
 		assertNotEquals(hoje, N.moradores(42, 7, 15), "no sexto dia são outros");
 		assertNotEquals(hoje, N.moradores(42, 8, 10), "em outra ruína também");
 		assertNotEquals(hoje, N.moradores(43, 7, 10), "e em outro mundo");
-		assertEquals(12, IntStream.range(0, 60).mapToObj(d -> N.moradores(1, 2, d)).flatMap(List::stream).distinct().count(), "com o tempo todos passam por ali");
+		assertEquals(15, IntStream.range(0, 60).mapToObj(d -> N.moradores(1, 2, d)).flatMap(List::stream).distinct().count(), "com o tempo todos passam por ali");
 	}
 
 	@Test

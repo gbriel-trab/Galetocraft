@@ -19,12 +19,13 @@ import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import org.junit.jupiter.api.Test;
 
 /** O que o mapa desenha existe: a figurinha de cada galeto em todos os tamanhos e o desenho de cada tipo de lugar. */
 class DesenhosDoMapaTest {
 	private static final Path TEXTURAS = Path.of("src/main/resources/assets/galetocraft/textures/gui");
-	private static final int COLUNAS = 8, LINHAS = 9, SINAIS = 11;
+	private static final int COLUNAS = 8, DE_GALETOS = 5, LINHAS = 2 * DE_GALETOS + 3, SINAIS = 11;
 
 	@Test
 	void cadaGaletoTemFigurinhaEVultoSoDele() throws IOException {
@@ -39,9 +40,11 @@ class DesenhosDoMapaTest {
 			final int lado = folha.getWidth() / COLUNAS, medalhao = Integer.parseInt(p.getFileName().toString().replaceAll("\\D", ""));
 			assertEquals(LINHAS * lado, folha.getHeight(), p.toString());
 			final Set<Integer> desenhos = new HashSet<>();
-			// as figurinhas enchem as três primeiras linhas, e os vultos as três seguintes
+			// as figurinhas ficam nas cinco primeiras linhas, e os vultos nas cinco seguintes
+			assertTrue(especies <= COLUNAS * DE_GALETOS, "não cabem na folha: a figura de um seria o vulto de outro");
 			for (int i = 0; i < 2 * especies; i++) {
-				final int[] c = folha.getRGB(i % COLUNAS * lado, i / COLUNAS * lado, lado, lado, null, 0, lado);
+				final int linha = i % especies / COLUNAS + i / especies * DE_GALETOS;
+				final int[] c = folha.getRGB(i % especies % COLUNAS * lado, linha * lado, lado, lado, null, 0, lado);
 				assertTrue(Arrays.stream(c).filter(cor -> cor >>> 24 > 200).count() > medalhao * medalhao / 2, p + ": desenho " + i + " vazio");
 				assertTrue(desenhos.add(Arrays.hashCode(c)), p + ": desenho " + i + " repetido");
 			}
@@ -51,6 +54,13 @@ class DesenhosDoMapaTest {
 				assertTrue(Arrays.stream(c).anyMatch(cor -> cor >>> 24 > 200) && desenhos.add(Arrays.hashCode(c)), p + ": sinal " + i + " vazio ou repetido");
 			}
 		}
+	}
+
+	/** A Revoada é de Caipiras, e o mapa a mostra com a figura de quem veio. */
+	@Test
+	void cadaCaipiraTemAFigurinhaDaRevoada() {
+		for (Especie e : DadosGaletocraft.get().especies())
+			assertEquals(e.raridade().equals("Comum"), Files.exists(TEXTURAS.resolve("sprites/mapa/lugar_revoada_" + e.id() + ".png")), e.id());
 	}
 
 	/** Quem criar um tipo de lugar novo tem de pôr o desenho dele e escolher o filtro. */

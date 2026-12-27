@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	private static final int FAIXA_L = 392, FAIXA_A = 78, VAGA = 28, BOTAO_L = 72, BOTAO_A = 18, REGUA = 112;
-	private static final int LIVRO_L = 392, LIVRO_A = 212, COLUNAS = 6, CELULA_L = 61, CELULA_A = 42;
+	private static final int LIVRO_L = 392, LIVRO_A = 212, COLUNAS = 6, POR_FOLHA = 4 * COLUNAS, CELULA_L = 61, CELULA_A = 42;
 	/** Uma espécie que a pessoa ainda não viu: só a sombra. */
 	private static final int SOMBRA = 0xFF1A0E08;
 	/** Em quantos ticks o olhar chega na balança. */
@@ -64,6 +64,8 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	private Balanca.@Nullable Pesou deu;
 	private int idade, desde;
 	private boolean lendo;
+	/** A folha aberta do livro: cada uma tem quatro fileiras de espécies. */
+	private int folha;
 	private double recuo, recuoAntes;
 	private final VistaLivre vista = new VistaLivre(Minecraft.getInstance().options);
 
@@ -349,9 +351,35 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 		final int x = (width - LIVRO_L) / 2, y = (height - LIVRO_A) / 2 + 6;
 		Terreiro.tabua(g, x, y, LIVRO_L, LIVRO_A, false);
 		Terreiro.faixaTitulo(g, font, x + LIVRO_L / 2, y - 8, Textos.s("balanca.livro.titulo"), Terreiro.PANO_VERMELHO);
-		for (int i = 0; i < abrir.livro().size(); i++)
-			quadrinho(g, abrir.livro().get(i).especie(), x + 13 + i % COLUNAS * CELULA_L, y + 13 + i / COLUNAS * (CELULA_A + 1), mx, my, dica);
+		for (int i = 0; i < Math.min(POR_FOLHA, abrir.livro().size() - folha * POR_FOLHA); i++)
+			quadrinho(g, abrir.livro().get(folha * POR_FOLHA + i).especie(), x + 13 + i % COLUNAS * CELULA_L, y + 13 + i / COLUNAS * (CELULA_A + 1), mx, my, dica);
+		if (folha > 0)
+			LivroAntigo.seta(g, toque, "antes", x + 14, y + LIVRO_A - 25, BOTAO_A, -1, mx, my, () -> virar(-1));
+		if (folha < folhas() - 1)
+			LivroAntigo.seta(g, toque, "depois", x + LIVRO_L - 14 - BOTAO_A, y + LIVRO_A - 25, BOTAO_A, 1, mx, my, () -> virar(1));
 		botao(g, "voltar", x + LIVRO_L / 2 - 40, y + LIVRO_A - 25, 80, BOTAO_A, Textos.s("balanca.livro.voltar"), true, mx, my, () -> lendo = false);
+	}
+
+	private int folhas() {
+		return Math.max(1, -Math.floorDiv(-abrir.livro().size(), POR_FOLHA));
+	}
+
+	private void virar(int para) {
+		folha = Math.clamp(folha + para, 0, folhas() - 1);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (!lendo)
+			return super.mouseScrolled(mx, my, dx, dy);
+		virar(-(int) Math.signum(dy));
+		return true;
+	}
+
+	/** Para a prova das telas: já nesta folha do livro. */
+	public TelaBalanca testeFolha(int qual) {
+		folha = qual;
+		return this;
 	}
 
 	/** Uma espécie e as duas marcas dela; em dourado, as que são de quem está lendo. */

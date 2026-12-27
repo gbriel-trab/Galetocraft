@@ -30,9 +30,25 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 	public static final int RETRATOS_POR_PAGINA = 12, CENAS_POR_PAGINA = 6, ROLO = 8;
 	public static final Album VAZIO = new Album(Map.of(), Map.of(), List.of(), Moldura.PAPEL);
 
-	/** A moldura do álbum: a primeira é de quem começa; cada página cheia dá uma das outras, na ordem. */
+	/**
+	 * A moldura do álbum: a primeira é de quem começa; cada página cheia dá uma das outras. As novas entram no fim da lista: cada uma sabe a
+	 * página dela, e quem já ganhou uma não a perde porque o Galetário cresceu.
+	 */
 	public enum Moldura implements net.minecraft.util.StringRepresentable {
-		PAPEL, PALHA, BARRO, MOSAICO, LATAO;
+		PAPEL(false, -1), PALHA(false, 0), BARRO(false, 1), MOSAICO(true, 0), LATAO(true, 1), LACA(false, 2);
+
+		private final boolean deCenas;
+		private final int qual;
+
+		Moldura(boolean deCenas, int qual) {
+			this.deCenas = deCenas;
+			this.qual = qual;
+		}
+
+		/** A página do álbum que dá esta moldura (-1: nenhuma, é de todo mundo). */
+		public int pagina() {
+			return deCenas ? deRetratos() + qual : qual;
+		}
 
 		static final Codec<Moldura> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Moldura::values);
 		static final StreamCodec<ByteBuf, Moldura> REDE = ByteBufCodecs
@@ -96,7 +112,7 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 		return ganhou(m) ? new Album(retratos, cenas, rolo, m) : this;
 	}
 
-	/** As páginas do álbum, na ordem: duas de retratos e duas de cenas. */
+	/** As páginas do álbum, na ordem: as de retratos e as duas de cenas. */
 	public static int paginas() {
 		return -Math.floorDiv(-DadosGaletocraft.get().totalEspecies(), RETRATOS_POR_PAGINA) - Math.floorDiv(-Cena.values().length, CENAS_POR_PAGINA);
 	}
@@ -120,12 +136,13 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 		return n;
 	}
 
+	/** A última página de retratos tem só as espécies que sobram. */
 	public static int cabem(int pagina) {
-		return pagina >= deRetratos() ? CENAS_POR_PAGINA : RETRATOS_POR_PAGINA;
+		return pagina >= deRetratos() ? CENAS_POR_PAGINA : Math.min(RETRATOS_POR_PAGINA, DadosGaletocraft.get().totalEspecies() - pagina * RETRATOS_POR_PAGINA);
 	}
 
-	/** A pessoa já tem esta moldura? A de papel é de todo mundo; cada uma das outras é de uma página, na ordem. */
+	/** A pessoa já tem esta moldura? A de papel é de todo mundo; cada uma das outras é de uma página ({@link Moldura#pagina}). */
 	public boolean ganhou(Moldura m) {
-		return m == Moldura.PAPEL || m.ordinal() <= paginas() && coladas(m.ordinal() - 1) == cabem(m.ordinal() - 1);
+		return m.pagina() < 0 || coladas(m.pagina()) == cabem(m.pagina());
 	}
 }

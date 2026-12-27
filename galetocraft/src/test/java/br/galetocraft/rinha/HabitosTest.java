@@ -31,7 +31,7 @@ class HabitosTest {
 
 	@Test
 	void todaEspecieTemHabitoMenosOWukoco() {
-		for (int n = 1; n <= 24; n++) {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
 			if (n == 24) { // a ficha dele é do dono do jogo
 				assertNull(e.habito());
@@ -50,7 +50,7 @@ class HabitosTest {
 
 	@Test
 	void indomadoLevaAtaquesDeVerdade() {
-		for (int n = 1; n <= 24; n++)
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			for (int nivel : new int[] { 5, 12, 25, 50 }) {
 				final List<Golpe> kit = Aprendizado.get().equipados(n, nivel);
 				final long ataques = kit.stream().filter(Rinha::ofensivo).count();
@@ -159,7 +159,7 @@ class HabitosTest {
 	@Test
 	void trioDoMestreTemUmCoringaENaoRepeteGaleto() {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final List<Especie> todas = java.util.stream.IntStream.rangeClosed(1, 24).mapToObj(d::especie).toList();
+		final List<Especie> todas = java.util.stream.IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).toList();
 		for (Aprendizado.Mestre m : Aprendizado.get().mestres())
 			for (int semente = 0; semente < 30; semente++) {
 				final List<Especie> time = m.parceiros().isEmpty() ? todas : m.parceiros().stream().map(d::especie).toList();

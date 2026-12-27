@@ -121,7 +121,7 @@ def item():
 
 def moldura(nome, b):
     """Um quadrado que o jogo estica: os cantos ficam, as beiradas se repetem. {@code b}: a grossura, em pontos."""
-    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12}[nome]
+    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12, "laca": 12}[nome]
     n = 2 * b + passo * (2 if passo < 12 else 1)
     a = np.zeros((n, n, 4), np.float32)
     r = np.random.default_rng(6)
@@ -167,6 +167,20 @@ def moldura(nome, b):
                     cor = c("#D9D2C2")
                 if d == b - 1:
                     cor = c("#23506E")
+            elif nome == "laca":                                               # laca vermelha, com o filete e as emendas de ouro
+                cor = c("#A81E1E") * luz * (1 if d % 2 or b <= 4 else 1.05)
+                if b > 4:
+                    raio = (1.0, 2.2, 3.4, 4.6)[min(3, max(0, d - 1))]                 # uma emenda torta que atravessa a beirada
+                    if d in (1, 2, 3, 4) and abs(k - (2 + raio)) < .75 and not canto:
+                        cor = c("#F2C84A") * luz
+                    if d == 1 and k in (8, 9):
+                        cor = c("#E0584A")
+                elif d == 1 and k % 6 == 2:
+                    cor = c("#F2C84A")
+                if d == b - 1:
+                    cor = c("#D9A22E")
+                if canto and b > 4 and d in (2, 3):
+                    cor = c("#F2C84A") if d == 2 else c("#8A1414")
             else:                                                              # latão gravado, com um prego em cada canto
                 cor = c("#D9A83F") * luz * (0.97 + 0.05 * r.random())
                 if b > 4 and d == b // 2:
@@ -182,7 +196,7 @@ def moldura(nome, b):
 
 
 def molduras():
-    for nome in ("papel", "palha", "barro", "mosaico", "latao"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca"):
         for b, resto in ((6, ""), (3, "_mini")):
             im, n = moldura(nome, b)
             arq = RECURSOS / f"textures/gui/sprites/foto/moldura_{nome}{resto}.png"
@@ -229,7 +243,7 @@ def ver(saida):
         folha.paste(i, (x, alt - i.height))
         x += i.width + 8
     x = 8
-    for nome in ("papel", "palha", "barro", "mosaico", "latao"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca"):
         for b in (6, 3):
             im, n = moldura(nome, b)
             l, h = (15, 11) if b == 3 else (24, 17)          # montada como o jogo monta: cantos fixos, meio repetido

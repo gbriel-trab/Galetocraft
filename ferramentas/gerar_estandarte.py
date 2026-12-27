@@ -35,10 +35,11 @@ CREME, OURO, TINTA = (255, 241, 207), (255, 200, 66), (52, 29, 12)
 # giro do modelo e o olho (no desenho de 30 pontos): cada galeto do lado em que se lê melhor
 GALETOS = {
     "axococo": (90, 24, 11), "cabacoco": (60, 24, 14), "carangoco": (75, 22, 8), "castoroco": (90, 24, 8), "cocorak": (90, 22, 8),
-    "cocorion": (60, 11, 6), "cocorrego": (60, 12, 7), "cocorvolt": (90, 22, 8), "espinhoco": (75, 24, 10), "esporoco": (60, 22, 8),
+    "cocorion": (60, 11, 6), "cocorrego": (60, 12, 7), "cocorvolt": (90, 19, 8), "espinhoco": (75, 24, 10), "esporoco": (60, 22, 8),
     "faiscoco": (90, 24, 9), "frankoco": (75, 20, 7), "libeloco": (60, 21, 7), "mariposoco": (60, 18, 8), "morcegalo": (75, 16, 9),
     "pirococo": (75, 18, 6), "quartzalo": (90, 26, 6), "quetzalcoco": (90, 25, 6), "renacoco": (75, 13, 6), "salambrasa": (60, 23, 11),
-    "sirenoco": (90, 25, 7), "taturico": (75, 25, 10), "vagalo": (75, 21, 10), "wukoco": (60, 10, 6)}
+    "sirenoco": (90, 25, 7), "taturico": (75, 25, 10), "vagalo": (75, 21, 10), "wukoco": (60, 10, 6),
+    "garnaparte": (60, 24, 11), "karakanto": (90, 19, 9), "alvorante": (90, 18, 8), "esporacus": (90, 20, 9), "kintsugema": (90, 21, 7)}
 
 
 class Carimbo:

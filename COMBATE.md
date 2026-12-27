@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Onde se mexe:** os 278 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 24 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 293 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 29 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -86,6 +86,8 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 
 ## Passivas
 
+Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de quem a tem, dos dois lados. O Pirococó tem cena própria: cai, as cinzas esquentam, e ele levanta em chamas com o carimbo RENASCEU! (o Vigor com que volta é o do texto: 10%).
+
 <!-- PASSIVAS: gerado -->
 | Espécie | Passiva | O que faz |
 |---|---|---|
@@ -113,6 +115,11 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
 | #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem. |
 | #024 Wukocó | Bastão que Cresce | Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo. |
+| #025 Garnaparte | Complexo de Imperador | Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais. |
+| #026 Karakanto | Fios Invisíveis | Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano volta. |
+| #027 Alvorante | Alvorada e Eclipse | Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se revezam, uma por rodada. |
+| #028 Esporacus | Quebra-Correntes | Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo. |
+| #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -201,6 +208,11 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #022 Sirenocó | Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte. |
 | #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
 | #024 Wukocó | à espera da ficha do dono ([FICHA_WUKOCO.md](FICHA_WUKOCO.md)) |
+| #025 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
+| #026 Karakanto | Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes. |
+| #027 Alvorante | Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico). |
+| #028 Esporacus | Só revida de verdade: depois de apanhar, usa o golpe mais forte. |
+| #029 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -328,10 +340,10 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
 
-## Os 278 golpes
+## Os 293 golpes
 
 <!-- GOLPES: gerado -->
-### Ar · ataques (23)
+### Ar · ataques (25)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -341,6 +353,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pluma de Corte | 30 | 70 físico | Não pode ser esquivado. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
 | Chute dos Céus | 40 | 80 físico | 25% de chance de Tontura. |
+| Estocada da Alvorada | 40 | 80 físico | +50% de dano na Alvorada. |
 | Lâminas de Vento | 40 | 80 físico | 50% de chance de acertar 2 vezes (a 2ª com metade do dano). |
 | Rasante Pacificador | 40 | 70 físico | Os 2 próximos ataques do adversário causam 25% menos dano. |
 | Salto da Nuvem Dourada | 40 | 70 físico | Age primeiro. +25% de esquiva por 2 rodadas. |
@@ -358,14 +371,16 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Cone de Vácuo | 50 | 90 mágico | +50% de dano se houver um clima ativo, e o clima acaba. |
 | Cataclismo Celeste | 60 | 100 mágico | Na Ventania, ignora 25% da defesa. |
 | Aurora do Zênite | 70 | 110 mágico | Tira o estado negativo do usuário. |
+| Noite ao Meio-Dia | 80 | 130 mágico | +50% de dano no Eclipse. |
 
-### Ar · suportes (15)
+### Ar · suportes (16)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
 | Assobio dos Quatro Ventos | 20 | Invoca a Ventania por 5 rodadas. |
 | Corrente de Evasão | 30 | +25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego. |
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| Sol Parado | 30 | Por 3 rodadas, a hora não vira: a Alvorada ou o Eclipse em curso continua. |
 | Túnel de Retorno | 30 | Age primeiro. Troca por um aliado da reserva, que entra com +25% de Agilidade por 2 rodadas. |
 | Vórtice de Passagem | 30 | Varre as armadilhas do seu lado. Troca por um aliado da reserva. |
 | Brisa Despertadora | 40 | Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas. |
@@ -429,7 +444,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Fogo · ataques (29)
+### Fogo · ataques (30)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -448,6 +463,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Chicote da Aurora | 50 | 90 físico | O adversário perde 25% de Agilidade por 2 rodadas. |
 | Garra Vulcânica | 50 | 80 físico | Os 2 próximos golpes físicos no adversário causam +25% de dano. |
 | Quebra-Forja | 60 | 100 físico | Quebra proteções, escudos e bônus de defesa antes de bater: +50% de dano se havia algum. |
+| Espeto da Fuga | 70 | 120 físico | +25% de dano por aliado caído (até +100%). |
 | Faísca de Terreiro | 0 | 40 mágico | 25% de chance de Chamusca. |
 | Sopro de Cinzas | 20 | 60 mágico | O adversário perde 10 de fôlego (30 se estiver com Chamusca). |
 | Clarão de Pólen | 30 | 70 mágico | Age primeiro. |
@@ -463,7 +479,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Penas de Brasa | 60 | 40 mágico | Acerta 3 vezes. Cada acerto tem 25% de chance de Chamusca. |
 | Ave Fênix | 80 | 150 mágico | +50% de dano depois de renascer. |
 
-### Fogo · suportes (23)
+### Fogo · suportes (24)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -485,6 +501,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ninho de Passagem | 40 | O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar. |
 | Oração do Retorno | 40 | O próximo aliado a entrar recebe 50% menos dano nos 2 próximos golpes. |
 | Reacender | 40 | Recupera 25% do Vigor (50% no Ensolarado). |
+| Somos Todos Esporacus! | 40 | +25 na sua Torcida. Os 2 próximos aliados a entrar causam +50% de dano no primeiro ataque. |
 | Alvorada Purificadora | 50 | Tira o estado negativo do bando inteiro. Quem tem menos Vigor no bando recupera 25%. |
 | Armadura de Brasa | 50 | Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu. |
 | Fogo de Amparo | 50 | Recupera 25% do Vigor. O próximo golpe recebido causa 25% menos dano. |
@@ -531,7 +548,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 |---|---|---|---|
 | Ascensão do Nexo | 60 | 60 mágico | +50% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes). |
 
-### Planta · ataques (18)
+### Planta · ataques (20)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -539,6 +556,8 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ferrão de Trepadeira | 20 | 60 físico | 25% de chance de Envenenamento. |
 | Casco de Bromélia | 30 | 80 físico | Usa a Defesa Física no lugar do Ataque. |
 | Espinho Venenoso | 30 | 40 físico | Envenenamento garantido. |
+| Espora de Bronze | 30 | 70 físico | Tira os redutores do usuário e o solta, se estiver Preso. |
+| Ferrão de Laca | 30 | 70 físico | Prende 2 Fios Invisíveis de uma vez. |
 | Arranco de Tronco | 40 | 70 físico | Os 2 próximos golpes recebidos causam 25% menos dano. |
 | Tesoura de Folhas | 50 | 90 físico | Acerta 2 vezes quem está Envenenado (a 2ª com metade do dano). |
 | Broca de Raiz | 60 | 90 físico | Ignora 50% da defesa do adversário. |
@@ -554,7 +573,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Eclosão das Mil Coroas | 60 | 100 mágico | Invoca o Santuário das Raízes por 5 rodadas. |
 | Chuva de Folhas-Lança | 70 | 40 mágico | Acerta 3 vezes. |
 
-### Planta · suportes (12)
+### Planta · suportes (13)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -570,6 +589,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pólen Desarmônico | 40 | Os 3 próximos golpes mágicos no adversário causam +25% de dano. |
 | Raízes na Espora | 40 | O adversário perde 10% do Vigor por rodada e o usuário recupera o mesmo, por 3 rodadas. |
 | Seiva de Ferro | 50 | Recebe 25% menos dano até sair de campo. Ignora redutores até sair de campo. |
+| Teatro de Fios | 50 | Por 2 rodadas, o adversário só pode repetir o último golpe ou se concentrar. |
 
 ### Sem elemento · suportes (11)
 
@@ -587,11 +607,12 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu. |
 | Jardim da Discórdia | 80 | Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
 
-### Terra · ataques (30)
+### Terra · ataques (34)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Chute de Cascalho | 0 | 40 físico | +50% de dano em quem está Tonto. |
+| Bico de Baioneta | 30 | 70 físico | No próximo golpe físico recebido, 25% menos dano e metade do dano volta para quem bateu. |
 | Cabeçada de Basalto | 30 | 70 físico | +50% de dano se tiver mais Vigor (em %) que o adversário. |
 | Costura Tectônica | 30 | 70 físico | +50% de dano se levou um golpe desde a última ação. |
 | Impacto Blindado | 30 | 80 físico | Usa a Defesa Física no lugar do Ataque. |
@@ -611,9 +632,12 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Colisão de Pedreira | 60 | 110 físico | Abaixo da metade do Vigor, gasta só 30 de fôlego. |
 | Lança de Obsidiana | 60 | 100 físico | Atravessa proteções, escudos e bônus de defesa. |
 | Punho das Dunas | 60 | 90 físico | 50% de chance de Tontura. |
+| Ato Final | 70 | 120 físico | +50% de dano em quem repetiu o último golpe. |
+| Avante, Meu Bando! | 70 | 120 físico | +10% de dano por aliado de pé na reserva (até +50%). |
 | Queda da Montanha | 70 | 120 físico | O bônus de dano do bastão vale o dobro neste golpe. |
 | Sepultamento do Deserto | 80 | 130 físico | +50% de dano em quem está Preso. Invoca a Tempestade de Areia por 5 rodadas. |
 | Grão de Pedra | 0 | 40 mágico | +50% de dano na Tempestade de Areia. |
+| Caco de Porcelana | 30 | 80 mágico | Usa a Defesa Mágica no lugar do Ataque. |
 | Lodo Pressurizado | 30 | 60 mágico | Os 2 próximos golpes mágicos no adversário causam +25% de dano. |
 | Ondulação Rochosa | 40 | 80 mágico | +50% de dano se o adversário for mais ágil. |
 | Pedra da Impaciência | 40 | 70 mágico | +100% de dano se o último golpe do adversário foi de suporte. |
@@ -622,7 +646,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Erupção de Geodo | 70 | 130 mágico | Não pode ser usado duas vezes seguidas. |
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 
-### Terra · suportes (19)
+### Terra · suportes (21)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -636,17 +660,19 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Selo Antissutura | 30 | O adversário não recupera Vigor por 3 rodadas. O próximo golpe no adversário causa +25% de dano. |
 | Areia nos Encaixes | 40 | O adversário perde 25% de Agilidade por 3 rodadas. Os 2 próximos golpes físicos no adversário causam +25% de dano. |
 | Campo de Fendas | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica Tonto. |
+| Canto Imperial | 40 | O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos ataques do adversário causam 50% menos dano. |
 | Coluna de Guarda | 40 | Os 3 próximos golpes recebidos causam 50% menos dano. Fica Preso por 3 rodadas: não troca nem esquiva. |
 | Couraça de Lodo | 40 | Os 2 próximos golpes recebidos causam 50% menos dano. Perde 25% de Agilidade por 3 rodadas. |
 | Couraça do Subsolo | 40 | Recebe 25% menos dano físico até sair de campo. |
 | Fissura Absoluta | 40 | Só funciona se o adversário tiver um estado negativo. Os 2 próximos golpes no adversário causam +50% de dano. |
 | Fúria da Bigorna | 40 | O próximo ataque físico causa +100% de dano. Até lá, os golpes recebidos causam +25%. |
+| Guarda de Porcelana | 40 | Age primeiro. O próximo golpe recebido causa 50% menos dano. Ele vale por 2 Emendas de Ouro. |
 | Ninho de Pedregulhos | 40 | Armadilha (3 cargas): o adversário que atacar ou entrar perde 10% do Vigor. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Rebitagem de Emergência | 40 | Ganha um escudo de 25% do Vigor até ele quebrar. |
 | Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
 
-### Água · ataques (19)
+### Água · ataques (20)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -668,6 +694,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Espiral de Monção | 50 | 90 mágico | +50% de dano se houver um clima ativo. |
 | Vórtice Azul | 50 | 80 mágico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Prisão Abissal | 60 | 50 mágico | Afogamento garantido. Invoca a Chuva por 5 rodadas. |
+| Maré de Ouro | 70 | 120 mágico | Gasta as Emendas de Ouro: +25% de dano por emenda (até +100%). |
 | Tsunami de Bolhas | 70 | 120 mágico | +25% de dano na Chuva. |
 
 ### Água · suportes (14)

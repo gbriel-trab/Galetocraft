@@ -19,6 +19,9 @@ import org.jspecify.annotations.Nullable;
 final class Terreiro {
 	static final Identifier TABUA = id("tabua"), TABUA_VERMELHA = id("tabua_vermelha"), PLACA = id("placa"),
 			PLACA_SOBRE = id("placa_sobre"), PLACA_OFF = id("placa_off");
+	/** As penas do pano ({@link #plumagem}): um ladrilho com duas fileiras desencontradas. */
+	private static final Identifier PLUMAGEM = id("plumagem");
+	private static final int PENAS_L = 8, PENAS_A = 10;
 	/** Letra clara sobre madeira, letra ao passar o mouse, letra apagada e o dourado de destaque. */
 	static final int TEXTO = 0xFFFFF0D8, TEXTO_SOBRE = 0xFFFFF4C0, SUAVE = 0xFFE0C8A0, APAGADO = 0xFF8A7058, DOURADO = 0xFFFFC23D;
 	static final int PANO_VERDE = 0xFF2F6B3A, PANO_VERMELHO = 0xFF9E2A22, PANO_DOURADO = 0xFF9A6A14, PANO_MARROM = 0xFF5A3A22;
@@ -37,23 +40,17 @@ final class Terreiro {
 	 * Pano de plumagem (07/12, a marca visual do mod: o próprio galo): a cor do pano coberta de penas sobrepostas, como
 	 * escamas, cada uma com a borda de baixo mais clara. O desenho fica preso à tela e é discreto para as letras por
 	 * cima continuarem nítidas.
+	 * <p>
+	 * As penas são um ladrilho só, que o jogo repete de uma vez. Pintadas pontinho por pontinho eram 15 mil pinceladas por
+	 * quadro na tela dos compadres, e o jogo confere cada pincelada nova com todas as que já deu: a tela travava.
 	 */
 	static void plumagem(GuiGraphics g, int x, int y, int w, int h, int base) {
 		g.fill(x, y, x + w, y + h, base);
 		if (w < 6 || h < 5)
 			return;
-		final int borda = LivroAntigo.misturar(base, 0xFFFFF0D0, 0.22), sombra = LivroAntigo.misturar(base, 0xFF000000, 0.14);
-		// fundo da pena em "U": 8 de largura, 5 de altura, fileiras desencontradas
-		final int[] fundo = { 2, 3, 4, 4, 4, 4, 3, 2 };
+		final int x0 = Math.floorDiv(x, PENAS_L) * PENAS_L, y0 = Math.floorDiv(y, PENAS_A) * PENAS_A;
 		g.enableScissor(x, y, x + w, y + h);
-		for (int gy = Math.floorDiv(y, 5) * 5 - 5; gy < y + h; gy += 5) {
-			final int desloca = (Math.floorDiv(gy, 5) & 1) * 4;
-			for (int gx = Math.floorDiv(x, 8) * 8 - 8 + desloca; gx < x + w; gx += 8)
-				for (int k = 0; k < fundo.length; k++) {
-					g.fill(gx + k, gy + fundo[k], gx + k + 1, gy + fundo[k] + 1, borda);
-					g.fill(gx + k, gy + fundo[k] - 1, gx + k + 1, gy + fundo[k], sombra);
-				}
-		}
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLUMAGEM, x0, y0, x + w - x0, y + h - y0);
 		g.disableScissor();
 	}
 

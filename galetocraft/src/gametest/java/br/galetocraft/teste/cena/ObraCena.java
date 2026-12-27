@@ -668,7 +668,7 @@ public final class ObraCena implements CenaNoJogo {
 			palco.esperar(30);
 			if (primeira)
 				Ponteiro.telaGrande(palco, () -> palco.foto("estatua_ganha"));
-			palco.conferirIgual(List.of(1, 24), palco.noCliente(mc -> List.of(Livro.quantas(mc.player, Plantas.ESTATUA), Livro.todas(Plantas.ESTATUA))), "uma de vinte e quatro");
+			palco.conferirIgual(List.of(1, br.galetocraft.dados.DadosGaletocraft.get().totalEspecies()), palco.noCliente(mc -> List.of(Livro.quantas(mc.player, Plantas.ESTATUA), Livro.todas(Plantas.ESTATUA))), "uma de todas");
 			final Encaixe casa = comecar(id, "", v(5.5, -58.4, 5.5), v(5.5, -60, -9 - p1.fundo() / 2.0));
 			if (casa == null)
 				continue;
@@ -700,7 +700,7 @@ public final class ObraCena implements CenaNoJogo {
 					palco.comando("fill " + x + " " + y + " " + z + " " + (x + 31) + " " + (y + 15) + " " + (z + 31) + " air");
 	}
 
-	/** As vinte e quatro no jogo, de quatro em quatro, para ver cada uma como ela fica. */
+	/** Todas no jogo, de quatro em quatro, para ver cada uma como ela fica. */
 	private void galeria() {
 		final List<String> todas = Plantas.todas().stream().filter(f -> f.deQuem() != null).map(Plantas.Folha::id).toList();
 		voar();
@@ -709,8 +709,8 @@ public final class ObraCena implements CenaNoJogo {
 		palco.esperar(100);
 		for (int i = 0; i < todas.size(); i += 4) {
 			limparAlto();
-			final List<Planta> quatro = todas.subList(i, i + 4).stream().map(id -> Plantas.ler(id, "")).toList();
-			final int largo = quatro.stream().mapToInt(Planta::largura).sum() + 3 * 2, alto = quatro.stream().mapToInt(Planta::altura).max().orElseThrow();
+			final List<Planta> quatro = todas.subList(i, Math.min(i + 4, todas.size())).stream().map(id -> Plantas.ler(id, "")).toList();
+			final int largo = quatro.stream().mapToInt(Planta::largura).sum() + 2 * (quatro.size() - 1), alto = quatro.stream().mapToInt(Planta::altura).max().orElseThrow();
 			palco.fazerNoServidor(p -> {
 				int x = largo / 2; // de frente para elas, a primeira fica à esquerda
 				for (Planta q : quatro) {

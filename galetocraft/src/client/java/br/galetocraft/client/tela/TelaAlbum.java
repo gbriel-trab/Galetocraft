@@ -2,7 +2,6 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import br.galetocraft.captura.Descobertas;
@@ -36,10 +35,8 @@ public final class TelaAlbum extends TelaDoLivro {
 	/** Para mostrar uma moldura quando ainda não há foto nenhuma. */
 	private static final Foto AMOSTRA = new Foto("pirococo", Pose.EXIBINDO, "campo", Hora.DIA, Clima.LIMPO, false, "", "", 0, Optional.empty(), "");
 
-	/** As folhas do álbum: cada uma são as duas páginas. */
-	private enum Folha { RETRATOS, CENAS, ROLO }
-
-	private Folha folha = Folha.RETRATOS;
+	/** A folha aberta (duas páginas): primeiro as dos retratos, tantas quantas as espécies pedirem, depois a das cenas e a do rolo. */
+	private int folha;
 	private @Nullable Foto aberta;
 	/** A foto aberta é uma do rolo. */
 	private boolean doRolo;
@@ -74,26 +71,24 @@ public final class TelaAlbum extends TelaDoLivro {
 		if (aberta != null)
 			aberta(g, lv, mx, my);
 		else {
-			switch (folha) {
-				case RETRATOS -> retratos(g, lv, mx, my, dica);
-				case CENAS -> cenas(g, lv, mx, my, dica);
-				case ROLO -> rolo(g, lv, mx, my, dica);
-			}
-			if (folha.ordinal() > 0)
-				seta(g, "antes", lv.pe() + 8, lv.py() + 4, -1, mx, my);
-			if (folha.ordinal() < Folha.values().length - 1)
-				seta(g, "depois", lv.pd() - 8 - SETA, lv.py() + 4, 1, mx, my);
+			if (folha < deRetratos())
+				retratos(g, lv, mx, my, dica);
+			else if (folha == deRetratos())
+				cenas(g, lv, mx, my, dica);
+			else
+				rolo(g, lv, mx, my, dica);
+			if (folha > 0)
+				LivroAntigo.seta(g, toque, "antes", lv.pe() + 8, lv.py() + 4, SETA, -1, mx, my, () -> folha--);
+			if (folha <= deRetratos())
+				LivroAntigo.seta(g, toque, "depois", lv.pd() - 8 - SETA, lv.py() + 4, SETA, 1, mx, my, () -> folha++);
 		}
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
 	}
 
-	private void seta(GuiGraphics g, String nome, int x, int y, int para, int mx, int my) {
-		final boolean sobre = toque.por(nome, x, y, SETA, SETA, mx, my, () -> folha = Folha.values()[folha.ordinal() + para]);
-		toque.folha();
-		Terreiro.placa(g, x, y, SETA, SETA, sobre, true);
-		for (int i = 0; i < 4; i++) // um triângulo, sem depender da letra
-			g.fill(para < 0 ? x + 5 + i : x + 8 - i, y + 7 - i - 1, para < 0 ? x + 6 + i : x + 9 - i, y + 7 + i, Terreiro.TEXTO);
+	/** Quantas folhas são de retratos: uma página de cada lado. */
+	private static int deRetratos() {
+		return (Album.deRetratos() + 1) / 2;
 	}
 
 	private void titulo(GuiGraphics g, Component texto, int de, int ate, int y, int cor) {
@@ -118,8 +113,8 @@ public final class TelaAlbum extends TelaDoLivro {
 		final Album album = album();
 		cabeca(g, lv, "album.retratos", album.retratos().size(), DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final int i = e.numero() - 1;
-			if (i >= 2 * Album.RETRATOS_POR_PAGINA)
+			final int i = e.numero() - 1 - folha * 2 * Album.RETRATOS_POR_PAGINA;
+			if (i < 0 || i >= 2 * Album.RETRATOS_POR_PAGINA)
 				continue;
 			final int[] p = lugar(lv, i % Album.RETRATOS_POR_PAGINA, i >= Album.RETRATOS_POR_PAGINA, 3, RETRATO_L, RETRATO_A);
 			final Foto f = album.retratos().get(e.id());
@@ -193,7 +188,7 @@ public final class TelaAlbum extends TelaDoLivro {
 				continue;
 			dica.add(Textos.t("album.moldura." + m.id()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
 			if (!tem) {
-				final int pagina = m.ordinal() - 1;
+				final int pagina = m.pagina();
 				final boolean deCenas = pagina >= Album.deRetratos();
 				dica.addAll(font.split(Textos.t(deCenas ? "album.moldura.como.cenas" : "album.moldura.como.retratos", (deCenas ? pagina - Album.deRetratos() : pagina) + 1, album.coladas(pagina), Album.cabem(pagina))
 						.withStyle(ChatFormatting.GRAY), 190));
@@ -293,13 +288,14 @@ public final class TelaAlbum extends TelaDoLivro {
 	// ---------------------------------------------------------------- para as provas
 
 	public String testeFolha() {
-		return aberta != null ? "foto" : folha.name().toLowerCase(Locale.ROOT);
+		return aberta != null ? "foto" : folha < deRetratos() ? "retratos" + (folha == 0 ? "" : folha + 1) : folha == deRetratos() ? "cenas" : "rolo";
 	}
 
-	/** Só para a prova das telas: já nesta folha, com esta foto do rolo aberta ou nenhuma. */
-	public static TelaAlbum teste(int folha, @Nullable Foto aberta, boolean doRolo) {
+	/** Só para a prova das telas: já nesta folha (retratos, retratos2, cenas ou rolo), com esta foto do rolo aberta ou nenhuma. */
+	public static TelaAlbum teste(String folha, @Nullable Foto aberta, boolean doRolo) {
 		final TelaAlbum t = new TelaAlbum();
-		t.folha = Folha.values()[folha];
+		while (!t.testeFolha().equals(folha) && t.folha <= deRetratos())
+			t.folha++;
 		if (aberta != null)
 			t.abrir(aberta, doRolo);
 		return t;

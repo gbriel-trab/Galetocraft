@@ -108,11 +108,16 @@ class VozesTest {
 		assertEquals("voz.canto", Vozes.nome("", Vozes.Som.CANTO), "quem ainda não tem galeto ouve a galinha");
 	}
 
-	/** Só pode valer a voz de uma espécie que existe. */
+	/** Os que entraram em 27/12: a voz nova deles ainda não foi feita, e eles cantam com o cacarejo de sempre, no tom de cada um. */
+	private static final Set<String> SEM_VOZ_NOVA = Set.of("garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema");
+
+	/** Só pode valer a voz de uma espécie que existe e que já tem a voz pronta. */
 	@Test
 	void soValeQuemExiste() throws Exception {
 		final Set<String> ids = new HashSet<>();
 		ESPECIES.forEach(e -> ids.add(e.id()));
+		assertTrue(ids.containsAll(SEM_VOZ_NOVA));
+		ids.removeAll(SEM_VOZ_NOVA);
 		try (Reader r = new InputStreamReader(VozesTest.class.getResourceAsStream("/galetocraft_dados/vozes.json"), StandardCharsets.UTF_8)) {
 			JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("valem").forEach(e -> assertTrue(ids.contains(e.getAsString()), e.getAsString()));
 		}
@@ -129,6 +134,9 @@ class VozesTest {
 		int arquivos = 0;
 		for (Especie e : ESPECIES)
 			for (Vozes.Som som : Vozes.Som.values()) {
+				assertEquals(!SEM_VOZ_NOVA.contains(e.id()), sons.has("voz." + e.id() + "." + som.id()), e.id() + " " + som);
+				if (SEM_VOZ_NOVA.contains(e.id()))
+					continue;
 				final JsonObject s = sons.getAsJsonObject("voz." + e.id() + "." + som.id());
 				assertTrue(Textos.Lingua.PT.textos().containsKey(s.get("subtitle").getAsString()), "legenda de " + som + ", " + e.id());
 				assertEquals(som == Vozes.Som.CHAMADO ? 2 : 1, s.getAsJsonArray("sounds").size(), e.id());
@@ -158,7 +166,7 @@ class VozesTest {
 					assertTrue(dura >= cabe[0] && dura <= cabe[1], a + ": " + dura + " s");
 				}
 			}
-		assertEquals(24 * 6, arquivos);
+		assertEquals((ESPECIES.size() - SEM_VOZ_NOVA.size()) * 6, arquivos);
 		assertTrue(total < 2_500_000, "as vozes pesam " + total + " bytes");
 	}
 

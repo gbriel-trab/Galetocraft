@@ -19,11 +19,11 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
-/** Passivas e golpes originais de #019 a #024 e as animações próprias na Rinha, sem abrir o jogo. */
+/** Passivas e golpes originais de #019 em diante e as animações próprias na Rinha, sem abrir o jogo. */
 class EspeciaisTest {
 	@Test
 	void todaEspecieTemOsClipesQueOJogoToca() {
-		for (int n = 1; n <= 24; n++) {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
 			final Animacoes.Ficha f = Animacoes.de(e.id());
 			for (String c : List.of("idle", "walk", "corrida", "briga", "dor", "ataque", "ataque_investida", "dor_somado", "ataque_somado",
@@ -43,18 +43,26 @@ class EspeciaisTest {
 
 	@Test
 	void clipesPropriosTemUmGolpeQueOsToca() {
-		final java.util.Map<String, String> esperado = java.util.Map.of("esporoco", "protecao", "renacoco", "cura", "frankoco",
-				"costura_tectonica", "cabacoco", "veredito_da_porta_fechada", "sirenoco", "canto", "quetzalcoco", "tempestade", "wukoco", "bastao");
-		esperado.forEach((id, clipe) -> {
+		final java.util.Map<String, List<String>> esperado = java.util.Map.ofEntries(java.util.Map.entry("esporoco", List.of("protecao")), java.util.Map.entry("renacoco", List.of("cura")),
+				java.util.Map.entry("frankoco", List.of("costura_tectonica")), java.util.Map.entry("cabacoco", List.of("veredito_da_porta_fechada")), java.util.Map.entry("sirenoco", List.of("canto")),
+				java.util.Map.entry("quetzalcoco", List.of("tempestade")), java.util.Map.entry("wukoco", List.of("bastao")), java.util.Map.entry("cocorvolt", List.of("trovoada")),
+				java.util.Map.entry("garnaparte", List.of("poleiro")), java.util.Map.entry("karakanto", List.of("ferrao", "marionete")), java.util.Map.entry("alvorante", List.of("esgrima", "voo")),
+				java.util.Map.entry("esporacus", List.of("espora", "espeto")), java.util.Map.entry("kintsugema", List.of("guarda", "mare")));
+		esperado.forEach((id, clipes) -> {
 			final Especie e = DadosGaletocraft.get().especie(id);
-			assertTrue(DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g))
-					.anyMatch(c -> c != null && c.nome().equals(clipe)), id + " nunca toca " + clipe);
+			final List<ClipesRinha.Clipe> toca = DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g)).filter(java.util.Objects::nonNull).toList();
+			for (String clipe : clipes) {
+				assertTrue(toca.stream().anyMatch(c -> c.nome().equals(clipe)), id + " nunca toca " + clipe);
+				assertTrue(java.util.Arrays.asList(br.galetocraft.entidade.GaloEntity.testeClipesDeAcao()).contains(clipe), clipe + " precisa estar entre os clipes de ação");
+			}
+			// quem avança chega junto com o corte: dá tempo de recuar e de dar o bote
+			toca.stream().filter(ClipesRinha.Clipe::avanca).forEach(c -> assertTrue(c.impacto() >= 16, id + " " + c.nome()));
 		});
 	}
 
 	@Test
-	void osOriginaisDas24EspeciesEstaoCompletos() {
-		for (int n = 1; n <= 24; n++) {
+	void osOriginaisDeTodaEspecieEstaoCompletos() {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
 			assertNotNull(e, "#" + n);
 			assertFalse(e.passivaDescricao() == null || n >= 19 && e.passivaDescricao().isBlank(), e.nome() + " sem descrição da passiva");
@@ -296,7 +304,7 @@ class EspeciaisTest {
 	void gradesDeAprendizadoTemGolpesQueFuncionam() {
 		final var ap = br.galetocraft.dados.Aprendizado.get();
 		final List<String> quebrados = new ArrayList<>();
-		for (int n = 1; n <= 24; n++)
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			if (ap.temGrade(n))
 				for (var i : java.util.stream.Stream.concat(ap.porNivel(n).stream(), ap.porMestre(n).stream()).toList()) {
 					final Golpe g = br.galetocraft.dados.Aprendizado.golpe(n, i);
@@ -312,8 +320,8 @@ class EspeciaisTest {
 	// ------------------------------------------------------------------ suportes próprios de #019 e #020
 
 	@Test
-	void todasAs24EspeciesTemGradeDeAprendizado() {
-		for (int n = 1; n <= 24; n++) {
+	void todaEspecieTemGradeDeAprendizado() {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final var ap = br.galetocraft.dados.Aprendizado.get();
 			// na grade oficial, #007 tem 14 golpes por nível e #009 tem 13; as outras espécies, 15
 			assertEquals(n == 7 ? 14 : n == 9 ? 13 : 15, ap.porNivel(n).size(), "#" + n);

@@ -49,6 +49,11 @@ final class Passivas {
 		return e(c, "libeloco") ? (custo + 1) / 2 : custo;
 	}
 
+	/** Pagou por um golpe de suporte: no Libelocó, foi a passiva que cortou o preço. */
+	static void pagouSuporte(Combatente c, Golpe g) {
+		c.passivaAgiu |= e(c, "libeloco") && g.energia() != null && g.energia() > 0;
+	}
+
 	// ------------------------------------------------------------------ entrar e sair
 
 	/** Sonar Predatório, a primeira luz do Vagaló e a carga inicial da Indução Incandescente. {@code noMeio}: entrou com a rodada em andamento. */
@@ -62,6 +67,7 @@ final class Passivas {
 		if (e(c, "morcegalo")) {
 			final Combatente alvo = ctx.adversario(c);
 			if (alvo != null && alvo.vivo()) {
+				c.passivaAgiu = true;
 				alvo.marcas.put(PRESA, noMeio ? PRESA_RODADAS + 1 : PRESA_RODADAS); // a rodada em andamento não conta
 				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.marcou.presa_localizada", c.especie.passiva(ctx.lingua()), ctx.nome(alvo)), alvo,
 						MotorSuporte.Visual.DEBUFF));
@@ -92,6 +98,7 @@ final class Passivas {
 			return;
 		final int cura = c.curar(c.reservaCura);
 		c.reservaCura = 0;
+		c.passivaAgiu |= cura > 0;
 		if (cura > 0)
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", c.especie.passiva(ctx.lingua()), ctx.nome(c), cura), c,
 					MotorSuporte.Visual.CURA));
@@ -102,6 +109,7 @@ final class Passivas {
 		if (!e(c, "vagalo") || !c.vivo() || !ctx.emCampo(c) || c.luzes >= LUZES_MAX)
 			return;
 		c.luzes++;
+		c.passivaAgiu = true;
 		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.luz_" + c.luzes, ctx.nome(c), c.luzes * 25), c, MotorSuporte.Visual.BUFF));
 	}
 
@@ -110,32 +118,38 @@ final class Passivas {
 		final boolean magico = magico(g);
 		double f = 1;
 		if (e(atk, "quartzalo") && magico && elemento(g, Elemento.TERRA, Elemento.ELETRICO))
-			f *= bonus(Textos.em(lingua, "motor.nota.quartzo"), 25, notas);
+			f *= doDono(atk, Textos.em(lingua, "motor.nota.quartzo"), 25, notas);
 		if (e(atk, "cocorvolt") && "Paralisia".equals(def.estado))
-			f *= bonus(atk.especie.passiva(lingua), 25, notas);
+			f *= doDono(atk, atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "mariposoco") && magico && ("Queimadura".equals(def.estado) || "Envenenamento".equals(def.estado)))
-			f *= bonus(atk.especie.passiva(lingua), 50, notas);
+			f *= doDono(atk, atk.especie.passiva(lingua), 50, notas);
 		if (atk.luzes > 0)
-			f *= bonus(Textos.em(lingua, "motor.nota.luzes"), atk.luzes * 25, notas);
+			f *= doDono(atk, Textos.em(lingua, "motor.nota.luzes"), atk.luzes * 25, notas);
 		if (atk.cargaTermo && acerto == 0 && termo(g)) {
-			f *= bonus(Textos.em(lingua, "motor.nota.carga"), 50, notas);
+			f *= doDono(atk, Textos.em(lingua, "motor.nota.carga"), 50, notas);
 			atk.cargaTermo = false;
 			atk.ganharEnergia(10);
 		}
 		if (atk.bonusDanca && acerto == 0) {
-			f *= bonus(atk.especie.passiva(lingua), 50, notas);
+			f *= doDono(atk, atk.especie.passiva(lingua), 50, notas);
 			atk.bonusDanca = false;
 		}
 		if (marcado(def))
-			f *= bonus(Especiais.marca(lingua, PRESA), 25, notas);
+			f *= e(atk, "morcegalo") ? doDono(atk, Especiais.marca(lingua, PRESA), 25, notas) : bonus(Especiais.marca(lingua, PRESA), 25, notas);
 		// quem leva
 		if (e(def, "cocorrego"))
-			f *= bonus(def.especie.passiva(lingua), -10, notas);
+			f *= doDono(def, def.especie.passiva(lingua), -10, notas);
 		if (e(def, "taturico") && !magico)
-			f *= bonus(def.especie.passiva(lingua), -25, notas);
+			f *= doDono(def, def.especie.passiva(lingua), -25, notas);
 		if (e(def, "castoroco") && g.categoria().equals(def.ultimoTipoRecebido))
-			f *= bonus(def.especie.passiva(lingua), -25, notas);
+			f *= doDono(def, def.especie.passiva(lingua), -25, notas);
 		return f;
+	}
+
+	/** Um bônus que é da passiva deste galeto: entra na conta e avisa a tela de que ela agiu. */
+	static double doDono(Combatente dono, String nome, int pct, List<String> notas) {
+		dono.passivaAgiu = true;
+		return bonus(nome, pct, notas);
 	}
 
 	static double bonus(String nome, int pct, List<String> notas) {
@@ -155,6 +169,7 @@ final class Passivas {
 		final Modificador m = new Modificador("pincas_de_sedimento", atk.especie.passiva(ctx.lingua()));
 		m.recebido = antes + 10;
 		m.recebidoCategoria = "fisico";
+		atk.passivaAgiu = true;
 		MotorSuporte.darMod(def, m, ctx);
 	}
 
@@ -168,6 +183,7 @@ final class Passivas {
 		if (c.cargaTermo)
 			return;
 		c.cargaTermo = true;
+		c.passivaAgiu = true;
 		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.carga", c.especie.passiva(ctx.lingua()), ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
 	}
 
@@ -176,8 +192,10 @@ final class Passivas {
 		if (!def.vivo())
 			return;
 		// Senhor da Tempestade: os dois golpes elétricos acertaram o mesmo alvo
-		if (e(atk, "cocorvolt") && g.elemento() == Elemento.ELETRICO && acertos >= 2 && def.estado == null)
+		if (e(atk, "cocorvolt") && g.elemento() == Elemento.ELETRICO && acertos >= 2 && def.estado == null) {
+			atk.passivaAgiu = true;
 			ctx.darEstado(def, "Paralisia");
+		}
 		if (e(atk, "carangoco") && !magico(g))
 			pincas(atk, def, ctx);
 	}
@@ -192,14 +210,19 @@ final class Passivas {
 		if (e(def, "faiscoco"))
 			carregar(def, ctx);
 		// Maré de Refluxo: aguentou o golpe, recupera fôlego
-		if (e(def, "cocorrego"))
+		if (e(def, "cocorrego")) {
+			def.passivaAgiu |= def.energia < br.galetocraft.dados.Regras.ENERGIA_MAX;
 			MotorSuporte.ganhar(def, 10, ctx);
+		}
 		// Pele de Brasa: 25% de chance de chamuscar quem bateu
-		if (e(def, "salambrasa") && atk.vivo() && atk.estado == null && ctx.sorteio() < 0.25)
+		if (e(def, "salambrasa") && atk.vivo() && atk.estado == null && ctx.sorteio() < 0.25) {
+			def.passivaAgiu = true;
 			ctx.darEstado(atk, "Queimadura");
+		}
 		// Espinheiro Territorial: golpe físico fere quem bateu e deixa mais um espinho para quem entrar por troca
 		if (e(def, "espinhoco") && !magico(g)) {
 			final String passiva = def.especie.passiva(ctx.lingua());
+			def.passivaAgiu = true;
 			final int perda = atk.aguenta((int) Math.ceil(atk.vigorDeUm() * ESPINHO_EM_QUEM_BATE - 1e-9));
 			if (perda > 0) {
 				atk.hp -= perda;

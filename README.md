@@ -30,7 +30,7 @@ O banco exportado passou em `PRAGMA integrity_check` e contém 23 espécies, 690
 
 ## Implementação e atualização
 
-No mod (`galetocraft`) estão as **24 espécies**, do Pirococó (#001) ao Wukocó (#024), com os modelos da coleção oficial em [`modelos/aprovados`](modelos/aprovados/README.md). Os arquivos aprovados entram no jogo sem nenhuma mudança:
+No mod (`galetocraft`) estão as **29 espécies**: as 24 da coleção oficial, do Pirococó (#001) ao Wukocó (#024), e as cinco de 27/12 (Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema, #025 a #029), todas com os modelos de [`modelos/aprovados`](modelos/aprovados/README.md). Os arquivos aprovados entram no jogo sem nenhuma mudança:
 
 - `python ferramentas/integrar_aprovados.py` copia modelo, textura, brilho e animações e gera, à parte, os clipes que faltam para a vida no mundo (`<id>_vida.animation.json`). Com `--conferir`, só compara o mod com a coleção.
 - `python ferramentas/completar_dados.py` completa a ficha, os golpes, os habitats e o aprendizado das espécies #019 a #024, que o banco ainda não traz por inteiro. Rode depois dos três exportadores (`exportar_dados_jogo.py`, `exportar_aprendizado.py` e `exportar_suportes.py`). Depois dele, rode `revisao_combate.py`, `textos_dados.py` e `idiomas.py`: sem o primeiro, os golpes voltam aos números antigos; sem os outros dois, os cartões ficam com o texto antigo.

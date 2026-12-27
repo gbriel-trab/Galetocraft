@@ -34,12 +34,12 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			return 0;
 		final JsonObject regras = Suportes.get().ataque(g.id());
 		final boolean fisico = "fisico".equals(g.categoria());
-		final boolean corpo = regras != null && regras.has("usa_defesa"), atravessa = regras != null && regras.has("ignora_protecao");
+		final boolean atravessa = regras != null && regras.has("ignora_protecao");
 		// como na hora do golpe, com o fôlego já pago: há golpe que olha o que sobrou, o do outro ou o que acabou de gastar
 		final int gastoAntes = atk.folegoGasto;
 		atk.folegoGasto = atk.custo(g);
 		atk.energia -= atk.folegoGasto;
-		final int a = atk.atrEfetivo(corpo ? Atributo.DEFESA_FISICA : fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO);
+		final int a = atk.atrEfetivo(Rinha.atributoDoGolpe(regras, fisico));
 		final int df = def.atrEfetivo(Atributo.DEFESA_FISICA, atravessa), dm = def.atrEfetivo(Atributo.DEFESA_MAGICA, atravessa);
 		double d = regras != null && regras.has("defesa_fraca") ? Math.min(df, dm) : fisico ? df : dm;
 		if (regras != null && regras.has("ignora_defesa_se")) {
@@ -51,7 +51,7 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 		double v = Regras.danoElemental(Regras.danoBasico(MotorSuporte.poder(g, atk), a, (int) d,
 				Regras.fatorNivel(dados, atk.individuo.nivel())), Regras.multiplicadorElemental(dados, g.elemento(), def.especie));
 		v *= 1 + r.campo.bonusDano(g.elemento());
-		v *= 1 + MotorSuporte.danoExtra(g, atk, def, r.campo) / 100.0;
+		v *= 1 + (MotorSuporte.danoExtra(g, atk, def, r.campo) + Novatos.extra(g, atk, r.time(atk))) / 100.0;
 		if (regras != null && regras.has("vigor_perdido"))
 			v *= 1 + regras.get("vigor_perdido").getAsDouble() / 100 * (1 - atk.hp / (double) atk.hpMax);
 		v *= (1 + atk.danoCausado(fisico) / 100.0) * (1 + def.danoRecebido(fisico, atravessa) / 100.0);

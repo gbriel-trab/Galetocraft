@@ -12,8 +12,12 @@ import br.galetocraft.entidade.GaloEntity;
  * vida desce nesse momento). Golpe sem clipe próprio usa a investida (ataque) ou a exibição (suporte), que todas têm.
  */
 final class ClipesRinha {
-	/** Um clipe do modelo e o tick do impacto. */
-	record Clipe(String nome, int impacto) {}
+	/** Um clipe do modelo, o tick do impacto e se o galeto avança no alvo enquanto ele toca (golpe de contato) ou fica no lugar. */
+	record Clipe(String nome, int impacto, boolean avanca) {
+		Clipe(String nome, int impacto) {
+			this(nome, impacto, false);
+		}
+	}
 
 	private ClipesRinha() {}
 
@@ -29,6 +33,30 @@ final class ClipesRinha {
 			case "sirenoco" -> g.id().startsWith("ORIG_") || !ataque && !Combatente.concentracao(g) ? new Clipe(GaloEntity.CANTO, 40) : null;
 			case "quetzalcoco" -> "gc023o003".equals(g.id()) || !ataque && invoca(g) ? new Clipe(GaloEntity.TEMPESTADE, 30) : null;
 			case "wukoco" -> "gc024o003".equals(g.id()) || "gc024o005".equals(g.id()) ? new Clipe(GaloEntity.BASTAO, 24) : null;
+			// o raio desce em volta dele e sai para a frente
+			case "cocorvolt" -> "julgamento_dos_raios".equals(g.id()) ? new Clipe("trovoada", 30) : null;
+			// arma o banquinho, sobe e canta de cima dele
+			case "garnaparte" -> "gc025o004".equals(g.id()) ? new Clipe("poleiro", 44) : null;
+			case "karakanto" -> switch (g.id()) {
+				case "gc026o003" -> new Clipe("ferrao", 17, true);
+				case "gc026o004" -> new Clipe("marionete", 34);
+				default -> null;
+			};
+			case "alvorante" -> switch (g.id()) {
+				case "gc027o003" -> new Clipe("esgrima", 42, true);
+				case "gc027o005" -> new Clipe("voo", 38);
+				default -> null;
+			};
+			case "esporacus" -> switch (g.id()) {
+				case "gc028o003" -> new Clipe("espora", 17, true);
+				case "gc028o005" -> new Clipe("espeto", 48, true);
+				default -> null;
+			};
+			case "kintsugema" -> switch (g.id()) {
+				case "gc029o004" -> new Clipe("guarda", 34);
+				case "gc029o005" -> new Clipe("mare", 25);
+				default -> null;
+			};
 			default -> null;
 		};
 	}

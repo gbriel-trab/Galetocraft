@@ -1,4 +1,4 @@
-"""As 24 constelações do Fim: o contorno de cada galeto, tirado do modelo aprovado e reduzido a poucas estrelas ligadas por fios.
+"""As constelações do Fim, uma por espécie: o contorno de cada galeto, tirado do modelo aprovado e reduzido a poucas estrelas ligadas por fios.
 
 Cada uma sai de uma vista do modelo ({@code VISTA}: quanto ele está virado); o contorno é simplificado até sobrar o número de estrelas pedido.
 O olho é a estrela mais forte. Atrás dos fios vai a figura do galeto, feita de luz fraca, como nos mapas do céu antigos.
@@ -23,10 +23,12 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 MODELOS = RAIZ / "assets/galetocraft/geckolib"
 
 ORDEM = ["pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico", "axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa",
-         "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco"]
+         "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco",
+         "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema"]
 # quanto o galeto está virado e quantas estrelas ficam no contorno
-VISTA = {e: (52, 15) for e in ORDEM} | dict(cocorak=(90, 16), cocorvolt=(90, 15), taturico=(74, 15), axococo=(90, 15), salambrasa=(90, 15), castoroco=(90, 16), frankoco=(90, 15),
-        sirenoco=(78, 16), quetzalcoco=(90, 17), carangoco=(52, 17), libeloco=(52, 17), cabacoco=(52, 17), wukoco=(52, 19), quartzalo=(66, 15))
+VISTA = {e: (52, 15) for e in ORDEM} | dict(cocorak=(90, 16), cocorvolt=(90, 16), taturico=(74, 15), axococo=(90, 15), salambrasa=(90, 15), castoroco=(90, 16), frankoco=(90, 15),
+        sirenoco=(78, 16), quetzalcoco=(90, 17), carangoco=(52, 17), libeloco=(52, 17), cabacoco=(52, 17), wukoco=(52, 19), quartzalo=(66, 15),
+        karakanto=(90, 16), alvorante=(90, 17), esporacus=(66, 16), kintsugema=(90, 17))
 
 
 def faces(especie):

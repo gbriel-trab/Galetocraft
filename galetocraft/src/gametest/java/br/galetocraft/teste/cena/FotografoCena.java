@@ -663,7 +663,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual(12, doServidor().cenas().size(), "as doze estão no álbum");
 		palco.contexto.getInput().holdKeyFor((Options o) -> o.keyShift, 3);
 		palco.esperar(3);
-		palco.fazerNoCliente(mc -> mc.setScreen(TelaAlbum.teste(1, null, false)));
+		palco.fazerNoCliente(mc -> mc.setScreen(TelaAlbum.teste("cenas", null, false)));
 		palco.esperar(3);
 		inglesTambem("foto_album_cenas");
 		for (Cena c : Cena.values()) { // aberta, ela conta onde foi
@@ -740,6 +740,9 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual("retratos", folha(), "e ela o abre nos retratos: " + palco.tela());
 		inglesTambem("foto_album_vazio");
 		botao("depois");
+		palco.conferirIgual("retratos2", folha(), "a seta passa para os retratos que não couberam na primeira folha");
+		foto("foto_album_vazio2");
+		botao("depois");
 		palco.conferirIgual("cenas", folha(), "a seta passa para as cenas");
 		botao("depois");
 		palco.conferirIgual("rolo", folha(), "e para as últimas fotos");
@@ -762,6 +765,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		foto("foto_album_rolo");
 		botao("antes");
 		botao("antes");
+		botao("antes");
 		foto("foto_album_metade");
 		for (int i = 0; i < todas.size(); i++) {
 			final int n = i;
@@ -770,7 +774,9 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		foto("foto_album_cheio");
-		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && !doServidor().ganhou(Moldura.MOSAICO), "as duas páginas de retratos cheias dão duas molduras");
+		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && doServidor().ganhou(Moldura.LACA) && !doServidor().ganhou(Moldura.MOSAICO), "as três páginas de retratos cheias dão três molduras");
+		botao("depois");
+		foto("foto_album_cheio2");
 		botao("depois");
 		botao("depois");
 		botao("moldura_barro");

@@ -1,4 +1,4 @@
-"""As estátuas dos 24 galetos: cada modelo aprovado, na pose parada, vira uma planta de blocos que o Castorocó sabe levantar.
+"""As estátuas dos galetos: cada modelo aprovado, na pose parada, vira uma planta de blocos que o Castorocó sabe levantar.
 
 Uso: python3 ferramentas/gerar_estatuas.py [espécie…]             (escreve em galetocraft/src/main/resources/data/galetocraft/structure/planta/estatua)
      python3 ferramentas/gerar_estatuas.py ver <folha.png> [espécie…]    (só desenha: o modelo e a estátua dele, de dois lados)
@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 PASTA = RAIZ / "data/galetocraft/structure/planta/estatua"
 MODELOS, PELES = RAIZ / "assets/galetocraft/geckolib", RAIZ / "assets/galetocraft/textures/entity"
 ESPECIES = ("pirococo cocorrego esporoco cocorak cocorion cocorvolt taturico axococo vagalo morcegalo espinhoco salambrasa quartzalo carangoco "
-            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco").split()
+            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema").split()
 
 CORES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
 # a tinta: concreto e barro das dezesseis cores e mais uns poucos de cor lisa
@@ -41,7 +41,8 @@ GRUPOS = 10                                                                     
 
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
-             quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24)
+             quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
 LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="orange_concrete", r="red_wool", s="smooth_sandstone", a="light_blue_concrete", c="cyan_concrete",
@@ -51,7 +52,7 @@ LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="or
 
 def chapeu_do_cocorvolt(c):
     """O chapéu largo, reto, com a beira de ouro por cima e azul por baixo, e os dois brincos de raio nas pontas."""
-    for q in [q for q in c if q[1] >= 15 and q[2] < 10]:
+    for q in [q for q in c if q[1] >= 15 and q[2] < 10 or c[q] == "prismarine_bricks"]:                 # e as faíscas soltas, que não são corpo
         del c[q]
     meio = 4
     for x in range(-5, 6):
@@ -88,7 +89,8 @@ FICHAS = {
     "cocorak": dict(troca={"blue_concrete": "purple_concrete"}, rosto=(12, [".pysyp.", "..sYs..", ".srrrs.", "..srs.."])),
     "cocorion": dict(troca={"light_blue_terracotta": "white_concrete", "lime_terracotta": "green_concrete"}, rosto=(19, [
         ".r...r.", "..r.r..", ".kgrgk.", "..wYw..", ".......", "..r.r..", "...r...", "..r.r.."])),
-    "cocorvolt": dict(mao=chapeu_do_cocorvolt, rosto=(14, [".akdka.", ".lyYyl.", ".lrrrl.", ".llrll."], dict(d="blue_terracotta"))),
+    "cocorvolt": dict(mao=chapeu_do_cocorvolt, rosto=(14, [".akdka.", ".lyYyl.", ".lrrrl.", ".llrll.", ".ydddy.", ".dydyd.", ".nnynn.", ".ydydy.",
+                                                                ".ydydy.", "..dyd..", "...d..."], dict(d="blue_terracotta", n="brown_terracotta"))),
     "taturico": dict(rosto=(9, [".tt...tt.", ".wk...kw.", ".wkyyykw.", "...srs...", "..sssss..", "..sssss..", "..sssss.."])),
     "axococo": dict(rosto=(10, [".kw.wk.", "lkzszkl", ".pyyyp.", "..sps.."], dict(p="pink_concrete"))),
     "vagalo": dict(troca=[(lambda x, y, z: y >= 8, {"smooth_red_sandstone": "red_wool"}), (lambda x, y, z: abs(x) <= 1 and y in (4, 5), {"lime_concrete": "ochre_froglight"}),
@@ -113,6 +115,15 @@ FICHAS = {
     "quetzalcoco": dict(troca=[(lambda x, y, z: abs(x) >= 8 and z >= 14, {"yellow_terracotta": "lime_terracotta"})], rosto=(22, [
         ".rrrrr.", ".rrrrr.", ".rtttr.", ".ttttt.", ".kgsgk.", ".ssyss.", "..srs..", ".......", "..ttt..", "..tgt..", "...t..."])),
     "wukoco": dict(rosto=(20, ["..yyy..", "..ksk..", ".ysOsy.", "..yry.."])),
+    "garnaparte": dict(rosto=(9, [".ckskc.", "..yYy..", ".ttrtt.", ".ttrtt.", "..ttt..", "...t..."])),
+    "karakanto": dict(rosto=(13, [".ttstt.", ".tkykt.", ".......", "..srs..", ".sssss.", ".ssrss.", ".ssrss.", "..srs..", "...s..."])),
+    "alvorante": dict(troca=[(lambda x, y, z: y >= 16, {"magenta_terracotta": "white_terracotta", "pink_concrete": "red_wool"}),
+                             (lambda x, y, z: y in (0, 3), {"magenta_terracotta": "light_blue_terracotta", "blue_terracotta": "light_blue_terracotta"}),
+                             (lambda x, y, z: y < 7, {"magenta_terracotta": "white_concrete", "blue_terracotta": "light_blue_terracotta"}),
+                             (lambda x, y, z: y < 16, {"magenta_terracotta": "light_blue_terracotta"})],
+                      rosto=(19, [".wkwkw.", ".wapaw.", ".wwrww.", "..wrw..", ".......", "..lrl..", "...r...", "wwwwwww", ".wwwww.", "..www..", "...w..."], dict(p="white_terracotta"))),
+    "esporacus": dict(rosto=(13, [".ttttt.", ".ttbtt.", ".tkykt.", ".tsYst.", "..srs..", ".vsssv.", "..vsv..", "..svs..", "..vsv..", ".v...v."], dict(v="green_concrete"))),
+    "kintsugema": dict(troca={"white_terracotta": "smooth_quartz"}, rosto=(16, ["..zzw..", "..zzw..", "..zww..", "..www..", "..kyk..", "..wYw..", ".......", ".......", ".....y.", "......y", "......y"])),
 }
 
 

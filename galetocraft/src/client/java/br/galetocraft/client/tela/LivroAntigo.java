@@ -107,6 +107,16 @@ final class LivroAntigo {
 		g.drawString(font, s, cx - font.width(s) / 2, y, SEPIA, false);
 	}
 
+	/** Um cantinho de papel com o triângulo: vira a folha para trás (-1) ou para a frente (1). */
+	static void seta(GuiGraphics g, Areas toque, String nome, int x, int y, int lado, int para, int mx, int my, Runnable acao) {
+		final boolean sobre = toque.por(nome, x, y, lado, lado, mx, my, acao);
+		toque.folha();
+		Terreiro.placa(g, x, y, lado, lado, sobre, true);
+		final int m = lado / 2;
+		for (int i = 0; i < 4; i++) // um triângulo, sem depender da letra
+			g.fill(para < 0 ? x + m - 2 + i : x + m + 1 - i, y + m - i - 1, para < 0 ? x + m - 1 + i : x + m + 2 - i, y + m + i, Terreiro.TEXTO);
+	}
+
 	/** Moldura de prancha: fundo levemente mais escuro e filete duplo a tinta. */
 	static void prancha(GuiGraphics g, int x, int y, int w, int h, int cor) {
 		g.fill(x, y, x + w, y + h, 0x20A0783C);
