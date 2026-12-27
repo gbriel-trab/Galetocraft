@@ -35,7 +35,7 @@ class HistoriaTest {
 	void cadaFolhaTemGravuraEVersos() throws Exception {
 		final Set<String> vistos = new HashSet<>();
 		for (String f : Historia.FOLHAS) {
-			for (String[] g : new String[][] { { f + ".png", "234", "150" }, { f + "_livro.png", "156", "100" } }) {
+			for (String[] g : new String[][] { { f + ".png", "234", "150" }, { "livro_" + f + ".png", "156", "100" } }) {
 				final var im = ImageIO.read(GRAVURAS.resolve(g[0]).toFile());
 				assertEquals(List.of(g[1], g[2]), List.of("" + im.getWidth(), "" + im.getHeight()), g[0]);
 			}

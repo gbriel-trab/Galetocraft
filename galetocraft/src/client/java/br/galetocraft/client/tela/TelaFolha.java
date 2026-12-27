@@ -29,7 +29,7 @@ public final class TelaFolha extends TelaBase {
 	private static final int QUADRA = 4;
 	/** Em milésimos de segundo: a gravura aparece, um verso vem depois do outro, e cada um leva um tempo para firmar. */
 	private static final int NASCE = 700, UM_VERSO = 1100, FIRMA = 600;
-	/** Em ticks: quanto uma folha espera a pessoa parar. Depois disso, ela que a leia no Galetário. */
+	/** Em ticks sem tela aberta: quanto uma folha espera a pessoa parar. Depois disso, ela que a leia no Galetário. */
 	private static final int DESISTE = 600;
 
 	private static @Nullable String esperando;
@@ -73,7 +73,7 @@ public final class TelaFolha extends TelaBase {
 	private static void mostrar(Minecraft mc) {
 		if (esperando == null)
 			return;
-		if (mc.level == null || ++espera > DESISTE && !Historia.FIM.equals(esperando))
+		if (mc.level == null || mc.screen == null && ++espera > DESISTE && !Historia.FIM.equals(esperando))
 			esperando = null;
 		else if (Sossego.agora()) {
 			final String folha = esperando;

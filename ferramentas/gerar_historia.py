@@ -9,7 +9,7 @@ povo, com o material que combina com o Mestre que a conta:
     cascalho   desenho riscado no chão, Nasca (Peru)       final      a roda dos galos, cada um na arte da sua terra
 
 Nada escrito, nenhum símbolo sagrado, nenhuma obra copiada: os desenhos são todos daqui. Cada um é feito em tamanho grande e
-reduzido duas vezes: 234×150 para a fogueira e 156×100 para o Galetário (nome_livro.png).
+reduzido duas vezes: 234×150 para a fogueira e 156×100 para o Galetário (livro_nome.png).
 
 Uso: python3 ferramentas/gerar_historia.py [nome …] [--ver FOLHA.png]
 """
@@ -164,11 +164,11 @@ class Chapa:
     def salvar(self, nome, cores=40):
         SAIDA.mkdir(parents=True, exist_ok=True)
         prontas = []
-        for passo, sufixo in ((S, ""), (LIVRO, "_livro")):
+        for passo, prefixo in ((S, ""), (LIVRO, "livro_")):
             q = np.asarray(self.im, dtype=np.float32).reshape(A * S // passo, passo, L * S // passo, passo, 3).mean(axis=(1, 3))
             im = Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(0.8, 45, 0))
             im = im.quantize(cores, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
-            im.save(SAIDA / f"{nome}{sufixo}.png", optimize=True)
+            im.save(SAIDA / f"{prefixo}{nome}.png", optimize=True)
             prontas.append(im)
         return prontas
 

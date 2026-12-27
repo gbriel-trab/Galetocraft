@@ -206,7 +206,7 @@ final class PaginaPlumas {
 		g.fill(x - 1, y - 1, x + FOLHA_L + 5, y + FOLHA_A + 5, 0x60000000);
 		g.fill(x - 3, y - 3, x + FOLHA_L + 3, y + FOLHA_A + 3, sobre ? 0xFFFFF6DC : 0xFFF7EACB);
 		g.renderOutline(x - 3, y - 3, FOLHA_L + 6, FOLHA_A + 6, sobre ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA);
-		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/historia/" + qual + "_livro.png"), x, y, 0, 0, FOLHA_L, FOLHA_A, LUGAR_L, LUGAR_A, LUGAR_L, LUGAR_A);
+		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/historia/livro_" + qual + ".png"), x, y, 0, 0, FOLHA_L, FOLHA_A, LUGAR_L, LUGAR_A, LUGAR_L, LUGAR_A);
 		if (sobre)
 			dica.addAll(font.split(Textos.t(Historia.FIM.equals(qual) ? "historia.reler.final" : "historia.reler"), 200));
 		return sobre;

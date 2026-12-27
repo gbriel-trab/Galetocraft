@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
  * A Torcida gritou um nome de guerra: uma tábua no pé da tela com o retrato do galeto, o nome, o que ele fez e as três
  * respostas (aceitar, escrever outro, agora não). O mundo continua à vista e nada para.
  * <p>
- * Abre sozinha, então espera a hora ({@link Sossego}). Esc fecha sem responder, e o nome volta
- * depois da próxima Rinha ou quando o jogador entrar de novo (quem guarda isso é o servidor, {@link NomeDeGuerra}).
+ * Abre sozinha, então espera a hora ({@link Sossego}). Esc adia: o nome volta depois da próxima Rinha ou quando
+ * o jogador entrar de novo (quem guarda isso é o servidor, {@link NomeDeGuerra}).
  */
 public class TelaNome extends TelaBase {
 	private static final int LARGURA = 270, ALTURA = 98, RETRATO = 60, BOTAO_A = 18, MARGEM = 8, LINHAS = 2;
@@ -251,6 +251,11 @@ public class TelaNome extends TelaBase {
 	private void responder(Escolha escolha, String texto) {
 		ClientPlayNetworking.send(new NomeDeGuerra.Resposta(galeto.id(), escolha, texto));
 		minecraft.setScreen(null);
+	}
+
+	@Override
+	public void onClose() {
+		responder(Escolha.ADIAR, "");
 	}
 
 	private void tocar(SoundEvent som, float tom, float volume) {

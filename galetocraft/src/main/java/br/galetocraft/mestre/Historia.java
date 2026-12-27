@@ -15,6 +15,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.NomeDeGuerra;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import io.netty.buffer.ByteBuf;
@@ -51,6 +52,8 @@ public final class Historia {
 
 	/** Em ticks depois que a arena sai da frente: quando o Mestre convida, e quando ele começa a contar. */
 	private static final int CONVIDA = 50, CONTA = 115;
+	/** Em ticks: até quando ele espera a pessoa resolver o nome de guerra que a Torcida gritou. */
+	private static final int ESPERA_O_NOME = 1200;
 	/** A quantos blocos do Mestre se ouve a história. Quem foi embora a lê no Galetário. */
 	private static final int PERTO = 14;
 
@@ -92,7 +95,7 @@ public final class Historia {
 	/** Um Mestre que está para contar a folha dele. */
 	private static final class Vez {
 		final MestreEntity mestre;
-		int t;
+		int t, espera;
 
 		Vez(MestreEntity mestre) {
 			this.mestre = mestre;
@@ -147,6 +150,8 @@ public final class Historia {
 			return true;
 		if (GerenciadorRinhas.emRinha(p))
 			return false;
+		if (v.t == 0 && NomeDeGuerra.decidindo(p) && ++v.espera < ESPERA_O_NOME)
+			return true;
 		if (++v.t == CONVIDA)
 			v.mestre.dizer(Prosa.CONTA);
 		if (v.t < CONTA)

@@ -119,7 +119,7 @@ final class Resposta {
 	private void chegar() {
 		final Especie e = DadosGaletocraft.get().especie(LENDA);
 		final Vec3 de = noCeu(0);
-		lenda = GaloEntity.criarCopia(mundo, LENDA, Individuo.novo(e, mundo.getRandom(), 80), Papel.PLATEIA);
+		lenda = GaloEntity.criarCopia(mundo, LENDA, Individuo.novo(e, mundo.getRandom(), 80), Papel.NO_CEU);
 		if (lenda == null)
 			return;
 		final float giro = Estrada.giro(Vec3.ZERO, rumo);

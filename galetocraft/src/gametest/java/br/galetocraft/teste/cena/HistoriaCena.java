@@ -9,7 +9,6 @@ import br.galetocraft.client.tela.AcessoTelas;
 import br.galetocraft.client.tela.TelaBase;
 import br.galetocraft.client.tela.TelaFolha;
 import br.galetocraft.client.tela.TelaGaletario;
-import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Historia;
 import br.galetocraft.mestre.MestreEntity;
@@ -88,14 +87,6 @@ public final class HistoriaCena implements CenaNoJogo {
 		});
 	}
 
-	/** A torcida pode ter dado um nome de guerra ao galeto: não quer. */
-	private void semNome() {
-		palco.fazerNoCliente(mc -> {
-			if (mc.screen instanceof TelaNome t)
-				t.onClose();
-		});
-	}
-
 	// ---------------------------------------------------------------- as partes
 
 	private void desligada() {
@@ -121,8 +112,11 @@ public final class HistoriaCena implements CenaNoJogo {
 		palco.conferir(PlumasCena.vencer(palco), "o treino acaba em vitória");
 		palco.conferir(palco.esperarAte(400, () -> !palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim da Rinha acaba");
 		palco.conferirIgual("", onde(), "até aí, nenhuma folha");
-		palco.esperar(5);
-		semNome();
+		palco.conferir(palco.esperarAte(200, () -> "TelaNome".equals(palco.tela())), "a Torcida grita um nome para quem derrubou os três");
+		palco.esperar(120);
+		palco.conferirIgual("TelaNome", palco.tela(), "o Mestre espera ela decidir");
+		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+		palco.esperar(4);
 		final List<String> convites = palco.noCliente(mc -> List.of(Textos.s("cadeira.fala.conta.1"), Textos.s("cadeira.fala.conta.2"), Textos.s("cadeira.fala.conta.3")));
 		palco.conferir(palco.esperarAte(120, () -> palco.noServidor(p -> mare.fala() != null && convites.contains(mare.fala().getString()))), "ele convida para ouvir");
 		palco.esperar(6);
@@ -234,6 +228,7 @@ public final class HistoriaCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "os sete vêm");
 		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400), "e se sentam");
+		palco.esperar(20); // o fogo acende
 		palco.fazerNoServidor(NoiteDosSete::testeVencerAsTres);
 		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "depois da festa, os presentes");
 		palco.esperar(5);
