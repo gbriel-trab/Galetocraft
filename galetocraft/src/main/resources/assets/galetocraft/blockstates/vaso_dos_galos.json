@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,cheio=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos"
+    },
+    "facing=north,cheio=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos_cheio"
+    },
+    "facing=east,cheio=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos",
+      "y": 90
+    },
+    "facing=east,cheio=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos_cheio",
+      "y": 90
+    },
+    "facing=south,cheio=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos",
+      "y": 180
+    },
+    "facing=south,cheio=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos_cheio",
+      "y": 180
+    },
+    "facing=west,cheio=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos",
+      "y": 270
+    },
+    "facing=west,cheio=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/vaso_dos_galos_cheio",
+      "y": 270
+    }
+  }
+}

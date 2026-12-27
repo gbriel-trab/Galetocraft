@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite_do_mapa/flauta_dos_andes",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -0.6,
+        0
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    }
+  }
+}

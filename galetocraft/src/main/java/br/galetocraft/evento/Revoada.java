@@ -19,6 +19,7 @@ import br.galetocraft.mundo.Calendario;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.mundo.Rumo;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.spawn.NiveisDoMato;
 import br.galetocraft.texto.Textos;
@@ -609,6 +610,8 @@ public final class Revoada {
 		final Corpo luta = CORPOS.stream().filter(c -> c.g.emRinha()).findFirst().orElse(null);
 		final RandomSource rnd = mundo.getRandom();
 		final List<BlockPos> margem = luta == null ? margem(mundo, CORPOS.getFirst().g.blockPosition()) : List.of();
+		if (luta == null)
+			Rasgado.daRevoada(mundo, CORPOS.stream().map(c -> c.g.position()).toList());
 		int bebem = 0;
 		for (int i = 0; i < CORPOS.size(); i++) {
 			final Corpo c = CORPOS.get(i);

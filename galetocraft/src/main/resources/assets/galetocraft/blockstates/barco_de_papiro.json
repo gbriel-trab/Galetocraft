@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "galetocraft:block/enfeite_do_mapa/barco_de_papiro"
+    },
+    "facing=east": {
+      "model": "galetocraft:block/enfeite_do_mapa/barco_de_papiro",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "galetocraft:block/enfeite_do_mapa/barco_de_papiro",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "galetocraft:block/enfeite_do_mapa/barco_de_papiro",
+      "y": 270
+    }
+  }
+}

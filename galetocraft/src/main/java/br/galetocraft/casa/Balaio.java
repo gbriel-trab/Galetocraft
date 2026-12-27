@@ -15,6 +15,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.texto.Textos;
@@ -124,6 +125,7 @@ final class Balaio {
 		mundo.playSound(null, meio.x, meio.y, meio.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.25f, 0.9f);
 		for (int rgb : PENAS)
 			mundo.sendParticles(ParticulasRinha.pena(rgb), meio.x, meio.y + 0.25, meio.z, 2, 0.12, 0.08, 0.12, 0.03);
+		Rasgado.noBalaio(jogador);
 	}
 
 	/** "Do balaio: Carvão do Pirococó · Bacalhau do Cocórrego". Com muitos, só os melhores e quantos mais. */

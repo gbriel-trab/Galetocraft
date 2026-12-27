@@ -1,0 +1,47 @@
+{
+	"_leia": "O mapa rasgado: quatro pedaços de papel e um X num lugar de verdade do mundo. Escrito à mão; o dono pode mudar.",
+	"_campos": {
+		"de": "de quantos blocos de onde se usou o primeiro pedaço o X começa a poder estar",
+		"ate": "e até quantos",
+		"longe_de_vila": "a quantos blocos do meio de uma vila o X fica, no mínimo",
+		"folga": "quantos blocos o papel pode estar torto, em cima do mapa do jogo, e mesmo assim encaixar",
+		"ve": "a quantos blocos do X aparecem os riscos no chão",
+		"balaio": "um em quantos balaios traz um pedaço (e no máximo um por dia)",
+		"galista": "um em quantos galistas de passagem, vencidos, dá um pedaço",
+		"revoada": "a quantos blocos da Revoada parada a pessoa ganha o pedaço que eles deixam cair (um por Revoada)",
+		"tesouros": "o enfeite, o desenho de estandarte que vem com ele, o galeto que o enterrou e os biomas parecidos com a terra dele: num X desses ele só sai se não faltar outro, porque o tesouro vem sempre de longe. A ordem não pode mudar: é por ela que cada pessoa lembra o que já achou",
+		"jeitos": "como o cartógrafo pinta cada bioma; vale o primeiro da lista em que ele está, e o que não está em nenhum vira capim"
+	},
+	"de": 200,
+	"ate": 600,
+	"longe_de_vila": 100,
+	"folga": 10,
+	"ve": 40,
+	"balaio": 4,
+	"galista": 2,
+	"revoada": 32,
+	"tesouros": [
+		{"id": "cata_vento", "trofeu": "mapa_montanha", "galeto": "cocorion", "perto": ["minecraft:cherry_grove", "minecraft:flower_forest", "minecraft:bamboo_jungle"]},
+		{"id": "matriosca", "trofeu": "mapa_rosa", "galeto": "esporoco", "perto": ["minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:snowy_taiga"]},
+		{"id": "barco_de_papiro", "trofeu": "mapa_sol", "galeto": "axococo", "perto": ["minecraft:desert"]},
+		{"id": "marionete", "trofeu": "mapa_farol", "galeto": "mariposoco", "perto": ["minecraft:savanna", "minecraft:savanna_plateau"]},
+		{"id": "vaso_dos_galos", "trofeu": "mapa_navio", "galeto": "quartzalo", "perto": ["minecraft:stony_shore", "minecraft:windswept_hills"]},
+		{"id": "flauta_dos_andes", "trofeu": "mapa_luneta", "galeto": "libeloco", "perto": ["minecraft:meadow", "minecraft:stony_peaks", "minecraft:windswept_gravelly_hills"]},
+		{"id": "canoa_dupla", "trofeu": "mapa_ilha", "galeto": "carangoco", "perto": ["minecraft:beach", "minecraft:jungle"]},
+		{"id": "jardim_no_vidro", "trofeu": "mapa_serpente", "galeto": "vagalo", "perto": ["minecraft:mushroom_fields", "minecraft:sunflower_plains"]}
+	],
+	"jeitos": {
+		"cogumelo": ["minecraft:mushroom_fields"],
+		"praia": ["minecraft:beach", "minecraft:river", "#minecraft:is_ocean"],
+		"neve": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:grove"],
+		"flores": ["minecraft:flower_forest", "minecraft:cherry_grove", "minecraft:sunflower_plains", "minecraft:meadow"],
+		"pedra": ["minecraft:stony_shore", "minecraft:stony_peaks", "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills"],
+		"brejo": ["minecraft:swamp", "minecraft:mangrove_swamp"],
+		"barranco": ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands", "#minecraft:is_badlands"],
+		"deserto": ["minecraft:desert"],
+		"savana": ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "#minecraft:is_savanna"],
+		"selva": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "#minecraft:is_jungle"],
+		"pinheiros": ["minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_taiga"],
+		"mata": ["minecraft:forest", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:old_growth_birch_forest", "minecraft:pale_garden", "minecraft:windswept_forest", "#minecraft:is_forest"]
+	}
+}

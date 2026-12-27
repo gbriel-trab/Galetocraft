@@ -22,8 +22,8 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 /** O mapa de biomas do Minecraft de uma semente, sem abrir o jogo: para medir em muitos mundos a que distância as coisas ficam. */
 public final class MundoDeVerdade {
-	private static final HolderLookup.Provider REGISTROS = VanillaRegistries.createLookup();
-	private static final BiomeSource BIOMAS = MultiNoiseBiomeSource
+	public static final HolderLookup.Provider REGISTROS = VanillaRegistries.createLookup();
+	public static final BiomeSource BIOMAS = MultiNoiseBiomeSource
 			.createFromPreset(REGISTROS.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
 
 	private final Climate.Sampler clima;

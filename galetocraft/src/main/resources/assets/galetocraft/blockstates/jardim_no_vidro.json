@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,aceso=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro"
+    },
+    "facing=north,aceso=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro_aceso"
+    },
+    "facing=east,aceso=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro",
+      "y": 90
+    },
+    "facing=east,aceso=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro_aceso",
+      "y": 90
+    },
+    "facing=south,aceso=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro",
+      "y": 180
+    },
+    "facing=south,aceso=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro_aceso",
+      "y": 180
+    },
+    "facing=west,aceso=false": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro",
+      "y": 270
+    },
+    "facing=west,aceso=true": {
+      "model": "galetocraft:block/enfeite_do_mapa/jardim_no_vidro_aceso",
+      "y": 270
+    }
+  }
+}

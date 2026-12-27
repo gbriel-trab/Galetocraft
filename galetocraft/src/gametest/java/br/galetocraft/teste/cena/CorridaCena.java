@@ -66,7 +66,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		palco.comando("gamerule minecraft:advance_time false");
 		palco.limpar();
 		if (palco.noServidor(p -> p.level().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size() > 1)) {
-			for (String b : System.getenv().getOrDefault("GALETO_BIOMAS", "plains,savanna").split(","))
+			for (String b : System.getenv().getOrDefault("GALETO_BIOMAS", "plains").split(","))
 				noMundo(b);
 		} else {
 			VilaCena.desenharLonge(palco, 7);

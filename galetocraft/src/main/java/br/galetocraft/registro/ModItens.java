@@ -80,6 +80,9 @@ public final class ModItens {
 	public static final Item CAFE_COADO = novo("cafe_coado", CafeCoado::new, new Item.Properties().stacksTo(16));
 	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ApitoItem::new, new Item.Properties().stacksTo(1));
 
+	/** Um quarto de um mapa rasgado, para juntar na mesa. */
+	public static final Item PEDACO_DE_MAPA = novo("pedaco_de_mapa", br.galetocraft.rasgado.PedacoDeMapa::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+
 	// comida de gente
 	public static final Item TAPIOCA = novo("tapioca", ItemDoTerreiro::new, comida(5, 0.6f));
 	public static final Item PAO_DE_QUEIJO = novo("pao_de_queijo", ItemDoTerreiro::new, comida(4, 0.8f));

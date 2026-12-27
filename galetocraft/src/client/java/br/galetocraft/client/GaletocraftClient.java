@@ -198,6 +198,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.putBlock(br.galetocraft.corrida.PorteiraBlock.PORTEIRA, ChunkSectionLayer.CUTOUT);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(br.galetocraft.corrida.PorteiraMemoria.TIPO, br.galetocraft.client.corrida.PorteiraRenderer::new);
 		br.galetocraft.client.corrida.CorridaNaTela.registrar();
+		br.galetocraft.client.rasgado.Rasgados.registrar();
 		br.galetocraft.client.tela.TelaPista.registrar();
 		br.galetocraft.client.tela.TelaCanto.registrar();
 		BlockRenderLayerMap.putBlock(br.galetocraft.evento.PalcoBlock.PALCO, ChunkSectionLayer.CUTOUT);

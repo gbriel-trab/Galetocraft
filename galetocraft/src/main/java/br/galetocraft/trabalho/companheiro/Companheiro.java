@@ -169,6 +169,7 @@ public final class Companheiro {
 	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Companheiro: {} {}", Dupla.TIPO, Dupla.PEDIDOS);
 		Alforje.registrar();
+		Ordens.registrar(5, new Desenterrar());
 		Ordens.registrar(10, new Lenha());
 		Ordens.registrar(20, new Mina());
 		Ordens.registrar(30, new Plantio());

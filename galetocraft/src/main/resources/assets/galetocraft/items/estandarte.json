@@ -306,6 +306,62 @@
 				}
 			},
 			{
+				"when": "mapa_montanha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_montanha"
+				}
+			},
+			{
+				"when": "mapa_rosa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_rosa"
+				}
+			},
+			{
+				"when": "mapa_sol",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_sol"
+				}
+			},
+			{
+				"when": "mapa_farol",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_farol"
+				}
+			},
+			{
+				"when": "mapa_navio",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_navio"
+				}
+			},
+			{
+				"when": "mapa_luneta",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_luneta"
+				}
+			},
+			{
+				"when": "mapa_ilha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_ilha"
+				}
+			},
+			{
+				"when": "mapa_serpente",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_serpente"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

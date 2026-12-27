@@ -295,6 +295,18 @@ LUGARES = {
                 "m.........m",
                 "r.........r",
                 "m.........m"],
+    # o X do mapa rasgado, num papel de beira roída
+    "xis": [".sccccccs..",
+            "ccwwwwwwcs.",
+            "cwrwwwrwwcs",
+            "cwrrwrrwwc.",
+            "cwwrrrwwwcs",
+            "cwwwrwwwwc.",
+            "cwwrrrwwwcs",
+            "cwrrwrrwwc.",
+            "cwrwwwrwwcs",
+            "sccwwcwwcs.",
+            ".s.ccscc..."],
     # a fogueira do Mestre
     "mestre": ["....f......",
                "....ff..f..",

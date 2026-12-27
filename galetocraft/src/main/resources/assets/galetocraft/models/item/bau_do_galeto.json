@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite_do_mapa/bau_do_galeto_inteiro",
+  "display": {
+    "gui": {
+      "rotation": [
+        26,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -0.2,
+        0
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    }
+  }
+}
