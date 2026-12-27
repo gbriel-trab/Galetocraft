@@ -244,7 +244,8 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 			if (r == null || r.onde().isEmpty())
 				return;
 			fundo = r.terra();
-			indicar(r.onde().get(), nome);
+			if (!Agora.aqui(eu, r))
+				indicar(r.onde().get(), nome);
 		}
 
 		private void indicar(BlockPos onde, Component nome) {

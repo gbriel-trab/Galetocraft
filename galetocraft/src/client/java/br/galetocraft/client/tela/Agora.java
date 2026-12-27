@@ -66,6 +66,8 @@ final class Agora {
 	private static final int DENTRO = 7;
 	/** Entre quantos dos mais fáceis se escolhe o que falta de hoje. */
 	private static final int FACEIS = 3;
+	/** A menos blocos que isto, a terra que o servidor achou é esta mesma. */
+	private static final int AQUI = 48;
 
 	/** @param abre a tela que ajuda; null = é lá fora que se resolve */
 	record Passo(Proximo qual, Component frase, Component como, @Nullable Supplier<Screen> abre) {}
@@ -149,6 +151,11 @@ final class Agora {
 	/** A terra mais perto em que acampa um Mestre que falta. */
 	static @Nullable Resposta mestre(LocalPlayer eu) {
 		return Achados.sobre(eu, Que.MESTRE, "", r -> Plumas.de(eu).contains(r.quem()));
+	}
+
+	/** Ela já está lá: não há caminho para mostrar. */
+	static boolean aqui(LocalPlayer eu, Resposta r) {
+		return r.onde().isPresent() && r.onde().get().atY(eu.getBlockY()).closerThan(eu.blockPosition(), AQUI);
 	}
 
 	/** A terra mais perto em que mora esta espécie. */
@@ -275,8 +282,9 @@ final class Agora {
 		final Especie e = quemFalta(eu);
 		if (e == null)
 			return new Passo(Proximo.GALETARIO, Textos.conta("agora.galetario", faltam), como(Proximo.GALETARIO), aba(1));
-		final Component como = porPerto(e.id()) != null ? Textos.t("agora.falta.perto") : Descobertas.de(eu).pistas().containsKey(e.id()) ? Pistas.texto(e)
-				: Textos.t("agora.falta.lembra", Apelidos.nome(EquipeTreinador.de(eu).equipe().getFirst()));
+		final Resposta terra = terraDe(eu, e.id());
+		final Component como = porPerto(e.id()) != null ? Textos.t("agora.falta.perto") : terra != null && aqui(eu, terra) ? Textos.t("agora.falta.aqui")
+				: Descobertas.de(eu).pistas().containsKey(e.id()) ? Pistas.texto(e) : Textos.t("agora.falta.lembra", Apelidos.nome(EquipeTreinador.de(eu).equipe().getFirst()));
 		return new Passo(Proximo.GALETARIO, Textos.t("agora.falta." + artigo(e), e.nome()), como, () -> new TelaEspecie(Minecraft.getInstance().screen, e));
 	}
 

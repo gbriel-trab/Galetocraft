@@ -14,8 +14,8 @@
   "agora.caminho": ["%1$s: %2$s, a uns %3$s blocos", "%1$s: about %3$s blocks %2$s"],
   "agora.lugar.mestre": ["Terra de Mestre", "Master country"],
   "agora.lugar.dono": ["Terra de um Dono do Pedaço", "A Turf Boss's turf"],
-  "agora.lugar.falta.o": ["Onde mora o %s", "Where %s lives"],
-  "agora.lugar.falta.a": ["Onde mora a %s", "Where %s lives"],
+  "agora.lugar.falta.o": ["Terra do %s", "%s country"],
+  "agora.lugar.falta.a": ["Terra da %s", "%s country"],
   "agora.depois_da_estreia": ["E agora? Aperte %s: o Galetário sempre mostra o seu próximo passo.", "What now? Press %s: the Galetário always shows your next step."],
 
   "agora.inicial": ["Escolha o seu primeiro galeto", "Choose your first galeto"],
@@ -57,6 +57,7 @@
   "agora.falta.o": ["Falta o %s", "You're missing %s"],
   "agora.falta.a": ["Falta a %s", "You're missing %s"],
   "agora.falta.perto": ["Tem um aqui perto!", "There's one nearby!"],
+  "agora.falta.aqui": ["Mora por estas bandas mesmo. Dê uma volta e olhe bem.", "It lives right around here. Take a walk and look closely."],
   "agora.falta.lembra": ["Vocês já se viram por aí. %s lembra o caminho.", "You've met before. %s remembers the way."],
   "agora.foto": ["Faltam %s fotos no seu álbum", "%s photos missing from your album"],
   "agora.foto.um": ["Falta só uma foto no seu álbum", "Just one photo missing from your album"],

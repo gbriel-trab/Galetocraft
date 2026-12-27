@@ -49,5 +49,5 @@
   "agora.ajuda.pesca": ["Aperte %s olhando para a água", "Press %s looking at water"],
   "agora.ajuda.cuidado": ["Aperte %s para chamar quem cura você", "Press %s to call the one who heals you"],
   "agora.ajuda.estreia": ["%s: %s sai do Bando e ajuda você.", "%s: %s comes out of the Flock to help you."],
-  "agora.ajuda.como": ["%s sai do Bando e ajuda você. Aperte de novo, sem mirar em nada, e ele volta.", "%s comes out of the Flock to help you. Press it again, aiming at nothing, and it goes back."]
+  "agora.ajuda.como": ["%s sai do Bando para ajudar. Sem mirar em nada, a mesma tecla o guarda.", "%s comes out of the Flock to help. Aim at nothing and press again: it goes back."]
 }

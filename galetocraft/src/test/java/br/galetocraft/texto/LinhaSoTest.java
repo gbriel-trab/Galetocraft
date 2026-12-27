@@ -322,8 +322,12 @@ class LinhaSoTest {
 			for (String f : falas)
 				if (linhas(f, balao) > 3)
 					longos.add(l + ": balão \"" + f + "\"");
+			// na Caderneta a mesma ideia vai num bilhete, em cima das cinco metas grandes
+			for (br.galetocraft.trabalho.Talento x : br.galetocraft.trabalho.Talento.values())
+				if (linhas(t.apply("ajuda." + x.id()).replace("%s", "Z"), 153) + linhas(t.apply("ajuda.como").replace("%s", "Quetzalcocó"), 153) > 5)
+					longos.add(l + ": bilhete da ajuda, " + x.id());
 			for (String c : l.textos().keySet())
-				if (c.matches("galetocraft\\.agora\\.(.+\\.como(\\..+)?|compadre\\.esconder|vontade\\.outra|falta\\.(perto|lembra)|vila\\.espera|mestre\\.fogueira)") && linhas(l.textos().get(c).replaceAll("%(1\\$)?s", "norte").replaceAll("%2\\$s", "1.500"), dica) > 5)
+				if (c.matches("galetocraft\\.agora\\.(.+\\.como(\\..+)?|compadre\\.esconder|vontade\\.outra|falta\\.(perto|aqui|lembra)|vila\\.espera|mestre\\.fogueira)") && linhas(l.textos().get(c).replaceAll("%(1\\$)?s", "norte").replaceAll("%2\\$s", "1.500"), dica) > 5)
 					longos.add(l + ": dica " + c);
 			for (int r = 0; r < 8; r++) {
 				final String lado = l.textos().get("galetocraft.comercio.rumo." + r);
