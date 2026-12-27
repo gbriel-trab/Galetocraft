@@ -61,6 +61,10 @@
 		{
 			"structure": "galetocraft:cidade_samoa",
 			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_vietna",
+			"weight": 4
 		}
 	]
 }

@@ -265,7 +265,7 @@ MERCADORIAS = dict(
     barbearia=dict(c1="bamboo_slab[type=top]", c3="bamboo_slab[type=top]", poste=(), t1="potted_pink_tulip", t3="=shears,,pink_petals", f1=("bamboo_planks", "light_gray_stained_glass_pane"), f2=("water_cauldron[level=3]",), f3=("bamboo_planks", "potted_flowering_azalea_bush"), l="bamboo_mosaic", r="bamboo_mosaic"),
     cordel=dict(c1="bookshelf", c3="bookshelf", t1="=paper,painting,paper", t3="potted_red_tulip", f1=("bookshelf", "=painting,,painting"), f2=("lectern[facing=north]",), f3=("bookshelf", "=ink_sac,paper,orange_dye"), l="barrel[facing=up]", r="barrel[facing=up]"),
     garimpo=dict(c1="smooth_sandstone", c3="stonecutter[facing=north]", t1="=nautilus_shell,prismarine_crystals,", t3="", f1=("barrel[facing=up]", "=glow_ink_sac,,prismarine_shard"), f2=("sand",), f3=("barrel[facing=up]", "=nautilus_shell,,prismarine_crystals"), l="barrel[facing=up]", r="barrel[facing=up]"),
-    botequim=dict(c1="dark_oak_planks", c3="dark_oak_planks", t1="=cocoa_beans,bowl,cocoa_beans", t3="potted_fern", f1=("barrel[facing=north]", "=cocoa_beans,milk_bucket,cocoa_beans"), f2=("smoker[facing=north,lit=true]",), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="barrel[facing=up]", r="barrel[facing=up]"))
+    botequim=dict(c1="dark_oak_planks", c3="dark_oak_planks", t1="=cocoa_beans,bowl,cocoa_beans", t3="potted_fern", f1=("barrel[facing=north]", "=cocoa_beans,milk_bucket,cocoa_beans"), f2=("smoker[facing=north,lit=true]",), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="dark_oak_stairs[facing=west]", r="dark_oak_stairs[facing=east]"))   # os banquinhos da calçada
 
 
 def banca_do_mercado(e, oficio):
@@ -383,7 +383,7 @@ E = Estilo(
     beira="flowering_azalea*3|azalea*2|fern*4|pink_tulip*3|orange_tulip*2|short_grass*3|big_dripleaf[facing=north]",
     mureta="mud_bricks*4|bricks*2|mossy_cobblestone",
     sebe="flowering_azalea_leaves[persistent=true]*5|azalea_leaves[persistent=true]*4",
-    pe="mud_brick_wall", guia="mud_bricks*5|bricks*2",
+    pe="mud_brick_wall", guia="mud_brick*5|brick*2",
     degrau="mud_brick_stairs", degrau_da_cidade="mud_brick_stairs", arrimo="mud_bricks", ponte="spruce_planks", estaca="stripped_spruce_log",
     tambem_rua=("minecraft:bricks",),
     arvore=lambda p, x, y, z, s: flamboaia(p, x, y, z, s),
@@ -459,7 +459,7 @@ def casa_tubo(c):
     banco(p, 4, y, 2, "north", ESCURA), banco(p, 8, y, 2, "north", ESCURA), p.por(1, y, 0, "decorated_pot").por(11, y, 2, c.flores[1])
     areca(p, 12, y, 1, 9, k), bananeira(p, 12, y, 18, 4, k) if k % 2 else areca(p, 0, y, 13, 8, k + 1)
     mata(p, 3)
-    p.marcar("ponto", 6, y, 0).marcar("ponto", 6, y, 8).marcar("quintal", 5, y, 14)
+    p.marcar("ponto", 6, y, 0).marcar("ponto", 9, y, 1).marcar("quintal", 5, y, 14)
     return p.fechar()
 
 
@@ -551,7 +551,7 @@ def casa_de_estacas(c):
         if i:
             p.encher((5, C + i, 2 + i), (7, C + i, 2 + i), "dark_oak_stairs[facing=north,half=top]")
     lanterna(p, 3, y + 2, 5, k), lanterna(p, 9, y + 2, 5, k + 1)
-    banco(p, 9, y, 6, "north", ESCURA), banco(p, 10, y, 6, "north", ESCURA), p.por(2, y, 6, c.flores[0])
+    banco(p, 10, y, 6, "north", ESCURA), p.por(2, y, 6, c.flores[0])
     # dentro
     mobiliar(p, E, c, (2, 8, 10, 13), y, [(6, 8)], 3, ("costura", "madeira", "musica", "ervas")[k], comer_no_chao, prateleiras=2)
     viga(p, E, 2, 10, y + 3, 10, 4, 8)
@@ -632,7 +632,7 @@ def casa_do_delta(c):
         p.encher((x, y, 7), (x, y + 2, 7), "bamboo_fence")
     p.encher((2, y + 3, 7), (10, y + 3, 7), BAMBU_SECO + "[axis=x]")
     rede_de_dormir(p, 7, 10, y, 7, ("cherry", "mangrove", "warped", "bamboo")[k]), p.por(3, y, 7, c.flores[0]), lanterna(p, 4, y + 2, 7, k)
-    p.por(5, C + 1, 6, "spruce_stairs[facing=south]").por(6, C + 1, 6, "spruce_stairs[facing=south]").por(7, C + 1, 6, "spruce_stairs[facing=south]")
+    p.por(5, C + 1, 6, "spruce_stairs[facing=south]").por(6, C + 1, 6, "spruce_stairs[facing=south]").por(7, C + 1, 6, "spruce_stairs[facing=south]").encher((8, C + 1, 6), (9, C + 1, 6), "spruce_planks")   # o passo por onde se chega à rede
     # atrás: coqueiro, bananeira, jarro e o peixe secando
     y = C + 1
     coqueiro(p, 1, y, 15, 9, k), bananeira(p, 11, y, 15, 4, k), jarros(p, y, (4, 14), (5, 14))
@@ -719,7 +719,7 @@ def casa_das_lanternas(c):
     areca(p, 16, y, 0, 9, k)
     buganvilia(p, *[(x, Y + h, z) for x, h, z in ((0, 0, 1), (0, 1, 1), (0, -1, 1), (0, 0, 2), (0, 1, 2), (0, 1, 3), (0, -2, 1), (1, 1, 1), (2, 1, 1), (0, -1, 2), (0, 2, 3))], s=k + 3)
     mata(p, 13)
-    p.marcar("ponto", 8, y, 0).marcar("ponto", 5, y, 7).marcar("quintal", 9, y, 13).marcar("ponto", 6, y, 1)
+    p.marcar("ponto", 8, y, 0).marcar("quintal", 9, y, 13).marcar("ponto", 6, y, 1)
     return p.fechar()
 
 
@@ -1014,10 +1014,10 @@ def casa_das_ervas(c):
     p.encher((1, y + 3, 4), (11, y + 3, 4), COLUNA + "[axis=x]")
     for x in (1, 5, 11):
         p.encher((x, y, 4), (x, y + 3, 4), COLUNA + "[axis=y]")
-    p.encher((2, y, 4), (4, y + 2, 4), "air")                                  # o balcão aberto para a rua
+    p.encher((2, y, 4), (4, y + 2, 4), "air")                                  # o balcão aberto para a rua, com a passagem de quem atende ao lado
     p.encher((6, y, 4), (10, y + 2, 4), "dark_oak_planks"), porta(p, 8, y, 4, "north", c.porta), capacho(p, 8, y, 3, "north", 0), p.por(6, y + 1, 4, E.vidro).por(10, y + 1, 4, E.vidro)
     banca(p, "benzedeira", 3, y, 4)
-    p.por(2, y, 4, "dark_oak_planks").por(2, y + 1, 4, "potted_azalea_bush").por(4, y, 4, "dark_oak_planks").por(4, y + 1, 4, "potted_flowering_azalea_bush")
+    p.por(4, y, 4, "dark_oak_planks").por(4, y + 1, 4, "potted_flowering_azalea_bush")
     # a parede de gavetas, o pilão, a balança e a cama de quem espera sarar
     for x in range(2, 8):
         for h in range(3):

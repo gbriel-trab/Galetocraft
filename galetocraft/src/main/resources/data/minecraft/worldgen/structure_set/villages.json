@@ -121,6 +121,14 @@
 		{
 			"structure": "galetocraft:vila_samoa",
 			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_vietna",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_vietna",
+			"weight": 8
 		}
 	]
 }

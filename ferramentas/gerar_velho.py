@@ -37,7 +37,7 @@ RETALHO = {
     "andes": ("#B8243A", ["yyyyyyyy", "..t...t.", ".ttt.ttt", "tty.tty.", ".ttt.ttt", "mmmmmmmm"], {"y": "#F2C23A", "t": "#3FA7A3", "m": "#E05A9A"}),  # degraus do tear
     "fiorde": ("#D9A93A", ["..b...a.", ".b.b.a.a", "b...a...", "a...b...", ".a.a.b.b", "..a...b."], {"a": "#A8322C", "b": "#2C5A8C"}),                    # as duas fitas trançadas do tear de placas
     "samoa": ("#EAD9B2", ["a...b...", "aa..bb..", "aaa.bbb.", "...a...b", "..aa..bb", ".aaa.bbb"], {"a": "#A85F32", "b": "#4A2E20"}),                     # os triângulos do siapo
-    "vietna": ("#6E3F86", ["...pp...", "p..pp..p", "pp.pp.pp", ".pppppp.", "..gggg..", "........"], {"p": "#F3DCE2", "g": "#7FB08A"}),                     # seda roxa com lótus
+    "vietna": ("#6E3F86", ["...gg...", "..pppp..", ".ppyypp.", "..pppp..", "...gg...", "...g...."], {"p": "#F08A3C", "y": "#FFE59A", "g": "#F2C84A"}),                     # seda roxa com lanternas
 }
 
 def povos():

@@ -166,8 +166,10 @@ class Conferidor:
             rua = [p for p in (e.get("processors") or {}).get("processors", ()) if p.get("processor_type") == "galetocraft:calcamento"] if isinstance(e.get("processors"), dict) else []
             if (e.get("projection") == "terrain_matching") != bool(rua):
                 self.erro(nome, "peça que sobe o morro tem o processador da estrada, e só ela")
-            elif rua and self.existe("structure", e.get("location"), ".nbt") and self.planta(e["location"])[0]["size"] != [9, 5, rua[0].get("comprido")]:
-                self.erro(nome, "a estrada não é do tamanho da rua " + e["location"])
+            elif rua and self.existe("structure", e.get("location"), ".nbt"):
+                larg, alto, comp = self.planta(e["location"])[0]["size"]
+                if (larg, comp) != (9, rua[0].get("comprido")) or not 5 <= alto <= 8:      # a de lanternas de um lado ao outro é mais alta (alto_da_rua)
+                    self.erro(nome, "a estrada não é do tamanho da rua " + e["location"])
             if e.get("projection") not in ("rigid", "terrain_matching"):
                 self.erro(nome, "projection desconhecida")
             if not self.existe("structure", e.get("location"), ".nbt"):

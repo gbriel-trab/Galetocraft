@@ -418,6 +418,13 @@
 				}
 			},
 			{
+				"when": "povo_vietna",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_vietna"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",
