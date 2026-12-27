@@ -352,7 +352,9 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 	}
 
 	private void comShift() {
-		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, InputConstants.MOD_SHIFT)));
+		final KeyEvent e = new KeyEvent(InputConstants.KEY_RETURN, 0, InputConstants.MOD_SHIFT);
+		palco.fazerNoCliente(mc -> mc.screen.keyPressed(e));
+		palco.fazerNoCliente(mc -> mc.screen.keyReleased(e));
 		palco.esperar(3);
 	}
 
@@ -416,7 +418,7 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		palco.conferir(noPapel() != null, "o botão do canto o traz");
 		levarPapel(canto.getX() + 2, canto.getZ() - 2);
 		palco.conferir(palco.esperarAte(30, () -> noServidor().encaixe().isPresent()), "no lugar certo ele gruda, mesmo um pouco torto");
-		palco.conferir(palco.esperarAte(40, () -> MapaCena.noMapa(palco, "xis") && noPapel().encaixou()), "e o X vai para o mapa");
+		palco.conferir(palco.esperarAte(40, () -> MapaCena.noMapa(palco, "xis") && palco.noCliente(mc -> mc.screen instanceof TelaMapa t && t.testePapel() != null && t.testePapel().encaixou())), "e o X vai para o mapa");
 		palco.conferirIgual(new BlockPos(canto.getX() + r.xis().getX(), 0, canto.getZ() + r.xis().getZ()), palco.noCliente(mc -> Rasgado.xis(mc.player)), "no lugar em que ele é");
 		palco.esperar(30);
 		limparTela();

@@ -123,6 +123,12 @@ public final class EnfeitesDoMapa {
 			}
 			return InteractionResult.SUCCESS;
 		}
+
+		/** Sem isto o Minecraft não avisa ninguém de que mexeram nele. */
+		@Override
+		protected boolean triggerEvent(BlockState estado, Level mundo, BlockPos onde, int qual, int valor) {
+			return mundo.getBlockEntity(onde) instanceof EnfeiteMemoria m && m.triggerEvent(qual, valor);
+		}
 	}
 
 	/** Uma dentro da outra: cada clique tira mais uma, até as quatro ficarem em fila; mais um, e todas voltam para dentro. */
