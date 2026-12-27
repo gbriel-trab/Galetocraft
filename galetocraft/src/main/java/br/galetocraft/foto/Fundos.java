@@ -41,8 +41,20 @@ public final class Fundos {
 		return List.copyOf(BIOMAS.keySet());
 	}
 
-	static String de(Holder<Biome> bioma) {
+	/** A terra de um bioma. */
+	public static String de(Holder<Biome> bioma) {
 		return de(l -> Mestres.combina(bioma, l));
+	}
+
+	/** A terra de quem vive nestes biomas ("minecraft:desert", "#minecraft:is_forest"), sem precisar de um mundo: a do primeiro deles que tem desenho. */
+	public static String daLista(List<String> biomas) {
+		for (String b : biomas) {
+			final String nome = b.startsWith("#") ? b : b.substring(b.indexOf(':') + 1);
+			for (Map.Entry<String, List<String>> e : BIOMAS.entrySet())
+				if (e.getValue().contains(nome))
+					return e.getKey();
+		}
+		return RESTO;
 	}
 
 	/** O primeiro da lista que serve: os nomes certos vêm antes das famílias de biomas, para os de outros mods também acharem o seu. */

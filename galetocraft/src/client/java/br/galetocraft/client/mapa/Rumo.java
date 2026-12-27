@@ -1,18 +1,23 @@
 package br.galetocraft.client.mapa;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.mapa.DadosMapa;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -31,6 +36,20 @@ public final class Rumo {
 	public static void seguir(Marco m) {
 		lugar = m;
 		galeto = -1;
+	}
+
+	public static void seguir(Lugar l) {
+		seguir(Marco.de(l));
+	}
+
+	/** Um lugar que o mapa não conhece: ele o mostra até a pessoa chegar ou seguir outra coisa. */
+	public static void indicar(ResourceKey<Level> mundo, BlockPos onde, Component nome) {
+		seguir(Marco.caminho(mundo, onde, nome));
+	}
+
+	/** O lugar indicado, que não está em lista nenhuma: quem o guarda é só o rumo. */
+	static Stream<Marco> indicado() {
+		return Stream.ofNullable(lugar).filter(Marco::caminho);
 	}
 
 	public static void seguir(Radar.Visto v) {

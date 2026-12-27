@@ -176,7 +176,7 @@ public final class Donos implements ChefeNoMundo {
 	}
 
 	/** O Bando dele já é páreo para um Dono? */
-	public static boolean pareo(ServerPlayer p) {
+	public static boolean pareo(Player p) {
 		return EquipeTreinador.de(p).equipe().stream().anyMatch(g -> g.individuo().nivel() >= N.aPartirDoNivel());
 	}
 

@@ -21,6 +21,7 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 	static final int NAO_ESPERA = 4;
 	/** Com a espécie depois: cada uma tem a sua fileira de figurinhas. */
 	static final String REVOADA = "revoada";
+	private static final String CAMINHO = "caminho";
 
 	static Marco de(Lugar l) {
 		return new Marco(l.tipo(), desenho("lugar_" + l.tipo()), l.mundo(), l.onde(), l.nome(), null);
@@ -28,6 +29,11 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 
 	static Marco de(Nota n) {
 		return new Marco("nota", desenhoDaNota(n.desenho()), n.mundo(), n.onde(), n.nome().isEmpty() ? Textos.t("mapa.nota") : Component.literal(n.nome()), n);
+	}
+
+	/** Um lugar de que o compadre falou no Galetário: só está no mapa enquanto a pessoa vai para lá. */
+	static Marco caminho(ResourceKey<Level> mundo, BlockPos onde, Component nome) {
+		return new Marco(CAMINHO, desenho("lugar_" + CAMINHO), mundo, onde, nome, null);
 	}
 
 	private static Identifier desenho(String nome) {
@@ -49,6 +55,10 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 
 	boolean vila() {
 		return tipo.equals("vila");
+	}
+
+	boolean caminho() {
+		return tipo.equals(CAMINHO);
 	}
 
 	/** A banca de um comerciante: uma cidade tem muitas, bem juntas. */

@@ -67,7 +67,7 @@ public final class AgoraCena implements CenaNoJogo {
 			abrir(new Object[0]);
 			palco.foto("grande");
 		});
-		noComeco();
+		apontada();
 		recados();
 		limpo();
 	}
@@ -109,14 +109,14 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.esperarAte(60, () -> palco.noCliente(mc -> !EquipeTreinador.de(mc.player).reservas().isEmpty()));
 		passo(lingua, "2_bando_no_plantel", Proximo.BANDO, tocar ? TelaPlantel.class : null, -9);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
-		passo(lingua, "3_sem_vila", Proximo.POLEIRO, null, -9); // ninguém falou de vila: ela pode nem existir neste mundo
-		lugar("vila", 300, 40);
-		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
-		palco.fazerNoServidor(p -> AcessoVilas.achou(p, p.blockPosition().offset(300, 0, 40)));
-		passo(lingua, "4_poleiro", Proximo.POLEIRO, null, -9);
+		passo(lingua, "3_poleiro", Proximo.POLEIRO, null, -9);
 		lugar("poleiro", 24, -9); // montou e não escolheu ninguém: não é para montar outro
-		passo(lingua, "4_poleiro_vazio", Proximo.POLEIRO, tocar ? TelaMapa.class : null, -9);
+		passo(lingua, "3_poleiro_vazio", Proximo.POLEIRO, tocar ? TelaMapa.class : null, -9);
 		marcar(Meta.POLEIRO);
+		passo(lingua, "4_sem_vila", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1); // não há nenhuma neste mundo: ninguém manda procurar
+		lugar("vila", 300, 40);
+		passo(lingua, "4_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
+		palco.fazerNoServidor(p -> AcessoVilas.achou(p, p.blockPosition().offset(300, 0, 40)));
 		passo(lingua, "5_bando_cheio", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12", "cocorrego:12", "esporoco:12");
 		passo(lingua, "6_mestre", Proximo.MESTRE, tocar ? TelaGaletario.class : null, 3);
@@ -230,31 +230,13 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.setAttached(Descobertas.TIPO, new Descobertas(m, Map.of())));
 	}
 
-	/** Na primeira página do Galetário, o bilhete curto; e o teclado chega nele. */
-	private void noComeco() {
+	/** Uma meta apagada, apontada: a dica diz como se faz. */
+	private void apontada() {
 		limpo();
 		marcar(Meta.INICIAL);
 		palco.bando("taturico:12");
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(5);
-		Ponteiro.mover(palco, 2, 2);
-		palco.foto("comeco_pt");
-		Ponteiro.emIngles(palco, p -> {
-			palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
-			palco.esperar(5);
-			palco.foto("comeco_en");
-		});
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
-		palco.esperar(3);
-		for (int vez = 0; vez < 10 && !palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeTeclado()).equals("agora"); vez++) { // antes dele vem a roda dos elementos, na página da esquerda
-			palco.contexto.getInput().pressKey(InputConstants.KEY_TAB);
-			palco.esperar(2);
-		}
-		palco.conferirIgual("agora", palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeTeclado()), "o Tab chega no bilhete");
-		palco.foto("comeco_teclado");
-		palco.contexto.getInput().pressKey(InputConstants.KEY_RETURN);
-		palco.esperar(3);
-		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta), "e o Enter abre a Caderneta");
 		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(Meta.CADEIRA.id())));
 		palco.esperar(3);
 		palco.foto("meta_apontada");

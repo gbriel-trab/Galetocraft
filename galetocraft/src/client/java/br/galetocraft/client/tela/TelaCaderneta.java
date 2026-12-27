@@ -58,7 +58,7 @@ public class TelaCaderneta extends TelaDoLivro {
 		if (eu == null)
 			return;
 		final int x = lv.pe() + 8, w = lv.meio() - lv.pe() - 16, y = lv.py() + 7, ate = lv.py() + lv.ph() - 3;
-		final int bilhete = Agora.inteiro(g, font, toque, Agora.passo(eu), x, y, w, mx, my);
+		final int bilhete = Agora.bilhete(g, font, toque, Agora.passo(eu), x, y, w, mx, my);
 		sobra[0] = ate - 5 * LINHA - bilhete - 6;
 		grandes(g, eu, x, bilhete + 6 + Math.max(0, sobra[0] / 2), w, mx, my);
 		sobra[1] = ate - metas(g, Agora.feitas(eu), lv.meio() + 9, y, lv.pd() - lv.meio() - 17, mx, my);

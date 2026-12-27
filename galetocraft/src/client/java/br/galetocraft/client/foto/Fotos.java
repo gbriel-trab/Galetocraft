@@ -96,6 +96,12 @@ public final class Fotos {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("foto/moldura_" + m.id() + (grande ? "" : "_mini")), x - b, y - b, l + 2 * b, a + 2 * b);
 	}
 
+	/** Os {@code a} pontos de baixo de um quadrinho, que tem {@link Revelar#LARG} de largura: um ponto do desenho para cada ponto da tela. */
+	public static void quadrinho(GuiGraphics g, Quadrinho q, int x, int y, int a) {
+		g.fill(x, y, x + Revelar.LARG, y + a, PAPEL);
+		por(g, new Pedido(q, Revelar.LARG, a), acervo -> Revelar.quadrinho(q, a, acervo), x, y, Revelar.LARG, a, 0xFFFFFFFF);
+	}
+
 	/** O galeto nesta pose, inteiro, com os pés no pé do quadro. */
 	public static void pose(GuiGraphics g, String especie, Pose pose, int x, int y, int l, int a, int cor) {
 		final int escala = Minecraft.getInstance().getWindow().getGuiScale();

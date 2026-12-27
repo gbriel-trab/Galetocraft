@@ -1,10 +1,12 @@
 package br.galetocraft.client.tela;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -14,7 +16,10 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.chefe.Donos;
+import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.client.mapa.Mapa;
+import br.galetocraft.client.mapa.Radar;
 import br.galetocraft.client.mixin.ClientAdvancementsAcesso;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -22,13 +27,19 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Fita;
+import br.galetocraft.foto.Album;
+import br.galetocraft.galista.Pistas;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta.Meta;
+import br.galetocraft.meta.Caminhos.Que;
+import br.galetocraft.meta.Caminhos.Resposta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.BaseRegras;
+import br.galetocraft.trabalho.base.Turma;
 import br.galetocraft.trabalho.companheiro.Dupla;
 import br.galetocraft.vila.Vilas;
 import net.minecraft.advancements.AdvancementHolder;
@@ -41,16 +52,22 @@ import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O bilhete "Agora", preso no Galetário: o próximo passo de quem joga ({@link Proximo}), como se faz e, num toque, a tela que
- * ajuda. Tudo sai do que o cliente já sabe.
+ * O que quem joga pode fazer agora ({@link Proximo}), dito em palavras: a frase, como se faz e a tela que ajuda. O próximo passo do jogo
+ * fica num bilhete na Caderneta; na primeira página do Galetário quem fala é o {@link Compadre}. Tudo sai do que o cliente já sabe, e do
+ * que o servidor {@link Achados achou} por perto.
  */
 final class Agora {
 	private static final int DENTRO = 7;
+	/** Entre quantos dos mais fáceis se escolhe o que falta de hoje. */
+	private static final int FACEIS = 3;
+	/** A menos blocos que isto, a terra que o servidor achou é esta mesma. */
+	private static final int AQUI = 48;
 
 	/** @param abre a tela que ajuda; null = é lá fora que se resolve */
 	record Passo(Proximo qual, Component frase, Component como, @Nullable Supplier<Screen> abre) {}
@@ -71,38 +88,120 @@ final class Agora {
 		return feitas;
 	}
 
-	static Passo passo(LocalPlayer eu) {
+	/** O que o jogo sabe de quem joga, no lado dele. */
+	static Proximo.Caminho caminho(LocalPlayer eu) {
 		final Set<Meta> feitas = feitas(eu);
-		final Descobertas sabe = Descobertas.de(eu);
-		final EquipeTreinador time = EquipeTreinador.de(eu);
-		final int bando = time.equipe().size(), plumas = Plumas.de(eu).size(), recorde = Escada.de(eu).recorde();
+		final int bando = EquipeTreinador.de(eu).equipe().size(), plumas = Plumas.de(eu).size();
 		int faltam = 0;
 		boolean lenda = true;
 		for (Especie e : DadosGaletocraft.get().especies())
-			if (sabe.conhecimento(e.id()) != Conhecimento.CAPTURADA)
+			if (Descobertas.de(eu).conhecimento(e.id()) != Conhecimento.CAPTURADA)
 				if (Regras.lendario(e.raridade()))
 					lenda = false;
 				else
 					faltam++;
-		final Fita ultima = Fita.values()[Fita.values().length - 1];
-		final Dupla.Convite convite = Ajuda.TECLA.isUnbound() ? null : Dupla.Convite.de(eu);
-		final Proximo qual = Proximo.de(new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, convite == null, bando,
-				Vilas.achouAlguma(eu) || maisPerto(eu, "vila") == null, feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
-				ultima.degrau(), lenda));
-		final Component tecla = Component.keybind("key.galetocraft.lancar");
+		final boolean visitou = Vilas.achouAlguma(eu);
+		final Proximo.Extras extras = new Proximo.Extras(visitou, visitou && !semLugar(povo(eu)), fotos(eu) > 0, Turma.nivel(eu) < BaseRegras.nivelMaximo());
+		return new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, convite(eu) == null, bando, visitou || semVila(eu),
+				feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltaDono(eu) && !semLugar(dono(eu)), faltam, Escada.de(eu).recorde(), ultimoDegrau(), lenda, extras);
+	}
+
+	private static Dupla.@Nullable Convite convite(LocalPlayer eu) {
+		return Ajuda.TECLA.isUnbound() ? null : Dupla.Convite.de(eu);
+	}
+
+	private static int ultimoDegrau() {
+		return Fita.values()[Fita.values().length - 1].degrau();
+	}
+
+	/** Quantas fotos faltam no álbum. */
+	private static int fotos(LocalPlayer eu) {
+		final Album album = Album.de(eu);
+		int n = 0;
+		for (int i = 0; i < Album.paginas(); i++)
+			n += Album.cabem(i) - album.coladas(i);
+		return n;
+	}
+
+	// ---------------------------------------------------------------- o que o servidor procura
+
+	/** O servidor já respondeu que não há? */
+	private static boolean semLugar(@Nullable Resposta r) {
+		return r != null && r.onde().isEmpty();
+	}
+
+	/** Nenhuma vila de que ela ouviu falar, e nenhuma por perto. */
+	private static boolean semVila(LocalPlayer eu) {
+		return maisPerto(eu, "vila") == null && semLugar(vilaPerto(eu));
+	}
+
+	static @Nullable Resposta vilaPerto(LocalPlayer eu) {
+		return Achados.sobre(eu, Que.VILA, "", r -> jaFoi(eu, r));
+	}
+
+	/** A vila mais perto de um povo que ela não conhece; null = o servidor ainda procura. */
+	static @Nullable Resposta povo(LocalPlayer eu) {
+		return Achados.sobre(eu, Que.POVO, "", r -> jaFoi(eu, r));
+	}
+
+	private static boolean jaFoi(LocalPlayer eu, Resposta r) {
+		return r.onde().isPresent() && Vilas.achou(eu, GlobalPos.of(eu.level().dimension(), r.onde().get()));
+	}
+
+	/** A terra mais perto em que acampa um Mestre que falta. */
+	static @Nullable Resposta mestre(LocalPlayer eu) {
+		return Achados.sobre(eu, Que.MESTRE, "", r -> Plumas.de(eu).contains(r.quem()));
+	}
+
+	/** Ela já está lá: não há caminho para mostrar. */
+	static boolean aqui(LocalPlayer eu, Resposta r) {
+		return r.onde().isPresent() && r.onde().get().atY(eu.getBlockY()).closerThan(eu.blockPosition(), AQUI);
+	}
+
+	/** A terra mais perto em que mora esta espécie. */
+	static @Nullable Resposta terraDe(LocalPlayer eu, String especie) {
+		return Achados.sobre(eu, Que.ESPECIE, especie, r -> false);
+	}
+
+	static @Nullable Resposta dono(LocalPlayer eu) {
+		return Achados.sobre(eu, Que.DONO, "", r -> r.onde().isPresent() && Donos.venceu(eu, r.quem()));
+	}
+
+	private static boolean faltaDono(LocalPlayer eu) {
+		return Donos.pareo(eu) && DonosRegras.N.donos().keySet().stream().anyMatch(d -> !Donos.venceu(eu, d));
+	}
+
+	// ---------------------------------------------------------------- o que cada passo diz
+
+	/** O próximo de quem segue o jogo do começo ao fim. */
+	static Passo passo(LocalPlayer eu) {
+		final Proximo.Caminho c = caminho(eu);
+		return passo(eu, c, Proximo.de(c));
+	}
+
+	static Passo passo(LocalPlayer eu, Proximo.Caminho c, Proximo qual) {
 		return switch (qual) {
 			case INICIAL -> passo(qual, TelaInicial::new);
-			case RINHA -> new Passo(qual, frase(qual), como(qual, tecla), null);
-			case AJUDA -> new Passo(qual, convite.frase(), como(qual, Apelidos.nome(convite.quem())), null);
-			case BANDO -> bando(bando < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO, !time.reservas().isEmpty());
+			case RINHA -> new Passo(qual, frase(qual), como(qual, Component.keybind("key.galetocraft.lancar")), null);
+			case AJUDA -> {
+				final Dupla.Convite convite = Objects.requireNonNull(convite(eu));
+				yield new Passo(qual, convite.frase(), como(qual, Apelidos.nome(convite.quem())), null);
+			}
+			case BANDO -> bando(c.bando() < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO, !EquipeTreinador.de(eu).reservas().isEmpty());
 			case VILA -> vila(eu);
 			case POLEIRO -> poleiro(eu);
-			case MESTRE, PLUMAS -> mestre(eu, qual, Plumas.MESTRES.size() - plumas);
+			case MESTRE, PLUMAS -> mestre(eu, qual);
 			case NOITE -> passo(qual, plumas(-1));
-			case GALETARIO -> new Passo(qual, faltam == 1 ? Textos.t("agora.galetario.um") : frase(qual, faltam), como(qual), aba(1));
-			case ESCADA -> new Passo(qual, frase(qual, ultima.degrau()), recorde == 0 ? Textos.t("agora.escada.como.primeira") : como(qual, recorde), null);
+			case DONO -> passo(qual, null);
+			case GALETARIO -> galetario(eu, c.faltam());
+			case ESCADA -> new Passo(qual, frase(qual, c.ultimo()), c.recorde() == 0 ? Textos.t("agora.escada.como.primeira") : como(qual, c.recorde()), null);
 			case LENDA -> passo(qual, null);
-			case FESTA -> festa(Meta.values().length - feitas.size());
+			case FESTA -> festa(Meta.values().length - feitas(eu).size());
+			case POVO -> povo(eu, povo(eu));
+			case FOTO -> new Passo(qual, Textos.conta("agora.foto", fotos(eu)), como(qual), TelaAlbum::new);
+			case BASE -> new Passo(qual, frase(qual, Turma.nivel(eu) + 1), como(qual), null);
+			case PEDIDO -> pedido(eu);
+			case OBRA -> passo(qual, TelaPrancheta::livro);
 		};
 	}
 
@@ -128,14 +227,25 @@ final class Agora {
 		return new Passo(Proximo.POLEIRO, Textos.t("agora.poleiro.vazio"), Textos.t("agora.poleiro.vazio.como"), perto == null ? null : () -> new TelaMapa(perto));
 	}
 
-	/** Falta pluma: se há uma fogueira de Mestre no mapa dele, é para lá; se não, a gravura de um lugar onde um dos que faltam acampa. */
-	private static Passo mestre(LocalPlayer eu, Proximo qual, int faltam) {
-		final Component frase = qual == Proximo.MESTRE ? frase(qual) : faltam == 1 ? Textos.t("agora.plumas.uma") : frase(qual, faltam);
-		final BlockPos fogueira = maisPerto(eu, l -> fogueiraQueServe(l, Plumas.de(eu)));
+	/** Falta pluma: se há uma fogueira de Mestre no mapa dele, é para lá; se não, a terra onde um dos que faltam acampa. */
+	private static Passo mestre(LocalPlayer eu, Proximo qual) {
+		final Lugar fogueira = fogueira(eu);
 		if (fogueira != null)
-			return new Passo(qual, frase, rumo(eu, "agora.mestre.fogueira", fogueira), () -> new TelaMapa(fogueira));
-		final String falta = Plumas.MESTRES.stream().filter(s -> !Plumas.de(eu).contains(s)).findFirst().orElseThrow();
+			return new Passo(qual, qual == Proximo.MESTRE ? frase(qual) : Textos.t("agora.mestre.perto"), rumo(eu, "agora.mestre.fogueira", fogueira.onde()),
+					() -> new TelaMapa(fogueira.onde()));
+		final String falta = quemEspera(eu);
+		final Component frase = qual == Proximo.MESTRE ? frase(qual) : Textos.t(Plumas.de(eu).size() == Plumas.MESTRES.size() - 1 ? "agora.pluma.so" : "agora.pluma", Textos.t("agora.pluma." + falta));
 		return new Passo(qual, frase, Textos.t("agora.mestre.como", Textos.t("galo_do_telhado.lugar." + falta)), plumas(Plumas.MESTRES.indexOf(falta)));
+	}
+
+	/** O Mestre de que o bilhete fala: o da terra mais perto ou, enquanto não se sabe, o primeiro que falta. */
+	static String quemEspera(LocalPlayer eu) {
+		final Resposta r = mestre(eu);
+		return r != null && r.onde().isPresent() ? r.quem() : Plumas.MESTRES.stream().filter(s -> !Plumas.de(eu).contains(s)).findFirst().orElseThrow();
+	}
+
+	static @Nullable Lugar fogueira(LocalPlayer eu) {
+		return lugar(eu, l -> fogueiraQueServe(l, Plumas.de(eu)));
 	}
 
 	/** A fogueira de um Mestre que ele já venceu fica acesa mais uns dias, mas dali não vem pluma. A de quem ele ainda não viu, quem sabe. */
@@ -143,20 +253,89 @@ final class Agora {
 		return l.tipo().equals("mestre") && plumas.stream().noneMatch(s -> l.nome().equals(Textos.t("mapa.lugar.mestre", Mestres.nome(s))));
 	}
 
-	/** A vila de que ele ouviu falar e a que ainda não foi: para que lado fica. */
+	/** Para que lado fica a vila mais perto, das que há por ali e das de que ela ouviu falar. */
 	private static Passo vila(LocalPlayer eu) {
-		final BlockPos praca = maisPerto(eu, "vila");
-		return new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.como", praca), () -> new TelaMapa(praca));
+		final BlockPos praca = ondeHaVila(eu);
+		return praca == null ? new Passo(Proximo.VILA, frase(Proximo.VILA), Textos.t("agora.vila.espera"), null)
+				: new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.como", praca), () -> new TelaMapa(praca));
+	}
+
+	private static @Nullable BlockPos ondeHaVila(LocalPlayer eu) {
+		final Resposta r = vilaPerto(eu);
+		return r != null && r.onde().isPresent() ? r.onde().get() : maisPerto(eu, "vila");
+	}
+
+	private static Passo povo(LocalPlayer eu, @Nullable Resposta r) {
+		if (r == null || r.onde().isEmpty())
+			return new Passo(Proximo.POVO, Textos.t("agora.povo.espera"), Textos.t("agora.povo.espera.como"), null);
+		return new Passo(Proximo.POVO, frase(Proximo.POVO, Textos.t("povo." + r.terra())), rumo(eu, "agora.povo.como", r.onde().get()), null);
+	}
+
+	/** Um pedido que ela já pegou vem antes: é o papel que está no bolso. */
+	private static Passo pedido(LocalPlayer eu) {
+		final Lugar pegou = lugar(eu, l -> l.tipo().equals("pedido"));
+		return pegou == null ? passo(Proximo.PEDIDO, null) : new Passo(Proximo.PEDIDO, Textos.t("agora.pedido.pegou"), pegou.nome(), null);
+	}
+
+	/** Quem falta no Galetário: um que ela já viu ou de que alguém lhe falou; dos outros, só quantos são. */
+	private static Passo galetario(LocalPlayer eu, int faltam) {
+		final Especie e = quemFalta(eu);
+		if (e == null)
+			return new Passo(Proximo.GALETARIO, Textos.conta("agora.galetario", faltam), como(Proximo.GALETARIO), aba(1));
+		final Resposta terra = terraDe(eu, e.id());
+		final Component como = porPerto(e.id()) != null ? Textos.t("agora.falta.perto") : terra != null && aqui(eu, terra) ? Textos.t("agora.falta.aqui")
+				: Descobertas.de(eu).pistas().containsKey(e.id()) ? Pistas.texto(e) : Textos.t("agora.falta.lembra", Apelidos.nome(EquipeTreinador.de(eu).equipe().getFirst()));
+		return new Passo(Proximo.GALETARIO, Textos.t("agora.falta." + artigo(e), e.nome()), como, () -> new TelaEspecie(Minecraft.getInstance().screen, e));
+	}
+
+	/** A espécie que só tem fêmea é "a": a Esporocó, a Sirenocó. */
+	static String artigo(Especie e) {
+		return e.probabilidadeMacho() > 0 ? "o" : "a";
+	}
+
+	/** De três em três dias volta a mesma: a que está à vista agora, se há uma, ou uma das mais fáceis. null = ela ainda não sabe de nenhuma. */
+	static @Nullable Especie quemFalta(LocalPlayer eu) {
+		final Descobertas sabe = Descobertas.de(eu);
+		final List<Especie> faltam = new ArrayList<>();
+		for (Especie e : DadosGaletocraft.get().especies())
+			if (sabe.conhecimento(e.id()) != Conhecimento.CAPTURADA && sabe.ouviuFalar(e.id()) && !Regras.lendario(e.raridade()))
+				faltam.add(e);
+		if (faltam.isEmpty())
+			return null;
+		faltam.sort(Pistas.DO_MAIS_FACIL);
+		return faltam.stream().filter(e -> porPerto(e.id()) != null).findFirst().orElseGet(() -> faltam.get(vezDoDia(eu, Math.min(FACEIS, faltam.size()))));
+	}
+
+	/** O número de hoje, de 0 até este: a mesma ideia o dia inteiro. */
+	static int vezDoDia(LocalPlayer eu, int quantos) {
+		return (int) Math.floorMod(eu.level().getDayTime() / 24000, (long) quantos);
+	}
+
+	/** O galeto do mato de que se está falando, pelo número da entidade: enquanto a página fica aberta, continua a ser o mesmo. */
+	private static int deQuem = -1;
+
+	static void olharDeNovo() {
+		deQuem = -1;
+	}
+
+	/** O galeto do mato mais perto dela, dos que o mapa mostra. */
+	static Radar.@Nullable Visto porPerto(@Nullable String especie) {
+		final List<Radar.Visto> l = Mapa.radar().vistos().stream().filter(v -> v.solto() && (especie == null || v.especie.id().equals(especie))).toList();
+		final Radar.Visto v = l.stream().filter(x -> x.quem.getId() == deQuem).findFirst().or(() -> l.stream().min(Comparator.comparingDouble(Radar.Visto::longe))).orElse(null);
+		if (v != null)
+			deQuem = v.quem.getId();
+		return v;
 	}
 
 	/** O lugar deste tipo mais perto dele, dos que estão no mapa. */
 	private static @Nullable BlockPos maisPerto(LocalPlayer eu, String tipo) {
-		return maisPerto(eu, l -> l.tipo().equals(tipo));
+		final Lugar l = lugar(eu, x -> x.tipo().equals(tipo));
+		return l == null ? null : l.onde();
 	}
 
-	private static @Nullable BlockPos maisPerto(LocalPlayer eu, Predicate<Lugar> qual) {
-		return Mapa.lugares().stream().filter(l -> l.mundo() == eu.level().dimension() && qual.test(l)).map(Lugar::onde)
-				.min(Comparator.comparingDouble(eu.blockPosition()::distSqr)).orElse(null);
+	static @Nullable Lugar lugar(LocalPlayer eu, Predicate<Lugar> qual) {
+		return Mapa.lugares().stream().filter(l -> l.mundo() == eu.level().dimension() && qual.test(l)).min(Comparator.comparingDouble(l -> l.onde().distSqr(eu.blockPosition())))
+				.orElse(null);
 	}
 
 	private static Component rumo(LocalPlayer eu, String chave, BlockPos la) {
@@ -188,34 +367,23 @@ final class Agora {
 
 	// ---------------------------------------------------------------- o desenho
 
-	/** O bilhete inteiro, com o jeito de fazer; o toque abre a tela que ajuda, se há uma. Devolve onde ele termina. */
-	static int inteiro(GuiGraphics g, Font font, Areas toque, Passo p, int x, int y, int w, int mx, int my) {
-		return papel(g, font, toque, p, font.split(p.como, w - DENTRO * 2), p.abre == null ? null : () -> Minecraft.getInstance().setScreen(p.abre.get()), x, y, w, mx, my);
-	}
-
-	/** Só a frase, para onde há pouco espaço: o toque abre a página da Caderneta, onde está o resto. */
-	static int curto(GuiGraphics g, Font font, Areas toque, Passo p, int x, int y, int w, int mx, int my) {
-		return papel(g, font, toque, p, List.of(), () -> Minecraft.getInstance().setScreen(new TelaCaderneta()), x, y, w, mx, my);
-	}
-
-	private static int papel(GuiGraphics g, Font font, Areas toque, Passo p, List<FormattedCharSequence> como, @Nullable Runnable acao, int x, int y, int w, int mx, int my) {
-		final List<FormattedCharSequence> frase = font.split(p.frase, w - DENTRO * 2);
-		final int h = DENTRO * 2 + 10 * (1 + frase.size() + como.size()) - 1 + (como.isEmpty() ? 0 : 2);
-		final boolean acesa = acao != null && toque.por("agora", x, y, w, h, mx, my, acao);
+	/** O bilhete, com o jeito de fazer; o toque abre a tela que ajuda, se há uma. Devolve onde ele termina. */
+	static int bilhete(GuiGraphics g, Font font, Areas toque, Passo p, int x, int y, int w, int mx, int my) {
+		final List<FormattedCharSequence> frase = font.split(p.frase, w - DENTRO * 2), como = font.split(p.como, w - DENTRO * 2);
+		final int h = DENTRO * 2 + 10 * (1 + frase.size() + como.size()) + 1;
+		final boolean acesa = p.abre != null && toque.por("agora", x, y, w, h, mx, my, () -> Minecraft.getInstance().setScreen(p.abre.get()));
 		g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x38000000);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("papel"), x, y, w, h);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("tachinha"), x + w / 2 - 4, y - 3, 8, 8);
 		int ly = y + DENTRO;
 		g.drawString(font, Textos.s("agora.titulo"), x + DENTRO, ly, LivroAntigo.TINTA_VERMELHA, false);
-		if (acao != null)
+		if (p.abre != null)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("seta"), x + w - DENTRO - 7 + (acesa ? 1 : 0), ly, 7, 7, acesa ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA);
 		for (FormattedCharSequence l : frase)
 			g.drawString(font, l, x + DENTRO, ly += 10, LivroAntigo.TINTA, false);
 		ly += 2;
 		for (FormattedCharSequence l : como)
 			g.drawString(font, l, x + DENTRO, ly += 10, LivroAntigo.TINTA_SUAVE, false);
-		if (acesa && como.isEmpty()) // embaixo do bilhete, para não tapar a frase
-			Terreiro.dica(g, font, font.split(p.como, 200), mx, y + h + 18);
 		return y + h;
 	}
 }

@@ -56,6 +56,11 @@ public final class Radar {
 			return longe;
 		}
 
+		/** Dos que ela pode desafiar e pegar agora: nem chefe, nem rival. */
+		public boolean solto() {
+			return aqui && (marca == null || marca == Marca.ENCANTADO);
+		}
+
 		/** 0 a 255: chega e sai aos poucos. */
 		public int opacidade(float parte) {
 			return Math.clamp((int) ((forca + (aqui ? parte : -parte)) * 255 / SURGE), 0, 255);

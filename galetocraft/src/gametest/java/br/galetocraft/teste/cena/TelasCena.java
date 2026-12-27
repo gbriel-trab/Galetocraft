@@ -32,6 +32,7 @@ import br.galetocraft.chefe.AcessoVelho;
 import br.galetocraft.chefe.DeTodos;
 import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.VelhoDoFim;
+import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaAchado;
@@ -277,6 +278,9 @@ public final class TelasCena implements CenaNoJogo {
 
 	private void doLivro() {
 		tela("livro_comeco", () -> new TelaGaletario(0));
+		palco.fazerNoCliente(mc -> Opcoes.compadre(false));
+		tela("livro_sem_compadre", () -> new TelaGaletario(0));
+		palco.fazerNoCliente(mc -> Opcoes.compadre(true));
 		tela("livro_especies", () -> new TelaGaletario(1));
 		tela("livro_golpes", () -> new TelaGaletario(2), t -> ((TelaGaletario) t).selecionarGolpe("G067"));
 		tela("livro_plumas", () -> new TelaGaletario(3));
