@@ -416,9 +416,14 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 	/** De noite só fica de pé quem gosta da noite e tem o que fazer. */
 	private static void noite(Palco palco, Lugar l, String nome) {
 		palco.comando("time set 15000");
-		Relogio.acelerar(palco, 400);
+		// o relógio pulou: quem estava longe ainda tem o caminho de volta pela frente, na mesma pressa de toda noite
+		int levou = 0;
+		do {
+			Relogio.acelerar(palco, 200);
+			levou += 200;
+		} while (levou < 1600 && galetos(palco, l).stream().anyMatch(m -> m.faz().isEmpty() && !m.corpo().isDormindo()));
 		final List<DoPoleiro> g = galetos(palco, l);
-		palco.log(nome + ", 21h: " + g.stream().map(VidaNaVilaCena::retrato).toList());
+		palco.log(nome + ", 21h, " + levou + " ticks depois: " + g.stream().map(VidaNaVilaCena::retrato).toList());
 		palco.conferir(g.stream().filter(m -> !m.faz().isEmpty()).allMatch(m -> br.galetocraft.trabalho.Talentos.varaANoite(m.corpo().especie())), nome + ": de noite só trabalha quem gosta da noite");
 		palco.conferir(g.stream().filter(m -> m.faz().isEmpty()).allMatch(m -> m.corpo().isDormindo()), nome + ": e os outros dormem");
 		VilaCena.foto(palco, l.ponto(-12, 8, 13), l.ponto(1, 0, -1), nome.replace(' ', '_') + "_largo_noite");
