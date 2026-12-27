@@ -4,6 +4,7 @@ Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/r
   tabua.png           tábuas de madeira com veio, frestas e pregos (nine-slice, borda 6) — cartões e painel
   tabua_vermelha.png  a mesma tábua pintada de vermelho, gasta nas bordas — cartão do adversário
   placa.png / placa_sobre.png / placa_off.png   placas dos botões (nine-slice, borda 3)
+  plumagem.png        as penas do pano (ladrilho de 8 × 10 que se repete), só a borda clara e a sombra, por cima da cor
 Uso: python -I -X utf8 ferramentas/gerar_sprites_rinha.py
 """
 import json
@@ -87,4 +88,21 @@ def placa(base, borda, luz, sombra):
 nine_slice("placa", placa((104, 70, 42), (34, 20, 10), (140, 100, 64), (70, 44, 24)), 3)
 nine_slice("placa_sobre", placa((134, 92, 54), (255, 194, 61), (180, 134, 84), (92, 60, 32)), 3)
 nine_slice("placa_off", placa((70, 52, 38), (34, 24, 16), (88, 68, 50), (52, 38, 26)), 3)
-print("sprites da Rinha:", sorted(p.name for p in SAIDA.glob("tabua*.png")) + sorted(p.name for p in SAIDA.glob("placa*.png")))
+
+
+def plumagem():
+    """Duas fileiras desencontradas de penas em "U": a borda de baixo clareia a cor do pano em 22%, e o traço de cima dela
+    escurece 14%. O resto é transparente: a cor do pano vem de quem desenha."""
+    fundo = (2, 3, 4, 4, 4, 4, 3, 2)
+    im = Image.new("RGBA", (8, 10), (0, 0, 0, 0))
+    for fileira, desloca in ((0, 0), (5, 4)):
+        for k, y in enumerate(fundo):
+            im.putpixel(((k + desloca) % 8, fileira + y), (255, 240, 208, round(255 * 0.22)))
+            im.putpixel(((k + desloca) % 8, fileira + y - 1), (0, 0, 0, round(255 * 0.14)))
+    return im
+
+
+pano = plumagem()
+pano.save(SAIDA / "plumagem.png")
+(SAIDA / "plumagem.png.mcmeta").write_text(json.dumps({"gui": {"scaling": {"type": "tile", "width": pano.width, "height": pano.height}}}) + "\n", encoding="utf-8")
+print("sprites da Rinha:", sorted(p.name for p in SAIDA.glob("*a*.png") if p.name.startswith(("tabua", "placa", "plumagem"))))
