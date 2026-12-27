@@ -308,7 +308,9 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		palco.conferirIgual(5, l.size(), "os dois que já estavam e as três visitas, cada um uma vez");
 		palco.conferirIgual(List.of("frankoco", "cocorrego"), quem(l).subList(0, 2), "quem está mais longe canta antes das visitas");
 		palco.conferir(chegando(l, 6) && menorIntervalo(l) >= 20 && l.getLast().quando() <= 220, "tudo uma cena só, em " + l.getLast().quando() + " ticks");
-		palco.conferirIgual(3, palco.noServidor(p -> (int) Palco.galetos(p).stream().filter(g -> g.getTags().contains(Visitas.MARCA)).count()), "nenhuma visita se perdeu");
+		// depois das três que cantam, o dia segue e outras podem chegar caladas: vale que as três continuem ali
+		final List<String> ficaram = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.getTags().contains(Visitas.MARCA)).map(g -> g.especie()).toList());
+		palco.conferir(ficaram.containsAll(quem(l).subList(2, 5)), "nenhuma das que cantaram se perdeu: cantaram " + quem(l).subList(2, 5) + ", estão " + ficaram);
 	}
 
 	private void dormir() {

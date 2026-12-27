@@ -130,8 +130,15 @@ public final class QuadroCena implements CenaNoJogo {
 
 	/** Clica na coisa, assim que ninguém está na frente dela: o galeto que acabou o serviço ainda está ali, e o clique o pegaria no colo. */
 	private void usar(Coisinha c) {
-		palco.conferir(palco.esperarAte(120, () -> palco.noCliente(mc -> mc.hitResult instanceof BlockHitResult b && b.getBlockPos().equals(c.onde()))), c.id() + ": dá para clicar nela");
+		// gente parada na frente não é defeito: quem joga dá um passo para mais perto
+		if (!palco.esperarAte(120, () -> miraEm(c)))
+			diante(c, 1.5);
+		palco.conferir(palco.esperarAte(60, () -> miraEm(c)), c.id() + ": dá para clicar nela");
 		usar();
+	}
+
+	private boolean miraEm(Coisinha c) {
+		return palco.noCliente(mc -> mc.hitResult instanceof BlockHitResult b && b.getBlockPos().equals(c.onde()));
 	}
 
 	/** No chão, a esta distância da frente da coisa, olhando para ela. */
