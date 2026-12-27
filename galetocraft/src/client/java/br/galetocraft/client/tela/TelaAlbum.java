@@ -234,7 +234,7 @@ public final class TelaAlbum extends TelaDoLivro {
 
 	private List<FormattedCharSequence> legenda(Foto f) {
 		final List<FormattedCharSequence> l = new ArrayList<>();
-		l.add(Component.literal(f.quem()).withStyle(ChatFormatting.WHITE).getVisualOrderText());
+		l.add(Fotos.quem(f).copy().withStyle(ChatFormatting.WHITE).getVisualOrderText());
 		l.add(Textos.t("foto.pose." + f.pose().id()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
 		return l;
 	}
@@ -249,7 +249,7 @@ public final class TelaAlbum extends TelaDoLivro {
 		Fotos.emoldurada(g, f, album.moldura(), fx, fy, GRANDE_L, GRANDE_A);
 		final int x = lv.meio() + 14, larg = lv.pd() - x - 12;
 		int y = lv.py() + 22;
-		y = escrever(g, Component.literal(f.quem()), x, y, larg, LivroAntigo.TINTA_VERMELHA) + 2;
+		y = escrever(g, Fotos.quem(f), x, y, larg, LivroAntigo.TINTA_VERMELHA) + 2;
 		y = escrever(g, Textos.t("foto.pose." + f.pose().id()), x, y, larg, LivroAntigo.TINTA) + 6;
 		if (!f.lugar().isEmpty())
 			y = escrever(g, f.onde(), x, y, larg, LivroAntigo.TINTA_SUAVE);

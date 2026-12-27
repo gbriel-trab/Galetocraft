@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.foto.Album.Moldura;
 import br.galetocraft.foto.Foto;
 import br.galetocraft.foto.Pose;
@@ -17,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
@@ -61,6 +63,11 @@ public final class Fotos {
 			PRONTAS.clear();
 			arquivos = null;
 		});
+	}
+
+	/** Como se chama quem saiu na foto; a espécie que quem joga ainda não encontrou continua sem nome. */
+	public static Component quem(Foto f) {
+		return f.nome().isEmpty() ? NivelNaMira.nome(f.especie()) : Component.literal(f.nome());
 	}
 
 	// ---------------------------------------------------------------- na tela

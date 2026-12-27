@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.Optional;
 
 import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Especie;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -73,12 +72,6 @@ public record Foto(String especie, Pose pose, String fundo, Hora hora, Clima cli
 	/** A mesma foto, fora de uma cena: quando ela só vale como retrato. */
 	public Foto semCena() {
 		return cena.isEmpty() ? this : new Foto(especie, pose, fundo, hora, clima, dourada, nome, lugar, dia, Optional.empty(), "");
-	}
-
-	/** Como se chama quem saiu nela. */
-	public String quem() {
-		final Especie e = DadosGaletocraft.get().especie(especie);
-		return !nome.isEmpty() ? nome : e != null ? e.nome() : especie;
 	}
 
 	/** O lugar escrito para quem lê. */

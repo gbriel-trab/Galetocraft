@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -318,17 +319,18 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.comando("gamemode survival @p");
-		// às seis da tarde ela vai embora, e o estúdio espera a manhã
+		// às seis da tarde ela só espera quem ainda está posando; depois vai embora, e o estúdio fica para a manhã
 		bando("taturico");
 		if (!abrir())
 			return;
 		botao("galeto0");
 		palco.conferir(posa(), "ele posa");
 		palco.comando("time set 12050");
+		palco.esperar(60);
+		palco.conferir(fotografo(p -> true, false) && palco.tela().equals("TelaRetratista"), "com alguém posando, ela não vai embora: " + palco.tela());
+		botao("sair");
+		vazio("na hora de fechar");
 		palco.conferir(palco.esperarAte(200, () -> fotografo(p -> false, true)), "às seis da tarde quem fotografa sai do posto");
-		vazio("com o estúdio fechado");
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.esperar(3);
 		ficar(la(2, 1.2, 0), Vec3.atCenterOf(pano));
 		usar();
 		palco.esperarAte(20, () -> !aviso().isEmpty());
@@ -572,7 +574,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		usar();
 		palco.conferir(palco.esperarAte(20, () -> doServidor().retratos().containsKey("vagalo")), "a foto sai");
 		final Foto f = doServidor().retratos().get("vagalo");
-		palco.conferir(f != null && f.pose() == Pose.OLHANDO && f.fundo().equals("campo") && f.nome().isEmpty() && f.lugar().equals("biome.minecraft.plains"), "com o que ela viu: " + f);
+		palco.conferir(f != null && NO_MATO.contains(f.pose()) && f.fundo().equals("campo") && f.nome().isEmpty() && f.lugar().equals("biome.minecraft.plains"), "com o que ela viu: " + f);
 		palco.esperar(12);
 		visor("foto_visor_saiu");
 		palco.conferir(palco.esperarAte(20, () -> !lente().falta()), "agora o retrato dele não falta mais");
@@ -617,6 +619,8 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 	}
 
 	private static final Vec3 ALI = MATO.add(0, 0, 6);
+	/** O que um galeto parado no mato pode estar fazendo: às vezes ele canta ou cisca sozinho. */
+	private static final Set<Pose> NO_MATO = Set.of(Pose.OLHANDO, Pose.CANTANDO, Pose.CISCANDO, Pose.BOCEJANDO);
 
 	/** As doze, uma por uma: o momento acontece no mundo, a máquina o reconhece e a foto vai para o lugar dela no álbum. */
 	private void cenas() {
@@ -684,6 +688,8 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 			palco.conferirIgual("cocorrego", f == null ? "" : f.outro(), "com o par");
 		if (c == Cena.AMIZADE)
 			palco.conferirIgual("morador_7", f == null ? "" : f.outro(), "com a pessoa");
+		if (c == Cena.NEVE)
+			palco.conferirIgual("neve", f == null ? "" : f.fundo(), "e a neve do chão aparece na foto");
 		palco.esperar(8);
 		if (c == Cena.SONO)
 			visor("foto_aviso_cena");

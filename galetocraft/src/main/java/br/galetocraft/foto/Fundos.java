@@ -19,6 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 public final class Fundos {
 	/** Onde não se vê o céu. */
 	public static final String GRUTA = "gruta";
+	static final String NEVE = "neve";
 	private static final Map<String, List<String>> BIOMAS = new LinkedHashMap<>();
 	private static final String RESTO;
 

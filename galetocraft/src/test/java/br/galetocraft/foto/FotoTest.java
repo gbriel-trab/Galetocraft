@@ -265,6 +265,41 @@ class FotoTest {
 		}
 	}
 
+	/** Ninguém sai com a crista ou o rabo cortados: a figura não chega às beiras da foto, nem sozinha nem nas cenas (menos na cara de perto, que enche a foto). */
+	@Test
+	void ninguemSaiCortado() {
+		final Set<String> cortados = new TreeSet<>();
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			for (Pose p : Pose.values())
+				naBeira(new Foto(e.id(), p, "campo", Hora.DIA, Clima.LIMPO, false, "", "", 1, Optional.empty(), ""), cortados);
+			for (Cena c : List.of(Cena.PAR, Cena.AMIZADE, Cena.SERENATA, Cena.SONO, Cena.REVOADA))
+				for (Pose p : switch (c) {
+					case PAR -> List.of(Pose.DANCANDO);
+					case SERENATA -> List.of(Pose.CANTANDO);
+					case SONO -> List.of(Pose.DORMINDO);
+					case REVOADA -> List.of(Pose.ANDANDO, Pose.VOANDO, Pose.OLHANDO);
+					default -> List.of(Pose.values());
+				})
+					naBeira(new Foto(e.id(), p, "campo", Hora.DIA, Clima.LIMPO, false, "", "", 1, Optional.of(c), c == Cena.PAR ? "ninguem" : c == Cena.AMIZADE ? "edo_2" : ""), cortados);
+		}
+		assertEquals(Set.of(), cortados);
+	}
+
+	private static void naBeira(Foto f, Set<String> cortados) {
+		final int[] com = Revelar.foto(f, ACERVO), sem = Revelar.foto(new Foto("ninguem", f.pose(), f.fundo(), f.hora(), f.clima(), false, "", "", 1, f.cena(), f.outro()), ACERVO);
+		String onde = "";
+		for (int i = 0; i < Revelar.LARG; i++)
+			if (com[i] != sem[i]) {
+				onde += " em cima";
+				break;
+			}
+		for (int y = 0; y < Revelar.ALT && !onde.contains("lado"); y++)
+			if (com[y * Revelar.LARG] != sem[y * Revelar.LARG] || com[(y + 1) * Revelar.LARG - 1] != sem[(y + 1) * Revelar.LARG - 1])
+				onde += " de lado";
+		if (!onde.isEmpty())
+			cortados.add(f.especie() + " " + f.pose() + f.cena().map(c -> " " + c).orElse("") + onde);
+	}
+
 	/** As doze cenas saem com tudo: quem dança tem o par, e a pessoa ao lado aparece mesmo que o corpo dela não esteja na folha. */
 	@Test
 	void todaCenaSeRevela() {

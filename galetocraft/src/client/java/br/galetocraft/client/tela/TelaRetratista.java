@@ -8,6 +8,7 @@ import java.util.Optional;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.client.foto.Enquadramento;
 import br.galetocraft.client.foto.Fotos;
 import br.galetocraft.client.foto.PanoRenderer;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -31,7 +32,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -43,13 +46,12 @@ public final class TelaRetratista extends TelaBase implements MostraOMundo {
 	private static final int FAIXA_L = 412, FAIXA_A = 78, VAGA = 28, CELULA = 27, POR_LINHA = 5, BOTAO_L = 84, BOTAO_A = 18;
 	/** Em quantos ticks a câmera chega na frente do pano, quanto dura o clarão, e quanto se espera a foto antes de deixar tentar de novo. */
 	private static final int CHEGA = 14, CLARAO = 8, ESPERA = 40;
-	/** O campo de visão desta tela, em graus. */
-	private static final float CAMPO = 70;
-	private static final double MEIA = Math.tan(Math.toRadians(CAMPO / 2));
-	/** De perto, a câmera é a própria lente; dali até onde ela pode recuar, ela sobe, para passar por cima da máquina. Em blocos. */
-	private static final double LENTE = 2.3, LONGE = 4.4, ALTURA = 1.15, SOBE = 0.6;
-	/** O mínimo que tem de caber acima do tapete, e a folga por cima da crista, em blocos. */
-	private static final double CABE = 2.1, FOLGA = 0.35;
+	/** Que altura se enquadra enquanto o tapete está vazio, e a folga por cima da crista, em blocos. */
+	private static final double VAZIO = 1.5, FOLGA = 0.3;
+	/** Em quantos ticks a câmera passa por cima da máquina. */
+	private static final double PASSA = 14;
+	/** Logo antes da máquina, e por cima dela, em blocos. */
+	private static final double PORTA = 2.2;
 
 	private final Estudio.Abrir abrir;
 	private boolean leva;
@@ -58,7 +60,8 @@ public final class TelaRetratista extends TelaBase implements MostraOMundo {
 	private Estudio.@Nullable Revelou saiu;
 	private @Nullable Foto antiga;
 	private int idade, desde, esperando;
-	private double longe = LENTE, longeAntes = LENTE;
+	/** Quanto a câmera já saiu da lente (1 = está atrás da máquina), a que distância ela fica lá atrás, e o campo de visão. */
+	private double saida, saidaAntes, longe = Enquadramento.ATRAS, longeAntes = longe, campo = 60;
 	private final VistaLivre vista = new VistaLivre(Minecraft.getInstance().options);
 
 	public TelaRetratista(Estudio.Abrir abrir) {
@@ -171,47 +174,49 @@ public final class TelaRetratista extends TelaBase implements MostraOMundo {
 			onClose();
 			return;
 		}
+		final GaloEntity ele = corpo();
+		final Enquadramento e = Enquadramento.para(ele == null ? VAZIO : ele.getBbHeight() + (ele.isVoando() ? Sessao.NO_AR : 0) + FOLGA, pes());
+		saidaAntes = saida;
+		saida = Mth.clamp(saida + (e.atras() ? 1 : -1) / PASSA, 0, 1);
 		longeAntes = longe;
-		longe += (aoLonge() - longe) * 0.2;
+		longe += (e.longe() - longe) * 0.2;
+		campo += (e.campo() - campo) * 0.25;
 	}
 
 	// ---------------------------------------------------------------- a câmera
 
 	@Override
 	public float campo() {
-		return CAMPO;
+		return (float) campo;
 	}
 
-	private static double altura(double d) {
-		return ALTURA + Math.max(0, d - LENTE) * SOBE;
-	}
-
-	/** Quanto a câmera desce o olhar, em radianos, para os pés de quem posa ficarem logo acima da faixa. */
-	private double desce(double d) {
-		return Math.atan2(altura(d), d) - Math.atan((1 - 2.0 * (FAIXA_A + 11) / height) * MEIA);
-	}
-
-	/** De que distância quem posa cabe inteiro entre a faixa e o alto da janela. */
-	private double aoLonge() {
-		final GaloEntity ele = corpo();
-		final double alto = Math.max(CABE, ele == null ? 0 : ele.getBbHeight() + ele.getBbWidth() / 2 + FOLGA);
-		double d = LENTE;
-		while (d < LONGE && Math.tan(Math.atan2(alto - altura(d), d) + desce(d)) / MEIA > 0.94)
-			d += 0.05;
-		return d;
+	/** Os pés de quem posa ficam logo acima da faixa. */
+	private double pes() {
+		return 1 - 2.0 * (FAIXA_A + 11) / height;
 	}
 
 	@Override
 	public @Nullable Camara camara(float tick) {
 		if (minecraft == null || minecraft.player == null || pano() == null)
 			return null;
-		final double d = Mth.lerp(tick, longeAntes, longe);
+		final double saiu = Mth.smoothstep(Mth.lerp(tick, saidaAntes, saida)), atras = Mth.lerp(tick, longeAntes, longe), d = Enquadramento.longe(saiu, atras), alto = Enquadramento.alto(saiu, atras);
 		final Direction f = frente();
-		final Vec3 onde = tapete().relative(f, d).add(0, altura(d), 0);
-		final float giro = f.getOpposite().toYRot(), inclina = (float) Math.toDegrees(desce(d)), k = Mth.clamp((idade + tick) / CHEGA, 0, 1), s = k * k * (3 - 2 * k);
+		final Vec3 onde = livre(tapete().relative(f, Math.min(d, PORTA)).add(0, Math.max(alto, PORTA), 0), tapete().relative(f, d).add(0, alto, 0));
+		final float giro = f.getOpposite().toYRot(), inclina = (float) Enquadramento.desce(d, alto, campo, pes()), k = Mth.clamp((idade + tick) / CHEGA, 0, 1), s = k * k * (3 - 2 * k);
 		if (s >= 1)
 			return new Camara(onde, giro, inclina);
-		return new Camara(minecraft.player.getEyePosition(tick).lerp(onde, s), Mth.rotLerp(s, minecraft.player.getViewYRot(tick), giro), Mth.lerp(s, minecraft.player.getViewXRot(tick), inclina));
+		final Vec3 olho = minecraft.player.getEyePosition(tick), dali = olho.subtract(tapete());
+		// de trás da máquina, o olhar passa por cima dela
+		final double arco = dali.x * f.getStepX() + dali.z * f.getStepZ() > PORTA ? 3.6 * s * (1 - s) : 0;
+		return new Camara(olho.lerp(onde, s).add(0, arco, 0), Mth.rotLerp(s, minecraft.player.getViewYRot(tick), giro), Mth.lerp(s, minecraft.player.getViewXRot(tick), inclina));
+	}
+
+	/** Por cima da máquina pode haver um toldo: a câmera pára antes dele. */
+	private Vec3 livre(Vec3 de, Vec3 ate) {
+		if (de.distanceToSqr(ate) < 1)
+			return ate;
+		final HitResult bate = minecraft.level.clip(new ClipContext(de, ate, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, minecraft.player));
+		return bate.getType() == HitResult.Type.MISS ? ate : bate.getLocation().lerp(de, 0.2);
 	}
 
 	@Override

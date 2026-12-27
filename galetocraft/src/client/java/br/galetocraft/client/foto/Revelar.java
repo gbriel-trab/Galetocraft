@@ -17,6 +17,10 @@ public final class Revelar {
 	public static final int LARG = 160, ALT = 120;
 	/** Onde ficam os pés de quem posa sozinho. */
 	private static final int MEIO = 80, CHAO = 110;
+	/** Onde ficam os pés de quem voa, e o que sempre sobra por cima da crista dele. */
+	private static final int NO_AR = 86, CEU = 5;
+	/** O que sempre sobra de cada lado de quem posa, e de que largura para cima alguém é largo demais para ficar ao lado de outro. */
+	private static final int LADO = 3, LARGO = 105;
 
 	/** Uma imagem na memória, em 0xAARRGGBB. */
 	public record Imagem(int larg, int alt, int[] cor) {}
@@ -116,8 +120,14 @@ public final class Revelar {
 			danca(foto.outro(), 116, 108, true);
 			danca(foto.especie(), 45, 112, false);
 		} else if (cena == Cena.AMIZADE) {
-			pessoa(foto.outro(), 48, 107);
-			galeto(foto.especie(), foto.pose().id(), 104, 113, 1, false);
+			// quem abre as asas toma a foto toda: aí a pessoa fica na frente delas
+			final Corte c = acervo.corte(foto.especie(), foto.pose().id());
+			final boolean largo = c != null && c.larg > LARGO;
+			if (!largo)
+				pessoa(foto.outro(), 48, 107);
+			galeto(foto.especie(), foto.pose().id(), 104, largo ? 108 : 113, 1, false);
+			if (largo)
+				pessoa(foto.outro(), 30, 113);
 		} else if (cena == Cena.CARA) {
 			galeto(foto.especie(), "cara", MEIO, ALT, 1, false);
 			beirada(0.62f);
@@ -126,7 +136,8 @@ public final class Revelar {
 			galeto(foto.especie(), "dormindo", MEIO, 95, 1, false);
 		} else if (foto.pose() == Pose.VOANDO) {
 			sombra(MEIO, CHAO + 1, 17, 3, 0.30f);
-			galeto(foto.especie(), "voando", MEIO, 86, 1, false);
+			final Corte c = acervo.corte(foto.especie(), "voando");
+			galeto(foto.especie(), "voando", MEIO, c == null ? NO_AR : Math.max(NO_AR, c.pe + CEU), 1, false);
 		} else
 			galeto(foto.especie(), foto.pose().id(), cena == Cena.SERENATA ? 66 : MEIO, CHAO, 1, false);
 		if (cena == Cena.BANHO && foto.clima() != Foto.Clima.CHUVA)
@@ -209,13 +220,16 @@ public final class Revelar {
 
 	// ---- quem posa ----
 
-	private void galeto(String especie, String pose, int x, int y, float escala, boolean virado) {
+	private void galeto(String especie, String pose, int onde, int y, float escala, boolean virado) {
 		final Corte c = acervo.corte(especie, pose);
 		if (c == null)
 			return;
+		final int antes = virado ? c.larg - c.meio : c.meio;
+		// ninguém sai com o rabo para fora da foto
+		final int x = escala < 1 || c.larg > LARG - 2 * LADO ? onde : Math.clamp(onde, LADO + antes, LARG - LADO - (c.larg - antes));
 		final boolean noChao = !pose.equals("voando") && !pose.equals("cara") && !(pose.equals("dormindo") && foto.cena().orElse(null) == Cena.SONO);
-		if (noChao)
-			sombra(x, y, c.larg * 0.40f * escala, 5 * escala, 0.52f);
+		if (noChao) // quem dança já saiu do lugar em que o passo começou, e a sombra vai junto
+			sombra(pose.equals("dancando") ? x - antes + c.larg / 2 : x, y, c.larg * 0.40f * escala, 5 * escala, 0.52f);
 		figura(acervo.imagem("galeto/" + especie), acervo.imagem("galeto/" + especie + "_luz"), c, x, y, escala, virado);
 		if (escala < 1)
 			return;

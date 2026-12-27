@@ -1,10 +1,11 @@
 package br.galetocraft.client.foto;
 
+import java.util.List;
 import java.util.Optional;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
-import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.foto.Cena;
 import br.galetocraft.foto.MaquinaEmprestada;
@@ -16,11 +17,13 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -53,6 +56,13 @@ public final class Visor {
 		MaquinaEmprestada.aoUsar = Visor::abrir;
 		ClientPlayNetworking.registerGlobalReceiver(NaLente.TIPO, (n, ctx) -> lente = n);
 		ClientTickEvents.END_CLIENT_TICK.register(Visor::tique);
+		for (Identifier barra : List.of(VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
+				VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.STATUS_EFFECTS, VanillaHudElements.BOSS_BAR,
+				VanillaHudElements.SCOREBOARD))
+			HudElementRegistry.replaceElement(barra, antes -> (g, tempo) -> {
+				if (!aberto) // pela janela só se vê o mundo
+					antes.render(g, tempo);
+			});
 		HudElementRegistry.addLast(GaletocraftMod.id("visor"), Visor::desenhar);
 		AoSair.registrar(() -> aberto = false);
 	}
@@ -189,8 +199,7 @@ public final class Visor {
 		final boolean novo = quem != null && !lente.longe() && lente.falta();
 		Component texto = !(quem instanceof GaloEntity galeto) ? Textos.t("foto.visor.ninguem")
 				: lente.longe() ? Textos.t("foto.visor.longe")
-				: cena.isPresent() ? Textos.t("foto.visor.cena", DadosGaletocraft.get().especie(galeto.especie()).nome(), Textos.t("foto.cena." + cena.get().id()))
-				: Component.literal(DadosGaletocraft.get().especie(galeto.especie()).nome());
+				: cena.isPresent() ? Textos.t("foto.visor.cena", NivelNaMira.nome(galeto), Textos.t("foto.cena." + cena.get().id())) : NivelNaMira.nome(galeto).copy();
 		if (novo)
 			texto = Textos.t("foto.visor.falta", texto);
 		g.drawString(mc.font, texto, cx - mc.font.width(texto) / 2, y, novo ? OURO : quem == null || lente.longe() ? CINZA : CREME, true);

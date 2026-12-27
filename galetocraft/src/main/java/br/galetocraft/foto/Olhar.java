@@ -227,7 +227,10 @@ public final class Olhar {
 			case AMIZADE -> gente(g).stream().min((a, b) -> Double.compare(a.distanceToSqr(g), b.distanceToSqr(g))).map(e -> corpo(p, e)).orElse("");
 			default -> "";
 		};
-		return new Foto(g.especie(), pose(g), fundo(mundo, onde, vila), hora(mundo), clima(mundo, onde), g.individuo().penaDourada(), nome(p, g), vila != null ? Foto.lugar(vila.nome()) : bioma(mundo, onde),
+		final Clima clima = clima(mundo, onde);
+		// a neve que só está no chão também tem de aparecer na foto
+		final String fundo = cena.orElse(null) == Cena.NEVE && clima != Clima.NEVE ? Fundos.NEVE : fundo(mundo, onde, vila);
+		return new Foto(g.especie(), pose(g), fundo, hora(mundo), clima, g.individuo().penaDourada(), nome(p, g), vila != null ? Foto.lugar(vila.nome()) : bioma(mundo, onde),
 				(int) Dia.hoje(mundo), cena, outro);
 	}
 

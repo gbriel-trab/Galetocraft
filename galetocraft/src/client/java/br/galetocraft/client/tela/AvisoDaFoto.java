@@ -27,7 +27,7 @@ public final class AvisoDaFoto implements Toast {
 	private AvisoDaFoto(Estudio.Revelou r) {
 		foto = r.foto();
 		linhas.add(Textos.t(r.cena() ? "foto.aviso.cena" : r.retrato() ? "foto.aviso.retrato" : "foto.aviso.rolo"));
-		linhas.add(r.cena() ? Textos.t("foto.cena." + foto.cena().orElseThrow().id()) : Component.literal(foto.quem()));
+		linhas.add(r.cena() ? Textos.t("foto.cena." + foto.cena().orElseThrow().id()) : Fotos.quem(foto));
 		r.ganhou().ifPresent(m -> linhas.add(Textos.t("foto.aviso.moldura", Textos.t("album.moldura." + m.id()))));
 	}
 

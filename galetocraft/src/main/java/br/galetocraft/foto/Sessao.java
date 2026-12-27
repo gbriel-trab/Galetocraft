@@ -44,7 +44,9 @@ public final class Sessao {
 	/** Quantas frases o fotógrafo tem para essa hora ("foto.fala.1"...). */
 	private static final int FALAS = 4;
 	/** A que distância do meio do tapete ele aparece, e a que altura fica quem posa voando, em blocos. */
-	private static final double AO_LADO = 2.2, NO_AR = 0.55;
+	private static final double AO_LADO = 2.2;
+	/** Quanto quem posa voando fica acima do tapete, em blocos. */
+	public static final double NO_AR = 0.55;
 	/** Ele olha um pouco para a direita de quem o vê, como nas fotos, em graus. */
 	private static final float DE_LADO = 35;
 	/** O clipe de cada pose que é um gesto: ele o repete. */
