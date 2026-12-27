@@ -32,6 +32,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.client.Options;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +46,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * O mapa rasgado, no jogo de verdade: usar os pedaços, arrumar a mesa com o mouse e com o teclado, escorregar o papel por cima do mapa, achar
@@ -339,20 +339,21 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		final int giro = noServidor().giro(p);
 		tecla(InputConstants.KEY_RETURN);
 		palco.conferirIgual((giro + 1) % 4, noServidor().giro(p), "Enter gira");
-		palco.contexto.getInput().holdKey(GLFW.GLFW_KEY_LEFT_SHIFT);
-		tecla(InputConstants.KEY_RETURN);
-		palco.contexto.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+		comShift();
 		palco.conferir(palco.esperarAte(10, () -> tem("lugar7")), "Shift+Enter pega: aparecem os oito lugares");
 		foto("rasgado_5_teclado");
 		tecla(InputConstants.KEY_ESCAPE);
 		palco.conferir(palco.tela().equals("TelaMesa") && !tem("lugar7"), "Esc só larga o pedaço");
 		palco.conferir(ir("pedaco" + p), "de volta ao pedaço");
-		palco.contexto.getInput().holdKey(GLFW.GLFW_KEY_LEFT_SHIFT);
-		tecla(InputConstants.KEY_RETURN);
-		palco.contexto.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+		comShift();
 		palco.conferir(ir("lugar" + (Mesa.MOLDURA + p)), "o Tab chega ao lugar dele");
 		tecla(InputConstants.KEY_RETURN);
 		palco.conferirIgual(Mesa.MOLDURA + p, noServidor().lugar(p), "Enter o põe lá");
+	}
+
+	private void comShift() {
+		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, InputConstants.MOD_SHIFT)));
+		palco.esperar(3);
 	}
 
 	private void tecla(int qual) {
@@ -394,6 +395,7 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		final BlockPos canto = new BlockPos(16, 0, 32);
 		final Rascunho r = papel(canto, 3);
 		palco.fazerNoServidor(p -> Rasgado.testePor(p, r, AcessoRasgado.fechada()));
+		palco.esperar(4);
 		palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.chaoEmDia()));
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaMesa(-1)));
 		botao("no_mapa");

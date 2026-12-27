@@ -932,6 +932,32 @@ A volta acaba no meio se você desce, se alguém mexe na pista, ou se fica longe
 
 **Onde mora cada coisa:** as contas em `corrida/` (`Porteira`, `Pista`, `Cronometro`, `Rastro`); o livro em `corrida/Pistas` (dado do mundo `galetocraft_pistas`); a volta em `corrida/Corrida`; a sombra e o relógio em `client/corrida/` e `PlacaDaCorrida`; o quadro em `TelaPista`; a arte em `ferramentas/gerar_porteira.py`. Prova no jogo: cena `Corrida` (`GALETO_CORRIDA=monta,corre,outra,vizinho,para,quem,torta,grandes`; com `GALETO_MUNDO=normal`, no terreno de verdade).
 
+### O mapa rasgado
+
+Quatro pedaços de papel e um X num lugar de verdade do seu mundo.
+
+1. **Os pedaços:** aparecem no fundo do balaio do poleiro (um em cada quatro, no máximo um por dia), com um galista de passagem vencido (um em cada dois), no embrulho da primeira troca do dia com um mascate ou um regatão, e no bico de um galeto da Revoada, quando ela para. Usar um pedaço o põe na mesa. O primeiro escolhe o lugar: a 200 a 600 blocos dali, em chão firme, longe de vila, e sempre com água ou mudança de mata por perto, para dar para reconhecer.
+2. **A mesa:** arraste cada pedaço para a moldura e clique para girar. Quando os quatro fecham o desenho, o papel vira um só.
+3. **O papel no mapa:** ele vai para cima do mapa do jogo, no tamanho certo para o zoom. Arraste até o desenho bater com o chão. Dois círculos mostram onde vale procurar. Encaixou, o X vira uma marca no mapa. Onde o mapa ainda está em branco não há com o que comparar: a tela avisa.
+4. **Arriscar antes:** quem reconhece o lugar com um pedaço só pode ir. A 40 blocos do X os riscos aparecem no chão, com uma pena fincada no meio, só para quem tem o papel.
+5. **Cavar:** com a pá, com a mão ou com a tecla Z (um galeto que minera cava). Embaixo está o baú que um galeto enterrou, só da pessoa que tem o papel.
+6. **O que vem:** um enfeite que não tem receita, um bilhete de quem o enterrou e, na primeira vez, um desenho de estandarte. São oito, e primeiro saem os que faltam. O enfeite vem sempre de longe: no deserto não sai o do Egito.
+
+Sem seta e sem prazo. Dá para jogar o mapa fora na mesa e começar outro. Num lugar em que nada se reconhece (um mundo plano, por exemplo), fechar os quatro já põe o X no mapa.
+
+| Enfeite | De onde | O que faz | Quem enterrou |
+|---|---|---|---|
+| Cata-vento de papel | Japão | Gira com o vento, mais depressa na chuva; um clique sopra | Cocórion |
+| Matriosca de galetos | Rússia | Cada clique tira mais um de dentro, até quatro | Esporocó |
+| Barquinho de papiro | Egito antigo | Fica na mesa ou boia na água | Axococó |
+| Marionete do Rajastão | Índia | Dança quando se clica | Mariposocó |
+| Vaso dos dois galos | Grécia antiga | Guarda um ramo de trigo | Quartzaló |
+| Flauta dos Andes | Andes | Toca uma de três frases | Libelocó |
+| Canoa dupla de Samoa | Samoa | Fica na mesa ou boia na água | Carangocó |
+| Jardim no vidro | Vila do Amanhã | Acende sozinho de noite | Vagaló |
+
+**Onde mora cada coisa:** os números em `galetocraft_dados/rasgado.json`; a escolha do lugar em `rasgado/Procura` e `rasgado/Sondagem` (o próprio gerador do mundo, fora da linha do jogo e sem criar terreno: menos de um segundo); a mesa em `rasgado/Mesa`; o resto em `rasgado/Rasgado` e `rasgado/BauBlock`; o desenho do papel em `client/rasgado/Cartografo` e `Papel`; as telas em `TelaMesa`, `PapelNoMapa` e `TelaAchado`; os enfeites em `registro/EnfeitesDoMapa`; a arte em `ferramentas/gerar_mapa_rasgado.py`, `gerar_enfeites_do_mapa.py` e `estandartes/mapa.py`. Prova no jogo: cena `MapaRasgado` (`GALETO_RASGADO=usa,mesa,teclado,mapa,cova,alheio,galeto,fontes,enfeites`, e num terreno de verdade com `GALETO_MUNDO=normal`).
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

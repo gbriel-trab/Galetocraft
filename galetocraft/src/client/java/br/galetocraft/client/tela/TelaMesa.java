@@ -246,6 +246,8 @@ public final class TelaMesa extends TelaBase {
 			if (sobre)
 				dica.addAll(font.split(tem ? new ItemStack(EnfeitesDoMapa.de(todos.get(i).id())).getHoverName().copy().withStyle(ChatFormatting.GOLD) : Textos.t("rasgado.tela.falta_este"), 190));
 		}
+		if (mesa.encaixe().isPresent())
+			return; // já se sabe onde é
 		int ly = y + 11 + 2 * (TREM + 1) + 6;
 		for (Component t : List.of(Textos.t("rasgado.tela.regra", RasgadoRegras.N.de(), RasgadoRegras.N.ate()), Textos.t("rasgado.tela.antes"))) {
 			ly = miudo(g, t, x, ly, COLUNA, 14, Terreiro.SUAVE) + 5;

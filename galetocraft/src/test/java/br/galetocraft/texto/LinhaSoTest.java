@@ -317,7 +317,7 @@ class LinhaSoTest {
 				cabe(longos, l, t.apply("rasgado.tela." + c), botao);
 			cabe(longos, l, t.apply("rasgado.bau.guardar"), 112);
 			for (String c : new String[] { "escorregue", "teclado", "nao_casou", "em_branco", "encaixou" })
-				if (linhas(t.apply("rasgado.mapa." + c), noMapa) > 2)
+				if (t.apply("rasgado.mapa." + c).lines().mapToInt(x -> linhas(x, noMapa)).sum() > 2)
 					longos.add(l + ": mapa." + c);
 			if (linhas(t.apply("rasgado.bau.estandarte"), (int) (carta / 0.75f)) > 2)
 				longos.add(l + ": bau.estandarte");
