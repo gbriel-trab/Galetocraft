@@ -1,14 +1,14 @@
 {
   "projeto": "Galetocraft",
   "colecao": "Galetário 3D",
-  "data": "2026-12-21",
+  "data": "2026-12-22",
   "repositorio": "gbriel-trab/Galetocraft",
   "branch": "entrega/galetario-aprovados-001-024",
   "pasta": "modelos/aprovados",
   "caminhos": "Origens relativas a este manifesto. Destinos de teste relativos à raiz do módulo do mod.",
   "status": "Seleção visual para integração. Teste no cliente pendente.",
   "total": 24,
-  "total_clipes": 182,
+  "total_clipes": 188,
   "total_recursos": 96,
   "modelos": [
     {
@@ -319,11 +319,11 @@
       "numero": "006",
       "nome": "Cocórvolt",
       "id": "cocorvolt",
-      "versao": "V5.3",
-      "origem": "Galetocraft_005-006_Bicos_MC1.21.11.zip",
+      "versao": "V7.1",
+      "origem": "Galetocraft_Cocorvolt_V7_1_MC1.21.11.zip",
       "identificador_geometria": "geometry.cocorvolt",
       "ossos": 30,
-      "pecas": 63,
+      "pecas": 106,
       "textura_px": [
         128,
         128
@@ -331,46 +331,52 @@
       "clipes": [
         "animation.cocorvolt.idle",
         "animation.cocorvolt.walk",
+        "animation.cocorvolt.corrida",
         "animation.cocorvolt.briga",
         "animation.cocorvolt.dor",
         "animation.cocorvolt.ataque",
-        "animation.cocorvolt.ataque_investida"
+        "animation.cocorvolt.ataque_investida",
+        "animation.cocorvolt.esquiva",
+        "animation.cocorvolt.apresentacao",
+        "animation.cocorvolt.repouso",
+        "animation.cocorvolt.vitoria",
+        "animation.cocorvolt.trovoada"
       ],
       "modelos": {
         "blockbench": {
-          "arquivo": "Cocorvolt_V5_3.bbmodel",
-          "sha256": "c6077e3a3446901d8d0341d359fa84e681f8e63493b6d7fad43d474e79f05089",
-          "bytes": 810566
+          "arquivo": "Cocorvolt_V7_1.bbmodel",
+          "sha256": "eb44998adaaf744e0c6b6084aa9c245ed7ab61c241ab661af195872d005dd9dd",
+          "bytes": 2622725
         },
         "glb": {
-          "arquivo": "Cocorvolt_V5_3.glb",
-          "sha256": "17ef4ce640cec1324dd18dd21016e814f3a1fb60e6b81a8d087e06cf85a6cc07",
-          "bytes": 261556
+          "arquivo": "Cocorvolt_V7_1.glb",
+          "sha256": "1ed693b9cdad6bdee8d10d8fe3211d0ba86ad77628cc77dae8b3a5537f14e486",
+          "bytes": 501804
         }
       },
       "recursos": {
         "geometria": {
           "arquivo": "recursos/cocorvolt.geo.json",
-          "sha256": "dde8e626ae1467a39c008099459d4d371c93a92fb207bbd4cbe4e7e0025b16f1",
-          "bytes": 20751,
+          "sha256": "247f0aa3ae2aa9fcea5941f5af430817438b371ca8ccfbec8a3c68de45e40d46",
+          "bytes": 35618,
           "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cocorvolt.geo.json"
         },
         "animacoes": {
           "arquivo": "recursos/cocorvolt.animation.json",
-          "sha256": "fb8cb4bf924416e9df487e88382352413c1acfa46ee40c9763cf03f810b94e51",
-          "bytes": 127695,
+          "sha256": "2c74ae44226e18a5ad75c8c83541b4424c7af096ddd3ee0ea4187a52536819f6",
+          "bytes": 520636,
           "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorvolt.animation.json"
         },
         "textura": {
           "arquivo": "recursos/cocorvolt.png",
-          "sha256": "3a9f3d2511117fd922207635b9f9ae8f3f7f86b8e1497e977f10793ea03db015",
-          "bytes": 10861,
+          "sha256": "ceceaf907899717abfbdfb1dbfc7e59df438a2d99025d82e95a6ba9dbc18473c",
+          "bytes": 10303,
           "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorvolt.png"
         },
         "mascara": {
           "arquivo": "recursos/cocorvolt_glowmask.png",
-          "sha256": "926cbcd55aec1398035264fb66f02d7b7ca4065a838caf36a8ee0b1f1c81915a",
-          "bytes": 648,
+          "sha256": "16d5f2455213655014650d271ed2d9180d99c3b86a4d068938950e1b487429eb",
+          "bytes": 513,
           "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorvolt_glowmask.png"
         }
       }
