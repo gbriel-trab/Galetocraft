@@ -175,6 +175,14 @@ A("vela_soprada", 40, mais(50, "ferido"))
 A("troco_no_escuro", 40, mais(50, "apanhou"))
 A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
 A("gc027o005", 80, mais(50, "eclipse"), extra=10)
+# do Corvéu: PROVISÓRIOS, à espera da ficha dele (completar_dados.py, CISNEVÃO E CORVÉU)
+A("gc031o004", 40, primeiro())
+A("gc031o005", 80, mais(50, "ferido"), extra=10)
+
+# ---------------------------------------------------------------- Gelo
+# do Cisnevão: PROVISÓRIOS, à espera da ficha dele. São os dois únicos do jogo; a mania do Gelo ainda vai ser escolhida.
+A("gc030o003", 20, primeiro())
+A("gc030o005", 80, certeiro(), extra=10)
 
 # ---------------------------------------------------------------- Planta
 A("espinho_venenoso", 30, chance("veneno", 100))
@@ -358,6 +366,7 @@ S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo"
 
 # ---------------------------------------------------------------- Escuridão
 S("ruido_branco", 30, enfraquece(50))
+S("gc031o003", 30, expoe(50))   # do Corvéu: PROVISÓRIO
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
 # ---------------------------------------------------------------- Planta
@@ -415,13 +424,16 @@ PASSIVAS = {
     28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
                "sair de campo."),
     29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
+    # os iniciais de Gelo e de Escuridão ainda não têm: o dono vai escolher
+    30: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
+    31: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
 # (texto que o jogador lê, regras em ordem). Vale a primeira regra cuja condição acontece e que dá para cumprir; sem nenhuma,
 # o galeto ataca ao acaso. Condições: as mesmas dos golpes (MotorSuporte.condicao). "golpes": ids em ordem de preferência.
 # "usa": mais_forte, mais_caro (junta fôlego até poder), mais_barato, outro_elemento ou repete.
-# O #024 Wukocó não tem hábito de propósito: a ficha dele é do dono (FICHA_WUKOCO.md).
+# O #024 Wukocó, o #030 Cisnevão e o #031 Corvéu não têm hábito de propósito: a ficha deles é do dono (FICHA_WUKOCO.md).
 FERIDO = {"usuario_vigor_menor": 0.5}
 HABITOS = {
     1: ("Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte.",

@@ -698,7 +698,8 @@ def couracados(larg, alt):
     c.galeto("taturico", -2.4, 0.08, -0.5, giro=20, clipe="exibir", t=0.3, tamanho=1.05)
     c.galeto("espinhoco", 2.45, 0.08, -0.5, giro=-22, clipe="cantar", t=0.3, tamanho=1.05)
     c.galeto("salambrasa", 0.05, 0.08, -0.7, giro=-4, clipe="exibir", t=0.3, tamanho=1.12)
-    c.galeto("kintsugema", 0.05, 0.5, 1.7, giro=6, clipe="exibir", t=0.3, tamanho=1.08)
+    c.galeto("kintsugema", 0.62, 0.5, 1.9, giro=-6, clipe="exibir", t=0.3, tamanho=1.08)
+    c.galeto("cisnevao", -0.5, 0.5, 2.1, giro=10, clipe="exibir", t=0.3, tamanho=0.98)
     pedra(c, -4.7, 1.2, 4.4, (1.7, 1.6, 1.5), "#c09a80", 3, lado=0.15, rugas=0.05)
     pedra(c, 4.5, 1.05, 4.6, (1.75, 1.35, 1.5), "#b8937a", 9, lado=0.15, rugas=0.05)
     pedra(c, 3.8, 2.75, 4.7, (0.95, 0.62, 0.9), "#caa58a", 12, lado=0.14, rugas=0.05)
@@ -796,6 +797,8 @@ def arcanos(larg, alt):
     c.galeto("cabacoco", -2.6, 0.1, 0.9, giro=14, clipe="cantar", t=0.3)
     c.galeto("alvorante", -0.65, 0.1, 1.7, giro=8, clipe="exibir", t=0.3)
     c.galeto("renacoco", 1.0, 0.1, 1.4, giro=-10, clipe="exibir", t=0.3)
+    pedra(c, 0.12, 0.5, 3.3, (0.95, 1.0, 0.7), "#7d7464", 21, lado=0.15, rugas=0.05)
+    c.galeto("corveu", 0.12, 1.5, 3.2, giro=4, clipe="exibir", t=0.3, tamanho=1.08)                             # no alto da pedra, contra a lua
     c.galeto("pirococo", 2.75, 0.1, 0.0, giro=-16, clipe="exibir", t=0.3, tamanho=1.02)
     c.galeto("quartzalo", -1.5, 0.08, -0.9, giro=12, clipe="cantar", t=0.3, tamanho=1.0)
     c.galeto("kintsugema", 0.0, 0.08, -1.0, giro=4, clipe="exibir", t=0.3)

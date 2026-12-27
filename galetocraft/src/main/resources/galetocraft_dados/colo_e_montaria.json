@@ -35,6 +35,8 @@
   "quetzalcoco": {"alto": 1.90, "atras": 0.78, "pernas": 35, "passo": 3.0, "some": ["pescoco"]},
   "karakanto": {"alto": 0.94, "atras": 0.16, "pernas": 32, "passo": 3.0, "abre": {"cauda_3": 14, "cauda_5": 14}},
   "alvorante": {"alto": 1.72, "atras": 0.50, "pernas": 30, "passo": 3.0},
+  "cisnevao": {"alto": 1.42, "atras": 0.34, "pernas": 34, "passo": 3.0},
+  "corveu": {"alto": 1.5, "atras": 0.36, "pernas": 36, "passo": 3.0},
   "wukoco": {"alto": 0.62, "atras": 0.64, "pernas": 30, "passo": 1.6, "osso": "nuvem", "some": ["corpo", "coxa_d", "coxa_e"]}
  }
 }

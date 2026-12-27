@@ -749,7 +749,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
 			PROTECAO, VITORIA, ESQUIVA, "costura_tectonica", "veredito_da_porta_fechada", "trovoada", "poleiro", "ferrao", "marionete",
-			"esgrima", "voo", "espora", "espeto", "guarda", "mare"};
+			"esgrima", "voo", "espora", "espeto", "guarda", "mare", "aurora", "pressagio", "revoada"};
 	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
 

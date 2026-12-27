@@ -24,11 +24,11 @@ MODELOS = RAIZ / "assets/galetocraft/geckolib"
 
 ORDEM = ["pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico", "axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa",
          "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco",
-         "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema"]
+         "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema", "cisnevao", "corveu"]
 # quanto o galeto está virado e quantas estrelas ficam no contorno
 VISTA = {e: (52, 15) for e in ORDEM} | dict(cocorak=(90, 16), cocorvolt=(90, 16), taturico=(74, 15), axococo=(90, 15), salambrasa=(90, 15), castoroco=(90, 16), frankoco=(90, 15),
         sirenoco=(78, 16), quetzalcoco=(90, 17), carangoco=(52, 17), libeloco=(52, 17), cabacoco=(52, 17), wukoco=(52, 19), quartzalo=(66, 15),
-        karakanto=(90, 16), alvorante=(90, 17), esporacus=(66, 16), kintsugema=(90, 17))
+        karakanto=(90, 16), alvorante=(90, 17), esporacus=(66, 16), kintsugema=(90, 17), cisnevao=(90, 17), corveu=(90, 17))
 
 
 def faces(especie):

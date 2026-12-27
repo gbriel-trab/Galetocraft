@@ -718,7 +718,7 @@ def guia():
     passivas = ["| Espécie | Passiva | O que faz |", "|---|---|---|"] + [
         f"| #{e['numero']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["numero"])]
     habitos = ["| Espécie | Jeito de brigar |", "|---|---|"] + [
-        f"| #{e['numero']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono ([FICHA_WUKOCO.md](FICHA_WUKOCO.md))'} |"
+        f"| #{e['numero']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono'} |"
         for e in sorted(lista, key=lambda e: e["numero"])]
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):

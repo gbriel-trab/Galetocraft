@@ -594,5 +594,15 @@
   "golpe.gc029o004": ["Guarda de Porcelana", "Porcelain Guard"],
   "golpe.gc029o004.efeito": ["Age primeiro. O próximo golpe recebido causa 50%% menos dano. Ele vale por 2 Emendas de Ouro.", "Goes first. The next move it takes deals 50%% less damage and counts as 2 Golden Seams."],
   "golpe.gc029o005": ["Maré de Ouro", "Golden Tide"],
-  "golpe.gc029o005.efeito": ["Gasta as Emendas de Ouro: +25%% de dano por emenda (até +100%%).", "Spends its Golden Seams: +25%% damage per seam (up to +100%%)."]
+  "golpe.gc029o005.efeito": ["Gasta as Emendas de Ouro: +25%% de dano por emenda (até +100%%).", "Spends its Golden Seams: +25%% damage per seam (up to +100%%)."],
+  "golpe.gc030o003": ["Voo Glacial", "Glacial Flight"],
+  "golpe.gc030o003.efeito": ["Age primeiro.", "Goes first."],
+  "golpe.gc030o005": ["Aurora de Diamante", "Diamond Aurora"],
+  "golpe.gc030o005.efeito": ["Não pode ser esquivado.", "Can't be dodged."],
+  "golpe.gc031o003": ["Presságio", "Omen"],
+  "golpe.gc031o003.efeito": ["O próximo golpe no adversário causa +50%% de dano.", "The next move against the foe deals +50%% damage."],
+  "golpe.gc031o004": ["Voo Noturno", "Night Flight"],
+  "golpe.gc031o004.efeito": ["Age primeiro.", "Goes first."],
+  "golpe.gc031o005": ["Revoada do Eclipse", "Eclipse Flock"],
+  "golpe.gc031o005.efeito": ["+50%% de dano em quem está abaixo da metade do Vigor.", "+50%% damage to a foe below half its Vigor."]
 }

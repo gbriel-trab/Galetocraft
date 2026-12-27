@@ -400,9 +400,31 @@ def kintsugema(i):
     i.bola(16, 23.4, 2.6, 2.6, OURO, "gema")  # a gema
 
 
+def cisnevao(i):
+    topete(i, "#3FB4F2", (((19, 8), (24, 4), (29, 4.4)), ((18, 7), (22, 1.8), (27, 0.8)), ((20, 9), (25, 8), (29.4, 9.6))), 2.2)  # as plumas de gelo
+    i.casca("#EEF2FA")
+    i.estampa("#B9C6E2", lambda x, y: y > 25 and (x + y) % 5 < 2), i.estampa("#5CC4F6", lambda x, y: y > 28)
+    i.estampa("#A9B4D0", lambda x, y: y < 9)
+    i.cara("#4AD0FF", bico=OURO, papada="#2C7FE0", brilha=True)
+    for x in range(8, 24):  # a viseira do elmo
+        if (x, 9) in i.pele:
+            i.ponto(x, 9, "#FFE48A" if x % 5 == 1 else OURO), i.ponto(x, 10, "#B9C6E2")
+    i.estampa(OURO, lambda x, y: abs(x - 15.5) / 4.4 + abs(y - 24) / 4.6 <= 1), i.estampa("#2E9BF0", lambda x, y: abs(x - 15.5) / 3 + abs(y - 24) / 3.4 <= 1)  # o diamante do peito
+    i.estampa("#B8F0FF", lambda x, y: abs(x - 14.6) + abs(y - 23) <= 1)
+
+
+def corveu(i):
+    topete(i, "#D0182E", (((18, 8), (11, 3.4), (4.4, 5)), ((19, 8), (14, 1.6), (8, 0.8)), ((20, 8), (19, 1.6), (14.6, 0.4)), ((21, 9), (24.6, 4.4), (22, 1)), ((17, 9), (9, 7.4), (4, 10.4))), 2.3)
+    i.casca("#2C2440")
+    i.estampa("#4A3A6E", lambda x, y: (x * 2 + y) % 7 < 2 and y > 12), i.estampa("#16101F", lambda x, y: y > 27 + (x % 3 == 0))
+    i.cara("#FF3A48", pele="#1E182C", bico="#8E88A0", papada="#C2182C", brilha=True)
+    i.estampa("#E8283C", lambda x, y: 9.4 <= (x - 15.5) ** 2 + (y - 24.2) ** 2 <= 21 and not (x > 16 and y > 25))  # o eclipse aberto do manto
+    i.estampa("#E8283C", lambda x, y: abs(x - 14.4 - (y - 27) * 0.4) < 1 and 27 < y < 31)
+
+
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu)
 
 
 def fazer(f):

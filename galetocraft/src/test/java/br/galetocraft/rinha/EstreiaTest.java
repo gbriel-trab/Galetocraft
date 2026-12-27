@@ -9,6 +9,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
@@ -26,8 +27,8 @@ class EstreiaTest {
 	void osTresSaoCaipirasDiferentesEOAtrevidoNaoTemVantagem() {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final RandomSource rnd = RandomSource.create(3);
-		for (int n = 1; n <= 6; n++) {
-			final Especie inicial = d.especie(n);
+		assertEquals(8, EscolhaInicial.iniciais().size(), "um de cada elemento");
+		for (Especie inicial : EscolhaInicial.iniciais()) {
 			for (int vez = 0; vez < 30; vez++) {
 				final List<Especie> tres = Elenco.get().sortear(inicial.id(), rnd);
 				assertEquals(3, new HashSet<>(tres).size());
@@ -48,8 +49,8 @@ class EstreiaTest {
 	void quemEscolheGolpeATontasQuaseSempreVenceEmPoucasRodadas() {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final RandomSource rnd = RandomSource.create(11);
-		for (int n = 1; n <= 6; n++) {
-			final Especie inicial = d.especie(n), atrevido = d.especie(Elenco.get().desafiantes().get(inicial.id()));
+		for (Especie inicial : EscolhaInicial.iniciais()) {
+			final Especie atrevido = d.especie(Elenco.get().desafiantes().get(inicial.id()));
 			int venceu = 0, rodadas = 0, cansou = 0;
 			for (int k = 0; k < RINHAS; k++) {
 				final Combatente meu = new Combatente(inicial, Individuo.novo(inicial, rnd, 1), null), adv = new Combatente(atrevido, Individuo.novo(atrevido, rnd, 1), null);

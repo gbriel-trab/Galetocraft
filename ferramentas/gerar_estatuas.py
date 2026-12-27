@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 PASTA = RAIZ / "data/galetocraft/structure/planta/estatua"
 MODELOS, PELES = RAIZ / "assets/galetocraft/geckolib", RAIZ / "assets/galetocraft/textures/entity"
 ESPECIES = ("pirococo cocorrego esporoco cocorak cocorion cocorvolt taturico axococo vagalo morcegalo espinhoco salambrasa quartzalo carangoco "
-            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema").split()
+            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu").split()
 
 CORES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
 # a tinta: concreto e barro das dezesseis cores e mais uns poucos de cor lisa
@@ -42,7 +42,7 @@ GRUPOS = 10                                                                     
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
              quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
-             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18)
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
 LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="orange_concrete", r="red_wool", s="smooth_sandstone", a="light_blue_concrete", c="cyan_concrete",
@@ -71,6 +71,13 @@ def chapeu_do_cocorvolt(c):
     for x in (-5, 5):
         c[x, 15, meio - 3] = "black_concrete"
         c[x, 14, meio - 3] = c[x, 13, meio - 3] = "yellow_concrete"
+
+
+def eclipse_do_corveu(c):
+    """O eclipse aberto, pintado por fora nas duas pontas do manto, com o fio que escorre dele."""
+    for z, y in ((6, 11), (7, 11), (8, 11), (5, 10), (9, 10), (5, 9), (5, 8), (9, 8), (6, 7), (8, 7), (7, 6), (7, 5)):
+        for lado in (-1, 1):
+            c[max((q for q in c if q[1] == y and q[2] == z), key=lambda q: q[0] * lado)] = "red_concrete"
 
 
 # O acerto à mão. Lugares contados do meio: x para a esquerda de quem o olha de frente, y do chão, z da frente para trás.
@@ -124,6 +131,11 @@ FICHAS = {
                       rosto=(19, [".wkwkw.", ".wapaw.", ".wwrww.", "..wrw..", ".......", "..lrl..", "...r...", "wwwwwww", ".wwwww.", "..www..", "...w..."], dict(p="white_terracotta"))),
     "esporacus": dict(rosto=(13, [".ttttt.", ".ttbtt.", ".tkykt.", ".tsYst.", "..srs..", ".vsssv.", "..vsv..", "..svs..", "..vsv..", ".v...v."], dict(v="green_concrete"))),
     "kintsugema": dict(troca={"white_terracotta": "smooth_quartz"}, rosto=(16, ["..zzw..", "..zzw..", "..zww..", "..www..", "..kyk..", "..wYw..", ".......", ".......", ".....y.", "......y", "......y"])),
+    "cisnevao": dict(troca=[(lambda x, y, z: 5 < y < 13, {"smooth_red_sandstone": "white_concrete"}), (lambda x, y, z: y > 14, {"blue_concrete": "light_blue_concrete"}),
+                            (lambda x, y, z: y < 11, {"light_blue_terracotta": "light_blue_concrete"})],
+                     rosto=(18, ["...y...", ".yyyyy.", ".wkYkw.", "..zaz..", "..zaz..", "...z...", "...y...", "..yzy..", ".yzazy.", ".yzazy.", "..yzy..", "...y..."])),
+    "corveu": dict(troca=[(lambda x, y, z: y == 0, {"white_concrete": "blue_terracotta", "light_blue_terracotta": "blue_terracotta"}), (lambda x, y, z: True, {"pink_terracotta": "red_wool"})],
+                   mao=eclipse_do_corveu, rosto=(18, ["..krk..", ".krkrk.", "..kWk..", "..rrr..", "..rrr..", ".krrrk.", "..krk.."])),
 }
 
 

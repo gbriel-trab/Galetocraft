@@ -1379,6 +1379,33 @@
     "teto": 100
    }
   },
+  "gc030o003": {
+   "nome": "Voo Glacial",
+   "texto": "Age primeiro.",
+   "prioridade": true
+  },
+  "gc030o005": {
+   "nome": "Aurora de Diamante",
+   "texto": "Não pode ser esquivado.",
+   "sem_esquiva": true
+  },
+  "gc031o004": {
+   "nome": "Voo Noturno",
+   "texto": "Age primeiro.",
+   "prioridade": true
+  },
+  "gc031o005": {
+   "nome": "Revoada do Eclipse",
+   "texto": "+50% de dano em quem está abaixo da metade do Vigor.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_vigor_menor": 0.5
+     },
+     "pct": 50
+    }
+   ]
+  },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
    "texto": "Usa a Defesa Física no lugar do Ataque.",

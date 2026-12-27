@@ -436,11 +436,11 @@ public final class VelhoDoFim {
 		return N.time(comeco(p), p.getRandom());
 	}
 
-	/** A espécie que a pessoa escolheu no começo do jogo; se não a tem mais, outra das seis que ela tenha, ou a primeira delas. */
+	/** A espécie que a pessoa escolheu no começo do jogo; se não a tem mais, outra das iniciais que ela tenha, ou a primeira delas. */
 	private static String comeco(ServerPlayer p) {
 		final List<Guardado> l = EquipeTreinador.de(p).todos();
-		final List<String> seis = EscolhaInicial.iniciais().stream().map(e -> e.id()).toList();
-		return Stream.concat(l.stream().filter(g -> g.memoria().inicial()), l.stream()).map(Guardado::especie).filter(seis::contains).findFirst().orElse(seis.getFirst());
+		final List<String> iniciais = EscolhaInicial.iniciais().stream().map(e -> e.id()).toList();
+		return Stream.concat(l.stream().filter(g -> g.memoria().inicial()), l.stream()).map(Guardado::especie).filter(iniciais::contains).findFirst().orElse(iniciais.getFirst());
 	}
 
 	/** Quem ele escolhe do Bando desta pessoa hoje. */

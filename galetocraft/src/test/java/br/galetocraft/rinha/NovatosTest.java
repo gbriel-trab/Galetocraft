@@ -263,11 +263,17 @@ class NovatosTest {
 			Map.entry("esporacus", c -> c.uso(BASICO)),
 			Map.entry("kintsugema", c -> c.usa(BASICO)));
 
+	/** Os iniciais de Gelo e de Escuridão entraram antes de o dono do jogo escolher a passiva deles. */
+	private static final Set<String> SEM_PASSIVA = Set.of("cisnevao", "corveu");
+
 	@Test
 	void todaPassivaAvisaQuandoAge() {
 		final Set<String> mudas = new HashSet<>();
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final String id = DadosGaletocraft.get().especie(n).id();
+			assertEquals(SEM_PASSIVA.contains(id), "Passiva a escolher".equals(DadosGaletocraft.get().especie(n).passiva()), id);
+			if (SEM_PASSIVA.contains(id))
+				continue;
 			assertTrue(AGE.containsKey(id), "falta dizer como a passiva de " + id + " age");
 			final Cena c = new Cena(id, "taturico".equals(id) ? "cocorak" : "taturico");
 			c.eu().passivaAgiu = false; // o que ela fez ao entrar já teve a fita dela

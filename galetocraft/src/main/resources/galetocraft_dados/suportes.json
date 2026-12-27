@@ -1844,6 +1844,19 @@
    ],
    "prioridade": true
   },
+  "gc031o003": {
+   "nome": "Presságio",
+   "texto": "O próximo golpe no adversário causa +50% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 50,
+     "recebidos": 1
+    }
+   ]
+  },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
    "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",

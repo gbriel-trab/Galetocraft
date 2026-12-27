@@ -84,5 +84,9 @@
   "habito.esporacus": ["Só revida de verdade: depois de apanhar, usa o golpe mais forte.", "Only truly strikes back: after taking a hit, it uses its strongest move."],
   "passiva.kintsugema": ["Emendas de Ouro", "Golden Seams"],
   "passiva.kintsugema.texto": ["Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10%% menos dano por emenda (até 50%%), até sair de campo.", "Each move it withstands becomes a Golden Seam: takes 10%% less damage per seam (up to 50%%) until it leaves the field."],
-  "habito.kintsugema": ["Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico.", "Collects 3 Golden Seams, then pays it all back with Golden Tide. Finish it first or guard against the magic move."]
+  "habito.kintsugema": ["Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico.", "Collects 3 Golden Seams, then pays it all back with Golden Tide. Finish it first or guard against the magic move."],
+  "passiva.cisnevao": ["Passiva a escolher", "Passive to be chosen"],
+  "passiva.cisnevao.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it is still to be chosen."],
+  "passiva.corveu": ["Passiva a escolher", "Passive to be chosen"],
+  "passiva.corveu.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it is still to be chosen."]
 }

@@ -28,7 +28,8 @@ import org.junit.jupiter.api.Test;
 /** Os clipes que o ateliê faz para toda espécie: o fim da Rinha (ideia 14), a dança, o voo curto, os gestos do trabalho e o sono. */
 class AnimacoesTest {
 	/** Quem entrou, ou ganhou modelo novo, em 27/12. */
-	private static final Set<String> DE_27_12 = Set.of("cocorvolt", "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema");
+	private static final Set<String> DE_27_12 = Set.of("cocorvolt", "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema",
+			"cisnevao", "corveu"); // e os iniciais de Gelo e de Escuridão, da noite do mesmo dia
 
 	private static JsonObject ler(String recurso) throws IOException {
 		try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/" + recurso)) {
@@ -72,7 +73,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(29, DadosGaletocraft.get().totalEspecies());
+		assertEquals(31, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final JsonObject clipes = clipes(e.id()), desmaio = clipes.getAsJsonObject("animation." + e.id() + ".desmaio"),
 					levantar = clipes.getAsJsonObject("animation." + e.id() + ".levantar");
@@ -187,7 +188,7 @@ class AnimacoesTest {
 					if (ossos.getAsJsonObject(peca).has(canal) && !ossos.getAsJsonObject(peca).get(canal).isJsonArray())
 						assertArrayEquals(pose(clipe, peca, canal, false), pose(clipe, peca, canal, true), 0.05, e.id() + " " + peca + " " + canal + ": o laço fecha sem salto");
 		}
-		assertEquals(26, novos);
+		assertEquals(28, novos);
 	}
 
 	@Test

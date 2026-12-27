@@ -1,7 +1,7 @@
-"""Coloca no mod os 29 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 31 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 116 recursos e gera os complementos das 29
+  python ferramentas/integrar_aprovados.py                 # copia os 124 recursos e gera os complementos das 31
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
@@ -30,7 +30,7 @@ Uso (na raiz do repositório):
    em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
 4. Ovo gerador e nomes das espécies que ainda não tinham.
 """
-import hashlib, json, math, sys, zipfile
+import hashlib, json, math, sys, unicodedata, zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -58,7 +58,8 @@ FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
 # Aprovados depois da coleção numerada, na ordem em que chegaram: o manifesto dela só cobre #001 a #024, e cada um traz a sua
 # ficha (.md) e o seu zip. O número é o do Galetário de hoje: o dono ainda pode trocar.
 NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
-         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3")]
+         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3"), (30, "cisnevao", "Cisnevão", "V7_3"),
+         (31, "corveu", "Corvéu", "V7_4")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -449,10 +450,12 @@ def penas(geo, textura, rig):
 # ---------------------------------------------------------------- tudo
 def sha(dado): return hashlib.sha256(dado).hexdigest()
 
+def sem_acento(nome): return unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode()     # nos arquivos é Cisnevao, Corveu
+
 def modelos():
     numerados = json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
-    return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{nome}_{v}.md", "zip": f"Galetocraft_{nome}_{v}_MC1.21.11.zip"}
-                        for n, id_, nome, v in NOVOS]
+    return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{sem_acento(nome)}_{v}.md",
+                         "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS]
 
 # O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
 # as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a

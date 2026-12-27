@@ -427,6 +427,15 @@ ORIGINAIS_024 = [
     {"id": "gc024o004", "nome": "Salto da Nuvem Dourada", "elemento": "Ar", "categoria": "fisico", "poder": 75, "energia": 35},
     {"id": "gc024o005", "nome": "Queda da Montanha", "elemento": "Terra", "categoria": "fisico", "poder": 115, "energia": 70},
 ]
+# os dois iniciais novos (27/12/2026): o frio de verdade e a mata fechada ainda não tinham dono. Provisório, como a ficha deles
+HABITATS["cisnevao"] = {
+    "descricao": "O Guardião da Aurora: espinhos de gelo e encostas nevadas, a céu aberto.",
+    "biomas": ["minecraft:ice_spikes", "minecraft:snowy_slopes"], "peso": 1, "chance": 0.35,
+    "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
+HABITATS["corveu"] = {
+    "descricao": "O Senhor dos Corvos: taiga antiga, entre os pinheiros altos, à noite.",
+    "biomas": ["minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga"], "peso": 1, "chance": 0.35,
+    "horario": "noite", "ceu_aberto": False, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
 ATAQUES |= {
     "gc024o003": {"nome": "Giro do Bastão Dourado", "texto": "Gira o bastão: 20% de chance de Tontura."},
     "gc024o004": {"nome": "Salto da Nuvem Dourada",
@@ -548,6 +557,72 @@ def com_os_de_escuridao(especies, golpes, aprendizado):
         aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
 
 
+# ================================================================ CISNEVÃO (#030) E CORVÉU (#031): os iniciais de Gelo e de Escuridão
+# Modelo aprovado e no jogo desde 27/12/2026. Atributos, passiva, golpes, peso e lugar são PROVISÓRIOS: o dono vai decidir a ficha
+# dos dois, como a de todos desde o Wukocó. Até lá:
+# - golpes próprios, só os que a ficha aprovada do modelo já nomeia (Voo Glacial e Aurora de Diamante; Presságio, Voo Noturno e
+#   Revoada do Eclipse), com uma regra simples cada um (revisao_golpes.py);
+# - o resto da grade são golpes que já existiam: os de Escuridão, os Neutros e os sem elemento. De Gelo ainda não há nenhum;
+# - 550 pontos no nível 50, como todo Encantado. Sem passiva e sem jeito de brigar.
+INICIAIS_NOVOS = [
+    {"numero": 30, "id": "cisnevao", "nome": "Cisnevão", "raridade": "Mítico", "elementos": ["Gelo"],
+     "atributos_nivel_50": {"ataque_fisico": 45, "ataque_magico": 110, "defesa_fisica": 120, "defesa_magica": 110, "hp": 105,
+                            "velocidade": 60},
+     "peso_kg": 7.4, "passiva": "Passiva a escolher", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 31, "id": "corveu", "nome": "Corvéu", "raridade": "Mítico", "elementos": ["Escuridão"],
+     "atributos_nivel_50": {"ataque_fisico": 130, "ataque_magico": 80, "defesa_fisica": 65, "defesa_magica": 75, "hp": 90,
+                            "velocidade": 110},
+     "peso_kg": 5.4, "passiva": "Passiva a escolher", "passiva_descricao": None, "ala_principal": "Arcanos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+]
+# id: (nome, elemento, categoria)
+GOLPES_DOS_INICIAIS = {
+    "gc030o003": ("Voo Glacial", "Gelo", "fisico"), "gc030o005": ("Aurora de Diamante", "Gelo", "magico"),
+    "gc031o003": ("Presságio", "Escuridão", "suporte"), "gc031o004": ("Voo Noturno", "Escuridão", "fisico"),
+    "gc031o005": ("Revoada do Eclipse", "Escuridão", "fisico"),
+}
+# número: (os cinco da ficha, {nível: golpe}, treino de Mestre)
+GRADE_DOS_INICIAIS = {
+    30: (["crina_poderosa", "concentracao", "gc030o003", "elo_regenerativo", "gc030o005"],
+         {5: "gc030o003", 9: "G095", 13: "G092", 17: "guarda_do_tatu", 21: "G100", 25: "gc019a005", 29: "G093", 33: "G099",
+          37: "elo_regenerativo", 41: "G097", 44: "gc019a025", 47: "gc019a012", 50: "gc030o005"},
+         ["garra_afiada", "G085", "G086", "G087", "G088", "G089", "G090", "G091", "G094", "G098", "G101", "G136", "G141",
+          "gc020a010", "gc019a007"]),
+    31: (["garra_afiada", "concentracao", "gc031o003", "gc031o004", "gc031o005"],
+         {5: "rasante_ressonante", 9: "ruido_branco", 13: "bote_no_breu", 17: "gc031o003", 21: "vulto_na_janela", 25: "G087",
+          29: "vela_soprada", 33: "luz_apagada", 37: "gc031o004", 41: "troco_no_escuro", 44: "G136", 47: "G101", 50: "gc031o005"},
+         ["crina_poderosa", "G085", "G086", "G088", "G089", "G090", "G091", "G093", "G094", "G095", "G098", "G099", "G141",
+          "guarda_do_tatu", "gc019a007"]),
+}
+
+
+def com_os_iniciais_novos(especies, golpes, aprendizado):
+    """A ficha, os golpes e a grade dos dois. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    novos = {e["numero"] for e in INICIAIS_NOVOS}
+    especies = sorted([e for e in especies if e["numero"] not in novos] + INICIAIS_NOVOS, key=lambda e: e["numero"])
+    fichas = {}
+    for i in [i for n, l in aprendizado.items() if int(n) not in novos for i in l] + [g for g in golpes if g["especie"] not in novos]:
+        fichas.setdefault(i["id"], i)
+    campos = ("id", "nome", "elemento", "categoria", "poder", "energia", "descricao", "efeito", "estado", "chance_estado", "efeito_nucleo")
+
+    def ficha(gid):
+        if gid in GOLPES_DOS_INICIAIS:
+            nome, elemento, categoria = GOLPES_DOS_INICIAIS[gid]
+            return {**dict.fromkeys(campos), "id": gid, "nome": nome, "elemento": elemento, "categoria": categoria, "efeito_nucleo": {}, "banco": None}
+        return {**{k: fichas[gid].get(k) for k in campos}, "banco": fichas[gid].get("banco")}
+
+    golpes = [g for g in golpes if g["especie"] not in novos]
+    for n, (originais, por_nivel, mestre) in GRADE_DOS_INICIAIS.items():
+        niveis = [(1, g) for g in originais[:2]] + sorted(por_nivel.items())
+        aprendizado[str(n)] = [{**ficha(g), "exclusivo": g in GOLPES_DOS_INICIAIS, "metodo": "nivel", "nivel": nivel} for nivel, g in niveis] + [
+            {**ficha(g), "exclusivo": False, "metodo": "mestre"} for g in mestre]
+        resto = [g for _, g in niveis if g not in originais] + mestre
+        for grupo, ids in (("original", originais), ("aprendivel", resto)):
+            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "PROPOSTA_PROVISORIA"} for p, g in enumerate(ids)]
+    return especies, golpes
+
+
 def main():
     especies = ler("especies.json")
     lista = [e for e in especies["especies"] if e["numero"] != 24]
@@ -625,6 +700,8 @@ def main():
         assert len(lista) == 30, numero
         aprendizado["especies"][numero] = lista
     com_os_de_escuridao(especies["especies"], novos, aprendizado["especies"])
+    especies["especies"], novos = com_os_iniciais_novos(especies["especies"], novos, aprendizado["especies"])
+    golpes["golpes"] = novos
     aprendizado["especies"] = dict(sorted(aprendizado["especies"].items(), key=lambda e: int(e[0])))
     gravar("aprendizado.json", aprendizado)
     gravar("golpes.json", golpes)

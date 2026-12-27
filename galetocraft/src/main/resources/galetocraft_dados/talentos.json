@@ -35,9 +35,11 @@
 		"karakanto": { "lenha": 3, "obra": 2, "plantio": 1 },
 		"alvorante": { "carga": 3, "plantio": 2 },
 		"esporacus": { "fogo": 2, "lenha": 2 },
-		"kintsugema": { "rega": 2, "mina": 2 }
+		"kintsugema": { "rega": 2, "mina": 2 },
+		"cisnevao": { "cuidado": 3, "obra": 2 },
+		"corveu": { "carga": 3, "mina": 2 }
 	},
-	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto"],
+	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu"],
 	"ritmo_por_nivel_do_galeto": 1,
 	"servicos_para_aprender": 300
 }

@@ -423,6 +423,32 @@
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48,
    "caverna": true
+  },
+  "cisnevao": {
+   "descricao": "O Guardião da Aurora: espinhos de gelo e encostas nevadas, a céu aberto.",
+   "biomas": [
+    "minecraft:ice_spikes",
+    "minecraft:snowy_slopes"
+   ],
+   "peso": 1,
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "corveu": {
+   "descricao": "O Senhor dos Corvos: taiga antiga, entre os pinheiros altos, à noite.",
+   "biomas": [
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga"
+   ],
+   "peso": 1,
+   "chance": 0.35,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }
