@@ -278,7 +278,7 @@ GENTE = [
 APRENDIZ = [
     dict(idade="moca", pele="clara", olho="castanho", cabelo=("trancas", "castanho", AZUL), roupa=[("calca", "#6A5E54", 1), SAPATO, (tunica_de_la, "#A89878", fita(LOSANGO, "#6E5E48", a="l"), 4)], grande=(gorro_de_gomos, "#7A5A3A", "#A88A5E", "#5A4432"),
         festa=[(vestido_de_alcas, AZUL, fita(TRANCA, "#24425E", v="l"), "avlgaz"), SAPATO], cabeca=(gorro_de_gomos, "#2E7E6A", AMARELO, "#B08A5E"), pena=("#D8433A", "#F4EEDC", 1, 33, 4.9)),
-    dict(idade="moco", pele="parda", olho="preto", cabelo=("curto", "preto"), roupa=[("calca", "#5E5650", 1), SAPATO, (tunica_de_la, "#8E8A78", fita(ZIGUE, "#54503E", a="l"))], grande=(gorro_de_gomos, "#5E6A74", "#8E9AA4", "#4A3E36"),
+    dict(idade="moco", pele="parda", olho="preto", cabelo=("curto", "preto"), roupa=[("calca", "#5E5650", 1), SAPATO, (tunica_de_la, "#8E8A78", fita(ZIGUE, "#54503E", a="l"))], grande=(gorro_de_gomos, "#6E7F3A", "#D9B85A", "#8A6238"),
         festa=[("calca", MARROM, 1), (bandas, "#C8B48E"), SAPATO, (tunica_de_la, VERMELHO, fita(TRANCA, "#5E1C1A", v="l")), ("cinto", "#5A3A24", BRONZE), ("manto", AZUL, AMARELO, 1, BRONZE, 6)], cabeca=(gorro_de_gomos, AMARELO, VERMELHO, "#8A6A4A"), pena=("#D8382E", "#F2C23A", -1, 33, 4.9)),
 ]
 

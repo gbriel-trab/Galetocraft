@@ -275,7 +275,9 @@ public final class VilaCena implements CenaNoJogo {
 
 	/** Quem ia surgir na frente de quem chega sai pela porta de casa, um pouco depois: espera todos os das casas acordadas. */
 	static void todosNaRua(Palco palco) {
-		palco.esperarAte(300, () -> palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level())).stream().noneMatch(f -> f.contains("acordada true")));
+		final Supplier<List<String>> faltam = () -> palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level())).stream().filter(f -> f.contains("acordada true")).toList();
+		if (!palco.esperarAte(300, () -> faltam.get().isEmpty()))
+			palco.log("ainda em casa: " + faltam.get());
 	}
 
 	/** Quem tenta andar e não sai do lugar. */

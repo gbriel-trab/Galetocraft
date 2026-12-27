@@ -307,7 +307,14 @@ public final class AcessoVilas {
 	public static List<String> faltam(ServerLevel mundo) {
 		return Povo.casas(mundo).filter(c -> c.oficio() == null).flatMap(c -> IntStream.range(0, c.gente()).filter(i -> c.pessoa(i) == null && Morador.saiDeCasa(mundo, c, i, Povo.hora(mundo)))
 				.mapToObj(i -> c.quem(i).nome().getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
-						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i]) + ")")).toList();
+						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i])
+						+ ", na porta " + naPorta(mundo, c, i) + ")")).toList();
+	}
+
+	/** Quem está no capacho por onde esta pessoa sairia. */
+	private static List<String> naPorta(ServerLevel mundo, LugarMemoria casa, int vaga) {
+		return Povo.portas(mundo, casa, vaga).stream().limit(1).flatMap(p -> acordados(mundo).stream().filter(o -> o.position().closerThan(Vec3.atBottomCenterOf(p.fora()), 0.9)))
+				.map(o -> o.getName().getString() + " " + faz(o) + (o.rotina.sozinha() ? "" : " de prosa")).toList();
 	}
 
 	private static String sumiu(@Nullable PovoEntity p) {
