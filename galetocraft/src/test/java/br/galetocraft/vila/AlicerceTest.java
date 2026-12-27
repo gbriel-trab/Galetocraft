@@ -8,9 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonParser;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -90,5 +96,32 @@ class AlicerceTest {
 			}
 		}
 		assertTrue(quantas >= 18, "seis estilos de três tamanhos: " + quantas);
+	}
+
+	/** O alicerce tem de saber onde se pisa em cada peça: já nasceu um monte de terra ao lado da banca, porque ele a tomava por casa. */
+	@Test
+	void ondeSePisaECamadaEmCimaDoChao() throws IOException {
+		final Path raiz = Path.of("src/main/resources/data/galetocraft/structure");
+		int bancas = 0, casas = 0;
+		try (Stream<Path> arquivos = Files.walk(raiz.resolve("vila"))) {
+			for (Path a : arquivos.filter(p -> p.toString().endsWith(".nbt")).sorted().toList()) {
+				final String planta = raiz.relativize(a).toString().replace('\\', '/').replace(".nbt", "");
+				if (planta.contains("/rua"))
+					continue;
+				final CompoundTag peca = NbtIo.readCompressed(a, NbtAccounter.unlimitedHeap());
+				final ListTag cores = peca.getListOrEmpty("palette");
+				final OptionalInt pes = peca.getListOrEmpty("blocks").stream().map(CompoundTag.class::cast)
+						.filter(b -> Set.of("galetocraft:banca", "galetocraft:capacho").contains(cores.getCompoundOrEmpty(b.getIntOr("state", 0)).getStringOr("Name", "")))
+						.mapToInt(b -> b.getListOrEmpty("pos").getIntOr(1, 0)).min();
+				if (pes.isEmpty())
+					continue;
+				assertEquals(pes.getAsInt() - 1, Nivel.camadaDoChao(planta), planta);
+				if (planta.contains("/banca/"))
+					bancas++;
+				else
+					casas++;
+			}
+		}
+		assertTrue(bancas > 100 && casas > 300, bancas + " bancas e " + casas + " casas conferidas");
 	}
 }

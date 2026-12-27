@@ -3,6 +3,7 @@
 	"_campos": {
 		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
 		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
 		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
 		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
 		"mulheres": "nomes de gente do Yucatán: uns da língua maia (Nicté é flor, Sasil é claridade, Kaknab é mar), outros de avó e de avô, em espanhol. De fora: os de rei e os de divindade",
@@ -12,6 +13,7 @@
 	},
 	"galetos": ["mariposoco", "vagalo", "axococo", "taturico", "esporoco"],
 	"da_terra": ["galetocraft:chocolate_da_mata", "galetocraft:cha_de_boldo", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:quirera", "minecraft:honey_bottle", "minecraft:honeycomb", "minecraft:string", "minecraft:lead", "minecraft:cocoa_beans", "minecraft:white_wool", "minecraft:decorated_pot", "minecraft:pumpkin_seeds", "minecraft:calcite"],
+	"areia": false,
 	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
 	"gente": [
 		{"corpo": "maia_0", "mulher": true, "idade": "adulta"},

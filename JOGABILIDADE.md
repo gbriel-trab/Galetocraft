@@ -878,7 +878,7 @@ O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões,
 **Quem são:** Shirin (alta, brava, de casacão verde-azulado, com um Espinhocó), Otto (o que carrega o saco, com um Libelocó) e Ndidi (a chefe, com o mapa e um Frankocó). Cada um vem de um canto do mundo.
 
 1. **O pedido:** no dia deles, em toda vila que alguém visita, quem cuida do celeiro fica no largo chamando quem passa. "Hoje não" também é resposta, e encerra o assunto até a próxima vez.
-2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, ervilha no Fiorde, taro em Samoa, semente de lótus no Vietnã, uva-passa na Pérsia, milho roxo no Yucatán, grão-de-bico no Amanhã.
+2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, ervilha no Fiorde, taro em Samoa, semente de lótus no Vietnã, uva-passa na Pérsia, milho azul no Yucatán, grão-de-bico no Amanhã.
 3. **O plano infalível:** os três contam o plano, um por vez, e a tela mostra o desenho dele e a única regra que ele muda. São oito, em rodízio, sem repetir em seguida:
 
 | Plano | O que muda na Rinha |

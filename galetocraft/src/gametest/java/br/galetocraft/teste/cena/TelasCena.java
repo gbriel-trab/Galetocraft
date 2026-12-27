@@ -9,12 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.balanca.AcessoRecordes;
@@ -38,12 +40,14 @@ import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaAchado;
 import br.galetocraft.client.tela.TelaAlbum;
 import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaDaCasa;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaMesa;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaQuadro;
 import br.galetocraft.client.tela.TelaRetratista;
 import br.galetocraft.client.tela.TelaTrio;
+import br.galetocraft.client.tela.TelaTurma;
 import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.corrida.Corrida;
@@ -138,6 +142,8 @@ public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
 	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2);
+	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(3, -60, 5), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
+			"dinamo", new BlockPos(-3, -60, 6), "estaca", new BlockPos(0, -60, 6), "cocho", new BlockPos(-6, -60, 1)));
 	private Palco palco;
 	private String lingua;
 
@@ -155,6 +161,7 @@ public final class TelasCena implements CenaNoJogo {
 			doJogador();
 			doLivro();
 			daPrancheta();
+			daBase();
 			deConversa();
 			palco.lingua(antes);
 		}
@@ -336,6 +343,21 @@ public final class TelasCena implements CenaNoJogo {
 		tela("prancheta_obra", TelaPrancheta.class, this::abrirPrancheta);
 		palco.comando("setblock " + PRANCHETA.getX() + " -60 " + PRANCHETA.getZ() + " air");
 		palco.fazerNoServidor(Livro::testeEsquecer);
+	}
+
+	/** A aba da base no poleiro, e a tela de cada posto: com gente, sem ninguém, e com o que ele junta. */
+	private void daBase() {
+		if (Stream.concat(Stream.of("base"), POSTOS.keySet().stream().map(n -> "posto_" + n)).noneMatch(TelasCena::querem))
+			return;
+		POSTOS.forEach((nome, onde) -> palco.conferir(palco.noServidor(p -> PostosCena.por(p, PostosCena.bloco(nome), onde, 0)), lingua + ": " + nome + " no lugar"));
+		palco.esperar(60); // a turma se arruma sozinha
+		palco.fazerNoServidor(p -> p.setPos(0.5, -60, 3.5));
+		tela("base", mc -> new TelaTurma(new Moradores.Abrir(POLEIRO, true, "", List.of())), x -> palco.esperar(20));
+		POSTOS.forEach((nome, onde) -> tela("posto_" + nome, TelaDaCasa.class, () -> palco.fazerNoServidor(p -> p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(onde), Direction.SOUTH, onde, false)))));
+		palco.fazerNoServidor(p -> p.closeContainer());
+		POSTOS.values().forEach(onde -> palco.comando("setblock " + onde.getX() + " " + onde.getY() + " " + onde.getZ() + " air"));
+		palco.comando("kill @e[type=item]");
 	}
 
 	private void abrirPrancheta() {
@@ -720,7 +742,7 @@ public final class TelasCena implements CenaNoJogo {
 		passear(nome);
 	}
 
-	private void tela(String nome, Class<? extends TelaBase> tipo, Runnable abre) {
+	private void tela(String nome, Class<? extends TelaDaCasa> tipo, Runnable abre) {
 		if (!querem(nome))
 			return;
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -729,8 +751,8 @@ public final class TelasCena implements CenaNoJogo {
 		passear(nome);
 	}
 
-	private TelaBase aberta(Minecraft mc) {
-		return (TelaBase) mc.screen;
+	private TelaDaCasa aberta(Minecraft mc) {
+		return (TelaDaCasa) mc.screen;
 	}
 
 	/** O Tab dá a volta inteira, as setas chegam a todo lugar, e tudo fica dentro da janela. */
@@ -738,8 +760,8 @@ public final class TelasCena implements CenaNoJogo {
 		final String onde = lingua + "_" + nome;
 		Ponteiro.mover(palco, 1, 1);
 		palco.esperar(8);
-		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaBase), onde + ": a tela abriu e ficou aberta");
-		if (!palco.noCliente(mc -> mc.screen instanceof TelaBase))
+		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaDaCasa), onde + ": a tela abriu e ficou aberta");
+		if (!palco.noCliente(mc -> mc.screen instanceof TelaDaCasa))
 			return;
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.esperar(1);
@@ -809,7 +831,7 @@ public final class TelasCena implements CenaNoJogo {
 	}
 
 	/** Por onde as quatro setas passam, saindo da primeira coisa da tela. */
-	private static Set<String> pelasSetas(TelaBase t) {
+	private static Set<String> pelasSetas(TelaDaCasa t) {
 		final Set<String> foi = new LinkedHashSet<>(List.of(t.testeToques().keySet().iterator().next()));
 		final Deque<String> falta = new ArrayDeque<>(foi);
 		while (!falta.isEmpty()) {
