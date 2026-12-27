@@ -156,11 +156,12 @@ public final class BalaioCena implements CenaNoJogo {
 		palco.esperar(4);
 	}
 
+	/** O que está na mochila, sem o pedaço de mapa: às vezes há um no fundo do balaio, por sorteio, e ele não é presente de ninguém. */
 	private static Map<String, Integer> mochila(ServerPlayer p) {
 		final Map<String, Integer> m = new HashMap<>();
 		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
 			final ItemStack s = p.getInventory().getItem(i);
-			if (!s.isEmpty())
+			if (!s.isEmpty() && !s.is(br.galetocraft.registro.ModItens.PEDACO_DE_MAPA))
 				m.merge(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath(), s.getCount(), Integer::sum);
 		}
 		return m;
@@ -221,6 +222,7 @@ public final class BalaioCena implements CenaNoJogo {
 		palco.foto("pegou");
 		palco.conferirIgual("nenhuma", palco.tela(), "um toque no balaio não abre tela");
 		palco.conferirIgual(somar(l), palco.noServidor(BalaioCena::mochila), "e tudo vai para a mochila");
+		PlumasCena.LEU.remove(br.galetocraft.texto.Textos.t("rasgado.do_balaio").getString());
 		palco.conferir(PlumasCena.LEU.size() == 1 && PlumasCena.LEU.get(0).contains("Taturico") && PlumasCena.LEU.get(0).contains("Cocórrego"), "a frase conta quem trouxe o quê: " + PlumasCena.LEU);
 		palco.conferir(!cheio(AQUI), "e o balaio fica vazio");
 		palco.esperar(45);
@@ -266,7 +268,7 @@ public final class BalaioCena implements CenaNoJogo {
 			palco.foto("perto_" + d.getName());
 			final List<String> l = presentes(AQUI);
 			tocar(olhoNaFrente(d, 1.6), balaio());
-			palco.conferir(l.size() == 3 && somar(l).equals(palco.noServidor(BalaioCena::mochila)) && palco.tela().equals("nenhuma"), "virado para " + d.getName() + ", o toque no balaio leva tudo");
+			palco.conferir(l.size() == 3 && somar(l).equals(palco.noServidor(BalaioCena::mochila)) && palco.tela().equals("nenhuma"), "virado para " + d.getName() + ", o toque no balaio leva tudo (" + l + ", na mochila " + palco.noServidor(BalaioCena::mochila) + ", tela " + palco.tela() + ")");
 			amanhecer();
 			// na ponta da pena, que passa da boca do balaio, e pelo lado de trás
 			limparMochila();

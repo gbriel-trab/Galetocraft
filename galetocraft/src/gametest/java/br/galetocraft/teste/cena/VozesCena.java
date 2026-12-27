@@ -32,7 +32,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class VozesCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_VOZES", "").split(","));
-	private static final List<Especie> TODAS = StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).toList();
+	/** As que já têm voz própria e as que ainda cantam com o cacarejo de sempre (vozes.json). */
+	private static final List<Especie> TODAS = comVoz(true), SEM_VOZ = comVoz(false);
+
+	private static List<Especie> comVoz(boolean tem) {
+		return StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(e -> Vozes.nova(e.id()) == tem).toList();
+	}
 
 	@Override
 	public void rodar(Palco palco) {
@@ -165,6 +170,15 @@ public final class VozesCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> g.discard());
 		}
 		palco.conferir(erros.isEmpty(), "todas cantam, comemoram e caem na voz delas " + erros);
+		for (Especie e : SEM_VOZ) {
+			final GaloEntity g = por(palco, e.id(), 2, 5);
+			Ouvido.SONS.clear();
+			palco.fazerNoServidor(p -> g.cantar());
+			palco.esperar(3);
+			palco.conferir(ouviu().equals(List.of("voz.canto")) && Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).allMatch(s -> s.tom() == Vozes.tom(e.id())),
+					e.id() + ", ainda sem voz própria: o cacarejo de sempre no tom dele " + ouviu());
+			palco.fazerNoServidor(p -> g.discard());
+		}
 	}
 
 	/** À toa: umas vezes só chama, outras canta de corpo inteiro, e o som é o do que ele faz. */
