@@ -54,6 +54,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -167,6 +168,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+	}
+
+	@Override
+	protected PathNavigation createNavigation(Level mundo) {
+		return new Caminho(this, mundo);
 	}
 
 	@Override

@@ -38,6 +38,7 @@ import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.vila.AcessoEstudio;
+import br.galetocraft.vila.AcessoVilas;
 import br.galetocraft.vila.Fotografo;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoEntity;
@@ -62,7 +63,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * O fotógrafo da praça, no jogo de verdade: o estúdio no largo e quem trabalha nele, as dez poses e a foto, a vez de outra pessoa, a máquina
  * emprestada no mato, as doze cenas, o álbum com as molduras e o largo de antes desta versão.
- * GALETO_FOTO=largo,estudio,grandes,dois,mato,cenas,album,antiga roda só algumas partes; GALETO_ESTILO diz de que povo é a vila.
+ * GALETO_FOTO=largo,tarde,estudio,grandes,dois,mato,cenas,album,antiga roda só algumas partes; GALETO_ESTILO diz de que povo é a vila.
  */
 public final class FotografoCena implements CenaNoJogo, Reabre {
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_FOTO", "").split(","));
@@ -82,9 +83,10 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.comando("gamerule minecraft:advance_time false");
 		palco.limpar();
 		VilaCena.desenharLonge(palco, PEDACOS);
-		if (SO.get(0).isEmpty() || !java.util.Collections.disjoint(SO, List.of("largo", "estudio", "grandes", "dois", "antiga")))
+		if (SO.get(0).isEmpty() || !java.util.Collections.disjoint(SO, List.of("largo", "tarde", "estudio", "grandes", "dois", "antiga")))
 			praca = VilaCena.erguer(palco, TAMANHO, ESTILO, 1200, 40).praca();
 		naVila("largo", this::largo);
+		naVila("tarde", this::tarde);
 		naVila("estudio", this::estudio);
 		naVila("grandes", this::grandes);
 		naVila("dois", this::dois);
@@ -319,8 +321,19 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.comando("gamemode survival @p");
-		// às seis da tarde ela só espera quem ainda está posando; depois vai embora, e o estúdio fica para a manhã
+	}
+
+	/** Às seis da tarde ela só espera quem ainda está posando; depois vai embora, e o estúdio fica para a manhã. Três dias seguidos. */
+	private void tarde() {
 		bando("taturico");
+		for (int dia = 1; dia <= 3; dia++) {
+			palco.log("dia " + dia + ": " + ondeAnda());
+			umaTarde();
+			palco.esperar(40);
+		}
+	}
+
+	private void umaTarde() {
 		if (!abrir())
 			return;
 		botao("galeto0");
@@ -337,7 +350,18 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual(palco.noCliente(mc -> Textos.s("foto.fechado")), aviso(), "e quem clica lê que está fechado");
 		palco.conferirIgual("nenhuma", palco.tela(), "sem abrir nada");
 		palco.comando("time add 13950"); // o dia seguinte, às duas mil
-		palco.conferir(palco.esperarAte(700, () -> fotografo(p -> true, false)), "de manhã ela volta, sem acabar antes o que fazia à tardinha");
+		boolean voltou = false;
+		for (int i = 0; i < 12 && !voltou; i++) {
+			voltou = palco.esperarAte(60, () -> fotografo(p -> true, false));
+			palco.log((i + 1) * 60 + " ticks: " + ondeAnda());
+		}
+		palco.conferir(voltou, "de manhã ela volta, sem acabar antes o que fazia à tardinha");
+	}
+
+	/** O que quem fotografa está fazendo agora, para a prova contar quando algo não sai. */
+	private String ondeAnda() {
+		return palco.noServidor(p -> AcessoVilas.acordados(p.level()).stream().filter(q -> AcessoVilas.faz(q).startsWith("Fotografo"))
+				.map(q -> AcessoVilas.faz(q) + ", está em " + q.blockPosition().toShortString() + ", idade " + q.tickCount).findFirst().orElse("ninguém fotografa")) + "; a máquina fica em " + maquina.toShortString();
 	}
 
 	/** Clicar no pano, na máquina ou na pessoa abre a mesma coisa; as dez poses; a foto; a segunda foto, que pode tomar o lugar da primeira. */
