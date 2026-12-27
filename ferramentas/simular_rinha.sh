@@ -1,6 +1,7 @@
 #!/bin/bash
 # Mede o equilíbrio com o motor de verdade (SimuladorRinha, nos testes do mod), sem abrir o Minecraft.
 #   ferramentas/simular_rinha.sh especies [n]   1 contra 1 entre todas: vitórias, rodadas e lutas de 1 rodada
+#   ferramentas/simular_rinha.sh elementos [n]  quanto vale cada elemento contra o elenco de hoje (o mesmo galeto com um de cada vez)
 #   ferramentas/simular_rinha.sh golpes [n]     quanto a chance de vitória muda se a primeira ação for cada golpe
 #   ferramentas/simular_rinha.sh bando [n]      o mesmo em 3 contra 3
 #   ferramentas/simular_rinha.sh indomado [n]   o jogador contra cada indomado com a IA do jogo (hábitos)

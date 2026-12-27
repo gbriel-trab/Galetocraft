@@ -2,7 +2,7 @@
 
 Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/galetario/
   disco.png / anel.png (36×36, brancos para tingir), seta.png (7×7, branca, aponta para a direita)
-  e os ícones dos 6 elementos (12×12, coloridos).
+  e os ícones dos 8 elementos (12×12, coloridos).
   e o livro antigo: livro_capa.png (couro, costura e cantoneiras douradas), livro_pagina.png (pergaminho),
   ambos nine-slice, e selo.png (selo de cera, 22×22).
 Uso: python -I -X utf8 ferramentas/gerar_sprites_galetario.py
@@ -114,6 +114,30 @@ ICONES = {
                   "...yo.......",
                   "..yo........",
                   "..o........."], {"y": "FFE04A", "o": "D99A20"}),
+    "gelo": ([".....ww.....",
+              "...c.ww.c...",
+              "..c.cwwc.c..",
+              ".c.c.ww.c.c.",
+              "..c.cwwc.c..",
+              "wwwwwwwwwwww",
+              "ddwwwwwwwwdd",
+              "..c.cwwc.c..",
+              ".c.c.ww.c.c.",
+              "..c.cwwc.c..",
+              "...c.dd.c...",
+              ".....dd....."], {"w": "E8FCFF", "c": "6FE3F0", "d": "2FA6BC"}),
+    "escuridao": (["....mmmm....",
+                   "..mmmm......",
+                   ".mmmd....s..",
+                   ".mmd........",
+                   "mmmd..s.....",
+                   "mmd.........",
+                   "mmmd.......s",
+                   "mmmd........",
+                   ".mmmd......m",
+                   ".mmmmddddmm.",
+                   "..mmmmmmmm..",
+                   "....mmmm...."], {"m": "B8A8F0", "d": "7462B4", "s": "F4EEFF"}),
 }
 for nome, (linhas, cores) in ICONES.items():
     mapa(linhas, {k: hexa(v) for k, v in cores.items()}).save(SAIDA / f"{nome}.png")

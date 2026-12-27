@@ -461,6 +461,93 @@ def golpe(especie, posicao, base, regras, status):
             "status": status}
 
 
+# Gelo e Escuridão (27/12/2026, pedido do dono): não estão no banco, entram aqui. São o espelho um do outro: quem o Gelo vence,
+# vence a Escuridão, e o contrário. Assim cada um dos seis de antes ganha uma vantagem e uma desvantagem, e todos ficam com
+# 3 e 3. A escolha e as contas estão no COMBATE.md, em "Quem vence quem".
+GELO_VENCE = ("Água", "Planta", "Ar")
+ESCURIDAO_VENCE = ("Fogo", "Terra", "Elétrico")
+
+
+def com_gelo_e_escuridao(elementos):
+    """A matriz com os dois elementos novos. Pode rodar de novo à vontade."""
+    matriz = elementos["matriz"]
+
+    def vence(forte, fraco):
+        matriz.setdefault(forte, {})[fraco] = 2.0
+        matriz.setdefault(fraco, {})[forte] = 0.5
+
+    for e in GELO_VENCE:
+        vence("Gelo", e)
+        vence(e, "Escuridão")
+    for e in ESCURIDAO_VENCE:
+        vence("Escuridão", e)
+        vence(e, "Gelo")
+    vence("Nexo", "Gelo")
+    vence("Escuridão", "Nexo")
+    for a, b in (("Gelo", "Gelo"), ("Gelo", "Escuridão"), ("Escuridão", "Gelo"), ("Escuridão", "Escuridão")):
+        matriz[a][b] = 1.0
+    antes = [e for e in elementos["ordem"] if e not in ("Gelo", "Escuridão", "Nexo")]
+    elementos["ordem"] = antes + ["Gelo", "Escuridão", "Nexo"]
+    # o #023 é Ar, Planta e Nexo: a eficácia final é o produto dos três, como nas outras
+    for e in ("Gelo", "Escuridão"):
+        elementos["eficacia_final_quetzalcoco"][e] = matriz[e]["Ar"] * matriz[e]["Planta"] * matriz[e]["Nexo"]
+    return elementos
+
+
+# Os de Escuridão (27/12/2026, pedido do dono): em três ela entra como o segundo elemento; no Cabacocó, no lugar da Terra.
+DE_ESCURIDAO = (9, 10, 21, 27)
+SEM_TERRA = (21,)
+# golpes que já eram deles e passam a ser de Escuridão
+GOLPES_DE_ESCURIDAO = ("rasante_ressonante", "ruido_branco", "gc027o005", "gc021o004", "gc021o005")
+# os novos, por espécie e nível: (id, nome, categoria). Os dois do Vagaló enchem os níveis 33 e 44, que estavam vazios; os três do
+# Cabacocó entram no lugar dos golpes de Terra que ele aprendia nesses níveis
+NOVOS_DE_ESCURIDAO = {9: {21: ("bote_no_breu", "Bote no Breu", "fisico"), 44: ("luz_apagada", "Luz Apagada", "fisico")},
+                      21: {9: ("vulto_na_janela", "Vulto na Janela", "magico"), 21: ("vela_soprada", "Vela Soprada", "magico"),
+                           44: ("troco_no_escuro", "Troco no Escuro", "magico")}}
+# os de Terra que o Cabacocó aprendia por nível. O Tambor da Areia dá a vez ao Ruído Branco, que já existia
+SAEM_DA_GRADE = {21: ("G049", "G053", "N016", "G050")}
+JA_EXISTEM = {21: {13: "ruido_branco"}}
+# o Bote no Breu entra cedo, no nível em que o Vagaló aprendia um golpe de Ar, que passa para o 33
+NIVEIS_NOVOS = {9: {"G068": 33}}
+
+
+def com_os_de_escuridao(especies, golpes, aprendizado):
+    """O elemento deles, os golpes e quem os aprende. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    for e in especies:
+        if e["numero"] in SEM_TERRA:
+            e["elementos"] = [x for x in e["elementos"] if x != "Terra"]
+        if e["numero"] in DE_ESCURIDAO and "Escuridão" not in e["elementos"]:
+            e["elementos"].append("Escuridão")
+    for g in golpes + [i for l in aprendizado.values() for i in l]:
+        if g["id"] in GOLPES_DE_ESCURIDAO:
+            g["elemento"] = "Escuridão"
+
+    for n in DE_ESCURIDAO:
+        saem, niveis = SAEM_DA_GRADE.get(n, ()), NIVEIS_NOVOS.get(n, {})
+        grade = [i for i in aprendizado[str(n)] if i["metodo"] != "nivel" or i["id"] not in saem]
+        for i in grade:
+            if i["metodo"] == "nivel" and i["id"] in niveis:
+                i["nivel"] = niveis[i["id"]]
+        for nivel, (gid, nome, categoria) in NOVOS_DE_ESCURIDAO.get(n, {}).items():
+            if all(i["id"] != gid for i in grade):
+                grade.append({"id": gid, "nome": nome, "elemento": "Escuridão", "categoria": categoria, "poder": None, "energia": None,
+                              "descricao": None, "efeito": None, "estado": None, "chance_estado": None, "efeito_nucleo": {},
+                              "exclusivo": False, "metodo": "nivel", "nivel": nivel, "banco": None})
+        for nivel, gid in JA_EXISTEM.get(n, {}).items():
+            if all(i["id"] != gid for i in grade):
+                ficha = next(i for l in aprendizado.values() for i in l if i["id"] == gid)
+                grade.append({**ficha, "metodo": "nivel", "nivel": nivel})
+        grade.sort(key=lambda i: i.get("nivel") or 999)
+        aprendizado[str(n)] = grade
+
+    # a regra de sempre: golpe que não é assinatura entra no treino de quem tem o elemento dele. Quem já treinava um destes continua
+    # com ele (o Cocórion, os dois do Morcegalo; o Cocórak e o Taturico, o Pátio Sem Saída): tirar apagaria o golpe de quem já aprendeu.
+    fichas = {i["id"]: i for n in DE_ESCURIDAO for i in aprendizado[str(n)] if i["elemento"] == "Escuridão" and not i["exclusivo"]}
+    for n in DE_ESCURIDAO:
+        sabe = {i["id"] for i in aprendizado[str(n)]}
+        aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
+
+
 def main():
     especies = ler("especies.json")
     lista = [e for e in especies["especies"] if e["numero"] != 24]
@@ -476,7 +563,7 @@ def main():
     elementos = ler("elementos.json")
     if "eficacia_final_quetzacoco" in elementos:
         elementos = {("eficacia_final_quetzalcoco" if k == "eficacia_final_quetzacoco" else k): v for k, v in elementos.items()}
-        gravar("elementos.json", elementos)
+    gravar("elementos.json", com_gelo_e_escuridao(elementos))
 
     ataques, suportes = ler("ataques.json"), ler("suportes.json")
     golpes, aprendizado = ler("golpes.json"), ler("aprendizado.json")
@@ -537,8 +624,11 @@ def main():
             lista.append(item)
         assert len(lista) == 30, numero
         aprendizado["especies"][numero] = lista
+    com_os_de_escuridao(especies["especies"], novos, aprendizado["especies"])
     aprendizado["especies"] = dict(sorted(aprendizado["especies"].items(), key=lambda e: int(e[0])))
     gravar("aprendizado.json", aprendizado)
+    gravar("golpes.json", golpes)
+    gravar("especies.json", especies)
 
     habitats = ler("habitats.json")
     habitats["especies"].update(HABITATS)

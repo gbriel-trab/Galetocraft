@@ -303,7 +303,8 @@
    "nome": "Vagaló",
    "raridade": "Comum",
    "elementos": [
-    "Elétrico"
+    "Elétrico",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 25,
@@ -340,7 +341,8 @@
    "nome": "Morcegalo",
    "raridade": "Comum",
    "elementos": [
-    "Ar"
+    "Ar",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 50,
@@ -750,7 +752,7 @@
    "raridade": "Épico",
    "elementos": [
     "Planta",
-    "Terra"
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 25,
@@ -999,7 +1001,8 @@
    "nome": "Alvorante",
    "raridade": "Mítico",
    "elementos": [
-    "Ar"
+    "Ar",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 115,

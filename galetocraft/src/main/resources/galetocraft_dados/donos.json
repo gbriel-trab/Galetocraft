@@ -26,10 +26,10 @@
 	"tamanho": 1.5,
 	"donos": [
 		{
-			"especie": "vagalo", "nome": "Kimulimuli", "nivel": 50, "vigor": 4, "mote": "torcida", "hora": "noite",
+			"especie": "vagalo", "nome": "Kimulimuli", "nivel": 50, "vigor": 5, "mote": "torcida", "hora": "noite",
 			"biomas": ["minecraft:flower_forest", "minecraft:birch_forest", "minecraft:forest"],
 			"golpes": ["G072", "gc020o004", "choque_estatico", "G083"],
-			"ajudante": "faiscoco", "golpes_do_ajudante": ["G013", "gc015o004", "G011", "G077"]
+			"ajudante": "mariposoco", "golpes_do_ajudante": []
 		},
 		{
 			"especie": "espinhoco", "nome": "Siili", "nivel": 60, "vigor": 3, "mote": "sem_troca", "hora": "qualquer",
@@ -47,7 +47,7 @@
 			"especie": "morcegalo", "nome": "Paniki", "nivel": 80, "vigor": 3, "mote": "sem_repetir", "hora": "qualquer", "boca_de_caverna": true,
 			"biomas": ["minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:stony_peaks", "minecraft:stony_shore", "minecraft:windswept_forest"],
 			"golpes": ["G063", "G093", "G060", "colapso_sonoro"],
-			"ajudante": "cocorion", "golpes_do_ajudante": []
+			"ajudante": "castoroco", "golpes_do_ajudante": []
 		},
 		{
 			"especie": "salambrasa", "nome": "Semender", "nivel": 90, "vigor": 3, "mote": "meio_folego", "hora": "qualquer",

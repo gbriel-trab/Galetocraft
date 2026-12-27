@@ -32,7 +32,8 @@ import org.junit.jupiter.api.Test;
 
 /** O balaio da manhã: que degrau tem cada galeto, a tabela de presentes e a conta de um por dia. */
 class BalaioTest {
-	private static final List<Elemento> COM_PRESENTE = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.AR, Elemento.PLANTA, Elemento.TERRA, Elemento.ELETRICO);
+	private static final List<Elemento> COM_PRESENTE = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.AR, Elemento.PLANTA, Elemento.TERRA, Elemento.ELETRICO,
+			Elemento.ESCURIDAO);
 
 	private static Especie especie(String id) {
 		return DadosGaletocraft.get().especie(id);
@@ -132,7 +133,7 @@ class BalaioTest {
 	@Test
 	void oElementoDizOQueVem() {
 		final Map<Elemento, Set<String>> primeiro = Map.of(Elemento.FOGO, Set.of("1 coal"), Elemento.AGUA, Set.of("1 cod", "1 salmon"), Elemento.AR, Set.of("1 feather"),
-				Elemento.TERRA, Set.of("1 leather"), Elemento.ELETRICO, Set.of("1 copper_ingot"));
+				Elemento.TERRA, Set.of("1 leather"), Elemento.ELETRICO, Set.of("1 copper_ingot"), Elemento.ESCURIDAO, Set.of("1 ink_sac", "1 flint"));
 		primeiro.forEach((e, itens) -> assertEquals(itens, sorteados(comElementos(especie("taturico"), List.of(e)), galeto("taturico", 100, 1).individuo())));
 		assertTrue(sorteados(comElementos(especie("taturico"), List.of(Elemento.PLANTA)), galeto("taturico", 100, 1).individuo()).stream().allMatch(s -> s.endsWith("_sapling")));
 		assertEquals(Set.of("1 leather", "1 copper_ingot"), sorteados(especie("quartzalo"), galeto("quartzalo", 100, 2).individuo()));

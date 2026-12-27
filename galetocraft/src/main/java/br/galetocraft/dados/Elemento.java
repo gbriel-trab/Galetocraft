@@ -1,11 +1,15 @@
 package br.galetocraft.dados;
 
+import java.util.List;
 import java.util.Locale;
 
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 
-/** Elementos do Galetocraft (matriz 6×6 + Nexo, exclusivo do #023) e Neutro (sempre 1×). */
+/**
+ * Elementos do Galetocraft (matriz 8×8: cada um vence 3, perde para 3 e empata com 1), Nexo (exclusivo do #023) e Neutro
+ * (sempre 1×). Gelo e Escuridão entraram em 27/12/2026: quem vence quem está no COMBATE.md, em "Quem vence quem".
+ */
 public enum Elemento {
 	FOGO("Fogo", 0xFF6A2A),
 	AGUA("Água", 0x3A8DFF),
@@ -13,8 +17,13 @@ public enum Elemento {
 	TERRA("Terra", 0xC8963C),
 	AR("Ar", 0xB8E6F0),
 	ELETRICO("Elétrico", 0xFFD83A),
+	GELO("Gelo", 0x4FD8E8),
+	ESCURIDAO("Escuridão", 0x8577BE),
 	NEXO("Nexo", 0xB46BFF),
 	NEUTRO("Neutro", 0xCFCFCF);
+
+	/** Os oito da matriz, na ordem das listas do jogo (o Nexo é só do #023, e o Neutro não tem vantagem nem desvantagem). */
+	public static final List<Elemento> OITO = List.of(FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO, GELO, ESCURIDAO);
 
 	/** Nome como está no banco vigente (na tela, use {@link #nome(Lingua)}). */
 	public final String nome;

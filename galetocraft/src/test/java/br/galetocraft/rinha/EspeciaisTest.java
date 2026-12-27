@@ -323,10 +323,11 @@ class EspeciaisTest {
 	void todaEspecieTemGradeDeAprendizado() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final var ap = br.galetocraft.dados.Aprendizado.get();
-			// na grade oficial, #007 tem 14 golpes por nível e #009 tem 13; as outras espécies, 15
-			assertEquals(n == 7 ? 14 : n == 9 ? 13 : 15, ap.porNivel(n).size(), "#" + n);
+			// na grade oficial, #007 tem 14 golpes por nível; as outras espécies, 15.
+			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela os golpes que não têm por nível
+			assertEquals(n == 7 ? 14 : 15, ap.porNivel(n).size(), "#" + n);
 			if (n >= 13)
-				assertEquals(15, ap.porMestre(n).size(), "#" + n);
+				assertEquals(n == 27 ? 21 : n == 21 ? 18 : 15, ap.porMestre(n).size(), "#" + n);
 			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
 			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
 		}

@@ -38,7 +38,8 @@ import net.minecraft.world.item.ItemStack;
 @SuppressWarnings("UnstableApiUsage")
 public final class PlantelCena implements CenaNoJogo {
 	private static final List<String> CINCO = List.of("taturico:12", "axococo:9", "vagalo:30", "pirococo:41", "cocorak:7");
-	private static final List<Elemento> FILTROS = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR, Elemento.ELETRICO);
+	private static final List<Elemento> FILTROS = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR, Elemento.ELETRICO,
+			Elemento.ESCURIDAO);
 
 	private Palco palco;
 

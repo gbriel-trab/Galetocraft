@@ -305,7 +305,7 @@ public final class Aprendizado {
 
 	/** Ordem dos elementos na Galolpeteca (sem elemento vai junto com o Neutro, no fim). */
 	private static final List<Elemento> ORDEM = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
-			Elemento.ELETRICO, Elemento.NEUTRO);
+			Elemento.ELETRICO, Elemento.GELO, Elemento.ESCURIDAO, Elemento.NEUTRO);
 
 	private static int ordem(Elemento e) {
 		final int i = e == null ? -1 : ORDEM.indexOf(e);
