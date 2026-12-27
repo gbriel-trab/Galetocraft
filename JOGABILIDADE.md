@@ -124,7 +124,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 298 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 303 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
