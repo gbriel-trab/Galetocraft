@@ -250,8 +250,8 @@ public final class CantoCena implements CenaNoJogo {
 			palco.esperar(3);
 		}
 		palco.log("amostras das vozes: " + ouviu);
-		palco.conferir(ouviu.get(0).startsWith("0:voz.canto 0.00") && ouviu.get(3).startsWith("3:voz.canto 1.00") && ouviu.get(1).startsWith("1:"), "mexer no volume das vozes toca uma amostra no volume novo");
-		palco.conferir(ouviu.get(3).endsWith("tom " + Vozes.tom("frankoco")), "na voz do primeiro do Bando");
+		palco.conferir(ouviu.get(0).startsWith("0:" + Vozes.nome("frankoco", Vozes.Som.CANTO) + " 0.00") && ouviu.get(3).startsWith("3:" + Vozes.nome("frankoco", Vozes.Som.CANTO) + " 1.00") && ouviu.get(1).startsWith("1:"), "mexer no volume das vozes toca uma amostra no volume novo");
+		palco.conferir(ouviu.get(3).endsWith("tom " + Vozes.tom("frankoco", Vozes.Som.CANTO)), "na voz do primeiro do Bando");
 		palco.fazerNoCliente(mc -> {
 			Opcoes.musica(0); // para o clique ter o que mudar
 			final TelaSons t = (TelaSons) mc.screen;
@@ -314,8 +314,8 @@ public final class CantoCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> Opcoes.vozes(nivel));
 			for (String especie : List.of("cocorak", "salambrasa", "morcegalo")) {
 				palco.log(String.format(java.util.Locale.ROOT, "SOM %.2f voz_%s_%d 0", (System.nanoTime() - inicio) / 1e9, especie, nivel));
-				palco.fazerNoCliente(mc -> mc.getSoundManager().play(new SimpleSoundInstance(ModSons.VOZ, SoundSource.NEUTRAL, AcessoGaleto.AO_LONGE,
-						Vozes.tom(especie), SoundInstance.createUnseededRandom(), 0.5, -59, 4.5)));
+				palco.fazerNoCliente(mc -> mc.getSoundManager().play(new SimpleSoundInstance(Vozes.som(especie, Vozes.Som.CANTO), SoundSource.NEUTRAL, AcessoGaleto.AO_LONGE,
+						Vozes.tom(especie, Vozes.Som.CANTO), SoundInstance.createUnseededRandom(), 0.5, -59, 4.5)));
 				noRitmo(palco, 40);
 			}
 		}

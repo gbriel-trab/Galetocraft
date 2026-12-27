@@ -171,7 +171,7 @@ public final class InsoneCena implements CenaNoJogo {
 		for (int i = 0; i < 12 && cantos[0] < 2; i++) {
 			Relogio.acelerar(palco, 200);
 			palco.esperar(3);
-			cantos[0] = (int) Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).count();
+			cantos[0] = (int) Ouvido.SONS.stream().filter(Ouvido.Som::canta).count();
 		}
 		palco.conferir(cantos[0] >= 2, "canta fora de hora: ouvi " + cantos[0]);
 		palco.conferir(longe(aqui(), o) <= 2, "e não sai do lugar à noite: andou " + longe(aqui(), o));

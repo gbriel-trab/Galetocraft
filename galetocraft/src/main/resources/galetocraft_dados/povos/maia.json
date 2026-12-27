@@ -1,0 +1,48 @@
+{
+	"_leia": "Os maias do Yucatán, hoje: a casa oval de vara e barro com telhado de palma, a estrada branca, o poço de água azul, a abelha sem ferrão, a milpa e o vestido bordado. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_maia.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes de gente do Yucatán: uns da língua maia (Nicté é flor, Sasil é claridade, Kaknab é mar), outros de avó e de avô, em espanhol. De fora: os de rei e os de divindade",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["mariposoco", "vagalo", "axococo", "taturico", "esporoco"],
+	"da_terra": ["galetocraft:chocolate_da_mata", "galetocraft:cha_de_boldo", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:quirera", "minecraft:honey_bottle", "minecraft:honeycomb", "minecraft:string", "minecraft:lead", "minecraft:cocoa_beans", "minecraft:white_wool", "minecraft:decorated_pot", "minecraft:pumpkin_seeds", "minecraft:calcite"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "maia_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "maia_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "maia_2", "mulher": true, "idade": "moca"},
+		{"corpo": "maia_3", "mulher": false, "idade": "moco"},
+		{"corpo": "maia_4", "mulher": true, "idade": "velha"},
+		{"corpo": "maia_5", "mulher": false, "idade": "velho"},
+		{"corpo": "maia_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "maia_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "maia_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "maia_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "maia_10", "mulher": true, "idade": "crianca"},
+		{"corpo": "maia_11", "mulher": true, "idade": "moca"}
+	],
+	"mulheres": ["Nicté", "Sasil", "Yatzil", "Juanita", "Mayra", "Candelaria", "Socorro", "Fidencia", "Paulina", "Rosario", "Feliciana", "Margarita", "Leydi", "Neidi", "Landy", "Gladys", "Marcelina", "Eusebia", "Herculana", "Dominga", "Basilia", "Teodora", "Celia", "Addy", "Nelly", "Genoveva", "Isidra", "Martina", "Victoria", "Elsy"],
+	"homens": ["Yaxkin", "Nahil", "Kante", "Kaknab", "Fermín", "Eleuterio", "Marcelino", "Valerio", "Crescencio", "Isidro", "Wilberth", "Santos", "Gaspar", "Gonzalo", "Anastasio", "Bernardino", "Edilberto", "Elmer", "Feliciano", "Pascual", "Eligio", "Severiano", "Teodoro", "Venancio", "Timoteo", "Rufino", "Benigno", "Emilio", "Audomaro", "Aurelio"],
+	"prato": {"id": "chocolate_da_mata", "fome": 6, "sustento": 0.7, "efeito": "minecraft:strength", "segundos": 60},
+	"lanterna": "minecraft:exposed_copper_lantern",
+	"bancas": {
+		"bodega": ["minecraft:string", "minecraft:lead", "minecraft:torch", "minecraft:bucket", "minecraft:candle"],
+		"quitutes": ["galetocraft:chocolate_da_mata", "galetocraft:broa_de_fuba", "minecraft:honey_bottle", {"16 minecraft:melon_slice": 10}, "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:pumpkin_seeds", "minecraft:melon_seeds", "minecraft:bone_meal"],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:bell", "minecraft:shears", {"4 minecraft:copper_lantern": 20}],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb", {"4 minecraft:allium": 10}],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", {"16 minecraft:red_dye": 20}],
+		"olaria": ["minecraft:decorated_pot", "minecraft:flower_pot", "minecraft:terracotta", {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"garimpo": ["galetocraft:pena_toca", "minecraft:compass", "minecraft:clock", "minecraft:minecart", {"16 minecraft:calcite": 20}],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:spyglass", "minecraft:paper", {"4 minecraft:book": 20}],
+		"botequim": ["galetocraft:chocolate_da_mata", "galetocraft:cafe_coado", "galetocraft:caldo_de_cana", {"8 minecraft:cocoa_beans": 10}, "galetocraft:pena_sereno"]
+	}
+}

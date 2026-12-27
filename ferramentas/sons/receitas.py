@@ -1,4 +1,4 @@
-"""As 24 receitas de voz. O tom de cada uma é o da tabela de entidade/Vozes.java; a matéria é o bicho.
+"""As 29 receitas de voz. O tom de cada uma é o da tabela de entidade/Vozes.java; a matéria é o bicho.
 
 Uma sílaba é (sílaba, segundos, tom, pausa depois, força, o que muda na voz). O tom conta em semitons a partir da nota da espécie:
 um número, (de, até) ou {fração do tempo: tom}. Os seis sons de cada uma são funções da semente.
@@ -549,3 +549,130 @@ receita("wukoco", "Moleque: ri, enfeita a nota e gira o bastão.", Voz(0.77, bri
     "dor": [("ké", 0.20, {0: 7, 0.2: 9, 1: -2})],
     "queda": [("éó", 0.90, {0: 9, 0.15: 10, 0.4: 2, 0.5: 4, 1: -7})],
     "alegria": [("hi", 0.075, 7, 0.028), ("hi", 0.075, 9, 0.028), ("hi", 0.075, 7, 0.028), ("hi", 0.075, 9, 0.028), ("hé", 0.24, {0: 12, 0.5: 14, 1: 12})]}, _)
+
+
+# ---------------------------------------------------------------- 25 Garnaparte: corneta miúda e caixa de marcha
+CAIXA = [(205, 1), (340, 0.6), (610, 0.3)]
+
+
+def _(som, f, r):
+    f.cresce(0.14)
+    def rufo(onde, vezes, passo, forca):
+        for i in range(vezes): f.soma(batida(CAIXA, 0.030, r, 0.9), onde + passo * i, forca * (0.55 + 0.45 * i / max(1, vezes - 1)))
+    if som == "canto":
+        rufo(0.0, 7, 0.052, 0.75); f.soma(batida(CAIXA, 0.05, r, 0.6), f.marcas[-1][0], 1.0); rufo(f.marcas[-1][0] + f.marcas[-1][1] - 0.10, 3, 0.065, 0.7)
+    elif som == "alegria": rufo(0.0, 5, 0.055, 0.6); f.soma(batida(CAIXA, 0.05, r, 0.6), f.marcas[-1][0], 0.9)
+    elif som == "queda":
+        for i in range(4): f.soma(batida(CAIXA, 0.045, r, 0.5), 0.30 + 0.17 * i + 0.03 * i * i, 0.7 - 0.13 * i)
+    else: f.soma(batida(CAIXA, 0.030, r, 0.8), 0.0, 0.55)
+
+
+receita("garnaparte", "Corneta miúda e mandona, com uma caixa de marcha atrás.", Voz(1.345, tamanho=1.2, brilho=0.15, nasal=0.45, sopro=0.02, veludo=0.03, rouco=0.002, sobe=-1.2, cai=-1, entra=0.012, sai=0.04, treme=(0.25, 6.5)), {
+    "chamado_1": caca(("té", 0.07, 0, 0.05), ("té", 0.07, 0, 0.05), ("té", 0.13, (4, 2), 0.0, 1.0, {"cede": 1.2})),
+    "chamado_2": caca(("té", 0.08, 4, 0.05), ("ta", 0.15, (0, -4), 0.0, 1.0, {"cede": 1.2})),
+    "canto": [("té", 0.10, 0, 0.03), ("té", 0.07, 0, 0.02), ("té", 0.07, 0, 0.02), ("té", 0.15, 4, 0.02), ("té", 0.13, 0, 0.03), ("téa", 0.72, {0: 7, 0.6: 7, 0.85: 7.3, 1: 6})],
+    "dor": [("ké", 0.19, {0: 5, 0.2: 8, 1: 0})],
+    "queda": [("té", 0.16, 7, 0.04), ("té", 0.16, 4, 0.04), ("téa", 0.62, {0: 0, 0.3: 0, 1: -9})],
+    "alegria": [("té", 0.07, 0, 0.02), ("té", 0.07, 4, 0.02), ("té", 0.07, 7, 0.02), ("té", 0.30, {0: 12, 0.7: 12, 1: 11})]}, _)
+
+
+# ---------------------------------------------------------------- 26 Karakanto: a corda beliscada que manda no boneco
+def corda(altura, some, r, dura=0.9):
+    """Uma corda beliscada: começa cheia, perde o brilho e desce um fio de tom enquanto se aquieta."""
+    t = tempo(dura); f = altura * (1 + 0.012 * np.exp(-t / 0.03)); fase = 2 * np.pi * np.cumsum(f) / TAXA
+    som = sum(n ** -1.05 * np.exp(-t * (1 + 0.55 * n) / some) * np.sin(n * fase + 0.4 * n) for n in range(1, 13) if altura * n < 9000)
+    n = int(0.006 * TAXA); som[:n] += 0.5 * chiado(n, [(2200, 0.6, 1)], r) * np.exp(-np.arange(n) / (0.002 * TAXA))
+    return som * np.clip(t / 0.002, 0, 1) * np.clip((dura - t) / 0.05, 0, 1) * 0.6
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.45, "queda": 0.4, "alegria": 0.35}.get(som, 0.15)); base = f.voz.base
+    toca = {"canto": ((0.0, 0), (0.17, 1), (0.34, 5), (f.marcas[-1][0], 12), (f.marcas[-1][0] + 0.42, 8), (f.marcas[-1][0] + 0.62, 7)),
+            "alegria": ((0.0, 0), (0.09, 5), (0.18, 7), (0.27, 12)), "queda": ((0.05, 8), (0.32, 7), (0.62, 1), (0.98, 0)),
+            "dor": ((0.0, 1),), "chamado_1": ((0.0, 0), (0.16, 1)), "chamado_2": ((0.06, 7),)}[som]
+    for onde, tom in toca: f.soma(corda(base * 2 ** (tom / 12), 0.30, r), onde, 0.62 if som in ("canto", "alegria", "queda") else 0.40)
+
+
+receita("karakanto", "Voz grossa de vilão de teatro, e a corda beliscada que puxa os bonecos.", Voz(0.60, brilho=0.6, nasal=0.55, ronco=0.25, rouco=0.005, sobe=-2.5, cai=-2.5, entra=0.03, sai=0.10, treme=(0.9, 4.2)), {
+    "chamado_1": [("ró", 0.30, {0: -4, 0.4: -2, 1: -7}, 0.0, 1.0, {"cede": 1.3})],
+    "chamado_2": caca(("ka", 0.09, 1, 0.07), ("ró", 0.19, (0, -5), 0.0, 1.0, {"cede": 1.1})),
+    "canto": [("ió", 0.42, {0: 0, 0.5: 1, 1: 1}, 0.03), ("o", 0.18, 5, 0.02), ("óa", 1.05, {0: 8, 0.2: 7, 0.55: 7, 0.75: 8, 1: 1})],
+    "dor": [("ka", 0.24, {0: 5, 0.2: 7, 1: -2})],
+    "queda": [("aó", 1.05, {0: 8, 0.25: 5, 0.6: 1, 1: -8})],
+    "alegria": [("ka", 0.09, 0, 0.03), ("ka", 0.09, 1, 0.03), ("ka", 0.09, 0, 0.03), ("ió", 0.40, {0: 7, 0.6: 8, 1: 7})]}, _)
+
+
+# ---------------------------------------------------------------- 27 Alvorante: a lâmina que o sol acende e a sombra apaga
+ACO = ((1, 1, 1), (1.98, 0.55, 0.8), (3.01, 0.35, 0.6), (4.23, 0.2, 0.45))
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.6, "queda": 0.45, "alegria": 0.45}.get(som, 0.18)); base = f.voz.base
+    if som == "canto":
+        # a alvorada: um sino de aço sobe com a nota; o eclipse: a mesma voz, uma oitava abaixo, entra quando ela desce
+        f.soma(sino(base * 4, 1.0, ACO, 0.38), f.marcas[1][0], 0.16); f.soma(sino(base * 6, 1.1, ACO, 0.42), f.marcas[-1][0], 0.17)
+        sombra = Frase(f.voz.outra(base=f.voz.base / 2, brilho=1.1, sopro=0.12), f.notas[-1:], int(r.integers(1, 9999))).som
+        t = np.arange(len(sombra)) / len(sombra); f.soma(sombra * np.clip((t - 0.38) / 0.3, 0, 1), f.marcas[-1][0], 0.75)
+        return longe(f.som, sala=0.45, molhado=0.2, fosco=2500, semente=27)
+    if som == "alegria": f.soma(sino(base * 6, 0.7, ACO, 0.30), f.marcas[-1][0], 0.20)
+    elif som == "queda": f.soma(sino(base * 3, 0.9, ACO, 0.35), f.marcas[-1][0] + 0.45, 0.13)
+    elif som == "dor": f.soma(sino(base * 5, 0.35, ACO, 0.10), 0, 0.16)
+    else: f.soma(sino(base * 4, 0.4, ACO, 0.13), f.marcas[-1][0], 0.09)
+
+
+receita("alvorante", "Clara como a alvorada, com aço tinindo; no fim da nota cai a sombra.", Voz(0.75, brilho=0.85, sopro=0.05, veludo=0.12, rouco=0.002, sobe=-2, cai=-1.5, entra=0.04, sai=0.14, treme=(0.4, 5.2)), {
+    "chamado_1": [("o", 0.16, 0, 0.02), ("a", 0.24, {0: 4, 0.5: 5, 1: 4})],
+    "chamado_2": [("a", 0.32, {0: 5, 0.4: 4, 1: -2})],
+    "canto": [("o", 0.24, 0, 0.02), ("ó", 0.24, 7, 0.02), ("a", 0.24, 9, 0.02), ("aó", 1.10, {0: 12, 0.42: 12, 0.62: 8, 1: 3})],
+    "dor": [("a", 0.24, {0: 7, 0.25: 9, 1: 0})],
+    "queda": [("a", 0.26, 7, 0.02), ("aó", 0.95, {0: 4, 0.4: 1, 1: -9})],
+    "alegria": [("o", 0.11, 4, 0.02), ("ó", 0.11, 7, 0.02), ("a", 0.11, 9, 0.02), ("a", 0.42, {0: 14, 0.3: 16, 1: 16})]}, _)
+
+
+# ---------------------------------------------------------------- 28 Esporacus: rouco, com o elo partido chocalhando
+ELO = [(1480, 1), (2350, 0.7), (3420, 0.35)]
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.35, "alegria": 0.25, "queda": 0.3}.get(som, 0.1)); fim = f.marcas[-1][0] + f.marcas[-1][1]
+    def corrente(onde, vezes, passo, forca):
+        for i in range(vezes): k = r.uniform(0.86, 1.14); f.soma(batida([(c * k, p) for c, p in ELO], 0.020, r, 0.35), onde + passo * i + float(r.uniform(-0.012, 0.012)) + 0.012, forca * float(r.uniform(0.6, 1.0)))
+    if som == "canto":
+        corrente(0.0, 4, 0.07, 0.42); corrente(f.marcas[-1][0], 2, 0.05, 0.6); d = len(f.som) / TAXA
+        f.soma(estalos(d, 22, r, cor=(1300, 3000), forca=lambda x: float(incha(fim - 0.25, 1.0, 0.35)(x))), 0, 0.5); corrente(fim - 0.05, 3, 0.09, 0.32)
+    elif som == "alegria": corrente(0.0, 5, 0.075, 0.42)
+    elif som == "queda": corrente(fim - 0.30, 5, 0.085, 0.45)
+    else: corrente(0.0, 2 if som.startswith("chamado") else 3, 0.055, 0.30)
+
+
+receita("esporacus", "Grito rouco de quem se soltou, com o elo da corrente chocalhando.", Voz(1.005, tamanho=0.92, brilho=0.25, sopro=0.14, veludo=0.16, rouco=0.011, ronco=0.22, sobe=-3.5, cai=-3.5, entra=0.010, sai=0.06, treme=(0.5, 5.0)), {
+    "chamado_1": caca(("ko", 0.09, -3, 0.07), ("ra", 0.18, (0, -5), 0.0, 1.0, {"cede": 1.4})),
+    "chamado_2": caca(("ka", 0.08, 0, 0.06), ("ka", 0.08, -2, 0.06), ("ko", 0.13, (-3, -7))),
+    "canto": [("ka", 0.14, 0, 0.04), ("ka", 0.14, 3, 0.04), ("ra", 0.20, 5, 0.03), ("rao", 0.90, {0: 10, 0.15: 12, 0.5: 11, 1: 2})],
+    "dor": [("ka", 0.22, {0: 5, 0.15: 8, 1: -3})],
+    "queda": [("rao", 0.92, {0: 7, 0.2: 5, 0.55: 0, 1: -10})],
+    "alegria": [("ka", 0.09, 0, 0.03), ("ka", 0.09, 5, 0.03), ("ka", 0.09, 7, 0.03), ("ra", 0.34, {0: 10, 0.4: 12, 1: 10})]}, _)
+
+
+# ---------------------------------------------------------------- 29 Kintsugema: a xícara que tine
+LOUCA = ((1, 1, 1), (1.72, 0.55, 0.75), (2.61, 0.3, 0.5), (3.9, 0.12, 0.3))
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.55, "alegria": 0.4, "queda": 0.45}.get(som, 0.22)); base = f.voz.base; fim = f.marcas[-1][0] + f.marcas[-1][1]
+    for i, (onde, dura, _, forca) in enumerate(f.marcas):
+        f.soma(sino(f.hz(i, True), 0.5, LOUCA, 0.16 if som.startswith("chamado") else 0.24), onde, 0.30 * forca)
+    if som in ("canto", "alegria"):
+        # a emenda de ouro: três toques que sobem, cada um mais claro
+        for i, tom in enumerate((7, 12, 19)): f.soma(sino(base * 2 ** (tom / 12), 0.6, LOUCA, 0.26), fim - 0.16 + 0.09 * i, 0.20)
+    elif som == "queda":
+        for i in range(4): f.soma(batida([(1900 * r.uniform(0.85, 1.2), 1), (3100 * r.uniform(0.9, 1.1), 0.6)], 0.018, r, 0.3), fim - 0.12 + 0.07 * i + 0.02 * i * i, 0.42 - 0.07 * i)
+
+
+receita("kintsugema", "Louça fina: canta baixinho e tine; no fim, a emenda de ouro.", Voz(1.55, tamanho=1.05, brilho=1.9, sopro=0.05, veludo=0.08, rouco=0.001, sobe=-0.8, cai=-0.8, entra=0.03, sai=0.12, treme=(0.25, 4.8)), {
+    "chamado_1": [("u", 0.16, -5, 0.05), ("u", 0.22, (0, -1))],
+    "chamado_2": [("u", 0.28, {0: 0, 0.5: -3, 1: -5})],
+    "canto": [("u", 0.22, 0, 0.04), ("u", 0.22, 4, 0.04), ("u", 0.22, 2, 0.04), ("ui", 0.85, {0: 7, 0.5: 7, 0.7: 9, 1: 9})],
+    "dor": [("u", 0.20, {0: 4, 0.2: 6, 1: -1})],
+    "queda": [("u", 0.20, 4, 0.04), ("uo", 0.75, {0: 2, 0.4: -2, 1: -9})],
+    "alegria": [("u", 0.10, 0, 0.03), ("u", 0.10, 4, 0.03), ("u", 0.10, 7, 0.03), ("ui", 0.32, {0: 9, 0.5: 12, 1: 12})]}, _)

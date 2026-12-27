@@ -368,7 +368,15 @@ abstract class Rotina {
 			portas = portas.isEmpty() ? portas : portas.subList(1, portas.size());
 			ficar(10);
 		} else {
-			destino = lugar = eu.blockPosition();
+			final BlockPos aqui = eu.blockPosition();
+			// quem fica pelo meio do caminho não para dentro de outra pessoa: dá um passo para o lado
+			final BlockPos aoLado = !Povo.ocupado(eu, aqui) || destino.distManhattan(aqui) <= 1 ? null
+					: Direction.Plane.HORIZONTAL.stream().map(aqui::relative).filter(p -> livre(mundo, p) && !Povo.ocupado(eu, p)).findFirst().orElse(null);
+			if (aoLado != null) {
+				ir(aoLado, () -> ficar(60 + sorte.nextInt(60)));
+				return;
+			}
+			destino = lugar = aqui;
 			ficar(60 + sorte.nextInt(60));
 		}
 	}

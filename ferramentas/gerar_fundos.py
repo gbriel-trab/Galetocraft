@@ -317,6 +317,46 @@ def samoa(l):
 
 
 @lugar
+def vietna(l):
+    l.terra("#8fae4c", "#a9bf5a", altura=lambda x, z: 0.1 * nuvem(x * 0.5, z * 0.5, 4, 2) - 1.2 * suave(12.5, 16, z), verde=("#5f9440", 0.5), zs=(-4, 20), xs=(-22, 22))
+    l.agua(-0.42, zs=(12, 70), funda="#2f7a72", clara="#a9d8c0")
+    l.casa("vietna", "roda_dagua", 5.6, 13.5, -14, alto=8.4)
+    l.casa("vietna", "casa_tubo", -5.6, 9.0, 14, alto=5.4)
+    l.serras = [(8.4, 5.2, 0.2, "#5f9480", "#93bfae", 9), (4.2, 3.0, 0.3, "#3f7f5c", "#76ac80", 21)]
+    l.matos(38, ("#b4c85a", "#6f9a44"))
+    l.matos(16, ("#94ac58", "#5c8048"), FLORZINHA, flor="#f08ab0", miolo="#f8e070", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
+def persia(l):
+    l.terra("#dcbb84", "#c99a62", altura=lambda x, z: 0.16 * nuvem(x * 0.4, z * 0.4, 4, 5) + 0.5 * suave(18, 40, z), zs=(-4, 70), xs=(-40, 40))
+    l.casa("persia", "torre_de_vento", 6.2, 15.5, -12, solo="sand", alto=10.4, cortar=lambda x, y, z: (x <= 2 or x >= 16) and (z <= 2 or z >= 16))      # sem os ciprestes, que aqui são outros
+    l.casa("persia", "casa_de_patio", -6.0, 10.0, 14, solo="sand", alto=4.6)
+    for x, z, a in ((1.9, 14.5, 4.3), (3.0, 16.5, 5.0), (0.5, 19, 3.9)):            # os ciprestes: uma chama verde em pé
+        y = l.y(x, z)
+        pilar(l.c, (x, y, z), 0.12, 0.6, tex_madeira(4, 12, "#6d5138", 3))
+        for k in range(9):
+            g = a * (0.075 + 0.085 * np.sin(np.pi * (k + 1.4) / 10.6))
+            l.c.caixa((x, y + 0.4 + (a - 0.4) * (k + 0.5) / 9, z), (g, a / 9 * 1.04, g), cor("#4f7a45") * (0.86 + 0.045 * (k % 3)), graos=4, sorte=l.r)
+    l.serras = [(8.0, 4.6, 0.3, "#b98a7e", "#e2bfa6", 12), (3.4, 1.8, 0.2, "#c68f5e", "#e4b987", 27)]
+    l.matos(18, ("#9aa35e", "#6f8048"))
+    l.matos(16, ("#8fa060", "#5f7a48"), FLORZINHA, flor="#8a5cc0", miolo="#f0862e", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
+def maia(l):
+    l.terra("#86ab48", "#a3bd58", altura=lambda x, z: 0.14 * nuvem(x * 0.45, z * 0.45, 4, 9) + 0.4 * suave(18, 40, z), verde=("#578f3e", 0.5), zs=(-4, 70), xs=(-40, 40))
+    l.casa("maia", "arco_das_duas_casas", 5.8, 15.5, -14, alto=9.2)
+    l.casa("maia", "casa_e_cozinha", -5.8, 9.4, 14, alto=4.9)
+    l.serras = [(3.0, 1.3, 0.2, "#4c8a4e", "#86b478", 13)]
+    l.matos(34, ("#a8c25a", "#5f9440"))
+    l.matos(18, ("#94ac58", "#5c8048"), FLORZINHA, flor="#f0862e", miolo="#f8e070", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
 def fazenda(l):
     l.terra("#c08a55", "#cf9f68", verde=("#8aa24a", 0.44), zs=(-4, 34), xs=(-22, 22))
     l.casa("fazenda", "paiol", 5.0, 12, -12, alto=6.8)

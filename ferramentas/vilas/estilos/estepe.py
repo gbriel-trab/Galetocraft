@@ -189,7 +189,7 @@ MERCADORIAS = dict(
         f3=("grindstone[face=floor,facing=north]",), l="stripped_spruce_log[axis=z]", r="barrel[facing=up]"),
     raizes=dict(t1="potted_oxeye_daisy", t3="potted_cornflower", f3=("barrel[facing=up]", "potted_allium"), l="composter[level=6]", r="moss_block"),
     armarinho=dict(c1="white_wool", c3="orange_wool", t1="light_blue_carpet", t3="white_carpet", f1=("white_wool", "red_wool"), f3=("white_wool", "light_blue_wool"), l="white_wool", r="brown_wool"),
-    barbearia=dict(poste=(), t1="potted_cornflower", l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+    barbearia=dict(poste=(), t1="potted_cornflower", l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(c1="note_block", c3="jukebox", f1=("note_block", "=book,paper,book"), f3=("bookshelf", "potted_poppy"), pendura=()),
     botequim=dict(t1="=bowl,bowl,bowl", t3="potted_oxeye_daisy", f1=("barrel[facing=north]", "=bowl,,bowl"), f3=(LEITE,)))
 

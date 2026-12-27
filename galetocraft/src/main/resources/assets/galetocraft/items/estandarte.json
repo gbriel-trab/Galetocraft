@@ -418,6 +418,27 @@
 				}
 			},
 			{
+				"when": "povo_vietna",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_vietna"
+				}
+			},
+			{
+				"when": "povo_persia",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_persia"
+				}
+			},
+			{
+				"when": "povo_maia",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_maia"
+				}
+			},
+			{
 				"when": "galeto_alvorante",
 				"model": {
 					"type": "minecraft:model",

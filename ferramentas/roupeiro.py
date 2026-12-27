@@ -845,13 +845,15 @@ def aprendizes(id_):
 
     Começam com a roupa de todo dia e um chapéu emprestado, grande demais; depois ganham o lenço e o chapéu já quase serve; no fim
     têm a roupa de festa do povo ({@code festa}), um chapéu que serve ({@code cabeca}) e a pena do galeto ({@code pena}).
+    {@code lenco}: outra cor, onde o lenço vermelho já quer dizer outra coisa.
     """
     l = []
     for i, f in enumerate(povo(id_).APRENDIZ):
         f = dict(f)
         grande, festa, cabeca, pena = (f.pop(x) for x in ("grande", "festa", "cabeca", "pena"))
-        for etapa, mais in enumerate((dict(cabeca=(*grande, dict(folga=2))), dict(cabeca=(*grande, dict(folga=1)), leva=[(lenco_de_galista,)]),
-                dict(roupa=festa, cabeca=cabeca, leva=[(lenco_de_galista,), (pena_no_chapeu, *pena)]))):
+        lenco = (lenco_de_galista, *([f.pop("lenco")] if "lenco" in f else []))
+        for etapa, mais in enumerate((dict(cabeca=(*grande, dict(folga=2))), dict(cabeca=(*grande, dict(folga=1)), leva=[lenco]),
+                dict(roupa=festa, cabeca=cabeca, leva=[lenco, (pena_no_chapeu, *pena)]))):
             l.append(vestir("%s_aprendiz%d_%d" % (id_, i, etapa), dict(f, **mais)))
     return l
 

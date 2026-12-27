@@ -367,7 +367,7 @@ MERCADORIAS = dict(
     ferraria=dict(l="cobblestone", r="barrel[facing=up]"),
     raizes=dict(t1="potted_fern", t3="potted_allium", f1=("beehive[facing=north,honey_level=5]", "potted_cornflower"), f3=("barrel[facing=up]", "=honeycomb,,honeycomb"), l="azalea", r="barrel[facing=up]"),
     armarinho=dict(c1="red_wool", c3="white_wool", t1="yellow_carpet", t3="blue_carpet", f1=("blue_wool", "yellow_wool"), f3=("green_wool", "red_wool"), l="white_wool", r="light_gray_wool"),
-    barbearia=dict(c1="spruce_slab[type=top]", c3="spruce_slab[type=top]", poste=(), t1="=bone,stick,bone", t3="candle[candles=2,lit=false]", f1=("spruce_planks", "=shears,,shears"), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+    barbearia=dict(c1="spruce_slab[type=top]", c3="spruce_slab[type=top]", poste=(), t1="=bone,stick,bone", t3="candle[candles=2,lit=false]", f1=("spruce_planks", "=shears,,shears"), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(c1="note_block", c3="note_block", t1="=bamboo,,bamboo", t3="candle[candles=3,lit=false]", f1=("spruce_planks", "=stick,flint,stick"), f2=("barrel[facing=up]",), f3=("spruce_planks", "=paper,,paper"), l="note_block", pendura=()),
     garimpo=dict(t1="=yellow_dye,light_blue_dye,red_dye", t3="small_amethyst_bud[facing=up]", f1=("blast_furnace[facing=north,lit=true]", "light_blue_stained_glass_pane"), f2=("barrel[facing=up]",), f3=("yellow_stained_glass", "red_stained_glass_pane"), l="sand", r="water_cauldron[level=1]"),
     botequim=dict(t1="=bowl,bowl,bowl", t3="potted_azure_bluet", f1=("barrel[facing=north]", "=bowl,honey_bottle,bowl"), f3=("barrel[facing=north]", "barrel[facing=north]")))

@@ -9,7 +9,6 @@ import java.util.UUID;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.entidade.GaloEntity;
-import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoFila;
@@ -97,22 +96,20 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		final Vec3 eu = palco.noServidor(ServerPlayer::position);
 		final List<Canto> l = new ArrayList<>();
 		long primeiro = -1;
-		for (Ouvido.Som s : Ouvido.SONS)
-			if (s.nome().equals("voz.canto")) {
-				final String quem = br.galetocraft.registro.ModEntidades.GALOS.stream().map(t -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath())
-						.filter(e -> Vozes.tom(e) == s.tom()).findFirst().orElse(null);
-				if (quem == null)
-					continue;
-				primeiro = primeiro < 0 ? s.quando() : primeiro;
-				l.add(new Canto(quem, s.onde().distanceTo(eu), s.quando() - primeiro, s.volume(), s.onde()));
-			}
+		for (Ouvido.Som s : Ouvido.SONS) {
+			final String quem = s.cantor();
+			if (quem == null)
+				continue;
+			primeiro = primeiro < 0 ? s.quando() : primeiro;
+			l.add(new Canto(quem, s.onde().distanceTo(eu), s.quando() - primeiro, s.volume(), s.onde()));
+		}
 		return l;
 	}
 
 	/** Todo canto que o jogador ouviu do primeiro da fila em diante, também os à toa (que saem um pouco fora do tom). */
 	private static long vozes() {
-		final long comeca = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && s.tom() == Vozes.tom("frankoco")).findFirst().map(Ouvido.Som::quando).orElse(0L);
-		return Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && s.quando() >= comeca - 40).count();
+		final long comeca = Ouvido.SONS.stream().filter(s -> "frankoco".equals(s.cantor())).findFirst().map(Ouvido.Som::quando).orElse(0L);
+		return Ouvido.SONS.stream().filter(s -> s.canta() && s.quando() >= comeca - 40).count();
 	}
 
 	private static List<String> quem(List<Canto> l) {
@@ -311,7 +308,9 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		palco.conferirIgual(5, l.size(), "os dois que já estavam e as três visitas, cada um uma vez");
 		palco.conferirIgual(List.of("frankoco", "cocorrego"), quem(l).subList(0, 2), "quem está mais longe canta antes das visitas");
 		palco.conferir(chegando(l, 6) && menorIntervalo(l) >= 20 && l.getLast().quando() <= 220, "tudo uma cena só, em " + l.getLast().quando() + " ticks");
-		palco.conferirIgual(3, palco.noServidor(p -> (int) Palco.galetos(p).stream().filter(g -> g.getTags().contains(Visitas.MARCA)).count()), "nenhuma visita se perdeu");
+		// depois das três que cantam, o dia segue e outras podem chegar caladas: vale que as três continuem ali
+		final List<String> ficaram = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.getTags().contains(Visitas.MARCA)).map(g -> g.especie()).toList());
+		palco.conferir(ficaram.containsAll(quem(l).subList(2, 5)), "nenhuma das que cantaram se perdeu: cantaram " + quem(l).subList(2, 5) + ", estão " + ficaram);
 	}
 
 	private void dormir() {

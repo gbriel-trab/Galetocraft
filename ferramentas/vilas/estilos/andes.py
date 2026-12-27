@@ -280,10 +280,10 @@ MERCADORIAS = dict(
     raizes=dict(t1="potted_allium", t3="potted_fern", f1=("barrel[facing=up]", "=poppy,allium,fern"), f3=("barrel[facing=up]", "potted_red_tulip"), l="decorated_pot", r="flowering_azalea", pendura=()),
     armarinho=dict(t1="red_carpet", t3="orange_carpet", f1=("red_wool", "magenta_wool"), f3=("orange_wool", "cyan_wool"), l="magenta_wool", r="yellow_wool"),
     olaria=dict(t1="flower_pot", t3="decorated_pot", f1=("decorated_pot", ""), f2=("terracotta", "flower_pot"), f3=("orange_terracotta", "decorated_pot"), l="decorated_pot", r="mud_bricks"),
-    barbearia=dict(t1="potted_red_tulip", t3="candle[candles=2,lit=false]", l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+    barbearia=dict(t1="potted_red_tulip", t3="candle[candles=2,lit=false]", l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(t1="=bamboo,stick,bamboo", t3="candle[candles=3,lit=false]", f1=("note_block", "=paper,bamboo,paper"), f3=("note_block", "decorated_pot"), l="note_block", pendura=()),
     garimpo=dict(t1="stone_button[face=floor]", f1=("andesite", "polished_andesite_slab[type=bottom]"), f2=("cobblestone",), f3=("stone_bricks", "small_amethyst_bud[facing=up]"), l="polished_andesite", r="andesite"),
-    botequim=dict(t1="=bowl,bowl,bowl", t3="potted_allium", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
+    botequim=dict(t1="=bowl,bowl,bowl", t3="potted_allium", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"))
 
 
 def toldo_de_manta(e, oficio):

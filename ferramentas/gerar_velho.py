@@ -37,6 +37,9 @@ RETALHO = {
     "andes": ("#B8243A", ["yyyyyyyy", "..t...t.", ".ttt.ttt", "tty.tty.", ".ttt.ttt", "mmmmmmmm"], {"y": "#F2C23A", "t": "#3FA7A3", "m": "#E05A9A"}),  # degraus do tear
     "fiorde": ("#D9A93A", ["..b...a.", ".b.b.a.a", "b...a...", "a...b...", ".a.a.b.b", "..a...b."], {"a": "#A8322C", "b": "#2C5A8C"}),                    # as duas fitas trançadas do tear de placas
     "samoa": ("#EAD9B2", ["a...b...", "aa..bb..", "aaa.bbb.", "...a...b", "..aa..bb", ".aaa.bbb"], {"a": "#A85F32", "b": "#4A2E20"}),                     # os triângulos do siapo
+    "vietna": ("#6E3F86", ["...gg...", "..pppp..", ".ppyypp.", "..pppp..", "...gg...", "...g...."], {"p": "#F08A3C", "y": "#FFE59A", "g": "#F2C84A"}),                     # seda roxa com lanternas
+    "persia": ("#A8243C", ["..a.....", "o.aa.a..", ".aaaaa.b", "..aaa.bb", "..o.o..b", "bbbbbbbb"], {"a": "#F1E7D2", "o": "#E8A422", "b": "#2A4C94"}),                     # o tapete das galinhas
+    "maia": ("#F4EFE0", ["rrr.bbb.", "ryr.byb.", "rrr.bbb.", ".g...g..", ".gg.gg..", "oooooooo"], {"r": "#C8322E", "b": "#2F62B0", "y": "#EDB52E", "g": "#3F8E46", "o": "#E46A93"}),                     # a barra do hipil
 }
 
 def povos():

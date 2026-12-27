@@ -29,12 +29,17 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.junit.jupiter.api.BeforeAll;
@@ -163,6 +168,18 @@ class CalcamentoTest {
 		}));
 	}
 
+	/** O fio de lanternas: a corrente se prende nos dois lados, e a lanterna, no que estiver em cima dela. No arco, a volta se prende na pedra do lado ou de cima. */
+	private static boolean pendurado(Mundo m, BlockPos onde, BlockState b) {
+		if (b.getBlock() instanceof StairBlock && b.getValue(StairBlock.HALF) == Half.TOP || b.getBlock() instanceof SlabBlock && b.getValue(SlabBlock.TYPE) == SlabType.TOP)
+			return !m.agora(onde.above()).isAir() || Direction.Plane.HORIZONTAL.stream().anyMatch(d -> !m.agora(onde.relative(d)).isAir());
+		if (b.getBlock() instanceof ChainBlock) {
+			final Direction.Axis eixo = b.getValue(ChainBlock.AXIS);
+			return !m.agora(onde.relative(eixo, 1)).isAir() && !m.agora(onde.relative(eixo, -1)).isAir();
+		}
+		final BlockState acima = m.agora(onde.above());
+		return acima.getBlock() instanceof ChainBlock || b.getBlock() instanceof LanternBlock && b.getValue(LanternBlock.HANGING) && !acima.isAir();
+	}
+
 	/** Poste, flor, corrimão e muro têm sempre alguma coisa embaixo, e nenhum fica dentro da água. */
 	@Test
 	void nadaFicaBoiando() {
@@ -172,7 +189,7 @@ class CalcamentoTest {
 				if (b.isAir() || onde.getY() < m.topo(onde.getX(), onde.getZ()) && !m.lago)
 					return;
 				final BlockState embaixo = m.agora(onde.below());
-				assertTrue(!embaixo.isAir() || b.is(net.minecraft.tags.BlockTags.PLANKS) || b.is(net.minecraft.tags.BlockTags.LOGS), nome + ", " + morro + ": " + b + " solto em " + onde.subtract(CANTO));
+				assertTrue(!embaixo.isAir() || pendurado(m, onde, b) || b.is(net.minecraft.tags.BlockTags.PLANKS) || b.is(net.minecraft.tags.BlockTags.LOGS), nome + ", " + morro + ": " + b + " solto em " + onde.subtract(CANTO));
 			});
 		}));
 	}

@@ -1,6 +1,6 @@
 # Estudo: o que agregar ao jogo depois da 0.4.0 (24/12/2026)
 
-Pedido do dono, em 24/12/2026: "Procure sugestões de coisas a agregar na gameplay do mod, bosses, objetivos, missões, etc." São vinte ideias e nove perguntas. **Nenhuma está programada:** só entra o que ele aprovar na página "Sugestões para o terreiro", que guarda cada resposta pelo código da ideia.
+Pedido do dono, em 24/12/2026: "Procure sugestões de coisas a agregar na gameplay do mod, bosses, objetivos, missões, etc." São vinte ideias e nove perguntas. **O dono aprovou as vinte em 25/12/2026, na página "Sugestões para o terreiro", e todas entraram na 0.5.0;** o que ficou de cada uma, já com as respostas dele, está em [`JOGABILIDADE.md`](../../JOGABILIDADE.md). O texto abaixo é o que ele leu antes de responder.
 
 As fontes foram lidas pelos trechos que a busca mostra, não pela página inteira. As contas de vitória das vinte ideias saíram de um modelo simples, não do jogo rodando; as das perguntas vieram do motor do jogo, com um jogador de mentira.
 

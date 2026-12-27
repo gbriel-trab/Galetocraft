@@ -11,6 +11,7 @@ import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -110,10 +111,9 @@ public final class SaudadeCena implements CenaNoJogo {
 		return palco.esperarAte(limite, () -> cantos() >= quantos);
 	}
 
-	/** Os cantos da festa: no tom certo da espécie (o canto à toa varia um pouco). */
+	/** Os cantos da festa: o som de alegria, no tom certo da espécie (o canto à toa varia um pouco). */
 	private static long cantos() {
-		return Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && br.galetocraft.registro.ModEntidades.GALOS.stream()
-				.anyMatch(t -> br.galetocraft.entidade.Vozes.tom(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()) == s.tom())).count();
+		return Ouvido.SONS.stream().filter(s -> s.quem(Vozes.Som.ALEGRIA) != null).count();
 	}
 
 	private void fora(String nome) {
@@ -213,7 +213,7 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.foto("semana_canto");
 		fora("semana_canto_de_fora");
 		palco.conferir(palco.noServidor(p -> {
-			final List<Ouvido.Som> s = Ouvido.SONS.stream().filter(x -> x.nome().equals("voz.canto")).toList();
+			final List<Ouvido.Som> s = Ouvido.SONS.stream().filter(Ouvido.Som::canta).toList();
 			return s.getLast().quando() - s.getFirst().quando() <= 40 && s.stream().allMatch(x -> x.volume() <= 0.5);
 		}), "quase ao mesmo tempo, e mais baixo: dez vozes não estouram");
 		acaba("uma semana");

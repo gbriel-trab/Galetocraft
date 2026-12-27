@@ -149,9 +149,14 @@ public final class Nivel {
 		return peca.getElement().getProjection() == StructureTemplatePool.Projection.RIGID && nossa(peca.getElement());
 	}
 
-	/** A altura do bloco em que se pisa num lote: a primeira camada da praça, a quarta dos outros, que trazem três de alicerce. */
+	/** A altura do bloco em que se pisa num lote. */
 	static int chao(PoolElementStructurePiece lote) {
-		return lote.getBoundingBox().minY() + (planta(lote).contains("/praca") ? 0 : 3);
+		return lote.getBoundingBox().minY() + camadaDoChao(planta(lote));
+	}
+
+	/** Em que camada da planta se pisa: na primeira da praça, na quarta dos lotes, que trazem três de alicerce, e na de baixo da banca, que não traz chão nenhum. */
+	static int camadaDoChao(String planta) {
+		return planta.contains("/banca/") ? -1 : planta.contains("/praca") ? 0 : 3;
 	}
 
 	/** O caminho da planta de uma peça nossa: vila/praia/casa/2/barco_0d. */

@@ -312,6 +312,82 @@ def samoa(m):
     beira(p, cafe), franja(m, [creme, barro], 4)
 
 
+def vietna(m):
+    """Um cesto de bambu trançado de boca para baixo e o pano xadrez do delta."""
+    bambu, escuro, preto, branco = "#C9A35A", "#7A5628", "#2A2C36", "#F0EADC"
+
+    def cesto(q):
+        q.pintar(bambu, "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                for y in range(1, 7):                                              # a trama: uma tira por cima, outra por baixo
+                    alto = (x // 2 + y // 2) % 2
+                    q.ponto(lado, x, y, tom(bambu, (0.14 if alto else -0.16) + (0.05 if (x if alto else y) % 2 else 0)))
+                q.ponto(lado, x, 0, tom(escuro, 0.1 if x % 3 else -0.2)), q.ponto(lado, x, 7, tom(escuro, 0 if x % 3 else -0.25))
+    base(m, cesto)
+    p = pano(m).pintar(branco, "linho")
+    for x in range(16):
+        for y in range(16):
+            a, b = x % 4 < 2, y % 4 < 2                                            # duas listras que se cruzam: preto no preto, cinza no meio
+            if a and b:
+                p.ponto("cima", x, y, preto)
+            elif a or b:
+                p.ponto("cima", x, y, tom("#8C8A8C", 0.06 if (x + y) % 2 else -0.08))
+    beira(p, preto), franja(m, [branco, preto], 4)
+
+
+def persia(m):
+    """Um bloco de barro com faixa de azulejo e o tapete das galinhas."""
+    barro, azul, claro, roma, ouro, turquesa = "#CFA573", "#24488E", "#F1E7D2", "#A8243C", "#E8A422", "#2FA3B4"
+
+    def bloco(q):
+        q.pintar(barro, "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                for y in range(8):
+                    if y in (0, 7):
+                        q.ponto(lado, x, y, tom(barro, -0.3 if y else 0.14))
+                    elif y in (2, 3, 4, 5):                                        # o azulejo: losangos claros no azul
+                        k = abs(x % 6 - 2.5) + abs(y - 3.5)
+                        q.ponto(lado, x, y, claro if k < 1.6 else turquesa if k < 2.6 else azul)
+                    else:
+                        q.ponto(lado, x, y, tom(barro, 0.1 if (x * 3 + y) % 5 == 0 else -0.06 if (x + y) % 3 == 0 else 0))
+    base(m, bloco)
+    p = pano(m).pintar(azul, "linho")
+    for x0, y0, cor in ((2, 2, claro), (9, 2, ouro), (2, 9, "#E58FA0"), (9, 9, claro)):  # quatro galinhas de ponto quadrado
+        for y, l in enumerate(("..a..", "b.a.a", "aaaaa", ".aaa.", "..b..")):
+            for x, ch in enumerate(l):
+                if ch != ".":
+                    p.ponto("cima", x0 + x, y0 + y, cor if ch == "a" else ouro if cor != ouro else claro)
+    for i in (7, 8):
+        for q in (7, 8):
+            p.ponto("cima", i, q, turquesa)
+    beira(p, roma), franja(m, [claro, roma], 4)
+
+
+def maia(m):
+    """Uma mesa de pedra caiada com faixa vermelha e o pano branco bordado de flor."""
+    cal, faixa, branco, verde = "#E4DFD0", "#A8342C", "#F7F3E8", "#3F8E46"
+    flores = ("#C8322E", "#2F62B0", "#E46A93", "#EDB52E", "#7C4AA0", "#E8792E")
+
+    def bloco(q):
+        q.pintar(cal, "pedra")
+        for lado in LADOS:
+            for x in range(14):
+                q.ponto(lado, x, 1, faixa), q.ponto(lado, x, 6, faixa)
+                for y in (2, 3, 4, 5):                                             # a treliça de pedra
+                    q.ponto(lado, x, y, tom(cal, -0.24) if (x + y) % 4 == 0 or (x - y) % 4 == 0 else tom(cal, 0.06))
+    base(m, bloco)
+    p = pano(m).pintar(branco, "linho")
+    for i, (x0, y0) in enumerate(((2, 2), (6, 2), (11, 2), (2, 6), (11, 6), (2, 11), (6, 11), (11, 11))):
+        cor = flores[i % 6]
+        for x in range(3):
+            for y in range(3):
+                p.ponto("cima", x0 + x, y0 + y, tom(cor, 0.5) if x == y == 1 else tom(cor, -0.14) if (x + y) % 2 == 0 else cor)
+        p.ponto("cima", x0 + 3, y0 + 1, verde) if x0 < 11 else p.ponto("cima", x0 - 1, y0 + 1, verde)
+    beira(p, "#C8322E"), franja(m, [branco, "#2F62B0"], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"

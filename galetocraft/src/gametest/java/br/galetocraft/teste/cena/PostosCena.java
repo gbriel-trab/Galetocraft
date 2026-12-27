@@ -28,6 +28,7 @@ import br.galetocraft.trabalho.base.Turma;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -106,7 +107,12 @@ public final class PostosCena implements CenaNoJogo {
 		return Moradores.testeCorpos(casa(p));
 	}
 
-	private static boolean por(ServerPlayer p, Block bloco, BlockPos onde, float giro) {
+	/** O bloco do posto pelo nome dele no jogo. */
+	static Block bloco(String nome) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("galetocraft", nome));
+	}
+
+	static boolean por(ServerPlayer p, Block bloco, BlockPos onde, float giro) {
 		p.setYRot(giro);
 		final ItemStack item = new ItemStack(bloco);
 		p.setItemInHand(InteractionHand.MAIN_HAND, item);

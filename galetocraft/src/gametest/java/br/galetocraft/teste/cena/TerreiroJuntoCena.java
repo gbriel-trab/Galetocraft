@@ -14,7 +14,6 @@ import br.galetocraft.casa.AcessoSaudade;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.entidade.GaloEntity;
-import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.teste.Ouvido;
 import net.minecraft.core.BlockPos;
@@ -95,7 +94,7 @@ public final class TerreiroJuntoCena implements CenaNoJogo {
 		palco.esperar(280);
 		dancavam.retainAll(quemDanca());
 		// os cantos da fila vêm no tom certinho da espécie (o canto à toa varia um pouco)
-		final long n = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && dancavam.stream().anyMatch(e -> Vozes.tom(e) == s.tom())).count();
+		final long n = Ouvido.SONS.stream().filter(s -> s.cantor() != null && dancavam.contains(s.cantor())).count();
 		palco.log("amanhecer: dançaram o tempo todo " + dancavam + ", cantos deles " + n);
 		palco.conferir(!dancavam.isEmpty(), "dançavam com o dia nascendo");
 		palco.comando("time set noon");

@@ -131,13 +131,13 @@ public final class LuaCheiaCena implements CenaNoJogo {
 		Ouvido.SONS.clear();
 		Relogio.acelerar(palco, 2400);
 		palco.esperar(4);
-		final long cheia = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).count();
+		final long cheia = Ouvido.SONS.stream().filter(Ouvido.Som::canta).count();
 		palco.comando("time set " + (NOVA + 14_000));
 		palco.esperar(4);
 		Ouvido.SONS.clear();
 		Relogio.acelerar(palco, 2400);
 		palco.esperar(4);
-		final long nova = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).count();
+		final long nova = Ouvido.SONS.stream().filter(Ouvido.Som::canta).count();
 		palco.conferir(cheia >= 3 && cheia > nova, "em dois minutos, três Vagalós cantam " + cheia + " vezes na lua cheia e " + nova + " na lua nova");
 		palco.semNinguem();
 	}

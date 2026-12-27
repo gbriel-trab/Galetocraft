@@ -818,6 +818,161 @@
       "galetocraft:voz/wukoco/alegria"
     ]
   },
+  "voz.garnaparte.chamado": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/garnaparte/chamado_1",
+      "galetocraft:voz/garnaparte/chamado_2"
+    ]
+  },
+  "voz.garnaparte.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/garnaparte/canto"
+    ]
+  },
+  "voz.garnaparte.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      "galetocraft:voz/garnaparte/dor"
+    ]
+  },
+  "voz.garnaparte.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      "galetocraft:voz/garnaparte/queda"
+    ]
+  },
+  "voz.garnaparte.alegria": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/garnaparte/alegria"
+    ]
+  },
+  "voz.karakanto.chamado": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/karakanto/chamado_1",
+      "galetocraft:voz/karakanto/chamado_2"
+    ]
+  },
+  "voz.karakanto.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/karakanto/canto"
+    ]
+  },
+  "voz.karakanto.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      "galetocraft:voz/karakanto/dor"
+    ]
+  },
+  "voz.karakanto.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      "galetocraft:voz/karakanto/queda"
+    ]
+  },
+  "voz.karakanto.alegria": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/karakanto/alegria"
+    ]
+  },
+  "voz.alvorante.chamado": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/alvorante/chamado_1",
+      "galetocraft:voz/alvorante/chamado_2"
+    ]
+  },
+  "voz.alvorante.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/alvorante/canto"
+    ]
+  },
+  "voz.alvorante.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      "galetocraft:voz/alvorante/dor"
+    ]
+  },
+  "voz.alvorante.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      "galetocraft:voz/alvorante/queda"
+    ]
+  },
+  "voz.alvorante.alegria": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/alvorante/alegria"
+    ]
+  },
+  "voz.esporacus.chamado": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/esporacus/chamado_1",
+      "galetocraft:voz/esporacus/chamado_2"
+    ]
+  },
+  "voz.esporacus.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/esporacus/canto"
+    ]
+  },
+  "voz.esporacus.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      "galetocraft:voz/esporacus/dor"
+    ]
+  },
+  "voz.esporacus.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      "galetocraft:voz/esporacus/queda"
+    ]
+  },
+  "voz.esporacus.alegria": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/esporacus/alegria"
+    ]
+  },
+  "voz.kintsugema.chamado": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/kintsugema/chamado_1",
+      "galetocraft:voz/kintsugema/chamado_2"
+    ]
+  },
+  "voz.kintsugema.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/kintsugema/canto"
+    ]
+  },
+  "voz.kintsugema.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      "galetocraft:voz/kintsugema/dor"
+    ]
+  },
+  "voz.kintsugema.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      "galetocraft:voz/kintsugema/queda"
+    ]
+  },
+  "voz.kintsugema.alegria": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      "galetocraft:voz/kintsugema/alegria"
+    ]
+  },
   "palmas": {
     "subtitle": "subtitles.galetocraft.palmas",
     "sounds": [

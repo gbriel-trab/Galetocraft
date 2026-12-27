@@ -61,8 +61,8 @@ public final class PovosCena implements CenaNoJogo {
 		palco.conferir(povo != null, "o jogo tem este povo do mundo: " + qual);
 		if (povo == null)
 			return;
-		parte("sempre", () -> vila("fazenda", 3000));
-		parte("vila", () -> vila(povo.id(), 4000));
+		parte("sempre", () -> vila("fazenda", 13000));
+		parte("vila", () -> vila(povo.id(), 14000));
 		parte("loja", this::loja);
 		parte("prato", this::prato);
 		parte("estrada", this::estrada);
@@ -176,7 +176,9 @@ public final class PovosCena implements CenaNoJogo {
 					}).findFirst().orElse(null));
 			for (int i = 0; quem != null && i < 12 && ouviu.isEmpty(); i++) {
 				palco.esperar(5);
-				ouviu = palco.noServidor(p -> p.level().getEntity(quem) instanceof PovoEntity e && !e.fala().getString().isEmpty() ? e.povo() + "|" + chave(e.fala()) + "|" + e.fala().getString() : "");
+				// num largo cheio quem dá o bom-dia pode ser o vizinho de quem eu escolhi: vale o primeiro do mundo que cumprimentar, e o pedido de quem escolhi também conta
+				ouviu = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> !e.cara().isEmpty() && !e.fala().getString().isEmpty() && e.closerThan(p, 12)
+						&& (chave(e.fala()).contains(".oi.") || e.getId() == quem)).map(e -> e.povo() + "|" + chave(e.fala()) + "|" + e.fala().getString()).findFirst().orElse(""));
 			}
 			if (ouviu.contains("|pedido.")) {
 				pediram.add(quem);

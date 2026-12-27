@@ -130,10 +130,10 @@ MERCADORIAS = dict(
     raizes=dict(pendura=("hanging_roots", "hanging_roots"), f3=("barrel[facing=up]", "potted_torchflower")),
     armarinho=dict(c1="cyan_wool", c3="pink_wool", t1="white_carpet", t3="yellow_carpet", f1=("orange_wool", "yellow_wool"), f3=("pink_wool", "cyan_wool"), l="yellow_wool", r="orange_wool"),
     olaria=dict(c1="packed_mud", c3="mud_bricks", f1=("mud_bricks", "decorated_pot"), f3=("packed_mud", "decorated_pot"), r="packed_mud"),
-    barbearia=dict(poste=(), f1=(CAL, "=black_wool,pink_wool,cyan_wool"), f3=(CAL, "=yellow_wool,brown_wool,orange_wool"), l="cherry_stairs[facing=west]", r="cherry_stairs[facing=east]"),
+    barbearia=dict(poste=(), f1=(CAL, "=black_wool,pink_wool,cyan_wool"), f3=(CAL, "=yellow_wool,brown_wool,orange_wool"), l="cherry_stairs[facing=south]", r="cherry_stairs[facing=south]"),
     cordel=dict(t1="=wheat_seeds,book,beetroot_seeds", t3="potted_torchflower", f3=("bookshelf", "=pumpkin_seeds,melon_seeds,torchflower_seeds"), l="barrel[facing=up]", pendura=()),
     garimpo=dict(c3=CAL, f1=("waxed_copper_block", "=amethyst_shard,copper_nugget,amethyst_shard"), l="calcite"),
-    botequim=dict(c1=CAL, c3=CAL, t1="=bowl,bowl,bowl", t3="potted_oxeye_daisy", f1=("smoker[facing=north,lit=false]", "flower_pot"), f3=("water_cauldron[level=3]",), l="bamboo_stairs[facing=west]", r="bamboo_stairs[facing=east]"))
+    botequim=dict(c1=CAL, c3=CAL, t1="=bowl,bowl,bowl", t3="potted_oxeye_daisy", f1=("smoker[facing=north,lit=false]", "flower_pot"), f3=("water_cauldron[level=3]",), l="bamboo_stairs[facing=south]", r="bamboo_stairs[facing=south]"))
 
 
 # ------------------------------------------------------------------ rua, praça e entrada

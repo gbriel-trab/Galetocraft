@@ -379,7 +379,7 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		Ouvido.SONS.clear();
 		palco.esperar(50);
 		foto("canto_ganhou");
-		palco.conferir(Ouvido.SONS.stream().anyMatch(s -> s.nome().equals("voz.canto")), "quem ganhou canta");
+		palco.conferir(Ouvido.SONS.stream().anyMatch(Ouvido.Som::canta), "quem ganhou canta");
 		botao("voltar");
 		palco.conferirIgual("nenhuma", palco.tela(), "Voltar fecha a tela");
 		largoVazio("no fim");
