@@ -302,6 +302,13 @@ public final class TelasCena implements CenaNoJogo {
 		tela("recados", TelaRecados::new);
 		tela("cartela", TelaCartela::new);
 		tela("alas", TelaAlas::new);
+		final int maior = palco.noCliente(mc -> {
+			final var alas = br.galetocraft.captura.QuadrosDasAlas.alas();
+			return alas.indexOf(alas.stream().max(java.util.Comparator.comparingInt(a -> a.turma().size())).orElseThrow());
+		});
+		palco.fazerNoCliente(mc -> TelaAlas.testeEscolher(maior));
+		tela("alas_cheia", TelaAlas::new);
+		palco.fazerNoCliente(mc -> TelaAlas.testeEscolher(0));
 		tela("estandarte", TelaEstandarte::new);
 	}
 

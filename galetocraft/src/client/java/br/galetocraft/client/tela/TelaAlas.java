@@ -51,6 +51,7 @@ public class TelaAlas extends TelaDoLivro {
 		centro(g, title.getString(), x + w / 2, y, LivroAntigo.TINTA_VERMELHA);
 		LivroAntigo.ornamento(g, x, y + 12, w);
 		final int y0 = y + 18, alto = (h - 18) / alas.size();
+		final int conta = alas.stream().mapToInt(a -> font.width(a.turma().size() + "/" + a.turma().size())).max().orElse(0); // os grãos de todas acabam no mesmo lugar
 		for (int i = 0; i < alas.size(); i++) {
 			final Ala a = alas.get(i);
 			final int k = i, ly = y0 + i * alto, meio = ly + (alto - 2) / 2;
@@ -68,7 +69,7 @@ public class TelaAlas extends TelaDoLivro {
 			final String quantos = tem + "/" + n;
 			g.drawString(font, quantos, x + w - 4 - font.width(quantos), meio - 4, tem == n ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA_SUAVE, false);
 			for (int j = 0; j < n; j++) {
-				final int gx = x + w - 27 - (n - j) * 5;
+				final int gx = x + w - 7 - conta - (n - j) * 5;
 				g.fill(gx, meio - 2, gx + 4, meio + 2, LivroAntigo.SEPIA);
 				g.fill(gx + 1, meio - 1, gx + 3, meio + 1, j < tem ? 0xFFF2B632 : LivroAntigo.PERGAMINHO);
 			}
