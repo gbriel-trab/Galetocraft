@@ -70,6 +70,26 @@ public final class Revelar {
 		return new Revelar(f, acervo).revelar();
 	}
 
+	/** Só o galeto nesta pose, sem terra nenhuma atrás e com os pés no pé do quadro; todas as poses dele saem no mesmo tamanho. */
+	public static int[] figura(String especie, Pose pose, int larg, int alt, Acervo acervo) {
+		final int[] s = new int[larg * alt];
+		final Corte c = acervo.corte(especie, pose.id());
+		if (c == null)
+			return s;
+		float escala = 1;
+		for (Pose p : Pose.DO_ESTUDIO) {
+			final Corte d = acervo.corte(especie, p.id());
+			if (d != null)
+				escala = Math.min(escala, Math.min(larg / (float) d.larg, alt / (float) d.alt));
+		}
+		final Imagem t = acervo.imagem("galeto/" + especie);
+		final int l = Math.clamp(Math.round(c.larg * escala), 1, larg), a = Math.clamp(Math.round(c.alt * escala), 1, alt), x0 = (larg - l) / 2, y0 = alt - a;
+		for (int y = 0; y < a; y++)
+			for (int x = 0; x < l; x++)
+				s[(y0 + y) * larg + x0 + x] = ponto(t, c, x, y, escala);
+		return s;
+	}
+
 	/** O mesmo desenho em outro tamanho, menor: cada ponto é a média dos que cabem nele. */
 	public static int[] menor(int[] foto, int larg, int alt) {
 		final int[] s = new int[larg * alt];

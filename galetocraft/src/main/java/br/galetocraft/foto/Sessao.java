@@ -19,6 +19,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.Fotografo;
+import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import net.minecraft.core.BlockPos;
@@ -38,8 +39,10 @@ import org.jspecify.annotations.Nullable;
 public final class Sessao {
 	private enum Fase { CHEGA, PULA, POSA }
 
-	/** Quanto ele espera antes de pular, quanto respira entre um gesto e o mesmo gesto outra vez, e entre duas fotos. Em ticks. */
-	private static final int RESPIRA = 9, OUTRA_VEZ = 14, ENTRE_FOTOS = 24;
+	/** Quanto ele espera antes de pular, quanto respira entre um gesto e o mesmo gesto outra vez, e quanto vai do "Olha o passarinho!" até a foto. Em ticks. */
+	private static final int RESPIRA = 9, OUTRA_VEZ = 14, PASSARINHO = 14;
+	/** Quantas frases o fotógrafo tem para essa hora ("foto.fala.1"...). */
+	private static final int FALAS = 4;
 	/** A que distância do meio do tapete ele aparece, e a que altura fica quem posa voando, em blocos. */
 	private static final double AO_LADO = 2.2, NO_AR = 0.55;
 	/** Ele olha um pouco para a direita de quem o vê, como nas fotos, em graus. */
@@ -58,7 +61,9 @@ public final class Sessao {
 	private final float giro;
 	private Fase fase = Fase.CHEGA;
 	private Pose pose;
-	private long desde, gesto, foto = -ENTRE_FOTOS;
+	private long desde, gesto;
+	/** Em que tick a foto sai; 0 = ninguém pediu. */
+	private long clique;
 	private @Nullable VooCurto voo;
 	private double alto;
 	private boolean fechada;
@@ -75,6 +80,7 @@ public final class Sessao {
 		this.giro = frente.toYRot() - DE_LADO;
 		this.pose = pose;
 		this.desde = mundo.getGameTime();
+		pano.usar(quem.getUUID());
 	}
 
 	/** Esta espécie sabe fazer esta pose? Quem não tem pernas não cisca. */
@@ -161,6 +167,10 @@ public final class Sessao {
 	}
 
 	private void posar(long agora) {
+		if (clique > 0 && agora >= clique) {
+			clique = 0;
+			revelar();
+		}
 		final double la = pose == Pose.VOANDO ? NO_AR : 0;
 		alto += Math.clamp(la - alto, -0.08, 0.08);
 		corpo.setPos(tapete.x, tapete.y + alto, tapete.z);
@@ -173,12 +183,18 @@ public final class Sessao {
 		gesto = agora + OUTRA_VEZ + (pose == Pose.CANTANDO ? corpo.cantar() : corpo.tocar(clipe) ? Animacoes.de(corpo.especie()).ticks(clipe) : 0);
 	}
 
-	/** Clarão, e a foto sai. */
+	/** "Olha o passarinho!" */
 	void bater() {
-		final long agora = mundo.getGameTime();
-		if (fase != Fase.POSA || agora - foto < ENTRE_FOTOS)
+		if (fase != Fase.POSA || clique > 0)
 			return;
-		foto = agora;
+		clique = mundo.getGameTime() + PASSARINHO;
+		final PovoEntity pessoa = Fotografo.noPosto(mundo, maquina);
+		if (pessoa != null)
+			pessoa.dizer(Textos.t("foto.fala." + (1 + mundo.getRandom().nextInt(FALAS))));
+	}
+
+	/** Clarão, e a foto sai. */
+	private void revelar() {
 		final Vec3 lente = Vec3.atBottomCenterOf(maquina).add(0, 1.2, 0).lerp(tapete.add(0, 1.2, 0), 0.25);
 		mundo.sendParticles(ParticleTypes.POOF, lente.x, lente.y + 0.5, lente.z, 6, 0.12, 0.1, 0.12, 0.01);
 		mundo.playSound(null, lente.x, lente.y, lente.z, SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 1, 1.5f);
@@ -194,6 +210,8 @@ public final class Sessao {
 		if (fechada)
 			return;
 		fechada = true;
+		if (!pano.isRemoved())
+			pano.usar(null);
 		if (!corpo.isRemoved()) {
 			PoleiroVida.sopro(mundo, corpo);
 			corpo.discard();

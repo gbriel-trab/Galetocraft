@@ -71,7 +71,7 @@ public record Foto(String especie, Pose pose, String fundo, Hora hora, Clima cli
 	}
 
 	/** A mesma foto, fora de uma cena: quando ela só vale como retrato. */
-	Foto semCena() {
+	public Foto semCena() {
 		return cena.isEmpty() ? this : new Foto(especie, pose, fundo, hora, clima, dourada, nome, lugar, dia, Optional.empty(), "");
 	}
 
