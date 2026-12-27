@@ -284,6 +284,34 @@ def fiorde(m):
     beira(p, vermelho), franja(m, [CREME, vermelho], 4)
 
 
+def samoa(m):
+    """Um tronco de coqueiro cavado, amarrado com corda de coco, e um pano de siapo."""
+    barro, cafe, creme, corda = "#A85F32", "#4A2E20", "#EAD9B2", "#C8A468"
+
+    def tronco(q):
+        q.pintar("#8E5A32", "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                q.ponto(lado, x, 0, tom("#8E5A32", 0.2)), q.ponto(lado, x, 7, tom("#8E5A32", -0.3))
+            for x in range(1, 13):                                                 # a fenda por onde o som sai
+                q.ponto(lado, x, 3, cafe), q.ponto(lado, x, 4, tom(cafe, -0.3))
+            for x in (2, 3, 10, 11):                                               # as duas amarras
+                for y in range(8):
+                    q.ponto(lado, x, y, tom(corda, 0.1 if (x + y) % 2 else -0.22))
+    base(m, tronco)
+    p = pano(m).pintar(creme, "linho")
+    for x in range(16):
+        for y in range(16):
+            a, b, qual = x % 5, y % 5, (x // 5 + y // 5) % 2
+            if a == 0 or b == 0:                                                   # nove quadrinhos: com quatro, a linha do meio viraria uma cruz
+                p.ponto("cima", x, y, tom(cafe, 0.12))
+            elif not qual and a <= b:                                              # quadro sim, quadro não: o triângulo
+                p.ponto("cima", x, y, tom(barro, 0.06 if (a + b) % 2 else -0.06))
+            elif qual and (a + b) % 2:                                             # e a trama da rede
+                p.ponto("cima", x, y, tom(barro, 0.2))
+    beira(p, cafe), franja(m, [creme, barro], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"

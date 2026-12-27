@@ -284,7 +284,7 @@ abstract class Rotina {
 		this.destino = this.lugar = onde;
 		if (aparecendo) {
 			final Vec3 p = meio(onde);
-			eu.snapTo(p.x, p.y, p.z, 0, 0);
+			eu.snapTo(p.x, p.y + tapete(onde), p.z, 0, 0);
 			virar(sorte.nextFloat() * 360);
 			aoChegar.run();
 			return;
@@ -305,6 +305,12 @@ abstract class Rotina {
 
 	private static Vec3 meio(BlockPos p) {
 		return Vec3.atBottomCenterOf(p);
+	}
+
+	/** O que há de tapete ou de esteira neste lugar: é em cima disso que ela aparece, e não com os pés dentro. */
+	private double tapete(BlockPos onde) {
+		final double alto = eu.level().getBlockFloorHeight(onde);
+		return alto > 0 && alto < 0.6 ? alto : 0;
 	}
 
 	private void andar(ServerLevel mundo, long agora) {

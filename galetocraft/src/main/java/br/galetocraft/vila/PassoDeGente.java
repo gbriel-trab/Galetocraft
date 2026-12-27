@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
@@ -36,6 +37,7 @@ final class PassoDeGente extends WalkNodeEvaluator {
 	private static final double RODA = 9;
 	private static final float CUSTO_DA_RODA = 10, CUSTO_DA_FRENTE = 60;
 
+	private final BlockPos.MutableBlockPos aqui = new BlockPos.MutableBlockPos();
 	/** O meio da luta que acontece no largo dela, ou null. */
 	private @Nullable Vec3 luta;
 	/** E o concurso de canto, ou null. */
@@ -87,9 +89,14 @@ final class PassoDeGente extends WalkNodeEvaluator {
 		return n;
 	}
 
-	/** Folha de janela aberta e encostada na parede não fecha o caminho: quem anda pelo meio do bloco nem toca nela. */
+	/**
+	 * Folha de janela aberta e encostada na parede não fecha o caminho: quem anda pelo meio do bloco nem toca nela. Já a mesa das casas (o
+	 * andaime) fecha: para o jogo ela é vazada, e quem fosse por ela subia pelos pés e acabava em pé em cima da vela.
+	 */
 	@Override
 	public PathType getPathType(PathfindingContext c, int x, int y, int z) {
+		if (c.getBlockState(aqui.set(x, y, z)).is(Blocks.SCAFFOLDING))
+			return PathType.BLOCKED;
 		final PathType tipo = super.getPathType(c, x, y, z);
 		if (tipo == PathType.TRAPDOOR && encostada(c, new BlockPos(x, y, z)))
 			return c.getPathTypeFromState(x, y - 1, z) == PathType.BLOCKED ? checkNeighbourBlocks(c, x, y, z, PathType.WALKABLE) : PathType.OPEN;
