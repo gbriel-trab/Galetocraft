@@ -143,7 +143,9 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		final BlockPos e = escada();
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.por(p, e.below()));
 		palco.esperar(1);
-		palco.conferirIgual(palco.noCliente(mc -> Textos.s("galo_do_telhado.procurando")), GaloDoTelhadoCena.aviso(palco), "posto na escada: diz que está girando");
+		final String diz = GaloDoTelhadoCena.aviso(palco), m0 = mestre(palco, e);
+		// com a máquina folgada, um tique já basta para ele achar o lugar: aí ele diz logo para onde vai apontar
+		palco.conferir(diz.equals(palco.noCliente(mc -> Textos.s("galo_do_telhado.procurando"))) || !m0.isEmpty() && diz.equals(lugar(palco, "aponta", m0)), "posto na escada: diz que está girando, ou já o que achou: " + diz);
 		palco.esperar(15);
 		palco.conferir(palco.noCliente(mc -> ((GaloDoTelhadoMemoria) mc.level.getBlockEntity(e)).giro().velocidade()) > 15, "gira a toda");
 		palco.conferir(decidiu(palco, e), "decidiu");
