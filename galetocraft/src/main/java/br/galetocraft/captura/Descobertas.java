@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,10 +16,14 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.VarInt;
+import net.minecraft.network.VarLong;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -63,10 +68,78 @@ public record Descobertas(Map<String, Registro> especies, Map<String, String> pi
 
 	public static final Descobertas VAZIA = new Descobertas(Map.of(), Map.of());
 
+	/**
+	 * O caminho até a tela dela. Por extenso, o Galetário inteiro passaria do que cabe num pacote (16 KB) e quem o completasse não entraria mais no
+	 * mundo: aqui cada golpe da grade da espécie é um bit, na ordem da grade, e só o que não está nela (de uma versão antiga) vai por extenso.
+	 */
+	public static final StreamCodec<ByteBuf, Descobertas> REDE = StreamCodec.of(Descobertas::escrever, Descobertas::ler);
+
+	private static List<String> grade(String especie) {
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		return e == null ? List.of()
+				: Stream.concat(Aprendizado.get().porNivel(e.numero()).stream(), Aprendizado.get().porMestre(e.numero()).stream()).map(Aprendizado.Item::id).distinct().toList();
+	}
+
+	private static void escrever(ByteBuf fio, Descobertas d) {
+		VarInt.write(fio, d.especies.size());
+		d.especies.forEach((id, r) -> {
+			ByteBufCodecs.STRING_UTF8.encode(fio, id);
+			fio.writeBoolean(r.capturada());
+			final List<String> grade = grade(id);
+			escrever(fio, grade, r.golpes());
+			escrever(fio, grade, r.niveis());
+		});
+		VarInt.write(fio, d.pistas.size());
+		d.pistas.forEach((id, quem) -> {
+			ByteBufCodecs.STRING_UTF8.encode(fio, id);
+			ByteBufCodecs.STRING_UTF8.encode(fio, quem);
+		});
+	}
+
+	private static void escrever(ByteBuf fio, List<String> grade, List<String> golpes) {
+		long quais = 0;
+		final List<String> fora = new ArrayList<>();
+		for (String g : golpes) {
+			final int i = grade.indexOf(g);
+			if (i >= 0 && i < Long.SIZE)
+				quais |= 1L << i;
+			else
+				fora.add(g);
+		}
+		VarLong.write(fio, quais);
+		LISTA.encode(fio, fora);
+	}
+
+	private static final StreamCodec<ByteBuf, List<String>> LISTA = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list());
+
+	private static Descobertas ler(ByteBuf fio) {
+		final Map<String, Registro> especies = new HashMap<>();
+		for (int n = VarInt.read(fio); n > 0; n--) {
+			final String id = ByteBufCodecs.STRING_UTF8.decode(fio);
+			final boolean capturada = fio.readBoolean();
+			final List<String> grade = grade(id);
+			especies.put(id, new Registro(capturada, ler(fio, grade), ler(fio, grade)));
+		}
+		final Map<String, String> pistas = new HashMap<>();
+		for (int n = VarInt.read(fio); n > 0; n--)
+			pistas.put(ByteBufCodecs.STRING_UTF8.decode(fio), ByteBufCodecs.STRING_UTF8.decode(fio));
+		return new Descobertas(Map.copyOf(especies), Map.copyOf(pistas));
+	}
+
+	private static List<String> ler(ByteBuf fio, List<String> grade) {
+		final long quais = VarLong.read(fio);
+		final List<String> l = new ArrayList<>();
+		for (int i = 0; i < Math.min(grade.size(), Long.SIZE); i++)
+			if ((quais & 1L << i) != 0)
+				l.add(grade.get(i));
+		l.addAll(LISTA.decode(fio));
+		return List.copyOf(l);
+	}
+
 	public static final AttachmentType<Descobertas> TIPO = AttachmentRegistry.create(
 			GaletocraftMod.id("descobertas"),
 			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath()
-					.syncWith(ByteBufCodecs.fromCodec(CODEC), AttachmentSyncPredicate.targetOnly()));
+					.syncWith(REDE, AttachmentSyncPredicate.targetOnly()));
 
 	/** Chamado na inicialização do mod para registrar o tipo antes de o mundo carregar. */
 	public static void registrar() {

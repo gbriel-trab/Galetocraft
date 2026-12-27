@@ -1000,7 +1000,7 @@ Olha o passarinho! Em toda vila e cidade há um estúdio no largo: um pano pinta
 2. **A máquina emprestada:** um botão do estúdio dá uma máquina para levar. Clique para olhar pela janelinha, aproxime com a roda do mouse (até 4 vezes) e bata. Ela enxerga até 40 blocos e não assusta: dá para fotografar um indomado sem lutar. Perdeu a máquina? É só pedir outra.
 3. **O álbum:** a orelha da câmera, na beira esquerda do Galetário, abre o álbum: 29 retratos, um por espécie, e 12 cenas para descobrir. A primeira foto de cada lugar se cola sozinha. As 8 últimas ficam no rolo, e qualquer uma delas pode tomar o lugar da que está colada.
 4. **As cenas:** um galeto dormindo no poleiro, dois dançando, o Vagaló aceso no escuro, um trabalhando, o primeiro canto do dia, a fila da Revoada, um galeto ao lado de gente da vila, um banho, um voo, um chefe de perto, um canto na lua cheia e penas na neve. Quando o momento está na janelinha, ela diz o nome da cena.
-5. **As molduras:** cada página cheia dá uma: palha, barro pintado, mosaico e latão. A escolhida vale para o álbum inteiro.
+5. **As molduras:** cada página cheia dá uma: palha, barro pintado, mosaico, latão, e laca e ouro (a dos galetos do nº 25 em diante). A escolhida vale para o álbum inteiro.
 
 Não há nota, nem estrela, nem prêmio. A espécie que você ainda não encontrou sai na foto como "???": fotografar não conta como encontro.
 

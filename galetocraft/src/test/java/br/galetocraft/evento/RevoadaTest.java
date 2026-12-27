@@ -46,7 +46,7 @@ class RevoadaTest {
 	@Test
 	void soViajaQuemEhCaipira() {
 		final List<Especie> l = Revoada.viajantes();
-		assertEquals(11, l.size());
+		assertEquals(12, l.size());
 		assertTrue(l.stream().allMatch(e -> Regras.caipira(e.raridade())), "" + l);
 		for (Especie e : l)
 			assertTrue(Files.exists(Path.of("src/main/resources/assets/galetocraft/textures/gui/sprites/mapa/lugar_" + Revoada.tipoNoMapa(e.id()) + ".png")), "sem fileira no mapa: " + e.id());

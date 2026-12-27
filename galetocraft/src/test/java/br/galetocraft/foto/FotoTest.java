@@ -109,21 +109,23 @@ class FotoTest {
 		assertEquals(a, a.colando(-1, false));
 	}
 
-	/** Duas páginas de retratos e duas de cenas: cada uma, cheia, dá a sua moldura, e em qualquer ordem. */
+	/** Três páginas de retratos e duas de cenas: cada uma, cheia, dá a sua moldura, e em qualquer ordem. */
 	@Test
 	void cadaPaginaCheiaDaUmaMoldura() {
-		assertEquals(4, Album.paginas());
+		assertEquals(5, Album.paginas());
 		assertEquals(Moldura.values().length - 1, Album.paginas(), "uma moldura por página, além da de papel");
-		assertEquals(List.of(12, 12, 6, 6), List.of(Album.cabem(0), Album.cabem(1), Album.cabem(2), Album.cabem(3)));
+		assertEquals(List.of(12, 12, DadosGaletocraft.get().totalEspecies() - 24, 6, 6), java.util.stream.IntStream.range(0, 5).mapToObj(Album::cabem).toList());
+		assertEquals(List.of(-1, 0, 1, 3, 4, 2), java.util.Arrays.stream(Moldura.values()).map(Moldura::pagina).toList(), "a de laca é da página nova; as outras continuam das suas");
 		Album a = Album.VAZIO;
 		assertTrue(a.ganhou(Moldura.PAPEL));
 		assertEquals(Moldura.PAPEL, a.comMoldura(Moldura.LATAO).moldura(), "ainda não é dela");
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			assertEquals(e.numero() > 12, a.ganhou(Moldura.PALHA), "antes do nº " + e.numero());
-			assertFalse(a.ganhou(Moldura.BARRO), "antes do nº " + e.numero());
+			assertEquals(e.numero() > 24, a.ganhou(Moldura.BARRO), "antes do nº " + e.numero());
+			assertFalse(a.ganhou(Moldura.LACA), "antes do nº " + e.numero());
 			a = a.com(foto(e.id(), e.numero()));
 		}
-		assertTrue(a.ganhou(Moldura.BARRO) && !a.ganhou(Moldura.MOSAICO));
+		assertTrue(a.ganhou(Moldura.BARRO) && a.ganhou(Moldura.LACA) && !a.ganhou(Moldura.MOSAICO));
 		assertEquals(Moldura.PALHA, a.comMoldura(Moldura.PALHA).moldura());
 		for (int i = Cena.values().length - 1; i >= 0; i--) {
 			assertEquals(i < 6, a.ganhou(Moldura.LATAO));
