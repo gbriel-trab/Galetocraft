@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 29 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 31 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -34,7 +34,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 ## Só galetos aprovados no jogo
 
-Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado. Desde 22/12 são as **24** da coleção oficial `modelos/aprovados`; em 27/12 chegaram mais **5** (ver "Os cinco galetos de 27/12"). Para acrescentar uma, registre-a em `ModEntidades.java` e dê um habitat a ela em `habitats.json`. Sem habitat ela fica no jogo, mas não surge sozinha no mundo, e o log avisa ("está no jogo sem habitat").
+Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado. Desde 22/12 são as **24** da coleção oficial `modelos/aprovados`; em 27/12 chegaram mais **5** (ver "Os cinco galetos de 27/12") e, à noite, os **2** iniciais dos elementos novos. Para acrescentar uma, registre-a em `ModEntidades.java` e dê um habitat a ela em `habitats.json`. Sem habitat ela fica no jogo, mas não surge sozinha no mundo, e o log avisa ("está no jogo sem habitat").
 
 ## Os cinco galetos de 27/12
 
@@ -50,10 +50,27 @@ Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do do
 
 - **Passivas e golpes exclusivos:** ver as listas do [COMBATE.md](COMBATE.md). O código está em `rinha/Novatos.java` e as provas em `NovatosTest`.
 - **Movimentos próprios na Rinha** (`rinha/ClipesRinha.java`): o banquinho do Garnaparte (Canto Imperial), o ferrão e o teatro do Karakanto, a estocada e o voo do Alvorante, a espora e o espeto do Esporacus, a guarda e a maré do Kintsugema. Eles também têm um passo de esquiva e um de vitória.
-- **Voz:** a de cada um está pronta e desligada (`galetocraft_dados/vozes.json`). Até o dono ouvir, eles usam o cacarejo de sempre, cada um no seu tom.
+- **Voz:** cada um tem a sua, aprovada pelo dono em 27/12 (`galetocraft_dados/vozes.json`).
 - **Alas:** Garnaparte é Galiforme; Karakanto, Arcano e Zoomorfo; Alvorante, Arcano e Galiforme; Esporacus, Galiforme e Fitomorfo; Kintsugema, Arcano e Couraçado. Os quadros dessas alas foram repintados com eles.
 
 **Cocórvolt V7.1.** O modelo antigo saiu e entrou o novo, com o Julgamento dos Raios animado. No pacote, as peças vieram numa escala e os movimentos em outra (12,5 e 20 pontos por metro): sem acerto, asa e chapéu se soltavam do corpo. A cópia do jogo põe as peças na escala do modelo mostrado ao dono (`ESCALA_DAS_PECAS`, em `ferramentas/integrar_aprovados.py`); o arquivo aprovado continua como veio.
+
+## Os iniciais de Gelo e de Escuridão (27/12, versão 0.6.0)
+
+O Cisnevão, "O Guardião da Aurora", e o Corvéu, "O Senhor dos Corvos", entraram a pedido do dono, com o modelo, a textura e as animações aprovados, sem mudança. A escolha do começo passou de seis para **oito iniciais**, um de cada elemento.
+
+**Tudo na tabela é provisório.** Serve para eles funcionarem no jogo enquanto o dono escolhe a ficha, os golpes, a passiva e o hábito.
+
+| Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
+|---|---|---|---|---|---|---|---|---|
+| 030 | Cisnevão | Gelo | Encantado | 7,4 kg | 45 / 110 / 120 / 110 / 105 / 60 | espinhos de gelo e encostas de neve | cuidado 3, obra 2 | leva uma pessoa |
+| 031 | Corvéu | Escuridão | Encantado | 5,4 kg | 130 / 80 / 65 / 75 / 90 / 110 | taigas antigas, de noite | carga 3, mina 2 (vara a noite) | leva uma pessoa |
+
+- **Movimentos próprios na Rinha:** a Aurora de Diamante e o voo do Cisnevão; o Presságio, a Revoada e o voo do Corvéu.
+- **Passiva:** ainda não têm. A ficha diz "Passiva a escolher".
+- **Voz:** o cacarejo de sempre, cada um no seu tom, até as vozes novas serem feitas e ouvidas.
+- **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
+- **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
 
 ## As 24 espécies no jogo (22/12)
 
@@ -82,7 +99,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **A Lenda** (pedido do dono, 25/12: *"Quero deixar os lendários como uma aparição extremamente rara, realmente a captura apenas com a batalha é algo muito bom, e dificultar a batalha com ele"* e *"Não numere ele, apenas deixe muito raro de aparecer, e quando aparecer deixe uma mensagem no chat"*). Não é mais uma só por mundo: vem em uma de cada dez tempestades, perto de quem está em selva ou montanha, uma de cada vez. Quando ela desce, todos leem na conversa, e quem está no mesmo mundo lê também para que lado ela está. Ela espera 5 minutos, mesmo se a tempestade acabar antes. Só aceita a Pena depois de vencida, e aí é captura certa. Quem lança um galeto contra ela sem Pena no inventário é avisado uma vez e pode lutar assim mesmo. Perder não a transforma em rival: ela continua ali, e dá para tentar de novo enquanto não vai embora. Na Rinha, ela tem três vezes o Vigor de uma Lenda e muda de canto a cada barra que cai.
 
-**Vozes** (23/12, ideia 10; aprovadas uma a uma em 27/12): cada uma das 29 espécies tem voz própria, feita do zero por conta (`ferramentas/sons/voz.py`, com uma receita por espécie em `receitas.py`), sem nenhum som gravado de ninguém. São seis sons por espécie: dois chamados à toa, o cocoricó, a dor, a queda e a alegria. Quem já vale está em `galetocraft_dados/vozes.json`; uma espécie nova fica fora dessa lista, e usa o cacarejo do jogo no seu tom, até o dono ouvir a voz dela. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
+**Vozes** (23/12, ideia 10; aprovadas uma a uma em 27/12): as 29 primeiras espécies têm voz própria, feita do zero por conta (`ferramentas/sons/voz.py`, com uma receita por espécie em `receitas.py`), sem nenhum som gravado de ninguém. São seis sons por espécie: dois chamados à toa, o cocoricó, a dor, a queda e a alegria. Quem já vale está em `galetocraft_dados/vozes.json`; uma espécie nova fica fora dessa lista, e usa o cacarejo do jogo no seu tom, até o dono ouvir a voz dela. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
@@ -1023,7 +1040,7 @@ Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Histor
 
 ## O que falta
 
-- **Rinha:** todo golpe das 29 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
+- **Rinha:** todo golpe das 31 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Galetário:** falta a aba Linhagem (a das fotos chegou com o fotógrafo da praça, em 27/12).
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
@@ -1039,7 +1056,7 @@ Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Histor
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
 - **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
-- **Aprendizado por nível:** as 29 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
+- **Aprendizado por nível:** as 31 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
 
 ## Escolhas provisórias das Fases 2 e 3
 
@@ -1422,7 +1439,7 @@ O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ga
 
 ## Escolha do inicial (21/11)
 
-- **Na primeira entrada:** abre a tela "Escolha seu primeiro galeto!" com os 6 iniciais (#001–#006), cada um com modelo, elemento e papel ("Ataque mágico", "Muita vida", "Resistente", "Veloz"…). O escolhido entra no **nível 1**.
+- **Na primeira entrada:** abre a tela "Escolha seu primeiro galeto!" com os 8 iniciais (#001 a #006, #030 e #031), um de cada elemento, cada um com modelo, elemento e papel ("Ataque mágico", "Muita vida", "Resistente", "Veloz"…). O escolhido entra no **nível 1**.
 - **Ainda não aprovados:** os iniciais sem modelo aprovado aparecem como silhueta "Em breve" e ficam disponíveis sozinhos quando entrarem no jogo.
 - **Escolher depois:** dá para fechar e escolher mais tarde, com a tecla G ("Escolher meu inicial") ou `/galetos inicial`, mesmo depois de já ter capturado outros (23/12). O inicial entra na frente do Bando; com o Bando cheio, vai para o Plantel e a estreia não acontece. Cada jogador escolhe uma vez.
 

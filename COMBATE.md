@@ -58,8 +58,8 @@ São oito elementos desde 27/12/2026, quando entraram **Gelo** e **Escuridão**.
 
 - **Na roda do Galetário**, quem empata fica de frente um para o outro. É a roda de antes, com o Gelo no alto e a Escuridão embaixo.
 - **Nexo** (só do Quetzalcocó): vence Fogo, Ar e Gelo; perde para Elétrico e Escuridão. No Quetzalcocó inteiro, Gelo tira o dobro e Escuridão tira a metade.
-- **Escuridão tem quatro galetos** (decidido pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão), Alvorante (Ar e Escuridão) e Cabacocó (Planta e Escuridão, no lugar de Planta e Terra). Os golpes dela estão na lista do fim.
-- **Ainda não há galeto nem golpe de Gelo.** Até o primeiro chegar, ele só aparece na roda: Mestres, escada, dicas e filtros contam só os elementos que algum galeto tem, e passam a contar o novo sozinhos.
+- **Escuridão tem cinco galetos** (os quatro primeiros decididos pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão), Alvorante (Ar e Escuridão), Cabacocó (Planta e Escuridão, no lugar de Planta e Terra) e o Corvéu, só de Escuridão. Os golpes dela estão na lista do fim.
+- **Gelo tem um galeto**, o Cisnevão, que é o inicial dele e entrou na noite de 27/12 com dois golpes de Gelo provisórios. O Corvéu entrou junto, como inicial de Escuridão. Escada, dicas, filtros e balaio já contam o Gelo.
 
 **Por que esta combinação.** Para cada um dos seis ganhar uma vantagem e uma desvantagem, o que o Gelo vence tem de vencer a Escuridão. Com o Fogo derretendo o Gelo, sobram 10 combinações. Medida: o mesmo galeto veste um elemento de cada vez e enfrenta o elenco de hoje (nível 50, 1 contra 1).
 
@@ -160,6 +160,8 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #027 Alvorante | Alvorada e Eclipse | Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se revezam, uma por rodada. |
 | #028 Esporacus | Quebra-Correntes | Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo. |
 | #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
+| #030 Cisnevão | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #031 Corvéu | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -247,12 +249,14 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #021 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
 | #022 Sirenocó | Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte. |
 | #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
-| #024 Wukocó | à espera da ficha do dono ([FICHA_WUKOCO.md](FICHA_WUKOCO.md)) |
+| #024 Wukocó | à espera da ficha do dono |
 | #025 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
 | #026 Karakanto | Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes. |
 | #027 Alvorante | Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico). |
 | #028 Esporacus | Só revida de verdade: depois de apanhar, usa o golpe mais forte. |
 | #029 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
+| #030 Cisnevão | à espera da ficha do dono |
+| #031 Corvéu | à espera da ficha do dono |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -384,7 +388,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
-**Gelo (27/12): falta quem o carregue.** Nenhum galeto de hoje combina: pede espécie nova. Ao chegar o primeiro, completar os presentes do balaio (`balaio.json`; sem eles, um galeto só de Gelo não deixa nada), a meta da Cartela (`MetaDaCartela`) e a mania dele. **Também a decidir:** se Gelo e Escuridão ganham clima, santuário e Mestre.
+**Cisnevão (#030) e Corvéu (#031), à espera do dono.** Os dois são jogáveis com um conjunto provisório: atributos, peso, onde vivem, em que trabalham e golpes por nível. Os cinco golpes próprios (Voo Glacial, Aurora de Diamante, Presságio, Voo Noturno e Revoada do Eclipse) têm o nome e o movimento das fichas aprovadas dos modelos; o número e o efeito são proposta. **Falta escolher com o dono:** a passiva, o hábito, os golpes de cada nível, a personalidade dos golpes de Gelo e a voz. A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **Também a decidir:** se Gelo e Escuridão ganham clima, santuário e Mestre.
 
 **Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
 
@@ -500,23 +504,26 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (8)
+### Escuridão · ataques (10)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Bote no Breu | 30 | 70 físico | +50% de dano em quem está com um estado negativo. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
+| Voo Noturno | 40 | 80 físico | Age primeiro. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
+| Revoada do Eclipse | 80 | 130 físico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
 | Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
 | Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | +50% de dano no Eclipse. |
 
-### Escuridão · suportes (2)
+### Escuridão · suportes (3)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
+| Presságio | 30 | O próximo golpe no adversário causa +50% de dano. |
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 
@@ -583,6 +590,13 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Fogo de Amparo | 50 | Recupera 25% do Vigor. O próximo golpe recebido causa 25% menos dano. |
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
 | Juramento da Fênix | 70 | Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó. |
+
+### Gelo · ataques (2)
+
+| Golpe | Fôlego | Poder | O que faz |
+|---|---|---|---|
+| Voo Glacial | 20 | 60 físico | Age primeiro. |
+| Aurora de Diamante | 80 | 130 mágico | Não pode ser esquivado. |
 
 ### Neutro · ataques (16)
 
