@@ -5603,5 +5603,15 @@
   "subtitles.galetocraft.voz.dor": "Galeto squawks",
   "subtitles.galetocraft.voz.nota": "Galeto holds a note",
   "subtitles.galetocraft.voz.queda": "Galeto goes down",
-  "tag.item.galetocraft.folhas_de_cha": "Tea Leaves and Flowers"
+  "tag.item.galetocraft.folhas_de_cha": "Tea Leaves and Flowers",
+  "entity.galetocraft.garnaparte": "Garnaparte",
+  "item.galetocraft.garnaparte_spawn_egg": "Garnaparte Spawn Egg",
+  "entity.galetocraft.karakanto": "Karakanto",
+  "item.galetocraft.karakanto_spawn_egg": "Karakanto Spawn Egg",
+  "entity.galetocraft.alvorante": "Alvorante",
+  "item.galetocraft.alvorante_spawn_egg": "Alvorante Spawn Egg",
+  "entity.galetocraft.esporacus": "Esporacus",
+  "item.galetocraft.esporacus_spawn_egg": "Esporacus Spawn Egg",
+  "entity.galetocraft.kintsugema": "Kintsugema",
+  "item.galetocraft.kintsugema_spawn_egg": "Kintsugema Spawn Egg"
 }

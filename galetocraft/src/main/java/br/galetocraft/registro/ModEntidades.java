@@ -38,7 +38,7 @@ public final class ModEntidades {
 	/** #005 Cocórion, o Espadachim dos Vendavais (no máximo 2 blocos, pedido do dono em 27/11/2026). */
 	public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.75f, 2.0f, false, 36, 0.30, 8);
 	/** #006 Cocórvolt, o Senhor da Tempestade. */
-	public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
+	public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.2f, 2.6f, false, 34, 0.30, 5);
 	/** #007 Taturico, o galo-tatu das rochas. */
 	public static final EntityType<GaloEntity> TATURICO = galo("taturico", 0.75f, 1.2f, false, 50, 0.23, 5);
 	/** #008 Axococó, o galo-axolote das águas. */
@@ -76,7 +76,19 @@ public final class ModEntidades {
 	/** #024 Wukocó, o rei da nuvem dourada (altura com a nuvem; ficha provisória). */
 	public static final EntityType<GaloEntity> WUKOCO = galo("wukoco", 1.1f, 2.97f, false, 70, 0.30, 9);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #024). */
+	// Os cinco de 27/12/2026 vêm no tamanho em que foram aprovados; o número deles no Galetário ainda pode mudar.
+	/** #025 Garnaparte, o Imperador do Poleiro (garnisé). */
+	public static final EntityType<GaloEntity> GARNAPARTE = galo("garnaparte", 0.65f, 1.2f, false, 36, 0.29, 5);
+	/** #026 Karakanto, o Titereiro de Laca. */
+	public static final EntityType<GaloEntity> KARAKANTO = galo("karakanto", 0.9f, 1.9f, false, 50, 0.25, 8);
+	/** #027 Alvorante, o Galo do Eclipse. */
+	public static final EntityType<GaloEntity> ALVORANTE = galo("alvorante", 0.95f, 2.6f, false, 44, 0.29, 8);
+	/** #028 Esporacus, o Rebelde da Rinha (imune a fogo: já fugiu do espeto). */
+	public static final EntityType<GaloEntity> ESPORACUS = galo("esporacus", 0.85f, 1.82f, true, 42, 0.29, 7);
+	/** #029 Kintsugema, o Vaso que Não se Rendeu. */
+	public static final EntityType<GaloEntity> KINTSUGEMA = galo("kintsugema", 1.0f, 1.75f, false, 48, 0.23, 5);
+
+	/** Todas as espécies, na ordem do Galetário (#001 a #029). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

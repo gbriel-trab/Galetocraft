@@ -5603,5 +5603,15 @@
   "subtitles.galetocraft.voz.dor": "Galeto reclama",
   "subtitles.galetocraft.voz.nota": "Galeto segura a nota",
   "subtitles.galetocraft.voz.queda": "Galeto cai",
-  "tag.item.galetocraft.folhas_de_cha": "Folha ou flor de chá"
+  "tag.item.galetocraft.folhas_de_cha": "Folha ou flor de chá",
+  "entity.galetocraft.garnaparte": "Garnaparte",
+  "item.galetocraft.garnaparte_spawn_egg": "Ovo Gerador de Garnaparte",
+  "entity.galetocraft.karakanto": "Karakanto",
+  "item.galetocraft.karakanto_spawn_egg": "Ovo Gerador de Karakanto",
+  "entity.galetocraft.alvorante": "Alvorante",
+  "item.galetocraft.alvorante_spawn_egg": "Ovo Gerador de Alvorante",
+  "entity.galetocraft.esporacus": "Esporacus",
+  "item.galetocraft.esporacus_spawn_egg": "Ovo Gerador de Esporacus",
+  "entity.galetocraft.kintsugema": "Kintsugema",
+  "item.galetocraft.kintsugema_spawn_egg": "Ovo Gerador de Kintsugema"
 }

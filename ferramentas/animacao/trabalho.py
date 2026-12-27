@@ -23,7 +23,8 @@ NOMES = ("obra", "lenha", "mina", "plantio", "rega", "fogo", "energia", "carga",
 # Quantos ticks dura o golpe de cada um: os leves são ligeiros, os pesados capricham. Sempre par: a metade é o golpe.
 RITMO = {"pirococo": 16, "cocorrego": 22, "esporoco": 18, "cocorak": 24, "cocorion": 16, "cocorvolt": 16, "taturico": 20, "axococo": 18,
          "vagalo": 16, "morcegalo": 16, "espinhoco": 18, "salambrasa": 18, "quartzalo": 22, "carangoco": 20, "faiscoco": 16, "libeloco": 16,
-         "castoroco": 18, "mariposoco": 18, "renacoco": 20, "frankoco": 24, "cabacoco": 24, "sirenoco": 20, "quetzalcoco": 22, "wukoco": 18}
+         "castoroco": 18, "mariposoco": 18, "renacoco": 20, "frankoco": 24, "cabacoco": 24, "sirenoco": 20, "quetzalcoco": 22, "wukoco": 18,
+         "garnaparte": 16, "karakanto": 20, "alvorante": 18, "esporacus": 18, "kintsugema": 22}
 DEVAGAR = {"bocejar": 44}                                                             # o que não é golpe leva o tempo que precisa
 SEM_PRESSA = {"plantio", "rega", "fogo", "energia", "carga", "pesca", "cuidado"}      # pedem um pouco mais de tempo que uma martelada
 

@@ -43,6 +43,11 @@ PERFIS = {
     "frankoco": dict(levanta="balanco"),                              # remendado e duro
     "cabacoco": dict(levanta="balanco"),                              # carrega uma casa nas costas
     "wukoco": dict(levanta="salto"),                                  # lutador
+    "garnaparte": dict(peso=0.3, energia=0.8, levanta="salto"),       # garnisé imperador: miúdo e cheio de si
+    "karakanto": dict(peso=0.6, energia=0.4, amp_cadeia=0.6, levanta="balanco"),    # boneco de laca: madeira, articulado
+    "alvorante": dict(peso=0.45, energia=0.6, levanta="impulso"),     # esgrimista, elegante
+    "esporacus": dict(peso=0.5, energia=0.8, fisico="esporao", levanta="salto"),    # gladiador
+    "kintsugema": dict(peso=0.75, energia=0.3, levanta="balanco"),    # vaso de porcelana: pesado e cuidadoso
 }
 
 def velocidade(id_, padrao=0.26):
