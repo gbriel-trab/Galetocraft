@@ -161,8 +161,8 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		Relogio.acelerar(palco, 2200);
 		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks; " + (CHEGADAS.size() - aindaAqui().size()) + " já foram");
-		palco.conferirIgual(3, maior, "na planície chegam três, e param aí");
-		palco.conferir(todos(Chegou::dePassagem) && todos(c -> raridade(c.galo()).equals("Comum")), "são Caipiras de passagem");
+		palco.conferirIgual(3, maiorDePassagem, "na planície passam três, e param aí");
+		palco.conferir(todos(c -> raridade(c.galo()).equals("Comum") && (c.dePassagem() || c.galo().especie().equals("garnaparte"))), "são Caipiras de passagem, e o Garnaparte, que mora ali");
 		palco.conferir(todos(c -> c.longe() >= 23.5 && c.longe() <= 49), "chegam a 24–48 blocos");
 		palco.conferir(todos(c -> !c.visto()), "chegam fora do campo de visão");
 		palco.conferir(todos(c -> !c.cantando()), "de dia, explorando, ninguém canta");
