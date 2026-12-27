@@ -411,6 +411,13 @@
 				}
 			},
 			{
+				"when": "povo_samoa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_samoa"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

@@ -302,13 +302,13 @@ def samoa(m):
     p = pano(m).pintar(creme, "linho")
     for x in range(16):
         for y in range(16):
-            a, b = x % 8, y % 8
-            if a == 0 or b == 0:
-                p.ponto("cima", x, y, cafe)
-            elif (x // 8 + y // 8) % 2 == 0 and a <= b:                            # quadro sim, quadro não: o triângulo
+            a, b, qual = x % 5, y % 5, (x // 5 + y // 5) % 2
+            if a == 0 or b == 0:                                                   # nove quadrinhos: com quatro, a linha do meio viraria uma cruz
+                p.ponto("cima", x, y, tom(cafe, 0.12))
+            elif not qual and a <= b:                                              # quadro sim, quadro não: o triângulo
                 p.ponto("cima", x, y, tom(barro, 0.06 if (a + b) % 2 else -0.06))
-            elif (x // 8 + y // 8) % 2 and (a + b) % 4 == 1:                       # e a trama da rede
-                p.ponto("cima", x, y, barro)
+            elif qual and (a + b) % 2:                                             # e a trama da rede
+                p.ponto("cima", x, y, tom(barro, 0.2))
     beira(p, cafe), franja(m, [creme, barro], 4)
 
 

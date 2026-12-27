@@ -306,10 +306,10 @@ def fiorde(l):
 
 @lugar
 def samoa(l):
-    l.terra("#ecdcae", "#f4e8c4", altura=lambda x, z: 0.1 * nuvem(x * 0.6, z * 0.6, 3, 2) - 1.4 * suave(12.5, 17, z), verde=("#8fae58", 0.34), zs=(-4, 20), xs=(-22, 22))
+    l.terra("#ecdcae", "#f4e8c4", altura=lambda x, z: 0.1 * nuvem(x * 0.6, z * 0.6, 3, 2) - 1.4 * suave(14, 19, z), verde=("#8fae58", 0.34), zs=(-4, 20), xs=(-22, 22))
     l.agua(-0.42, zs=(12, 70), funda="#1d86a8", clara="#7fdccf")
-    l.casa("samoa", "alia", 5.4, 12.5, -14, alto=8.6)
-    l.casa("samoa", "fale_redondo", -5.8, 8.6, 14, alto=4.6)
+    l.casa("samoa", "alia", 5.2, 15.5, -14, alto=9.4)
+    l.casa("samoa", "fale_redondo", -5.6, 9.6, 14, alto=4.7)
     l.serras = [(3.4, 1.6, 0.1, "#3f8a68", "#74b088", 15)]
     l.matos(34, ("#a8c062", "#6f9a4a"))
     l.matos(16, ("#94ac58", "#5c8048"), FLORZINHA, flor="#e0483a", miolo="#f6d060", larg=(0.45, 0.7))

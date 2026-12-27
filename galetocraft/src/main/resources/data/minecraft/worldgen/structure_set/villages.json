@@ -113,6 +113,14 @@
 		{
 			"structure": "galetocraft:vila_nilo",
 			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_samoa",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_samoa",
+			"weight": 8
 		}
 	]
 }

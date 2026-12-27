@@ -652,7 +652,7 @@ def patio_da_familia(c):
     varal(p, E, 14, y, 16, 5, (c.pano, outra.pano, "white"), "x"), p.por(16, y, 13, "composter[level=5]").por(17, y, 13, "barrel[facing=up]").por(17, y + 1, 13, c.flores[0])
     banco(p, 7, y, 9, "east", "jungle"), banco(p, 11, y, 9, "west", "jungle"), lampiao(p, E, 11, y, 2), lampiao(p, E, 7, y, 2), pua(p, 9, y, 6, k, 4)
     mata(p, 13)
-    p.marcar("ponto", 9, y, 2).marcar("ponto", 9, y, 9).marcar("ponto", 10, y, 14).marcar("quintal", 5, y, 14).marcar("quintal", 14, y, 14)
+    p.marcar("ponto", 9, y, 2).marcar("ponto", 9, y, 9).marcar("ponto", 11, y, 11).marcar("quintal", 5, y, 14).marcar("quintal", 14, y, 14)
     return p.fechar()
 
 
@@ -900,7 +900,7 @@ def fale_da_praia(c):
     cumeeira(p, topo, [(4, 5), (4, 6), (4, 7)])
     degraus(p, 3, 5, 1, C + 1, k), p.encher((3, C, 0), (5, C, 0), CORAL)
     cama(p, 3, y, 7, "south", c.pano), p.por(5, y, 8, "chest[facing=north]").por(6, y, 6, "crafting_table").por(2, y, 6, "barrel[facing=up]").por(2, y + 1, 6, c.flores[0]).por(4, y, 5, c.pano + "_carpet")
-    p.por(4, y + 3, 6, "lantern[hanging=true]")
+    p.encher((2, y + 3, 6), (6, y + 3, 6), POSTE + "[axis=x]").por(4, y + 2, 6, "lantern[hanging=true]")
     return p
 
 
