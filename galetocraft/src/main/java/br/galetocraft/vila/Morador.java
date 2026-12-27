@@ -72,7 +72,8 @@ class Morador extends Rotina {
 		m.nosFundos = roca;
 		if (chegou || !temPorta) {
 			m.aparecer(mundo);
-			if (m.alguemVe(mundo) && !Povo.temGente(mundo, casa.getBlockPos(), VISTA))
+			// ia surgir na frente de quem chega, ou dentro de outra pessoa: sai pela porta daqui a pouco
+			if (m.alguemVe(mundo) && !Povo.temGente(mundo, casa.getBlockPos(), VISTA) || Povo.outras(quem).anyMatch(o -> o.position().closerThan(quem.position(), 0.9)))
 				quem.discard();
 		} else
 			m.sair(mundo, p, () -> m.ficar(20));
@@ -115,10 +116,25 @@ class Morador extends Rotina {
 				: dado < 0.25f ? irSentar(mundo, PERTO, 400) : dado < 0.5f ? irProsear(mundo, o -> o.closerThan(eu, 30)) : dado < 0.7f && verUmaBanca(mundo))
 			return;
 		final Marca.Lugar ponto = escolher(pontos(praca).filter(l -> livre(mundo, l.onde())), PERTO);
-		if (ponto == null)
-			ficar(200);
-		else
+		if (ponto != null)
 			ir(ponto.onde(), () -> chegouEm(ponto, 100 + sorte.nextInt(300)));
+		else if (aparecendo() || !darPassagem(mundo))
+			ficar(aparecendo() ? 20 : 200);
+	}
+
+	/** Sem lugar vago aonde ir, quem está na soleira dá uns passos pela rua: a porta fica livre para os outros da casa. */
+	boolean darPassagem(ServerLevel mundo) {
+		final BlockPos soleira = casa.getBlockPos();
+		if (eu.blockPosition().distManhattan(soleira) > 1)
+			return false;
+		for (int degrau : new int[] { 0, -1, 1, -2 }) {
+			final Marca.Lugar l = maisVazio(mundo, Vec3.atBottomCenterOf(soleira.relative(casa.frente(), 4).above(degrau)), 0, 2.5);
+			if (l != null) {
+				ir(l.onde(), () -> chegouEm(l, 200 + sorte.nextInt(300)));
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Uma volta ou duas na roça, e para dentro: daqui a pouco ela sai outra vez, pela frente. */

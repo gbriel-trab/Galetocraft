@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * Quem mora e quem vende numa vila, em fila: cada um que entra fica com o corpo e o nome que os da frente não têm. A fila depende só da
  * vila: atrás da mesma porta está sempre a mesma pessoa.
  * <ul>
- * <li>Na vila de um povo do mundo, 7 em cada 10 são dali e 3 vieram de outro lugar.</li>
+ * <li>Na vila de um povo do mundo, 7 em cada 10 são dali e 3 vieram de outro lugar. No sítio e na vila média, quando acabam os corpos
+ * dali, vem mais gente de fora: ninguém tem o corpo de outro. Na cidade são tantos que os dali se repetem.</li>
  * <li>Nas dos seis estilos de sempre, metade é a gente de sempre e metade veio do mundo todo.</li>
  * </ul>
  * Esses números estão em vilas.json ("de_fora").
@@ -49,7 +50,7 @@ final class Vizinhos {
 	private static final Map<Vila, Vizinhos> CONTADAS = new HashMap<>();
 
 	private final long semente;
-	private final boolean deUmPovo;
+	private final boolean deUmPovo, cidade;
 	private final int fase, naPraca;
 	/** De que povo do mundo é o aprendiz daqui; null = o jogo não tem povo nenhum. */
 	private final @Nullable PovoDoMundo terra;
@@ -80,7 +81,8 @@ final class Vizinhos {
 		for (Oficio o : Oficio.DE_BANCA)
 			for (int corpo = 0; corpo < o.corpos; corpo++)
 				nomes.add(NomesDeGente.semTratamento(nomeDeSempre(o, corpo)));
-		final boolean sitio = vila.tamanho().equals("sitio"), cidade = vila.tamanho().equals("cidade");
+		final boolean sitio = vila.tamanho().equals("sitio");
+		cidade = vila.tamanho().equals("cidade");
 		final int certas = sitio ? 2 : cidade ? Oficio.DE_BANCA.size() : 4;
 		naPraca = sitio ? 1 : cidade ? 6 : 4; // fora do sítio, a última é quem fotografa
 		for (int i = 0; i < Oficio.DE_BANCA.size(); i++) {
@@ -181,7 +183,7 @@ final class Vizinhos {
 		final int daVez = (int) Math.floorMod(semente + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) DE_SEMPRE.size());
 		final boolean fotografa = naPraca > 1 && fila == naPraca - 1 - DA_PRACA; // criança não cuida do estúdio
 		Carta c = escolher(fora ? deFora : dali, dali == DE_SEMPRE && !fora ? daVez : 0, fotografa);
-		if (!deUmPovo && (c == null || usos(c) >= TEM_DONO)) { // antes de alguém ter o corpo de outro, vem mais gente do outro lado
+		if (!(deUmPovo && cidade) && (c == null || usos(c) >= TEM_DONO)) { // antes de alguém ter o corpo de outro, vem mais gente do outro lado
 			final Carta outra = escolher(fora ? dali : deFora, fora ? daVez : 0, fotografa);
 			if (c == null || outra != null && usos(outra) < usos(c))
 				c = outra;

@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -615,6 +616,20 @@ public final class VilaCena implements CenaNoJogo {
 			final List<String> nela = palco.noServidor(p -> AcessoVilas.em((ServerLevel) p.level(), roca));
 			palco.conferir(nela.size() == 1, l.tamanho + ": na roça de uma casa só cabe uma pessoa de cada vez (" + nela + " em " + roca.toShortString() + ")");
 		}
+		soleira(palco, l);
+	}
+
+	/** Quem não tem aonde ir não fica na soleira, trancando a porta para os outros da casa. */
+	private static void soleira(Palco palco, Lugar l) {
+		final BlockPos porta = palco.noServidor(p -> AcessoVilas.naSoleira((ServerLevel) p.level()));
+		if (porta == null) {
+			palco.conferir(false, l.tamanho + ": alguém que mora aqui está na rua, para a prova da soleira");
+			return;
+		}
+		final Supplier<List<String>> nela = () -> palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream()
+				.filter(q -> q.position().closerThan(Vec3.atBottomCenterOf(porta), 0.9)).map(q -> q.getName().getString()).toList());
+		palco.esperarAte(200, () -> nela.get().isEmpty());
+		palco.conferirIgual(List.of(), nela.get(), l.tamanho + ": sem lugar aonde ir, a pessoa sai da soleira (" + porta.toShortString() + ")");
 	}
 
 	/** O largo está vivo: de qualquer beira dele se vê gente, e os galetos da terra andam por ali. Devolve quantas conversas há na rua. */
@@ -858,7 +873,7 @@ public final class VilaCena implements CenaNoJogo {
 
 	/** Do começo da tarde à manhã seguinte: as bancas fecham na hora, todos entram em casa, as janelas acendem e apagam. */
 	private static void umDia(Palco palco, Lugar l) {
-		palco.comando("time set 10800");
+		palco.comando("time set 34800"); // o segundo dia: na primeira noite a lua é cheia, e a vila fica acordada até tarde
 		naPraca(palco, l);
 		palco.comando("gamerule advance_time true");
 		Relogio.acelerar(palco, 1700); // 12500
@@ -907,10 +922,22 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(RinhaNoPalco.lancar(palco, alvo), "vila: a Rinha abre no largo");
 		final Vec3 meio = Vec3.atBottomCenterOf(l.praca);
 		final Map<String, String> noMeio = new TreeMap<>(); // quem, e o que fazia quando entrou na roda
+		final Set<String> saindo = new HashSet<>();
 		final int[] tick = {0};
-		Relogio.acelerar(palco, 700, s -> { // quem estava no meio tem dez segundos para sair; depois disso ninguém corta caminho pela luta
-			if (++tick[0] > 200)
-				AcessoVilas.acordados(s.overworld()).stream().filter(e -> e.position().closerThan(meio, 7.5)).forEach(e -> noMeio.putIfAbsent(e.getName().getString(), tick[0] + " " + AcessoVilas.faz(e) + " em " + e.blockPosition().toShortString()));
+		// quem estava no meio tem dez segundos para sair, e quem já está saindo, mais cinco; depois disso ninguém corta caminho pela luta
+		Relogio.acelerar(palco, 700, s -> {
+			tick[0]++;
+			for (PovoEntity e : AcessoVilas.acordados(s.overworld())) {
+				final String nome = e.getName().getString();
+				if (!e.position().closerThan(meio, 8))
+					saindo.remove(nome);
+				else if (e.position().closerThan(meio, 7.5)) {
+					if (tick[0] <= 200)
+						saindo.add(nome);
+					else if (tick[0] > 300 || !saindo.contains(nome))
+						noMeio.putIfAbsent(nome, tick[0] + " " + AcessoVilas.faz(e) + " em " + e.blockPosition().toShortString());
+				}
+			}
 		});
 		final List<String> perto = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR)
 				.map(e -> String.format(Locale.ROOT, "%.1f %s", e.position().distanceTo(meio), AcessoVilas.faz(e))).toList());

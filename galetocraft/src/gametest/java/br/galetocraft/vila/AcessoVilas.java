@@ -329,6 +329,19 @@ public final class AcessoVilas {
 		return null;
 	}
 
+	/** Põe alguém na soleira da própria casa, sem lugar vago aonde ir. Devolve a soleira, ou null se não há ninguém de casa na rua. */
+	public static @Nullable BlockPos naSoleira(ServerLevel mundo) {
+		for (LugarMemoria c : Povo.casas(mundo).filter(c -> c.getBlockState().getBlock() instanceof CapachoBlock).toList())
+			for (int vaga = 0; vaga < c.gente(); vaga++)
+				if (c.pessoa(vaga) != null && c.pessoa(vaga).rotina instanceof Morador m && m.getClass() == Morador.class && !m.voltando() && !m.nosFundos) {
+					m.soltar();
+					m.eu.snapTo(Vec3.atBottomCenterOf(c.getBlockPos()));
+					if (m.darPassagem(mundo))
+						return c.getBlockPos();
+				}
+		return null;
+	}
+
 	/** Quem está neste lugar, ou a caminho dele. */
 	public static List<String> em(ServerLevel mundo, BlockPos onde) {
 		return Povo.acordados(mundo).stream().filter(p -> p.rotina != null && onde.equals(p.rotina.lugar())).map(p -> p.getName().getString()).toList();
