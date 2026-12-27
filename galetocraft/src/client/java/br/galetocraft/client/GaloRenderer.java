@@ -9,6 +9,7 @@ import br.galetocraft.client.corrida.Sombra;
 import br.galetocraft.client.tela.MostraOMundo;
 import br.galetocraft.client.trabalho.CargaNaCabeca;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -82,6 +83,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
 	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
+	/** A luz própria de quem cruza o céu numa cena, de 0 a 15. */
+	private static final int LUZ_NO_CEU = 14;
 	private static final int AZUL = 0xA6C8FF;
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
@@ -245,6 +248,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
 		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
 		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
+		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
+			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
 		estado.addGeckolibData(PRESO, preso);
 		if (preso != null) {

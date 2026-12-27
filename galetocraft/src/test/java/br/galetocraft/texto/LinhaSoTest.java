@@ -263,6 +263,29 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** A história: cada verso numa linha da folha, a legenda e o convite na mesma linha, o título na faixa (TelaFolha), e os balões de quem conta. */
+	@Test
+	void aHistoriaCabeNaFolha() {
+		final int folha = 234;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> l.textos().get("galetocraft." + k);
+			cabe(longos, l, t.apply("historia.titulo"), folha - 2 * 22);
+			for (String f : br.galetocraft.mestre.Historia.FOLHAS) {
+				final boolean fim = br.galetocraft.mestre.Historia.FIM.equals(f);
+				for (int i = 1; i <= (fim ? 8 : 4); i++)
+					cabe(longos, l, t.apply("historia." + f + "." + i), folha);
+				cabe(longos, l, t.apply("historia." + f + ".arte") + "   " + t.apply(fim ? "historia.toque.continua" : "historia.toque.fecha"), (int) (folha / 0.75));
+			}
+			for (int i = 1; i <= 3; i++)
+				if (linhas(t.apply("cadeira.fala.conta." + i), 160) > 3)
+					longos.add(l + ": o convite " + i);
+			if (linhas(t.apply("noite.historia"), 160) > 3)
+				longos.add(l + ": o Mestre Terreiro chama");
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** A corrida da porteira: os avisos de quem monta a pista e de quem corre, em cima da barra, e o que vai no quadro dela (TelaPista). */
 	@Test
 	void aCorridaCabeNoQuadro() {

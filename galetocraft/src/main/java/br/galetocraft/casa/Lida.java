@@ -120,6 +120,8 @@ public final class Lida implements Folia {
 		Vec3 antes = Vec3.ZERO;
 		/** Há quantos ticks trabalha sem descansar, e há quantos não acha o que levar. */
 		int suor, aToa;
+		/** Em quantas olhadas seguidas havia um bloco em cima dele. */
+		int aperto;
 		/** A última carga que foi buscar. Ela está na cabeça dele enquanto não for guardada. */
 		@Nullable Viagem carga;
 		/** O que leva do lugar em que trabalha para outro. */
@@ -279,6 +281,8 @@ public final class Lida implements Folia {
 			if (o.afazer == null) // não se chega lá: daqui a pouco há outra coisa a fazer
 				return;
 		}
+		if (agora % 10 == 0)
+			desapertar(mundo, o, agora);
 		if (!o.chegou) {
 			andar(mundo, o, agora);
 			return;
@@ -296,6 +300,17 @@ public final class Lida implements Folia {
 			o.afazer.largar(o);
 			o.afazer = null;
 		}
+	}
+
+	/** Puseram um bloco onde ele estava (uma porta que fecha e abre não conta): sai de cima dele e procura outro lugar para fazer o mesmo. */
+	private void desapertar(ServerLevel mundo, Obreiro o, long agora) {
+		o.aperto = PoleiroVida.apertado(mundo, o.corpo) ? o.aperto + 1 : 0;
+		final Vec3 fora = o.aperto < 2 ? null : PoleiroVida.aoLado(mundo, o.corpo);
+		if (fora == null)
+			return;
+		o.aperto = 0;
+		PoleiroVida.comPenas(mundo, o.corpo, fora);
+		ir(mundo, o, o.afazer.exato(), o.afazer.perto(), agora);
 	}
 
 	/** O que ele faz agora (null = nada: volta a passear). */
@@ -412,7 +427,7 @@ public final class Lida implements Folia {
 		return corre ? o.corpo.modPara(CORRENDO) : o.corpo.modPasseio() * (falta(o) > 5 ? 1.35 : 1);
 	}
 
-	private static void andar(ServerLevel mundo, Obreiro o, long agora) {
+	private void andar(ServerLevel mundo, Obreiro o, long agora) {
 		final GaloEntity c = o.corpo;
 		final double falta = falta(o), sobe = Math.abs(o.lugar.y - c.getY());
 		final long t = agora - o.desde;
@@ -422,8 +437,13 @@ public final class Lida implements Folia {
 		if (falta < 0.3 && sobe < 1 || t > o.prazo) {
 			c.getNavigation().stop();
 			c.correr(false);
-			if (falta >= 0.6 || sobe >= 1) // cerca, muro, porta fechada: não achou caminho
+			if (falta >= 0.6 || sobe >= 1) { // cerca, muro, porta fechada: não achou caminho
+				if (PoleiroVida.chao(mundo, o.lugar, c.getBbWidth(), c.getBbHeight()) == null) { // e puseram um bloco lá enquanto ele vinha
+					ir(mundo, o, o.afazer.exato(), o.afazer.perto(), agora);
+					return;
+				}
 				PoleiroVida.comPenas(mundo, c, o.lugar);
+			}
 			o.chegou = true;
 			o.desde = agora;
 		} else if (!c.getNavigation().isDone())

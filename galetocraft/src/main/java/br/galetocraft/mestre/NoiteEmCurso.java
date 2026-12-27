@@ -62,6 +62,8 @@ final class NoiteEmCurso {
 		FESTA,
 		/** Os três vencidos trazem um presente cada, e o jogador fica com um ({@link Presentes}). */
 		PRESENTES,
+		/** Na primeira vez, o fim da história que cada Mestre contou um pedaço ({@link Historia}), e a resposta do céu. */
+		HISTORIA,
 		ADEUS
 	}
 
@@ -77,6 +79,8 @@ final class NoiteEmCurso {
 	 * outro (o botão segurado repete a cada 4 ticks e não pode levar um presente sem querer).
 	 */
 	private static final int ESPERA_A_ESCOLHA = 1800, REPETE_O_AVISO = 200, OUTRO_CLIQUE = 8;
+	/** Até quando esperam a pessoa ouvir o fim da história. */
+	private static final int ESPERA_QUEM_OUVE = 2400;
 	/** Vermelho da crista, dourado do bico, verde e creme. */
 	private static final int[] CORES = { 0xE0402A, 0xFFC23D, 0x3FA34A, 0xFFF0D8 };
 
@@ -107,6 +111,8 @@ final class NoiteEmCurso {
 	private List<Presentes.Presente> presentes = List.of();
 	private Presentes.@Nullable Presente olhado;
 	private int ultimoClique;
+	/** Ela ouviu a história até o fim: o céu está respondendo. */
+	private @Nullable Resposta resposta;
 
 	NoiteEmCurso(ServerPlayer jogador, NoiteLugar lugar) {
 		this.dono = jogador.getUUID();
@@ -174,6 +180,7 @@ final class NoiteEmCurso {
 			case VOLTA -> voltar();
 			case FESTA -> festejar();
 			case PRESENTES -> presentear();
+			case HISTORIA -> contar();
 			case ADEUS -> partir();
 		};
 	}
@@ -545,7 +552,7 @@ final class NoiteEmCurso {
 	private boolean presentear() {
 		if (presenteado) {
 			if (t >= FALA)
-				ir(Fase.ADEUS);
+				ir(Historia.falta(jogador, Historia.FIM) ? Fase.HISTORIA : Fase.ADEUS);
 			return true;
 		}
 		if (t == 1) {
@@ -609,6 +616,41 @@ final class NoiteEmCurso {
 		som(SoundEvents.PLAYER_LEVELUP, jogador.position(), 0.5f, 1.4f);
 		darPresente(p);
 		t = 0;
+	}
+
+	// ---------------------------------------------------------------- o fim da história
+
+	/** O Mestre Terreiro chama, a folha do fim se abre e, quando ela se fecha, o céu responde. Quem não para a ouvir a ouve na próxima Noite. */
+	private boolean contar() {
+		if (resposta != null) {
+			if (!resposta.tick()) {
+				resposta = null;
+				ir(Fase.ADEUS);
+			}
+			return true;
+		}
+		if (t == 1)
+			falar(mestres.get(TERREIRO), FALA, "noite.historia");
+		if (t == FALA)
+			Historia.mandar(jogador, Historia.FIM);
+		if (t % 10 == 0)
+			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
+		if (t >= ESPERA_QUEM_OUVE)
+			ir(Fase.ADEUS);
+		return true;
+	}
+
+	/** Os sete estão contando o fim da história agora? */
+	boolean contando() {
+		return fase == Fase.HISTORIA && resposta == null;
+	}
+
+	void ouviu() {
+		resposta = new Resposta(jogador, lugar, mestres);
+	}
+
+	@Nullable Resposta testeResposta() {
+		return resposta;
 	}
 
 	void testeVencerAsTres() {
@@ -687,6 +729,8 @@ final class NoiteEmCurso {
 					jogador.displayClientMessage(Textos.t("noite.presente.foi", p.nome().copy().withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD), false);
 			}
 		}
+		if (resposta != null)
+			resposta.largar();
 		for (MestreEntity m : mestres)
 			if (!m.isRemoved()) {
 				mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.02);

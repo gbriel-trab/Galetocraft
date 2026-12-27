@@ -4,7 +4,7 @@ import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 
-/** As frases curtas do Mestre na cadeira, com o tanto de cada uma ({@code cadeira.fala.<nome>.<n>}). */
+/** As frases curtas do Mestre, quase todas na cadeira, com o tanto de cada uma ({@code cadeira.fala.<nome>.<n>}). */
 enum Prosa {
 	CHEGOU(3),
 	/** Conversando com o ar... */
@@ -12,7 +12,9 @@ enum Prosa {
 	/** ...ou com o Mestre da cadeira do lado. */
 	RESPOSTA(4), PERDEU(3), GANHOU(3), ADEUS(3),
 	/** Os sete se juntaram aqui perto. */
-	RODA(2);
+	RODA(2),
+	/** Vai contar a folha dele da história ({@link Historia}). */
+	CONTA(3);
 
 	final int quantas;
 

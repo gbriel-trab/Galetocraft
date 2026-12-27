@@ -190,6 +190,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, EscadaBlock.ESCADA, EspantalhoBlock.ESPANTALHO, CopaBlock.COPA, TacaBlock.TACA);
 		br.galetocraft.client.mestre.NoiteNoTerreiro.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNoite::mostrar);
+		br.galetocraft.client.tela.TelaFolha.registrar();
 		br.galetocraft.client.evento.TrioNaTela.registrar();
 		br.galetocraft.client.tela.TelaBalanca.registrar();
 		BlockRenderLayerMap.putBlock(br.galetocraft.balanca.BalancaBlock.BALANCA, ChunkSectionLayer.CUTOUT);

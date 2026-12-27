@@ -803,11 +803,30 @@ public final class PoleiroVida {
 		final Vec3 d = c.position().subtract(centro());
 		// quem volta de um posto longe vem andando: a base alcança mais que o passeio
 		final double ate = Math.max(PoleiroRegras.N.raio(), casa.alcance());
-		if (!c.isInWater() && !c.isInLava() && Math.abs(d.y) < 5 && d.horizontalDistance() < ate + 5 && !c.isInWall() && !presoNumBuraco(c, d.y))
+		final boolean apertado = apertado(mundo, c);
+		if (!c.isInWater() && !c.isInLava() && Math.abs(d.y) < 5 && d.horizontalDistance() < ate + 5 && !apertado && !presoNumBuraco(c, d.y))
 			return;
-		final Vec3 onde = lugarNoChao(mundo, centro(), 1.2 + c.getBbWidth() / 2, 6, c.getBbWidth(), c.getBbHeight(), mundo.getRandom().nextInt(360), m);
+		final Vec3 lado = apertado ? aoLado(mundo, c) : null;
+		final Vec3 onde = lado != null ? lado : lugarNoChao(mundo, centro(), 1.2 + c.getBbWidth() / 2, 6, c.getBbWidth(), c.getBbHeight(), mundo.getRandom().nextInt(360), m);
 		if (onde != null)
 			comPenas(mundo, c, onde);
+	}
+
+	/** Puseram um bloco onde ele está? */
+	static boolean apertado(ServerLevel mundo, GaloEntity c) {
+		return !mundo.noBlockCollision(c, c.getBoundingBox().deflate(0.1));
+	}
+
+	/** O chão mais perto daqui em que o corpo dele cabe inteiro (null = não há a três blocos). */
+	static @Nullable Vec3 aoLado(ServerLevel mundo, GaloEntity c) {
+		for (double r = 0.3; r < 3.2; r += 0.35)
+			for (int i = 0; i < 12; i++) {
+				final double g = Math.toRadians(30 * i);
+				final Vec3 p = chao(mundo, c.position().add(Math.cos(g) * r, 0, Math.sin(g) * r), c.getBbWidth(), c.getBbHeight());
+				if (p != null)
+					return p;
+			}
+		return null;
 	}
 
 	/** Está mais fundo que o poleiro e não acha por onde subir? */

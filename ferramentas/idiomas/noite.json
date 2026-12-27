@@ -35,6 +35,7 @@
   "noite.venceu": ["Três Mestres numa noite só! De pé, minha gente, para %s!", "Three Masters in a single night! On your feet, everyone, for %s!"],
   "noite.cordel": ["Uma noite dessas não se esquece: já virou cordel, com o seu nome.", "No one forgets a night like this: it's already a cordel, with your name on it."],
   "noite.presentes": ["E tem presente! Cada um que você venceu trouxe o seu. Escolha um só.", "And there are gifts! Everyone you beat brought one. Pick just one."],
+  "noite.historia": ["Falta o fim daquela história. Chega mais perto do fogo.", "That story still needs its ending. Come closer to the fire."],
   "noite.presente.clique": ["Clique em um dos três para ver o presente. Outro clique, e ele é seu.", "Click one of the three to see the gift. Click again and it's yours."],
   "noite.presente.mostra": ["%1$s! %2$s Quer este? Clique de novo.", "%1$s! %2$s Want this one? Click again."],
   "noite.presente.olhando": ["%s. Clique de novo para levar.", "%s. Click again to take it."],

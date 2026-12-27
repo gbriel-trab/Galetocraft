@@ -2,8 +2,10 @@ package br.galetocraft.captura;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
@@ -70,8 +72,8 @@ public final class NomeDeGuerra {
 		}
 	}
 
-	/** O que o jogador respondeu. */
-	public enum Escolha { ACEITAR, ESCREVER, RECUSAR }
+	/** O que o jogador respondeu. {@code ADIAR}: fechou a tábua sem responder, e o nome volta depois. */
+	public enum Escolha { ACEITAR, ESCREVER, RECUSAR, ADIAR }
 
 	/** Cliente → servidor: a resposta (o texto só conta em {@link Escolha#ESCREVER}). */
 	public record Resposta(UUID galeto, int escolha, String texto) implements CustomPacketPayload {
@@ -92,6 +94,8 @@ public final class NomeDeGuerra {
 
 	/** Jogador → em que tick do servidor a oferta dele vai para a tela. */
 	private static final Map<UUID, Integer> AGENDA = new HashMap<>();
+	/** Quem já recebeu a oferta e ainda não mexeu nela. */
+	private static final Set<UUID> NA_TELA = new HashSet<>();
 
 	private NomeDeGuerra() {}
 
@@ -101,14 +105,25 @@ public final class NomeDeGuerra {
 		ServerPlayNetworking.registerGlobalReceiver(Resposta.TIPO, (p, ctx) -> responder(ctx.player(), p));
 		EventosRinha.TERMINOU.register(r -> agendar(r.jogador(), DEPOIS_DA_RINHA));
 		ServerPlayConnectionEvents.JOIN.register((h, envio, servidor) -> agendar(h.getPlayer(), DEPOIS_DE_ENTRAR));
-		ServerPlayerEvents.LEAVE.register(p -> AGENDA.remove(p.getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> {
+			AGENDA.remove(p.getUUID());
+			NA_TELA.remove(p.getUUID());
+		});
 		ServerTickEvents.END_SERVER_TICK.register(NomeDeGuerra::entregar);
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> AGENDA.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			AGENDA.clear();
+			NA_TELA.clear();
+		});
 	}
 
 	/** Os nomes que a Torcida gritou e este jogador ainda não respondeu. */
 	public static List<Oferta> ofertas(Player jogador) {
 		return jogador.getAttachedOrElse(OFERTAS, List.of());
+	}
+
+	/** A tábua do nome está para subir na tela desta pessoa, ou está nela: quem tem alguma coisa a dizer espera a vez. */
+	public static boolean decidindo(ServerPlayer jogador) {
+		return AGENDA.containsKey(jogador.getUUID()) || NA_TELA.contains(jogador.getUUID());
 	}
 
 	/**
@@ -169,8 +184,10 @@ public final class NomeDeGuerra {
 			return g != null && !g.memoria().nomeOferecido() && Facanha.de(o.facanha()) != null;
 		}).toList();
 		jogador.setAttached(OFERTAS, valem.isEmpty() ? null : valem);
-		if (!valem.isEmpty() && ServerPlayNetworking.canSend(jogador, Gritou.TIPO))
+		if (!valem.isEmpty() && ServerPlayNetworking.canSend(jogador, Gritou.TIPO)) {
+			NA_TELA.add(jogador.getUUID());
 			ServerPlayNetworking.send(jogador, new Gritou(valem.get(0).galeto(), valem.get(0).facanha(), podeEscrever(jogador)));
+		}
 	}
 
 	private static boolean podeEscrever(ServerPlayer jogador) {
@@ -179,8 +196,9 @@ public final class NomeDeGuerra {
 
 	/** A resposta do jogador. O cliente pode mentir: só vale para um nome que foi mesmo gritado, num galeto que é dele. */
 	private static void responder(ServerPlayer jogador, Resposta r) {
+		NA_TELA.remove(jogador.getUUID());
 		final Oferta oferta = ofertas(jogador).stream().filter(o -> o.galeto().equals(r.galeto())).findFirst().orElse(null);
-		if (oferta == null || r.escolha() < 0 || r.escolha() >= Escolha.values().length)
+		if (oferta == null || r.escolha() < 0 || r.escolha() >= Escolha.values().length || r.escolha() == Escolha.ADIAR.ordinal())
 			return;
 		final EquipeTreinador.Guardado g = EquipeTreinador.de(jogador).achar(oferta.galeto());
 		final Facanha facanha = Facanha.de(oferta.facanha());
@@ -198,6 +216,8 @@ public final class NomeDeGuerra {
 					batizar(jogador, g, nome);
 				}
 				case RECUSAR -> lembrar(jogador, g.id(), g.memoria().semApelido());
+				case ADIAR -> {
+				}
 			}
 		final List<Oferta> resto = ofertas(jogador).stream().filter(o -> !o.galeto().equals(oferta.galeto())).toList();
 		jogador.setAttached(OFERTAS, resto.isEmpty() ? null : resto);

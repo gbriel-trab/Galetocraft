@@ -12,6 +12,7 @@ import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaNoite;
 import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.mestre.Historia;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.NoiteLugar;
@@ -77,6 +78,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.removeAttached(NoiteDosSete.TIPO);
 			p.setAttached(Plumas.TIPO, List.copyOf(Plumas.MESTRES));
+			Historia.testePor(p, Historia.FOLHAS); // o fim dela tem a prova própria (HistoriaCena)
 			p.getInventory().clearContent();
 		});
 	}

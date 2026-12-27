@@ -34,7 +34,9 @@ public enum Papel {
 	/** Chefe com lugar no mundo: o Dono de um pedaço, a casa que anda... Quem ele é diz o que acontece ({@code chefe.ChefeNoMundo}). Não é salvo. */
 	CHEFE(true, false),
 	/** Um dos doze da revoada, que cruzam o mundo juntos: vale como um do mato, mas quem o leva é a fila ({@code evento.Revoada}). Não é salvo. */
-	VIAJANTE(true, true);
+	VIAJANTE(true, true),
+	/** Cópia que só cruza o céu numa cena, como a Lenda na Noite dos sete: tem luz própria, para se ver no escuro ({@code mestre.Resposta}). */
+	NO_CEU(false, false);
 
 	private final boolean desafiavel, capturavel;
 
@@ -60,7 +62,7 @@ public enum Papel {
 
 	/** Cópia de um galeto de alguém: nunca é salva no mundo. */
 	public boolean copia() {
-		return this == EM_CAMPO || this == PLATEIA || this == MORADOR || this == MONTARIA || this == COMPANHIA || this == CARGUEIRO;
+		return this == EM_CAMPO || this == PLATEIA || this == MORADOR || this == MONTARIA || this == COMPANHIA || this == CARGUEIRO || this == NO_CEU;
 	}
 
 	static Papel de(int i) {
