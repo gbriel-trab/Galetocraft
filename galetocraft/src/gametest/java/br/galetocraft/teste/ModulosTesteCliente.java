@@ -51,6 +51,7 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 			}
 		if (System.getenv("GALETO_DEDICADO") != null)
 			noDedicado(contexto, System.getenv("GALETO_DEDICADO"), falhas);
+		Pinceladas.contar();
 		System.out.println("[CENAS] " + (falhas.isEmpty() ? "tudo certo" : falhas.size() + " erros:\n" + String.join("\n", falhas)));
 		if (!falhas.isEmpty())
 			throw new AssertionError(String.join("\n", falhas));
