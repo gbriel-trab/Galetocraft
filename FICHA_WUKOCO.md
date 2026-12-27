@@ -17,7 +17,7 @@ Depois é só avisar: a ficha preenchida vira dado do jogo em `ferramentas/compl
 | Peso | 24 kg | |
 | Ala da Galeria | nenhuma | |
 
-Raridades: Caipira, Raçudo, Campeão, Encantado, Lenda. Elementos: Fogo, Água, Planta, Terra, Ar, Elétrico.
+Raridades: Caipira, Raçudo, Campeão, Encantado, Lenda. Elementos: Fogo, Água, Planta, Terra, Ar, Elétrico, Gelo, Escuridão.
 Alas: Alígeros, Arcanos, Colossais, Couraçados, Fitomorfos, Galiformes, Hidromorfos, Zoomorfos.
 
 ## 2. Atributos no nível 50
