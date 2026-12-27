@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,quantas=1": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca"
+    },
+    "facing=north,quantas=2": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_2"
+    },
+    "facing=north,quantas=3": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_3"
+    },
+    "facing=north,quantas=4": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_4"
+    },
+    "facing=east,quantas=1": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca",
+      "y": 90
+    },
+    "facing=east,quantas=2": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_2",
+      "y": 90
+    },
+    "facing=east,quantas=3": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_3",
+      "y": 90
+    },
+    "facing=east,quantas=4": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_4",
+      "y": 90
+    },
+    "facing=south,quantas=1": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca",
+      "y": 180
+    },
+    "facing=south,quantas=2": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_2",
+      "y": 180
+    },
+    "facing=south,quantas=3": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_3",
+      "y": 180
+    },
+    "facing=south,quantas=4": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_4",
+      "y": 180
+    },
+    "facing=west,quantas=1": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca",
+      "y": 270
+    },
+    "facing=west,quantas=2": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_2",
+      "y": 270
+    },
+    "facing=west,quantas=3": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_3",
+      "y": 270
+    },
+    "facing=west,quantas=4": {
+      "model": "galetocraft:block/enfeite_do_mapa/matriosca_4",
+      "y": 270
+    }
+  }
+}

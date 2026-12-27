@@ -21,8 +21,10 @@ import br.galetocraft.client.mapa.Rumo;
 import br.galetocraft.client.mapa.Vista;
 import br.galetocraft.client.mapa.Vista.Ponto;
 import br.galetocraft.client.mapa.Zoom;
+import br.galetocraft.client.rasgado.PapelNoMapa;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mapa.DadosMapa;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.Minecraft;
@@ -55,7 +57,7 @@ public class TelaMapa extends TelaBase {
 	/** Quantas folhas de 256 blocos cabem na tela, no máximo: mais longe que isto pesaria na memória. */
 	private static final int FOLHAS = 200;
 	/** De quão longe o mouse pega um desenho, e a mira do teclado também, em pontos: com passos deste tamanho, tudo fica a até 17 pontos dela. */
-	private static final int MOUSE = MEDALHAO / 2 + 1, MIRA = 18, PASSO = 24;
+	private static final int MOUSE = MEDALHAO / 2 + 1, MIRA = 18, PASSO = 24, PASSO_DO_PAPEL = 8;
 	/** Na primeira vez, a altura do mapa mostra uns tantos blocos: o círculo dos galetos cabe inteiro. */
 	private static final int COMECO = 290;
 
@@ -83,6 +85,9 @@ public class TelaMapa extends TelaBase {
 	/** O cartão acabou de abrir pelo teclado: ele continua nos botões do cartão. */
 	private boolean noTeclado;
 	private List<Alvo> alvos = List.of();
+	/** O mapa rasgado por cima deste, se a pessoa o pôs aqui; e se ele deve aparecer assim que o mapa abrir. */
+	private @Nullable PapelNoMapa papel;
+	private boolean porOPapel;
 	/** O cartão aberto, {x, y, w, h}: o mouse em cima dele não mexe no mapa. */
 	private int @Nullable [] cartao;
 
@@ -94,6 +99,13 @@ public class TelaMapa extends TelaBase {
 	TelaMapa(BlockPos onde) {
 		this();
 		irAte(Vec3.atBottomCenterOf(onde));
+	}
+
+	/** Abre com o mapa rasgado por cima. */
+	public static TelaMapa comPapel() {
+		final TelaMapa t = new TelaMapa();
+		t.porOPapel = true;
+		return t;
 	}
 
 	// ------------------------------------------------------------------ onde fica cada coisa
@@ -144,6 +156,22 @@ public class TelaMapa extends TelaBase {
 			zoom = zoom.passo(1);
 		if (!solto)
 			centrar();
+		if (porOPapel)
+			papel = PapelNoMapa.de(minecraft.player, meioX, meioZ);
+		porOPapel = false;
+	}
+
+	/** O botão do mapa rasgado: sem os quatro pedaços, abre a mesa; com eles, põe o papel aqui em cima ou o guarda. */
+	private void mapaRasgado() {
+		if (!Rasgado.mesa(minecraft.player).fechada())
+			minecraft.setScreen(new TelaMesa(-1));
+		else if (papel != null)
+			papel = null;
+		else {
+			papel = PapelNoMapa.de(minecraft.player, meioX, meioZ);
+			if (papel != null && papel.encaixou())
+				irAte(Vec3.atBottomCenterOf(Rasgado.xis(minecraft.player)));
+		}
 	}
 
 	private void centrar() {
@@ -192,7 +220,11 @@ public class TelaMapa extends TelaBase {
 			meioZ = p.z;
 		}
 		Terreiro.tabua(g, 4, 10, width - 8, height - 14, false);
+		if (papel != null && !papel.vale())
+			papel = null;
 		papel(g, eu, parte);
+		if (papel != null)
+			dizer(g, papel.fala(mira));
 		Terreiro.faixaTitulo(g, font, cx(), 3, title.getString(), Terreiro.PANO_VERDE);
 		coluna(g, mx, my);
 		porPerto(g, eu, mx, my);
@@ -204,10 +236,10 @@ public class TelaMapa extends TelaBase {
 			botoes(escolha).stream().findFirst().ifPresent(b -> toque.escolher("cartao." + b.nome()));
 		noTeclado = false;
 		toque.contorno(g);
-		final boolean mirando = mira && escolha == null && toque.escolhida().isEmpty();
+		final boolean mirando = mira && escolha == null && toque.escolhida().isEmpty() && !comAMao();
 		if (mirando)
 			mira(g);
-		final Alvo sobre = mirando ? embaixo(cx(), cy(), MIRA) : !mira && noPapel(mx, my) && !noCartao(mx, my) && !segurando ? embaixo(mx, my, MOUSE) : null;
+		final Alvo sobre = mirando ? embaixo(cx(), cy(), MIRA) : !mira && noPapel(mx, my) && !noCartao(mx, my) && !segurando && !comAMao() ? embaixo(mx, my, MOUSE) : null;
 		if (sobre != null && !mesma(sobre))
 			desenharCartao(g, eu, escolha(sobre), sobre.onde(), mx, my, false);
 	}
@@ -221,6 +253,11 @@ public class TelaMapa extends TelaBase {
 		final float e = (X0 - cx()) * escala, c = (Y0 - cy()) * escala, d = (x1() - cx()) * escala, b = (y1() - cy()) * escala;
 		Chao.desenhar(g, new float[] { e, c, e, b, d, b, d, c }, vista, escala, Mapa.luz());
 		g.pose().popMatrix();
+		if (papel != null) {
+			noMeio(g, escala);
+			papel.desenhar(g, vista, escala);
+			g.pose().popMatrix();
+		}
 		// estão impressos no papel: o que aparece no mapa passa por cima
 		sprite(g, "rosa", X0 + 9, Y0 + 9, ROSA, ROSA);
 		regua(g);
@@ -246,6 +283,21 @@ public class TelaMapa extends TelaBase {
 		g.pose().popMatrix();
 		g.disableScissor();
 		sprite(g, "quadro", X0 - 2, Y0 - 2, x1() - X0 + 4, y1() - Y0 + 4);
+	}
+
+	/** O papel solto está por cima do mapa: é ele que o dedo leva e que o Enter larga. */
+	private boolean comAMao() {
+		return papel != null && !papel.encaixou();
+	}
+
+	/** Uma fala no alto do papel. */
+	private void dizer(GuiGraphics g, Component texto) {
+		final List<FormattedCharSequence> l = font.split(texto, x1() - X0 - 90);
+		final int w = l.stream().mapToInt(font::width).max().orElse(0) + 12, y = Y0 + 8;
+		g.fill(cx() - w / 2, y, cx() + w / 2, y + 5 + 10 * l.size(), 0xD024140A);
+		g.renderOutline(cx() - w / 2, y, w, 5 + 10 * l.size(), COR_BORDA_FRACA);
+		for (int i = 0; i < l.size(); i++)
+			g.drawString(font, l.get(i), cx() - font.width(l.get(i)) / 2, y + 3 + 10 * i, Terreiro.TEXTO, true);
 	}
 
 	/** Uma cruz vazada no meio do papel: é ali que o Enter age. */
@@ -329,6 +381,14 @@ public class TelaMapa extends TelaBase {
 			}
 			desenhoDoFiltro(g, f, x1() + 4 + COLUNA / 2, y + 10, liga);
 			y += 22;
+		}
+		if (Rasgado.rascunho(minecraft.player) != null) {
+			if (botao(g, "rasgado", y, papel != null, mx, my, this::mapaRasgado)) {
+				final List<FormattedCharSequence> l = new ArrayList<>(font.split(Textos.t("rasgado.titulo").withColor(OURO), 190));
+				l.addAll(font.split(Textos.t(!Rasgado.mesa(minecraft.player).fechada() ? "rasgado.botao.mesa" : papel != null ? "rasgado.botao.guardar" : "rasgado.botao.por").withColor(BRANCO), 190));
+				dica(g, "rasgado", l, x1(), y + 14, mx, my);
+			}
+			sprite(g, "lugar_xis", x1() + 4 + COLUNA / 2 - 7, y + 3, 15, 15);
 		}
 		y = height - X0 + 1 - 4 * 20;
 		final int meio = y;
@@ -576,6 +636,8 @@ public class TelaMapa extends TelaBase {
 		mira = false;
 		segurando = noPapel(evento.x(), evento.y()) && !noCartao(evento.x(), evento.y());
 		andou = 0;
+		if (segurando && comAMao() && papel.embaixo(vista().blocoX((evento.x() - cx()) * escala()), vista().blocoZ((evento.y() - cy()) * escala())))
+			papel.pegar();
 		return segurando;
 	}
 
@@ -584,14 +646,18 @@ public class TelaMapa extends TelaBase {
 		if (!segurando)
 			return super.mouseDragged(evento, dx, dy);
 		andou += Math.abs(dx) + Math.abs(dy);
-		if (andou > 3)
+		if (papel != null && papel.segurando())
+			papel.arrastar(dx * escala() / zoom.vezes(), dy * escala() / zoom.vezes());
+		else if (andou > 3)
 			arrastar(dx, dy);
 		return true;
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent evento) {
-		if (segurando && andou <= 3)
+		if (papel != null && papel.segurando())
+			papel.soltar(zoom.vezes(), escala());
+		else if (segurando && andou <= 3)
 			clicar(evento.x(), evento.y(), MOUSE);
 		segurando = false;
 		return super.mouseReleased(evento);
@@ -641,11 +707,18 @@ public class TelaMapa extends TelaBase {
 		if (dx != 0 || dy != 0) {
 			toque.mouse(); // as letras tiram dos botões quem passou por eles com o Tab
 			mira = true;
-			arrastar(dx * PASSO, dy * PASSO);
+			final int passo = comAMao() ? PASSO_DO_PAPEL : PASSO;
+			arrastar(dx * passo, dy * passo);
+			if (comAMao()) // com o teclado o papel fica no meio, e é o mapa que escorrega embaixo dele
+				papel.noMeio(meioX, meioZ);
 			return true;
 		}
 		if (noPapel && e.key() == GLFW.GLFW_KEY_SPACE) {
 			centrar();
+			return true;
+		}
+		if (noPapel && e.isSelection() && comAMao()) {
+			papel.soltar(zoom.vezes(), escala());
 			return true;
 		}
 		if (noPapel && e.isSelection()) {
@@ -676,6 +749,10 @@ public class TelaMapa extends TelaBase {
 
 	public List<Alvo> alvos() {
 		return alvos;
+	}
+
+	public @Nullable PapelNoMapa testePapel() {
+		return papel;
 	}
 
 	public Zoom zoom() {

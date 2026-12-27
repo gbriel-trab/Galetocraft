@@ -29,6 +29,7 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Aprendizes;
@@ -281,6 +282,8 @@ public final class Galistas {
 		final ServerPlayer p = r.jogador();
 		if (r.venceu())
 			Caderneta.marcar(p, Caderneta.Meta.GALISTA);
+		if (r.venceu())
+			Rasgado.doGalista(p, g.nome());
 		final Fala segredo = r.venceu() ? segredo(p, g.nome()) : null;
 		if (g.isRemoved()) {
 			// ele não está mais aqui (sumiu no meio da Rinha), mas o prometido é cumprido

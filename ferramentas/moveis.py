@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 import render_geo
-from gente import FACES, RECURSOS, Boneco
+from gente import FACES, RECURSOS, Boneco, rgb
 
 LADO = {"frente": "north", "tras": "south", "direita": "east", "esquerda": "west", "cima": "up", "baixo": "down"}
 # os cantos de cada face na ordem em que o jogo põe (u1, v1), (u1, v2), (u2, v2): 0 = menor, 1 = maior (x, y, z)
@@ -22,10 +22,22 @@ class Movel(Boneco):
     def __init__(self, nome, folha=128, fechado=False):
         super().__init__(nome, folha)
         self.fechado = fechado
+        self.pinturas = []
         self.osso("movel")
 
     def peca(self, origem, tam, nome=None, inflar=0.0, giro=None, pivo=None):
         return self.caixa("movel", origem, tam, nome, inflar, giro, pivo)
+
+    def pintura(self, lado, de, ate, linhas, cores):
+        """Um desenho fino colado num lado: quantos pontos tiver, ele se ajusta ao retângulo. {@code de, ate}: no espaço do bloco (0 a 16)."""
+        w, h = len(linhas[0]), len(linhas)
+        u, v = self._lugar(w, h)
+        for y, l in enumerate(linhas):
+            for x, c in enumerate(l):
+                if c in cores:
+                    self.px[u + x, v + y] = (*rgb(cores[c]), 255)
+        self.pinturas.append({"from": list(de), "to": list(ate), "faces": {lado: {"uv": [t * 16 / self.lado for t in (u, v, u + w, v + h)], "texture": "#movel"}}})
+        return self
 
     def _aceso(self, c):
         return any(self.luz[x, y][3] for f in FACES for x0, y0, w, h in [c.face(f)] for x in range(x0, x0 + w) for y in range(y0, y0 + h))
@@ -60,6 +72,7 @@ class Movel(Boneco):
             if self._aceso(c):
                 e.update(light_emission=13, shade=False)
             elementos.append(e)
+        elementos += self.pinturas
         return {"parent": "minecraft:block/block", "ambientocclusion": False, "gui_light": "front", "display": {
             "gui": {"rotation": [22, 208, 0], "translation": [0, -2.6, 0], "scale": [0.5, 0.5, 0.5]}, "ground": {"translation": [0, 2, 0], "scale": [0.3, 0.3, 0.3]},
             "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [0.36, 0.36, 0.36]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 1, 0], "scale": [0.36, 0.36, 0.36]}},

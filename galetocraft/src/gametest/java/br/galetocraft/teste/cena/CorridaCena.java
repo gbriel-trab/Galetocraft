@@ -51,7 +51,7 @@ import org.lwjgl.glfw.GLFW;
  * A corrida da porteira, no jogo de verdade: montar a pista à mão, correr com as teclas, a sombra do lado, a chegada, a sombra de outra
  * pessoa, as voltas que param no meio, quem pode correr, o chão torto e a pista de outra pessoa.
  * GALETO_CORRIDA=monta,corre,outra,vizinho,para,quem,torta,grandes roda só algumas partes; com GALETO_MUNDO=normal, corre no terreno de verdade
- * (GALETO_BIOMAS=plains,savanna).
+ * (GALETO_BIOMAS=plains, que é o padrão; na savana deste mundo o terreno não deixa a volta fechar).
  */
 public final class CorridaCena implements CenaNoJogo, Reabre {
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_CORRIDA", "").split(","));
@@ -66,7 +66,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		palco.comando("gamerule minecraft:advance_time false");
 		palco.limpar();
 		if (palco.noServidor(p -> p.level().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size() > 1)) {
-			for (String b : System.getenv().getOrDefault("GALETO_BIOMAS", "plains,savanna").split(","))
+			for (String b : System.getenv().getOrDefault("GALETO_BIOMAS", "plains").split(","))
 				noMundo(b);
 		} else {
 			VilaCena.desenharLonge(palco, 7);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "galetocraft:block/enfeite_do_mapa/marionete"
+    },
+    "facing=east": {
+      "model": "galetocraft:block/enfeite_do_mapa/marionete",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "galetocraft:block/enfeite_do_mapa/marionete",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "galetocraft:block/enfeite_do_mapa/marionete",
+      "y": 270
+    }
+  }
+}

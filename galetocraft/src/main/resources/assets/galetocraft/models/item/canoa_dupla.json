@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite_do_mapa/canoa_dupla",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -0.8,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

@@ -22,6 +22,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -345,6 +346,8 @@ public final class Comercio {
 		p.getInventory().add(pilha);
 		caderno(p).loja(v.loja).levou(id);
 		negocio(p, v, new Momento(vaga.troca() ? Fato.TROCOU : Fato.COMPROU, id, -preco));
+		if (vaga.troca())
+			Rasgado.daMala(p);
 	}
 
 	private static void vender(ServerPlayer p, Visita v, String id) {
