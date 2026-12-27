@@ -120,9 +120,13 @@ public final class PassivasCena implements CenaNoJogo {
 	private static void renasce(Palco palco) {
 		if (!lutar(palco, false, "cocorak:30", FISICO, FISICO, "pirococo:30"))
 			return;
-		palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
-		palco.esperar(4);
-		final List<Visto> v = rodada(palco, "renasce", FOTOS);
+		List<Visto> ate0 = List.of();
+		for (int i = 0; i < 6 && ate0.stream().noneMatch(x -> x.meu() == 0); i++) { // ele pode se esquivar
+			palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
+			palco.esperar(4);
+			ate0 = rodada(palco, "renasce", FOTOS);
+		}
+		final List<Visto> v = ate0;
 		final Visto caiu = v.stream().filter(x -> x.meu() == 0).findFirst().orElse(null), voltou = caiu == null ? null : v.stream().filter(x -> x.tique() > caiu.tique() && x.meu() > 0).findFirst().orElse(null);
 		palco.conferir(caiu != null && voltou != null && voltou.tique() - caiu.tique() >= 40, "dá tempo de ver que ele caiu: a barra fica no zero por dois segundos (" + caiu + " → " + voltou + ")");
 		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(renasceu())), "a tela conta que ele renasceu");
@@ -144,9 +148,13 @@ public final class PassivasCena implements CenaNoJogo {
 	private static void renasceDeTodoJeito(Palco palco) {
 		// acelerada, com mais dois no time: ninguém pede troca
 		if (lutar(palco, true, "cocorak:30", FISICO, FISICO, "pirococo:30", "taturico:30", "axococo:30")) {
-			palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
-			palco.esperar(4);
-			final List<Visto> v = rodada(palco, "acelerada", false);
+			List<Visto> caiu = List.of();
+			for (int i = 0; i < 6 && caiu.stream().noneMatch(x -> x.meu() == 0); i++) { // ele pode se esquivar
+				palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 0, 1));
+				palco.esperar(4);
+				caiu = rodada(palco, "acelerada", false);
+			}
+			final List<Visto> v = caiu;
 			final int zero = v.stream().filter(x -> x.meu() == 0).mapToInt(Visto::tique).findFirst().orElse(-1), de = v.stream().filter(x -> x.fala().contains(renasceu())).mapToInt(Visto::tique).findFirst().orElse(-1),
 					ate = v.stream().filter(x -> de >= 0 && x.tique() > de && !x.fala().contains(renasceu())).mapToInt(Visto::tique).findFirst().orElse(9999);
 			palco.conferir(zero >= 0 && de - zero >= 20 && ate - de >= 30, "na Rinha acelerada dá tempo de ver a queda e a volta (caiu em " + zero + ", renasceu em " + de + " e a fala ficou até " + ate + ")");
@@ -212,14 +220,12 @@ public final class PassivasCena implements CenaNoJogo {
 			return visto.stream().anyMatch(v -> v.fala().contains(parte));
 		}
 
-		/** Perdeu um tanto e depois recuperou um quarto dele? */
+		/** Logo depois da fala "perdeu tantos de Vigor", a barra subiu um quarto disso? (a fala pode ser a da rodada de antes) */
 		boolean devolveuUmQuarto() {
-			for (int i = 1, quarto = 0; i < visto.size(); i++) {
-				final int mudou = visto.get(i).meu() - visto.get(i - 1).meu();
-				if (quarto > 0 && mudou == quarto)
+			for (int i = 1; i < visto.size(); i++) {
+				final String perdeu = visto.get(i - 1).fala().replaceAll("\\D", "");
+				if (!perdeu.isEmpty() && visto.get(i).meu() - visto.get(i - 1).meu() == (Integer.parseInt(perdeu) + 3) / 4)
 					return true;
-				if (mudou < 0)
-					quarto = (3 - mudou) / 4;
 			}
 			return false;
 		}
