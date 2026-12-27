@@ -204,12 +204,12 @@ def barco_de_cesto(p, cx, y, cz, virado=False):
 
 def barco_no_largo(p, e, x, y, z):
     """No largo do sítio, o barco de cesto do lado do remo e da rede, esperando a maré."""
-    barco_de_cesto(p, x - 2, y, z - 1)
-    p.por(x - 2, y + 1, z, "bamboo_slab[type=bottom]")
-    p.encher((x + 1, y, z), (x + 1, y + 1, z), "bamboo_fence").encher((x + 3, y, z), (x + 3, y + 1, z), "bamboo_fence")
-    p.encher((x + 1, y + 2, z), (x + 3, y + 2, z), "bamboo_slab[type=bottom]").por(x + 2, y + 1, z, "cobweb")
-    p.por(x + 2, y, z, "barrel[facing=up]").por(x + 3, y, z - 1, "composter[level=4]")
-    servico(p, "pesca", x + 2, y, z)
+    barco_de_cesto(p, x - 1, y, z - 1)              # um passo para lá do banco: quem senta tem onde pôr os pés
+    p.por(x - 1, y + 1, z, "bamboo_slab[type=bottom]")
+    p.encher((x + 2, y, z), (x + 2, y + 1, z), "bamboo_fence").encher((x + 4, y, z), (x + 4, y + 1, z), "bamboo_fence")
+    p.encher((x + 2, y + 2, z), (x + 4, y + 2, z), "bamboo_slab[type=bottom]").por(x + 3, y + 1, z, "cobweb")
+    p.por(x + 3, y, z, "barrel[facing=up]").por(x + 4, y, z - 1, "composter[level=4]")
+    servico(p, "pesca", x + 3, y, z)
 
 
 # ------------------------------------------------------------------ a rua, o largo, a feira e a entrada
