@@ -94,6 +94,7 @@ public final class PassivasCena implements CenaNoJogo {
 			AcessoRinha.soCom(p, meu);
 			AcessoRinha.eleUsa(p, dele);
 		});
+		palco.esperar(4); // a tela fica sabendo antes do primeiro golpe
 		return true;
 	}
 
@@ -211,6 +212,18 @@ public final class PassivasCena implements CenaNoJogo {
 			return visto.stream().anyMatch(v -> v.fala().contains(parte));
 		}
 
+		/** Perdeu um tanto e depois recuperou um quarto dele? */
+		boolean devolveuUmQuarto() {
+			for (int i = 1, quarto = 0; i < visto.size(); i++) {
+				final int mudou = visto.get(i).meu() - visto.get(i - 1).meu();
+				if (quarto > 0 && mudou == quarto)
+					return true;
+				if (mudou < 0)
+					quarto = (3 - mudou) / 4;
+			}
+			return false;
+		}
+
 		/** A barra de Vigor do jogador subiu este tanto de uma vez? */
 		boolean subiu(int pontos) {
 			return java.util.stream.IntStream.range(1, visto.size()).anyMatch(i -> visto.get(i).meu() == visto.get(i - 1).meu() + pontos);
@@ -242,11 +255,9 @@ public final class PassivasCena implements CenaNoJogo {
 					break;
 				f = new Fim(palco.noServidor(p -> AcessoRinha.lado(p, true)), palco.noServidor(p -> AcessoRinha.lado(p, false)), eu, ele, v);
 				certo |= this.certo.test(f);
-				if (v.stream().anyMatch(x -> x.fita().equals(passiva))) {
-					fita = true;
-					if (palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.fitaDaPassiva(false) != null))
-						palco.foto("fita_" + quem);
-				}
+				fita |= v.stream().anyMatch(x -> x.fita().equals(passiva));
+				if (palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.fitaDaPassiva(false) != null))
+					palco.foto("fita_" + quem);
 			}
 			palco.conferir(certo, quem + ": " + promessa + (certo ? "" : " (" + f + ")"));
 			palco.conferir(fita, quem + ": a fita \"" + passiva + "\" desce do cartão");
@@ -269,7 +280,7 @@ public final class PassivasCena implements CenaNoJogo {
 			new Prova("cocorion", "", "taturico:30", FISICO, FISICO, nada(), 25, "esquiva e volta com +50%", f -> f.disse("+50%")),
 			new Prova("cocorvolt", "", "cocorrego:30", "estalo_voltaico", PARADO, nada(), 8, "dois acertos elétricos deixam em Choque", f -> "Paralisia".equals(f.ele.estado())),
 			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a carapaça segura 25% do golpe físico", f -> f.disse("−25%")),
-			new Prova("axococo", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 50, 100, null), 4, "guarda um quarto do dano e devolve na vez dele", f -> f.euAntes.reserva() > 0 && f.subiu(f.euAntes.reserva())),
+			new Prova("axococo", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 50, 100, null), 4, "guarda um quarto do dano e devolve na vez dele", Fim::devolveuUmQuarto),
 			new Prova("vagalo", "cocorak:30", "taturico:30", FISICO, PARADO, nada(), 4, "acende mais uma luz a cada golpe, e cada uma dá +25%", f -> f.eu.luzes() >= 2 && f.disse("+25%")),
 			new Prova("morcegalo", "", "cocorion:30", FISICO, PARADO, nada(), 1, "marca a presa, que recebe +25%", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
 			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),

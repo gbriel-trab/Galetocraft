@@ -903,7 +903,8 @@ public class TelaRinha extends TelaBase {
 		final int l = adversario ? 1 : 0;
 		final long agora = System.currentTimeMillis();
 		final double fora = Math.min(1, Math.min(agora - fitaDesde[l], fitaAte[l] - agora) / (double) FITA_DESCE_MS);
-		final String txt = LivroAntigo.caber(font, "◆ " + nome, w - 24);
+		// pode passar da largura do cartão, mas não do meio da tela, onde começa a do outro
+		final String txt = LivroAntigo.caber(font, "◆ " + nome, (adversario ? x + w - width / 2 : width / 2 - x) - 22);
 		final int fw = font.width(txt) + 10, fx = adversario ? x + w - fw - 8 : x + 8;
 		g.enableScissor(fx, pe, fx + fw, pe + FITA_A);
 		flamula(g, fx, pe - FITA_A + (int) Math.round(FITA_A * fora), fw, FITA_A, 0xFF8A5A14, txt);
