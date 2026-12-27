@@ -49,6 +49,13 @@
 			["3 glowstone_dust", "2 quartz"],
 			["4 powered_rail", "2 redstone_lamp"],
 			["1 sculk_sensor", "10 powered_rail"]
+		],
+		"Escuridão": [
+			["1 ink_sac", "1 flint"],
+			["2 glow_ink_sac", "4 flint"],
+			["4 amethyst_shard", "4 glow_ink_sac"],
+			["4 obsidian", "2 crying_obsidian"],
+			["1 echo_shard", "1 sculk_catalyst"]
 		]
 	}
 }

@@ -40,6 +40,7 @@ public enum MetaDaCartela {
 	TERRA(Tipo.PROCURA, q -> true, c -> c.venceuDe(Elemento.TERRA)),
 	AR(Tipo.PROCURA, q -> true, c -> c.venceuDe(Elemento.AR)),
 	ELETRICO(Tipo.PROCURA, q -> true, c -> c.venceuDe(Elemento.ELETRICO)),
+	ESCURIDAO(Tipo.PROCURA, q -> true, c -> c.venceuDe(Elemento.ESCURIDAO)),
 
 	// ---- saem sozinhas numa vitória qualquer
 	/** Um galeto só, do começo ao fim. */
@@ -96,7 +97,7 @@ public enum MetaDaCartela {
 		}
 	}
 
-	private static final List<MetaDaCartela> ELEMENTOS = List.of(FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO);
+	private static final List<MetaDaCartela> ELEMENTOS = List.of(FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO, ESCURIDAO);
 
 	final Tipo tipo;
 	private final Predicate<Quem> cabe;

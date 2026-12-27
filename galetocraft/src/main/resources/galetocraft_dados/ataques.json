@@ -845,6 +845,18 @@
     }
    ]
   },
+  "bote_no_breu": {
+   "nome": "Bote no Breu",
+   "texto": "+50% de dano em quem está com um estado negativo.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_com_estado": true
+     },
+     "pct": 50
+    }
+   ]
+  },
   "danca_dos_vendavais": {
    "nome": "Dança dos Vendavais",
    "texto": "Os 2 próximos ataques causam +25% de dano. +25% de Agilidade por 2 rodadas.",
@@ -1406,6 +1418,18 @@
    "nome": "Lâminas de Vento",
    "texto": "50% de chance de acertar 2 vezes (a 2ª com metade do dano).",
    "chance_segundo": 0.5
+  },
+  "luz_apagada": {
+   "nome": "Luz Apagada",
+   "texto": "+50% de esquiva por 1 rodada.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "esquiva": 50,
+     "rodadas": 1
+    }
+   ]
   },
   "palma_celeste": {
    "nome": "Palma Celeste",

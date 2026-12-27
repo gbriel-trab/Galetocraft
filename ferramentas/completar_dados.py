@@ -494,6 +494,43 @@ def com_gelo_e_escuridao(elementos):
     return elementos
 
 
+# Os três de Escuridão (27/12/2026, pedido do dono): o elemento entra como o segundo de cada um.
+DE_ESCURIDAO = (9, 10, 27)
+# golpes que já eram deles e passam a ser de Escuridão, e os dois novos do Vagaló (ele tinha os níveis 33 e 44 vazios)
+GOLPES_DE_ESCURIDAO = ("rasante_ressonante", "ruido_branco", "gc027o005")
+NOVOS_DO_VAGALO = {21: ("bote_no_breu", "Bote no Breu"), 44: ("luz_apagada", "Luz Apagada")}
+# o Bote no Breu entra cedo, no nível em que ele aprendia um golpe de Ar, que passa para o 33
+NIVEIS_DO_VAGALO = {"G068": 33}
+
+
+def com_os_de_escuridao(especies, golpes, aprendizado):
+    """O elemento dos três, os golpes deles e quem os aprende. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    for e in especies:
+        if e["numero"] in DE_ESCURIDAO and "Escuridão" not in e["elementos"]:
+            e["elementos"].append("Escuridão")
+    for g in golpes + [i for l in aprendizado.values() for i in l]:
+        if g["id"] in GOLPES_DE_ESCURIDAO:
+            g["elemento"] = "Escuridão"
+
+    vagalo = aprendizado["9"]
+    for i in vagalo:
+        if i["metodo"] == "nivel" and i["id"] in NIVEIS_DO_VAGALO:
+            i["nivel"] = NIVEIS_DO_VAGALO[i["id"]]
+    for nivel, (gid, nome) in NOVOS_DO_VAGALO.items():
+        if all(i["id"] != gid for i in vagalo):
+            vagalo.append({"id": gid, "nome": nome, "elemento": "Escuridão", "categoria": "fisico", "poder": None, "energia": None,
+                           "descricao": None, "efeito": None, "estado": None, "chance_estado": None, "efeito_nucleo": {},
+                           "exclusivo": False, "metodo": "nivel", "nivel": nivel, "banco": None})
+    vagalo.sort(key=lambda i: i.get("nivel", 999))
+
+    # a regra de sempre: golpe que não é assinatura entra no treino de quem tem o elemento dele. O Cocórion, que já treinava os
+    # dois do Morcegalo, continua com eles: tirar apagaria o golpe de quem já aprendeu.
+    fichas = {i["id"]: i for n in DE_ESCURIDAO for i in aprendizado[str(n)] if i["elemento"] == "Escuridão" and not i["exclusivo"]}
+    for n in DE_ESCURIDAO:
+        sabe = {i["id"] for i in aprendizado[str(n)]}
+        aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
+
+
 def main():
     especies = ler("especies.json")
     lista = [e for e in especies["especies"] if e["numero"] != 24]
@@ -570,8 +607,11 @@ def main():
             lista.append(item)
         assert len(lista) == 30, numero
         aprendizado["especies"][numero] = lista
+    com_os_de_escuridao(especies["especies"], novos, aprendizado["especies"])
     aprendizado["especies"] = dict(sorted(aprendizado["especies"].items(), key=lambda e: int(e[0])))
     gravar("aprendizado.json", aprendizado)
+    gravar("golpes.json", golpes)
+    gravar("especies.json", especies)
 
     habitats = ler("habitats.json")
     habitats["especies"].update(HABITATS)

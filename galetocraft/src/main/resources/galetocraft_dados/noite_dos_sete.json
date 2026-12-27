@@ -22,7 +22,7 @@
 		"verdejar": [["castoroco", "cocorrego", "cabacoco"], ["mariposoco", "frankoco", "esporoco"]],
 		"cascalho": [["taturico", "pirococo", "cocorak"], ["quartzalo", "renacoco", "cabacoco"]],
 		"ventania": [["morcegalo", "taturico", "cocorion"], ["libeloco", "frankoco", "sirenoco"]],
-		"faisca": [["vagalo", "cocorion", "cocorvolt"], ["faiscoco", "esporoco", "frankoco"]],
+		"faisca": [["vagalo", "cocorrego", "cocorvolt"], ["faiscoco", "esporoco", "frankoco"]],
 		"terreiro": [["axococo", "cocorion", "frankoco"], ["salambrasa", "cocorak", "sirenoco"]]
 	},
 	"golpes": {

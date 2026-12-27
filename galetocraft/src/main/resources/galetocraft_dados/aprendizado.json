@@ -4049,7 +4049,7 @@
    {
     "id": "rasante_ressonante",
     "nome": "Rasante Ressonante",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "fisico",
     "poder": 60,
     "energia": 30,
@@ -4068,7 +4068,7 @@
    {
     "id": "ruido_branco",
     "nome": "Ruído Branco",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "suporte",
     "poder": null,
     "energia": 30,
@@ -6417,25 +6417,22 @@
     "balanceado": "revisao_22_12"
    },
    {
-    "id": "G068",
-    "nome": "Corrente de Evasão",
-    "elemento": "Ar",
-    "categoria": "suporte",
-    "poder": null,
+    "id": "bote_no_breu",
+    "nome": "Bote no Breu",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 70,
     "energia": 30,
-    "descricao": "+25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego.",
-    "efeito": "+25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego.",
+    "descricao": "+50% de dano em quem está com um estado negativo.",
+    "efeito": "+50% de dano em quem está com um estado negativo.",
     "estado": null,
     "chance_estado": null,
     "efeito_nucleo": {},
     "exclusivo": false,
-    "banco": {
-     "energia": 35,
-     "descricao": "Concede +8 pontos percentuais de esquiva ao usuário por suas próximas 2 ações; se esquivar efetivamente de um golpe, recupera 12 de energia após a ação ofensiva adversária, uma vez."
-    },
-    "balanceado": "revisao_22_12",
     "metodo": "nivel",
-    "nivel": 21
+    "nivel": 21,
+    "banco": null,
+    "balanceado": "revisao_22_12"
    },
    {
     "id": "G077",
@@ -6485,6 +6482,27 @@
     "balanceado": "revisao_22_12"
    },
    {
+    "id": "G068",
+    "nome": "Corrente de Evasão",
+    "elemento": "Ar",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 30,
+    "descricao": "+25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego.",
+    "efeito": "+25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "banco": {
+     "energia": 35,
+     "descricao": "Concede +8 pontos percentuais de esquiva ao usuário por suas próximas 2 ações; se esquivar efetivamente de um golpe, recupera 12 de energia após a ação ofensiva adversária, uma vez."
+    },
+    "balanceado": "revisao_22_12",
+    "metodo": "nivel",
+    "nivel": 33
+   },
+   {
     "id": "cortina_cintilante",
     "nome": "Cortina Cintilante",
     "elemento": "Elétrico",
@@ -6530,6 +6548,24 @@
      "estado": null,
      "chance_estado": null
     },
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "luz_apagada",
+    "nome": "Luz Apagada",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 80,
+    "energia": 50,
+    "descricao": "+50% de esquiva por 1 rodada.",
+    "efeito": "+50% de esquiva por 1 rodada.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "nivel",
+    "nivel": 44,
+    "banco": null,
     "balanceado": "revisao_22_12"
    },
    {
@@ -6923,6 +6959,45 @@
      "chance_estado": null
     },
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "rasante_ressonante",
+    "nome": "Rasante Ressonante",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 60,
+    "energia": 30,
+    "descricao": "O próximo ataque causa +50% de dano.",
+    "efeito": "O próximo ataque causa +50% de dano.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "mestre",
+    "banco": {
+     "descricao": "Golpe físico de Ar."
+    },
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "ruido_branco",
+    "nome": "Ruído Branco",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 30,
+    "descricao": "O próximo ataque do adversário causa 50% menos dano.",
+    "efeito": "O próximo ataque do adversário causa 50% menos dano.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "banco": {
+     "energia": 40,
+     "descricao": "Golpe suporte de Ar."
+    },
+    "balanceado": "revisao_22_12",
+    "metodo": "mestre"
    }
   ],
   "10": [
@@ -7040,7 +7115,7 @@
    {
     "id": "rasante_ressonante",
     "nome": "Rasante Ressonante",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "fisico",
     "poder": 60,
     "energia": 30,
@@ -7143,7 +7218,7 @@
    {
     "id": "ruido_branco",
     "nome": "Ruído Branco",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "suporte",
     "poder": null,
     "energia": 30,
@@ -7540,6 +7615,40 @@
      "categoria": "magico"
     },
     "metodo": "mestre",
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "bote_no_breu",
+    "nome": "Bote no Breu",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 70,
+    "energia": 30,
+    "descricao": "+50% de dano em quem está com um estado negativo.",
+    "efeito": "+50% de dano em quem está com um estado negativo.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "mestre",
+    "banco": null,
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "luz_apagada",
+    "nome": "Luz Apagada",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 80,
+    "energia": 50,
+    "descricao": "+50% de esquiva por 1 rodada.",
+    "efeito": "+50% de esquiva por 1 rodada.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "mestre",
+    "banco": null,
     "balanceado": "revisao_22_12"
    }
   ],
@@ -19036,7 +19145,7 @@
    {
     "id": "gc027o005",
     "nome": "Noite ao Meio-Dia",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "magico",
     "poder": 130,
     "energia": 80,
@@ -19340,7 +19449,7 @@
    {
     "id": "rasante_ressonante",
     "nome": "Rasante Ressonante",
-    "elemento": "Ar",
+    "elemento": "Escuridão",
     "categoria": "fisico",
     "poder": 60,
     "energia": 30,
@@ -19355,6 +19464,60 @@
      "descricao": "Golpe físico de Ar."
     },
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "bote_no_breu",
+    "nome": "Bote no Breu",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 70,
+    "energia": 30,
+    "descricao": "+50% de dano em quem está com um estado negativo.",
+    "efeito": "+50% de dano em quem está com um estado negativo.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "mestre",
+    "banco": null,
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "luz_apagada",
+    "nome": "Luz Apagada",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 80,
+    "energia": 50,
+    "descricao": "+50% de esquiva por 1 rodada.",
+    "efeito": "+50% de esquiva por 1 rodada.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "metodo": "mestre",
+    "banco": null,
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "ruido_branco",
+    "nome": "Ruído Branco",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 30,
+    "descricao": "O próximo ataque do adversário causa 50% menos dano.",
+    "efeito": "O próximo ataque do adversário causa 50% menos dano.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "exclusivo": false,
+    "banco": {
+     "energia": 40,
+     "descricao": "Golpe suporte de Ar."
+    },
+    "balanceado": "revisao_22_12",
+    "metodo": "mestre"
    }
   ],
   "28": [

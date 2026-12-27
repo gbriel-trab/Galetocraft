@@ -111,6 +111,7 @@ CONDICAO = {
     "afogado": ({"alvo_estado": "Afogamento"}, "em quem está Afogado"),
     "tonto": ({"alvo_estado": "Tontura"}, "em quem está Tonto"),
     "choque": ({"alvo_estado": "Paralisia"}, "em quem está em Choque"),
+    "com_estado": ({"alvo_com_estado": True}, "em quem está com um estado negativo"),
     "preso": ({"alvo_preso": True}, "em quem está Preso"),
     "selo": ({"alvo_marca": "Selo da Cabana"}, "em quem tem o Selo da Cabana"),
     "encarecido": ({"alvo_encarecido": True}, "se o próximo ataque do adversário estiver mais caro"),

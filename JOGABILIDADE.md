@@ -44,7 +44,7 @@ Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do do
 |---|---|---|---|---|---|---|---|---|
 | 025 | Garnaparte | Terra | Caipira | 4,0 kg | 80 / 20 / 55 / 50 / 75 / 90 | planícies (também as nevadas) | obra 2, cuidado 1 | vai no braço |
 | 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 125 / 35 / 100 / 85 / 100 / 60 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
-| 027 | Alvorante | Ar | Encantado | 9,0 kg | 115 / 115 / 70 / 75 / 85 / 90 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
+| 027 | Alvorante | Ar e Escuridão | Encantado | 9,0 kg | 115 / 115 / 70 / 75 / 85 / 90 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
 | 028 | Esporacus | Fogo e Planta | Raçudo | 6,9 kg | 110 / 30 / 65 / 55 / 80 / 90 | floresta varrida pelo vento, selva esparsa | fogo 2, lenha 2 | vai no braço |
 | 029 | Kintsugema | Terra e Água | Raçudo | 13,5 kg | 50 / 70 / 95 / 90 / 95 / 30 | cavernas verdejantes, rios | rega 2, mina 2 | vai no braço |
 
@@ -107,7 +107,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 293 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 295 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
@@ -157,7 +157,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta`; no Galetário, `client/tela/TelaCaderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta, Agora |
 | O bilhete "Agora" (o próximo passo) | `meta/Proximo` (a ordem dos passos), `client/tela/Agora` (o que ele diz e a tela que abre) | `idiomas/agora.json` | Agora |
 | Recados | `jogador/Recados` (quem avisa chama `Recados.avisar`); tela `client/tela/TelaRecados` | `idiomas/agora.json` | Agora |
-| Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
+| Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 31 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
 | A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | nível em `penas.json` | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
@@ -649,7 +649,7 @@ As fichas aprovadas estão em `estudos/ideias_dezembro/ESTUDO.md`. Vale para tod
 
 ### Os seis Donos do Pedaço
 
-Caipira também manda. Seis galetos da espécie mais comum possível, um para cada elemento, têm cada um o seu canto no mundo, o dobro ou o triplo do Vigor e uma regra própria, igual para os dois lados. O nome de cada um é o do bicho em que a espécie se inspira, numa língua do mundo.
+Caipira também manda. Seis galetos da espécie mais comum possível, um para cada um dos seis primeiros elementos, têm cada um o seu canto no mundo, de duas a cinco vezes o Vigor e uma regra própria, igual para os dois lados. O nome de cada um é o do bicho em que a espécie se inspira, numa língua do mundo.
 
 | Dono | Espécie e nível | O nome | Onde fica | A regra |
 |---|---|---|---|---|
@@ -669,7 +669,7 @@ Caipira também manda. Seis galetos da espécie mais comum possível, um para ca
 - **Uma luta de cada vez:** se alguém está lutando com ele, os outros leem com quem.
 - **O galo do telhado aponta os Donos** depois que os sete Mestres já têm pluma, a partir de um galeto de nível 40 no Bando.
 - **Onde moram:** a procura acontece uma vez em cada mundo, a mais de 300 blocos do começo e a mais de 250 um do outro, sempre num pedaço grande do bioma dele e fora das vilas. Medido em doze mundos: o mais perto fica a uns 330 blocos na metade deles, e o mais longe (o Semender) a uns 2.500.
-- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): de 49 a 66 em cada 100 com um Bando qualquer, de 87 a 99 com o elemento certo.
+- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): de 49 a 68 em cada 100 com um Bando qualquer, de 87 a 99 com o elemento certo.
 
 **Onde mora cada coisa:** números em `donos.json`; código em `chefe/Donos`, `DonosRegras` e `Clareira` (que escolhe o chão); tela em `client/tela/TelaDono`; desenhos em `ferramentas/estandartes/donos.py`; textos em `ferramentas/idiomas/donos.json`.
 

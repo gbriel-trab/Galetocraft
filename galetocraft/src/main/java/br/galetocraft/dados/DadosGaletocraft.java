@@ -89,7 +89,7 @@ public final class DadosGaletocraft {
 	}
 
 	/**
-	 * Os elementos que algum galeto tem. Um elemento que só existe na matriz (Gelo e Escuridão, até chegar o primeiro galeto)
+	 * Os elementos que algum galeto tem. Um elemento que só existe na matriz (o Gelo, até chegar o primeiro galeto)
 	 * não é ameaça para ninguém: Mestre, escada e dica de quem perdeu contam só com estes.
 	 */
 	public Set<Elemento> emJogo() {

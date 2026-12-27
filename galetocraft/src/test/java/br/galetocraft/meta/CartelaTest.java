@@ -315,7 +315,7 @@ class CartelaTest {
 		for (Desafio d : new Desafio[] { null, desafio(Desafio.Tipo.GALISTA), desafio(Desafio.Tipo.ESCADA) })
 			for (List<Guardado> time : List.of(List.of(um), List.of(um, dois)))
 				for (boolean dia : new boolean[] { true, false })
-					s.addAll(MetaDaCartela.cumpridas(new Caso(rinha(d, Fim.VITORIA, time, List.of("frankoco", "salambrasa", "libeloco", "espinhoco"), 3, Fato.values()), dia, !dia,
+					s.addAll(MetaDaCartela.cumpridas(new Caso(rinha(d, Fim.VITORIA, time, List.of("frankoco", "salambrasa", "libeloco", "espinhoco", "vagalo"), 3, Fato.values()), dia, !dia,
 							List.of(um, dois), e -> false)));
 		assertEquals(EnumSet.allOf(MetaDaCartela.class), s);
 	}

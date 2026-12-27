@@ -21,11 +21,16 @@ class EscadaDificuldadeTest {
 			assertTrue(vence[i] < vence[i - 1] + 0.05 && vence[i] > vence[i - 1] - 0.22, "do " + degraus[i - 1] + " ao " + degraus[i] + ": " + lido);
 	}
 
+	/** Diferença pequena pede muita luta: com 400 o ruído (perto de 3 pontos) já invertia a ordem. */
+	private static final int LUTAS_DO_CARREGADO = 4000;
+
 	/** Pela média, um nível 58 carregando dois novatos vencia 83 em 100 no degrau 30, e um trio de nível 20 só 26. */
 	@Test
 	void umGaletoForteNaoSobeCarregandoDoisNovatos() {
-		final double trio = SimuladorRinha.vitoriasNaEscada(30, new int[] { 20, 20, 20 }, 400), carregado = SimuladorRinha.vitoriasNaEscada(30, new int[] { 58, 1, 1 }, 400);
+		final double[] vence = java.util.stream.Stream.of(new int[] { 20, 20, 20 }, new int[] { 58, 1, 1 }).parallel()
+				.mapToDouble(time -> SimuladorRinha.vitoriasNaEscada(30, time, LUTAS_DO_CARREGADO)).toArray();
+		final double trio = vence[0], carregado = vence[1];
 		assertTrue(trio > 0.18 && trio < 0.35, "o trio parelho continua perto de 26%: " + trio);
-		assertTrue(carregado > 0.08 && carregado < trio, "o carregado fica perto de 17%, abaixo do trio parelho: " + carregado);
+		assertTrue(carregado > 0.08 && carregado < trio, "o carregado fica perto de 24%, abaixo do trio parelho: " + carregado);
 	}
 }
