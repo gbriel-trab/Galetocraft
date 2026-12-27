@@ -103,6 +103,7 @@ public final class Sessao {
 		if (corpo == null)
 			return null;
 		corpo.setNoAi(true);
+		corpo.prender(true); // quem posa não canta nem cisca por conta própria
 		corpo.setNoGravity(true);
 		corpo.setInvulnerable(true);
 		PoleiroVida.sopro(quem.level(), corpo);

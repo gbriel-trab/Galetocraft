@@ -23,8 +23,8 @@ import br.galetocraft.balanca.BalancaBlock;
 import br.galetocraft.balanca.BalancaMemoria;
 import br.galetocraft.balanca.Recordes;
 import br.galetocraft.captura.Descobertas;
-import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.casa.Moradores;
@@ -34,20 +34,22 @@ import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
-import br.galetocraft.client.tela.TelaCeleiro;
-import br.galetocraft.client.tela.TelaMesa;
-import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaAchado;
+import br.galetocraft.client.tela.TelaAlbum;
+import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaMapa;
+import br.galetocraft.client.tela.TelaMesa;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaQuadro;
+import br.galetocraft.client.tela.TelaRetratista;
 import br.galetocraft.client.tela.TelaTrio;
 import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
-import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Especie;
 import br.galetocraft.corrida.Corrida;
 import br.galetocraft.corrida.Pista;
 import br.galetocraft.corrida.Porteira;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Bilhete;
 import br.galetocraft.desafio.Copa;
 import br.galetocraft.desafio.Escada;
@@ -57,14 +59,23 @@ import br.galetocraft.estreia.Estreia;
 import br.galetocraft.evento.Canto;
 import br.galetocraft.evento.CantoRegras;
 import br.galetocraft.evento.Trio;
+import br.galetocraft.foto.AcessoAlbum;
+import br.galetocraft.foto.Album;
+import br.galetocraft.foto.Cena;
+import br.galetocraft.foto.Estudio;
+import br.galetocraft.foto.Foto;
+import br.galetocraft.foto.MaquinaBlock;
+import br.galetocraft.foto.PanoBlock;
+import br.galetocraft.foto.PanoMemoria;
+import br.galetocraft.foto.Pose;
 import br.galetocraft.galista.Aparencia;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.jogador.Recados;
+import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
-import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.Redutos;
 import br.galetocraft.lacos.Troca;
 import br.galetocraft.mapa.Notas;
@@ -78,6 +89,7 @@ import br.galetocraft.rasgado.AcessoRasgado;
 import br.galetocraft.rasgado.Mesa;
 import br.galetocraft.rasgado.Rascunho;
 import br.galetocraft.rasgado.Rasgado;
+import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Facanha;
@@ -369,7 +381,58 @@ public final class TelasCena implements CenaNoJogo {
 		balanca();
 		corrida();
 		rasgado();
+		fotografo();
 		velho();
+	}
+
+	/** O estúdio: o convite, as poses, a foto que já entra no álbum e a que pergunta; e o álbum: as três folhas, vazias e cheias, e uma foto aberta. */
+	private void fotografo() {
+		final BlockPos tapete = palco.noServidor(p -> p.blockPosition().north(4));
+		final BlockPos pano = palco.noServidor(p -> {
+			p.level().setBlockAndUpdate(PanoBlock.maquina(tapete, Direction.SOUTH), MaquinaBlock.MAQUINA.defaultBlockState().setValue(BlocoDoTerreiro.FACING, Direction.NORTH));
+			return PanoBlock.por(p.level(), tapete, Direction.SOUTH, "edo");
+		});
+		palco.esperarAte(20, () -> palco.noCliente(mc -> mc.level.getBlockEntity(pano) instanceof PanoMemoria));
+		final Estudio.Abrir abrir = new Estudio.Abrir(pano, true);
+		final Guardado g = palco.noServidor(p -> EquipeTreinador.de(p).equipe().getFirst());
+		final Foto nova = deEstudio(g.especie(), 1), velha = deEstudio(g.especie(), 4);
+		tela("fotografo", () -> TelaRetratista.teste(abrir, null, Pose.OLHANDO, null, null));
+		tela("fotografo_poses", () -> TelaRetratista.teste(abrir, g, Pose.CANTANDO, null, null));
+		tela("fotografo_saiu", () -> TelaRetratista.teste(abrir, g, nova.pose(), new Estudio.Revelou(nova, true, false, Optional.of(Album.Moldura.MOSAICO)), null));
+		tela("fotografo_troca", () -> TelaRetratista.teste(abrir, g, nova.pose(), new Estudio.Revelou(nova, false, false, Optional.empty()), velha));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.fazerNoServidor(p -> {
+			PanoBlock.nove(pano, Direction.SOUTH).forEach(b -> p.level().removeBlock(b, false));
+			p.level().removeBlock(PanoBlock.maquina(tapete, Direction.SOUTH), false);
+			AcessoAlbum.por(p, List.of(velha));
+		});
+		palco.esperar(4);
+		for (int folha = 0; folha < 3; folha++) {
+			final int qual = folha;
+			tela("album_novo_" + folha, () -> TelaAlbum.teste(qual, null, false));
+		}
+		palco.fazerNoServidor(p -> {
+			final List<Foto> cheio = new ArrayList<>();
+			for (Especie e : DadosGaletocraft.get().especies())
+				cheio.add(deEstudio(e.id(), e.numero()));
+			for (Cena c : Cena.values())
+				cheio.add(new Foto("quetzalcoco", Pose.CANTANDO, "amanha", Foto.Hora.AMANHECER, Foto.Clima.LIMPO, false, "", "biome.minecraft.windswept_gravelly_hills", 1234, Optional.of(c), c == Cena.PAR ? "morcegalo" : c == Cena.AMIZADE ? "amanha_3" : ""));
+			AcessoAlbum.por(p, cheio);
+		});
+		palco.esperar(4);
+		for (int folha = 0; folha < 3; folha++) {
+			final int qual = folha;
+			tela("album_cheio_" + folha, () -> TelaAlbum.teste(qual, null, false));
+		}
+		tela("album_foto", mc -> TelaAlbum.teste(2, Album.de(mc.player).rolo().getFirst(), true));
+		palco.fazerNoServidor(Estudio::testeEsquecer);
+		palco.esperar(3);
+	}
+
+	private static Foto deEstudio(String especie, int i) {
+		final List<String> terras = List.of("edo", "nilo", "kassena", "andes", "estepe", "amanha");
+		return new Foto(especie, Pose.DO_ESTUDIO.get(i % Pose.DO_ESTUDIO.size()), terras.get(i % terras.size()), Foto.Hora.values()[i % 4], Foto.Clima.LIMPO, i % 5 == 0, i % 3 == 0 ? "Trovão do Terreiro" : "",
+				"biome.minecraft.windswept_gravelly_hills", 100 + i, Optional.empty(), "");
 	}
 
 	/** O mapa rasgado: a mesa com um pedaço, com os quatro, com o papel fechado e já no mapa; o papel por cima do mapa; e o que sai do baú. */
