@@ -110,7 +110,10 @@ class VizinhosTest {
 		for (int v = 0; v < 200; v++) {
 			assertEquals(1, maisRepetido(todos(new Vizinhos(vila(v, "fazenda", "cidade"), QUINZE), v)), "cidade de sempre " + v);
 			assertEquals(1, maisRepetido(menor(new Vizinhos(vila(v, DELES, "sitio"), QUINZE), v, 2, 6, 1)), "sítio de um povo " + v);
-			assertTrue(maisRepetido(menor(new Vizinhos(vila(v, DELES, "vila"), QUINZE), v, 4, 12, 3)) <= 2, "vila de um povo " + v);
+			final List<Pessoa> media = menor(new Vizinhos(vila(v, DELES, "vila"), QUINZE), v, 4, 12, 3);
+			assertEquals(1, maisRepetido(media), "vila de um povo " + v);
+			// com dez corpos, a conta dos sete em dez não fecha sem repetir ninguém: perto de metade é dali
+			assertTrue(media.stream().filter(p -> p.povo().equals(DELES)).count() >= 9, "a vila de um povo continua sendo dele: " + v);
 			final Vizinhos cidade = new Vizinhos(vila(v, DELES, "cidade"), QUINZE);
 			final Collection<Long> vezes = contagem(todos(cidade, v).stream().filter(p -> p.povo().equals(DELES)).toList()).values();
 			assertTrue(vezes.stream().mapToLong(n -> n).max().orElseThrow() <= 4, "cidade de um povo " + v + ": " + vezes);

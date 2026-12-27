@@ -232,6 +232,11 @@ abstract class Rotina {
 		aparecendo = false;
 	}
 
+	/** Está sendo posta no lugar em que já estaria, sem andar até lá? */
+	final boolean aparecendo() {
+		return aparecendo;
+	}
+
 	private void seguir(ServerLevel mundo) {
 		if (passo == Passo.SENTADO)
 			levantar(() -> decidir(mundo, Povo.hora(mundo)));

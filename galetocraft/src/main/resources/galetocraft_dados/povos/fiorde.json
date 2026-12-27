@@ -1,0 +1,48 @@
+{
+	"_leia": "Os nórdicos dos séculos 9 e 10, na costa da Noruega, na Dinamarca e na Islândia: roça, tear, porto e barco de carga. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_fiorde.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes de gente comum daquele tempo, dos que o livro dos primeiros moradores da Islândia guardou. De fora: os que levam nome de deus (Thor-, Frey-, Ing-, Ás-, Guð-) e os de reis e heróis",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["castoroco", "carangoco", "vagalo", "salambrasa", "cocorrego"],
+	"da_terra": ["galetocraft:arenque_defumado", "galetocraft:quirera", "galetocraft:cha_de_boldo", "galetocraft:lenco_no_pescoco", "galetocraft:pena_molhada", "minecraft:lead", "minecraft:string", "minecraft:shears", "minecraft:white_wool", "minecraft:red_wool", "minecraft:blue_wool", "minecraft:honey_bottle", "minecraft:honeycomb", "minecraft:spruce_boat", "minecraft:glass"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "fiorde_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "fiorde_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "fiorde_2", "mulher": true, "idade": "moca"},
+		{"corpo": "fiorde_3", "mulher": false, "idade": "moco"},
+		{"corpo": "fiorde_4", "mulher": true, "idade": "velha"},
+		{"corpo": "fiorde_5", "mulher": false, "idade": "velho"},
+		{"corpo": "fiorde_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "fiorde_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "fiorde_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "fiorde_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "fiorde_10", "mulher": false, "idade": "crianca"},
+		{"corpo": "fiorde_11", "mulher": true, "idade": "moca"}
+	],
+	"mulheres": ["Aud", "Dagny", "Gro", "Halldis", "Helga", "Jorunn", "Ragna", "Rannveig", "Sigrid", "Solveig", "Steinunn", "Oddny", "Alfhild", "Arnora", "Arnbjorg", "Bera", "Dalla", "Finna", "Gyda", "Hallbera", "Hallgerd", "Hallveig", "Hrefna", "Jodis", "Kolfinna", "Ragnhild", "Steinvor", "Ulfhild", "Valgerd", "Vigdis"],
+	"homens": ["Arne", "Ari", "Bjorn", "Egil", "Einar", "Gunnar", "Hallvard", "Ivar", "Ketil", "Leif", "Orm", "Ulf", "Audun", "Bard", "Bersi", "Brand", "Eyvind", "Finn", "Geir", "Hall", "Hauk", "Kol", "Odd", "Ottar", "Runolf", "Skuli", "Stein", "Steinar", "Ogmund", "Vermund"],
+	"prato": {"id": "arenque_defumado", "fome": 6, "sustento": 0.7, "efeito": "minecraft:dolphins_grace", "segundos": 60},
+	"lanterna": "minecraft:soul_lantern",
+	"bancas": {
+		"bodega": ["minecraft:lead", "minecraft:string", "minecraft:torch", {"1 minecraft:spruce_boat": 20}, {"1 minecraft:fishing_rod": 20}, "galetocraft:pena_molhada"],
+		"quitutes": ["galetocraft:arenque_defumado", "galetocraft:angu_reforcado", "minecraft:bread", {"4 minecraft:cooked_cod": 20}, "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:hay_block"],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:shears", "minecraft:iron_pickaxe", "minecraft:lantern", "minecraft:bell"],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb", {"4 minecraft:allium": 10}, "minecraft:moss_block"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", "minecraft:red_wool", {"8 minecraft:blue_wool": 20}],
+		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", {"16 minecraft:packed_mud": 10}, {"16 minecraft:mossy_cobblestone": 20}],
+		"garimpo": ["galetocraft:pena_toca", {"16 minecraft:glass": 20}, {"8 minecraft:blue_stained_glass": 20}, {"8 minecraft:orange_stained_glass": 20}, {"4 minecraft:amethyst_shard": 20}],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"2 minecraft:note_block": 20}],
+		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:arenque_defumado", "minecraft:milk_bucket", "minecraft:bread", "galetocraft:pena_sereno"]
+	}
+}

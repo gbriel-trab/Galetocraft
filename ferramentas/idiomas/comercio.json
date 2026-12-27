@@ -404,6 +404,8 @@
   "comercio.etiqueta.orange_glazed_terracotta": ["Azulejo Laranja", "Orange Tiles"],
   "comercio.etiqueta.red_glazed_terracotta": ["Azulejo Vermelho", "Red Tiles"],
   "comercio.etiqueta.green_glazed_terracotta": ["Azulejo Verde", "Green Tiles"],
+  "comercio.etiqueta.blue_stained_glass": ["Vidro Azul", "Blue Glass"],
+  "comercio.etiqueta.orange_stained_glass": ["Vidro Laranja", "Orange Glass"],
   "comercio.etiqueta.globe_banner_pattern": ["Figura de Globo", "Globe Pattern"],
   "comercio.etiqueta.flow_banner_pattern": ["Figura de Espiral", "Flow Pattern"],
   "comercio.etiqueta.chainmail_helmet": ["Capacete de Malha", "Chainmail Helmet"],

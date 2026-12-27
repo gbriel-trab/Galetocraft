@@ -91,6 +91,14 @@
 			"weight": 8
 		},
 		{
+			"structure": "galetocraft:sitio_fiorde",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_fiorde",
+			"weight": 8
+		},
+		{
 			"structure": "galetocraft:sitio_kassena",
 			"weight": 12
 		},

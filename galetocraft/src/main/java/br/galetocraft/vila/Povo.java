@@ -334,6 +334,11 @@ final class Povo {
 		}
 	}
 
+	/** Tem alguém no capacho desta porta? Quem ia sair por ela espera: ali só cabe um corpo. */
+	static boolean naPorta(ServerLevel mundo, Porta p) {
+		return acordados(mundo).stream().anyMatch(o -> o.position().closerThan(Vec3.atBottomCenterOf(p.fora()), 0.9));
+	}
+
 	private static Porta porta(LugarMemoria capacho) {
 		return new Porta(capacho.getBlockPos(), capacho.frente().getOpposite());
 	}

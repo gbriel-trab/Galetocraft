@@ -111,4 +111,15 @@ def andes():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes}
+def fiorde():
+    """A proa do barco de carga: a tábua que sobe do casco, enrola em caracol e fica de olho nas ondas."""
+    c = Carimbo()
+    c.forma([(0, 15.4), (8, 18.6), (14.4, 18.4), (18.4, 15), (20.4, 9.6), (25.6, 10.4), (24.8, 17), (21.4, 22.6), (16, 26.4), (0, 26.4)])   # o casco e o pescoço
+    c.risco([(0, 19.6), (8, 22.2), (15.4, 21.4), (19.4, 18)], 1.3, 0)               # a emenda das tábuas
+    volta = [(16.8 + (7 - 5.5 * t / 34) * math.cos(math.radians(-10 + 15.6 * t)), 8.6 - (7 - 5.5 * t / 34) * math.sin(math.radians(-10 + 15.6 * t))) for t in range(35)]
+    c.risco(volta, 2.5)                                                             # o caracol
+    c.risco([(x, 29.6 + 1.1 * math.sin(x * math.pi / 4)) for x in range(0, 33)], 2.1)                    # a onda
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde}

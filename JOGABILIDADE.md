@@ -565,6 +565,7 @@ Os seis jeitos de construir da seção "Vilas e cidades" continuam no jogo, mas 
 | Japão Antigo | o tempo de Edo, uns 250 anos atrás | bosque de cerejeira, floresta e floresta de flores | madeira escura, telha cinza, casa de banho e a torre de vigia do sino | Soba: Velocidade |
 | Kassena | o povo Kassena de hoje, no sul de Burkina Faso e no norte de Gana | savana e savana de vento | casas redondas e quadradas de barro com as paredes pintadas à mão em preto, branco e vermelho, terraços e celeiros de chapéu de palha | Tô com Quiabo: Vida Extra |
 | Andes | os povos quéchuas de hoje, na serra de Cusco, no Peru | picos de pedra, morros de vento e prado alto | pedra encaixada sem massa, adobe, telhado íngreme de palha e uma ponte trançada de corda | Batata de Três Cores: Supersalto |
+| Fiorde | os nórdicos dos séculos 9 e 10, de roça, tear e porto, na Noruega, na Dinamarca e na Islândia | bosque de neve, taiga e taiga antiga de pinheiro | casa comprida, casa de turfa com grama no teto, rua de tábua, casa do banho e um barco de carga pela metade | Arenque Defumado: Dádiva Marinha |
 | Vila do Amanhã | o futuro | ilha de cogumelos e, mais rara, planície e campo de girassóis | casa impressa em terra, prédio-bosque, estufa, bonde e uma árvore que recolhe sol; nenhuma porta tem degrau | Sorvete de Névoa: Invisibilidade |
 
 - **Gente:** cada povo tem de dez a doze pessoas desenhadas, de várias idades e tons de pele, e sessenta nomes. Os bons-dias, as conversas, o nome das vilas e o das lojas são daquele povo. Em toda vila há também quem veio de outro lugar.
@@ -831,7 +832,7 @@ De oito em oito noites, a mesma do céu do Minecraft.
 - **Os três da noite saem em dobro:** Vagaló, Cabacocó e Sirenocó.
 - **Pena dourada:** 1 em cada 50 nascidos nessa noite, em vez de 1 em 100.
 - **O mato canta:** quem dorme acorda para cantar para a lua.
-- **As vilas não se recolhem cedo:** a gente fica na rua até quase meia-noite, com lanterna na mão, e as janelas demoram a apagar. Cada povo tem a sua: cobre na Estepe, tocha no Nilo, papel no Japão antigo, luz do mar no Amanhã, cabaça acesa nos Kassena, ferro nos Andes.
+- **As vilas não se recolhem cedo:** a gente fica na rua até quase meia-noite, com lanterna na mão, e as janelas demoram a apagar. Cada povo tem a sua: cobre na Estepe, tocha no Nilo, papel no Japão antigo, luz do mar no Amanhã, cabaça acesa nos Kassena, ferro nos Andes, lume azul no Fiorde.
 
 ### A revoada
 
@@ -854,7 +855,7 @@ O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões,
 **Quem são:** Shirin (alta, brava, de casacão verde-azulado, com um Espinhocó), Otto (o que carrega o saco, com um Libelocó) e Ndidi (a chefe, com o mapa e um Frankocó). Cada um vem de um canto do mundo.
 
 1. **O pedido:** no dia deles, em toda vila que alguém visita, quem cuida do celeiro fica no largo chamando quem passa. "Hoje não" também é resposta, e encerra o assunto até a próxima vez.
-2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, grão-de-bico no Amanhã.
+2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, ervilha no Fiorde, grão-de-bico no Amanhã.
 3. **O plano infalível:** os três contam o plano, um por vez, e a tela mostra o desenho dele e a única regra que ele muda. São oito, em rodízio, sem repetir em seguida:
 
 | Plano | O que muda na Rinha |

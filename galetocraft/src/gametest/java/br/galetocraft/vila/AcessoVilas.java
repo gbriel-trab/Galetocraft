@@ -307,11 +307,51 @@ public final class AcessoVilas {
 	public static List<String> faltam(ServerLevel mundo) {
 		return Povo.casas(mundo).filter(c -> c.oficio() == null).flatMap(c -> IntStream.range(0, c.gente()).filter(i -> c.pessoa(i) == null && Morador.saiDeCasa(mundo, c, i, Povo.hora(mundo)))
 				.mapToObj(i -> c.quem(i).nome().getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
-						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i]) + ")")).toList();
+						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i])
+						+ ", na porta " + naPorta(mundo, c, i) + ")")).toList();
+	}
+
+	/** Quem está no capacho por onde esta pessoa sairia. */
+	private static List<String> naPorta(ServerLevel mundo, LugarMemoria casa, int vaga) {
+		return Povo.portas(mundo, casa, vaga).stream().limit(1).flatMap(p -> acordados(mundo).stream().filter(o -> o.position().closerThan(Vec3.atBottomCenterOf(p.fora()), 0.9)))
+				.map(o -> o.getName().getString() + " " + faz(o) + (o.rotina.sozinha() ? "" : " de prosa")).toList();
 	}
 
 	private static String sumiu(@Nullable PovoEntity p) {
 		return p == null ? "não foi chamada" : "sumiu em " + p.position() + " por " + p.getRemovalReason() + ", " + faz(p);
+	}
+
+	/** Manda duas pessoas da mesma casa cuidar da roça agora mesmo, como quando calha de as duas saírem pelos fundos. Devolve o canto da roça, ou null se não há casa assim. */
+	public static @Nullable BlockPos doisNaRoca(ServerLevel mundo) {
+		for (LugarMemoria c : Povo.casas(mundo).filter(c -> c.oficio() == null && c.lugares("porta").findAny().isPresent() && c.lugares("quintal").count() == 1).toList()) {
+			final List<Morador> m = IntStream.range(0, c.gente()).mapToObj(c::pessoa).filter(Objects::nonNull).filter(p -> p.rotina.getClass() == Morador.class && !p.rotina.voltando()).map(p -> (Morador) p.rotina).toList();
+			if (m.size() < 2)
+				continue;
+			m.stream().limit(2).forEach(x -> {
+				x.nosFundos = true;
+				x.largar();
+			});
+			return c.lugares("quintal").findFirst().orElseThrow().onde();
+		}
+		return null;
+	}
+
+	/** Põe alguém na soleira da própria casa, sem lugar vago aonde ir. Devolve a soleira, ou null se não há ninguém de casa na rua. */
+	public static @Nullable BlockPos naSoleira(ServerLevel mundo) {
+		for (LugarMemoria c : Povo.casas(mundo).filter(c -> c.getBlockState().getBlock() instanceof CapachoBlock).toList())
+			for (int vaga = 0; vaga < c.gente(); vaga++)
+				if (c.pessoa(vaga) != null && c.pessoa(vaga).rotina instanceof Morador m && m.getClass() == Morador.class && !m.voltando() && !m.nosFundos) {
+					m.soltar();
+					m.eu.snapTo(Vec3.atBottomCenterOf(c.getBlockPos()));
+					if (m.darPassagem(mundo))
+						return c.getBlockPos();
+				}
+		return null;
+	}
+
+	/** Quem está neste lugar, ou a caminho dele. */
+	public static List<String> em(ServerLevel mundo, BlockPos onde) {
+		return Povo.acordados(mundo).stream().filter(p -> p.rotina != null && onde.equals(p.rotina.lugar())).map(p -> p.getName().getString()).toList();
 	}
 
 	/** De onde é esta pessoa. */

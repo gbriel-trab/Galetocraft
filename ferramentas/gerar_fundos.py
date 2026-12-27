@@ -291,6 +291,20 @@ def andes(l):
 
 
 @lugar
+def fiorde(l):
+    l.terra("#7f9a50", "#93a45c", altura=lambda x, z: 0.12 * nuvem(x * 0.5, z * 0.5, 4, 2) - 1.3 * suave(13.5, 17, z), verde=("#6a8a46", 0.5), zs=(-4, 20), xs=(-22, 22))
+    l.agua(-0.4, zs=(12, 70), funda="#1f4f66", clara="#8fb8c8")
+    l.casa("fiorde", "barco_em_obra", 4.4, 11.5, -16, alto=7.6, cortar=lambda x, y, z: x < 5 and z > 13)   # sem a bétula
+    l.casa("fiorde", "casa_comprida", -5.6, 8.5, 16, alto=4.0)
+    for x, z, a in ((-1.4, 13, 4.6), (0.2, 15.4, 3.4), (10.4, 13, 6.2), (-11, 14, 6.4)):
+        l.pinheiro(x, z, a, "#3a6650")
+    l.serras = [(9.4, 3.8, 0.09, "#6f8798", "#f2f7fa", 8), (5.0, 2.4, 0.14, "#4f7068", "#7f9a80", 13)]
+    l.matos(46, ("#a9ba62", "#64874a"))
+    l.matos(16, ("#94ac58", "#5c8048"), FLORZINHA, flor="#c08ae0", miolo="#f0e0ff", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
 def fazenda(l):
     l.terra("#c08a55", "#cf9f68", verde=("#8aa24a", 0.44), zs=(-4, 34), xs=(-22, 22))
     l.casa("fazenda", "paiol", 5.0, 12, -12, alto=6.8)

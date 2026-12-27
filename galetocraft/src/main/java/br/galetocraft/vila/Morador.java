@@ -33,7 +33,7 @@ class Morador extends Rotina {
 
 	private boolean assistindo;
 	/** Está na roça: dali só se sai pela porta dos fundos. voltas: quantas vezes já mexeu nela. */
-	private boolean nosFundos;
+	boolean nosFundos;
 	private int voltas;
 	/** Quando a criança pode brincar outra vez. */
 	private long brinca;
@@ -58,10 +58,12 @@ class Morador extends Rotina {
 	 */
 	static boolean chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
-		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("quintal").findAny().isPresent() && casa.lugares("porta").findAny().isPresent();
+		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("porta").findAny().isPresent() && rocaVaga(mundo, casa, null) != null;
 		final Povo.Porta p = portas.isEmpty() ? null : portas.get(roca ? 1 : 0);
 		final boolean temPorta = p != null && Povo.acordado(mundo, p.batente());
 		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça, e não segura as outras
+			return false;
+		if (temPorta && !chegou && Povo.naPorta(mundo, p))
 			return false;
 		final PovoEntity quem = !temPorta ? Povo.trazer(mundo, casa, vaga, Vec3.atBottomCenterOf(casa.getBlockPos().above()), 0)
 				: Povo.trazer(mundo, casa, vaga, chegou ? Vec3.atBottomCenterOf(p.fora()) : dentro(p), p.dentro().getOpposite().toYRot());
@@ -70,7 +72,8 @@ class Morador extends Rotina {
 		m.nosFundos = roca;
 		if (chegou || !temPorta) {
 			m.aparecer(mundo);
-			if (m.alguemVe(mundo) && !Povo.temGente(mundo, casa.getBlockPos(), VISTA))
+			// ia surgir na frente de quem chega, ou dentro de outra pessoa: sai pela porta daqui a pouco
+			if (m.alguemVe(mundo) && !Povo.temGente(mundo, casa.getBlockPos(), VISTA) || Povo.outras(quem).anyMatch(o -> o.position().closerThan(quem.position(), 0.9)))
 				quem.discard();
 		} else
 			m.sair(mundo, p, () -> m.ficar(20));
@@ -113,19 +116,39 @@ class Morador extends Rotina {
 				: dado < 0.25f ? irSentar(mundo, PERTO, 400) : dado < 0.5f ? irProsear(mundo, o -> o.closerThan(eu, 30)) : dado < 0.7f && verUmaBanca(mundo))
 			return;
 		final Marca.Lugar ponto = escolher(pontos(praca).filter(l -> livre(mundo, l.onde())), PERTO);
-		if (ponto == null)
-			ficar(200);
-		else
+		if (ponto != null)
 			ir(ponto.onde(), () -> chegouEm(ponto, 100 + sorte.nextInt(300)));
+		else if (aparecendo() || !darPassagem(mundo))
+			ficar(aparecendo() ? 20 : 200);
+	}
+
+	/** Sem lugar vago aonde ir, quem está na soleira dá uns passos pela rua: a porta fica livre para os outros da casa. */
+	boolean darPassagem(ServerLevel mundo) {
+		final BlockPos soleira = casa.getBlockPos();
+		if (eu.blockPosition().distManhattan(soleira) > 1)
+			return false;
+		for (int degrau : new int[] { 0, -1, 1, -2 }) {
+			final Marca.Lugar l = maisVazio(mundo, Vec3.atBottomCenterOf(soleira.relative(casa.frente(), 4).above(degrau)), 0, 2.5);
+			if (l != null) {
+				ir(l.onde(), () -> chegouEm(l, 200 + sorte.nextInt(300)));
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Uma volta ou duas na roça, e para dentro: daqui a pouco ela sai outra vez, pela frente. */
 	private void cuidarDaRoca(ServerLevel mundo) {
-		final Marca.Lugar roca = casa.lugares("quintal").findFirst().orElse(null);
+		final Marca.Lugar roca = rocaVaga(mundo, casa, eu);
 		if (roca == null || voltas++ > 0 && sorte.nextBoolean())
 			voltarParaCasa(mundo);
 		else
 			ir(roca.onde(), () -> chegouEm(roca, 300 + sorte.nextInt(600)));
+	}
+
+	/** O canto da roça desta casa em que não há mais ninguém, nem a caminho: ali só cabe uma pessoa. */
+	private static Marca.@Nullable Lugar rocaVaga(ServerLevel mundo, LugarMemoria casa, @Nullable PovoEntity eu) {
+		return casa.lugares("quintal").filter(l -> Povo.acordados(mundo).stream().noneMatch(p -> p != eu && l.onde().equals(p.rotina.lugar()))).findFirst().orElse(null);
 	}
 
 	// ---------------------------------------------------------------- na rua, com os outros
@@ -156,7 +179,7 @@ class Morador extends Rotina {
 			final double giro = sorte.nextDouble() * 2 * Math.PI, longe = Mth.lerp(sorte.nextDouble(), de, ate);
 			final BlockPos p = BlockPos.containing(meio.add(Math.cos(giro) * longe, 0, Math.sin(giro) * longe));
 			final double f = Povo.folga(eu, p);
-			if (f > folga && livre(mundo, p)) {
+			if (f > folga && livre(mundo, p) && !soleira(mundo, p)) {
 				folga = f;
 				melhor = p;
 			}
@@ -192,7 +215,7 @@ class Morador extends Rotina {
 
 	/** Vai até alguém que está parado e sozinho, se há lugar do lado. */
 	private boolean irProsear(ServerLevel mundo, Predicate<PovoEntity> quais) {
-		for (PovoEntity o : Povo.outras(eu).filter(o -> o.rotina instanceof Morador m && m.sozinha() && !m.nosFundos && !m.assistindo && o.blockPosition().closerThan(casa.getBlockPos(), PERTO) && quais.test(o))
+		for (PovoEntity o : Povo.outras(eu).filter(o -> o.rotina instanceof Morador m && m.sozinha() && !m.nosFundos && !m.assistindo && !soleira(mundo, o.blockPosition()) && o.blockPosition().closerThan(casa.getBlockPos(), PERTO) && quais.test(o))
 				.sorted(Comparator.comparingDouble(eu::distanceToSqr)).limit(4).toList()) {
 			final BlockPos lado = doLado(mundo, o);
 			if (lado != null) {
@@ -213,9 +236,14 @@ class Morador extends Rotina {
 		final Direction d = f.getClockWise();
 		for (BlockPos c : o.sentado() ? List.of(p.relative(f, 2), frente.relative(d), frente.relative(d, -1))
 				: List.of(frente.relative(d), atras.relative(d), frente.relative(d, -1), atras.relative(d, -1), p.relative(f, 2)))
-			if (livre(mundo, c) && !Povo.ocupado(eu, c))
+			if (livre(mundo, c) && !soleira(mundo, c) && !Povo.ocupado(eu, c))
 				return c;
 		return null;
+	}
+
+	/** O capacho de uma casa: ninguém para ali nem para conversar, porque é por ele que se sai e se entra. */
+	private static boolean soleira(ServerLevel mundo, BlockPos onde) {
+		return mundo.getBlockState(onde).getBlock() instanceof CapachoBlock;
 	}
 
 	/** Um dedo de prosa com quem vende, um passo para o lado: o balcão fica livre para quem joga. */

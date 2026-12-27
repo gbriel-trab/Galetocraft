@@ -256,6 +256,34 @@ def andes(m):
     beira(p, rosa), franja(m, [rosa, laranja, roxo, verde], 5)
 
 
+def fiorde(m):
+    """Uma arca de bordo, de tábua sobre tábua com a trança entalhada, e um pedaço de vela."""
+    escuro, vermelho, azul, ouro = "#6E4A2E", "#B2382E", "#35689E", "#DDA63A"
+
+    def casco(q):
+        q.pintar(escuro, "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                for y, k in ((0, 0.16), (2, -0.42), (6, -0.42), (7, 0.12)):         # as tábuas, uma por cima da outra
+                    q.ponto(lado, x, y, tom(escuro, k))
+            for x in range(14):                                                    # as duas fitas
+                a, b = ((3, 5), (4, 4), (5, 3), (4, 4))[x % 4]
+                q.ponto(lado, x, a, vermelho), q.ponto(lado, x, b, ouro if a != b or x % 8 < 4 else vermelho)
+    base(m, casco)
+    p = pano(m).pintar(CREME, "pano")
+    for x in range(16):
+        for y in range(16):
+            if x // 2 % 2 == 0:
+                p.ponto("cima", x, y, tom(vermelho, 0.06 if y % 2 else -0.06))
+    for x in range(16):                                                            # a fita tecida, costurada no meio
+        for y in range(5, 11):
+            p.ponto("cima", x, y, tom(azul, -0.06 if y % 2 else 0.05))
+        p.ponto("cima", x, 5, tom(ouro, -0.1)), p.ponto("cima", x, 10, tom(ouro, -0.1))
+        s = (6, 7, 8, 9, 9, 8, 7, 6)[x % 8]
+        p.ponto("cima", x, s, ouro), p.ponto("cima", x, 15 - s, CREME)
+    beira(p, vermelho), franja(m, [CREME, vermelho], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"
