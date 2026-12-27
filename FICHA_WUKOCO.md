@@ -38,7 +38,7 @@ Soma das outras espécies: Caipira cerca de 370, Raçudo 430, Campeão 500 a 510
 
 - **Nome hoje:** Bastão que Cresce
 - **O que faz hoje:** cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo.
-- **A sua:**
+- **A sua:** **Bastão Indomável.** Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer um tamanho: +25% de dano físico, depois +50% (máximo). Volta ao normal ao sair de campo.
 
 ## 4. Jeito de brigar quando é indomado
 
