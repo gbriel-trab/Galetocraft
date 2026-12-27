@@ -179,7 +179,7 @@ class Morador extends Rotina {
 			final double giro = sorte.nextDouble() * 2 * Math.PI, longe = Mth.lerp(sorte.nextDouble(), de, ate);
 			final BlockPos p = BlockPos.containing(meio.add(Math.cos(giro) * longe, 0, Math.sin(giro) * longe));
 			final double f = Povo.folga(eu, p);
-			if (f > folga && livre(mundo, p)) {
+			if (f > folga && livre(mundo, p) && !soleira(mundo, p)) {
 				folga = f;
 				melhor = p;
 			}
@@ -215,7 +215,7 @@ class Morador extends Rotina {
 
 	/** Vai até alguém que está parado e sozinho, se há lugar do lado. */
 	private boolean irProsear(ServerLevel mundo, Predicate<PovoEntity> quais) {
-		for (PovoEntity o : Povo.outras(eu).filter(o -> o.rotina instanceof Morador m && m.sozinha() && !m.nosFundos && !m.assistindo && o.blockPosition().closerThan(casa.getBlockPos(), PERTO) && quais.test(o))
+		for (PovoEntity o : Povo.outras(eu).filter(o -> o.rotina instanceof Morador m && m.sozinha() && !m.nosFundos && !m.assistindo && !soleira(mundo, o.blockPosition()) && o.blockPosition().closerThan(casa.getBlockPos(), PERTO) && quais.test(o))
 				.sorted(Comparator.comparingDouble(eu::distanceToSqr)).limit(4).toList()) {
 			final BlockPos lado = doLado(mundo, o);
 			if (lado != null) {
@@ -236,9 +236,14 @@ class Morador extends Rotina {
 		final Direction d = f.getClockWise();
 		for (BlockPos c : o.sentado() ? List.of(p.relative(f, 2), frente.relative(d), frente.relative(d, -1))
 				: List.of(frente.relative(d), atras.relative(d), frente.relative(d, -1), atras.relative(d, -1), p.relative(f, 2)))
-			if (livre(mundo, c) && !Povo.ocupado(eu, c))
+			if (livre(mundo, c) && !soleira(mundo, c) && !Povo.ocupado(eu, c))
 				return c;
 		return null;
+	}
+
+	/** O capacho de uma casa: ninguém para ali nem para conversar, porque é por ele que se sai e se entra. */
+	private static boolean soleira(ServerLevel mundo, BlockPos onde) {
+		return mundo.getBlockState(onde).getBlock() instanceof CapachoBlock;
 	}
 
 	/** Um dedo de prosa com quem vende, um passo para o lado: o balcão fica livre para quem joga. */

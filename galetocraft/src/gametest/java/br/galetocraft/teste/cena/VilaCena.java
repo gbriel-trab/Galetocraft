@@ -76,7 +76,7 @@ import org.lwjgl.opengl.GL11;
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
  * escolhe quais (custo mede a geração; lotada, só a cidade com o mundo cheio de gente; muitas, vinte vilas com alguém em cada uma;
- * ouvido, o que se ouve parado no largo da cidade);
+ * voltas, quinze idas e vindas à cidade; ouvido, o que se ouve parado no largo da cidade);
  * GALETO_ESTILO troca o estilo (fazenda). As fotos são do alto, da rua e de dentro, de dia, à tardinha e de noite.
  */
 public final class VilaCena implements CenaNoJogo {
@@ -123,6 +123,11 @@ public final class VilaCena implements CenaNoJogo {
 			final Lugar l = erguer(palco, "cidade", 5000, 0);
 			naPraca(palco, l);
 			lotada(palco, l);
+		}
+		if (quais.contains("voltas")) {
+			final Lugar l = erguer(palco, "cidade", 5000, 0);
+			naPraca(palco, l);
+			voltas(palco, l, 15);
 		}
 		if (quais.contains("peso"))
 			peso(palco, erguer(palco, "cidade", 5000, 0));
@@ -271,6 +276,23 @@ public final class VilaCena implements CenaNoJogo {
 						ruins.add(parados.get(i).getName().getString() + " e " + parados.get(j).getName().getString() + ": " + AcessoVilas.faz(parados.get(i)) + "; " + AcessoVilas.faz(parados.get(j)));
 			return ruins;
 		});
+	}
+
+	/** Vai embora e volta estas vezes: a vila esvazia e enche com a mesma gente. */
+	private static void voltas(Palco palco, Lugar l, int vezes) {
+		todosNaRua(palco);
+		final List<String> quem = gente(palco);
+		for (int vez = 1; vez <= vezes; vez++) {
+			longe(palco, l);
+			palco.conferirIgual(0, noMundo(palco), l.tamanho + ": sem ninguém por perto não fica ninguém (" + vez + ")");
+			naPraca(palco, l);
+			final List<String> falta = palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level()));
+			if (!falta.isEmpty())
+				palco.log("faltam: " + falta);
+			todosNaRua(palco);
+			palco.conferirIgual(quem, gente(palco), l.tamanho + ": volta a mesma gente (" + vez + ")");
+			palco.conferirIgual(List.of(), umNoOutro(palco), l.tamanho + ": e ninguém no lugar de outro (" + vez + ")");
+		}
 	}
 
 	/** Quem ia surgir na frente de quem chega sai pela porta de casa, um pouco depois: espera todos os das casas acordadas. */
@@ -581,18 +603,7 @@ public final class VilaCena implements CenaNoJogo {
 		tudoSeAlcanca(palco, l);
 		balcoesSemEscada(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual
-		todosNaRua(palco);
-		final List<String> quem = gente(palco);
-		for (int vez = 1; vez <= 3; vez++) {
-			longe(palco, l);
-			palco.conferirIgual(0, noMundo(palco), l.tamanho + ": sem ninguém por perto não fica ninguém (" + vez + ")");
-			naPraca(palco, l);
-			final List<String> falta = palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level()));
-			if (!falta.isEmpty())
-				palco.log("faltam: " + falta);
-			todosNaRua(palco);
-			palco.conferirIgual(quem, gente(palco), l.tamanho + ": volta a mesma gente (" + vez + ")");
-		}
+		voltas(palco, l, 3);
 		// dois minutos de vida
 		final List<Vec3> antes = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(PovoEntity::position).toList());
 		for (int i = 0; i < 6; i++) {
