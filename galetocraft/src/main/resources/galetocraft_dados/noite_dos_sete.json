@@ -20,14 +20,14 @@
 		"braseiro": [["salambrasa", "esporoco", "renacoco"], ["faiscoco", "cocorvolt", "pirococo"]],
 		"mare": [["libeloco", "taturico", "cocorrego"], ["carangoco", "cocorion", "sirenoco"]],
 		"verdejar": [["castoroco", "cocorrego", "cabacoco"], ["mariposoco", "frankoco", "esporoco"]],
-		"cascalho": [["taturico", "pirococo", "cocorak"], ["quartzalo", "renacoco", "cabacoco"]],
+		"cascalho": [["taturico", "pirococo", "cocorak"], ["quartzalo", "renacoco", "frankoco"]],
 		"ventania": [["morcegalo", "taturico", "cocorion"], ["libeloco", "frankoco", "sirenoco"]],
 		"faisca": [["vagalo", "cocorrego", "cocorvolt"], ["faiscoco", "esporoco", "frankoco"]],
 		"terreiro": [["axococo", "cocorion", "frankoco"], ["salambrasa", "cocorak", "sirenoco"]]
 	},
 	"golpes": {
 		"axococo": ["G025", "G021", "G024", "gc016o005"],
-		"cabacoco": ["gc021o003", "crina_poderosa", "N016", "G038"],
+		"cabacoco": ["gc021o003", "crina_poderosa", "troco_no_escuro", "G038"],
 		"carangoco": ["G045", "G025", "N015", "G046"],
 		"castoroco": ["gc017o005", "gc017o003", "G030", "G041"],
 		"cocorak": ["garra_afiada", "G043", "G053", "G089"],

@@ -107,7 +107,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 295 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 298 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
@@ -678,12 +678,12 @@ Caipira também manda. Seis galetos da espécie mais comum possível, um para ca
 Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça de chaminé e uma janela acesa num canto que estava vazio: é uma cabana, e ela é um Cabacocó sentado.
 
 1. **Quando ela vem:** a cada três noites, no máximo, para quem anda de noite na mata com três galetos ou mais no Bando. Aparece de 30 a 50 blocos, ao lado ou atrás de quem passa, nunca na frente dos olhos. Não está no mapa, e a mira não conta quem é: a surpresa é dela. Ao amanhecer, some em fumaça.
-2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três primeiros do Bando e com o Vigor de dois galetos.
+2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três primeiros do Bando e com o Vigor de dois galetos e meio.
 3. **A regra é a janela.** Acesa, porta aberta: pode bater. Apagada, porta fechada: os golpes quase não passam, e ela não ataca. É a hora de respirar, comer ou se curar.
 4. **Vencida, ela escolhe com você:** *Vem comigo* (entra no Bando ou no Plantel, no máximo no nível 50, sem gastar a Pena, mas é preciso ter uma) ou *Vai morar na vila* (senta na beira da vila conhecida mais perto que ainda não tem casa assim, com a janela acesa toda noite e um bom-dia para quem passa). Sem pressa: ela lembra que está esperando, e, se você for embora sem responder, volta noutra noite, em qualquer lugar.
 
 - **Prêmio:** o desenho *Casa que anda* para o estandarte, na primeira vitória.
-- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): 71 em cada 100 com um Bando qualquer que lê a janela, 55 com o que bate na porta fechada, 91 a 96 com o elemento certo.
+- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): 76 em cada 100 com um Bando qualquer que lê a janela, 56 com o que bate na porta fechada, 95 a 99 com o elemento certo.
 - **Onde ela cabe:** medido na mata de um mundo de verdade, ela acha uma clareira em 1 de cada 3 tentativas; numa noite inteira na mata são umas quinze.
 
 **Onde mora cada coisa:** números em `casa.json`; código em `chefe/CasaDaMata`, `CasaRegras` e `CasasNasVilas`; tela em `client/tela/TelaCasa` (fundos pintados por `ferramentas/gerar_casa.py`); desenho em `ferramentas/estandartes/casa.py`; textos em `ferramentas/idiomas/casa_ruina.json`.

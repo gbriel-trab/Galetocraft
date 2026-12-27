@@ -124,7 +124,7 @@ public final class Chefes {
 		private boolean fechada;
 
 		Casa() {
-			super(2);
+			super(2.5);
 		}
 
 		@Override

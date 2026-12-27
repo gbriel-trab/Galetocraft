@@ -494,37 +494,54 @@ def com_gelo_e_escuridao(elementos):
     return elementos
 
 
-# Os três de Escuridão (27/12/2026, pedido do dono): o elemento entra como o segundo de cada um.
-DE_ESCURIDAO = (9, 10, 27)
-# golpes que já eram deles e passam a ser de Escuridão, e os dois novos do Vagaló (ele tinha os níveis 33 e 44 vazios)
-GOLPES_DE_ESCURIDAO = ("rasante_ressonante", "ruido_branco", "gc027o005")
-NOVOS_DO_VAGALO = {21: ("bote_no_breu", "Bote no Breu"), 44: ("luz_apagada", "Luz Apagada")}
-# o Bote no Breu entra cedo, no nível em que ele aprendia um golpe de Ar, que passa para o 33
-NIVEIS_DO_VAGALO = {"G068": 33}
+# Os de Escuridão (27/12/2026, pedido do dono): em três ela entra como o segundo elemento; no Cabacocó, no lugar da Terra.
+DE_ESCURIDAO = (9, 10, 21, 27)
+SEM_TERRA = (21,)
+# golpes que já eram deles e passam a ser de Escuridão
+GOLPES_DE_ESCURIDAO = ("rasante_ressonante", "ruido_branco", "gc027o005", "gc021o004", "gc021o005")
+# os novos, por espécie e nível: (id, nome, categoria). Os dois do Vagaló enchem os níveis 33 e 44, que estavam vazios; os três do
+# Cabacocó entram no lugar dos golpes de Terra que ele aprendia nesses níveis
+NOVOS_DE_ESCURIDAO = {9: {21: ("bote_no_breu", "Bote no Breu", "fisico"), 44: ("luz_apagada", "Luz Apagada", "fisico")},
+                      21: {9: ("vulto_na_janela", "Vulto na Janela", "magico"), 21: ("vela_soprada", "Vela Soprada", "magico"),
+                           44: ("troco_no_escuro", "Troco no Escuro", "magico")}}
+# os de Terra que o Cabacocó aprendia por nível. O Tambor da Areia dá a vez ao Ruído Branco, que já existia
+SAEM_DA_GRADE = {21: ("G049", "G053", "N016", "G050")}
+JA_EXISTEM = {21: {13: "ruido_branco"}}
+# o Bote no Breu entra cedo, no nível em que o Vagaló aprendia um golpe de Ar, que passa para o 33
+NIVEIS_NOVOS = {9: {"G068": 33}}
 
 
 def com_os_de_escuridao(especies, golpes, aprendizado):
-    """O elemento dos três, os golpes deles e quem os aprende. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    """O elemento deles, os golpes e quem os aprende. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
     for e in especies:
+        if e["numero"] in SEM_TERRA:
+            e["elementos"] = [x for x in e["elementos"] if x != "Terra"]
         if e["numero"] in DE_ESCURIDAO and "Escuridão" not in e["elementos"]:
             e["elementos"].append("Escuridão")
     for g in golpes + [i for l in aprendizado.values() for i in l]:
         if g["id"] in GOLPES_DE_ESCURIDAO:
             g["elemento"] = "Escuridão"
 
-    vagalo = aprendizado["9"]
-    for i in vagalo:
-        if i["metodo"] == "nivel" and i["id"] in NIVEIS_DO_VAGALO:
-            i["nivel"] = NIVEIS_DO_VAGALO[i["id"]]
-    for nivel, (gid, nome) in NOVOS_DO_VAGALO.items():
-        if all(i["id"] != gid for i in vagalo):
-            vagalo.append({"id": gid, "nome": nome, "elemento": "Escuridão", "categoria": "fisico", "poder": None, "energia": None,
-                           "descricao": None, "efeito": None, "estado": None, "chance_estado": None, "efeito_nucleo": {},
-                           "exclusivo": False, "metodo": "nivel", "nivel": nivel, "banco": None})
-    vagalo.sort(key=lambda i: i.get("nivel", 999))
+    for n in DE_ESCURIDAO:
+        saem, niveis = SAEM_DA_GRADE.get(n, ()), NIVEIS_NOVOS.get(n, {})
+        grade = [i for i in aprendizado[str(n)] if i["metodo"] != "nivel" or i["id"] not in saem]
+        for i in grade:
+            if i["metodo"] == "nivel" and i["id"] in niveis:
+                i["nivel"] = niveis[i["id"]]
+        for nivel, (gid, nome, categoria) in NOVOS_DE_ESCURIDAO.get(n, {}).items():
+            if all(i["id"] != gid for i in grade):
+                grade.append({"id": gid, "nome": nome, "elemento": "Escuridão", "categoria": categoria, "poder": None, "energia": None,
+                              "descricao": None, "efeito": None, "estado": None, "chance_estado": None, "efeito_nucleo": {},
+                              "exclusivo": False, "metodo": "nivel", "nivel": nivel, "banco": None})
+        for nivel, gid in JA_EXISTEM.get(n, {}).items():
+            if all(i["id"] != gid for i in grade):
+                ficha = next(i for l in aprendizado.values() for i in l if i["id"] == gid)
+                grade.append({**ficha, "metodo": "nivel", "nivel": nivel})
+        grade.sort(key=lambda i: i.get("nivel") or 999)
+        aprendizado[str(n)] = grade
 
-    # a regra de sempre: golpe que não é assinatura entra no treino de quem tem o elemento dele. O Cocórion, que já treinava os
-    # dois do Morcegalo, continua com eles: tirar apagaria o golpe de quem já aprendeu.
+    # a regra de sempre: golpe que não é assinatura entra no treino de quem tem o elemento dele. Quem já treinava um destes continua
+    # com ele (o Cocórion, os dois do Morcegalo; o Cocórak e o Taturico, o Pátio Sem Saída): tirar apagaria o golpe de quem já aprendeu.
     fichas = {i["id"]: i for n in DE_ESCURIDAO for i in aprendizado[str(n)] if i["elemento"] == "Escuridão" and not i["exclusivo"]}
     for n in DE_ESCURIDAO:
         sabe = {i["id"] for i in aprendizado[str(n)]}

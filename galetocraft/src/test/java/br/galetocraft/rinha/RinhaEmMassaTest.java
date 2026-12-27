@@ -76,7 +76,8 @@ class RinhaEmMassaTest {
 		for (Mote m : motes)
 			for (int c = 0; c < quem.size(); c++)
 				for (int k = 0; k < POR_PAR; k++, lutas++) {
-					final int rodadas = jogar(m, quem.get(c), k * 1000L + c, comItens);
+					// cada mote com as sementes dele: com as mesmas em todos, uma dupla que empata contava uma vez por mote
+					final int rodadas = jogar(m, quem.get(c), (k * 100L + motes.indexOf(m)) * 1000L + c, comItens);
 					maior = Math.max(maior, rodadas);
 					semFim += rodadas >= RODADAS ? 1 : 0;
 				}

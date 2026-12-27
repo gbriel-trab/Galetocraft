@@ -161,7 +161,6 @@ A("N016", 40, mais(100, "usou_suporte", preco=20))
 A("G050", 40, mais(50, "mais_lento"))
 A("O01305", 50, invoca("areia"))
 A("G051", 50, chance("tontura", 25))
-A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
 A("G052", 70, nao_repete())
 A("gc025o005", 70, por_aliado(10, 50, "de_pe"), extra=10)
 A("gc026o005", 70, mais(50, "repetiu"), extra=10)
@@ -171,6 +170,10 @@ A("gc029o003", 30, usa_defesa_magica())
 A("bote_no_breu", 30, mais(50, "com_estado"))
 A("rasante_ressonante", 30, ataques(50))
 A("luz_apagada", 50, esquiva(50, 1, preco=20))
+A("vulto_na_janela", 30, enfraquece(25))
+A("vela_soprada", 40, mais(50, "ferido"))
+A("troco_no_escuro", 40, mais(50, "apanhou"))
+A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
 A("gc027o005", 80, mais(50, "eclipse"), extra=10)
 
 # ---------------------------------------------------------------- Planta
@@ -350,12 +353,12 @@ S("gc020a013", 30, bruto("O próximo golpe físico recebido causa 25% menos dano
 S("gc020a019", 30, limite(25, 2))
 S("gc020a021", 40, armadilha("fica Tonto", estado="Tontura"))
 S("gc020a024", 30, sem_cura(3), expoe(25))
-S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 S("gc025o004", 40, provoca(2), enfraquece(50, 2))
 S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo": "emenda_dupla"}), prioridade=True)
 
 # ---------------------------------------------------------------- Escuridão
 S("ruido_branco", 30, enfraquece(50))
+S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))

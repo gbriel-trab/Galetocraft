@@ -1508,6 +1508,42 @@
      "pct": 50
     }
    ]
+  },
+  "troco_no_escuro": {
+   "nome": "Troco no Escuro",
+   "texto": "+50% de dano se levou um golpe desde a última ação.",
+   "dano_extra": [
+    {
+     "se": {
+      "usuario_atingido": true
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "vela_soprada": {
+   "nome": "Vela Soprada",
+   "texto": "+50% de dano em quem está abaixo da metade do Vigor.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_vigor_menor": 0.5
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "vulto_na_janela": {
+   "nome": "Vulto na Janela",
+   "texto": "O próximo ataque do adversário causa 25% menos dano.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -25,
+     "ataques": 1
+    }
+   ]
   }
  }
 }

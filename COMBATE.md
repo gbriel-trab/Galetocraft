@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Onde se mexe:** os 295 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 29 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 298 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 29 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -58,7 +58,7 @@ São oito elementos desde 27/12/2026, quando entraram **Gelo** e **Escuridão**.
 
 - **Na roda do Galetário**, quem empata fica de frente um para o outro. É a roda de antes, com o Gelo no alto e a Escuridão embaixo.
 - **Nexo** (só do Quetzalcocó): vence Fogo, Ar e Gelo; perde para Elétrico e Escuridão. No Quetzalcocó inteiro, Gelo tira o dobro e Escuridão tira a metade.
-- **Escuridão tem três galetos** (decidido pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão) e Alvorante (Ar e Escuridão). Os golpes dela estão na lista do fim.
+- **Escuridão tem quatro galetos** (decidido pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão), Alvorante (Ar e Escuridão) e Cabacocó (Planta e Escuridão, no lugar de Planta e Terra). Os golpes dela estão na lista do fim.
 - **Ainda não há galeto nem golpe de Gelo.** Até o primeiro chegar, ele só aparece na roda: Mestres, escada, dicas e filtros contam só os elementos que algum galeto tem, e passam a contar o novo sozinhos.
 
 **Por que esta combinação.** Para cada um dos seis ganhar uma vantagem e uma desvantagem, o que o Gelo vence tem de vencer a Escuridão. Com o Fogo derretendo o Gelo, sobram 10 combinações. Medida: o mesmo galeto veste um elemento de cada vez e enfrenta o elenco de hoje (nível 50, 1 contra 1).
@@ -374,10 +374,13 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Vagaló | Elétrico e Escuridão | **Bote no Breu** no 21 e **Luz Apagada** no 44, dois golpes novos; a Corrente de Evasão passou do 21 para o 33 | 18% → 20% | 24% → 28% | 23% → 33% |
 | Morcegalo | Ar e Escuridão | Rasante Ressonante e Ruído Branco viraram de Escuridão | 40% → 43% | 42% → 51% | 48% → 51% |
 | Alvorante | Ar e Escuridão | Noite ao Meio-Dia virou de Escuridão | 64% → 66% | 63% → 64% | 60% → 77% |
+| Cabacocó | Planta e Escuridão (era Planta e Terra) | **Vulto na Janela** no 9, **Vela Soprada** no 21 e **Troco no Escuro** no 44, três golpes novos; Ruído Branco no 13; Pátio Sem Saída e Veredito da Porta Fechada viraram de Escuridão | 69% → 67% | 55% → 60% | 60% → 48% |
 
-- **Ninguém perdeu golpe.** Os cinco golpes de Escuridão são Comuns ou Raros, então os três também aprendem com Mestre os que não têm por nível. O Colapso Sonoro do Morcegalo continua de Ar: de Escuridão, ele chegaria a 60% no nível 50.
+- **O Cabacocó entrou depois** (a linha dele compara com os outros três já prontos). Saíram da grade dele quatro golpes de Terra por nível: Lodo Pressurizado, Tambor da Areia, Pedra da Impaciência e Ondulação Rochosa. Ficaram o Ninho de Pedregulhos (47) e os três de Terra que ele já treinava com Mestre.
+- **No nível 50 o Cabacocó cai por causa da roda, não dos golpes:** agora apanha em dobro de Planta, e só empata com ela. Contra Terra e Elétrico ele manda. Quem quiser cobrir a falha treina com o Mestre o Sopro de Cinzas, o Cone de Vácuo ou a Aurora do Zênite. Na média dos três níveis (58%), continua com os outros Campeões.
+- **Vagaló, Morcegalo e Alvorante não perderam golpe.** Os golpes de Escuridão que não são assinatura entram no treino dos quatro, para quem não os tem por nível. O Colapso Sonoro do Morcegalo continua de Ar: de Escuridão, ele chegaria a 60% no nível 50.
 - **Quem sentiu:** os de Fogo, Terra e Elétrico, que a Escuridão vence, caem até 9 pontos (Quartzaló, Salambrasa, Faíscocó e Frankocó); os de Água e Ar sobem até 4.
-- **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; e, na Noite dos sete, o trio do Vagaló leva o Cocórrego como coringa.
+- **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; na Noite dos sete, o trio do Vagaló leva o Cocórrego como coringa, e o Frankocó entra no lugar do Cabacocó no trio do Mestre Cascalho; e a casa da mata passou de 2 para 2,5 galetos de Vigor.
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
@@ -396,7 +399,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
 
-## Os 295 golpes
+## Os 298 golpes
 
 <!-- GOLPES: gerado -->
 ### Ar · ataques (23)
@@ -497,20 +500,25 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (4)
+### Escuridão · ataques (8)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Bote no Breu | 30 | 70 físico | +50% de dano em quem está com um estado negativo. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
+| Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
+| Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
+| Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
+| Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | +50% de dano no Eclipse. |
 
-### Escuridão · suportes (1)
+### Escuridão · suportes (2)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 
 ### Fogo · ataques (30)
 
@@ -675,7 +683,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu. |
 | Jardim da Discórdia | 80 | Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
 
-### Terra · ataques (34)
+### Terra · ataques (33)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -712,9 +720,8 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Fenda da Garganta | 50 | 90 mágico | 25% de chance de Tontura. |
 | Tempestade Cristalina | 50 | 80 mágico | Invoca a Tempestade de Areia por 5 rodadas. |
 | Erupção de Geodo | 70 | 130 mágico | Não pode ser usado duas vezes seguidas. |
-| Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 
-### Terra · suportes (21)
+### Terra · suportes (20)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -736,7 +743,6 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Fúria da Bigorna | 40 | O próximo ataque físico causa +100% de dano. Até lá, os golpes recebidos causam +25%. |
 | Guarda de Porcelana | 40 | Age primeiro. O próximo golpe recebido causa 50% menos dano. Ele vale por 2 Emendas de Ouro. |
 | Ninho de Pedregulhos | 40 | Armadilha (3 cargas): o adversário que atacar ou entrar perde 10% do Vigor. |
-| Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Rebitagem de Emergência | 40 | Ganha um escudo de 25% do Vigor até ele quebrar. |
 | Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
 
