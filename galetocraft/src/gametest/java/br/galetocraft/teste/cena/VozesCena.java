@@ -174,11 +174,13 @@ public final class VozesCena implements CenaNoJogo {
 		final GaloEntity g = por(palco, "castoroco", 2, 4);
 		palco.fazerNoServidor(p -> g.setNoAi(false));
 		palco.esperar(10);
-		int cantou = 0, chamou = 0, trocado = 0;
+		int cantou = 0, chamou = 0;
+		final List<String> trocado = new ArrayList<>();
 		for (int i = 0; i < 24; i++) {
 			Ouvido.SONS.clear();
 			palco.fazerNoServidor(p -> {
 				g.getNavigation().stop();
+				g.calar(400); // só fala quando a prova manda
 				g.playAmbientSound();
 			});
 			palco.esperar(4);
@@ -188,10 +190,10 @@ public final class VozesCena implements CenaNoJogo {
 			else if (o.equals(List.of("voz.castoroco.chamado")))
 				chamou++;
 			else
-				trocado++;
+				trocado.add(o.toString());
 		}
 		palco.log("à toa: cantou " + cantou + ", chamou " + chamou + ", outra coisa " + trocado);
-		palco.conferir(cantou >= 3 && chamou >= 3 && trocado == 0, "à toa, ora canta, ora só chama");
+		palco.conferir(cantou >= 3 && chamou >= 3 && trocado.isEmpty(), "à toa, ora canta, ora só chama");
 		palco.conferir(Ouvido.SONS.stream().filter(s -> s.nome().startsWith("voz.castoroco")).allMatch(s -> s.tom() >= 0.95 && s.tom() <= 1.05), "com a variação de sempre, em volta do tom 1");
 		palco.fazerNoServidor(p -> g.discard());
 	}
@@ -232,6 +234,7 @@ public final class VozesCena implements CenaNoJogo {
 				final TelaSons t = (TelaSons) mc.screen;
 				final double[] onde = t.centro(0, nivel);
 				t.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(onde[0], onde[1], new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+				t.amostra().resolve(mc.getSoundManager());
 				return t.amostra().getIdentifier().getPath() + " tom " + t.amostra().getPitch() + " volume " + Opcoes.volume(t.amostra().getIdentifier());
 			}));
 			palco.esperar(3);
