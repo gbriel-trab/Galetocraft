@@ -27,8 +27,8 @@ public final class XisNaTela {
 	private static final Identifier RISCOS = GaletocraftMod.id("textures/misc/rasgado_xis.png"), PENA = GaletocraftMod.id("textures/misc/rasgado_pena.png");
 	/** Meio lado dos riscos, em blocos: num chão liso eles passam um pouco do bloco. */
 	private static final float LARGO = 0.95f, ESTREITO = 0.48f;
-	/** Até esta distância o X acompanha quem chega, sempre de frente (de lado, um X no chão parece uma cruz); daí em diante fica como está. */
-	private static final double DE_LONGE = 7;
+	/** Enquanto a pessoa não chega a esta distância, o X fica de frente para ela: visto na diagonal, um X no chão parece um sinal de mais. */
+	private static final double EM_CIMA = 2.5;
 	private static final float PENA_L = 0.32f, PENA_A = 1.02f;
 
 	/** Em cima de que bloco, a que altura e de que tamanho se desenha agora. */
@@ -66,7 +66,7 @@ public final class XisNaTela {
 		final Vec3 daqui = quem.subtract(Vec3.atCenterOf(cova));
 		if (meio == ESTREITO) // girado, ele passaria da beira do bloco
 			giro = 0;
-		else if (!cova.equals(onde) || daqui.horizontalDistance() > DE_LONGE)
+		else if (!cova.equals(onde) || daqui.horizontalDistance() > EM_CIMA)
 			giro = (float) Math.atan2(daqui.x, daqui.z);
 		onde = cova;
 		// um brilho de vez em quando, para quem está a trinta passos dele
