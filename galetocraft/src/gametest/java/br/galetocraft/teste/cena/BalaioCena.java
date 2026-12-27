@@ -266,7 +266,7 @@ public final class BalaioCena implements CenaNoJogo {
 			palco.foto("perto_" + d.getName());
 			final List<String> l = presentes(AQUI);
 			tocar(olhoNaFrente(d, 1.6), balaio());
-			palco.conferir(l.size() == 3 && somar(l).equals(palco.noServidor(BalaioCena::mochila)) && palco.tela().equals("nenhuma"), "virado para " + d.getName() + ", o toque no balaio leva tudo");
+			palco.conferir(l.size() == 3 && somar(l).equals(palco.noServidor(BalaioCena::mochila)) && palco.tela().equals("nenhuma"), "virado para " + d.getName() + ", o toque no balaio leva tudo (" + l + ", na mochila " + palco.noServidor(BalaioCena::mochila) + ", tela " + palco.tela() + ")");
 			amanhecer();
 			// na ponta da pena, que passa da boca do balaio, e pelo lado de trás
 			limparMochila();

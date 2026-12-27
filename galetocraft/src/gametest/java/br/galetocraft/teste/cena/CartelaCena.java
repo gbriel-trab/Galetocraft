@@ -224,7 +224,11 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:vagalo 0.5 -60 5 {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(5);
 		final UUID alvo = palco.noServidor(p -> {
-			final GaloEntity a = LutaDeTeste.indomados(p).getFirst();
+			final java.util.List<GaloEntity> la = LutaDeTeste.indomados(p);
+			if (la.isEmpty())
+				throw new IllegalStateException("o Vagaló não está no mundo: " + p.level().dimension() + " " + p.position() + ", hora " + p.level().getDayTime() + ", todos " + Palco.galetos(p)
+						+ ", no pedaço " + p.level().getEntities(p, new net.minecraft.world.phys.AABB(-4, -64, -4, 8, -50, 12)) + ", carregado " + p.level().isPositionEntityTicking(new net.minecraft.core.BlockPos(0, -60, 5)));
+			final GaloEntity a = la.getFirst();
 			a.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie("vagalo"), p.getRandom(), 5));
 			return a.getUUID();
 		});
