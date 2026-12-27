@@ -25,6 +25,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -72,6 +73,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		final String nome = tamanho + " " + estilo;
 		palco.log(nome + ": lugares de trabalho " + palco.noServidor(p -> AcessoVilas.servicos((ServerLevel) p.level(), l.caixa())));
 		moram(palco, l, nome);
+		blocoEmCima(palco, l, nome);
 		manha(palco, l, nome);
 		pares(palco, l, nome);
 		tarde(palco, l, nome);
@@ -95,6 +97,36 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.conferir(g.stream().allMatch(m -> m.corpo().hasCustomName()), nome + ": todos têm nome");
 	}
 
+	/** Põem um bloco bem onde alguém trabalha: ele sai de cima e continua o serviço. */
+	private static void blocoEmCima(Palco palco, Lugar l, String nome) {
+		DoPoleiro quem = null;
+		for (int vez = 0; vez < 60 && quem == null; vez++) {
+			quem = galetos(palco, l).stream().filter(m -> m.chegou() && !m.corpo().isDormindo()).findFirst().orElse(null);
+			if (quem == null)
+				Relogio.acelerar(palco, 20);
+		}
+		palco.conferir(quem != null, nome + ": alguém já trabalha");
+		if (quem == null)
+			return;
+		final GaloEntity c = quem.corpo();
+		final BlockPos onde = palco.noServidor(p -> c.blockPosition());
+		palco.fazerNoServidor(p -> {
+			for (int dy = 0; dy < 2; dy++)
+				p.level().setBlockAndUpdate(onde.above(dy), Blocks.OAK_PLANKS.defaultBlockState());
+		});
+		final boolean preso = palco.noServidor(p -> !cabe(p, c));
+		Relogio.acelerar(palco, 40);
+		palco.conferir(preso && palco.noServidor(p -> cabe(p, c)), nome + ": puseram um bloco em cima de " + retrato(quem) + ", e em dois segundos ele saiu");
+		palco.fazerNoServidor(p -> {
+			for (int dy = 0; dy < 2; dy++)
+				p.level().removeBlock(onde.above(dy), false);
+		});
+	}
+
+	private static boolean cabe(ServerPlayer p, GaloEntity c) {
+		return p.level().noBlockCollision(c, c.getBoundingBox().deflate(0.12));
+	}
+
 	/** Uma manhã inteira: quem trabalha, no quê, se chega a pé e o que leva. */
 	private static void manha(Palco palco, Lugar l, String nome) {
 		final Set<String> trabalhos = new TreeSet<>(), cargas = new TreeSet<>(), fotos = new HashSet<>();
@@ -103,6 +135,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		final Map<UUID, String> estava = new HashMap<>();
 		final List<String> pulos = new ArrayList<>(), presos = new ArrayList<>(), juntos = new ArrayList<>(), apagados = new ArrayList<>();
 		final int[] ticks = { 0 };
+		final Map<UUID, Integer> noEscuro = new HashMap<>();
 		for (int vez = 0; vez < 24; vez++) {
 			antes.clear(); // entre uma olhada e outra o tempo também anda
 			Relogio.acelerar(palco, 120, s -> {
@@ -115,17 +148,17 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 					estava.put(g.corpo().getUUID(), (g.corpo().isInWater() ? " na água" : "") + (g.corpo().isInWall() ? " na parede" : ""));
 					if (!g.leva().isEmpty())
 						cargas.add(g.leva());
+					// o forno acende no primeiro golpe, e quem sai o apaga: escuro por três segundos com alguém nele é que não pode
+					final boolean escuro = g.chegou() && g.faz().equals("fogo") && !aceso(m.getBlockState(BlockPos.containing(g.coisa())));
+					if (noEscuro.merge(g.corpo().getUUID(), 1, (a, b) -> escuro ? a + 1 : 0) == 60)
+						apagados.add(BlockPos.containing(g.coisa()).toShortString());
 				}
 			});
 			final List<DoPoleiro> g = galetos(palco, l);
 			final List<DoPoleiro> noLugar = g.stream().filter(DoPoleiro::chegou).toList();
 			trabalhando.add((int) g.stream().filter(m -> !m.faz().isEmpty()).count());
 			noLugar.forEach(m -> trabalhos.add(m.faz()));
-			palco.fazerNoServidor(p -> {
-				g.stream().filter(m -> !p.level().noBlockCollision(m.corpo(), m.corpo().getBoundingBox().deflate(0.12))).forEach(m -> presos.add(retrato(m) + " em " + m.corpo().blockPosition().toShortString()));
-				noLugar.stream().filter(m -> m.faz().equals("fogo") && m.corpo().tickCount % 2 == 0 && !aceso(p.level().getBlockState(BlockPos.containing(m.coisa()))) && vez(m) > 100)
-						.forEach(m -> apagados.add(BlockPos.containing(m.coisa()).toShortString()));
-			});
+			palco.fazerNoServidor(p -> g.stream().filter(m -> !cabe(p, m.corpo())).forEach(m -> presos.add(retrato(m) + " em " + m.corpo().blockPosition().toShortString())));
 			for (int i = 0; i < noLugar.size(); i++)
 				for (int j = 0; j < i; j++)
 					if (noLugar.get(i).corpo().position().closerThan(noLugar.get(j).corpo().position(), 0.6))
@@ -268,6 +301,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> AcessoVilas.paraCasa(x.pessoa()));
 		for (int vez = 0; vez < 90 && palco.noServidor(p -> !x.pessoa().isRemoved()); vez++)
 			Relogio.acelerar(palco, 20, s -> {
+				olhando.accept(s);
 				if (AcessoVilas.naPorta(x.pessoa()) && !x.pessoa().isRemoved())
 					n[0]++;
 				AcessoVilas.pares(s.overworld()).stream().filter(p -> p.pessoa() == x.pessoa() && p.naPorta()).forEach(p -> {
@@ -333,10 +367,6 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 
 	private static boolean livre(ServerPlayer p, Vec3 de, Vec3 ate) {
 		return p.level().clip(new ClipContext(de, ate, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
-	}
-
-	private static int vez(DoPoleiro m) {
-		return m.corpo().tickCount;
 	}
 
 	private static boolean aceso(BlockState s) {
