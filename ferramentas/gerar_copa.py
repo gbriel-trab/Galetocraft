@@ -420,7 +420,8 @@ def gravar():
     rostos = RECURSOS / "textures/gui/rosto"
     rostos.mkdir(parents=True, exist_ok=True)
     for velho in rostos.glob("*.png"):
-        velho.unlink()
+        if not velho.name.startswith("trio_"):   # os do Trio são de gerar_trio.py
+            velho.unlink()
     n = 0
     for nome, p in gente_toda():
         rosto_na_tela(p).save(rostos / f"{nome}.png", optimize=True)

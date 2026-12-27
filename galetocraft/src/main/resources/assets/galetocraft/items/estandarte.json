@@ -404,6 +404,13 @@
 				}
 			},
 			{
+				"when": "povo_fiorde",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_fiorde"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

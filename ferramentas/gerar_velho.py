@@ -35,6 +35,7 @@ RETALHO = {
     "amanha": ("#2F6E6A", ["..f..f..", ".ff..ff.", "..fllf..", "...ll...", "...ll...", "llllllll"], {"l": "#A8F0CC", "f": "#EDB63C"}),     # um broto feito de fio de luz
     "kassena": ("#EFE6D0", ["p..pp..p", "..pttp..", ".pt..tp.", ".pt..tp.", "..pttp..", "p..pp..p"], {"t": "#A8452C", "p": "#241C22"}),    # o losango das paredes de barro
     "andes": ("#B8243A", ["yyyyyyyy", "..t...t.", ".ttt.ttt", "tty.tty.", ".ttt.ttt", "mmmmmmmm"], {"y": "#F2C23A", "t": "#3FA7A3", "m": "#E05A9A"}),  # degraus do tear
+    "fiorde": ("#D9A93A", ["..b...a.", ".b.b.a.a", "b...a...", "a...b...", ".a.a.b.b", "..a...b."], {"a": "#A8322C", "b": "#2C5A8C"}),                    # as duas fitas trançadas do tear de placas
 }
 
 def povos():
