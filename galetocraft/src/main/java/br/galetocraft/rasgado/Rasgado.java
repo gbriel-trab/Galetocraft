@@ -177,6 +177,12 @@ public final class Rasgado {
 		return p.getAttachedOrElse(MESA, Mesa.VAZIA);
 	}
 
+	/** O X no mundo, para quem já encaixou o papel no mapa; antes disso, null. */
+	public static @Nullable BlockPos xis(Player p) {
+		final Rascunho r = rascunho(p);
+		return r == null ? null : mesa(p).encaixe().map(c -> c.offset(r.xis().getX(), 0, r.xis().getZ())).orElse(null);
+	}
+
 	public static Achados achados(Player p) {
 		return p.getAttachedOrElse(ACHADOS, Achados.NENHUM);
 	}
@@ -391,6 +397,15 @@ public final class Rasgado {
 		}
 	}
 
+	/** Ela trocou com um mascate (ou um regatão): a primeira troca do dia vem embrulhada num pedaço de mapa. */
+	public static void daMala(ServerPlayer p) {
+		final long hoje = Dia.hoje(p.level());
+		if (achados(p).mala() == hoje)
+			return;
+		p.setAttached(ACHADOS, achados(p).daMala(hoje));
+		dar(p, Textos.t("rasgado.da_mala"));
+	}
+
 	/** Ela venceu um galista de passagem: às vezes ele larga um pedaço de papel que não lhe serviu. */
 	public static void doGalista(ServerPlayer p, String quem) {
 		if (p.getRandom().nextInt(RasgadoRegras.N.galista()) == 0)
@@ -431,6 +446,6 @@ public final class Rasgado {
 
 	/** Só para o teste automático: já achou estes. */
 	public static void testeAchou(ServerPlayer p, int quais) {
-		p.setAttached(ACHADOS, new Achados(quais, Integer.bitCount(quais), 0, 0));
+		p.setAttached(ACHADOS, new Achados(quais, Integer.bitCount(quais), 0, 0, 0));
 	}
 }

@@ -290,9 +290,8 @@ public final class TelaMesa extends TelaBase {
 	}
 
 	private void noMapa() {
-		final Rascunho r = rascunho();
-		if (r != null)
-			minecraft.setScreen(mesa.encaixe().isPresent() ? new TelaMapa(BlockPos.containing(r.xisNoMundo().getX(), 0, r.xisNoMundo().getZ())) : TelaMapa.comPapel());
+		final BlockPos xis = Rasgado.xis(minecraft.player);
+		minecraft.setScreen(xis == null ? TelaMapa.comPapel() : new TelaMapa(xis));
 	}
 
 	// ---------------------------------------------------------------- mouse e teclado

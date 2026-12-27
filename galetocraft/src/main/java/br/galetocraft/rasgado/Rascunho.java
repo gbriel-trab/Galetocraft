@@ -80,8 +80,8 @@ public record Rascunho(long semente, BlockPos origem, BlockPos canto, BlockPos x
 		return j;
 	}
 
-	/** O X, no mundo. A altura não quer dizer nada: o chão se olha quando a pessoa chega perto. */
-	public BlockPos xisNoMundo() {
+	/** O X, no mundo (só no servidor: o cliente não recebe o canto). A altura não quer dizer nada: o chão se olha quando a pessoa chega perto. */
+	BlockPos xisNoMundo() {
 		return canto.offset(xis.getX(), 0, xis.getZ());
 	}
 

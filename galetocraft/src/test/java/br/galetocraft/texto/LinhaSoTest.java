@@ -296,6 +296,43 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O mapa rasgado: na mesa, a coluna em letra miúda, a fala e os botões; no baú, o nome do enfeite e o bilhete; no mapa, a fala do alto. */
+	@Test
+	void oMapaRasgadoCabeNaMesa() {
+		final int coluna = 74, fala = 196, botao = 92 - 8, carta = 108 - 10, bilhete = 144 - 26, noMapa = JANELA - 37 - 11 - 90;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> Objects.requireNonNull(l.textos().get("galetocraft." + k), k);
+			for (String c : new String[] { "ja_inteiro", "so_la_em_cima", "abrindo", "apagado", "so_agua", "achou", "encaixou", "lisa" })
+				cabe(longos, l, t.apply("rasgado." + c), JANELA);
+			cabe(longos, l, t.apply("rasgado.bau_de").replace("%s", NOME), JANELA);
+			cabe(longos, l, t.apply("rasgado.tela.baus") + " 8/8", coluna);
+			final int miudas = linhas(t.apply("rasgado.tela.regra").replaceFirst("%s", "200").replace("%s", "600"), (int) (coluna / 0.75f)) + linhas(t.apply("rasgado.tela.antes"), (int) (coluna / 0.75f));
+			if (miudas > 12)
+				longos.add(l + ": coluna em " + miudas + " linhas");
+			for (String c : new String[] { "faltam", "faltam.um", "junte", "pronta", "encaixou" })
+				if (linhas(t.apply("rasgado.tela." + c).replace("%s", "3"), fala) > 3)
+					longos.add(l + ": tela." + c);
+			for (String c : new String[] { "no_mapa", "ver", "largar", "largar_mesmo" })
+				cabe(longos, l, t.apply("rasgado.tela." + c), botao);
+			cabe(longos, l, t.apply("rasgado.bau.guardar"), 112);
+			for (String c : new String[] { "escorregue", "teclado", "nao_casou", "em_branco", "encaixou" })
+				if (linhas(t.apply("rasgado.mapa." + c), noMapa) > 2)
+					longos.add(l + ": mapa." + c);
+			if (linhas(t.apply("rasgado.bau.estandarte"), (int) (carta / 0.75f)) > 2)
+				longos.add(l + ": bau.estandarte");
+			for (br.galetocraft.rasgado.RasgadoRegras.Tesouro q : br.galetocraft.rasgado.RasgadoRegras.N.tesouros()) {
+				if (linhas(l.textos().get("block.galetocraft." + q.id()), carta) > 2 || linhas(t.apply("rasgado.bau.de." + q.id()), (int) (carta / 0.75f)) > 2)
+					longos.add(l + ": nome de " + q.id());
+				if (linhas(t.apply("rasgado.bilhete." + q.id()), bilhete) > 7)
+					longos.add(l + ": bilhete de " + q.id());
+				if (linhas(t.apply("estandarte.desenho." + q.trofeu()), carta) > 2)
+					longos.add(l + ": " + q.trofeu());
+			}
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
 	@Test
 	void aConversaDoVelhoCabeNosCartoes() {

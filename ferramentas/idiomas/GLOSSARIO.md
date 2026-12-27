@@ -56,6 +56,8 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | concurso de canto; Caixote do Canto | singing contest; Singing Crate |
 | balança; estrado; recorde | scale; platform; record |
 | porteira de corrida; pista; volta | race gate; track; lap |
+| mapa rasgado; Pedaço de Mapa | torn map; Map Scrap |
+| riscos (no chão); baú do galeto | scratches; galeto's chest |
 | largada; sombra; marca (tempo) | start; shadow; mark |
 | fôlego (o da nota); desafinar | breath; go off-key |
 | rede | hammock |

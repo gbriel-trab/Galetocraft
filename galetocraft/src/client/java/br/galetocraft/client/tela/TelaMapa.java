@@ -102,7 +102,7 @@ public class TelaMapa extends TelaBase {
 	}
 
 	/** Abre com o mapa rasgado por cima. */
-	static TelaMapa comPapel() {
+	public static TelaMapa comPapel() {
 		final TelaMapa t = new TelaMapa();
 		t.porOPapel = true;
 		return t;
@@ -170,7 +170,7 @@ public class TelaMapa extends TelaBase {
 		else {
 			papel = PapelNoMapa.de(minecraft.player, meioX, meioZ);
 			if (papel != null && papel.encaixou())
-				irAte(Vec3.atBottomCenterOf(Rasgado.rascunho(minecraft.player).xisNoMundo()));
+				irAte(Vec3.atBottomCenterOf(Rasgado.xis(minecraft.player)));
 		}
 	}
 
@@ -224,7 +224,7 @@ public class TelaMapa extends TelaBase {
 			papel = null;
 		papel(g, eu, parte);
 		if (papel != null)
-			dizer(g, papel.fala());
+			dizer(g, papel.fala(mira));
 		Terreiro.faixaTitulo(g, font, cx(), 3, title.getString(), Terreiro.PANO_VERDE);
 		coluna(g, mx, my);
 		porPerto(g, eu, mx, my);

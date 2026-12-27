@@ -37,7 +37,7 @@ public final class Papel {
 
 	/** Deixa prontos os desenhos deste mapa. */
 	public static void aprontar(Rascunho r) {
-		final long qual = r.semente() * 31 + r.xisNoMundo().hashCode();
+		final long qual = r.semente() * 31 + r.xis().hashCode();
 		if (feito != null && feito == qual)
 			return;
 		final Minecraft mc = Minecraft.getInstance();

@@ -54,7 +54,7 @@ public final class PapelNoMapa {
 	/** Este mapa ainda é o da pessoa? Depois de cavar, não é mais. */
 	public boolean vale() {
 		final LocalPlayer eu = Minecraft.getInstance().player;
-		return eu != null && Rasgado.rascunho(eu) instanceof Rascunho r && r.semente() == papel.semente() && r.canto().equals(papel.canto());
+		return eu != null && Rasgado.rascunho(eu) instanceof Rascunho r && r.semente() == papel.semente() && r.xis().equals(papel.xis());
 	}
 
 	private static Mesa mesa() {
@@ -108,13 +108,13 @@ public final class PapelNoMapa {
 		ClientPlayNetworking.send(new Rasgado.Soltar((int) Math.round(x), (int) Math.round(z), Math.clamp((long) Math.ceil(TREME * escala / vezes), RasgadoRegras.N.folga(), Rasgado.FOLGA_MAIOR)));
 	}
 
-	/** O que dizer no alto do mapa. */
-	public Component fala() {
+	/** O que dizer no alto do mapa. @param teclado as setas é que escorregam o papel */
+	public Component fala(boolean teclado) {
 		if (encaixou())
 			return Textos.t("rasgado.mapa.encaixou");
 		if (soltou > 0 && System.currentTimeMillis() - soltou > 350)
 			return Textos.t(Mapa.visto(Mth.floor(x), Mth.floor(z), Rascunho.LADO) < POUCO ? "rasgado.mapa.em_branco" : "rasgado.mapa.nao_casou");
-		return Textos.t("rasgado.mapa.escorregue");
+		return Textos.t(teclado ? "rasgado.mapa.teclado" : "rasgado.mapa.escorregue");
 	}
 
 	/** Com o zero no meio do mapa e 1 = um pixel da tela. */

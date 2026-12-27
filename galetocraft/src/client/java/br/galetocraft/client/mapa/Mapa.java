@@ -96,18 +96,6 @@ public final class Mapa {
 			RADAR.acender(entidade, m.getGameTime() + tiques);
 	}
 
-	/** Que parte deste quadrado do mundo a pessoa já viu, de 0 a 1. */
-	public static double visto(int x, int z, int lado) {
-		int sim = 0, todos = 0;
-		for (int dx = 4; dx < lado; dx += 8)
-			for (int dz = 4; dz < lado; dz += 8, todos++) {
-				final Folha f = caderno == null ? null : caderno.naTela(Math.floorDiv(x + dx, Folha.LADO), Math.floorDiv(z + dz, Folha.LADO));
-				if (f != null && f.cor(Math.floorMod(x + dx, Folha.LADO), Math.floorMod(z + dz, Folha.LADO)) != 0)
-					sim++;
-			}
-		return (double) sim / todos;
-	}
-
 	public static void tique(Minecraft mc) {
 		final ClientLevel m = mc.level;
 		final LocalPlayer eu = mc.player;
@@ -274,6 +262,16 @@ public final class Mapa {
 	/** O jogador já viu esta coluna do mundo? */
 	public static boolean visto(int x, int z) {
 		return cor(x, z) != 0;
+	}
+
+	/** Que parte deste quadrado do mundo ele já viu, de 0 a 1. Só vale para o que está no mapa aberto: o resto pode não estar na memória. */
+	public static double visto(int x, int z, int lado) {
+		int sim = 0, todos = 0;
+		for (int dx = 4; dx < lado; dx += 8)
+			for (int dz = 4; dz < lado; dz += 8, todos++)
+				if (visto(x + dx, z + dz))
+					sim++;
+		return (double) sim / todos;
 	}
 
 	/** A cor desta coluna do mundo no mapa; 0 = nunca vista, ou a folha dela não está na memória. */

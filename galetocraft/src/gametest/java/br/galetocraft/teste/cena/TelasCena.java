@@ -35,6 +35,9 @@ import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaMesa;
+import br.galetocraft.client.tela.TelaMapa;
+import br.galetocraft.client.tela.TelaAchado;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaQuadro;
 import br.galetocraft.client.tela.TelaTrio;
@@ -71,6 +74,10 @@ import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Motes;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.rasgado.AcessoRasgado;
+import br.galetocraft.rasgado.Mesa;
+import br.galetocraft.rasgado.Rascunho;
+import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Facanha;
@@ -361,7 +368,31 @@ public final class TelasCena implements CenaNoJogo {
 		canto();
 		balanca();
 		corrida();
+		rasgado();
 		velho();
+	}
+
+	/** O mapa rasgado: a mesa com um pedaço, com os quatro, com o papel fechado e já no mapa; o papel por cima do mapa; e o que sai do baú. */
+	private void rasgado() {
+		final Rascunho r = palco.noServidor(p -> AcessoRasgado.em(AcessoRasgado.deVerdade(p.level(), 2026, new BlockPos(500, 70, -900), List.of(), 9), p.blockPosition().offset(-64, 0, -200).atY(0), p.blockPosition(), 3));
+		palco.fazerNoServidor(p -> Rasgado.testeAchou(p, 0b10110));
+		rasgado("rasgado_um", r, AcessoRasgado.soltos(r, 1), () -> new TelaMesa(r.ordem() & 3));
+		rasgado("rasgado_quatro", r, AcessoRasgado.soltos(r, 4), () -> new TelaMesa(-1));
+		rasgado("rasgado_pronto", r, AcessoRasgado.fechada(), () -> new TelaMesa(-1));
+		rasgado("rasgado_encaixado", r, AcessoRasgado.encaixada(r.canto()), () -> new TelaMesa(-1));
+		rasgado("rasgado_mapa", r, AcessoRasgado.fechada(), TelaMapa::comPapel);
+		palco.fazerNoServidor(Rasgado::testeEsquecer);
+		palco.esperar(3);
+		tela("rasgado_bau", () -> new TelaAchado(3, true));
+		tela("rasgado_bau_velho", () -> new TelaAchado(4, false));
+	}
+
+	private void rasgado(String nome, Rascunho r, Mesa m, Supplier<Screen> qual) {
+		tela(nome, TelaBase.class, () -> {
+			palco.fazerNoServidor(p -> Rasgado.testePor(p, r, m));
+			palco.esperar(4);
+			palco.fazerNoCliente(mc -> mc.setScreen(qual.get()));
+		});
 	}
 
 	/** A balança: o convite, o ponteiro ainda andando, as respostas do livro com os números mais compridos, e o livro. */
