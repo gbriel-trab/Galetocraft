@@ -118,12 +118,12 @@ final class Vizinhos {
 		return (i * emDez + fase) % 10 < emDez;
 	}
 
-	/** O corpo menos usado, a partir deste da lista; null = não há nenhum. */
+	/** O corpo menos usado, a partir deste da lista, de quem ainda tem nome só dele para usar; null = não há nenhum. */
 	private @Nullable Carta escolher(List<Carta> baralho, int de, boolean soAdulto) {
 		Carta melhor = null;
 		for (int i = 0; i < baralho.size() && (melhor == null || usos(melhor) > 0); i++) {
 			final Carta c = baralho.get((de + i) % baralho.size());
-			if (!(soAdulto && c.corpo() != null && c.corpo().crianca()) && (melhor == null || usos(c) < usos(melhor)))
+			if (!(soAdulto && c.corpo() != null && c.corpo().crianca()) && (c.povo() == null || c.povo().temNome(c.corpo(), nomes)) && (melhor == null || usos(c) < usos(melhor)))
 				melhor = c;
 		}
 		return melhor;
@@ -183,7 +183,7 @@ final class Vizinhos {
 		final int daVez = (int) Math.floorMod(semente + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) DE_SEMPRE.size());
 		final boolean fotografa = naPraca > 1 && fila == naPraca - 1 - DA_PRACA; // criança não cuida do estúdio
 		Carta c = escolher(fora ? deFora : dali, dali == DE_SEMPRE && !fora ? daVez : 0, fotografa);
-		if (!(deUmPovo && cidade) && (c == null || usos(c) >= TEM_DONO)) { // antes de alguém ter o corpo de outro, vem mais gente do outro lado
+		if (c == null || !(deUmPovo && cidade) && usos(c) >= TEM_DONO) { // antes de alguém ter o corpo de outro, vem mais gente do outro lado
 			final Carta outra = escolher(fora ? dali : deFora, fora ? daVez : 0, fotografa);
 			if (c == null || outra != null && usos(outra) < usos(c))
 				c = outra;

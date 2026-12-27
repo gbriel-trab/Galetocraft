@@ -67,6 +67,22 @@ class VizinhosTest {
 				}
 	}
 
+	/** Cidade cheia de um povo de verdade: há mais mulheres (ou homens) dali do que nomes na lista, e mesmo assim ninguém repete. */
+	@Test
+	void nemQuandoOsNomesDeUmLadoAcabam() {
+		for (PovoDoMundo povo : Povos.todos())
+			for (int v = 0; v < 60; v++) {
+				final Vizinhos cidade = new Vizinhos(vila(v, povo.id(), "cidade"), Povos.todos());
+				final List<Pessoa> l = new ArrayList<>(bancas(cidade, v));
+				l.addAll(casas(cidade, 70));
+				l.addAll(praca(cidade, NA_PRACA));
+				final Set<String> nomes = new HashSet<>();
+				for (Pessoa p : l)
+					assertTrue(nomes.add(NomesDeGente.semTratamento(p.nome()).replace("-san", "")), povo.id() + " " + v + ": outro " + p);
+				assertTrue(l.stream().filter(p -> p.povo().equals(povo.id())).count() > l.size() * 0.6, povo.id() + " " + v + ": a cidade continua sendo dele");
+			}
+	}
+
 	/** Os números de vilas.json: na vila de um povo, 3 em 10 vieram de outro lugar. */
 	@Test
 	void naVilaDeUmPovoAMaiorParteEDali() {

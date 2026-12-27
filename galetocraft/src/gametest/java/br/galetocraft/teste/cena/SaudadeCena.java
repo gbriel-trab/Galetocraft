@@ -11,6 +11,7 @@ import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -110,9 +111,9 @@ public final class SaudadeCena implements CenaNoJogo {
 		return palco.esperarAte(limite, () -> cantos() >= quantos);
 	}
 
-	/** Os cantos da festa: no tom certo da espécie (o canto à toa varia um pouco). */
+	/** Os cantos da festa: o som de alegria, no tom certo da espécie (o canto à toa varia um pouco). */
 	private static long cantos() {
-		return Ouvido.SONS.stream().filter(s -> s.cantor() != null).count();
+		return Ouvido.SONS.stream().filter(s -> s.quem(Vozes.Som.ALEGRIA) != null).count();
 	}
 
 	private void fora(String nome) {

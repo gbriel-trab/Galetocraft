@@ -77,13 +77,23 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 		return List.copyOf(l);
 	}
 
+	/** Os nomes que uma pessoa com este corpo pode ter. */
+	private List<String> nomes(Corpo corpo) {
+		return !corpo.nomes().isEmpty() ? corpo.nomes() : corpo.mulher() ? mulheres : homens;
+	}
+
+	/** Ainda há nome que ninguém dali tem para alguém com este corpo? */
+	boolean temNome(Corpo corpo, Set<String> usados) {
+		return !usados.containsAll(nomes(corpo));
+	}
+
 	/**
 	 * Uma pessoa deste povo. O nome é o primeiro da lista dela, a partir deste ponto, que ninguém dali tem.
 	 *
 	 * @param usados os nomes de quem já está ali; o dela entra
 	 */
 	Pessoa pessoa(Oficio oficio, Corpo corpo, long ponto, Set<String> usados) {
-		final List<String> nomes = !corpo.nomes().isEmpty() ? corpo.nomes() : corpo.mulher() ? mulheres : homens;
+		final List<String> nomes = nomes(corpo);
 		int i = (int) Math.floorMod(ponto, (long) nomes.size());
 		for (int vez = 1; !usados.add(nomes.get(i)) && vez < nomes.size(); vez++)
 			i = (i + 1) % nomes.size();
