@@ -39,7 +39,7 @@ final class Compadre {
 	private static final int LARG = Revelar.LARG, TITULO = 13, CARIMBO = 20, VAO = 4, VANTAGENS = 32;
 	/** A caixa em que ele se desenha: quanto dela ele ocupa em pé, e para que lado olha, em graus. */
 	private static final int CAIXA = 76, LADO = 88;
-	private static final float OCUPA = 0.8f, GIRO = 62;
+	private static final float OCUPA = 0.8f, GIRO = -62;
 	/** Quantos milissegundos duram o pulinho e a bicada. */
 	private static final float PULO = 380, BICADA = 260;
 	private static final int BALAO = 0xFFFFF6DE, BORDA = 0xFF3A2413, OURO = 0xFFFFC23D;
@@ -104,7 +104,9 @@ final class Compadre {
 		if (fechar)
 			dica = font.split(Textos.t("agora.compadre.esconder"), 210);
 
-		if (quadrinho(g, font, toque, ideia, bando.isEmpty() ? null : bando.getFirst(), px, qy, alto, mx, my)) {
+		final Minecraft mc = Minecraft.getInstance();
+		final Runnable vai = ideia.caminho() != null ? () -> ir(eu, ideia.caminho()) : ideia.abre() != null ? () -> mc.setScreen(ideia.abre().get()) : null;
+		if (quadrinho(g, font, toque, ideia, vai, bando.isEmpty() ? null : bando.getFirst(), px, qy, alto, mx, my)) {
 			dica = new ArrayList<>(font.split(ideia.passo().frase().copy().withStyle(ChatFormatting.GOLD), 210));
 			dica.addAll(font.split(ideia.passo().como(), 210));
 		}
@@ -125,10 +127,8 @@ final class Compadre {
 				}
 			}
 		final int bx = px + 3 * (CARIMBO + 4) + 2, bw = LARG - (bx - px);
-		if (ideia.caminho() != null)
-			tela.botao(g, "caminho", bx, cy, bw, CARIMBO, Textos.s("agora.caminho.ver"), true, mx, my, () -> ir(eu, ideia.caminho()));
-		else if (ideia.abre() != null)
-			tela.botao(g, "caminho", bx, cy, bw, CARIMBO, Textos.s("agora.caminho.abrir"), true, mx, my, () -> Minecraft.getInstance().setScreen(ideia.abre().get()));
+		if (vai != null)
+			tela.botao(g, "caminho", bx, cy, bw, CARIMBO, Textos.s(ideia.caminho() != null ? "agora.caminho.ver" : "agora.caminho.abrir"), true, mx, my, vai);
 		else if (ideia.procura())
 			tela.botao(g, "caminho", bx, cy, bw, CARIMBO, Textos.s("agora.caminho.procura"), false, mx, my, () -> {});
 
@@ -153,14 +153,18 @@ final class Compadre {
 
 	// ---------------------------------------------------------------- o quadrinho
 
-	/** A terra, ele, o que ele aponta e o que ele diz. Devolve se o ponteiro está em cima. */
-	private static boolean quadrinho(GuiGraphics g, Font font, Areas toque, Ideia ideia, @Nullable Guardado quem, int x, int y, int alto, int mx, int my) {
-		final boolean sobre = toque.ler("quadrinho", x, y, LARG, alto, mx, my);
+	/**
+	 * A terra, ele, o que ele aponta e o que ele diz. Devolve se o ponteiro está em cima.
+	 *
+	 * @param vai o toque no quadrinho faz o mesmo que o botão; null = não há aonde ir
+	 */
+	private static boolean quadrinho(GuiGraphics g, Font font, Areas toque, Ideia ideia, @Nullable Runnable vai, @Nullable Guardado quem, int x, int y, int alto, int mx, int my) {
+		final boolean sobre = vai == null ? toque.ler("quadrinho", x, y, LARG, alto, mx, my) : toque.por("quadrinho", x, y, LARG, alto, mx, my, vai);
 		final int chao = y + alto - (Revelar.ALT - Ideia.CHAO);
 		Fotos.quadrinho(g, ideia.quadro(), x, y, alto);
 		g.enableScissor(x, y, x + LARG, y + alto);
 		if (ideia.coisa() != null)
-			ideia.coisa().desenhar(g, x + Ideia.MEIO, chao);
+			ideia.coisa().desenhar(g, font, x + Ideia.MEIO, chao);
 		if (quem != null) {
 			toque.por("compadre", x + 2, chao - 62, 74, 68, mx, my, () -> {
 				pulou = Util.getMillis();
@@ -175,7 +179,7 @@ final class Compadre {
 			pontinhos(g, x + 68, chao - 38, x + 92, chao - 30);
 		}
 		g.disableScissor();
-		g.renderOutline(x - 1, y - 1, LARG + 2, alto + 2, BORDA);
+		g.renderOutline(x - 1, y - 1, LARG + 2, alto + 2, sobre && vai != null ? OURO : BORDA);
 		balao(g, font, fala(ideia.passo()), x + 4, y + 4, quem == null ? -1 : x + 44);
 		return sobre;
 	}

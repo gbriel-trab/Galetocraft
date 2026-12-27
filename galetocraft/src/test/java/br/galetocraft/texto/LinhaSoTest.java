@@ -286,6 +286,54 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/**
+	 * "E agora, compadre?": o balão dentro do quadrinho (três linhas deixam a crista do galeto de fora), o botão ao lado dos carimbos e o
+	 * aviso em cima da barra de quem pediu o caminho.
+	 */
+	@Test
+	void oCompadreCabeNoQuadrinho() {
+		final int quadro = 160, balao = quadro - 20, botao = 86 - 8, dica = 210;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> Objects.requireNonNull(l.textos().get("galetocraft.agora." + k), k);
+			cabe(longos, l, t.apply("compadre.sem_nome"), quadro - 12);
+			cabe(longos, l, t.apply("compadre.ninguem"), quadro - 12);
+			for (String c : new String[] { "ver", "abrir", "procura" })
+				cabe(longos, l, t.apply("caminho." + c), botao);
+			final TreeSet<String> falas = new TreeSet<>();
+			for (br.galetocraft.meta.Proximo p : br.galetocraft.meta.Proximo.values()) {
+				if (p == br.galetocraft.meta.Proximo.GALETARIO)
+					for (br.galetocraft.dados.Especie e : br.galetocraft.dados.DadosGaletocraft.get().especies())
+						falas.add(t.apply("falta." + (e.probabilidadeMacho() > 0 ? "o" : "a")).replace("%s", e.nome()));
+				if (p == br.galetocraft.meta.Proximo.AJUDA)
+					for (br.galetocraft.trabalho.Talento x : br.galetocraft.trabalho.Talento.values())
+						falas.add(t.apply("ajuda." + x.id()).replace("%s", l == Lingua.PT ? "Shift esquerdo" : "Left Shift"));
+				else if (p == br.galetocraft.meta.Proximo.POVO)
+					for (String e : br.galetocraft.vila.DadosDaVila.estilos())
+						falas.add(t.apply("povo").replace("%s", l.textos().get("galetocraft.povo." + e)));
+				else if (p == br.galetocraft.meta.Proximo.PLUMAS)
+					for (String m : br.galetocraft.mestre.Plumas.MESTRES)
+						falas.addAll(List.of(t.apply("pluma").replace("%s", t.apply("pluma." + m)), t.apply("pluma.so").replace("%s", t.apply("pluma." + m))));
+				else
+					falas.add(t.apply(p.id()).replace("%s", "30"));
+			}
+			for (String c : new String[] { "rinha.como", "povo.espera", "poleiro.vazio", "mestre.perto", "pedido.pegou", "foto.um", "festa.metas", "festa.metas.um", "galetario.um" })
+				falas.add(t.apply(c).replace("%s", c.startsWith("rinha") ? "G" : "20"));
+			for (String f : falas)
+				if (linhas(f, balao) > 3)
+					longos.add(l + ": balão \"" + f + "\"");
+			for (String c : l.textos().keySet())
+				if (c.matches("galetocraft\\.agora\\.(.+\\.como(\\..+)?|compadre\\.esconder|vontade\\.outra|falta\\.(perto|lembra)|vila\\.espera|mestre\\.fogueira)") && linhas(l.textos().get(c).replaceAll("%(1\\$)?s", "norte").replaceAll("%2\\$s", "1.500"), dica) > 5)
+					longos.add(l + ": dica " + c);
+			for (int r = 0; r < 8; r++) {
+				final String lado = l.textos().get("galetocraft.comercio.rumo." + r);
+				for (String nome : new String[] { t.apply("lugar.mestre"), t.apply("lugar.dono"), t.apply("lugar.falta.a").replace("%s", "Quetzalcocó"), "Um nome de vila com trinta e duas" })
+					cabe(longos, l, t.apply("caminho").replace("%1$s", nome).replace("%2$s", lado).replace("%3$s", "12.800"), JANELA);
+			}
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** A corrida da porteira: os avisos de quem monta a pista e de quem corre, em cima da barra, e o que vai no quadro dela (TelaPista). */
 	@Test
 	void aCorridaCabeNoQuadro() {

@@ -35,6 +35,7 @@ import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import it.unimi.dsi.fastutil.HashCommon;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
@@ -68,7 +69,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 
 	/** @param pe onde fica o chão, na tela */
 	interface Coisa {
-		void desenhar(GuiGraphics g, int x, int pe);
+		void desenhar(GuiGraphics g, Font font, int x, int pe);
 	}
 
 	/** @param seguir marca o lugar no mapa */
@@ -144,7 +145,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 
 		void item(ItemLike oQue) {
 			final ItemStack item = new ItemStack(oQue);
-			coisa = (g, x, pe) -> {
+			coisa = (g, font, x, pe) -> {
 				sombra(g, x, pe, 17);
 				g.pose().pushMatrix();
 				g.pose().translate(x - 20, pe - 37);
@@ -155,7 +156,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 		}
 
 		void sinal(String sprite) {
-			coisa = (g, x, pe) -> {
+			coisa = (g, font, x, pe) -> {
 				final int x0 = x - PAPEL / 2, y0 = pe - PAPEL - 9;
 				g.fill(x0 + 2, y0 + 2, x0 + PAPEL + 2, y0 + PAPEL + 2, 0x48000000);
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("papel"), x0, y0, PAPEL, PAPEL);
@@ -166,7 +167,13 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 
 		/** Um galeto olhando para o compadre; de quem a pessoa nunca encontrou, o vulto. */
 		void galeto(String especie) {
-			quem.add(Quadrinho.galeto(especie, Pose.OLHANDO, MEIO, CHAO + 1, LARGO, ALTO, true, Descobertas.de(eu).conhecimento(especie) == Conhecimento.DESCONHECIDA));
+			galeto(especie, Descobertas.de(eu).conhecimento(especie) == Conhecimento.DESCONHECIDA);
+		}
+
+		private void galeto(String especie, boolean vulto) {
+			quem.add(Quadrinho.galeto(especie, Pose.OLHANDO, MEIO, CHAO + 1, LARGO, ALTO, true, vulto));
+			if (vulto)
+				coisa = Ideia::quemSera;
 		}
 
 		/** Os seis de quem se escolhe o primeiro, juntos como numa foto de turma. */
@@ -179,7 +186,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 					seis.add(e);
 			});
 			for (int i = 0; i < seis.size(); i++) // os três de trás primeiro
-				quem.add(Quadrinho.galeto(seis.get(i).id(), Pose.OLHANDO, 28 + 52 * (i % 3), i < 3 ? 83 : 115, 50, i < 3 ? 34 : 38, i % 3 == 2, false));
+				quem.add(Quadrinho.galeto(seis.get(i).id(), Pose.OLHANDO, 28 + 52 * (i % 3), i < 3 ? 85 : 117, 54, i < 3 ? 40 : 46, i % 3 == 2, false));
 			abre = passo.abre();
 		}
 
@@ -197,7 +204,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 		void bando() {
 			final List<EquipeTreinador.Guardado> plantel = EquipeTreinador.de(eu).reservas();
 			if (!plantel.isEmpty()) {
-				galeto(plantel.getFirst().especie());
+				galeto(plantel.getFirst().especie(), false);
 				abre = passo.abre();
 				return;
 			}
@@ -264,7 +271,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				return;
 			}
 			final Identifier pluma = GaletocraftMod.id("textures/gui/plumas/em_pe_" + Agora.quemEspera(eu) + ".png");
-			coisa = (g, x, pe) -> {
+			coisa = (g, font, x, pe) -> {
 				sombra(g, x, pe, 9);
 				g.blit(RenderPipelines.GUI_TEXTURED, pluma, x - 14, pe - 61, 0, 0, 28, 62, 28, 62);
 			};
@@ -308,8 +315,17 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 		return l.get(Math.floorMod(HashCommon.murmurHash3(semente), l.size()));
 	}
 
+	/** O "?" em cima do vulto. */
+	private static void quemSera(GuiGraphics g, Font font, int x, int pe) {
+		g.pose().pushMatrix();
+		g.pose().translate(x - 5, pe - 38);
+		g.pose().scale(2, 2);
+		g.drawString(font, "?", 0, 0, Terreiro.DOURADO, true);
+		g.pose().popMatrix();
+	}
+
 	/** As sete plumas abertas em leque. */
-	private static void leque(GuiGraphics g, int x, int pe) {
+	private static void leque(GuiGraphics g, Font font, int x, int pe) {
 		sombra(g, x, pe, 12);
 		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/plumas/leque.png"), x - 45, pe - 46, 0, 0, 90, 47, 90, 47);
 	}
