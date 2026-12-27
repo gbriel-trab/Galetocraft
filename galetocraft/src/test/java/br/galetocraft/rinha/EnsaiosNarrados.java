@@ -49,7 +49,7 @@ final class EnsaiosNarrados {
 		this.saida = saida;
 	}
 
-	/** Todos os ensaios, com esta quantidade de lutas inteiras (72 = cada espécie na frente nos níveis 10, 30 e 50). */
+	/** Todos os ensaios, com esta quantidade de lutas inteiras (três por espécie = cada uma na frente nos níveis 10, 30 e 50). */
 	void tudo(int lutas) {
 		lutas(lutas);
 		golpes();
@@ -298,6 +298,10 @@ final class EnsaiosNarrados {
 		final Palco bastao = new Palco("bastao", "wukoco", "taturico");
 		for (int i = 0; i < 7; i++)
 			bastao.descansar().uso("garra_afiada");
+		final Palco correntes = new Palco("correntes", "esporacus", "taturico");
+		for (int i = 0; i < 4; i++)
+			correntes.descansar().uso("garra_afiada");
+		correntes.descansar().usa("G142"); // livre, nada o prende
 		final Palco brasa = new Palco("brasa", "renacoco", "taturico");
 		brasa.uso("gc019o004");
 		brasa.r.meu().hp /= 2;
