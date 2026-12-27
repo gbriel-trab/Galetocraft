@@ -1,0 +1,129 @@
+package br.galetocraft.foto;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * O álbum de uma pessoa: um retrato de cada espécie, as doze cenas e as últimas fotos que ela tirou. Não há nota, e nada se perde: a primeira
+ * foto de cada lugar se cola sozinha, e quem quiser outra troca por uma das últimas.
+ *
+ * @param rolo    as últimas {@link #ROLO} fotos, a mais nova primeiro
+ * @param moldura a que enfeita todas as fotos (só vale se a página dela está cheia: {@link #ganhou})
+ */
+public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto> rolo, Moldura moldura) {
+	/** Quantas fotos cada página tem, e quantas ficam no rolo. */
+	public static final int RETRATOS_POR_PAGINA = 12, CENAS_POR_PAGINA = 6, ROLO = 8;
+	public static final Album VAZIO = new Album(Map.of(), Map.of(), List.of(), Moldura.PAPEL);
+
+	/** A moldura do álbum: a primeira é de quem começa; cada página cheia dá uma das outras, na ordem. */
+	public enum Moldura implements net.minecraft.util.StringRepresentable {
+		PAPEL, PALHA, BARRO, MOSAICO, LATAO;
+
+		static final Codec<Moldura> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Moldura::values);
+		static final StreamCodec<ByteBuf, Moldura> REDE = ByteBufCodecs
+				.idMapper(net.minecraft.util.ByIdMap.continuous(Moldura::ordinal, values(), net.minecraft.util.ByIdMap.OutOfBoundsStrategy.ZERO), Moldura::ordinal);
+
+		public String id() {
+			return name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		@Override
+		public String getSerializedName() {
+			return id();
+		}
+	}
+
+	private static final Codec<Album> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.unboundedMap(Codec.STRING, Foto.CODEC).optionalFieldOf("retratos", Map.of()).forGetter(Album::retratos),
+			Codec.unboundedMap(Cena.CODEC, Foto.CODEC).optionalFieldOf("cenas", Map.of()).forGetter(Album::cenas), Foto.CODEC.listOf().optionalFieldOf("rolo", List.of()).forGetter(Album::rolo),
+			Moldura.CODEC.optionalFieldOf("moldura", Moldura.PAPEL).forGetter(Album::moldura)).apply(i, Album::new));
+	static final StreamCodec<ByteBuf, Album> REDE = StreamCodec.composite(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, Foto.REDE), Album::retratos,
+			ByteBufCodecs.map(HashMap::new, Cena.REDE, Foto.REDE), Album::cenas, Foto.REDE.apply(ByteBufCodecs.list()), Album::rolo, Moldura.REDE, Album::moldura, Album::new);
+	static final AttachmentType<Album> TIPO = AttachmentRegistry.create(GaletocraftMod.id("album"), b -> b.persistent(CODEC).copyOnDeath().syncWith(REDE, AttachmentSyncPredicate.targetOnly()));
+
+	public Album {
+		retratos = Map.copyOf(retratos);
+		cenas = Map.copyOf(cenas);
+		rolo = List.copyOf(rolo);
+	}
+
+	public static Album de(Player p) {
+		return p.getAttachedOrElse(TIPO, VAZIO);
+	}
+
+	/** Este álbum com uma foto nova: ela entra no rolo e se cola sozinha onde ainda não havia nenhuma. */
+	Album com(Foto f) {
+		final Map<String, Foto> r = new HashMap<>(retratos);
+		final Map<Cena, Foto> c = new HashMap<>(cenas);
+		r.putIfAbsent(f.especie(), f.semCena());
+		f.cena().ifPresent(q -> c.putIfAbsent(q, f));
+		final List<Foto> l = new ArrayList<>(rolo);
+		l.addFirst(f);
+		return new Album(r, c, l.subList(0, Math.min(ROLO, l.size())), moldura);
+	}
+
+	/** Este álbum com esta foto do rolo colada no lugar do retrato da espécie dela, ou da cena. Nada muda se ela não serve ali. */
+	Album colando(int doRolo, boolean naCena) {
+		if (doRolo < 0 || doRolo >= rolo.size() || naCena && rolo.get(doRolo).cena().isEmpty())
+			return this;
+		final Foto f = rolo.get(doRolo);
+		final Map<String, Foto> r = new HashMap<>(retratos);
+		final Map<Cena, Foto> c = new HashMap<>(cenas);
+		if (naCena)
+			c.put(f.cena().orElseThrow(), f);
+		else
+			r.put(f.especie(), f.semCena());
+		return new Album(r, c, rolo, moldura);
+	}
+
+	Album comMoldura(Moldura m) {
+		return ganhou(m) ? new Album(retratos, cenas, rolo, m) : this;
+	}
+
+	/** As páginas do álbum, na ordem: duas de retratos e duas de cenas. */
+	public static int paginas() {
+		return -Math.floorDiv(-DadosGaletocraft.get().totalEspecies(), RETRATOS_POR_PAGINA) - Math.floorDiv(-Cena.values().length, CENAS_POR_PAGINA);
+	}
+
+	/** Quantas páginas são de retratos. */
+	public static int deRetratos() {
+		return -Math.floorDiv(-DadosGaletocraft.get().totalEspecies(), RETRATOS_POR_PAGINA);
+	}
+
+	/** Quantas fotos já estão coladas nesta página, e quantas cabem. */
+	public int coladas(int pagina) {
+		final int cenasDe = pagina - deRetratos();
+		int n = 0;
+		if (cenasDe >= 0) {
+			for (Cena c : Cena.values())
+				n += c.ordinal() / CENAS_POR_PAGINA == cenasDe && cenas.containsKey(c) ? 1 : 0;
+			return n;
+		}
+		for (Especie e : DadosGaletocraft.get().especies())
+			n += (e.numero() - 1) / RETRATOS_POR_PAGINA == pagina && retratos.containsKey(e.id()) ? 1 : 0;
+		return n;
+	}
+
+	public static int cabem(int pagina) {
+		return pagina >= deRetratos() ? CENAS_POR_PAGINA : RETRATOS_POR_PAGINA;
+	}
+
+	/** A pessoa já tem esta moldura? A de papel é de todo mundo; cada uma das outras é de uma página, na ordem. */
+	public boolean ganhou(Moldura m) {
+		return m == Moldura.PAPEL || m.ordinal() <= paginas() && coladas(m.ordinal() - 1) == cabem(m.ordinal() - 1);
+	}
+}
