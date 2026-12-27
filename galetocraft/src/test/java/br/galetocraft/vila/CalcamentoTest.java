@@ -29,6 +29,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -163,6 +164,15 @@ class CalcamentoTest {
 		}));
 	}
 
+	/** O fio de lanternas: a corrente se prende nos dois lados, e a lanterna, na corrente. */
+	private static boolean pendurado(Mundo m, BlockPos onde, BlockState b) {
+		if (b.getBlock() instanceof ChainBlock) {
+			final Direction.Axis eixo = b.getValue(ChainBlock.AXIS);
+			return !m.agora(onde.relative(eixo, 1)).isAir() && !m.agora(onde.relative(eixo, -1)).isAir();
+		}
+		return m.agora(onde.above()).getBlock() instanceof ChainBlock;
+	}
+
 	/** Poste, flor, corrimão e muro têm sempre alguma coisa embaixo, e nenhum fica dentro da água. */
 	@Test
 	void nadaFicaBoiando() {
@@ -172,7 +182,7 @@ class CalcamentoTest {
 				if (b.isAir() || onde.getY() < m.topo(onde.getX(), onde.getZ()) && !m.lago)
 					return;
 				final BlockState embaixo = m.agora(onde.below());
-				assertTrue(!embaixo.isAir() || b.is(net.minecraft.tags.BlockTags.PLANKS) || b.is(net.minecraft.tags.BlockTags.LOGS), nome + ", " + morro + ": " + b + " solto em " + onde.subtract(CANTO));
+				assertTrue(!embaixo.isAir() || pendurado(m, onde, b) || b.is(net.minecraft.tags.BlockTags.PLANKS) || b.is(net.minecraft.tags.BlockTags.LOGS), nome + ", " + morro + ": " + b + " solto em " + onde.subtract(CANTO));
 			});
 		}));
 	}

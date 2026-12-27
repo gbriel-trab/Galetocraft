@@ -48,6 +48,8 @@ public final class Calcamento extends StructureProcessor {
 	private static final int GROTA = 7;
 	/** Morro mais alto que isto não se abre até o céu: a rua fura, com este tanto de altura por dentro. */
 	private static final int TUNEL = 9, VAO = 5;
+	/** Daqui para cima é coisa pendurada de um lado ao outro (o fio de lanternas): não atrapalha o degrau nem pede chão embaixo. */
+	private static final int NO_ALTO = 6;
 	private static final int FUNDO_DA_ESTACA = 14;
 	/** Onde se anda: ali a ponte e o degrau vão de um lado ao outro, mesmo onde a rua tem falha ou tufo de grama. */
 	private static final int PISTA_DE = 2, PISTA_ATE = 6;
@@ -130,13 +132,17 @@ public final class Calcamento extends StructureProcessor {
 		for (StructureBlockInfo b : planta)
 			if (b.pos().getY() == 0)
 				piso = b;
-			else
+			else if (b.pos().getY() < NO_ALTO)
 				emCima++;
 		final boolean calcado = PISTA_DE <= x && x <= PISTA_ATE || piso != null && !solto(piso.state());
 		final Direction sobe = emCima == 0 && calcado && livre == rua[t] ? subida(rua, t) : null;
 		if (molhado || livre - topo >= GROTA) {
-			if (!calcado && emCima < 2)                                               // flor e capim não ficam boiando; o lampião, sim, com uma tábua embaixo
+			if (!calcado && emCima < 2) {                                             // flor e capim não ficam boiando; o lampião, sim, com uma tábua embaixo
+				for (StructureBlockInfo b : planta)
+					if (b.pos().getY() >= NO_ALTO)
+						r.add(new StructureBlockInfo(aqui.atY(livre - 1 + b.pos().getY()), b.state(), b.nbt()));
 				return;
+			}
 			por(r, aqui.atY(livre - 1), piso != null && deMadeira(piso.state()) ? piso.state() : ponte);
 			if ((x == PISTA_DE || x == PISTA_ATE) && t % 4 == 1)
 				estacas(morro, aqui.atY(livre - 2), r);
@@ -154,7 +160,7 @@ public final class Calcamento extends StructureProcessor {
 				if (morro.em(aqui.atY(y)).getBlock() instanceof VegetationBlock)
 					por(r, aqui.atY(y), Blocks.AIR.defaultBlockState());
 		for (StructureBlockInfo b : planta)
-			if (b.pos().getY() > 0)
+			if (b.pos().getY() > 0 && (topo - livre <= TUNEL || b.pos().getY() <= VAO))  // no túnel, o que passa do teto fica de fora
 				r.add(new StructureBlockInfo(aqui.atY(livre - 1 + b.pos().getY()), soltarDaDescida(b.state(), rua, t), b.nbt()));
 		if (sobe != null)
 			por(r, aqui.atY(livre), degrau.setValue(StairBlock.FACING, sobe));

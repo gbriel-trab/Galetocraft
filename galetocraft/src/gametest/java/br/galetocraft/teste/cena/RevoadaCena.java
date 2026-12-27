@@ -487,7 +487,7 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		palco.foto("canto_do_meio_dia");
 		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.esperar(60);
-		final List<Long> quando = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).map(Ouvido.Som::quando).toList();
+		final List<Long> quando = Ouvido.SONS.stream().filter(Ouvido.Som::canta).map(Ouvido.Som::quando).toList();
 		palco.conferir(quando.size() >= 11, "e cantam: ouvi " + quando.size());
 		palco.log("de quanto em quanto: " + java.util.stream.IntStream.range(1, quando.size()).mapToObj(i -> quando.get(i) - quando.get(i - 1)).toList());
 		palco.conferir(viagem().cantou(), "uma vez só por viagem");

@@ -331,7 +331,7 @@ def porteira(e, calcada=False):
         for x in (4, 12):
             p.encher((x, C + 2, z), (x, C + 6, z), AMARELO)
         p.encher((3, C + 7, z), (13, C + 7, z), "smooth_sandstone")
-    placa(p, 8, C + 5, T, "north")
+    placa(p, 8, C + 7, T - 2, "north")                                          # do lado de fora, debaixo do beiral: dentro do arco os degraus tapam o nome
     p.encher((7, C + 6, T), (9, C + 6, T), COLUNA + "[axis=x]")
     # o primeiro telhado, a casinha de cima e o segundo
     t = Telhado(E)
