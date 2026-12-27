@@ -195,6 +195,8 @@ def cacaueiro(p, x, y, z, s=1, alto=3):
 def taro(p, x, y, z, s=0, alto=.4):
     """Um pé de taro: a folha é do tamanho de um guarda-chuva."""
     olha = ("north", "east", "south", "west")[int(acaso(x, 0, z, s) * 4)]
+    if (p.ver(x, y - 1, z) or ("",))[0].endswith(("sand", "sandstone")):            # na areia ele não pega
+        p.por(x, y - 1, z, "mud")
     if acaso(x, 1, z, s) < alto:
         p.por(x, y, z, "big_dripleaf_stem[facing=%s]" % olha)
         y += 1
@@ -826,7 +828,7 @@ def quintal_do_koko(c):
     p, y = Peca(15, 15, 15), C + 1
     trilha(p, 6, 0, 8, 14), trilha(p, 2, 7, 12, 8)
     fruta_pao(p, 3, y, 11, 1, 6), coqueiro(p, 12, y, 12, 10, 2)
-    for i, (x, z) in enumerate(((3, 4), (11, 3), (12, 6), (1, 6))):
+    for i, (x, z) in enumerate(((3, 4), (11, 3), (13, 10), (1, 9))):              # longe de z = 5 e 6: é onde a peça da cidade se reparte
         cacaueiro(p, x, y, z, i, 3)
     # o estrado de secar
     for x in (9, 10, 11):

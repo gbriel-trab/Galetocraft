@@ -36,7 +36,7 @@
   "balanca.povo.menor.3": ["O ponteiro quase não mexeu: %s, %s!", "The needle barely moved: %s, %s!"],
 
   "comercio.fala.balanca.maior.1": ["Já soube? %s, de %s, pesou %s. É o maior peso de %s do mundo!", "Heard the news? %s, brought by %s, weighed %s. The heaviest %s in the world!"],
-  "comercio.fala.balanca.maior.2": ["Só se fala nisso: a balança quase quebrou com %s, de %s. Deu %s! Ninguém tinha visto %s assim.", "It's the talk of the town: %s, brought by %s, nearly broke the scale. %s! There was never a %s like it."],
+  "comercio.fala.balanca.maior.2": ["Só se fala nisso: a balança quase quebrou com %s, de %s. Deu %s! Ninguém tinha visto %s assim.", "Big news! %s, brought by %s, nearly broke the scale. %s! There was never a %s like it."],
   "comercio.fala.balanca.menor.1": ["Já soube? %s, de %s, pesou só %s. É o menor peso de %s do mundo!", "Heard the news? %s, brought by %s, weighed only %s. The lightest %s in the world!"],
   "comercio.fala.balanca.menor.2": ["Trouxeram %s para a balança. Quem? %s! Deu %s, e nunca se viu %s assim.", "They brought %s to the scale. Who? %s! It came to %s, and no %s was ever lighter."]
 }
