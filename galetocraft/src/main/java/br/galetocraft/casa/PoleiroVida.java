@@ -22,7 +22,6 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.registro.BlocoDoTerreiro;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.spawn.FilaDeCantos;
@@ -573,7 +572,7 @@ public final class PoleiroVida {
 			if (t == 14 + (long) vez * i || t == juntos) {
 				c.tocar(GaloEntity.EXIBIR);
 				if (t != juntos || i == 0)
-					mundo.playSound(null, c.getX(), c.getY(), c.getZ(), ModSons.VOZ, SoundSource.NEUTRAL, 0.6f, Vozes.tom(c.especie()));
+					Vozes.tocar(Vozes.Som.CHAMADO, mundo, c, c.especie(), 0.6f);
 			}
 			// o encontrão: um pulinho para a frente, e voam penas
 			if (t == juntos + 12) {

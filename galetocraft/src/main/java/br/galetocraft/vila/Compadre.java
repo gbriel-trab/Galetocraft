@@ -17,6 +17,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.companheiro.AoLado;
@@ -457,6 +458,7 @@ public final class Compadre {
 		c.setDormindo(false);
 		c.getLookControl().setLookAt(p, 40, 40);
 		c.tocar("sacudir");
+		Vozes.festejar(c);
 		((ServerLevel) c.level()).sendParticles(ParticleTypes.HEART, c.getX(), c.getY(1) + 0.2, c.getZ(), 2, 0.2, 0.1, 0.2, 0);
 		p.displayClientMessage(Textos.t(parceria != null ? "vila.parceiro" : "vila.compadre", nome(), dela.eu.getName()), true);
 	}

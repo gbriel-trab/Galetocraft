@@ -4,16 +4,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.evento.CantoRegras;
+import br.galetocraft.texto.Textos;
 
 /** Cada galo, sua voz: todas diferentes, e as da mesma ala sem chance de confundir. */
 class VozesTest {
@@ -75,6 +85,92 @@ class VozesTest {
 				final double tom = Vozes.tomDoSom(Vozes.tom(e.id()) * CantoRegras.N.sobe(n));
 				assertTrue(tom > 0.79 && tom < 1.28, e.id() + ", fôlego " + n + ": tom " + tom);
 			}
+	}
+
+	// ---------------------------------------------------------------- as vozes novas, uma por espécie
+
+	@AfterEach
+	void voltaAoQueEsta() {
+		Vozes.testeValem(null);
+	}
+
+	/** Enquanto ninguém aprovou a voz nova de uma espécie, tudo nela soa como sempre: o cacarejo, no tom dela. */
+	@Test
+	void vozSemAprovacaoNaoMudaNada() {
+		Vozes.testeValem(Set.of("pirococo"));
+		for (Especie e : ESPECIES)
+			for (Vozes.Som som : Vozes.Som.values()) {
+				final boolean nova = e.id().equals("pirococo");
+				assertEquals(nova, Vozes.nova(e.id()), e.id());
+				assertEquals(nova ? "voz.pirococo." + som.id() : som == Vozes.Som.DOR ? "voz.dor" : som == Vozes.Som.QUEDA ? "voz.queda" : "voz.canto", Vozes.nome(e.id(), som));
+				assertEquals(nova ? 1 : Vozes.tom(e.id()), Vozes.tom(e.id(), som), 1e-9, e.id());
+			}
+		assertEquals("voz.canto", Vozes.nome("", Vozes.Som.CANTO), "quem ainda não tem galeto ouve a galinha");
+	}
+
+	/** Só pode valer a voz de uma espécie que existe. */
+	@Test
+	void soValeQuemExiste() throws Exception {
+		final Set<String> ids = new HashSet<>();
+		ESPECIES.forEach(e -> ids.add(e.id()));
+		try (Reader r = new InputStreamReader(VozesTest.class.getResourceAsStream("/galetocraft_dados/vozes.json"), StandardCharsets.UTF_8)) {
+			JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("valem").forEach(e -> assertTrue(ids.contains(e.getAsString()), e.getAsString()));
+		}
+	}
+
+	/** Toda espécie tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
+	@Test
+	void todaEspecieTemAVozInteira() throws Exception {
+		final JsonObject sons;
+		try (Reader r = new InputStreamReader(VozesTest.class.getResourceAsStream("/assets/galetocraft/sounds.json"), StandardCharsets.UTF_8)) {
+			sons = JsonParser.parseReader(r).getAsJsonObject();
+		}
+		long total = 0;
+		int arquivos = 0;
+		for (Especie e : ESPECIES)
+			for (Vozes.Som som : Vozes.Som.values()) {
+				final JsonObject s = sons.getAsJsonObject("voz." + e.id() + "." + som.id());
+				assertTrue(Textos.Lingua.PT.textos().containsKey(s.get("subtitle").getAsString()), "legenda de " + som + ", " + e.id());
+				assertEquals(som == Vozes.Som.CHAMADO ? 2 : 1, s.getAsJsonArray("sounds").size(), e.id());
+				for (var a : s.getAsJsonArray("sounds")) {
+					final byte[] ogg;
+					try (var in = VozesTest.class.getResourceAsStream("/assets/galetocraft/sounds/" + a.getAsString().substring("galetocraft:".length()) + ".ogg")) {
+						ogg = in.readAllBytes();
+					}
+					total += ogg.length;
+					arquivos++;
+					// o cabeçalho do Vorbis: 1 canal (senão o jogo não sabe de que lado vem) a 44.100 por segundo
+					final ByteBuffer b = ByteBuffer.wrap(ogg).order(ByteOrder.LITTLE_ENDIAN);
+					final int v = acha(ogg, "\u0001vorbis", 0);
+					assertEquals(1, ogg[v + 11], a + ": mono");
+					assertEquals(44100, b.getInt(v + 12), a + ": taxa");
+					int fim = 0;
+					for (int i = acha(ogg, "OggS", 0); i >= 0; i = acha(ogg, "OggS", i + 4))
+						fim = i;
+					final double dura = b.getLong(fim + 6) / 44100.0;
+					final double[] cabe = switch (som) {
+						case CHAMADO -> new double[] { 0.15, 1 };
+						case CANTO -> new double[] { 1, 3 };
+						case DOR -> new double[] { 0.15, 0.8 };
+						case QUEDA -> new double[] { 0.7, 2 };
+						case ALEGRIA -> new double[] { 0.4, 1.5 };
+					};
+					assertTrue(dura >= cabe[0] && dura <= cabe[1], a + ": " + dura + " s");
+				}
+			}
+		assertEquals(24 * 6, arquivos);
+		assertTrue(total < 2_500_000, "as vozes pesam " + total + " bytes");
+	}
+
+	private static int acha(byte[] onde, String que, int desde) {
+		final byte[] q = que.getBytes(StandardCharsets.ISO_8859_1);
+		fora: for (int i = desde; i <= onde.length - q.length; i++) {
+			for (int j = 0; j < q.length; j++)
+				if (onde[i + j] != q[j])
+					continue fora;
+			return i;
+		}
+		return -1;
 	}
 
 	@Test

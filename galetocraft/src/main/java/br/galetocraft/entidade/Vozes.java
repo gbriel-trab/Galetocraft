@@ -1,6 +1,14 @@
 package br.galetocraft.entidade;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+import com.google.gson.JsonParser;
 
 import br.galetocraft.registro.ModSons;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,14 +18,50 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Cada galo, sua voz (ideia 10): o mesmo cacarejo num tom por espécie. Pequeno canta fino, grandalhão canta grosso.
  * <p>
  * A tabela segue o tamanho e o jeito de cada um. Duas espécies da mesma ala (principal ou secundária) ficam a pelo menos 9%
  * uma da outra: como cada canto varia até 4% para lá e para cá, nem assim elas se confundem (VozesTest confere).
+ * <p>
+ * Cada espécie tem também uma voz só dela, feita por conta em ferramentas/sons/voz.py ({@link Som}). Ela só vale quando o dono a
+ * ouviu e aprovou: {@code galetocraft_dados/vozes.json} diz quais já valem, e as outras continuam com o cacarejo.
  */
 public final class Vozes {
+	/** O que uma voz diz. Quem ainda não tem a voz nova aprovada usa, em cada um, o som da galinha. */
+	public enum Som {
+		/** À toa, baixinho e curto. */
+		CHAMADO("voz.canto"),
+		/** O cocoricó da espécie. */
+		CANTO("voz.canto"),
+		/** Apanhou. */
+		DOR("voz.dor"),
+		/** Caiu. */
+		QUEDA("voz.queda"),
+		/** Venceu, terminou o serviço, ganhou carinho. */
+		ALEGRIA("voz.canto");
+
+		private final String deSempre;
+
+		Som(String deSempre) {
+			this.deSempre = deSempre;
+		}
+
+		public String id() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+
+		/** O som da galinha que faz as vezes deste. */
+		public String deSempre() {
+			return deSempre;
+		}
+	}
+
+	/** As espécies cuja voz nova já foi aprovada. */
+	private static Set<String> valem = ler();
+
 	private static final Map<String, Float> TONS = Map.ofEntries(
 			// gigantes: vêm do fundo do peito
 			Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("cocorak", 0.63f), Map.entry("cabacoco", 0.68f),
@@ -41,9 +85,44 @@ public final class Vozes {
 
 	private Vozes() {}
 
+	private static Set<String> ler() {
+		try (var r = new InputStreamReader(Objects.requireNonNull(Vozes.class.getResourceAsStream("/galetocraft_dados/vozes.json")), StandardCharsets.UTF_8)) {
+			final Set<String> ids = new HashSet<>();
+			JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("valem").forEach(e -> ids.add(e.getAsString()));
+			return Set.copyOf(ids);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	/** A voz nova desta espécie já vale? */
+	public static boolean nova(String especie) {
+		return valem.contains(especie);
+	}
+
+	/** Só para as provas: faz valer as vozes destas espécies; {@code null} volta ao que está nos dados. */
+	public static void testeValem(@Nullable Set<String> especies) {
+		valem = especies == null ? ler() : Set.copyOf(especies);
+	}
+
 	/** O tom da espécie: 1 é o da galinha comum; menos é grosso, mais é fino (o jogo aceita de 0,5 a 2). */
 	public static float tom(String especie) {
 		return TONS.getOrDefault(especie, 1f);
+	}
+
+	/** Em que tom tocar este som: a voz nova já nasce na altura da espécie, e o cacarejo tem de ser levado até ela. */
+	public static float tom(String especie, Som som) {
+		return nova(especie) ? 1 : tom(especie);
+	}
+
+	/** O nome deste som na voz desta espécie, como está em sounds.json. */
+	public static String nome(String especie, Som som) {
+		return nova(especie) ? "voz." + especie + "." + som.id() : som.deSempre();
+	}
+
+	/** Este som na voz desta espécie. */
+	public static SoundEvent som(String especie, Som som) {
+		return ModSons.voz(nome(especie, som));
 	}
 
 	/**
@@ -74,8 +153,8 @@ public final class Vozes {
 	 * @param sorte  a mesma para todos os que ouvem este canto: o cacarejo é um só
 	 */
 	public static void cantarPara(ServerPlayer ouvinte, GaloEntity galeto, double altura, long sorte) {
-		ouvinte.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSons.VOZ), SoundSource.NEUTRAL, galeto.getX(), galeto.getY(),
-				galeto.getZ(), volume(galeto.distanceTo(ouvinte), altura), tom(galeto.especie()), sorte));
+		ouvinte.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(som(galeto.especie(), Som.CANTO)), SoundSource.NEUTRAL, galeto.getX(),
+				galeto.getY(), galeto.getZ(), volume(galeto.distanceTo(ouvinte), altura), tom(galeto.especie(), Som.CANTO), sorte));
 	}
 
 	/** Que volume dar a um som para ele chegar nesta altura a quem está a esta distância: o jogo o baixa aos poucos até zero em 16 blocos × volume. */
@@ -114,6 +193,26 @@ public final class Vozes {
 
 	/** Um canto na voz desta espécie, vindo de alguém. Volume acima de 1 não fica mais alto, só vai mais longe (16 blocos × volume). */
 	public static void cantar(ServerLevel mundo, Entity deOnde, String especie, float volume) {
-		mundo.playSound(null, deOnde.getX(), deOnde.getY(), deOnde.getZ(), ModSons.VOZ, SoundSource.NEUTRAL, volume, tom(especie));
+		tocar(Som.CANTO, mundo, deOnde, especie, volume);
+	}
+
+	/** Este som na voz desta espécie, vindo de alguém. */
+	public static void tocar(Som som, ServerLevel mundo, Entity deOnde, String especie, float volume) {
+		mundo.playSound(null, deOnde.getX(), deOnde.getY(), deOnde.getZ(), som(especie, som), SoundSource.NEUTRAL, volume, tom(especie, som));
+	}
+
+	/** O galeto comemora na voz dele. Quem ainda não tem voz própria comemora calado, como sempre foi. */
+	public static void festejar(@Nullable GaloEntity galeto) {
+		soComVoz(galeto, Som.ALEGRIA);
+	}
+
+	/** O galeto cai desmaiado. Quem ainda não tem voz própria cai calado, como sempre foi. */
+	public static void cair(@Nullable GaloEntity galeto) {
+		soComVoz(galeto, Som.QUEDA);
+	}
+
+	private static void soComVoz(@Nullable GaloEntity galeto, Som som) {
+		if (galeto != null && nova(galeto.especie()) && galeto.level() instanceof ServerLevel mundo)
+			tocar(som, mundo, galeto, galeto.especie(), 1);
 	}
 }

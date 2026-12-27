@@ -16,7 +16,6 @@ import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.Preferencias;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.companheiro.Companheiro;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -129,7 +128,8 @@ public class TelaSons extends TelaBase {
 	private void vozes(int nivel) {
 		Opcoes.vozes(nivel);
 		final List<EquipeTreinador.Guardado> bando = minecraft.player == null ? List.of() : EquipeTreinador.de(minecraft.player).equipe();
-		ouvir(ModSons.VOZ.location(), bando.isEmpty() ? 1 : Vozes.tom(bando.get(0).especie()));
+		final String quem = bando.isEmpty() ? "" : bando.get(0).especie();
+		ouvir(Vozes.som(quem, Vozes.Som.CANTO).location(), Vozes.tom(quem, Vozes.Som.CANTO));
 	}
 
 	/** Muda o volume da bandinha e toca o primeiro som dela, se o jogo já tiver bandinha. */

@@ -7,6 +7,7 @@ import br.galetocraft.captura.Tentativas.Momento;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
@@ -137,6 +138,7 @@ final class CenaFinal {
 		levantouEm = tick;
 		dePe = tick + FESTA - DESPEDIDA;
 		vencedor.tocar(GaloEntity.EXIBIR);
+		Vozes.festejar(vencedor);
 		minha.festa(true);
 	}
 
@@ -195,8 +197,10 @@ final class CenaFinal {
 				minha.cantar();
 		} else if (tick < cantaAte && (tick - CANTA) % PULO == 0)
 			torcidaDoVencedor().comemorar(Torcida.BRAVURA);
-		else if (tick == cantaAte + 8)
+		else if (tick == cantaAte + 8) {
 			vencedor.tocar(GaloEntity.EXIBIR);
+			Vozes.festejar(vencedor);
+		}
 		if (indomado(vencedor) && vencedor.isAssustado())
 			return;
 		// canta para o jogador ver; o indomado que venceu está solto, mas canta parado (se ninguém mexer com ele)

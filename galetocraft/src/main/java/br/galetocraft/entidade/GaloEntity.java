@@ -14,7 +14,6 @@ import br.galetocraft.dados.Animacoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.spawn.Lugares;
 import br.galetocraft.spawn.NiveisDoMato;
@@ -707,20 +706,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return Math.sqrt(blocosPorSegundo / K_VELOCIDADE) / getAttributeValue(Attributes.MOVEMENT_SPEED);
 	}
 
-	// ---- sons: os da galinha, no tom da espécie ----
+	// ---- sons: a voz da espécie (Vozes) ----
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return isDormindo() || feitoCasa() != FeitoCasa.NAO || papel() == Papel.RIVAL_VENCIDO ? null : ModSons.VOZ;
+		return isDormindo() || feitoCasa() != FeitoCasa.NAO || papel() == Papel.RIVAL_VENCIDO ? null : Vozes.som(especie(), this.abreOBico ? Vozes.Som.CANTO : Vozes.Som.CHAMADO);
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
-		return ModSons.VOZ_DOR;
+		return Vozes.som(especie(), Vozes.Som.DOR);
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return ModSons.VOZ_QUEDA;
+		return Vozes.som(especie(), Vozes.Som.QUEDA);
 	}
 
 	/** Com mais galetos por perto, cada um canta menos: o terreiro cheio não vira barulheira ({@link Vozes#intervalo}). */
@@ -732,7 +731,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	public float getVoicePitch() {
-		return Vozes.tom(especie()) * (0.96f + getRandom().nextFloat() * 0.08f);
+		return Vozes.tom(especie(), Vozes.Som.CHAMADO) * (0.96f + getRandom().nextFloat() * 0.08f);
 	}
 
 	// ---- ações disparadas pelo servidor ----
@@ -1196,11 +1195,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public void playAmbientSound() {
 		if (this.preso)
 			return;
+		// metade das vezes ele canta de corpo inteiro (só parado, acordado e sossegado); nas outras, só chama
+		this.abreOBico = !level().isClientSide() && aToa() && getRandom().nextBoolean();
 		super.playAmbientSound();
-		// metade das vezes o som vem com o canto inteiro (só parado, acordado e sossegado)
-		if (!level().isClientSide() && aToa() && getRandom().nextBoolean() && !acionar(CANTO, 1))
+		if (this.abreOBico && !acionar(CANTO, 1))
 			acionar(CANTAR, 1);
 	}
+
+	/** O som à toa de agora é o canto inteiro, e não um chamado. */
+	private boolean abreOBico;
 
 	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {

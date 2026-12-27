@@ -258,7 +258,7 @@ public final class Companheiro {
 		Dupla.pediu(quem, t);
 		final GaloEntity c = corpo(quem);
 		if (c != null)
-			Vozes.cantar(quem.level(), c, c.especie(), 0.35f);
+			Vozes.tocar(Vozes.Som.CHAMADO, quem.level(), c, c.especie(), 0.35f);
 	}
 
 	/**
@@ -299,7 +299,7 @@ public final class Companheiro {
 		comecar(l, gesto, nova, null);
 		final GaloEntity c = corpo(quem);
 		if (c != null)
-			Vozes.cantar(quem.level(), c, c.especie(), 0.35f);
+			Vozes.tocar(Vozes.Som.CHAMADO, quem.level(), c, c.especie(), 0.35f);
 	}
 
 	/** O serviço em que o galeto desta pessoa está agora (null = à toa). */
@@ -528,7 +528,7 @@ public final class Companheiro {
 		if (segue)
 			return;
 		if (c != null && t.feitos() >= CANTA)
-			Vozes.cantar(quem.level(), c, c.especie(), 0.3f);
+			Vozes.tocar(Vozes.Som.ALEGRIA, quem.level(), c, c.especie(), 0.3f);
 		largar(quem, l);
 	}
 
