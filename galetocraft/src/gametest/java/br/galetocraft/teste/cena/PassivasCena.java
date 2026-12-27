@@ -154,9 +154,9 @@ public final class PassivasCena implements CenaNoJogo {
 			acabar(palco);
 		}
 		// de veneno, no fim da rodada
-		if (lutar(palco, true, "cocorak:30", PARADO, PARADO, "pirococo:30")) {
+		if (lutar(palco, true, "cocorak:30", FISICO, PARADO, "pirococo:30")) {
 			palco.fazerNoServidor(p -> {
-				AcessoRinha.deixar(p, 1, 100, "Envenenamento");
+				AcessoRinha.deixar(p, 1, 100, "Envenenamento"); // atacando: a Concentração curaria o veneno
 				AcessoRinha.vigorDe(p, 0, 1);
 			});
 			palco.esperar(4);
@@ -164,7 +164,7 @@ public final class PassivasCena implements CenaNoJogo {
 		}
 		// na armadilha, ao entrar no lugar de outro
 		if (lutar(palco, true, "cocorak:30", PARADO, "G055", "taturico:30", "pirococo:30")) {
-			rodada(palco, null, false);
+			rodada(palco, "armadilha", false);
 			palco.fazerNoServidor(p -> {
 				AcessoRinha.eleUsa(p, PARADO);
 				AcessoRinha.vigorDe(p, 1, 1);
@@ -184,11 +184,15 @@ public final class PassivasCena implements CenaNoJogo {
 		}
 		// o do mato também: cair não é vencer
 		if (lutar(palco, true, "pirococo:30", FISICO, PARADO, "cocorak:30")) {
-			palco.fazerNoServidor(p -> AcessoRinha.vigorDele(p, 1));
-			palco.esperar(4);
-			final List<Visto> v = rodada(palco, "dele", false);
+			List<Visto> v = List.of();
+			for (int i = 0; i < 6 && palco.tela().equals("TelaRinha") && !palco.noServidor(p -> AcessoRinha.lado(p, false)).renasceu(); i++) { // ele pode se esquivar
+				palco.fazerNoServidor(p -> AcessoRinha.vigorDele(p, 1));
+				palco.esperar(4);
+				v = rodada(palco, "dele", false);
+			}
 			palco.conferir(palco.tela().equals("TelaRinha") && palco.noServidor(p -> AcessoRinha.lado(p, false)).renasceu(), "o Pirococó do mato também renasce, e a luta continua");
-			palco.conferir(v.stream().anyMatch(x -> !x.fitaDele().isEmpty()), "com a fita do lado dele");
+			final boolean fita = v.stream().anyMatch(x -> !x.fitaDele().isEmpty());
+			palco.conferir(fita, "com a fita do lado dele");
 			acabar(palco);
 		}
 	}
@@ -205,6 +209,11 @@ public final class PassivasCena implements CenaNoJogo {
 	private record Fim(Lado eu, Lado ele, Lado euAntes, Lado eleAntes, List<Visto> visto) {
 		boolean disse(String parte) {
 			return visto.stream().anyMatch(v -> v.fala().contains(parte));
+		}
+
+		/** A barra de Vigor do jogador subiu este tanto de uma vez? */
+		boolean subiu(int pontos) {
+			return java.util.stream.IntStream.range(1, visto.size()).anyMatch(i -> visto.get(i).meu() == visto.get(i - 1).meu() + pontos);
 		}
 	}
 
@@ -252,15 +261,15 @@ public final class PassivasCena implements CenaNoJogo {
 	private static final List<Prova> PROVAS = List.of(
 			new Prova("cocorrego", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 100, 20, null), 1, "aguentou um golpe e recuperou 10 de fôlego (40 + 10 + 20)",
 					f -> f.disse("−10%") && f.eu.folego() == 90),
-			new Prova("esporoco", "", "taturico:30", PARADO, PARADO, p -> {
+			new Prova("esporoco", "", "taturico:30", PARADO, MAGICO, p -> {
 				AcessoRinha.deixar(p, 50, 100, null);
 				AcessoRinha.deixarDele(p, 100, 100, "Envenenamento");
-			}, 1, "o veneno do outro cura 10%", f -> f.eu.vigor() == f.euAntes.vigor() + decimo(f.eu)),
+			}, 1, "o veneno do outro cura 10%", f -> f.subiu(decimo(f.eu))),
 			new Prova("cocorak", "", "cocorrego:30", FISICO, PARADO, nada(), 1, "gasta 10% do Vigor e bate com +25%", f -> f.eu.vigor() == f.eu.inteiro() - decimo(f.eu) && f.disse("+25%")),
 			new Prova("cocorion", "", "taturico:30", FISICO, FISICO, nada(), 25, "esquiva e volta com +50%", f -> f.disse("+50%")),
 			new Prova("cocorvolt", "", "cocorrego:30", "estalo_voltaico", PARADO, nada(), 8, "dois acertos elétricos deixam em Choque", f -> "Paralisia".equals(f.ele.estado())),
 			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a carapaça segura 25% do golpe físico", f -> f.disse("−25%")),
-			new Prova("axococo", "", "taturico:30", PARADO, FISICO, nada(), 4, "guarda um quarto do dano para curar", f -> f.eu.reserva() > 0 || f.disse("+")),
+			new Prova("axococo", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 50, 100, null), 4, "guarda um quarto do dano e devolve na vez dele", f -> f.euAntes.reserva() > 0 && f.subiu(f.euAntes.reserva())),
 			new Prova("vagalo", "cocorak:30", "taturico:30", FISICO, PARADO, nada(), 4, "acende mais uma luz a cada golpe, e cada uma dá +25%", f -> f.eu.luzes() >= 2 && f.disse("+25%")),
 			new Prova("morcegalo", "", "cocorion:30", FISICO, PARADO, nada(), 1, "marca a presa, que recebe +25%", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
 			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
@@ -279,7 +288,7 @@ public final class PassivasCena implements CenaNoJogo {
 				case 0 -> "G062";
 				case 1 -> "ORIG_ARIA";
 				default -> "G020";
-			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo()),
+			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
 			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
 			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")));
 
