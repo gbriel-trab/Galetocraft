@@ -123,7 +123,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.esperar(12);
 		palco.foto("2_dois");
 
-		soCapturou("cocorion", "cocorvolt");
+		soCapturou("cocorion", "cocorvolt", "garnaparte", "alvorante", "esporacus");
 		palco.comando("clear @p");
 		palco.fazerNoServidor(p -> {
 			for (int i = 0; i < 36; i++)
@@ -135,7 +135,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> noChao(p).stream().allMatch(i -> i.distanceTo(p) < 3)), "perto dele");
 
 		// no criativo, o Minecraft faz sumir o que não cabe na mochila
-		soCapturou("cocorion", "cocorvolt");
+		soCapturou("cocorion", "cocorvolt", "garnaparte", "alvorante", "esporacus");
 		palco.comando("gamemode creative @p");
 		palco.fazerNoServidor(p -> {
 			for (int i = 0; i < 36; i++)
