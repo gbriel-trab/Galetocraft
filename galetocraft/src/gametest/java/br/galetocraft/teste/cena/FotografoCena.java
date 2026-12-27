@@ -337,7 +337,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual(palco.noCliente(mc -> Textos.s("foto.fechado")), aviso(), "e quem clica lê que está fechado");
 		palco.conferirIgual("nenhuma", palco.tela(), "sem abrir nada");
 		palco.comando("time add 13950"); // o dia seguinte, às duas mil
-		palco.conferir(palco.esperarAte(2400, () -> fotografo(p -> true, false)), "de manhã ela volta");
+		palco.conferir(palco.esperarAte(700, () -> fotografo(p -> true, false)), "de manhã ela volta, sem acabar antes o que fazia à tardinha");
 	}
 
 	/** Clicar no pano, na máquina ou na pessoa abre a mesma coisa; as dez poses; a foto; a segunda foto, que pode tomar o lugar da primeira. */
