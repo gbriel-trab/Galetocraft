@@ -61,6 +61,8 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 		rolo = List.copyOf(rolo);
 	}
 
+	static void registrar() {} // só para a classe ser lida antes de qualquer mundo abrir
+
 	public static Album de(Player p) {
 		return p.getAttachedOrElse(TIPO, VAZIO);
 	}

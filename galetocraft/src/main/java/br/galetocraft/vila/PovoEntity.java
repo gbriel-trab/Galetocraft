@@ -282,6 +282,8 @@ public class PovoEntity extends GenteEntity {
 				return InteractionResult.SUCCESS;
 			if (rotina != null && Quadro.clicou(s, this))
 				return InteractionResult.SUCCESS;
+			if (rotina instanceof Fotografo f && f.clicou(s))
+				return InteractionResult.SUCCESS;
 			if (rotina instanceof Aprendiz a)
 				Aprendizes.clicar(s, a);
 			else

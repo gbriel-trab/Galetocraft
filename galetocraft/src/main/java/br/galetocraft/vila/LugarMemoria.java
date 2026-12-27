@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
@@ -10,6 +11,7 @@ import br.galetocraft.desafio.CopaBlock;
 import br.galetocraft.evento.Canto;
 import br.galetocraft.evento.PalcoBlock;
 import br.galetocraft.evento.PalcoMemoria;
+import br.galetocraft.foto.PanoBlock;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +45,8 @@ public final class LugarMemoria extends BlockEntity {
 	private @Nullable BlockPos palco;
 	/** E a balança: o lugar do estrado. */
 	private @Nullable BlockPos balanca;
+	/** E o estúdio do fotógrafo: o meio do pano. */
+	private @Nullable BlockPos estudio;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -188,6 +192,27 @@ public final class LugarMemoria extends BlockEntity {
 		}
 	}
 
+	/** Nas vilas e nas cidades, o estúdio do fotógrafo; com ele, mais uma pessoa trabalha no largo ({@link Fotografo}). */
+	void porOEstudio(ServerLevel mundo) {
+		if (!ehAPraca() || estudio != null || vila() == null)
+			return;
+		for (Pedido.Canto c : Pedido.doEstudio(tamanho)) {
+			final QuadroMemoria.Lugar la = QuadroMemoria.noMundo(this, c);
+			if (!PanoBlock.chao(la.onde(), la.frente()).allMatch(p -> QuadroMemoria.livre(mundo, p))
+					|| PanoBlock.postos(PanoBlock.maquina(la.onde(), la.frente()), la.frente()).noneMatch(p -> QuadroMemoria.livre(mundo, p))
+					|| !PanoBlock.nove(la.onde().relative(la.frente(), -1).above(), la.frente()).stream().allMatch(p -> mundo.getBlockState(p).canBeReplaced()))
+				continue;
+			estudio = PanoBlock.por(mundo, la.onde(), la.frente(), estilo);
+			setChanged();
+			return;
+		}
+	}
+
+	/** O meio do pano do estúdio, ou null. */
+	@Nullable BlockPos estudio() {
+		return estudio;
+	}
+
 	/** Os lugares que a gente daqui conhece, já no mundo. */
 	List<Marca.Lugar> lugares() {
 		if (lugares == null)
@@ -215,9 +240,9 @@ public final class LugarMemoria extends BlockEntity {
 
 	// ---------------------------------------------------------------- quem é cada um
 
-	/** Quantas pessoas este bloco chama: uma por banca; nos outros, o que o gerador escreveu (um capacho posto à mão chama uma). */
+	/** Quantas pessoas este bloco chama: uma por banca; nos outros, o que o gerador escreveu (um capacho posto à mão chama uma), e mais quem fotografa. */
 	int gente() {
-		return oficio() != null ? 1 : gente >= 0 ? gente : getBlockState().getBlock() instanceof CapachoBlock ? 1 : 0;
+		return oficio() != null ? 1 : gente >= 0 ? gente + (estudio == null ? 0 : 1) : getBlockState().getBlock() instanceof CapachoBlock ? 1 : 0;
 	}
 
 	/** O que decide o corpo, o nome e os hábitos da pessoa desta vaga: só o lugar da casa dela. */
@@ -252,17 +277,24 @@ public final class LugarMemoria extends BlockEntity {
 		return vila.vendedor(oficio, corpo(oficio, banca, 0));
 	}
 
+	/** É a vaga de quem fotografa? É a última do largo. */
+	boolean fotografa(int vaga) {
+		return estudio != null && vaga == gente;
+	}
+
 	/** Quem está fora de casa nesta vaga agora (null = ninguém). */
 	@Nullable PovoEntity pessoa(int vaga) {
-		if (pessoas == null || pessoas.length != gente())
+		if (pessoas == null || vaga >= pessoas.length)
 			return null;
 		final PovoEntity p = pessoas[vaga];
 		return p == null || p.isRemoved() ? null : p;
 	}
 
 	void saiu(int vaga, PovoEntity quem) {
-		if (pessoas == null || pessoas.length != gente())
+		if (pessoas == null)
 			pessoas = new PovoEntity[gente()];
+		else if (pessoas.length < gente()) // o estúdio acabou de ganhar o seu lugar: os outros continuam na rua
+			pessoas = Arrays.copyOf(pessoas, gente());
 		pessoas[vaga] = quem;
 	}
 
@@ -335,6 +367,7 @@ public final class LugarMemoria extends BlockEntity {
 		copa = entrada.read("copa", BlockPos.CODEC).orElse(null);
 		palco = entrada.read("palco", BlockPos.CODEC).orElse(null);
 		balanca = entrada.read("balanca", BlockPos.CODEC).orElse(null);
+		estudio = entrada.read("estudio", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -359,5 +392,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.store("palco", BlockPos.CODEC, palco);
 		if (balanca != null)
 			saida.store("balanca", BlockPos.CODEC, balanca);
+		if (estudio != null)
+			saida.store("estudio", BlockPos.CODEC, estudio);
 	}
 }

@@ -249,8 +249,13 @@ def _pessoa(nome):
 
 
 def gente():
+    import gente_do_povo
+    import roupeiro
     from gerar_copa import gente_toda
     TODOS.update(gente_toda())  # antes de dividir o trabalho: cada processo já nasce com a lista
+    for povo in sorted({n.rsplit("_", 1)[0] for n in TODOS} - {"morador"}):
+        TODOS.update((p.nome, p) for p in roupeiro.aprendizes(povo))
+    TODOS.update((f"{oficio}_{v}", gente_do_povo.POVO[oficio](v)) for oficio in gente_do_povo.POVO if oficio != "morador" for v in range(2))
     with Pool(4) as pool:
         return folha_de(dict(pool.map(_pessoa, TODOS, chunksize=4)), "gente", 250)
 

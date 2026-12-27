@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"galetocraft:block/fotografo/maquina"},"facing=east":{"model":"galetocraft:block/fotografo/maquina","y":90},"facing=south":{"model":"galetocraft:block/fotografo/maquina","y":180},"facing=west":{"model":"galetocraft:block/fotografo/maquina","y":270}}}
