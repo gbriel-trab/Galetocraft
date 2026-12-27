@@ -1,0 +1,84 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"particle": "minecraft:block/polished_andesite",
+		"lado": "minecraft:block/polished_andesite",
+		"galo": "galetocraft:block/vila/ladrilho"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#lado",
+					"cullface": "north"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#lado",
+					"cullface": "south"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#lado",
+					"cullface": "east"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#lado",
+					"cullface": "west"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#lado",
+					"cullface": "down"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#galo",
+					"cullface": "up"
+				}
+			}
+		}
+	]
+}

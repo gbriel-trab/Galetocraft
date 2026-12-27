@@ -1,0 +1,126 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 48,
+		"separation": 20,
+		"salt": 10387312,
+		"exclusion_zone": {
+			"chunk_count": 10,
+			"other_set": "galetocraft:cidades"
+		}
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:sitio_fazenda",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_fazenda",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_praia",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_praia",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_rio",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_rio",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_colonia",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_colonia",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_sertao",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_sertao",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_serra",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:vila_serra",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_amanha",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:vila_amanha",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:sitio_andes",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_andes",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_edo",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_edo",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_estepe",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_estepe",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_fiorde",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_fiorde",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_kassena",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_kassena",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_nilo",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_nilo",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_samoa",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_samoa",
+			"weight": 8
+		}
+	]
+}

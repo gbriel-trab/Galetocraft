@@ -1,0 +1,29 @@
+{
+  "subtitles.galetocraft.banda": ["Bandinha da Torcida toca", "The Crowd's little band plays"],
+  "banda.toca": ["Bandinha: tocando", "Little band: playing"],
+  "banda.muda": ["Bandinha: calada", "Little band: silent"],
+  "banda.calar": ["Clique para calar. O volume fica no Galetário, em ♪.", "Click to mute it. The volume is in the Galetário, under ♪."],
+  "banda.tocar": ["Clique para ela voltar a tocar.", "Click to let it play again."],
+
+  "estreia.titulo": ["Tem visita!", "You've got company!"],
+  "estreia.desafio": ["%s quer Rinha com o seu galeto!", "%s wants a Rinha with your galeto!"],
+  "estreia.aceitar": ["Aceitar", "You're on!"],
+  "estreia.ja_sei": ["Já sei jogar", "I know how to play"],
+  "estreia.depois": ["Quando quiser, mire nele e aperte %s.", "Whenever you're ready, aim at it and press %s."],
+  "estreia.sem_espaco": ["Aqui está apertado. Vá para um lugar mais aberto.", "It's too cramped here. Find some open ground."],
+  "estreia.de_outro": ["Este desafio é de outro galista.", "This challenge belongs to someone else."],
+  "estreia.perdeu": ["Perder faz parte! Mire num galeto do mato e tente de novo.", "Losing is part of it! Aim at a wild galeto and try again."],
+  "estreia.licao.golpe": ["Sua vez! Toque em RINHA para ver os golpes.", "Your turn! Click RINHA to see your moves."],
+  "estreia.licao.golpe.2": ["Este golpe bate. Toque nele!", "This move hits hard. Click it!"],
+  "estreia.licao.torcida": ["A Torcida gostou! Cheia, ela dá o Embalo: um golpe mais forte.", "The Crowd loved it! Fill it up for Embalo: a stronger move."],
+  "estreia.licao.pena": ["Ele cansou! Abra ITENS para capturar.", "It's worn out! Open ITEMS to capture it."],
+  "estreia.licao.pena.2": ["Use a Pena: agora ele não escapa.", "Use the Feather: it won't get away now."],
+
+  "arquibancada.torcida_de": ["Torcida de %s", "%s's Crowd"],
+  "arquibancada.gritar": ["[%s] grita: Aê, galeto!", "[%s] to shout: Go, galeto!"],
+  "arquibancada.levantar": ["[%s] levanta", "[%s] to stand up"],
+  "arquibancada.grito": ["Aê, galeto!", "Go, galeto!"],
+  "arquibancada.motivo": ["grito de %s", "%s's shout"],
+  "arquibancada.cheia": ["Não sobrou lugar no feno.", "There's no room left on the hay."],
+  "arquibancada.xp": ["%s venceu, e o seu grito ajudou: +%s XP para o Bando!", "%s won, and your shout helped: +%s XP for your Flock!"]
+}

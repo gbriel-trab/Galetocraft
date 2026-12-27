@@ -1,0 +1,11 @@
+{
+  "balaio.pegou": ["Do balaio: %s", "From the basket: %s"],
+  "balaio.de.m": ["%s do %s", "%s from %s"],
+  "balaio.de.f": ["%s da %s", "%s from %s"],
+  "balaio.mais": ["e mais %s", "and %s more"],
+  "balaio.de_quem": ["O balaio é de %s", "This basket belongs to %s"],
+  "balaio.traz": ["Traz por dia:", "Daily gift:"],
+  "balaio.um_destes": ["Traz por dia um destes:", "Daily gift, one of these:"],
+  "balaio.sangue_sobe": ["%1$s + Sangue %2$s", "%1$s + Bloodline %2$s"],
+  "balaio.sangue_falta": ["%1$s (Sangue %2$s: +1)", "%1$s (Bloodline %2$s: +1)"]
+}

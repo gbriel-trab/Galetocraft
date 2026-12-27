@@ -1,0 +1,143 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "hora": "1"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_6"
+      }
+    },
+    {
+      "when": {
+        "hora": "2"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_7"
+      }
+    },
+    {
+      "when": {
+        "hora": "3"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_8"
+      }
+    },
+    {
+      "when": {
+        "hora": "4"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_9"
+      }
+    },
+    {
+      "when": {
+        "hora": "5"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_10"
+      }
+    },
+    {
+      "when": {
+        "hora": "6"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_11"
+      }
+    },
+    {
+      "when": {
+        "hora": "7"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_12"
+      }
+    },
+    {
+      "when": {
+        "hora": "8"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_13"
+      }
+    },
+    {
+      "when": {
+        "hora": "9"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_14"
+      }
+    },
+    {
+      "when": {
+        "hora": "10"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_15"
+      }
+    },
+    {
+      "when": {
+        "hora": "11"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_16"
+      }
+    },
+    {
+      "when": {
+        "hora": "12"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_17"
+      }
+    },
+    {
+      "when": {
+        "hora": "13"
+      },
+      "apply": {
+        "model": "galetocraft:block/enfeite/relogio_de_sol_sombra_18"
+      }
+    }
+  ]
+}

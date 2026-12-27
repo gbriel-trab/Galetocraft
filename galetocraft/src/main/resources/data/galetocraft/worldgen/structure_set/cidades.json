@@ -1,0 +1,66 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 100,
+		"separation": 40,
+		"salt": 77001122
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:cidade_fazenda",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_praia",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_rio",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_colonia",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_sertao",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_serra",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_amanha",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:cidade_andes",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_edo",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_estepe",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_fiorde",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_kassena",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_nilo",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_samoa",
+			"weight": 4
+		}
+	]
+}

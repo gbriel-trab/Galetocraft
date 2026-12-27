@@ -1,0 +1,29 @@
+{
+	"_leia": "A revoada: a cada 5 dias, doze galetos de uma espécie Caipira cruzam o mundo, do nascer ao pôr do sol. Escrito à mão; o dono pode mudar.",
+	"_campos": {
+		"quantos": "quantos galetos vão juntos",
+		"por_pessoa": "quantos deles cada pessoa pode capturar numa viagem",
+		"passa_a": "a que distância de uma pessoa sorteada a estrada deles passa, em blocos: a menor e a maior",
+		"rumos": "entre quantos caminhos o jogo escolhe o que cruza menos água",
+		"pressa": "blocos por segundo de quem vai na frente: o menor e o maior; entre os dois, o que as pernas da espécie aguentam sem escorregar",
+		"andando": "que parte do dia eles passam andando; no resto, ciscam, bebem e esperam o último",
+		"cisca_a_cada": "quantos blocos de vantagem sobre o relógio da viagem eles juntam antes de parar para ciscar",
+		"fila": "quantos blocos entre um e outro",
+		"torta": "quantos blocos cada um sai da linha, para um lado ou para o outro: andando e parado",
+		"espera": "se o último fica mais atrasado do que isto, em blocos, todos esperam por ele; e a quanto ele tem de chegar para seguirem",
+		"bebe_a": "param para beber se há água a tantos blocos; e quantos bebem de cada vez",
+		"canta": "a hora em que todos cantam juntos, em ticks do dia (6000 = meio-dia)"
+	},
+	"quantos": 12,
+	"por_pessoa": 3,
+	"passa_a": [50, 120],
+	"rumos": 12,
+	"pressa": [1.0, 2.0],
+	"andando": 0.62,
+	"cisca_a_cada": 13,
+	"fila": 1.7,
+	"torta": [0.4, 1.5],
+	"espera": [9, 3],
+	"bebe_a": [5, 4],
+	"canta": 6000
+}

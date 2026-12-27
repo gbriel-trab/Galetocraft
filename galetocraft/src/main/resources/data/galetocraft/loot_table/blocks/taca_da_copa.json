@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "galetocraft:taca_da_copa",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "galetocraft:gravado",
+                "minecraft:lore"
+              ]
+            },
+            {
+              "function": "minecraft:copy_state",
+              "block": "galetocraft:taca_da_copa",
+              "properties": [
+                "fita"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

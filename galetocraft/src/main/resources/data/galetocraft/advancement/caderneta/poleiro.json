@@ -1,0 +1,36 @@
+{
+  "parent": "galetocraft:caderneta/colo",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "galetocraft:caderneta/poleiro"
+      }
+    },
+    "title": {
+      "translate": "galetocraft.caderneta.poleiro.titulo"
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "galetocraft.caderneta.poleiro.verso",
+          "color": "gold",
+          "italic": true
+        },
+        "\n",
+        {
+          "translate": "galetocraft.caderneta.poleiro.como",
+          "color": "white"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "aprendiz.convite.1": ["Ei! Vamos treinar?", "Hey! Want to train?"],
+  "aprendiz.convite.2": ["Psiu! Vale uma Rinha?", "Psst! How about a Rinha?"],
+  "aprendiz.convite.3": ["Olha só o que o meu galeto aprendeu!", "Look what my galeto just learned!"],
+  "aprendiz.convite.4": ["Seu Bando parece bom. Vamos ver?", "That's a fine-looking Flock. Shall we?"],
+  "aprendiz.convite.revanche": ["Olha quem voltou! Revanche?", "Look who's back! Rematch?"],
+
+  "aprendiz.fala.1": ["Um dia eu viro Galista! O chapéu eu já tenho: emprestado. Vale uma Rinha?", "One day I'll be a Galista! I already have the hat: it's borrowed. How about a Rinha?"],
+  "aprendiz.fala.2": ["Gostei tanto do %s que você usa que arranjei um igual. Vamos ver?", "I liked your %s so much that I found one just like it. Shall we?"],
+  "aprendiz.fala.2.outra": ["Treinei de sol a sol. Vamos ver no que deu?", "I trained from dawn to dusk. Let's see how it went!"],
+  "aprendiz.fala.3": ["Ganhei este lenço num treino, e o chapéu já quase serve. Vem!", "I won this scarf in training, and the hat almost fits now. Come on!"],
+  "aprendiz.fala.4": ["Três galetos! Contei duas vezes. Vem ver se eu dou conta!", "Three galetos! I counted twice. Come see if I can handle them!"],
+  "aprendiz.fala.4.outra": ["Hoje eu treinei até com os olhos fechados. Vem ver!", "Today I trained with my eyes closed. Come and see!"],
+  "aprendiz.fala.5": ["Roupa nova, Bando pronto. Se eu lutar bem hoje, viro Galista!", "New clothes, Flock ready. If I fight well today, I'm a Galista!"],
+  "aprendiz.galista": ["Agora sou Galista de verdade, e a culpa é sua! Uma Rinha pra comemorar?", "I'm a real Galista now, and it's all your fault! A Rinha to celebrate?"],
+  "aprendiz.revanche.1": ["Revanche? Eu já estava na roda esperando!", "Rematch? I was already in the ring waiting!"],
+  "aprendiz.revanche.2": ["Treinei um golpe só pra você ver.", "I've been practicing a move just for you."],
+  "aprendiz.revanche.3": ["Sem uma Rinha com você, o dia não começa!", "No day really starts without a Rinha with you!"],
+
+  "aprendiz.volte.amanha": ["Hoje é dia de treino. Volte amanhã!", "Today is for training. Come back tomorrow!"],
+  "aprendiz.volte.dias": ["Vou treinar muito. Volte daqui a %s dias!", "I'm going to train hard. Come back in %s days!"],
+  "aprendiz.recusa": ["Tudo bem! Quando quiser, eu estou por aqui.", "That's fine! I'll be around when you're ready."],
+  "aprendiz.sem_galeto": ["Cadê o seu galeto? Volte com um, e a gente treina!", "Where's your galeto? Come back with one and we'll train!"],
+  "aprendiz.em_rinha": ["%s está numa Rinha.", "%s is in a Rinha."],
+
+  "aprendiz.abertura": ["%s ajeita o chapéu e entra na roda!", "%s straightens the hat and steps into the ring!"],
+  "aprendiz.perdeu.1": ["Perdi... e foi a melhor Rinha da semana! Vou treinar.", "I lost... and it was the best Rinha of the week! Back to training."],
+  "aprendiz.perdeu.2": ["Eita! Anotei tudo. Da próxima vez vai ser diferente!", "Whoa! I took notes. Next time will be different!"],
+  "aprendiz.perdeu.3": ["Seu Bando é forte! O meu vai chegar lá.", "Your Flock is strong! Mine will get there."],
+  "aprendiz.ganhou.1": ["Ganhei? Ganhei! Você viu isso?", "I won? I won! Did you see that?"],
+  "aprendiz.ganhou.2": ["Hoje deu certo! Valeu, meu galeto!", "Today it all worked! Well done, my galeto!"],
+  "aprendiz.ganhou.3": ["Foi por uma pena! Quase que não dá.", "By a feather! That was so close."],
+  "aprendiz.deixou": ["Já vai? Então fica pra próxima!", "Leaving already? Next time, then!"],
+  "aprendiz.dica.mande": ["Ainda bem que %1$s ficou no feno: meu %2$s não ia aguentar!", "Good thing %1$s stayed on the hay: my %2$s couldn't take it!"],
+  "aprendiz.dica.elemento": ["Uma dica: alguém de %1$s daria trabalho pro meu %2$s.", "A tip: a %1$s galeto would be trouble for my %2$s."],
+
+  "aprendiz.deu": ["%1$s deu a você: %2$s× %3$s", "%1$s gave you: %2$s× %3$s"],
+  "aprendiz.virou_galista": ["%1$s, de %2$s, agora é Galista. Uma vez por dia dá para pedir revanche, e a estrada também é lugar de encontro!", "%1$s, from %2$s, is a Galista now. You can ask for a rematch once a day, and you may meet on the road!"],
+  "aprendiz.estrada": ["Olha quem eu achei na estrada! A gente treinou no largo, lembra?", "Look who I found on the road! We trained in the square, remember?"],
+
+  "aprendiz.tela.ate_logo": ["Até logo", "See you"]
+}

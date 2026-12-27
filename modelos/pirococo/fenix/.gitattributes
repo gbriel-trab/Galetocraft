@@ -1,0 +1,6 @@
+*.bbmodel -text
+*.json -text
+*.png binary
+*.glb binary
+*.patch -text
+*.md text eol=lf

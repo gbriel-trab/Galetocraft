@@ -1,0 +1,80 @@
+{
+  "especie": "Cocórion",
+  "numero": "005",
+  "versao_de_trabalho": "V5.1",
+  "estado": "Em revisão individual",
+  "entidade": "galetocraft:cocorion",
+  "base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "jogo": "1.21.11",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.cocorion",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 11,
+    "visible_bounds_height": 7,
+    "visible_bounds_offset": [
+      0,
+      2.7,
+      0
+    ]
+  },
+  "ossos": 25,
+  "elementos": 78,
+  "planos": 32,
+  "solidos": 46,
+  "cores_visiveis": 40,
+  "altura_estimada_blocos": 2.0,
+  "escala_de_exportacao": 1.047244094488189,
+  "movimentos": {
+    "animation.cocorion.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.cocorion.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.cocorion.corrida": {
+      "duracao_segundos": 0.6,
+      "repetir": true
+    },
+    "animation.cocorion.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.cocorion.dor": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorion.ataque": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorion.ataque_investida": {
+      "duracao_segundos": 1.7,
+      "repetir": false
+    }
+  },
+  "recursos": {
+    "cocorion.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/cocorion.geo.json",
+    "cocorion.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorion.animation.json",
+    "cocorion.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorion.png",
+    "cocorion_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorion_glowmask.png"
+  },
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    "Cocorion_V5_1.bbmodel": "a2d35089e60895454cf4d9a8a8d1781233e0fcd69bd86933872e8f9f698dcd29",
+    "Cocorion_V5_1.glb": "fb75386f4853efbde8573bd61807ca1c21eb411d736702451e297d2347fe3b97",
+    "Cocorion_V5_1_Rosto.png": "37004cc5774de467d7767238037ae7cda5f233f220c17a23c363038f82acb3b2",
+    "Cocorion_V5_1_Vistas.png": "653407b325d08b9d5862031993ee656262f4bb514a5c86bd8fdf49ac7ca72f05",
+    "Galetocraft_Cocorion_V5.1_MC1.21.11.zip": "532ccf151cdf78e9707e061b9cf374d54ac050e2a43df71bd74b6558bd6b7943",
+    "README.md": "5922c1180f55e67a4ca965fed449820eac55a7e05c3c55ce77734ada2114101b",
+    "atualizar_v5.patch": "6c4c503b91708d2421faef8a35fc793d88291032e637d62cd3e4c80c5310e457",
+    "cocorion.animation.json": "1520d95598fbaa888b101586b3aff754bdd168382eddd69fe34b46a58d3e51fb",
+    "cocorion.geo.json": "d828d95e6d230ddb79d7b2a075f3d4a1732bfdeefabc1d0779df27ba8ba6536b",
+    "cocorion.png": "17dc7c2aaebd99930dc39edbc737638b1b649ac265d3b65ffcf365b7cbb0bf71",
+    "cocorion_glowmask.png": "4ee0a77771298887f3ec92136b66832e65fe7433aa10b71630c066b89345f21e",
+    "integrar.patch": "890bbc28f5cf34228d3157b246aef648de4ced606a4d9b89c882c8b1689d0f39"
+  }
+}

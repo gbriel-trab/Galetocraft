@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": "minecraft:gold_nugget",
+    "F": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    " O ",
+    "OFO",
+    " O "
+  ],
+  "result": {
+    "id": "galetocraft:guizo",
+    "count": 1
+  }
+}

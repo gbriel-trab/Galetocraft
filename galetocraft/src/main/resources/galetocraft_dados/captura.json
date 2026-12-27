@@ -1,0 +1,30 @@
+{
+ "_origem": {
+  "banco": "Galetocraft.sqlite",
+  "revisao": 3,
+  "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
+ },
+ "pena": [
+  {
+   "nivel": 1,
+   "xp_total": 0
+  },
+  {
+   "nivel": 2,
+   "xp_total": 1000
+  },
+  {
+   "nivel": 3,
+   "xp_total": 4000
+  },
+  {
+   "nivel": 4,
+   "xp_total": 11000
+  },
+  {
+   "nivel": 5,
+   "xp_total": 26000
+  }
+ ],
+ "alcance_blocos": 12
+}

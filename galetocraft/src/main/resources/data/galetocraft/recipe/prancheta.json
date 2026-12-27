@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#galetocraft:folha_da_prancheta",
+    "T": "#minecraft:planks",
+    "G": "minecraft:stick"
+  },
+  "pattern": [
+    " P ",
+    "TTT",
+    "G G"
+  ],
+  "result": {
+    "id": "galetocraft:prancheta",
+    "count": 1
+  }
+}

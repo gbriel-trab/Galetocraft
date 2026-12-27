@@ -1,0 +1,57 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:legacy_single_pool_element",
+				"location": "galetocraft:vila/colonia/cidade/rua_ne_2",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "minecraft:rule",
+							"rules": [
+								{
+									"input_predicate": {
+										"block": "minecraft:dirt_path",
+										"predicate_type": "minecraft:random_block_match",
+										"probability": 0.06
+									},
+									"location_predicate": {
+										"predicate_type": "minecraft:always_true"
+									},
+									"output_state": {
+										"Name": "minecraft:grass_block",
+										"Properties": {
+											"snowy": "false"
+										}
+									}
+								}
+							]
+						},
+						{
+							"processor_type": "galetocraft:calcamento",
+							"comprido": 21,
+							"degrau": {
+								"Name": "minecraft:stone_brick_stairs"
+							},
+							"aterro": {
+								"Name": "minecraft:dirt"
+							},
+							"arrimo": {
+								"Name": "minecraft:cobblestone"
+							},
+							"ponte": {
+								"Name": "minecraft:spruce_planks"
+							},
+							"estaca": {
+								"Name": "minecraft:stripped_spruce_log"
+							}
+						}
+					]
+				},
+				"projection": "terrain_matching"
+			},
+			"weight": 1
+		}
+	]
+}

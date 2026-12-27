@@ -1,0 +1,11 @@
+{
+  "_leia": "O mapa (mapa/DadosMapa). Escrito à mão. Distâncias em blocos; alcance_dos_galetos não passa de 128, que é até onde o jogo conta os galetos a cada jogador.",
+  "alcance_dos_galetos": 128,
+  "outro_andar": 8,
+  "figuras_no_mapinha": 25,
+  "lugares_a_cada_ticks": 40,
+  "mestre_visto_a": 32,
+  "galista_visto_a": 40,
+  "chegou_a": 10,
+  "notas": 50
+}

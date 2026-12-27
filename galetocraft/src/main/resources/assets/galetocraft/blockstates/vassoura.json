@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/vassoura"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/vassoura",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/vassoura",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/vassoura",
+			"y": 270
+		}
+	}
+}

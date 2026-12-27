@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "galetocraft:caderneta/raiz"
+      }
+    },
+    "title": {
+      "translate": "galetocraft.caderneta.raiz.titulo"
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "galetocraft.caderneta.raiz.verso",
+          "color": "gold",
+          "italic": true
+        },
+        "\n",
+        {
+          "translate": "galetocraft.caderneta.raiz.como",
+          "color": "white"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "minecraft:block/packed_mud"
+  },
+  "criteria": {
+    "entrou": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

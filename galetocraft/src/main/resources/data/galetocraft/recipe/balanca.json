@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:compass",
+    "C": "minecraft:copper_ingot",
+    "P": "minecraft:heavy_weighted_pressure_plate"
+  },
+  "pattern": [
+    " B",
+    " C",
+    "PC"
+  ],
+  "result": {
+    "id": "galetocraft:balanca",
+    "count": 1
+  }
+}

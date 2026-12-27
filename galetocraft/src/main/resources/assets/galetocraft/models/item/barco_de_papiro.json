@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite_do_mapa/barco_de_papiro",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
+}

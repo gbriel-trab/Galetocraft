@@ -1,0 +1,149 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/casarao_2d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/casarao_2e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/casarao_3d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/casarao_3e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/rabequeiro_2d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/rabequeiro_2e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/rabequeiro_3d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/casa/2/rabequeiro_3e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		}
+	]
+}

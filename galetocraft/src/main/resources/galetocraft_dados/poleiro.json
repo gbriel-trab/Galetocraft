@@ -1,0 +1,25 @@
+{
+	"_aviso": "Poleiro de casa (ideia 7). Escrito à mão; o dono pode mudar. Horas em ticks do dia: 0 = amanhecer, 6000 = meio-dia, 12000 = pôr do sol, 18000 = meia-noite.",
+	"_campos": {
+		"vagas_do_comeco": "quantos galetos podem morar nos poleiros de um jogador que não venceu nenhum Mestre; cada pluma abre mais uma vaga",
+		"vagas_no_maximo": "o teto de vagas, com todas as plumas",
+		"raio": "até onde os moradores passeiam em volta do poleiro, em blocos",
+		"aparecem_a": "os moradores aparecem quando alguém chega a esta distância",
+		"somem_a": "e somem quando não há ninguém a esta distância",
+		"largura_na_vara": "galeto mais largo que isto não cabe numa vara e dorme no chão, encostado",
+		"altura_na_vara": "o mesmo para a altura",
+		"fim_da_tarde": "hora em que eles vêm disputar o lugar mais alto",
+		"hora_de_dormir": "hora em que fecham os olhos",
+		"amanhecer": "hora em que descem"
+	},
+	"vagas_do_comeco": 3,
+	"vagas_no_maximo": 10,
+	"raio": 10,
+	"aparecem_a": 48,
+	"somem_a": 64,
+	"largura_na_vara": 1.0,
+	"altura_na_vara": 1.8,
+	"fim_da_tarde": 11300,
+	"hora_de_dormir": 12700,
+	"amanhecer": 23300
+}

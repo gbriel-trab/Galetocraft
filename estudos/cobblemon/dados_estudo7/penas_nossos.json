@@ -1,0 +1,12761 @@
+[
+ {
+  "id": "cocorak",
+  "altura": 73,
+  "tex": [
+   512,
+   512
+  ],
+  "pecas": [
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     32,
+     22,
+     25
+    ],
+    "pena_nome": false,
+    "longo": 32,
+    "curto": 22,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     40,
+     11,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 40,
+    "curto": 11,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     36,
+     10,
+     20
+    ],
+    "pena_nome": false,
+    "longo": 36,
+    "curto": 10,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     28,
+     15,
+     36
+    ],
+    "pena_nome": false,
+    "longo": 36,
+    "curto": 15,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     24,
+     6,
+     28
+    ],
+    "pena_nome": false,
+    "longo": 28,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     26,
+     9,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 26,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     24,
+     3,
+     18
+    ],
+    "pena_nome": false,
+    "longo": 24,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorak",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     22,
+     3,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     14,
+     9,
+     12
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     22,
+     11,
+     23
+    ],
+    "pena_nome": false,
+    "longo": 23,
+    "curto": 11,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 8,
+    "rot_cubo": [
+     -34,
+     162,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7222222222222222,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.05,
+     "nervura": -0.029790457516339575,
+     "cores": 4,
+     "px": [
+      9,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     -34,
+     126,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.13333333333333333,
+     "degrade": 0.062,
+     "nervura": -0.10347568627450965,
+     "cores": 4,
+     "px": [
+      9,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 8,
+    "rot_cubo": [
+     -34,
+     90,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7222222222222222,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.05,
+     "nervura": -0.029790457516339575,
+     "cores": 4,
+     "px": [
+      9,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     -34,
+     -90,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.13333333333333333,
+     "degrade": 0.062,
+     "nervura": -0.10347568627450965,
+     "cores": 4,
+     "px": [
+      9,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 8,
+    "rot_cubo": [
+     -34,
+     -126,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7222222222222222,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.05,
+     "nervura": -0.029790457516339575,
+     "cores": 4,
+     "px": [
+      9,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     9,
+     6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     -34,
+     -162,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.13333333333333333,
+     "degrade": 0.062,
+     "nervura": -0.10347568627450965,
+     "cores": 4,
+     "px": [
+      9,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     12,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     -50,
+     162,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7380952380952381,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.05,
+     "nervura": -0.02621112511671375,
+     "cores": 4,
+     "px": [
+      14,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 9,
+    "rot_cubo": [
+     -50,
+     126,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6984126984126984,
+     "pontas": 1,
+     "contorno": 0.09090909090909091,
+     "degrade": 0.059,
+     "nervura": -0.028311841100076562,
+     "cores": 4,
+     "px": [
+      14,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 11,
+    "rot_cubo": [
+     -50,
+     90,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.051,
+     "nervura": -0.02621112511671375,
+     "cores": 4,
+     "px": [
+      14,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     12,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     -50,
+     54,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7380952380952381,
+     "pontas": 1,
+     "contorno": 0.13636363636363635,
+     "degrade": 0.062,
+     "nervura": -0.03163187675070045,
+     "cores": 4,
+     "px": [
+      14,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     12,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     -50,
+     -54,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7380952380952381,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.05,
+     "nervura": -0.02621112511671375,
+     "cores": 4,
+     "px": [
+      14,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 9,
+    "rot_cubo": [
+     -50,
+     -90,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6984126984126984,
+     "pontas": 1,
+     "contorno": 0.09090909090909091,
+     "degrade": 0.059,
+     "nervura": -0.028311841100076562,
+     "cores": 4,
+     "px": [
+      14,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 11,
+    "rot_cubo": [
+     -50,
+     -126,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.051,
+     "nervura": -0.02621112511671375,
+     "cores": 4,
+     "px": [
+      14,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     12,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     -50,
+     -162,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7380952380952381,
+     "pontas": 1,
+     "contorno": 0.13636363636363635,
+     "degrade": 0.062,
+     "nervura": -0.03163187675070045,
+     "cores": 4,
+     "px": [
+      14,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     5,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     -160
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7333333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.028,
+     "nervura": -0.011935729847494692,
+     "cores": 3,
+     "px": [
+      5,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     5,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     160
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7333333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.028,
+     "nervura": -0.011935729847494692,
+     "cores": 3,
+     "px": [
+      5,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     16,
+     13,
+     14
+    ],
+    "pena_nome": false,
+    "longo": 16,
+    "curto": 13,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": -0.113,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.113,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     5,
+     4,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     30,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "maxila",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     4,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     5,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     -10
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     5,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     10
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     5,
+     3,
+     11
+    ],
+    "pena_nome": true,
+    "longo": 11,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     6,
+     13,
+     6
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     -38,
+     0,
+     8
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     7,
+     17,
+     6
+    ],
+    "pena_nome": true,
+    "longo": 17,
+    "curto": 6,
+    "rot_cubo": [
+     -56,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     6,
+     12,
+     6
+    ],
+    "pena_nome": true,
+    "longo": 12,
+    "curto": 6,
+    "rot_cubo": [
+     -72,
+     0,
+     -8
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     11,
+     18
+    ],
+    "pena_nome": true,
+    "longo": 18,
+    "curto": 11,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5050505050505051,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.142,
+     "nervura": 0.008962406604747147,
+     "cores": 5,
+     "px": [
+      18,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     10,
+     8,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 10,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     15,
+     -30
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5875,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.143,
+     "nervura": 0.015921344537815157,
+     "cores": 5,
+     "px": [
+      10,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     10,
+     8,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 10,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     -15,
+     30
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5875,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.143,
+     "nervura": 0.015921344537815157,
+     "cores": 5,
+     "px": [
+      10,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "peitilho",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     6.5,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 6.5,
+    "rot_cubo": [
+     -10,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7012987012987013,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.1,
+     "nervura": -0.02669356862745076,
+     "cores": 4,
+     "px": [
+      7,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "peitilho",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     6.5,
+     17,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 17,
+    "curto": 6.5,
+    "rot_cubo": [
+     -10,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.034,
+     "nervura": -0.022152058823529552,
+     "cores": 3,
+     "px": [
+      7,
+      17
+     ]
+    }
+   },
+   {
+    "osso": "peitilho",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     6.5,
+     17,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 17,
+    "curto": 6.5,
+    "rot_cubo": [
+     -10,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.034,
+     "nervura": -0.022152058823529552,
+     "cores": 3,
+     "px": [
+      7,
+      17
+     ]
+    }
+   },
+   {
+    "osso": "peitilho",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     6.5,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 6.5,
+    "rot_cubo": [
+     -10,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7012987012987013,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.1,
+     "nervura": -0.02669356862745076,
+     "cores": 4,
+     "px": [
+      7,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     9,
+     18
+    ],
+    "pena_nome": true,
+    "longo": 18,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     8,
+     11,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     10,
+     13,
+     30.6
+    ],
+    "pena_nome": true,
+    "longo": 30.6,
+    "curto": 10,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     7,
+     11,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     5,
+     11,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 11,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5272727272727272,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": -0.09276313725490204,
+     "cores": 3,
+     "px": [
+      5,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     5,
+     0,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4962962962962963,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": -0.09276313725490182,
+     "cores": 3,
+     "px": [
+      5,
+      27
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     12,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 12,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     35,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7083333333333334,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      12,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     14,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 14,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     48,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.75,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      14,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     13,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     62,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7307692307692307,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      13,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     9,
+     18
+    ],
+    "pena_nome": true,
+    "longo": 18,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     8,
+     11,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     10,
+     13,
+     30.6
+    ],
+    "pena_nome": true,
+    "longo": 30.6,
+    "curto": 10,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     7,
+     11,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     5,
+     11,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 11,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5272727272727272,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": -0.09276313725490204,
+     "cores": 3,
+     "px": [
+      5,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     5,
+     0,
+     27
+    ],
+    "pena_nome": true,
+    "longo": 27,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4962962962962963,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": -0.09276313725490182,
+     "cores": 3,
+     "px": [
+      5,
+      27
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     12,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 12,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     -35,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7083333333333334,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      12,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     14,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 14,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     -48,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.75,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      14,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     13,
+     0,
+     4
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     -62,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7307692307692307,
+     "pontas": 1,
+     "contorno": 0.14285714285714285,
+     "degrade": 0.127,
+     "nervura": null,
+     "cores": 4,
+     "px": [
+      13,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     22.3,
+     15.1,
+     21.48683
+    ],
+    "pena_nome": true,
+    "longo": 22.3,
+    "curto": 15.1,
+    "rot_cubo": [
+     18.4,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     15.3,
+     22.1,
+     20.88683
+    ],
+    "pena_nome": true,
+    "longo": 22.1,
+    "curto": 15.3,
+    "rot_cubo": [
+     18.4,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     24,
+     17,
+     23.64886
+    ],
+    "pena_nome": true,
+    "longo": 24,
+    "curto": 17,
+    "rot_cubo": [
+     24.0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     17,
+     24,
+     23.04886
+    ],
+    "pena_nome": true,
+    "longo": 24,
+    "curto": 17,
+    "rot_cubo": [
+     24.0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     26.3,
+     19.1,
+     24.21954
+    ],
+    "pena_nome": true,
+    "longo": 26.3,
+    "curto": 19.1,
+    "rot_cubo": [
+     40.6,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     19.3,
+     26.1,
+     23.61954
+    ],
+    "pena_nome": true,
+    "longo": 26.1,
+    "curto": 19.3,
+    "rot_cubo": [
+     40.6,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4.5,
+     22.71954
+    ],
+    "pena_nome": true,
+    "longo": 22.71954,
+    "curto": 4.5,
+    "rot_cubo": [
+     40.6,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4608695652173913,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.003,
+     "nervura": 1.1102230246251565e-16,
+     "cores": 2,
+     "px": [
+      23,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     25.5,
+     18.5,
+     22.90569
+    ],
+    "pena_nome": true,
+    "longo": 25.5,
+    "curto": 18.5,
+    "rot_cubo": [
+     55.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     18.5,
+     25.5,
+     22.30569
+    ],
+    "pena_nome": true,
+    "longo": 25.5,
+    "curto": 18.5,
+    "rot_cubo": [
+     55.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda2",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4.5,
+     21.40569
+    ],
+    "pena_nome": true,
+    "longo": 21.40569,
+    "curto": 4.5,
+    "rot_cubo": [
+     55.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.47619047619047616,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": 0.0,
+     "cores": 2,
+     "px": [
+      21,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     24.3,
+     17.1,
+     20.00074
+    ],
+    "pena_nome": true,
+    "longo": 24.3,
+    "curto": 17.1,
+    "rot_cubo": [
+     72.9,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     17.3,
+     24.1,
+     19.40074
+    ],
+    "pena_nome": true,
+    "longo": 24.1,
+    "curto": 17.3,
+    "rot_cubo": [
+     72.9,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4.5,
+     18.50074
+    ],
+    "pena_nome": true,
+    "longo": 18.50074,
+    "curto": 4.5,
+    "rot_cubo": [
+     72.9,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.45263157894736844,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": 0.0,
+     "cores": 2,
+     "px": [
+      19,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     20,
+     13.6,
+     16.39017
+    ],
+    "pena_nome": true,
+    "longo": 20,
+    "curto": 13.6,
+    "rot_cubo": [
+     100.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     13.6,
+     20,
+     15.79017
+    ],
+    "pena_nome": true,
+    "longo": 20,
+    "curto": 13.6,
+    "rot_cubo": [
+     100.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda3",
+    "pai": "cauda2",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4.5,
+     14.89017
+    ],
+    "pena_nome": true,
+    "longo": 14.89017,
+    "curto": 4.5,
+    "rot_cubo": [
+     100.3,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4533333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": 0.0,
+     "cores": 2,
+     "px": [
+      15,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     16.3,
+     10.884,
+     14.90634
+    ],
+    "pena_nome": true,
+    "longo": 16.3,
+    "curto": 10.884,
+    "rot_cubo": [
+     140.7,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     11.084,
+     16.1,
+     14.30634
+    ],
+    "pena_nome": true,
+    "longo": 16.1,
+    "curto": 11.084,
+    "rot_cubo": [
+     140.7,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4.5,
+     13.40634
+    ],
+    "pena_nome": true,
+    "longo": 13.40634,
+    "curto": 4.5,
+    "rot_cubo": [
+     140.7,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.47692307692307695,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": 0.0,
+     "cores": 2,
+     "px": [
+      13,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     10.5,
+     7.14,
+     10.01577
+    ],
+    "pena_nome": true,
+    "longo": 10.5,
+    "curto": 7.14,
+    "rot_cubo": [
+     156.8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     7.14,
+     10.5,
+     9.41577
+    ],
+    "pena_nome": true,
+    "longo": 10.5,
+    "curto": 7.14,
+    "rot_cubo": [
+     156.8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda4",
+    "pai": "cauda3",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     8,
+     8
+    ],
+    "pena_nome": true,
+    "longo": 8,
+    "curto": 8,
+    "rot_cubo": [
+     156.8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.53125,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.053,
+     "nervura": -0.014671895424836712,
+     "cores": 2,
+     "px": [
+      8,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "coxa_d",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     14,
+     10,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 10,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "coxa_d",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "plano",
+    "tam": [
+     15,
+     4,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 15,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6333333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      15,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "coxa_d",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "plano",
+    "tam": [
+     0,
+     2,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      22,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "canela_d",
+    "pai": "coxa_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     9,
+     10,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     14,
+     2.5,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 2.5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2.5,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "coxa_e",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     14,
+     10,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 10,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "coxa_e",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "plano",
+    "tam": [
+     15,
+     4,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 15,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6333333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      15,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "coxa_e",
+    "pai": "cocorak",
+    "reg": "perna",
+    "tipo": "plano",
+    "tam": [
+     0,
+     2,
+     22
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -8,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      22,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "canela_e",
+    "pai": "coxa_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     9,
+     10,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     14,
+     2.5,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 2.5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2.5,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3.5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     42,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   }
+  ],
+  "leques": [
+   {
+    "reg": "gola_peito",
+    "pai": "corpo",
+    "n": 20,
+    "abertura": 324.0,
+    "larguras": [
+     8,
+     6,
+     8,
+     6,
+     8,
+     6,
+     12,
+     9,
+     11,
+     12,
+     12,
+     9,
+     11,
+     12,
+     5,
+     5,
+     6.5,
+     6.5,
+     6.5,
+     6.5
+    ]
+   },
+   {
+    "reg": "crista",
+    "pai": "cabeca",
+    "n": 3,
+    "abertura": 60.0,
+    "larguras": [
+     11,
+     8,
+     8
+    ]
+   },
+   {
+    "reg": "asa",
+    "pai": "corpo",
+    "n": 10,
+    "abertura": 124.0,
+    "larguras": [
+     5,
+     5,
+     4,
+     4,
+     4,
+     5,
+     5,
+     4,
+     4,
+     4
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "cauda",
+    "n": 2,
+    "abertura": 14.7,
+    "larguras": [
+     4.5,
+     4.5
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "cauda2",
+    "n": 2,
+    "abertura": 27.4,
+    "larguras": [
+     4.5,
+     4.5
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "cauda3",
+    "n": 2,
+    "abertura": 16.1,
+    "larguras": [
+     4.5,
+     8
+    ]
+   },
+   {
+    "reg": "perna",
+    "pai": "cocorak",
+    "n": 4,
+    "abertura": 16.0,
+    "larguras": [
+     4,
+     2,
+     4,
+     2
+    ]
+   }
+  ],
+  "correntes": [
+   {
+    "reg": "cauda",
+    "elos": 3,
+    "larguras": [
+     4.5,
+     4.5,
+     4.5
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 3,
+    "larguras": [
+     5,
+     2,
+     8
+    ],
+    "animada": true
+   },
+   {
+    "reg": "rosto",
+    "elos": 3,
+    "larguras": [
+     5,
+     2,
+     2
+    ],
+    "animada": true
+   }
+  ],
+  "ossos_anim": 8
+ },
+ {
+  "id": "cocorion_v30",
+  "altura": 60.099999999999994,
+  "tex": [
+   128,
+   128
+  ],
+  "pecas": [
+   {
+    "osso": "corpo",
+    "pai": "cocorion",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     12,
+     6.5,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 12,
+    "curto": 6.5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorion",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     10,
+     4.2,
+     7.4
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 4.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorion",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     10.4,
+     3.5,
+     8.2
+    ],
+    "pena_nome": false,
+    "longo": 10.4,
+    "curto": 3.5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorion",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     7,
+     14,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     20
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.41836734693877553,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.064,
+     "nervura": 0.016033851638557528,
+     "cores": 3,
+     "px": [
+      7,
+      14
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     3,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     10,
+     2.5,
+     8.4
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 2.5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     5.2,
+     8.1,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 8.1,
+    "curto": 5.2,
+    "rot_cubo": [
+     -8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.55,
+     "pontas": 1,
+     "contorno": 0.375,
+     "degrade": 0.042,
+     "nervura": 0.041935947712418264,
+     "cores": 2,
+     "px": [
+      5,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     5.2,
+     8.1,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 8.1,
+    "curto": 5.2,
+    "rot_cubo": [
+     -8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.55,
+     "pontas": 1,
+     "contorno": 0.375,
+     "degrade": 0.042,
+     "nervura": 0.041935947712418264,
+     "cores": 2,
+     "px": [
+      5,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     10.5,
+     0,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 10.5,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     -22
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7727272727272727,
+     "pontas": 3,
+     "contorno": 0.5714285714285714,
+     "degrade": -0.084,
+     "nervura": -0.0008222734845572122,
+     "cores": 2,
+     "px": [
+      11,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     10.5,
+     0,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 10.5,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     22
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7727272727272727,
+     "pontas": 3,
+     "contorno": 0.5714285714285714,
+     "degrade": -0.084,
+     "nervura": -0.0008222734845572122,
+     "cores": 2,
+     "px": [
+      11,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "pescoco",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     14,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.7301587301587301,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": -0.0019061794414736433,
+     "cores": 2,
+     "px": [
+      14,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     9,
+     7,
+     7.5
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     0.6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 0.6,
+    "rot_cubo": [
+     0,
+     0,
+     58
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": null
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     0.6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 0.6,
+    "rot_cubo": [
+     0,
+     0,
+     -58
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": null
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     3.1,
+     0.8,
+     0.5
+    ],
+    "pena_nome": false,
+    "longo": 3.1,
+    "curto": 0.5,
+    "rot_cubo": [
+     0,
+     0,
+     24
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     3.1,
+     0.8,
+     0.5
+    ],
+    "pena_nome": false,
+    "longo": 3.1,
+    "curto": 0.5,
+    "rot_cubo": [
+     0,
+     0,
+     -24
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     -8,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": null,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      8,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "pescoco",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     8,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": null,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      8,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     32,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista_m_0",
+    "pai": "penacho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4.4,
+     4.6
+    ],
+    "pena_nome": true,
+    "longo": 4.6,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -20,
+     0,
+     2
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista_m_1",
+    "pai": "crista_m_0",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2.4,
+     4.6,
+     2.8
+    ],
+    "pena_nome": true,
+    "longo": 4.6,
+    "curto": 2.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -30,
+     0,
+     5
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista_p1_0",
+    "pai": "penacho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     4.4,
+     5.4,
+     5
+    ],
+    "pena_nome": true,
+    "longo": 5.4,
+    "curto": 4.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -40,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista_p1_1",
+    "pai": "crista_p1_0",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2.8,
+     8.4,
+     3.2
+    ],
+    "pena_nome": true,
+    "longo": 8.4,
+    "curto": 2.8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -42,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista_p1_2",
+    "pai": "crista_p1_1",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     1.6,
+     4.8,
+     1.8
+    ],
+    "pena_nome": true,
+    "longo": 4.8,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     34,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista_p2_0",
+    "pai": "penacho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     4,
+     7.4,
+     3.6
+    ],
+    "pena_nome": true,
+    "longo": 7.4,
+    "curto": 3.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -64,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista_ld_0",
+    "pai": "penacho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2.8,
+     5.6,
+     3.6
+    ],
+    "pena_nome": true,
+    "longo": 5.6,
+    "curto": 2.8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -22,
+     0,
+     -48
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista_le_0",
+    "pai": "penacho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2.6,
+     4.6,
+     3.2
+    ],
+    "pena_nome": true,
+    "longo": 4.6,
+    "curto": 2.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -22,
+     0,
+     42
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "braco_d",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     5.2,
+     5.6,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 5.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "braco_d",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     2.8,
+     4.8,
+     5.2
+    ],
+    "pena_nome": false,
+    "longo": 5.2,
+    "curto": 2.8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "antebraco_d",
+    "pai": "braco_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     7,
+     4.2,
+     4.6
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 4.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "antebraco_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     3.4,
+     4.4,
+     5.2
+    ],
+    "pena_nome": false,
+    "longo": 5.2,
+    "curto": 3.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "antebraco_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.2,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.2,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "antebraco_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.6,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.6,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "antebraco_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.2,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.2,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "laminas_d",
+    "pai": "mao_d",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     23,
+     20,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 23,
+    "curto": 20,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.22608695652173913,
+     "pontas": 1,
+     "contorno": 0.5116279069767442,
+     "degrade": -0.161,
+     "nervura": 0.021039077277970053,
+     "cores": 3,
+     "px": [
+      23,
+      20
+     ]
+    }
+   },
+   {
+    "osso": "braco_e",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     5.2,
+     5.6,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 5.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "braco_e",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     2.8,
+     4.8,
+     5.2
+    ],
+    "pena_nome": false,
+    "longo": 5.2,
+    "curto": 2.8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "antebraco_e",
+    "pai": "braco_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     7,
+     4.2,
+     4.6
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 4.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "antebraco_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     3.4,
+     4.4,
+     5.2
+    ],
+    "pena_nome": false,
+    "longo": 5.2,
+    "curto": 3.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "antebraco_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.2,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.2,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "antebraco_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.6,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.6,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "antebraco_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     4.2,
+     1.6,
+     1.6
+    ],
+    "pena_nome": false,
+    "longo": 4.2,
+    "curto": 1.6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "laminas_e",
+    "pai": "mao_e",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     23,
+     20,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 23,
+    "curto": 20,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.22608695652173913,
+     "pontas": 1,
+     "contorno": 0.5116279069767442,
+     "degrade": -0.161,
+     "nervura": 0.021039077277970053,
+     "cores": 3,
+     "px": [
+      23,
+      20
+     ]
+    }
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     5,
+     3.5,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     14,
+     15
+    ],
+    "pena_nome": true,
+    "longo": 15,
+    "curto": 14,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.3523809523809524,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.147,
+     "nervura": -0.013288000000000022,
+     "cores": 3,
+     "px": [
+      15,
+      14
+     ]
+    }
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     12,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     26,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.41025641025641024,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.144,
+     "nervura": -0.018120000000000025,
+     "cores": 3,
+     "px": [
+      13,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     12,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     -26,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.41025641025641024,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.144,
+     "nervura": -0.018120000000000025,
+     "cores": 3,
+     "px": [
+      13,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "coxa_d",
+    "pai": "cocorion",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     7.6,
+     6.2,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 6.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "coxa_d",
+    "pai": "cocorion",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     6,
+     3,
+     6.4
+    ],
+    "pena_nome": false,
+    "longo": 6.4,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "canela_d",
+    "pai": "coxa_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     11.6,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 11.6,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     30,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     -30,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_d",
+    "pai": "canela_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1.2,
+     1.1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1.1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "coxa_e",
+    "pai": "cocorion",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     7.6,
+     6.2,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 6.2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "coxa_e",
+    "pai": "cocorion",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     6,
+     3,
+     6.4
+    ],
+    "pena_nome": false,
+    "longo": 6.4,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "canela_e",
+    "pai": "coxa_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     11.6,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 11.6,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     -30,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1.5,
+     1.4,
+     5.6
+    ],
+    "pena_nome": false,
+    "longo": 5.6,
+    "curto": 1.4,
+    "rot_cubo": [
+     0,
+     30,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "canela_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1.2,
+     1.1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1.1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   }
+  ],
+  "leques": [
+   {
+    "reg": "gola_peito",
+    "pai": "corpo",
+    "n": 5,
+    "abertura": 44.0,
+    "larguras": [
+     5.2,
+     5.2,
+     8,
+     8,
+     9
+    ]
+   },
+   {
+    "reg": "rosto",
+    "pai": "pescoco",
+    "n": 4,
+    "abertura": 116.0,
+    "larguras": [
+     0.6,
+     0.6,
+     3,
+     3
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "corpo",
+    "n": 3,
+    "abertura": 52.0,
+    "larguras": [
+     14,
+     12,
+     12
+    ]
+   }
+  ],
+  "correntes": [
+   {
+    "reg": "cauda",
+    "elos": 2,
+    "larguras": [
+     7,
+     12
+    ],
+    "animada": true
+   },
+   {
+    "reg": "rosto",
+    "elos": 3,
+    "larguras": [
+     7,
+     5.2,
+     0.6
+    ],
+    "animada": true
+   }
+  ],
+  "ossos_anim": 19
+ },
+ {
+  "id": "cocorrego",
+  "altura": 64,
+  "tex": [
+   256,
+   256
+  ],
+  "pecas": [
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     30,
+     14,
+     24
+    ],
+    "pena_nome": false,
+    "longo": 30,
+    "curto": 14,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     26,
+     15,
+     21
+    ],
+    "pena_nome": false,
+    "longo": 26,
+    "curto": 15,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     24,
+     3,
+     18
+    ],
+    "pena_nome": false,
+    "longo": 24,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     26,
+     11,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 26,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     32,
+     5,
+     26
+    ],
+    "pena_nome": false,
+    "longo": 32,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     25,
+     5,
+     20
+    ],
+    "pena_nome": false,
+    "longo": 25,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     16,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 16,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     -32.7
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     16,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 16,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     32.7
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "cocorrego",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "capuz",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     26,
+     4,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 26,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "capuz",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     26,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 26,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5673076923076923,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": -0.004789614307261436,
+     "cores": 2,
+     "px": [
+      26,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "laco_d",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     4,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     22
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "borla_d",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     3,
+     8,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     3,
+     0,
+     7
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "laco_e",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     4,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -22
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "borla_e",
+    "pai": "corpo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     3,
+     8,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     3,
+     0,
+     -7
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     18,
+     13,
+     14
+    ],
+    "pena_nome": false,
+    "longo": 18,
+    "curto": 13,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     14,
+     1,
+     11
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     1,
+     9,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     8,
+     3,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     25
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     1,
+     9,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     8,
+     3,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     -25
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     4,
+     3,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     2,
+     4,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     14,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     5,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     3
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     5,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     -3
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.8333333333333334,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     4,
+     3,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     16,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     10,
+     2,
+     9
+    ],
+    "pena_nome": true,
+    "longo": 10,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     12,
+     20
+    ],
+    "pena_nome": true,
+    "longo": 20,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6166666666666667,
+     "pontas": 1,
+     "contorno": 0.029411764705882353,
+     "degrade": -0.022,
+     "nervura": -0.002917421568627343,
+     "cores": 3,
+     "px": [
+      20,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "crista",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     16,
+     10,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 16,
+    "curto": 10,
+    "rot_cubo": [
+     -14,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.625,
+     "pontas": 1,
+     "contorno": 0.07142857142857142,
+     "degrade": 0.0,
+     "nervura": -0.041653475935828854,
+     "cores": 4,
+     "px": [
+      16,
+      10
+     ]
+    }
+   },
+   {
+    "osso": "crista_lado_d",
+    "pai": "crista",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     12,
+     20
+    ],
+    "pena_nome": true,
+    "longo": 20,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -12,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6166666666666667,
+     "pontas": 1,
+     "contorno": 0.029411764705882353,
+     "degrade": -0.022,
+     "nervura": -0.002917421568627343,
+     "cores": 3,
+     "px": [
+      20,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "crista_lado_e",
+    "pai": "crista",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     12,
+     20
+    ],
+    "pena_nome": true,
+    "longo": 20,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     12,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.6166666666666667,
+     "pontas": 1,
+     "contorno": 0.029411764705882353,
+     "degrade": -0.022,
+     "nervura": -0.002917421568627343,
+     "cores": 3,
+     "px": [
+      20,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "manga_d",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     13,
+     12,
+     14
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     30
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "manga_d",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     15,
+     7,
+     16
+    ],
+    "pena_nome": false,
+    "longo": 16,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     30
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "manga_d",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     13,
+     6,
+     13
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_d",
+    "pai": "manga_d",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     13,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "mao_d",
+    "pai": "manga_d",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     13,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "mao_d",
+    "pai": "manga_d",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     13
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "manga_e",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     13,
+     12,
+     14
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -30
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "manga_e",
+    "pai": "corpo",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     15,
+     7,
+     16
+    ],
+    "pena_nome": false,
+    "longo": 16,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -30
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "manga_e",
+    "reg": "braco",
+    "tipo": "volume",
+    "tam": [
+     13,
+     6,
+     13
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mao_e",
+    "pai": "manga_e",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     13,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "mao_e",
+    "pai": "manga_e",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     13,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "mao_e",
+    "pai": "manga_e",
+    "reg": "braco",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     13
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      13,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "perna_d",
+    "pai": "cocorrego",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     8,
+     6,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_d",
+    "pai": "cocorrego",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     9,
+     2,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     10,
+     5,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "cocorrego",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     8,
+     6,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "cocorrego",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     9,
+     2,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     10,
+     5,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     28,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   }
+  ],
+  "leques": [
+   {
+    "reg": "crista",
+    "pai": "cabeca",
+    "n": 2,
+    "abertura": 14.0,
+    "larguras": [
+     12,
+     10
+    ]
+   },
+   {
+    "reg": "crista",
+    "pai": "crista",
+    "n": 2,
+    "abertura": 24.0,
+    "larguras": [
+     12,
+     12
+    ]
+   }
+  ],
+  "correntes": [
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     10,
+     12
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     10,
+     12
+    ],
+    "animada": true
+   }
+  ],
+  "ossos_anim": 11
+ },
+ {
+  "id": "esporoco",
+  "altura": 50,
+  "tex": [
+   128,
+   128
+  ],
+  "pecas": [
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     8,
+     5,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     10,
+     9,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     7,
+     4,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 3,
+    "rot_cubo": [
+     12,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     3,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     12,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     5,
+     4,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      5,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "corpo",
+    "pai": "esporoco",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     7,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 4,
+    "rot_cubo": [
+     -18,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     10,
+     8,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     4,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "bico",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     12,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     1,
+     3,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     6
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "barbela",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     1,
+     3,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     -6
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "crina",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     12,
+     2,
+     12
+    ],
+    "pena_nome": false,
+    "longo": 12,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crina",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     12,
+     8,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 12,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crina",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     12,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 12,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.16666666666666666,
+     "pontas": 1,
+     "contorno": 0.08333333333333333,
+     "degrade": -0.055,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      12,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "cortina_d",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "fino",
+    "tam": [
+     1,
+     11,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     12
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cortina_d",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     4,
+     15,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 15,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     12
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7,
+     "pontas": 1,
+     "contorno": 0.15384615384615385,
+     "degrade": -0.102,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      15
+     ]
+    }
+   },
+   {
+    "osso": "cortina_d",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     4,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     12
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7045454545454546,
+     "pontas": 1,
+     "contorno": 0.1,
+     "degrade": -0.108,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "cortina_e",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "fino",
+    "tam": [
+     1,
+     11,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -12
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cortina_e",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     4,
+     15,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 15,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -12
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7,
+     "pontas": 1,
+     "contorno": 0.15384615384615385,
+     "degrade": -0.102,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      15
+     ]
+    }
+   },
+   {
+    "osso": "cortina_e",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     4,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -12
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7045454545454546,
+     "pontas": 1,
+     "contorno": 0.1,
+     "degrade": -0.108,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "mecha_olho",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     4,
+     5,
+     2
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     20
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mecha_olho2",
+    "pai": "mecha_olho",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     3,
+     5,
+     2
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -28
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "mecha_olho2",
+    "pai": "mecha_olho",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     3,
+     3,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -28
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6666666666666666,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "topete",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     8,
+     2,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "topete",
+    "pai": "crina",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     11,
+     20
+    ],
+    "pena_nome": false,
+    "longo": 20,
+    "curto": 11,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5590909090909091,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.003,
+     "nervura": -0.00029664393293538094,
+     "cores": 2,
+     "px": [
+      20,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "topete_m",
+    "pai": "topete",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     7,
+     7,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     -25
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6938775510204082,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.003,
+     "nervura": 0.0029772263814617506,
+     "cores": 2,
+     "px": [
+      7,
+      7
+     ]
+    }
+   },
+   {
+    "osso": "topete2",
+    "pai": "topete",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     9,
+     8,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -35
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.8333333333333334,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.007,
+     "nervura": -0.0060143977591036735,
+     "cores": 3,
+     "px": [
+      9,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "topete2",
+    "pai": "topete",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     8,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -35
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.8,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.003,
+     "nervura": -0.07163950980392153,
+     "cores": 2,
+     "px": [
+      5,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "topete3",
+    "pai": "topete2",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     7,
+     7,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -40
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7551020408163265,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.0,
+     "nervura": -0.005458248366013108,
+     "cores": 2,
+     "px": [
+      7,
+      7
+     ]
+    }
+   },
+   {
+    "osso": "topete_e",
+    "pai": "topete",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     4,
+     6,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -40,
+     0,
+     20
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7916666666666666,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.011,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "juba",
+    "pai": "corpo",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     10,
+     9,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     6,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "juba2",
+    "pai": "juba",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     6,
+     7,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "juba2",
+    "pai": "juba",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     6,
+     5,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.007,
+     "nervura": 0.02612717086834737,
+     "cores": 2,
+     "px": [
+      6,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "mecha_e",
+    "pai": "corpo",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     5,
+     12,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 12,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7333333333333333,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.09,
+     "nervura": -0.03666666666666668,
+     "cores": 3,
+     "px": [
+      5,
+      12
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     4,
+     7,
+     11
+    ],
+    "pena_nome": true,
+    "longo": 11,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     13
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     7,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     13
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     6,
+     6,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 6,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     13
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6388888888888888,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.003,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      6,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     6,
+     8,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 8,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     13
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7291666666666666,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.072,
+     "nervura": 0.01630602396514147,
+     "cores": 3,
+     "px": [
+      6,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "asa_d_folhas",
+    "pai": "asa_d",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     0,
+     6,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     4
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.02,
+     "nervura": 0.021427999999999947,
+     "cores": 2,
+     "px": [
+      13,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "asa_d_folhas",
+    "pai": "asa_d",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     0,
+     8,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     4
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.75,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.006,
+     "nervura": -0.002625837320574087,
+     "cores": 3,
+     "px": [
+      13,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     4,
+     7,
+     11
+    ],
+    "pena_nome": true,
+    "longo": 11,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     -13
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     7,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     -13
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     6,
+     6,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 6,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     -13
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6388888888888888,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.003,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      6,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     6,
+     8,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 8,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     20,
+     0,
+     -13
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7291666666666666,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.072,
+     "nervura": -0.01311644042232274,
+     "cores": 3,
+     "px": [
+      6,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "asa_e_folhas",
+    "pai": "asa_e",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     0,
+     6,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -4
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.46153846153846156,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.02,
+     "nervura": 0.021427999999999947,
+     "cores": 2,
+     "px": [
+      13,
+      6
+     ]
+    }
+   },
+   {
+    "osso": "asa_e_folhas",
+    "pai": "asa_e",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     0,
+     8,
+     13
+    ],
+    "pena_nome": true,
+    "longo": 13,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     -4
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.75,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.006,
+     "nervura": -0.002625837320574087,
+     "cores": 3,
+     "px": [
+      13,
+      8
+     ]
+    }
+   },
+   {
+    "osso": "cauda",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     16,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 16,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     44,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.8035714285714286,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.021,
+     "nervura": -0.04182585972850683,
+     "cores": 5,
+     "px": [
+      7,
+      16
+     ]
+    }
+   },
+   {
+    "osso": "cauda_d",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     16,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 16,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -58,
+     10
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.8035714285714286,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.021,
+     "nervura": -0.04182585972850683,
+     "cores": 5,
+     "px": [
+      7,
+      16
+     ]
+    }
+   },
+   {
+    "osso": "cauda_e",
+    "pai": "cauda",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     16,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 16,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     58,
+     -10
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.8035714285714286,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.021,
+     "nervura": -0.04182585972850683,
+     "cores": 5,
+     "px": [
+      7,
+      16
+     ]
+    }
+   },
+   {
+    "osso": "cipo1",
+    "pai": "cipo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     2,
+     13,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -18,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cipo1",
+    "pai": "cipo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     11,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -18,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.13636363636363635,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      6,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "cipo1",
+    "pai": "cipo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     4,
+     4,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -18,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": -0.097,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "cipo1",
+    "pai": "cipo",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     8,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -18,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.25,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      8,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "cipo2",
+    "pai": "cipo1",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     2,
+     7,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -42,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cipo2",
+    "pai": "cipo1",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4,
+     6
+    ],
+    "pena_nome": false,
+    "longo": 6,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -42,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.125,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": null,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      6,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "cipo2",
+    "pai": "cipo1",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     8,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -42,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.25,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      8,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "cipo3",
+    "pai": "cipo2",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     2,
+     9,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -50,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cipo3",
+    "pai": "cipo2",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     4,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -50,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.097,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      4,
+      4
+     ]
+    }
+   },
+   {
+    "osso": "cipo3",
+    "pai": "cipo2",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     8,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -50,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.25,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      8,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "cipo4",
+    "pai": "cipo3",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     2,
+     4,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -50,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     1,
+     2,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     3,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     4,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     7,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     7,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 3,
+    "rot_cubo": [
+     -30,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      7,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     7,
+     3,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 3,
+    "rot_cubo": [
+     30,
+     0,
+     0
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      7,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     30
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      7,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "flor",
+    "pai": "cipo4",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     3,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     -30
+    ],
+    "rot_osso": [
+     160,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7142857142857143,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      7,
+      3
+     ]
+    }
+   },
+   {
+    "osso": "estames_brilho",
+    "pai": "flor",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     4,
+     5,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.45,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": 0.207,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "estames_brilho",
+    "pai": "flor",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     5,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.45,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": 0.207,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "esporos_brilho",
+    "pai": "flor",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     4,
+     5,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.15,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 1,
+     "px": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "esporos_brilho",
+    "pai": "flor",
+    "reg": "gola_peito",
+    "tipo": "plano",
+    "tam": [
+     0,
+     5,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": null
+   },
+   {
+    "osso": "perna_d",
+    "pai": "esporoco",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_d",
+    "pai": "esporoco",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     7,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     3,
+     1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     30,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -30,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "esporoco",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "perna_e",
+    "pai": "esporoco",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     2,
+     7,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     3,
+     1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -30,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     1,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     30,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   }
+  ],
+  "leques": [
+   {
+    "reg": "crista",
+    "pai": "crina",
+    "n": 5,
+    "abertura": 24.0,
+    "larguras": [
+     4,
+     4,
+     4,
+     4,
+     11
+    ]
+   },
+   {
+    "reg": "crista",
+    "pai": "topete",
+    "n": 4,
+    "abertura": 55.0,
+    "larguras": [
+     7,
+     8,
+     5,
+     4
+    ]
+   },
+   {
+    "reg": "asa",
+    "pai": "corpo",
+    "n": 4,
+    "abertura": 26.0,
+    "larguras": [
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "cauda",
+    "n": 2,
+    "abertura": 116.0,
+    "larguras": [
+     7,
+     7
+    ]
+   },
+   {
+    "reg": "gola_peito",
+    "pai": "cipo4",
+    "n": 4,
+    "abertura": 60.0,
+    "larguras": [
+     3,
+     3,
+     3,
+     3
+    ]
+   }
+  ],
+  "correntes": [
+   {
+    "reg": "asa",
+    "elos": 3,
+    "larguras": [
+     4,
+     6,
+     6
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     8,
+     4
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 4,
+    "larguras": [
+     8,
+     11,
+     5,
+     7
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     4,
+     5
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 3,
+    "larguras": [
+     8,
+     11,
+     4
+    ],
+    "animada": true
+   },
+   {
+    "reg": "asa",
+    "elos": 3,
+    "larguras": [
+     4,
+     6,
+     6
+    ],
+    "animada": true
+   },
+   {
+    "reg": "gola_peito",
+    "elos": 3,
+    "larguras": [
+     3,
+     3,
+     3
+    ],
+    "animada": true
+   },
+   {
+    "reg": "gola_peito",
+    "elos": 2,
+    "larguras": [
+     3,
+     4
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     8,
+     4
+    ],
+    "animada": true
+   },
+   {
+    "reg": "crista",
+    "elos": 3,
+    "larguras": [
+     8,
+     11,
+     7
+    ],
+    "animada": true
+   },
+   {
+    "reg": "gola_peito",
+    "elos": 2,
+    "larguras": [
+     3,
+     4
+    ],
+    "animada": true
+   },
+   {
+    "reg": "cauda",
+    "elos": 3,
+    "larguras": [
+     4,
+     7,
+     7
+    ],
+    "animada": true
+   },
+   {
+    "reg": "cauda",
+    "elos": 3,
+    "larguras": [
+     4,
+     7,
+     7
+    ],
+    "animada": true
+   }
+  ],
+  "ossos_anim": 24
+ },
+ {
+  "id": "pirococo",
+  "altura": 52,
+  "tex": [
+   128,
+   128
+  ],
+  "pecas": [
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     8,
+     6,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     10,
+     11,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 9,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     6,
+     8,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     8,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     4,
+     7,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 4,
+    "rot_cubo": [
+     6,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     8,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     -37
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     7,
+     3,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     -18
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     1,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     -18
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     5,
+     8,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     37
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     7,
+     3,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     18
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "fino",
+    "tam": [
+     5,
+     1,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     18
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     13,
+     5,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 13,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "corpo",
+    "pai": "pirococo",
+    "reg": "gola_peito",
+    "tipo": "volume",
+    "tam": [
+     12,
+     21,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 21,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     10,
+     7,
+     9
+    ],
+    "pena_nome": false,
+    "longo": 10,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     6,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     30,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     5,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7333333333333333,
+     "pontas": 1,
+     "contorno": 0.16666666666666666,
+     "degrade": -0.05,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     0,
+     5,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7333333333333333,
+     "pontas": 1,
+     "contorno": 0.16666666666666666,
+     "degrade": -0.05,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     4,
+     2,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     20
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cabeca",
+    "pai": "corpo",
+    "reg": "rosto",
+    "tipo": "fino",
+    "tam": [
+     4,
+     2,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     -20
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      3,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "palpebras",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     3,
+     2,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 1.0,
+     "pontas": 1,
+     "contorno": null,
+     "degrade": 0.0,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      3,
+      2
+     ]
+    }
+   },
+   {
+    "osso": "aro",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     11,
+     2,
+     10
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     6,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "aro",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     7,
+     2,
+     7
+    ],
+    "pena_nome": false,
+    "longo": 7,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     6,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "crista",
+    "pai": "aro",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     5
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "chama_c",
+    "pai": "crista",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2,
+     8,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 8,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -35,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "chama_d",
+    "pai": "crista",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2,
+     6,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 6,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -28,
+     0,
+     -24
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "chama_e",
+    "pai": "crista",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     2,
+     6,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 6,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -28,
+     0,
+     24
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "placa",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     45
+    ],
+    "rot_osso": [
+     -12,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "chifre_d",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     7,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.4025974025974026,
+     "pontas": 1,
+     "contorno": 0.4,
+     "degrade": 0.07,
+     "nervura": 0.10435132275132286,
+     "cores": 4,
+     "px": [
+      7,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "chifre_d",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     0,
+     11,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.2840909090909091,
+     "pontas": 1,
+     "contorno": 0.4,
+     "degrade": 0.077,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      8,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "chifre_e",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     7,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.4025974025974026,
+     "pontas": 1,
+     "contorno": 0.4,
+     "degrade": 0.07,
+     "nervura": 0.10435132275132275,
+     "cores": 4,
+     "px": [
+      7,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "chifre_e",
+    "pai": "cabeca",
+    "reg": "rosto",
+    "tipo": "plano",
+    "tam": [
+     0,
+     11,
+     8
+    ],
+    "pena_nome": false,
+    "longo": 11,
+    "curto": 8,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     -8,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false,
+    "pintura": {
+     "cobertura": 0.2840909090909091,
+     "pontas": 1,
+     "contorno": 0.4,
+     "degrade": 0.077,
+     "nervura": null,
+     "cores": 3,
+     "px": [
+      8,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "juba",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "volume",
+    "tam": [
+     12,
+     10,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 12,
+    "curto": 5,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "juba",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     6,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     20,
+     10
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6851851851851852,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.032,
+     "nervura": -0.018334901960784328,
+     "cores": 3,
+     "px": [
+      6,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "juba",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     6,
+     9,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     -20,
+     -10
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.6851851851851852,
+     "pontas": 2,
+     "contorno": 0.0,
+     "degrade": 0.032,
+     "nervura": -0.018195721925133634,
+     "cores": 3,
+     "px": [
+      6,
+      9
+     ]
+    }
+   },
+   {
+    "osso": "juba",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     22,
+     11,
+     0
+    ],
+    "pena_nome": false,
+    "longo": 22,
+    "curto": 11,
+    "rot_cubo": [
+     0,
+     180,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7107438016528925,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": -0.0,
+     "nervura": -0.0003380392156862866,
+     "cores": 3,
+     "px": [
+      22,
+      11
+     ]
+    }
+   },
+   {
+    "osso": "juba",
+    "pai": "cabeca",
+    "reg": "crista",
+    "tipo": "plano",
+    "tam": [
+     0,
+     14,
+     12
+    ],
+    "pena_nome": false,
+    "longo": 14,
+    "curto": 12,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.7083333333333334,
+     "pontas": 1,
+     "contorno": 0.0,
+     "degrade": 0.013,
+     "nervura": 0.009822097186700879,
+     "cores": 3,
+     "px": [
+      12,
+      14
+     ]
+    }
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     9,
+     9
+    ],
+    "pena_nome": true,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": true,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_d",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     4,
+     5,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": -0.136,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "asa_d_penas",
+    "pai": "asa_d",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     17,
+     12
+    ],
+    "pena_nome": true,
+    "longo": 17,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     6,
+     0,
+     -3
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     9,
+     9
+    ],
+    "pena_nome": true,
+    "longo": 9,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     -12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     2,
+     2,
+     2
+    ],
+    "pena_nome": true,
+    "longo": 2,
+    "curto": 2,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     -12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "asa_e",
+    "pai": "corpo",
+    "reg": "asa",
+    "tipo": "plano",
+    "tam": [
+     4,
+     5,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     10,
+     -12,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5,
+     "pontas": 2,
+     "contorno": null,
+     "degrade": -0.136,
+     "nervura": null,
+     "cores": 2,
+     "px": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "osso": "asa_e_penas",
+    "pai": "asa_e",
+    "reg": "asa",
+    "tipo": "volume",
+    "tam": [
+     6,
+     17,
+     12
+    ],
+    "pena_nome": true,
+    "longo": 17,
+    "curto": 6,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     6,
+     0,
+     3
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda_0",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     2
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda_0",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     21,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 21,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     180,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     2
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5102040816326531,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.102,
+     "nervura": 0.0012328789293494236,
+     "cores": 7,
+     "px": [
+      7,
+      21
+     ]
+    }
+   },
+   {
+    "osso": "cauda_0",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     21,
+     7
+    ],
+    "pena_nome": true,
+    "longo": 21,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     2
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5102040816326531,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.102,
+     "nervura": 0.0012328789293494236,
+     "cores": 7,
+     "px": [
+      7,
+      21
+     ]
+    }
+   },
+   {
+    "osso": "cauda_1",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     27,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda_1",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     24,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 24,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     180,
+     0
+    ],
+    "rot_osso": [
+     27,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4642857142857143,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.114,
+     "nervura": 0.03410015250544651,
+     "cores": 7,
+     "px": [
+      7,
+      24
+     ]
+    }
+   },
+   {
+    "osso": "cauda_1",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     24,
+     7
+    ],
+    "pena_nome": true,
+    "longo": 24,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     27,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.4642857142857143,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.114,
+     "nervura": 0.03410015250544651,
+     "cores": 7,
+     "px": [
+      7,
+      24
+     ]
+    }
+   },
+   {
+    "osso": "cauda_2",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "volume",
+    "tam": [
+     3,
+     3,
+     3
+    ],
+    "pena_nome": true,
+    "longo": 3,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     -2
+    ],
+    "inflate": 0,
+    "anim": true
+   },
+   {
+    "osso": "cauda_2",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     7,
+     21,
+     0
+    ],
+    "pena_nome": true,
+    "longo": 21,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     180,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     -2
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5102040816326531,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.102,
+     "nervura": 0.0012328789293494236,
+     "cores": 7,
+     "px": [
+      7,
+      21
+     ]
+    }
+   },
+   {
+    "osso": "cauda_2",
+    "pai": "corpo",
+    "reg": "cauda",
+    "tipo": "plano",
+    "tam": [
+     0,
+     21,
+     7
+    ],
+    "pena_nome": true,
+    "longo": 21,
+    "curto": 7,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     25,
+     0,
+     -2
+    ],
+    "inflate": 0,
+    "anim": true,
+    "pintura": {
+     "cobertura": 0.5102040816326531,
+     "pontas": 1,
+     "contorno": 1.0,
+     "degrade": -0.102,
+     "nervura": 0.0012328789293494236,
+     "cores": 7,
+     "px": [
+      7,
+      21
+     ]
+    }
+   },
+   {
+    "osso": "perna_d",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_d",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     8,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_d",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     5,
+     4,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     3,
+     1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_d",
+    "pai": "perna_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 1,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_0",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_1",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_d_2",
+    "pai": "pe_d",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     4,
+     4,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     3,
+     8,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 8,
+    "curto": 3,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "perna_e",
+    "pai": "pirococo",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     5,
+     4,
+     5
+    ],
+    "pena_nome": false,
+    "longo": 5,
+    "curto": 4,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     3,
+     1,
+     3
+    ],
+    "pena_nome": false,
+    "longo": 3,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "pe_e",
+    "pai": "perna_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     1
+    ],
+    "pena_nome": false,
+    "longo": 1,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_0",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     -35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_1",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     0,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "fino",
+    "tam": [
+     2,
+     1,
+     4
+    ],
+    "pena_nome": false,
+    "longo": 4,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   },
+   {
+    "osso": "dedo_e_2",
+    "pai": "pe_e",
+    "reg": "perna",
+    "tipo": "volume",
+    "tam": [
+     1,
+     1,
+     2
+    ],
+    "pena_nome": false,
+    "longo": 2,
+    "curto": 1,
+    "rot_cubo": [
+     0,
+     0,
+     0
+    ],
+    "rot_osso": [
+     0,
+     35,
+     0
+    ],
+    "inflate": 0,
+    "anim": false
+   }
+  ],
+  "leques": [
+   {
+    "reg": "rosto",
+    "pai": "cabeca",
+    "n": 6,
+    "abertura": 8.0,
+    "larguras": [
+     2,
+     2,
+     7,
+     8,
+     7,
+     8
+    ]
+   },
+   {
+    "reg": "crista",
+    "pai": "cabeca",
+    "n": 4,
+    "abertura": 200.0,
+    "larguras": [
+     6,
+     6,
+     11,
+     12
+    ]
+   },
+   {
+    "reg": "asa",
+    "pai": "corpo",
+    "n": 2,
+    "abertura": 24.0,
+    "larguras": [
+     4,
+     4
+    ]
+   },
+   {
+    "reg": "cauda",
+    "pai": "corpo",
+    "n": 6,
+    "abertura": 180.0,
+    "larguras": [
+     7,
+     7,
+     7,
+     7,
+     7,
+     7
+    ]
+   }
+  ],
+  "correntes": [
+   {
+    "reg": "crista",
+    "elos": 2,
+    "larguras": [
+     3,
+     6
+    ],
+    "animada": true
+   },
+   {
+    "reg": "rosto",
+    "elos": 2,
+    "larguras": [
+     3,
+     7
+    ],
+    "animada": true
+   },
+   {
+    "reg": "rosto",
+    "elos": 2,
+    "larguras": [
+     3,
+     2
+    ],
+    "animada": true
+   },
+   {
+    "reg": "rosto",
+    "elos": 2,
+    "larguras": [
+     3,
+     7
+    ],
+    "animada": true
+   }
+  ],
+  "ossos_anim": 11
+ }
+]

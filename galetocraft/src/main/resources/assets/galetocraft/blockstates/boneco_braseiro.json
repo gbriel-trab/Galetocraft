@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/boneco/braseiro"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/boneco/braseiro",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/boneco/braseiro",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/boneco/braseiro",
+			"y": 270
+		}
+	}
+}

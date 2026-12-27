@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/capacho"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/capacho",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/capacho",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/capacho",
+			"y": 270
+		}
+	}
+}

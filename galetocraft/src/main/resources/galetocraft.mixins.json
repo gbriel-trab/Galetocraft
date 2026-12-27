@@ -1,0 +1,28 @@
+{
+	"required": true,
+	"package": "br.galetocraft.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"AnzolAcesso",
+		"BeehiveBlockEntityMixin",
+		"BiomeMixin",
+		"ConfiguredFeatureMixin",
+		"EndDragonFightMixin",
+		"EntityTypeMixin",
+		"FornalhaAcesso",
+		"JigsawPlacementPlacerMixin",
+		"LivingEntityMixin",
+		"NaturalSpawnerMixin",
+		"PaintingMixin",
+		"PersistentEntitySectionManagerMixin",
+		"ServerGamePacketListenerImplMixin",
+		"ServerPlayerGameModeMixin",
+		"SinglePoolElementAcesso",
+		"StructureMixin",
+		"TrialSpawnerStateDataMixin",
+		"WorldGenRegionMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

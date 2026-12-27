@@ -1,0 +1,4 @@
+{
+  "mira.nivel": ["%1$s · Nv. %2$s", "%1$s · Lv. %2$s"],
+  "mira.desconhecida": ["???", "???"]
+}

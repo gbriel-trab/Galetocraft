@@ -1,0 +1,580 @@
+"""Coloca no mod os 29 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+
+Uso (na raiz do repositório):
+  python ferramentas/integrar_aprovados.py                 # copia os 116 recursos e gera os complementos das 29
+  python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
+  python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
+
+1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo
+   manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela. Modelo,
+   textura e animações aprovados nunca são reescritos aqui (menos a escala das peças do Cocórvolt V7.1: ESCALA_DAS_PECAS). (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
+   Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
+2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
+   cada animação primeiro no arquivo aprovado e só depois neste (getAnimationResourceFallbacks).
+     dormir            pose média do idle aprovado + o sono do gerador, de olhos fechados. O Wukocó dorme em pé, no
+                       'repouso' aprovado dele, de olhos fechados e cabeça baixa
+     piscar            as pálpebras, do jeito que o idle aprovado pisca
+     corrida           Pirococó, Cocórrego e Cocórvolt não têm: feita do walk aprovado, com a receita das outras corridas
+     *_somado          'dor' e 'ataque' aprovados virados em diferença ADITIVA, para somar por cima do andar/correr
+     cantar, exibir, desmaio, levantar, ciscar, sacudir, olhar   do gerador (ferramentas/animacao/galo.py), também
+                       aditivos; quem flutua (Libelocó e Wukocó) não cisca. O 'levantar' começa na pose em que o 'desmaio'
+                       termina e acaba na pose neutra
+     dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
+     deitado           a pose de dormir com os olhos abertos: quem deitou porque quis
+     bocejar           aditivo, uma vez
+     esvoacar          o voo curto de quem não tem 'voo': passa por cima de um rio ou de um barranco batendo asa, em laço
+     nota, desafina    aditivos: um fôlego do concurso de canto, e quando a nota quebra no meio
+     trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
+3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
+   (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
+   em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
+4. Ovo gerador e nomes das espécies que ainda não tinham.
+"""
+import hashlib, json, math, sys, zipfile
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+sys.path.insert(0, str(AQUI / "animacao"))
+import numpy as np
+import bedrock, estilo
+from estilo import Animacao, _n
+from rig import Rig
+from galo import Gerador
+from gerar import ASSETS, perfil
+from danca import dancar
+from trabalho import trabalhar
+
+APROVADOS = RAIZ / "modelos/aprovados"
+DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
+FPS = 20                       # amostragem dos clipes convertidos (os aprovados são animados de 0,05 em 0,05 s)
+TOL = {"rotation": 0.05, "position": 0.005, "scale": 0.001}   # erro aceito ao tirar keyframes redundantes
+LACOS = ("idle", "walk", "corrida", "briga")
+PADRAO = {"rotation": (0.0, 0.0, 0.0), "position": (0.0, 0.0, 0.0), "scale": (1.0, 1.0, 1.0)}
+# nome do gerador -> nome no jogo
+DO_GERADOR = {"cry": "cantar", "status": "exibir", "faint": "desmaio", "levantar": "levantar", "quirk_ciscar": "ciscar",
+              "quirk_sacudir": "sacudir", "quirk_olhar": "olhar"}
+FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
+# Aprovados depois da coleção numerada, na ordem em que chegaram: o manifesto dela só cobre #001 a #024, e cada um traz a sua
+# ficha (.md) e o seu zip. O número é o do Galetário de hoje: o dono ainda pode trocar.
+NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
+         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3")]
+
+# ---------------------------------------------------------------- leitura
+def valor(anim, osso, canal, t):
+    c = anim.ossos.get(osso, {}).get(canal)
+    if c is None: return PADRAO[canal]
+    return tuple(c.valor(t, {"anim_time": t, "life_time": t}))
+
+def instantes(dur, fps=FPS):
+    n = max(2, round(dur * fps))
+    return [dur * i / n for i in range(n + 1)]
+
+def media(anim, osso, canal):
+    ts = instantes(anim.duracao, 40)[:-1]
+    vs = [valor(anim, osso, canal, t) for t in ts]
+    return tuple(sum(v[k] for v in vs) / len(vs) for k in range(3))
+
+# ---------------------------------------------------------------- escrita
+def reduzir(pontos, tol):
+    """Tira keyframes que a reta entre os vizinhos já reproduz (Ramer-Douglas-Peucker por componente)."""
+    if len(pontos) <= 2: return pontos
+    (t0, a), (t1, b) = pontos[0], pontos[-1]
+    pior, i_pior = -1.0, 0
+    for i in range(1, len(pontos) - 1):
+        t, v = pontos[i]; f = (t - t0) / (t1 - t0)
+        erro = max(abs(v[k] - (a[k] + (b[k] - a[k]) * f)) for k in range(3))
+        if erro > pior: pior, i_pior = erro, i
+    if pior <= tol: return [pontos[0], pontos[-1]]
+    return reduzir(pontos[:i_pior + 1], tol)[:-1] + reduzir(pontos[i_pior:], tol)
+
+def keyframes(pontos, canal):
+    pontos = reduzir(pontos, TOL[canal])
+    if all(max(abs(v[k] - pontos[0][1][k]) for k in range(3)) < 1e-9 for _, v in pontos):
+        return [_n(x) for x in pontos[0][1]]                       # constante: vetor fixo
+    return {f"{_n(t)}": [_n(x) for x in v] for t, v in pontos}
+
+def nula(canal, v):
+    p = PADRAO[canal]
+    return max(abs(v[k] - p[k]) for k in range(3)) < TOL[canal]
+
+# ---------------------------------------------------------------- pálpebras (osso único 'palpebras')
+def palpebra_fechada(rig, anims, idle):
+    """Como o idle aprovado fecha os olhos: (canal, aberto, fechado). O modelo esconde as pálpebras um pouco atrás da
+    superfície do olho e pisca empurrando o osso para a frente (posição) ou inchando-o (escala)."""
+    n = rig.palpebra_unica
+    if not n or n not in anims[idle].ossos: return None
+    a = anims[idle]; melhor = None
+    for canal in ("position", "scale"):
+        if canal not in a.ossos[n]: continue
+        aberto = valor(a, n, canal, 0.0)
+        for i in range(int(a.duracao * 100) + 1):
+            v = valor(a, n, canal, i / 100)
+            d = max(abs(v[k] - aberto[k]) for k in range(3))
+            if d > 1e-4 and (melhor is None or d > melhor[0]): melhor = (d, canal, aberto, v)
+    return melhor and melhor[1:]
+
+def olhos(anim, olho, pontos, aditiva):
+    """pontos: {tempo: 0 aberto .. 1 fechado}, em degraus (o olho fecha de uma vez, como no Cobblemon)."""
+    if not olho: return
+    canal, aberto, fechado = olho
+    def v(f):
+        if aditiva:
+            return tuple((fechado[k] / aberto[k]) ** f if canal == "scale" else (fechado[k] - aberto[k]) * f for k in range(3))
+        return tuple(aberto[k] + (fechado[k] - aberto[k]) * f for k in range(3))
+    chaves, ant = {}, None
+    for t in sorted(pontos):
+        f = pontos[t]
+        if ant is None or f == ant: chaves[f"{_n(t)}"] = [_n(x) for x in v(f)]
+        else: chaves[f"{_n(t)}"] = {"pre": [_n(x) for x in v(ant)], "post": [_n(x) for x in v(f)]}
+        ant = f
+    anim.ossos.setdefault("palpebras", {})[canal] = chaves
+
+# ---------------------------------------------------------------- conversões
+def aditiva(nome, anim, rig, bases):
+    """Golpe de pose inteira -> diferença aditiva. bases: os laços que tocam por baixo (decidem a referência)."""
+    T = anim.duracao; ts = instantes(T)
+    a = Animacao(nome, _n(T), laco=False)
+    for osso, canais in anim.ossos.items():
+        if not rig.tem(osso): continue
+        saida = {}
+        for canal in ("rotation", "position", "scale"):
+            if canal not in canais: continue
+            no_laco = any(canal in b.ossos.get(osso, {}) for b in bases)
+            v0, vT = valor(anim, osso, canal, 0.0), valor(anim, osso, canal, T)
+            pts = []
+            for t in ts:
+                v = valor(anim, osso, canal, t); f = t / T if T else 0
+                ref = tuple(v0[k] + (vT[k] - v0[k]) * f for k in range(3)) if no_laco else PADRAO[canal]
+                if canal == "scale":
+                    d = tuple(v[k] / ref[k] if abs(ref[k]) > 1e-6 else 1.0 for k in range(3))
+                else:
+                    d = tuple(v[k] - ref[k] for k in range(3))
+                pts.append((t, d))
+            if all(nula(canal, d) for _, d in pts): continue
+            saida[canal] = pts
+        if not saida: continue
+        rep = rig.repouso(osso)
+        rot = saida.get("rotation") or [(0.0, (0.0, 0.0, 0.0)), (T, (0.0, 0.0, 0.0))]
+        saida["rotation"] = [(t, tuple(d[k] + rep[k] for k in range(3))) for t, d in rot]   # compensação do repouso
+        a.ossos[osso] = {c: keyframes(p, c) for c, p in saida.items()}
+    return a
+
+def sono(rig, anims, idle, gerado, olho):
+    a = por_cima("dormir", rig, anims[idle], gerado, 10)
+    olhos(a, olho, {0: 1}, aditiva=False)
+    return a
+
+def por_cima(nome, rig, base, gerado, fps):
+    """Pose média do idle aprovado + um laço do gerador (os dois em offsets da pose de montagem)."""
+    g = bedrock.Animacao(nome, gerado.json("x")[1])
+    T = g.duracao; ts = instantes(T, fps)
+    a = Animacao(nome, _n(T))
+    for osso in dict.fromkeys(list(base.ossos) + list(g.ossos)):
+        if not rig.tem(osso) or osso == rig.palpebra_unica: continue
+        canais = {}
+        for canal in ("rotation", "position", "scale"):
+            if canal not in base.ossos.get(osso, {}) and canal not in g.ossos.get(osso, {}): continue
+            m = media(base, osso, canal) if canal in base.ossos.get(osso, {}) else PADRAO[canal]
+            pts = []
+            for t in ts:
+                v = valor(g, osso, canal, t)
+                pts.append((t, tuple(m[k] * v[k] if canal == "scale" else m[k] + v[k] for k in range(3))))
+            canais[canal] = keyframes(pts, canal)
+        if canais: a.ossos[osso] = canais
+    return a
+
+def acordado(dorme, olho):
+    """A pose de dormir, de barriga no chão, com os olhos abertos: ele deitou porque quis. Pisca devagar, uma vez por volta."""
+    a = Animacao("deitado", dorme.duracao)
+    a.ossos = {o: c for o, c in dorme.ossos.items() if o != "palpebras"}
+    meio = 0.55 * a.duracao
+    olhos(a, olho, {0: 0, meio: 1, meio + 0.3: 0, a.duracao: 0}, aditiva=False)
+    return a
+
+def sono_em_pe(repouso, olho):
+    """O 'repouso' aprovado, sem mudar nada nele, de olhos fechados e com a cabeça baixa."""
+    a = Animacao("dormir", _n(repouso.duracao))
+    baixa = {"pescoco": 8, "cabeca": 16}
+    for osso, canais in repouso.ossos.items():
+        if osso == "palpebras": continue
+        a.ossos[osso] = {}
+        for canal in canais:
+            graus = baixa.get(osso, 0) if canal == "rotation" else 0
+            pts = [(t, tuple(v + (graus if k == 0 else 0) for k, v in enumerate(valor(repouso, osso, canal, t))))
+                   for t in instantes(repouso.duracao, 10)]
+            a.ossos[osso][canal] = keyframes(pts, canal)
+    olhos(a, olho, {0: 1}, aditiva=False)
+    return a
+
+def bicada(rig, ciscar):
+    """O gerador soma 118 graus (corpo, pescoço e cabeça) na bicada: em quem é ereto a cabeça entrava no peito. Com o
+    pescoço e a cabeça a 70%, o bico aponta para o chão."""
+    for osso in ("pescoco", "cabeca"):
+        if not rig.tem(osso) or "rotation" not in ciscar.ossos.get(osso, {}): continue
+        rep = rig.repouso(osso)[0]
+        for chave in ciscar.ossos[osso]["rotation"].values():
+            for v in ([chave[k] for k in ("pre", "post") if k in chave] if isinstance(chave, dict) else [chave]):
+                v[0] = _n(rep + (v[0] - rep) * 0.7)
+
+# ---------------------------------------------------------------- ovo gerador e nomes
+def ovo(textura, destino):
+    """Ovo 16x16 com as cores da textura (fundo = a mais comum; pintas = a mais viva que contrasta), sombreado."""
+    from PIL import Image
+    import numpy as np
+    rgba = np.asarray(Image.open(textura).convert("RGBA")).reshape(-1, 4)
+    px = [tuple(int(c) for c in p[:3]) for p in rgba if p[3] > 200]
+    q = Image.new("RGB", (len(px), 1)); q.putdata(px)
+    q = q.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
+    pal = q.getpalette(); cont = sorted(q.getcolors(), reverse=True)
+    cores = [tuple(pal[i * 3:i * 3 + 3]) for _, i in cont]
+    def dist(a, b): return sum((a[k] - b[k]) ** 2 for k in range(3)) ** 0.5
+    def viva(c): return max(c) - min(c) + 0.3 * sum(c) / 3
+    fundo = cores[0]                                                   # a cor que mais aparece
+    outras = [c for c in cores[1:] if dist(c, fundo) > 90]
+    pinta = max(outras, key=viva) if outras else (40, 40, 40)          # a mais viva das que contrastam
+    def tom(c, k): return tuple(max(0, min(255, int(x * k))) for x in c) + (255,)
+    ovo_img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    meio_x, meio_y, a, b = 7.5, 9.0, 5.6, 6.6
+    pintas = {(5, 5), (6, 5), (9, 7), (10, 7), (10, 8), (5, 10), (6, 10), (6, 11), (9, 12), (10, 12), (8, 3), (4, 8)}
+    for y in range(16):
+        for x in range(16):
+            dy = (y + 0.5 - meio_y) / b
+            larg = a * (1 + 0.12 * dy) if dy < 0 else a
+            dx = (x + 0.5 - meio_x) / larg
+            r = dx * dx + dy * dy
+            if r > 1: continue
+            c = pinta if (x, y) in pintas else fundo
+            luz = 1.15 if (dx < -0.25 and dy < -0.2) else 1.0
+            sombra = 0.78 if (dx > 0.45 or dy > 0.6) else 1.0
+            ovo_img.putpixel((x, y), tom(c, luz * sombra * (0.7 if r > 0.8 else 1.0)))
+    ovo_img.save(destino)
+
+def idiomas(id_, nome):
+    for arq, item in (("pt_br", f"Ovo Gerador de {nome}"), ("en_us", f"{nome} Spawn Egg")):
+        c = ASSETS / f"lang/{arq}.json"
+        d = json.loads(c.read_text(encoding="utf-8") or "{}")
+        if d.get(f"entity.galetocraft.{id_}") == nome: continue
+        d[f"entity.galetocraft.{id_}"] = nome
+        d[f"item.galetocraft.{id_}_spawn_egg"] = item
+        c.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def item_ovo(id_, textura):
+    nome = f"{id_}_spawn_egg"
+    (ASSETS / "items").mkdir(parents=True, exist_ok=True)
+    (ASSETS / "models/item").mkdir(parents=True, exist_ok=True)
+    (ASSETS / "textures/item").mkdir(parents=True, exist_ok=True)
+    (ASSETS / f"items/{nome}.json").write_text(json.dumps(
+        {"model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}, indent=2) + "\n", encoding="utf-8")
+    (ASSETS / f"models/item/{nome}.json").write_text(json.dumps(
+        {"parent": "minecraft:item/generated", "textures": {"layer0": f"galetocraft:item/{nome}"}}, indent=2) + "\n", encoding="utf-8")
+    ovo(textura, ASSETS / f"textures/item/{nome}.png")
+
+# ---------------------------------------------------------------- passada: medidas e corrida
+def _matriz(pivo, rot, pos=(0, 0, 0), esc=(1, 1, 1)):
+    x, y, z = [math.radians(a) for a in rot]
+    X = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]])
+    Y = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+    Z = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
+    m = np.eye(4); m[:3, :3] = Z @ Y @ X @ np.diag(esc); p = np.array(pivo, float)
+    m[:3, 3] = p + np.array(pos) - m[:3, :3] @ p
+    return m
+
+def _pontos_do_pe(rig, pe):
+    """Cantos dos cubos do pé e do que está preso nele (dedos, garras), na pose de montagem."""
+    ossos, fila = [], [pe]
+    while fila:
+        n = fila.pop(); ossos.append(n); fila += rig.filhos.get(n, [])
+    pts = {}
+    for n in ossos:
+        for c in rig.ossos[n]["cubos"]:
+            m = _matriz(c["pivo"], c["rot"])
+            for x in (c["de"][0], c["ate"][0]):
+                for y in (c["de"][1], c["ate"][1]):
+                    for z in (c["de"][2], c["ate"][2]): pts.setdefault(n, []).append((m @ np.array([x, y, z, 1]))[:3])
+    return {n: np.array(p) for n, p in pts.items()}
+
+def pe_no_ciclo(rig, anim, n=24):
+    """Por lado: (y mais baixo, z médio) do pé em n+1 instantes do ciclo, em unidades do modelo."""
+    saida = {}
+    for lado, pe in rig.pes.items():
+        pts = _pontos_do_pe(rig, pe)
+        if not pts: continue
+        linha = []
+        for i in range(n + 1):
+            am = anim.amostrar(anim.duracao * i / n * 0.9999)
+            def mundo(osso):
+                o = rig.ossos[osso]; r, p, s = am.get(osso, ((0, 0, 0), (0, 0, 0), (1, 1, 1)))
+                m = _matriz(o["pivo"], [o["rot"][k] + r[k] for k in range(3)], p, s)
+                return mundo(o["pai"]) @ m if o["pai"] else m
+            q = np.concatenate([(mundo(b) @ np.c_[P, np.ones(len(P))].T)[:3].T for b, P in pts.items()])
+            linha.append((float(q[:, 1].min()), float(q[:, 2].mean())))
+        saida[lado] = linha
+    return saida
+
+def velocidade_natural(rig, anim, altura_caixa):
+    """Blocos por segundo em que o pé de apoio fica parado no chão: dois passos por ciclo."""
+    pes = pe_no_ciclo(rig, anim)
+    if not pes: return None
+    passo = sum(max(z for _, z in l) - min(z for _, z in l) for l in pes.values()) / len(pes)
+    return round(2 * passo * altura_caixa / rig.altura / anim.duracao, 3)
+
+def corrida(rig, walk):
+    """Corrida a partir do walk aprovado, com a receita das corridas aprovadas (medida em Esporocó, Cocórak, Faíscocó):
+    ciclo de 0,65 s, coxa 1/3 mais aberta (o pé contragira o mesmo tanto e continua plano), corpo +2,5° e peito +4,5°
+    para a frente, cabeça -5° (continua olhando reto). A altura de cada perna é refeita pela geometria: o pé apoia no
+    mesmo chão do walk e levanta 40% a mais."""
+    T = 0.65; esc = T / walk.duracao; n = 16
+    a = Animacao("corrida", T)
+    coxas = {}                                              # osso que gira a perna -> osso do pé
+    for lado, pe in rig.pes.items():
+        o = pe; cadeia = []
+        while o: cadeia.append(o); o = rig.ossos[o]["pai"]
+        giram = [o for o in cadeia[1:] if "rotation" in walk.ossos.get(o, {}) and o.startswith(("coxa", "perna"))]
+        if giram: coxas[giram[0]] = pe
+    soma_x = {rig.papel.get("corpo"): 2.5, rig.papel.get("peito"): 4.5, rig.papel.get("cabeca"): -5.0}
+    pts = {}
+    for osso, canais in walk.ossos.items():
+        if not rig.tem(osso): continue
+        for canal in canais:
+            linha = []
+            for i in range(n + 1):
+                t = walk.duracao * i / n
+                v = list(valor(walk, osso, canal, t))
+                if canal == "rotation":
+                    if osso in coxas: v[0] *= 1.33
+                    for c, pe in coxas.items():
+                        if osso == pe: v[0] -= 0.33 * valor(walk, c, "rotation", t)[0]
+                    v[0] += soma_x.get(osso, 0)
+                linha.append((t * esc, tuple(v)))
+            pts[osso, canal] = linha
+    def montar():
+        a.ossos = {}
+        for (osso, canal), linha in pts.items(): a.ossos.setdefault(osso, {})[canal] = keyframes(linha, canal)
+        return bedrock.Animacao("corrida", a.json("x")[1])
+    antes = pe_no_ciclo(rig, walk, n)
+    for coxa, pe in coxas.items():                          # acerta a altura do pé (2 passadas: a cadeia não é linear)
+        lado = next(l for l, p in rig.pes.items() if p == pe)
+        chao = min(y for y, _ in antes[lado])
+        pts.setdefault((coxa, "position"), [(T * i / n, (0.0, 0.0, 0.0)) for i in range(n + 1)])
+        for _ in range(2):
+            agora = pe_no_ciclo(rig, montar(), n)[lado]
+            pts[coxa, "position"] = [(t, (v[0], v[1] + (chao + 1.4 * (antes[lado][i][0] - chao)) - agora[i][0], v[2]))
+                                     for i, (t, v) in enumerate(pts[coxa, "position"])]
+    montar()
+    return a
+
+def queda_do_chao(rig, clipe, solo, caido, minimo=-math.inf):
+    """O gerador calcula a queda a partir da pose de montagem (o Wukocó em cima da nuvem), mas ele desmaia no chão, com o
+    'solo' por baixo, que já o baixa: devolve essa descida na mesma medida em que o corpo cai, para ele não afundar. No
+    'levantar' é o mesmo, ao contrário. caido: o instante do clipe em que ele está deitado; minimo: 0 = o pulo não conta."""
+    acima, osso = [], rig.ossos["corpo"]["pai"]
+    while osso: acima.append(osso); osso = rig.ossos[osso]["pai"]
+    desce = {o: media(solo, o, "position")[1] for o in acima if "position" in solo.ossos.get(o, {})}
+    fim = bedrock.Animacao("queda", clipe.json("x")[1])
+    total = valor(fim, "corpo", "position", caido)[1]
+    for osso, y in desce.items():
+        if abs(y) > 1 and osso not in clipe.ossos:
+            linha = [(t, (0.0, -y * max(minimo, valor(fim, "corpo", "position", t)[1] / total), 0.0)) for t in instantes(clipe.duracao)]
+            clipe.ossos[osso] = {"position": keyframes(linha, "position")}
+
+def anel_de_estrelas(rig, anims, desmaio, altura_caixa):
+    """O anel em que as estrelas giram em volta da cabeça de quem está caído, em blocos a partir dos pés: [para a esquerda
+    dele, para cima, para a frente, raio]. Fica um pouco acima do meio da cabeça; onde o chapéu, a crista ou a asa tapariam
+    quase todas (Cocórvolt, Cocórak), sobe até pelo menos duas em cada cinco posições ficarem à vista."""
+    baixo = anims.get("solo") or anims["idle"]
+    poses = {}
+    def pose(osso):
+        if osso in poses: return poses[osso]
+        o = rig.ossos[osso]; v = {}
+        for canal in ("rotation", "position", "scale"):
+            m = media(baixo, osso, canal) if canal in baixo.ossos.get(osso, {}) else PADRAO[canal]
+            d = valor(desmaio, osso, canal, desmaio.duracao) if canal in desmaio.ossos.get(osso, {}) else None
+            if canal == "scale": v[canal] = tuple(m[k] * (d[k] if d else 1) for k in range(3)); continue
+            rep = rig.repouso(osso) if canal == "rotation" and d else (0, 0, 0)          # o clipe aditivo traz o repouso somado
+            v[canal] = tuple(m[k] + (d[k] - rep[k] if d else 0) for k in range(3))
+        r, p = v["rotation"], v["position"]
+        m = _matriz(o["pivo"], (o["rot"][0] - r[0], o["rot"][1] - r[1], o["rot"][2] + r[2]), (-p[0], p[1], p[2]), v["scale"])
+        poses[osso] = pose(o["pai"]) @ m if o["pai"] else m
+        return poses[osso]
+    escala = np.array([-1, 1, -1]) * altura_caixa / rig.altura
+    cab = rig.papel["cabeca"]
+    cubos = rig.ossos[cab]["cubos"]
+    meio = [(min(c["de"][k] for c in cubos) + max(c["ate"][k] for c in cubos)) / 2 for k in range(3)]
+    larga = max(cubos, key=lambda c: math.prod(c["ate"][k] - c["de"][k] for k in range(3)))      # o cubo do crânio
+    x, y, z = (pose(cab) @ np.array([*meio, 1.0]))[:3] * escala
+    cabeca = (larga["ate"][0] - larga["de"][0]) / 2 * altura_caixa / rig.altura
+    raio = cabeca + 0.2
+    # o galeto inteiro deitado, em pontos: até onde ele sobe em cada posição do anel
+    grade = np.array([[a, b, c] for a in np.linspace(0, 1, 5) for b in np.linspace(0, 1, 5) for c in np.linspace(0, 1, 5)])
+    pontos = np.concatenate([((pose(n) @ _matriz(c["pivo"], c["rot"]) @ np.c_[np.array(c["de"]) + (np.array(c["ate"]) - c["de"]) * grade,
+                              np.ones(len(grade))].T)[:3].T * escala) for n, o in rig.ossos.items() for c in o["cubos"]])
+    alto = []
+    for k in range(24):
+        a = k / 24 * 2 * math.pi
+        perto = pontos[np.hypot(pontos[:, 0] - x - raio * math.cos(a), pontos[:, 2] - z - raio * math.sin(a)) < 0.09]
+        alto.append(perto[:, 1].max() if len(perto) else 0.0)
+    y = max(y + 0.7 * cabeca + 0.14, float(np.percentile(alto, 40)) + 0.05)
+    return [round(float(v), 3) for v in (x, y, z, raio)]
+
+def penas(geo, textura, rig):
+    """As cores das penas que se soltam quando ele se sacode: as que mais aparecem no corpo, nas asas e na cauda."""
+    from PIL import Image
+    g = json.loads(Path(geo).read_text(encoding="utf-8"))["minecraft:geometry"][0]
+    img = Image.open(textura).convert("RGBA")
+    k = img.size[0] / g["description"]["texture_width"]
+    def emplumado(o):
+        while o:
+            if o in rig.asas.values() or o in (rig.papel.get("cauda"), rig.papel["corpo"]): return True
+            if o in (rig.papel.get("cabeca"), *rig.pernas.values()): return False
+            o = rig.ossos[o]["pai"]
+        return False
+    px = []
+    for o in g["bones"]:
+        if not emplumado(o["name"]) or "_brilho" in o["name"]: continue
+        for c in o.get("cubes", []):
+            for f in c["uv"].values() if isinstance(c["uv"], dict) else ():
+                (u, v), (w, h) = f["uv"], f["uv_size"]
+                x0, x1, y0, y1 = (int(a * k) for a in (min(u, u + w), max(u, u + w), min(v, v + h), max(v, v + h)))
+                px += [tuple(int(a) for a in p[:3]) for p in np.asarray(img.crop((x0, y0, x1, y1))).reshape(-1, 4) if p[3] > 200]
+    q = Image.new("RGB", (len(px), 1)); q.putdata(px)
+    q = q.quantize(colors=10, method=Image.Quantize.MEDIANCUT)
+    pal = q.getpalette()
+    cores = [tuple(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)]
+    fica = [cores[0]]
+    for c in cores[1:]:                                                 # as mais comuns que se distinguem entre si
+        if len(fica) < 3 and all(sum((a - b) ** 2 for a, b in zip(c, d)) ** 0.5 > 60 for d in fica): fica.append(c)
+    return ["#%02X%02X%02X" % c for c in fica]
+
+# ---------------------------------------------------------------- tudo
+def sha(dado): return hashlib.sha256(dado).hexdigest()
+
+def modelos():
+    numerados = json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
+    return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{nome}_{v}.md", "zip": f"Galetocraft_{nome}_{v}_MC1.21.11.zip"}
+                        for n, id_, nome, v in NOVOS]
+
+# O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
+# as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a
+# altura no jogo continua a da caixa); textura, máscara e animações seguem idênticas às aprovadas.
+ESCALA_DAS_PECAS = {"cocorvolt": 20 / 12.5}
+
+def acertar_escala(dado, k):
+    geo = json.loads(dado)
+    for osso in geo["minecraft:geometry"][0]["bones"]:
+        for cubo in osso.get("cubes", []):
+            for campo in ("origin", "size", "pivot"):
+                if campo in cubo: cubo[campo] = [round(v * k, 5) for v in cubo[campo]]
+            if "inflate" in cubo: cubo["inflate"] = round(cubo["inflate"] * k, 5)
+    return json.dumps(geo, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+def arquivos(m):
+    """(o que vai para o mod, destino, sha256) dos 4 recursos da espécie, depois de conferidos com os aprovados."""
+    if "recursos" in m:
+        for tipo, r in m["recursos"].items():
+            dado = (APROVADOS / r["arquivo"]).read_bytes()
+            if sha(dado) != r["sha256"]: raise SystemExit(f"{r['arquivo']}: não confere com o manifesto")
+            if tipo == "geometria" and m["id"] in ESCALA_DAS_PECAS: dado = acertar_escala(dado, ESCALA_DAS_PECAS[m["id"]])
+            yield dado, RAIZ / "galetocraft" / r["destino_sugerido"], sha(dado)
+        return
+    pacote = APROVADOS / m["zip"]
+    if sha(pacote.read_bytes()) not in (APROVADOS / m["ficha"]).read_text(encoding="utf-8"):
+        raise SystemExit(f"{pacote.name}: não confere com a ficha {m['ficha']}")
+    with zipfile.ZipFile(pacote) as z:
+        for nome in (f"geckolib/models/entity/{m['id']}.geo.json", f"geckolib/animations/entity/{m['id']}.animation.json",
+                     f"textures/entity/{m['id']}.png", f"textures/entity/{m['id']}_glowmask.png"):
+            dado = z.read(f"assets/galetocraft/{nome}")
+            yield dado, ASSETS / nome, sha(dado)
+
+def conferir():
+    erros = [str(d.relative_to(RAIZ)) for m in modelos() for _, d, s in arquivos(m) if not d.exists() or sha(d.read_bytes()) != s]
+    total = sum(1 for m in modelos() for _ in arquivos(m))
+    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados")
+    for e in erros: print("  DIFERENTE:", e)
+    return not erros
+
+def alturas():
+    """Altura da caixa de colisão de cada espécie, lida do registro Java (o modelo é escalado para ela)."""
+    import re
+    texto = (RAIZ / "galetocraft/src/main/java/br/galetocraft/registro/ModEntidades.java").read_text(encoding="utf-8")
+    return {i: float(h) for i, h in re.findall(r'galo\("(\w+)",\s*[\d.]+f?,\s*([\d.]+)f?', texto)}
+
+def integrar(m, altura):
+    id_ = m["id"]
+    for dado, destino, _ in arquivos(m):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(dado)
+    geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
+    rig = Rig(geo)
+    anims = bedrock.carregar_animacoes(ASSETS / f"geckolib/animations/entity/{id_}.animation.json")
+    gera = Gerador(rig, perfil(id_))
+    gerador = {a.nome: a for a in gera.todas()}
+    olho = palpebra_fechada(rig, anims, "idle")
+    saida = []
+    if "corrida" not in anims: saida.append(corrida(rig, anims["walk"]))
+    saida.append(sono_em_pe(anims["repouso"], olho) if "repouso" in anims else sono(rig, anims, "idle", gerador["sleep"], olho))
+    pisca = Animacao("piscar", 0.1667, laco=False)
+    olhos(pisca, olho, {0: 1, 0.125: 1, 0.1667: 0}, aditiva=False)
+    saida.append(pisca)
+    bases = [anims[n] for n in LACOS if n in anims]
+    for n in ("dor", "ataque"): saida.append(aditiva(f"{n}_somado", anims[n], rig, bases))
+    for de, para in DO_GERADOR.items():
+        if para == "ciscar" and id_ in FLUTUA: continue
+        a = gerador[de]
+        if para == "ciscar": bicada(rig, a)
+        if de == "faint": olhos(a, olho, {0: 0, 0.3: 1, 0.42: 0, 0.55: 1, 2.0: 1}, aditiva=True)
+        if de == "faint" and "solo" in anims: queda_do_chao(rig, a, anims["solo"], a.duracao)
+        if de == "levantar": olhos(a, olho, dict(gera.olhos_do_levantar()), aditiva=True)
+        if de == "levantar" and "solo" in anims: queda_do_chao(rig, a, anims["solo"], 0.0, minimo=0.0)
+        if de == "quirk_olhar": olhos(a, olho, {0: 0, 1.32: 1, 1.48: 0, 3.0: 0}, aditiva=True)
+        a.nome = para
+        saida.append(a)
+    danca, espaco = dancar(rig, anims, altura)
+    saida += danca
+    saida.append(acordado(next(a for a in saida if a.nome == "dormir"), olho))
+    for a, fechados in trabalhar(id_, rig, anims, altura) + trabalhar(id_, rig, anims, altura, ["bocejar"]):
+        if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
+        saida.append(a)
+    # o voo aprovado do Alvorante sobe e pousa (não é um laço): para ficar no ar ele esvoaça como os outros
+    if "voo" not in anims or not anims["voo"].loop:
+        a = por_cima("esvoacar", rig, anims["idle"], gera.esvoacar(), 60)
+        olhos(a, olho, {0: 0}, aditiva=False)
+        saida.append(a)
+    olhos(gerador["nota"], olho, {0: 0, 0.2: 1, 1.0: 0, 1.2: 0}, aditiva=True)
+    olhos(gerador["desafina"], olho, {0: 0, 0.12: 1, 0.26: 0, 0.42: 1, 0.6: 0, 2.0: 0}, aditiva=True)
+    saida += [gerador["nota"], gerador["desafina"]]
+    estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
+    if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
+        item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")
+    idiomas(id_, m["nome"])
+    vida = bedrock.carregar_animacoes(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json")
+    corre = anims.get("corrida") or vida["corrida"]
+    ficha = {"clipes": {n: round(a.duracao * 20) for n, a in list(anims.items()) + list(vida.items())}}
+    for chave, a in (("andar", anims["walk"]), ("correr", corre)):
+        v = velocidade_natural(rig, a, altura)
+        if v: ficha[chave] = v
+    ficha["estrelas"] = anel_de_estrelas(rig, anims, vida["desmaio"], altura)
+    ficha["penas"] = penas(geo, ASSETS / f"textures/entity/{id_}.png", rig)
+    ficha["danca"] = espaco
+    print(f"{m['numero']} {id_}: {len(anims)} clipes aprovados + {len(vida)} complementos"
+          f" (andar {ficha.get('andar')} b/s, correr {ficha.get('correr')} b/s){'' if olho else '  SEM PISCAR'}")
+    return ficha
+
+if __name__ == "__main__":
+    if "--conferir" in sys.argv: sys.exit(0 if conferir() else 1)
+    pedidos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    caixa = alturas()
+    arq = DADOS / "animacoes.json"
+    fichas = json.loads(arq.read_text(encoding="utf-8"))["especies"] if arq.exists() else {}
+    for m in modelos():
+        if pedidos and m["id"] not in pedidos: continue
+        fichas[m["id"]] = integrar(m, caixa[m["id"]])
+    ordem = [m["id"] for m in modelos()]
+    arq.write_text(json.dumps({"_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e "
+                               "correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o "
+                               "anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = "
+                               "as cores das penas que voam quando ele se sacode; danca = quanto ele alcança dançando (blocos: para a "
+                               "frente, para a frente durante a voltinha e para os lados).",
+                               "especies": {i: fichas[i] for i in ordem if i in fichas}}, ensure_ascii=False, indent=1) + "\n",
+                   encoding="utf-8")
+    sys.exit(0 if conferir() else 1)

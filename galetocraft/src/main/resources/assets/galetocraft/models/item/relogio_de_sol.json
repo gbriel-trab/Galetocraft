@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite/relogio_de_sol",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -1.6,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
+}

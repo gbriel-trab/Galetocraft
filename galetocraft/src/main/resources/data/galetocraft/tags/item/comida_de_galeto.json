@@ -1,0 +1,49 @@
+{
+  "values": [
+    "minecraft:wheat_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:torchflower_seeds",
+    "minecraft:pitcher_pod",
+    "minecraft:wheat",
+    "minecraft:beetroot",
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:baked_potato",
+    "minecraft:apple",
+    "minecraft:melon_slice",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "minecraft:bread",
+    "minecraft:cookie",
+    "minecraft:dried_kelp",
+    "galetocraft:quirera",
+    "galetocraft:racao_de_treino",
+    "galetocraft:broa_de_fuba",
+    "galetocraft:angu_reforcado",
+    "galetocraft:cuscuz",
+    "galetocraft:tapioca",
+    "galetocraft:rapadura",
+    {
+      "id": "#c:seeds",
+      "required": false
+    },
+    {
+      "id": "#c:crops/corn",
+      "required": false
+    },
+    {
+      "id": "#c:crops/rice",
+      "required": false
+    },
+    {
+      "id": "#c:foods/berry",
+      "required": false
+    },
+    {
+      "id": "#c:foods/fruit",
+      "required": false
+    }
+  ]
+}

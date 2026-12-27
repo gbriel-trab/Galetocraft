@@ -1,0 +1,10 @@
+{
+  "_sobre": "Rival de topete (rival/Rivais). Escrito à mão. O primeiro apelido da lista é sempre o do primeiro rival de cada jogador; os outros se revezam.",
+  "dias": 3,
+  "dias_depois_da_revanche": 1,
+  "passeio_blocos": 10,
+  "canto_segundos": [20, 40],
+  "canto_blocos": 48,
+  "canto_volume": 3.0,
+  "apelidos": ["topetudo", "marrento", "garganta", "encrenqueiro", "valentao", "metido"]
+}

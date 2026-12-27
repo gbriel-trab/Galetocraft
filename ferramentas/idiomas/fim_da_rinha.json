@@ -1,0 +1,15 @@
+{
+  "xp.lutou": ["Quem lutou ganhou %s de XP!", "Those who fought gained %s XP!"],
+  "xp.lutou_captura": ["Quem lutou ganhou %s de XP com a captura!", "Those who fought gained %s XP from the capture!"],
+  "xp.lutou_especie_nova": ["Espécie nova! Quem lutou ganhou %s de XP!", "New species! Those who fought gained %s XP!"],
+  "xp.assistiu": ["O Bando aprendeu assistindo: +%s XP", "The Flock learned by watching: +%s XP"],
+  "xp.ganhou": ["%s ganhou %s de XP.", "%s gained %s XP."],
+  "xp.ganhou_captura": ["%s ganhou %s de XP com a captura.", "%s gained %s XP from the capture."],
+  "xp.ganhou_especie_nova": ["Espécie nova! %s ganhou %s de XP.", "New species! %s gained %s XP."],
+  "xp.subiu": ["%s subiu para o nível %s!", "%s reached level %s!"],
+  "xp.subiram": ["Subiram de nível: %s", "Leveled up: %s"],
+  "xp.nome_e_nivel": ["%s (Nv. %s)", "%s (Lv. %s)"],
+  "xp.aprendeu": ["%s aprendeu %s!", "%s learned %s!"],
+  "xp.resumo_nivel": [" · %s Nv. %s", " · %s Lv. %s"],
+  "xp.resumo_bando": [" · Bando +%s XP", " · Flock +%s XP"]
+}

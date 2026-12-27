@@ -1,0 +1,16 @@
+{
+  "poleiro.titulo": ["Poleiro", "Perch"],
+  "poleiro.titulo_de": ["Poleiro de %s", "%s's Perch"],
+  "poleiro.convite": ["Quem vai morar aqui?", "Who gets to live here?"],
+  "poleiro.vence": ["Vencer um Mestre abre mais uma vaga", "Beat a Master to open another spot"],
+  "poleiro.cheio": ["As vagas acabaram", "No spots left"],
+  "poleiro.vaga": ["Vaga livre", "Open spot"],
+  "poleiro.presa": ["Esta vaga abre quando você vencer mais um Mestre", "Beat another Master to open this spot"],
+  "poleiro.sai": ["Clique: deixa de morar aqui", "Click to move it out"],
+  "poleiro.entra": ["Clique: vem morar aqui", "Click to move it in"],
+  "poleiro.outro": ["Mora em outro poleiro", "Lives on another perch"],
+  "poleiro.no_bando": ["Anda no Bando", "In your Flock"],
+  "poleiro.ninguem": ["Ninguém mora aqui ainda", "Nobody lives here yet"],
+  "poleiro.sem_galetos": ["Você ainda não tem galetos", "You don't have any galetos yet"],
+  "poleiro.de_quem": ["%s, de %s", "%s, one of %s's galetos"]
+}

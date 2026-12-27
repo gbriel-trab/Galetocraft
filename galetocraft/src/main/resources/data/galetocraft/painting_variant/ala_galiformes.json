@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_galiformes",
+  "width": 3,
+  "height": 2,
+  "title": {
+    "translate": "galetocraft.alas.pintura.galiformes",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "galetocraft.alas.autor",
+    "color": "gray"
+  }
+}

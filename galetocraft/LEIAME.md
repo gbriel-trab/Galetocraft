@@ -1,12 +1,7 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**.
-
-**Estado em 20/11/2026:** o mod não tem nenhuma criatura registrada. Os 12 modelos antigos (Pirococó, Esporocó,
-Cocórak, Cocórion, Cocórvolt, Taturico, Axococó, Vagaló, Morcegalo, Espinhocó, Salambrasa e Renacocó) saíram do
-jogo a pedido do dono, para dar lugar aos modelos novos. Os arquivos-fonte, os geradores, o histórico de rodadas
-e as fotos deles também foram apagados do repositório; as fichas de referência continuam em
-`../modelos/referencias/`.
+Galos lendários para o Minecraft **1.21.11**: 24 espécies, do **Pirococó** (#001) ao **Wukocó** (#024), com captura,
+Rinha por turnos, Mestres, Galetário, mapa e vilas com lojas.
 
 ## Versões
 | Item | Versão |
@@ -26,35 +21,69 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.1.0.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.5.0.jar`.
 
 Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.1.0.jar` (deste projeto)
+   - `galetocraft-0.5.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
-3. No jogo, o ovo gerador de cada criatura fica na aba de ovos geradores do modo criativo.
+3. No jogo, os ovos geradores das 24 espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
+   raros: `/galetos encontro <especie>` (operador).
 
 ## Onde fica cada coisa
 | O quê | Arquivo |
 |---|---|
-| Comportamento (vida, ataque, IA, sons) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
-| Registro das criaturas e dos ovos | `src/main/java/br/galetocraft/registro/` |
-| Desenho, brilho e LOD | `src/client/java/br/galetocraft/client/GaloRenderer.java` e `BrilhoParcialGeoLayer.java` |
-| Modelo 3D (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
-| Animações (parado, andando) | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
-| Textura | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` |
-| Partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>_glowmask.png` |
-| Ovo gerador | `items/<id>_spawn_egg.json`, `models/item/<id>_spawn_egg.json` e `textures/item/<id>_spawn_egg.png` |
-| Nome no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` e `en_us.json` |
+| Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
+| Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
+| Rinha (regras, passivas, clipe de cada golpe, chuva do céu, estandarte) | `src/main/java/br/galetocraft/rinha/` |
+| Visitas, encontros raros, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
+| Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
+| Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
+| Vilas, sítios e cidades: casas, moradores, rotina do dia, placas e bancas | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` |
+| Lojas, Grãos, falas, notícias e histórias | `src/main/java/br/galetocraft/comercio/`; os preços ficam em `galetocraft_dados/comercio.json` |
+| Mapa, mapinha, marcas e lugares | `src/main/java/br/galetocraft/mapa/` e `src/client/java/br/galetocraft/client/mapa/` |
+| Comida, marmita e adereço da Rinha | `src/main/java/br/galetocraft/itens/`; os números ficam em `galetocraft_dados/itens.json` |
+| Recados guardados, preferências e a Pena do jogador | `src/main/java/br/galetocraft/jogador/` |
+| Cartela do terreiro, caderneta e o bilhete "Agora" | `src/main/java/br/galetocraft/meta/` |
+| Bando, Plantel, captura, penas especiais e quadros das alas | `src/main/java/br/galetocraft/captura/`; as chances ficam em `galetocraft_dados/penas.json` |
+| Galo do telhado, canto raro e pena dourada | `src/main/java/br/galetocraft/mundo/` |
+| Escada do galinheiro e espantalho desafiante | `src/main/java/br/galetocraft/desafio/` |
+| Compadres, de volta ao mato e troca entre amigos | `src/main/java/br/galetocraft/lacos/` |
+| Rival, galista de passagem, bandinha e estreia | `src/main/java/br/galetocraft/{rival,galista,banda,estreia}/` |
+| Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
+| Fichas, golpes, habitats, lista de clipes e os números de cada novidade | `src/main/resources/galetocraft_dados/` |
+| Modelo 3D aprovado (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
+| Animações aprovadas | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
+| Animações de complemento (dormir, piscar, corrida, desmaio…) | `…/animations/entity/<id>_vida.animation.json` |
+| Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
+| Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json`. O português de golpes, passivas, hábitos, estados, climas e Mestres vem dos dados: mude lá e rode antes `python ferramentas/textos_dados.py` |
 
-## Colocar uma criatura no jogo
-1. Ponha o modelo, as animações (`animation.<id>.idle` e `animation.<id>.walk`), a textura e a `_glowmask` nos caminhos
-   da tabela acima.
-2. Registre a espécie com uma linha `galo("<id>", ...)` em `ModEntidades.java`. O ovo gerador e o desenho são
-   registrados sozinhos a partir dessa lista.
-3. Crie o ovo gerador e os nomes (`entity.galetocraft.<id>` e `item.galetocraft.<id>_spawn_egg`).
-   `../ferramentas/registrar_especies.py` faz isso para as espécies da lista dele.
+## Atualizar um modelo
+A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada
+espécie em `recursos/`). Não edite os arquivos dentro do mod: troque na coleção e rode, na raiz do repositório:
+
+```
+python modelos/aprovados/validar.py
+python ferramentas/integrar_aprovados.py
+```
+
+O segundo comando copia tudo sem mudar nada nos aprovados e refaz só os complementos e a lista de clipes
+(`galetocraft_dados/animacoes.json`). O tamanho no jogo vem da altura registrada em `ModEntidades.java`: o modelo pode vir em
+qualquer escala.
+
+## Testar
+- `gradlew test`: regras e dados, sem abrir o jogo.
+- `gradlew runClientGameTest`: abre o jogo e tira fotos de cada espécie (`GALETO_GALERIA=wukoco,sirenoco` escolhe quais).
+- `GALETO_VIDA=mundo`: passeio, voo, sono, dor, desmaio e encontros raros. `GALETO_VIDA=rinha`: os golpes com animação própria.
+- `GALETO_JOGABILIDADE=1` e `GALETO_SUPORTES=1`: telas, captura, Mestres e golpes de suporte.
+- `GALETO_MODULO=Estreia,Poleiro`: só essas cenas (a lista está em `src/gametest/java/br/galetocraft/teste/cena/`); com
+  `GALETO_LINGUA=en_us`, em inglês.
+- `GALETO_DEDICADO=Reentrada,Troca`: essas cenas num servidor dedicado, com o jogador entrando pela rede (junto com `GALETO_MODULO`,
+  que pode ficar vazio). O servidor de teste sobe com o contrato do Minecraft aceito (<https://aka.ms/MinecraftEULA>).
+- `GALETO_MUNDO=normal`: o jogo de teste num mundo com relevo e biomas, sem construções; `GALETO_MUNDO=inteiro`: com as vilas
+  nascendo junto (é o que a cena `VilaNoMundo` pede).
+- `GALETO_ANTIGO=1`: abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.

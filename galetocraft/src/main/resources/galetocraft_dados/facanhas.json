@@ -1,0 +1,16 @@
+{
+  "_sobre": "Limites das façanhas que valem nome de guerra (rinha/Facanha e rinha/Feitos). Escrito à mão. Depois de mudar, confira a frequência com ferramentas/simular_rinha.sh facanhas. Vigor sempre em fração do máximo.",
+  "fio_vigor": 0.10,
+  "esquivas": 3,
+  "nocautes": 3,
+  "nocautes_sozinho": 2,
+  "niveis_acima": 5,
+  "golpe_so_niveis_abaixo": 0,
+  "virada_de": 0.30,
+  "virada_ate": 0.50,
+  "aguentou_golpes": 2,
+  "aguentou_vigor": 0.25,
+  "acoes_do_duelo": 10,
+  "ileso_ataques": 1,
+  "embalo_vigor": 0.25
+}

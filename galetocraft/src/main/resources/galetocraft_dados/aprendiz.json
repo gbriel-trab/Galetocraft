@@ -1,0 +1,27 @@
+{
+	"_leia": "O jovem de cada vila que quer ser Galista (br.galetocraft.vila.Aprendizes). O arquivo é escrito à mão: para mudar um número, mude aqui.",
+	"_campos": {
+		"encontros": "quantas Rinhas com ele até ele virar Galista de verdade (vale perder)",
+		"dias": "quantos dias do jogo ele treina entre uma e outra; depois de virar Galista, a revanche é uma por dia",
+		"chama_a": "a quantos blocos ele chama quem passa. Uma vez por visita, e nunca anda atrás de ninguém",
+		"time": "quantos galetos ele traz em cada encontro; nunca mais do que há no Bando de quem luta com ele",
+		"mestre_desde": "a partir deste encontro ele comanda como um Mestre; antes, quase esquece os golpes de suporte e não troca de galeto",
+		"suporte_no_comeco": "a chance de ele lembrar de um golpe de suporte, nos primeiros",
+		"lembra": "quantos dos últimos galetos que lutaram por alguém o jogo guarda: ele traz a espécie que mais aparece ali",
+		"de_passagem": "depois de virar Galista, um em cada tantos desafios da estrada é dele",
+		"premios": "o que ele dá em cada vitória de quem o venceu. Na última vem também a fita do estandarte do povo dele"
+	},
+	"encontros": 5,
+	"dias": 2,
+	"chama_a": 9,
+	"time": [1, 2, 2, 3, 3],
+	"mestre_desde": 3,
+	"suporte_no_comeco": 0.1,
+	"lembra": 12,
+	"de_passagem": 3,
+	"premios": {
+		"1": ["2 galetocraft:pena_cafune"],
+		"3": ["1 galetocraft:rapadura", "1 galetocraft:angu_reforcado"],
+		"5": ["1 galetocraft:pena_primeira"]
+	}
+}

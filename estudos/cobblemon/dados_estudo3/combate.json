@@ -1,0 +1,1224 @@
+{
+ "linhas_do_tempo": 157,
+ "golpes": 139,
+ "tipos_de_quadro": {
+  "pause": 425,
+  "entity_particles": 417,
+  "animation": 166,
+  "remove_holds": 156,
+  "add_holds": 155,
+  "entity_molang": 147,
+  "molang": 52,
+  "sequence": 29,
+  "entity_sound": 17,
+  "save_position": 1,
+  "move_to_target": 1,
+  "return_to_position": 1
+ },
+ "cadeia_de_animacao_tamanho": {
+  "3": 62,
+  "4": 32,
+  "1": 7,
+  "2": 36,
+  "5": 1
+ },
+ "ultima_da_cadeia": {
+  "special": 59,
+  "physical": 41,
+  "status": 24,
+  "cry": 8,
+  "q.move.damage_category": 2,
+  "bulldoze": 1,
+  "doubleteam": 1,
+  "gigatonhammer": 1,
+  "pyroball": 1
+ },
+ "cadeias_mais_comuns": [
+  [
+   "<golpe> > special",
+   15
+  ],
+  [
+   "<golpe> > spray > special",
+   10
+  ],
+  [
+   "<golpe> > status",
+   10
+  ],
+  [
+   "<golpe> > bite > fang > physical",
+   8
+  ],
+  [
+   "<golpe> > grass > special",
+   6
+  ],
+  [
+   "<golpe> > punch > physical",
+   5
+  ],
+  [
+   "<golpe> > physical",
+   5
+  ],
+  [
+   "<golpe> > electric > special",
+   4
+  ],
+  [
+   "<golpe> > powder > status > cry",
+   4
+  ],
+  [
+   "<golpe> > beam > special",
+   3
+  ],
+  [
+   "<golpe> > fire > special",
+   3
+  ],
+  [
+   "<golpe> > tackle > blunt > physical",
+   3
+  ]
+ ],
+ "t_inicio_animacao": {
+  "med": 0.0,
+  "p90": 0.0
+ },
+ "t_impacto_no_alvo": {
+  "p10": 1.05,
+  "med": 1.493,
+  "p90": 2.136
+ },
+ "t_libera_barra_de_vida": {
+  "p10": 1.2,
+  "med": 1.93,
+  "p90": 3.097
+ },
+ "t_depois_de_liberar": {
+  "med": 1.8,
+  "p90": 1.91
+ },
+ "t_total_do_golpe": {
+  "p10": 2.87,
+  "med": 3.59,
+  "p90": 4.85
+ },
+ "recoil_por_golpe": {
+  "0": 123,
+  "3": 1,
+  "1": 12,
+  "2": 2,
+  "4": 1
+ },
+ "golpes_multi_impacto": 4,
+ "golpes_que_andam_ate_o_alvo": 1,
+ "locais_das_particulas": {
+  "target": 257,
+  "special": 72,
+  "root": 70,
+  "middle": 43,
+  "top": 11,
+  "hand_primary": 10,
+  "mouth": 8,
+  "special_attack": 7,
+  "hand": 5,
+  "physical": 5,
+  "hat": 2,
+  "eye": 2
+ },
+ "exemplos": {
+  "moves/ember": {
+   "total": 3.55,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "ember",
+      "fire",
+      "spray",
+      "special"
+     ]
+    ],
+    [
+     "particula",
+     1.25,
+     "cobblemon:ember_actor"
+    ],
+    [
+     "som",
+     1.25,
+     "q.sound('move.ember.actor');"
+    ],
+    [
+     "particula_alvo",
+     1.75,
+     "cobblemon:ember_target"
+    ],
+    [
+     "som_alvo",
+     1.75,
+     "q.sound('move.ember.target');"
+    ],
+    [
+     "solta",
+     1.75,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/tackle": {
+   "total": 3.05,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "tackle",
+      "charge",
+      "blunt",
+      "physical"
+     ]
+    ],
+    [
+     "anim_extra",
+     0.0,
+     "q.play_animation(q.bedrock_stateful('tac"
+    ],
+    [
+     "particula_alvo",
+     1.25,
+     "cobblemon:tackle_targetsparks"
+    ],
+    [
+     "particula_alvo",
+     1.25,
+     "cobblemon:tackle_target"
+    ],
+    [
+     "solta",
+     1.25,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/closecombat": {
+   "total": 5.03,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "closecombat",
+      "physical"
+     ]
+    ],
+    [
+     "anim_extra",
+     1.2,
+     "q.play_animation(q.bedrock_stateful('clo"
+    ],
+    [
+     "som",
+     1.2,
+     "q.sound('move.closecombat.actor_1');"
+    ],
+    [
+     "particula_alvo",
+     1.43,
+     "cobblemon:closecombat_target"
+    ],
+    [
+     "som_alvo",
+     1.43,
+     "q.sound('move.closecombat.target');"
+    ],
+    [
+     "particula_alvo",
+     1.62,
+     "cobblemon:closecombat_target2"
+    ],
+    [
+     "anim_alvo",
+     1.62,
+     [
+      "recoil"
+     ]
+    ],
+    [
+     "anim_alvo",
+     2.38,
+     [
+      "recoil"
+     ]
+    ],
+    [
+     "som",
+     3.08,
+     "q.sound('move.closecombat.actor_2');"
+    ],
+    [
+     "anim_alvo",
+     3.12,
+     [
+      "recoil"
+     ]
+    ],
+    [
+     "solta",
+     3.12,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/flamethrower": {
+   "total": 4.05,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "flamethrower",
+      "fire",
+      "spray",
+      "special"
+     ]
+    ],
+    [
+     "particula",
+     1.25,
+     "cobblemon:flamethrower_actor"
+    ],
+    [
+     "som",
+     1.25,
+     "q.sound('move.flamethrower.actor');"
+    ],
+    [
+     "particula_alvo",
+     1.5,
+     "cobblemon:flamethrower_target"
+    ],
+    [
+     "particula_alvo",
+     1.5,
+     "cobblemon:flamethrower_targetburst"
+    ],
+    [
+     "anim_alvo",
+     1.5,
+     [
+      "recoil"
+     ]
+    ],
+    [
+     "particula_alvo",
+     2.15,
+     "cobblemon:flamethrower_targetburst"
+    ],
+    [
+     "som_alvo",
+     2.15,
+     "q.sound('move.flamethrower.target');"
+    ],
+    [
+     "solta",
+     2.15,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/bulldoze": {
+   "total": 3.0,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "bulldoze"
+     ]
+    ],
+    [
+     "anim_extra",
+     0.0,
+     "q.play_animation(q.bedrock_stateful('bul"
+    ],
+    [
+     "som",
+     0.2,
+     "q.sound('move.bulldoze.actor');"
+    ],
+    [
+     "particula_alvo",
+     0.4,
+     "cobblemon:bulldoze_targetfloor"
+    ],
+    [
+     "anim_extra",
+     0.65,
+     "q.play_animation(q.bedrock_stateful('bul"
+    ],
+    [
+     "som_alvo",
+     0.65,
+     "q.sound('move.bulldoze.target');"
+    ],
+    [
+     "solta",
+     1.4,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/quickattack": {
+   "total": 3.59,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "quickattack",
+      "tackle",
+      "physical"
+     ]
+    ],
+    [
+     "anim_extra",
+     0.1,
+     "q.play_animation(q.bedrock_stateful('qui"
+    ],
+    [
+     "particula_alvo",
+     1.34,
+     "cobblemon:tackle_target"
+    ],
+    [
+     "particula_alvo",
+     1.34,
+     "cobblemon:quickattack_targetsparks"
+    ],
+    [
+     "solta",
+     1.34,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/swordsdance": {
+   "total": 4.35,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "swordsdance",
+      "dancer",
+      "status"
+     ]
+    ],
+    [
+     "particula",
+     0.1,
+     "cobblemon:swordsdance_actor"
+    ],
+    [
+     "solta",
+     2.55,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "misc/generic_damage": {
+   "total": 0.3,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "particula",
+     0.0,
+     "cobblemon:hit"
+    ],
+    [
+     "solta",
+     0.3,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  },
+  "moves/generic_move": {
+   "total": 3.3,
+   "eventos": [
+    [
+     "segura",
+     0.0,
+     [
+      "effects"
+     ]
+    ],
+    [
+     "anim",
+     0.0,
+     [
+      "q.move.name",
+      "q.move.damage_category"
+     ]
+    ],
+    [
+     "particula_alvo",
+     1.2,
+     "'cobblemon:impact_' + q.move.type"
+    ],
+    [
+     "solta",
+     1.3,
+     [
+      "effects"
+     ]
+    ]
+   ]
+  }
+ },
+ "outras_linhas": [
+  "activates/activate_powder",
+  "activates/activate_protect",
+  "damages/damage_firespin",
+  "damages/damage_infestation",
+  "damages/damage_leechseed",
+  "misc/boost",
+  "misc/furfrou_trim",
+  "misc/generic_damage",
+  "misc/unboost",
+  "npc/npc_heal_player_pokemon",
+  "starts/start_alphaboost",
+  "statuses/attract",
+  "statuses/burn",
+  "statuses/confused",
+  "statuses/paralysis",
+  "statuses/poison",
+  "statuses/poisonbadly",
+  "statuses/sleep"
+ ],
+ "animacoes_de_batalha": {
+  "ground_idle": {
+   "n": 962,
+   "duracao": {
+    "med": 4.0,
+    "p10": 4.0,
+    "p90": 4.0
+   },
+   "ossos": 20.0,
+   "quadros": 0.0,
+   "catmull_frac": 0.569,
+   "avanco_z": {
+    "med": 0.0,
+    "p90": 0.063
+   },
+   "recuo_z": {
+    "med": 0.0,
+    "p10": -0.1
+   },
+   "sobe_y": {
+    "med": 0.06,
+    "p90": 0.5
+   },
+   "desce_y": {
+    "med": -0.1,
+    "p10": -0.6
+   },
+   "t_pico": {
+    "p25": 0.062,
+    "med": 0.167,
+    "p75": 0.25
+   },
+   "antecipa_frac": 0.073,
+   "t_antecipa": {
+    "med": 0.125
+   },
+   "t_volta": {
+    "med": 0.487
+   },
+   "rot_tronco": {
+    "med": 2.0,
+    "p90": 6.0
+   },
+   "partes_animadas": {
+    "tronco": 0.89,
+    "outro": 0.76,
+    "perna": 0.61,
+    "cabeca": 0.59,
+    "cauda": 0.57,
+    "braco": 0.57,
+    "pe": 0.43,
+    "crista_pena": 0.35,
+    "pescoco": 0.34,
+    "boca": 0.2
+   }
+  },
+  "battle_idle": {
+   "n": 453,
+   "duracao": {
+    "med": 4.0,
+    "p10": 2.0,
+    "p90": 4.0
+   },
+   "ossos": 27.0,
+   "quadros": 0.0,
+   "catmull_frac": 0.289,
+   "avanco_z": {
+    "med": 0.0,
+    "p90": 0.25
+   },
+   "recuo_z": {
+    "med": 0.0,
+    "p10": -0.198
+   },
+   "sobe_y": {
+    "med": 0.15,
+    "p90": 0.8
+   },
+   "desce_y": {
+    "med": -0.15,
+    "p10": -0.747
+   },
+   "t_pico": {
+    "p25": 0.062,
+    "med": 0.154,
+    "p75": 0.25
+   },
+   "antecipa_frac": 0.1,
+   "t_antecipa": {
+    "med": 0.083
+   },
+   "t_volta": {
+    "med": 0.396
+   },
+   "rot_tronco": {
+    "med": 2.0,
+    "p90": 10.0
+   },
+   "partes_animadas": {
+    "tronco": 0.98,
+    "outro": 0.85,
+    "perna": 0.75,
+    "cabeca": 0.72,
+    "braco": 0.66,
+    "pe": 0.56,
+    "cauda": 0.55,
+    "pescoco": 0.43,
+    "crista_pena": 0.41,
+    "boca": 0.33
+   }
+  },
+  "faint": {
+   "n": 232,
+   "duracao": {
+    "med": 3.0,
+    "p10": 3.0,
+    "p90": 3.0
+   },
+   "ossos": 24.0,
+   "quadros": 222.0,
+   "catmull_frac": 0.31,
+   "avanco_z": {
+    "med": 2.665,
+    "p90": 16.99
+   },
+   "recuo_z": {
+    "med": -1.219,
+    "p10": -10.875
+   },
+   "sobe_y": {
+    "med": 2.0,
+    "p90": 15.062
+   },
+   "desce_y": {
+    "med": -3.18,
+    "p10": -13.486
+   },
+   "t_pico": {
+    "p25": 0.41,
+    "med": 0.571,
+    "p75": 0.696
+   },
+   "antecipa_frac": 0.189,
+   "t_antecipa": {
+    "med": 0.354
+   },
+   "t_volta": {
+    "med": 1.0
+   },
+   "rot_tronco": {
+    "med": 41.777,
+    "p90": 186.872
+   },
+   "partes_animadas": {
+    "tronco": 0.98,
+    "outro": 0.76,
+    "palpebra": 0.76,
+    "perna": 0.67,
+    "cabeca": 0.65,
+    "boca": 0.58,
+    "braco": 0.58,
+    "cauda": 0.5,
+    "olho": 0.42,
+    "pe": 0.41
+   }
+  },
+  "cry": {
+   "n": 810,
+   "duracao": {
+    "med": 1.5,
+    "p10": 1.0,
+    "p90": 2.5
+   },
+   "ossos": 5.0,
+   "quadros": 28.0,
+   "catmull_frac": 0.512,
+   "avanco_z": {
+    "med": 0.0,
+    "p90": 0.499
+   },
+   "recuo_z": {
+    "med": 0.0,
+    "p10": -0.716
+   },
+   "sobe_y": {
+    "med": 0.199,
+    "p90": 2.93
+   },
+   "desce_y": {
+    "med": -0.193,
+    "p10": -1.0
+   },
+   "t_pico": {
+    "p25": 0.113,
+    "med": 0.229,
+    "p75": 0.442
+   },
+   "antecipa_frac": 0.276,
+   "t_antecipa": {
+    "med": 0.106
+   },
+   "t_volta": {
+    "med": 0.629
+   },
+   "rot_tronco": {
+    "med": 7.469,
+    "p90": 19.84
+   },
+   "partes_animadas": {
+    "boca": 0.66,
+    "cabeca": 0.55,
+    "tronco": 0.48,
+    "outro": 0.32,
+    "pescoco": 0.29,
+    "braco": 0.19,
+    "palpebra": 0.18,
+    "crista_pena": 0.15,
+    "cauda": 0.12,
+    "olho": 0.09
+   }
+  },
+  "recoil": {
+   "n": 216,
+   "duracao": {
+    "med": 1.25,
+    "p10": 0.75,
+    "p90": 1.792
+   },
+   "ossos": 14.0,
+   "quadros": 70.5,
+   "catmull_frac": 0.557,
+   "avanco_z": {
+    "med": 0.796,
+    "p90": 4.698
+   },
+   "recuo_z": {
+    "med": 0.0,
+    "p10": -0.347
+   },
+   "sobe_y": {
+    "med": 0.0,
+    "p90": 2.0
+   },
+   "desce_y": {
+    "med": 0.0,
+    "p10": -0.596
+   },
+   "t_pico": {
+    "p25": 0.029,
+    "med": 0.083,
+    "p75": 0.138
+   },
+   "antecipa_frac": 0.034,
+   "t_antecipa": {
+    "med": 0.092
+   },
+   "t_volta": {
+    "med": 0.404
+   },
+   "rot_tronco": {
+    "med": 9.98,
+    "p90": 27.99
+   },
+   "partes_animadas": {
+    "tronco": 0.94,
+    "palpebra": 0.77,
+    "cabeca": 0.65,
+    "outro": 0.55,
+    "boca": 0.51,
+    "braco": 0.46,
+    "olho": 0.44,
+    "pescoco": 0.38,
+    "crista_pena": 0.38,
+    "cauda": 0.29
+   }
+  },
+  "special": {
+   "n": 110,
+   "duracao": {
+    "med": 3.0,
+    "p10": 3.0,
+    "p90": 3.0
+   },
+   "ossos": 30.0,
+   "quadros": 283.5,
+   "catmull_frac": 0.471,
+   "avanco_z": {
+    "med": 1.98,
+    "p90": 12.976
+   },
+   "recuo_z": {
+    "med": -1.028,
+    "p10": -8.14
+   },
+   "sobe_y": {
+    "med": 1.945,
+    "p90": 11.082
+   },
+   "desce_y": {
+    "med": -0.736,
+    "p10": -4.0
+   },
+   "t_pico": {
+    "p25": 0.333,
+    "med": 0.417,
+    "p75": 0.513
+   },
+   "antecipa_frac": 0.226,
+   "t_antecipa": {
+    "med": 0.231
+   },
+   "t_volta": {
+    "med": 0.779
+   },
+   "rot_tronco": {
+    "med": 27.18,
+    "p90": 80.044
+   },
+   "partes_animadas": {
+    "tronco": 1.0,
+    "outro": 0.81,
+    "boca": 0.77,
+    "perna": 0.75,
+    "palpebra": 0.71,
+    "cabeca": 0.68,
+    "braco": 0.68,
+    "olho": 0.65,
+    "cauda": 0.55,
+    "pe": 0.55
+   }
+  },
+  "battle_cry": {
+   "n": 123,
+   "duracao": {
+    "med": 3.0,
+    "p10": 2.0,
+    "p90": 3.0
+   },
+   "ossos": 26.0,
+   "quadros": 245.0,
+   "catmull_frac": 0.492,
+   "avanco_z": {
+    "med": 0.0,
+    "p90": 6.342
+   },
+   "recuo_z": {
+    "med": -0.004,
+    "p10": -5.25
+   },
+   "sobe_y": {
+    "med": 2.7,
+    "p90": 15.385
+   },
+   "desce_y": {
+    "med": -0.851,
+    "p10": -4.0
+   },
+   "t_pico": {
+    "p25": 0.281,
+    "med": 0.417,
+    "p75": 0.522
+   },
+   "antecipa_frac": 0.255,
+   "t_antecipa": {
+    "med": 0.167
+   },
+   "t_volta": {
+    "med": 0.654
+   },
+   "rot_tronco": {
+    "med": 18.993,
+    "p90": 84.843
+   },
+   "partes_animadas": {
+    "tronco": 0.98,
+    "boca": 0.8,
+    "outro": 0.75,
+    "cabeca": 0.7,
+    "braco": 0.66,
+    "palpebra": 0.63,
+    "olho": 0.57,
+    "perna": 0.56,
+    "pescoco": 0.46,
+    "crista_pena": 0.45
+   }
+  },
+  "physical": {
+   "n": 121,
+   "duracao": {
+    "med": 3.0,
+    "p10": 3.0,
+    "p90": 3.0
+   },
+   "ossos": 30.0,
+   "quadros": 320.0,
+   "catmull_frac": 0.475,
+   "avanco_z": {
+    "med": 2.4,
+    "p90": 22.677
+   },
+   "recuo_z": {
+    "med": -10.9,
+    "p10": -29.125
+   },
+   "sobe_y": {
+    "med": 3.925,
+    "p90": 23.318
+   },
+   "desce_y": {
+    "med": -1.0,
+    "p10": -5.827
+   },
+   "t_pico": {
+    "p25": 0.308,
+    "med": 0.404,
+    "p75": 0.458
+   },
+   "antecipa_frac": 0.311,
+   "t_antecipa": {
+    "med": 0.275
+   },
+   "t_volta": {
+    "med": 0.725
+   },
+   "rot_tronco": {
+    "med": 41.006,
+    "p90": 131.314
+   },
+   "partes_animadas": {
+    "tronco": 1.0,
+    "outro": 0.81,
+    "perna": 0.7,
+    "braco": 0.66,
+    "palpebra": 0.66,
+    "cabeca": 0.65,
+    "olho": 0.65,
+    "boca": 0.63,
+    "pe": 0.53,
+    "cauda": 0.5
+   }
+  },
+  "status": {
+   "n": 111,
+   "duracao": {
+    "med": 3.0,
+    "p10": 3.0,
+    "p90": 3.0
+   },
+   "ossos": 30.0,
+   "quadros": 273.0,
+   "catmull_frac": 0.481,
+   "avanco_z": {
+    "med": 0.0,
+    "p90": 6.489
+   },
+   "recuo_z": {
+    "med": -0.003,
+    "p10": -5.05
+   },
+   "sobe_y": {
+    "med": 2.74,
+    "p90": 16.209
+   },
+   "desce_y": {
+    "med": -0.851,
+    "p10": -4.0
+   },
+   "t_pico": {
+    "p25": 0.295,
+    "med": 0.417,
+    "p75": 0.528
+   },
+   "antecipa_frac": 0.227,
+   "t_antecipa": {
+    "med": 0.179
+   },
+   "t_volta": {
+    "med": 0.644
+   },
+   "rot_tronco": {
+    "med": 20.79,
+    "p90": 91.895
+   },
+   "partes_animadas": {
+    "tronco": 1.0,
+    "outro": 0.82,
+    "boca": 0.77,
+    "perna": 0.71,
+    "palpebra": 0.69,
+    "braco": 0.68,
+    "cabeca": 0.68,
+    "olho": 0.65,
+    "pe": 0.56,
+    "cauda": 0.49
+   }
+  }
+ },
+ "posers": {
+  "n": 759,
+  "curvas": [
+   [
+    "cry:stateful",
+    605
+   ],
+   [
+    "recoil:stateful",
+    211
+   ],
+   [
+    "faint:one",
+    131
+   ],
+   [
+    "physical:symmetrical_wide",
+    91
+   ],
+   [
+    "status:symmetrical_wide",
+    88
+   ],
+   [
+    "special:symmetrical_wide",
+    82
+   ],
+   [
+    "physical:symmetrical",
+    23
+   ],
+   [
+    "special:symmetrical",
+    20
+   ],
+   [
+    "faint:nenhuma",
+    16
+   ],
+   [
+    "status:symmetrical",
+    16
+   ],
+   [
+    "volttackle:symmetrical_wide",
+    3
+   ],
+   [
+    "recoil:symmetrical_wide",
+    3
+   ],
+   [
+    "air_physical:symmetrical_wide",
+    2
+   ],
+   [
+    "air_special:symmetrical_wide",
+    2
+   ],
+   [
+    "thunder:symmetrical_wide",
+    2
+   ],
+   [
+    "risingvoltage:symmetrical_wide",
+    2
+   ],
+   [
+    "beam:symmetrical_wide",
+    1
+   ],
+   [
+    "faint:stateful",
+    1
+   ],
+   [
+    "truant:nenhuma",
+    1
+   ],
+   [
+    "air_status:symmetrical_wide",
+    1
+   ]
+  ],
+  "olhar_continua_no_golpe": {
+   "physical": 4,
+   "special": 4
+  },
+  "poses_de_batalha": {
+   "battle-standing": 353,
+   "standing": 28,
+   "battle-sleep": 25,
+   "battle-idle": 13,
+   "battle_idle": 11,
+   "battle_standing": 9,
+   "battle-flying": 7,
+   "water-battle-standing": 4
+  },
+  "quirks_na_batalha": [
+   [
+    "blink",
+    414
+   ],
+   [
+    "blink2",
+    15
+   ],
+   [
+    "quirk",
+    7
+   ],
+   [
+    "battle_quirk",
+    6
+   ],
+   [
+    "blink3",
+    6
+   ],
+   [
+    "fin_quirk",
+    4
+   ],
+   [
+    "mouth_quirk",
+    4
+   ],
+   [
+    "blink1",
+    3
+   ]
+  ],
+  "nomeadas_na_batalha": {
+   "cry": 148,
+   "recoil": 12,
+   "physical": 2,
+   "special": 5,
+   "status": 5,
+   "protect": 3,
+   "sleep": 3,
+   "faint": 7
+  },
+  "transformTicks": {
+   "4": 3,
+   "5": 100,
+   "2": 23,
+   "3": 16,
+   "10": 163,
+   "0": 4,
+   "6": 2,
+   "1": 1
+  }
+ }
+}

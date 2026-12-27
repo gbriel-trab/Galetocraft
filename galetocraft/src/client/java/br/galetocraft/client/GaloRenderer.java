@@ -4,17 +4,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.captura.FeixeDaPena;
+import br.galetocraft.client.corrida.Sombra;
+import br.galetocraft.client.tela.MostraOMundo;
+import br.galetocraft.client.trabalho.CargaNaCabeca;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.GeoQuad;
+import software.bernie.geckolib.cache.model.GeoVertex;
+import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.base.BoneSnapshots;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
 import software.bernie.geckolib.renderer.base.RenderPassInfo;
 
 /**
@@ -22,7 +51,18 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * assets/galetocraft/geckolib/models/entity/&lt;id&gt;.geo.json + textures/entity/&lt;id&gt;.png.
  * O brilho (textures/entity/&lt;id&gt;_glowmask.png) só é redesenhado nos ossos '_brilho'.
  * <p>
- * LOD (nível de detalhe): o exportador separa as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
+ * Tamanho: o modelo é escalado para ter a altura da caixa de colisão da espécie (medida na pose de montagem, do
+ * chão ao ponto mais alto), então o modelo pode vir em qualquer escala. A caixa de visibilidade cresce para os lados
+ * o quanto o modelo passa da caixa de colisão (asas, cauda, leques), para não sumir na borda da tela.
+ * <p>
+ * Olhar: depois das animações, a cabeça e o pescoço giram na direção em que o galo olha (como o {@code q.look} do
+ * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo,
+ * desmaiado ou se levantando, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
+ * <p>
+ * Rival de topete: o nome sobre a cabeça tem o mesmo tamanho a qualquer distância, para ser lido de longe, e quem perdeu a revanche baixa a
+ * cabeça, deita a crista e solta a cauda e as asas (por cima da animação de ficar parado, que continua respirando).
+ * <p>
+ * LOD (nível de detalhe): o modelo pode separar as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
  * viram 1 ou 2 pixels, então são escondidas: nível 1 a partir de 16 blocos, 2 a partir de 32, 3 a partir de 48.
  * A distância é corrigida pela resolução e pelo campo de visão (em 4K ou com FOV fechado o galo parece maior,
  * então os detalhes somem mais longe); com a luneta, tudo aparece.
@@ -30,31 +70,279 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
 public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEntityRenderer<T, LivingEntityRenderState> {
 	private static final double[] DISTANCIA_LOD = {16, 32, 48};
 	private static final double TAN_FOV_REFERENCIA = Math.tan(Math.toRadians(70) / 2);
+	private static final DataTicket<Boolean> DORMINDO = DataTicket.create("galetocraft_dormindo", Boolean.class);
+	private static final DataTicket<Boolean> RIVAL = DataTicket.create("galetocraft_rival", Boolean.class);
+	/** Está na mira do jogador: o nome e o nível aparecem em cima dele, sem atravessar parede. */
+	private static final DataTicket<Boolean> NA_MIRA = DataTicket.create("galetocraft_na_mira", Boolean.class);
+	/** Quanto o gesto de trabalho manda na cabeça: enquanto bica, ele não vira o pescoço para olhar. */
+	private static final DataTicket<Float> ATENTO = DataTicket.create("galetocraft_atento", Float.class);
+	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
+	/** O feixe de uma Pena o segura. */
+	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
+	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
+	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
+	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
+	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
+	/** A luz própria de quem cruza o céu numa cena, de 0 a 15. */
+	private static final int LUZ_NO_CEU = 14;
+	private static final int AZUL = 0xA6C8FF;
+	private static final float GRAU = (float) (Math.PI / 180);
+	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
+	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
 
-	private final double folga;
+	private final float alturaCaixa;
+	private BakedGeoModel modeloMedido;
+	private float escala = 1;
+	private double meiaLargura = 1.5;
+	private Rosto rosto;
 	private BakedGeoModel modeloLod;
 	private List<List<String>> ossosLod = List.of();
 
 	/**
-	 * @param especie id da espécie (nome dos arquivos do modelo, textura e animações)
-	 * @param sombra  raio da sombra no chão
-	 * @param folga   quanto o modelo passa da caixa de colisão para os lados (asas, cauda): sem isto ele some na
-	 *                borda da tela antes de sair dela
+	 * @param especie     id da espécie (nome dos arquivos do modelo, textura e animações)
+	 * @param alturaCaixa altura da caixa de colisão (blocos): a altura que o modelo terá no jogo
+	 * @param sombra      raio da sombra no chão
 	 */
-	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float sombra, double folga) {
-		super(contexto, new DefaultedEntityGeoModel<>(GaletocraftMod.id(especie)));
+	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
+		super(contexto, new Modelo<>(especie));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
+		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
+		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
+			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
+		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
-		this.folga = folga;
+		this.rosto = new Rosto(0.74f * alturaCaixa, 0, 0.4f * alturaCaixa);
+	}
+
+	/** Onde olhar para ver o rosto, em blocos: a altura do meio da cabeça, quanto ela avança do eixo do corpo e o lado do quadro. */
+	public record Rosto(float alto, float frente, float quadro) {}
+
+	public Rosto rosto(LivingEntityRenderState estado) {
+		medir(getGeoModel().getBakedModel(getGeoModel().getModelResource(estado)));
+		return this.rosto;
+	}
+
+	/**
+	 * Modelo da espécie com dois arquivos de animação: os clipes aprovados em &lt;id&gt;.animation.json e os complementos
+	 * (dormir, piscar, desmaio, manias...) em &lt;id&gt;_vida.animation.json, procurados quando o clipe não está no primeiro.
+	 */
+	private static final class Modelo<T extends GeoAnimatable> extends DefaultedEntityGeoModel<T> {
+		private final Identifier[] complementos;
+
+		Modelo(String especie) {
+			super(GaletocraftMod.id(especie));
+			this.complementos = new Identifier[] {buildFormattedAnimationPath(GaletocraftMod.id(especie + "_vida"))};
+		}
+
+		@Override
+		public Identifier[] getAnimationResourceFallbacks(T animavel) {
+			return this.complementos;
+		}
+	}
+
+	/**
+	 * Só a frente de cada face é desenhada. Os modelos aprovados têm penas e placas finas, com a face da frente e a de
+	 * trás quase no mesmo lugar: desenhando as duas (o padrão do GeckoLib), elas disputam a mesma profundidade e aparecem
+	 * riscos piscando. As faces do outro lado existem no modelo, então nada fica furado.
+	 */
+	@Override
+	public RenderType getRenderType(LivingEntityRenderState estado, Identifier textura) {
+		return estado.getOrDefaultGeckolibData(SOMBRA, false) ? RenderTypes.itemEntityTranslucentCull(textura) : RenderTypes.entityCutout(textura);
+	}
+
+	@Override
+	public int getRenderColor(T animavel, @Nullable Void nada, float parcial) {
+		return animavel instanceof Sombra s ? ARGB.color(Math.round(255 * s.vista(parcial)), AZUL) : super.getRenderColor(animavel, nada, parcial);
+	}
+
+	@Override
+	protected float getShadowRadius(LivingEntityRenderState estado) {
+		return estado.getOrDefaultGeckolibData(SOMBRA, false) ? 0 : super.getShadowRadius(estado);
 	}
 
 	@Override
 	protected AABB getBoundingBoxForCulling(T entidade) {
-		return super.getBoundingBoxForCulling(entidade).inflate(this.folga, 0.1, this.folga);
+		final double folga = Math.max(0.3, this.meiaLargura * entidade.getScale() - entidade.getBbWidth() / 2 + 0.2);
+		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga);
+	}
+
+	@Override
+	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float largura, float altura) {
+		medir(info.model());
+		final FeixeDaPena.Preso preso = info.getOrDefaultGeckolibData(PRESO, (FeixeDaPena.Preso) null);
+		final float estica = preso == null ? 1 : preso.estica();
+		super.scaleModelForRender(info, largura * this.escala * (2 - estica), altura * this.escala * estica);
+	}
+
+	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa, quanto ele se abre para os lados e o rosto. */
+	private void medir(BakedGeoModel modelo) {
+		if (modelo == this.modeloMedido)
+			return;
+
+		final float[] caixa = caixaVazia(), cabeca = caixaVazia();
+
+		for (GeoBone osso : modelo.topLevelBones()) {
+			medir(osso, caixa);
+		}
+
+		final float alturaModelo = caixa[3] - Math.min(0, caixa[2]);
+
+		if (alturaModelo > 0.01f) {
+			this.escala = this.alturaCaixa / alturaModelo;
+			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
+			// só a cabeça mesmo: a crista, o topete e as orelhas são ossos presos nela e puxariam o quadro para longe dos olhos
+			modelo.getBone("cabeca").ifPresent(osso -> medirCubos(osso, cabeca));
+			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
+			if (maior > 0)
+				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
+						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa));
+		}
+
+		this.modeloMedido = modelo;
+	}
+
+	/** x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem), ainda sem nada dentro. */
+	private static float[] caixaVazia() {
+		return new float[] {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+	}
+
+	private static void medir(GeoBone osso, float[] caixa) {
+		medirCubos(osso, caixa);
+
+		for (GeoBone filho : osso.children()) {
+			medir(filho, caixa);
+		}
+	}
+
+	private static void medirCubos(GeoBone osso, float[] caixa) {
+		if (osso instanceof CuboidGeoBone cubos) {
+			for (GeoCube cubo : cubos.cubes) {
+				if (cubo.quads() == null)
+					continue;
+
+				for (GeoQuad face : cubo.quads()) {
+					if (face == null)
+						continue;
+
+					for (GeoVertex v : face.vertices()) {
+						caixa[0] = Math.min(caixa[0], v.posX());
+						caixa[1] = Math.max(caixa[1], v.posX());
+						caixa[2] = Math.min(caixa[2], v.posY());
+						caixa[3] = Math.max(caixa[3], v.posY());
+						caixa[4] = Math.min(caixa[4], v.posZ());
+						caixa[5] = Math.max(caixa[5], v.posZ());
+					}
+				}
+			}
+		}
+	}
+
+	@Override
+	public void addRenderData(T animavel, Void nada, LivingEntityRenderState estado, float partialTick) {
+		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDeitado() || galo.isDesmaiado() || galo.isLevantando() || galo.feitoCasa() != GaloEntity.FeitoCasa.NAO));
+		estado.addGeckolibData(BrilhoParcialGeoLayer.APAGADO, animavel instanceof GaloEntity galo && galo.feitoCasa() == GaloEntity.FeitoCasa.APAGADA);
+		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
+		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
+		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
+		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
+		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
+		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
+		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
+		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
+			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));
+		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
+		estado.addGeckolibData(PRESO, preso);
+		if (preso != null) {
+			estado.x += preso.treme();
+			estado.y += preso.sobe();
+			estado.lightCoords = LightTexture.pack(Math.max(LightTexture.block(estado.lightCoords), Math.min(15, preso.luz())), LightTexture.sky(estado.lightCoords));
+			estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(preso.clareia(), false));
+		}
+	}
+
+	/** Quem a Pena pegou some daqui na hora: o que se vê é o que o feixe puxa. E some quem tapa o que uma tela está mostrando. */
+	@Override
+	public boolean shouldRender(T animavel, Frustum vista, double x, double y, double z) {
+		if (animavel instanceof Sombra s && s.vista(1) < 0.04f)
+			return false;
+		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, 1) : null;
+		return (preso == null || !preso.some()) && !MostraOMundo.some(animavel) && super.shouldRender(animavel, vista, x, y, z);
+	}
+
+	/** Quem está na mira mostra nome e nível, mesmo sem etiqueta; com a interface escondida (F1), nada. */
+	@Override
+	public boolean shouldShowName(T animavel, double distanciaAoQuadrado) {
+		if (animavel instanceof Sombra s)
+			return Minecraft.renderNames() && s.vista(1) > 0.15f;
+		if (animavel != NivelNaMira.alvo())
+			return super.shouldShowName(animavel, distanciaAoQuadrado);
+		final Minecraft mc = Minecraft.getInstance();
+		return Minecraft.renderNames() && mc.player != null && !animavel.isInvisibleTo(mc.player);
+	}
+
+	@Override
+	protected Component getNameTag(T animavel) {
+		if (!(animavel instanceof GaloEntity galo))
+			return super.getNameTag(animavel);
+		return galo.papel().rival() ? NivelNaMira.comNivel(super.getNameTag(animavel), galo)
+				: galo == NivelNaMira.alvo() ? NivelNaMira.rotulo(galo) : super.getNameTag(animavel);
+	}
+
+	/**
+	 * O nome do rival e o de quem está na mira são um letreiro: letra com contorno escuro, acesa também à noite, do mesmo
+	 * tamanho das letras da tela a qualquer distância. O do rival aparece atrás de blocos, apagado, como os nomes do Minecraft; o de quem está
+	 * na mira, não. O nome dos outros é o do próprio Minecraft.
+	 */
+	@Override
+	protected void submitNameTag(LivingEntityRenderState estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
+		final boolean rival = estado.getOrDefaultGeckolibData(RIVAL, false), sombra = estado.getOrDefaultGeckolibData(SOMBRA, false);
+		if (estado.nameTag == null || estado.nameTagAttachment == null || !rival && !sombra && !estado.getOrDefaultGeckolibData(NA_MIRA, false)) {
+			super.submitNameTag(estado, pose, fila, camera);
+			return;
+		}
+		letreiro(pose, fila, camera, estado.nameTagAttachment.add(0, 0.1, 0), estado.nameTag, sombra ? AZUL : 0xFFFFFF, rival || sombra);
+	}
+
+	/** Letras no mundo do mesmo tamanho das da tela, a qualquer distância, com contorno escuro e acesas também à noite. */
+	public static void letreiro(PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera, Vec3 onde, Component texto, int cor, boolean atrasDeBlocos) {
+		// um pontinho da letra = os pontinhos da tela que a interface usa: nem borra de longe nem vira cartaz de perto
+		final Vector3f daCamera = pose.last().pose().transformPosition((float) onde.x, (float) onde.y, (float) onde.z, new Vector3f());
+		final float longe = Math.max(0.5f, -camera.orientation.transformInverse(daCamera).z), letra = longe * pontinho();
+		final FormattedCharSequence linha = texto.getVisualOrderText();
+		final float x = -Minecraft.getInstance().font.width(linha) / 2f;
+		pose.pushPose();
+		pose.translate(onde.x, onde.y + 12 * letra, onde.z);
+		pose.mulPose(camera.orientation);
+		pose.scale(letra, -letra, letra);
+		if (atrasDeBlocos)
+			fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60000000 | cor, 0, 0);
+		fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFF000000 | cor, 0, 0xFF24140A);
+		// de novo, um fio à frente: só com o do Minecraft o contorno às vezes engole pedaços das letras
+		pose.translate(0, 0, 0.3f);
+		fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFF000000 | cor, 0, 0);
+		pose.popPose();
+	}
+
+	/** Quanto mede, a um bloco de distância, um pontinho de letra da interface. */
+	private static float pontinho() {
+		final Minecraft mc = Minecraft.getInstance();
+		final double zoom = mc.player == null ? 1 : mc.player.getFieldOfViewModifier(mc.options.getCameraType().isFirstPerson(), mc.options.fovEffectScale().get().floatValue());
+		return (float) (2 * Math.tan(Math.toRadians(mc.options.fov().get() * zoom) / 2) * mc.getWindow().getGuiScale() / Math.max(1, mc.getWindow().getHeight()));
+	}
+
+	/** O desmaio é animado: sem o giro de 90° da morte vanilla. */
+	@Override
+	protected float getDeathMaxRotation(GeoRenderState estado) {
+		return 0;
 	}
 
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		olhar(info, ossos);
+		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
+		balancar(info, ossos);
+		debater(info, ossos);
+
 		final int nivel = nivelDeDetalhe(info.renderState().distanceToCameraSq);
 
 		if (nivel == 0)
@@ -67,6 +355,77 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 				ossos.ifPresent(nome, osso -> osso.skipRender(true));
 			}
 		}
+	}
+
+	/** Soma o olhar (inclinação e giro da cabeça em relação ao corpo) à cabeça e ao pescoço já animados. */
+	private static void olhar(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		if (info.getOrDefaultGeckolibData(DORMINDO, false) || info.getOrDefaultGeckolibData(DataTickets.IS_DEAD_OR_DYING, false))
+			return;
+
+		final float olha = (1 - 0.85f * info.getOrDefaultGeckolibData(ATENTO, 0f)) * GRAU;
+		final float cima = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f), -OLHAR_CIMA, OLHAR_BAIXO) * olha;
+		final float lado = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f), -OLHAR_LADO, OLHAR_LADO) * olha;
+
+		ossos.ifPresent("pescoco", osso -> {
+			osso.setRotX(osso.getRotX() - cima * OLHAR_PESCOCO);
+			osso.setRotY(osso.getRotY() - lado * OLHAR_PESCOCO);
+		});
+		ossos.ifPresent("cabeca", osso -> {
+			osso.setRotX(osso.getRotX() - cima * OLHAR_CABECA);
+			osso.setRotY(osso.getRotY() - lado * OLHAR_CABECA);
+		});
+	}
+
+	/** Quanto o corpo (ou a nuvem) da montaria subiu ou desceu neste quadro: quem está sentado nela vai junto. */
+	private void balancar(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		final GaloEntity galo = info.getOrDefaultGeckolibData(MONTARIA, (GaloEntity) null);
+		final var sela = galo == null ? null : br.galetocraft.casa.ColoFichas.sela(galo.especie());
+		if (sela == null)
+			return;
+		final float[] sobe = {0};
+		ossos.ifPresent(galo.especie(), osso -> sobe[0] += osso.getTranslateY());
+		ossos.ifPresent(sela.osso(), osso -> sobe[0] += osso.getTranslateY());
+		galo.balanco = sobe[0] / 16 * this.escala;
+		sela.abre().forEach((parte, graus) -> girar(ossos, parte, -graus, 0));
+		// quem monta, em primeira pessoa, não fica com a nuca dele na frente da mira
+		final var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo)
+			for (String parte : sela.some())
+				ossos.ifPresent(parte, osso -> osso.skipRender(true).skipChildrenRender(true));
+	}
+
+	/** Preso no feixe da Pena, ele bate as asas e sacode a cabeça, por cima da animação que estiver tocando. */
+	private static void debater(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		final FeixeDaPena.Preso preso = info.getOrDefaultGeckolibData(PRESO, (FeixeDaPena.Preso) null);
+		if (preso == null || preso.asas() <= 0)
+			return;
+		final float t = info.renderState().ageInTicks, bate = preso.asas() * (24 + 20 * (float) Math.sin(t * 1.5f));
+		girar(ossos, "asa_e", 0, -bate);
+		girar(ossos, "asa_d", 0, bate);
+		girar(ossos, "cabeca", preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
+		ossos.ifPresent("cabeca", osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
+		girar(ossos, "cauda", preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
+	}
+
+	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */
+	private static void baixarCrista(float peso, BoneSnapshots ossos) {
+		if (peso <= 0)
+			return;
+		girar(ossos, "peito", -10 * peso, 0);
+		girar(ossos, "pescoco", -14 * peso, 0);
+		girar(ossos, "cabeca", -34 * peso, 0);
+		girar(ossos, "crista", 38 * peso, 0);
+		girar(ossos, "cauda", 30 * peso, 0);
+		girar(ossos, "asa_e", 0, 10 * peso);
+		girar(ossos, "asa_d", 0, -10 * peso);
+	}
+
+	/** Soma um giro (graus) ao osso, se o modelo tem esse osso. */
+	private static void girar(BoneSnapshots ossos, String nome, float x, float z) {
+		ossos.ifPresent(nome, osso -> {
+			osso.setRotX(osso.getRotX() + x * GRAU);
+			osso.setRotZ(osso.getRotZ() + z * GRAU);
+		});
 	}
 
 	/** 0 = completo; 1, 2, 3 = esconde os ossos '_lod1', '_lod2', '_lod3' (cumulativo). */

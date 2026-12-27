@@ -1,0 +1,21 @@
+{
+	"required": true,
+	"package": "br.galetocraft.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AbstractClientPlayerMixin",
+		"AdvancementWidgetMixin",
+		"AvatarRendererMixin",
+		"CameraMixin",
+		"ClientAdvancementsAcesso",
+		"ItemInHandLayerMixin",
+		"ItemInHandRendererMixin",
+		"PlayerModelMixin",
+		"MinecraftMixin",
+		"MouseHandlerMixin",
+		"SoundEngineMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

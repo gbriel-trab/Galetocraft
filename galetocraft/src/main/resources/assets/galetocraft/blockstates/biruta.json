@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "facing=north,half=lower,vento=0": {
+      "model": "galetocraft:block/enfeite/biruta"
+    },
+    "facing=north,half=lower,vento=1": {
+      "model": "galetocraft:block/enfeite/biruta_chuva"
+    },
+    "facing=north,half=lower,vento=2": {
+      "model": "galetocraft:block/enfeite/biruta_a"
+    },
+    "facing=north,half=lower,vento=3": {
+      "model": "galetocraft:block/enfeite/biruta_b"
+    },
+    "facing=east,half=lower,vento=0": {
+      "model": "galetocraft:block/enfeite/biruta",
+      "y": 90
+    },
+    "facing=east,half=lower,vento=1": {
+      "model": "galetocraft:block/enfeite/biruta_chuva",
+      "y": 90
+    },
+    "facing=east,half=lower,vento=2": {
+      "model": "galetocraft:block/enfeite/biruta_a",
+      "y": 90
+    },
+    "facing=east,half=lower,vento=3": {
+      "model": "galetocraft:block/enfeite/biruta_b",
+      "y": 90
+    },
+    "facing=south,half=lower,vento=0": {
+      "model": "galetocraft:block/enfeite/biruta",
+      "y": 180
+    },
+    "facing=south,half=lower,vento=1": {
+      "model": "galetocraft:block/enfeite/biruta_chuva",
+      "y": 180
+    },
+    "facing=south,half=lower,vento=2": {
+      "model": "galetocraft:block/enfeite/biruta_a",
+      "y": 180
+    },
+    "facing=south,half=lower,vento=3": {
+      "model": "galetocraft:block/enfeite/biruta_b",
+      "y": 180
+    },
+    "facing=west,half=lower,vento=0": {
+      "model": "galetocraft:block/enfeite/biruta",
+      "y": 270
+    },
+    "facing=west,half=lower,vento=1": {
+      "model": "galetocraft:block/enfeite/biruta_chuva",
+      "y": 270
+    },
+    "facing=west,half=lower,vento=2": {
+      "model": "galetocraft:block/enfeite/biruta_a",
+      "y": 270
+    },
+    "facing=west,half=lower,vento=3": {
+      "model": "galetocraft:block/enfeite/biruta_b",
+      "y": 270
+    },
+    "half=upper": {
+      "model": "galetocraft:block/enfeite/vazio"
+    }
+  }
+}

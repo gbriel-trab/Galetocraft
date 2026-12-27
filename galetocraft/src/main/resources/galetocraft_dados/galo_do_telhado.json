@@ -1,0 +1,13 @@
+{
+	"_leia": "Galo do telhado: o cata-vento que aponta para o lugar mais perto de um Mestre que falta. Escrito à mão; o dono pode mudar. 20 ticks = 1 segundo.",
+	"_campos": {
+		"raio": "até onde ele procura, em blocos. Mais longe que isto, o lugar conta como \"não achei\"",
+		"milissegundos_por_tick": "quanto a procura pode gastar do servidor em cada tick, somando todos os galos do mundo (um tick tem 50)",
+		"ticks_girando": "por quanto tempo ele gira solto antes de começar a parar",
+		"vento": "graus por tick que ele roda quando só gira com o vento: tempo bom, chuva e tempestade"
+	},
+	"raio": 6400,
+	"milissegundos_por_tick": 2,
+	"ticks_girando": 30,
+	"vento": { "bom": 0.8, "chuva": 3, "tempestade": 7 }
+}

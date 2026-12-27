@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_aligeros",
+  "width": 4,
+  "height": 3,
+  "title": {
+    "translate": "galetocraft.alas.pintura.aligeros",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "galetocraft.alas.autor",
+    "color": "gray"
+  }
+}

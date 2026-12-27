@@ -1,0 +1,81 @@
+{
+  "especie": "Cocórak",
+  "numero": "004",
+  "versao_de_trabalho": "V5",
+  "estado": "Em revisão individual",
+  "entidade": "galetocraft:cocorak",
+  "base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "jogo": "1.21.11",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.cocorak",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 11,
+    "visible_bounds_height": 7,
+    "visible_bounds_offset": [
+      0,
+      2.7,
+      0
+    ]
+  },
+  "ossos": 26,
+  "elementos": 70,
+  "planos": 27,
+  "solidos": 43,
+  "cores_visiveis": 39,
+  "altura_estimada_blocos": 3.5,
+  "escala_de_exportacao": 1.1397229048687536,
+  "movimentos": {
+    "animation.cocorak.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.cocorak.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.cocorak.corrida": {
+      "duracao_segundos": 0.65,
+      "repetir": true
+    },
+    "animation.cocorak.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.cocorak.dor": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorak.ataque": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorak.ataque_investida": {
+      "duracao_segundos": 1.7,
+      "repetir": false
+    }
+  },
+  "recursos": {
+    "cocorak.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/cocorak.geo.json",
+    "cocorak.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorak.animation.json",
+    "cocorak.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorak.png",
+    "cocorak_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorak_glowmask.png"
+  },
+  "patch_opcional": "galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java",
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    "Cocorak_V5.bbmodel": "af1a2a8b25232871be698052676f4696ea81acc826cb3373dd0d6c8e5c63d705",
+    "Cocorak_V5.glb": "ad02f553d7e77aac8ecf405b325a0229511413226d63dfe0f85b3f7418f933db",
+    "Cocorak_V5_Detalhes.png": "d5cb1fe4f09a4cf95dcd7db14af94c48d90740626ff156cfd1bb1c96b301092d",
+    "Cocorak_V5_Vistas.png": "dab7fc1fa0b4bd95d6ff3de72acb2e0260f59167c31d7c1b57ca09520ea59dd3",
+    "Galetocraft_Cocorak_V5_1.21.11.zip": "8728d748515b70260eb24411b61ed7a8bc5315642bc019acc8ce20940509484a",
+    "README.md": "5bcade9bfa8ed6b7a59323a9f4b58df60f167a431658e08a6264d6a610a2506a",
+    "ativar_movimentos.patch": "a39d51aea3dbb558ecc0897ed3fdb896522158a554235c4f7093d3d21a0addda",
+    "cocorak.animation.json": "3f6b342d30fec50c492a40b0e4a7e230a6b8956dbfd85c890521df584ff23a9c",
+    "cocorak.geo.json": "9e56f8d5c6f89424ca33957b5cfae411762bdd6eb65e241195b38044a11fb2be",
+    "cocorak.png": "f54781654c0f2ac1cf4043948004251e12bb508f82e9fe6a8bc59966a1f937ae",
+    "cocorak_glowmask.png": "213a585d6a5ead6c806ac3540805fae510a5dd922409d7dcec2ce44c11d11f51",
+    "integrar.patch": "d921e4827580c3b262a0bae27439ed3db66056b33f162eb4ecd81684b809fb85"
+  }
+}

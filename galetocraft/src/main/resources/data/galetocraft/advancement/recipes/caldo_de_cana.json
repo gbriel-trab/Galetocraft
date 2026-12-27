@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "galetocraft:caldo_de_cana"
+      }
+    },
+    "tem_cana": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:sugar_cane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_cana"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:caldo_de_cana"
+    ]
+  }
+}

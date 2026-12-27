@@ -1,0 +1,424 @@
+{
+	"variants": {
+		"aberta=true,facing=north,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega"
+		},
+		"aberta=true,facing=east,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega_fechada"
+		},
+		"aberta=false,facing=east,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=bodega": {
+			"model": "galetocraft:block/banca/bodega_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes"
+		},
+		"aberta=true,facing=east,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes_fechada"
+		},
+		"aberta=false,facing=east,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=quitutes": {
+			"model": "galetocraft:block/banca/quitutes_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=racao": {
+			"model": "galetocraft:block/banca/racao"
+		},
+		"aberta=true,facing=east,oficio=racao": {
+			"model": "galetocraft:block/banca/racao",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=racao": {
+			"model": "galetocraft:block/banca/racao",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=racao": {
+			"model": "galetocraft:block/banca/racao",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=racao": {
+			"model": "galetocraft:block/banca/racao_fechada"
+		},
+		"aberta=false,facing=east,oficio=racao": {
+			"model": "galetocraft:block/banca/racao_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=racao": {
+			"model": "galetocraft:block/banca/racao_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=racao": {
+			"model": "galetocraft:block/banca/racao_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria"
+		},
+		"aberta=true,facing=east,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria_fechada"
+		},
+		"aberta=false,facing=east,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=ferraria": {
+			"model": "galetocraft:block/banca/ferraria_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes"
+		},
+		"aberta=true,facing=east,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes_fechada"
+		},
+		"aberta=false,facing=east,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=raizes": {
+			"model": "galetocraft:block/banca/raizes_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho"
+		},
+		"aberta=true,facing=east,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho_fechada"
+		},
+		"aberta=false,facing=east,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=armarinho": {
+			"model": "galetocraft:block/banca/armarinho_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria"
+		},
+		"aberta=true,facing=east,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria_fechada"
+		},
+		"aberta=false,facing=east,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=olaria": {
+			"model": "galetocraft:block/banca/olaria_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia"
+		},
+		"aberta=true,facing=east,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia_fechada"
+		},
+		"aberta=false,facing=east,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=barbearia": {
+			"model": "galetocraft:block/banca/barbearia_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel"
+		},
+		"aberta=true,facing=east,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel_fechada"
+		},
+		"aberta=false,facing=east,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=cordel": {
+			"model": "galetocraft:block/banca/cordel_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo"
+		},
+		"aberta=true,facing=east,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo_fechada"
+		},
+		"aberta=false,facing=east,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=garimpo": {
+			"model": "galetocraft:block/banca/garimpo_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim"
+		},
+		"aberta=true,facing=east,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim_fechada"
+		},
+		"aberta=false,facing=east,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=botequim": {
+			"model": "galetocraft:block/banca/botequim_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira"
+		},
+		"aberta=true,facing=east,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira_fechada"
+		},
+		"aberta=false,facing=east,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=benzedeira": {
+			"model": "galetocraft:block/banca/benzedeira_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate"
+		},
+		"aberta=true,facing=east,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate_fechada"
+		},
+		"aberta=false,facing=east,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=mascate": {
+			"model": "galetocraft:block/banca/mascate_fechada",
+			"y": 270
+		},
+		"aberta=true,facing=north,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao"
+		},
+		"aberta=true,facing=east,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao",
+			"y": 90
+		},
+		"aberta=true,facing=south,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao",
+			"y": 180
+		},
+		"aberta=true,facing=west,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao",
+			"y": 270
+		},
+		"aberta=false,facing=north,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao_fechada"
+		},
+		"aberta=false,facing=east,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao_fechada",
+			"y": 90
+		},
+		"aberta=false,facing=south,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao_fechada",
+			"y": 180
+		},
+		"aberta=false,facing=west,oficio=regatao": {
+			"model": "galetocraft:block/banca/regatao_fechada",
+			"y": 270
+		}
+	}
+}

@@ -1,0 +1,9 @@
+{
+  "_leia": "Cadeira na calçada: quando o Mestre vem sentar e os números dos motes. Horas em ticks do dia do jogo (0 = manhã, 12000 = pôr do sol, 18000 = meia-noite).",
+  "chega_as": 12000,
+  "vai_embora_as": 23200,
+  "dono_a_menos_de": 48,
+  "volume_do_berrante": 0.7,
+  "torcida_comeca_em": 50,
+  "folego_ao_entrar": 50
+}

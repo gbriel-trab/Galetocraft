@@ -1,0 +1,51 @@
+{
+	"_aviso": "Noite dos sete Mestres (ideia 23). Escrito à mão; o dono pode mudar. As horas são do relógio do Minecraft: 0 = amanhecer, 12000 = pôr do sol, 18000 = meia-noite.",
+	"_campos": {
+		"nivel": "o nível em que todos lutam, dos dois lados",
+		"lutas": "quantos dos sete são sorteados para lutar",
+		"chegam_das": "das [primeira] às [segunda] horas eles podem chegar; chamou depois disso, fica para a noite seguinte",
+		"longe": "o jogador se afastou mais do que isto da roda, em blocos: a noite se desfaz",
+		"perto_do_combinado": "ao anoitecer, eles só vêm se o jogador estiver a menos disto do lugar onde chamou",
+		"paciencia": "quantos ticks eles esperam o jogador escolher o time antes de ir embora (20 = 1 segundo)",
+		"trios": "os trios de cada Mestre, na ordem em que entram: dois galetos do elemento dele e um coringa, que vence quem vence o elemento. A cada noite vem um dos trios",
+		"golpes": "os quatro golpes que cada galeto leva, além da Concentração (os de Mestre também valem: eles ensinam). Escolhidos com ferramentas/simular_rinha.sh noite"
+	},
+	"nivel": 50,
+	"lutas": 3,
+	"chegam_das": [12800, 22500],
+	"longe": 40,
+	"perto_do_combinado": 64,
+	"paciencia": 6000,
+	"trios": {
+		"braseiro": [["salambrasa", "esporoco", "renacoco"], ["faiscoco", "cocorvolt", "pirococo"]],
+		"mare": [["libeloco", "taturico", "cocorrego"], ["carangoco", "cocorion", "sirenoco"]],
+		"verdejar": [["castoroco", "cocorrego", "cabacoco"], ["mariposoco", "frankoco", "esporoco"]],
+		"cascalho": [["taturico", "pirococo", "cocorak"], ["quartzalo", "renacoco", "cabacoco"]],
+		"ventania": [["morcegalo", "taturico", "cocorion"], ["libeloco", "frankoco", "sirenoco"]],
+		"faisca": [["vagalo", "cocorion", "cocorvolt"], ["faiscoco", "esporoco", "frankoco"]],
+		"terreiro": [["axococo", "cocorion", "frankoco"], ["salambrasa", "cocorak", "sirenoco"]]
+	},
+	"golpes": {
+		"axococo": ["G025", "G021", "G024", "gc016o005"],
+		"cabacoco": ["gc021o003", "crina_poderosa", "N016", "G038"],
+		"carangoco": ["G045", "G025", "N015", "G046"],
+		"castoroco": ["gc017o005", "gc017o003", "G030", "G041"],
+		"cocorak": ["garra_afiada", "G043", "G053", "G089"],
+		"cocorion": ["G073", "G067", "G060", "G068"],
+		"cocorrego": ["G028", "revide_das_mares", "G017", "prisao_abissal"],
+		"cocorvolt": ["G063", "G022", "choque_estatico", "julgamento_dos_raios"],
+		"esporoco": ["G036", "G037", "G041", "jardim_da_discordia"],
+		"faiscoco": ["G013", "gc015o004", "G011", "G077"],
+		"frankoco": ["gc020a009", "gc020a003", "gc020a014", "gc020o005"],
+		"libeloco": ["G028", "G067", "N017", "gc016o005"],
+		"mariposoco": ["G035", "gc018o003", "gc018o004", "crina_poderosa"],
+		"morcegalo": ["G077", "G060", "G063", "G058"],
+		"pirococo": ["G063", "G012", "penas_de_brasa", "G143"],
+		"quartzalo": ["G082", "G077", "G052", "G053"],
+		"renacoco": ["gc019a005", "gc019o003", "gc019a009", "gc019a004"],
+		"salambrasa": ["G044", "G011", "G046", "G143"],
+		"sirenoco": ["N008", "G067", "ORIG_CONTRAPONTO", "G025"],
+		"taturico": ["impacto_blindado", "G053", "coro_das_dunas", "G102"],
+		"vagalo": ["gc020o004", "rele_luminoso", "G081", "choque_estatico"]
+	}
+}

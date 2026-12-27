@@ -1,0 +1,75 @@
+{
+  "especie": "Cocórvolt",
+  "numero": "006",
+  "versao_de_trabalho": "V5",
+  "estado": "Em revisão individual",
+  "entidade": "galetocraft:cocorvolt",
+  "base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "jogo": "1.21.11",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.cocorvolt",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 11,
+    "visible_bounds_height": 7,
+    "visible_bounds_offset": [
+      0,
+      2.7,
+      0
+    ]
+  },
+  "ossos": 30,
+  "elementos": 61,
+  "planos": 22,
+  "solidos": 39,
+  "cores_visiveis": 42,
+  "altura_estimada_blocos": 2.6,
+  "escala_de_exportacao": 1,
+  "movimentos": {
+    "animation.cocorvolt.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.cocorvolt.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.cocorvolt.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.cocorvolt.dor": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorvolt.ataque": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.cocorvolt.ataque_investida": {
+      "duracao_segundos": 1.7,
+      "repetir": false
+    }
+  },
+  "recursos": {
+    "cocorvolt.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/cocorvolt.geo.json",
+    "cocorvolt.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorvolt.animation.json",
+    "cocorvolt.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorvolt.png",
+    "cocorvolt_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorvolt_glowmask.png"
+  },
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    "Cocorvolt_V5.bbmodel": "eebf854f02b5be91e8ef85919b12ac42582686ae5a75aa25c53e8a57d537d542",
+    "Cocorvolt_V5.glb": "152e4d0a7d2476ef1bd4112652d09b1ea70772f9d25bd7e01ae1cd94db4b78de",
+    "Cocorvolt_V5_Detalhes.png": "f162b7ad3d6c40e56189904b5df01cc33ddb9bf8f5352d36ba8c7bd5a7af34d3",
+    "Cocorvolt_V5_Vistas.png": "b2390c1a4b3820136c7bb3c4729f105252d18139447cb933ccaed9b4c6399ea7",
+    "Galetocraft_Cocorvolt_V5_MC1.21.11.zip": "fa94870b42d23170279a830bb15761ac6f1c24c58560dc2f3df7a1cc7b607fa3",
+    "README.md": "2105bd9dc5868eb19d9d691e4481b62793194fc6e8180ebf222134232ebe1a01",
+    "cocorvolt.animation.json": "6dfe1bd802028fab37e92073dd7bf5e7a914ab6131cdf8b189a5bc7dbbd4a1af",
+    "cocorvolt.geo.json": "7c1ac25556a36a5faa69f35893a993bd05d8d5e97b2f87088d42b6d96a377bd8",
+    "cocorvolt.png": "b54d428893016e8e7f6916615001cfb6503ab98489619b341bd19572b4b077cd",
+    "cocorvolt_glowmask.png": "ea79bb76ec6e5f4a81ed29a32c1f5522e2539ce9faad290fc8b59319a50332ec",
+    "integrar.patch": "fee1009a2be43879790c31cb34dce8ccffcdf5cf745efaf2379fb45f2dfdd39e"
+  }
+}

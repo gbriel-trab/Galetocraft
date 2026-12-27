@@ -1,0 +1,468 @@
+package br.galetocraft.rinha;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.Test;
+
+import br.galetocraft.dados.Animacoes;
+import br.galetocraft.dados.Atributo;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Suportes;
+
+/** Passivas e golpes originais de #019 em diante e as animações próprias na Rinha, sem abrir o jogo. */
+class EspeciaisTest {
+	@Test
+	void todaEspecieTemOsClipesQueOJogoToca() {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
+			final Especie e = DadosGaletocraft.get().especie(n);
+			final Animacoes.Ficha f = Animacoes.de(e.id());
+			for (String c : List.of("idle", "walk", "corrida", "briga", "dor", "ataque", "ataque_investida", "dor_somado", "ataque_somado",
+					"cantar", "exibir", "desmaio", "dormir", "sacudir", "olhar"))
+				assertTrue(f.tem(c), e.id() + " sem o clipe " + c);
+			// quem flutua não alcança o chão para ciscar (GaloEntity.mania troca por "olhar")
+			assertEquals(!List.of("libeloco", "wukoco").contains(e.id()), f.tem("ciscar"), e.id() + ": ciscar");
+			for (Golpe g : DadosGaletocraft.get().golpes(n)) {
+				final ClipesRinha.Clipe c = ClipesRinha.de(e.id(), g);
+				if (c == null)
+					continue;
+				assertTrue(f.tem(c.nome()), e.id() + ": " + g.nome() + " pede o clipe " + c.nome());
+				assertTrue(c.impacto() < f.ticks(c.nome()), g.nome() + ": o impacto precisa cair dentro da animação");
+			}
+		}
+	}
+
+	@Test
+	void clipesPropriosTemUmGolpeQueOsToca() {
+		final java.util.Map<String, List<String>> esperado = java.util.Map.ofEntries(java.util.Map.entry("esporoco", List.of("protecao")), java.util.Map.entry("renacoco", List.of("cura")),
+				java.util.Map.entry("frankoco", List.of("costura_tectonica")), java.util.Map.entry("cabacoco", List.of("veredito_da_porta_fechada")), java.util.Map.entry("sirenoco", List.of("canto")),
+				java.util.Map.entry("quetzalcoco", List.of("tempestade")), java.util.Map.entry("wukoco", List.of("bastao")), java.util.Map.entry("cocorvolt", List.of("trovoada")),
+				java.util.Map.entry("garnaparte", List.of("poleiro")), java.util.Map.entry("karakanto", List.of("ferrao", "marionete")), java.util.Map.entry("alvorante", List.of("esgrima", "voo")),
+				java.util.Map.entry("esporacus", List.of("espora", "espeto")), java.util.Map.entry("kintsugema", List.of("guarda", "mare")));
+		esperado.forEach((id, clipes) -> {
+			final Especie e = DadosGaletocraft.get().especie(id);
+			final List<ClipesRinha.Clipe> toca = DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g)).filter(java.util.Objects::nonNull).toList();
+			for (String clipe : clipes) {
+				assertTrue(toca.stream().anyMatch(c -> c.nome().equals(clipe)), id + " nunca toca " + clipe);
+				assertTrue(java.util.Arrays.asList(br.galetocraft.entidade.GaloEntity.testeClipesDeAcao()).contains(clipe), clipe + " precisa estar entre os clipes de ação");
+			}
+			// quem avança chega junto com o corte: dá tempo de recuar e de dar o bote
+			toca.stream().filter(ClipesRinha.Clipe::avanca).forEach(c -> assertTrue(c.impacto() >= 16, id + " " + c.nome()));
+		});
+	}
+
+	@Test
+	void osOriginaisDeTodaEspecieEstaoCompletos() {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
+			final Especie e = DadosGaletocraft.get().especie(n);
+			assertNotNull(e, "#" + n);
+			assertFalse(e.passivaDescricao() == null || n >= 19 && e.passivaDescricao().isBlank(), e.nome() + " sem descrição da passiva");
+			final List<Golpe> originais = DadosGaletocraft.get().golpes(n).stream().filter(Golpe::original).toList();
+			assertEquals(5, originais.size(), e.nome());
+			for (Golpe g : originais) {
+				assertNotNull(g.id(), e.nome() + ": " + g.nome());
+				assertNotNull(g.categoria(), e.nome() + ": " + g.nome());
+				assertTrue(Rinha.ofensivo(g) || Combatente.concentracao(g) || "cura".equals(g.categoria())
+						|| Suportes.get().efeito(g.id()) != null, e.nome() + ": " + g.nome() + " não faz nada na Rinha");
+			}
+		}
+	}
+
+	@Test
+	void renacocoCuraMaisERessuscitaUmaVez() {
+		final Cena c = new Cena("renacoco+taturico", "cocorak");
+		final Combatente r = c.eu(), aliado = c.meus.get(1);
+		aliado.hp = aliado.hpMax / 2;
+		aliado.estado = "Queimadura";
+		c.uso("gc019o003"); // Alvorada Purificadora: 25% no mais ferido, +25% da passiva
+		assertNull(aliado.estado);
+		assertEquals(aliado.hpMax / 2 + (int) Math.ceil(aliado.hpMax * 0.25 * 1.25), aliado.hp);
+
+		c.descansar();
+		final Golpe juramento = Cena.golpe("gc019o005");
+		assertNotNull(c.rinha.motivo(juramento, r), "ninguém caiu");
+		aliado.hp = 0;
+		r.hp = r.hpMax / 2;
+		assertNotNull(c.rinha.motivo(juramento, r), "não sobra Vigor para dar");
+		r.hp = r.hpMax;
+		c.uso("gc019o005");
+		assertEquals(Cena.pct(aliado, 50), aliado.hp);
+		assertEquals(r.hpMax - Cena.pct(r, 50), r.hp);
+		aliado.hp = 0;
+		r.hp = r.hpMax;
+		assertNotNull(c.rinha.motivo(juramento, r), "só uma vez por Rinha");
+
+		r.hp = r.hpMax / 2;
+		c.fimDaRodada();
+		assertEquals(r.hpMax / 2 + Cena.pct(r, 5), r.hp);
+	}
+
+	@Test
+	void brasaRegeneradoraCuraNoGolpeDiferente() {
+		final Cena c = new Cena("renacoco", "taturico");
+		c.eu().hp = c.eu().hpMax / 2;
+		c.uso("gc019o004");
+		assertTrue(c.ele().marcas.containsKey(Especiais.BRASA));
+		c.eu().energia = 100;
+		c.uso("gc019o004"); // o mesmo golpe só renova
+		assertEquals(c.eu().hpMax / 2, c.eu().hp);
+		c.uso("G048"); // mágico não conta
+		assertEquals(c.eu().hpMax / 2, c.eu().hp);
+		c.uso("garra_afiada");
+		assertFalse(c.ele().marcas.containsKey(Especiais.BRASA));
+		assertEquals(c.eu().hpMax / 2 + (int) Math.ceil(c.eu().hpMax * 0.1 * 1.25), c.eu().hp);
+	}
+
+	@Test
+	void frankocoFicaMaisForteFeridoETravaOAdversario() {
+		final Cena c = new Cena("frankoco", "cocorrego");
+		final Combatente f = c.eu(), ele = c.ele();
+		c.uso("garra_afiada");
+		assertFalse(c.narrou("Instinto de Reconstrução"));
+		f.hp = f.hpMax / 2 - 1;
+		c.uso("garra_afiada");
+		assertTrue(c.narrou("Instinto de Reconstrução +25%"));
+
+		c.descansar();
+		final Golpe garra = Cena.golpe("garra_afiada");
+		c.uso("gc020o004"); // Curto Galvânico: +10, ou +20 com ele ferido
+		assertEquals(10, ele.custo(garra));
+		f.hp = f.hpMax / 3;
+		c.uso("gc020o004");
+		assertEquals(20, ele.custo(garra));
+		assertEquals(0, ele.custo(Cena.golpe("concentracao")));
+		c.usa("garra_afiada");
+		assertEquals(0, ele.custo(garra)); // só no próximo ataque
+
+		// Último Remendo: uma vez, ao chegar a 25%
+		f.escudo = 0;
+		f.remendoUsado = false;
+		f.hp = f.hpMax / 4 + 2;
+		c.usa("garra_afiada");
+		final int escudo = Cena.pct(f, 10);
+		assertEquals(escudo, f.escudo);
+		// Coração da Última Tempestade: mais forte e com escudo se apanhou (o escudo não soma)
+		c.ele().hp = c.ele().hpMax;
+		f.energia = 100;
+		f.escudo = escudo - 1; // menos que o do golpe: se ele não desse escudo, ou se somasse, o número sairia outro
+		c.narracao.clear();
+		c.uso("gc020o005");
+		assertTrue(c.narrou("Coração da Última Tempestade +25%"));
+		assertEquals(escudo, f.escudo);
+		f.escudo = 0;
+		Especiais.aoSobreviver(f, new SuportesTest.Teste());
+		assertEquals(0, f.escudo, "Último Remendo só uma vez");
+	}
+
+	@Test
+	void seloDaCabanaEVeredito() {
+		final Cena c = new Cena("cabacoco", "cocorrego");
+		final Combatente ele = c.ele();
+		final int semSelo = c.uso("gc021o005");
+		c.descansar();
+		c.uso("gc021o003");
+		c.descansar();
+		ele.estado = null;
+		ele.hp /= 2;
+		final int antes = ele.hp;
+		assertEquals(5, ele.curar(10)); // metade da cura
+		ele.hp = antes;
+		c.fimDaRodada();
+		assertEquals(antes - Cena.pct(ele, 5), ele.hp);
+
+		c.descansar();
+		assertEquals(Math.min(ele.hpMax, semSelo * 1.5), c.uso("gc021o005"), 1.01);
+		assertFalse(ele.marcas.containsKey(Especiais.SELO));
+
+		c.descansar();
+		c.uso("gc021o003");
+		ele.estado = null;
+		for (int i = 0; i < 3; i++) // a rodada em que nasceu e mais 2
+			c.fimDaRodada();
+		assertEquals(0, Especiais.perdaDoSelo(ele));
+	}
+
+	/** O Selo é da passiva do Cabacocó: a Esporocó também aprende o Sussurro do Assoalho, mas não deixa Selo nenhum. */
+	@Test
+	void soOCabacocoDeixaOSelo() {
+		final Cena c = new Cena("esporoco", "cocorrego");
+		c.uso("gc021o003");
+		assertFalse(c.ele().marcas.containsKey(Especiais.SELO));
+	}
+
+	@Test
+	void sirenocoFazMelodiasEOGrandeFinale() {
+		final Cena c = new Cena("sirenoco", "esporoco");
+		final Combatente s = c.eu(), ele = c.ele();
+		// Dó-Ré-Mi: a Ária que fecha a melodia dá o escudo dobrado, e o próximo mágico ganha +25%
+		c.uso("ORIG_ARPEJO");
+		assertTrue(ele.marcas.containsKey(Especiais.ECO));
+		assertEquals(75, s.energia); // 100 − 30 + 5
+		c.uso("ORIG_CONTRAPONTO"); // com o Eco Submerso, +25% e a redução sobe para 50%
+		assertTrue(c.narrou("Eco Submerso +25%"));
+		assertEquals(-50, ele.danoCausado(true));
+		assertFalse(ele.marcas.containsKey(Especiais.ECO));
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		assertEquals(Cena.pct(s, 50), s.escudo);
+		c.narracao.clear();
+		c.uso("ORIG_ARPEJO"); // D
+		assertTrue(c.narrou("Crescendo Oceânico +25%"));
+		assertFalse(s.crescendo);
+		// Ré-Dó-Mi: o adversário perde 20; duas melodias diferentes preparam o Grande Finale
+		s.partitura = "";
+		ele.marcas.clear();
+		c.descansar();
+		c.uso("ORIG_CONTRAPONTO");
+		assertEquals(-25, ele.danoCausado(true)); // sem o Eco
+		c.uso("ORIG_ARPEJO");
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		assertEquals(80, ele.energia);
+		assertEquals(1, s.grandeFinale);
+		c.narracao.clear();
+		c.uso("G020");
+		assertTrue(c.narrou("Grande Finale +50%"));
+		// Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos
+		s.partitura = "";
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		c.uso("ORIG_ARPEJO");
+		c.descansar();
+		c.uso("ORIG_CONTRAPONTO");
+		assertEquals(-25, s.danoRecebido(true, false));
+		assertEquals(-25, s.danoRecebido(false, false));
+		s.sairDeCampo();
+		assertEquals(0, s.escudo);
+		assertTrue(s.melodias.isEmpty());
+	}
+
+	@Test
+	void quetzalcocoMandaNosVentos() {
+		final Cena c = new Cena("quetzalcoco+taturico", "cocorak");
+		final Combatente q = c.eu();
+		final var campo = c.rinha.campo;
+		assertTrue(campo.ativo("ventania"));
+		for (int i = 0; i < 30; i++)
+			campo.contarRodada();
+		assertTrue(campo.ativo("ventania"), "a Ventania dele não acaba sozinha");
+		c.usa("G067");
+		for (int i = 0; i < 6; i++)
+			campo.contarRodada();
+		assertTrue(campo.ativo("ventania"), "chamar de novo não encurta");
+		c.descansar();
+		c.uso("crina_poderosa");
+		assertTrue(c.narrou("Soberania dos Ventos +10%"));
+		final Golpe eclosao = Cena.golpe("gc023o004");
+		assertEquals(0, Especiais.bonusCampo(q, eclosao, "ventania", -0.25));
+		assertEquals(-0.25, Especiais.bonusCampo(c.ele(), eclosao, "ventania", -0.25));
+		// Ascensão do Nexo: +50% por uso, até 2
+		final int atm = q.atrEfetivo(Atributo.ATAQUE_MAGICO), vel = q.atrEfetivo(Atributo.VELOCIDADE);
+		for (int i = 0; i < 3; i++) {
+			c.descansar();
+			c.uso("gc023o005");
+		}
+		assertEquals(vel * 2, q.atrEfetivo(Atributo.VELOCIDADE), 1);
+		assertEquals(atm * 2, q.atrEfetivo(Atributo.ATAQUE_MAGICO), 1);
+		c.descansar();
+		c.uso("gc023o004");
+		assertTrue(campo.ativo("santuario_raizes"));
+		c.descansar();
+		campo.invocar("chuva");
+		c.uso("G094");
+		c.uso("G094");
+		assertEquals("quetzalcoco", c.eu().id());
+		assertFalse(campo.ativo("ventania"), "só na primeira entrada");
+		assertEquals(vel, q.atrEfetivo(Atributo.VELOCIDADE), 1);
+	}
+
+	@Test
+	void bastaoDoWukocoCresceAteCinquentaPorCento() {
+		final Cena c = new Cena("wukoco", "taturico");
+		c.uso("crina_poderosa");
+		assertEquals(0, c.eu().bastao); // só golpe físico
+		for (int i = 1; i <= 7; i++) {
+			c.descansar();
+			c.uso("garra_afiada");
+			assertEquals(Math.min(5, i), c.eu().bastao);
+		}
+		assertTrue(c.narrou("Bastão +50%"));
+		c.eu().sairDeCampo();
+		assertEquals(0, c.eu().bastao);
+	}
+
+	@Test
+	void gradesDeAprendizadoTemGolpesQueFuncionam() {
+		final var ap = br.galetocraft.dados.Aprendizado.get();
+		final List<String> quebrados = new ArrayList<>();
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
+			if (ap.temGrade(n))
+				for (var i : java.util.stream.Stream.concat(ap.porNivel(n).stream(), ap.porMestre(n).stream()).toList()) {
+					final Golpe g = br.galetocraft.dados.Aprendizado.golpe(n, i);
+					if (!Rinha.ofensivo(g) && !Combatente.concentracao(g) && !"cura".equals(g.categoria())
+							&& (Suportes.get().efeito(g.id()) == null || Suportes.get().efeito(g.id()).getAsJsonArray("efeitos").isEmpty()))
+						quebrados.add("#" + n + " " + g.nome());
+				}
+		assertTrue(quebrados.isEmpty(), quebrados.stream().distinct().collect(Collectors.joining(", ")));
+		for (int n : new int[] { 13, 14, 15, 16, 17, 18, 23 })
+			assertTrue(ap.temGrade(n), "#" + n + " sem grade");
+	}
+
+	// ------------------------------------------------------------------ suportes próprios de #019 e #020
+
+	@Test
+	void todaEspecieTemGradeDeAprendizado() {
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
+			final var ap = br.galetocraft.dados.Aprendizado.get();
+			// na grade oficial, #007 tem 14 golpes por nível e #009 tem 13; as outras espécies, 15
+			assertEquals(n == 7 ? 14 : n == 9 ? 13 : 15, ap.porNivel(n).size(), "#" + n);
+			if (n >= 13)
+				assertEquals(15, ap.porMestre(n).size(), "#" + n);
+			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
+			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
+		}
+	}
+
+	@Test
+	void ajudaDaReservaVaiParaQuemPrecisa() {
+		final Cena c = new Cena("renacoco+taturico+pirococo", "cocorak");
+		final Combatente r = c.eu(), a = c.meus.get(1), b = c.meus.get(2);
+		a.hp = a.hpMax / 2;
+		c.uso("gc019a016"); // Ninho de Passagem: escudo que espera na reserva, no mais ferido
+		assertEquals(Cena.pct(a, 25), a.escudo);
+		assertEquals(0, a.escudoRodadas);
+		assertEquals(0, r.escudo);
+		c.fimDaRodada();
+		assertEquals(Cena.pct(a, 25), a.escudo);
+
+		c.descansar();
+		c.uso("gc019a017"); // Brisa Despertadora: sem ninguém com estado, fica no próprio
+		assertEquals(1, r.mods.size());
+		b.estado = "Paralisia";
+		c.uso("gc019a017");
+		assertNull(b.estado);
+		assertEquals(25, b.mods.get(0).pct.get(Atributo.VELOCIDADE));
+	}
+
+	@Test
+	void chamaReparadoraPassaOEstado() {
+		final Cena c = new Cena("renacoco", "cocorak");
+		c.eu().estado = "Tontura";
+		c.uso("gc019a018");
+		assertNull(c.eu().estado);
+		assertEquals("Tontura", c.ele().estado);
+		c.eu().hp = 1; // sem estado: cura 25% (+25% da passiva)
+		c.uso("gc019a018");
+		assertEquals(1 + (int) Math.ceil(c.eu().hpMax * 0.25 * 1.25), c.eu().hp);
+		// Guarda da Primeira Luz: o estado não pega e volta
+		final Cena g = new Cena("renacoco", "cocorak");
+		g.uso("gc019a024");
+		g.usa("G013");
+		assertNull(g.eu().estado);
+		assertEquals("Queimadura", g.ele().estado);
+	}
+
+	@Test
+	void brasaCompartilhadaCustaVigorEPrecisaDeFerido() {
+		final Cena c = new Cena("renacoco+taturico", "cocorak");
+		final Combatente r = c.eu(), a = c.meus.get(1);
+		final Golpe brasa = Cena.golpe("gc019a019");
+		assertNotNull(c.rinha.motivo(brasa, r), "ninguém ferido");
+		a.hp = 1;
+		c.uso("gc019a019");
+		assertEquals(r.hpMax - Cena.pct(r, 25), r.hp);
+		assertEquals(1 + (int) Math.ceil(a.hpMax * 0.5 * 1.25), a.hp);
+		r.hp = Cena.pct(r, 25);
+		assertNotNull(c.rinha.motivo(brasa, r), "sem Vigor para dividir");
+	}
+
+	/** O que espera o próximo aliado a entrar fica no terreiro e vale para quem vier. */
+	@Test
+	void presentesParaQuemEntra() {
+		final Cena c = new Cena("renacoco+frankoco", "cocorak");
+		c.uso("gc019a023"); // Oração do Retorno: 50% menos nos 2 próximos golpes
+		c.uso("gc019a021"); // Pacto da Retomada: cura 25% no primeiro acerto
+		final Combatente f = c.meus.get(1);
+		f.hp /= 2;
+		c.eu().energia = 100;
+		c.uso("G094");
+		assertEquals(f, c.eu());
+		assertEquals(-50, f.danoRecebido(true, false));
+		final int antes = f.hp;
+		c.uso("garra_afiada");
+		assertEquals(antes + Cena.pct(f, 25), f.hp);
+		f.energia = 100;
+		c.uso("G094");
+		assertEquals(0, c.eu().danoRecebido(true, false)); // só um aliado
+		// Circuito Auxiliar: 2 ataques com −30 de fôlego
+		final Cena d = new Cena("frankoco+taturico", "cocorak");
+		d.uso("gc020a015");
+		d.uso("G094");
+		final Golpe quebra = Cena.golpe("G005");
+		assertEquals(30, d.eu().custo(quebra));
+		d.uso("G005");
+		d.uso("garra_afiada");
+		assertEquals(60, d.eu().custo(quebra));
+	}
+
+	@Test
+	void reacoesDoFrankocoNaoTomamOLugarDasProtecoes() {
+		final Cena c = new Cena("frankoco", "taturico");
+		c.uso("gc020a017"); // Ímã de Retenção
+		c.uso("gc020a013"); // Ombreira de Cascalho
+		assertEquals("gc020a013", c.eu().protecaoPara(true).fonte);
+		assertNull(c.eu().protecaoPara(false));
+		c.usa("G048"); // golpe mágico não dispara
+		assertEquals(2, c.eu().protecoes.size());
+		c.usa("garra_afiada");
+		assertTrue(c.eu().protecoes.isEmpty());
+		assertEquals(-50, c.ele().mods.get(0).pct.get(Atributo.VELOCIDADE));
+		assertEquals(50, c.eu().danoCausado(true));
+
+		c.descansar();
+		c.uso("gc020a014"); // Captador de Faíscas: 25% menos e +20 de fôlego
+		c.eu().energia = 10;
+		c.usa("garra_afiada");
+		assertEquals(30, c.eu().energia);
+
+		c.descansar();
+		c.uso("gc020a025"); // Polaridade de Retorno: metade do dano mágico volta
+		final int dano = c.usa("G048");
+		assertEquals(c.ele().hpMax - Math.round(dano * 0.5), c.ele().hp, 1);
+	}
+
+	@Test
+	void bobinaArcoEDescarga() {
+		final Cena c = new Cena("frankoco", "taturico");
+		c.eu().energia = 20;
+		c.uso("gc020a018"); // Bobina de Reserva: +20 por 3 rodadas
+		for (int e : new int[] { 40, 80, 100 }) {
+			c.fimDaRodada();
+			assertEquals(e, c.eu().energia);
+		}
+		assertTrue(c.eu().mods.isEmpty());
+		c.uso("gc020a023"); // Arco de Interferência: 3 rodadas sem recuperar
+		c.ele().energia = 50;
+		for (int i = 0; i < 3; i++) {
+			c.fimDaRodada();
+			assertEquals(50, c.ele().energia);
+		}
+		c.fimDaRodada();
+		assertEquals(70, c.ele().energia);
+		// Descarga Depuradora: o estado vira 40 de fôlego
+		c.eu().energia = 20;
+		c.eu().estado = "Afogamento";
+		c.uso("gc020a020");
+		assertNull(c.eu().estado);
+		assertEquals(40, c.eu().energia);
+	}
+}

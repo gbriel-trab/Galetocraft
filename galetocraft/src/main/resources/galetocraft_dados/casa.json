@@ -1,0 +1,25 @@
+{
+	"_leia": "A casa que não estava ali ontem: um Cabacocó que se faz de cabana na mata. Escrito à mão; o dono pode mudar. O Vigor e a portada moram em rinha/Chefes.java (Casa). Mudou? Meça de novo: ferramentas/simular_rinha.sh chefes 300 casa",
+	"_campos": {
+		"biomas": "onde ela aparece",
+		"noites": "de quantas em quantas noites, no mínimo, ela procura a mesma pessoa",
+		"galetos": "só aparece para quem tem pelo menos tantos galetos no Bando: é com esses que a luta foi medida",
+		"perto": "a menor distância da pessoa em que ela aparece, em blocos",
+		"longe": "a maior",
+		"chance": "a chance de ela aparecer em cada olhada (uma a cada 2 segundos)",
+		"uma_da_outra": "o menor espaço entre duas casas, em blocos",
+		"nivel_da_captura": "o nível mais alto com que ela vem para o Bando: o mesmo teto dos galetos do mato",
+		"na_vila_perto": "na beira da vila, a menor distância entre ela e qualquer casa ou rua, em blocos",
+		"na_vila_longe": "e a maior"
+	},
+	"biomas": ["minecraft:dark_forest", "minecraft:pale_garden"],
+	"noites": 3,
+	"galetos": 3,
+	"perto": 30,
+	"longe": 50,
+	"chance": 0.06,
+	"uma_da_outra": 96,
+	"nivel_da_captura": 50,
+	"na_vila_perto": 4,
+	"na_vila_longe": 14
+}

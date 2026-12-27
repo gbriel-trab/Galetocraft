@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": [
+    "minecraft:packed_mud",
+    "galetocraft:barro_pintado"
+  ],
+  "result": {
+    "id": "galetocraft:barro_pintado",
+    "count": 1,
+    "components": {
+      "minecraft:block_state": {
+        "desenho": "cuias"
+      }
+    }
+  }
+}

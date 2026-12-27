@@ -1,0 +1,14 @@
+{
+  "_sobre": "Gente de passagem: o mascate (terra), o regatão (água) e a feira que um sino chama. Arquivo escrito à mão: pode mudar os números à vontade. Tempos em ticks (20 = 1 segundo). O dia do jogo tem 24000 ticks e começa às 6 da manhã: 500 = 6h30, 8500 = 14h30, 11000 = 17h. Distâncias em blocos, passos em blocos por segundo. 'um_dia_em_cada' vale para quem vem até o jogador (o mascate ou o regatão) e, sino por sino, para a feira. 'distancia': de onde a pessoa sai, sempre fora da vista. 'agua_perto': até onde o regatão procura água em volta do jogador. 'chama_a': a que distância do sino alguém tem de estar para haver feira. O que cada um vende está em comercio.json; as falas, em ferramentas/idiomas/passagem.json.",
+  "um_dia_em_cada": 3,
+  "hora_de_chegar": [500, 8500],
+  "hora_de_ir": 11000,
+  "tenta_a_cada": 200,
+  "distancia": [32, 48],
+  "sem_outro_a": 72,
+  "pregao_a_cada": [500, 1100],
+  "pregao_ouve": 26,
+  "mascate": {"galeto": "cabacoco", "passo": 1.5, "para_a": 7},
+  "regatao": {"passo": 1.8, "agua_perto": 20},
+  "feira": {"chama_a": 80, "feirantes": [3, 4], "do_sino": [4, 10], "entre_barracas": 4.5, "passo": 1.9}
+}

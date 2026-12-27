@@ -1,0 +1,24 @@
+{
+	"_leia": "Segura a nota!, o concurso de canto das vilas: quatro galetos, três rodadas, e quem exagera desafina. Escrito à mão; o dono pode mudar. Mudou um número? CantoTest joga milhares de concursos e diz quanto cada jeito de cantar ganha.",
+	"_campos": {
+		"vale": "quanto vale cada fôlego",
+		"desafina": "a chance de desafinar em cada fôlego, do primeiro ao último, em cem. São tantos fôlegos quantos números há aqui",
+		"comprido": "do fôlego 'desde' em diante, cada um vale 'cada'",
+		"forte": "o primeiro fôlego vale 'primeiro'",
+		"engracado": "quem desafina leva 'desafinar' em vez de zero",
+		"rivais": "os três da vila. ouve: a chance de cada um cantar o que o povo pediu; jeitos: quantos fôlegos cada um dá quando não ouve (um a mais ou a menos)",
+		"tempos": "em ticks (20 = 1 segundo). chegam: antes da primeira rodada; pedido: o povo pede; folego: igual ao clipe 'nota'; desafina: igual ao clipe 'desafina'; palmas: depois de cada canto; desiste: sem resposta, a nota acaba sozinha; fim: até tudo ser guardado",
+		"tom": "quanto a voz sobe em cada fôlego",
+		"fecha": "até que hora do dia o palco abre, em ticks (0 = seis da manhã)"
+	},
+	"vale": 10,
+	"desafina": [0, 10, 20, 30, 40],
+	"comprido": {"desde": 3, "cada": 20},
+	"forte": {"primeiro": 30},
+	"engracado": {"desafinar": 40},
+	"rodadas": 3,
+	"rivais": {"ouve": 0.55, "jeitos": [2, 3, 3]},
+	"tempos": {"chegam": 50, "pedido": 60, "folego": 24, "desafina": 40, "palmas": 16, "desiste": 600, "fim": 240},
+	"tom": [1, 1.122, 1.26, 1.335, 1.498],
+	"fecha": 11000
+}

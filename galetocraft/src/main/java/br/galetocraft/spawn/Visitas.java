@@ -1,0 +1,487 @@
+package br.galetocraft.spawn;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.CafeCoado;
+import br.galetocraft.captura.ContaDaPena;
+import br.galetocraft.captura.QuireraGoal;
+import br.galetocraft.captura.VassouraBlock;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import br.galetocraft.mundo.LuaCheia;
+import br.galetocraft.registro.ModRegras;
+import br.galetocraft.spawn.HabitatGaletos.Morador;
+import br.galetocraft.spawn.Lugares.Terreno;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Visita no terreiro (ideia 2): sem bicho nenhum do Minecraft, os galetos são a única vida do mundo, e é daqui que eles vêm.
+ * Eles não nascem com o mundo nem entram na lista de animais dos biomas: chegam perto de cada jogador, um de cada vez.
+ * <ul>
+ * <li><b>Explorando</b>: até metade do teto, um a cada 10 s, a 24–48 blocos, onde ninguém está olhando.</li>
+ * <li><b>Amanhecer e anoitecer</b> (também quando se dorme): até {@value #CANTORES} chegam cantando a 12–24 blocos, um depois do
+ *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia. De manhã eles chegam logo e cantam na fila de
+ *     quem já está por ali ({@link FilaDeCantos}).</li>
+ * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio é de Caipiras de
+ *     passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: a planície, que não tem morador, vive deles.</li>
+ * <li><b>No fundo da caverna</b>: só quem é de caverna, no escuro.</li>
+ * </ul>
+ * O teto é a regra do mundo {@link ModRegras#VISITAS_POR_JOGADOR} (0 = ninguém chega). Longe do jogador, eles somem aos poucos,
+ * como qualquer criatura do Minecraft.
+ */
+public final class Visitas {
+	/** Quem chegou de visita, salvo com ele: só estes vão embora para dar lugar a outro (o do ovo gerador fica). */
+	public static final String MARCA = "galetocraft_visita";
+	/** Visita que não mora no bioma: está de passagem. */
+	public static final String MARCA_DE_PASSAGEM = "galetocraft_de_passagem";
+	/** Quantos chegam cantando em cada virada do dia, e quantos de passagem cabem por vez. */
+	public static final int CANTORES = 3, DE_PASSAGEM_MAX = 3;
+
+	/** Conta para o jogador quem está até aqui dele. */
+	static final double PERTO = 64;
+	/** Amigos até esta distância um do outro dividem o mesmo bando em volta, em vez de dobrar. */
+	static final double JUNTOS = 32;
+	/**
+	 * Quem está até aqui de alguém não vai embora: o jogador pode estar de olho nele. Na virada do dia, quem está mais perto
+	 * também pode ir, desde que ninguém o esteja vendo e ele não esteja aos pés de ninguém.
+	 */
+	private static final double DE_OLHO = 16, AOS_PES = 6;
+	/** Horas do relógio em que o céu limpo escurece e clareia de vez (as mesmas em que os galetos dormem e acordam). */
+	private static final int ANOITECE = 12523, AMANHECE = 23478;
+	/** Um sorteio cheio: a frequência de um Caipira. O que os moradores do lugar não ocupam é de quem está de passagem. */
+	static final double SORTEIO_CHEIO = 10;
+
+	/** De quanto em quanto tempo olhar cada jogador, e os intervalos das chegadas (ticks). */
+	private static final int OLHADA = 20, ENTRE_CHEGADAS = 200, SEM_LUGAR = 100, NINGUEM_VEIO = 1200;
+	/** Quanto vale esperar por quem vem cantar (o jogador pode estar numa caverna ou no meio do mar). */
+	private static final int PACIENCIA = 1800;
+
+	/** O que cada jogador está esperando. */
+	private static final class Espera {
+		/** Onde ele estava na última olhada. */
+		private Vec3 antes;
+		/** Tick em que vale tentar outra chegada. */
+		private int proxima;
+		/** O sorteio deu ninguém: parado no mesmo lugar, só tenta de novo depois deste tick. */
+		private int descanso;
+		private Vec3 ondeDescansa = Vec3.ZERO;
+		/** Virada do dia: quantos ainda vêm cantando, quando vem o próximo, quando ela aconteceu. */
+		private int cantores, proximoCantor, virada;
+		/** A sorte da próxima visita, de 0 a 1: um dado só por visita, para tentar de novo não trazer raro mais vezes. */
+		private double dado;
+
+		private Espera(ServerPlayer p, int agora) {
+			this.antes = p.position();
+			this.proxima = agora + SEM_LUGAR;
+			this.dado = p.getRandom().nextDouble();
+		}
+	}
+
+	private static final Map<UUID, Espera> ESPERAS = new HashMap<>();
+	/** Mundo → se era noite na última olhada. */
+	private static final Map<ResourceKey<Level>, Boolean> ERA_NOITE = new HashMap<>();
+
+	/** O que deu numa tentativa de trazer alguém. */
+	private enum Chegada { CHEGOU, SEM_LUGAR, NINGUEM }
+
+	/** Quem o sorteio escolheu. */
+	record Escolhido(Morador quem, boolean dePassagem) {}
+
+	private Visitas() {}
+
+	public static void registrar() {
+		ServerTickEvents.END_SERVER_TICK.register(Visitas::tick);
+		ServerTickEvents.END_SERVER_TICK.register(FilaDeCantos::tick);
+		ServerPlayerEvents.LEAVE.register(p -> ESPERAS.remove(p.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
+			ESPERAS.clear();
+			ERA_NOITE.clear();
+			FilaDeCantos.esquecer();
+		});
+	}
+
+	private static void tick(MinecraftServer servidor) {
+		final int agora = servidor.getTickCount();
+		if (agora % OLHADA == 0)
+			servidor.getAllLevels().forEach(mundo -> virada(mundo, agora));
+		for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
+			if ((agora + p.getId()) % OLHADA == 0)
+				olhar(p, agora);
+	}
+
+	/** Compara o período, não a hora: quem dorme pula a madrugada e acorda com as visitas chegando. */
+	private static void virada(ServerLevel mundo, int agora) {
+		if (!temVisitas(mundo))
+			return;
+		final boolean noite = noite(mundo.getDayTime());
+		final Boolean era = ERA_NOITE.put(mundo.dimension(), noite);
+		if (era == null || era == noite)
+			return;
+		for (ServerPlayer p : mundo.players()) {
+			final Espera e = espera(p, agora);
+			e.cantores = CANTORES * LuaCheia.vezes(mundo);
+			e.virada = agora;
+			e.proximoCantor = agora + (noite ? 40 : 0);
+		}
+		if (!noite)
+			FilaDeCantos.amanhecer(mundo, agora);
+	}
+
+	/** O amanhecer das visitas ainda não chegou neste mundo? */
+	static boolean aindaNoite(ServerLevel mundo) {
+		return ERA_NOITE.getOrDefault(mundo.dimension(), noite(mundo.getDayTime()));
+	}
+
+	/** É noite pelo relógio do mundo. Não olha a claridade: a trovoada escurece o céu sem anoitecer. */
+	static boolean noite(long hora) {
+		final long h = Math.floorMod(hora, 24000L);
+		return h >= ANOITECE && h < AMANHECE;
+	}
+
+	private static Espera espera(ServerPlayer p, int agora) {
+		return ESPERAS.computeIfAbsent(p.getUUID(), id -> new Espera(p, agora));
+	}
+
+	/** Só onde há céu e dia: nem Nether nem Fim. */
+	private static boolean temVisitas(ServerLevel mundo) {
+		return mundo.dimensionType().hasSkyLight() && !mundo.dimensionType().hasFixedTime() && !mundo.dimensionType().hasCeiling();
+	}
+
+	/** Quantos galetos do mato cabem perto deste jogador (regra do mundo, 0 a 10). */
+	public static int teto(ServerPlayer p) {
+		return ((ServerLevel) p.level()).getGameRules().get(ModRegras.VISITAS_POR_JOGADOR);
+	}
+
+	/** Alguém pode chegar perto deste jogador agora, em qualquer dimensão: vale para as visitas e para os encontros raros. */
+	public static boolean recebe(ServerPlayer p) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		return !p.isSpectator() && p.isAlive() && teto(p) > 0 && mundo.getGameRules().get(GameRules.SPAWN_MOBS)
+				&& mundo.isPositionEntityTicking(p.blockPosition());
+	}
+
+	/** Os galetos do mato que contam para este jogador: os que estão perto e são dele, ou de um amigo que está junto. */
+	public static List<GaloEntity> doJogador(ServerPlayer p) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		return mundo.getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(PERTO),
+				g -> doMato(g) && g.position().closerThan(p.position(), PERTO) && conta(p, maisProximo(mundo, g)));
+	}
+
+	/** Conta como visita: do mato e sem etiqueta de nome (quem tem nome já é da casa e não some). */
+	private static boolean doMato(GaloEntity g) {
+		return g.isAlive() && g.papel() == Papel.MATO && !g.isPersistenceRequired();
+	}
+
+	static ServerPlayer maisProximo(ServerLevel mundo, GaloEntity g) {
+		ServerPlayer melhor = null;
+		for (ServerPlayer q : mundo.players())
+			if (!q.isSpectator() && (melhor == null || q.distanceToSqr(g) < melhor.distanceToSqr(g)))
+				melhor = q;
+		return melhor;
+	}
+
+	private static boolean conta(ServerPlayer p, ServerPlayer maisProximo) {
+		return maisProximo == null || maisProximo == p || maisProximo.position().closerThan(p.position(), JUNTOS);
+	}
+
+	/** Metade do teto, arredondada para cima: quantos a exploração traz sozinha. */
+	static int metade(int teto) {
+		return (teto + 1) / 2;
+	}
+
+	/** Uma olhada num jogador, a cada segundo: vê se sobra ou falta gente e traz no máximo um. */
+	static void olhar(ServerPlayer p, int agora) {
+		final Espera e = espera(p, agora);
+		final Vec3 onde = p.position(), andou = onde.subtract(e.antes).multiply(1, 0, 1);
+		e.antes = onde;
+		if (!temVisitas((ServerLevel) p.level()) || p.isSpectator())
+			return;
+		final int teto = teto(p);
+		final List<GaloEntity> perto = doJogador(p);
+		// a regra baixou, ou dois bandos se encontraram: os mais antigos vão embora, um de cada vez
+		if (perto.size() > teto)
+			despedirAntigo(perto, Integer.MAX_VALUE, false, false);
+		if (!recebe(p))
+			return;
+
+		// parado ou teleportado: em toda a volta; andando: à frente e dos lados
+		final double passo = andou.length();
+		final Vec3 rumo = passo > 1.5 && passo < 60 ? andou : null;
+		if (e.cantores > 0) {
+			if (agora - e.virada > PACIENCIA)
+				e.cantores = 0;
+			else if (agora >= e.proximoCantor)
+				cantor(p, e, perto, teto, agora);
+			return;
+		}
+		if (perto.size() >= metade(teto) || agora < e.proxima || agora < e.descanso && onde.closerThan(e.ondeDescansa, JUNTOS))
+			return;
+		final Chegada deu = trazer(p, perto, 24, 48, rumo, false, e.dado);
+		e.proxima = agora + (deu == Chegada.SEM_LUGAR ? SEM_LUGAR : ENTRE_CHEGADAS);
+		if (deu != Chegada.SEM_LUGAR)
+			e.dado = p.getRandom().nextDouble();
+		if (deu == Chegada.NINGUEM) {
+			e.descanso = agora + NINGUEM_VEIO;
+			e.ondeDescansa = onde;
+		}
+	}
+
+	/** Mais um dos que chegam cantando no amanhecer ou no anoitecer. */
+	private static void cantor(ServerPlayer p, Espera e, List<GaloEntity> perto, int teto, int agora) {
+		// quem chegou nesta mesma virada não dá lugar a outro
+		final int desdeAVirada = agora - e.virada;
+		if (perto.size() >= teto && !despedirAntigo(perto, desdeAVirada, false, true)) {
+			e.proximoCantor = agora + SEM_LUGAR;
+			return;
+		}
+		if (dePassagem(perto) >= DE_PASSAGEM_MAX)
+			despedirAntigo(perto, desdeAVirada, true, true);
+		// ninguém agora (os de passagem estão todos à vista): espera um deles se afastar
+		final Chegada deu = trazer(p, perto, 12, 24, null, true, e.dado);
+		if (deu != Chegada.CHEGOU) {
+			e.proximoCantor = agora + (deu == Chegada.SEM_LUGAR ? 40 : SEM_LUGAR);
+			return;
+		}
+		e.dado = p.getRandom().nextDouble();
+		// 3 a 6 segundos até o próximo (de manhã, logo: quem espaça os cantos é a fila); quem está junto ouviu o mesmo canto
+		final int proximo = agora + (FilaDeCantos.temFila(p) ? OLHADA : 60 + p.getRandom().nextInt(60));
+		for (ServerPlayer q : ((ServerLevel) p.level()).players())
+			if (q == p || q.position().closerThan(p.position(), JUNTOS)) {
+				final Espera dele = espera(q, agora);
+				dele.cantores = Math.max(0, dele.cantores - 1);
+				dele.proximoCantor = Math.max(dele.proximoCantor, proximo);
+			}
+	}
+
+	private static long dePassagem(List<GaloEntity> perto) {
+		return perto.stream().filter(g -> g.getTags().contains(MARCA_DE_PASSAGEM)).count();
+	}
+
+	/**
+	 * Abre uma vaga perto do jogador, mandando a visita mais antiga embora se preciso (os encontros raros usam).
+	 *
+	 * @return false se está tudo cheio e ninguém pode ir agora
+	 */
+	static boolean abrirVaga(ServerPlayer p) {
+		final List<GaloEntity> perto = doJogador(p);
+		return perto.size() < teto(p) || despedirAntigo(perto, 0, false, false);
+	}
+
+	/**
+	 * A visita mais antiga que está longe de todo mundo vai embora e sai da lista.
+	 *
+	 * @param chegouHa      só quem chegou há mais tempo que isto, em ticks (MAX_VALUE = qualquer um)
+	 * @param soDePassagem  só quem está de passagem
+	 * @param valeEscondido se não há ninguém longe, serve quem está mais perto mas ninguém está vendo
+	 */
+	private static boolean despedirAntigo(List<GaloEntity> perto, int chegouHa, boolean soDePassagem, boolean valeEscondido) {
+		final List<GaloEntity> podem = perto.stream()
+				.filter(g -> g.getTags().contains(MARCA) && (!soDePassagem || g.getTags().contains(MARCA_DE_PASSAGEM)))
+				.filter(g -> chegouHa == Integer.MAX_VALUE || g.tickCount > chegouHa)
+				.filter(g -> !g.emRinha() && !g.preso() && !QuireraGoal.comendo(g) && !g.isAssustado() && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
+				.sorted(Comparator.comparingInt((GaloEntity g) -> g.tickCount).reversed()).toList();
+		GaloEntity vai = podem.stream().filter(g -> g.level().getNearestPlayer(g, DE_OLHO) == null).findFirst().orElse(null);
+		if (vai == null && valeEscondido)
+			vai = podem.stream().filter(g -> g.level().getNearestPlayer(g, AOS_PES) == null
+					&& !Lugares.visto((ServerLevel) g.level(), g.blockPosition())).findFirst().orElse(null);
+		if (vai == null)
+			return false;
+		vai.irEmbora();
+		perto.remove(vai);
+		return true;
+	}
+
+	/**
+	 * Acha um lugar e põe nele quem o dado escolher. O dado vem de fora, um por visita: procurar mais lugares, ou tentar de
+	 * novo daqui a pouco, não aumenta a chance do raro.
+	 */
+	private static Chegada trazer(ServerPlayer p, List<GaloEntity> perto, double de, double ate, Vec3 rumo, boolean cantando, double dado) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		final boolean subsolo = Lugares.noSubsolo(p);
+		final Terreno terreno = subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		Escolhido quem = null;
+		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
+			// caverna estreita não tem 24 blocos de vão: lá vale mais perto
+			final BlockPos pos = Lugares.ponto(p, terreno, subsolo ? Math.min(de, 12) : de, ate, rumo);
+			final boolean visto = pos != null && Lugares.visto(mundo, pos);
+			if (pos == null || visto && i < Lugares.ESCONDIDAS || VassouraBlock.espanta(mundo, pos))
+				continue;
+			if (quem == null) {
+				quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
+				if (quem == null)
+					return Chegada.NINGUEM;
+			} else if (!serve(quem, mundo, pos))
+				continue;
+			if (!Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
+				continue;
+			if (por(mundo, p, quem, pos, cantando, visto) == null)
+				return Chegada.SEM_LUGAR;
+			return Chegada.CHEGOU;
+		}
+		return Chegada.SEM_LUGAR;
+	}
+
+	/**
+	 * Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém.
+	 *
+	 * @param encantados quantas vezes os Encantados valem agora ({@link CafeCoado})
+	 */
+	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, int encantados, RandomSource rnd) {
+		final boolean agua = Lugares.naAguaRasa(mundo, pos);
+		final List<Morador> casa = new ArrayList<>(), passando = new ArrayList<>();
+		for (Morador m : HabitatGaletos.moradores())
+			if ((!subsolo || m.habitat().caverna()) && (!agua || m.habitat().agua()) && HabitatGaletos.mora(m.habitat(), m.tipo(), mundo, pos))
+				casa.add(m);
+		final double[] frequencias = new double[casa.size()];
+		final boolean[] encantado = new boolean[casa.size()];
+		for (int m = 0; m < frequencias.length; m++) {
+			frequencias[m] = casa.get(m).habitat().frequencia() * LuaCheia.vezes(mundo, casa.get(m).habitat().id());
+			encantado[m] = encantado(casa.get(m).habitat().id());
+		}
+		final int i = sortear(ContaDaPena.comMaisEncantados(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
+		if (i >= 0)
+			return new Escolhido(casa.get(i), false);
+		if (subsolo || agua || !cabeDePassagem)
+			return null;
+		for (Morador m : HabitatGaletos.moradores())
+			if (passa(m, mundo, pos))
+				passando.add(m);
+		return passando.isEmpty() ? null : new Escolhido(passando.get(rnd.nextInt(passando.size())), true);
+	}
+
+	/** Esta espécie é dos Encantados. */
+	static boolean encantado(String especie) {
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		return e != null && "Mítico".equals(e.raridade());
+	}
+
+	/** Este Caipira pode passar por aqui agora. */
+	private static boolean passa(Morador m, ServerLevel mundo, BlockPos pos) {
+		return m.passeia() && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo)
+				&& HabitatGaletos.semOutroIgual(m.habitat(), m.tipo(), mundo, pos);
+	}
+
+	/** O já escolhido também serve neste outro ponto. */
+	private static boolean serve(Escolhido e, ServerLevel mundo, BlockPos pos) {
+		if (Lugares.naAguaRasa(mundo, pos) && !e.quem().habitat().agua())
+			return false;
+		return e.dePassagem() ? passa(e.quem(), mundo, pos) : HabitatGaletos.mora(e.quem().habitat(), e.quem().tipo(), mundo, pos);
+	}
+
+	/**
+	 * O sorteio de uma chegada: cada morador vale a frequência dele (peso × chance). Se todos juntos não enchem o sorteio
+	 * ({@link #SORTEIO_CHEIO}), o que sobra é de quem está de passagem: um Encantado continua raro mesmo onde mora sozinho.
+	 *
+	 * @param dado de 0 a 1
+	 * @return o índice do morador, ou −1 para alguém de passagem
+	 */
+	static int sortear(double[] frequencias, double dado) {
+		double total = 0;
+		for (double f : frequencias)
+			total += f;
+		double alvo = dado * Math.max(total, SORTEIO_CHEIO);
+		for (int i = 0; i < frequencias.length; i++) {
+			alvo -= frequencias[i];
+			if (alvo < 0)
+				return i;
+		}
+		return -1;
+	}
+
+	/**
+	 * Traz para perto do jogador um galeto desta espécie, que mora por ali (os redutos). Vale também no Nether e, para quem é
+	 * de caverna, no fundo dela. Ele não é visita: não ocupa o teto nem dá lugar a ninguém.
+	 *
+	 * @param centro o meio da redondeza em que ele pode aparecer, e {@code raio} o tamanho dela
+	 * @return null se não é a hora dele ou se não achou lugar desta vez
+	 */
+	public static GaloEntity trazerMorador(ServerPlayer p, String especie, BlockPos centro, double raio) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		final HabitatGaletos.Habitat h = HabitatGaletos.habitats().get(especie);
+		if (h == null || !recebe(p) || !HabitatGaletos.horarioCerto(h.horario(), mundo)
+				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie)).create(mundo, EntitySpawnReason.EVENT) instanceof GaloEntity g))
+			return null;
+		final boolean teto = mundo.dimensionType().hasCeiling(), subsolo = !teto && Lugares.noSubsolo(p);
+		if (subsolo && !h.caverna())
+			return null;
+		final Terreno terreno = teto ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
+			final BlockPos pos = Lugares.ponto(p, terreno, subsolo || teto ? 8 : 14, 32, null);
+			if (pos == null || pos.distToCenterSqr(centro.getX(), pos.getY(), centro.getZ()) > raio * raio || i < Lugares.ESCONDIDAS && Lugares.visto(mundo, pos)
+					|| Lugares.naAguaRasa(mundo, pos) && !h.agua() || !Lugares.cabe(mundo, g.getType(), pos, terreno))
+				continue;
+			final double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+			g.snapTo(x, pos.getY(), z, (float) (Mth.atan2(p.getZ() - z, p.getX() - x) * Mth.RAD_TO_DEG) - 90, 0);
+			g.setYHeadRot(g.getYRot());
+			g.setYBodyRot(g.getYRot());
+			g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+			g.definirPapel(Papel.REDUTO);
+			if (!mundo.addFreshEntity(g))
+				return null;
+			g.chegar(caminho(mundo, p, g, true), true);
+			return g;
+		}
+		return null;
+	}
+
+	private static GaloEntity por(ServerLevel mundo, ServerPlayer p, Escolhido e, BlockPos pos, boolean cantando, boolean visto) {
+		final GaloEntity g = e.quem().tipo().create(mundo, EntitySpawnReason.NATURAL);
+		if (g == null)
+			return null;
+		final double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+		final float giro = (float) (Mth.atan2(p.getZ() - z, p.getX() - x) * Mth.RAD_TO_DEG) - 90;
+		g.snapTo(x, pos.getY(), z, giro, 0);
+		g.setYHeadRot(giro);
+		g.setYBodyRot(giro);
+		g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
+		g.addTag(MARCA);
+		if (e.dePassagem())
+			g.addTag(MARCA_DE_PASSAGEM);
+		if (!mundo.addFreshEntity(g))
+			return null;
+		g.chegar(caminho(mundo, p, g, cantando), cantando);
+		if (cantando)
+			FilaDeCantos.entrar(g);
+		// apareceu na frente de alguém: uma poeirinha, como quem veio correndo
+		if (visto)
+			mundo.sendParticles(ParticleTypes.POOF, x, g.getY(0.5), z, 8, 0.3, 0.3, 0.3, 0.02);
+		GaletocraftMod.LOGGER.debug("Visita: {} chegou a {} blocos de {}{}{}", g.especie(), (int) g.distanceTo(p), p.getName().getString(),
+				e.dePassagem() ? ", de passagem" : "", cantando ? ", cantando" : "");
+		return g;
+	}
+
+	/**
+	 * Para onde a visita anda ao chegar: um pouco na direção do jogador, sem encostar nele. Null se já está perto ou se o
+	 * caminho daria numa Rinha ou perto de uma vassoura.
+	 */
+	private static Vec3 caminho(ServerLevel mundo, ServerPlayer p, GaloEntity g, boolean cantando) {
+		final Vec3 falta = p.position().subtract(g.position()).multiply(1, 0, 1);
+		final double longe = falta.length(), anda = Math.min(longe - (cantando ? 7 : 18), cantando ? 8 : 20);
+		if (anda < 2)
+			return null;
+		final Vec3 ate = g.position().add(falta.scale(anda / longe)).offsetRandom(g.getRandom(), 3);
+		return Lugares.pertoDeRinha(mundo, ate) || VassouraBlock.espanta(mundo, BlockPos.containing(ate)) ? null : new Vec3(ate.x, g.getY(), ate.z);
+	}
+}

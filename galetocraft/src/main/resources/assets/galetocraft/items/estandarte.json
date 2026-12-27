@@ -1,0 +1,629 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"cases": [
+			{
+				"when": "losango",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/losango"
+				}
+			},
+			{
+				"when": "mandacaru",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mandacaru"
+				}
+			},
+			{
+				"when": "sol",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/sol"
+				}
+			},
+			{
+				"when": "lua",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/lua"
+				}
+			},
+			{
+				"when": "estrela",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/estrela"
+				}
+			},
+			{
+				"when": "pena",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/pena"
+				}
+			},
+			{
+				"when": "milho",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/milho"
+				}
+			},
+			{
+				"when": "ovo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ovo"
+				}
+			},
+			{
+				"when": "crista",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/crista"
+				}
+			},
+			{
+				"when": "chapeu",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/chapeu"
+				}
+			},
+			{
+				"when": "pegada",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/pegada"
+				}
+			},
+			{
+				"when": "escada",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/escada"
+				}
+			},
+			{
+				"when": "ferradura",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ferradura"
+				}
+			},
+			{
+				"when": "viola",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/viola"
+				}
+			},
+			{
+				"when": "catavento",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/catavento"
+				}
+			},
+			{
+				"when": "galinheiro",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galinheiro"
+				}
+			},
+			{
+				"when": "coroa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/coroa"
+				}
+			},
+			{
+				"when": "dono_vagalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_vagalo"
+				}
+			},
+			{
+				"when": "dono_espinhoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_espinhoco"
+				}
+			},
+			{
+				"when": "dono_taturico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_taturico"
+				}
+			},
+			{
+				"when": "dono_morcegalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_morcegalo"
+				}
+			},
+			{
+				"when": "dono_salambrasa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_salambrasa"
+				}
+			},
+			{
+				"when": "dono_axococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_axococo"
+				}
+			},
+			{
+				"when": "donos",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/donos"
+				}
+			},
+			{
+				"when": "lenda",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/lenda"
+				}
+			},
+			{
+				"when": "casa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/casa"
+				}
+			},
+			{
+				"when": "ruina_templo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ruina_templo"
+				}
+			},
+			{
+				"when": "ruina_mansao",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ruina_mansao"
+				}
+			},
+			{
+				"when": "ruina_navio",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ruina_navio"
+				}
+			},
+			{
+				"when": "ruina_torre",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ruina_torre"
+				}
+			},
+			{
+				"when": "mutirao_mariposoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_mariposoco"
+				}
+			},
+			{
+				"when": "mutirao_carangoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_carangoco"
+				}
+			},
+			{
+				"when": "mutirao_castoroco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_castoroco"
+				}
+			},
+			{
+				"when": "mutirao_quartzalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_quartzalo"
+				}
+			},
+			{
+				"when": "mutirao_libeloco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_libeloco"
+				}
+			},
+			{
+				"when": "mutirao_faiscoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_faiscoco"
+				}
+			},
+			{
+				"when": "insone",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/insone"
+				}
+			},
+			{
+				"when": "fim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/fim"
+				}
+			},
+			{
+				"when": "copa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/copa"
+				}
+			},
+			{
+				"when": "trio",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/trio"
+				}
+			},
+			{
+				"when": "canto",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/canto"
+				}
+			},
+			{
+				"when": "corrida",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/corrida"
+				}
+			},
+			{
+				"when": "corrida_outro",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/corrida_outro"
+				}
+			},
+			{
+				"when": "mapa_montanha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_montanha"
+				}
+			},
+			{
+				"when": "mapa_rosa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_rosa"
+				}
+			},
+			{
+				"when": "mapa_sol",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_sol"
+				}
+			},
+			{
+				"when": "mapa_farol",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_farol"
+				}
+			},
+			{
+				"when": "mapa_navio",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_navio"
+				}
+			},
+			{
+				"when": "mapa_luneta",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_luneta"
+				}
+			},
+			{
+				"when": "mapa_ilha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_ilha"
+				}
+			},
+			{
+				"when": "mapa_serpente",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mapa_serpente"
+				}
+			},
+			{
+				"when": "povo_estepe",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_estepe"
+				}
+			},
+			{
+				"when": "povo_nilo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_nilo"
+				}
+			},
+			{
+				"when": "povo_edo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_edo"
+				}
+			},
+			{
+				"when": "povo_amanha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_amanha"
+				}
+			},
+			{
+				"when": "povo_kassena",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_kassena"
+				}
+			},
+			{
+				"when": "povo_andes",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_andes"
+				}
+			},
+			{
+				"when": "povo_fiorde",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_fiorde"
+				}
+			},
+			{
+				"when": "povo_samoa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_samoa"
+				}
+			},
+			{
+				"when": "galeto_alvorante",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_alvorante"
+				}
+			},
+			{
+				"when": "galeto_axococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_axococo"
+				}
+			},
+			{
+				"when": "galeto_cabacoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cabacoco"
+				}
+			},
+			{
+				"when": "galeto_carangoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_carangoco"
+				}
+			},
+			{
+				"when": "galeto_castoroco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_castoroco"
+				}
+			},
+			{
+				"when": "galeto_cocorak",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cocorak"
+				}
+			},
+			{
+				"when": "galeto_cocorion",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cocorion"
+				}
+			},
+			{
+				"when": "galeto_cocorrego",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cocorrego"
+				}
+			},
+			{
+				"when": "galeto_cocorvolt",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cocorvolt"
+				}
+			},
+			{
+				"when": "galeto_espinhoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_espinhoco"
+				}
+			},
+			{
+				"when": "galeto_esporacus",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_esporacus"
+				}
+			},
+			{
+				"when": "galeto_esporoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_esporoco"
+				}
+			},
+			{
+				"when": "galeto_faiscoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_faiscoco"
+				}
+			},
+			{
+				"when": "galeto_frankoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_frankoco"
+				}
+			},
+			{
+				"when": "galeto_garnaparte",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_garnaparte"
+				}
+			},
+			{
+				"when": "galeto_karakanto",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_karakanto"
+				}
+			},
+			{
+				"when": "galeto_kintsugema",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_kintsugema"
+				}
+			},
+			{
+				"when": "galeto_libeloco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_libeloco"
+				}
+			},
+			{
+				"when": "galeto_mariposoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_mariposoco"
+				}
+			},
+			{
+				"when": "galeto_morcegalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_morcegalo"
+				}
+			},
+			{
+				"when": "galeto_pirococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_pirococo"
+				}
+			},
+			{
+				"when": "galeto_quartzalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_quartzalo"
+				}
+			},
+			{
+				"when": "galeto_quetzalcoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_quetzalcoco"
+				}
+			},
+			{
+				"when": "galeto_renacoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_renacoco"
+				}
+			},
+			{
+				"when": "galeto_salambrasa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_salambrasa"
+				}
+			},
+			{
+				"when": "galeto_sirenoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_sirenoco"
+				}
+			},
+			{
+				"when": "galeto_taturico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_taturico"
+				}
+			},
+			{
+				"when": "galeto_vagalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_vagalo"
+				}
+			},
+			{
+				"when": "galeto_wukoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_wukoco"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "galetocraft:item/estandarte/losango"
+		}
+	}
+}

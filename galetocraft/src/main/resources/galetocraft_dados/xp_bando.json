@@ -1,0 +1,15 @@
+{
+ "_aviso": "Quanto da XP de uma vitória cada um leva (cartão 15, De grão em grão). Escrito à mão: ajustável pelo dono. 1.0 = a vitória inteira. Depois de mudar, rode python3 ferramentas/conta_xp.py --gravar para refazer a tabela do BALANCEAMENTO.md.",
+ "_campos": {
+  "lutou": "quem entrou em campo",
+  "assistiu": "o resto do Bando, que assiste do feno (o jogador pode desligar)",
+  "captura_nova": "capturar uma espécie que ainda não estava no Galetário; quem assiste leva a parte dele disso",
+  "captura_repetida": "capturar uma espécie que o jogador já tem",
+  "amigo": "o amigo que assiste à Rinha na arquibancada"
+ },
+ "lutou": 1.0,
+ "assistiu": 0.5,
+ "captura_nova": 1.0,
+ "captura_repetida": 0.25,
+ "amigo": 0.5
+}

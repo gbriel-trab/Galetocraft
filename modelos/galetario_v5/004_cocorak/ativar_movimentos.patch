@@ -1,0 +1,22 @@
+diff --git a/galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java b/galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java
+index f5a4054d0b8eb9b20e9f2aaab3fa91675e3eabf8..5b51cbee0d443843acd23de56e62f8772ade523d 100644
+--- a/galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java
++++ b/galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java
+@@ -204,7 +204,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
+ 	 * em arco de asa a asa por cima do chapéu, e a descarga da ponta da asa esticada no adversário (só toca quando a
+ 	 * espécie for registrada em ModEntidades).
+ 	 */
+-	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion", "cocorvolt");
++	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion", "cocorvolt", "cocorak");
+ 
+ 	/** Investida da Rinha com o golpe (1,7 s; o corte cai em 1,0 s, a chegada ao alvo): "ataque_investida". */
+ 	public static final String ACAO_INVESTIDA = "ataque_investida";
+@@ -212,7 +212,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
+ 	 * Espécies que correm com a animação própria "corrida" quando perseguem um alvo (Cocórion, 27/11/2026: corrida ninja,
+ 	 * braços esticados para trás). As outras correm com o "walk".
+ 	 */
+-	public static final java.util.Set<String> ESPECIES_COM_CORRIDA = java.util.Set.of("cocorion");
++	public static final java.util.Set<String> ESPECIES_COM_CORRIDA = java.util.Set.of("cocorion", "cocorak");
+ 
+ 	/** Toca o golpe da espécie, se ela tiver um (servidor → todos os clientes). */
+ 	public void golpear() {

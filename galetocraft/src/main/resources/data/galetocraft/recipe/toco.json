@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "#minecraft:logs",
+    "F": "minecraft:stone_axe"
+  },
+  "pattern": [
+    " F ",
+    " T ",
+    "TTT"
+  ],
+  "result": {
+    "id": "galetocraft:toco",
+    "count": 1
+  }
+}

@@ -18,3 +18,46 @@ __pycache__/
 Thumbs.db
 desktop.ini
 *.DS_Store
+
+# Logs dos builds e testes rodados na pasta do mod (refeitos a cada execução)
+galetocraft/*.log
+
+# Renders de Pokémon do Cobblemon (licença não comercial; o repositório é público): ficam só nesta máquina
+estudos/cobblemon/estudo_11_fofos/*.png
+
+# Rodadas de trabalho dos modelos já aprovados: ficam só nesta máquina (29/11).
+# O que vale está em modelos/<espécie>/oficial e no que foi commitado na aprovação.
+modelos/cocorak/v20/
+modelos/cocorak/v60/
+modelos/cocorak/v70/
+modelos/cocorak/v80/revisao/
+modelos/cocorion/revisao/
+modelos/cocorion/v20/
+modelos/cocorion/v80/
+modelos/cocorrego/revisao/
+modelos/cocorrego/v5/
+
+# Prints do jogo ficam só nesta máquina
+modelos/referencias_jogo/galolpeteca.png
+modelos/referencias_jogo/mestres_plantel.png
+modelos/referencias_jogo/telas_bando_inicial_golpes.png
+
+# Pirococó v120: rodadas de trabalho ficam só nesta máquina (30/11); vale o que está commitado em modelos/pirococo/v120
+modelos/pirococo/v120/revisao/
+modelos/pirococo/v120/blockbench/salvo_*
+modelos/pirococo/v120/ferramentas/salvo_*
+modelos/pirococo/v120/salvo_*
+modelos/pirococo/v120/*.bbmodel
+!modelos/pirococo/v120/pirococo_v120_APROVADO_modelo.bbmodel
+!modelos/pirococo/v120/pirococo_v120_animado_a13_leque_ficha.bbmodel
+modelos/pirococo/v120/saida/pirococo_pose*.json
+modelos/pirococo/v120/saida/pirococo_v110_COPIA.animation.json
+
+# Pirococó v80–v110 e as fichas da cauda tripla e "mago": ficam só nesta máquina (dono 07/12: "Menos o Pirococó")
+modelos/pirococo/v80/
+modelos/pirococo/v90/
+modelos/pirococo/v91/
+modelos/pirococo/v100/
+modelos/pirococo/v110/
+modelos/referencias/001_pirococo_cauda_tripla_ficha.png
+modelos/referencias/001_pirococo_ficha_v4_mago.png

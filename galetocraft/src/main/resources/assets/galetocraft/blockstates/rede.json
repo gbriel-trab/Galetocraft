@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,parte=pe": {
+      "model": "galetocraft:block/rede/pe"
+    },
+    "facing=north,parte=meio": {
+      "model": "galetocraft:block/rede/meio"
+    },
+    "facing=north,parte=cabeca": {
+      "model": "galetocraft:block/rede/cabeca"
+    },
+    "facing=east,parte=pe": {
+      "model": "galetocraft:block/rede/pe",
+      "y": 90
+    },
+    "facing=east,parte=meio": {
+      "model": "galetocraft:block/rede/meio",
+      "y": 90
+    },
+    "facing=east,parte=cabeca": {
+      "model": "galetocraft:block/rede/cabeca",
+      "y": 90
+    },
+    "facing=south,parte=pe": {
+      "model": "galetocraft:block/rede/pe",
+      "y": 180
+    },
+    "facing=south,parte=meio": {
+      "model": "galetocraft:block/rede/meio",
+      "y": 180
+    },
+    "facing=south,parte=cabeca": {
+      "model": "galetocraft:block/rede/cabeca",
+      "y": 180
+    },
+    "facing=west,parte=pe": {
+      "model": "galetocraft:block/rede/pe",
+      "y": 270
+    },
+    "facing=west,parte=meio": {
+      "model": "galetocraft:block/rede/meio",
+      "y": 270
+    },
+    "facing=west,parte=cabeca": {
+      "model": "galetocraft:block/rede/cabeca",
+      "y": 270
+    }
+  }
+}

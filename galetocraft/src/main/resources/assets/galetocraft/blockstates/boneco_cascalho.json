@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/boneco/cascalho"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/boneco/cascalho",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/boneco/cascalho",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/boneco/cascalho",
+			"y": 270
+		}
+	}
+}

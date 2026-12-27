@@ -1,0 +1,87 @@
+# Ficha do Wukocó (#024), para preencher à mão
+
+**Esta ficha é do dono do jogo.** Os valores abaixo são o rascunho que está no jogo hoje. Troque só o que quiser; o que ficar como está continua valendo.
+
+Dá para preencher de dois jeitos:
+1. editar este arquivo no GitHub (abrir o arquivo, tocar no lápis, salvar);
+2. copiar, mudar e mandar no chat.
+
+Depois é só avisar: a ficha preenchida vira dado do jogo em `ferramentas/completar_dados.py` (seção WUKOCÓ) e `ferramentas/revisao_golpes.py`.
+
+## 1. Quem ele é
+
+| Campo | Hoje | O seu |
+|---|---|---|
+| Raridade | Encantado | |
+| Elementos (1 ou 2) | Ar e Terra | |
+| Peso | 24 kg | |
+| Ala da Galeria | nenhuma | |
+
+Raridades: Caipira, Raçudo, Campeão, Encantado, Lenda. Elementos: Fogo, Água, Planta, Terra, Ar, Elétrico.
+Alas: Alígeros, Arcanos, Colossais, Couraçados, Fitomorfos, Galiformes, Hidromorfos, Zoomorfos.
+
+## 2. Atributos no nível 50
+
+| Atributo | Hoje | O seu |
+|---|---|---|
+| Vigor | 105 | |
+| Ataque Físico | 135 | |
+| Ataque Mágico | 45 | |
+| Defesa Física | 85 | |
+| Defesa Mágica | 70 | |
+| Agilidade | 110 | |
+| **Soma** | **550** | |
+
+Soma das outras espécies: Caipira cerca de 370, Raçudo 430, Campeão 500 a 510, Encantado 550 (Renacocó 570), Lenda 700.
+
+## 3. Passiva
+
+- **Nome hoje:** Bastão que Cresce
+- **O que faz hoje:** cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo.
+- **A sua:**
+
+## 4. Jeito de brigar quando é indomado
+
+Hoje: nenhum, ataca ao acaso. As outras 23 espécies já têm o delas. Exemplos: "Teimoso: repete o mesmo golpe até você trocar de galeto" (Carangocó), "Só quer o golpe mais caro: junta fôlego parado até poder usar" (Cocórak).
+
+- **O seu:**
+
+## 5. Golpes só dele
+
+| Nível | Golpe hoje | Elemento | Tipo | Poder | Fôlego | O que faz hoje | O seu |
+|---|---|---|---|---|---|---|---|
+| 17 | Giro do Bastão Dourado | Terra | físico | 90 | 40 | 25% de chance de Tontura. | |
+| 37 | Salto da Nuvem Dourada | Ar | físico | 70 | 40 | Age primeiro. +25% de esquiva por 2 rodadas. | |
+| 50 | Queda da Montanha | Terra | físico | 120 | 70 | O bônus de dano do bastão vale o dobro neste golpe. | |
+
+Régua do jogo: porcentagens só 10, 25, 50 ou 100; poder e fôlego de 10 em 10. Um golpe sem efeito tem poder = fôlego + 50; com efeito, um pouco menos.
+
+## 6. Golpes comuns, por nível
+
+| Nível | Hoje | O seu |
+|---|---|---|
+| 1 | Garra Afiada e Concentração | |
+| 5 | Asa Riscante | |
+| 9 | Chute de Cascalho | |
+| 13 | Pluma de Corte | |
+| 21 | Marreta de Barro | |
+| 25 | Assobio dos Quatro Ventos | |
+| 29 | Tambor da Areia | |
+| 33 | Bicada Turbilhão | |
+| 41 | Corrente de Evasão | |
+| 44 | Cabeçada de Basalto | |
+| 47 | Muralha Escavada | |
+
+**Com os Mestres (15):** Rasgo de Altitude, Queda do Falcão, Redemoinho de Penas, Passo de Vendaval, Dança do Zênite, Pisão Sísmico, Lança de Obsidiana, Trono de Cascalho, Pisada de Lastro, Patada Rasteira, Giro de Esporas, Passo Firme, Choque de Ombros, Espora Incandescente, Espora de Cobre.
+
+A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
+
+## 7. Onde ele vive
+
+| Campo | Hoje | O seu |
+|---|---|---|
+| Lugares | montanhas e selva de bambu | |
+| Horário | dia | |
+| Clima | céu limpo | |
+| Chance de aparecer | 3% por minuto perto de cada jogador | |
+| Frase do Galetário | Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro. | |

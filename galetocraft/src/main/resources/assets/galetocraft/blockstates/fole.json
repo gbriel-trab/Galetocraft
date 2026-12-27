@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,aceso=false": {
+      "model": "galetocraft:block/trabalho/fole"
+    },
+    "facing=north,aceso=true": {
+      "model": "galetocraft:block/trabalho/fole_aceso"
+    },
+    "facing=east,aceso=false": {
+      "model": "galetocraft:block/trabalho/fole",
+      "y": 90
+    },
+    "facing=east,aceso=true": {
+      "model": "galetocraft:block/trabalho/fole_aceso",
+      "y": 90
+    },
+    "facing=south,aceso=false": {
+      "model": "galetocraft:block/trabalho/fole",
+      "y": 180
+    },
+    "facing=south,aceso=true": {
+      "model": "galetocraft:block/trabalho/fole_aceso",
+      "y": 180
+    },
+    "facing=west,aceso=false": {
+      "model": "galetocraft:block/trabalho/fole",
+      "y": 270
+    },
+    "facing=west,aceso=true": {
+      "model": "galetocraft:block/trabalho/fole_aceso",
+      "y": 270
+    }
+  }
+}

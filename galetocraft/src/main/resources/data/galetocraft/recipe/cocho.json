@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:stick",
+    "T": "#minecraft:logs"
+  },
+  "pattern": [
+    "G G",
+    "TTT"
+  ],
+  "result": {
+    "id": "galetocraft:cocho",
+    "count": 1
+  }
+}

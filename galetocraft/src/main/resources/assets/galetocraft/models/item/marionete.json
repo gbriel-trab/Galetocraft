@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite_do_mapa/marionete_inteiro",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -0.6,
+        0
+      ],
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ]
+    }
+  }
+}

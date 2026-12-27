@@ -22,7 +22,7 @@ loom {
 	}
 }
 
-// Teste automático no cliente: abre o jogo, cria um mundo de teste e fotografa as espécies registradas.
+// Teste automático no cliente: abre o jogo, cria um mundo de teste, invoca o Pirococó e tira prints.
 // Rodar com: gradlew runClientGameTest
 // Só testes de cliente em mundo de um jogador; testes de servidor dedicado ficam desligados.
 fabricApi {
@@ -40,6 +40,24 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
+
+	// Testes de regras (src/test): fórmulas e dados do banco, sem abrir o jogo. Rodar com: gradlew test
+	testImplementation platform("org.junit:junit-bom:5.11.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// Os testes de regras também veem as contas que só o cliente faz (as folhas do mapa no disco, os cantos da tela).
+sourceSets {
+	test {
+		compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
+	}
+}
+
+test {
+	useJUnitPlatform()
+	testLogging { events "failed"; exceptionFormat "full" }
 }
 
 processResources {
@@ -47,7 +65,8 @@ processResources {
 	inputs.property "version", version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		// sem isto o "\n" da descrição vira uma quebra de linha de verdade, e o arquivo deixa de ser JSON
+		expand(["version": version]) { escapeBackslash = true }
 	}
 }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "minecraft:block/packed_mud",
+    "side": "galetocraft:block/barro/vermelho_baixo_e"
+  }
+}

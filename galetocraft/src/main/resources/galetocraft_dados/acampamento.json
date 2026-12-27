@@ -1,0 +1,19 @@
+{
+	"_aviso": "Acampamento dos Mestres (ideias 19 e 20). Escrito à mão; o dono pode mudar. Um dia do jogo dura 20 minutos com o mundo aberto; dormir não adianta a partida do Mestre.",
+	"_campos": {
+		"chance_por_minuto": "a cada minuto, para cada jogador, a chance de chegar um Mestre quando a região está livre",
+		"chance_por_minuto_faltando": "a mesma chance, para quem ainda tem pluma sem cor",
+		"peso_de_quem_falta": "quantas vezes mais fácil é vir um Mestre que o jogador ainda não venceu",
+		"distancia": "a que distância do jogador ele arma o acampamento, em blocos [mín, máx]",
+		"sem_outro_a_menos_de": "nenhum outro Mestre acampado a esta distância",
+		"dias_de_estadia": "quantos dias do jogo ele fica",
+		"comeca_a_contar_a": "Mestre de mundo antigo só começa a contar os dias quando alguém chega a esta distância"
+	},
+	"chance_por_minuto": 0.1,
+	"chance_por_minuto_faltando": 0.2,
+	"peso_de_quem_falta": 8,
+	"distancia": [32, 60],
+	"sem_outro_a_menos_de": 96,
+	"dias_de_estadia": 3,
+	"comeca_a_contar_a": 48
+}

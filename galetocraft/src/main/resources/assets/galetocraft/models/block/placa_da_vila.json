@@ -1,0 +1,144 @@
+{
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"textures": {
+		"particle": "minecraft:block/spruce_planks",
+		"placa": "galetocraft:block/vila/placa"
+	},
+	"elements": [
+		{
+			"from": [
+				-15,
+				0,
+				7
+			],
+			"to": [
+				31,
+				14,
+				9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						11.5,
+						7.0
+					],
+					"texture": "#placa"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						11.5,
+						7.0
+					],
+					"texture": "#placa"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						8.0,
+						11.5,
+						9.0
+					],
+					"texture": "#placa"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						8.0,
+						11.5,
+						9.0
+					],
+					"texture": "#placa"
+				},
+				"east": {
+					"uv": [
+						0.0,
+						8.0,
+						0.5,
+						9.5
+					],
+					"texture": "#placa"
+				},
+				"west": {
+					"uv": [
+						0.0,
+						8.0,
+						0.5,
+						9.5
+					],
+					"texture": "#placa"
+				}
+			}
+		},
+		{
+			"from": [
+				-9,
+				13.5,
+				8
+			],
+			"to": [
+				-6,
+				17.5,
+				8
+			],
+			"shade": false,
+			"faces": {
+				"north": {
+					"uv": [
+						12.0,
+						0.0,
+						12.75,
+						2.0
+					],
+					"texture": "#placa"
+				},
+				"south": {
+					"uv": [
+						12.0,
+						0.0,
+						12.75,
+						2.0
+					],
+					"texture": "#placa"
+				}
+			}
+		},
+		{
+			"from": [
+				22,
+				13.5,
+				8
+			],
+			"to": [
+				25,
+				17.5,
+				8
+			],
+			"shade": false,
+			"faces": {
+				"north": {
+					"uv": [
+						12.0,
+						0.0,
+						12.75,
+						2.0
+					],
+					"texture": "#placa"
+				},
+				"south": {
+					"uv": [
+						12.0,
+						0.0,
+						12.75,
+						2.0
+					],
+					"texture": "#placa"
+				}
+			}
+		}
+	]
+}

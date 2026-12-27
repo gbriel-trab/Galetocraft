@@ -1,0 +1,70 @@
+{
+  "especie": "Pirococó",
+  "numero": "001",
+  "versao_de_trabalho": "Fênix",
+  "entidade": "galetocraft:pirococo",
+  "base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "jogo": "1.21.11",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.pirococo",
+    "texture_width": 256,
+    "texture_height": 256,
+    "visible_bounds_width": 8,
+    "visible_bounds_height": 5.5,
+    "visible_bounds_offset": [
+      0,
+      2.25,
+      0
+    ]
+  },
+  "ossos": 61,
+  "elementos": 255,
+  "planos": 32,
+  "movimentos": {
+    "animation.pirococo.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.pirococo.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.pirococo.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.pirococo.dor": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.pirococo.ataque": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.pirococo.ataque_investida": {
+      "duracao_segundos": 1.7,
+      "repetir": false
+    }
+  },
+  "recursos": {
+    "pirococo.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/pirococo.geo.json",
+    "pirococo.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/pirococo.animation.json",
+    "pirococo.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/pirococo.png",
+    "pirococo_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/pirococo_glowmask.png"
+  },
+  "patch_opcional": "galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java",
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    "Pirococo_Fenix.bbmodel": "1b392d306d22408a666ef801555a44a888583a16a4f171287772356f6301cfe0",
+    "Pirococo_Fenix.glb": "81489bc192312fca411dbf34e50c6c314f05ca54ddd9677acb6db54055e25713",
+    "Pirococo_Vistas.png": "c14c6cc6b4b104262854677fc9c749db93791058ed7a44ce4590fa7a7e88231a",
+    "README.md": "185111e1c1775c8d8cc2dddfdb7414e9ee98a759ba2a8375da05a8283e463e61",
+    "ativar_ataques.patch": "48e3f80e009cc2314f0dd4c3db3a9b4af12613ff7b6bcd4ac965ee1047f881fd",
+    "integrar.patch": "6435629586385216413f2fd17351cd83b19098cc8e7f2c851b9a5414ff65152f",
+    "pirococo.animation.json": "c3c007e0fcc6c8d6a9d526a5bfc21d2084856fa581df9e5965d85d9af0d8169c",
+    "pirococo.geo.json": "a326451b31fd914e661d77573e7713a196cc0c3e67966c335a737ed44fba31d6",
+    "pirococo.png": "2eb0b12a4ad9172098e098a72e339d68064ba9033f71905b973f62a2f5920ef4",
+    "pirococo_glowmask.png": "cb7d5b0924c849416bb6adee808b472f588523f03e39c4db1f9ae093b8089bbb"
+  }
+}

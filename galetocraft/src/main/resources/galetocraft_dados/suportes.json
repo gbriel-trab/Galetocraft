@@ -1,0 +1,1924 @@
+{
+ "_origem": "Revisão do combate de 22/12/2026: gerado por ferramentas/revisao_combate.py (golpes em revisao_golpes.py). Não editar à mão.",
+ "golpes": {
+  "G011": {
+   "nome": "Chamado do Meio-Dia",
+   "texto": "Invoca o Ensolarado por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "ensolarado"
+    }
+   ]
+  },
+  "G012": {
+   "nome": "Retorno de Cinzas",
+   "texto": "O próximo golpe físico recebido causa 25% menos dano e deixa Chamusca em quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 25,
+     "estado_atacante": "Queimadura"
+    }
+   ]
+  },
+  "G013": {
+   "nome": "Cinzas da Discórdia",
+   "texto": "Chamusca garantida no adversário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "estado",
+     "estado": "Queimadura"
+    }
+   ]
+  },
+  "G014": {
+   "nome": "Reacender",
+   "texto": "Recupera 25% do Vigor (50% no Ensolarado).",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.25,
+     "sob": [
+      "ensolarado"
+     ],
+     "fracao_sob": 0.5
+    }
+   ]
+  },
+  "G025": {
+   "nome": "Canto das Nuvens",
+   "texto": "Invoca a Chuva por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "chuva"
+    }
+   ]
+  },
+  "G026": {
+   "nome": "Névoa Protetora",
+   "texto": "O próximo golpe mágico recebido causa 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebido_categoria": "magico",
+     "recebidos": 1
+    }
+   ]
+  },
+  "G027": {
+   "nome": "Maré de Retirada",
+   "texto": "Troca por um aliado da reserva, que recupera 25% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "cura_entrante": 0.25
+    }
+   ]
+  },
+  "G028": {
+   "nome": "Banho Reparador",
+   "texto": "Quem tem menos Vigor no bando recupera 50%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "aliado",
+     "fracao": 0.5
+    }
+   ]
+  },
+  "G039": {
+   "nome": "Hino das Raízes",
+   "texto": "Invoca o Santuário das Raízes por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "santuario_raizes"
+    }
+   ]
+  },
+  "G040": {
+   "nome": "Armadilha de Pólen",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar fica Envenenado.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "estado": "Envenenamento"
+    }
+   ]
+  },
+  "G041": {
+   "nome": "Fotossíntese de Poleiro",
+   "texto": "Recupera 25% do Vigor (50% no Santuário das Raízes).",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.25,
+     "sob": [
+      "santuario_raizes"
+     ],
+     "fracao_sob": 0.5
+    }
+   ]
+  },
+  "G042": {
+   "nome": "Casca Compartilhada",
+   "texto": "Os 3 próximos golpes recebidos causam 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebidos": 3
+    }
+   ]
+  },
+  "G053": {
+   "nome": "Tambor da Areia",
+   "texto": "Invoca a Tempestade de Areia por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "tempestade_areia"
+    }
+   ]
+  },
+  "G054": {
+   "nome": "Muralha Escavada",
+   "texto": "O próximo golpe físico recebido causa 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebido_categoria": "fisico",
+     "recebidos": 1
+    }
+   ]
+  },
+  "G055": {
+   "nome": "Ninho de Pedregulhos",
+   "texto": "Armadilha (3 cargas): o adversário que atacar ou entrar perde 10% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 3,
+     "dano": 0.1
+    }
+   ]
+  },
+  "G056": {
+   "nome": "Pedra de Revezamento",
+   "texto": "Troca por um aliado da reserva, que recebe todos os bônus do usuário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "passa_bonus": true
+    }
+   ]
+  },
+  "G067": {
+   "nome": "Assobio dos Quatro Ventos",
+   "texto": "Invoca a Ventania por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "ventania"
+    }
+   ]
+  },
+  "G068": {
+   "nome": "Corrente de Evasão",
+   "texto": "+25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "esquiva": 25,
+     "rodadas": 3,
+     "ao_esquivar": {
+      "energia": 20
+     }
+    }
+   ]
+  },
+  "G069": {
+   "nome": "Túnel de Retorno",
+   "texto": "Age primeiro. Troca por um aliado da reserva, que entra com +25% de Agilidade por 2 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "mod_entrante": {
+      "atributos": {
+       "VELOCIDADE": 25
+      },
+      "rodadas": 2
+     }
+    }
+   ],
+   "prioridade": true
+  },
+  "G070": {
+   "nome": "Redemoinho de Penas",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar perde 20 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "energia": -20
+    }
+   ]
+  },
+  "G081": {
+   "nome": "Cântico dos Condutores",
+   "texto": "Invoca o Santuário dos Raios por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "santuario_raios"
+    }
+   ]
+  },
+  "G082": {
+   "nome": "Bateria Compartilhada",
+   "texto": "Recupera 20 de fôlego. O próximo ataque causa +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "energia",
+     "alvo": "usuario",
+     "quanto": 20
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 1
+    }
+   ]
+  },
+  "G083": {
+   "nome": "Campo de Centelhas",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar fica em Choque.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "estado": "Paralisia"
+    }
+   ]
+  },
+  "G084": {
+   "nome": "Escudo Galvânico",
+   "texto": "O próximo golpe mágico recebido causa 25% menos dano e deixa Choque em quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "magico": 25,
+     "estado_atacante": "Paralisia"
+    }
+   ]
+  },
+  "G094": {
+   "nome": "Troca Ensaiada",
+   "texto": "Troca por um aliado da reserva. +25 na sua Torcida.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca"
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    }
+   ]
+  },
+  "G095": {
+   "nome": "Pouso Estratégico",
+   "texto": "Recupera 10% do Vigor. +25 na sua Torcida.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.1
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    }
+   ]
+  },
+  "G097": {
+   "nome": "Cuidado de Plumagem",
+   "texto": "Tira o estado negativo do bando inteiro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura_estado_bando"
+    }
+   ]
+  },
+  "G098": {
+   "nome": "Cocoricó Desafiador",
+   "texto": "O adversário só pode atacar ou se concentrar por 3 rodadas. +25 na sua Torcida.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_ataca": true,
+     "rodadas": 3
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    }
+   ]
+  },
+  "G099": {
+   "nome": "Passo Firme",
+   "texto": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "limpa_redutores"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": 25
+     },
+     "rodadas": 3
+    }
+   ]
+  },
+  "G100": {
+   "nome": "Terreiro Purificado",
+   "texto": "Limpa o terreiro: tira clima, santuário e as armadilhas do seu lado. Se tirou algo, recupera 20 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "dissipa_campo",
+     "limpa_armadilhas": true,
+     "energia": 20
+    }
+   ]
+  },
+  "G101": {
+   "nome": "Instinto de Briga",
+   "texto": "Os 3 próximos ataques causam +50% de dano. Os 3 próximos golpes recebidos causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": 25,
+     "recebidos": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G102": {
+   "nome": "Couraça do Subsolo",
+   "texto": "Recebe 25% menos dano físico até sair de campo.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "fisico"
+    }
+   ]
+  },
+  "G103": {
+   "nome": "Foco Centelhante",
+   "texto": "O próximo ataque mágico causa +50% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 1,
+     "dano_categoria": "magico"
+    }
+   ]
+  },
+  "G104": {
+   "nome": "Véu de Maré",
+   "texto": "Recebe 25% menos dano mágico até sair de campo.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "magico"
+    }
+   ]
+  },
+  "G105": {
+   "nome": "Passo de Vendaval",
+   "texto": "+50% de Agilidade até sair de campo.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": 50
+     },
+     "rodadas": 0
+    }
+   ]
+  },
+  "G106": {
+   "nome": "Forja das Esporas",
+   "texto": "Os 3 próximos ataques físicos causam +25% de dano. O próximo golpe físico recebido causa 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 3,
+     "dano_categoria": "fisico"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "fisico",
+     "recebidos": 1,
+     "parte": 2
+    }
+   ]
+  },
+  "G107": {
+   "nome": "Maré da Consciência",
+   "texto": "Os 3 próximos ataques mágicos causam +25% de dano. Os 3 próximos golpes mágicos recebidos causam 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 3,
+     "dano_categoria": "magico"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "magico",
+     "recebidos": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G108": {
+   "nome": "Caçada Cortavento",
+   "texto": "O próximo ataque age primeiro e causa +50% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "age_primeiro": true,
+     "ataques": 1,
+     "dano": 50
+    }
+   ]
+  },
+  "G109": {
+   "nome": "Seiva de Ferro",
+   "texto": "Recebe 25% menos dano até sair de campo. Ignora redutores até sair de campo.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "imune_reducao": true,
+     "parte": 2
+    }
+   ]
+  },
+  "G110": {
+   "nome": "Descarga Sináptica",
+   "texto": "Os 2 próximos ataques acertam mais 1 vez, com metade do dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "duplica": true,
+     "ataques": 2
+    }
+   ]
+  },
+  "G111": {
+   "nome": "Trono de Cascalho",
+   "texto": "Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos.",
+   "exige": {
+    "clima": "tempestade_areia"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 3,
+     "dano_categoria": "fisico"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebidos": 2,
+     "parte": 2
+    }
+   ]
+  },
+  "G112": {
+   "nome": "Coroa de Aguaceiro",
+   "texto": "Invoca a Chuva por 5 rodadas. Recupera 10% do Vigor no fim de cada rodada de Chuva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "chuva"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "cura_rodada": 0.1,
+     "rodadas": 5,
+     "so_sob": "chuva"
+    }
+   ]
+  },
+  "G113": {
+   "nome": "Pétalas de Conquista",
+   "texto": "Só no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim das 3 próximas rodadas.",
+   "exige": {
+    "santuario": "santuario_raizes"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "cura_rodada": 0.1,
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G114": {
+   "nome": "Tempestade Interior",
+   "texto": "Só funciona na Ventania. Os 3 próximos ataques causam +50% de dano.",
+   "exige": {
+    "clima": "ventania"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 3
+    }
+   ]
+  },
+  "G115": {
+   "nome": "Pico Voltaico",
+   "texto": "Só funciona no Santuário dos Raios. Os 3 próximos ataques mágicos causam +50% de dano. +25% de Agilidade por 3 rodadas.",
+   "exige": {
+    "santuario": "santuario_raios"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 3,
+     "dano_categoria": "magico"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": 25
+     },
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G116": {
+   "nome": "Fúria da Bigorna",
+   "texto": "O próximo ataque físico causa +100% de dano. Até lá, os golpes recebidos causam +25%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 100,
+     "dano_categoria": "fisico",
+     "recebido": 25,
+     "ataques": 1
+    }
+   ]
+  },
+  "G117": {
+   "nome": "Manto da Fornalha",
+   "texto": "Só funciona no Ensolarado. Os 2 próximos golpes recebidos causam 50% menos dano. Imune a Chamusca por 3 rodadas.",
+   "exige": {
+    "clima": "ensolarado"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "imune_estado": "Queimadura",
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G118": {
+   "nome": "Dança do Zênite",
+   "texto": "Só funciona na Ventania. +50% de Agilidade por 3 rodadas. +25% de esquiva por 3 rodadas.",
+   "exige": {
+    "clima": "ventania"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": 50
+     },
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "esquiva": 25,
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "G119": {
+   "nome": "Coração de Duas Chamas",
+   "texto": "Os 2 próximos ataques causam +50% de dano. Cada um custa 10% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recuo_hp": 0.1,
+     "ataques": 2,
+     "parte": 2
+    }
+   ]
+  },
+  "G121": {
+   "nome": "Resina nas Articulações",
+   "texto": "O adversário perde 50% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -50
+     },
+     "rodadas": 3
+    }
+   ]
+  },
+  "G122": {
+   "nome": "Maré Entorpecente",
+   "texto": "Afogamento garantido no adversário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "estado",
+     "estado": "Afogamento"
+    }
+   ]
+  },
+  "G123": {
+   "nome": "Rugido de Sufoco",
+   "texto": "Os 3 próximos ataques do adversário causam 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -25,
+     "ataques": 3
+    }
+   ]
+  },
+  "G124": {
+   "nome": "Quebra-Ímpeto",
+   "texto": "O adversário perde 30 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -30
+    }
+   ]
+  },
+  "G125": {
+   "nome": "Ferrugem de Espora",
+   "texto": "Os 3 próximos golpes físicos no adversário causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebido_categoria": "fisico",
+     "recebidos": 3
+    }
+   ]
+  },
+  "G126": {
+   "nome": "Areia nos Encaixes",
+   "texto": "O adversário perde 25% de Agilidade por 3 rodadas. Os 2 próximos golpes físicos no adversário causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebido_categoria": "fisico",
+     "recebidos": 2,
+     "parte": 2
+    }
+   ]
+  },
+  "G127": {
+   "nome": "Cipó Descascador",
+   "texto": "Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes nele causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "arranca_defesas"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebidos": 2
+    }
+   ]
+  },
+  "G128": {
+   "nome": "Fissura Absoluta",
+   "texto": "Só funciona se o adversário tiver um estado negativo. Os 2 próximos golpes no adversário causam +50% de dano.",
+   "exige": {
+    "estado_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 50,
+     "recebidos": 2
+    }
+   ]
+  },
+  "G129": {
+   "nome": "Ruído de Barragem",
+   "texto": "Tontura garantida no adversário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "estado",
+     "estado": "Tontura"
+    }
+   ]
+  },
+  "G130": {
+   "nome": "Neblina de Contrafoco",
+   "texto": "Os 3 próximos ataques do adversário gastam 10 de fôlego a mais.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "custo": 10,
+     "ataques": 3
+    }
+   ]
+  },
+  "G131": {
+   "nome": "Cinza nos Olhos",
+   "texto": "Rouba 25 de Torcida do adversário. O próximo ataque do adversário causa 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "torcida",
+     "quanto": -25,
+     "de": "alvo"
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -25,
+     "ataques": 1
+    }
+   ]
+  },
+  "G132": {
+   "nome": "Apagão de Circuitos",
+   "texto": "Só funciona se o adversário tiver um estado negativo. O adversário perde 50 de fôlego.",
+   "exige": {
+    "estado_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -50
+    }
+   ]
+  },
+  "G133": {
+   "nome": "Pólen Desarmônico",
+   "texto": "Os 3 próximos golpes mágicos no adversário causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebido_categoria": "magico",
+     "recebidos": 3
+    }
+   ]
+  },
+  "G135": {
+   "nome": "Vácuo de Eco",
+   "texto": "Só funciona na Ventania. Os 2 próximos golpes mágicos no adversário causam +50% de dano.",
+   "exige": {
+    "clima": "ventania"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 50,
+     "recebido_categoria": "magico",
+     "recebidos": 2
+    }
+   ]
+  },
+  "G136": {
+   "nome": "Silêncio do Selo",
+   "texto": "O último golpe do adversário fica travado por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "trava_golpe": true,
+     "rodadas": 3
+    }
+   ]
+  },
+  "G137": {
+   "nome": "Lama de Passagem",
+   "texto": "O adversário fica Preso por 3 rodadas: não troca nem esquiva. O adversário perde 25% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "prender",
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 3
+    }
+   ]
+  },
+  "G138": {
+   "nome": "Raízes na Espora",
+   "texto": "O adversário perde 10% do Vigor por rodada e o usuário recupera o mesmo, por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dreno_rodada": 0.1,
+     "rodadas": 3
+    }
+   ]
+  },
+  "G139": {
+   "nome": "Rede de Estática",
+   "texto": "Só funciona no Santuário dos Raios. O adversário perde 50% de Agilidade por 3 rodadas. Recupera 10 de fôlego.",
+   "exige": {
+    "santuario": "santuario_raios"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -50
+     },
+     "rodadas": 3
+    },
+    {
+     "tipo": "energia",
+     "alvo": "usuario",
+     "quanto": 10
+    }
+   ]
+  },
+  "G141": {
+   "nome": "Dissipação Absoluta",
+   "texto": "Só funciona se o adversário tiver um bônus. Rouba todos os bônus do adversário.",
+   "exige": {
+    "bonus_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "rouba_bonus"
+    }
+   ]
+  },
+  "G143": {
+   "nome": "Armadura de Brasa",
+   "texto": "Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "espinhos": 0.1,
+     "rodadas": 4
+    }
+   ]
+  },
+  "N003": {
+   "nome": "Fornalha Resguardada",
+   "texto": "Os 3 próximos golpes mágicos recebidos causam 25% menos dano. Imune a Chamusca por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "magico",
+     "recebidos": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "imune_estado": "Queimadura",
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "N006": {
+   "nome": "Redemoinho Exaustivo",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar fica Afogado.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "estado": "Afogamento"
+    }
+   ]
+  },
+  "N007": {
+   "nome": "Banho Sereno",
+   "texto": "Recupera 25% do Vigor. Tira o estado negativo do usuário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.25
+    },
+    {
+     "tipo": "limpa_estado",
+     "estado": "*"
+    }
+   ]
+  },
+  "N014": {
+   "nome": "Coluna de Guarda",
+   "texto": "Os 3 próximos golpes recebidos causam 50% menos dano. Fica Preso por 3 rodadas: não troca nem esquiva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 3
+    },
+    {
+     "tipo": "prender",
+     "rodadas": 3,
+     "alvo": "usuario"
+    }
+   ]
+  },
+  "N018": {
+   "nome": "Vórtice de Passagem",
+   "texto": "Varre as armadilhas do seu lado. Troca por um aliado da reserva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "limpar_armadilhas",
+     "silencioso": true
+    },
+    {
+     "tipo": "troca"
+    }
+   ]
+  },
+  "O01404": {
+   "nome": "Couraça de Lodo",
+   "texto": "Os 2 próximos golpes recebidos causam 50% menos dano. Perde 25% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "ORIG_ARIA": {
+   "nome": "Ária da Maré Eterna",
+   "texto": "Ganha um escudo de 25% do Vigor por 2 rodadas (50% se fechar uma melodia).",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "escudo",
+     "fracao": 0.25,
+     "rodadas": 2
+    }
+   ]
+  },
+  "armadilha_de_cipos": {
+   "nome": "Armadilha de Cipós",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar fica Preso por 2 rodadas e perde 25% de Agilidade.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "prende": 2,
+     "mod": {
+      "atributos": {
+       "VELOCIDADE": -25
+      },
+      "rodadas": 2
+     }
+    }
+   ]
+  },
+  "coro_das_dunas": {
+   "nome": "Coro das Dunas",
+   "texto": "Invoca a Tempestade de Areia por 5 rodadas. Os 2 próximos ataques causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "tempestade_areia"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 2
+    }
+   ]
+  },
+  "cortina_cintilante": {
+   "nome": "Cortina Cintilante",
+   "texto": "Troca por um aliado da reserva, que recebe 50% menos dano no próximo golpe.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "mod_entrante": {
+      "recebido": -50,
+      "recebidos": 1
+     }
+    }
+   ]
+  },
+  "elo_regenerativo": {
+   "nome": "Elo Regenerativo",
+   "texto": "Recupera 10% do Vigor no fim das 4 próximas rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "cura_rodada": 0.1,
+     "rodadas": 4
+    }
+   ]
+  },
+  "gc016o004": {
+   "nome": "Redoma de Orvalho",
+   "texto": "Imune a estados negativos por 4 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "imune_estado": "*",
+     "rodadas": 4
+    }
+   ]
+  },
+  "gc017o004": {
+   "nome": "Círculo de Rebentos",
+   "texto": "Os 2 próximos aliados a entrar recuperam 25% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 2,
+     "cura": 0.25
+    }
+   ]
+  },
+  "gc019a011": {
+   "nome": "Ninho das Cinzas",
+   "texto": "Ninho por 4 rodadas: quem estiver em campo do seu lado recupera 5% do Vigor em cada uma, mesmo depois de trocar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cura_rodada": 0.05,
+     "rodadas": 4
+    }
+   ]
+  },
+  "gc019a012": {
+   "nome": "Refúgio do Manto",
+   "texto": "Nos 3 próximos golpes recebidos, recupera 10% do Vigor depois de cada um.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "cura_ao_apanhar": 0.1,
+     "recebidos": 3
+    }
+   ]
+  },
+  "gc019a013": {
+   "nome": "Asas da Vigília",
+   "texto": "O próximo golpe que fosse derrubar o usuário o deixa com 1 de Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "hp_minimo": 1,
+     "so_se_derrubar": true
+    }
+   ]
+  },
+  "gc019a014": {
+   "nome": "Fogo de Amparo",
+   "texto": "Recupera 25% do Vigor. O próximo golpe recebido causa 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.25
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebidos": 1
+    }
+   ]
+  },
+  "gc019a015": {
+   "nome": "Descanso na Brasa",
+   "texto": "Recupera 50% do Vigor. O usuário fica com Chamusca.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.5
+    },
+    {
+     "tipo": "estado",
+     "estado": "Queimadura",
+     "alvo": "usuario"
+    }
+   ]
+  },
+  "gc019a016": {
+   "nome": "Ninho de Passagem",
+   "texto": "O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "reserva",
+     "efeitos": [
+      {
+       "tipo": "escudo",
+       "fracao": 0.25,
+       "rodadas": 0
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a017": {
+   "nome": "Brisa Despertadora",
+   "texto": "Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "estado": "*",
+     "senao": "proprio",
+     "efeitos": [
+      {
+       "tipo": "limpa_estado",
+       "estado": "*"
+      },
+      {
+       "tipo": "mod",
+       "alvo": "usuario",
+       "atributos": {
+        "VELOCIDADE": 25
+       },
+       "rodadas": 2
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a018": {
+   "nome": "Chama Reparadora",
+   "texto": "Passa o estado negativo do usuário para o adversário. Sem estado, recupera 25% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "passa_estado",
+     "senao_cura": 0.25
+    }
+   ]
+  },
+  "gc019a019": {
+   "nome": "Brasa Compartilhada",
+   "texto": "Dá 25% do próprio Vigor, e o aliado da reserva com menos Vigor recupera 50%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "sacrificio",
+     "fracao": 0.25
+    },
+    {
+     "tipo": "em",
+     "quem": "reserva",
+     "efeitos": [
+      {
+       "tipo": "cura",
+       "fracao": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a020": {
+   "nome": "Coro das Três Chamas",
+   "texto": "Cura 10% do Vigor do bando inteiro. +25 na sua Torcida.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "bando",
+     "fracao": 0.1
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    }
+   ]
+  },
+  "gc019a021": {
+   "nome": "Pacto da Retomada",
+   "texto": "O próximo aliado a entrar recupera 25% do Vigor quando acertar o primeiro ataque.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 1,
+     "mod": {
+      "cura_ao_acertar": 0.25
+     }
+    }
+   ]
+  },
+  "gc019a022": {
+   "nome": "Escolta das Nuvens",
+   "texto": "O próximo aliado a entrar ganha +25% de esquiva e de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 1,
+     "mod": {
+      "esquiva": 25,
+      "atributos": {
+       "VELOCIDADE": 25
+      },
+      "rodadas": 3
+     }
+    }
+   ]
+  },
+  "gc019a023": {
+   "nome": "Oração do Retorno",
+   "texto": "O próximo aliado a entrar recebe 50% menos dano nos 2 próximos golpes.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 1,
+     "mod": {
+      "recebido": -50,
+      "recebidos": 2
+     }
+    }
+   ]
+  },
+  "gc019a024": {
+   "nome": "Guarda da Primeira Luz",
+   "texto": "O próximo estado negativo não pega e volta para o adversário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "bloqueia_estado": "*",
+     "devolve_estado": true,
+     "rodadas": 0
+    }
+   ]
+  },
+  "gc019a025": {
+   "nome": "Cinza da Trégua",
+   "texto": "Trégua: os 2 próximos ataques de cada lado causam 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -50,
+     "ataques": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": -50,
+     "ataques": 2
+    }
+   ]
+  },
+  "gc019o003": {
+   "nome": "Alvorada Purificadora",
+   "texto": "Tira o estado negativo do bando inteiro. Quem tem menos Vigor no bando recupera 25%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura_estado_bando"
+    },
+    {
+     "tipo": "cura",
+     "alvo": "aliado",
+     "fracao": 0.25
+    }
+   ]
+  },
+  "gc019o005": {
+   "nome": "Juramento da Fênix",
+   "texto": "Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "ressuscita",
+     "fracao": 0.5,
+     "custo": 0.5
+    }
+   ]
+  },
+  "gc020a011": {
+   "nome": "Chassi de Argila",
+   "texto": "Os 4 próximos golpes mágicos recebidos causam 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebido_categoria": "magico",
+     "recebidos": 4
+    }
+   ]
+  },
+  "gc020a012": {
+   "nome": "Rebitagem de Emergência",
+   "texto": "Ganha um escudo de 25% do Vigor até ele quebrar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "escudo",
+     "fracao": 0.25,
+     "rodadas": 0
+    }
+   ]
+  },
+  "gc020a013": {
+   "nome": "Ombreira de Cascalho",
+   "texto": "O próximo golpe físico recebido causa 25% menos dano. Depois dele, o próximo ataque do usuário causa +50%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 25,
+     "mod_proprio": {
+      "dano": 50,
+      "ataques": 1
+     }
+    }
+   ]
+  },
+  "gc020a014": {
+   "nome": "Captador de Faíscas",
+   "texto": "O próximo golpe recebido causa 25% menos dano e devolve 20 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 25,
+     "magico": 25,
+     "energia": 20
+    }
+   ]
+  },
+  "gc020a015": {
+   "nome": "Circuito Auxiliar",
+   "texto": "O próximo aliado a entrar gasta 30 de fôlego a menos em cada um dos 2 primeiros ataques.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 1,
+     "mod": {
+      "custo": -30,
+      "ataques": 2
+     }
+    }
+   ]
+  },
+  "gc020a016": {
+   "nome": "Soltura de Engrenagens",
+   "texto": "Recupera todo o fôlego. O próximo golpe recebido causa +50% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "energia",
+     "alvo": "usuario",
+     "quanto": 100
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": 50,
+     "recebidos": 1
+    }
+   ]
+  },
+  "gc020a017": {
+   "nome": "Ímã de Retenção",
+   "texto": "Quem der o próximo golpe físico no usuário perde 50% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "mod_atacante": {
+      "atributos": {
+       "VELOCIDADE": -50
+      },
+      "rodadas": 3
+     }
+    }
+   ]
+  },
+  "gc020a018": {
+   "nome": "Bobina de Reserva",
+   "texto": "+20 de fôlego no começo das próximas 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "folego_rodada": 20,
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc020a019": {
+   "nome": "Fivelas de Reserva",
+   "texto": "Nenhum dos 2 próximos golpes recebidos tira mais que 25% do Vigor.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "teto_dano": 0.25,
+     "recebidos": 2
+    }
+   ]
+  },
+  "gc020a020": {
+   "nome": "Descarga Depuradora",
+   "texto": "Troca o estado negativo do usuário por 40 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "limpa_estado",
+     "estado": "*",
+     "energia": 40
+    }
+   ]
+  },
+  "gc020a021": {
+   "nome": "Campo de Fendas",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar fica Tonto.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "cargas": 2,
+     "estado": "Tontura"
+    }
+   ]
+  },
+  "gc020a022": {
+   "nome": "Sinal de Revezamento",
+   "texto": "O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 1,
+     "mod": {
+      "dano": 25,
+      "ataques": 3
+     }
+    }
+   ]
+  },
+  "gc020a023": {
+   "nome": "Arco de Interferência",
+   "texto": "Por 3 rodadas, o adversário começa a rodada sem recuperar fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "sem_folego": true,
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc020a024": {
+   "nome": "Selo Antissutura",
+   "texto": "O adversário não recupera Vigor por 3 rodadas. O próximo golpe no adversário causa +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "sem_cura": true,
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebidos": 1,
+     "parte": 2
+    }
+   ]
+  },
+  "gc020a025": {
+   "nome": "Polaridade de Retorno",
+   "texto": "No próximo golpe mágico recebido, 25% menos dano e metade do dano volta para quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "devolve": 0.5,
+     "magico": 25
+    }
+   ]
+  },
+  "gc021o004": {
+   "nome": "Pátio Sem Saída",
+   "texto": "O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "prender",
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dreno_rodada": 0.05,
+     "sem_dono": true,
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc025o004": {
+   "nome": "Canto Imperial",
+   "texto": "O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos ataques do adversário causam 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_ataca": true,
+     "rodadas": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -50,
+     "ataques": 2,
+     "parte": 2
+    }
+   ]
+  },
+  "gc026o004": {
+   "nome": "Teatro de Fios",
+   "texto": "Por 2 rodadas, o adversário só pode repetir o último golpe ou se concentrar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_repete": true,
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc027o004": {
+   "nome": "Sol Parado",
+   "texto": "Por 3 rodadas, a hora não vira: a Alvorada ou o Eclipse em curso continua.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "para_a_hora",
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc028o004": {
+   "nome": "Somos Todos Esporacus!",
+   "texto": "+25 na sua Torcida. Os 2 próximos aliados a entrar causam +50% de dano no primeiro ataque.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "torcida",
+     "quanto": 25
+    },
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "cargas": 2,
+     "mod": {
+      "dano": 50,
+      "ataques": 1
+     }
+    }
+   ]
+  },
+  "gc029o004": {
+   "nome": "Guarda de Porcelana",
+   "texto": "Age primeiro. O próximo golpe recebido causa 50% menos dano. Ele vale por 2 Emendas de Ouro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 1
+    },
+    {
+     "tipo": "emenda_dupla"
+    }
+   ],
+   "prioridade": true
+  },
+  "guarda_do_tatu": {
+   "nome": "Guarda do Tatu",
+   "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "devolve": 0.25,
+     "fisico": 50,
+     "magico": 50
+    }
+   ],
+   "prioridade": true
+  },
+  "jardim_da_discordia": {
+   "nome": "Jardim da Discórdia",
+   "texto": "Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "estado",
+     "estado": "Envenenamento"
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -25,
+     "ataques": 1
+    },
+    {
+     "tipo": "campo",
+     "campo": "santuario_raizes"
+    }
+   ]
+  },
+  "polen_revigorante": {
+   "nome": "Pólen Revigorante",
+   "texto": "Cura 25% do Vigor do bando inteiro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "bando",
+     "fracao": 0.25
+    }
+   ]
+  },
+  "revide_das_mares": {
+   "nome": "Revide das Marés",
+   "texto": "O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 50,
+     "devolve": 1.0,
+     "sem_esquiva": true,
+     "hp_minimo": 1
+    }
+   ]
+  },
+  "ruido_branco": {
+   "nome": "Ruído Branco",
+   "texto": "O próximo ataque do adversário causa 50% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "dano": -50,
+     "ataques": 1
+    }
+   ]
+  }
+ }
+}

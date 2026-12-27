@@ -1,0 +1,39 @@
+{
+	"_leia": "O velho do Fim do mundo. Escrito à mão; o dono pode mudar. Mudou nível, golpe ou quantos galetos? Meça de novo: ferramentas/simular_rinha.sh velho 300",
+	"_campos": {
+		"nivel": "o nível dos galetos dele na Rinha grande",
+		"cabem": "quantos galetos cada lado leva nela",
+		"bando": "os outros galetos dele: o primeiro é sempre da espécie que a pessoa escolheu no começo do jogo",
+		"motes": "o que ele risca no chão a cada revanche, em volta (a primeira Rinha não tem mote)",
+		"espelho": "depois de tantas vitórias, o Bando dele é uma cópia do seu",
+		"escolha": "a cada tantas vitórias você escolhe um presente entre três",
+		"riscada": "com tantas vitórias ele dá a roda riscada",
+		"lugar": "a quantos blocos do meio da ilha ele se senta. Perto da beira o céu é livre; as outras distâncias valem se ali não houver chão bom",
+		"penas": "os presentes de escolher, uma pena de cada vez, em volta: o item e quantas",
+		"comida": "o outro presente de escolher: tantas porções do prato de um povo do mundo",
+		"marmitas": "e o terceiro: tantas marmitas de Rinha, todas iguais",
+		"desafios": "o pedido de cada dia. seus e dele: quantos galetos de cada lado; nivel: o dos galetos dele, em partes do nível médio dos seus; rodadas: em quantas é preciso vencer; em_pe: ninguém seu pode cair; sem_agrado: não vale comida nem adereço; empresta: os galetos são dele, e o nível é o da Rinha grande; sorteia: ele escolhe os seus; mesmo_elemento: todos os seus do mesmo elemento; premio: o que a vitória dá, uma vez por dia"
+	},
+	"nivel": 100,
+	"cabem": 5,
+	"bando": ["frankoco", "castoroco", "salambrasa", "libeloco"],
+	"motes": ["torcida", "chuva", "devagar", "sem_repetir", "sem_troca", "meio_folego", "sem_suporte"],
+	"espelho": 10,
+	"escolha": 3,
+	"riscada": 10,
+	"lugar": [50, 40, 28],
+	"penas": {"pena_mestra": 1, "pena_primeira": 2, "pena_cafune": 3, "pena_teimosa": 3},
+	"comida": 4,
+	"marmitas": 3,
+	"desafios": [
+		{"id": "caipiras", "mote": "caipira", "seus": 3, "dele": 3, "nivel": 1, "premio": {"pena_cafune": 2}},
+		{"id": "sozinho", "seus": 1, "dele": 3, "nivel": 0.55, "premio": {"pena_primeira": 1}},
+		{"id": "doze", "seus": 3, "dele": 2, "nivel": 0.9, "rodadas": 12, "premio": {"pena_vento": 3}},
+		{"id": "mesa_vazia", "seus": 3, "dele": 3, "nivel": 1, "sem_agrado": true, "premio": {"prato": 3}},
+		{"id": "emprestados", "seus": 3, "dele": 3, "nivel": 1, "empresta": true, "premio": {"pena_pintada": 2}},
+		{"id": "mesmo_elemento", "seus": 3, "dele": 3, "nivel": 0.9, "mesmo_elemento": true, "premio": {"pena_sereno": 2}},
+		{"id": "sem_troca", "mote": "sem_troca", "seus": 3, "dele": 3, "nivel": 1, "premio": {"pena_chumbo": 2}},
+		{"id": "em_pe", "seus": 3, "dele": 2, "nivel": 0.7, "em_pe": true, "premio": {"pena_toca": 2}},
+		{"id": "sorteio", "seus": 3, "dele": 3, "nivel": 0.9, "sorteia": true, "premio": {"rapadura": 2, "angu_reforcado": 2}}
+	]
+}

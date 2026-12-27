@@ -1,0 +1,724 @@
+{
+ "variants": {
+  "coisa=forno,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/forno"
+  },
+  "coisa=forno,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/forno",
+   "y": 90
+  },
+  "coisa=forno,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/forno",
+   "y": 180
+  },
+  "coisa=forno,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/forno",
+   "y": 270
+  },
+  "coisa=forno,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/forno_feito"
+  },
+  "coisa=forno,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/forno_feito",
+   "y": 90
+  },
+  "coisa=forno,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/forno_feito",
+   "y": 180
+  },
+  "coisa=forno,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/forno_feito",
+   "y": 270
+  },
+  "coisa=cisterna,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/cisterna"
+  },
+  "coisa=cisterna,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/cisterna",
+   "y": 90
+  },
+  "coisa=cisterna,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/cisterna",
+   "y": 180
+  },
+  "coisa=cisterna,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/cisterna",
+   "y": 270
+  },
+  "coisa=cisterna,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/cisterna_feito"
+  },
+  "coisa=cisterna,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/cisterna_feito",
+   "y": 90
+  },
+  "coisa=cisterna,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/cisterna_feito",
+   "y": 180
+  },
+  "coisa=cisterna,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/cisterna_feito",
+   "y": 270
+  },
+  "coisa=muda,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/muda"
+  },
+  "coisa=muda,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/muda",
+   "y": 90
+  },
+  "coisa=muda,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/muda",
+   "y": 180
+  },
+  "coisa=muda,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/muda",
+   "y": 270
+  },
+  "coisa=muda,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/muda_feito"
+  },
+  "coisa=muda,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/muda_feito",
+   "y": 90
+  },
+  "coisa=muda,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/muda_feito",
+   "y": 180
+  },
+  "coisa=muda,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/muda_feito",
+   "y": 270
+  },
+  "coisa=buraco,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/buraco"
+  },
+  "coisa=buraco,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/buraco",
+   "y": 90
+  },
+  "coisa=buraco,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/buraco",
+   "y": 180
+  },
+  "coisa=buraco,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/buraco",
+   "y": 270
+  },
+  "coisa=buraco,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/buraco_feito"
+  },
+  "coisa=buraco,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/buraco_feito",
+   "y": 90
+  },
+  "coisa=buraco,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/buraco_feito",
+   "y": 180
+  },
+  "coisa=buraco,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/buraco_feito",
+   "y": 270
+  },
+  "coisa=varal,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/varal"
+  },
+  "coisa=varal,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/varal",
+   "y": 90
+  },
+  "coisa=varal,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/varal",
+   "y": 180
+  },
+  "coisa=varal,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/varal",
+   "y": 270
+  },
+  "coisa=varal,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/varal_feito"
+  },
+  "coisa=varal,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/varal_feito",
+   "y": 90
+  },
+  "coisa=varal,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/varal_feito",
+   "y": 180
+  },
+  "coisa=varal,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/varal_feito",
+   "y": 270
+  },
+  "coisa=luminaria,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/luminaria"
+  },
+  "coisa=luminaria,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/luminaria",
+   "y": 90
+  },
+  "coisa=luminaria,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/luminaria",
+   "y": 180
+  },
+  "coisa=luminaria,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/luminaria",
+   "y": 270
+  },
+  "coisa=luminaria,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/luminaria_feito"
+  },
+  "coisa=luminaria,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/luminaria_feito",
+   "y": 90
+  },
+  "coisa=luminaria,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/luminaria_feito",
+   "y": 180
+  },
+  "coisa=luminaria,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/luminaria_feito",
+   "y": 270
+  },
+  "coisa=toras,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/toras"
+  },
+  "coisa=toras,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/toras",
+   "y": 90
+  },
+  "coisa=toras,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/toras",
+   "y": 180
+  },
+  "coisa=toras,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/toras",
+   "y": 270
+  },
+  "coisa=toras,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/toras_feito"
+  },
+  "coisa=toras,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/toras_feito",
+   "y": 90
+  },
+  "coisa=toras,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/toras_feito",
+   "y": 180
+  },
+  "coisa=toras,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/toras_feito",
+   "y": 270
+  },
+  "coisa=carroca,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/carroca"
+  },
+  "coisa=carroca,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/carroca",
+   "y": 90
+  },
+  "coisa=carroca,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/carroca",
+   "y": 180
+  },
+  "coisa=carroca,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/carroca",
+   "y": 270
+  },
+  "coisa=carroca,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/carroca_feito"
+  },
+  "coisa=carroca,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/carroca_feito",
+   "y": 90
+  },
+  "coisa=carroca,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/carroca_feito",
+   "y": 180
+  },
+  "coisa=carroca,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/carroca_feito",
+   "y": 270
+  },
+  "coisa=parede,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/parede"
+  },
+  "coisa=parede,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/parede",
+   "y": 90
+  },
+  "coisa=parede,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/parede",
+   "y": 180
+  },
+  "coisa=parede,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/parede",
+   "y": 270
+  },
+  "coisa=parede,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/parede_feito"
+  },
+  "coisa=parede,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/parede_feito",
+   "y": 90
+  },
+  "coisa=parede,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/parede_feito",
+   "y": 180
+  },
+  "coisa=parede,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/parede_feito",
+   "y": 270
+  },
+  "coisa=pedregulho,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/pedregulho"
+  },
+  "coisa=pedregulho,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/pedregulho",
+   "y": 90
+  },
+  "coisa=pedregulho,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/pedregulho",
+   "y": 180
+  },
+  "coisa=pedregulho,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/pedregulho",
+   "y": 270
+  },
+  "coisa=pedregulho,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/pedregulho_feito"
+  },
+  "coisa=pedregulho,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/pedregulho_feito",
+   "y": 90
+  },
+  "coisa=pedregulho,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/pedregulho_feito",
+   "y": 180
+  },
+  "coisa=pedregulho,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/pedregulho_feito",
+   "y": 270
+  },
+  "coisa=peixe,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/peixe"
+  },
+  "coisa=peixe,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/peixe",
+   "y": 90
+  },
+  "coisa=peixe,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/peixe",
+   "y": 180
+  },
+  "coisa=peixe,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/peixe",
+   "y": 270
+  },
+  "coisa=peixe,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/peixe_feito"
+  },
+  "coisa=peixe,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/peixe_feito",
+   "y": 90
+  },
+  "coisa=peixe,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/peixe_feito",
+   "y": 180
+  },
+  "coisa=peixe,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/peixe_feito",
+   "y": 270
+  },
+  "coisa=canteiro,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/canteiro"
+  },
+  "coisa=canteiro,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/canteiro",
+   "y": 90
+  },
+  "coisa=canteiro,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/canteiro",
+   "y": 180
+  },
+  "coisa=canteiro,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/canteiro",
+   "y": 270
+  },
+  "coisa=canteiro,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/canteiro_feito"
+  },
+  "coisa=canteiro,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/canteiro_feito",
+   "y": 90
+  },
+  "coisa=canteiro,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/canteiro_feito",
+   "y": 180
+  },
+  "coisa=canteiro,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/canteiro_feito",
+   "y": 270
+  },
+  "coisa=flores,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/flores"
+  },
+  "coisa=flores,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/flores",
+   "y": 90
+  },
+  "coisa=flores,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/flores",
+   "y": 180
+  },
+  "coisa=flores,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/flores",
+   "y": 270
+  },
+  "coisa=flores,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/flores_feito"
+  },
+  "coisa=flores,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/flores_feito",
+   "y": 90
+  },
+  "coisa=flores,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/flores_feito",
+   "y": 180
+  },
+  "coisa=flores,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/flores_feito",
+   "y": 270
+  },
+  "coisa=assadeira,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/assadeira"
+  },
+  "coisa=assadeira,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/assadeira",
+   "y": 90
+  },
+  "coisa=assadeira,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/assadeira",
+   "y": 180
+  },
+  "coisa=assadeira,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/assadeira",
+   "y": 270
+  },
+  "coisa=assadeira,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/assadeira_feito"
+  },
+  "coisa=assadeira,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/assadeira_feito",
+   "y": 90
+  },
+  "coisa=assadeira,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/assadeira_feito",
+   "y": 180
+  },
+  "coisa=assadeira,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/assadeira_feito",
+   "y": 270
+  },
+  "coisa=banquinho,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/banquinho"
+  },
+  "coisa=banquinho,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/banquinho",
+   "y": 90
+  },
+  "coisa=banquinho,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/banquinho",
+   "y": 180
+  },
+  "coisa=banquinho,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/banquinho",
+   "y": 270
+  },
+  "coisa=banquinho,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/banquinho_feito"
+  },
+  "coisa=banquinho,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/banquinho_feito",
+   "y": 90
+  },
+  "coisa=banquinho,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/banquinho_feito",
+   "y": 180
+  },
+  "coisa=banquinho,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/banquinho_feito",
+   "y": 270
+  },
+  "coisa=ponte,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/ponte"
+  },
+  "coisa=ponte,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/ponte",
+   "y": 90
+  },
+  "coisa=ponte,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/ponte",
+   "y": 180
+  },
+  "coisa=ponte,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/ponte",
+   "y": 270
+  },
+  "coisa=ponte,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/ponte_feito"
+  },
+  "coisa=ponte,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/ponte_feito",
+   "y": 90
+  },
+  "coisa=ponte,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/ponte_feito",
+   "y": 180
+  },
+  "coisa=ponte,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/ponte_feito",
+   "y": 270
+  },
+  "coisa=pipa,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/pipa"
+  },
+  "coisa=pipa,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/pipa",
+   "y": 90
+  },
+  "coisa=pipa,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/pipa",
+   "y": 180
+  },
+  "coisa=pipa,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/pipa",
+   "y": 270
+  },
+  "coisa=pipa,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/pipa_feito"
+  },
+  "coisa=pipa,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/pipa_feito",
+   "y": 90
+  },
+  "coisa=pipa,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/pipa_feito",
+   "y": 180
+  },
+  "coisa=pipa,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/pipa_feito",
+   "y": 270
+  },
+  "coisa=balanca,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/balanca"
+  },
+  "coisa=balanca,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/balanca",
+   "y": 90
+  },
+  "coisa=balanca,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/balanca",
+   "y": 180
+  },
+  "coisa=balanca,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/balanca",
+   "y": 270
+  },
+  "coisa=balanca,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/balanca_feito"
+  },
+  "coisa=balanca,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/balanca_feito",
+   "y": 90
+  },
+  "coisa=balanca,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/balanca_feito",
+   "y": 180
+  },
+  "coisa=balanca,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/balanca_feito",
+   "y": 270
+  },
+  "coisa=banco,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/banco"
+  },
+  "coisa=banco,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/banco",
+   "y": 90
+  },
+  "coisa=banco,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/banco",
+   "y": 180
+  },
+  "coisa=banco,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/banco",
+   "y": 270
+  },
+  "coisa=banco,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/banco_feito"
+  },
+  "coisa=banco,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/banco_feito",
+   "y": 90
+  },
+  "coisa=banco,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/banco_feito",
+   "y": 180
+  },
+  "coisa=banco,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/banco_feito",
+   "y": 270
+  },
+  "coisa=berco,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/berco"
+  },
+  "coisa=berco,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/berco",
+   "y": 90
+  },
+  "coisa=berco,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/berco",
+   "y": 180
+  },
+  "coisa=berco,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/berco",
+   "y": 270
+  },
+  "coisa=berco,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/berco_feito"
+  },
+  "coisa=berco,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/berco_feito",
+   "y": 90
+  },
+  "coisa=berco,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/berco_feito",
+   "y": 180
+  },
+  "coisa=berco,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/berco_feito",
+   "y": 270
+  },
+  "coisa=encomenda,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/encomenda"
+  },
+  "coisa=encomenda,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/encomenda",
+   "y": 90
+  },
+  "coisa=encomenda,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/encomenda",
+   "y": 180
+  },
+  "coisa=encomenda,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/encomenda",
+   "y": 270
+  },
+  "coisa=encomenda,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/encomenda_feito"
+  },
+  "coisa=encomenda,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/encomenda_feito",
+   "y": 90
+  },
+  "coisa=encomenda,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/encomenda_feito",
+   "y": 180
+  },
+  "coisa=encomenda,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/encomenda_feito",
+   "y": 270
+  },
+  "coisa=sino,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/sino"
+  },
+  "coisa=sino,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/sino",
+   "y": 90
+  },
+  "coisa=sino,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/sino",
+   "y": 180
+  },
+  "coisa=sino,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/sino",
+   "y": 270
+  },
+  "coisa=sino,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/sino_feito"
+  },
+  "coisa=sino,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/sino_feito",
+   "y": 90
+  },
+  "coisa=sino,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/sino_feito",
+   "y": 180
+  },
+  "coisa=sino,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/sino_feito",
+   "y": 270
+  },
+  "coisa=palquinho,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/palquinho"
+  },
+  "coisa=palquinho,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/palquinho",
+   "y": 90
+  },
+  "coisa=palquinho,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/palquinho",
+   "y": 180
+  },
+  "coisa=palquinho,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/palquinho",
+   "y": 270
+  },
+  "coisa=palquinho,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/palquinho_feito"
+  },
+  "coisa=palquinho,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/palquinho_feito",
+   "y": 90
+  },
+  "coisa=palquinho,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/palquinho_feito",
+   "y": 180
+  },
+  "coisa=palquinho,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/palquinho_feito",
+   "y": 270
+  },
+  "coisa=estante,facing=north,feito=false": {
+   "model": "galetocraft:block/pedidos/estante"
+  },
+  "coisa=estante,facing=east,feito=false": {
+   "model": "galetocraft:block/pedidos/estante",
+   "y": 90
+  },
+  "coisa=estante,facing=south,feito=false": {
+   "model": "galetocraft:block/pedidos/estante",
+   "y": 180
+  },
+  "coisa=estante,facing=west,feito=false": {
+   "model": "galetocraft:block/pedidos/estante",
+   "y": 270
+  },
+  "coisa=estante,facing=north,feito=true": {
+   "model": "galetocraft:block/pedidos/estante_feito"
+  },
+  "coisa=estante,facing=east,feito=true": {
+   "model": "galetocraft:block/pedidos/estante_feito",
+   "y": 90
+  },
+  "coisa=estante,facing=south,feito=true": {
+   "model": "galetocraft:block/pedidos/estante_feito",
+   "y": 180
+  },
+  "coisa=estante,facing=west,feito=true": {
+   "model": "galetocraft:block/pedidos/estante_feito",
+   "y": 270
+  }
+ }
+}

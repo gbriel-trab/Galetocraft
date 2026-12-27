@@ -1,0 +1,188 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "desenho",
+    "cases": [
+      {
+        "when": "dentes",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/dentes"
+        }
+      },
+      {
+        "when": "losangos",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/losangos"
+        }
+      },
+      {
+        "when": "raios",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/raios"
+        }
+      },
+      {
+        "when": "xadrez",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/xadrez"
+        }
+      },
+      {
+        "when": "rede",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/rede"
+        }
+      },
+      {
+        "when": "cuias",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/cuias"
+        }
+      },
+      {
+        "when": "asa",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/asa"
+        }
+      },
+      {
+        "when": "pegadas",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/pegadas"
+        }
+      },
+      {
+        "when": "riscos",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/riscos"
+        }
+      },
+      {
+        "when": "branco",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/branco"
+        }
+      },
+      {
+        "when": "preto",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto"
+        }
+      },
+      {
+        "when": "vermelho",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho"
+        }
+      },
+      {
+        "when": "rascunho",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/rascunho"
+        }
+      },
+      {
+        "when": "preto_baixo_e",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_baixo_e"
+        }
+      },
+      {
+        "when": "preto_baixo_d",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_baixo_d"
+        }
+      },
+      {
+        "when": "preto_cima_e",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_cima_e"
+        }
+      },
+      {
+        "when": "preto_cima_d",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_cima_d"
+        }
+      },
+      {
+        "when": "preto_ponta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_ponta"
+        }
+      },
+      {
+        "when": "preto_bico",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/preto_bico"
+        }
+      },
+      {
+        "when": "vermelho_baixo_e",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_baixo_e"
+        }
+      },
+      {
+        "when": "vermelho_baixo_d",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_baixo_d"
+        }
+      },
+      {
+        "when": "vermelho_cima_e",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_cima_e"
+        }
+      },
+      {
+        "when": "vermelho_cima_d",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_cima_d"
+        }
+      },
+      {
+        "when": "vermelho_ponta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_ponta"
+        }
+      },
+      {
+        "when": "vermelho_bico",
+        "model": {
+          "type": "minecraft:model",
+          "model": "galetocraft:block/barro/vermelho_bico"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "galetocraft:block/barro/dentes"
+    }
+  }
+}

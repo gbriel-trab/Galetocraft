@@ -1,0 +1,65 @@
+{
+	"_leia": "Donos do Pedaço: seis Caipiras do nível 50 ao 100, cada um no canto dele e com a regra dele. Escrito à mão; o dono pode mudar. Mudou nível, Vigor, mote ou golpe? Meça de novo: ferramentas/simular_rinha.sh chefes 300 dono.",
+	"_campos": {
+		"longe_do_comeco": "a que distância do começo do mundo pode morar o mais perto, em blocos",
+		"longe_um_do_outro": "o menor espaço entre dois Donos, em blocos",
+		"folga": "até onde o bioma deles tem de continuar em volta do lugar, em blocos: ninguém manda numa nesga de chão",
+		"raio": "até onde o lugar deles é procurado, em blocos",
+		"milissegundos_por_tick": "quanto a procura pode gastar do servidor em cada tick; ela só acontece uma vez em cada mundo",
+		"conhece_a": "a que distância do lugar o jogador fica sabendo do Dono, e ele entra no mapa",
+		"a_partir_do_nivel": "o galo do telhado só aponta para um Dono a quem tem no Bando um galeto deste nível ou mais",
+		"tamanho": "o tamanho do Dono, a contar do tamanho da espécie",
+		"nome": "o bicho em que a espécie se inspira, numa língua do mundo (a língua está em ferramentas/idiomas/donos.json, dono.quer_dizer.<especie>)",
+		"vigor": "quantas vezes o Vigor de um galeto daquele nível",
+		"mote": "a regra da luta, igual para os dois lados (as mesmas da cadeira)",
+		"hora": "qualquer, dia ou noite: quando ele está lá",
+		"boca_de_caverna": "ele prefere um chão perto da entrada de uma caverna",
+		"golpes": "os quatro golpes dele e os do ajudante (vazio = os que ele levaria sozinho); todos precisam ser dos que a espécie aprende"
+	},
+	"longe_do_comeco": 300,
+	"longe_um_do_outro": 250,
+	"folga": 24,
+	"raio": 10000,
+	"milissegundos_por_tick": 1,
+	"conhece_a": 200,
+	"a_partir_do_nivel": 40,
+	"tamanho": 1.5,
+	"donos": [
+		{
+			"especie": "vagalo", "nome": "Kimulimuli", "nivel": 50, "vigor": 4, "mote": "torcida", "hora": "noite",
+			"biomas": ["minecraft:flower_forest", "minecraft:birch_forest", "minecraft:forest"],
+			"golpes": ["G072", "gc020o004", "choque_estatico", "G083"],
+			"ajudante": "faiscoco", "golpes_do_ajudante": ["G013", "gc015o004", "G011", "G077"]
+		},
+		{
+			"especie": "espinhoco", "nome": "Siili", "nivel": 60, "vigor": 3, "mote": "sem_troca", "hora": "qualquer",
+			"biomas": ["minecraft:dark_forest", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_birch_forest"],
+			"golpes": ["G029", "espinho_venenoso", "G031", "G042"],
+			"ajudante": "esporoco", "golpes_do_ajudante": []
+		},
+		{
+			"especie": "taturico", "nome": "Quirquincho", "nivel": 70, "vigor": 3, "mote": "devagar", "hora": "qualquer",
+			"biomas": ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "minecraft:badlands"],
+			"golpes": ["impacto_blindado", "G045", "coro_das_dunas", "G111"],
+			"ajudante": "cocorak", "golpes_do_ajudante": []
+		},
+		{
+			"especie": "morcegalo", "nome": "Paniki", "nivel": 80, "vigor": 3, "mote": "sem_repetir", "hora": "qualquer", "boca_de_caverna": true,
+			"biomas": ["minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:stony_peaks", "minecraft:stony_shore", "minecraft:windswept_forest"],
+			"golpes": ["G063", "G093", "G060", "colapso_sonoro"],
+			"ajudante": "cocorion", "golpes_do_ajudante": []
+		},
+		{
+			"especie": "salambrasa", "nome": "Semender", "nivel": 90, "vigor": 3, "mote": "meio_folego", "hora": "qualquer",
+			"biomas": ["minecraft:wooded_badlands", "minecraft:eroded_badlands", "minecraft:badlands", "minecraft:desert"],
+			"golpes": ["G013", "G001", "G144", "G086"],
+			"ajudante": "pirococo", "golpes_do_ajudante": []
+		},
+		{
+			"especie": "axococo", "nome": "Ajolote", "nivel": 100, "vigor": 2, "mote": "chuva", "hora": "qualquer",
+			"biomas": ["minecraft:swamp", "minecraft:mangrove_swamp"],
+			"golpes": ["G020", "G021", "G022", "estalo_das_branquias"],
+			"ajudante": "carangoco", "golpes_do_ajudante": []
+		}
+	]
+}

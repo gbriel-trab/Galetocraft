@@ -1,0 +1,312 @@
+package br.galetocraft.client.tela;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import br.galetocraft.captura.Descobertas;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.Atributo;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
+import br.galetocraft.galista.Pistas;
+import br.galetocraft.lacos.Mato;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * Página da ESPÉCIE no Galetário (pedido do dono, 21/11): fala da espécie, não do galeto que o jogador tem.
+ * Página da esquerda: prancha com o modelo 3D de frente, elementos, raridade, proporção de sexos, a ficha da
+ * espécie (atributos-base no nível 50), passiva, peso e ala. Página da direita: os golpes, em duas fitas —
+ * "Por nível" (com o nível em que cada um é aprendido) e "Com Mestre" (treino com Mestre Elemental), da grade
+ * oficial v1261 do banco. Só aparece o que o jogador já descobriu ({@link Descobertas}): encontrar mostra a
+ * aparência e os golpes vistos; capturar mostra a ficha toda e os golpes até o nível do galeto; subir de nível e
+ * os Mestres revelam o resto. O que falta aparece como "????".
+ */
+public class TelaEspecie extends TelaBase {
+	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
+			PERGAMINHO = LivroAntigo.PERGAMINHO, FITA_MESTRE = LivroAntigo.FITA_DOURADA; // sem azul (paleta Terreiro)
+
+	private final Screen pai;
+	private final Especie esp;
+	private final Lingua lingua = Lingua.daTela();
+	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre, 2 = Redutos (lembrada enquanto o jogo está aberto). */
+	private static int listaLembrada = 0;
+	private int lista = listaLembrada;
+	private final PaginaRedutos redutos = new PaginaRedutos();
+	/** Arrastar o modelo 3D gira o galeto. */
+	private final GiroModelo giro = new GiroModelo();
+	/** O que o jogador sabe da espécie (lido a cada quadro: muda ao vivo se descobrir algo). */
+	private Descobertas desc = Descobertas.VAZIA;
+	private boolean capturada;
+	private static final String OCULTO = "????";
+
+	public TelaEspecie(Screen pai, Especie especie) {
+		super(Component.literal(especie.nome()));
+		this.pai = pai;
+		this.esp = especie;
+		rolagem.passo(3);
+	}
+
+	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre, 2 = Redutos. */
+	public void abrirLista(int i) {
+		lista = i;
+		listaLembrada = i;
+		rolagem.topo();
+	}
+
+	@Override
+	public void onClose() {
+		if (minecraft != null)
+			minecraft.setScreen(pai);
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		desc = minecraft != null && minecraft.player != null ? Descobertas.de(minecraft.player) : Descobertas.VAZIA;
+		capturada = desc.conhecimento(esp.id()) == Descobertas.Conhecimento.CAPTURADA;
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
+		final List<FormattedCharSequence> dica = new ArrayList<>();
+
+		paginaEsquerda(g, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
+		final boolean temRedutos = capturada && Mato.formaReduto(esp);
+		if (!temRedutos && lista == 2)
+			lista = 0;
+		if (lista == 2)
+			redutos.desenhar(g, font, toque, esp, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, tick, dica);
+		else
+			paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s(lista == 2 ? "reduto.fita" : "tela.golpes"));
+
+		// fitas no topo: voltar e as duas listas de golpes
+		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita") };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526 };
+		int fx = lv.pd() - 6;
+		for (int i = temRedutos ? 3 : 2; i >= 0; i--) {
+			final int k = i;
+			fx = LivroAntigo.fita(g, font, toque, "fita" + i, fx, lv.y() + 2, 12, cores[i], nomes[i], i > 0 && i - 1 == lista, mx, my, () -> {
+				if (k == 0)
+					onClose();
+				else
+					abrirLista(k - 1);
+			}) - 4;
+		}
+		toque.contorno(g);
+		if (!dica.isEmpty())
+			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	/** "Nº 021" */
+	private String numero() {
+		return Textos.s("tela.numero", String.format("%03d", esp.numero()));
+	}
+
+	// ---------------------------------------------------------------- esquerda: a espécie
+
+	private void paginaEsquerda(GuiGraphics g, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
+		g.drawString(font, numero(), x, y, VERMELHA, false);
+		final String raridade = capturada ? Nomes.raridade(lingua, esp.raridade()) : "???";
+		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
+
+		final int escNome = font.width(esp.nome()) * 2 <= w ? 2 : 1;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + 12);
+		g.pose().scale(escNome, escNome);
+		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
+		g.pose().popMatrix();
+
+		int ex = x;
+		final int ey = y + 12 + 9 * escNome + 4;
+		for (Elemento e : esp.elementos()) {
+			final String sp = LivroAntigo.spriteElemento(e);
+			if (sp != null) {
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ey - 2, 12, 12);
+				ex += 14;
+			}
+			g.drawString(font, e.nome(lingua), ex, ey, LivroAntigo.tinta(e), false);
+			ex += font.width(e.nome(lingua)) + 8;
+		}
+
+		// de baixo para cima: peso e ala, passiva, ficha (Nv 50)
+		final int yRodape = y + h - 10;
+		final String peso = capturada ? esp.peso(lingua) : "?? kg";
+		final String alas = capturada ? esp.alas(lingua) : "???";
+		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
+		g.drawString(font, LivroAntigo.caber(font, alas, w - font.width(peso) - 8), x + w - Math.min(font.width(alas), w - font.width(peso) - 8),
+				yRodape, TINTA_SUAVE, false);
+		if (toque.ler("peso", x, yRodape - 1, w, 10, mx, my))
+			dica.addAll(font.split(!capturada ? Textos.t("especie.peso.oculto") : alas.isEmpty() ? Textos.t("especie.peso.sem_ala")
+					: Textos.t("especie.peso.dica", alas), 200));
+
+		final String passiva = "◆ " + (!capturada ? "???" : esp.passiva() == null ? "-" : esp.passiva(lingua));
+		final int yPassiva = yRodape - 12;
+		g.drawString(font, LivroAntigo.caber(font, passiva, w), x, yPassiva, VERMELHA, false);
+		final boolean naPassiva = toque.ler("passiva", x, yPassiva - 1, w, 10, mx, my);
+		if (!capturada && naPassiva)
+			dica.addAll(font.split(Textos.t("especie.passiva.oculta"), 200));
+		if (capturada && naPassiva && esp.passivaDescricao() != null) {
+			dica.addAll(font.split(Component.literal(passiva), 200));
+			dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), 200));
+		}
+
+		// jeito de brigar (hábito do indomado): quem já viu a espécie pode ler, para se preparar antes de capturar
+		int yHabito = yPassiva;
+		if (esp.habito() != null) {
+			yHabito -= 11;
+			final boolean sabe = desc.conhecimento(esp.id()) != Descobertas.Conhecimento.DESCONHECIDA;
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.briga", sabe ? esp.habito(lingua) : "???"), w), x, yHabito, TINTA, false);
+			if (toque.ler("habito", x, yHabito - 1, w, 10, mx, my)) {
+				dica.addAll(font.split(Textos.t("especie.briga.dica"), 200));
+				dica.addAll(font.split(sabe ? Component.literal(esp.habito(lingua)) : Textos.t("especie.briga.oculta"), 200));
+			}
+		}
+
+		// onde ela mora: quem a capturou sabe, e quem ouviu de um galista também
+		final int yMora = yHabito - 11;
+		final boolean sabeOnde = capturada || desc.pistas().containsKey(esp.id());
+		if (!Pistas.onde(esp.id()).getString().isEmpty()) {
+			yHabito = yMora;
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.mora", sabeOnde ? Pistas.onde(esp.id()) : "???"), w), x, yMora, TINTA, false);
+			if (toque.ler("mora", x, yMora - 1, w, 10, mx, my))
+				dica.addAll(font.split(sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
+		}
+
+		// ficha da espécie: atributos-base no nível 50, em 3 colunas × 2 linhas
+		final int yAtr = yHabito - 27;
+		final Atributo[] ordem = Atributo.values();
+		final int cw = w / 3;
+		for (int i = 0; i < ordem.length; i++) {
+			final int ax = x + (i % 3) * cw, ay = yAtr + (i / 3) * 10;
+			final String v = capturada ? String.valueOf(esp.base(ordem[i])) : "??";
+			g.drawString(font, ordem[i].sigla(lingua), ax, ay, TINTA_SUAVE, false);
+			g.drawString(font, v, ax + cw - 6 - font.width(v), ay, TINTA, false);
+		}
+		final int yTitAtr = yAtr - 11;
+		g.drawString(font, Textos.s("especie.ficha"), x, yTitAtr, VERMELHA, false);
+		final String nv = Textos.s("especie.ficha.nivel");
+		g.drawString(font, nv, x + w - font.width(nv), yTitAtr, TINTA_SUAVE, false);
+		if (toque.ler("ficha", x, yTitAtr - 1, w, yAtr + 21 - yTitAtr, mx, my))
+			dica.addAll(font.split(capturada ? Textos.t("especie.ficha.dica") : Textos.t("especie.ficha.oculta"), 200));
+
+		// prancha com o modelo 3D de frente e a proporção de sexos no canto
+		final int topo = ey + 13, base = yTitAtr - 5;
+		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
+		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		final double pm = esp.probabilidadeMacho();
+		if (!capturada)
+			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
+		else if (pm >= 0.999)
+			g.drawString(font, Textos.s("especie.so_macho"), x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
+		else if (pm <= 0.001)
+			g.drawString(font, Textos.s("especie.so_femea"), x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
+		else {
+			final String m = "♂ " + Math.round(pm * 100) + "%", f = "♀ " + Math.round((1 - pm) * 100) + "%";
+			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
+			g.drawString(font, f, x + 6, topo + 15, LivroAntigo.TINTA_ROSA, false);
+		}
+		Oficios.canto(g, font, toque, esp.id(), capturada, x + w - 5, topo + 5, mx, my, dica);
+	}
+
+	// ---------------------------------------------------------------- direita: os golpes
+
+	private void paginaDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
+		final Aprendizado ap = Aprendizado.get();
+		final boolean mestre = lista == 1;
+		final List<Aprendizado.Item> itens = Aprendizado.paraLer(mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero()), lingua);
+		g.drawString(font, mestre ? Textos.s("especie.mestre") : Textos.s("especie.nivel"), x, y, VERMELHA, false);
+		final long sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).count();
+		final String n = sabidos + "/" + itens.size();
+		g.drawString(font, n, x + w - font.width(n), y, TINTA_SUAVE, false);
+		if (toque.ler("lista", x, y - 1, w, 10, mx, my))
+			dica.addAll(font.split(mestre ? Textos.t("especie.mestre.dica") : Textos.t("especie.nivel.dica"), 200));
+		int ly = y + 12;
+		if (itens.isEmpty()) {
+			for (FormattedCharSequence l : font.split(Textos.t("especie.sem_grade"), w)) {
+				g.drawString(font, l, x, ly, TINTA_SUAVE, false);
+				ly += 10;
+			}
+			return;
+		}
+		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, itens.size())));
+		final int colNivel = mestre ? 0 : font.width("50") + 6;
+		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
+		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(itens.size(), cabe); // linhas cujo texto cabe inteiro
+		toque.lista(rolagem);
+		for (Aprendizado.Item it : itens.subList(primeira, Math.min(itens.size(), primeira + cabe))) {
+			final boolean sobre = toque.ler("golpe." + it.id(), x, ly - 1, w, linha, mx, my);
+			final boolean sabe = desc.conheceGolpe(esp.id(), it.id()), sabeNivel = desc.conheceNivel(esp.id(), it.id());
+			if (!sabe) {
+				// ainda não descoberto
+				if (sobre)
+					g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x20A0783C);
+				g.fill(x, ly, x + 2, ly + 8, LivroAntigo.SEPIA_CLARA);
+				if (!mestre)
+					g.drawString(font, "??", x + 4 + colNivel - 4 - font.width("??"), ly, LivroAntigo.SEPIA_CLARA, false);
+				g.drawString(font, OCULTO, x + 6 + colNivel, ly, LivroAntigo.SEPIA, false);
+				if (sobre)
+					dica.addAll(font.split(mestre ? Textos.t("especie.mestre.oculto") : Textos.t("especie.nivel.oculto"), 200));
+				ly += linha;
+				continue;
+			}
+			final int c = LivroAntigo.tinta(it.elemento());
+			if (sobre)
+				g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x30A0783C);
+			g.fill(x, ly, x + 2, ly + 8, c);
+			if (!mestre) {
+				final String nv = sabeNivel ? String.valueOf(it.nivel()) : "?";
+				g.drawString(font, nv, x + 4 + colNivel - 4 - font.width(nv), ly, TINTA_SUAVE, false);
+			}
+			final int nx = x + 6 + colNivel;
+			final String nome = (it.exclusivo() ? "★ " : "") + it.nome(lingua);
+			g.drawString(font, LivroAntigo.caber(font, nome, x + w - nx), nx, ly, it.exclusivo() ? VERMELHA : c, false);
+			if (sobre) {
+				dica.addAll(font.split(Component.literal(it.nome(lingua)).withColor(it.elemento() == null || it.elemento() == Elemento.NEUTRO
+						? 0xFFF4E0 : it.elemento().cor), 200));
+				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Nomes.categoria(lingua, it.categoria()), poder(it.poder()),
+						it.energia() == null ? "" : Textos.s("tela.folego", it.energia()));
+				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
+				if (it.descricao() != null)
+					dica.addAll(font.split(Component.literal(it.descricao(lingua)), 200));
+				if (it.exclusivo())
+					dica.addAll(font.split(Textos.t("especie.assinatura")
+							.withColor(0xFFC23D), 200));
+				else if (mestre) {
+					final int classe = Aprendizado.complexidade(it);
+					dica.addAll(font.split(Textos.t(classe == 0 ? "especie.mestre.qualquer" : "mestres.forte." + classe).withColor(0x9FD0FF), 200));
+				} else if (sabeNivel)
+					dica.addAll(font.split(Textos.t("especie.nivel.aprende", it.nivel()).withColor(0xB8F0A0), 200));
+				else
+					dica.addAll(font.split(Textos.t("especie.nivel.visto").withColor(0xB8F0A0), 200));
+			}
+			ly += linha;
+		}
+		toque.lista(null);
+		rolagem.setas(g, font, toque, x + w - 6, y + 10, y + h - 8, mx, my);
+	}
+
+	@Override
+	public void tick() {
+		if (lista == 2)
+			redutos.tick();
+	}
+
+	/** Para o teste automático: o meio do botão de desfazer do reduto i. */
+	public double[] testeReduto(int i) {
+		return toque.meio("desfazer" + i);
+	}
+
+	/** Para o teste automático: gira o modelo (graus). */
+	public void girar(float graus, float inclinacao) {
+		giro.definir(graus, inclinacao);
+	}
+}

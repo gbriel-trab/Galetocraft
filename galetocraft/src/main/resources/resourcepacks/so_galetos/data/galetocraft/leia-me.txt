@@ -1,0 +1,2 @@
+Este pacote esconde da tela de Progressos as metas do Minecraft que pediam bichos (a lista está em ../../pack.mcmeta).
+A Fabric só liga um pacote que tenha pelo menos um arquivo dentro de data/: é este.

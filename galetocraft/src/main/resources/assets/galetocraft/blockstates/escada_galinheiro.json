@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"facing=north,half=lower": {
+			"model": "galetocraft:block/escada_galinheiro_lower"
+		},
+		"facing=east,half=lower": {
+			"model": "galetocraft:block/escada_galinheiro_lower",
+			"y": 90
+		},
+		"facing=south,half=lower": {
+			"model": "galetocraft:block/escada_galinheiro_lower",
+			"y": 180
+		},
+		"facing=west,half=lower": {
+			"model": "galetocraft:block/escada_galinheiro_lower",
+			"y": 270
+		},
+		"facing=north,half=upper": {
+			"model": "galetocraft:block/escada_galinheiro_upper"
+		},
+		"facing=east,half=upper": {
+			"model": "galetocraft:block/escada_galinheiro_upper",
+			"y": 90
+		},
+		"facing=south,half=upper": {
+			"model": "galetocraft:block/escada_galinheiro_upper",
+			"y": 180
+		},
+		"facing=west,half=upper": {
+			"model": "galetocraft:block/escada_galinheiro_upper",
+			"y": 270
+		}
+	}
+}
