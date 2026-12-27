@@ -83,6 +83,9 @@ public final class ModItens {
 	/** Um quarto de um mapa rasgado, para juntar na mesa. */
 	public static final Item PEDACO_DE_MAPA = novo("pedaco_de_mapa", br.galetocraft.rasgado.PedacoDeMapa::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
+	/** A máquina que o fotógrafo da praça empresta. */
+	public static final Item MAQUINA_EMPRESTADA = novo("maquina_emprestada", br.galetocraft.foto.MaquinaEmprestada::new, new Item.Properties().stacksTo(1));
+
 	// comida de gente
 	public static final Item TAPIOCA = novo("tapioca", ItemDoTerreiro::new, comida(5, 0.6f));
 	public static final Item PAO_DE_QUEIJO = novo("pao_de_queijo", ItemDoTerreiro::new, comida(4, 0.8f));

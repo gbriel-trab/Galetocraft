@@ -99,6 +99,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.balanca.Balanca.registrar();
 		br.galetocraft.corrida.Corrida.registrar();
 		br.galetocraft.rasgado.Rasgado.registrar();
+		br.galetocraft.foto.Estudio.registrar();
 
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();

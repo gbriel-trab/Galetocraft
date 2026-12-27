@@ -2,9 +2,11 @@ package br.galetocraft.client;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Cisma;
-import br.galetocraft.chefe.ChefesNoMundo;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
+import br.galetocraft.chefe.ChefesNoMundo;
+import br.galetocraft.client.foto.Visor;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -30,7 +32,7 @@ public final class NivelNaMira {
 
 	/** Uma vez por tick, só o que está na linha da mira (a mesma conta da tecla de desafiar). */
 	private static void olhar(Minecraft mc) {
-		alvo = mc.player == null || mc.level == null || mc.screen != null ? null
+		alvo = mc.player == null || mc.level == null || mc.screen != null || Visor.aberto() ? null
 				: CapturaPena.alvoNaMira(mc.player, GerenciadorRinhas.ALCANCE_ARREMESSO, NivelNaMira::mostra);
 	}
 
@@ -45,15 +47,22 @@ public final class NivelNaMira {
 		return alvo;
 	}
 
-	/** "Taturico · Nv. 12". A espécie que o jogador ainda não encontrou fica sem nome, como no Galetário; o chefe diz sempre o dele. */
+	/** "Taturico · Nv. 12". */
 	public static Component rotulo(GaloEntity g) {
+		return ChefesNoMundo.nome(g) == null || ChefesNoMundo.comNivel(g) ? comNivel(nome(g), g) : nome(g).copy().withColor(COR_NOME);
+	}
+
+	/** Como ele se chama para quem joga: o chefe diz sempre o nome dele, e a espécie que ninguém encontrou ainda fica sem nome. */
+	public static Component nome(GaloEntity g) {
 		final Component chefe = ChefesNoMundo.nome(g);
-		if (chefe != null)
-			return ChefesNoMundo.comNivel(g) ? comNivel(chefe, g) : chefe.copy().withColor(COR_NOME);
+		return chefe != null ? chefe : g.hasCustomName() ? g.getCustomName() : nome(g.especie());
+	}
+
+	/** O nome da espécie, se quem joga já a encontrou, como no Galetário. */
+	public static Component nome(String especie) {
 		final Minecraft mc = Minecraft.getInstance();
-		final Especie especie = g.dadosEspecie();
-		final boolean conhece = especie == null || mc.player != null && Descobertas.de(mc.player).conhecimento(especie.id()) != Conhecimento.DESCONHECIDA;
-		return comNivel(g.hasCustomName() ? g.getCustomName() : conhece ? g.getType().getDescription() : Textos.t("mira.desconhecida"), g);
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		return e == null || mc.player != null && Descobertas.de(mc.player).conhecimento(especie) == Conhecimento.DESCONHECIDA ? Textos.t("mira.desconhecida") : Component.literal(e.nome());
 	}
 
 	/** O nome com o nível ao lado (o do rival já fica à vista de longe) e, se ele não aceita mais Pena de quem olha, "cismado". */

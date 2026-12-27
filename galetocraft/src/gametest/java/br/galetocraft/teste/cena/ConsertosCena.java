@@ -23,22 +23,34 @@ import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.RedeRinha;
+import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.client.Options;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** O que a revisão de dezembro achou, refeito passo a passo no jogo: o que travava, duplicava, machucava ou se perdia. */
+/**
+ * O que a revisão de dezembro achou, refeito passo a passo no jogo: o que travava, duplicava, machucava ou se perdia.
+ * GALETO_CONSERTO=parar roda só quem para e fica parado.
+ */
 public final class ConsertosCena implements CenaNoJogo {
+	private static final String SO = System.getenv().getOrDefault("GALETO_CONSERTO", "");
 	/** Como acabaram as Rinhas desta cena. */
 	private static final List<EventosRinha.Resultado> FINS = new ArrayList<>();
 
@@ -47,6 +59,10 @@ public final class ConsertosCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
+		quemParaFicaParado(false);
+		quemParaFicaParado(true);
+		if (SO.equals("parar"))
+			return;
 		EventosRinha.TERMINOU.register(FINS::add);
 		golpesInteiros();
 		estadoNoCartao();
@@ -57,6 +73,54 @@ public final class ConsertosCena implements CenaNoJogo {
 		lendaUmaSo();
 		inicialDepois();
 		conexaoCaiNaVitoria();
+	}
+
+	// ---------------------------------------------------------------- andar
+
+	/** Uma porta abre e fecha perto de quem anda, e quem anda resolve parar: um segundo depois, ainda está parado. */
+	private void quemParaFicaParado(boolean gente) {
+		palco.limpar();
+		final int id = palco.noServidor(p -> {
+			final ServerLevel mundo = p.level();
+			final Vec3 onde = p.position().add(3, 0, 3);
+			final PathfinderMob m;
+			if (gente) {
+				final PovoEntity e = PovoEntity.TIPO.create(mundo, EntitySpawnReason.COMMAND);
+				e.definir(Oficio.MORADOR, 0, Component.empty());
+				e.snapTo(onde.x, onde.y, onde.z, 0, 0);
+				mundo.addFreshEntity(e);
+				m = e;
+			} else {
+				final GaloEntity g = GaloEntity.porCopia(mundo, "taturico", Palco.galeto("taturico:20", mundo.getRandom()).individuo(), Papel.MORADOR, onde, 0);
+				g.guiar(true);
+				m = g;
+			}
+			return m.getId();
+		});
+		palco.esperar(10); // já pisou no chão
+		final Vec3 comeco = onde(id);
+		palco.fazerNoServidor(p -> corpo(p.level(), id).getNavigation().moveTo(comeco.x + 14, comeco.y, comeco.z, 1));
+		palco.esperar(12);
+		for (BlockState b : List.of(Blocks.STONE.defaultBlockState(), Blocks.AIR.defaultBlockState())) {
+			palco.fazerNoServidor(p -> p.level().setBlockAndUpdate(BlockPos.containing(comeco.x + 7, comeco.y, comeco.z + 2), b));
+			palco.esperar(3);
+		}
+		final String quem = gente ? "uma pessoa" : "um galeto";
+		palco.conferir(onde(id).distanceTo(comeco) > 0.2, quem + " estava andando");
+		palco.fazerNoServidor(p -> corpo(p.level(), id).getNavigation().stop());
+		palco.esperar(6);
+		final Vec3 parou = onde(id);
+		palco.esperar(60);
+		palco.conferir(onde(id).distanceTo(parou) < 0.1, quem + " que para fica parado, mesmo com uma porta abrindo e fechando ali perto: andou " + onde(id).distanceTo(parou));
+		palco.fazerNoServidor(p -> corpo(p.level(), id).discard());
+	}
+
+	private static PathfinderMob corpo(ServerLevel mundo, int id) {
+		return (PathfinderMob) mundo.getEntity(id);
+	}
+
+	private Vec3 onde(int id) {
+		return palco.noServidor(p -> corpo(p.level(), id).position());
 	}
 
 	// ---------------------------------------------------------------- a tela da Rinha

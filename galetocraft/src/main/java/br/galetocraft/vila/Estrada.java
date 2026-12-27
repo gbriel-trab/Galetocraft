@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import br.galetocraft.entidade.Caminho;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -195,7 +196,7 @@ public final class Estrada {
 	 * @param leva traz alguém nas costas: procura céu aberto
 	 */
 	public static GroundPathNavigation navegacao(PathfinderMob quem, Level mundo, boolean leva) {
-		final GroundPathNavigation n = new GroundPathNavigation(quem, mundo) {
+		final GroundPathNavigation n = new Caminho(quem, mundo) {
 			@Override
 			protected PathFinder createPathFinder(int maximo) {
 				if (!leva)

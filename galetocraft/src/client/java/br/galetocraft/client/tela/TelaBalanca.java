@@ -190,11 +190,7 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	/** Quem está colado na câmera, ou na frente do estrado e do mostrador. Quem se pesa nunca some. */
 	@Override
 	public boolean tapa(Entity quem) {
-		if (balanca() == null || quem instanceof GaloEntity g && g.papel() == Papel.PLATEIA)
-			return false;
-		final Vec3 olho = minecraft.gameRenderer.getMainCamera().position(), la = meio().subtract(olho).multiply(1, 0, 1), ele = quem.position().subtract(olho).multiply(1, 0, 1);
-		final double longe = la.length(), adiante = ele.dot(la) / longe, meia = quem.getBbWidth() / 2, fora = Math.sqrt(Math.max(0, ele.lengthSqr() - adiante * adiante)) - meia;
-		return ele.length() - meia < COLADO || adiante > 0 && adiante - meia < longe - 0.6 && fora < CENA * adiante / longe;
+		return balanca() != null && !(quem instanceof GaloEntity g && g.papel() == Papel.PLATEIA) && MostraOMundo.noCaminho(quem, meio(), CENA, COLADO);
 	}
 
 	private List<Guardado> bando() {

@@ -54,6 +54,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -143,7 +144,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	 */
 	public static final double K_VELOCIDADE = 20 * 0.98 / (1 - 0.6 * 0.91);
 	/** Quanto o andar e o correr podem acelerar além do ritmo do clipe: acima disso as pernas viram um borrão. */
-	private static final double ANDAR_MAX = 1.9, CORRER_MAX = 2.4;
+	public static final double ANDAR_MAX = 1.9;
+	private static final double CORRER_MAX = 2.4;
 	/** A queda do desmaio (2 s) precisa de tempo na tela: a morte dura 40 ticks em vez de 20. */
 	private static final int TICKS_DESMAIO = 40;
 	/** As estrelas aparecem quando a cabeça chega ao chão; as penas voam enquanto ele se sacode (ticks do desmaio e do levantar). */
@@ -166,6 +168,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+	}
+
+	@Override
+	protected PathNavigation createNavigation(Level mundo) {
+		return new Caminho(this, mundo);
 	}
 
 	@Override
@@ -751,7 +758,19 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (level().isClientSide() || !clipes().tem(clipe))
 			return false;
 		triggerAnim(Arrays.asList(CLIPES_ACAO).contains(clipe) ? CONTROLADOR_ACAO : CONTROLADOR_VIDA, clipe);
+		this.gesto = clipe;
+		this.gestoContaAte = level().getGameTime() + clipes().ticks(clipe) + DEPOIS_DO_GESTO;
 		return true;
+	}
+
+	/** Servidor: o último clipe que tocou, e até quando ele ainda conta: um pouco depois do fim, para quem fotografa não perder o momento por um triz. */
+	private static final int DEPOIS_DO_GESTO = 14;
+	private String gesto = "";
+	private long gestoContaAte;
+
+	/** Servidor: o gesto que ele está fazendo, ou acabou de fazer ("cantar", "trabalho_obra"); vazio = nenhum. */
+	public String gesto() {
+		return level().getGameTime() < this.gestoContaAte ? this.gesto : "";
 	}
 
 	/** O clipe do gesto de cada trabalho, em {@code <id>_vida.animation.json}: "trabalho_obra", "trabalho_mina"... */

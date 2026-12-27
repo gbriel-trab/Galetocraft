@@ -1,0 +1,30 @@
+{
+	"_leia": "As fotos do álbum. Escrito à mão; o dono pode mudar.",
+	"_campos": {
+		"fundos": "que terra pintada aparece atrás de quem foi fotografado em cada bioma (com #, uma família inteira de biomas). Dentro de uma vila, o fundo é a terra do povo dela",
+		"resto": "o fundo dos biomas que não estão em lugar nenhum",
+		"alcance": "até quantos blocos a máquina emprestada enxerga",
+		"perto": "a quantos blocos de uma pessoa ou do par o galeto precisa estar para os dois saírem na mesma foto",
+		"zoom": "quantas vezes a máquina aproxima, no máximo"
+	},
+	"alcance": 40,
+	"perto": 3.5,
+	"zoom": 4,
+	"fundos": {
+		"neve": ["snowy_plains", "ice_spikes", "snowy_taiga", "snowy_slopes", "frozen_peaks", "jagged_peaks", "grove", "snowy_beach", "frozen_river", "frozen_ocean", "deep_frozen_ocean"],
+		"florada": ["flower_forest", "cherry_grove", "meadow"],
+		"selva": ["jungle", "sparse_jungle", "bamboo_jungle", "#minecraft:is_jungle"],
+		"brejo": ["swamp", "mangrove_swamp", "river"],
+		"deserto": ["desert"],
+		"savana": ["savanna", "savanna_plateau", "windswept_savanna", "#minecraft:is_savanna"],
+		"pedreira": ["badlands", "wooded_badlands", "eroded_badlands", "#minecraft:is_badlands"],
+		"beira_mar": ["beach", "stony_shore", "#minecraft:is_ocean", "#minecraft:is_beach"],
+		"montanha": ["stony_peaks", "windswept_hills", "windswept_gravelly_hills", "#minecraft:is_mountain", "#minecraft:is_hill"],
+		"gruta": ["dripstone_caves", "lush_caves", "deep_dark"],
+		"brasa": ["#minecraft:is_nether"],
+		"fim": ["#minecraft:is_end"],
+		"mata": ["forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "pale_garden", "windswept_forest", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "#minecraft:is_forest", "#minecraft:is_taiga"],
+		"campo": ["plains", "sunflower_plains", "mushroom_fields"]
+	},
+	"resto": "campo"
+}

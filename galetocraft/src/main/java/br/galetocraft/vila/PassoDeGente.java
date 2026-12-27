@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.entidade.Caminho;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -49,7 +50,7 @@ final class PassoDeGente extends WalkNodeEvaluator {
 	}
 
 	static GroundPathNavigation navegacao(Mob quem, Level mundo) {
-		return new GroundPathNavigation(quem, mundo) {
+		return new Caminho(quem, mundo) {
 			@Override
 			protected PathFinder createPathFinder(int nos) {
 				nodeEvaluator = new PassoDeGente();

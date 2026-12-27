@@ -7,6 +7,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.banda.Bandinha;
+import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Figuras;
 import br.galetocraft.client.obra.Encaixar;
 import br.galetocraft.client.trabalho.Ajuda;
@@ -71,7 +72,7 @@ public final class AjudaNaTela {
 
 	/** Com F1, com uma tela aberta, de espectador ou na Rinha, nada disto aparece. */
 	private static boolean aparece(Minecraft mc) {
-		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha();
+		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto();
 	}
 
 	/** Um pedaço de madeira escura, que deixa ver o mundo por trás. */

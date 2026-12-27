@@ -81,6 +81,8 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Adereço (o que o galeto veste) | trinket |
 | mapa; mapinha; marca (do mapa) | map; minimap; mark |
 | Mascate; regatão | road peddler; river trader |
+| fotógrafo; Máquina Emprestada; Pano Pintado; máquina de retrato | photographer; Borrowed Camera; Painted Backdrop; portrait camera |
+| álbum; retrato; cena; rolo; moldura | album; portrait; scene; roll; frame |
 | Bodega, Ferraria, Olaria, Garimpo... | General Store, Blacksmith, Pottery, Gem Buyer... |
 
 **Jeito de escrever**

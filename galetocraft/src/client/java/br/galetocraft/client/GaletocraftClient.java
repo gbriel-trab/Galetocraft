@@ -200,6 +200,11 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.corrida.CorridaNaTela.registrar();
 		br.galetocraft.client.rasgado.Rasgados.registrar();
 		br.galetocraft.client.tela.TelaPista.registrar();
+		br.galetocraft.client.foto.Fotos.registrar();
+		br.galetocraft.client.foto.Visor.registrar();
+		br.galetocraft.client.tela.TelaRetratista.registrar();
+		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, br.galetocraft.foto.PanoBlock.PANO, br.galetocraft.foto.MaquinaBlock.MAQUINA);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(br.galetocraft.foto.PanoMemoria.TIPO, br.galetocraft.client.foto.PanoRenderer::new);
 		br.galetocraft.client.tela.TelaCanto.registrar();
 		BlockRenderLayerMap.putBlock(br.galetocraft.evento.PalcoBlock.PALCO, ChunkSectionLayer.CUTOUT);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(br.galetocraft.evento.PalcoMemoria.TIPO, br.galetocraft.client.evento.PalcoRenderer::new);

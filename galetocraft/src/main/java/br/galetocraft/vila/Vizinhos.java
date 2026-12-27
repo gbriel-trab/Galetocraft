@@ -82,7 +82,7 @@ final class Vizinhos {
 				nomes.add(NomesDeGente.semTratamento(nomeDeSempre(o, corpo)));
 		final boolean sitio = vila.tamanho().equals("sitio"), cidade = vila.tamanho().equals("cidade");
 		final int certas = sitio ? 2 : cidade ? Oficio.DE_BANCA.size() : 4;
-		naPraca = sitio ? 1 : cidade ? 5 : 3;
+		naPraca = sitio ? 1 : cidade ? 6 : 4; // fora do sítio, a última é quem fotografa
 		for (int i = 0; i < Oficio.DE_BANCA.size(); i++) {
 			final Oficio o = Oficio.DE_BANCA.get(i);
 			// a comida de um povo é sempre feita por alguém dele
@@ -179,9 +179,10 @@ final class Vizinhos {
 		final boolean fora = veioDeFora(Oficio.DE_BANCA.size() + DA_PRACA + fila);
 		// a gente de sempre gasta os corpos do começo para o fim nas casas, e do fim para o começo na praça
 		final int daVez = (int) Math.floorMod(semente + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) DE_SEMPRE.size());
-		Carta c = escolher(fora ? deFora : dali, dali == DE_SEMPRE && !fora ? daVez : 0, false);
+		final boolean fotografa = naPraca > 1 && fila == naPraca - 1 - DA_PRACA; // criança não cuida do estúdio
+		Carta c = escolher(fora ? deFora : dali, dali == DE_SEMPRE && !fora ? daVez : 0, fotografa);
 		if (!deUmPovo && (c == null || usos(c) >= TEM_DONO)) { // antes de alguém ter o corpo de outro, vem mais gente do outro lado
-			final Carta outra = escolher(fora ? dali : deFora, fora ? daVez : 0, false);
+			final Carta outra = escolher(fora ? dali : deFora, fora ? daVez : 0, fotografa);
 			if (c == null || outra != null && usos(outra) < usos(c))
 				c = outra;
 		}

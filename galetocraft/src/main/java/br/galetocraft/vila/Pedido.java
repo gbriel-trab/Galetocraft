@@ -76,7 +76,8 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	private static final double QUASE_TODOS = 0.75;
 	private static final Map<Coisa, Pedido> TODOS = new EnumMap<>(Coisa.class);
 	private static final Map<Tipo, Integer> PAGA = new EnumMap<>(Tipo.class), SORTE = new EnumMap<>(Tipo.class);
-	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>(), BALANCAS = new HashMap<>();
+	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>(), BALANCAS = new HashMap<>(),
+			ESTUDIOS = new HashMap<>();
 
 	static {
 		final JsonObject o;
@@ -98,6 +99,7 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 		cantos(o.getAsJsonObject("copa"), COPAS);
 		cantos(o.getAsJsonObject("palco"), PALCOS);
 		cantos(o.getAsJsonObject("balanca"), BALANCAS);
+		cantos(o.getAsJsonObject("estudio"), ESTUDIOS);
 		for (JsonElement x : o.getAsJsonArray("pedidos")) {
 			final JsonObject p = x.getAsJsonObject();
 			final Coisa coisa = Coisa.valueOf(p.get("id").getAsString().toUpperCase(Locale.ROOT));
@@ -137,6 +139,11 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	/** Onde a balança pode ficar: o lugar do estrado, com a coluna ao lado; o melhor primeiro. */
 	static List<Canto> daBalanca(String tamanho) {
 		return BALANCAS.getOrDefault(tamanho, List.of());
+	}
+
+	/** Onde o estúdio do fotógrafo pode ficar: o lugar do tapete, e para onde o pano olha; o melhor primeiro. Nos sítios ele não cabe. */
+	static List<Canto> doEstudio(String tamanho) {
+		return ESTUDIOS.getOrDefault(tamanho, List.of());
 	}
 
 	/** Onde a chave da Copa pode ficar, o melhor lugar primeiro. Só as cidades têm uma. */

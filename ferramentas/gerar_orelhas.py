@@ -1,5 +1,5 @@
 """As orelhas do Galetário: os desenhos das páginas que ficam na beira do livro (caderneta, recados, cartela, alas,
-estandarte, mapa e, do outro lado, o livro de plantas).
+estandarte, mapa e, do outro lado, o livro de plantas e o álbum).
 
 Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/galetario/orelha_<nome>.png (16×16).
 Uso: python -I -X utf8 ferramentas/gerar_orelhas.py
@@ -64,6 +64,23 @@ ORELHAS = {
                 "kcccskoooOkcccsk",
                 "ksssskcOOckssssk",
                 "kkkkkkkkkkkkkkkk"],
+    # o álbum: duas fotos, a da frente com alguém dentro
+    "album": ["...kkkkkkkkkkkkk",
+              "...kccccccccccck",
+              "...kcnnnnnnnnnck",
+              "kkkkkkkkkkkkknck",
+              "kcccccccccccknck",
+              "kcbbbbbbbbbcknck",
+              "kcbbbbvvbbbcknck",
+              "kcbbbvvvvbbcknck",
+              "kcbbbnnkoobcknck",
+              "kcbbnnnnvbbcknck",
+              "kcggnnnnggGckcck",
+              "kcgggnnggGGckkkk",
+              "kccccccccccck...",
+              "kccccccccccsk...",
+              "kkkkkkkkkkkkk...",
+              "................"],
     # as alas: um quadro na parede com um galo dentro
     "alas": [".......kk.......",
              "......k..k......",

@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
+import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.client.mapa.Figuras.Marca;
 import br.galetocraft.client.mapa.Icones.Alvo;
@@ -67,7 +68,7 @@ public final class Mapinha {
 	public static boolean aparece() {
 		final Minecraft mc = Minecraft.getInstance();
 		return Opcoes.mapinha() && Mapa.pronto() && mc.player != null && mc.screen == null && !mc.options.hideGui
-				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !NoiteNoTerreiro.naRoda() && !TrocaNoAr.noAr();
+				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !NoiteNoTerreiro.naRoda() && !TrocaNoAr.noAr() && !Visor.aberto();
 	}
 
 	static void mudarDistancia() {
