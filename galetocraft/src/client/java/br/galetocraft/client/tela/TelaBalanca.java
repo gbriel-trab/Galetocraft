@@ -409,7 +409,8 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	}
 
 	private void marca(GuiGraphics g, Optional<Marca> m, String seta, boolean viu, int x, int y) {
-		final String txt = !viu ? "?" : m.isEmpty() ? "-" : numero(m.get().peso());
+		// de cem quilos para cima não cabe a vírgula: ela fica na dica
+		final String txt = !viu ? "?" : m.isEmpty() ? "-" : m.get().peso() < 1000 ? numero(m.get().peso()) : String.valueOf(Math.round(m.get().peso() / 10f));
 		final int cor = viu && m.filter(this::meu).isPresent() ? Terreiro.DOURADO : viu ? Terreiro.TEXTO : Terreiro.APAGADO;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + 1);
