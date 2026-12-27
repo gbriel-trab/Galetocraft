@@ -63,6 +63,8 @@ public final class Quadro {
 	private static final double PERTINHO = 3.5, SAIU = 8;
 	/** A caixa está entregue quando a pessoa chega a tantos blocos do meio do largo. */
 	private static final double ENTREGA = 12;
+	/** Até onde o largo tem de estar carregado para a caixa achar um canto nele. */
+	private static final int LARGO = 16;
 
 	/** Servidor → a própria pessoa: abre a tela. {@code foco}: o papel que ela veio ver ({@link #SEM_FOCO} = nenhum). {@code rabisco}: o que alguém escreveu embaixo dele (vazio = nada). */
 	public record Mostra(BlockPos quadro, GlobalPos praca, Component vila, long dia, List<Bilhete> hoje, int foco, Component rabisco) implements CustomPacketPayload {
@@ -304,6 +306,8 @@ public final class Quadro {
 				c.levar(Coisa.ENCOMENDA.desenho(false));
 			if (!p.level().dimension().equals(a.praca().dimension()) || p.distanceToSqr(Vec3.atBottomCenterOf(la.praca()).with(Direction.Axis.Y, p.getY())) > ENTREGA * ENTREGA)
 				continue;
+			if (!p.level().hasChunksAt(la.praca().offset(-LARGO, 0, -LARGO), la.praca().offset(LARGO, 0, LARGO)))
+				continue; // o largo ainda está chegando: sem ele a caixa não teria onde ficar
 			if (c != null)
 				c.levar(ItemStack.EMPTY);
 			final QuadroMemoria dela = QuadroMemoria.doLargo(p.level(), la.praca());
