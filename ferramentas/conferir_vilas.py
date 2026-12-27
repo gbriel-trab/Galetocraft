@@ -168,7 +168,7 @@ class Conferidor:
                 self.erro(nome, "peça que sobe o morro tem o processador da estrada, e só ela")
             elif rua and self.existe("structure", e.get("location"), ".nbt"):
                 larg, alto, comp = self.planta(e["location"])[0]["size"]
-                if (larg, comp) != (9, rua[0].get("comprido")) or not 5 <= alto <= 8:      # a de lanternas de um lado ao outro é mais alta (alto_da_rua)
+                if (larg, comp) != (9, rua[0].get("comprido")) or not 5 <= alto <= 9:      # a de lanternas ou de arcos de um lado ao outro é mais alta (alto_da_rua)
                     self.erro(nome, "a estrada não é do tamanho da rua " + e["location"])
             if e.get("projection") not in ("rigid", "terrain_matching"):
                 self.erro(nome, "projection desconhecida")

@@ -148,4 +148,18 @@ def vietna():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa, "povo_vietna": vietna}
+def persia():
+    """A galinha do tapete: feita de pontos quadrados, com a crista, a asa em riscas de tear e a cauda em três dentes."""
+    c = Carimbo()
+    q = 2.0                                                                         # o tamanho de cada ponto do tecido
+    des = ["..x.x..........", "..xxxx.......x.", "..xxxx....x..xx", "xxx.xx....xx.xx", ".xxxxx...xxxxxx", "..xxxxx.xxxxxxx", "..xxxxxxxxxxxx.",
+           "..xxxxx....xxx.", "..xxxxxxxxxxx..", "...xxxxx..xxx..", "....xxxxxxxx...", ".....xxxxxx....", "......x..x.....", ".....xx.xx....."]
+    for j, l in enumerate(des):
+        for i, ch in enumerate(l):
+            if ch == "x":
+                x, y = 1 + i * q, 2 + j * q
+                c.forma([(x, y), (x + q + .1, y), (x + q + .1, y + q + .1), (x, y + q + .1)])
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa, "povo_vietna": vietna, "povo_persia": persia}

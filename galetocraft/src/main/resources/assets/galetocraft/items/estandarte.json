@@ -425,6 +425,13 @@
 				}
 			},
 			{
+				"when": "povo_persia",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_persia"
+				}
+			},
+			{
 				"when": "galeto_alvorante",
 				"model": {
 					"type": "minecraft:model",

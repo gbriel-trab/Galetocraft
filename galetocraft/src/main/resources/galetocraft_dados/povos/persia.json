@@ -1,0 +1,48 @@
+{
+	"_leia": "A Pérsia, no planalto do Irã: a casa de pátio com torre de vento, a casa vermelha de Abyaneh, a da chuva do norte e a tenda preta dos pastores; água de qanat, romã, tapete de galinhas e pão na pedrinha. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_persia.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes comuns no Irã, e quase todos são palavras do persa (Laleh é tulipa, Parvaneh é borboleta, Omid é esperança, Navid é boa notícia). De fora: os de rei, os de profeta, os de anjo e os de herói de poema",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["taturico", "salambrasa", "quartzalo", "libeloco", "pirococo"],
+	"da_terra": ["galetocraft:sangak", "galetocraft:cha_de_boldo", "galetocraft:racao_de_treino", "galetocraft:guizo", "galetocraft:pena_vento", "minecraft:mud_bricks", "minecraft:packed_mud", "minecraft:blue_glazed_terracotta", "minecraft:light_blue_glazed_terracotta", "minecraft:copper_lantern", "minecraft:blue_carpet", "minecraft:rose_bush", "minecraft:melon_slice", "minecraft:bone_meal", "minecraft:compass"],
+	"areia": true,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "persia_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "persia_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "persia_2", "mulher": true, "idade": "moca"},
+		{"corpo": "persia_3", "mulher": false, "idade": "moco"},
+		{"corpo": "persia_4", "mulher": true, "idade": "velha"},
+		{"corpo": "persia_5", "mulher": false, "idade": "velho"},
+		{"corpo": "persia_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "persia_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "persia_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "persia_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "persia_10", "mulher": true, "idade": "crianca"},
+		{"corpo": "persia_11", "mulher": true, "idade": "moca"}
+	],
+	"mulheres": ["Parvaneh", "Laleh", "Nasrin", "Golnar", "Roya", "Taraneh", "Bahar", "Banafsheh", "Donya", "Farzaneh", "Forough", "Goli", "Jaleh", "Shahla", "Ladan", "Mahin", "Mahtab", "Mojgan", "Morvarid", "Nasim", "Negar", "Niloufar", "Pari", "Pegah", "Sepideh", "Setareh", "Shabnam", "Shadi", "Simin", "Ziba"],
+	"homens": ["Omid", "Navid", "Behrouz", "Farzad", "Shahram", "Houshyar", "Arman", "Arvin", "Behnam", "Behzad", "Farbod", "Farrokh", "Farshid", "Farhang", "Kamran", "Kamyar", "Keyvan", "Mehran", "Nima", "Payam", "Pedram", "Pejman", "Peyman", "Pouya", "Ramtin", "Rouzbeh", "Saman", "Sepehr", "Shahin", "Shayan"],
+	"prato": {"id": "sangak", "fome": 6, "sustento": 0.7, "efeito": "minecraft:slow_falling", "segundos": 60},
+	"lanterna": "minecraft:oxidized_copper_lantern",
+	"bancas": {
+		"bodega": ["minecraft:candle", "minecraft:bucket", "minecraft:torch", "minecraft:lead", "galetocraft:pena_vento"],
+		"quitutes": ["galetocraft:sangak", "galetocraft:angu_reforcado", "minecraft:honey_bottle", {"16 minecraft:melon_slice": 10}, "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:wheat_seeds", "minecraft:melon_seeds", "minecraft:bone_meal"],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", {"4 minecraft:copper_lantern": 20}, "minecraft:shears", "minecraft:bell", {"16 minecraft:cut_copper": 50}],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:torchflower_seeds", {"4 minecraft:rose_bush": 10}],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "galetocraft:botina", {"8 minecraft:blue_carpet": 10}, "minecraft:bundle"],
+		"olaria": ["minecraft:decorated_pot", "minecraft:blue_glazed_terracotta", "minecraft:light_blue_glazed_terracotta", {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"garimpo": ["galetocraft:pena_toca", "minecraft:compass", "minecraft:clock", "minecraft:minecart", "minecraft:rail"],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"4 minecraft:book": 20}],
+		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:cafe_coado", "galetocraft:sangak", "galetocraft:rapadura", "galetocraft:pena_sereno"]
+	}
+}

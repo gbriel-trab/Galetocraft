@@ -1,0 +1,149 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/casa_de_abyaneh_2d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/casa_de_abyaneh_2e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/casa_de_abyaneh_3d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/casa_de_abyaneh_3e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/tenda_preta_2d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/tenda_preta_2e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/tenda_preta_3d",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		},
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/persia/casa/4/tenda_preta_3e",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		}
+	]
+}

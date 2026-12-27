@@ -336,6 +336,35 @@ def vietna(m):
     beira(p, preto), franja(m, [branco, preto], 4)
 
 
+def persia(m):
+    """Um bloco de barro com faixa de azulejo e o tapete das galinhas."""
+    barro, azul, claro, roma, ouro, turquesa = "#CFA573", "#24488E", "#F1E7D2", "#A8243C", "#E8A422", "#2FA3B4"
+
+    def bloco(q):
+        q.pintar(barro, "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                for y in range(8):
+                    if y in (0, 7):
+                        q.ponto(lado, x, y, tom(barro, -0.3 if y else 0.14))
+                    elif y in (2, 3, 4, 5):                                        # o azulejo: losangos claros no azul
+                        k = abs(x % 6 - 2.5) + abs(y - 3.5)
+                        q.ponto(lado, x, y, claro if k < 1.6 else turquesa if k < 2.6 else azul)
+                    else:
+                        q.ponto(lado, x, y, tom(barro, 0.1 if (x * 3 + y) % 5 == 0 else -0.06 if (x + y) % 3 == 0 else 0))
+    base(m, bloco)
+    p = pano(m).pintar(azul, "linho")
+    for x0, y0, cor in ((2, 2, claro), (9, 2, ouro), (2, 9, "#E58FA0"), (9, 9, claro)):  # quatro galinhas de ponto quadrado
+        for y, l in enumerate(("..a..", "b.a.a", "aaaaa", ".aaa.", "..b..")):
+            for x, ch in enumerate(l):
+                if ch != ".":
+                    p.ponto("cima", x0 + x, y0 + y, cor if ch == "a" else ouro if cor != ouro else claro)
+    for i in (7, 8):
+        for q in (7, 8):
+            p.ponto("cima", i, q, turquesa)
+    beira(p, roma), franja(m, [claro, roma], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"

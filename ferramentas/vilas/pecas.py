@@ -121,6 +121,16 @@ class Pincel:
                         self.por(x, y, z, "air")
         return self
 
+    def abrir(self, a, b):
+        """O mesmo, onde se anda no alto (terraço, escada de fora): este ar fica até em cima de telhado (podar)."""
+        self.limpar(a, b)
+        for x in range(a[0], b[0] + 1):
+            for y in range(a[1], b[1] + 1):
+                for z in range(a[2], b[2] + 1):
+                    if self.ver(x, y, z)[0] == "minecraft:air":
+                        self.marcar("livre", x, y, z)
+        return self
+
 
 class _Virado(Pincel):
     def __init__(self, base, x, y, z, giro, espelho):
@@ -213,7 +223,7 @@ class Peca(Pincel):
         Lá dentro a posição é contada a partir do bloco, como se ele olhasse para o norte: o jogo gira a peça, e o bloco sabe quanto.
         """
         donos = {(x, y, z): (tipo, lado, []) for tipo, x, y, z, lado in self.marcas if tipo in ("capacho", "banca", "ladrilho")}
-        soltas = [m for m in self.marcas if m[0] not in ("capacho", "banca", "ladrilho")]
+        soltas = [m for m in self.marcas if m[0] not in ("capacho", "banca", "ladrilho", "livre")]
         guardam = [k for k, v in donos.items() if v[0] != "banca"]
         assert guardam or not soltas, "marca sem dono: %s" % soltas
         for tipo, x, y, z, lado in soltas:
@@ -308,11 +318,12 @@ class Peca(Pincel):
 
     def podar(self, chao):
         """Tira o ar que ninguém usa, em cima de telhado e de copa: o jogo passa por todo bloco da peça, até pelos de ar."""
-        topo = {}
+        topo, livres = {}, {m[1:4] for m in self.marcas if m[0] == "livre"}
         for (x, y, z), (nome, *_) in self.b.items():
             if nome != "minecraft:air":
                 topo[x, z] = max(y, topo.get((x, z), -1))
-        self.b = {(x, y, z): b for (x, y, z), b in self.b.items() if b[0] != "minecraft:air" or not chao + 5 <= topo.get((x, z), -1) < y}
+        self.b = {(x, y, z): b for (x, y, z), b in self.b.items() if b[0] != "minecraft:air" or (x, y, z) in livres or not chao + 5 <= topo.get((x, z), -1) < y}
+        self.marcas = [m for m in self.marcas if m[0] != "livre"]
         return self
 
     def repartir(self, lado, ocupados=()):
