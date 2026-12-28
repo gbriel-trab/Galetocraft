@@ -432,7 +432,7 @@ public class TelaNinho extends TelaBase {
 	private void ensina(GuiGraphics g, Ovo ovo, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final List<Guardado> quem = Ninhada.professores(equipe(), ovo);
 		final Guardado este = Stream.of(professor, ovo.escolha().professor().orElse(null)).filter(java.util.Objects::nonNull)
-				.flatMap(id -> quem.stream().filter(q -> q.id().equals(id))).findFirst().orElse(quem.getFirst());
+				.flatMap(id -> quem.stream().filter(q -> q.id().equals(id))).findFirst().orElse(quem.isEmpty() ? null : quem.getFirst());
 		g.drawString(font, Textos.t("ninho.golpe"), x, y, Terreiro.DOURADO, true);
 		if (toque.ler("golpe.titulo", x, y - 1, COLUNA - 28, 11, mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.golpe.dica")));
@@ -454,12 +454,13 @@ public class TelaNinho extends TelaBase {
 			}
 		}
 		final Lingua l = Lingua.daTela();
-		final List<Aprendizado.Item> itens = Aprendizado.paraLer(Compadres.ensina(este, NinhoRegras.aluno(ovo)), l);
+		// um ovo sem pais, com o Bando vazio, não tem quem lhe ensine nada
+		final List<Aprendizado.Item> itens = este == null ? List.of() : Aprendizado.paraLer(Compadres.ensina(este, NinhoRegras.aluno(ovo)), l);
 		final int ly = y + 11 + LADO + 3;
 		g.fill(x, ly, x + COLUNA, ly + GOLPES * LINHA + 2, 0x66140A04);
 		g.renderOutline(x, ly, COLUNA, GOLPES * LINHA + 2, COR_BORDA_FRACA);
 		if (itens.isEmpty())
-			g.drawCenteredString(font, Textos.s("compadres.nada"), x + COLUNA / 2, ly + 22, Terreiro.SUAVE);
+			g.drawCenteredString(font, Textos.s(este == null ? "ninho.golpe.ninguem" : "compadres.nada"), x + COLUNA / 2, ly + 22, Terreiro.SUAVE);
 		final int primeiro = golpes.medir(itens.size(), GOLPES);
 		golpes.setasNaMadeira(g, font, toque, x + COLUNA, y, mx, my);
 		toque.lista(golpes);

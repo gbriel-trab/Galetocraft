@@ -535,6 +535,30 @@ public final class NinhoCena implements CenaNoJogo {
 		passar("puxou");
 		foto("39_linhagem_dois");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// o anel nas pernas de cada um: duas fileiras de quatro
+		final List<String> quem = List.of("renacoco", "cocorrego", "garnaparte", "castoroco", "wukoco", "cisnevao", "pirococo", "sirenoco");
+		for (int volta = 0; volta < 2; volta++) {
+			final int de = 4 * volta;
+			final List<GaloEntity> corpos = palco.noServidor(p -> {
+				final List<GaloEntity> l = new java.util.ArrayList<>();
+				for (int i = 0; i < 4; i++) {
+					final br.galetocraft.galo.Individuo ele = br.galetocraft.galo.Individuo.novo(DadosGaletocraft.get().especie(quem.get(de + i)), p.getRandom(), 20);
+					ele.trazerDoNinho(Anilha.values()[i % 3].id, 0);
+					final GaloEntity c = GaloEntity.criarCopia(p.level(), quem.get(de + i), ele, br.galetocraft.entidade.Papel.MORADOR);
+					c.snapTo(-2.2 + 1.8 * i, -60, 6.5, 180, 0);
+					c.setYHeadRot(180);
+					c.setYBodyRot(180);
+					c.guiar(true);
+					p.level().addFreshEntity(c);
+					l.add(c);
+				}
+				return l;
+			});
+			palco.comando("tp @p 0.5 -60 3.6 0 24");
+			palco.esperar(12);
+			foto("3" + (volta == 0 ? "9b" : "9c") + "_aneis");
+			palco.fazerNoServidor(p -> corpos.forEach(c -> p.level().getEntity(c.getId()).discard()));
+		}
 	}
 
 	// ---------------------------------------------------------------- o ovo na mão, e de presente
