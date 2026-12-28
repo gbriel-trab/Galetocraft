@@ -275,8 +275,7 @@ public final class EntregaCena implements CenaNoJogo {
 		nasce("corveu:30", x - 4, z + 1);
 		final UUID ele = nasce("alectarion:30", x, z);
 		final Vec3 meio = new Vec3(x + 0.5, chao(x, z) + 1.5, z + 0.5);
-		vista(meio.add(0, 0.9, -8.5), meio, "novos_dia");
-		vista(meio.add(-3.5, 1, -4), meio.add(0, 0.3, 0), "novos_alectarion");
+		vista(meio.add(-3.5, 1, -4), meio.add(0, 0.3, 0), "novos_dia");
 		palco.fazerNoServidor(p -> {
 			int todas = 0;
 			for (br.galetocraft.dados.Elemento e : br.galetocraft.dados.Elemento.values())
@@ -284,8 +283,7 @@ public final class EntregaCena implements CenaNoJogo {
 			RinhaNoPalco.achar(p, ele).acenderCoroa(todas);
 		});
 		palco.comando("time set 13200");
-		vista(meio.add(0, 0.9, -8.5), meio, "novos_noite");
-		vista(meio.add(-2.2, 2.2, -3.2), meio.add(0, 1.1, 0), "novos_coroa");
+		vista(meio.add(-2.2, 2.2, -3.2), meio.add(0, 1.1, 0), "novos_noite");
 		palco.comando("time set 2500");
 	}
 
