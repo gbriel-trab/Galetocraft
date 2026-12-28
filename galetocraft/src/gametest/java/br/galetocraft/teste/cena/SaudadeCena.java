@@ -63,6 +63,8 @@ public final class SaudadeCena implements CenaNoJogo {
 			umDia();
 		if (parte("tres"))
 			tresDias();
+		if (parte("vara"))
+			vara();
 		if (parte("semana"))
 			semana();
 		if (parte("casos"))
@@ -197,6 +199,17 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(), ruins, "sem entrar um no outro nem no dono");
 		palco.conferirIgual(3L, cantos(), "cada um canta uma vez");
 		acaba("três dias");
+	}
+
+	/** Um galeto encostado no poleiro, com uma vara no caminho: o Minecraft não a vê no bloco do lado, e ele tem de dar a volta. */
+	private void vara() {
+		for (double[] de : new double[][] { { 0.9, 8.7 }, { 1.2, 8.8 }, { -0.2, 9.1 } }) {
+			palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "encostado no poleiro: a festa começa");
+			palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.especie().equals("axococo")).forEach(g -> g.snapTo(de[0], -60, de[1])));
+			final boolean chegou = palco.esperarAte(105, () -> palco.noServidor(p -> AcessoSaudade.atrasados(casa(p)).stream().noneMatch(x -> x.startsWith("axococo"))));
+			palco.conferir(chegou, "de " + de[0] + ", " + de[1] + " ele chega: " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
+			acaba("encostado no poleiro");
+		}
 	}
 
 	private void semana() {
