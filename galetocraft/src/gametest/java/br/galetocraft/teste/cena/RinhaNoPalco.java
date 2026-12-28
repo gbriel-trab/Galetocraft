@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.UUID;
 
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import com.google.gson.JsonArray;
@@ -43,6 +44,11 @@ final class RinhaNoPalco {
 
 	/** Mira e aperta a tecla de lançar. Devolve se a Rinha abriu. */
 	static boolean lancar(Palco palco, UUID alvo) {
+		palco.fazerNoCliente(mc -> { // a façanha da luta anterior pode ter posto na tela a tábua do nome de guerra
+			TelaNome.ouvir(null);
+			if (mc.screen instanceof TelaNome)
+				mc.setScreen(null);
+		});
 		mirar(palco, alvo, 5);
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		final boolean abriu = palco.esperarAte(20, () -> palco.tela().equals("TelaRinha"));
@@ -100,11 +106,20 @@ final class RinhaNoPalco {
 		return vez(palco) ? -1 : limite;
 	}
 
-	/** Lança e vence: o outro lado fica com 1 de Vigor. */
+	/** Lança e vence: em toda rodada o outro lado está por um fio e sem fôlego. Só conta a vitória, não a Rinha que acabou. */
 	static boolean vencer(Palco palco, UUID alvo) {
-		if (!lancar(palco, alvo) || !vez(palco))
+		if (!lancar(palco, alvo)) {
+			palco.log("a Rinha não abriu: tela " + palco.tela() + ", " + palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.situacao(p) + ", na mira "
+					+ br.galetocraft.captura.CapturaPena.alvoNaMira(p, 16, br.galetocraft.rival.Rivais::naMira) + ", ele " + achar(p, alvo) + ", jogador em " + p.position()));
 			return false;
-		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
-		return ateOFim(palco, 30) >= 0;
+		}
+		for (int rodada = 0; rodada < 30 && vez(palco); rodada++) {
+			palco.fazerNoServidor(br.galetocraft.rinha.AcessoRinha::semForcas);
+			agir(palco);
+		}
+		final boolean venceu = !vez(palco) && palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.venceu());
+		if (!venceu)
+			palco.log("não venceu: tela " + palco.tela() + ", " + palco.noServidor(br.galetocraft.rinha.AcessoRinha::situacao));
+		return venceu;
 	}
 }

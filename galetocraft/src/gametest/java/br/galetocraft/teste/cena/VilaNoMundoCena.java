@@ -207,10 +207,11 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		}
 	}
 
-	/** Os avisos e erros desta partida que falam do mod. */
+	/** Os avisos e erros desta partida que falam do mod. Voz que ainda não foi feita não conta: quem não tem a sua cacareja a de sempre. */
 	private static List<String> reclamacoes() {
 		try (Stream<String> l = Files.lines(Path.of("logs/latest.log"))) {
-			return l.filter(t -> (t.contains("/WARN]") || t.contains("/ERROR]")) && t.contains("galetocraft") && !t.contains("Reference map")).limit(20).toList();
+			return l.filter(t -> (t.contains("/WARN]") || t.contains("/ERROR]")) && t.contains("galetocraft") && !t.contains("Reference map")
+					&& !t.contains("Missing sound for event: galetocraft:voz.")).limit(20).toList();
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
