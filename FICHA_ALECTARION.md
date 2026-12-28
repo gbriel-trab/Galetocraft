@@ -2,7 +2,7 @@
 
 > **Em criação com o dono. Não está no jogo.**
 >
-> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2) e a passiva (seção 3). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
+> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2), a passiva (seção 3) e os três golpes só dele (seção 5). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
 >
 > **Todo o resto é sugestão e não vale até o dono decidir.** Os testes só vêm depois que a ficha fechar.
 
@@ -60,15 +60,17 @@ Um bom tanque nos atributos, sem ser o primeiro em nada: quem o deixa chato de l
 
 ## 5. Golpes só dele
 
-| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz | O seu |
-|---|---|---|---|---|---|---|---|
-| 17 | Pena-Lâmina | Terra | físico | 80 | 40 | +50% de dano em quem é do elemento de uma pedra acesa. | |
-| 37 | Véu de Penas | Terra | suporte | – | 40 | Acende as pedras dos elementos do adversário. Se já estavam acesas, recupera 25% do Vigor (uma vez por Rinha). | |
-| 50 | Oitava Volta | Terra | físico | 130 | 80 | Troca de elemento: entre Terra e as pedras acesas, usa o que mais machuca o adversário. | |
+> **Fechados pelo dono em 28/12/2026.** Os nomes vieram da arte dele.
 
-- **Pena-Lâmina** é a adaptação no ataque: ele aprende com quem bate e corta melhor.
-- **Véu de Penas** deixa ele se adaptar sem apanhar, mas gasta a vez. A cura vale uma vez só porque, sem esse limite, a luta entre dois Alectarions não acabava nunca (medido).
-- **Oitava Volta** é o prêmio de uma luta longa: quanto mais elementos usaram contra ele, mais opções ela tem.
+| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|---|
+| 17 | Pena-Lâmina | Terra | físico | 80 | 40 | +50% de dano se o adversário for de um elemento a que ele já se adaptou. |
+| 37 | Véu de Penas | Terra | suporte | – | 40 | Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar. |
+| 50 | Oitava Volta | Terra | físico | 130 | 80 | Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou. |
+
+- **Pena-Lâmina:** ele estuda o inimigo e depois corta melhor.
+- **Véu de Penas:** adianta a defesa, mas gasta a vez. São 25% no primeiro uso e 50% no segundo; depois não há mais o que ganhar. Não cura.
+- **Oitava Volta:** fica melhor em luta longa. Sem nenhuma adaptação, sai como golpe de Terra.
 
 ## 6. Golpes comuns
 
@@ -143,6 +145,6 @@ A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vit
 
 ## 9. O que falta
 
-- Decidir com o dono, uma parte de cada vez: os golpes só dele, os golpes comuns, o jeito de brigar e onde ele vive.
+- Decidir com o dono, uma parte de cada vez: os golpes comuns, o jeito de brigar e onde ele vive.
 - Acertar a arte (os quatro pontos da seção 8) antes do modelo 3D.
 - Só depois da ficha fechada: pôr no jogo e testar.
