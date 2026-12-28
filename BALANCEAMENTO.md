@@ -493,3 +493,16 @@ As linhas da Lenda são as vitórias do jogador, sem comida, em 200 lutas; difer
 - **O elenco quase não mudou.** Ele continua em segundo no 1 contra 1, atrás do Wukocó (91%).
 - **Quem o vence sempre no ensaio:** Faíscocó, Renacocó e Cisnevão. São os golpes de Fogo e de Gelo.
 - **Trocar o clima vale mais do que antes:** além de tirar o bônus dos golpes dele, dobra o que Fogo, Gelo e Ar causam.
+
+## As primeiras formas (28/12/2026, versão 0.11.0)
+
+Ficha provisória: 60% dos atributos da adulta e os golpes dela, menos os três que são só da adulta. No 1 contra 1, nível 30, contra as outras 34 espécies (30 lutas por par, `-Dformas=todas -- especies 30`):
+
+| Primeira forma | Vence | A adulta dela |
+|---|---|---|
+| Marulino | 33% | Cocórrego, 76% |
+| Cinerim | 20% | Pirococó, 76% |
+| Oleana | 20% | Esporocó, 49% |
+
+- **Servem para começar, não para ficar:** as duas mais fracas perdem para quase todo adulto do mesmo nível. O Marulino, o mais duro dos três, aguenta como um dos Caipiras mais fracos.
+- **As tabelas de cima continuam só com as 32 adultas.** O simulador deixa as primeiras formas de fora, a não ser que se peça: elas subiriam a média de todo mundo.

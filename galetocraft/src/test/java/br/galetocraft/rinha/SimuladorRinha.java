@@ -166,7 +166,10 @@ final class SimuladorRinha {
 		return melhor;
 	}
 
+	/** As adultas; com -Dformas=todas, também as primeiras formas, que são mais fracas de propósito e desmanchariam a média de todo mundo. */
 	static List<Especie> especies() {
+		if (!"todas".equals(System.getProperty("formas")))
+			return DadosGaletocraft.get().adultas();
 		final List<Especie> l = new ArrayList<>();
 		for (int i = 1; i <= DadosGaletocraft.get().totalEspecies(); i++)
 			l.add(DadosGaletocraft.get().especie(i));
