@@ -474,3 +474,22 @@ Ficha do dono, sem mudar número nenhum. Kit automático, e quem luta escolhe se
 - **É o que mais demora a cair:** 4,2 rodadas por luta, a maior marca do elenco. É a Adaptação fazendo o papel dela.
 - **Tem quem o vença sempre:** no ensaio ele perdeu todas as 30 lutas para o Cocórrego, para o Cocórion e para o Sirenocó. A coroa só ajuda da segunda pancada em diante.
 - O ensaio só ataca, então o **Véu de Penas** aparece pouco. Na mão de quem joga ele pode render mais que isso.
+
+## O Quetzalcocó sem o Nexo (28/12/2026, versão 0.10.1)
+
+O Nexo era o terceiro elemento dele e cortava pela metade o Fogo e o Gelo. Sem ele, os dois passam a tirar 4×. A passiva ganhou o vento que desvia: na Ventania, golpe super eficaz causa 50% menos dano nele.
+
+| | Com o Nexo | Sem o Nexo, passiva antiga | **Sem o Nexo, passiva nova** |
+|---|---|---|---|
+| 1 contra 1, nível 50 | 84% | 68% | **80%** |
+| Lenda (80) contra um bando escolhido de nível 60 | 18% | 66% | **17%** |
+| nível 70 | 35% | 79% | **38%** |
+| nível 80 | 54% | 84% | **53%** |
+| nível 90 | 68% | 89% | **66%** |
+| nível 100 | 81% | 93% | **77%** |
+
+As linhas da Lenda são as vitórias do jogador, sem comida, em 200 lutas; diferenças de 3 ou 4 pontos são sorte do ensaio.
+
+- **O elenco quase não mudou.** Ele continua em segundo no 1 contra 1, atrás do Wukocó (91%).
+- **Quem o vence sempre no ensaio:** Faíscocó, Renacocó e Cisnevão. São os golpes de Fogo e de Gelo.
+- **Trocar o clima vale mais do que antes:** além de tirar o bônus dos golpes dele, dobra o que Fogo, Gelo e Ar causam.

@@ -2169,7 +2169,7 @@ final class Rinha {
 			}
 			if (quebrou)
 				dano *= Passivas.bonus(t("rinha.nota.quebra"), (int) numero(regras, "quebra_dano", 0), notas);
-			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas)
+			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, def, mult, campo, notas)
 					* Novatos.fatorDano(lingua, g, atk, def, notas);
 			if (h == 0)
 				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
@@ -3508,6 +3508,7 @@ final class Rinha {
 		j.addProperty("estadoDescricao", Nomes.estadoTexto(lingua, c.estado));
 		final JsonArray ef = new JsonArray();
 		c.efeitosAtivos(lingua).forEach(ef::add);
+		Especiais.efeitosDoClima(lingua, c, campo).forEach(ef::add);
 		j.add("efeitos", ef);
 		final JsonArray pr = new JsonArray();
 		for (int v : c.pressao)

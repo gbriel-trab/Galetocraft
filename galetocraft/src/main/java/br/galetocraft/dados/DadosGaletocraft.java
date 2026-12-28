@@ -31,7 +31,6 @@ public final class DadosGaletocraft {
 	private final Map<Integer, List<Golpe>> golpes = new HashMap<>();
 	private final Map<String, String> descricaoEstados = new HashMap<>();
 	private final Map<Elemento, EnumMap<Elemento, Double>> matriz = new EnumMap<>(Elemento.class);
-	private final EnumMap<Elemento, Double> eficaciaQuetzalcoco = new EnumMap<>(Elemento.class);
 	private final Set<Elemento> emJogo = EnumSet.noneOf(Elemento.class);
 	/** índice = nível (1..100) */
 	private final int[] fatorNumerador = new int[101];
@@ -99,11 +98,6 @@ public final class DadosGaletocraft {
 	/** Dos {@link Elemento#OITO}, os que algum galeto tem: os filtros das telas, que nunca mostram um elemento vazio. */
 	public List<Elemento> elementosDosGaletos() {
 		return Elemento.OITO.stream().filter(emJogo::contains).toList();
-	}
-
-	/** Eficácia final recebida pelo #023 (3 elementos), fixada pela norma do Nexo; null para outros elementos. */
-	public Double eficaciaQuetzalcoco(Elemento ataque) {
-		return eficaciaQuetzalcoco.get(ataque);
 	}
 
 	public int fatorNumerador(int nivel) {
@@ -208,10 +202,6 @@ public final class DadosGaletocraft {
 				linha.put(Elemento.deNome(dfn), l.get(dfn).getAsDouble());
 			matriz.put(a, linha);
 		}
-		final JsonElement q = raiz.get("eficacia_final_quetzalcoco");
-		if (q != null && q.isJsonObject())
-			for (Map.Entry<String, JsonElement> e : q.getAsJsonObject().entrySet())
-				eficaciaQuetzalcoco.put(Elemento.deNome(e.getKey()), e.getValue().getAsDouble());
 	}
 
 	private void lerProgressao(JsonObject raiz) {

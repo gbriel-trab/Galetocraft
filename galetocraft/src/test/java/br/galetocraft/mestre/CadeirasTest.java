@@ -56,7 +56,7 @@ class CadeirasTest {
 			final Aprendizado.Mestre m = Aprendizado.get().mestre(slug);
 			for (int noite = 0; noite < 300; noite++) {
 				final Elemento el = Motes.elemento(9, m, noite);
-				assertTrue(el != null && el != Elemento.NEUTRO && el != Elemento.NEXO);
+				assertTrue(el != null && el != Elemento.NEUTRO);
 				assertTrue(m.elementoBase() == null || el == m.elementoBase(), slug);
 				for (Mote mote : Mote.values())
 					for (int n = 1; n <= Mote.quantos(mote); n++) {

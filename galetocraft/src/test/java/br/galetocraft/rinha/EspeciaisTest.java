@@ -267,7 +267,7 @@ class EspeciaisTest {
 		final Golpe eclosao = Cena.golpe("gc023o004");
 		assertEquals(0, Especiais.bonusCampo(q, eclosao, "ventania", -0.25));
 		assertEquals(-0.25, Especiais.bonusCampo(c.ele(), eclosao, "ventania", -0.25));
-		// Ascensão do Nexo: +50% por uso, até 2
+		// Ascensão: +50% por uso, até 2
 		final int atm = q.atrEfetivo(Atributo.ATAQUE_MAGICO), vel = q.atrEfetivo(Atributo.VELOCIDADE);
 		for (int i = 0; i < 3; i++) {
 			c.descansar();
@@ -285,6 +285,33 @@ class EspeciaisTest {
 		assertEquals("quetzalcoco", c.eu().id());
 		assertFalse(campo.ativo("ventania"), "só na primeira entrada");
 		assertEquals(vel, q.atrEfetivo(Atributo.VELOCIDADE), 1);
+	}
+
+	/** Sem o Nexo ele leva 4× de Fogo: na Ventania o vento desvia metade, e trocar o clima o deixa exposto. */
+	@Test
+	void oVentoDoQuetzalcocoDesviaOSuperEficaz() {
+		final Cena c = new Cena("pirococo", "quetzalcoco");
+		final Combatente q = c.ele();
+		assertTrue(c.rinha.campo.ativo("ventania"));
+		c.uso("G006"); // Fogo
+		final int naVentania = q.hpMax - q.hp;
+		assertTrue(c.narrou("super eficaz") && c.narrou("Soberania dos Ventos −50%"), "" + c.narracao);
+		assertTrue(q.passivaAgiu, "a fita da passiva desce");
+		c.narracao.clear();
+		c.descansar();
+		int antes = q.hp;
+		c.uso("crina_poderosa"); // Neutro
+		assertTrue(q.hp < antes);
+		assertFalse(c.narrou("Soberania dos Ventos"), "só o super eficaz é desviado");
+		assertEquals(1, Especiais.efeitosDoClima(c.rinha.lingua, q, c.rinha.campo).size());
+		c.rinha.campo.invocar("tempestade_areia"); // não mexe com Fogo
+		q.hp = q.hpMax;
+		c.descansar();
+		c.narracao.clear();
+		c.uso("G006");
+		assertFalse(c.narrou("Soberania dos Ventos"));
+		assertTrue(q.hpMax - q.hp >= 2 * naVentania, "sem a Ventania, o golpe entra inteiro (e ele perde os 10% de Defesa Mágica dela)");
+		assertTrue(Especiais.efeitosDoClima(c.rinha.lingua, q, c.rinha.campo).isEmpty());
 	}
 
 	@Test

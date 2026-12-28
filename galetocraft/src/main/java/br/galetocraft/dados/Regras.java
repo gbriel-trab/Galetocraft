@@ -54,16 +54,11 @@ public final class Regras {
 	/**
 	 * Multiplicador elemental de um golpe contra o defensor (Tipagem Dupla V1, 13/11/2026):
 	 * multiplica os fatores 0,5/1/2 de cada elemento do alvo uma única vez (4× só se ambos forem fracos).
-	 * Golpe Neutro ou sem elemento = 1×. O #023 recebe a eficácia final fixada pela norma do Nexo.
+	 * Golpe Neutro ou sem elemento = 1×.
 	 */
 	public static double multiplicadorElemental(DadosGaletocraft dados, Elemento ataque, Especie defensor) {
 		if (ataque == null || ataque == Elemento.NEUTRO)
 			return 1.0;
-		if (defensor.elementos().size() > 2) {
-			final Double fixo = dados.eficaciaQuetzalcoco(ataque);
-			if (fixo != null)
-				return fixo;
-		}
 		double m = 1.0;
 		for (Elemento e : defensor.elementos())
 			m *= dados.multiplicador(ataque, e);

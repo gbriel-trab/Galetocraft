@@ -57,8 +57,13 @@ class RegrasTest {
 	void elementoUnicoEQuetzalcoco() {
 		assertEquals(2.0, Regras.multiplicadorElemental(d, Elemento.AGUA, esp("pirococo")));
 		assertEquals(0.5, Regras.multiplicadorElemental(d, Elemento.PLANTA, esp("pirococo")));
-		// eficácia final fixada pela norma do Nexo
-		assertEquals(2.0, Regras.multiplicadorElemental(d, Elemento.ELETRICO, esp("quetzalcoco")));
+		// Ar e Planta, sem o Nexo (28/12/2026): a conta de qualquer um com dois elementos
+		assertEquals(List.of(Elemento.AR, Elemento.PLANTA), esp("quetzalcoco").elementos());
+		assertEquals(4.0, Regras.multiplicadorElemental(d, Elemento.FOGO, esp("quetzalcoco")));
+		assertEquals(4.0, Regras.multiplicadorElemental(d, Elemento.GELO, esp("quetzalcoco")));
+		assertEquals(2.0, Regras.multiplicadorElemental(d, Elemento.AR, esp("quetzalcoco")));
+		assertEquals(1.0, Regras.multiplicadorElemental(d, Elemento.ELETRICO, esp("quetzalcoco")));
+		assertEquals(0.25, Regras.multiplicadorElemental(d, Elemento.ESCURIDAO, esp("quetzalcoco")));
 		assertEquals(0.5, Regras.multiplicadorElemental(d, Elemento.TERRA, esp("quetzalcoco")));
 	}
 

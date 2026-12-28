@@ -553,7 +553,8 @@ class NovatosTest {
 				final Cena sem = new Cena("alectarion", c.ele().id()), com = refeita(c);
 				sem.ele().hp = com.ele().hp = 9999; // para o golpe caber inteiro
 				sem.ele().ilusao = com.ele().ilusao = false;
-				assertEquals(maior / terra, razao(sem, com, "gc032o005"), 0.07 * maior / terra, c.ele().id() + " (a conta tem uma parte fixa)");
+				final double mais = maior / terra * Especiais.desvio(c.ele(), maior, c.rinha.campo); // o vento do Quetzalcocó desvia metade
+				assertEquals(mais, razao(sem, com, "gc032o005"), 0.07 * mais, c.ele().id() + " (a conta tem uma parte fixa)");
 			}
 		}
 		assertTrue(trocas > 5, "" + trocas);

@@ -39,7 +39,7 @@ class NarracaoEmInglesTest {
 	/** O que pode ficar em português no código delas, porque não é frase para o jogador. */
 	private static final Set<String> NAO_SAO_FRASES = Set.of(
 			"Presa Localizada", "Brasa Regeneradora", "Eco Submerso", "Selo da Cabana", // marcas: são os ids delas nos dados
-			"Ascensão do Nexo", // o nome do golpe, se ele ainda não foi traduzido
+			"Ascensão", // o nome do golpe, se ele ainda não foi traduzido
 			"Cabeça", "Cabeça/Crina", // Regiao.curto e Regiao.nome
 			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: ", "hábito desconhecido: ", "gasta desconhecido: ", // erros nos dados
 			" XP"); // é igual nas duas línguas

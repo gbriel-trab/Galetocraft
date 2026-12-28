@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 32 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 32 espécies, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -72,6 +72,14 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 - **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
 - **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
 
+## O jogo sem o Nexo (28/12, versão 0.10.1)
+
+- **O elemento Nexo saiu**, a pedido do dono. Ficam os oito da roda e o Neutro.
+- **Quetzalcocó** é Ar e Planta. A passiva dele ganhou uma parte nova, também a pedido do dono: na Ventania, golpes super eficazes causam 50% menos dano nele. A lista de efeitos da Rinha mostra isso enquanto a Ventania dura.
+- **Ascensão** (era Ascensão do Nexo): agora é de Ar, com os mesmos números. Quem já tinha o golpe continua com ele.
+- **A luta da Lenda:** o terceiro canto é o do céu, com o mesmo efeito de antes.
+- **Saíram junto:** a fita roxa da taça da Copa, que ninguém conseguia ganhar, a tira roxa do pedestal da estátua do Quetzalcocó e a luz do rubi na coroa do Alectarion.
+
 ## O Alectarion e os modelos V7.5 (28/12, versão 0.10.0)
 
 Entraram três modelos aprovados novos, sem nenhuma mudança neles: o **Cisnevão V7.5** e o **Corvéu V7.5**, no lugar das versões de 27/12, e o **Alectarion V7.5** (#032), "O General das Oito Voltas". Ovo, retrato, quadro, constelação, estandarte, estátua, fotos e ícone do mapa foram feitos a partir dos modelos novos.
@@ -81,8 +89,8 @@ Entraram três modelos aprovados novos, sem nenhuma mudança neles: o **Cisnevã
 | 032 | Alectarion | Terra | Encantado | 64 kg | 90 / 30 / 130 / 105 / 150 / 45 | colinas de cascalho e badlands erodidas | lenha 3, mina 2 | leva uma pessoa |
 
 - **Ficha:** a que o dono fechou em 28/12 ([Alectarion](FICHA_ALECTARION.md)). A altura no jogo é a do modelo, 3,08 blocos com a coroa (a ficha dizia 3,2, a confirmar com o modelo).
-- **Passiva:** a Adaptação (ver [COMBATE.md](COMBATE.md)). O Véu de Penas se adapta uma vez a cada elemento do adversário. O estado negativo faz o que faz uma vez, passa no fim da rodada e não pega mais. O golpe de Nexo também ensina.
-- **A coroa acende:** cada uma das oito pedras é um elemento, na ordem da roda do Galetário. Ela brilha fraco com 25% e forte com 50%. O rubi do meio é o Nexo. As luzes são uma camada por cima da textura aprovada (`client/CoroaAcesa`, `ferramentas/gerar_coroa.py`).
+- **Passiva:** a Adaptação (ver [COMBATE.md](COMBATE.md)). O Véu de Penas se adapta uma vez a cada elemento do adversário. O estado negativo faz o que faz uma vez, passa no fim da rodada e não pega mais.
+- **A coroa acende:** cada uma das oito pedras é um elemento, na ordem da roda do Galetário. Ela brilha fraco com 25% e forte com 50%. O rubi do meio não acende. As luzes são uma camada por cima da textura aprovada (`client/CoroaAcesa`, `ferramentas/gerar_coroa.py`).
 - **Oitava Volta:** o cartão do golpe já mostra o elemento com que ele vai sair contra aquele adversário.
 - **Movimentos próprios na Rinha:** a Adaptação, no Véu de Penas, e a Oitava Volta.
 - **Voz:** o cacarejo de sempre, bem grosso, até a voz nova ser feita e ouvida.

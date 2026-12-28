@@ -27,8 +27,10 @@ CAMISA, ESTOPA, CHAPEU, FITA = "#4687A0", "#CDAE74", "#DDB548", "#A8332A"
 REMENDO = ["#C98F2E", "#A9503A", "#5E8F4A", "#7B5BA6", "#D9738A"]
 LOUSA, GIZ = "#2F4A44", "#EDEBDD"
 # a cor da fita de cada elemento, como no jogo (dados/Elemento)
-ELEMENTOS = {"fogo": "#E8602C", "agua": "#3F8FD6", "planta": "#5FA645", "terra": "#A9713B", "ar": "#A9C7D8", "eletrico": "#F0C530", "nexo": "#A45BD0", "neutro": "#B9AE9C",
-             "gelo": "#4FC4D8", "escuridao": "#5B4E8C"}  # estes dois no fim: a chita usa os sete primeiros
+ELEMENTOS = {"fogo": "#E8602C", "agua": "#3F8FD6", "planta": "#5FA645", "terra": "#A9713B", "ar": "#A9C7D8", "eletrico": "#F0C530", "neutro": "#B9AE9C",
+             "gelo": "#4FC4D8", "escuridao": "#5B4E8C"}
+# as flores da chita
+CHITA = ["#E8602C", "#3F8FD6", "#5FA645", "#A9713B", "#A9C7D8", "#F0C530", "#A45BD0"]
 BOTAO = "#2B1D14"
 
 
@@ -138,7 +140,7 @@ def chave_na_lousa(q):
         for x in range(12, 14):
             giz(px(x), 9)
         for i, y in enumerate((2, 6, 12, 16)):                       # um pingo de cor em cada Bando
-            cor = list(ELEMENTOS.values())[(i + (4 if espelho else 0)) % 7]
+            cor = CHITA[(i + (4 if espelho else 0)) % 7]
             q.ponto("frente", px(1), y, tom(cor, 0.12)), q.ponto("frente", px(2), y, tom(cor, 0.2)), q.ponto("frente", px(1), y - 1, tom(cor, 0.25)), q.ponto("frente", px(2), y - 1, tom(cor, 0.3))
     taca = ["aaaaaa", "ayyyya", "ayyyya", ".ayya.", "..aa..", "..aa..", ".aaaa."]
     q.desenho("frente", w // 2 - 3, 5, taca, {"a": "#E8B43A", "y": "#FBE28C"})
@@ -211,7 +213,7 @@ def espantalho_da_copa(m):
     m.peca((9, 12.5, -1.9), (3, 1, 1), "giz", -0.15).pintar(GIZ, "liso"), m.peca((-12, 12.5, -2.2), (4, 1, 2), "apagador", -0.1).pintar("#8A5A86", "pano")
 
     # as bandeirinhas, penduradas da moldura: uma cor para cada um dos oito Bandos
-    for i, cor in enumerate(list(ELEMENTOS.values())[:7] + ["#D9527A"]):
+    for i, cor in enumerate(CHITA + ["#D9527A"]):
         b = m.peca((-20 + i * 5, 7.6, -0.3), (5, 3, 0), f"bandeira{i}")
         for y, (a, z) in enumerate(((0, 4), (1, 3), (2, 2))):
             for x in range(a, z + 1):

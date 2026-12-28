@@ -216,7 +216,7 @@ A("G037", 50, mais(50, "raizes"))
 A("gc023o004", 60, invoca("raizes"), extra=10)
 A("G038", 70, acertos(3))
 
-# ---------------------------------------------------------------- Nexo
+# ---------------------------------------------------------------- a subida do Quetzalcocó (Ar)
 A("gc023o005", 60, E("+50% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes).", 50, {}, efeitos=[{"tipo": "ascensao"}]))
 
 # ================================================================ SUPORTES
@@ -430,8 +430,8 @@ PASSIVAS = {
     22: (None, "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. "
                "Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias "
                "diferentes preparam o Grande Finale (+50%)."),
-    23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de "
-               "Planta não enfraquecem."),
+    23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de "
+               "Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele."),
     24: ("Bastão Indomável", "Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o "
                              "bastão crescer: +25% de dano físico, depois +50%, até sair de campo."),
     25: (None, "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais."),

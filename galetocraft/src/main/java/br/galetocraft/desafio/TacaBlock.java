@@ -82,7 +82,7 @@ public final class TacaBlock extends BlocoDoTerreiro implements EntityBlock {
 
 	/** A cor da fita na alça. */
 	public enum Fita implements StringRepresentable {
-		FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO, NEXO, NEUTRO, GELO, ESCURIDAO;
+		FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO, NEUTRO, GELO, ESCURIDAO;
 
 		static Fita de(String especie) {
 			final Especie e = DadosGaletocraft.get().especie(especie);

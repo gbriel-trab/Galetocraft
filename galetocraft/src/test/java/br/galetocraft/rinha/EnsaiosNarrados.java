@@ -136,6 +136,7 @@ final class EnsaiosNarrados {
 	private void tela(String nome, Rinha r) {
 		for (Combatente c : List.of(r.meu(), r.adv)) {
 			c.efeitosAtivos(lingua).forEach(e -> linha(nome + " efeito", e));
+			Especiais.efeitosDoClima(lingua, c, r.campo).forEach(e -> linha(nome + " clima", e));
 			c.golpes.forEach(g -> linha(nome + " motivo", r.motivo(g, c)));
 		}
 	}
@@ -328,9 +329,10 @@ final class EnsaiosNarrados {
 		brasa.uso("garra_afiada").rodada().rodada().rodada().rodada();
 		final Palco selo = new Palco("selo", "cabacoco", "cocorrego");
 		selo.uso("gc021o003").rodada().rodada().uso("gc021o003").descansar().uso("gc021o005").rodada();
-		final Palco nexo = new Palco("nexo", "quetzalcoco", "taturico");
+		final Palco subida = new Palco("subida", "quetzalcoco", "taturico");
 		for (int i = 0; i < 3; i++)
-			nexo.descansar().uso("gc023o005").rodada();
+			subida.descansar().uso("gc023o005").rodada();
+		new Palco("desvio", "pirococo", "quetzalcoco").uso("G006").rodada();
 	}
 
 	/** Toda espécie entra pela reserva: por vontade própria, no lugar de um caído e do outro lado. */

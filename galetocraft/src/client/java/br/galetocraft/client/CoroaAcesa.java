@@ -29,22 +29,16 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * A coroa do Alectarion acesa na Rinha: cada pedra é um elemento, na ordem da roda do Galetário, e brilha na cor dele quando ele se
- * adapta: fraca com 25%, forte e com clarão com 50%. O Nexo acende o rubi do meio. O desenho vai por cima do modelo aprovado.
+ * adapta: fraca com 25%, forte e com clarão com 50%. O desenho vai por cima do modelo aprovado.
  */
 public final class CoroaAcesa<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
 	private static final DataTicket<Integer> PEDRAS = DataTicket.create("galetocraft_coroa", Integer.class);
 	/** Quanto a luz fica à frente da pedra, em blocos, para as duas não brigarem. */
 	private static final float FRENTE = 0.004f;
 
-	/** A pedra e o clarão, que passa dela {@code largo} por {@code alto} vezes. */
-	private record Luz(Identifier pedra, Identifier clarao, float largo, float alto) {
-		static Luz de(String nome, int l, int a) {
-			return new Luz(GaletocraftMod.id("textures/entity/coroa/" + nome + ".png"), GaletocraftMod.id("textures/entity/coroa/" + nome + "_clarao.png"),
-					(l + 8f) / l, (a + 8f) / a);
-		}
-	}
-
-	private static final Luz PEDRA = Luz.de("pedra", 11, 9), RUBI = Luz.de("rubi", 10, 14);
+	private static final Identifier PEDRA = GaletocraftMod.id("textures/entity/coroa/pedra.png"), CLARAO = GaletocraftMod.id("textures/entity/coroa/pedra_clarao.png");
+	/** Quantas vezes o clarão passa da pedra: ela tem 11 por 9 pontos, e ele 4 a mais de cada lado. */
+	private static final float LARGO = 19 / 11f, ALTO = 17 / 9f;
 
 	public CoroaAcesa(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
 		super(desenho);
@@ -61,14 +55,14 @@ public final class CoroaAcesa<T extends LivingEntity & GeoAnimatable> extends Ge
 		final int acesas = info.willRender() ? info.getOrDefaultGeckolibData(PEDRAS, 0) : 0;
 		if (acesas == 0)
 			return;
-		for (Elemento e : Elemento.values()) {
-			final int vezes = acesas >> 2 * e.ordinal() & 3, lugar = Elemento.RODA.indexOf(e);
+		for (Elemento e : Elemento.RODA) {
+			final int vezes = acesas >> 2 * e.ordinal() & 3;
 			if (vezes > 0)
-				info.model().getBone(lugar < 0 ? "rubi" : "selo_" + (lugar + 1)).ifPresent(osso -> acender(osso, lugar < 0 ? RUBI : PEDRA, e.cor, vezes > 1, desenha));
+				info.model().getBone("selo_" + (Elemento.RODA.indexOf(e) + 1)).ifPresent(osso -> acender(osso, e.cor, vezes > 1, desenha));
 		}
 	}
 
-	private static void acender(GeoBone osso, Luz luz, int cor, boolean forte, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
+	private static void acender(GeoBone osso, int cor, boolean forte, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
 		if (!(osso instanceof CuboidGeoBone pedra))
 			return;
 		desenha.accept(osso, (passe, o, fila) -> {
@@ -81,9 +75,9 @@ public final class CoroaAcesa<T extends LivingEntity & GeoAnimatable> extends Ge
 				lamina.translateToPivotPoint(pose);
 				lamina.rotate(pose);
 				lamina.translateAwayFromPivotPoint(pose);
-				fila.order(1).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.pedra), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
+				fila.order(1).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(PEDRA), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
 				if (forte)
-					fila.order(2).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.clarao), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(255, cor), luz.largo, luz.alto, 2 * FRENTE));
+					fila.order(2).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(CLARAO), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(255, cor), LARGO, ALTO, 2 * FRENTE));
 				pose.popPose();
 			}
 			pose.popPose();

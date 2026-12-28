@@ -83,7 +83,7 @@ public final class Chefes {
 	}
 
 	/**
-	 * O Quetzalcocó, a Lenda em três cantos, um por elemento: o vento, a raiz e o nexo. A cada um o céu da arena muda, e antes de cada mudança
+	 * O Quetzalcocó, a Lenda em três cantos: o vento, a raiz e o céu. A cada um o céu da arena muda, e antes de cada mudança
 	 * ela para uma rodada e canta. O clima dela sai se outro entrar no lugar: é assim que se enfraquece a Lenda.
 	 */
 	static final class Lenda extends Chefe {

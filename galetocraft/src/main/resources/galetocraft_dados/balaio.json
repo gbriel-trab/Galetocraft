@@ -3,7 +3,7 @@
 	"_campos": {
 		"degrau_da_raridade": "de que degrau (1 a 5) parte cada raridade; é o pedido do dono: quanto mais raro o galeto, melhor o presente",
 		"sangue_sobe": "a soma do Sangue (6 a 240) que sobe um degrau e a que sobe dois; nunca passa do 5. Hoje uns 17 galetos em 100 chegam à primeira e uns 2 em 100 à segunda",
-		"presentes": "para cada elemento, do degrau 1 ao 5, o que ele pode trazer: um destes, sorteado. Escreva a quantidade e o nome do item no Minecraft. Quem tem dois elementos traz por um deles. Nexo não traz nada"
+		"presentes": "para cada elemento, do degrau 1 ao 5, o que ele pode trazer: um destes, sorteado. Escreva a quantidade e o nome do item no Minecraft. Quem tem dois elementos traz por um deles"
 	},
 	"degrau_da_raridade": { "Caipira": 1, "Raçudo": 2, "Campeão": 3, "Encantado": 4, "Lenda": 5 },
 	"sangue_sobe": [150, 180],

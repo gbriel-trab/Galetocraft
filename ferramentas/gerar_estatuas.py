@@ -447,7 +447,7 @@ def pedestal(id_, c):
 
 
 CORES_DOS_ELEMENTOS = {"Fogo": "orange_concrete", "Água": "light_blue_concrete", "Planta": "green_concrete", "Terra": "brown_terracotta", "Ar": "white_concrete", "Elétrico": "yellow_concrete",
-                       "Gelo": "cyan_concrete", "Escuridão": "purple_concrete", "Nexo": "magenta_concrete"}
+                       "Gelo": "cyan_concrete", "Escuridão": "purple_concrete"}
 
 
 @cache

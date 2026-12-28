@@ -57,7 +57,7 @@ São oito elementos desde 27/12/2026, quando entraram **Gelo** e **Escuridão**.
 **Para guardar:** o Gelo congela o que vive e corre (rio, folha e asa) e quebra com calor e pancada (fogo, pedra e raio). A Escuridão é o espelho dele: engole as luzes (chama e raio) e manda debaixo da terra, mas perde para o céu aberto (o vento que leva as nuvens, a água que espelha a lua, o broto que fura o escuro).
 
 - **Na roda do Galetário**, quem empata fica de frente um para o outro. É a roda de antes, com o Gelo no alto e a Escuridão embaixo.
-- **Nexo** (só do Quetzalcocó): vence Fogo, Ar e Gelo; perde para Elétrico e Escuridão. No Quetzalcocó inteiro, Gelo tira o dobro e Escuridão tira a metade.
+- **O Nexo saiu do jogo** em 28/12/2026, a pedido do dono. Era só do Quetzalcocó, que agora é Ar e Planta e segue a conta de todos: leva 4× de Fogo e de Gelo, 2× de Ar, metade de Água, Planta e Terra e um quarto de Escuridão. Para ele não cair, a passiva ganhou o vento que desvia: na Ventania, golpe super eficaz causa 50% menos dano nele (Fogo e Gelo ficam em 2×, e Ar em 1×). Quem troca o clima vê os 4×. A Ascensão, o golpe que era de Nexo, virou de Ar com os mesmos números.
 - **Escuridão tem cinco galetos** (os quatro primeiros decididos pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão), Alvorante (Ar e Escuridão), Cabacocó (Planta e Escuridão, no lugar de Planta e Terra) e o Corvéu, só de Escuridão. Os golpes dela estão na lista do fim.
 - **Gelo tem um galeto**, o Cisnevão, que é o inicial dele. Desde 28/12 o elemento tem dez golpes: sete ataques e três suportes. O Corvéu entrou junto, como inicial de Escuridão. Escada, dicas, filtros e balaio já contam o Gelo.
 
@@ -155,7 +155,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%. |
 | #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
-| #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem. |
+| #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
 | #024 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
 | #025 Garnaparte | Complexo de Imperador | Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais. |
 | #026 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
@@ -405,12 +405,12 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
-**Raridade.** No nível 50, um Caipira ganha de 22% a 47% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
+**Raridade.** No nível 50, um Caipira ganha de 22% a 47% dos duelos; o Quetzalcocó, 80%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
 
 ## Os 318 golpes
 
 <!-- GOLPES: gerado -->
-### Ar · ataques (23)
+### Ar · ataques (24)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -435,6 +435,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Contraponto dos Ventos | 40 | 80 mágico | O próximo ataque do adversário causa 25% menos dano (50% se usar o Eco Submerso). |
 | Pena de Eco | 40 | 70 mágico | No fim da próxima rodada, o eco repete 50% do dano. |
 | Cone de Vácuo | 50 | 90 mágico | +50% de dano se houver um clima ativo, e o clima acaba. |
+| Ascensão | 60 | 60 mágico | +50% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes). |
 | Cataclismo Celeste | 60 | 100 mágico | Na Ventania, ignora 25% da defesa. |
 | Aurora do Zênite | 70 | 110 mágico | Tira o estado negativo do usuário. |
 
@@ -652,12 +653,6 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Instinto de Briga | 40 | Os 3 próximos ataques causam +50% de dano. Os 3 próximos golpes recebidos causam +25% de dano. |
 | Refúgio do Manto | 40 | Nos 3 próximos golpes recebidos, recupera 10% do Vigor depois de cada um. |
 | Silêncio do Selo | 40 | O último golpe do adversário fica travado por 3 rodadas. |
-
-### Nexo · ataques (1)
-
-| Golpe | Fôlego | Poder | O que faz |
-|---|---|---|---|
-| Ascensão do Nexo | 60 | 60 mágico | +50% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes). |
 
 ### Planta · ataques (20)
 

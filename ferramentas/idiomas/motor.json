@@ -222,6 +222,7 @@
   "motor.ativo.crescendo": ["Crescendo Oceânico: próximo golpe mágico +25%%", "Ocean Crescendo: next magic move +25%%"],
   "motor.ativo.ascensao": ["%1$s: +%2$s%% de Ataque Mágico e Agilidade", "%1$s: +%2$s%% Magic Attack and Agility"],
   "motor.ativo.bastao": ["Bastão: +%s%% de dano físico", "Staff: +%s%% physical damage"],
+  "motor.ativo.ventos": ["Na Ventania: golpe super eficaz causa −%s%% de dano nele", "In a Gale: super effective moves deal −%s%% damage to it"],
   "motor.ativo.sol": ["Sol no céu: falta a Lua para o Eclipse Total", "The Sun is up: the Moon is missing for the Total Eclipse"],
   "motor.ativo.lua": ["Lua no céu: falta o Sol para o Eclipse Total", "The Moon is up: the Sun is missing for the Total Eclipse"],
   "motor.ativo.eclipse_duplo": ["O próximo Eclipse Total vale por 2 ataques", "The next Total Eclipse lasts for 2 attacks"],

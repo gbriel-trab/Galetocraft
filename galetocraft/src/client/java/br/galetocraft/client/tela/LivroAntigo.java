@@ -124,7 +124,7 @@ final class LivroAntigo {
 		g.renderOutline(x + 2, y + 2, w - 4, h - 4, misturar(PERGAMINHO, cor, 0.45));
 	}
 
-	/** Sprite em pixel art do elemento (null para Neutro e Nexo, que não têm ícone). */
+	/** Sprite em pixel art do elemento (null para Neutro, que não tem ícone). */
 	static String spriteElemento(br.galetocraft.dados.Elemento e) {
 		if (e == null)
 			return null;
