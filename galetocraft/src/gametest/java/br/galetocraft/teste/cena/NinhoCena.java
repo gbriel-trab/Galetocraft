@@ -34,6 +34,7 @@ import br.galetocraft.ninho.NinhoRegras;
 import br.galetocraft.ninho.Ovo;
 import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.ninho.Surpresas;
+import br.galetocraft.teste.Ouvido;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,6 +81,8 @@ public final class NinhoCena implements CenaNoJogo {
 		parte("casa", this::casa);
 		parte("achado", this::achado);
 		parte("mestre", this::mestre);
+		if (NinhoRegras.N.pio()) // desligado até haver um som escolhido
+			parte("pio", this::pio);
 	}
 
 	private void parte(String nome, Runnable cenas) {
@@ -123,6 +126,34 @@ public final class NinhoCena implements CenaNoJogo {
 				eq = eq.comCapturado(g);
 			EquipeTreinador.gravar(p, eq);
 		});
+	}
+
+	// ---------------------------------------------------------------- o ovo responde
+
+	/** No último minuto o ovo pia, cada vez mais depressa, e a mãe responde logo depois; pronto, ele se cala. */
+	private void pio() {
+		porNinho(NINHO);
+		Ouvido.SONS.clear();
+		palco.fazerNoServidor(p -> {
+			Ninhada.testePor(p, NINHO, EquipeTreinador.de(p).achar(mae), EquipeTreinador.de(p).achar(pai));
+			Ninhada.testeMudar(p, Ninhada.de(p).getFirst().id(), o -> o.prontoEm(Ninhada.agora(p.level()) + 1400));
+		});
+		palco.conferir(palco.esperarAte(100, () -> palco.noServidor(p -> Choca.testeMae(Ninhada.de(p).getFirst().id()) != null)), "a mãe está ao lado");
+		palco.conferir(quandoTocou("ninho.pio").isEmpty(), "antes do último minuto, silêncio");
+		palco.esperarAte(1700, () -> palco.noServidor(p -> Ninhada.de(p).getFirst().pronto(Ninhada.agora(p.level()))));
+		palco.esperar(5);
+		final List<Long> pios = quandoTocou("ninho.pio"), chamados = quandoTocou("voz.");
+		palco.log("pios: " + pios + " | chamados: " + chamados);
+		palco.conferir(pios.size() >= 10, "pios no último minuto: " + pios.size());
+		palco.conferir(pios.size() > 3 && pios.get(1) - pios.get(0) > 3 * (pios.getLast() - pios.get(pios.size() - 2)), "e vão se juntando");
+		palco.conferir(pios.stream().filter(q -> chamados.stream().anyMatch(c -> c > q && c - q <= 30)).count() >= Math.max(1, pios.size() - 1), "a mãe responde a cada um");
+		palco.esperar(120);
+		palco.conferirIgual(pios.size(), quandoTocou("ninho.pio").size(), "pronto, o ovo se cala");
+	}
+
+	/** Os momentos em que chegou um som com este começo de nome. */
+	private static List<Long> quandoTocou(String nome) {
+		return Ouvido.SONS.stream().filter(q -> q.nome().startsWith(nome)).map(Ouvido.Som::quando).toList();
 	}
 
 	// ---------------------------------------------------------------- ajudantes

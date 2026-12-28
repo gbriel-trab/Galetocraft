@@ -158,7 +158,7 @@
   "casais.choca": ["Choca em %s min, ou metade disso com fogo por perto.", "Broods for %s min, or half that with a fire nearby."],
   "ovo.perdido": ["Um ovo perdido no ninho: %s! Leve para o seu ninho e choque.", "A lost egg in the nest: %s! Take it to your own nest and hatch it."],
   "ovo.mestre": ["%1$s deixou com você um ovo da própria criação: %2$s!", "%1$s left you an egg from their own flock: %2$s!"],
-  "cadeira.tela.ovo": ["Vença com um mote e com todos os seus de pé: ele deixa um ovo da criação dele. Uma vez só.", "Win with a motto and with all of yours still standing: you get an egg from this Master's own flock. Only once."],
+  "cadeira.tela.ovo": ["Vença com um mote e com todos os seus de pé: você leva um ovo da criação da casa. Uma vez só.", "Win with a motto and with all of yours still standing: you get an egg from this Master's own flock. Only once."],
   "pedido.filhote": ["A vila quer um filhote", "The village wants a chick"],
   "pedido.filhote.quer": ["%1$s quer criar um %2$s nascido no ninho.", "%1$s wants to raise a nest-born %2$s."],
   "pedido.filhote.com": ["Com %2$s de Sangue ou mais em %1$s", "With %2$s Bloodline or more in %1$s"],
