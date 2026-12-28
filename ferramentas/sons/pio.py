@@ -3,7 +3,7 @@
     python3 ferramentas/sons/pio.py [--saida PASTA] [--ver PASTA]
 
 Três jeitos de piar, cada um com três pios um pouco diferentes: "casca" (abafado e redondo), "assobio" (claro e fininho) e "bicada" (pio com
-as batidinhas de quem quer sair). No jogo só entra o que o dono do mod aprovar depois de ouvir.
+as batidinhas de quem quer sair). O dono do mod ouviu os três e escolheu "casca" (28/12/2026): é o que está no jogo.
 """
 import sys
 from pathlib import Path

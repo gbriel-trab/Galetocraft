@@ -1233,5 +1233,13 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "ninho.pio": {
+    "subtitle": "subtitles.galetocraft.ninho.pio",
+    "sounds": [
+      "galetocraft:ninho/pio_casca_1",
+      "galetocraft:ninho/pio_casca_2",
+      "galetocraft:ninho/pio_casca_3"
+    ]
   }
 }
