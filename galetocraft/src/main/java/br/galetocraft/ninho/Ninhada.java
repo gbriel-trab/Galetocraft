@@ -274,6 +274,8 @@ public final class Ninhada {
 			return true;
 		final int r = NinhoRegras.N.raio();
 		for (BlockPos b : BlockPos.betweenClosed(ninho.offset(-r, -1, -r), ninho.offset(r, 1, r))) {
+			if (!mundo.isLoaded(b)) // na beira do que está carregado, não se carrega mais mundo só para isto
+				continue;
 			final BlockState e = mundo.getBlockState(b);
 			if (e.is(CALOR) && e.getValueOrElse(BlockStateProperties.LIT, true))
 				return true;

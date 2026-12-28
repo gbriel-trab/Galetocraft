@@ -124,7 +124,7 @@ public class TelaNinho extends TelaBase {
 
 	/** O ovo de uma espécie, com a cara dela na casca. */
 	private static void casca(GuiGraphics g, String especie, int cx, int y, int lado, int cor) {
-		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/item/" + especie + "_spawn_egg.png"), cx - lado / 2, y, 0, 0, lado, lado, 32, 32, 32, 32, cor);
+		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/item/especie_spawn_egg.png".replace("especie", especie)), cx - lado / 2, y, 0, 0, lado, lado, 32, 32, 32, 32, cor);
 	}
 
 	private void noMeio(GuiGraphics g, Component texto, int cx, int y, int cor) {

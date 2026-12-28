@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * O ninho de choco, do primeiro clique ao neto: escolher o casal com o mouse, esquentar o ovo, perder o ninho e não o ovo, puxar a
- * quem, o padrinho, o nascimento e a Linhagem. GALETO_PARTE=choca,nasce roda só algumas partes.
+ * quem, o padrinho, o nascimento e a Linhagem. GALETO_PARTE=choca,nasce roda só algumas partes; GALETO_FOTO=1 roda na janela grande.
  */
 public final class NinhoCena implements CenaNoJogo {
 	private static final List<String> SO = Arrays.stream(System.getenv().getOrDefault("GALETO_PARTE", "").split(",")).filter(s -> !s.isEmpty()).toList();
@@ -51,14 +51,21 @@ public final class NinhoCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
+		if (System.getenv("GALETO_FOTO") != null)
+			Ponteiro.telaGrande(palco, this::partes);
+		else
+			partes();
+		palco.limpar();
+		palco.fazerNoServidor(NinhoCena::semOvos);
+	}
+
+	private void partes() {
 		parte("choca", this::choca);
 		parte("nasce", this::nasce);
 		parte("guardado", this::guardado);
 		parte("recusas", this::recusas);
 		parte("noite", this::noite);
 		parte("cores", this::cores);
-		palco.limpar();
-		palco.fazerNoServidor(NinhoCena::semOvos);
 	}
 
 	private void parte(String nome, Runnable cenas) {

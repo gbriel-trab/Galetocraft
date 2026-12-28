@@ -12,8 +12,8 @@ public enum Filtro {
 	/** Mestres e gente de passagem. */
 	GENTE("mestre", "cadeira", "galista", "mascate"),
 	VILAS("vila", "comerciante"),
-	/** O que é da pessoa: poleiros e redutos. */
-	CASA("poleiro", "reduto"),
+	/** O que é da pessoa: poleiros, redutos e ninhos com ovo. */
+	CASA("poleiro", "reduto", "ninho"),
 	/** As marcas que ela pôs, onde caiu e os pedidos que pegou. */
 	MARCAS("nota", "queda", "pedido", "xis");
 
