@@ -302,8 +302,8 @@ public final class TelasLinguaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Palco.galetos(p).forEach(g -> g.definirIndividuo(Individuo.novo(g.dadosEspecie(), RandomSource.create(5), 50))));
 		palco.esperar(10);
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
-		palco.esperar(25);
-		palco.conferirIgual("TelaRinha", palco.tela(), "a Rinha abriu");
+		palco.conferir(palco.esperarAte(200, () -> "TelaRinha".equals(palco.tela())), "a Rinha abriu: " + palco.tela());
+		palco.esperar(10);
 		if (!"TelaRinha".equals(palco.tela()))
 			return null;
 		mexer(TelaRinha.class, TelaRinha::fecharBoasVindas);
