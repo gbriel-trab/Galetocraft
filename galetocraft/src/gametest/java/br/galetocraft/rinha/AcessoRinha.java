@@ -69,7 +69,7 @@ public final class AcessoRinha {
 
 	/** Foi o jogador que venceu a Rinha do último {@link #semForcas}? */
 	public static boolean venceu() {
-		return ultima != null && Boolean.TRUE.equals(ultima.venceu);
+		return ultima != null && ultima.advs.stream().noneMatch(Combatente::vivo) && ultima.meus.stream().anyMatch(Combatente::vivo);
 	}
 
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
