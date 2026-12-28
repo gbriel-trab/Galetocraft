@@ -15,6 +15,7 @@ import br.galetocraft.texto.Textos;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.server.level.ServerPlayer;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
@@ -27,6 +28,9 @@ public final class PassivasCena implements CenaNoJogo {
 	private static final boolean FOTOS = System.getenv("GALETO_FOTO") != null;
 	/** Garra Afiada, Crina Poderosa e Grão de Pedra: um golpe físico, um mágico e um mágico de Terra, todos sem gastar fôlego. */
 	private static final String FISICO = "garra_afiada", MAGICO = "crina_poderosa", PEDRA = "G048", PARADO = "concentracao";
+
+	/** GALETO_GOLPE=id: das provas dos golpes, só a deste. */
+	private static final String GOLPE = System.getenv().getOrDefault("GALETO_GOLPE", "");
 
 	@Override
 	public void rodar(Palco palco) {
@@ -52,8 +56,12 @@ public final class PassivasCena implements CenaNoJogo {
 
 	/** Usa o golpe e segue a tela até a vez voltar (ou a Rinha fechar), anotando cada mudança. */
 	private static List<Visto> rodada(Palco palco, String nome, boolean fotos) {
-		final List<Visto> visto = new ArrayList<>();
 		LutaDeTeste.jogar(palco, true);
+		return seguir(palco, nome, fotos);
+	}
+
+	private static List<Visto> seguir(Palco palco, String nome, boolean fotos) {
+		final List<Visto> visto = new ArrayList<>();
 		for (int t = 0; t < 700; t++) {
 			final int agora = t;
 			final Visto v = palco.noCliente(mc -> mc.screen instanceof TelaRinha r ? ver(r, agora) : null);
@@ -227,16 +235,34 @@ public final class PassivasCena implements CenaNoJogo {
 	private static void golpes(Palco palco) {
 		for (List<String> l : GOLPES)
 			for (String id : l.subList(1, l.size())) {
+				if (!GOLPE.isEmpty() && !GOLPE.equals(id))
+					continue;
 				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;
 				final String nome = palco.noCliente(mc -> AcessoRinha.golpe(id).nome(Textos.Lingua.daTela()));
 				final int folego = palco.noServidor(p -> AcessoRinha.lado(p, true)).folego();
-				final List<Visto> v = rodada(palco, l.getFirst() + "_" + id, FOTOS);
+				final List<Visto> v = id.equals("truque_trocado") ? trocaPeloAliado(palco, l.getFirst() + "_" + id) : rodada(palco, l.getFirst() + "_" + id, FOTOS);
 				palco.conferir(v.stream().anyMatch(x -> x.fala().contains(nome)), l.getFirst() + " usa " + nome + " (tinha " + folego + " de fôlego)");
 				if (id.equals("inverno_nos_ossos"))
 					gelo(palco);
 				acabar(palco);
 			}
+	}
+
+	/** Um golpe que troca pede quem entra: Rinha, o golpe e o segundo do Bando, pelas teclas. */
+	private static List<Visto> trocaPeloAliado(Palco palco, String nome) {
+		for (int tecla : new int[] { GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_1 }) {
+			palco.contexto.getInput().pressKey(tecla);
+			palco.esperar(3);
+		}
+		palco.foto(nome + "_quem_entra");
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_2);
+		palco.esperar(2);
+		final List<Visto> v = seguir(palco, nome, FOTOS);
+		final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
+		palco.conferir(eu.id().equals("taturico"), "o aliado escolhido entrou: " + eu.id());
+		palco.conferir(eu.ilusao(), "com uma ilusão no lugar dele");
+		return v;
 	}
 
 	/** O outro ficou congelado: a tela mostra, ele perde a vez, o gelo quebra e por três rodadas não pega de novo. */
