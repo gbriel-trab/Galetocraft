@@ -1,22 +1,30 @@
 package br.galetocraft.rinha;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.google.gson.JsonObject;
 
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Suportes;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import org.jspecify.annotations.Nullable;
 
 /**
- * As passivas de #025 a #031 e a parte dos golpes exclusivos que mexe com elas: o peso que o Garnaparte olha, a laca do Karakanto, o
- * céu do Alvorante, os elos do Esporacus, as emendas do Kintsugema, a Geada do Cisnevão e a ilusão do Corvéu. Como {@link Especiais},
- * não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
+ * As passivas de #025 a #032 e a parte dos golpes exclusivos que mexe com elas: o peso que o Garnaparte olha, a laca do Karakanto, o
+ * céu do Alvorante, os elos do Esporacus, as emendas do Kintsugema, a Geada do Cisnevão, a ilusão do Corvéu e a Adaptação do
+ * Alectarion. Como {@link Especiais}, não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
  */
 final class Novatos {
 	static final int ELOS = 3, EMENDAS_MAX = 5;
+	/** Adaptação: quantas vezes por elemento, e quanto cada uma tira do dano, em %. */
+	static final int ADAPTACOES = 2, ADAPTACAO = 25;
 	/** Laca Venenosa: a chance de envenenar quem bate e a Agilidade que o Envenenado perde com o Karakanto em campo. */
 	static final double LACA_CHANCE = 0.25, LACA_VELOCIDADE = 0.25;
 	/** Em %: o Eclipse Total, a Geada (nos dois sentidos) e o ataque que vem depois da ilusão. */
@@ -51,7 +59,9 @@ final class Novatos {
 
 	static void sairDeCampo(Combatente c) {
 		c.elos = c.emendas = c.eclipse = 0;
-		c.emendaDupla = c.sol = c.lua = c.eclipseDuplo = c.ilusao = false;
+		c.emendaDupla = c.sol = c.lua = c.eclipseDuplo = c.ilusao = c.sofreuEstado = false;
+		c.adaptado.clear();
+		c.estadosVencidos.clear();
 	}
 
 	// ------------------------------------------------------------------ a laca do Karakanto
@@ -140,10 +150,113 @@ final class Novatos {
 		MotorSuporte.darMod(c, m, ctx);
 	}
 
+	// ------------------------------------------------------------------ a Adaptação do Alectarion
+
+	/** O elemento que a coroa aprende neste golpe; null se ele é Neutro ou não tem elemento. */
+	private static @Nullable Elemento ensina(Golpe g) {
+		return g.elemento() == Elemento.NEUTRO ? null : g.elemento();
+	}
+
+	/** Quantas vezes ele já se adaptou ao elemento deste golpe. */
+	private static int adaptacoes(Combatente c, Golpe g) {
+		final Elemento e = ensina(g);
+		return e == null ? 0 : c.adaptado.getOrDefault(e, 0);
+	}
+
+	/** Quanto do dano deste golpe ainda chega em quem se adapta. */
+	static double chega(Golpe g, Combatente def) {
+		return 1 - ADAPTACAO * adaptacoes(def, g) / 100.0;
+	}
+
+	private static void adaptar(Combatente c, Elemento e, MotorSuporte.Contexto ctx) {
+		final int vezes = c.adaptado.merge(e, 1, Integer::sum);
+		c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.adaptou", ctx.nome(c), e.nome(ctx.lingua()), ADAPTACAO * vezes), c, MotorSuporte.Visual.PROTECAO));
+	}
+
+	/** Os elementos do adversário a que ele ainda pode se adaptar. */
+	private static List<Elemento> porAprender(Combatente c, @Nullable Combatente outro) {
+		return !e(c, "alectarion") || outro == null ? List.of()
+				: outro.especie.elementos().stream().filter(e -> e != Elemento.NEUTRO && c.adaptado.getOrDefault(e, 0) < ADAPTACOES).toList();
+	}
+
+	static boolean podeAdaptar(Combatente c, @Nullable Combatente outro) {
+		return !porAprender(c, outro).isEmpty();
+	}
+
+	/** Já se adaptou a algum elemento deste adversário. */
+	static boolean adaptadoA(Combatente c, Combatente outro) {
+		return outro.especie.elementos().stream().anyMatch(c.adaptado::containsKey);
+	}
+
+	/** Véu de Penas: uma adaptação a cada elemento do adversário, sem apanhar. */
+	static void veuDePenas(Combatente c, @Nullable Combatente outro, MotorSuporte.Contexto ctx) {
+		final List<Elemento> novos = porAprender(c, outro);
+		if (novos.isEmpty())
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.nada_a_aprender", ctx.nome(c)), c, MotorSuporte.Visual.FALHA));
+		novos.forEach(e -> adaptar(c, e, ctx));
+	}
+
+	/** O golpe como sai agora: a Oitava Volta troca Terra pelo elemento já aprendido que machuca mais o adversário. */
+	static Golpe comoSai(Golpe g, Combatente atk, @Nullable Combatente def) {
+		final JsonObject r = Suportes.get().ataque(g.id());
+		if (r == null || !r.has("melhor_elemento") || def == null || atk.adaptado.isEmpty())
+			return g;
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final Elemento melhor = atk.adaptado.keySet().stream().max(Comparator.comparingDouble(e -> Regras.multiplicadorElemental(d, e, def.especie))).orElseThrow();
+		return Regras.multiplicadorElemental(d, melhor, def.especie) > Regras.multiplicadorElemental(d, g.elemento(), def.especie) ? g.comElemento(melhor) : g;
+	}
+
+	/** O estado negativo já fez o que faz nele uma vez: no fim desta rodada ele se livra. */
+	static void sofreuEstado(Combatente c) {
+		c.sofreuEstado |= e(c, "alectarion");
+	}
+
+	/** O estado passou, de um jeito ou de outro: daqui em diante aquele não pega mais. */
+	static void venceuEstado(Combatente c) {
+		if (e(c, "alectarion") && c.estado != null)
+			c.estadosVencidos.add(c.estado);
+		c.sofreuEstado = false;
+	}
+
+	static boolean imune(Combatente c, String estado) {
+		return c.estadosVencidos.contains(estado);
+	}
+
+	/** Um estado que ele já venceu tentou pegar de novo. */
+	static boolean barrouEstado(Combatente c, String estado, MotorSuporte.Contexto ctx) {
+		if (!imune(c, estado))
+			return false;
+		c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.estado_vencido", ctx.nome(c), Nomes.estado(ctx.lingua(), estado)), c, MotorSuporte.Visual.PROTECAO));
+		return true;
+	}
+
+	/** Fim da rodada: o estado que ele já sofreu passa. */
+	static void fimDaRodada(Combatente c, MotorSuporte.Contexto ctx) {
+		if (!c.sofreuEstado || c.estado == null || !c.vivo())
+			return;
+		final String qual = c.estado;
+		c.limparEstado();
+		avisarVencido(c, qual, ctx);
+	}
+
+	static void avisarVencido(Combatente c, String estado, MotorSuporte.Contexto ctx) {
+		if (!imune(c, estado))
+			return;
+		c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.venceu_estado", ctx.nome(c), Nomes.estado(ctx.lingua(), estado)), c, MotorSuporte.Visual.CURA));
+	}
+
+	/** As pedras acesas da coroa: dois bits por elemento, na ordem de {@link Elemento}. */
+	static int coroa(Combatente c) {
+		return c.adaptado.entrySet().stream().mapToInt(a -> a.getValue() << 2 * a.getKey().ordinal()).sum();
+	}
+
 	// ------------------------------------------------------------------ no golpe
 
 	/** Multiplicador das passivas num acerto. */
-	static double fatorDano(Lingua lingua, Combatente atk, Combatente def, List<String> notas) {
+	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Combatente def, List<String> notas) {
 		double f = 1;
 		final int peso = e(atk, "garnaparte") ? contraOPeso(atk, def) : 0;
 		if (peso > 0)
@@ -159,6 +272,8 @@ final class Novatos {
 			f *= Passivas.bonus(Especiais.marca(lingua, Especiais.GEADA), GEADA, notas);
 		if (def.emendas > 0)
 			f *= Passivas.doDono(def, def.especie.passiva(lingua), -10 * def.emendas, notas);
+		if (adaptacoes(def, g) > 0)
+			f *= Passivas.doDono(def, def.especie.passiva(lingua), -ADAPTACAO * adaptacoes(def, g), notas);
 		return f;
 	}
 
@@ -212,6 +327,9 @@ final class Novatos {
 		// Laca Venenosa: a pancada pode sair envenenada
 		if (e(def, "karakanto") && "fisico".equals(g.categoria()) && atk.vivo() && atk.estado == null && ctx.sorteio() < LACA_CHANCE)
 			def.passivaAgiu |= ctx.darEstado(atk, "Envenenamento");
+		// Adaptação: a coroa aprende o elemento da pancada, que entrou antes da redução
+		if (e(def, "alectarion") && ensina(g) != null && adaptacoes(def, g) < ADAPTACOES)
+			adaptar(def, ensina(g), ctx);
 		if (!e(def, "kintsugema") || def.emendas >= EMENDAS_MAX)
 			return;
 		def.emendas = Math.min(EMENDAS_MAX, def.emendas + (def.emendaDupla ? 2 : 1));
@@ -254,5 +372,8 @@ final class Novatos {
 			l.add(Textos.em(lingua, "motor.ativo.emendas", passiva, c.emendas, c.emendas * 10));
 		if (c.emendaDupla)
 			l.add(Textos.em(lingua, "motor.ativo.emenda_dupla"));
+		c.adaptado.forEach((e, vezes) -> l.add(Textos.em(lingua, "motor.ativo.adaptado", e.nome(lingua), ADAPTACAO * vezes)));
+		if (!c.estadosVencidos.isEmpty())
+			l.add(Textos.em(lingua, "motor.ativo.estados_vencidos", c.estadosVencidos.stream().map(e -> Nomes.estado(lingua, e)).collect(Collectors.joining(", "))));
 	}
 }

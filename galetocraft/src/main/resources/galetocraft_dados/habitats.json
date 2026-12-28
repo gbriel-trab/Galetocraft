@@ -475,6 +475,19 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "alectarion": {
+   "descricao": "General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito.",
+   "biomas": [
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:eroded_badlands"
+   ],
+   "peso": 1,
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

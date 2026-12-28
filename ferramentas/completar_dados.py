@@ -16,7 +16,7 @@ Origem de cada parte:
 - grade de #019 a #022: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
 - #024 Wukocó, #026 Karakanto, #027 Alvorante, #030 Cisnevão e #031 Corvéu: fichas do dono (FICHA_*.md), fechadas em
-  27/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir.
+  27/12/2026; #032 Alectarion, em 28/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir.
 
 Uso: python3 ferramentas/completar_dados.py
 """
@@ -435,6 +435,11 @@ HABITATS["corveu"] = {
     "descricao": "O Senhor dos Corvos: taiga antiga, entre os pinheiros altos, à noite.",
     "biomas": ["minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga"], "peso": 1, "chance": 0.35,
     "horario": "noite", "ceu_aberto": False, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
+# o General das Oito Voltas: a ficha é do dono (FICHA_ALECTARION.md, 28/12/2026), com a frase dele
+HABITATS["alectarion"] = {
+    "descricao": "General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito.",
+    "biomas": ["minecraft:windswept_gravelly_hills", "minecraft:eroded_badlands"], "peso": 1, "chance": 0.35,
+    "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
 # os textos daqui são só de partida: a regra e a frase que valem são da revisão
 ATAQUES |= {i: {"nome": n, "texto": n} for i, n in (("gc024o003", "Giro do Bastão Dourado"), ("gc024o004", "Salto da Nuvem Dourada"),
                                                     ("gc024o005", "Queda da Montanha"))}
@@ -549,10 +554,10 @@ def com_os_de_escuridao(especies, golpes, aprendizado):
         aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
 
 
-# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030) e Corvéu (#031)
-# Fechadas com o dono em 27/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
+# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030), Corvéu (#031) e
+# Alectarion (#032). Fechadas com o dono em 27 e 28/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
 # textos dos golpes, as passivas e os hábitos são da revisão (revisao_golpes.py).
-INICIAIS_NOVOS = [
+SO_DAS_FICHAS = [
     {"numero": 30, "id": "cisnevao", "nome": "Cisnevão", "raridade": "Mítico", "elementos": ["Gelo"],
      "atributos_nivel_50": {"ataque_fisico": 48, "ataque_magico": 148, "defesa_fisica": 106, "defesa_magica": 84, "hp": 104,
                             "velocidade": 60},
@@ -562,6 +567,11 @@ INICIAIS_NOVOS = [
      "atributos_nivel_50": {"ataque_fisico": 128, "ataque_magico": 74, "defesa_fisica": 61, "defesa_magica": 83, "hp": 82,
                             "velocidade": 122},
      "peso_kg": 5.4, "passiva": "Ilusão de Penas", "passiva_descricao": None, "ala_principal": "Arcanos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 32, "id": "alectarion", "nome": "Alectarion", "raridade": "Mítico", "elementos": ["Terra"],
+     "atributos_nivel_50": {"ataque_fisico": 90, "ataque_magico": 30, "defesa_fisica": 130, "defesa_magica": 105, "hp": 150,
+                            "velocidade": 45},
+     "peso_kg": 64.0, "passiva": "Adaptação", "passiva_descricao": None, "ala_principal": "Colossais", "ala_secundaria": "Couraçados",
      "probabilidade_macho": 0.5},
 ]
 # os que já tinham ficha no banco: só mudam os atributos
@@ -575,6 +585,8 @@ GOLPES_DAS_FICHAS = {
     "gc030o005": ("Aurora de Diamante", "Gelo", "magico"),
     "gc031o003": ("Presságio", "Escuridão", "suporte"), "gc031o004": ("Voo Noturno", "Escuridão", "fisico"),
     "gc031o005": ("Revoada do Eclipse", "Escuridão", "fisico"),
+    "gc032o003": ("Pena-Lâmina", "Terra", "fisico"), "gc032o004": ("Véu de Penas", "Terra", "suporte"),
+    "gc032o005": ("Oitava Volta", "Terra", "fisico"),
     "lasca_de_gelo": ("Lasca de Gelo", "Gelo", "magico"), "sopro_polar": ("Sopro Polar", "Gelo", "magico"),
     "estalactite": ("Estalactite", "Gelo", "magico"), "avalanche": ("Avalanche", "Gelo", "magico"),
     "espora_de_granizo": ("Espora de Granizo", "Gelo", "fisico"), "espelho_de_gelo": ("Espelho de Gelo", "Gelo", "suporte"),
@@ -604,13 +616,19 @@ GRADE_DAS_FICHAS = {
           29: "rasante_ressonante", 33: "luz_apagada", 37: "gc031o004", 41: "truque_trocado", 44: "G144", 47: "G101", 50: "gc031o005"},
          ["G002", "G005", "G013", "G131", "vulto_na_janela", "vela_soprada", "troco_no_escuro", "G085", "G090", "G091", "gc019a007",
           "G087", "G098", "G136", "G141"]),
+    # um golpe físico de cada outro elemento com os Mestres: ele aprendeu com todos. Nenhum golpe dele cura
+    32: (["garra_afiada", "concentracao", "gc032o003", "gc032o004", "gc032o005"],
+         {5: "G043", 9: "G086", 13: "impacto_blindado", 17: "gc032o003", 21: "G054", 25: "G098", 29: "gc020a003", 33: "gc020a011",
+          37: "gc032o004", 41: "gc020a006", 44: "guarda_do_tatu", 47: "gc020a009", 50: "gc032o005"},
+         ["G002", "G016", "G030", "G058", "G072", "espora_de_granizo", "bote_no_breu", "G044", "G046", "G047", "G045", "G053", "G102",
+          "N014", "G091"]),
 }
 
 
 def com_as_fichas_do_dono(especies, golpes, aprendizado):
-    """Os atributos, os golpes e a grade dos quatro. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
-    iniciais = {e["numero"] for e in INICIAIS_NOVOS}
-    especies = sorted([e for e in especies if e["numero"] not in iniciais] + INICIAIS_NOVOS, key=lambda e: e["numero"])
+    """Os atributos, os golpes e a grade dos cinco. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    novos = {e["numero"] for e in SO_DAS_FICHAS}
+    especies = sorted([e for e in especies if e["numero"] not in novos] + SO_DAS_FICHAS, key=lambda e: e["numero"])
     for e in especies:
         if e["numero"] in ATRIBUTOS_DO_DONO:
             assert sum(ATRIBUTOS_DO_DONO[e["numero"]].values()) == sum(e["atributos_nivel_50"].values()), e["nome"]

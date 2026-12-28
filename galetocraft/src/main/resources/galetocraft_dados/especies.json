@@ -1246,6 +1246,45 @@
      }
     ]
    }
+  },
+  {
+   "numero": 32,
+   "id": "alectarion",
+   "nome": "Alectarion",
+   "raridade": "Mítico",
+   "elementos": [
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 90,
+    "ataque_magico": 30,
+    "defesa_fisica": 130,
+    "defesa_magica": 105,
+    "hp": 150,
+    "velocidade": 45
+   },
+   "peso_kg": 64.0,
+   "passiva": "Adaptação",
+   "passiva_descricao": "Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo.",
+   "ala_principal": "Colossais",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento.",
+    "regras": [
+     {
+      "se": {
+       "usuario_adaptado": false
+      },
+      "golpes": [
+       "gc032o004"
+      ]
+     },
+     {
+      "usa": "mais_caro"
+     }
+    ]
+   }
   }
  ]
 }

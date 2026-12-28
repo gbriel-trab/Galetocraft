@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 public final class CeuDoVelho {
 	private static final Identifier ESTRELA = GaletocraftMod.id("textures/ceu/estrela.png");
 	/** As fileiras: quantas constelações, a que altura e de quantos em quantos graus. A última espécie da conta fica no alto de tudo. */
-	private static final int[][] FILEIRAS = { { 11, 16, 18 }, { 9, 33, 22 }, { 6, 50, 30 }, { 4, 66, 46 } };
+	private static final int[][] FILEIRAS = { { 11, 16, 18 }, { 9, 33, 22 }, { 7, 50, 30 }, { 5, 66, 46 } };
 	private static final int NO_ALTO = 84;
 	/** Meia largura de cada desenho, em graus. */
 	private static final double LARGO = 7.2, LARGO_NO_ALTO = 12;
@@ -124,8 +124,8 @@ public final class CeuDoVelho {
 			especies.sort(java.util.Comparator.comparing((Especie e) -> br.galetocraft.dados.Regras.lendario(e.raridade())));
 			int i = 0;
 			for (int[] f : FILEIRAS)
-				for (int j = 0; j < f[0] && i < especies.size() - 1; j++)
-					l.add(ler(especies.get(i++), todas, (j - (f[0] - 1) / 2.0) * f[2], f[1], LARGO));
+				for (int j = 0, n = Math.min(f[0], especies.size() - 1 - i); j < n; j++) // a última fileira, com menos, também fica no meio
+					l.add(ler(especies.get(i++), todas, (j - (n - 1) / 2.0) * f[2], f[1], LARGO));
 			l.add(ler(especies.getLast(), todas, 0, NO_ALTO, LARGO_NO_ALTO));
 			desenhos = List.copyOf(l);
 		}

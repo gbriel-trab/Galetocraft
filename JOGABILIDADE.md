@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 31 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 32 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -71,6 +71,23 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 - **Voz:** o cacarejo de sempre, cada um no seu tom, até as vozes novas serem feitas e ouvidas.
 - **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
 - **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
+
+## O Alectarion e os modelos V7.5 (28/12, versão 0.10.0)
+
+Entraram três modelos aprovados novos, sem nenhuma mudança neles: o **Cisnevão V7.5** e o **Corvéu V7.5**, no lugar das versões de 27/12, e o **Alectarion V7.5** (#032), "O General das Oito Voltas". Ovo, retrato, quadro, constelação, estandarte, estátua, fotos e ícone do mapa foram feitos a partir dos modelos novos.
+
+| Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
+|---|---|---|---|---|---|---|---|---|
+| 032 | Alectarion | Terra | Encantado | 64 kg | 90 / 30 / 130 / 105 / 150 / 45 | colinas de cascalho e badlands erodidas | lenha 3, mina 2 | leva uma pessoa |
+
+- **Ficha:** a que o dono fechou em 28/12 ([Alectarion](FICHA_ALECTARION.md)). A altura no jogo é a do modelo, 3,08 blocos com a coroa (a ficha dizia 3,2, a confirmar com o modelo).
+- **Passiva:** a Adaptação (ver [COMBATE.md](COMBATE.md)). O Véu de Penas se adapta uma vez a cada elemento do adversário. O estado negativo faz o que faz uma vez, passa no fim da rodada e não pega mais. O golpe de Nexo também ensina.
+- **A coroa acende:** cada uma das oito pedras é um elemento, na ordem da roda do Galetário. Ela brilha fraco com 25% e forte com 50%. O rubi do meio é o Nexo. As luzes são uma camada por cima da textura aprovada (`client/CoroaAcesa`, `ferramentas/gerar_coroa.py`).
+- **Oitava Volta:** o cartão do golpe já mostra o elemento com que ele vai sair contra aquele adversário.
+- **Movimentos próprios na Rinha:** a Adaptação, no Véu de Penas, e a Oitava Volta.
+- **Voz:** o cacarejo de sempre, bem grosso, até a voz nova ser feita e ouvida.
+- **Despojos:** 1 ou 2 esmeraldas, e o raro é 1 molde de armadura Enfeite da Sentinela. Proposta: o dono pode trocar.
+- **Alas:** Colossais e Couraçados. Quem ainda não tinha o quadro de uma das duas precisa agora dele também; quem já tinha não perde nada.
 
 ## As 24 espécies no jogo (22/12)
 
@@ -125,7 +142,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 315 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 318 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
@@ -136,7 +153,7 @@ O guia completo, com regras, passivas e os 315 golpes, está em [COMBATE.md](COM
 **Segunda parte (22/12, "de resto aplique e faça o ajuste necessário"):**
 
 - **Ritmo:** a fórmula do dano perdeu o ×1,2. As lutas duram de 0,2 a 0,3 rodada a mais (tabela no COMBATE.md).
-- **Hábitos:** 23 espécies têm um jeito de brigar, escrito na tela. O do Wukocó entrou com a ficha do dono, em 28/12.
+- **Hábitos:** as 32 espécies têm cada uma um jeito de brigar, escrito na tela. O do Wukocó entrou com a ficha do dono, em 28/12.
 - **Kit automático:** quem não escolheu golpes leva pelo menos 2 ataques de verdade e o golpe do hábito.
 - **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
 - **Têmpera** por vitória e botão de **Rinha acelerada**.
@@ -1093,6 +1110,7 @@ Pedido do dono: "Faça modificações que facilitem e atraiam jogadores do modo 
 | Kintsugema | 2-4 Lápis-Lazúli | 3 Lingote de Ouro |
 | Cisnevão | 1-2 Gelo Azul | 1 molde de armadura Enfeite de Maré |
 | Corvéu | 1-2 Pérola de Ender | 2 Fragmento de Eco |
+| Alectarion | 1-2 Esmeralda | 1 molde de armadura Enfeite da Sentinela |
 
 ### Galetos bravos
 
@@ -1214,12 +1232,12 @@ Quando ele fizer as primeiras formas, o ovo passa a dar a primeira forma da fam�
 
 ## O que falta
 
-- **Rinha:** todo golpe das 31 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
+- **Rinha:** todo golpe das 32 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Evoluções** (28/12): o dono vai fazer as primeiras formas de vários galetos. Ele já decidiu as regras gerais (ver "Reprodução"); falta a façanha e o nível de cada família. O ovo já está pronto para dar a primeira forma (ver "Reprodução").
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.
-- **Espécies:** as 31 estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
+- **Espécies:** as 32 estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
@@ -1229,7 +1247,7 @@ Quando ele fizer as primeiras formas, o ovo passa a dar a primeira forma da fam�
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
 - **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
-- **Aprendizado por nível:** as 31 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
+- **Aprendizado por nível:** as 32 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
 
 ## Escolhas provisórias das Fases 2 e 3
 

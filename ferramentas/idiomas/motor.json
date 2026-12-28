@@ -178,6 +178,10 @@
   "motor.passiva.emenda": ["%1$s se colou com ouro: 1 emenda, −%2$s%% de dano recebido!", "%1$s mended itself with gold: 1 seam, takes −%2$s%% damage!"],
   "motor.passiva.emendas": ["%1$s se colou com ouro: %3$s emendas, −%2$s%% de dano recebido!", "%1$s mended itself with gold: %3$s seams, takes −%2$s%% damage!"],
   "motor.passiva.gastou_emendas": ["%s gastou as Emendas de Ouro na onda.", "%s spent its Golden Seams on the wave."],
+  "motor.passiva.adaptou": ["%1$s aprendeu o elemento %2$s: recebe −%3$s%% de dano dele!", "%1$s learned %2$s: takes −%3$s%% damage from it!"],
+  "motor.nada_a_aprender": ["%s não tem mais o que aprender com este adversário.", "%s has nothing left to learn from this foe."],
+  "motor.passiva.estado_vencido": ["%2$s não pega mais em %1$s.", "%2$s no longer sticks to %1$s."],
+  "motor.passiva.venceu_estado": ["%1$s se adaptou! %2$s passou e não pega mais.", "%1$s adapted! %2$s wore off and won't stick again."],
   "motor.ilusao.criou": ["Uma ilusão ficou no lugar de %s: o próximo golpe acerta nela!", "An illusion took %s's place: the next move will hit it instead!"],
   "motor.ilusao.ja_tem": ["%s já tem uma ilusão no lugar.", "%s already has an illusion in its place."],
 
@@ -224,6 +228,8 @@
   "motor.ativo.ilusao": ["Ilusão: o próximo golpe acerta nela", "Illusion: the next move hits it instead"],
   "motor.ativo.elos": ["%1$s: %2$s de %3$s elos partidos", "%1$s: %2$s of %3$s links broken"],
   "motor.ativo.livre": ["Sem correntes: +25%% de dano, nada prende", "No chains: +25%% damage, can't be Pinned"],
+  "motor.ativo.adaptado": ["Coroa: recebe −%2$s%% de dano de %1$s", "Crown: takes −%2$s%% damage from %1$s"],
+  "motor.ativo.estados_vencidos": ["Não pega mais: %s", "Won't stick again: %s"],
   "motor.ativo.emendas": ["%1$s: %2$s (−%3$s%% de dano recebido)", "%1$s: %2$s (takes −%3$s%% damage)"],
   "motor.ativo.emenda_dupla": ["A próxima emenda vale por 2", "The next seam is worth 2"],
 

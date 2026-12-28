@@ -37,6 +37,7 @@
   "alvorante": {"alto": 1.72, "atras": 0.50, "pernas": 30, "passo": 3.0},
   "cisnevao": {"alto": 1.44, "atras": 0.42, "pernas": 34, "passo": 3.0, "some": ["crista", "elmo"]},
   "corveu": {"alto": 1.52, "atras": 0.44, "pernas": 36, "passo": 3.0, "some": ["crista"]},
+  "alectarion": {"alto": 1.60, "atras": 0.46, "pernas": 38, "passo": 3.0, "some": ["coroa", "crista"]},
   "wukoco": {"alto": 0.62, "atras": 0.64, "pernas": 30, "passo": 1.6, "osso": "nuvem", "some": ["corpo", "coxa_d", "coxa_e"]}
  }
 }

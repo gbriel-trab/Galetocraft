@@ -298,6 +298,8 @@ final class MotorSuporte {
 			// Sol Parado (Alvorante): o Eclipse Total de agora, ou o próximo, vale por 2 ataques
 			case "eclipse_duplo" -> Novatos.eclipseDuplo(usuario, ctx);
 			case "ilusao" -> Novatos.criarIlusao(usuario, ctx);
+			// Véu de Penas (Alectarion)
+			case "adaptar" -> Novatos.veuDePenas(usuario, alvo, ctx);
 			// Guarda de Porcelana (Kintsugema): a próxima emenda vale por duas
 			case "emenda_dupla" -> usuario.emendaDupla = "kintsugema".equals(usuario.id());
 			case "torcida" -> {
@@ -617,6 +619,7 @@ final class MotorSuporte {
 				case "usuario_sol" -> usuario.sol == v.getAsBoolean();
 				case "usuario_eclipse" -> usuario.eclipse > 0 == v.getAsBoolean();
 				case "usuario_ilusao" -> usuario.ilusao == v.getAsBoolean();
+				case "usuario_adaptado" -> Novatos.adaptadoA(usuario, alvo) == v.getAsBoolean();
 				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
 				case "usuario_livre" -> Novatos.livre(usuario) == v.getAsBoolean();
 				case "usuario_renasceu" -> usuario.renasceu;

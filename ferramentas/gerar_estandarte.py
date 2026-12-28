@@ -40,7 +40,7 @@ GALETOS = {
     "pirococo": (75, 18, 6), "quartzalo": (90, 26, 6), "quetzalcoco": (90, 25, 6), "renacoco": (75, 13, 6), "salambrasa": (60, 23, 11),
     "sirenoco": (90, 25, 7), "taturico": (75, 25, 10), "vagalo": (75, 21, 10), "wukoco": (60, 10, 6),
     "garnaparte": (60, 24, 11), "karakanto": (90, 19, 9), "alvorante": (90, 18, 8), "esporacus": (90, 20, 9), "kintsugema": (90, 21, 7),
-    "cisnevao": (90, 18, 8), "corveu": (90, 18, 8)}
+    "cisnevao": (90, 18, 8), "corveu": (90, 18, 8), "alectarion": (90, 18, 8)}
 
 
 class Carimbo:

@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Onde se mexe:** os 315 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 31 passivas, dos estados e de alguns golpes originais (de #019 a #031), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 32 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -164,6 +164,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
 | #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
 | #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
+| #032 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -259,6 +260,7 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #029 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
 | #030 Cisnevão | Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes. |
 | #031 Corvéu | Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez. |
+| #032 Alectarion | Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -390,7 +392,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
-**As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
+**As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). O Alectarion (#032) também luta como está na ficha dele ([Alectarion](FICHA_ALECTARION.md)). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
 
 **Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
 
@@ -403,9 +405,9 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
-**Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
+**Raridade.** No nível 50, um Caipira ganha de 22% a 47% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
 
-## Os 315 golpes
+## Os 318 golpes
 
 <!-- GOLPES: gerado -->
 ### Ar · ataques (23)
@@ -716,7 +718,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu. |
 | Jardim da Discórdia | 80 | Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
 
-### Terra · ataques (33)
+### Terra · ataques (35)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -734,6 +736,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Martelo de Estratos | 40 | 80 físico | O próximo golpe físico no adversário causa +25% de dano. |
 | Ombro de Cascalho | 40 | 80 físico | O próximo ataque do adversário causa 25% menos dano. |
 | Passo do Peregrino | 40 | 70 físico | Os 2 próximos golpes físicos recebidos causam 25% menos dano. |
+| Pena-Lâmina | 40 | 80 físico | +50% de dano se o adversário for de um elemento a que ele já se adaptou. |
 | Pisada de Ancoragem | 40 | 70 físico | O próximo golpe recebido causa 50% menos dano. |
 | Prisão das Areias | 40 | 80 físico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Cerco das Pinças | 50 | 50 físico | Acerta de 1 a 5 vezes: cada acerto tem 50% de chance de puxar o próximo. |
@@ -744,6 +747,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ato Final | 70 | 100 físico | Dispara na hora todas as armadilhas que estão no terreiro do adversário. |
 | Avante, Meu Bando! | 70 | 120 físico | +10% de dano por aliado de pé na reserva (até +50%). |
 | Queda da Montanha | 70 | 120 físico | Com o bastão no tamanho máximo, não pode ser esquivado. |
+| Oitava Volta | 80 | 130 físico | Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou. |
 | Sepultamento do Deserto | 80 | 130 físico | +50% de dano em quem está Preso. Invoca a Tempestade de Areia por 5 rodadas. |
 | Grão de Pedra | 0 | 40 mágico | +50% de dano na Tempestade de Areia. |
 | Caco de Porcelana | 30 | 80 mágico | Usa a Defesa Mágica no lugar do Ataque. |
@@ -754,7 +758,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Tempestade Cristalina | 50 | 80 mágico | Invoca a Tempestade de Areia por 5 rodadas. |
 | Erupção de Geodo | 70 | 130 mágico | Não pode ser usado duas vezes seguidas. |
 
-### Terra · suportes (20)
+### Terra · suportes (21)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -778,6 +782,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ninho de Pedregulhos | 40 | Armadilha (3 cargas): o adversário que atacar ou entrar perde 10% do Vigor. |
 | Rebitagem de Emergência | 40 | Ganha um escudo de 25% do Vigor até ele quebrar. |
 | Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
+| Véu de Penas | 40 | Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar. |
 
 ### Água · ataques (20)
 

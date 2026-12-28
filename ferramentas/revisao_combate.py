@@ -172,6 +172,7 @@ CONDICAO = {
     "sem_sol": ({"usuario_sol": False}, "se o Sol não estiver no céu"),
     "eclipse": ({"usuario_eclipse": True}, "no Eclipse Total"),
     "ilusao": ({"usuario_ilusao": True}, "se tiver uma ilusão"),
+    "adaptado": ({"usuario_adaptado": True}, "se o adversário for de um elemento a que ele já se adaptou"),
     "bastao_maximo": ({"usuario_bastao": 2}, "com o bastão no tamanho máximo"),
 }
 for _k, (_t, _id, _o, _no) in CLIMA.items():
@@ -524,6 +525,14 @@ def provoca(n):
 
 def faz_errar(pct, n):
     return E(f"{cap(rod(n))}, os ataques do adversário têm {pct}% de chance de errar.", 0, efeitos=_mod("alvo", precisao=-pct, rodadas=n))
+
+
+def adaptar():
+    return E("Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar.", 0, efeitos=[{"tipo": "adaptar"}])
+
+
+def melhor_elemento():
+    return E("Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.", 10, {"melhor_elemento": True})
 
 
 def ilusao():

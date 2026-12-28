@@ -70,6 +70,12 @@ final class ClipesRinha {
 				case "gc031o005" -> new Clipe("revoada", 62);
 				default -> null;
 			};
+			// a coroa roda e cada pedra acende na vez dela; na Oitava Volta, a lâmina desce com o brilho aceso
+			case "alectarion" -> switch (g.id()) {
+				case "gc032o004" -> new Clipe("adaptacao", 60);
+				case "gc032o005" -> new Clipe("oitava_volta", 73);
+				default -> null;
+			};
 			default -> null;
 		};
 	}

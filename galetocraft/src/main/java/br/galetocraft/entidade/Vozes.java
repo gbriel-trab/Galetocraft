@@ -64,7 +64,7 @@ public final class Vozes {
 
 	private static final Map<String, Float> TONS = Map.ofEntries(
 			// gigantes: vêm do fundo do peito
-			Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("karakanto", 0.60f), Map.entry("cocorak", 0.63f),
+			Map.entry("alectarion", 0.507f), Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("karakanto", 0.60f), Map.entry("cocorak", 0.63f),
 			Map.entry("cabacoco", 0.68f), Map.entry("cisnevao", 0.70f), Map.entry("cocorrego", 0.73f), Map.entry("alvorante", 0.75f), Map.entry("wukoco", 0.77f),
 			// pesados e mandões
 			Map.entry("carangoco", 0.81f), Map.entry("corveu", 0.83f), Map.entry("cocorvolt", 0.85f), Map.entry("castoroco", 0.89f), Map.entry("renacoco", 0.93f),

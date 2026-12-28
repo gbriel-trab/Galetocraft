@@ -109,6 +109,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
+		withRenderLayer(CoroaAcesa::new);
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
 			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
 		this.alturaCaixa = alturaCaixa;

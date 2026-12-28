@@ -439,6 +439,13 @@
 				}
 			},
 			{
+				"when": "galeto_alectarion",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_alectarion"
+				}
+			},
+			{
 				"when": "galeto_alvorante",
 				"model": {
 					"type": "minecraft:model",

@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
@@ -123,6 +124,10 @@ final class Combatente {
 	/** Kintsugema: emendas de ouro (0 a 5) e se a próxima vale por duas (Guarda de Porcelana). */
 	int emendas;
 	boolean emendaDupla;
+	/** Alectarion: quantas vezes já se adaptou a cada elemento (0 a 2), os estados negativos que não pegam mais e se já sofreu o de agora. */
+	final java.util.Map<Elemento, Integer> adaptado = new java.util.EnumMap<>(Elemento.class);
+	final java.util.Set<String> estadosVencidos = new java.util.LinkedHashSet<>();
+	boolean sofreuEstado;
 	/** Torcida: este golpe está embalado (+50%, age primeiro, sem esquiva). */
 	boolean embalado;
 	/** Valor da torcida do lado deste galeto na ação atual (−1 = o lado não tem torcida, como o indomado). */
@@ -247,6 +252,7 @@ final class Combatente {
 	void entrar() {
 		entrouEmCampo = true;
 		energia = folegoAoEntrar;
+		estadosVencidos.clear(); // o estado curado no banco não ensina nada
 		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
 		seguidos = acoesEmCampo = 0;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = jaAgiu = escapou = false;
@@ -256,6 +262,7 @@ final class Combatente {
 	void limparEstado() {
 		if ("Congelamento".equals(estado))
 			semCongelar = Regras.CONGELAMENTO_DE_NOVO + 1;
+		Novatos.venceuEstado(this);
 		estado = null;
 	}
 

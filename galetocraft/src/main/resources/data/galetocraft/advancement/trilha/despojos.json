@@ -106,6 +106,9 @@
     },
     "corveu": {
       "trigger": "minecraft:impossible"
+    },
+    "alectarion": {
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {

@@ -8,7 +8,9 @@ import java.util.function.Predicate;
 
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.AcessoRinha.Lado;
 import br.galetocraft.texto.Textos;
@@ -20,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
  * ({@code renasce…}), e cada passiva uma vez ({@code taturico}, {@code vagalo}…): a conta muda como o texto promete, e a fita com o nome
- * dela desce do cartão de quem a tem. E {@code golpes}: os golpes que só uma espécie tem e que têm movimento próprio, um por um.
+ * dela desce do cartão de quem a tem. {@code coroa}: a do Alectarion, pedra por pedra. E {@code golpes}: os golpes que só uma espécie tem e que têm movimento próprio, um por um.
  * GALETO_PASSIVA=renasce,taturico… roda só estas; GALETO_FOTO=sim fotografa a rodada inteira em que o Pirococó renasce.
  */
 public final class PassivasCena implements CenaNoJogo {
@@ -41,6 +43,8 @@ public final class PassivasCena implements CenaNoJogo {
 		for (Prova p : PROVAS)
 			if (querem(p.quem))
 				p.rodar(palco);
+		if (querem("coroa"))
+			coroa(palco);
 		if (querem("golpes"))
 			golpes(palco);
 	}
@@ -222,12 +226,83 @@ public final class PassivasCena implements CenaNoJogo {
 		acabar(palco);
 	}
 
+	// ------------------------------------------------------------------ a coroa do Alectarion
+
+	/** As pedras acesas, como o jogador as vê: dois bits por elemento. */
+	private static int pedras(Palco palco) {
+		final int id = palco.noServidor(p -> AcessoRinha.emCampo(p)[0].getId());
+		return palco.noCliente(mc -> mc.level.getEntity(id) instanceof GaloEntity g ? g.coroa() : -1);
+	}
+
+	private static int pedra(Elemento e, int quanto) {
+		return quanto << 2 * e.ordinal();
+	}
+
+	/** Apanhar acende a pedra do elemento, fraca e depois forte; o Neutro não acende nada; a Oitava Volta sai com o elemento aprendido; sair apaga. */
+	private static void coroa(Palco palco) {
+		if (!lutar(palco, true, "cocorrego:50", PARADO, "G002", "alectarion:50", "taturico:50"))
+			return;
+		palco.conferirIgual(0, pedras(palco), "a coroa começa apagada");
+		palco.esperar(50); // o letreiro da abertura sai da frente
+		palco.foto("coroa_apagada");
+		int agora = 0;
+		for (int quanto = 1; quanto <= 2; quanto++) {
+			for (int i = 0; i < 6 && agora != pedra(Elemento.FOGO, quanto); i++) { // ele pode se esquivar
+				palco.fazerNoServidor(AcessoRinha::descansarTodos);
+				palco.esperar(4);
+				rodada(palco, "coroa_fogo_" + quanto, false);
+				agora = pedras(palco);
+			}
+			palco.conferirIgual(pedra(Elemento.FOGO, quanto), agora, "a pedra do Fogo acende (" + quanto + ")");
+			palco.esperar(30); // e as faíscas também
+			palco.foto("coroa_fogo_" + quanto);
+		}
+		palco.fazerNoServidor(p -> AcessoRinha.eleUsa(p, FISICO));
+		rodada(palco, "coroa_neutro", false);
+		palco.conferirIgual(agora, pedras(palco), "o golpe Neutro não acende nada");
+		final Elemento[] roda = { Elemento.AGUA, Elemento.PLANTA, Elemento.AR, Elemento.ELETRICO, Elemento.GELO, Elemento.ESCURIDAO, Elemento.TERRA };
+		final String[] golpes = { "G016", "G030", "G058", "G072", "lasca_de_gelo", "bote_no_breu", "impacto_blindado" };
+		for (int e = 0; e < roda.length; e++) {
+			final String golpe = golpes[e];
+			palco.fazerNoServidor(p -> AcessoRinha.eleUsa(p, golpe));
+			final int quer = agora | pedra(roda[e], 1);
+			for (int i = 0; i < 6 && (pedras(palco) & quer) != quer; i++) {
+				palco.fazerNoServidor(AcessoRinha::descansarTodos);
+				palco.esperar(4);
+				rodada(palco, "coroa_" + golpe, false);
+			}
+			agora = pedras(palco);
+			palco.conferir((agora & quer) == quer, "acende a de " + roda[e].nome);
+		}
+		palco.esperar(30);
+		palco.foto("coroa_as_oito");
+		palco.fazerNoServidor(p -> {
+			AcessoRinha.descansarTodos(p);
+			AcessoRinha.soCom(p, "gc032o005");
+			AcessoRinha.eleUsa(p, PARADO);
+		});
+		palco.esperar(6);
+		final String elemento = palco.noServidor(p -> AcessoRinha.saiCom(p, "gc032o005")).nome(Textos.Lingua.daTela());
+		palco.foto("oitava_volta_no_cartao");
+		final List<Visto> v = rodada(palco, "oitava_volta", FOTOS);
+		palco.conferir(!elemento.equals(Elemento.TERRA.nome(Textos.Lingua.daTela())) && v.stream().anyMatch(x -> x.fala().contains(elemento)), "a Oitava Volta sai com o elemento " + elemento);
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 1));
+		palco.esperar(6);
+		LutaDeTeste.suaVez(palco);
+		palco.conferirIgual(0, pedras(palco), "quem entrou não tem coroa acesa");
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 0));
+		palco.esperar(6);
+		LutaDeTeste.suaVez(palco);
+		palco.conferir(palco.noServidor(p -> AcessoRinha.lado(p, true)).id().equals("alectarion") && (pedras(palco) & pedra(Elemento.FOGO, 3)) == 0, "e ele volta sem o que tinha aprendido");
+		acabar(palco);
+	}
+
 	// ------------------------------------------------------------------ os golpes de cada um
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
 			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"),
-			List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"),
+			List.of("alectarion", "gc032o003", "gc032o004", "gc032o005"), List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"),
 			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
 			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"));
 
@@ -385,7 +460,8 @@ public final class PassivasCena implements CenaNoJogo {
 			new Prova("esporacus", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "partidos os três elos, bate +25%", f -> f.euAntes.elos() == 3 && f.disse("+25%")),
 			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")),
 			new Prova("cisnevao", "", "cocorrego:30", MAGICO, PARADO, nada(), 4, "o golpe mágico deixa Geada: +25% de dano recebido", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
-			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()));
+			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()),
+			new Prova("alectarion", "", "taturico:30", PARADO, "G002", nada(), 6, "do terceiro golpe de Fogo em diante, chega só a metade", f -> f.disse("−50%")));
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;

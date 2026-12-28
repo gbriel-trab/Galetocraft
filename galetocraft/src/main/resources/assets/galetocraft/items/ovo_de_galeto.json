@@ -220,6 +220,13 @@
 					"type": "minecraft:model",
 					"model": "galetocraft:item/ovo/corveu"
 				}
+			},
+			{
+				"when": "alectarion",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/alectarion"
+				}
 			}
 		],
 		"fallback": {

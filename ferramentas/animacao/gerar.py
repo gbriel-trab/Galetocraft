@@ -50,6 +50,7 @@ PERFIS = {
     "kintsugema": dict(peso=0.75, energia=0.3, levanta="balanco"),    # vaso de porcelana: pesado e cuidadoso
     "cisnevao": dict(peso=0.65, energia=0.4, levanta="impulso"),      # guardião de armadura: calmo e imponente
     "corveu": dict(peso=0.5, energia=0.65, fisico="esporao", levanta="salto"),      # senhor dos corvos: manto pesado, bote rápido
+    "alectarion": dict(peso=0.85, energia=0.3, fisico="esporao", levanta="balanco"),  # general de olhos cobertos: pesado e sem pressa
 }
 
 def velocidade(id_, padrao=0.26):

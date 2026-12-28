@@ -1,7 +1,7 @@
-"""Coloca no mod os 31 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 32 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 124 recursos e gera os complementos das 31
+  python ferramentas/integrar_aprovados.py                 # copia os 128 recursos e gera os complementos das 32
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
@@ -58,8 +58,8 @@ FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
 # Aprovados depois da coleção numerada, na ordem em que chegaram: o manifesto dela só cobre #001 a #024, e cada um traz a sua
 # ficha (.md) e o seu zip. O número é o do Galetário de hoje: o dono ainda pode trocar.
 NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
-         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3"), (30, "cisnevao", "Cisnevão", "V7_3"),
-         (31, "corveu", "Corvéu", "V7_4")]
+         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3"), (30, "cisnevao", "Cisnevão", "V7_5"),
+         (31, "corveu", "Corvéu", "V7_5"), (32, "alectarion", "Alectarion", "V7_5")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):

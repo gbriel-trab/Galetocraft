@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A oficina: os 24 galetos fazendo o serviço de cada um, a carga pulando do bico para o alto da cabeça e os blocos do trabalho de perto.
+ * A oficina: os 32 galetos fazendo o serviço de cada um, a carga pulando do bico para o alto da cabeça e os blocos do trabalho de perto.
  * GALETO_OFICINA=gestos,cargas,blocos escolhe a parte (sem nada, todas).
  */
 public final class OficinaCena implements CenaNoJogo {
@@ -35,7 +35,10 @@ public final class OficinaCena implements CenaNoJogo {
 			Map.entry("esporoco", Talento.PLANTIO), Map.entry("cocorion", Talento.LENHA), Map.entry("cocorvolt", Talento.ENERGIA),
 			Map.entry("sirenoco", Talento.PESCA), Map.entry("renacoco", Talento.CUIDADO), Map.entry("pirococo", Talento.FOGO),
 			Map.entry("cocorrego", Talento.REGA), Map.entry("cocorak", Talento.MINA), Map.entry("frankoco", Talento.CARGA),
-			Map.entry("cabacoco", Talento.OBRA), Map.entry("wukoco", Talento.MINA), Map.entry("quetzalcoco", Talento.PLANTIO));
+			Map.entry("cabacoco", Talento.OBRA), Map.entry("wukoco", Talento.MINA), Map.entry("quetzalcoco", Talento.PLANTIO),
+			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA),
+			Map.entry("garnaparte", Talento.OBRA), Map.entry("karakanto", Talento.LENHA), Map.entry("alvorante", Talento.CARGA),
+			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA));
 	private static final Item[] CARGAS = {Items.OAK_LOG, Items.IRON_ORE, Items.CARROT, Items.BRICKS, Items.COD, Items.CHEST, Items.WHEAT, Items.STONE};
 	private static final int POR_FOTO = 6, Z = 6;
 
@@ -125,10 +128,10 @@ public final class OficinaCena implements CenaNoJogo {
 	/** Seis lado a lado, todos com o golpe caindo no mesmo instante: o golpe de cada clipe é na metade dele. */
 	private void fila(Palco palco, int foto, boolean cargas) {
 		palco.semNinguem();
-		final List<Map.Entry<String, Talento>> estes = SERVICOS.subList(foto * POR_FOTO, (foto + 1) * POR_FOTO);
-		final double[] vao = new double[POR_FOTO];
+		final List<Map.Entry<String, Talento>> estes = SERVICOS.subList(foto * POR_FOTO, Math.min((foto + 1) * POR_FOTO, SERVICOS.size()));
+		final double[] vao = new double[estes.size()];
 		double largo = 0;
-		for (int i = 0; i < POR_FOTO; i++) {
+		for (int i = 0; i < estes.size(); i++) {
 			vao[i] = foto < 2 ? 1.85 : 3.1;
 			largo += vao[i];
 		}
@@ -136,7 +139,7 @@ public final class OficinaCena implements CenaNoJogo {
 		final List<Integer> ids = palco.noServidor(p -> {
 			final List<Integer> lista = new ArrayList<>();
 			double x = -inteiro / 2;
-			for (int i = 0; i < POR_FOTO; i++) {
+			for (int i = 0; i < estes.size(); i++) {
 				x += vao[i] / 2;
 				final GaloEntity g = Vitrines.galeto((ServerLevel) p.level(), estes.get(i).getKey(), new Vec3(x, Vitrines.CHAO, Z), 180 + 50, 1);
 				lista.add(g.getId());
@@ -152,7 +155,7 @@ public final class OficinaCena implements CenaNoJogo {
 		for (int t = 0; t <= 34; t++) {
 			final int agora = t;
 			palco.fazerNoServidor(p -> {
-				for (int i = 0; i < POR_FOTO; i++)
+				for (int i = 0; i < estes.size(); i++)
 					if (p.level().getEntity(ids.get(i)) instanceof GaloEntity g) {
 						final Talento qual = cargas ? Talento.CARGA : estes.get(i).getValue();
 						final int metade = Animacoes.de(g.especie()).ticks("trabalho_" + qual.id()) / 2;
@@ -167,7 +170,7 @@ public final class OficinaCena implements CenaNoJogo {
 			palco.esperar(1);
 		}
 		if (cargas)
-			for (int i = 0; i < POR_FOTO; i++) {
+			for (int i = 0; i < estes.size(); i++) {
 				final int id = ids.get(i);
 				palco.conferir(palco.noCliente(mc -> mc.level.getEntity(id) instanceof GaloEntity g && !g.levando().isEmpty()), estes.get(i).getKey() + " leva a carga à vista de todos");
 			}

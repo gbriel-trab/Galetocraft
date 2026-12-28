@@ -32,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * GALETO_MODULO=Entrega GALETO_MUNDO=normal: as fotos da página e da entrega, em 1920 × 1080, num mundo de verdade, com relevo,
  * árvore e flor. GALETO_ENTREGA=captura,rinha,mapa escolhe as partes; com GALETO_MUNDO=inteiro há também "vila", o mapa em volta de
- * uma vila (de GALETO_ESTILO, se vier). Só fotografa: quem confere são as outras cenas.
+ * uma vila (de GALETO_ESTILO, se vier); "novos" são os três modelos de 28/12 no cascalho, de dia e com a coroa acesa ao
+ * anoitecer. Só fotografa: quem confere são as outras cenas.
  */
 public final class EntregaCena implements CenaNoJogo {
 	private static final List<String> PARTES = List.of(System.getenv().getOrDefault("GALETO_ENTREGA", "captura,rinha,mapa").split(","));
@@ -56,6 +57,8 @@ public final class EntregaCena implements CenaNoJogo {
 			mapa();
 		if (PARTES.contains("vila"))
 			vila();
+		if (PARTES.contains("novos"))
+			novos();
 		palco.comando("gamerule fall_damage true");
 		palco.semNinguem();
 		MapaCena.longe(palco, 5);
@@ -263,6 +266,25 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.esperar(40);
 		palco.foto(nome + "_grande");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	private void novos() {
+		final BlockPos onde = campo(Biomes.WINDSWEPT_GRAVELLY_HILLS, 7);
+		final int x = onde.getX(), z = onde.getZ();
+		nasce("cisnevao:30", x + 4, z + 1);
+		nasce("corveu:30", x - 4, z + 1);
+		final UUID ele = nasce("alectarion:30", x, z);
+		final Vec3 meio = new Vec3(x + 0.5, chao(x, z) + 1.5, z + 0.5);
+		vista(meio.add(-3.5, 1, -4), meio.add(0, 0.3, 0), "novos_dia");
+		palco.fazerNoServidor(p -> {
+			int todas = 0;
+			for (br.galetocraft.dados.Elemento e : br.galetocraft.dados.Elemento.values())
+				todas |= 2 << 2 * e.ordinal();
+			RinhaNoPalco.achar(p, ele).acenderCoroa(todas);
+		});
+		palco.comando("time set 13200");
+		vista(meio.add(-2.2, 2.2, -3.2), meio.add(0, 1.1, 0), "novos_noite");
+		palco.comando("time set 2500");
 	}
 
 	/** O olho neste ponto, olhando para outro, sem nada da interface. */
