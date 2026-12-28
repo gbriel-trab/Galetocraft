@@ -67,8 +67,10 @@ public final class LendaCena implements CenaNoJogo {
 		final int vieram = palco.noServidor(p -> AcessoVisitas.tempestades(p, REI, 400));
 		palco.conferir(vieram >= 20 && vieram <= 60, "de 400 tempestades que acabaram de dia, umas 40 o chamam: " + vieram);
 		palco.comando("time set midnight");
+		palco.esperar(5); // o mundo só escurece no tique seguinte
 		palco.conferirIgual(0, palco.noServidor(p -> AcessoVisitas.tempestades(p, REI, 100)), "de noite, nenhuma");
-		palco.comando("time set noon");
+		// no palco ninguém chega sozinho: aqui tem de chegar
+		Relogio.comandos(palco, "time set noon", "gamerule spawn_mobs true", "gamerule galetocraft:visitas_por_jogador 10");
 		palco.fazerNoServidor(p -> AcessoVisitas.chamado(p, REI));
 		palco.esperar(130);
 		palco.conferirIgual(0, reis(), "chamado, ele não desce na planície");
@@ -98,6 +100,7 @@ public final class LendaCena implements CenaNoJogo {
 		palco.esperar(110);
 		palco.conferirIgual(0, reis(), "passados os cinco minutos, ele vai embora");
 		palco.conferirIgual(Textos.s("encontro.partiu.nuvem", "Wukocó"), ultimoRecado(), "e a conversa conta");
+		Relogio.comandos(palco, "gamerule spawn_mobs false", "gamerule galetocraft:visitas_por_jogador 0");
 		Relogio.bioma(palco, "plains", 48);
 	}
 
