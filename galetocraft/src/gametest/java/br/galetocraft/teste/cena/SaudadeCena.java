@@ -201,14 +201,28 @@ public final class SaudadeCena implements CenaNoJogo {
 		acaba("três dias");
 	}
 
-	/** Um galeto encostado no poleiro, com uma vara no caminho: o Minecraft não a vê no bloco do lado, e ele tem de dar a volta. */
+	/** Os dez encostados no poleiro, debaixo e em cima das varas: o caminho do Minecraft não as vê no bloco do lado, e todos têm de sair dali. */
 	private void vara() {
-		for (double[] de : new double[][] { { 0.9, 8.7 }, { 1.2, 8.8 }, { -0.2, 9.1 } }) {
-			palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "encostado no poleiro: a festa começa");
-			palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.especie().equals("axococo")).forEach(g -> g.snapTo(de[0], -60, de[1])));
-			final boolean chegou = palco.esperarAte(105, () -> palco.noServidor(p -> AcessoSaudade.atrasados(casa(p)).stream().noneMatch(x -> x.startsWith("axococo"))));
-			palco.conferir(chegou, "de " + de[0] + ", " + de[1] + " ele chega: " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
-			acaba("encostado no poleiro");
+		final java.util.Random sorte = new java.util.Random(31);
+		for (int vez = 1; vez <= 4; vez++) {
+			palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "encostados no poleiro: a festa começa");
+			palco.fazerNoServidor(p -> {
+				for (GaloEntity g : corpos(p))
+					for (int i = 0; i < 400; i++) {
+						final double x = 0.5 + (sorte.nextDouble() - 0.5) * 2.4, y = -60 + (sorte.nextBoolean() ? 0 : sorte.nextInt(17) / 16.0), z = 8.5 + (sorte.nextDouble() - 0.5) * 2.4;
+						if (p.level().noCollision(g, g.getDimensions(g.getPose()).makeBoundingBox(x, y, z))) {
+							g.getNavigation().stop();
+							g.snapTo(x, y, z);
+							break;
+						}
+					}
+				palco.log("saem de: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.2f %.2f %.2f", g.especie(), g.getX(), g.getY(), g.getZ())).toList());
+			});
+			for (int t = 0; t < 170 && !palco.noServidor(p -> AcessoSaudade.devidos(p) == 0); t += 5)
+				palco.esperar(5);
+			palco.esperar(26);
+			palco.conferirIgual(List.of(), palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))), "vez " + vez + ": cada um no lugar dele");
+			acaba("encostados no poleiro");
 		}
 	}
 
