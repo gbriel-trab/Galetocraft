@@ -494,7 +494,7 @@ public final class NinhoCena implements CenaNoJogo {
 		foto("31_previa_dica");
 		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Anilha.OURO.item)));
 		palco.esperar(4);
-		palco.conferir(tocar("anilha.mae"), "a mãe põe a anilha");
+		palco.conferir(tocar("anilha.0"), "a mãe põe a anilha");
 		foto("32_anilha_na_mae");
 		palco.conferir(tocar("botar"), "e põe o ovo");
 		palco.conferir(palco.esperarAte(40, () -> !ovos().isEmpty()), "o ovo está no ninho");
