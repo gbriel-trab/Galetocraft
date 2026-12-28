@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -50,10 +51,12 @@ import org.jspecify.annotations.Nullable;
 public final class Choca {
 	/** A que distância de alguém a mãe aparece, e a que distância some. */
 	private static final double APARECE = 40, SOME = 56;
-	/** Mais longe que isto, ela não está ao lado deste ninho. */
-	private static final double AO_LADO = 4;
+	/** O quanto podem empurrá-la sem que deixe de estar ao lado do ninho. */
+	private static final double FOLGA = 0.75;
 	/** A ordem em que se procura lugar em volta do ninho, em oitavos de volta a partir de quem está olhando. */
 	private static final int[] LADOS = { 2, -2, 3, -3, 1, -1, 4, 0 };
+	/** Nos cantos do ninho é preciso ficar um tanto mais longe. */
+	private static final double CANTO = 1.25;
 	/** Quanto o ovo leva se partindo, quando cada um canta e quando a cena acaba, em ticks. */
 	public static final int ABRE = 40;
 	private static final int CANTA = ABRE + 14, CANTA_O_PADRINHO = ABRE + 44, ACABA = ABRE + 260;
@@ -114,7 +117,7 @@ public final class Choca {
 				final GaloEntity ela = MAES.get(o.id());
 				final Vec3 meio = onde.pos().getBottomCenter();
 				// a que está ao lado de um ninho que já não é o dela vai embora, e daqui a pouco vem outra
-				final boolean aqui = ela != null && !ela.isRemoved() && ela.level() == mundo && ela.position().closerThan(meio, AO_LADO);
+				final boolean aqui = ela != null && !ela.isRemoved() && ela.level() == mundo && ela.position().closerThan(meio, longe(ela) * CANTO + FOLGA);
 				if (ela != null && !aqui || mundo.players().stream().noneMatch(q -> q.position().closerThan(meio, aqui ? SOME : APARECE)))
 					continue;
 				if (aqui || chegar(mundo, o, mae, onde.pos()))
@@ -142,7 +145,7 @@ public final class Choca {
 
 	private static boolean chegar(ServerLevel mundo, Ovo ovo, Guardado mae, BlockPos ninho) {
 		final GaloEntity c = GaloEntity.criarCopia(mundo, mae.especie(), mae.individuo(), Papel.MORADOR);
-		if (c == null || !porAoLado(mundo, c, ninho, ninho.getBottomCenter(), List.of()))
+		if (c == null || !porAoLado(mundo, c, ninho, ninho.getBottomCenter()))
 			return false;
 		c.setCustomName(Apelidos.nome(mae));
 		MAES.put(ovo.id(), c);
@@ -162,22 +165,21 @@ public final class Choca {
 	 * Põe no mundo, parado, no primeiro lado em que ele cabe com o chão firme: os que quem está perto vê sem o
 	 * ninho na frente vêm antes. False se não cabe em nenhum.
 	 *
-	 * @param olha   para onde ele se vira
-	 * @param ocupam outros corpos em volta deste ninho
+	 * @param olha para onde ele se vira
 	 */
-	private static boolean porAoLado(ServerLevel mundo, GaloEntity c, BlockPos ninho, Vec3 olha, List<GaloEntity> ocupam) {
+	private static boolean porAoLado(ServerLevel mundo, GaloEntity c, BlockPos ninho, Vec3 olha) {
 		final Vec3 meio = ninho.getBottomCenter();
-		final double longe = 0.55 + c.getBbWidth() / 2;
+		final double longe = longe(c);
 		final Player perto = mundo.getNearestPlayer(meio.x, meio.y, meio.z, SOME, false);
 		final int daqui = perto == null ? 0 : Math.round(giro(meio, perto.position()) / 45);
 		for (int volta : LADOS) {
 			final int k = daqui + volta;
-			final double lado = Math.toRadians(45 * k), canto = Math.floorMod(k, 2) == 0 ? 1 : 1.25;
+			final double lado = Math.toRadians(45 * k), canto = Math.floorMod(k, 2) == 0 ? 1 : CANTO;
 			final Vec3 la = meio.add(-Math.sin(lado) * longe * canto, 0, Math.cos(lado) * longe * canto);
 			final AABB caixa = c.getDimensions(c.getPose()).makeBoundingBox(la).deflate(0.02);
 			final BlockPos chao = BlockPos.containing(la).below();
 			if (!mundo.isLoaded(chao) || !mundo.getBlockState(chao).isFaceSturdy(mundo, chao, Direction.UP) || !mundo.noCollision(c, caixa) || mundo.containsAnyLiquid(caixa)
-					|| Stream.concat(MAES.values().stream(), ocupam.stream()).anyMatch(o -> o != c && o.level() == mundo && o.getBoundingBox().intersects(caixa)))
+					|| Stream.concat(MAES.values().stream(), nascidos()).anyMatch(o -> o != c && o.level() == mundo && o.getBoundingBox().intersects(caixa)))
 				continue;
 			final float giro = giro(la, olha);
 			c.snapTo(la.x, la.y, la.z, giro, 0);
@@ -193,9 +195,18 @@ public final class Choca {
 		return false;
 	}
 
+	/** A distância do meio do ninho até o meio de quem está encostado nele. */
+	private static double longe(GaloEntity c) {
+		return 0.55 + c.getBbWidth() / 2;
+	}
+
 	/** Para que lado se vira quem está aqui para olhar ali. */
 	private static float giro(Vec3 daqui, Vec3 ali) {
 		return (float) Math.toDegrees(Math.atan2(daqui.x - ali.x, ali.z - daqui.z));
+	}
+
+	private static Stream<GaloEntity> nascidos() {
+		return NASCIMENTOS.stream().flatMap(n -> Stream.of(Optional.ofNullable(n.corpo), Optional.ofNullable(n.corpoDoPadrinho))).flatMap(Optional::stream);
 	}
 
 	private static void sumir(@Nullable GaloEntity c) {
@@ -272,7 +283,7 @@ public final class Choca {
 			return;
 		n.corpo.setCustomName(Apelidos.nome(n.filhote));
 		final Vec3 olha = p == null || p.level() != n.mundo ? n.ninho.getBottomCenter() : p.position();
-		if (!porAoLado(n.mundo, n.corpo, n.ninho, olha, List.of()))
+		if (!porAoLado(n.mundo, n.corpo, n.ninho, olha))
 			n.corpo = null;
 		if (n.padrinho == null || p == null || n.padrinho.id().equals(ColoEMontaria.quemEstaFora(p)))
 			return;
@@ -280,7 +291,7 @@ public final class Choca {
 		if (n.corpoDoPadrinho == null)
 			return;
 		n.corpoDoPadrinho.setCustomName(Apelidos.nome(n.padrinho));
-		if (!porAoLado(n.mundo, n.corpoDoPadrinho, n.ninho, olha, n.corpo == null ? List.of() : List.of(n.corpo)))
+		if (!porAoLado(n.mundo, n.corpoDoPadrinho, n.ninho, olha))
 			n.corpoDoPadrinho = null;
 	}
 
@@ -307,6 +318,11 @@ public final class Choca {
 
 	/** O recém-nascido e o padrinho à vista agora. */
 	public static List<GaloEntity> testeNascidos() {
-		return NASCIMENTOS.stream().flatMap(n -> Stream.of(n.corpo, n.corpoDoPadrinho)).filter(java.util.Objects::nonNull).toList();
+		return nascidos().toList();
+	}
+
+	/** Há ovo se partindo ou festa de nascimento agora? */
+	public static boolean testeFesta() {
+		return !NASCIMENTOS.isEmpty();
 	}
 }

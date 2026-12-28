@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class TelaNinho extends TelaBase {
 	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, COLUNA = 186, LADO = 22, POR_LINHA = 7, FILEIRAS = 3;
-	private static final int LINHA = 13, GOLPES = 4, CELULA = 52;
+	private static final int LINHA = 13, GOLPES = 4, CELULA = 44;
 	/** Mais longe que isto a tela fecha (o servidor aceita até 8 blocos). */
 	private static final double LONGE = 7.5;
 	private static final int MAE = 0, PAI = 1;

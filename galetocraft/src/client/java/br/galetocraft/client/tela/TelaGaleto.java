@@ -115,7 +115,8 @@ public class TelaGaleto extends TelaBase {
 		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		final String pag = String.format("%03d", esp.numero());
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.numero", pag));
-		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
+		// no pé da página da direita, embaixo dos cinco golpes, no que ele ajuda
+		Oficios.fila(g, font, toque, esp.id(), atual(), lv.meio() + 8, lv.py() + lv.ph() - 16, mx, my, dica);
 		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
@@ -430,8 +431,6 @@ public class TelaGaleto extends TelaBase {
 					dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("compadres.quem_ensinou", br.galetocraft.lacos.Compadres.quemEnsinou(Textos.Lingua.daTela(), ind))));
 			}
 		}
-		// embaixo do quarto golpe, no que ele ajuda
-		Oficios.fila(g, font, toque, esp.id(), atual(), x, y + h - 14, mx, my, dica);
 	}
 
 	/** Barra fina desenhada a tinta: trilho em sépia e preenchimento na cor da tinta. */

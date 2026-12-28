@@ -383,6 +383,7 @@ public final class TelasCena implements CenaNoJogo {
 	/** O ninho vazio, para escolher o casal; com o ovo; e a árvore de quem saiu de um. */
 	private void ninho() {
 		palco.comando("setblock " + NINHO.getX() + " " + NINHO.getY() + " " + NINHO.getZ() + " galetocraft:ninho_de_choco");
+		palco.esperar(3);
 		final EquipeTreinador.Guardado[] casal = palco.noServidor(p -> {
 			Ninhada.testeEsvaziar(p);
 			return new EquipeTreinador.Guardado[] { NinhoCena.galeto(p, "axococo:24", Individuo.Sexo.FEMEA).comMemoria(Memoria.NOVA.comApelido("Zé Trovão do Alto da Serra")),

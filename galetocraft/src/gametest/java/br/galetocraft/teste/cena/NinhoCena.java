@@ -71,6 +71,7 @@ public final class NinhoCena implements CenaNoJogo {
 			semOvos(p);
 			p.getInventory().clearContent();
 		});
+		palco.conferir(palco.esperarAte(320, () -> palco.noServidor(p -> !Choca.testeFesta())), "a festa anterior acabou");
 		familia();
 		cenas.run();
 	}
@@ -354,11 +355,15 @@ public final class NinhoCena implements CenaNoJogo {
 		palco.conferirIgual("axococo", visto(outro).especie(), "e se vê nele");
 		palco.conferir(palco.esperarAte(60, () -> Boolean.TRUE.equals(daMae(antes.id(), c -> c.distanceToSqr(Vec3.atBottomCenterOf(outro)) < 6))), "e a mãe vai para lá");
 		// explosão
+		palco.comando("tp @p 0.5 -60 -9.5 0 20");
 		palco.comando("summon tnt 2 -60 5 {fuse:1}");
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> p.level().getBlockState(outro).isAir())), "a dinamite leva o ninho");
 		palco.conferir(palco.esperarAte(40, () -> ovos().size() == 1 && ovos().getFirst().onde().isEmpty()), "mas não o ovo");
 		// tiraram o ninho por comando, sem avisar ninguém
+		palco.comando("fill -12 -63 -4 12 -62 14 dirt");
 		palco.comando("fill -12 -61 -4 12 -61 14 grass_block");
+		olharNinho();
+		palco.conferir(palco.noServidor(p -> p.isAlive() && p.getHealth() > 0), "quem joga está inteiro");
 		porNinho(NINHO);
 		palco.conferir(palco.esperarAte(60, () -> Boolean.TRUE.equals(daMae(antes.id(), c -> c.distanceToSqr(Vec3.atBottomCenterOf(NINHO)) < 6))), "trocou de ninho depressa: a mãe também");
 		palco.comando("setblock 0 -60 3 stone replace");
