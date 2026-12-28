@@ -87,6 +87,9 @@ final class MotorSuporte {
 		/** Tenta deixar o alvo com o estado negativo (máximo 1 por galeto; imunidades valem) e narra. Devolve true se pegou. */
 		boolean darEstado(Combatente alvo, String estado);
 
+		/** Dispara agora, uma vez cada, todas as armadilhas armadas contra este galeto (Ato Final). */
+		void dispararArmadilhas(Combatente alvo);
+
 		/** Mexe na torcida do lado deste galeto (+ enche, − esfria). Lado sem torcida (indomado): nada. */
 		void torcida(Combatente quem, int quanto, String golpe);
 	}
@@ -217,6 +220,7 @@ final class MotorSuporte {
 			case "troca" -> troca(e, fonte, nome, usuario, ctx);
 			case "armadilha" -> ctx.armar(usuario, fonte, nome, e);
 			case "limpar_armadilhas" -> ctx.limparArmadilhas(usuario, e);
+			case "dispara_armadilhas" -> ctx.dispararArmadilhas(alvo);
 			case "estado" -> {
 				if ("usuario".equals(texto(e, "alvo", "alvo")))
 					ctx.darEstado(usuario, e.get("estado").getAsString());
@@ -291,15 +295,9 @@ final class MotorSuporte {
 				ctx.nota(new Nota(ctx.t(tirou ? "motor.livrou_redutores" : "motor.sem_redutores", ctx.nome(usuario)), usuario,
 						tirou ? Visual.CURA : Visual.FALHA));
 			}
-			// Sol Parado (Alvorante): a hora em que ele está dura mais
-			case "para_a_hora" -> {
-				if (usuario.hora == null) {
-					ctx.nota(new Nota(ctx.t("motor.sem_hora", ctx.nome(usuario)), usuario, Visual.FALHA));
-					return;
-				}
-				usuario.horaParada = inteiro(e, "rodadas");
-				ctx.nota(new Nota(ctx.t("motor.hora_parada", usuario.hora.nome(ctx.lingua()), usuario.horaParada), usuario, Visual.BUFF));
-			}
+			// Sol Parado (Alvorante): o Eclipse Total de agora, ou o próximo, vale por 2 ataques
+			case "eclipse_duplo" -> Novatos.eclipseDuplo(usuario, ctx);
+			case "ilusao" -> Novatos.criarIlusao(usuario, ctx);
 			// Guarda de Porcelana (Kintsugema): a próxima emenda vale por duas
 			case "emenda_dupla" -> usuario.emendaDupla = "kintsugema".equals(usuario.id());
 			case "torcida" -> {
@@ -382,7 +380,7 @@ final class MotorSuporte {
 		if (c.estado == null)
 			return false;
 		ctx.nota(new Nota(ctx.t("motor.livrou." + c.estado.toLowerCase(Locale.ROOT), ctx.nome(c)), c, Visual.CURA));
-		c.estado = null;
+		c.limparEstado();
 		return true;
 	}
 
@@ -445,13 +443,6 @@ final class MotorSuporte {
 			}
 			m.travaGolpe = quem.ultimoGolpe;
 		}
-		if (marca(e, "so_repete")) {
-			if (quem.ultimoGolpe == null) {
-				ctx.nota(new Nota(ctx.t("motor.nenhum_golpe", ctx.nome(quem)), quem, Visual.FALHA));
-				return;
-			}
-			m.soRepete = quem.ultimoGolpe;
-		}
 		darMod(quem, m, ctx);
 	}
 
@@ -486,6 +477,7 @@ final class MotorSuporte {
 		m.curaAoApanhar = numero(e, "cura_ao_apanhar");
 		m.tetoDano = numero(e, "teto_dano");
 		m.esquiva = inteiro(e, "esquiva");
+		m.precisao = inteiro(e, "precisao");
 		if (e.has("ao_esquivar"))
 			m.aoEsquivar = e.getAsJsonObject("ao_esquivar");
 		m.agePrimeiro = marca(e, "age_primeiro");
@@ -576,6 +568,8 @@ final class MotorSuporte {
 			curar(entra, numero(e, "cura_entrante"), ctx);
 		if (e.has("mod_entrante") && entra.vivo())
 			darMod(entra, criarMod(e.getAsJsonObject("mod_entrante"), fonte, nome), ctx);
+		if (marca(e, "ilusao_entrante") && entra.vivo())
+			Novatos.criarIlusao(entra, ctx);
 	}
 
 	// ------------------------------------------------------------------ regras dos ataques (ataques.json)
@@ -616,8 +610,13 @@ final class MotorSuporte {
 				case "usuario_tipo_recebido" -> usuario.atingidoDesdeAcao && v.getAsString().equals(usuario.ultimoTipoRecebido);
 				case "usuario_carga" -> usuario.cargaTermo == v.getAsBoolean();
 				case "usuario_partitura" -> usuario.partitura.equals(v.getAsString());
-				case "alvo_repetiu" -> alvo.seguidos > 0 == v.getAsBoolean();
-				case "usuario_hora" -> usuario.hora != null && usuario.hora.name().equalsIgnoreCase(v.getAsString());
+				case "alvo_ja_agiu" -> alvo.jaAgiu == v.getAsBoolean();
+				case "alvo_armadilha" -> (campo.arena != null && campo.arena.armadilhaContra(alvo)) == v.getAsBoolean();
+				case "usuario_escapou" -> usuario.escapou == v.getAsBoolean();
+				case "usuario_bastao" -> usuario.bastao >= v.getAsInt();
+				case "usuario_sol" -> usuario.sol == v.getAsBoolean();
+				case "usuario_eclipse" -> usuario.eclipse > 0 == v.getAsBoolean();
+				case "usuario_ilusao" -> usuario.ilusao == v.getAsBoolean();
 				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
 				case "usuario_livre" -> Novatos.livre(usuario) == v.getAsBoolean();
 				case "usuario_renasceu" -> usuario.renasceu;
@@ -633,9 +632,15 @@ final class MotorSuporte {
 		return true;
 	}
 
-	/** O atributo está reduzido por um golpe (ou, na Agilidade, pelo Choque)? */
+	/** O atributo está reduzido por um golpe (ou, na Agilidade, pelo Choque ou pela Laca Venenosa)? */
 	private static boolean perdeu(Combatente c, Atributo a) {
-		return c.mods.stream().anyMatch(m -> m.pct.getOrDefault(a, 0) < 0) || a == Atributo.VELOCIDADE && "Paralisia".equals(c.estado);
+		return c.mods.stream().anyMatch(m -> m.pct.getOrDefault(a, 0) < 0)
+				|| a == Atributo.VELOCIDADE && ("Paralisia".equals(c.estado) || Novatos.naLaca(c));
+	}
+
+	/** O golpe de ataque tem esta regra e a condição dela vale agora ({@code prioridade_se}, {@code sem_esquiva_se}...)? */
+	static boolean valeSe(JsonObject atq, String regra, Combatente usuario, Combatente alvo, Campo campo) {
+		return atq != null && atq.has(regra) && alvo != null && condicao(atq.getAsJsonObject(regra), usuario, alvo, campo);
 	}
 
 	/** Dano extra em % do golpe, decidido no começo da ação e igual em todos os acertos. */
@@ -806,9 +811,9 @@ final class MotorSuporte {
 				ganhar(c, inteiro(m.aoEsquivar, "energia"), ctx);
 	}
 
-	/** A armadilha tem o que fazer com este galeto agora? (veneno em quem já está com um estado não gasta carga) */
+	/** A armadilha tem o que fazer com este galeto agora? (veneno em quem já está com um estado não gasta carga; o que cobre o lado inteiro não dispara) */
 	static boolean armadilhaServe(JsonObject e, Combatente quem) {
-		return !e.has("cura_rodada") && !(e.has("estado") && quem.estado != null);
+		return !e.has("cura_rodada") && !e.has("recebido") && !(e.has("estado") && quem.estado != null);
 	}
 
 	/** O galeto entrou (ou atacou) no lado de uma armadilha: ela pega o adversário, ou ajuda o aliado (Círculo de Rebentos...). */

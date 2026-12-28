@@ -39,11 +39,12 @@ public final class Pistas {
 	 * Onde e quando uma espécie aparece.
 	 *
 	 * @param horario         "dia", "noite" ou "qualquer"
-	 * @param clima           "limpo", "chuva", "tempestade" ou "qualquer"
-	 * @param unico           só existe um no mundo (Quetzalcocó)
+	 * @param clima           "limpo", "chuva", "tempestade", "fim_da_tempestade" ou "qualquer"
+	 * @param unico           só existe um no mundo (as Lendas)
 	 * @param exigeElementos  quantos elementos o jogador precisa ter entre os galetos dele (0 = não importa)
+	 * @param exigeNivel      o nível que o galeto mais forte dele precisa ter (0 = não importa)
 	 */
-	record Morada(List<String> biomas, String horario, String clima, boolean unico, int exigeElementos) {}
+	record Morada(List<String> biomas, String horario, String clima, boolean unico, int exigeElementos, int exigeNivel) {}
 
 	/** A hora e o tempo de agora, para saber quem já dá para procurar. */
 	record Agora(boolean dia, boolean chuva, boolean tempestade) {
@@ -53,7 +54,7 @@ public final class Pistas {
 
 		boolean serve(Morada m) {
 			return ("qualquer".equals(m.horario()) || dia == "dia".equals(m.horario())) && switch (m.clima()) {
-				case "limpo" -> !chuva;
+				case "limpo", "fim_da_tempestade" -> !chuva;
 				case "chuva" -> chuva;
 				case "tempestade" -> tempestade;
 				default -> true;
@@ -63,7 +64,7 @@ public final class Pistas {
 
 	private static final Map<String, Morada> MORADAS = ler();
 	/** Da mais fácil de achar para a mais difícil: Caipira, Raçudo, Campeão, Encantado, Lenda. */
-	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário Original");
+	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário", "Lendário Original");
 	/** A mesma ordem e, na mesma raridade, a do Galetário. */
 	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt((Especie e) -> RARIDADES.indexOf(e.raridade())).thenComparingInt(Especie::numero);
 	private static final Set<String> NETHER = Set.of("nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest");
@@ -117,7 +118,9 @@ public final class Pistas {
 		// a espécie que só tem fêmea é "a": a Esporocó, a Sirenocó
 		final MutableComponent t = Textos.t(e.probabilidadeMacho() > 0 ? "pista.mora.o" : "pista.mora.a", e.nome(), lugares(m.biomas()))
 				.append(" ").append(Textos.t("pista.quando." + m.horario() + "." + m.clima()));
-		return m.exigeElementos() > 0 ? t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos())) : t;
+		if (m.exigeElementos() > 0)
+			t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos()));
+		return m.exigeNivel() > 0 ? t.append(" ").append(Textos.t("pista.nivel", m.exigeNivel())) : t;
 	}
 
 	/** Os biomas da espécie, como estão em habitats.json; vazio se ela não tem casa. */
@@ -160,7 +163,8 @@ public final class Pistas {
 				final List<String> biomas = new ArrayList<>();
 				o.getAsJsonArray("biomas").forEach(b -> biomas.add(b.getAsString()));
 				m.put(par.getKey(), new Morada(List.copyOf(biomas), o.get("horario").getAsString(), e.has("clima") ? e.get("clima").getAsString() : "qualquer",
-						e.has("unico") && e.get("unico").getAsBoolean(), e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0));
+						e.has("unico") && e.get("unico").getAsBoolean(), e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0,
+						e.has("exige_nivel") ? e.get("exige_nivel").getAsInt() : 0));
 			});
 			return Map.copyOf(m);
 		} catch (IOException e) {

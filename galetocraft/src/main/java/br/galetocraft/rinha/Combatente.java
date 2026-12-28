@@ -45,6 +45,8 @@ final class Combatente {
 
 	/** Estado negativo (no máximo 1; continua depois das trocas): "Queimadura", "Envenenamento"...; null = nenhum. */
 	String estado;
+	/** Rodadas em que ele não congela de novo, depois de descongelar (continua depois das trocas). */
+	int semCongelar;
 	/** Quantas vezes o veneno já causou dano (10% → 20% → 30%, um degrau a cada duas). */
 	int ocorrenciasVeneno;
 	/** Chama Reencarnada (Pirococó): renasce uma vez por Rinha. */
@@ -85,6 +87,8 @@ final class Combatente {
 	/** Desde a última ação própria: levou um golpe; recuperou Vigor (a cura da última ação de suporte também conta). */
 	boolean atingidoDesdeAcao, curadoDesdeAcao;
 	private boolean curadoNestaAcao;
+	/** Já teve a vez dele nesta rodada (Avalanche); o último ataque do adversário não acertou nele (Carta na Manga). */
+	boolean jaAgiu, escapou;
 	/** Entrou no lugar de um caído nesta rodada: o fim da rodada ainda não mexe com ele. */
 	boolean chegouAgora;
 
@@ -96,8 +100,9 @@ final class Combatente {
 	final java.util.Set<String> melodias = new java.util.HashSet<>();
 	boolean crescendo, usouEco;
 	int grandeFinale;
-	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: quantas vezes o bastão cresceu. */
+	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: o tamanho do bastão (0 a 2), e se ele já se exibiu com o bastão no máximo. */
 	int ascensao, bastao;
+	boolean seGabou;
 	/** Renacocó: chamas que ainda não queimou nesta Rinha (cada uma recupera 5% do Vigor no fim de uma rodada). */
 	int chamas = 3;
 	/** Uma vez por Rinha: Juramento da Fênix, Último Remendo e a Ventania do Quetzalcocó. */
@@ -108,12 +113,13 @@ final class Combatente {
 	int reservaCura, luzes;
 	/** Castorocó: categoria do último golpe que levou. */
 	String ultimoTipoRecebido;
-	/** Karakanto: fios presos neste galeto (o terceiro fecha a teia). Esporacus: elos que já partiu (o terceiro o deixa livre). */
-	int fios, elos;
-	/** Alvorante: a hora dele (null = quem não tem hora), se ela começou nesta rodada e por quantas ainda fica parada (Sol Parado). */
-	Novatos.@Nullable Hora hora;
-	boolean horaNova;
-	int horaParada;
+	/** Esporacus: elos que já partiu (o terceiro o deixa livre). */
+	int elos;
+	/** Alvorante: o que já está no céu, por quantos ataques o Eclipse Total ainda vale (0 = não veio) e se o próximo vale por dois (Sol Parado). */
+	boolean sol, lua, eclipseDuplo;
+	int eclipse;
+	/** Uma ilusão está no lugar dele: o próximo golpe acerta nela. O Corvéu só ganha a da passiva na primeira entrada. */
+	boolean ilusao, estreouIlusao;
 	/** Kintsugema: emendas de ouro (0 a 5) e se a próxima vale por duas (Guarda de Porcelana). */
 	int emendas;
 	boolean emendaDupla;
@@ -232,6 +238,8 @@ final class Combatente {
 					v *= 1 + r.deltaRuptura;
 		if (a == Atributo.VELOCIDADE && "Paralisia".equals(estado))
 			v *= 1 - Regras.PARALISIA_VELOCIDADE;
+		if (a == Atributo.VELOCIDADE && Novatos.naLaca(this))
+			v *= 1 - Novatos.LACA_VELOCIDADE;
 		return (int) Math.max(1, Math.round(v));
 	}
 
@@ -241,7 +249,14 @@ final class Combatente {
 		energia = folegoAoEntrar;
 		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
 		seguidos = acoesEmCampo = 0;
-		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
+		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = jaAgiu = escapou = false;
+	}
+
+	/** O estado negativo passa. Quem estava congelado não congela de novo por 3 rodadas (a de agora não conta). */
+	void limparEstado() {
+		if ("Congelamento".equals(estado))
+			semCongelar = Regras.CONGELAMENTO_DE_NOVO + 1;
+		estado = null;
 	}
 
 	/** Começo de uma ação própria. */
@@ -359,7 +374,7 @@ final class Combatente {
 		return mods.stream().filter(m -> m.tetoDano > 0).mapToDouble(m -> m.tetoDano).min().orElse(0);
 	}
 
-	/** Pontos percentuais na precisão da Mira (Neblina de Contrafoco, Sopro de Cinzas). */
+	/** Quanto a chance de acertar muda, em % (Fumaça e Espelhos). */
 	int precisaoExtra() {
 		int s = 0;
 		for (Modificador m : mods)

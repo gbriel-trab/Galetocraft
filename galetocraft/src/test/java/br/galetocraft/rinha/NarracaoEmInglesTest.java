@@ -44,7 +44,7 @@ class NarracaoEmInglesTest {
 			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: ", "hábito desconhecido: ", "gasta desconhecido: ", // erros nos dados
 			" XP"); // é igual nas duas línguas
 	/** Palavras que são as mesmas nas duas línguas. */
-	private static final Set<String> NAS_DUAS = Set.of("eclipse", "rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture",
+	private static final Set<String> NAS_DUAS = Set.of("eclipse", "total", "rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture",
 			"kg", "nether", "angu", "malagueta", "rapadura");
 	/** O galeto de um Mestre só aparece em Rinha marcada, que o ensaio não tem: fica com {@link #osNomesDoAdversario}. */
 	private static final String DO_MESTRE = "motor.nome.de";

@@ -1223,6 +1223,32 @@
     }
    ]
   },
+  "espelho_de_gelo": {
+   "nome": "Espelho de Gelo",
+   "texto": "No próximo golpe mágico recebido, 50% menos dano e metade do dano volta para quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "devolve": 0.5,
+     "magico": 50
+    }
+   ]
+  },
+  "fumaca_e_espelhos": {
+   "nome": "Fumaça e Espelhos",
+   "texto": "Por 3 rodadas, os ataques do adversário têm 25% de chance de errar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "precisao": -25,
+     "rodadas": 3
+    }
+   ]
+  },
   "gc016o004": {
    "nome": "Redoma de Orvalho",
    "texto": "Imune a estados negativos por 4 rodadas.",
@@ -1785,27 +1811,37 @@
   },
   "gc026o004": {
    "nome": "Teatro de Fios",
-   "texto": "Por 2 rodadas, o adversário só pode repetir o último golpe ou se concentrar.",
+   "texto": "Armadilha (2 cargas): o adversário que atacar ou entrar perde 50% de Agilidade por 2 rodadas.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "mod",
-     "alvo": "alvo",
-     "so_repete": true,
-     "rodadas": 2
+     "tipo": "armadilha",
+     "cargas": 2,
+     "mod": {
+      "atributos": {
+       "VELOCIDADE": -50
+      },
+      "rodadas": 2
+     }
     }
    ]
   },
   "gc027o004": {
    "nome": "Sol Parado",
-   "texto": "Por 3 rodadas, a hora não vira: a Alvorada ou o Eclipse em curso continua.",
+   "texto": "Age primeiro. O próximo golpe recebido causa 50% menos dano. O Eclipse Total vale por 2 ataques.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "para_a_hora",
-     "rodadas": 3
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -50,
+     "recebidos": 1
+    },
+    {
+     "tipo": "eclipse_duplo"
     }
-   ]
+   ],
+   "prioridade": true
   },
   "gc028o004": {
    "nome": "Somos Todos Esporacus!",
@@ -1844,18 +1880,29 @@
    ],
    "prioridade": true
   },
-  "gc031o003": {
-   "nome": "Presságio",
-   "texto": "O próximo golpe no adversário causa +50% de dano.",
+  "gc030o004": {
+   "nome": "Guarda da Aurora",
+   "texto": "Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "mod",
-     "alvo": "alvo",
-     "recebido": 50,
-     "recebidos": 1
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "recebido": -25,
+     "rodadas": 3
     }
    ]
+  },
+  "gc031o003": {
+   "nome": "Presságio",
+   "texto": "Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "ilusao"
+    }
+   ],
+   "nao_repete": true
   },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
@@ -1871,6 +1918,17 @@
     }
    ],
    "prioridade": true
+  },
+  "inverno_nos_ossos": {
+   "nome": "Inverno nos Ossos",
+   "texto": "Congelamento garantido no adversário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "estado",
+     "estado": "Congelamento"
+    }
+   ]
   },
   "jardim_da_discordia": {
    "nome": "Jardim da Discórdia",
@@ -1932,6 +1990,18 @@
      "ataques": 1
     }
    ]
+  },
+  "truque_trocado": {
+   "nome": "Truque Trocado",
+   "texto": "Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "ilusao_entrante": true
+    }
+   ],
+   "prioridade": true
   }
  }
 }

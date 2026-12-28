@@ -110,7 +110,7 @@ class FatosTest {
 			assertTrue(contra.eu().estado != null, g[0] + ": " + contra.narracao);
 			assertFalse(fatos(contra).contains(Fato.ESTADO), "a armadilha do outro não conta: " + g[0]);
 		}
-		final Cena devolve = new Cena("wukoco", "cocorak");
+		final Cena devolve = new Cena("renacoco", "cocorak");
 		devolve.uso("gc019a024");
 		devolve.usa("choque_estatico"); // Choque garantido
 		assertTrue(devolve.ele().estado != null && devolve.eu().estado == null, devolve.narracao.toString());

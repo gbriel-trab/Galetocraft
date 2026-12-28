@@ -9,6 +9,8 @@
   "estado.tontura.texto": ["25%% de chance de o golpe falhar. Se for um ataque, ele perde Vigor.", "25%% chance for its move to fail. If it's an attack, it loses Vigor."],
   "estado.paralisia": ["Choque", "Shock"],
   "estado.paralisia.texto": ["25%% de chance de perder a vez e 25%% menos Agilidade.", "25%% chance to lose its turn and 25%% less Agility."],
+  "estado.congelamento": ["Congelamento", "Freeze"],
+  "estado.congelamento.texto": ["Perde a próxima vez e descongela. Golpe de Fogo derrete na hora. Depois, 3 rodadas sem congelar de novo.", "Loses its next turn, then thaws. A Fire move melts it at once. After that, it can't Freeze again for 3 rounds."],
   "campo.chuva": ["Chuva", "Rain"],
   "campo.ensolarado": ["Ensolarado", "Sunny"],
   "campo.santuario_raios": ["Santuário dos Raios", "Sanctuary of Lightning"],

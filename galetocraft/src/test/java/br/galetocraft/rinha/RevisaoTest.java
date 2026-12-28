@@ -82,7 +82,7 @@ class RevisaoTest {
 				assertEquals(r.get("texto").getAsString(), i.descricao(), i.nome());
 			else
 				// fora dos dois arquivos: Concentração, golpe simples, golpe que só tem a chance de estado e os ligados pelo id em Especiais
-				assertTrue(Set.of("concentracao", "gc019o004", "gc020o004", "gc024o005", "ORIG_ARPEJO", "ORIG_CONTRAPONTO").contains(id) || i.estado() != null || i.descricao().startsWith("Golpe simples"), i.nome() + " sem regra");
+				assertTrue(Set.of("concentracao", "gc019o004", "gc020o004", "gc024o003", "ORIG_ARPEJO", "ORIG_CONTRAPONTO").contains(id) || i.estado() != null || i.descricao().startsWith("Golpe simples"), i.nome() + " sem regra");
 		});
 	}
 
@@ -110,13 +110,13 @@ class RevisaoTest {
 		assertEquals(60, golpes().get("G091").poder()); // Quebra-Postura: 30 de fôlego e abre a guarda
 	}
 
-	/** Todo golpe de toda grade roda no motor, contra as 24 espécies, com e sem sorte, estado e clima. */
+	/** Todo golpe de toda grade roda no motor, contra todas as espécies, com e sem sorte, estado e clima. */
 	@Test
 	void todoGolpeRodaNoMotor() {
 		final List<String> especies = new ArrayList<>();
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			especies.add(DadosGaletocraft.get().especie(n).id());
-		final List<String> estados = new ArrayList<>(List.of("", "Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia"));
+		final List<String> estados = new ArrayList<>(List.of("", "Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento"));
 		final List<String> climas = List.of("", "ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios");
 		int k = 0, usados = 0;
 		for (int n = 1; n <= especies.size(); n++) {

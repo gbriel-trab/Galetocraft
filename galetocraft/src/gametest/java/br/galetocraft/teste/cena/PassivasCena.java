@@ -218,7 +218,7 @@ public final class PassivasCena implements CenaNoJogo {
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
-			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"));
+			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
@@ -329,13 +329,15 @@ public final class PassivasCena implements CenaNoJogo {
 				default -> "G020";
 			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
 			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
-			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")),
+			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+25%")),
 			new Prova("garnaparte", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem pesa o dobro dele", f -> f.disse("+50%")),
-			new Prova("karakanto", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "o terceiro fio fecha a teia", f -> f.eleAntes.fios() == 2 && f.ele.fios() == 0 && f.eu.teia()),
-			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, nada(), 6, "na Alvorada bate +25%, e na rodada seguinte vem o Eclipse",
-					f -> f.euAntes.hora().equals("ALVORADA") && f.eu.hora().equals("ECLIPSE") && f.disse("+25%")),
+			new Prova("karakanto", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe físico em quatro volta envenenado", f -> "Envenenamento".equals(f.ele.estado())),
+			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.soCom(p, AcessoRinha.turno(p) % 2 == 0 ? MAGICO : FISICO), 8,
+					"com o Sol e a Lua no céu, bate +100%", f -> f.euAntes.eclipse() == 1 && f.disse("+100%")),
 			new Prova("esporacus", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "partidos os três elos, bate +25%", f -> f.euAntes.elos() == 3 && f.disse("+25%")),
-			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")));
+			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")),
+			new Prova("cisnevao", "", "cocorrego:30", MAGICO, PARADO, nada(), 4, "o golpe mágico deixa Geada: +25% de dano recebido", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
+			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()));
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;

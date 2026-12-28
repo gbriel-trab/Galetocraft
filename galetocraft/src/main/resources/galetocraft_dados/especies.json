@@ -901,25 +901,44 @@
    "numero": 24,
    "id": "wukoco",
    "nome": "Wukocó",
-   "raridade": "Mítico",
+   "raridade": "Lendário",
    "elementos": [
     "Ar",
     "Terra"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 135,
+    "ataque_fisico": 175,
     "ataque_magico": 45,
-    "defesa_fisica": 85,
-    "defesa_magica": 70,
-    "hp": 105,
-    "velocidade": 110
+    "defesa_fisica": 110,
+    "defesa_magica": 95,
+    "hp": 130,
+    "velocidade": 145
    },
    "peso_kg": 24.0,
-   "passiva": "Bastão que Cresce",
-   "passiva_descricao": "Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo.",
+   "passiva": "Bastão Indomável",
+   "passiva_descricao": "Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo.",
    "ala_principal": null,
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_bastao": 2
+      },
+      "usa": "mais_forte"
+     },
+     {
+      "golpes": [
+       "gc024o004"
+      ]
+     },
+     {
+      "usa": "mais_barato"
+     }
+    ]
+   }
   },
   {
    "numero": 25,
@@ -970,25 +989,35 @@
     "Terra"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 125,
-    "ataque_magico": 35,
-    "defesa_fisica": 100,
-    "defesa_magica": 85,
-    "hp": 100,
-    "velocidade": 60
+    "ataque_fisico": 88,
+    "ataque_magico": 62,
+    "defesa_fisica": 112,
+    "defesa_magica": 72,
+    "hp": 95,
+    "velocidade": 76
    },
    "peso_kg": 9.2,
-   "passiva": "Fios Invisíveis",
-   "passiva_descricao": "Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano volta.",
+   "passiva": "Laca Venenosa",
+   "passiva_descricao": "Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo.",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
    "habito": {
-    "texto": "Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes.",
+    "texto": "Só ataca com o palco armado: arma uma armadilha e, com ela no chão, usa o golpe mais forte. Varra o terreiro para atrasá-lo.",
     "regras": [
      {
       "se": {
-       "alvo_repetiu": true
+       "alvo_armadilha": false
+      },
+      "golpes": [
+       "gc026o004",
+       "armadilha_de_cipos",
+       "G040"
+      ]
+     },
+     {
+      "se": {
+       "alvo_armadilha": true
       },
       "usa": "mais_forte"
      }
@@ -1005,37 +1034,59 @@
     "Escuridão"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 115,
-    "ataque_magico": 115,
-    "defesa_fisica": 70,
-    "defesa_magica": 75,
-    "hp": 85,
-    "velocidade": 90
+    "ataque_fisico": 124,
+    "ataque_magico": 118,
+    "defesa_fisica": 64,
+    "defesa_magica": 71,
+    "hp": 78,
+    "velocidade": 95
    },
    "peso_kg": 9.0,
-   "passiva": "Alvorada e Eclipse",
-   "passiva_descricao": "Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se revezam, uma por rodada.",
+   "passiva": "Eclipse Total",
+   "passiva_descricao": "Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua.",
    "ala_principal": "Galiformes",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 1.0,
    "habito": {
-    "texto": "Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico).",
+    "texto": "Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia.",
     "regras": [
      {
       "se": {
-       "usuario_hora": "alvorada"
+       "usuario_eclipse": true
+      },
+      "usa": "mais_forte"
+     },
+     {
+      "se": {
+       "usuario_sol": false
       },
       "golpes": [
-       "gc027o003"
+       "gc027o003",
+       "G057"
       ]
      },
      {
       "se": {
-       "usuario_hora": "eclipse"
+       "usuario_sol": false
+      },
+      "usa": "fisico"
+     },
+     {
+      "se": {
+       "usuario_sol": true
       },
       "golpes": [
-       "gc027o005"
+       "G066",
+       "G064",
+       "G063",
+       "G062"
       ]
+     },
+     {
+      "se": {
+       "usuario_sol": true
+      },
+      "usa": "magico"
      }
     ]
    }
@@ -1121,19 +1172,38 @@
     "Gelo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 45,
-    "ataque_magico": 110,
-    "defesa_fisica": 120,
-    "defesa_magica": 110,
-    "hp": 105,
+    "ataque_fisico": 48,
+    "ataque_magico": 148,
+    "defesa_fisica": 106,
+    "defesa_magica": 84,
+    "hp": 104,
     "velocidade": 60
    },
    "peso_kg": 7.4,
-   "passiva": "Passiva a escolher",
-   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "passiva": "Zero Absoluto",
+   "passiva_descricao": "Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada.",
    "ala_principal": "Couraçados",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes.",
+    "regras": [
+     {
+      "se": {
+       "alvo_marca": "Geada"
+      },
+      "golpes": [
+       "gc030o005"
+      ]
+     },
+     {
+      "golpes": [
+       "lasca_de_gelo",
+       "crina_poderosa"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 31,
@@ -1144,19 +1214,38 @@
     "Escuridão"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 130,
-    "ataque_magico": 80,
-    "defesa_fisica": 65,
-    "defesa_magica": 75,
-    "hp": 90,
-    "velocidade": 110
+    "ataque_fisico": 128,
+    "ataque_magico": 74,
+    "defesa_fisica": 61,
+    "defesa_magica": 83,
+    "hp": 82,
+    "velocidade": 122
    },
    "peso_kg": 5.4,
-   "passiva": "Passiva a escolher",
-   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "passiva": "Ilusão de Penas",
+   "passiva_descricao": "Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez.",
+    "regras": [
+     {
+      "se": {
+       "usuario_ilusao": false
+      },
+      "golpes": [
+       "gc031o003"
+      ]
+     },
+     {
+      "se": {
+       "usuario_ilusao": true
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   }
  ]
 }

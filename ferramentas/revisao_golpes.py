@@ -7,7 +7,7 @@ NOMES = {"gc015o003": "Fio de Ionização", "gc015o004": "Manto de Cinza Viva"}
 # ================================================================ ATAQUES
 # Cada elemento tem a sua mania: Fogo queima e se arrisca; Água mexe no fôlego e usa a defesa; Planta suga e envenena;
 # Terra derruba, prende e quebra; Ar corre, esquiva e repete; Elétrico carrega e emenda; Neutro joga para a torcida;
-# Escuridão some de vista, espera a hora e dá o bote.
+# Escuridão some de vista, espera a hora e dá o bote; Gelo atrasa, congela e bate em quem ficou lento.
 # E cada elemento tem um básico sem fôlego que castiga o próprio estado (G001, G015, G029, G043, G071).
 
 # ---------------------------------------------------------------- Neutro
@@ -33,6 +33,7 @@ A("G001", 0, mais(50, "chamusca"))
 A("gc019a002", 20, dreno(25))
 A("gc019a010", 30, suporte_barato(20))
 A("G002", 30, chance("chamusca", 25))
+A("fogo_fatuo", 30, chance("chamusca", 25), garantido("chamusca", "ilusao", preco=10))
 A("gc019a001", 50, cura(10, "aliado"))
 A("G142", 40, prende(2))
 A("N001", 40, devolve(50), extra=0)
@@ -73,7 +74,7 @@ A("G060", 50, esquiva(50, 1, preco=20))
 A("danca_dos_vendavais", 60, ataques(25, 2), agilidade(25, 2), extra=20)
 A("G061", 60, mais(50, "ferido"))
 A("julgamento_dos_ceus", 80, mais(25, "bem_mais_agil"), extra=30)
-A("gc027o003", 40, mais(50, "alvorada"))
+A("gc027o003", 40, primeiro_se("sem_sol"))
 A("G062", 0, mais(50, "ventania"))
 A("colapso_sonoro", 40, chance("tontura", 50))
 A("G063", 20, tira_folego(10))
@@ -139,7 +140,6 @@ A("G044", 30, atrasa(50, 2, preco=20))
 A("gc017o003", 30, dreno(50))
 A("gc020o003", 30, mais(50, "apanhou"))
 A("gc025o003", 30, devolve(50, "fisico", 25))
-A("N013", 30, por_ultimo())
 A("prisao_das_areias", 40, prende(2), extra=10)
 A("N015", 40, ignora_defesa(50))
 A("gc019a004", 40, protege(25, 2, "fisico"))
@@ -147,13 +147,14 @@ A("gc020a003", 40, protege(50))
 A("G045", 30, mais(50, "mais_vigor"))
 A("impacto_blindado", 30, usa_defesa())
 A("gc020a006", 40, enfraquece(25))
-A("gc024o003", 40, chance("tontura", 25), extra=10)
+A("N013", 30, por_ultimo())
+A("gc024o003", 40, marca_especial("O bastão cresce 2 tamanhos de uma vez.", 10))
 A("G046", 50, age_depois(), extra=0)
 A("gc020a001", 40, expoe(25, 1, "fisico"))
 A("punho_das_dunas", 60, chance("tontura", 50))
 A("gc020a009", 60, E("Abaixo da metade do Vigor, gasta só 30 de fôlego.", 10, {"barato_ferido": 30}), extra=10)
 A("G047", 60, atravessa())
-A("gc024o005", 70, marca_especial("O bônus de dano do bastão vale o dobro neste golpe.", 10), extra=10)
+A("gc024o005", 70, certeiro_se("bastao_maximo"), extra=10)
 A("sepultamento_do_deserto", 80, mais(50, "preso"), invoca("areia"), extra=30)
 A("G048", 0, mais(50, "areia"))
 A("G049", 30, expoe(25, 2, "magico"))
@@ -163,7 +164,7 @@ A("O01305", 50, invoca("areia"))
 A("G051", 50, chance("tontura", 25))
 A("G052", 70, nao_repete())
 A("gc025o005", 70, por_aliado(10, 50, "de_pe"), extra=10)
-A("gc026o005", 70, mais(50, "repetiu"), extra=10)
+A("gc026o005", 70, bruto("Dispara na hora todas as armadilhas que estão no terreiro do adversário.", {"tipo": "dispara_armadilhas"}, preco=20))
 A("gc029o003", 30, usa_defesa_magica())
 
 # ---------------------------------------------------------------- Escuridão
@@ -174,15 +175,20 @@ A("vulto_na_janela", 30, enfraquece(25))
 A("vela_soprada", 40, mais(50, "ferido"))
 A("troco_no_escuro", 40, mais(50, "apanhou"))
 A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
-A("gc027o005", 80, mais(50, "eclipse"), extra=10)
-# do Corvéu: PROVISÓRIOS, à espera da ficha dele (completar_dados.py, CISNEVÃO E CORVÉU)
+A("gc027o005", 80, atravessa("eclipse"), extra=10)
+A("carta_na_manga", 0, mais(50, "nao_acertou"))
 A("gc031o004", 40, primeiro())
-A("gc031o005", 80, mais(50, "ferido"), extra=10)
+A("gc031o005", 80, acerta_2_se("ilusao"), extra=10)
 
 # ---------------------------------------------------------------- Gelo
-# do Cisnevão: PROVISÓRIOS, à espera da ficha dele. São os dois únicos do jogo; a mania do Gelo ainda vai ser escolhida.
+# o Gelo também castiga quem ficou lento com um básico sem fôlego (o Congelamento passa rápido demais para servir de alvo)
+A("lasca_de_gelo", 0, mais(50, "lerdo"))
+A("sopro_polar", 20, atrasa(25, 2))
+A("estalactite", 30, chance("congelamento", 25, preco=20))
+A("avalanche", 50, mais(50, "depois"))
+A("espora_de_granizo", 40, acertos(3))
 A("gc030o003", 20, primeiro())
-A("gc030o005", 80, certeiro(), extra=10)
+A("gc030o005", 80, so_garantido("congelamento", "geada"))
 
 # ---------------------------------------------------------------- Planta
 A("espinho_venenoso", 30, chance("veneno", 100))
@@ -202,7 +208,7 @@ A("gc021o003", 30, chance("veneno", 50), E("Se já estiver Envenenado, o veneno 
 A("esporos_venenosos", 40, chance("veneno", 100), extra=10)
 A("G036", 40, expoe(25, 2))
 A("gc017o005", 50, mais(50, "lerdo"))
-A("gc026o003", 30, fios(2))
+A("gc026o003", 30, chance("veneno", 50), garantido("veneno", "mais_agil"))
 A("gc028o003", 30, solta())
 A("G037", 50, mais(50, "raizes"))
 A("gc023o004", 60, invoca("raizes"), extra=10)
@@ -305,7 +311,7 @@ S("gc019a017", 40, bruto("Tira o estado negativo do usuário ou de um aliado da 
                           "efeitos": [{"tipo": "limpa_estado", "estado": "*"}, mod("usuario", atributos={"VELOCIDADE": 25}, rodadas=2)]}))
 S("gc019a022", 40, proximo_aliado("ganha +25% de esquiva e de Agilidade por 3 rodadas",
                                   mod={"esquiva": 25, "atributos": {"VELOCIDADE": 25}, "rodadas": 3}))
-S("gc027o004", 30, para_a_hora(3))
+S("gc027o004", 40, protege(50), bruto("O Eclipse Total vale por 2 ataques.", {"tipo": "eclipse_duplo"}), prioridade=True)
 
 # ---------------------------------------------------------------- Elétrico
 S("G082", 0, folego(20), ataques(25))
@@ -366,7 +372,9 @@ S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo"
 
 # ---------------------------------------------------------------- Escuridão
 S("ruido_branco", 30, enfraquece(50))
-S("gc031o003", 30, expoe(50))   # do Corvéu: PROVISÓRIO
+S("gc031o003", 40, ilusao(), nao_repete())
+S("fumaca_e_espelhos", 40, faz_errar(25, 3))
+S("truque_trocado", 40, troca("que entra com uma ilusão", ilusao_entrante=True), prioridade=True)
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
 # ---------------------------------------------------------------- Planta
@@ -381,7 +389,13 @@ S("G133", 40, expoe(25, 3, "magico"))
 S("G138", 40, suga(10, 3))
 S("armadilha_de_cipos", 40, armadilha("fica Preso por 2 rodadas e perde 25% de Agilidade", prende=2, mod={"atributos": {"VELOCIDADE": -25}, "rodadas": 2}))
 S("gc017o004", 40, proximo_aliado("recuperam 25% do Vigor", cargas=2, cura=0.25))
-S("gc026o004", 50, so_repete(2))
+S("gc026o004", 40, armadilha("perde 50% de Agilidade por 2 rodadas", mod={"atributos": {"VELOCIDADE": -50}, "rodadas": 2}))
+
+# ---------------------------------------------------------------- Gelo
+S("espelho_de_gelo", 40, devolve(50, "magico", 50))
+S("inverno_nos_ossos", 50, estado("congelamento"))
+S("gc030o004", 40, bruto("Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar.",
+                         {"tipo": "armadilha", "lado": "proprio", "recebido": -25, "rodadas": 3}))
 
 # ================================================================ PASSIVAS (nome novo ou None, texto)
 PASSIVAS = {
@@ -415,25 +429,26 @@ PASSIVAS = {
                "diferentes preparam o Grande Finale (+50%)."),
     23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de "
                "Planta não enfraquecem."),
-    24: (None, "Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo."),
+    24: ("Bastão Indomável", "Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o "
+                             "bastão crescer: +25% de dano físico, depois +50%, até sair de campo."),
     25: (None, "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais."),
-    26: (None, "Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano "
-               "volta."),
-    27: (None, "Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se "
-               "revezam, uma por rodada."),
+    26: ("Laca Venenosa", "Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de "
+                          "Agilidade enquanto ele estiver em campo."),
+    27: ("Eclipse Total", "Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100% de dano "
+                          "e ninguém esquiva. Se derrubar o adversário, o Eclipse continua."),
     28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
                "sair de campo."),
     29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
-    # os iniciais de Gelo e de Escuridão ainda não têm: o dono vai escolher
-    30: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
-    31: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
+    30: ("Zero Absoluto", "Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa "
+                          "25% menos. Trocar de galeto tira a Geada."),
+    31: ("Ilusão de Penas", "Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se "
+                            "desfaz, o próximo ataque dele causa +50% de dano."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
 # (texto que o jogador lê, regras em ordem). Vale a primeira regra cuja condição acontece e que dá para cumprir; sem nenhuma,
 # o galeto ataca ao acaso. Condições: as mesmas dos golpes (MotorSuporte.condicao). "golpes": ids em ordem de preferência.
-# "usa": mais_forte, mais_caro (junta fôlego até poder), mais_barato, outro_elemento ou repete.
-# O #024 Wukocó, o #030 Cisnevão e o #031 Corvéu não têm hábito de propósito: a ficha deles é do dono (FICHA_WUKOCO.md).
+# "usa": mais_forte, mais_caro (junta fôlego até poder), mais_barato, outro_elemento, repete, fisico ou magico (o mais forte desse tipo).
 FERIDO = {"usuario_vigor_menor": 0.5}
 HABITOS = {
     1: ("Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte.",
@@ -481,15 +496,24 @@ HABITOS = {
           {"se": {"usuario_partitura": "DR"}, "golpes": ["G067", "G025", "concentracao"]}]),
     23: ("Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo.",
          [{"se": {"clima": "ventania"}, "golpes": ["gc023o003"]}]),
+    24: ("Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte.",
+         [{"se": {"usuario_bastao": 2}, "usa": "mais_forte"}, {"golpes": ["gc024o004"]}, {"usa": "mais_barato"}]),
     25: ("Abre com o Canto Imperial e depois só quer saber do golpe mais forte.",
          [{"se": {"usuario_estreia": True}, "golpes": ["gc025o004"]}, {"usa": "mais_forte"}]),
-    26: ("Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes.",
-         [{"se": {"alvo_repetiu": True}, "usa": "mais_forte"}]),
-    27: ("Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico).",
-         [{"se": {"usuario_hora": "alvorada"}, "golpes": ["gc027o003"]}, {"se": {"usuario_hora": "eclipse"}, "golpes": ["gc027o005"]}]),
+    26: ("Só ataca com o palco armado: arma uma armadilha e, com ela no chão, usa o golpe mais forte. Varra o terreiro para atrasá-lo.",
+         [{"se": {"alvo_armadilha": False}, "golpes": ["gc026o004", "armadilha_de_cipos", "G040"]},
+          {"se": {"alvo_armadilha": True}, "usa": "mais_forte"}]),
+    27: ("Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia.",
+         [{"se": {"usuario_eclipse": True}, "usa": "mais_forte"},
+          {"se": {"usuario_sol": False}, "golpes": ["gc027o003", "G057"]}, {"se": {"usuario_sol": False}, "usa": "fisico"},
+          {"se": {"usuario_sol": True}, "golpes": ["G066", "G064", "G063", "G062"]}, {"se": {"usuario_sol": True}, "usa": "magico"}]),
     28: ("Só revida de verdade: depois de apanhar, usa o golpe mais forte.", [{"se": {"usuario_atingido": True}, "usa": "mais_forte"}]),
     29: ("Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico.",
          [{"se": {"usuario_emendas": 3}, "golpes": ["gc029o005"]}]),
+    30: ("Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes.",
+         [{"se": {"alvo_marca": "Geada"}, "golpes": ["gc030o005"]}, {"golpes": ["lasca_de_gelo", "crina_poderosa"]}]),
+    31: ("Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez.",
+         [{"se": {"usuario_ilusao": False}, "golpes": ["gc031o003"]}, {"se": {"usuario_ilusao": True}, "usa": "mais_forte"}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS
@@ -499,6 +523,7 @@ ESTADOS = {
     "Afogamento": "Em vez de recuperar 20 de fôlego por rodada, perde 20.",
     "Tontura": "25% de chance de o golpe falhar. Se for um ataque, ele perde Vigor.",
     "Paralisia": "25% de chance de perder a vez e 25% menos Agilidade.",
+    "Congelamento": "Perde a próxima vez e descongela. Golpe de Fogo derrete na hora. Depois, 3 rodadas sem congelar de novo.",
 }
 
 CAMPOS = {

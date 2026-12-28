@@ -10,6 +10,7 @@ import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O clima e o santuário ativos numa Rinha (no máximo um de cada, dos dois lados, e continuam depois das trocas).
@@ -19,6 +20,18 @@ import br.galetocraft.texto.Textos.Lingua;
 final class Campo {
 	String clima, santuario;
 	int climaRodadas, santuarioRodadas;
+
+	/** O que um galeto precisa saber da arena para as contas dele: quem está do outro lado e o que há no chão. */
+	interface Arena {
+		/** Quem está em campo do outro lado (null = ele está na reserva). */
+		@Nullable Combatente adversario(Combatente c);
+
+		/** Há uma armadilha armada contra ele no lado dele? */
+		boolean armadilhaContra(Combatente c);
+	}
+
+	/** Null fora de uma Rinha. */
+	@Nullable Arena arena;
 
 	/** Rodadas de um clima que não acaba sozinho (Soberania dos Ventos Eternos): só sai se outro entrar no lugar. */
 	static final int SEM_FIM = 999;

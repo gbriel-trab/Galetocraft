@@ -144,6 +144,14 @@ class MotesTest {
 		assertEquals("ventania", sob(null, "quetzalcoco", "taturico").rinha.campo.clima);
 	}
 
+	/** O golpe de suporte que o mote deixou escolher funciona na hora: "o último" já é ele mesmo, e isso não é repetir. */
+	@Test
+	void semRepetirNaoEstragaOSuporte() {
+		final Cena c = sob(Mote.SEM_REPETIR, "taturico", "axococo");
+		c.uso("G042");
+		assertFalse(c.eu().mods.isEmpty() && c.eu().protecoes.isEmpty(), "" + c.narracao);
+	}
+
 	@Test
 	void semRepetirNosDoisLados() {
 		final Cena c = sob(Mote.SEM_REPETIR, "taturico", "axococo");
