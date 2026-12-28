@@ -14,6 +14,14 @@ import br.galetocraft.comercio.Papo;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Peso;
 import br.galetocraft.teste.cena.VilaCena.Lugar;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Linhagem;
+import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.tela.TelaFilhote;
+import br.galetocraft.dados.Atributo;
+import br.galetocraft.galo.Individuo;
+import br.galetocraft.vila.PedeFilhote;
 import br.galetocraft.vila.AcessoQuadro;
 import br.galetocraft.vila.AcessoQuadro.Coisinha;
 import br.galetocraft.vila.AcessoVilas;
@@ -39,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
  * posto em cima do lugar. GALETO_QUADRO escolhe as partes (papeis,banco,fazer,colo,levar,amanha,antiga,todas) e GALETO_ESTILO, o povo.
  */
 public final class QuadroCena implements CenaNoJogo {
-	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_QUADRO", "papeis,banco,fazer,colo,levar,amanha,antiga,todas").split(","));
+	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_QUADRO", "papeis,filhote,banco,fazer,colo,levar,amanha,antiga,todas").split(","));
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "edo"), TAMANHO = System.getenv().getOrDefault("GALETO_TAMANHO", "vila");
 	/** Cinco Caipiras que, juntos, dão conta de tudo o que um quadro pode pedir. */
 	private static final String[] BANDO = { "salambrasa:20", "castoroco:20", "axococo:20", "libeloco:20", "vagalo:20" };
@@ -63,6 +71,7 @@ public final class QuadroCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 100);
 		final Map<String, Runnable> partes = new LinkedHashMap<>();
 		partes.put("papeis", this::papeis);
+		partes.put("filhote", this::filhote);
 		partes.put("banco", this::banco);
 		partes.put("fazer", this::fazer);
 		partes.put("colo", this::colo);
@@ -263,10 +272,96 @@ public final class QuadroCena implements CenaNoJogo {
 		palco.conferir(MapaCena.noMapa(palco, "pedido"), "os pedidos dela aparecem no mapa");
 	}
 
+	// ---------------------------------------------------------------- o papel que pede um filhote de ninho
+
+	private void abrirQuadro() {
+		final BlockPos quadro = palco.noServidor(p -> AcessoQuadro.quadro(p.level(), l.praca()));
+		final Direction frente = palco.noServidor(p -> p.level().getBlockState(quadro).getValue(BlockStateProperties.HORIZONTAL_FACING));
+		final Vec3 meio = Vec3.atBottomCenterOf(quadro);
+		diante(meio.add(Vec3.atLowerCornerOf(frente.getUnitVec3i()).scale(2.4)).add(0, 1.62, 0), meio.add(0, 1.2, 0));
+		usar();
+		palco.esperar(4);
+	}
+
+	private boolean tocar(String botao) {
+		final double[] onde = palco.noCliente(mc -> mc.screen instanceof TelaBase t ? t.testeToque(botao) : null);
+		if (onde == null)
+			return false;
+		Ponteiro.clicar(palco, onde);
+		palco.esperar(3);
+		return true;
+	}
+
+	private void filhote() {
+		final PedeFilhote pede = palco.noServidor(p -> AcessoQuadro.filhote(p.level(), l.praca()));
+		palco.conferir(pede != null, "a vila pede um filhote: " + pede);
+		if (pede == null)
+			return;
+		palco.conferir(!pede.feito() && pede.dias() >= 1 && pede.dias() <= 3, "por alguns dias: " + pede.dias());
+		palco.conferirIgual(pede, palco.noServidor(p -> AcessoQuadro.filhote(p.level(), l.praca())), "e não muda de um segundo para outro");
+		palco.bando("vagalo:20", "castoroco:20");
+		abrirQuadro();
+		palco.foto("filhote_no_quadro");
+		palco.conferir(tocar("filhote"), "o papel dele se toca");
+		palco.conferirIgual("TelaFilhote", palco.tela(), "e abre o pedido");
+		palco.foto("filhote_ninguem_serve");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// três desta espécie: um do mato, um de ninho e um neto de ninho com estrela
+		final int[] sangue = new int[Atributo.values().length];
+		java.util.Arrays.fill(sangue, 30);
+		final java.util.function.Function<Linhagem, Guardado> novo = linhagem -> new Guardado(java.util.UUID.randomUUID(), pede.especie(), Individuo.doOvo(sangue, Individuo.Sexo.FEMEA)).comLinhagem(linhagem);
+		final Guardado mato = novo.apply(Linhagem.DO_MATO), pai = novo.apply(Linhagem.DO_MATO);
+		final Linhagem simples = new Linhagem(Linhagem.arvore(mato, pai), List.of(mato.id(), pai.id()), "", List.of(), java.util.Optional.empty(), "", "", br.galetocraft.captura.Familia.NENHUMA);
+		final Guardado base = novo.apply(simples), filho = base.comMemoria(base.memoria().comApelido("#teimoso"));
+		palco.fazerNoServidor(p -> {
+			for (Guardado g : List.of(mato, filho))
+				EquipeTreinador.gravar(p, EquipeTreinador.de(p).comCapturado(g));
+		});
+		palco.esperar(5);
+		abrirQuadro();
+		tocar("filhote");
+		palco.conferirIgual(1, palco.noCliente(mc -> ((TelaFilhote) mc.screen).testeServem()), "só o que saiu de um ovo serve");
+		palco.foto("filhote_um_serve");
+		palco.conferir(tocar("filhote_0"), "escolher qual");
+		palco.foto("filhote_despedida");
+		final int antes = papo();
+		final double[] botao = palco.noCliente(mc -> ((TelaFilhote) mc.screen).testeSegurar());
+		Ponteiro.segurar(palco, 15, botao);
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).achar(filho.id()) != null), "soltar antes de encher não manda ninguém");
+		Ponteiro.segurar(palco, 55, botao);
+		palco.conferirIgual("nenhuma", palco.tela(), "segurar até o fim fecha a tela");
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).achar(filho.id()) == null), "ele não é mais da pessoa");
+		palco.conferirIgual(antes + pede.paga(filho), papo(), "a vila pagou");
+		palco.conferir(palco.noServidor(p -> AcessoQuadro.moram(p.level(), l.praca()).stream().anyMatch(g -> g.id().equals(filho.id()) && g.memoria().apelido().equals("#teimoso"))), "ele mora no poleiro da vila, com o nome dele");
+		palco.conferir(palco.noServidor(p -> AcessoQuadro.filhote(p.level(), l.praca()).feito()), "e o papel ficou carimbado");
+		palco.foto("filhote_entregue");
+		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> AcessoQuadro.corpos(p.level(), l.praca()).stream().anyMatch(c -> br.galetocraft.captura.Apelidos.nome(filho).equals(c.getCustomName())))), "e anda pela vila");
+		final Vec3 ele = palco.noServidor(p -> AcessoQuadro.corpos(p.level(), l.praca()).stream().filter(c -> br.galetocraft.captura.Apelidos.nome(filho).equals(c.getCustomName())).findFirst().orElseThrow().position());
+		foto(ele.add(2.5, 2.2, 2.5), ele.add(0, 0.5, 0), "filhote_na_vila");
+		abrirQuadro();
+		palco.foto("filhote_carimbado");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// a mesma entrega outra vez
+		final Guardado outro = novo.apply(simples);
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).comCapturado(outro)));
+		final BlockPos quadro = palco.noServidor(p -> AcessoQuadro.quadro(p.level(), l.praca()));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new PedeFilhote.Entregar(quadro, pede.especie(), pede.atributo(), outro.id())));
+		palco.esperar(5);
+		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).achar(outro.id()) != null), "um por pedido: o segundo fica com a pessoa");
+		// três dias depois, outro papel
+		palco.comando("time add 72000");
+		Relogio.acelerar(palco, 60);
+		palco.conferir(palco.noServidor(p -> !AcessoQuadro.filhote(p.level(), l.praca()).feito()), "três dias depois, a vila pede outro");
+		palco.conferir(palco.noServidor(p -> AcessoQuadro.moram(p.level(), l.praca()).stream().anyMatch(g -> g.id().equals(filho.id()))), "e o que chegou continua lá");
+		palco.bando(BANDO);
+	}
+
 	/** O botão de cada papel da tela. */
 	private double[] papel(int i) {
 		final int[] t = Ponteiro.tela(palco);
-		return new double[] { (t[0] - 372) / 2 + 12 + 118 * i + 56, (t[1] - 196) / 2 + 4 + 15 + 108 };
+		return new double[] { (t[0] - 372 - 30) / 2 + 12 + 118 * i + 56, (t[1] - 196) / 2 + 4 + 15 + 108 }; // 30: o papel do filhote, do lado de fora
 	}
 
 	private List<String> semCaminho(BlockPos quadro, List<Coisinha> tres) {

@@ -120,6 +120,11 @@ public final class Surpresas {
 		return new Guardado(UUID.randomUUID(), e.id(), ind);
 	}
 
+	/** Só para as cenas de teste: todos os Mestres voltam a ter um ovo para ela. */
+	public static void testeEsquecer(ServerPlayer p) {
+		p.removeAttached(DEIXARAM);
+	}
+
 	// ----------------------------------------------------------------
 
 	private static void entregar(ServerPlayer p, Ovo ovo, Vec3 onde, Component aviso) {

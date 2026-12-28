@@ -74,6 +74,22 @@ public final class AcessoQuadro {
 		memoria(mundo, praca).testePregar(mundo, Stream.of(quais).map(q -> Coisa.valueOf(q.toUpperCase(java.util.Locale.ROOT))).toList(), nivel, vizinha == null ? null : largo(mundo, vizinha).vila());
 	}
 
+	/** O filhote que esta vila pede (null = nenhum). */
+	public static @Nullable PedeFilhote filhote(ServerLevel mundo, BlockPos praca) {
+		final QuadroMemoria q = memoria(mundo, praca);
+		return q == null ? null : q.filhote(mundo);
+	}
+
+	/** Os galetos que moram no poleiro que recebe o filhote. */
+	public static List<br.galetocraft.captura.EquipeTreinador.Guardado> moram(ServerLevel mundo, BlockPos praca) {
+		return PedeFilhote.poleiro(mundo, memoria(mundo, praca)).orElseThrow().retratos();
+	}
+
+	/** Os corpos deles que estão no mundo. */
+	public static List<GaloEntity> corpos(ServerLevel mundo, BlockPos praca) {
+		return PedeFilhote.poleiro(mundo, memoria(mundo, praca)).orElseThrow().corpos();
+	}
+
 	public static List<Pedido> todos() {
 		return List.copyOf(Pedido.todos());
 	}

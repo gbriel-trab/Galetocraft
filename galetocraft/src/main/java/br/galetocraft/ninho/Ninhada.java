@@ -241,6 +241,24 @@ public final class Ninhada {
 		conferir(jogador, true);
 	}
 
+	/** Só para as cenas de teste: o ovo passa a guardar isto lá dentro. Devolve a identidade nova dele. */
+	public static UUID testeSegredo(ServerPlayer jogador, UUID qual, boolean gemeos, boolean penaDourada) {
+		Ovo o = achar(jogador, qual);
+		Segredo s;
+		do {
+			o = o.outro();
+			s = Segredo.de(o, jogador.level().getSeed());
+		} while (s.gemeos() != gemeos || s.gemas().getFirst().penaDourada() != penaDourada);
+		final Ovo novo = o;
+		testeMudar(jogador, qual, x -> novo);
+		return novo.id();
+	}
+
+	/** Só para as cenas de teste: é fêmea quem está dentro do ovo? */
+	public static boolean testeFemea(ServerPlayer jogador, UUID qual) {
+		return Segredo.de(achar(jogador, qual), jogador.level().getSeed()).gemas().getFirst().sexo() == Sexo.FEMEA;
+	}
+
 	/** Só para as cenas de teste: um ovo destes dois neste ninho, sem milho e sem perguntar nada. */
 	public static void testePor(ServerPlayer jogador, BlockPos onde, Guardado mae, Guardado pai) {
 		final NinhoMemoria ninho = (NinhoMemoria) jogador.level().getBlockEntity(onde);

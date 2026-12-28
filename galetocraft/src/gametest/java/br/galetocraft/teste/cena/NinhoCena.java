@@ -7,10 +7,13 @@ import java.util.function.Function;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Assinatura;
+import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.ninho.NinhoRenderer;
 import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.tela.TelaFamilia;
+import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.client.tela.TelaLinhagem;
 import br.galetocraft.client.tela.TelaNinho;
 import br.galetocraft.dados.Atributo;
@@ -21,12 +24,16 @@ import br.galetocraft.galo.Individuo.Sexo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.mato.Milho;
+import br.galetocraft.mato.NinhoDoMatoBlock;
+import br.galetocraft.ninho.Anilha;
 import br.galetocraft.ninho.Choca;
 import br.galetocraft.ninho.Ninhada;
 import br.galetocraft.ninho.NinhoDeChocoBlock;
 import br.galetocraft.ninho.NinhoMemoria;
 import br.galetocraft.ninho.NinhoRegras;
 import br.galetocraft.ninho.Ovo;
+import br.galetocraft.ninho.OvoItem;
+import br.galetocraft.ninho.Surpresas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +73,13 @@ public final class NinhoCena implements CenaNoJogo {
 		parte("recusas", this::recusas);
 		parte("noite", this::noite);
 		parte("cores", this::cores);
+		parte("anel", this::anel);
+		parte("mao", this::mao);
+		parte("luz", this::luz);
+		parte("gemeos", this::gemeos);
+		parte("casa", this::casa);
+		parte("achado", this::achado);
+		parte("mestre", this::mestre);
 	}
 
 	private void parte(String nome, Runnable cenas) {
@@ -434,6 +448,377 @@ public final class NinhoCena implements CenaNoJogo {
 		palco.esperar(8);
 		palco.conferirIgual("nenhuma", palco.tela(), "o ninho de outro não abre tela");
 		palco.foto("19_de_outro");
+	}
+
+	// ---------------------------------------------------------------- a anilha: um atributo a mais, e o anel no pé do filhote
+
+	private static final Atributo AGIL = Atributo.VELOCIDADE, VIGOR = Atributo.HP;
+
+	private void escolherCasal() {
+		usar();
+		tocar("mae." + mae);
+		tocar("pai." + pai);
+	}
+
+	private Guardado meu(UUID quem) {
+		return palco.noServidor(p -> EquipeTreinador.de(p).achar(quem));
+	}
+
+	/** Abre o ovo pronto pelo botão e espera quem nasceu aparecer. */
+	private void abrirOvo(int quantos) {
+		aprontar();
+		usar();
+		palco.conferir(tocar("abrir"), "o ovo pronto se abre");
+		palco.comando("tp @p 0.5 -60 0.2 0 24");
+		palco.conferir(palco.esperarAte(Choca.ABRE + 40, () -> palco.noServidor(p -> Choca.testeNascidos().size()) >= quantos), "saiu quem tinha de sair: " + quantos);
+		palco.esperar(16);
+	}
+
+	private void ficha(UUID quem) {
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaleto(null, mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).achar(quem))));
+		palco.esperar(3);
+	}
+
+	private void linhagem(UUID quem) {
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaLinhagem(null, mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).achar(quem))));
+		palco.esperar(3);
+	}
+
+	private void anel() {
+		porNinho(NINHO);
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Milho.ESPIGA, 5)));
+		escolherCasal();
+		foto("30_previa");
+		palco.conferir(palco.noCliente(mc -> ((TelaBase) mc.screen).testeToque("piso.HP")) != null, "a tela mostra o que pode sair");
+		passar("piso.HP");
+		foto("31_previa_dica");
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Anilha.OURO.item)));
+		palco.esperar(4);
+		palco.conferir(tocar("anilha.mae"), "a mãe põe a anilha");
+		foto("32_anilha_na_mae");
+		palco.conferir(tocar("botar"), "e põe o ovo");
+		palco.conferir(palco.esperarAte(40, () -> !ovos().isEmpty()), "o ovo está no ninho");
+		palco.conferirIgual(0, palco.noServidor(p -> p.getInventory().countItem(Anilha.OURO.item)), "a anilha foi com ele");
+		palco.conferirIgual(2, ovos().getFirst().faltaEscolher(), "agora são dois atributos a escolher");
+		tocar("mae." + AGIL.name());
+		palco.conferir(palco.esperarAte(20, () -> ovos().getFirst().vemCerto(AGIL, true)), "o primeiro");
+		tocar("pai." + VIGOR.name());
+		palco.esperar(6);
+		palco.log("escolhas: " + ovos().getFirst().certos());
+		tocar("mae." + VIGOR.name());
+		palco.esperar(6);
+		final Ovo ovo = ovos().getFirst();
+		palco.log("escolhas: " + ovo.certos());
+		palco.conferir(ovo.certos().size() == 2 && ovo.vemCerto(VIGOR, true), "e o segundo, de quem usa a anilha");
+		foto("33_dois_atributos");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		abrirOvo(1);
+		final Guardado filho = meu(ovo.id());
+		palco.conferirIgual("ouro", filho.individuo().anilha(), "o filhote usa a anilha");
+		for (br.galetocraft.captura.Linhagem.Puxou c : ovo.certos())
+			palco.conferirIgual((c.daMae() ? ovo.mae() : ovo.pai()).orElseThrow().individuo().sangue(c.qual()), filho.individuo().sangue(c.qual()), "o " + c.qual() + " veio como escolhido");
+		for (Atributo a : Atributo.values())
+			palco.conferir(filho.individuo().sangue(a) >= NinhoRegras.piso(ovo.mae().orElseThrow(), ovo.pai().orElseThrow(), a), "nenhum abaixo do pior dos pais: " + a);
+		foto("34_anel_no_pe");
+		palco.comando("tp @p 0.5 -60 1.6 0 42");
+		palco.esperar(4);
+		foto("35_anel_de_perto");
+		palco.conferirIgual(12, filho.individuo().pressa(), "XP em dobro até a metade do nível do pai mais fraco");
+		ficha(filho.id());
+		foto("36_ficha_anel");
+		passar("anilha");
+		foto("37_ficha_anel_dica");
+		passar("depressa");
+		foto("38_ficha_depressa_dica");
+		linhagem(filho.id());
+		passar("puxou");
+		foto("39_linhagem_dois");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	// ---------------------------------------------------------------- o ovo na mão, e de presente
+
+	private ItemStack naMochila() {
+		return palco.noServidor(p -> {
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+				if (p.getInventory().getItem(i).is(OvoItem.ITEM))
+					return p.getInventory().getItem(i).copy();
+			return ItemStack.EMPTY;
+		});
+	}
+
+	/** Só este item, e na mão. */
+	private void naMao(ItemStack pilha) {
+		palco.fazerNoServidor(p -> {
+			p.getInventory().clearContent();
+			p.setItemInHand(InteractionHand.MAIN_HAND, pilha);
+		});
+		palco.esperar(6);
+	}
+
+	private void mao() {
+		porNinho(NINHO);
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Milho.ESPIGA, 5)));
+		botar(NINHO, mae, pai);
+		palco.esperar(60);
+		usar();
+		palco.conferir(tocar("levar"), "o botão de levar o ovo");
+		palco.conferir(palco.esperarAte(20, () -> ovos().isEmpty()), "o ovo saiu do ninho");
+		final ItemStack cesta = naMochila();
+		palco.conferir(!cesta.isEmpty() && visto(NINHO).vazio(), "e está na mochila");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		final long falta = OvoItem.em(cesta).ovo().falta(0);
+		palco.conferir(falta > 0 && falta < NinhoRegras.demora(DadosGaletocraft.get().especie("axococo")) - 40, "com o tempo que já tinha chocado: " + falta);
+		naMao(cesta);
+		olharNinho();
+		palco.esperar(10);
+		foto("40_ovo_na_mao");
+		palco.fazerNoCliente(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		palco.esperar(3);
+		final double[] casa = palco.noCliente(mc -> new double[] { (mc.getWindow().getGuiScaledWidth() - 176) / 2.0 + 16, (mc.getWindow().getGuiScaledHeight() - 166) / 2.0 + 150 });
+		Ponteiro.mover(palco, casa);
+		palco.esperar(4);
+		foto("41_dica_do_ovo");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// um amigo o pôs no ninho dele
+		naMao(OvoItem.testeDe(cesta, "Zeca"));
+		usarSemTela();
+		palco.conferir(palco.esperarAte(20, () -> ovos().size() == 1), "clicar no ninho com ele na mão o põe para chocar");
+		palco.conferir(naMochila().isEmpty(), "e a cesta sai da mão");
+		palco.conferirIgual("Zeca", ovos().getFirst().presente(), "o ovo diz de quem veio");
+		palco.conferir(Math.abs(ovos().getFirst().restam(palco.noServidor(p -> Ninhada.agora(p.level()))) - falta) < 60, "e volta a chocar de onde parou");
+		palco.conferir(palco.esperarAte(80, () -> daMae(ovos().getFirst().id(), c -> true) != null), "a mãe, que é dela também, vem chocar");
+		// a mesma cesta outra vez, como no criativo
+		palco.fazerNoServidor(p -> p.level().setBlockAndUpdate(NINHO.offset(3, 0, 0), NinhoDeChocoBlock.BLOCO.defaultBlockState()));
+		naMao(OvoItem.testeDe(cesta, "Zeca"));
+		palco.fazerNoServidor(p -> p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atBottomCenterOf(NINHO.offset(3, 0, 0)), Direction.UP, NINHO.offset(3, 0, 0), false)));
+		palco.conferir(ovos().size() == 2 && !ovos().get(0).id().equals(ovos().get(1).id()), "a mesma cesta copiada vira outro ovo");
+		palco.fazerNoServidor(p -> Ninhada.puxar(p, new Ninhada.Puxar(Ninhada.de(p).getFirst().id(), AGIL.ordinal(), true)));
+		final UUID qual = ovos().getFirst().id();
+		palco.fazerNoServidor(p -> p.getInventory().clearContent());
+		usar();
+		foto("42_ovo_de_presente");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		abrirOvo(1);
+		palco.conferirIgual("Zeca", meu(qual).linhagem().presente(), "e a Linhagem conta de quem foi o presente");
+		ficha(qual);
+		foto("43_ficha_presente");
+		linhagem(qual);
+		foto("44_linhagem_presente");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	private void usarSemTela() {
+		olharNinho();
+		palco.contexto.getInput().pressKey(o -> o.keyUse);
+		palco.esperar(6);
+	}
+
+	// ---------------------------------------------------------------- o ovo contra a luz
+
+	private void luz() {
+		porNinho(NINHO);
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Milho.ESPIGA, 5)));
+		botar(NINHO, mae, pai);
+		palco.comando("time set midnight");
+		naMao(new ItemStack(net.minecraft.world.item.Items.LANTERN));
+		usarSemTela();
+		palco.conferirIgual("nenhuma", palco.tela(), "de noite, com a lanterna, a tela não abre");
+		palco.conferir(!palco.noCliente(mc -> NinhoRenderer.testeContraluz()), "antes da metade do choco não se vê nada");
+		foto("50_luz_cedo");
+		final long meio = NinhoRegras.demora(DadosGaletocraft.get().especie("axococo")) / 2 - 60;
+		palco.fazerNoServidor(p -> Ninhada.testeMudar(p, Ninhada.de(p).getFirst().id(), o -> o.prontoEm(Ninhada.agora(p.level()) + meio)));
+		final UUID comum = palco.noServidor(p -> Ninhada.testeSegredo(p, Ninhada.de(p).getFirst().id(), false, false));
+		usarSemTela();
+		palco.conferir(palco.noCliente(mc -> NinhoRenderer.testeContraluz()), "da metade em diante, a luz atravessa a casca");
+		palco.log("lá dentro: " + (palco.noServidor(p -> Ninhada.testeFemea(p, comum)) ? "fêmea" : "macho"));
+		palco.esperar(12);
+		palco.comando("tp @p 0.5 -60 1.4 0 48");
+		palco.esperar(3);
+		foto("51_contraluz");
+		palco.esperar(120);
+		palco.fazerNoServidor(p -> Ninhada.testeSegredo(p, comum, false, true));
+		usarSemTela();
+		palco.comando("tp @p 0.5 -60 1.4 0 48");
+		palco.esperar(14);
+		foto("52_contraluz_pena_dourada");
+		final Ovo ovo = ovos().getFirst();
+		final boolean femea = palco.noServidor(p -> Ninhada.testeFemea(p, ovo.id()));
+		palco.comando("time set noon");
+		palco.esperar(140);
+		usarSemTela();
+		palco.conferirIgual("TelaNinho", palco.tela(), "de dia, o clique é como outro qualquer");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.fazerNoServidor(p -> Ninhada.puxar(p, new Ninhada.Puxar(ovo.id(), 0, true)));
+		naMao(ItemStack.EMPTY);
+		abrirOvo(1);
+		palco.conferirIgual(femea ? Sexo.FEMEA : Sexo.MACHO, meu(ovo.id()).individuo().sexo(), "nasceu do sexo que a sombra mostrou");
+		palco.conferir(meu(ovo.id()).individuo().penaDourada(), "e com a pena dourada que ela mostrou");
+	}
+
+	// ---------------------------------------------------------------- duas gemas
+
+	private void gemeos() {
+		porNinho(NINHO);
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Milho.ESPIGA, 5)));
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(Anilha.COBRE.item)));
+		palco.conferir(palco.noServidor(p -> Ninhada.botar(p, new Ninhada.Botar(NINHO, mae, pai, "cobre", false))), "um ovo, com a anilha no pai");
+		final UUID qual = palco.noServidor(p -> {
+			final UUID id = Ninhada.testeSegredo(p, Ninhada.de(p).getFirst().id(), true, false);
+			Ninhada.puxar(p, new Ninhada.Puxar(id, AGIL.ordinal(), true));
+			Ninhada.puxar(p, new Ninhada.Puxar(id, VIGOR.ordinal(), false));
+			return id;
+		});
+		final Ovo ovo = ovos().getFirst();
+		final int antes = palco.noServidor(p -> EquipeTreinador.de(p).todos().size());
+		abrirOvo(2);
+		foto("60_gemeos");
+		palco.conferirIgual(antes + 2, palco.noServidor(p -> EquipeTreinador.de(p).todos().size()), "nasceram dois");
+		final Guardado um = meu(qual), dois = meu(um.linhagem().gemeo().orElseThrow().id());
+		palco.conferir(dois != null && dois.linhagem().gemeo().orElseThrow().id().equals(um.id()), "um é o gêmeo do outro");
+		for (Guardado g : List.of(um, dois))
+			palco.conferir(g.individuo().sangue(AGIL) == ovo.mae().orElseThrow().individuo().sangue(AGIL) && g.individuo().sangue(VIGOR) == ovo.pai().orElseThrow().individuo().sangue(VIGOR), "o que se escolheu vale para os dois");
+		palco.conferir(um.individuo().anilha().equals("cobre") && dois.individuo().anilha().isEmpty(), "o anel é um só");
+		linhagem(qual);
+		foto("61_linhagem_gemeos");
+		passar("gemeo");
+		foto("62_gemeo_dica");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	// ---------------------------------------------------------------- o nome da família
+
+	private void casa() {
+		// o neto de um casal, posto pronto: os pais dele também nasceram no ninho
+		porNinho(NINHO);
+		final UUID neto = palco.noServidor(p -> {
+			p.getInventory().add(new ItemStack(Milho.ESPIGA, 64));
+			Ninhada.botar(p, new Ninhada.Botar(NINHO, mae, pai));
+			final Ovo o = Ninhada.de(p).getFirst();
+			Ninhada.puxar(p, new Ninhada.Puxar(o.id(), 0, true));
+			Ninhada.testeMudar(p, o.id(), x -> x.prontoEm(Ninhada.agora(p.level()) - 1));
+			Ninhada.nascer(p, new Ninhada.Nascer(o.id()));
+			return o.id();
+		});
+		palco.conferir(palco.esperarAte(Choca.ABRE + 330, () -> palco.noServidor(p -> !Choca.testeFesta())), "a festa do primeiro acabou");
+		palco.conferirIgual("nenhuma", palco.tela(), "filho ainda não dá nome a família nenhuma");
+		netos(neto);
+		palco.conferir(palco.esperarAte(500, () -> palco.tela().equals("TelaFamilia")), "depois da festa do primeiro neto, a tábua do nome");
+		palco.esperar(3);
+		foto("70_familia");
+		palco.conferir(tocar("nome.trovoada"), "um nome pronto");
+		palco.conferir(tocar("cor.2"), "uma cor");
+		foto("71_familia_escolhida");
+		tocar("confirmar");
+		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> EquipeTreinador.de(p).todos().stream().filter(g -> g.linhagem().familia().tem()).count() >= 3)), "o neto, o pai e a mãe entram nela");
+		final Guardado n = palco.noServidor(p -> EquipeTreinador.de(p).todos().stream().filter(g -> g.linhagem().temAvos()).findFirst().orElseThrow());
+		palco.conferirIgual("#trovoada", n.linhagem().familia().nome(), "com o nome escolhido");
+		ficha(n.id());
+		foto("72_ficha_familia");
+		linhagem(n.id());
+		foto("73_linhagem_familia");
+		palco.conferir(tocar("familia"), "tocar no nome, na Linhagem, deixa mudar");
+		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("TelaFamilia")), "a tábua abre de novo");
+		palco.fazerNoCliente(mc -> ((TelaFamilia) mc.screen).testeCaixa().setValue("Sol Nascente"));
+		palco.esperar(3);
+		foto("74_familia_escrita");
+		tocar("confirmar");
+		palco.conferir(palco.esperarAte(20, () -> meu(n.id()).linhagem().familia().nome().equals("Sol Nascente")), "e um nome escrito também vale");
+		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).todos().stream().filter(g -> g.linhagem().familia().tem()).allMatch(g -> g.linhagem().familia().nome().equals("Sol Nascente"))), "a família toda muda junto");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	// ---------------------------------------------------------------- o ovo perdido
+
+	private void achado() {
+		final BlockPos mato = NINHO.offset(0, 0, 4);
+		palco.fazerNoServidor(p -> {
+			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(), List.of(), true, true)); // sem Bando, ninguém bravo aparece
+			p.removeAttached(Descobertas.TIPO);
+		});
+		final java.util.function.IntFunction<Integer> esvaziar = quantos -> palco.noServidor(p -> {
+			int ovos = 0;
+			for (int i = 0; i < quantos; i++) {
+				p.level().setBlockAndUpdate(mato, NinhoDoMatoBlock.BLOCO.defaultBlockState());
+				if (i % 2 == 0)
+					p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(mato), Direction.UP, mato, false));
+				else
+					p.gameMode.destroyBlock(mato);
+				ovos += p.getInventory().clearOrCountMatchingItems(s -> s.is(OvoItem.ITEM), i == quantos - 1 ? 0 : 99, p.inventoryMenu.getCraftSlots());
+			}
+			return ovos;
+		});
+		final String bioma = palco.noServidor(p -> p.level().getBiome(mato).unwrapKey().orElseThrow().identifier().toString());
+		palco.conferirIgual(0, esvaziar.apply(200), "quem não pegou galeto nenhum não acha ovo");
+		final List<String> daqui = palco.noServidor(p -> br.galetocraft.spawn.HabitatGaletos.doLugar(p.level(), mato, false).keySet().stream()
+				.filter(e -> NinhoRegras.fazNinho(DadosGaletocraft.get().especie(e))).sorted().toList());
+		palco.log("ninhos daqui (" + bioma + "): " + daqui);
+		palco.conferir(!daqui.isEmpty(), "alguém mora aqui");
+		palco.fazerNoServidor(p -> daqui.forEach(e -> Descobertas.capturar(p, DadosGaletocraft.get().especie(e), galeto(p, e + ":5", DadosGaletocraft.get().especie(e).probabilidadeMacho() >= 1 ? Sexo.MACHO : DadosGaletocraft.get().especie(e).probabilidadeMacho() <= 0 ? Sexo.FEMEA : Sexo.MACHO).individuo())));
+		final int ovos = esvaziar.apply(600);
+		palco.log("ovos em 600 ninhos: " + ovos);
+		palco.conferir(ovos >= 12 && ovos <= 52, "uns 5 em cada 100: " + ovos);
+		palco.comando("kill @e[type=item]");
+		palco.semNinguem();
+		palco.fazerNoServidor(p -> {
+			p.getInventory().clearContent();
+			while (p.getInventory().countItem(OvoItem.ITEM) == 0)
+				Surpresas.noMato(p, mato, false);
+		});
+		final ItemStack cesta = naMochila();
+		palco.conferir(daqui.contains(OvoItem.em(cesta).ovo().especie()), "o ovo é de um dos dali: " + OvoItem.em(cesta).ovo().especie());
+		palco.esperar(4);
+		palco.foto("80_achou");
+		porNinho(NINHO);
+		naMao(cesta);
+		usarSemTela();
+		palco.conferirIgual(1, ovos().size(), "no ninho da pessoa ele choca");
+		palco.conferirIgual("", ovos().getFirst().presente(), "e não é presente de ninguém");
+		usar();
+		foto("81_tela_do_achado");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		final UUID qual = ovos().getFirst().id();
+		abrirOvo(1);
+		final Guardado g = meu(qual);
+		palco.conferir(Arrays.stream(Atributo.values()).anyMatch(a -> g.individuo().sangue(a) >= NinhoRegras.N.sangueDoAchado()), "um atributo veio forte");
+		ficha(qual);
+		foto("82_ficha_do_achado");
+		linhagem(qual);
+		foto("83_linhagem_do_achado");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	// ---------------------------------------------------------------- o ovo do Mestre
+
+	private void mestre() {
+		palco.conferir(palco.noServidor(p -> {
+			Surpresas.testeEsquecer(p);
+			return Surpresas.temOvo(p, "mare");
+		}), "a Mestra Maré ainda tem um ovo para ela");
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 2; i++)
+				Surpresas.doMestre(p, "mare", br.galetocraft.mestre.Mestres.nome("mare"), br.galetocraft.mestre.Mestres.especiesDoTime(br.galetocraft.dados.Aprendizado.get().mestre("mare")), 40, p.position());
+		});
+		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(OvoItem.ITEM)), "um ovo, uma vez só");
+		palco.conferir(palco.noServidor(p -> !Surpresas.temOvo(p, "mare") && Surpresas.temOvo(p, "braseiro")), "os outros ainda têm o deles");
+		palco.esperar(4);
+		palco.foto("90_ovo_do_mestre");
+		porNinho(NINHO);
+		naMao(naMochila());
+		usarSemTela();
+		palco.conferirIgual(1, ovos().size(), "ele choca no ninho da pessoa");
+		usar();
+		foto("91_tela_ovo_do_mestre");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		final UUID qual = ovos().getFirst().id();
+		palco.fazerNoServidor(p -> Ninhada.puxar(p, new Ninhada.Puxar(qual, 0, true)));
+		abrirOvo(1);
+		foto("92_nasceu_do_mestre");
+		palco.conferirIgual(20, meu(qual).individuo().pressa(), "e aprende depressa até a metade do nível dos galetos da Mestra");
+		linhagem(qual);
+		foto("93_linhagem_do_mestre");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
 	private void noite() {

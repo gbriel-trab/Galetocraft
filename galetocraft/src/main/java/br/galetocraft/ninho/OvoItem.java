@@ -116,6 +116,13 @@ public final class OvoItem extends Item {
 		return Component.literal(g.individuo().sexo().simbolo + " ").append(Apelidos.nome(g));
 	}
 
+	/** Só para as cenas de teste: a mesma cesta, vinda de outra pessoa. */
+	public static ItemStack testeDe(ItemStack pilha, String nome) {
+		final ItemStack outra = pilha.copy();
+		outra.set(LEVADO, new Levado(em(pilha).ovo(), Optional.of(new UUID(7, 7)), nome));
+		return outra;
+	}
+
 	/** Para a aba do criativo: um de cada galeto que faz ninho, como os que se acham no mato. */
 	public static List<ItemStack> exemplos() {
 		return StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(NinhoRegras::fazNinho).map(OvoItem::exemplo).toList();

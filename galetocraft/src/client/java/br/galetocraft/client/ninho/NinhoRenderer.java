@@ -117,6 +117,11 @@ public final class NinhoRenderer implements BlockEntityRenderer<NinhoMemoria, Ni
 		return 0xFF000000 | Integer.parseInt(hex, 16);
 	}
 
+	/** Há uma lanterna acesa atrás de um ovo agora? Para o teste automático. */
+	public static boolean testeContraluz() {
+		return visto != null && Minecraft.getInstance().level != null && Ninhada.agora(Minecraft.getInstance().level) - desde < CLAREIA;
+	}
+
 	/** Tem as cores deste ovo? Para o teste automático. */
 	public static boolean testeCores(String especie) {
 		return CORES.containsKey(especie);
