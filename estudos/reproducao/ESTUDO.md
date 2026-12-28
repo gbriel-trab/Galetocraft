@@ -13,7 +13,7 @@ São 16 ideias e 4 perguntas, na página privada "Sugestões para o terreiro".
 - **Dá para segurar a evolução?** O jogo pergunta antes; quem diz não pode mudar depois, na ficha.
 - **O tempo do ovo está bom?** Fica como está.
 
-**Na versão 0.9.0** entraram doze das catorze. `pio` está programado e desligado até o dono escolher o som; `atras` espera as primeiras formas que ele vai fazer. O resto deste estudo é o texto de quando as ideias foram propostas.
+**Na versão 0.9.0** entraram treze das catorze, com o pio "de dentro da casca", que o dono escolheu entre três. `atras` espera as primeiras formas que ele vai fazer. O resto deste estudo é o texto de quando as ideias foram propostas.
 
  O que o ninho já faz está em [`JOGABILIDADE.md`](../../JOGABILIDADE.md), na seção "Reprodução: o ninho de choco".
 

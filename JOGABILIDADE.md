@@ -1180,12 +1180,13 @@ Duas metas novas na Trilha: o primeiro filhote e o primeiro com avós conhecidos
 
 ### O que entrou na 0.9.0
 
-O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estudos/reproducao/ESTUDO.md)). Doze estão no jogo:
+O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estudos/reproducao/ESTUDO.md)). Treze estão no jogo:
 
 - **Filhote com piso** e **o que pode sair:** ver as regras, acima.
 - **Quem combina com quem:** na página da espécie no Galetário, a fita **Ninho** mostra com quem ela faz par. Quem você ainda não conhece aparece só como sombra, e quem só tem macho ou só fêmea traz o aviso.
 - **Anilha:** um anel de cobre, ferro ou ouro (quatro lingotes; muda só a cor). Ponha na mãe ou no pai antes do ovo e escolha **mais um atributo** daquele lado. É uma por ovo, e depois ela fica no pé do filhote. O Libelocó não tem perna, então nele ela só aparece na ficha.
 - **Ovo contra a luz:** da metade do choco em diante, de noite, clique no ninho com um lampião na mão. A sombra mostra se é macho ou fêmea e se tem pena dourada. Espiar não muda nada.
+- **O ovo responde:** no último minuto do choco o ovo pia, cada vez mais depressa, e a mãe ao lado canta de volta. Pronto, ele se cala. O som é o "de dentro da casca", escolhido pelo dono entre três (`ferramentas/sons/pio.py`); `"pio": false` em `ninho.json` o desliga.
 - **Duas gemas:** 5 em 100 ovos trazem dois filhotes. Só se descobre ao abrir. O que você escolheu vale para os dois, e quem não couber no Bando vai para o Plantel.
 - **Nome de família:** quando nasce o primeiro neto, você escolhe nome e cor da família. Aparece na ficha, na Linhagem e na entrada da Rinha. Se o pai e a mãe são de famílias diferentes, você escolhe qual fica ao abrir o ovo.
 - **Filhote aprende depressa:** o XP em dobro das regras, acima.
@@ -1193,8 +1194,6 @@ O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estu
 - **Ovo perdido:** 5 em 100 ninhos do mato guardam um ovo de galeto dali, de uma espécie que você já pegou. Ninguém sabe quem são os pais, e um dos seis atributos vem com 30 de Sangue ou mais.
 - **Ovo do Mestre:** vença a revanche da cadeira **com um mote**, com todos os seus de pé, e ele deixa um ovo do Bando dele. É um por Mestre, sete no jogo. Os pais têm 20 de Sangue ou mais em tudo.
 - **Encomenda de filhote:** de três em três dias, o quadro da vila pede um filhote de ninho, às vezes com um atributo de 25 ou mais. Paga 60 Grãos, mais 20 se ele tem avós de ninho e mais 20 pelo atributo pedido. Ele passa a morar no poleiro da vila, com o nome que você deu. A tela pede para **segurar** o botão, porque ele não volta.
-
-**Falta uma:** *o ovo responde* (o pio no último minuto) está programado e desligado. Só liga quando o dono escolher um dos três sons, com `"pio": true` em `ninho.json` e o som feito por `ferramentas/sons/pio.py`.
 
 **Espera as primeiras formas:** *filhote atrás da mãe*, também aprovada.
 
@@ -1211,7 +1210,7 @@ O dono já decidiu quatro pontos (28/12):
 
 Quando ele fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
 
-**Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). Da 0.9.0: `ninho/Anilha`, `ninho/Segredo` (o que já está decidido dentro do ovo), `ninho/OvoItem`, `ninho/Surpresas` (ovo perdido e do Mestre), `ninho/Familias` e `captura/Familia`, `ninho/Pio` (desligado), `vila/PedeFilhote`, `client/tela/TelaFamilia` e `TelaFilhote`, `client/ninho/AnilhaNoPe`. O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest`, `SurpresasTest`, `PedeFilhoteTest` e as cenas `Ninho`, `Quadro` (parte `filhote`) e `Cadeira`.
+**Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). Da 0.9.0: `ninho/Anilha`, `ninho/Segredo` (o que já está decidido dentro do ovo), `ninho/OvoItem`, `ninho/Surpresas` (ovo perdido e do Mestre), `ninho/Familias` e `captura/Familia`, `ninho/Pio`, `vila/PedeFilhote`, `client/tela/TelaFamilia` e `TelaFilhote`, `client/ninho/AnilhaNoPe`. O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest`, `SurpresasTest`, `PedeFilhoteTest` e as cenas `Ninho`, `Quadro` (parte `filhote`) e `Cadeira`.
 
 ## O que falta
 

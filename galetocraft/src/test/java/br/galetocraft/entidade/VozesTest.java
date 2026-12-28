@@ -120,6 +120,26 @@ class VozesTest {
 	}
 
 	/** Toda espécie que já tem voz tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
+	/** Todo som do mod tem legenda nas duas línguas, e todo arquivo que ele chama existe. */
+	@Test
+	void todoSomTemLegendaEArquivo() throws Exception {
+		final java.util.List<String> falta = new java.util.ArrayList<>();
+		try (Reader r = new InputStreamReader(VozesTest.class.getResourceAsStream("/assets/galetocraft/sounds.json"), StandardCharsets.UTF_8)) {
+			JsonParser.parseReader(r).getAsJsonObject().entrySet().forEach(e -> {
+				final JsonObject s = e.getValue().getAsJsonObject();
+				for (Textos.Lingua l : Textos.Lingua.values())
+					if (!s.has("subtitle") || !l.textos().containsKey(s.get("subtitle").getAsString()))
+						falta.add(e.getKey() + " sem legenda em " + l);
+				for (var a : s.getAsJsonArray("sounds")) {
+					final String nome = a.isJsonObject() ? a.getAsJsonObject().get("name").getAsString() : a.getAsString();
+					if (nome.startsWith("galetocraft:") && VozesTest.class.getResource("/assets/galetocraft/sounds/" + nome.substring(12) + ".ogg") == null)
+						falta.add(e.getKey() + " sem o arquivo " + nome);
+				}
+			});
+		}
+		assertEquals(java.util.List.of(), falta);
+	}
+
 	@Test
 	void todaEspecieTemAVozInteira() throws Exception {
 		final JsonObject sons;

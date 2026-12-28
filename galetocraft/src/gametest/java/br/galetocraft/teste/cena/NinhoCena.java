@@ -81,7 +81,7 @@ public final class NinhoCena implements CenaNoJogo {
 		parte("casa", this::casa);
 		parte("achado", this::achado);
 		parte("mestre", this::mestre);
-		if (NinhoRegras.N.pio()) // desligado até haver um som escolhido
+		if (NinhoRegras.N.pio())
 			parte("pio", this::pio);
 	}
 

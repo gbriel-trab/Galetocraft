@@ -17,8 +17,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * O ovo responde: no último minuto do choco ele pia, cada vez mais vezes, e a mãe, se está ao lado, chama de volta. Só com "pio" em
- * ninho.json: sem um som escolhido, o ovo fica quieto e nada disto é registrado.
+ * O ovo responde: no último minuto do choco ele pia, cada vez mais vezes, e a mãe, se está ao lado, chama de volta. Com "pio"
+ * desligado em ninho.json, o ovo fica quieto e nada disto é registrado.
  */
 final class Pio {
 	/** O último minuto; o intervalo mais curto e o mais comprido entre dois pios; e quanto a mãe demora a responder. Tudo em ticks. */

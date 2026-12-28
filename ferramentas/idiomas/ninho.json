@@ -172,6 +172,7 @@
   "pedido.filhote.vai.m": ["Vai morar em %s, no poleiro do largo, com o nome que tem. Não volta mais com você.", "He will live in %s, at the roost in the square, and keep his name. He won't come back with you."],
   "pedido.filhote.vai.f": ["Vai morar em %s, no poleiro do largo, com o nome que tem. Não volta mais com você.", "She will live in %s, at the roost in the square, and keep her name. She won't come back with you."],
   "pedido.filhote.segure": ["Segure para mandar", "Hold to send"],
+  "subtitles.galetocraft.ninho.pio": ["Ovo pia", "Egg peeps"],
   "pedido.filhote.mora": ["%1$s agora mora na vila! +%2$s Grãos", "%1$s lives in the village now! +%2$s Kernels"],
   "pedido.filhote.mudou": ["%s, que morava aqui, se mudou para outra vila.", "%s, who used to live here, moved to another village."],
   "pedido.filhote.obrigado": ["%s vai ser feliz aqui!", "%s will be happy here!"]
