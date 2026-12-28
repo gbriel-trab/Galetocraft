@@ -89,22 +89,29 @@ class XpBandoTest {
 
 	@Test
 	void golpeNovoSoEntraNaVagaQueOJogadorDeixouLivre() {
-		final Aprendizado.Item novo = Aprendizado.get().porNivel(CAIPIRA.numero()).stream().filter(g -> g.nivel() > 5).findFirst().orElseThrow();
+		final Aprendizado.Item novo = Aprendizado.get().porNivel(CAIPIRA.numero()).stream().filter(g -> g.nivel() > 25).findFirst().orElseThrow();
 		final long falta = D.xpTotal(novo.nivel()) - D.xpTotal(novo.nivel() - 1);
+		final List<String> sabe = Aprendizado.get().aprendidosAte(CAIPIRA.numero(), novo.nivel() - 1).stream().map(Aprendizado.Item::id).filter(id -> !id.equals("concentracao")).toList();
 
 		final Individuo comVaga = galeto(CAIPIRA, novo.nivel() - 1);
-		comVaga.escolherGolpes(List.of("a", "b"));
+		comVaga.escolherGolpes(sabe.subList(0, 2));
 		XpBando.ganhar(CAIPIRA, comVaga, falta);
-		assertEquals(List.of("a", "b", novo.id()), comVaga.golpesEscolhidos());
+		assertEquals(List.of(sabe.get(0), sabe.get(1), novo.id()), comVaga.golpesEscolhidos());
 
 		final Individuo cheio = galeto(CAIPIRA, novo.nivel() - 1);
-		cheio.escolherGolpes(List.of("a", "b", "c", "d"));
+		cheio.escolherGolpes(sabe.subList(0, 4));
 		XpBando.ganhar(CAIPIRA, cheio, falta);
-		assertEquals(List.of("a", "b", "c", "d"), cheio.golpesEscolhidos(), "a escolha do jogador não é trocada");
+		assertEquals(sabe.subList(0, 4), cheio.golpesEscolhidos(), "a escolha do jogador não é trocada");
 
 		final Individuo automatico = galeto(CAIPIRA, novo.nivel() - 1);
 		XpBando.ganhar(CAIPIRA, automatico, falta);
 		assertEquals(List.of(), automatico.golpesEscolhidos(), "quem nunca escolheu continua no automático");
+
+		// a ficha da espécie mudou de uma versão para a outra: o golpe que saiu dela não segura a vaga
+		final Individuo antigo = galeto(CAIPIRA, novo.nivel() - 1);
+		antigo.escolherGolpes(List.of(sabe.get(0), "saiu_da_ficha", sabe.get(1), "saiu_tambem"));
+		XpBando.ganhar(CAIPIRA, antigo, falta);
+		assertEquals(List.of(sabe.get(0), sabe.get(1), novo.id()), antigo.golpesEscolhidos());
 	}
 
 	@Test

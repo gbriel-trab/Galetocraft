@@ -59,6 +59,11 @@ public final class EquiparGolpes {
 		return ok;
 	}
 
+	/** Os golpes que este galeto escolheu e ainda sabe: o que saiu da ficha da espécie não segura a vaga de um novo. */
+	public static List<String> escolhidos(Especie esp, Individuo ind) {
+		return validos(esp, ind, ind.golpesEscolhidos());
+	}
+
 	static void equipar(ServerPlayer jogador, UUID id, List<String> pedidos) {
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
 		final List<EquipeTreinador.Guardado> todos = new ArrayList<>(eq.equipe());

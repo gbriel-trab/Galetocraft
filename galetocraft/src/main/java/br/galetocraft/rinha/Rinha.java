@@ -2943,7 +2943,7 @@ final class Rinha {
 			return;
 		}
 		ap.individuo.aprenderComMestre(desafio.golpe.id());
-		final List<String> escolhidos = new java.util.ArrayList<>(ap.individuo.golpesEscolhidos());
+		final List<String> escolhidos = br.galetocraft.captura.EquiparGolpes.escolhidos(ap.especie, ap.individuo);
 		if (!escolhidos.isEmpty() && escolhidos.size() < br.galetocraft.galo.Individuo.VAGAS_GOLPES) {
 			escolhidos.add(desafio.golpe.id());
 			ap.individuo.escolherGolpes(escolhidos);
