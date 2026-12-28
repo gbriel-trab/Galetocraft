@@ -2,7 +2,7 @@
 
 > **Em criação com o dono. Não está no jogo.**
 >
-> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2), a passiva (seção 3) e os três golpes só dele (seção 5). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
+> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2), a passiva (seção 3) e os 30 golpes (seções 5 e 6). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
 >
 > **Todo o resto é sugestão e não vale até o dono decidir.** Os testes só vêm depois que a ficha fechar.
 
@@ -74,36 +74,51 @@ Um bom tanque nos atributos, sem ser o primeiro em nada: quem o deixa chato de l
 
 ## 6. Golpes comuns
 
-### Por nível
+> **Fechados pelo dono em 28/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto.
 
-| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz | O seu |
-|---|---|---|---|---|---|---|---|
-| 1 | Garra Afiada | Neutro | físico | 50 | 0 | Golpe simples, sem efeito. Não gasta fôlego. | |
-| 1 | Concentração | – | suporte | – | 0 | Recupera 40 de fôlego. 50% de chance de tirar o estado negativo. | |
-| 5 | Chute de Cascalho | Terra | físico | 40 | 0 | +50% de dano em quem está Tonto. | |
-| 9 | Patada Rasteira | Neutro | físico | 60 | 20 | +50% de dano se o adversário for mais ágil. | |
-| 13 | Impacto Blindado | Terra | físico | 80 | 30 | Usa a Defesa Física no lugar do Ataque. | |
-| 17 | ★ Pena-Lâmina | | | | | | |
-| 21 | Muralha Escavada | Terra | suporte | – | 30 | O próximo golpe físico recebido causa 50% menos dano. | |
-| 25 | Cocoricó Desafiador | – | suporte | – | 30 | O adversário só pode atacar ou se concentrar por 3 rodadas. +25 na sua Torcida. | |
-| 29 | Pisada de Ancoragem | Terra | físico | 70 | 40 | O próximo golpe recebido causa 50% menos dano. | |
-| 33 | Chassi de Argila | Terra | suporte | – | 30 | Os 4 próximos golpes mágicos recebidos causam 25% menos dano. | |
-| 37 | ★ Véu de Penas | | | | | | |
-| 41 | Ombro de Cascalho | Terra | físico | 80 | 40 | O próximo ataque do adversário causa 25% menos dano. | |
-| 44 | Refúgio do Manto | Neutro | suporte | – | 40 | Nos 3 próximos golpes recebidos, recupera 10% do Vigor depois de cada um. | |
-| 47 | Colisão de Pedreira | Terra | físico | 110 | 60 | Abaixo da metade do Vigor, gasta só 30 de fôlego. | |
-| 50 | ★ Oitava Volta | | | | | | |
+### Por nível (15)
 
-Duas peças seguram o conjunto. O **Impacto Blindado** transforma a Defesa Física dele em dano. A **Patada Rasteira** quase sempre ganha os +50%, porque quase todo mundo é mais ágil que ele.
+| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|---|
+| 1 | Garra Afiada | Neutro | físico | 50 | 0 | Golpe simples, sem efeito. Não gasta fôlego. |
+| 1 | Concentração | – | suporte | – | 0 | Recupera 40 de fôlego. 50% de chance de tirar o estado negativo. |
+| 5 | Chute de Cascalho | Terra | físico | 40 | 0 | +50% de dano em quem está Tonto. |
+| 9 | Patada Rasteira | Neutro | físico | 60 | 20 | +50% de dano se o adversário for mais ágil. |
+| 13 | Impacto Blindado | Terra | físico | 80 | 30 | Usa a Defesa Física no lugar do Ataque. |
+| 17 | ★ Pena-Lâmina | Terra | físico | 80 | 40 | (seção 5) |
+| 21 | Muralha Escavada | Terra | suporte | – | 30 | O próximo golpe físico recebido causa 50% menos dano. |
+| 25 | Cocoricó Desafiador | – | suporte | – | 30 | O adversário só pode atacar ou se concentrar por 3 rodadas. +25 na sua Torcida. |
+| 29 | Pisada de Ancoragem | Terra | físico | 70 | 40 | O próximo golpe recebido causa 50% menos dano. |
+| 33 | Chassi de Argila | Terra | suporte | – | 30 | Os 4 próximos golpes mágicos recebidos causam 25% menos dano. |
+| 37 | ★ Véu de Penas | Terra | suporte | – | 40 | (seção 5) |
+| 41 | Ombro de Cascalho | Terra | físico | 80 | 40 | O próximo ataque do adversário causa 25% menos dano. |
+| 44 | Guarda do Tatu | – | suporte | – | 30 | Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu. |
+| 47 | Colisão de Pedreira | Terra | físico | 110 | 60 | Abaixo da metade do Vigor, gasta só 30 de fôlego. |
+| 50 | ★ Oitava Volta | Terra | físico | 130 | 80 | (seção 5) |
 
 ### Com os Mestres (15)
 
-- **Um golpe físico de cada outro elemento**, porque ele aprendeu com todos: Espora Incandescente (Fogo), Cauda de Ressaca (Água), Ferrão de Trepadeira (Planta), Pluma de Corte (Ar), Espora de Cobre (Elétrico), Espora de Granizo (Gelo) e Bote no Breu (Escuridão).
-- **De Terra:** Marreta de Barro, Pisão Sísmico, Lança de Obsidiana, Tambor da Areia, Couraça do Subsolo e Coluna de Guarda.
-- **Neutro e sem elemento:** Quebra-Postura e Guarda do Tatu.
-- **A sua:**
+| Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|
+| Espora Incandescente | Fogo | físico | 70 | 30 | 25% de chance de Chamusca. |
+| Cauda de Ressaca | Água | físico | 60 | 20 | O adversário perde 25% de Agilidade por 2 rodadas. |
+| Ferrão de Trepadeira | Planta | físico | 60 | 20 | 25% de chance de Envenenamento. |
+| Pluma de Corte | Ar | físico | 70 | 30 | Não pode ser esquivado. |
+| Espora de Cobre | Elétrico | físico | 70 | 30 | 25% de chance de Choque. |
+| Espora de Granizo | Gelo | físico | 30 | 40 | Acerta 3 vezes. |
+| Bote no Breu | Escuridão | físico | 70 | 30 | +50% de dano em quem está com um estado negativo. |
+| Marreta de Barro | Terra | físico | 60 | 30 | O adversário perde 50% de Agilidade por 2 rodadas. |
+| Pisão Sísmico | Terra | físico | 80 | 50 | Na próxima rodada, o adversário age por último. |
+| Lança de Obsidiana | Terra | físico | 100 | 60 | Atravessa proteções, escudos e bônus de defesa. |
+| Cabeçada de Basalto | Terra | físico | 70 | 30 | +50% de dano se tiver mais Vigor (em %) que o adversário. |
+| Tambor da Areia | Terra | suporte | – | 20 | Invoca a Tempestade de Areia por 5 rodadas. |
+| Couraça do Subsolo | Terra | suporte | – | 40 | Recebe 25% menos dano físico até sair de campo. |
+| Coluna de Guarda | Terra | suporte | – | 40 | Os 3 próximos golpes recebidos causam 50% menos dano. Fica Preso por 3 rodadas: não troca nem esquiva. |
+| Quebra-Postura | Neutro | físico | 60 | 30 | Os 2 próximos golpes no adversário causam +25% de dano. |
 
-Os 27 golpes comuns já existem no jogo e nenhum é exclusivo de outro galeto. São novos só os três dele.
+- Tem um golpe físico de cada outro elemento, porque ele aprendeu com todos.
+- Nenhum golpe dele cura: um tanque que se adapta e ainda se cura ficaria impossível de derrubar.
+- O Impacto Blindado bate com a Defesa Física (130), e não com o Ataque (90).
 
 ## 7. Onde ele vive
 
@@ -145,6 +160,6 @@ A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vit
 
 ## 9. O que falta
 
-- Decidir com o dono, uma parte de cada vez: os golpes comuns, o jeito de brigar e onde ele vive.
+- Decidir com o dono, uma parte de cada vez: o jeito de brigar e onde ele vive.
 - Acertar a arte (os quatro pontos da seção 8) antes do modelo 3D.
 - Só depois da ficha fechada: pôr no jogo e testar.
