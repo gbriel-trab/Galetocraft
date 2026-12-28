@@ -1,7 +1,6 @@
 package br.galetocraft.dados;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
@@ -31,7 +30,7 @@ class ElementosTest {
 		}
 	}
 
-	/** Vantagem de ida é desvantagem de volta, também com o Nexo. */
+	/** Vantagem de ida é desvantagem de volta. */
 	@Test
 	void todaSetaTemVolta() {
 		final List<Elemento> todos = EnumSet.complementOf(EnumSet.of(Elemento.NEUTRO)).stream().toList();
@@ -62,11 +61,13 @@ class ElementosTest {
 		assertEquals(1.0, d.multiplicador(Elemento.GELO, Elemento.ESCURIDAO));
 	}
 
-	/** A eficácia final do #023 é fixa, mas não pode discordar da conta: Ar × Planta × Nexo. */
+	/** O Nexo saiu em 28/12/2026: fora os oito, só o Neutro. Ninguém tem mais de dois elementos, e nenhum golpe ficou com um que não existe. */
 	@Test
-	void eficaciaDoQuetzalcocoEOProduto() {
-		for (Elemento e : Elemento.OITO)
-			assertEquals(d.multiplicador(e, Elemento.AR) * d.multiplicador(e, Elemento.PLANTA) * d.multiplicador(e, Elemento.NEXO), d.eficaciaQuetzalcoco(e), e.nome);
+	void soOsOitoEONeutro() {
+		assertEquals(EnumSet.complementOf(EnumSet.of(Elemento.NEUTRO)), EnumSet.copyOf(Elemento.OITO));
+		for (Especie x : d.especies())
+			assertTrue(!x.elementos().isEmpty() && x.elementos().size() <= 2 && Elemento.OITO.containsAll(x.elementos()), x.nome());
+		assertEquals(Elemento.AR, d.golpes(23).stream().filter(g -> g.id().equals("gc023o005")).findFirst().orElseThrow().elemento());
 	}
 
 	/** Elemento sem galeto nenhum não conta como ameaça nem aparece nos filtros. */
@@ -79,7 +80,5 @@ class ElementosTest {
 			assertEquals(alguem, d.emJogo().contains(e), e.nome);
 			assertEquals(alguem && Elemento.OITO.contains(e), d.elementosDosGaletos().contains(e), e.nome);
 		}
-		assertTrue(d.emJogo().contains(Elemento.NEXO));
-		assertFalse(d.elementosDosGaletos().contains(Elemento.NEXO));
 	}
 }

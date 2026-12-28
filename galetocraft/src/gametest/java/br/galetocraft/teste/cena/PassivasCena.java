@@ -451,7 +451,8 @@ public final class PassivasCena implements CenaNoJogo {
 				case 1 -> "ORIG_ARIA";
 				default -> "G020";
 			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
-			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
+			new Prova("quetzalcoco", "", "taturico:30", MAGICO, "G002", nada(), 4, "na Ventania sem fim, o mágico sai com +10% e o vento desvia metade do golpe de Fogo",
+					f -> f.disse("+10%") && f.disse("−50%")),
 			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+25%")),
 			new Prova("garnaparte", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem pesa o dobro dele", f -> f.disse("+50%")),
 			new Prova("karakanto", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe físico em quatro volta envenenado", f -> "Envenenamento".equals(f.ele.estado())),

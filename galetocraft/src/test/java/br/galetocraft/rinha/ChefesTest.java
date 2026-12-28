@@ -144,11 +144,11 @@ class ChefesTest {
 		c.rinha.acao(golpe(c.eu()));
 		assertFalse(c.narrou("canta e não ataca"), "a rodada livre é uma só");
 
-		// segundo risco: o canto do nexo
+		// segundo risco: o canto do céu
 		assertEquals(0, lenda.ascensao);
 		lenda.hp = lenda.risco + 1;
 		c.rinha.acao(golpe(c.eu()));
-		assertTrue(c.narrou("canta para o nexo"));
+		assertTrue(c.narrou("canta para o céu"));
 		assertTrue(lenda.ascensao > 0);
 		assertEquals(0, lenda.risco, "sem mais riscos: agora ela cai");
 	}

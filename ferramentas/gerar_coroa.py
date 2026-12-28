@@ -1,6 +1,6 @@
 """A luz das pedras da coroa do Alectarion: cinza no arquivo, com a cor do elemento posta pelo jogo (client/CoroaAcesa).
 
-O modelo e a textura aprovados só são lidos: daqui saem a pedra e o rubi do mesmo tamanho dos dele, clareados, e o clarão em volta.
+O modelo e a textura aprovados só são lidos: daqui saem a pedra, do mesmo tamanho das dele, clareada, e o clarão em volta.
 
 Uso: python3 ferramentas/gerar_coroa.py
 """
@@ -10,8 +10,8 @@ from pathlib import Path
 from PIL import Image
 
 TEXTURAS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/assets/galetocraft/textures/entity"
-#: onde cada uma está na textura dele: x, y, largura, altura
-PEDRA, RUBI = (66, 30, 11, 9), (65, 60, 10, 14)
+#: onde ela está na textura dele: x, y, largura, altura
+PEDRA = (66, 30, 11, 9)
 #: quantos pontos de clarão passam da pedra para cada lado
 BORDA = 4
 
@@ -45,10 +45,9 @@ def main():
     im = Image.open(TEXTURAS / "alectarion.png").convert("RGBA")
     pasta = TEXTURAS / "coroa"
     pasta.mkdir(exist_ok=True)
-    for nome, onde in (("pedra", PEDRA), ("rubi", RUBI)):
-        clarear(im, onde).save(pasta / f"{nome}.png")
-        clarao(onde).save(pasta / f"{nome}_clarao.png")
-        print("coroa/" + nome)
+    clarear(im, PEDRA).save(pasta / "pedra.png")
+    clarao(PEDRA).save(pasta / "pedra_clarao.png")
+    print("coroa/pedra")
 
 
 if __name__ == "__main__":

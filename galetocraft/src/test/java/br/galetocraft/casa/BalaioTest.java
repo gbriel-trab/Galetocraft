@@ -137,7 +137,7 @@ class BalaioTest {
 		primeiro.forEach((e, itens) -> assertEquals(itens, sorteados(comElementos(especie("taturico"), List.of(e)), galeto("taturico", 100, 1).individuo())));
 		assertTrue(sorteados(comElementos(especie("taturico"), List.of(Elemento.PLANTA)), galeto("taturico", 100, 1).individuo()).stream().allMatch(s -> s.endsWith("_sapling")));
 		assertEquals(Set.of("1 leather", "1 copper_ingot"), sorteados(especie("quartzalo"), galeto("quartzalo", 100, 2).individuo()));
-		// o Quetzalcocó é Ar, Planta e Nexo: Nexo não traz nada
+		// o Quetzalcocó é Ar e Planta
 		assertEquals(Set.of("1 ender_pearl", "1 breeze_rod", "1 golden_apple", "4 golden_carrot"), sorteados(especie("quetzalcoco"), galeto("quetzalcoco", 60, 3).individuo()));
 	}
 

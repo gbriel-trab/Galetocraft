@@ -22,6 +22,8 @@ final class Especiais {
 	static final int ASCENSAO_MAX = 2, BASTAO_MAX = 2;
 	/** Quanto o bastão do Wukocó dá de dano físico por tamanho, em %. */
 	static final int BASTAO_DANO = 25;
+	/** Quanto o vento do Quetzalcocó tira de um golpe super eficaz, em %. */
+	private static final int DESVIO = 50;
 
 	private Especiais() {}
 
@@ -45,7 +47,7 @@ final class Especiais {
 
 	// ------------------------------------------------------------------ atributos, clima e cura
 
-	/** Ascensão do Nexo (Quetzalcocó): +50% de Ataque Mágico e de Agilidade por uso. */
+	/** Ascensão (Quetzalcocó): +50% de Ataque Mágico e de Agilidade por uso. */
 	static double fatorAtributo(Combatente c, Atributo a) {
 		return c.ascensao > 0 && (a == Atributo.ATAQUE_MAGICO || a == Atributo.VELOCIDADE) ? 1 + 0.5 * c.ascensao : 1;
 	}
@@ -67,8 +69,17 @@ final class Especiais {
 
 	// ------------------------------------------------------------------ no golpe
 
-	/** Multiplicador das passivas de quem bate, igual em todos os acertos. */
-	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Campo campo, List<String> notas) {
+	/** Soberania dos Ventos Eternos: na Ventania, o vento desvia metade do golpe super eficaz contra o Quetzalcocó. */
+	static double desvio(Combatente def, double eficacia, Campo campo) {
+		return eficacia >= 2 && desvia(def, campo) ? 1 - DESVIO / 100.0 : 1;
+	}
+
+	private static boolean desvia(Combatente c, Campo campo) {
+		return e(c, "quetzalcoco") && campo.ativo("ventania");
+	}
+
+	/** Multiplicador das passivas que não mudam de um acerto para o outro. */
+	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Combatente def, double eficacia, Campo campo, List<String> notas) {
 		double f = 1;
 		if (atk.bastao > 0 && !magico(g))
 			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.bastao"), atk.bastao * BASTAO_DANO, notas);
@@ -76,6 +87,8 @@ final class Especiais {
 			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "quetzalcoco") && magico(g) && campo.ativo("ventania"))
 			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.ventos"), 10, notas);
+		if (desvio(def, eficacia, campo) < 1)
+			f *= Passivas.doDono(def, Textos.em(lingua, "motor.nota.ventos"), -DESVIO, notas);
 		return f;
 	}
 
@@ -316,6 +329,11 @@ final class Especiais {
 		c.crescendo = c.usouEco = c.seGabou = false;
 	}
 
+	/** O que o clima de agora dá a ele, para a mesma lista: some da tela quando o clima muda. */
+	static List<String> efeitosDoClima(Lingua lingua, Combatente c, Campo campo) {
+		return desvia(c, campo) ? List.of(Textos.em(lingua, "motor.ativo.ventos", DESVIO)) : List.of();
+	}
+
 	/** Linhas para a lista de efeitos ativos da tela. */
 	static void efeitosAtivos(Lingua lingua, Combatente c, List<String> l) {
 		if (e(c, "renacoco"))
@@ -331,7 +349,7 @@ final class Especiais {
 		else if (c.crescendo)
 			l.add(Textos.em(lingua, "motor.ativo.crescendo"));
 		if (c.ascensao > 0)
-			l.add(Textos.em(lingua, "motor.ativo.ascensao", Textos.dado(lingua, "golpe.gc023o005", "Ascensão do Nexo"), c.ascensao * 50));
+			l.add(Textos.em(lingua, "motor.ativo.ascensao", Textos.dado(lingua, "golpe.gc023o005", "Ascensão"), c.ascensao * 50));
 		if (c.bastao > 0)
 			l.add(Textos.em(lingua, "motor.ativo.bastao", c.bastao * BASTAO_DANO));
 	}

@@ -49,8 +49,9 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 				d *= 1 - i.get("fracao").getAsDouble();
 		}
 		final DadosGaletocraft dados = DadosGaletocraft.get();
+		final double eficacia = Regras.multiplicadorElemental(dados, g.elemento(), def.especie);
 		double v = Regras.danoElemental(Regras.danoBasico(MotorSuporte.poder(g, atk), a, (int) d,
-				Regras.fatorNivel(dados, atk.individuo.nivel())), Regras.multiplicadorElemental(dados, g.elemento(), def.especie));
+				Regras.fatorNivel(dados, atk.individuo.nivel())), eficacia);
 		v *= 1 + r.campo.bonusDano(g.elemento());
 		v *= 1 + (MotorSuporte.danoExtra(g, atk, def, r.campo) + Novatos.extra(g, atk, r.time(atk))) / 100.0;
 		if (regras != null && regras.has("vigor_perdido"))
@@ -60,7 +61,7 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			v *= 1 - Regras.QUEIMADURA_DANO;
 		if (atk.eclipse > 0)
 			v *= 2;
-		v *= Novatos.chega(g, def);
+		v *= Novatos.chega(g, def) * Especiais.desvio(def, eficacia, r.campo);
 		double acertos = 1;
 		if (regras != null && regras.has("sequencia")) {
 			acertos = 0;

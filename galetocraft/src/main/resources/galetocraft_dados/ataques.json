@@ -1300,7 +1300,7 @@
    }
   },
   "gc023o005": {
-   "nome": "Ascensão do Nexo",
+   "nome": "Ascensão",
    "texto": "+50% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes).",
    "apos_dano": [
     {

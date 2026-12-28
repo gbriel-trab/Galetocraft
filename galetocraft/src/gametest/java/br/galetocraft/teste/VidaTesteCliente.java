@@ -174,7 +174,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 		GOLPES.put("frankoco", List.of("Ímã de Retenção", "Costura Tectônica", "Bobina de Reserva", "Coração da Última Tempestade"));
 		GOLPES.put("cabacoco", List.of("Sussurro do Assoalho", "Pátio Sem Saída", "Veredito da Porta Fechada"));
 		GOLPES.put("sirenoco", List.of("Arpejo da Ressaca", "Contraponto dos Ventos", "Ária da Maré Eterna", "Arpejo da Ressaca"));
-		GOLPES.put("quetzalcoco", List.of("Cataclismo Celeste", "Eclosão das Mil Coroas", "Concentração", "Ascensão do Nexo"));
+		GOLPES.put("quetzalcoco", List.of("Cataclismo Celeste", "Eclosão das Mil Coroas", "Concentração", "Ascensão"));
 		GOLPES.put("wukoco", List.of("Salto da Nuvem Dourada", "Giro do Bastão Dourado", "Queda da Montanha"));
 		GOLPES.put("esporoco", List.of("Névoa Protetora"));
 	}

@@ -108,7 +108,7 @@ ATAQUES = {
     "gc023o004": {"nome": "Eclosão das Mil Coroas",
                   "texto": "Ao causar dano, invoca o Santuário das Raízes por 4 rodadas.",
                   "apos_dano": [{"tipo": "campo", "campo": "santuario_raizes", "rodadas": 4}]},
-    "gc023o005": {"nome": "Ascensão do Nexo",
+    "gc023o005": {"nome": "Ascensão",
                   "texto": "Sobe de plano: +50% de Ataque Mágico e de Agilidade a cada uso, até sair de campo.",
                   "apos_acao": [{"tipo": "ascensao"}]},
 }
@@ -375,7 +375,7 @@ ORIGINAIS_023 = [
     CRINA, CONCENTRACAO,
     {"id": "gc023o003", "nome": "Cataclismo Celeste", "elemento": "Ar", "categoria": "magico", "poder": 120, "energia": 65},
     {"id": "gc023o004", "nome": "Eclosão das Mil Coroas", "elemento": "Planta", "categoria": "magico", "poder": 110, "energia": 55},
-    {"id": "gc023o005", "nome": "Ascensão do Nexo", "elemento": "Nexo", "categoria": "magico", "poder": 40, "energia": 60},
+    {"id": "gc023o005", "nome": "Ascensão", "elemento": "Ar", "categoria": "magico", "poder": 40, "energia": 60},
 ]
 
 # ---------------------------------------------------------------- habitats (18/11/2026, tabela B2 e item H)
@@ -488,16 +488,22 @@ def com_gelo_e_escuridao(elementos):
     for e in ESCURIDAO_VENCE:
         vence("Escuridão", e)
         vence(e, "Gelo")
-    vence("Nexo", "Gelo")
-    vence("Escuridão", "Nexo")
     for a, b in (("Gelo", "Gelo"), ("Gelo", "Escuridão"), ("Escuridão", "Gelo"), ("Escuridão", "Escuridão")):
         matriz[a][b] = 1.0
-    antes = [e for e in elementos["ordem"] if e not in ("Gelo", "Escuridão", "Nexo")]
-    elementos["ordem"] = antes + ["Gelo", "Escuridão", "Nexo"]
-    # o #023 é Ar, Planta e Nexo: a eficácia final é o produto dos três, como nas outras
-    for e in ("Gelo", "Escuridão"):
-        elementos["eficacia_final_quetzalcoco"][e] = matriz[e]["Ar"] * matriz[e]["Planta"] * matriz[e]["Nexo"]
+    antes = [e for e in elementos["ordem"] if e not in ("Gelo", "Escuridão")]
+    elementos["ordem"] = antes + ["Gelo", "Escuridão"]
     return elementos
+
+
+def sem_nexo(elementos):
+    """O Nexo, que era só do #023, saiu do jogo em 28/12/2026, a pedido do dono. O banco ainda o traz. Sem ele, o #023 é Ar e Planta e
+    segue a conta de todos os que têm dois elementos: a eficácia escrita à mão para ele também sai."""
+    matriz = elementos["matriz"]
+    matriz.pop("Nexo", None)
+    for linha in matriz.values():
+        linha.pop("Nexo", None)
+    elementos["ordem"] = [e for e in elementos["ordem"] if e != "Nexo"]
+    return {k: v for k, v in elementos.items() if not k.startswith("eficacia_final_")}
 
 
 # Os de Escuridão (27/12/2026, pedido do dono): em três ela entra como o segundo elemento; no Cabacocó, no lugar da Terra.
@@ -666,15 +672,13 @@ def main():
         if e["numero"] in PASSIVAS:
             e["passiva_descricao"] = PASSIVAS[e["numero"]]
         if e["numero"] == 23:
-            e["id"], e["nome"] = "quetzalcoco", "Quetzalcocó"
+            e["id"], e["nome"], e["elementos"] = "quetzalcoco", "Quetzalcocó", ["Ar", "Planta"]
     lista.append(WUKOCO)
     especies["especies"] = sorted(lista, key=lambda e: e["numero"])
     gravar("especies.json", especies)
 
     elementos = ler("elementos.json")
-    if "eficacia_final_quetzacoco" in elementos:
-        elementos = {("eficacia_final_quetzalcoco" if k == "eficacia_final_quetzacoco" else k): v for k, v in elementos.items()}
-    gravar("elementos.json", com_gelo_e_escuridao(elementos))
+    gravar("elementos.json", com_gelo_e_escuridao(sem_nexo(elementos)))
 
     ataques, suportes = ler("ataques.json"), ler("suportes.json")
     golpes, aprendizado = ler("golpes.json"), ler("aprendizado.json")

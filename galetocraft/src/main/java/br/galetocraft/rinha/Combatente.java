@@ -101,7 +101,7 @@ final class Combatente {
 	final java.util.Set<String> melodias = new java.util.HashSet<>();
 	boolean crescendo, usouEco;
 	int grandeFinale;
-	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: o tamanho do bastão (0 a 2), e se ele já se exibiu com o bastão no máximo. */
+	/** Quetzalcocó: usos da Ascensão. Wukocó: o tamanho do bastão (0 a 2), e se ele já se exibiu com o bastão no máximo. */
 	int ascensao, bastao;
 	boolean seGabou;
 	/** Renacocó: chamas que ainda não queimou nesta Rinha (cada uma recupera 5% do Vigor no fim de uma rodada). */

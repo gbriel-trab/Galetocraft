@@ -557,7 +557,7 @@
   "golpe.gc023o003.efeito": ["Na Ventania, ignora 25%% da defesa.", "In a Gale, ignores 25%% of the foe's defense."],
   "golpe.gc023o004": ["Eclosão das Mil Coroas", "Thousand-Crown Bloom"],
   "golpe.gc023o004.efeito": ["Invoca o Santuário das Raízes por 5 rodadas.", "Summons the Sanctuary of Roots for 5 rounds."],
-  "golpe.gc023o005": ["Ascensão do Nexo", "Nexus Ascension"],
+  "golpe.gc023o005": ["Ascensão", "Ascension"],
   "golpe.gc023o005.efeito": ["+50%% de Ataque Mágico e de Agilidade até sair de campo (até 2 vezes).", "+50%% Magic Attack and Agility until the user leaves the field (stacks up to 2 times)."],
   "golpe.gc024o003": ["Giro do Bastão Dourado", "Golden Staff Spin"],
   "golpe.gc024o003.efeito": ["O bastão cresce 2 tamanhos de uma vez.", "The staff grows 2 sizes at once."],

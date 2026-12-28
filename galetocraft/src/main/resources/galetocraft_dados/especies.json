@@ -866,8 +866,7 @@
    "raridade": "Lendário Original",
    "elementos": [
     "Ar",
-    "Planta",
-    "Nexo"
+    "Planta"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 60,
@@ -879,7 +878,7 @@
    },
    "peso_kg": 180.0,
    "passiva": "Soberania dos Ventos Eternos",
-   "passiva_descricao": "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem.",
+   "passiva_descricao": "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele.",
    "ala_principal": null,
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,

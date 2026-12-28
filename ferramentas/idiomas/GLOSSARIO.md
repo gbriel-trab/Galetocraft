@@ -44,7 +44,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | clima; santuário | weather; sanctuary |
 | Chuva / Ensolarado / Ventania / Tempestade de Areia | Rain / Sunny / Gale / Sandstorm |
 | Santuário dos Raios / das Raízes | Sanctuary of Lightning / of Roots |
-| Fogo, Água, Planta, Terra, Ar, Elétrico, Nexo, Neutro | Fire, Water, Plant, Earth, Air, Electric, Nexus, Neutral |
+| Fogo, Água, Planta, Terra, Ar, Elétrico, Gelo, Escuridão, Neutro | Fire, Water, Plant, Earth, Air, Electric, Ice, Darkness, Neutral |
 | Caipira / Raçudo / Campeão / Encantado / Lenda | Free-Range / Scrappy / Champion / Enchanted / Legend |
 | Dono do Pedaço | Turf Boss |
 | Mutirão | All Hands |
