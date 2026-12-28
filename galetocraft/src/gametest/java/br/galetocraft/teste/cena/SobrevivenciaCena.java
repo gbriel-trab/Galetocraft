@@ -113,12 +113,11 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			return l.stream().anyMatch(e -> e.getItem().is(Items.CHICKEN)) && l.stream().allMatch(e -> e.distanceTo(p) < 3.5);
 		}), "a carne cai na frente de quem venceu, não lá longe");
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
-		palco.comando("tp @p ~ ~ ~ 0 38");
+		palco.comando("execute as @p at @s run tp @s ~ ~ ~ 0 38");
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> {
-			final var l = p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(4));
-			return l.size() >= 3 && l.stream().allMatch(ItemEntity::onGround);
-		})), "e fica no chão, à vista, esperando que ele pegue");
-		palco.esperar(4);
+			final var l = p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40));
+			return !l.isEmpty() && l.stream().allMatch(e -> e.onGround() && e.distanceTo(p) < 4);
+		})), "e pousa no chão, à vista (o que rolar até o pé já entra na mochila)");
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.foto("1_despojos");
 		final Map<String, Integer> t = tudo();
