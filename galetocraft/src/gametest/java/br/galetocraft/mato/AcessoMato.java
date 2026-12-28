@@ -25,7 +25,7 @@ public final class AcessoMato {
 
 	public static List<BlockPos> achar(ServerPlayer p, int raio) {
 		final ServerLevel mundo = p.level();
-		return mundo.getPoiManager().getInSquare(t -> t.value() == NinhoDoMatoBlock.PONTO, p.blockPosition(), raio, PoiManager.Occupancy.ANY).map(PoiRecord::getPos)
+		return mundo.getPoiManager().getInSquare(t -> t.value() == NinhoDoMatoBlock.ponto(), p.blockPosition(), raio, PoiManager.Occupancy.ANY).map(PoiRecord::getPos)
 				.map(BlockPos::immutable).toList();
 	}
 

@@ -57,7 +57,7 @@ public final class NinhoDoMatoBlock extends Block {
 	public static final NinhoDoMatoBlock BLOCO = ModBlocos.registrar("ninho_do_mato", NinhoDoMatoBlock::new, BlockBehaviour.Properties.of().strength(0.4f)
 			.sound(SoundType.GRASS).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY), ModBlocos.comDica("ninho_do_mato"));
 	/** O Minecraft guarda onde estão os cheios, como guarda as camas: o companheiro fareja sem custo nenhum. */
-	static final PoiType PONTO = PointOfInterestHelper.register(GaletocraftMod.id("ninho_do_mato"), 0, 1, Set.of(BLOCO.defaultBlockState()));
+	private static PoiType ponto;
 
 	private NinhoDoMatoBlock(BlockBehaviour.Properties propriedades) {
 		super(propriedades);
@@ -65,10 +65,15 @@ public final class NinhoDoMatoBlock extends Block {
 	}
 
 	static void registrar() {
+		ponto = PointOfInterestHelper.register(GaletocraftMod.id("ninho_do_mato"), 0, 1, Set.of(BLOCO.defaultBlockState()));
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.VEGETAL_DECORATION, onde("ninho_da_superficie"));
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_DECORATION, onde("ninho_da_caverna"));
 		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_DECORATION, onde("ninho_do_nether"));
 		BiomeModifications.addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.VEGETAL_DECORATION, onde("ninho_do_fim"));
+	}
+
+	static PoiType ponto() {
+		return ponto;
 	}
 
 	private static ResourceKey<PlacedFeature> onde(String nome) {

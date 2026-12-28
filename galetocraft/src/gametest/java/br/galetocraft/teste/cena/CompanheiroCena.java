@@ -378,7 +378,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.comando("item replace block 0 -60 4 container.0 with raw_iron 16");
 		palco.comando("item replace block 0 -60 4 container.1 with coal 4");
 		em(palco, 0.5, 1.5, new Vec3(0.5, -59.5, 4));
-		palco.esperar(6);
+		palco.esperarAte(40, () -> "energia cocorvolt".equals(dica(palco))); // a fornalha acende na vez dela
 		palco.conferirIgual("energia cocorvolt", dica(palco), "fornalha acesa chama quem apressa");
 		pedirE(palco, "cocorvolt", "energia");
 		palco.esperar(6);

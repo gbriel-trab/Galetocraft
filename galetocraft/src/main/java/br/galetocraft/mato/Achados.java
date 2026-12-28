@@ -125,6 +125,6 @@ public final class Achados {
 
 	/** O ninho cheio mais perto daqui, num pedaço de mundo carregado. */
 	public static Optional<BlockPos> ninhoPerto(ServerLevel mundo, BlockPos daqui, int raio) {
-		return mundo.getPoiManager().findClosest(t -> t.value() == NinhoDoMatoBlock.PONTO, daqui, raio, PoiManager.Occupancy.ANY);
+		return mundo.getPoiManager().findClosest(t -> t.value() == NinhoDoMatoBlock.ponto(), daqui, raio, PoiManager.Occupancy.ANY);
 	}
 }
