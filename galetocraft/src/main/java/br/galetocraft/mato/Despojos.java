@@ -21,6 +21,7 @@ import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.EventosRinha;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -108,7 +109,7 @@ public final class Despojos {
 		final GaloEntity g = r.indomado();
 		if (r.venceu() && r.noMato() && g != null && g.dadosEspecie() != null && g.level() == mundo) {
 			final Queda q = daRinha(g.dadosEspecie(), r.nivelAdv(), g.bravo(), mundo.dimension().identifier(), p.getRandom());
-			largar(mundo, g, p, q.coisas());
+			soltar(mundo, naFrente(mundo, p, g.position()), p, 0.03, q.coisas());
 			Trilha.despojo(p, g.especie(), q.raro());
 		}
 	}
@@ -167,16 +168,34 @@ public final class Despojos {
 		return new Queda(l, raro);
 	}
 
-	/** Solta no chão, num pulinho para o lado de quem ganhou. */
+	/**
+	 * A dois passos de quem ganhou, para o lado do vencido: a Rinha pode acabar longe, no escuro ou por cima da lava, e o que ele deixou tem de
+	 * ficar à vista. Se ali é parede ou não tem chão, aos pés de quem ganhou.
+	 */
+	private static Vec3 naFrente(ServerLevel mundo, ServerPlayer p, Vec3 vencido) {
+		final Vec3 rumo = vencido.subtract(p.position()).multiply(1, 0, 1), pe = p.position().add(0, 0.8, 0);
+		if (rumo.lengthSqr() < 0.01)
+			return pe;
+		final Vec3 la = pe.add(rumo.normalize().scale(Math.min(2.2, rumo.length())));
+		final BlockPos b = BlockPos.containing(la);
+		final boolean livre = mundo.getBlockState(b).getCollisionShape(mundo, b).isEmpty() && mundo.getFluidState(b).isEmpty();
+		return livre && BlockPos.betweenClosedStream(b.below(2), b.below()).anyMatch(c -> !mundo.getBlockState(c).getCollisionShape(mundo, c).isEmpty())
+				&& BlockPos.betweenClosedStream(b.below(2), b).allMatch(c -> mundo.getFluidState(c).isEmpty()) ? la : pe;
+	}
+
+	/** Caem de um galeto, num pulinho para o lado de quem mexeu com ele. */
 	static void largar(ServerLevel mundo, GaloEntity de, ServerPlayer para, List<ItemStack> coisas) {
-		final Vec3 onde = new Vec3(de.getX(), de.getY(0.5), de.getZ()), rumo = para.position().subtract(onde).multiply(1, 0, 1);
-		final Vec3 pulo = rumo.lengthSqr() < 0.01 ? Vec3.ZERO : rumo.normalize().scale(0.16);
+		soltar(mundo, new Vec3(de.getX(), de.getY(0.5), de.getZ()), para, 0.16, coisas);
+	}
+
+	private static void soltar(ServerLevel mundo, Vec3 onde, ServerPlayer para, double forca, List<ItemStack> coisas) {
+		final Vec3 rumo = para.position().subtract(onde).multiply(1, 0, 1), pulo = rumo.lengthSqr() < 0.01 ? Vec3.ZERO : rumo.normalize().scale(forca);
 		for (ItemStack pilha : coisas) {
 			final ItemEntity e = new ItemEntity(mundo, onde.x, onde.y, onde.z, pilha, pulo.x + (mundo.getRandom().nextDouble() - 0.5) * 0.12, 0.28,
 					pulo.z + (mundo.getRandom().nextDouble() - 0.5) * 0.12);
 			e.setDefaultPickUpDelay();
 			mundo.addFreshEntity(e);
 		}
-		mundo.playSound(null, de.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 0.8f, 0.9f + mundo.getRandom().nextFloat() * 0.2f);
+		mundo.playSound(null, onde.x, onde.y, onde.z, SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 0.8f, 0.9f + mundo.getRandom().nextFloat() * 0.2f);
 	}
 }

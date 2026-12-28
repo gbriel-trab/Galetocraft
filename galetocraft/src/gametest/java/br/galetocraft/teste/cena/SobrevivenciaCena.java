@@ -108,9 +108,14 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		final int xp = palco.noServidor(p -> p.totalExperience);
 		final UUID id = RinhaNoPalco.indomado(palco, "taturico:10", 0.5, 8.5);
 		palco.conferir(RinhaNoPalco.vencer(palco, id), "venceu a Rinha no mato");
-		palco.esperar(10);
-		palco.comando("tp @p ~ ~ ~ 0 30");
+		palco.conferir(palco.noServidor(p -> {
+			final var l = p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40));
+			return l.stream().anyMatch(e -> e.getItem().is(Items.CHICKEN)) && l.stream().allMatch(e -> e.distanceTo(p) < 3.5);
+		}), "a carne cai na frente de quem venceu, não lá longe");
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		palco.comando("tp @p ~ ~ ~ 0 38");
 		palco.esperar(3);
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.foto("1_despojos");
 		final Map<String, Integer> t = tudo();
 		palco.conferir(t.getOrDefault("chicken", 0) >= 1, "o vencido larga carne crua: " + t);

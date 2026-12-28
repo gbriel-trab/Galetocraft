@@ -214,7 +214,8 @@ public final class VisitasCena implements CenaNoJogo {
 			}
 		});
 		recomecar();
-		Relogio.comandos(palco, "time set 12450", "gamerule advance_time true");
+		// a segunda noite do mundo: a primeira é de lua cheia, com o dobro de cantores
+		Relogio.comandos(palco, "time set 36450", "gamerule advance_time true");
 		palco.conferir(palco.esperarAte(300, () -> !CHEGADAS.isEmpty()), "ao anoitecer, alguém chega em segundos");
 		final GaloEntity primeiro = CHEGADAS.get(0).galo();
 		olharPara(palco, primeiro, 5);
@@ -261,7 +262,7 @@ public final class VisitasCena implements CenaNoJogo {
 			}
 		});
 		recomecar();
-		Relogio.comandos(palco, "time set 23420", "gamerule advance_time true");
+		Relogio.comandos(palco, "time set 47420", "gamerule advance_time true");
 		Relogio.acelerar(palco, 500);
 		palco.conferir(CHEGADAS.isEmpty() && palco.noServidor(p -> Visitas.doJogador(p).size()) == 3, "quem o jogador está vendo de perto não vai embora");
 		palco.foto("amanhecer_sem_vaga");
@@ -280,8 +281,8 @@ public final class VisitasCena implements CenaNoJogo {
 
 	private static void dormir(Palco palco) {
 		Relogio.semGaletos(palco);
-		// a segunda noite do mundo: a primeira é de lua cheia, com o dobro de cantores, e os de sobra chegariam junto com os do amanhecer
-		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 38000",
+		// a terceira noite do mundo: na primeira, de lua cheia, vem o dobro de cantores, e os de sobra chegariam junto com os do amanhecer
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 62000",
 				"setblock 2 -60 1 minecraft:red_bed[part=foot,facing=south]", "setblock 2 -60 2 minecraft:red_bed[part=head,facing=south]");
 		// os três da noite vêm antes de ele deitar: quem faltasse chegaria de manhã, junto com os do amanhecer
 		recomecar();
@@ -339,6 +340,9 @@ public final class VisitasCena implements CenaNoJogo {
 		Relogio.semGaletos(palco);
 	}
 
+	/** Quem anda pelo fundo da terra (habitats.json); o Morcegalo também mora na caverna de espeleotema. */
+	private static final Set<String> ANDARILHOS = Set.of("morcegalo", "taturico", "quartzalo", "garnaparte", "kintsugema");
+
 	private static void caverna(Palco palco) {
 		// um morro de pedra maciça com um túnel escuro no meio
 		Relogio.comandos(palco, "gamerule spawn_mobs false", "tp @p 400.5 -60 0.5 90 0");
@@ -352,7 +356,11 @@ public final class VisitasCena implements CenaNoJogo {
 		recomecar();
 		palco.comando("gamerule spawn_mobs true");
 		Relogio.acelerar(palco, 2200);
-		palco.conferirIgual("", lista(), "em caverna sem morador não chega ninguém, nem lá em cima");
+		palco.log("caverna sem morador: " + lista());
+		palco.conferir(!CHEGADAS.isEmpty() && todos(c -> ANDARILHOS.contains(c.galo().especie())), "em caverna sem morador chegam só os andarilhos do fundo da terra");
+		palco.conferir(todos(c -> !c.cantando()), "e ninguém canta debaixo da terra");
+		Relogio.semGaletos(palco);
+		recomecar();
 		Relogio.bioma(palco, "dripstone_caves", new BlockPos(352, -64, -48), new BlockPos(448, -36, 48));
 		palco.conferir(palco.esperarAte(12, () -> {
 			Relogio.acelerar(palco, 400);
@@ -360,7 +368,7 @@ public final class VisitasCena implements CenaNoJogo {
 		}), "na caverna de espeleotema chega alguém");
 		Relogio.acelerar(palco, 600);
 		palco.log("caverna: " + lista());
-		palco.conferir(todos(c -> c.galo().especie().equals("morcegalo")), "e é o Morcegalo");
+		palco.conferir(todos(c -> ANDARILHOS.contains(c.galo().especie())), "e é o Morcegalo, que mora ali, ou um andarilho");
 		palco.conferir(palco.noServidor(p -> todos(c -> {
 			final BlockPos b = c.galo().blockPosition();
 			return b.getY() >= -60 && b.getY() <= -56 && p.level().getBrightness(LightLayer.SKY, b) == 0 && p.level().noCollision(c.galo());

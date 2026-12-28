@@ -1054,6 +1054,7 @@ Pedido do dono: "Faça modificações que facilitem e atraiam jogadores do modo 
 
 - **Carne:** 1 até 6 kg, 2 até 14 kg, 3 para os maiores. Quem é de Fogo já deixa a carne assada.
 - **Material:** ganha mais um a cada 25 níveis.
+- **Onde cai:** a dois passos de quem venceu, para o lado do vencido (nunca dentro da lava, da água ou da parede: aí cai aos pés). O de um bravo espantado na mão cai de onde ele estava.
 - **Raro:** Caipira 10 em 100, Raçudo 25, Campeão e Encantado 50, Lenda sempre. De um bravo, a chance dobra.
 - **XP de gente:** 5, e mais um a cada 5 níveis do vencido.
 - **Outros mundos:** quem é vencido no Nether ou no Fim deixa também uma coisa de lá.
