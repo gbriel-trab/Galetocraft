@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
+import br.galetocraft.captura.EquiparGolpes;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -89,7 +90,7 @@ public final class XpBando {
 		final List<Aprendizado.Item> golpes = especie == null ? List.of() : Aprendizado.get().porNivel(especie.numero()).stream()
 				.filter(g -> g.nivel() > antes && g.nivel() <= individuo.nivel()).toList();
 		for (Aprendizado.Item novo : golpes) {
-			final List<String> escolhidos = new ArrayList<>(individuo.golpesEscolhidos());
+			final List<String> escolhidos = EquiparGolpes.escolhidos(especie, individuo);
 			if (escolhidos.isEmpty() || escolhidos.size() >= Individuo.VAGAS_GOLPES || escolhidos.contains(novo.id()))
 				continue;
 			escolhidos.add(novo.id());

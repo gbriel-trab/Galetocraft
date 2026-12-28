@@ -127,10 +127,11 @@ class IdiomasTest {
 				case "Raro" -> "raro";
 				case "Épico" -> "epico";
 				case "Mítico" -> "mitico";
+				case "Lendário" -> "lendario";
 				default -> "lendario_original";
 			}, Nomes.raridade(e.raridade()));
 		}
-		for (String e : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+		for (String e : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento")) {
 			confere.accept("estado." + e.toLowerCase(Locale.ROOT), Nomes.estado(e));
 			confere.accept("estado." + e.toLowerCase(Locale.ROOT) + ".texto", DadosGaletocraft.get().descricaoEstado(e));
 		}

@@ -8,6 +8,7 @@
   "rinha.tela.estado.afogamento": ["Afogado", "Drown"],
   "rinha.tela.estado.tontura": ["Tontura", "Dizzy"],
   "rinha.tela.estado.paralisia": ["Choque", "Shock"],
+  "rinha.tela.estado.congelamento": ["Gelo", "Frozen"],
   "rinha.tela.vigor.adversario": ["Quanto de vigor o adversário ainda tem.", "How much Vigor the foe has left."],
   "rinha.tela.vigor.meu": ["Vigor %1$s de %2$s.", "Vigor %1$s of %2$s."],
   "rinha.tela.treino": ["Treino: %s", "Training: %s"],

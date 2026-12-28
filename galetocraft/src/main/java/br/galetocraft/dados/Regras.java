@@ -104,6 +104,9 @@ public final class Regras {
 	/** Paralisia: Agilidade × 0,75 enquanto durar (combat_rules.paralisia.velocidade_reducao_fracao). */
 	public static final double PARALISIA_VELOCIDADE = 0.25;
 
+	/** Congelamento: perde a próxima vez e descongela; depois passa estas rodadas sem congelar de novo. */
+	public static final int CONGELAMENTO_DE_NOVO = 3;
+
 	/** Fúria do Deserto (Cocórak): cada ataque físico gasta 10% do Vigor (não na Tempestade de Areia) e causa +25% de dano. */
 	public static final double FURIA_SACRIFICIO = 0.10, FURIA_BONUS = 0.25;
 

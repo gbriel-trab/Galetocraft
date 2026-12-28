@@ -63,6 +63,8 @@ public final class SaudadeCena implements CenaNoJogo {
 			umDia();
 		if (parte("tres"))
 			tresDias();
+		if (parte("vara"))
+			vara();
 		if (parte("semana"))
 			semana();
 		if (parte("casos"))
@@ -199,14 +201,44 @@ public final class SaudadeCena implements CenaNoJogo {
 		acaba("três dias");
 	}
 
+	/** Os dez encostados no poleiro, debaixo e em cima das varas: o caminho do Minecraft não as vê no bloco do lado, e todos têm de sair dali. */
+	private void vara() {
+		final java.util.Random sorte = new java.util.Random(31);
+		for (int vez = 1; vez <= 4; vez++) {
+			palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "encostados no poleiro: a festa começa");
+			palco.fazerNoServidor(p -> {
+				for (GaloEntity g : corpos(p))
+					for (int i = 0; i < 400; i++) {
+						final double x = 0.5 + (sorte.nextDouble() - 0.5) * 2.4, y = -60 + (i < 200 ? sorte.nextInt(34) / 16.0 : 0), z = 8.5 + (sorte.nextDouble() - 0.5) * 2.4;
+						if (p.level().noCollision(g, g.getDimensions(g.getPose()).makeBoundingBox(x, y, z))) {
+							g.getNavigation().stop();
+							g.snapTo(x, y, z);
+							break;
+						}
+					}
+				palco.log("saem de: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.2f %.2f %.2f", g.especie(), g.getX(), g.getY(), g.getZ())).toList());
+			});
+			for (int t = 0; t < 170 && !palco.noServidor(p -> AcessoSaudade.devidos(p) == 0); t += 5)
+				palco.esperar(5);
+			palco.esperar(26);
+			palco.conferirIgual(List.of(), palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))), "vez " + vez + ": cada um no lugar dele");
+			acaba("encostados no poleiro");
+		}
+	}
+
 	private void semana() {
 		palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "uma semana sem abrir o jogo: a festa começa");
 		palco.conferirIgual(10, festa().size(), "vem o poleiro inteiro");
-		palco.conferir(palco.esperarAte(160, () -> palco.noServidor(p -> AcessoSaudade.devidos(p) == 0)), "chegam");
+		for (int t = 0; t < 170 && !palco.noServidor(p -> AcessoSaudade.devidos(p) == 0); t += 10) {
+			palco.esperar(10);
+			palco.log("aos " + t + ": " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
+		}
+		palco.conferir(palco.noServidor(p -> AcessoSaudade.devidos(p) == 0), "chegam");
 		palco.esperar(26);
+		palco.log("atrasados: " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
 		palco.foto("semana_asas");
 		fora("semana_asas_de_fora");
-		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f", g.especie(), g.getX(), g.getZ())).toList()));
+		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f %.1f", g.especie(), g.getX(), g.getY(), g.getZ())).toList()));
 		palco.conferir(palco.noServidor(p -> AcessoSaudade.foraDoLugar(casa(p))) < 0.1, "cada um bem no lugar dele");
 		palco.conferirIgual(List.of(), palco.noServidor(SaudadeCena::apertados), "sem empurrar: ninguém dentro do outro, do dono nem fora do terreiro");
 		palco.conferir(cantou(10, 90), "todos cantam juntos (" + cantos() + ")");

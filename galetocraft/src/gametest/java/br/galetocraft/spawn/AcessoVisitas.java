@@ -100,6 +100,35 @@ public final class AcessoVisitas {
 		return Encontros.chegar(p, regra(especie));
 	}
 
+	/** Tantas tempestades passam, uma atrás da outra, sem ninguém no lugar dele: quantas chamaram este encontro. No fim, ninguém fica chamado. */
+	public static int tempestades(ServerPlayer p, String especie, int quantas) {
+		final ServerLevel mundo = p.level().getServer().overworld();
+		int chamaram = 0;
+		for (int i = 0; i < quantas; i++) {
+			mundo.setRainLevel(1);
+			mundo.setThunderLevel(1);
+			Encontros.depoisDaTempestade(mundo.getServer());
+			mundo.setThunderLevel(0);
+			Encontros.depoisDaTempestade(mundo.getServer()); // ainda chove: nada feito
+			if (Encontros.CHAMADOS.containsKey(regra(especie)))
+				return -1;
+			mundo.setRainLevel(0);
+			Encontros.depoisDaTempestade(mundo.getServer());
+			if (Encontros.CHAMADOS.remove(regra(especie)) != null)
+				chamaram++;
+		}
+		return chamaram;
+	}
+
+	/** O sorteio do fim da tempestade acaba de chamar este encontro: ele tem cinco minutos para achar alguém. */
+	public static void chamado(ServerPlayer p, String especie) {
+		Encontros.CHAMADOS.put(regra(especie), p.level().getGameTime() + 6000);
+	}
+
+	public static boolean aindaChamado(String especie) {
+		return Encontros.CHAMADOS.containsKey(regra(especie));
+	}
+
 	private static Encontros.Regra regra(String especie) {
 		return Encontros.regras().stream().filter(r -> r.habitat().id().equals(especie)).findFirst().orElseThrow();
 	}

@@ -113,7 +113,7 @@ public final class Fotografo extends Morador {
 			noPosto = false;
 		else if (!noPosto) { // quem dorme na vila pula a noite: ela não acaba primeiro o descanso da tardinha
 			final BlockPos posto = posto(mundo);
-			if (posto != null && !posto.equals(lugar()))
+			if (posto != null && (parada() || !posto.equals(lugar()))) // às vezes ela descansa bem no posto: parada ali, também tem de decidir já
 				largar();
 		}
 		return acabou;

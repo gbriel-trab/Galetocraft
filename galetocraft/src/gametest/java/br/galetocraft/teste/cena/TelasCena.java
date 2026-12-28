@@ -356,6 +356,7 @@ public final class TelasCena implements CenaNoJogo {
 		POSTOS.forEach((nome, onde) -> tela("posto_" + nome, TelaDaCasa.class, () -> palco.fazerNoServidor(p -> p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
 				new BlockHitResult(Vec3.atCenterOf(onde), Direction.SOUTH, onde, false)))));
 		palco.fazerNoServidor(p -> p.closeContainer());
+		palco.esperar(5); // o aviso de fechar ainda está a caminho: sem isto, ele fecha a tela seguinte
 		POSTOS.values().forEach(onde -> palco.comando("setblock " + onde.getX() + " " + onde.getY() + " " + onde.getZ() + " air"));
 		palco.comando("kill @e[type=item]");
 	}

@@ -35,7 +35,7 @@ import net.minecraft.util.RandomSource;
  */
 final class EnsaiosNarrados {
 	private static final List<String> CAMPOS = List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios");
-	private static final List<String> ESTADOS = List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia");
+	private static final List<String> ESTADOS = List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento");
 	private static final List<String> REGIOES = List.of("CABECA", "ASAS", "TRONCO", "PERNAS");
 	private static final int[] NIVEIS = { 10, 30, 50 };
 
@@ -296,8 +296,24 @@ final class EnsaiosNarrados {
 			}
 		}
 		final Palco bastao = new Palco("bastao", "wukoco", "taturico");
-		for (int i = 0; i < 7; i++)
+		for (int i = 0; i < 3; i++)
 			bastao.descansar().uso("garra_afiada");
+		bastao.descansar().usa("inverno_nos_ossos"); // nenhum estado pega nele
+		final Palco ceu = new Palco("ceu", "alvorante", "taturico+cocorrego");
+		ceu.uso("garra_afiada").uso("G048").uso("gc027o004").descansar().uso("gc027o005").rodada().descansar().uso("gc027o003").uso("gc027o004", "gc027o004", "G048");
+		ceu.r.meu().eclipse = 1;
+		ceu.r.adv.hp = 1;
+		ceu.uso("garra_afiada").rodada();
+		final Palco gelo = new Palco("gelo", "cisnevao", "cocorrego+taturico");
+		gelo.uso("G048").rodada().descansar().uso("gc030o005").usa("garra_afiada").uso("inverno_nos_ossos").rodada().descansar().usa("gc030o004").uso("G048").rodada();
+		gelo.r.adv.estado = "Congelamento";
+		gelo.descansar().uso("G006");
+		final Palco ilusao = new Palco("ilusao", "corveu+cocorak", "taturico");
+		ilusao.uso("gc031o003").usa("garra_afiada").uso("gc031o003", "garra_afiada").uso("gc031o003").descansar().uso("gc031o005").uso("fumaca_e_espelhos");
+		ilusao.dado.valor = 0.8;
+		ilusao.usa("garra_afiada", "garra_afiada").uso("truque_trocado").rodada();
+		final Palco fios = new Palco("fios", "karakanto", "cocorrego");
+		fios.uso("gc026o004").uso("G040").descansar().uso("gc026o005").rodada();
 		final Palco correntes = new Palco("correntes", "esporacus", "taturico");
 		for (int i = 0; i < 4; i++)
 			correntes.descansar().uso("garra_afiada");
@@ -414,7 +430,7 @@ final class EnsaiosNarrados {
 		aplicar("veneno", t, "{'tipo':'veneno_avanca','estagios':1}");
 		aplicar("rouba", t, "{'tipo':'mod','alvo':'alvo','dano':50,'ataques':2}", "{'tipo':'rouba_bonus'}", "{'tipo':'arranca_defesas'}",
 				"{'tipo':'mod','alvo':'alvo','recebido':-25,'recebidos':2}", "{'tipo':'arranca_defesas'}");
-		aplicar("quem não tem hora", t, "{'tipo':'para_a_hora','rodadas':3}");
+		aplicar("quem não tem céu", t, "{'tipo':'eclipse_duplo'}");
 		aplicar("trava", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");
 		t.deles.get(0).ultimoGolpe = "G085";
 		aplicar("trava de novo", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");

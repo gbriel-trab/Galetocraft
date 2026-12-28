@@ -32,6 +32,8 @@ public final class LendaCena implements CenaNoJogo {
 		palco.comando("time set noon");
 		palco.comando("gamerule minecraft:advance_time false");
 		try {
+			nuvem();
+			palco.limpar();
 			espera();
 			semPena();
 			perder();
@@ -50,6 +52,56 @@ public final class LendaCena implements CenaNoJogo {
 
 	private String ultimoRecado() {
 		return palco.noCliente(mc -> Recados.de(mc.player).isEmpty() ? "" : Recados.de(mc.player).getFirst().texto().getString());
+	}
+
+	private static final String REI = "wukoco";
+
+	private int reis() {
+		return palco.noServidor(p -> (int) Palco.galetos(p).stream().filter(g -> g.especie().equals(REI)).count());
+	}
+
+	/** O Wukocó: vem quando a tempestade acaba, de dia, uma vez em dez, e só para quem tem um galeto de nível 50. */
+	private void nuvem() {
+		palco.bando("cocorak:49");
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		final int vieram = palco.noServidor(p -> AcessoVisitas.tempestades(p, REI, 400));
+		palco.conferir(vieram >= 20 && vieram <= 60, "de 400 tempestades que acabaram de dia, umas 40 o chamam: " + vieram);
+		palco.comando("time set midnight");
+		palco.esperar(5); // o mundo só escurece no tique seguinte
+		palco.conferirIgual(0, palco.noServidor(p -> AcessoVisitas.tempestades(p, REI, 100)), "de noite, nenhuma");
+		// no palco ninguém chega sozinho: aqui tem de chegar
+		Relogio.comandos(palco, "time set noon", "gamerule spawn_mobs true", "gamerule galetocraft:visitas_por_jogador 10");
+		palco.fazerNoServidor(p -> AcessoVisitas.chamado(p, REI));
+		palco.esperar(130);
+		palco.conferirIgual(0, reis(), "chamado, ele não desce na planície");
+		Relogio.bioma(palco, "bamboo_jungle", 48);
+		palco.esperar(130);
+		palco.conferirIgual(0, reis(), "nem para quem só tem galeto até o nível 49");
+		palco.conferir(palco.noServidor(p -> AcessoVisitas.aindaChamado(REI)), "e continua procurando");
+		palco.bando("cocorak:50");
+		palco.conferir(palco.esperarAte(260, () -> reis() == 1), "com um de nível 50, ele desce");
+		palco.esperar(10);
+		final var g = palco.noServidor(p -> Palco.galetos(p).stream().filter(x -> x.especie().equals(REI)).findFirst().map(x -> List.of(x.individuo().nivel(), x.blockPosition())).orElse(null));
+		palco.conferir(g != null && g.get(0).equals(80), "no nível 80");
+		if (g == null)
+			return;
+		final String rumo = palco.noServidor(p -> Rumo.nome(p.position(), (net.minecraft.core.BlockPos) g.get(1))).getString();
+		palco.conferirIgual(Textos.s("encontro.desceu.rumo.nuvem", "Wukocó", rumo), ultimoRecado(), "o aviso na conversa diz para que lado ele está");
+		palco.fazerNoServidor(p -> {
+			final var alvo = Palco.galetos(p).stream().filter(x -> x.especie().equals(REI)).findFirst().orElseThrow();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getBoundingBox().getCenter());
+			p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
+		palco.esperar(6);
+		palco.foto("0_wukoco_desceu");
+		palco.esperar(210);
+		palco.conferirIgual(1, reis(), "ele espera, mesmo com o céu limpo, e não vem outro");
+		palco.fazerNoServidor(AcessoVisitas::lendaEsperou);
+		palco.esperar(110);
+		palco.conferirIgual(0, reis(), "passados os cinco minutos, ele vai embora");
+		palco.conferirIgual(Textos.s("encontro.partiu.nuvem", "Wukocó"), ultimoRecado(), "e a conversa conta");
+		Relogio.comandos(palco, "gamerule spawn_mobs false", "gamerule galetocraft:visitas_por_jogador 0");
+		Relogio.bioma(palco, "plains", 48);
 	}
 
 	private void espera() {

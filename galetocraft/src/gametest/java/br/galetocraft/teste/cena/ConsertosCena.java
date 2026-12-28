@@ -179,7 +179,7 @@ public final class ConsertosCena implements CenaNoJogo {
 			LutaDeTeste.suaVez(palco);
 			for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
 				palco.contexto.getInput().resizeWindow(t[0], t[1]);
-				for (String estado : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+				for (String estado : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento")) {
 					palco.fazerNoServidor(p -> AcessoRinha.adoecer(p, estado));
 					palco.esperar(6);
 					palco.conferirIgual(estado, estado().getAsJsonObject("adv").get("estado").getAsString(), "a tela sabe que ele está com " + estado);
@@ -340,7 +340,8 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.esperar(8);
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.esperar(6);
-		palco.conferirIgual(List.of(Papel.COMPANHIA), palco.noServidor(p -> Palco.galetos(p).stream().map(GaloEntity::papel).toList()), "ele desceu do braço");
+		// o do mascate, que às vezes passa por ali, não conta
+		palco.conferirIgual(List.of(Papel.COMPANHIA), palco.noServidor(p -> Palco.galetos(p).stream().map(GaloEntity::papel).filter(x -> x != Papel.CARGUEIRO).toList()), "ele desceu do braço");
 		palco.comando("execute at @e[type=galetocraft:taturico,limit=1] run summon minecraft:oak_boat ~ ~ ~");
 		palco.esperar(40);
 		palco.conferir(palco.noServidor(p -> barco(p.level()).getPassengers().isEmpty()), "o barco não o leva");

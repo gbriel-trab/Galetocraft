@@ -167,6 +167,39 @@ class ChefesTest {
 		assertEquals("chuva", c.rinha.campo.clima, "mas dá para trocar: é assim que ela enfraquece");
 	}
 
+	// ------------------------------------------------------------------ o Wukocó
+
+	@Test
+	void oReiLutaEmTresPartes() {
+		final Cena c = new Cena("salambrasa+faiscoco", "wukoco", new Chefes.Rei());
+		final Combatente rei = c.ele();
+		c.rinha.escolhaAdv = r -> r.adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow();
+		assertEquals(25, rei.esquivaExtra(), "na nuvem");
+		rei.bastao = 2;
+		rei.hp = rei.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("a areia sobe"), "" + c.narracao);
+		assertEquals("tempestade_areia", c.rinha.campo.clima);
+		assertEquals(0, rei.esquivaExtra(), "desceu da nuvem");
+		assertEquals(0, rei.bastao, "o bastão encolheu");
+		assertFalse(c.rinha.chefe.age());
+		assertTrue(c.rinha.chefe.aviso(c.rinha).texto().contains("rodada livre"));
+		c.narracao.clear();
+		final int meu = c.eu().hp;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("se gabando"));
+		assertEquals(meu, c.eu().hp);
+		rei.hp = rei.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("cansou de brincar"));
+		assertEquals(Especiais.BASTAO_MAX, rei.bastao);
+		c.rinha.acao(golpe(c.eu()));
+		c.rinha.escolhaAdv = null;
+		assertTrue(c.rinha.chefe.age());
+		assertFalse(c.rinha.vaiSeGabar(), "o Rei não para mais");
+		assertEquals(0, rei.risco);
+	}
+
 	// ------------------------------------------------------------------ a casa
 
 	@Test
@@ -265,13 +298,15 @@ class ChefesTest {
 			for (int i = 0; i < quantos; i++)
 				meus.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
 			final Chefe chefe = switch (k % 6) {
-				case 0, 1 -> new Chefes.Lenda();
+				case 0 -> new Chefes.Lenda();
+				case 1 -> new Chefes.Rei();
 				case 2 -> Chefes.casa();
 				case 3 -> Chefes.daRuina(3);
 				default -> Chefes.dono("Dono", 3);
 			};
-			deles.add(SimuladorRinha.galeto(chefe instanceof Chefes.Lenda ? br.galetocraft.dados.DadosGaletocraft.get().especie("quetzalcoco") : especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
-			for (int i = 1; i < quantos && !(chefe instanceof Chefes.Lenda); i++)
+			final String lenda = chefe instanceof Chefes.Lenda ? "quetzalcoco" : chefe instanceof Chefes.Rei ? "wukoco" : null;
+			deles.add(SimuladorRinha.galeto(lenda != null ? br.galetocraft.dados.DadosGaletocraft.get().especie(lenda) : especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
+			for (int i = 1; i < quantos && lenda == null; i++)
 				deles.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
 			final Rinha r = new Rinha(meus, deles, rnd, 0, true, Lingua.PT, null, chefe);
 			r.comandante = Comandante.MESTRE;

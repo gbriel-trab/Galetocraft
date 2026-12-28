@@ -30,13 +30,9 @@ class HabitosTest {
 	}
 
 	@Test
-	void todaEspecieTemHabitoMenosQuemEsperaAFicha() {
+	void todaEspecieTemHabito() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
-			if (n == 24 || n >= 30) { // a ficha do Wukocó e as dos iniciais de Gelo e de Escuridão são do dono do jogo
-				assertNull(e.habito());
-				continue;
-			}
 			assertNotNull(e.habito(), e.nome());
 			assertFalse(e.habito().texto().isBlank(), e.nome());
 			final Cena c = new Cena("cocorak", e.id());
@@ -46,6 +42,34 @@ class HabitosTest {
 						e.nome() + ": no nível 50 o kit não tem o golpe do hábito " + r);
 			}
 		}
+	}
+
+	@Test
+	void wukocoComOBastaoNoMaximoPerdeUmaRodadaSeGabando() {
+		final Cena c = new Cena("cocorrego", "wukoco");
+		c.ele().bastao = 2;
+		assertTrue(c.rinha.vaiSeGabar());
+		final int meu = c.eu().hp;
+		c.rinha.acao(new RedeRinha.Acao("golpe", c.eu().golpes.indexOf(c.eu().golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow()), 0, 0, -1));
+		assertTrue(c.narrou("ficou se gabando"), "" + c.narracao);
+		assertEquals(meu, c.eu().hp);
+		assertFalse(c.rinha.vaiSeGabar(), "uma vez só");
+		final Golpe forte = c.rinha.escolherGolpeIA();
+		assertTrue(Rinha.ofensivo(forte), forte.nome());
+	}
+
+	@Test
+	void corveuRefazAIlusaoEKarakantoArmaOPalco() {
+		final Cena c = new Cena("cocorrego", "corveu");
+		assertTrue(Rinha.ofensivo(c.rinha.escolherGolpeIA()), "com a ilusão de pé, ele ataca");
+		c.ele().ilusao = false;
+		assertEquals("gc031o003", joga(c));
+		assertTrue(c.ele().ilusao);
+		final Cena k = new Cena("cocorrego", "karakanto");
+		assertFalse(Rinha.ofensivo(k.rinha.escolherGolpeIA()), "primeiro a armadilha");
+		joga(k);
+		k.ele().energia = 100;
+		assertTrue(Rinha.ofensivo(k.rinha.escolherGolpeIA()), "com ela no chão, ataca");
 	}
 
 	@Test

@@ -40,6 +40,11 @@ public final class AcessoSaudade {
 		return poleiro.vida.saudade().foraDoLugar();
 	}
 
+	/** Quem da festa ainda não está no lugar, a quantos blocos dele, e se anda. */
+	public static java.util.List<String> atrasados(PoleiroMemoria poleiro) {
+		return poleiro.vida.saudade().atrasados();
+	}
+
 	/** Está numa festa (ou numa dança) agora? */
 	public static boolean naFesta(PoleiroMemoria poleiro, GaloEntity g) {
 		return poleiro.vida.emprestado(g);

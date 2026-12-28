@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
+import br.galetocraft.captura.EquiparGolpes;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.Aprendizado;
@@ -101,8 +102,8 @@ public final class Compadres {
 	/** O aluno com o golpe novo: na vaga do que ele esqueceu ou numa vaga livre da escolha dele. */
 	private static Guardado aprendeu(Guardado aluno, Guardado professor, String golpe) {
 		final Individuo ind = aluno.individuo().copia();
-		final List<String> leva = new ArrayList<>(ind.golpesEscolhidos());
 		final Especie esp = DadosGaletocraft.get().especie(aluno.especie());
+		final List<String> leva = EquiparGolpes.escolhidos(esp, ind);
 		final String antigo = ind.golpeDeCompadre();
 		ind.aprenderComCompadre(golpe, assina(professor));
 		final boolean esqueceu = !antigo.isEmpty() && Aprendizado.get().sabe(esp.numero(), ind).stream().noneMatch(i -> i.id().equals(antigo));

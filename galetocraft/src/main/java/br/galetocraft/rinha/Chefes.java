@@ -16,7 +16,9 @@ public final class Chefes {
 	/** O chefe que este indomado do mato é, ou null se ele é um galeto como os outros. */
 	static @Nullable Chefe doMato(GaloEntity alvo) {
 		final Especie e = alvo.dadosEspecie();
-		return e != null && Regras.lendario(e.raridade()) ? new Lenda() : null;
+		if (e == null || !Regras.lendario(e.raridade()))
+			return null;
+		return "wukoco".equals(e.id()) ? new Rei() : new Lenda();
 	}
 
 	/** Um Dono do Pedaço: na metade do Vigor, ele chama um ajudante, que luta no lugar dele até cair. */
@@ -81,7 +83,7 @@ public final class Chefes {
 	}
 
 	/**
-	 * A Lenda em três cantos, um por elemento: o vento, a raiz e o nexo. A cada um o céu da arena muda, e antes de cada mudança
+	 * O Quetzalcocó, a Lenda em três cantos, um por elemento: o vento, a raiz e o nexo. A cada um o céu da arena muda, e antes de cada mudança
 	 * ela para uma rodada e canta. O clima dela sai se outro entrar no lugar: é assim que se enfraquece a Lenda.
 	 */
 	static final class Lenda extends Chefe {
@@ -112,6 +114,51 @@ public final class Chefes {
 		@Override
 		Aviso aviso(Rinha r) {
 			return new Aviso(r.t(age() ? "chefe.lenda.aviso." + (parte + 1) : "chefe.lenda.aviso.canta"), age() && parte == 2);
+		}
+	}
+
+	/**
+	 * O Wukocó, a Lenda da nuvem dourada, em três partes. Na Nuvem ele esquiva mais; na Montanha desce batendo no chão, e a areia sobe
+	 * (trocar o clima o enfraquece); o Rei começa com o bastão no tamanho máximo e não para mais. Entre uma parte e outra o bastão
+	 * encolhe, e ele perde uma rodada se gabando.
+	 */
+	static final class Rei extends Chefe {
+		private static final int ESQUIVA = 25;
+		private Modificador nuvem;
+
+		Rei() {
+			super(3, 2 / 3.0, 1 / 3.0);
+		}
+
+		@Override
+		void aoComecar(Rinha r) {
+			nuvem = new Modificador("nuvem_dourada", r.t("chefe.rei.nuvem"));
+			nuvem.esquiva = ESQUIVA;
+			quem.mods.add(nuvem);
+			r.cantar(r.t("chefe.rei.carimbo.1"), r.t("chefe.rei.parte.1", r.nomeDele()));
+		}
+
+		@Override
+		void aoMudar(Rinha r, int parte) {
+			parar(1);
+			quem.mods.remove(nuvem);
+			quem.bastao = parte == 1 ? 0 : Especiais.BASTAO_MAX;
+			quem.seGabou = parte != 1; // o Rei não perde mais tempo se gabando
+			r.cantar(r.t("chefe.rei.carimbo." + (parte + 1)), r.t("chefe.rei.parte." + (parte + 1), r.nomeDele()));
+			if (parte == 1)
+				r.chamarCampo("tempestade_areia");
+		}
+
+		@Override
+		String porQueNaoAge(Rinha r) {
+			return r.t("rinha.se_gabou", r.nomeDele());
+		}
+
+		@Override
+		Aviso aviso(Rinha r) {
+			if (!age() || r.vaiSeGabar())
+				return new Aviso(r.t("chefe.rei.aviso.gaba"), false);
+			return new Aviso(r.t("chefe.rei.aviso." + (parte + 1)), parte == 2);
 		}
 	}
 

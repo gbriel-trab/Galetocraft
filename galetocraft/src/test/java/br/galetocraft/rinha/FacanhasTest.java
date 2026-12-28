@@ -291,7 +291,7 @@ class FacanhasTest {
 		SimuladorRinha.ligarRegistros();
 		final List<String> longe = new ArrayList<>();
 		for (int nivel : new int[] { 12, 50 }) {
-			final SimuladorRinha.Facanhas mato = SimuladorRinha.facanhas(SimuladorRinha.Lugar.BANDO, nivel, 1200, 5);
+			final SimuladorRinha.Facanhas mato = SimuladorRinha.facanhas(SimuladorRinha.Lugar.BANDO, nivel, 6000, 5); // com 1200 o sorteio andava 3 pontos sozinho
 			for (Facanha f : Facanha.values())
 				if (mato.vezes()[f.ordinal()] * 12 > mato.vitorias())
 					longe.add(f + " no nível " + nivel + ": " + mato.vezes()[f.ordinal()] + " em " + mato.vitorias());

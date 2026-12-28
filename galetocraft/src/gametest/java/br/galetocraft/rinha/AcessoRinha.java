@@ -47,6 +47,11 @@ public final class AcessoRinha {
 			});
 	}
 
+	/** Este clima ou santuário está valendo na arena? */
+	public static boolean campo(ServerPlayer p, String id) {
+		return rinha(p).adv.campo.ativo(id);
+	}
+
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
 	public static void descansarSeus(ServerPlayer p) {
 		rinha(p).meus.forEach(c -> {
@@ -208,13 +213,12 @@ public final class AcessoRinha {
 
 	/** Quem está em campo de um lado, em números: o que a passiva deixou nele. */
 	public record Lado(String id, int vigor, int inteiro, int folego, String estado, boolean renasceu, int danoFisico, int danoMagico, int recebeFisico, int escudo, int luzes, int bastao, int chamas, int reserva,
-			boolean crescendo, java.util.Set<String> marcas, int fios, boolean teia, int elos, int emendas, String hora) {}
+			boolean crescendo, java.util.Set<String> marcas, boolean ilusao, int elos, int emendas, int eclipse) {}
 
 	public static Lado lado(ServerPlayer p, boolean meu) {
 		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
 		return new Lado(c.id(), c.hp, c.hpMax, c.energia, c.estado, c.renasceu, c.danoCausado(true), c.danoCausado(false), c.danoRecebido(true, false), c.escudo, c.luzes, c.bastao, c.chamas, c.reservaCura,
-				c.crescendo, java.util.Set.copyOf(c.marcas.keySet()), c.fios, c.protecoes.stream().anyMatch(x -> x.fonte.equals("fios_invisiveis")), c.elos, c.emendas,
-				c.hora == null ? "" : c.hora.name());
+				c.crescendo, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.elos, c.emendas, c.eclipse);
 	}
 
 	/** Qual do time do jogador está na arena (0 = o primeiro). */

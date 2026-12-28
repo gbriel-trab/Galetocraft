@@ -238,9 +238,9 @@ class AprendizesTest {
 		l = Aprendizes.maisEstes(l, List.of("vagalo"));
 		assertEquals("vagalo", Aprendizes.maisUsada(l));
 		for (int i = 0; i < 9; i++)
-			l = Aprendizes.maisEstes(l, List.of("taturico", "wukoco"));
+			l = Aprendizes.maisEstes(l, List.of("wukoco", "taturico", "corveu"));
 		assertEquals(12, l.size());
-		assertEquals("wukoco", Aprendizes.maisUsada(l));
+		assertEquals("corveu", Aprendizes.maisUsada(l));
 		assertEquals("", Aprendizes.maisUsada(List.of()));
 	}
 

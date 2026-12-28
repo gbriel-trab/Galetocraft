@@ -15,6 +15,7 @@ import br.galetocraft.texto.Textos;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.server.level.ServerPlayer;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
@@ -27,6 +28,9 @@ public final class PassivasCena implements CenaNoJogo {
 	private static final boolean FOTOS = System.getenv("GALETO_FOTO") != null;
 	/** Garra Afiada, Crina Poderosa e Grão de Pedra: um golpe físico, um mágico e um mágico de Terra, todos sem gastar fôlego. */
 	private static final String FISICO = "garra_afiada", MAGICO = "crina_poderosa", PEDRA = "G048", PARADO = "concentracao";
+
+	/** GALETO_GOLPE=id: das provas dos golpes, só a deste. */
+	private static final String GOLPE = System.getenv().getOrDefault("GALETO_GOLPE", "");
 
 	@Override
 	public void rodar(Palco palco) {
@@ -52,8 +56,12 @@ public final class PassivasCena implements CenaNoJogo {
 
 	/** Usa o golpe e segue a tela até a vez voltar (ou a Rinha fechar), anotando cada mudança. */
 	private static List<Visto> rodada(Palco palco, String nome, boolean fotos) {
-		final List<Visto> visto = new ArrayList<>();
 		LutaDeTeste.jogar(palco, true);
+		return seguir(palco, nome, fotos);
+	}
+
+	private static List<Visto> seguir(Palco palco, String nome, boolean fotos) {
+		final List<Visto> visto = new ArrayList<>();
 		for (int t = 0; t < 700; t++) {
 			final int agora = t;
 			final Visto v = palco.noCliente(mc -> mc.screen instanceof TelaRinha r ? ver(r, agora) : null);
@@ -218,20 +226,60 @@ public final class PassivasCena implements CenaNoJogo {
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
-			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"));
+			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"),
+			List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"),
+			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
+			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
 		for (List<String> l : GOLPES)
 			for (String id : l.subList(1, l.size())) {
-				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50"))
+				if (!GOLPE.isEmpty() && !GOLPE.equals(id))
+					continue;
+				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;
 				final String nome = palco.noCliente(mc -> AcessoRinha.golpe(id).nome(Textos.Lingua.daTela()));
 				final int folego = palco.noServidor(p -> AcessoRinha.lado(p, true)).folego();
-				final List<Visto> v = rodada(palco, l.getFirst() + "_" + id, FOTOS);
+				final List<Visto> v = id.equals("truque_trocado") ? trocaPeloAliado(palco, l.getFirst() + "_" + id) : rodada(palco, l.getFirst() + "_" + id, FOTOS);
 				palco.conferir(v.stream().anyMatch(x -> x.fala().contains(nome)), l.getFirst() + " usa " + nome + " (tinha " + folego + " de fôlego)");
+				if (id.equals("inverno_nos_ossos"))
+					gelo(palco);
 				acabar(palco);
 			}
+	}
+
+	/** Um golpe que troca pede quem entra: Rinha, o golpe e o segundo do Bando, pelas teclas. */
+	private static List<Visto> trocaPeloAliado(Palco palco, String nome) {
+		for (int tecla : new int[] { GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_1 }) {
+			palco.contexto.getInput().pressKey(tecla);
+			palco.esperar(3);
+		}
+		palco.foto(nome + "_quem_entra");
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_2);
+		palco.esperar(2);
+		final List<Visto> v = seguir(palco, nome, FOTOS);
+		final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
+		palco.conferir(eu.id().equals("taturico"), "o aliado escolhido entrou: " + eu.id());
+		palco.conferir(eu.ilusao(), "com uma ilusão no lugar dele");
+		return v;
+	}
+
+	/** O outro ficou congelado: a tela mostra, ele perde a vez, o gelo quebra e por três rodadas não pega de novo. */
+	private static void gelo(Palco palco) {
+		LutaDeTeste.suaVez(palco);
+		palco.log("congelado: " + palco.noServidor(p -> AcessoRinha.lado(p, false)));
+		palco.foto("congelado");
+		final List<Visto> v = new ArrayList<>();
+		for (int i = 0; i < 2; i++) {
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			palco.esperar(4);
+			v.addAll(rodada(palco, "gelo_" + i, false));
+			LutaDeTeste.suaVez(palco);
+		}
+		final Textos.Lingua lingua = palco.noCliente(mc -> Textos.Lingua.daTela());
+		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(Textos.em(lingua, "rinha.congelado", "").trim())), "congelado, ele perde a vez e o gelo quebra");
+		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(Textos.em(lingua, "rinha.nao_congela", "").trim())), "e logo depois não congela de novo");
 	}
 
 	// ------------------------------------------------------------------ cada passiva
@@ -329,13 +377,15 @@ public final class PassivasCena implements CenaNoJogo {
 				default -> "G020";
 			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
 			new Prova("quetzalcoco", "", "cocorak:30", MAGICO, PARADO, nada(), 4, "a Ventania dele não acaba, e o mágico sai com +10%", f -> f.disse("+10%")),
-			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+10%")),
+			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+25%")),
 			new Prova("garnaparte", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem pesa o dobro dele", f -> f.disse("+50%")),
-			new Prova("karakanto", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "o terceiro fio fecha a teia", f -> f.eleAntes.fios() == 2 && f.ele.fios() == 0 && f.eu.teia()),
-			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, nada(), 6, "na Alvorada bate +25%, e na rodada seguinte vem o Eclipse",
-					f -> f.euAntes.hora().equals("ALVORADA") && f.eu.hora().equals("ECLIPSE") && f.disse("+25%")),
+			new Prova("karakanto", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe físico em quatro volta envenenado", f -> "Envenenamento".equals(f.ele.estado())),
+			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.soCom(p, AcessoRinha.turno(p) % 2 == 0 ? MAGICO : FISICO), 8,
+					"com o Sol e a Lua no céu, bate +100%", f -> f.euAntes.eclipse() == 1 && f.disse("+100%")),
 			new Prova("esporacus", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "partidos os três elos, bate +25%", f -> f.euAntes.elos() == 3 && f.disse("+25%")),
-			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")));
+			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")),
+			new Prova("cisnevao", "", "cocorrego:30", MAGICO, PARADO, nada(), 4, "o golpe mágico deixa Geada: +25% de dano recebido", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
+			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()));
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;
