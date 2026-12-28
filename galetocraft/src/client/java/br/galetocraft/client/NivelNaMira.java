@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
  * jogador precisa vê-lo antes de comprar a briga. O desenho é do {@link GaloRenderer}.
  */
 public final class NivelNaMira {
-	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B;
+	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B, COR_BRAVO = 0xFF5A48;
 	private static GaloEntity alvo;
 
 	private NivelNaMira() {}
@@ -72,6 +72,8 @@ public final class NivelNaMira {
 		final Component comNivel = Textos.t("mira.nivel", nome.getStyle().getColor() != null ? nome : nome.copy().withColor(COR_NOME), Component.literal(String.valueOf(g.nivelVisto())).withColor(COR_NIVEL)).withColor(COR_NIVEL);
 		final Minecraft mc = Minecraft.getInstance();
 		final boolean cismado = mc.player != null && g.papel() != Papel.RIVAL_VENCIDO && g.papel() != Papel.TONTO && Cisma.cismado(g, mc.player);
+		if (g.bravo())
+			return Textos.t("mato.bravo.nome", comNivel).withColor(COR_BRAVO);
 		return cismado ? Textos.t("mira.cismado", comNivel).withColor(COR_CISMA) : comNivel;
 	}
 }

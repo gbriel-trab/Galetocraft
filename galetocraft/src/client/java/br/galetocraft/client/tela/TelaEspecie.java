@@ -11,6 +11,8 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.galista.Pistas;
 import br.galetocraft.lacos.Mato;
+import br.galetocraft.mato.Despojos;
+import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
@@ -176,8 +178,12 @@ public class TelaEspecie extends TelaBase {
 		if (!Pistas.onde(esp.id()).getString().isEmpty()) {
 			yHabito = yMora;
 			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.mora", sabeOnde ? Pistas.onde(esp.id()) : "???"), w), x, yMora, TINTA, false);
-			if (toque.ler("mora", x, yMora - 1, w, 10, mx, my))
+			if (toque.ler("mora", x, yMora - 1, w, 10, mx, my)) {
 				dica.addAll(font.split(sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
+				if (sabeOnde)
+					for (String lugar : HabitatGaletos.andaPor(esp.id()))
+						dica.addAll(font.split(Textos.t("despojos.tambem." + lugar.substring(lugar.indexOf(':') + 1)).withColor(0xFFC23D), 200));
+			}
 		}
 
 		// ficha da espécie: atributos-base no nível 50, em 3 colunas × 2 linhas
@@ -214,7 +220,25 @@ public class TelaEspecie extends TelaBase {
 			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
 			g.drawString(font, f, x + 6, topo + 15, LivroAntigo.TINTA_ROSA, false);
 		}
+		despojos(g, x + 5, base - 21, mx, my, dica);
 		Oficios.canto(g, font, toque, esp.id(), capturada, x + w - 5, topo + 5, mx, my, dica);
+	}
+
+	/** O que ela deixa quando perde no mato: o de sempre e, com moldura dourada, o raro. */
+	private void despojos(GuiGraphics g, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		final Despojos.DaEspecie d = Despojos.de(esp.id());
+		if (d == null)
+			return;
+		g.fill(x, y, x + 18, y + 18, 0x30A0783C);
+		g.renderItem(d.deixa(), x + 1, y + 1);
+		g.fill(x + 20, y, x + 38, y + 18, 0x30A0783C);
+		g.renderOutline(x + 20, y, 18, 18, 0xFFC9962E);
+		g.renderItem(d.raro(), x + 21, y + 1);
+		if (!toque.ler("despojos", x, y, 38, 18, mx, my))
+			return;
+		dica.addAll(font.split(Textos.t("despojos.titulo").withColor(0xFFC23D), 200));
+		dica.addAll(font.split(Textos.t("despojos.sempre", d.deixa().getHoverName()), 200));
+		dica.addAll(font.split(Textos.t("despojos.raro", d.raro().getHoverName(), Despojos.chanceDoRaro(esp.raridade(), false)), 200));
 	}
 
 	// ---------------------------------------------------------------- direita: os golpes

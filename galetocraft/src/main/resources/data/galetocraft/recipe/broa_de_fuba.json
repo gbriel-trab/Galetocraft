@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:wheat",
-    "minecraft:wheat",
+    "#galetocraft:grao_de_fuba",
+    "#galetocraft:grao_de_fuba",
     "minecraft:sugar"
   ],
   "result": {

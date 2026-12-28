@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"cheio=true": {
+			"model": "galetocraft:block/ninho_do_mato"
+		},
+		"cheio=false": {
+			"model": "galetocraft:block/ninho_do_mato_vazio"
+		}
+	}
+}

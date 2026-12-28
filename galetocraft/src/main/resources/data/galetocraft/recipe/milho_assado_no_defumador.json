@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "galetocraft:milho",
+  "result": {
+    "id": "galetocraft:milho_assado"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

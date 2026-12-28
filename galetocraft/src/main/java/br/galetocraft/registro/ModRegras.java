@@ -22,6 +22,10 @@ public final class ModRegras {
 	public static final GameRule<Boolean> EVENTOS = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("eventos"));
 
+	/** Galetos bravos, que avançam em quem joga no escuro, no Nether e no Fim (leva 6). No Pacífico não há nenhum. */
+	public static final GameRule<Boolean> BRAVOS = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(GaletocraftMod.id("bravos"));
+
 	private ModRegras() {}
 
 	public static void registrar() {}

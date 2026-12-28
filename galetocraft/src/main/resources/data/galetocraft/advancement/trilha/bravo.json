@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/raiz",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.bravo.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.bravo.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

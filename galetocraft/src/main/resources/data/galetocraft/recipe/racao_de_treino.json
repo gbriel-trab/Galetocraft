@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "galetocraft:quirera",
+    "minecraft:iron_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:redstone",
+    "minecraft:lapis_lazuli"
+  ],
+  "result": {
+    "id": "galetocraft:racao_de_treino",
+    "count": 1
+  }
+}

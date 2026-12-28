@@ -204,6 +204,31 @@ def cafe_coado():
     return i
 
 
+def _espiga(i, casca, grao, queimado=None):
+    """Uma espiga deitada na diagonal, com a palha aberta embaixo."""
+    i.placa([(3.5, 28.5), (5, 19), (12, 14.6), (17.6, 20.4), (13, 27)], casca[0], "fibra", chanfro=1.8)
+    i.bola(18.2, 13.8, 6.4, 11.4, grao, "grao", giro=45)
+    i.placa([(3.5, 28.5), (3.6, 17.4), (8.6, 12), (12.4, 19.6), (9.6, 26)], casca[1], "fibra", chanfro=1.6)
+    i.placa([(3.5, 28.5), (13.4, 20.2), (20.6, 22.8), (15, 28.6)], casca[1], "fibra", chanfro=1.6)
+    if queimado:
+        for x, y in ((14, 14), (18, 17), (20, 10), (24, 12), (17, 10), (22, 15), (24, 7), (21, 6)):
+            i.desenho(x, y, ["ab"], {"a": queimado[0], "b": queimado[1]})
+    else:  # o cabelo do milho
+        i.cano([(25, 7), (28, 5.4), (29.6, 6.8)], 0.7, "#C98A3A", "fibra", borda=False)
+        i.cano([(24.4, 6.4), (26.4, 3), (29, 2.4)], 0.7, "#E2B05C", "fibra", borda=False)
+    return i
+
+
+def milho():
+    return _espiga(Item("milho"), ("#4C8A38", "#74B24E"), "#F6C636")
+
+
+def milho_assado():
+    i = _espiga(Item("milho_assado"), ("#93792C", "#C9A648"), "#EFA52C", ("#7A3E16", "#A85E22"))
+    i.placa([(16.4, 9.4), (20.6, 8), (22, 11.6), (18.4, 13.6)], "#FFF1B8", "liso", chanfro=1.2)  # a manteiga
+    return i
+
+
 def vassoura():
     i = Item("vassoura")
     i.cano([(27.5, 2.5), (13.6, 17.6)], 1.35, "#A86C3A", "madeira")

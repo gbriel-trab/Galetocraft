@@ -111,6 +111,8 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- mato: o nível de quem está na mira e o momento da captura ----
 		NivelNaMira.registrar();
+		BotaoDaAba.registrar();
+		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, br.galetocraft.mato.NinhoDoMatoBlock.BLOCO, br.galetocraft.mato.Milho.PE);
 		br.galetocraft.client.captura.FeixeDaPena.registrar();
 		br.galetocraft.client.captura.MatoNaTela.registrar();
 

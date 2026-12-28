@@ -128,6 +128,7 @@ public final class QuireraGoal extends Goal {
 		final ServerLevel mundo = (ServerLevel) this.galo.level();
 		this.galo.removeAttached(REFEICAO);
 		this.galo.setAttached(COMEU, Dia.hoje(mundo));
+		this.galo.embravecer(false); // de barriga cheia, passa a braveza
 		Cisma.esquecer(this.galo);
 		this.galo.tocar(GaloEntity.CANTAR);
 		Vozes.festejar(this.galo);

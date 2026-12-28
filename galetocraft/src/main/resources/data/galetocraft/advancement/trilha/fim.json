@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:end_stone"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.fim.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.fim.como"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

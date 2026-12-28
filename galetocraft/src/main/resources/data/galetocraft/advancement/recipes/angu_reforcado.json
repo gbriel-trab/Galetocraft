@@ -16,12 +16,23 @@
           }
         ]
       }
+    },
+    "tem_milho": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "galetocraft:milho"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "tem_a_receita",
-      "tem_tigela"
+      "tem_tigela",
+      "tem_milho"
     ]
   ],
   "rewards": {

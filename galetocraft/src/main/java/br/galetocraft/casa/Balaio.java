@@ -30,6 +30,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -119,7 +120,11 @@ final class Balaio {
 				mundo.addFreshEntity(caiu);
 			}
 		}
-		jogador.sendSystemMessage(frase);
+		// as fêmeas deixam também um ovo cada uma: é a granja do terreiro
+		final int ovos = (int) presentes.stream().filter(Presente::femea).count();
+		if (ovos > 0)
+			jogador.getInventory().placeItemBackInInventory(new ItemStack(Items.EGG, ovos));
+		jogador.sendSystemMessage(ovos == 0 ? frase : Component.empty().append(frase).append(Textos.t("balaio.ovos", new ItemStack(Items.EGG).getHoverName(), ovos)));
 		final Vec3 meio = PoleiroBlock.balaio(poleiro.getBlockPos(), poleiro.getBlockState());
 		mundo.playSound(null, meio.x, meio.y, meio.z, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.7f, 1.25f);
 		mundo.playSound(null, meio.x, meio.y, meio.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.25f, 0.9f);

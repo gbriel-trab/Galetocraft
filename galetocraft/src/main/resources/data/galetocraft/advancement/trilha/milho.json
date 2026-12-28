@@ -1,0 +1,33 @@
+{
+  "parent": "galetocraft:trilha/raiz",
+  "display": {
+    "icon": {
+      "id": "galetocraft:milho"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.milho.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.milho.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "galetocraft:milho"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

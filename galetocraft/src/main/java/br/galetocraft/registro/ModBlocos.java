@@ -7,8 +7,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.texto.Textos;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -51,6 +49,12 @@ public final class ModBlocos {
 		return registrar(nome, fabrica, propriedades, doItem, BlockItem::new);
 	}
 
+	/** Só o bloco, sem item com o nome dele nem lugar na aba: o pé da planta, que se põe com o grão. */
+	public static <T extends Block> T soBloco(String nome, Function<BlockBehaviour.Properties, T> fabrica, BlockBehaviour.Properties propriedades) {
+		return Registry.register(BuiltInRegistries.BLOCK, GaletocraftMod.id(nome),
+				fabrica.apply(propriedades.setId(ResourceKey.create(Registries.BLOCK, GaletocraftMod.id(nome)))));
+	}
+
 	/** O mesmo, com um item próprio: o que escolhe sozinho em que lugar o bloco vai. */
 	public static <T extends Block> T registrar(String nome, Function<BlockBehaviour.Properties, T> fabrica, BlockBehaviour.Properties propriedades,
 			Item.Properties doItem, BiFunction<Block, Item.Properties, BlockItem> item) {
@@ -84,15 +88,6 @@ public final class ModBlocos {
 
 	/** Chamado depois que todos os blocos foram registrados: cria a aba do modo criativo. */
 	public static void registrar() {
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("galetocraft"), FabricItemGroup.builder()
-				.title(Textos.t("aba")).icon(() -> new ItemStack(ModItens.PENA_CAPTURA)).displayItems((parametros, saida) -> {
-					ModItens.todos().forEach(saida::accept);
-					for (Block b : TODOS)
-						if (b instanceof ComDesenhos varios)
-							varios.desenhos().forEach(saida::accept);
-						else
-							saida.accept(b);
-					ModItens.OVOS_GALOS.forEach(saida::accept);
-				}).build());
+		AbaDoMod.registrar();
 	}
 }

@@ -1,0 +1,31 @@
+{
+	"_leia": "Galetos bravos: os que chegam no escuro querendo briga com quem joga. Só Caipira e Raçudo. Escrito à mão; o dono pode mudar. Desliga-se com /gamerule galetocraft:bravos false; no Pacífico também não há nenhum.",
+	"_campos": {
+		"chance": "de cada cem que chegam, quantos vêm bravos: de noite ao ar livre, no fundo da caverna, no Nether e no Fim",
+		"luz": "com mais luz de tocha que isto, ninguém chega bravo",
+		"luz_no_nether": "a mesma coisa no Nether, onde a lava já clareia tudo",
+		"primeira_noite": "a partir de que dia do mundo eles aparecem (0 = desde o primeiro)",
+		"bicada": "quanto tira de quem joga, em meios corações, na dificuldade Normal: base mais um a cada tantos níveis. Armadura e escudo valem como sempre",
+		"canseira": "quanto ele aguenta na espada antes de desistir: base mais um a cada tantos níveis",
+		"em_cima": "quantos avançam ao mesmo tempo na mesma pessoa; os outros esperam",
+		"ve_a": "de quantos blocos ele repara em alguém, e a quantos desiste de correr atrás",
+		"corre": "blocos por segundo (andando se vai a 4,3; correndo, a 5,6)",
+		"aviso": "ticks entre armar a bicada e ela pegar: é a hora do escudo ou de sair da frente",
+		"espera": "ticks até a próxima bicada",
+		"cansa_de_correr": "ticks sem conseguir bicar até ele largar de mão",
+		"tregua": "ticks de sossego depois de uma Rinha, ou depois que ele larga de mão"
+	},
+	"chance": {"noite": 50, "caverna": 50, "nether": 100, "fim": 100},
+	"luz": 7,
+	"luz_no_nether": 11,
+	"primeira_noite": 0,
+	"bicada": {"base": 2, "um_a_cada": 10},
+	"canseira": {"base": 16, "um_a_cada": 2},
+	"em_cima": 2,
+	"ve_a": [16, 28],
+	"corre": 4.8,
+	"aviso": 10,
+	"espera": 26,
+	"cansa_de_correr": 240,
+	"tregua": 120
+}

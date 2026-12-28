@@ -19,6 +19,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -136,7 +137,8 @@ public final class Lugares {
 	private static BlockPos noNivel(ServerLevel mundo, int nivel, int x, int z) {
 		for (int y = nivel + 12; y >= nivel - 12; y--) {
 			final BlockPos pos = new BlockPos(x, y, z);
-			if (mundo.getBlockState(pos).isAir() && chaoFirme(mundo, pos.below()))
+			// no teto do Nether, que é só rocha-mãe, não anda ninguém
+			if (mundo.getBlockState(pos).isAir() && chaoFirme(mundo, pos.below()) && !mundo.getBlockState(pos.below()).is(Blocks.BEDROCK))
 				return pos;
 		}
 		return null;

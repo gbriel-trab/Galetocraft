@@ -101,9 +101,9 @@
 			"sempre": { "1 galetocraft:quirera": 20, "1 galetocraft:racao_de_treino": 50, "4 hay_block": 50 },
 			"giram": {
 				"16 wheat_seeds": 10, "8 pumpkin_seeds": 10, "8 melon_seeds": 10, "8 beetroot_seeds": 10, "8 bone_meal": 10, "4 bone": 10, "4 carrot": 10,
-				"4 potato": 10
+				"4 potato": 10, "8 galetocraft:milho": 10
 			},
-			"compra": { "16 wheat": 10, "32 wheat_seeds": 10, "16 beetroot": 10 }
+			"compra": { "16 wheat": 10, "32 wheat_seeds": 10, "16 beetroot": 10, "16 galetocraft:milho": 10 }
 		},
 		"ferraria": {
 			"abre": 1000,

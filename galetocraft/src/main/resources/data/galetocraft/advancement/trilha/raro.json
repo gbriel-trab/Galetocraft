@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/carne",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_rod"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.raro.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.raro.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

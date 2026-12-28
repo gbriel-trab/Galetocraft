@@ -48,6 +48,8 @@
 	},
 	"_faro": "De quanto em quanto tempo quem é de Mina fareja um veio, em ticks.",
 	"faro": 400,
+	"_ninho": "De quanto em quanto tempo qualquer galeto ao lado procura um ninho do mato por perto, em ticks (a distância está em achados.json).",
+	"ninho": 100,
 	"_rega_de_novo": "Quanto a roça espera para dar outro pulo com a rega dele, em ticks.",
 	"rega_de_novo": 1200,
 	"_energia_dura": "Quanto dura a pressa numa fornalha ou num posto, em ticks.",
