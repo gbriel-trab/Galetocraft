@@ -102,12 +102,18 @@ final class RinhaNoPalco {
 
 	/** Lança e vence: em toda rodada o outro lado está por um fio e sem fôlego. Só conta a vitória, não a Rinha que acabou. */
 	static boolean vencer(Palco palco, UUID alvo) {
-		if (!lancar(palco, alvo))
+		if (!lancar(palco, alvo)) {
+			palco.log("a Rinha não abriu: tela " + palco.tela() + ", " + palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.situacao(p) + ", na mira "
+					+ br.galetocraft.captura.CapturaPena.alvoNaMira(p, 16, br.galetocraft.rival.Rivais::naMira) + ", ele " + achar(p, alvo) + ", jogador em " + p.position()));
 			return false;
+		}
 		for (int rodada = 0; rodada < 30 && vez(palco); rodada++) {
 			palco.fazerNoServidor(br.galetocraft.rinha.AcessoRinha::semForcas);
 			agir(palco);
 		}
-		return !vez(palco) && palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.venceu());
+		final boolean venceu = !vez(palco) && palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.venceu());
+		if (!venceu)
+			palco.log("não venceu: tela " + palco.tela() + ", " + palco.noServidor(br.galetocraft.rinha.AcessoRinha::situacao));
+		return venceu;
 	}
 }

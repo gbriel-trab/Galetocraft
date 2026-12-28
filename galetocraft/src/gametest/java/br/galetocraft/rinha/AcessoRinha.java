@@ -67,6 +67,13 @@ public final class AcessoRinha {
 		});
 	}
 
+	/** Em que pé está, ou ficou, a Rinha do último {@link #semForcas}, para o registro. */
+	public static String situacao(ServerPlayer p) {
+		final Rinha r = ultima;
+		return "aberta agora: " + (rinha(p) != null) + (r == null ? ", nenhuma antes" : (r == rinha(p) ? ", é a mesma" : ", a última já era") + ", rodada " + r.turno() + ", meus "
+				+ r.meus.stream().map(c -> c.nome() + " " + c.hp + "/" + c.hpMax).toList() + ", dele " + r.advs.stream().map(c -> c.nome() + " " + c.hp + "/" + c.hpMax + " fôlego " + c.energia).toList());
+	}
+
 	/** Foi o jogador que venceu a Rinha do último {@link #semForcas}? */
 	public static boolean venceu() {
 		return ultima != null && ultima.advs.stream().noneMatch(Combatente::vivo) && ultima.meus.stream().anyMatch(Combatente::vivo);

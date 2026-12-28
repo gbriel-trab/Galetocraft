@@ -75,6 +75,8 @@ public final class CapturaCena implements CenaNoJogo {
 		parte("rinha", this::rinha);
 		parte("nivel", this::nivel);
 		parte("dicas", this::dicas);
+		if (SO.equals("vezes"))
+			parte("vezes", this::vezes);
 		palco.limpar();
 	}
 
@@ -438,6 +440,19 @@ public final class CapturaCena implements CenaNoJogo {
 					n++;
 			}
 		return n;
+	}
+
+	/** Uma Rinha atrás da outra, com o de antes já fora do mundo: toda vez ela abre, e toda vez ele vence. */
+	private void vezes() {
+		comeco("cocorion:40");
+		naMao(ModItens.PENA_CAPTURA);
+		for (int i = 1; i <= 14; i++) {
+			palco.semNinguem();
+			final UUID g = aparece(i % 2 == 0 ? "renacoco:70" : "taturico:5");
+			palco.conferir(RinhaNoPalco.vencer(palco, g), "vez " + i + ": venceu");
+			palco.conferir(palco.esperarAte(100, () -> mostra(g) == Momento.TONTO), "vez " + i + ": ele fica tonto");
+			palco.esperar(i * 13 % 40);
+		}
 	}
 
 	private void ultima() {
