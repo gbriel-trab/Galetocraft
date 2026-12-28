@@ -156,6 +156,7 @@ public final class NinhoCena implements CenaNoJogo {
 		olharNinho();
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		palco.esperarAte(40, () -> !palco.tela().equals("nenhuma"));
+		palco.esperar(2);
 	}
 
 	private boolean tocar(String botao) {
@@ -456,8 +457,8 @@ public final class NinhoCena implements CenaNoJogo {
 
 	private void escolherCasal() {
 		usar();
-		tocar("mae." + mae);
-		tocar("pai." + pai);
+		palco.esperar(3);
+		palco.conferir(tocar("mae." + mae) && tocar("pai." + pai), "escolhe o casal");
 	}
 
 	private Guardado meu(UUID quem) {
