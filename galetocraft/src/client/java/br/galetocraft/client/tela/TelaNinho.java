@@ -19,6 +19,7 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.galo.Individuo.Sexo;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.mato.Milho;
+import br.galetocraft.ninho.Anilha;
 import br.galetocraft.ninho.Ninhada;
 import br.galetocraft.ninho.NinhoDeChocoBlock;
 import br.galetocraft.ninho.NinhoRegras;
@@ -45,7 +46,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class TelaNinho extends TelaBase {
 	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, COLUNA = 186, LADO = 22, POR_LINHA = 7, FILEIRAS = 3;
-	private static final int LINHA = 13, GOLPES = 4, CELULA = 44;
+	private static final int LINHA = 13, GOLPES = 4, CELULA = 36, ANEL = 18;
+	/** Daqui para cima, o Sangue garantido aparece em ouro. */
+	private static final int FORTE = 30;
 	/** Mais longe que isto a tela fecha (o servidor aceita até 8 blocos). */
 	private static final double LONGE = 7.5;
 	private static final int MAE = 0, PAI = 1;
@@ -57,6 +60,9 @@ public class TelaNinho extends TelaBase {
 	/** Quem está mostrando o que ensina. */
 	private @Nullable UUID professor;
 	private int agora, ponteiro, mandou = -100;
+	/** A anilha que se escolheu, antes de o ovo sair (null = nenhuma), e em qual dos dois. */
+	private @Nullable Anilha anilha;
+	private int comAnilha;
 
 	public TelaNinho(BlockPos onde) {
 		super(Textos.t("ninho.titulo"));
@@ -122,6 +128,14 @@ public class TelaNinho extends TelaBase {
 		g.drawString(font, n, esquerda ? dentro + 5 : dentro + w - 5 - font.width(n), topo + PALCO_A - 11, Terreiro.TEXTO, true);
 	}
 
+	/** De quem é filho um ovo achado: só a sombra. */
+	private void sombra(GuiGraphics g, int x, int topo, boolean esquerda) {
+		final int dentro = x + 10, w = LARGURA - 20, cx = esquerda ? dentro + 57 : dentro + w - 57;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.sprite("corpo_contorno"), cx - 28, topo + 12, 56, 56, 0x80301808);
+		g.drawCenteredString(font, "?", cx, topo + 36, Terreiro.SUAVE);
+		g.drawCenteredString(font, Textos.t("linhagem.do_mato"), cx, topo + PALCO_A - 11, Terreiro.SUAVE);
+	}
+
 	/** O ovo de uma espécie, com a cara dela na casca. */
 	private static void casca(GuiGraphics g, String especie, int cx, int y, int lado, int cor) {
 		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/item/especie_spawn_egg.png".replace("especie", especie)), cx - lado / 2, y, 0, 0, lado, lado, 32, 32, 32, 32, cor);
@@ -173,10 +187,11 @@ public class TelaNinho extends TelaBase {
 		final boolean par = dois[MAE] != null && dois[PAI] != null && NinhoRegras.recusa(dois[MAE], dois[PAI]) == null;
 		if (par) {
 			final Especie nasce = NinhoRegras.nasce(especie(dois[MAE]), especie(dois[PAI]));
-			casca(g, nasce.id(), cx, topo + 8, 56, -1);
+			casca(g, nasce.id(), cx - 54, topo + 10, 48, -1);
+			previa(g, dois[MAE], dois[PAI], cx - 28, topo + 4, mx, my, dica);
 			noMeio(g, Textos.t("ninho.nasce", nasce.nome()), cx, topo + PALCO_A - 22, Terreiro.DOURADO);
 			noMeio(g, tempo(NinhoRegras.comCalor(NinhoRegras.demora(nasce, minecraft.player), NinhoRegras.esquenta(especie(dois[MAE])))), cx, topo + PALCO_A - 11, Terreiro.SUAVE);
-			if (toque.ler("nasce", cx - 34, topo + 6, 68, PALCO_A - 8, mx, my)) {
+			if (toque.ler("nasce", cx - 76, topo + 8, 46, 48, mx, my) || toque.ler("nasce.nome", cx - 76, topo + PALCO_A - 24, 152, 22, mx, my)) {
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nasce == especie(dois[MAE]) ? "ninho.nasce.mae" : "ninho.nasce.pai", nasce.nome())));
 				dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("ninho.frio")));
 			}
@@ -185,6 +200,9 @@ public class TelaNinho extends TelaBase {
 					0xB0301808);
 			g.drawCenteredString(font, "?", cx, topo + 38, Terreiro.SUAVE);
 		}
+		for (int i = 0; i < 2; i++)
+			if (dois[i] != null)
+				anilha(g, i, i == MAE ? x + 14 : x + LARGURA - 14 - ANEL, topo + 4, mx, my, dica);
 		final List<Guardado> todos = eq.todos();
 		lista(g, MAE, todos.stream().filter(q -> q.individuo().sexo() == Sexo.FEMEA).toList(), dois[PAI], x + 10, ly, mx, my, dica);
 		lista(g, PAI, todos.stream().filter(q -> q.individuo().sexo() == Sexo.MACHO).toList(), dois[MAE], x + LARGURA - 10 - COLUNA, ly, mx, my, dica);
@@ -197,11 +215,54 @@ public class TelaNinho extends TelaBase {
 		final int bw = 214, bx = cx - bw / 2, by = topo - 12 + ALTURA - 27;
 		if (botao(g, "botar", bx, by, bw, 19, texto.getString(), pode, mx, my, () -> {
 			mandou = agora;
-			ClientPlayNetworking.send(new Ninhada.Botar(onde, casal[MAE], casal[PAI]));
+			final Anilha posta = anilha != null && tem(anilha) ? anilha : null;
+			ClientPlayNetworking.send(new Ninhada.Botar(onde, casal[MAE], casal[PAI], posta == null ? "" : posta.id, comAnilha == MAE));
 		}))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.botar.dica")));
 		g.renderItem(new ItemStack(Milho.ESPIGA), bx + bw + 4, by + 1);
 		g.drawString(font, minecraft.player.hasInfiniteMaterials() ? "∞" : Integer.toString(tem), bx + bw + 22, by + 6, comMilho ? Terreiro.TEXTO : 0xFFFF9A7A, true);
+	}
+
+	/** O que pode sair deste casal: cada atributo nunca vem abaixo do mais fraco dos dois. */
+	private void previa(GuiGraphics g, Guardado mae, Guardado pai, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		for (Atributo a : Atributo.values()) {
+			final int iy = y + 10 * a.ordinal(), piso = NinhoRegras.piso(mae, pai, a);
+			final String nome = a.nome(Lingua.daTela()), n = piso + "+";
+			g.drawString(font, nome, x, iy, Terreiro.SUAVE, true);
+			g.drawString(font, n, x + 106 - font.width(n), iy, piso >= FORTE ? Terreiro.DOURADO : Terreiro.TEXTO, true);
+			if (toque.ler("piso." + a.name(), x - 2, iy - 1, 110, 10, mx, my))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.piso", nome, piso)));
+		}
+	}
+
+	private boolean tem(Anilha a) {
+		return minecraft.player.hasInfiniteMaterials() || minecraft.player.getInventory().countItem(a.item) > 0;
+	}
+
+	/** A anilha de um dos dois: cada clique põe a próxima que a pessoa tem, e depois tira. */
+	private void anilha(GuiGraphics g, int lado, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		if (anilha != null && !tem(anilha))
+			anilha = null;
+		final Anilha posta = comAnilha == lado ? anilha : null;
+		final List<Anilha> tenho = Stream.of(Anilha.values()).filter(this::tem).toList();
+		final boolean sobre = tenho.isEmpty() ? toque.ler("anilha." + lado, x, y, ANEL, ANEL, mx, my) : toque.por("anilha." + lado, x, y, ANEL, ANEL, mx, my, () -> {
+			final int proxima = posta == null ? 0 : tenho.indexOf(posta) + 1;
+			anilha = proxima < tenho.size() ? tenho.get(proxima) : null;
+			comAnilha = lado;
+		});
+		anel(g, x, y, posta, sobre);
+		if (!sobre)
+			return;
+		if (posta != null)
+			dica.addAll(Galinheiro.frase(font, 0xFFC23D, posta.item.getName(new ItemStack(posta.item))));
+		dica.addAll(Galinheiro.frase(font, 0xFFF4E0, posta != null ? Textos.t("ninho.anilha.posta", Textos.t(lado == MAE ? "ninho.anilha.da_mae" : "ninho.anilha.do_pai"))
+				: Textos.t(tenho.isEmpty() ? "ninho.anilha.falta" : "ninho.anilha.nenhuma")));
+	}
+
+	private void anel(GuiGraphics g, int x, int y, @Nullable Anilha qual, boolean sobre) {
+		g.fill(x, y, x + ANEL, y + ANEL, qual != null ? 0xFF5A3A22 : 0x90201008);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Galinheiro.sprite("anilha"), x + 3, y + 3, ANEL - 6, ANEL - 6, qual != null ? qual.cor : 0x60FFF4E0);
+		g.renderOutline(x, y, ANEL, ANEL, sobre ? BRANCO : qual != null ? COR_BORDA : COR_BORDA_FRACA);
 	}
 
 	/** Os galetos de um sexo, do Bando e do Plantel. Os que não combinam com o par ficam apagados. */
@@ -243,8 +304,16 @@ public class TelaNinho extends TelaBase {
 	// ---------------------------------------------------------------- com ovo
 
 	private void chocando(GuiGraphics g, Ovo ovo, int x, int topo, int mx, int my, List<FormattedCharSequence> dica, float tick) {
-		noPalco(g, ovo.mae(), x, topo, true);
-		noPalco(g, ovo.pai(), x, topo, false);
+		ovo.mae().ifPresentOrElse(m -> noPalco(g, m, x, topo, true), () -> sombra(g, x, topo, true));
+		ovo.pai().ifPresentOrElse(p -> noPalco(g, p, x, topo, false), () -> sombra(g, x, topo, false));
+		final Anilha posta = Anilha.de(ovo.anilha().qual());
+		if (posta != null) {
+			final int ax = ovo.anilha().naMae() ? x + 14 : x + LARGURA - 14 - ANEL;
+			final boolean sobre = toque.ler("anilha", ax, topo + 4, ANEL, ANEL, mx, my);
+			anel(g, ax, topo + 4, posta, sobre);
+			if (sobre)
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.anilha.posta", Textos.t(ovo.anilha().naMae() ? "ninho.anilha.da_mae" : "ninho.anilha.do_pai"))));
+		}
 		final long hora = Ninhada.agora(minecraft.level);
 		final boolean pronto = ovo.pronto(hora);
 		final Especie esp = DadosGaletocraft.get().especie(ovo.especie());
@@ -253,16 +322,53 @@ public class TelaNinho extends TelaBase {
 		casca(g, ovo.especie(), cx + (pronto && vez < 14 ? Math.round(Mth.sin(vez * 1.6f) * 2.5f) : 0), topo + 4, 56, -1);
 		noMeio(g, Component.literal(esp.nome()), cx, topo + PALCO_A - 27, Terreiro.TEXTO);
 		tempo(g, ovo, esp, hora, pronto, cx, topo + PALCO_A - 14, mx, my, dica);
-		puxou(g, ovo, x + 10, ly, mx, my, dica);
+		if (ovo.semPais())
+			achado(g, x + 10, ly);
+		else
+			puxou(g, ovo, x + 10, ly, mx, my, dica);
 		ensina(g, ovo, x + LARGURA - 10 - COLUNA, ly, mx, my, dica);
 
 		final int bw = 214, by = topo - 12 + ALTURA - 27;
-		final boolean pode = pronto && ovo.puxou() >= 0 && agora - mandou > 20;
-		final Component texto = !pronto ? Textos.t("ninho.abre_em", tempo(ovo.restam(hora))) : ovo.puxou() < 0 ? Textos.t("ninho.puxou.falta") : Textos.t("ninho.abrir");
+		final boolean pode = pronto && ovo.faltaEscolher() == 0 && agora - mandou > 20;
+		final Component texto = !pronto ? Textos.t("ninho.abre_em", tempo(ovo.restam(hora)))
+				: ovo.faltaEscolher() > 0 ? Textos.t(ovo.certos().isEmpty() ? "ninho.puxou.falta" : "ninho.puxou.falta.2") : Textos.t("ninho.abrir");
 		botao(g, "abrir", cx - bw / 2, by, bw, 19, texto.getString(), pode, mx, my, () -> {
 			ClientPlayNetworking.send(new Ninhada.Nascer(ovo.id()));
 			onClose(); // o resto acontece no ninho
 		});
+		final int lw = (w() - bw) / 2 - 6;
+		if (botao(g, "levar", cx + bw / 2 + 6, by, lw, 19, LivroAntigo.caber(font, Textos.s("ninho.levar"), lw - 6), true, mx, my, () -> {
+			ClientPlayNetworking.send(new Ninhada.Levar(ovo.id()));
+			onClose();
+		}))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.levar.dica")));
+		if (ovo.duasFamilias())
+			familia(g, ovo, x + 10, by, lw, mx, my, dica);
+	}
+
+	private static int w() {
+		return LARGURA - 20;
+	}
+
+	/** Entre duas famílias, qual ele leva: clicar troca. */
+	private void familia(GuiGraphics g, Ovo ovo, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final Lingua l = Lingua.daTela();
+		final boolean sobre = toque.por("familia", x, y, w, 19, mx, my, () -> ClientPlayNetworking.send(new Ninhada.DaFamilia(ovo.id(), !ovo.escolha().familiaDoPai())));
+		g.fill(x, y, x + w, y + 19, LivroAntigo.misturar(ovo.familia().tinta(), 0xFF1A0E08, 0.55));
+		g.renderOutline(x, y, w, 19, sobre ? BRANCO : ovo.familia().tinta());
+		g.drawCenteredString(font, LivroAntigo.caber(font, ovo.familia().curto(l), w - 6), x + w / 2, y + 6, Terreiro.TEXTO);
+		if (sobre)
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.familia.dica", ovo.familiaDaMae().completo(l), ovo.familiaDoPai().completo(l))));
+	}
+
+	/** No lugar de "Puxou a quem?", o que se sabe de um ovo que ninguém viu ser posto. */
+	private void achado(GuiGraphics g, int x, int y) {
+		g.drawCenteredString(font, Textos.t("ninho.achado"), x + COLUNA / 2, y, Terreiro.DOURADO);
+		g.fill(x, y + 11, x + COLUNA, y + 11 + 6 * LINHA - 1, 0x66140A04);
+		g.renderOutline(x, y + 11, COLUNA, 6 * LINHA - 1, COR_BORDA_FRACA);
+		final List<FormattedCharSequence> linhas = font.split(Textos.t("ninho.achado.texto"), COLUNA - 16);
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawCenteredString(font, linhas.get(i), x + COLUNA / 2, y + 11 + 3 * LINHA - 5 * linhas.size() + 10 * i, Terreiro.TEXTO);
 	}
 
 	/** A barra do choco, com a chama de quem tem fogo por perto. */
@@ -284,18 +390,24 @@ public class TelaNinho extends TelaBase {
 		g.drawCenteredString(font, Textos.t("ninho.puxou"), x + COLUNA / 2, y, Terreiro.DOURADO);
 		g.drawString(font, Sexo.FEMEA.simbolo, x + CELULA / 2 - 3, y, Terreiro.TEXTO, true);
 		g.drawString(font, Sexo.MACHO.simbolo, x + COLUNA - CELULA / 2 - 3, y, Terreiro.TEXTO, true);
-		final Atributo[] todos = Atributo.values();
-		for (int i = 0; i < todos.length; i++) {
-			final Atributo a = todos[i];
-			final int iy = y + 11 + i * LINHA, dela = ovo.mae().individuo().sangue(a), dele = ovo.pai().individuo().sangue(a);
+		final Guardado mae = ovo.mae().get(), pai = ovo.pai().get();
+		for (Atributo a : Atributo.values()) {
+			final int iy = y + 11 + a.ordinal() * LINHA, dela = mae.individuo().sangue(a), dele = pai.individuo().sangue(a), piso = NinhoRegras.piso(mae, pai, a);
 			sangue(g, ovo, a, true, dela, dela >= dele, x, iy, mx, my, dica);
 			sangue(g, ovo, a, false, dele, dele >= dela, x + COLUNA - CELULA, iy, mx, my, dica);
-			g.drawCenteredString(font, a.nome(Lingua.daTela()), x + COLUNA / 2, iy + 2, ovo.puxou() == a.ordinal() ? Terreiro.TEXTO_SOBRE : Terreiro.SUAVE);
+			// no meio, o que já se sabe dele: o que vem certo, em ouro, ou de quanto para cima ele sai
+			final boolean certoDela = ovo.vemCerto(a, true), certo = certoDela || ovo.vemCerto(a, false);
+			final String nome = a.nome(Lingua.daTela()), n = certo ? Integer.toString(certoDela ? dela : dele) : piso + "+";
+			final int nx = x + CELULA + 5, ate = x + COLUNA - CELULA - 5;
+			g.drawString(font, nome, nx, iy + 2, certo ? Terreiro.TEXTO : Terreiro.SUAVE, true);
+			g.drawString(font, n, ate - font.width(n), iy + 2, certo ? Terreiro.DOURADO : Terreiro.TEXTO, true);
+			if (toque.ler("piso." + a.name(), nx - 2, iy, ate - nx + 4, LINHA - 1, mx, my))
+				dica.addAll(Galinheiro.frase(font, certo ? 0xFFC23D : 0xFFF4E0, Textos.t(certo ? "ninho.piso.certo" : "ninho.piso", nome, certo ? n : piso)));
 		}
 	}
 
 	private void sangue(GuiGraphics g, Ovo ovo, Atributo a, boolean daMae, int valor, boolean maior, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
-		final boolean este = ovo.puxou() == a.ordinal() && ovo.daMae() == daMae;
+		final boolean este = ovo.vemCerto(a, daMae);
 		final boolean sobre = toque.por((daMae ? "mae." : "pai.") + a.name(), x, y, CELULA, LINHA - 1, mx, my,
 				() -> ClientPlayNetworking.send(new Ninhada.Puxar(ovo.id(), a.ordinal(), daMae)));
 		final int cheio = Math.round((CELULA - 2) * valor / (float) Individuo.SANGUE_MAX), fim = y + LINHA - 1;
@@ -303,7 +415,8 @@ public class TelaNinho extends TelaBase {
 		// a barra cresce do meio da tela para fora, dos dois lados
 		g.fill(daMae ? x + CELULA - 1 - cheio : x + 1, y + 1, daMae ? x + CELULA - 1 : x + 1 + cheio, fim - 1, este ? 0xFFC98A1E : maior ? 0xFF8A3A2A : 0xFF5A3026);
 		g.drawCenteredString(font, (este ? "✔ " : "") + valor, x + CELULA / 2, y + 2, maior || este ? Terreiro.TEXTO : Terreiro.SUAVE);
-		g.renderOutline(x, y, CELULA, LINHA - 1, este ? COR_BORDA : sobre ? BRANCO : COR_BORDA_FRACA);
+		final Anilha posta = ovo.anilha().naMae() == daMae ? Anilha.de(ovo.anilha().qual()) : null;
+		g.renderOutline(x, y, CELULA, LINHA - 1, este ? COR_BORDA : sobre ? BRANCO : posta != null ? posta.cor : COR_BORDA_FRACA);
 		if (sobre) {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(daMae ? "ninho.puxou.mae" : "ninho.puxou.pai", a.nome(Lingua.daTela()), valor)));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("ninho.puxou.dica")));
@@ -311,7 +424,8 @@ public class TelaNinho extends TelaBase {
 	}
 
 	private Component papel(Ovo ovo, Guardado quem) {
-		return Textos.t(quem.id().equals(ovo.mae().id()) ? "ninho.mae" : quem.id().equals(ovo.pai().id()) ? "ninho.pai" : "ninho.padrinho");
+		return Textos.t(ovo.mae().filter(m -> m.id().equals(quem.id())).isPresent() ? "ninho.mae" : ovo.pai().filter(p -> p.id().equals(quem.id())).isPresent() ? "ninho.pai"
+				: "ninho.padrinho");
 	}
 
 	/** O primeiro golpe: os rostos de quem pode ensinar e o que o escolhido ensina. */
@@ -324,7 +438,7 @@ public class TelaNinho extends TelaBase {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.golpe.dica")));
 		for (int i = 0; i < quem.size(); i++) {
 			final Guardado q = quem.get(i);
-			final int qx = x + i * (LADO + 2) + (i > 1 ? 6 : 0), qy = y + 11;
+			final int qx = x + i * (LADO + 2) + (i > 1 && !ovo.semPais() ? 6 : 0), qy = y + 11;
 			final boolean ele = q == este, sobre = toque.por("professor." + q.id(), qx, qy, LADO, LADO, mx, my, () -> {
 				professor = q.id();
 				golpes.topo();

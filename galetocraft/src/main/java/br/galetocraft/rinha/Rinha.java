@@ -364,8 +364,10 @@ final class Rinha {
 		return meus.get(ativo);
 	}
 
-	/** O seu galeto entra: na primeira vez, quem tem nome de guerra é anunciado com ele. No resto da luta, o nome curto. */
+	/** O seu galeto entra: na primeira vez, quem tem nome de guerra ou de família é anunciado com ele. No resto da luta, o nome curto. */
 	private String chamada(Combatente c) {
+		if (c.guardado != null && c.guardado.linhagem().familia().tem() && !c.jaEntrou)
+			return t("familia.entra", c.nomeCompleto(lingua), c.guardado.linhagem().familia().completo(lingua));
 		return c.apelido.isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
 	}
 
@@ -2907,6 +2909,8 @@ final class Rinha {
 
 	private void subir(Combatente c, long xp, StringBuilder resumo) {
 		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, xp);
+		if (ganho.aMais() > 0)
+			passo(t("xp.depressa", c.nome(), ganho.aMais()), null);
 		if (!ganho.subiu())
 			return;
 		resumo.append(t("xp.resumo_nivel", c.nome(), ganho.subiuPara()));

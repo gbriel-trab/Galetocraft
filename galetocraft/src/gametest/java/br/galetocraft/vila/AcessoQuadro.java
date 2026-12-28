@@ -118,7 +118,7 @@ public final class AcessoQuadro {
 		final Anotados tem = new Anotados(List.of(new Anotado(la, vila("estepe.vila.0", "estepe.17"), quadro, papel("parede", quadro), 6, false),
 				new Anotado(la, vila("edo.cidade.2", "edo.17"), quadro, papel("encomenda", quadro), 6, true)), 7, 1, List.of(new Anotados.Feito(aqui, hoje.getFirst().coisa())));
 		p.setAttached(Anotados.TIPO, tem);
-		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, aviso);
+		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, aviso, java.util.Optional.of(new PedeFilhote("axococo", br.galetocraft.dados.Atributo.HP.ordinal(), hoje.getFirst().quem(), 2, false)));
 	}
 
 	/** Um nome de vila, dos mais compridos. */

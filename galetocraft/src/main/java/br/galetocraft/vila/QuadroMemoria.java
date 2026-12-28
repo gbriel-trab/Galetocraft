@@ -96,6 +96,8 @@ public final class QuadroMemoria extends BlockEntity {
 	private @Nullable BlockPos praca;
 	private long dia = -1;
 	private List<Posto> postos = List.of();
+	/** A última vez que trouxeram o filhote que a vila pediu ({@link PedeFilhote#vez}). */
+	private long trouxeram = Long.MIN_VALUE;
 	/** Quem já ouviu o pedido de cada coisa, e até quando não ouve de novo. */
 	private final Map<String, Long> ouviu = new HashMap<>();
 
@@ -253,6 +255,37 @@ public final class QuadroMemoria extends BlockEntity {
 		if (gente.size() > 1)
 			gente.remove(q);
 		return q;
+	}
+
+	/** O filhote que a vila pede por estes dias (null = ninguém em casa ainda, ou vila sem poleiro). */
+	@Nullable PedeFilhote filhote(ServerLevel mundo) {
+		final Quem quem = quemQuerFilhote(mundo);
+		if (quem == null || PedeFilhote.poleiro(mundo, this).isEmpty())
+			return null;
+		final long hoje = Dia.hoje(mundo), lugar = Mth.getSeed(praca), vez = PedeFilhote.vez(hoje, lugar);
+		return PedeFilhote.sortear(DadosDaVila.galetos(largo().vila().estilo()), quem.casa.quem(quem.vaga), PedeFilhote.faltam(hoje, lugar), trouxeram == vez, desta(vez));
+	}
+
+	private RandomSource desta(long vez) {
+		return RandomSource.create(Mth.getSeed(praca) ^ vez * 0x9E3779B97F4A7C15L);
+	}
+
+	private @Nullable Quem quemQuerFilhote(ServerLevel mundo) {
+		final LugarMemoria largo = largo();
+		final List<Quem> gente = largo == null || largo.vila() == null ? List.of() : quemPede(mundo, largo, desta(~PedeFilhote.vez(Dia.hoje(mundo), Mth.getSeed(praca))));
+		return gente.isEmpty() ? null : gente.getFirst();
+	}
+
+	/** Quem pediu o filhote, se está na rua. */
+	@Nullable PovoEntity quemPedeFilhote(ServerLevel mundo) {
+		final Quem q = quemQuerFilhote(mundo);
+		return q == null ? null : q.casa.pessoa(q.vaga);
+	}
+
+	/** Alguém trouxe o filhote: até a próxima vez, a vila não pede outro. */
+	void trouxeram(ServerLevel mundo) {
+		trouxeram = PedeFilhote.vez(Dia.hoje(mundo), Mth.getSeed(praca));
+		setChanged();
 	}
 
 	// ---------------------------------------------------------------- as coisas no largo
@@ -424,6 +457,7 @@ public final class QuadroMemoria extends BlockEntity {
 		super.loadAdditional(entrada);
 		praca = entrada.read("praca", BlockPos.CODEC).orElse(null);
 		dia = entrada.getLongOr("dia", -1);
+		trouxeram = entrada.getLongOr("filhote", Long.MIN_VALUE);
 		postos = entrada.read("postos", Posto.CODEC.listOf()).orElse(List.of());
 	}
 
@@ -433,6 +467,8 @@ public final class QuadroMemoria extends BlockEntity {
 		if (praca != null)
 			saida.store("praca", BlockPos.CODEC, praca);
 		saida.putLong("dia", dia);
+		if (trouxeram != Long.MIN_VALUE)
+			saida.putLong("filhote", trouxeram);
 		if (!postos.isEmpty())
 			saida.store("postos", Posto.CODEC.listOf(), postos);
 	}

@@ -117,6 +117,17 @@ public final class HabitatGaletos {
 		return h != null && combina(bioma, h.biomas());
 	}
 
+	/**
+	 * Os galetos deste lugar e o que cada um vale num sorteio: quem mora no bioma e, na caverna, no Nether e no Fim, também os
+	 * andarilhos dali.
+	 */
+	public static Map<String, Double> doLugar(Level mundo, BlockPos pos, boolean subsolo) {
+		final Map<String, Double> l = new LinkedHashMap<>(ANDARILHOS.getOrDefault(subsolo ? FUNDO : mundo.dimension().identifier().toString(), Map.of()));
+		final Holder<Biome> bioma = mundo.getBiome(pos);
+		HABITATS.values().stream().filter(h -> combina(bioma, h.biomas())).forEach(h -> l.merge(h.id(), h.frequencia(), Math::max));
+		return l;
+	}
+
 	/** Separa quem chega de visita de quem só aparece em encontro raro. */
 	public static void registrar(List<EntityType<GaloEntity>> tipos) {
 		final JsonObject especies = ler().getAsJsonObject("especies");

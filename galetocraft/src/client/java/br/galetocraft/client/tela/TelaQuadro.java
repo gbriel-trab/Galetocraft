@@ -15,13 +15,16 @@ import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.mundo.Rumo;
+import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.Anotados;
 import br.galetocraft.vila.Anotados.Anotado;
 import br.galetocraft.vila.Bilhete;
 import br.galetocraft.vila.Coisa;
+import br.galetocraft.vila.PedeFilhote;
 import br.galetocraft.vila.Pedido;
 import br.galetocraft.vila.Pessoa;
 import br.galetocraft.vila.PovoEntity;
@@ -36,6 +39,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -51,9 +55,13 @@ public class TelaQuadro extends TelaBase {
 	/** A caixa do desenho, dentro do papel, e o canto do rosto e do selo. */
 	private static final int FIGURA_L = 70, FIGURA_A = 60, LADO = 82, ROSTO = 24;
 	private static final double LONGE = 10;
+	/** O papel do filhote fica preso do lado de fora da tábua. */
+	private static final int FILHOTE_L = 36, FILHOTE_A = 74;
 	private static final int TINTA = 0xFF4A2A16, TINTA_FRACA = 0xFF92724E, TINTA_OURO = 0xFF9A6408, TINTA_VERDE = 0xFF2F6B3A;
 	private static final Identifier PAPEL = GaletocraftMod.id("cartela/papel"), TACHINHA = GaletocraftMod.id("cartela/tachinha"), CARIMBO = GaletocraftMod.id("cartela/carimbo_verde"),
 			GRAO = GaletocraftMod.id("loja/grao"), VILA = GaletocraftMod.id("mapa/lugar_vila");
+
+	private static final ItemStack OVO = new ItemStack(OvoItem.ITEM);
 
 	private final Component rabisco;
 	private final Map<String, CoisaNaTela.Medida> medidas = new HashMap<>();
@@ -84,7 +92,7 @@ public class TelaQuadro extends TelaBase {
 	}
 
 	private int x0() {
-		return (width - LARGURA) / 2;
+		return (width - LARGURA - (mostra.filhote().isPresent() ? FILHOTE_L - 6 : 0)) / 2;
 	}
 
 	private int y0() {
@@ -136,6 +144,7 @@ public class TelaQuadro extends TelaBase {
 			guardado(g, outros.get(i), x + 12 + i * PASSO, y + ALTURA - 9 - GUARDADO_A, mx, my);
 		if (outros.isEmpty())
 			g.drawCenteredString(font, Textos.t("pedido.como"), x + LARGURA / 2, y + ALTURA - 9 - GUARDADO_A / 2 - 4, Terreiro.SUAVE);
+		mostra.filhote().ifPresent(f -> filhote(g, f, x + LARGURA - 6, y + 22, mx, my));
 		if (!rabisco.getString().isEmpty())
 			rabisco(g, x + 10, y + ALTURA - 6);
 		toque.contorno(g);
@@ -150,6 +159,29 @@ public class TelaQuadro extends TelaBase {
 		g.fill(x + 2, y + 3, x + l + 2, y + 19, 0x50000000);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, PAPEL, x, y, l, 17);
 		g.drawString(font, frase, x + 7, y + 5, TINTA_FRACA, false);
+	}
+
+	/** Um papel comprido, preso do lado de fora: a vila quer um filhote de ninho. Clicar abre o pedido inteiro. */
+	private void filhote(GuiGraphics g, PedeFilhote f, int x, int y, int mx, int my) {
+		final boolean sobre = toque.por("filhote", x, y, FILHOTE_L, FILHOTE_A, mx, my, () -> minecraft.setScreen(new TelaFilhote(this, mostra, f)));
+		final boolean tem = !f.feito() && EquipeTreinador.de(minecraft.player).todos().stream().anyMatch(f::serve);
+		g.fill(x + 2, y + 3, x + FILHOTE_L + 2, y + FILHOTE_A + 2, 0x50000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PAPEL, x, y, FILHOTE_L, FILHOTE_A);
+		if (sobre || tem && tick / 10 % 2 == 0)
+			g.renderOutline(x, y, FILHOTE_L, FILHOTE_A, OURO);
+		figura(g, f.especie(), x + 5, y + 6, 26, 0xFFFFFFFF);
+		g.renderItem(OVO, x + 10, y + 34);
+		if (f.feito())
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, CARIMBO, x + 6, y + 47, 24, 24);
+		else {
+			final String paga = f.paga(2) + "+";
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, GRAO, x + (FILHOTE_L - 9 - font.width(paga)) / 2, y + 57, 7, 8);
+			g.drawString(font, paga, x + (FILHOTE_L - 9 - font.width(paga)) / 2 + 9, y + 57, TINTA_OURO, false);
+		}
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, TACHINHA, x + FILHOTE_L / 2 - 4, y - 3, 8, 8);
+		if (sobre)
+			dica = List.of(Textos.t("pedido.filhote").withStyle(ChatFormatting.GOLD), f.feito() ? Textos.t("pedido.filhote.feito")
+					: Textos.t("pedido.filhote.quer", f.quem().nome(), DadosGaletocraft.get().especie(f.especie()).nome()));
 	}
 
 	// ---------------------------------------------------------------- um papel

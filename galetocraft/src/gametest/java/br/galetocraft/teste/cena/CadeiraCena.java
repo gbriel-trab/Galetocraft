@@ -298,7 +298,7 @@ public final class CadeiraCena implements CenaNoJogo {
 					mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
 				});
 				final Cadeiras.Abrir a = palco.noServidor(p -> new Cadeiras.Abrir(mestre(p, CADEIRA).getId(), "braseiro", noite,
-						Motes.daNoite(p.level().getSeed(), "braseiro", noite).stream().map(Mote::id).toList(), "ELETRICO", false));
+						Motes.daNoite(p.level().getSeed(), "braseiro", noite).stream().map(Mote::id).toList(), "ELETRICO", false, true));
 				palco.fazerNoCliente(mc -> mc.setScreen(new TelaCadeira(a)));
 				palco.esperar(3);
 				mouse(palco, 0, true);

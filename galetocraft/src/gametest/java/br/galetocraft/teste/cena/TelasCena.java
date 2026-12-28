@@ -99,6 +99,7 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.client.tela.TelaNinho;
 import br.galetocraft.client.tela.TelaLinhagem;
+import br.galetocraft.captura.Familia;
 import br.galetocraft.captura.Linhagem;
 import br.galetocraft.captura.Assinatura;
 import br.galetocraft.captura.Memoria;
@@ -394,11 +395,17 @@ public final class TelasCena implements CenaNoJogo {
 		palco.esperar(3);
 		tela("ninho_ovo", () -> new TelaNinho(NINHO));
 		tela("linhagem", mc -> {
-			final Linhagem dela = Linhagem.de(casal[0], casal[1], "", 0, true), dele = Linhagem.de(casal[0], casal[1], "", 0, true);
-			return new TelaLinhagem(null, meu(mc, 0).comLinhagem(Linhagem.de(casal[0].comLinhagem(dela), casal[1].comLinhagem(dele), Assinatura.de(meu(mc, 1)), 2, true)));
+			final Linhagem dosPais = filho(casal[0], casal[1], List.of(), "");
+			return new TelaLinhagem(null, meu(mc, 0).comLinhagem(filho(casal[0].comLinhagem(dosPais), casal[1].comLinhagem(dosPais), List.of(new Linhagem.Puxou(2, true), new Linhagem.Puxou(4, false)),
+					Assinatura.de(meu(mc, 1))).comGemeo(meu(mc, 2).id(), Assinatura.de(meu(mc, 2)))));
 		});
 		palco.fazerNoServidor(Ninhada::testeEsvaziar);
 		palco.comando("setblock " + NINHO.getX() + " " + NINHO.getY() + " " + NINHO.getZ() + " air");
+	}
+
+	/** A Linhagem de um filho deste casal, com tudo o que ela pode ter. */
+	private static Linhagem filho(EquipeTreinador.Guardado mae, EquipeTreinador.Guardado pai, List<Linhagem.Puxou> puxou, String padrinho) {
+		return new Linhagem(Linhagem.arvore(mae, pai), List.of(mae.id(), pai.id()), padrinho, puxou, java.util.Optional.empty(), "mestre|assombracao", "Zeca", new Familia("#trovoada", 3));
 	}
 
 	private void deConversa() {
@@ -407,7 +414,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("mestre", () -> new TelaMestre(new Mestres.Abrir(mestre, "mare", 2, 2)));
 		tela("mestre_golpe", () -> new TelaMestre(new Mestres.Abrir(doTerreiro, "terreiro", 2, 0)),
 				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
-		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false)));
+		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false, true)));
 		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
 		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
 		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));

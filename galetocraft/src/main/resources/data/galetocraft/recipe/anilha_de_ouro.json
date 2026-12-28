@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "galetocraft:anilha_de_ouro",
+    "count": 1
+  }
+}

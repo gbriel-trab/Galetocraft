@@ -19,11 +19,13 @@ import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.rinha.Mote;
+import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * A revanche na cadeira da calçada: o Mestre à esquerda, os dois motes da noite em folhas de cordel à direita (e a opção de
@@ -36,6 +38,8 @@ public class TelaCadeira extends TelaBase {
 	private static final double LONGE = 11;
 	/** Pixels por bloco no retrato. */
 	private static final float ESCALA = 62;
+
+	private static final ItemStack OVO = new ItemStack(OvoItem.ITEM);
 
 	private final Cadeiras.Abrir pacote;
 	private final Elemento elemento;
@@ -182,6 +186,8 @@ public class TelaCadeira extends TelaBase {
 		Terreiro.plumagem(g, x + 12, y + 14, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
 		retrato(g, x + 12, y + 14, mx, my, tick);
 		g.renderOutline(x + 11, y + 13, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
+		if (pacote.ovo())
+			ovo(g, x + 12 + RETRATO_L - 24, y + 14 + RETRATO_A - 24, mx, my, dica);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString() + " · " + Textos.s("cadeira.tela"), Terreiro.PANO_VERMELHO);
 		for (int i = 0; i < 2; i++) {
 			final Mote m = motes.get(i);
@@ -241,6 +247,18 @@ public class TelaCadeira extends TelaBase {
 		}
 		if (m.deEntrada()) // a regra dos motes de entrada cabe numa linha; sobra a de baixo
 			g.drawString(font, Textos.s("cadeira.tela.mesmo_tanto"), tx, y + 37, LivroAntigo.TINTA_SUAVE, false);
+	}
+
+	/** Ele ainda guarda um ovo da criação dele: aceso com um mote escolhido, apagado sem nenhum. */
+	private void ovo(GuiGraphics g, int x, int y, int mx, int my, List<String> dica) {
+		final boolean sobre = toque.ler("ovo", x, y, 22, 22, mx, my);
+		g.fill(x, y, x + 22, y + 22, 0xC0140A04);
+		g.renderItem(OVO, x + 3, y + 3);
+		if (mote == null)
+			g.fill(x + 1, y + 1, x + 21, y + 21, 0xA0140A04);
+		g.renderOutline(x, y, 22, 22, mote == null ? COR_BORDA_FRACA : Terreiro.DOURADO);
+		if (sobre)
+			dica.add(Textos.s("cadeira.tela.ovo"));
 	}
 
 	private void semMote(GuiGraphics g, int x, int y, boolean sobre) {

@@ -216,7 +216,7 @@ public final class NinhoCena implements CenaNoJogo {
 
 		// o que se decide com o ovo no ninho
 		palco.conferir(tocar("mae." + Atributo.VELOCIDADE.name()), "puxou à mãe na Agilidade");
-		palco.conferir(palco.esperarAte(20, () -> ovos().getFirst().puxou() == Atributo.VELOCIDADE.ordinal() && ovos().getFirst().daMae()), "o servidor anotou");
+		palco.conferir(palco.esperarAte(20, () -> ovos().getFirst().vemCerto(Atributo.VELOCIDADE, true)), "o servidor anotou");
 		palco.conferir(tocar("professor." + padrinho), "o Mariposocó mostra o que ensina");
 		final String golpe = palco.noServidor(p -> Compadres.ensina(EquipeTreinador.de(p).achar(padrinho), NinhoRegras.aluno(ovo)).stream().map(i -> i.id()).toList()).stream()
 				.filter(i -> palco.noCliente(mc -> ((TelaBase) mc.screen).testeToque("golpe." + i)) != null).findFirst().orElse("");
@@ -288,8 +288,8 @@ public final class NinhoCena implements CenaNoJogo {
 		palco.conferir(filho != null, "o filhote é da pessoa");
 		palco.conferirIgual(1, filho.individuo().nivel(), "no nível 1");
 		palco.conferirIgual("axococo", filho.especie(), "da espécie da mãe");
-		palco.conferirIgual(antes.pai().individuo().sangue(Atributo.HP), filho.individuo().sangue(Atributo.HP), "com o Vigor do pai, como se escolheu");
-		palco.conferirIgual(Assinatura.de(antes.mae()), filho.linhagem().mae(), "a Linhagem diz quem é a mãe");
+		palco.conferirIgual(antes.pai().orElseThrow().individuo().sangue(Atributo.HP), filho.individuo().sangue(Atributo.HP), "com o Vigor do pai, como se escolheu");
+		palco.conferirIgual(Assinatura.de(antes.mae().orElseThrow()), filho.linhagem().mae(), "a Linhagem diz quem é a mãe");
 		palco.conferir(!filho.linhagem().padrinho().isEmpty() && !filho.individuo().golpeDeCompadre().isEmpty(), "e quem é o padrinho, com o golpe dele");
 		palco.conferir(meta("nasceu"), "a meta da Trilha");
 		palco.conferir(!meta("linhagem"), "a dos avós ainda não");
@@ -322,7 +322,7 @@ public final class NinhoCena implements CenaNoJogo {
 			Ninhada.puxar(p, new Ninhada.Puxar(neto, 1, true));
 			final Ovo o = Ninhada.de(p).getFirst();
 			// um dos dois tem o que ensinar: o de nível 9 (o de nível 1, da mesma espécie, só sabe o que o neto já sabe)
-			for (Guardado g : List.of(o.mae(), o.pai()))
+			for (Guardado g : List.of(o.mae().orElseThrow(), o.pai().orElseThrow()))
 				Compadres.ensina(g, NinhoRegras.aluno(o)).stream().findFirst().ifPresent(i -> Ninhada.ensinar(p, new Ninhada.Ensinar(neto, g.id(), i.id())));
 		});
 		aprontar();

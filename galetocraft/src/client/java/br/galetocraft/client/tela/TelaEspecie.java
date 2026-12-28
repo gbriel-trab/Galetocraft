@@ -12,14 +12,16 @@ import br.galetocraft.dados.Nomes;
 import br.galetocraft.galista.Pistas;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.mato.Despojos;
+import br.galetocraft.ninho.NinhoRegras;
 import br.galetocraft.spawn.HabitatGaletos;
-import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Página da ESPÉCIE no Galetário (pedido do dono, 21/11): fala da espécie, não do galeto que o jogador tem.
@@ -37,7 +39,7 @@ public class TelaEspecie extends TelaBase {
 	private final Screen pai;
 	private final Especie esp;
 	private final Lingua lingua = Lingua.daTela();
-	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre, 2 = Redutos (lembrada enquanto o jogo está aberto). */
+	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre, 2 = Redutos, 3 = Ninho (lembrada enquanto o jogo está aberto). */
 	private static int listaLembrada = 0;
 	private int lista = listaLembrada;
 	private final PaginaRedutos redutos = new PaginaRedutos();
@@ -47,6 +49,8 @@ public class TelaEspecie extends TelaBase {
 	private Descobertas desc = Descobertas.VAZIA;
 	private boolean capturada;
 	private static final String OCULTO = "????";
+	/** O lado de cada retrato da página do ninho. */
+	private static final int CARA = 24;
 
 	public TelaEspecie(Screen pai, Especie especie) {
 		super(Component.literal(especie.nome()));
@@ -55,7 +59,7 @@ public class TelaEspecie extends TelaBase {
 		rolagem.passo(3);
 	}
 
-	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre, 2 = Redutos. */
+	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre, 2 = Redutos, 3 = Ninho. */
 	public void abrirLista(int i) {
 		lista = i;
 		listaLembrada = i;
@@ -79,22 +83,26 @@ public class TelaEspecie extends TelaBase {
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 
 		paginaEsquerda(g, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
-		final boolean temRedutos = capturada && Mato.formaReduto(esp);
-		if (!temRedutos && lista == 2)
+		final boolean temRedutos = capturada && Mato.formaReduto(esp), fazNinho = capturada && NinhoRegras.fazNinho(esp);
+		if (!temRedutos && lista == 2 || !fazNinho && lista == 3)
 			lista = 0;
 		if (lista == 2)
 			redutos.desenhar(g, font, toque, esp, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, tick, dica);
+		else if (lista == 3)
+			casais(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, mx, my, dica);
 		else
 			paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
-		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s(lista == 2 ? "reduto.fita" : "tela.golpes"));
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s(lista == 2 ? "reduto.fita" : lista == 3 ? "casais.fita" : "tela.golpes"));
 
-		// fitas no topo: voltar e as duas listas de golpes
-		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita") };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526 };
+		// fitas no topo: voltar, as duas listas de golpes, os redutos e com quem ela faz ninho
+		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita"), Textos.s("casais.fita") };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526, 0xFF2E5C8A };
 		int fx = lv.pd() - 6;
-		for (int i = temRedutos ? 3 : 2; i >= 0; i--) {
+		for (int i = 4; i >= 0; i--) {
 			final int k = i;
+			if (i == 4 && !fazNinho || i == 3 && !temRedutos)
+				continue;
 			fx = LivroAntigo.fita(g, font, toque, "fita" + i, fx, lv.y() + 2, 12, cores[i], nomes[i], i > 0 && i - 1 == lista, mx, my, () -> {
 				if (k == 0)
 					onClose();
@@ -242,6 +250,51 @@ public class TelaEspecie extends TelaBase {
 		dica.addAll(font.split(Textos.t("despojos.titulo").withColor(0xFFC23D), 200));
 		dica.addAll(font.split(Textos.t("despojos.sempre", d.deixa().getHoverName()), 200));
 		dica.addAll(font.split(Textos.t("despojos.raro", d.raro().getHoverName(), Despojos.chanceDoRaro(esp.raridade(), false)), 200));
+	}
+
+	// ---------------------------------------------------------------- direita: com quem faz ninho
+
+	/** Os retratos de quem combina com ela; de quem a pessoa ainda não viu, só a sombra. */
+	private void casais(GuiGraphics g, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final List<Especie> pares = NinhoRegras.pares(esp);
+		final long vistos = pares.stream().filter(this::viu).count();
+		g.drawString(font, Textos.t("casais.titulo"), x, y, VERMELHA, false);
+		final String n = vistos + "/" + pares.size();
+		g.drawString(font, n, x + w - font.width(n), y, TINTA_SUAVE, false);
+		if (toque.ler("casais", x, y - 1, w, 10, mx, my))
+			dica.addAll(font.split(Textos.t("casais.titulo.dica"), 200));
+		final int porLinha = Math.max(1, (w + 3) / (CARA + 3));
+		for (int i = 0; i < pares.size(); i++) {
+			final Especie e = pares.get(i);
+			final boolean vista = viu(e);
+			final int qx = x + i % porLinha * (CARA + 3), qy = y + 13 + i / porLinha * (CARA + 3);
+			final boolean sobre = toque.ler("par." + e.id(), qx, qy, CARA, CARA, mx, my);
+			g.fill(qx, qy, qx + CARA, qy + CARA, sobre ? 0x60A0783C : 0x30A0783C);
+			figura(g, e.id(), qx + 1, qy + 1, CARA - 2, vista ? -1 : 0xB0241408);
+			g.renderOutline(qx, qy, CARA, CARA, sobre ? VERMELHA : LivroAntigo.SEPIA_CLARA);
+			if (!sobre)
+				continue;
+			dica.addAll(font.split(vista ? Component.literal(e.nome()) : Textos.t("casais.sombra"), 200));
+			if (vista && umSexoSo(e) != null)
+				dica.addAll(font.split(umSexoSo(e).withColor(0xFFC23D), 200));
+		}
+		// o que se deve saber dela antes de procurar um par
+		int ly = y + 13 + Math.ceilDiv(pares.size(), porLinha) * (CARA + 3) + 5;
+		final Component dela = umSexoSo(esp);
+		for (Component linha : List.of(dela != null ? dela : Textos.t("casais.nasce"), Textos.t("casais.choca", NinhoRegras.demora(esp) / 1200)))
+			for (FormattedCharSequence l : font.split(linha, w)) {
+				g.drawString(font, l, x, ly, linha == dela ? VERMELHA : TINTA_SUAVE, false);
+				ly += 10;
+			}
+	}
+
+	private boolean viu(Especie e) {
+		return desc.conhecimento(e.id()) != Descobertas.Conhecimento.DESCONHECIDA;
+	}
+
+	/** O aviso de quem só tem machos ou só tem fêmeas (null = tem dos dois). */
+	private static net.minecraft.network.chat.@Nullable MutableComponent umSexoSo(Especie e) {
+		return e.probabilidadeMacho() >= 1 ? Textos.t("casais.so_macho") : e.probabilidadeMacho() <= 0 ? Textos.t("casais.so_femea") : null;
 	}
 
 	// ---------------------------------------------------------------- direita: os golpes

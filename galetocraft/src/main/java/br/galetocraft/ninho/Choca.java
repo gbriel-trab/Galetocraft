@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -19,6 +19,7 @@ import br.galetocraft.casa.PoleiroRegras;
 import br.galetocraft.casa.PoleiroVida;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.galo.Individuo;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
@@ -59,7 +60,7 @@ public final class Choca {
 	private static final double CANTO = 1.25;
 	/** Quanto o ovo leva se partindo, quando cada um canta e quando a cena acaba, em ticks. */
 	public static final int ABRE = 40;
-	private static final int CANTA = ABRE + 14, CANTA_O_PADRINHO = ABRE + 44, ACABA = ABRE + 260;
+	private static final int CANTA = ABRE + 14, CADA_UM = 30, ACABA = ABRE + 260;
 
 	/** A mãe de cada ovo que está no mundo agora. */
 	private static final Map<UUID, GaloEntity> MAES = new HashMap<>();
@@ -69,17 +70,19 @@ public final class Choca {
 		final UUID dono;
 		final ServerLevel mundo;
 		final BlockPos ninho;
-		final Guardado filhote;
+		/** Um, ou os dois de um ovo de duas gemas; o último lugar é do padrinho, se há um. */
+		final List<Guardado> quem;
 		final @Nullable Guardado padrinho;
 		final Component aviso;
 		int tick;
-		@Nullable GaloEntity corpo, corpoDoPadrinho;
+		/** Quem está à vista agora. */
+		final Map<UUID, GaloEntity> corpos = new HashMap<>();
 
-		Nascimento(ServerPlayer p, BlockPos ninho, Guardado filhote, @Nullable Guardado padrinho, Component aviso) {
+		Nascimento(ServerPlayer p, BlockPos ninho, List<Guardado> filhotes, @Nullable Guardado padrinho, Component aviso) {
 			this.dono = p.getUUID();
 			this.mundo = p.level();
 			this.ninho = ninho;
-			this.filhote = filhote;
+			this.quem = Stream.concat(filhotes.stream(), Stream.ofNullable(padrinho)).toList();
 			this.padrinho = padrinho;
 			this.aviso = aviso;
 		}
@@ -111,8 +114,9 @@ public final class Choca {
 			for (Ovo o : ovos) {
 				final GlobalPos onde = o.onde().orElse(null);
 				final ServerLevel mundo = onde == null ? null : s.getLevel(onde.dimension());
-				final Guardado mae = EquipeTreinador.de(p).achar(o.mae().id());
-				if (mundo == null || mae == null || fora.contains(mae.id()) || !mundo.hasChunkAt(onde.pos()))
+				final Guardado mae = o.mae().map(m -> EquipeTreinador.de(p).achar(m.id())).orElse(null);
+				// fora: um ovo que foi e voltou pode deixá-la com dois ninhos; ela fica no primeiro
+				if (mundo == null || mae == null || !mundo.hasChunkAt(onde.pos()) || !fora.add(mae.id()))
 					continue;
 				final GaloEntity ela = MAES.get(o.id());
 				final Vec3 meio = onde.pos().getBottomCenter();
@@ -144,7 +148,10 @@ public final class Choca {
 	}
 
 	private static boolean chegar(ServerLevel mundo, Ovo ovo, Guardado mae, BlockPos ninho) {
-		final GaloEntity c = GaloEntity.criarCopia(mundo, mae.especie(), mae.individuo(), Papel.MORADOR);
+		final Individuo ela = mae.individuo().copia();
+		if (ovo.anilha().tem() && ovo.anilha().naMae()) // enquanto choca, o anel está no pé dela
+			ela.trazerDoNinho(ovo.anilha().qual(), 0);
+		final GaloEntity c = GaloEntity.criarCopia(mundo, mae.especie(), ela, Papel.MORADOR);
 		if (c == null || !porAoLado(mundo, c, ninho, ninho.getBottomCenter()))
 			return false;
 		c.setCustomName(Apelidos.nome(mae));
@@ -206,7 +213,7 @@ public final class Choca {
 	}
 
 	private static Stream<GaloEntity> nascidos() {
-		return NASCIMENTOS.stream().flatMap(n -> Stream.of(Optional.ofNullable(n.corpo), Optional.ofNullable(n.corpoDoPadrinho))).flatMap(Optional::stream);
+		return NASCIMENTOS.stream().flatMap(n -> n.quem.stream().map(g -> n.corpos.get(g.id()))).filter(Objects::nonNull);
 	}
 
 	private static void sumir(@Nullable GaloEntity c) {
@@ -227,18 +234,15 @@ public final class Choca {
 	public static Set<UUID> naCena(ServerPlayer p) {
 		final Set<UUID> ids = new HashSet<>();
 		for (Nascimento n : NASCIMENTOS)
-			if (n.dono.equals(p.getUUID())) {
-				ids.add(n.filhote.id());
-				if (n.padrinho != null)
-					ids.add(n.padrinho.id());
-			}
+			if (n.dono.equals(p.getUUID()))
+				n.quem.forEach(g -> ids.add(g.id()));
 		return ids;
 	}
 
-	/** O ovo começa a se partir. O filhote já é da pessoa; aqui é só o que se vê. */
-	static void nascer(ServerPlayer p, NinhoMemoria ninho, Guardado filhote, @Nullable Guardado padrinho, Component aviso) {
-		ninho.mostrar(new NinhoMemoria.Visto(filhote.especie(), ninho.ovo().pronto(), Ninhada.agora(p.level())));
-		NASCIMENTOS.add(new Nascimento(p, ninho.getBlockPos(), filhote, padrinho, aviso));
+	/** O ovo começa a se partir. Quem nasce já é da pessoa; aqui é só o que se vê. */
+	static void nascer(ServerPlayer p, NinhoMemoria ninho, List<Guardado> filhotes, @Nullable Guardado padrinho, Component aviso) {
+		ninho.mostrar(new NinhoMemoria.Visto(filhotes.getFirst().especie(), ninho.ovo().pronto(), Ninhada.agora(p.level())));
+		NASCIMENTOS.add(new Nascimento(p, ninho.getBlockPos(), filhotes, padrinho, aviso));
 	}
 
 	private static boolean viver(MinecraftServer s, Nascimento n) {
@@ -259,48 +263,44 @@ public final class Choca {
 			if (p != null)
 				GerenciadorRinhas.dizer(p, n.aviso.copy().withStyle(ChatFormatting.GOLD));
 		}
-		// levou um deles consigo, foi lutar ou saiu do jogo: não se fica em dois lugares
-		if (p == null || GerenciadorRinhas.emRinha(p) || n.filhote.id().equals(ColoEMontaria.quemEstaFora(p)) || t >= ACABA) {
-			sumir(n.corpo);
-			sumir(n.corpoDoPadrinho);
+		// saiu do jogo, foi lutar ou levou um dos filhotes consigo: não se fica em dois lugares
+		final UUID comEla = p == null ? null : ColoEMontaria.quemEstaFora(p);
+		if (p == null || GerenciadorRinhas.emRinha(p) || t >= ACABA || n.quem.stream().anyMatch(g -> g != n.padrinho && g.id().equals(comEla))) {
+			n.corpos.values().forEach(Choca::sumir);
 			return false;
 		}
-		if (t == CANTA && n.corpo != null)
-			n.corpo.cantar();
-		if (t == CANTA_O_PADRINHO && n.corpoDoPadrinho != null)
-			n.corpoDoPadrinho.cantar();
-		if (n.padrinho != null && n.padrinho.id().equals(ColoEMontaria.quemEstaFora(p)) && n.corpoDoPadrinho != null) {
-			sumir(n.corpoDoPadrinho);
-			n.corpoDoPadrinho = null;
+		if (n.padrinho != null && n.padrinho.id().equals(comEla))
+			sumir(n.corpos.remove(comEla));
+		// cantam um de cada vez: quem nasceu, o irmão e, por fim, o padrinho
+		for (int i = 0; i < n.quem.size(); i++) {
+			final GaloEntity c = n.corpos.get(n.quem.get(i).id());
+			if (t == CANTA + i * CADA_UM && c != null)
+				c.cantar();
 		}
 		return true;
 	}
 
-	/** O filhote e o padrinho, um de cada lado do ninho, virados para a pessoa. Se quem está com a pessoa é o padrinho, ele já está ali. */
+	/** Os filhotes e o padrinho, em volta do ninho, virados para a pessoa. Se quem está com ela é o padrinho, ele já está ali. */
 	private static void aparecer(@Nullable ServerPlayer p, Nascimento n) {
-		n.corpo = GaloEntity.criarCopia(n.mundo, n.filhote.especie(), n.filhote.individuo(), Papel.MORADOR);
-		if (n.corpo == null)
-			return;
-		n.corpo.setCustomName(Apelidos.nome(n.filhote));
 		final Vec3 olha = p == null || p.level() != n.mundo ? n.ninho.getBottomCenter() : p.position();
-		if (!porAoLado(n.mundo, n.corpo, n.ninho, olha))
-			n.corpo = null;
-		if (n.padrinho == null || p == null || n.padrinho.id().equals(ColoEMontaria.quemEstaFora(p)))
-			return;
-		n.corpoDoPadrinho = GaloEntity.criarCopia(n.mundo, n.padrinho.especie(), n.padrinho.individuo(), Papel.MORADOR);
-		if (n.corpoDoPadrinho == null)
-			return;
-		n.corpoDoPadrinho.setCustomName(Apelidos.nome(n.padrinho));
-		if (!porAoLado(n.mundo, n.corpoDoPadrinho, n.ninho, olha))
-			n.corpoDoPadrinho = null;
+		for (Guardado g : n.quem) {
+			if (g == n.padrinho && (p == null || g.id().equals(ColoEMontaria.quemEstaFora(p))))
+				continue;
+			final GaloEntity c = GaloEntity.criarCopia(n.mundo, g.especie(), g.individuo(), Papel.MORADOR);
+			if (c == null)
+				continue;
+			c.setCustomName(Apelidos.nome(g));
+			if (porAoLado(n.mundo, c, n.ninho, olha))
+				n.corpos.put(g.id(), c);
+		}
 	}
 
 	/** Tocou num deles: o recém-nascido (e quem mais é da pessoa) abre a ficha; dos outros, só o nome. */
 	public static void clicar(ServerPlayer p, GaloEntity c) {
 		for (Nascimento n : NASCIMENTOS) {
-			final Guardado g = n.corpo == c ? n.filhote : n.corpoDoPadrinho == c ? n.padrinho : null;
-			if (g != null && n.dono.equals(p.getUUID()) && EquipeTreinador.de(p).achar(g.id()) != null)
-				ServerPlayNetworking.send(p, new Moradores.Ficha(g.id()));
+			for (Guardado g : n.quem)
+				if (n.corpos.get(g.id()) == c && n.dono.equals(p.getUUID()) && EquipeTreinador.de(p).achar(g.id()) != null)
+					ServerPlayNetworking.send(p, new Moradores.Ficha(g.id()));
 		}
 		MAES.forEach((ovo, mae) -> {
 			if (mae == c)
@@ -316,7 +316,7 @@ public final class Choca {
 		return MAES.get(ovo);
 	}
 
-	/** O recém-nascido e o padrinho à vista agora. */
+	/** Quem nasceu e o padrinho, à vista agora. */
 	public static List<GaloEntity> testeNascidos() {
 		return nascidos().toList();
 	}

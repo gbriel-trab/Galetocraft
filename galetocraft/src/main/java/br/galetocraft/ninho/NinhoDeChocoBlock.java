@@ -1,12 +1,17 @@
 package br.galetocraft.ninho;
 
+import br.galetocraft.GaletocraftMod;
 import br.galetocraft.registro.ModBlocos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -32,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  * quebrar o ninho não o perde. O desenho sai de ferramentas/gerar_ninho.py; o ovo quem desenha é o cliente.
  */
 public final class NinhoDeChocoBlock extends Block implements EntityBlock {
+	/** O que serve para ver o ovo contra a luz. */
+	private static final TagKey<Item> CONTRALUZ = TagKey.create(Registries.ITEM, GaletocraftMod.id("contraluz"));
 	private static final VoxelShape FORMA = Block.box(1, 0, 1, 15, 7, 15);
 
 	// depois da forma: o jogo a pergunta assim que o bloco nasce
@@ -44,7 +51,11 @@ public final class NinhoDeChocoBlock extends Block implements EntityBlock {
 
 	public static void registrar() {
 		NinhoMemoria.registrar(BLOCO);
+		Anilha.registrar();
+		OvoItem.registrar();
+		Surpresas.registrar();
 		Ninhada.registrar();
+		Familias.registrar();
 		Choca.registrar();
 	}
 
@@ -78,6 +89,20 @@ public final class NinhoDeChocoBlock extends Block implements EntityBlock {
 			ninho.tomarPosse(jogador);
 			Ninhada.acomodar(jogador, ninho);
 		}
+	}
+
+	/** Com um ovo na mão, ele vai para a palha; com uma lanterna, no escuro, vê-se dentro do que está lá. */
+	@Override
+	protected InteractionResult useItemOn(ItemStack pilha, BlockState estado, Level mundo, BlockPos onde, Player quem, InteractionHand mao, BlockHitResult mira) {
+		if (quem instanceof ServerPlayer jogador && mundo.getBlockEntity(onde) instanceof NinhoMemoria ninho) {
+			if (pilha.is(OvoItem.ITEM)) {
+				Ninhada.porDaMao(jogador, ninho, pilha);
+				return InteractionResult.SUCCESS;
+			}
+			if (pilha.is(CONTRALUZ) && Ninhada.contraluz(jogador, ninho))
+				return InteractionResult.SUCCESS;
+		}
+		return super.useItemOn(pilha, estado, mundo, onde, quem, mao, mira);
 	}
 
 	@Override

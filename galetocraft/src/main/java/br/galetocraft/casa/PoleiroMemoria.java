@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -111,6 +112,24 @@ public final class PoleiroMemoria extends BlockEntity {
 			return;
 		retratos = todos;
 		setChanged();
+	}
+
+	/**
+	 * Um filhote que alguém criou vem morar com os da vila. Se já há {@code cabem} vindos assim, o mais antigo deles se muda.
+	 *
+	 * @return quem se mudou, ou null
+	 */
+	public @Nullable Guardado receber(Guardado novo, int cabem) {
+		if (level instanceof ServerLevel mundo)
+			povoar(mundo);
+		final List<Guardado> l = new ArrayList<>(retratos), deFora = l.stream().filter(g -> g.linhagem().doNinho()).toList();
+		final Guardado sai = deFora.size() >= cabem ? deFora.getFirst() : null;
+		l.remove(sai);
+		l.add(novo);
+		retratos = List.copyOf(l);
+		completa = false; // quem veio sem apelido ganha um dos dali
+		setChanged();
+		return sai;
 	}
 
 	/** A vila deste poleiro (null = é de um jogador, ou alguém o pôs fora de uma vila). */

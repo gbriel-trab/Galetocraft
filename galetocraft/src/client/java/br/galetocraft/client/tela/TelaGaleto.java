@@ -5,6 +5,8 @@ import java.util.List;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Familia;
+import br.galetocraft.captura.Linhagem;
 import br.galetocraft.captura.Memoria;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -17,8 +19,9 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.galo.Peso;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
-import br.galetocraft.texto.Textos;
+import br.galetocraft.ninho.Anilha;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.base.Turma;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -186,10 +189,24 @@ public class TelaGaleto extends TelaBase {
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 
+		final Anilha anel = Anilha.de(ind.anilha());
+		if (anel != null) {
+			final int ax = x + font.width(esp.nome()) * escNome + 4 + (pena ? Galinheiro.PENA + 2 : 0), ay = y + 9 + 2 * escNome;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Galinheiro.sprite("anilha"), ax, ay, 12, 12, LivroAntigo.misturar(anel.cor, TINTA, 0.25));
+			if (toque.ler("anilha", ax - 1, ay - 1, 14, 14, mx, my))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ficha.anilha")));
+		}
+
 		// nome de guerra na linha de baixo: "Taturico" / "o Teimoso"
 		int ey = y + 12 + 9 * escNome;
 		if (!memoria.apelido().isEmpty()) {
 			g.drawString(font, Textos.s("apelido.artigo." + Apelidos.sexo(ind), Apelidos.apelido(ind, memoria.apelido())), x, ey, VERMELHA, false);
+			ey += 10;
+		}
+
+		final Familia familia = galeto.linhagem().familia();
+		if (familia.tem()) {
+			g.drawString(font, familia.completo(lingua), x, ey, LivroAntigo.misturar(familia.tinta(), TINTA, 0.45), false);
 			ey += 10;
 		}
 
@@ -229,7 +246,7 @@ public class TelaGaleto extends TelaBase {
 
 		// a história dele, a lápis, como a legenda da prancha
 		final List<FormattedCharSequence> legenda = new ArrayList<>();
-		for (Component l : historia(memoria, galeto.linhagem().doNinho()))
+		for (Component l : historia(memoria, galeto.linhagem()))
 			legenda.addAll(font.split(l, w));
 		final String trabalha = minecraft.player == null ? null : Turma.onde(minecraft.player, galeto.id());
 		if (trabalha != null)
@@ -323,11 +340,16 @@ public class TelaGaleto extends TelaBase {
 	 * O que se sabe da vida dele: "Savana, dia 3", "12 Rinhas, 9 vitórias", "Primeiro dono: Zeca". O que não foi anotado (galeto
 	 * de antes deste registro, bioma sem nome) não aparece.
 	 */
-	private static List<Component> historia(Memoria m, boolean doNinho) {
+	private static List<Component> historia(Memoria m, Linhagem linhagem) {
 		final List<Component> l = new ArrayList<>();
 		final String bioma = m.lugar().isEmpty() ? "" : "biome." + m.lugar().replace(':', '.').replace('/', '.');
-		if (doNinho)
-			l.add(Textos.t("historia.nasceu", m.dia() + 1));
+		final String mestre = Linhagem.veioDe(linhagem.origem(), Linhagem.DO_MESTRE);
+		if (!linhagem.presente().isEmpty())
+			l.add(Textos.t("historia.presente", linhagem.presente(), m.dia() + 1));
+		else if (mestre != null)
+			l.add(Textos.t("historia.mestre", Textos.t("mestres.do." + mestre), m.dia() + 1));
+		else if (linhagem.doNinho())
+			l.add(Textos.t(linhagem.origem().isEmpty() ? "historia.nasceu" : "historia.achado", m.dia() + 1));
 		else if (m.dia() >= 0)
 			l.add(I18n.exists(bioma) ? Textos.t("historia.veio_de", Component.translatable(bioma), m.dia() + 1) : Textos.t("historia.dia", m.dia() + 1));
 		if (m.rinhas() > 0)
@@ -357,6 +379,13 @@ public class TelaGaleto extends TelaBase {
 			xpTxt = "XP " + (ind.xp() - ini) + " / " + (fim - ini);
 		}
 		g.drawString(font, xpTxt, x + w - font.width(xpTxt), y, TINTA_SUAVE, false);
+		if (nivel < ind.pressa()) {
+			final String vezes = Textos.s("ficha.depressa", ind.pressa());
+			final int vx = x + font.width(Textos.s("ficha.nivel", nivel)) + 8;
+			g.drawString(font, vezes, vx, y, LivroAntigo.TINTA_VERDE, false);
+			if (toque.ler("depressa", vx - 2, y - 1, font.width(vezes) + 4, 10, mx, my))
+				dica.addAll(font.split(Textos.t("ficha.depressa.dica", ind.pressa()), 200));
+		}
 		barraTinta(g, x, y + 11, w, 4, fracao, LivroAntigo.TINTA_VERDE);
 		int ly = y + 20;
 		LivroAntigo.ornamento(g, x, ly, w);
