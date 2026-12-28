@@ -12,6 +12,7 @@ import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.chefe.InsoneRegras;
 import br.galetocraft.chefe.MutiraoRegras;
 import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
@@ -39,6 +40,7 @@ import net.minecraft.util.RandomSource;
  * <li>{@code escada [n]}: a chance de um time razoável vencer o trio de cada degrau da escada do galinheiro;</li>
  * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra;</li>
  * <li>{@code itens [n]}: quantos pontos de vitória cada comida, marmita e adereço dá contra adversário do mesmo nível;</li>
+ * <li>{@code sangue [n]}: quanto o Sangue de quem cria no ninho pesa contra um do mato;</li>
  * <li>{@code chefes [n]}: a Lenda, os Donos, a casa e os donos das ruínas, com um bando comum e com um escolhido.</li>
  * </ul>
  */
@@ -993,6 +995,51 @@ final class SimuladorRinha {
 		}
 	}
 
+	/** Este galeto com a soma de Sangue pedida, espalhada quase por igual (0 = sorteada como no mato). */
+	private static Combatente comSangue(Especie e, int nivel, int soma, RandomSource rnd) {
+		if (soma == 0)
+			return galeto(e, nivel, rnd, null);
+		final int[] s = new int[Atributo.values().length];
+		for (int i = 0; i < s.length; i++)
+			s[i] = soma / s.length + (i < soma % s.length ? 1 : 0);
+		for (int k = 0; k < 12; k++) { // tira de um e põe no outro
+			final int a = rnd.nextInt(s.length), b = rnd.nextInt(s.length), q = Math.min(rnd.nextInt(4), Math.min(s[a] - Individuo.SANGUE_MIN, Individuo.SANGUE_MAX - s[b]));
+			s[a] -= q;
+			s[b] += q;
+		}
+		final Individuo ele = Individuo.doOvo(s, Individuo.Sexo.FEMEA);
+		ele.definirNivel(nivel);
+		return new Combatente(e, ele, null, null);
+	}
+
+	/**
+	 * Quanto o Sangue de quem cria pesa na Rinha: a soma dos seis (de 240) contra um do mato, da mesma espécie e contra todas; quantos níveis
+	 * a mais o do mato precisa ter; e se ele ainda perde para quem tem o elemento certo.
+	 */
+	static void medirSangue(int n) {
+		final List<Especie> es = especies();
+		System.out.println("Sangue | mesma espécie | contra todas | do mato com +5 níveis | com +10 | com +15 | contra o elemento que o vence");
+		for (int soma : new int[] { 0, 167, 200, 230, 240 }) {
+			final double[] v = new double[6];
+			for (int modo = 0; modo < v.length; modo++) {
+				final int m = modo, mais = m >= 2 && m <= 4 ? 5 * (m - 1) : 0;
+				final int[] r = IntStream.range(0, es.size() * es.size()).parallel().mapToObj(par -> {
+					final Especie eu = es.get(par / es.size()), ele = es.get(par % es.size());
+					final boolean serve = m == 1 ? eu != ele : m == 5 ? Regras.multiplicadorElemental(DadosGaletocraft.get(), ele.elementos().getFirst(), eu) > 1 : eu == ele;
+					final int[] c = new int[2];
+					for (int k = 0; serve && k < (m == 1 || m == 5 ? n : n * es.size()); k++) {
+						final RandomSource rnd = RandomSource.create(900_001L * par + k);
+						c[0] += lutar(new Rinha(List.of(comSangue(eu, NIVEL, soma, rnd)), List.of(galeto(ele, NIVEL + mais, rnd, null)), rnd, 0, false), null, new int[1]) ? 1 : 0;
+						c[1]++;
+					}
+					return c;
+				}).reduce(new int[2], (a, b) -> new int[] { a[0] + b[0], a[1] + b[1] });
+				v[modo] = 100.0 * r[0] / Math.max(1, r[1]);
+			}
+			System.out.printf(Locale.ROOT, "%6s | %5.1f | %5.1f | %5.1f | %5.1f | %5.1f | %5.1f%n", soma == 0 ? "mato" : soma, v[0], v[1], v[2], v[3], v[4], v[5]);
+		}
+	}
+
 	private static double vitorias(Cesta cesta, boolean mestre, int nivel, int n) {
 		final List<Especie> es = especies();
 		final List<Aprendizado.Mestre> mestres = Aprendizado.get().mestres();
@@ -1179,6 +1226,7 @@ final class SimuladorRinha {
 			case "facanhas" -> medirFacanhas(n);
 			case "compadres" -> medirCompadres(n);
 			case "laco" -> medirLaco(n);
+			case "sangue" -> medirSangue(n);
 			case "ruina" -> medirRuina(n, Double.parseDouble(System.getProperty("moram", "0.8")), Double.parseDouble(System.getProperty("manda", "0.9")), Double.parseDouble(System.getProperty("vigor", "3")), List.of(a).subList(Math.min(2, a.length), a.length));
 			case "mutirao" -> medirMutirao(n, Double.parseDouble(System.getProperty("vigor", "0")), Integer.getInteger("atraso", 0),
 					List.of(a).subList(Math.min(2, a.length), a.length));

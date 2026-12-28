@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * filhote. As três fazem o mesmo; muda só a cor. O desenho sai de ferramentas/gerar_ninho.py.
  */
 public enum Anilha {
-	COBRE(0xFFE08A5A), FERRO(0xFFD8DCE0), OURO(0xFFF5C842);
+	COBRE(0xFFDD5A30), FERRO(0xFFD8DCE0), OURO(0xFFF5C842);
 
 	/** Como se guarda, e o fim do nome do item: "cobre". */
 	public final String id = name().toLowerCase(Locale.ROOT);
