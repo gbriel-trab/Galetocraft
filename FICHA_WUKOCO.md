@@ -1,5 +1,7 @@
 # Ficha do Wukocó (#024), para preencher à mão
 
+> **Ficha fechada pelo dono em 27/12/2026. Ainda não está no jogo:** vale a coluna "O seu"; onde ela está vazia, continua o valor de hoje. Entra no jogo quando o dono mandar implementar.
+
 **Esta ficha é do dono do jogo.** Os valores abaixo são o rascunho que está no jogo hoje. Troque só o que quiser; o que ficar como está continua valendo.
 
 Dá para preencher de dois jeitos:
@@ -85,5 +87,21 @@ A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
 | Lugares | montanhas e selva de bambu | |
 | Horário | dia | dia, quando o céu abre depois da tempestade |
 | Clima | céu limpo | logo que uma tempestade termina |
-| Chance de aparecer | 3% por minuto perto de cada jogador | uma em cada dez tempestades que terminam de dia. Nível 80, aviso no chat, espera 5 minutos e só aceita a Pena depois de vencido, como toda Lenda. Só para quem tem um galeto de nível 50 ou mais (**sugestão, falta o dono confirmar**) |
+| Chance de aparecer | 3% por minuto perto de cada jogador | uma em cada dez tempestades que terminam de dia. Nível 80, aviso no chat, espera 5 minutos e só aceita a Pena depois de vencido, como toda Lenda. Só para quem tem um galeto de nível 50 ou mais |
 | Frase do Galetário | Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro. | Rei da nuvem dourada: quando a tempestade vai embora, ele desce para ver se sobrou alguém à altura. |
+
+## 8. A luta de Lenda
+
+Tem o Vigor de três galetos, em três barras. Entre uma barra e outra, o bastão volta ao tamanho normal e ele perde uma rodada se gabando.
+
+| Barra | O que acontece | Como se responde |
+|---|---|---|
+| 1. A Nuvem | Luta em cima da nuvem dourada: +25% de esquiva. | Golpe que não pode ser esquivado, ou deixar ele Preso. |
+| 2. A Montanha | Desce da nuvem batendo no chão e chama a Tempestade de Areia (Terra +25%). | Trocar o clima. |
+| 3. O Rei | O bastão já começa no tamanho máximo, e ele não se gaba mais. | Acabar logo, com o galeto mais forte que sobrou. |
+
+## 9. Para a hora de implementar
+
+- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` e levar ao dono o que sair da faixa.
+- A luta de Lenda que existe (`Chefes.Lenda`) é do Quetzalcocó: não usar a mesma no Wukocó.
+- O encontro "quando a tempestade termina" ainda não existe em `Encontros.java`.
