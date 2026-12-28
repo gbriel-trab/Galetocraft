@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Onde se mexe:** os 315 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 31 passivas, dos estados e de alguns golpes originais (de #019 a #031), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 32 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -392,7 +392,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
-**As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
+**As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). O Alectarion (#032) também luta como está na ficha dele ([Alectarion](FICHA_ALECTARION.md)). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
 
 **Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
 
@@ -405,9 +405,9 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
-**Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
+**Raridade.** No nível 50, um Caipira ganha de 22% a 47% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
 
-## Os 315 golpes
+## Os 318 golpes
 
 <!-- GOLPES: gerado -->
 ### Ar · ataques (23)

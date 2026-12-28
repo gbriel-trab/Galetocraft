@@ -273,7 +273,7 @@ A última coluna conta galetos vencidos, e é a dos adversários que acompanham 
 - **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
 - **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 81 vitórias entrando em campo uma vez por Rinha (como antes) e em 161 só assistindo.
 - **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 3.403 capturas, contra 381 vitórias.
-- **Espécie nova acaba.** As 31 espécies juntas valem umas 47 vitórias contra Caipira, 12% do caminho do 5 ao 50, uma vez só por jogador.
+- **Espécie nova acaba.** As 32 espécies juntas valem umas 49 vitórias contra Caipira, 12% do caminho do 5 ao 50, uma vez só por jogador.
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->
@@ -458,3 +458,19 @@ O piso faz a linhagem longa render: o melhor da oitava geração passa de 200 pa
 - **O piso pode ficar:** contra todas as espécies, ele muda 2 lutas em 100. O que decide continua sendo a espécie, os golpes e o elemento.
 - **Dez níveis a mais vencem o melhor Sangue** (39 em 100), e o elemento certo também (32 em 100). Criar é vantagem, não atalho.
 - **Na luta entre dois iguais, o Sangue pesa** (83 em 100). É o prêmio de oito gerações, e só aparece aí.
+
+## O Alectarion (28/12/2026, versão 0.10.0)
+
+Ficha do dono, sem mudar número nenhum. Kit automático, e quem luta escolhe sempre o golpe de maior efeito na hora. No 1 contra 1 ele enfrenta as outras 31 espécies (30 lutas por par). No 3 contra 3 leva dois sorteados contra três sorteados (400 lutas por espécie; sorteio novo, então os números não se comparam com os da tabela de cima).
+
+| Galeto | 1 contra 1, nível 50 | 3 contra 3, nível 12 | nível 25 | nível 50 |
+|---|---|---|---|---|
+| **Alectarion** | **70** (9º de 32) | 71 (5º) | 69 (6º) | 66 (10º) |
+| Corvéu, para comparar | 76 | 68 | 72 | 74 |
+| Cisnevão, para comparar | 54 | 71 | 63 | 62 |
+| Média das 32 espécies | 50 | 59 | 59 | 61 |
+
+- **Fica no meio dos mais fortes**, abaixo das duas Lendas, do Corvéu, do Sirenocó e do Pirococó. Não pede ajuste.
+- **É o que mais demora a cair:** 4,2 rodadas por luta, a maior marca do elenco. É a Adaptação fazendo o papel dela.
+- **Tem quem o vença sempre:** no ensaio ele perdeu todas as 30 lutas para o Cocórrego, para o Cocórion e para o Sirenocó. A coroa só ajuda da segunda pancada em diante.
+- O ensaio só ataca, então o **Véu de Penas** aparece pouco. Na mão de quem joga ele pode render mais que isso.

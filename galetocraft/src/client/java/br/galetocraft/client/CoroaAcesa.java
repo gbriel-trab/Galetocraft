@@ -75,35 +75,41 @@ public final class CoroaAcesa<T extends LivingEntity & GeoAnimatable> extends Ge
 			final PoseStack pose = passe.poseStack();
 			pose.pushPose();
 			o.translateAwayFromPivotPoint(pose);
-			fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.pedra), (p, tinta) -> faces(pedra, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
-			if (forte)
-				fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.clarao), (p, tinta) -> faces(pedra, p, tinta, ARGB.color(255, cor), luz.largo, luz.alto, 2 * FRENTE));
+			for (GeoCube lamina : pedra.cubes) { // cada lâmina tem o giro dela
+				pose.pushPose();
+				lamina.translateToPivotPoint(pose);
+				lamina.rotate(pose);
+				lamina.translateAwayFromPivotPoint(pose);
+				fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.pedra), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
+				if (forte)
+					fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.clarao), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(255, cor), luz.largo, luz.alto, 2 * FRENTE));
+				pose.popPose();
+			}
 			pose.popPose();
 		});
 	}
 
-	/** As lâminas cruzadas da pedra, esticadas a partir do meio e um fio à frente de cada lado. */
-	private static void faces(CuboidGeoBone pedra, PoseStack.Pose pose, VertexConsumer tinta, int cor, float largo, float alto, float frente) {
-		for (GeoCube cubo : pedra.cubes)
-			for (GeoQuad q : cubo.quads()) {
-				if (q == null)
-					continue;
-				final GeoVertex[] v = q.vertices();
-				float x = 0, y = 0, z = 0, u0 = 9, u1 = -9, v0 = 9, v1 = -9;
-				for (GeoVertex c : v) {
-					x += c.posX() / 4;
-					y += c.posY() / 4;
-					z += c.posZ() / 4;
-					u0 = Math.min(u0, c.texU());
-					u1 = Math.max(u1, c.texU());
-					v0 = Math.min(v0, c.texV());
-					v1 = Math.max(v1, c.texV());
-				}
-				final float nx = q.normalX(), ny = q.normalY(), nz = q.normalZ();
-				for (GeoVertex c : v)
-					tinta.addVertex(pose, x + (c.posX() - x) * largo + nx * frente, y + (c.posY() - y) * alto + ny * frente, z + (c.posZ() - z) * largo + nz * frente)
-							.setColor(cor).setUv((c.texU() - u0) / (u1 - u0), (c.texV() - v0) / (v1 - v0)).setOverlay(OverlayTexture.NO_OVERLAY)
-							.setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
+	/** Uma das lâminas cruzadas da pedra, esticada a partir do meio e um fio à frente de cada lado. */
+	private static void faces(GeoCube lamina, PoseStack.Pose pose, VertexConsumer tinta, int cor, float largo, float alto, float frente) {
+		for (GeoQuad q : lamina.quads()) {
+			if (q == null)
+				continue;
+			final GeoVertex[] v = q.vertices();
+			float x = 0, y = 0, z = 0, u0 = 9, u1 = -9, v0 = 9, v1 = -9;
+			for (GeoVertex c : v) {
+				x += c.posX() / 4;
+				y += c.posY() / 4;
+				z += c.posZ() / 4;
+				u0 = Math.min(u0, c.texU());
+				u1 = Math.max(u1, c.texU());
+				v0 = Math.min(v0, c.texV());
+				v1 = Math.max(v1, c.texV());
 			}
+			final float nx = q.normalX(), ny = q.normalY(), nz = q.normalZ();
+			for (GeoVertex c : v)
+				tinta.addVertex(pose, x + (c.posX() - x) * largo + nx * frente, y + (c.posY() - y) * alto + ny * frente, z + (c.posZ() - z) * largo + nz * frente)
+						.setColor(cor).setUv((c.texU() - u0) / (u1 - u0), (c.texV() - v0) / (v1 - v0)).setOverlay(OverlayTexture.NO_OVERLAY)
+						.setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
+		}
 	}
 }

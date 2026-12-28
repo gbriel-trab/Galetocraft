@@ -240,9 +240,10 @@ public final class PassivasCena implements CenaNoJogo {
 
 	/** Apanhar acende a pedra do elemento, fraca e depois forte; o Neutro não acende nada; a Oitava Volta sai com o elemento aprendido; sair apaga. */
 	private static void coroa(Palco palco) {
-		if (!lutar(palco, true, "carangoco:30", PARADO, "G002", "alectarion:50", "taturico:50"))
+		if (!lutar(palco, true, "cocorrego:50", PARADO, "G002", "alectarion:50", "taturico:50"))
 			return;
 		palco.conferirIgual(0, pedras(palco), "a coroa começa apagada");
+		palco.esperar(50); // o letreiro da abertura sai da frente
 		palco.foto("coroa_apagada");
 		int agora = 0;
 		for (int quanto = 1; quanto <= 2; quanto++) {
@@ -253,6 +254,7 @@ public final class PassivasCena implements CenaNoJogo {
 				agora = pedras(palco);
 			}
 			palco.conferirIgual(pedra(Elemento.FOGO, quanto), agora, "a pedra do Fogo acende (" + quanto + ")");
+			palco.esperar(30); // e as faíscas também
 			palco.foto("coroa_fogo_" + quanto);
 		}
 		palco.fazerNoServidor(p -> AcessoRinha.eleUsa(p, FISICO));
@@ -272,6 +274,7 @@ public final class PassivasCena implements CenaNoJogo {
 			agora = pedras(palco);
 			palco.conferir((agora & quer) == quer, "acende a de " + roda[e].nome);
 		}
+		palco.esperar(30);
 		palco.foto("coroa_as_oito");
 		palco.fazerNoServidor(p -> {
 			AcessoRinha.descansarTodos(p);

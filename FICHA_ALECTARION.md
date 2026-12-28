@@ -1,6 +1,6 @@
 # Ficha do Alectarion (#032)
 
-> **Ficha fechada com o dono em 28/12/2026. Ainda não está no jogo.** O modelo 3D vem do dono.
+> **Ficha fechada com o dono em 28/12/2026. No jogo desde a versão 0.10.0, com o modelo V7.5.**
 >
 > **O dono decidiu ou aprovou:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos, a passiva, os 30 golpes e o spawn normal de um Encantado. O bioma e o resto das seções 1, 4 e 7 ele deixou para o Claude escolher.
 
@@ -17,7 +17,7 @@ O General das Oito Voltas: um galo de guerra de olhos cobertos por um véu de pe
 | Elemento | Terra |
 | Papel | tanque |
 | Peso | 64 kg (oito vezes oito) |
-| Altura | 3,2 blocos com a coroa; confirmar com o modelo 3D |
+| Altura | 3,08 blocos com a coroa (medida no modelo 3D) |
 | Ala da Galeria | Colossais; a segunda, Couraçados |
 
 Só de Terra: bate em dobro em Fogo, Elétrico e Gelo; apanha em dobro de Água, Ar e Escuridão.
@@ -157,5 +157,5 @@ São dois lugares de pedra e vento, com torres e cascalho que lembram a coroa de
 
 ## 9. O que falta
 
-- O modelo 3D, que o dono vai entregar, e os quatro pontos da arte na seção 8.
-- Depois, com o aviso do dono: pôr no jogo e testar.
+- Os quatro pontos da arte na seção 8, que são com o dono.
+- A voz nova: até ela ser feita e ouvida, ele usa o cacarejo de sempre.
