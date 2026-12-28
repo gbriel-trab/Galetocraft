@@ -1,10 +1,8 @@
 # Ficha do Alectarion (#032)
 
-> **Em criação com o dono. Não está no jogo.**
+> **Ficha fechada com o dono em 28/12/2026. Ainda não está no jogo.** O modelo 3D vem do dono.
 >
-> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2), a passiva (seção 3) e os 30 golpes (seções 5 e 6). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
->
-> **Todo o resto é sugestão e não vale até o dono decidir.** Os testes só vêm depois que a ficha fechar.
+> **O dono decidiu ou aprovou:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos, a passiva, os 30 golpes e o spawn normal de um Encantado. O bioma e o resto das seções 1, 4 e 7 ele deixou para o Claude escolher.
 
 **A ideia em uma frase:** um tanque muito chato de lidar, por causa principalmente da passiva de adaptação.
 
@@ -12,15 +10,15 @@
 
 O General das Oito Voltas: um galo de guerra de olhos cobertos por um véu de penas, com uma lâmina presa à asa e uma coroa de pedra que gira sobre a cabeça.
 
-| Campo | Proposta | O seu |
-|---|---|---|
-| Número | 032 (o próximo livre) | |
-| Raridade | Mítico (Encantado) | decidido |
-| Elemento | Terra | decidido |
-| Papel | tanque | decidido |
-| Peso | 64 kg (oito vezes oito) | |
-| Altura | 3,2 blocos com a coroa, 2,75 até a crista | |
-| Ala da Galeria | Colossais; a segunda, Couraçados | |
+| Campo | |
+|---|---|
+| Número | 032 |
+| Raridade | Mítico (Encantado) |
+| Elemento | Terra |
+| Papel | tanque |
+| Peso | 64 kg (oito vezes oito) |
+| Altura | 3,2 blocos com a coroa; confirmar com o modelo 3D |
+| Ala da Galeria | Colossais; a segunda, Couraçados |
 
 Só de Terra: bate em dobro em Fogo, Elétrico e Gelo; apanha em dobro de Água, Ar e Escuridão.
 
@@ -54,9 +52,9 @@ Um bom tanque nos atributos, sem ser o primeiro em nada: quem o deixa chato de l
 
 ## 4. Jeito de brigar quando é indomado
 
-**Estudioso.** Se a pedra do seu elemento está apagada, acende com o Véu de Penas. Com ela acesa, junta fôlego e solta o golpe mais caro que tem. Troque de elemento para ele recomeçar o estudo.
+**Estudioso.** Primeiro se adapta ao elemento do adversário, com o Véu de Penas se já o aprendeu. Depois junta fôlego e solta o golpe mais forte que tem.
 
-- **O seu:**
+**Como vencer:** bata com golpe Neutro, ou troque por um galeto de outro elemento.
 
 ## 5. Golpes só dele
 
@@ -122,24 +120,23 @@ Um bom tanque nos atributos, sem ser o primeiro em nada: quem o deixa chato de l
 
 ## 7. Onde ele vive
 
-| Campo | Proposta | O seu |
-|---|---|---|
-| Lugares | badlands e colinas de cascalho varridas pelo vento, a céu aberto | |
-| Horário e clima | qualquer um | |
-| Raridade do encontro | encontro raro: 6% de chance por minuto no lugar certo, como o Renacocó no Nether | |
-| Chegada | vem cantando, com melodia própria, como os outros encontros raros | |
-| Captura | normal, com a Pena, como todo Encantado | |
-| Trabalho | lenha 3 (a Pena-Lâmina corta), mina 2 | |
-| Montaria | leva uma pessoa | |
-| Frase do Galetário | General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito. | |
+| Campo | |
+|---|---|
+| Biomas | colinas de cascalho varridas pelo vento (`minecraft:windswept_gravelly_hills`) e badlands erodidas (`minecraft:eroded_badlands`) |
+| Spawn | normal de um Encantado, igual ao do Cocórak: peso 1, chance 0,35, 128 blocos de distância de outro Alectarion |
+| Horário e clima | qualquer um, a céu aberto |
+| Captura | normal, com a Pena |
+| Trabalho | lenha 3 (corta com a Pena-Lâmina), mina 2 |
+| Montaria | leva uma pessoa |
+| Frase do Galetário | General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito. |
 
-A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vitórias seguidas para ele aparecer também saíram; se o dono gostar da ideia, dá para trazer de volta no lugar do encontro raro.
+São dois lugares de pedra e vento, com torres e cascalho que lembram a coroa dele, e nenhum outro Encantado vive neles.
 
 ## 8. Para o modelo 3D
 
 **O que não pode faltar, em ordem:** a coroa de oito pedras com o rubi no meio; o véu de penas no lugar dos olhos; a Pena-Lâmina na asa direita; a cauda de três penas em foice, preta com filete dourado; o cordão dourado na cintura; a marca preta em V no peito; as esporas douradas em estrela.
 
-- **Coroa:** cada pedra em um osso próprio, com brilho próprio, porque a passiva acende uma de cada vez na cor do elemento. A coroa inteira gira em volta do rubi. As pedras seguem a ordem da roda dos elementos do Galetário.
+- **Coroa:** cada pedra em um osso próprio, com brilho próprio, porque a passiva acende a do elemento que o acertou: mais fraca com 25%, forte com 50%. A coroa inteira gira em volta do rubi. As pedras seguem a ordem da roda dos elementos do Galetário.
 - **Lâmina:** osso próprio, filho da asa direita.
 - **Também se mexem sozinhos:** as pontas do véu, as barbelas, os dois pingentes do cordão e as três penas da cauda.
 
@@ -160,6 +157,5 @@ A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vit
 
 ## 9. O que falta
 
-- Decidir com o dono, uma parte de cada vez: o jeito de brigar e onde ele vive.
-- Acertar a arte (os quatro pontos da seção 8) antes do modelo 3D.
-- Só depois da ficha fechada: pôr no jogo e testar.
+- O modelo 3D, que o dono vai entregar, e os quatro pontos da arte na seção 8.
+- Depois, com o aviso do dono: pôr no jogo e testar.
