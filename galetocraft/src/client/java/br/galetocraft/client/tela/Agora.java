@@ -37,6 +37,8 @@ import br.galetocraft.meta.Caminhos.Que;
 import br.galetocraft.meta.Caminhos.Resposta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
+import br.galetocraft.ninho.Ninhada;
+import br.galetocraft.ninho.Ovo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.BaseRegras;
 import br.galetocraft.trabalho.base.Turma;
@@ -101,7 +103,8 @@ final class Agora {
 				else
 					faltam++;
 		final boolean visitou = Vilas.achouAlguma(eu);
-		final Proximo.Extras extras = new Proximo.Extras(visitou, visitou && !semLugar(povo(eu)), fotos(eu) > 0, Turma.nivel(eu) < BaseRegras.nivelMaximo());
+		final Proximo.Extras extras = new Proximo.Extras(visitou, visitou && !semLugar(povo(eu)), fotos(eu) > 0, Turma.nivel(eu) < BaseRegras.nivelMaximo(),
+				Ninhada.temCasal(eu), Ninhada.pronto(eu) != null);
 		return new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, convite(eu) == null, bando, visitou || semVila(eu),
 				feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltaDono(eu) && !semLugar(dono(eu)), faltam, Escada.de(eu).recorde(), ultimoDegrau(), lenda, extras);
 	}
@@ -200,6 +203,7 @@ final class Agora {
 			case POVO -> povo(eu, povo(eu));
 			case FOTO -> new Passo(qual, Textos.conta("agora.foto", fotos(eu)), como(qual), TelaAlbum::new);
 			case NINHO -> passo(qual, null);
+			case NINHADA -> ninhada(Ninhada.pronto(eu));
 			case BASE -> new Passo(qual, frase(qual, Turma.nivel(eu) + 1), como(qual), null);
 			case PEDIDO -> pedido(eu);
 			case OBRA -> passo(qual, TelaPrancheta::livro);
@@ -270,6 +274,15 @@ final class Agora {
 		if (r == null || r.onde().isEmpty())
 			return new Passo(Proximo.POVO, Textos.t("agora.povo.espera"), Textos.t("agora.povo.espera.como"), null);
 		return new Passo(Proximo.POVO, frase(Proximo.POVO, Textos.t("povo." + r.terra())), rumo(eu, "agora.povo.como", r.onde().get()), null);
+	}
+
+	/** Um ovo pronto vem antes de pôr outro. */
+	private static Passo ninhada(@Nullable Ovo pronto) {
+		if (pronto == null)
+			return passo(Proximo.NINHADA, null);
+		final GlobalPos onde = pronto.onde().orElseThrow();
+		return new Passo(Proximo.NINHADA, Textos.t("agora.ninhada.pronto", DadosGaletocraft.get().especie(pronto.especie()).nome()), Textos.t("agora.ninhada.pronto.como"),
+				onde.dimension() == Minecraft.getInstance().level.dimension() ? () -> new TelaMapa(onde.pos()) : null);
 	}
 
 	/** Um pedido que ela já pegou vem antes: é o papel que está no bolso. */

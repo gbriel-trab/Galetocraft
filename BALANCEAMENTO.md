@@ -425,3 +425,20 @@ Medido no Minecraft, em mundos novos, com as provas Sobrevivencia e Sobrevivenci
 - **Itens do Minecraft sem caminho nenhum** (o mod tira os bichos, e com eles o que eles davam): eram 68, contando receitas, baús e o balaio; ficaram menos de 40. O que sobrou é carne de outros bichos, ovos coloridos, cabeças, estampas e discos.
 - **O raro não depende só de sorte:** o Galetário diz quem deixa o quê, e a chance dobra num bravo.
 - **O calmo não vira caça.** Quem quer carne vence uma Rinha ou enfrenta um bravo.
+
+## Reprodução: quanto o Sangue sobe (28/12/2026)
+
+Simulação (1.500 vezes) de quem captura dez no mato, cruza os dois melhores, choca três ovos por geração e escolhe sempre o melhor atributo em "Puxou a quem?". O Sangue vai de 6 a 240, somando os seis atributos; no mato a média é 123. A conta não olha se é macho ou fêmea, então na prática é um pouco mais lento.
+
+| Gerações | Soma do Sangue |
+|---|---|
+| começo (o melhor dos dez do mato) | 167 |
+| 1 | 179 |
+| 5 | 198 |
+| 10 | 208 |
+| 15 | 213 |
+
+- **Por que um garantido só e 50 em 100 nos outros:** quem cria sobe sempre, mas o galeto perfeito não sai em uma tarde. O treino e o nível continuam pesando mais.
+- **Nível 1 e 5 milhos:** o filhote não é atalho para lutar hoje. É projeto para depois.
+- **O golpe ensinado divide a vaga com o de compadre.** Ninguém entra na Rinha com dois golpes de fora.
+- **Lenda não faz ninho.** Continua sendo a que se acha uma vez.

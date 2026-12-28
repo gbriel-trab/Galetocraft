@@ -166,7 +166,7 @@ public final class Troca {
 	}
 
 	private static Guardado entregue(Guardado g, String donoDeAntes) {
-		return new Guardado(g.id(), g.especie(), g.individuo().copia(), g.memoria().trocadoPor(donoDeAntes));
+		return new Guardado(g.id(), g.especie(), g.individuo().copia(), g.memoria().trocadoPor(donoDeAntes)).comLinhagem(g.linhagem());
 	}
 
 	// ---------------------------------------------------------------- a conversa

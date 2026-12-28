@@ -64,6 +64,7 @@
 
   "historia.veio_de": ["%s, dia %s", "%s, day %s"],
   "historia.dia": ["Dia %s", "Day %s"],
+  "historia.nasceu": ["Nasceu no ninho, dia %s", "Hatched in the nest, day %s"],
   "historia.nao_lutou": ["Ainda não lutou", "No fights yet"],
   "historia.rinhas.1": ["1 Rinha", "1 Rinha"],
   "historia.rinhas.n": ["%s Rinhas", "%s Rinhas"],

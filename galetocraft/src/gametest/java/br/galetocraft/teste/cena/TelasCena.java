@@ -97,6 +97,13 @@ import br.galetocraft.rasgado.Rasgado;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.client.tela.TelaNinho;
+import br.galetocraft.client.tela.TelaLinhagem;
+import br.galetocraft.captura.Linhagem;
+import br.galetocraft.captura.Assinatura;
+import br.galetocraft.captura.Memoria;
+import br.galetocraft.galo.Individuo;
+import br.galetocraft.ninho.Ninhada;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.Mote;
 import br.galetocraft.rinha.Plano;
@@ -141,7 +148,7 @@ import net.minecraft.world.phys.Vec3;
 public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
-	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2);
+	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2), NINHO = new BlockPos(-1, -60, 3);
 	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(6, -60, 2), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
 			"dinamo", new BlockPos(-3, -60, 6), "estaca", new BlockPos(0, -60, 6), "cocho", new BlockPos(-6, -60, 1)));
 	private Palco palco;
@@ -373,6 +380,27 @@ public final class TelasCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
+	/** O ninho vazio, para escolher o casal; com o ovo; e a árvore de quem saiu de um. */
+	private void ninho() {
+		palco.comando("setblock " + NINHO.getX() + " " + NINHO.getY() + " " + NINHO.getZ() + " galetocraft:ninho_de_choco");
+		palco.esperar(3);
+		final EquipeTreinador.Guardado[] casal = palco.noServidor(p -> {
+			Ninhada.testeEsvaziar(p);
+			return new EquipeTreinador.Guardado[] { NinhoCena.galeto(p, "axococo:24", Individuo.Sexo.FEMEA).comMemoria(Memoria.NOVA.comApelido("Zé Trovão do Alto da Serra")),
+					NinhoCena.galeto(p, "taturico:31", Individuo.Sexo.MACHO) };
+		});
+		tela("ninho", () -> new TelaNinho(NINHO));
+		palco.fazerNoServidor(p -> Ninhada.testePor(p, NINHO, casal[0], casal[1]));
+		palco.esperar(3);
+		tela("ninho_ovo", () -> new TelaNinho(NINHO));
+		tela("linhagem", mc -> {
+			final Linhagem dela = Linhagem.de(casal[0], casal[1], "", 0, true), dele = Linhagem.de(casal[0], casal[1], "", 0, true);
+			return new TelaLinhagem(null, meu(mc, 0).comLinhagem(Linhagem.de(casal[0].comLinhagem(dela), casal[1].comLinhagem(dele), Assinatura.de(meu(mc, 1)), 2, true)));
+		});
+		palco.fazerNoServidor(Ninhada::testeEsvaziar);
+		palco.comando("setblock " + NINHO.getX() + " " + NINHO.getY() + " " + NINHO.getZ() + " air");
+	}
+
 	private void deConversa() {
 		final int mestre = perto(MestreEntity.class, m -> m.slug().equals("mare")), doTerreiro = perto(MestreEntity.class, m -> m.slug().equals("terreiro"));
 		final int galista = perto(GalistaEntity.class, g -> true);
@@ -383,6 +411,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
 		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
 		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));
+		ninho();
 		tela("poleiro_visita", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, false, "Bia_do_Terreiro9", List.of(
 				new Moradores.Visto("taturico", 12, false, Component.literal("Taturico")), new Moradores.Visto("vagalo", 31, true, Component.literal("Vagalo"))))));
 		tela("escada", mc -> new TelaEscada(new Escada.Abrir(PERTO, 11, 14, trio(mc), List.of(new Escada.Recorde("Bia_do_Terreiro9", 17), new Escada.Recorde("Tonho", 13),

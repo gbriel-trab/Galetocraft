@@ -27,6 +27,7 @@ Trinta e um galos-monstro para capturar, treinar e levar para a Rinha, num mundo
 - **Comida e adereço para a luta:** broa que devolve Vigor, caldo de cana que enche o Fôlego, guizo, lenço, botina e chapéu de palha.
 - **Gente que passa:** o mascate com as panelas, o regatão de canoa e a feira que se junta em volta de um sino.
 - **O terreiro é seu:** um poleiro onde os galetos moram, deixam um presente por dia e dançam quando toca um disco; escada de desafios; espantalho que guarda a luta de um amigo; galo de ferro que aponta para onde costuma acampar um Mestre que falta; e um estandarte com o pano, o desenho e o nome que você escolher.
+- **Ninho e família.** Junte um casal, esquente o ovo e escolha a quem o filhote puxa e quem ensina o primeiro golpe dele. A ficha guarda os pais e os avós.
 - **O Galetário**, um livro que se completa conforme você encontra as espécies. Cada turma completa vira um quadro para a parede, e a cartela do terreiro traz tarefas curtas: três em linha, e o Bando ganha XP.
 - **Um em cada cem** galetos do mato tem pena dourada e deixa um rastro por onde passa.
 - **O mapa** mostra cada galeto por perto com a carinha dele (quem você ainda não conhece é só uma sombra), as vilas que você já viu, os acampamentos dos Mestres e os lugares que você marcar.
@@ -67,6 +68,7 @@ Thirty-one monster roosters to capture, train and take to the Rinha, in a world 
 - **Food and gear for the battle:** cornmeal bread that restores Vigor, sugarcane juice that refills Breath, a jingle bell, a neckerchief, little boots and a straw hat.
 - **People passing through:** the peddler loaded with pots, the river trader by canoe, and the market that gathers around a bell.
 - **The yard is yours:** a perch where your galetos live, leave you a gift every day and dance when a record plays; a ladder of challenges; a scarecrow that keeps a friend's battle waiting; an iron rooster that points to where a Master you haven't beaten tends to camp; and a banner with the cloth, design and name you choose.
+- **Nests and family.** Pair up two galetos, keep the egg warm, and choose which parent the newborn takes after and who teaches its first move. Its page remembers its parents and grandparents.
 - **The Galetário**, a book that fills up as you discover each species. Complete a wing and you get its group portrait for your wall, and the yard card has quick tasks: get three in a row and your Flock earns XP.
 - **One in a hundred** wild galetos has golden feathers and leaves a trail wherever it walks.
 - **The map** shows every nearby galeto with its own little portrait (the ones you haven't met are just shadows), the villages you've seen, the Masters' camps and the places you mark.

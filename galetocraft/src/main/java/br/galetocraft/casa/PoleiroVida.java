@@ -303,13 +303,14 @@ public final class PoleiroVida {
 
 	// ---------------------------------------------------------------- quem está no terreiro
 
-	/** Quem está com o dono aqui por perto: no braço, de montaria ou na Rinha dele. Ninguém aparece em dois lugares. */
+	/** Quem está com o dono aqui por perto: no braço, de montaria, na Rinha dele ou saindo do ovo. Ninguém aparece em dois lugares. */
 	private Set<UUID> comODono(ServerLevel mundo) {
 		if (casa.dono() == null || !(mundo.getPlayerByUUID(casa.dono()) instanceof ServerPlayer dono) || !dono.position().closerThan(centro(), PoleiroRegras.N.somem()))
 			return Set.of();
 		final Set<UUID> ids = GerenciadorRinhas.levados(dono);
 		if (ColoEMontaria.quemEstaFora(dono) != null)
 			ids.add(ColoEMontaria.quemEstaFora(dono));
+		ids.addAll(br.galetocraft.ninho.Choca.naCena(dono));
 		return ids;
 	}
 

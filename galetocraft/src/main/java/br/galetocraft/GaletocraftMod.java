@@ -100,6 +100,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
 		br.galetocraft.casa.RedeBlock.registrar();
+		br.galetocraft.ninho.NinhoDeChocoBlock.registrar();
 		br.galetocraft.balanca.Balanca.registrar();
 		br.galetocraft.corrida.Corrida.registrar();
 		br.galetocraft.rasgado.Rasgado.registrar();

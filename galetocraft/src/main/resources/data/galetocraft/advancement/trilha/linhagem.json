@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/nasceu",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.linhagem.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.linhagem.como"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

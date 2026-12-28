@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
  */
 public final class Lugares {
 	/**
-	 * @param tipo o desenho do lugar no mapa: "mestre", "cadeira", "galista", "rival", "reduto", "poleiro", "vila",
+	 * @param tipo o desenho do lugar no mapa: "mestre", "cadeira", "galista", "rival", "reduto", "poleiro", "ninho", "vila",
 	 *             "comerciante", "mascate", "pedido" (o que alguém de uma vila espera do jogador), "queda" (onde o jogador caiu)
 	 * @param nome o que aparece com o mouse em cima
 	 */

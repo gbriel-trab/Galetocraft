@@ -33,7 +33,7 @@ public final class AbaDoMod {
 			"pena_figurinha", "pena_primeira", "pena_cafune", "pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "vassoura", "ninho_do_mato",
 			"milho", "milho_assado", "racao_de_treino", "angu_reforcado", "pimenta_malagueta", "rapadura", "guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina",
 			"matraca", "laco_do_ninho", "broa_de_fuba", "caldo_de_cana", "cha_de_boldo", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada",
-			"graos", "poleiro", "rede", "balanca", "galo_do_telhado", "prancheta", "toco", "pedreira", "cocho", "bica", "fole", "dinamo", "pesqueiro", "estaca",
+			"graos", "poleiro", "ninho_de_choco", "rede", "balanca", "galo_do_telhado", "prancheta", "toco", "pedreira", "cocho", "bica", "fole", "dinamo", "pesqueiro", "estaca",
 			"escada_galinheiro", "espantalho", "porteira_de_corrida");
 	private static CreativeModeTab aba;
 

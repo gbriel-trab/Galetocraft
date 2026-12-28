@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.captura.Apelidos;
+import br.galetocraft.captura.Assinatura;
 import br.galetocraft.captura.EquiparGolpes;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -15,7 +15,6 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -99,13 +98,21 @@ public final class Compadres {
 		return ensina(professor, aluno).stream().anyMatch(i -> i.id().equals(golpe));
 	}
 
-	/** O aluno com o golpe novo: na vaga do que ele esqueceu ou numa vaga livre da escolha dele. */
 	private static Guardado aprendeu(Guardado aluno, Guardado professor, String golpe) {
+		return aprendeu(aluno, Assinatura.de(professor), golpe);
+	}
+
+	/**
+	 * O aluno com o golpe novo: na vaga do que ele esqueceu ou numa vaga livre da escolha dele.
+	 *
+	 * @param professor a {@link Assinatura} de quem ensinou
+	 */
+	public static Guardado aprendeu(Guardado aluno, String professor, String golpe) {
 		final Individuo ind = aluno.individuo().copia();
 		final Especie esp = DadosGaletocraft.get().especie(aluno.especie());
 		final List<String> leva = EquiparGolpes.escolhidos(esp, ind);
 		final String antigo = ind.golpeDeCompadre();
-		ind.aprenderComCompadre(golpe, assina(professor));
+		ind.aprenderComCompadre(golpe, professor);
 		final boolean esqueceu = !antigo.isEmpty() && Aprendizado.get().sabe(esp.numero(), ind).stream().noneMatch(i -> i.id().equals(antigo));
 		if (esqueceu && leva.contains(antigo))
 			leva.set(leva.indexOf(antigo), golpe);
@@ -115,25 +122,14 @@ public final class Compadres {
 		return aluno.comIndividuo(ind);
 	}
 
-	/** Como quem ensinou fica anotado em quem aprendeu. */
-	private static String assina(Guardado professor) {
-		return professor.especie() + "|" + Apelidos.sexo(professor.individuo()) + "|" + professor.memoria().apelido();
-	}
-
 	/** Um destes dois ensinou um golpe ao outro? */
 	public static boolean saoCompadres(Guardado um, Guardado outro) {
-		return assina(um).equals(outro.individuo().quemEnsinou()) || assina(outro).equals(um.individuo().quemEnsinou());
+		return Assinatura.de(um).equals(outro.individuo().quemEnsinou()) || Assinatura.de(outro).equals(um.individuo().quemEnsinou());
 	}
 
 	/** Quem ensinou o golpe de compadre, como se lê: "Taturico, o Teimoso". "" se ninguém ensinou. */
 	public static String quemEnsinou(Lingua l, Individuo ind) {
-		final String[] quem = ind.quemEnsinou().split("\\|", 3);
-		if (quem.length < 3)
-			return "";
-		final Especie esp = DadosGaletocraft.get().especie(quem[0]);
-		final String nome = esp == null ? quem[0] : esp.nome();
-		return quem[2].isEmpty() ? nome : Textos.em(l, "apelido.completo." + quem[1], nome,
-				quem[2].startsWith("#") ? Textos.em(l, "apelido." + quem[2].substring(1) + "." + quem[1]) : quem[2]);
+		return Assinatura.nome(l, ind.quemEnsinou());
 	}
 
 	// ---------------------------------------------------------------- servidor

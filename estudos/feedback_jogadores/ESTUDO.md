@@ -791,7 +791,7 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Onde mexe no projeto:** os ninhos ainda não existem. `galo/Individuo` já guarda o Sangue dos seis atributos (`dados/Atributo`), mas só sabe sortear: falta nascer com o Sangue dos pais e uma página no ninho. A ala (`especies.json`) já diz quem cruza com quem. É pequeno só depois de os ninhos existirem
 - **Minha opinião:** Recomendo guardar para os ninhos: responde direto à queixa de que criar filhote parece caça-níquel.
 - **Resposta do dono:** aprovada.
-- **Como ficou no jogo:** Guardada: os ninhos, os ovos e os filhotes ainda não existem no jogo. Entra junto com eles.
+- **Como ficou no jogo:** Na 0.8.0. Com o ovo no ninho, a tela mostra os seis atributos dos dois, lado a lado, e você toca no que ele herda, com certeza. Cada um dos outros cinco tem 50 em 100 de sair a um dos pais. O ovo só abre depois de escolhido, e dá para mudar até lá.
 - **Achados:** pw-26, pw-27, av-32, ip-19, cr-22, cr-10 (em `ACHADOS.md`).
 
 ### Padrinho de pintinho (`padrinho`)
@@ -805,7 +805,7 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Onde mexe no projeto:** os ninhos ainda não existem. Usaria a mesma vaga de golpe ensinado dos compadres (`galo/Individuo.golpeDeCompadre` e `aprenderComCompadre`), a mesma lista de escolha e o nome de quem ensinou, que a ficha já guarda e mostra (`galo/Individuo.quemEnsinou`). É pequeno só depois de os ninhos existirem
 - **Minha opinião:** Não recomendo separada: os compadres já ensinam golpe em qualquer idade, e nos ninhos é melhor que o golpe especial venha dos pais, a Herança de Bico que você já planejou.
 - **Resposta do dono:** aprovada.
-- **Como ficou no jogo:** Guardada: os ninhos, os ovos e os filhotes ainda não existem no jogo. Entra junto com eles.
+- **Como ficou no jogo:** Na 0.8.0, sem pintinho (o dono fará as primeiras formas). A mãe, o pai ou outro do Bando ensina um golpe ao ovo; se for outro do Bando, vira padrinho, canta ao lado do ninho e fica escrito na Linhagem. O golpe usa a vaga de compadre, então nunca são dois.
 - **Achados:** gs-34, cc-16, cc-17, co-30 (em `ACHADOS.md`).
 
 ### Estandarte do terreiro (`estandarte`)

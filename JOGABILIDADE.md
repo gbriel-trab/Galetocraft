@@ -30,7 +30,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
-| 6. Depois | Reprodução e ninhos, Herança de Bico e Rinha entre jogadores. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12.) | Várias partes ainda pendentes no banco. |
+| 6. Depois | Rinha entre jogadores e evoluções. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
 
@@ -1146,15 +1146,51 @@ Tudo o que é do mod está numa aba só, **Galetocraft**, em ordem: penas e expl
 
 **Onde mora cada coisa:** `mato/Despojos` + `despojos.json`; `mato/Bravos` e `mato/BravoGoal` + `bravos.json`; `mato/Achados` e `mato/NinhoDoMatoBlock` + `achados.json`; `mato/Milho`; `mato/Trilha`; os andarilhos em `habitats.json`; a aba em `registro/AbaDoMod` (a ordem está no alto do arquivo); os ninhos do mundo em `worldgen/placed_feature/ninho_*.json`. Cenas: Sobrevivencia e SobrevivenciaMundo (`GALETO_MUNDO=normal`).
 
+## Reprodução: o ninho de choco (28/12, versão 0.8.0)
+
+Pedido do dono: "Pode começar a reprodução dos galetos". No meio do caminho ele mudou o rumo: "esqueça sobre os pintinhos, mais para frente farei as primeiras formas de diversos galetos que temos no jogo. O jogo terá evoluções !!". Por isso **não há pintinho**: do ovo sai o galeto na forma que já existe, no nível 1.
+
+### Como se joga
+
+1. **Ninho de choco:** 3 trigos, 2 penas e 4 gravetos. Um toque nele abre a tela.
+2. **O casal:** uma fêmea e um macho seus, do Bando ou do Plantel, que tenham uma **ala em comum** (a do Galetário). A tela apaga quem não combina e diz por quê. Lenda não faz ninho.
+3. **O ovo** custa 5 espigas de milho. Os dois continuam com você, livres para lutar.
+4. **O choco:** 10 minutos para Comum, 15 para Raro, 20 para Épico e 30 para Mítico. Com calor, metade: fogueira, fogo, lava, magma, fornalha acesa e parecidos encostados no ninho; um galeto de Fogo por perto; ou a mãe ser de Fogo. No criativo são 10 segundos.
+5. **Enquanto ele choca**, a mãe deita ao lado do ninho (de noite, dorme), se não estiver com você, na Rinha nem no poleiro. E você escolhe duas coisas, que pode mudar até abrir:
+   - **Puxou a quem?** Um atributo que o filhote herda da mãe ou do pai, com certeza. É obrigatório.
+   - **Primeiro golpe.** A mãe, o pai ou outro galeto do Bando ensina um golpe a ele. Se for outro galeto, vira **padrinho** e canta ao lado do ninho no dia. É opcional.
+6. **O nascimento:** o jogo avisa quando o ovo está pronto. Você toca em "Abrir o ovo", a casca racha, e o filhote canta. Tocar nele abre a ficha.
+
+### As regras
+
+- **Espécie:** a da mãe. Se a espécie dela só tem machos no jogo, a do pai.
+- **Sangue:** o atributo escolhido é garantido. Cada um dos outros cinco tem 50 em 100 de sair igual ao da mãe ou ao do pai; se não sair, é sorteado como no mato.
+- **Pena dourada:** se a mãe ou o pai tem, 10 em 100.
+- **O golpe ensinado** ocupa a vaga de compadre. O filhote pode trocá-lo depois, dividindo espiga, como qualquer galeto.
+- **Limites:** até 3 ovos por pessoa, um por ninho, e cada mãe choca um por vez. Só quem pôs o ninho mexe nele.
+- **O ovo não se perde.** Se quebram o ninho, se ele explode ou some, o ovo fica guardado com você, com o tempo parado, e volta a chocar no próximo ninho que você puser.
+- **O tempo passa com você longe**, mas só com o mundo aberto (num servidor, só com ele ligado).
+
+### Linhagem
+
+Quem nasceu no ninho tem a fita azul **Linhagem** na ficha: a árvore com mãe, pai e os quatro avós, a quem puxou e quem ensinou o primeiro golpe. Quem veio do mato não tem família conhecida. A linhagem acompanha o galeto na troca.
+
+Duas metas novas na Trilha: o primeiro filhote e o primeiro com avós conhecidos. O ninho com ovo aparece no mapa, e a tela Agora lembra do ninho quando você tem um casal ou um ovo pronto.
+
+### Para as evoluções
+
+Quando o dono fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
+
+**Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest` e a cena `Ninho`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 31 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Galetário:** falta a aba Linhagem (a das fotos chegou com o fotógrafo da praça, em 27/12).
+- **Evoluções** (28/12): o dono vai fazer as primeiras formas de vários galetos. Falta decidir com ele quando e como cada um evolui. O ovo já está pronto para dar a primeira forma (ver "Reprodução").
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
-- **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
+- **Fase 6:** Rinha entre jogadores.
 - **Espécies:** as 31 estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
-- **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 

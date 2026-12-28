@@ -55,6 +55,13 @@ public final class Trilha {
 			marcar(p, "dez_despojos", "feito");
 	}
 
+	/** Um ovo dele abriu; com {@code temAvos}, já é a terceira geração. */
+	public static void nasceu(ServerPlayer p, boolean temAvos) {
+		marcar(p, "nasceu", "feito");
+		if (temAvos)
+			marcar(p, "linhagem", "feito");
+	}
+
 	/** Marca um pedaço de uma meta e devolve quantos pedaços dela já foram. */
 	private static int marcar(ServerPlayer p, String meta, String pedaco) {
 		final AdvancementHolder m = p.level().getServer().getAdvancements().get(GaletocraftMod.id("trilha/" + meta));
