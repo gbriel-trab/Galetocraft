@@ -438,7 +438,7 @@ public final class BalaioCena implements CenaNoJogo {
 		tocar(olhoNaFrente(Direction.NORTH, 1.6), balaio());
 		palco.foto("frase_de_dez");
 		palco.log("dez moradores: " + PlumasCena.LEU);
-		palco.conferirIgual(4, PlumasCena.LEU.isEmpty() ? 0 : PlumasCena.LEU.get(0).split("·").length, "dez presentes: a frase conta três e quantos mais");
+		palco.conferirIgual(ovos > 0 ? 5 : 4, PlumasCena.LEU.isEmpty() ? 0 : PlumasCena.LEU.get(0).split("·").length, "dez presentes: a frase conta três, quantos mais e os ovos");
 	}
 
 	private void mouse(String parte, int i) {

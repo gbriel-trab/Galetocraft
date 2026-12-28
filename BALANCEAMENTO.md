@@ -417,7 +417,7 @@ Medido no Minecraft, em mundos novos, com as provas Sobrevivencia e Sobrevivenci
 
 | O quê | Quanto |
 |---|---|
-| Ninhos cheios numa área de 161 × 161 blocos | superfície em terra firme 4 a 5; cavernas 4 a 16; mar 0; Fim 4 |
+| Ninhos cheios numa área de 161 × 161 blocos | superfície em terra firme 4 a 5; cavernas 3 a 16; mar 0; Nether 6; Fim 4 |
 | Visitas em 6 minutos, parado | caverna 6 (4 bravas); Nether 14 (11 bravas); Fim 9 (todas bravas) |
 | Bravo no nível 10, sem armadura | tira 1 coração e meio por bicada e desiste em 5 golpes de espada de ferro |
 | Capim que dá espiga | 5 em 100 |
