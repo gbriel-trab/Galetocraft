@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
@@ -42,13 +43,27 @@ final class LutaDeTeste {
 		return lancar(palco);
 	}
 
-	/** Tecla R no galeto da mira. */
+	/**
+	 * Tecla R no galeto da mira. A luta de antes pode ter rendido um nome de guerra: a tábua dele sobe quando o jogador sossega, às
+	 * vezes bem na hora da tecla. Aí ela sai da frente, como quem responde depois, e a tecla vai de novo.
+	 */
 	static boolean lancar(Palco palco) {
-		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
-		if (!palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")))
-			return false;
-		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
-		return true;
+		for (int vez = 0; vez < 3; vez++) {
+			palco.fazerNoCliente(mc -> {
+				TelaNome.ouvir(null);
+				if (mc.screen instanceof TelaNome t)
+					t.onClose();
+			});
+			palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
+			if (!palco.esperarAte(60, () -> List.of("TelaRinha", "TelaNome").contains(palco.tela())))
+				break;
+			if (palco.tela().equals("TelaRinha")) {
+				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+				return true;
+			}
+		}
+		palco.log("a Rinha não abriu: na tela, " + palco.tela() + "; indomados " + palco.noServidor(p -> indomados(p).stream().map(GaloEntity::especie).toList()));
+		return false;
 	}
 
 	static List<GaloEntity> indomados(ServerPlayer p) {

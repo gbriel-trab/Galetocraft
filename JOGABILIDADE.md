@@ -1045,7 +1045,7 @@ Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Histor
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
-- **Espécies:** as 29 estão no jogo; ver acima o que ainda é provisório nas #019 a #024 e nas cinco de 27/12.
+- **Espécies:** as 31 estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
