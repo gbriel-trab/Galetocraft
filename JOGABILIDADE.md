@@ -38,13 +38,13 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 ## Os cinco galetos de 27/12
 
-Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do dono, com o modelo, a textura e as animações dos pacotes dele, sem mudança. Número, raridade, peso, atributos, golpes, onde vive e no que trabalha foram proposta. Em 27/12 o dono aprovou as fichas do Garnaparte, do Esporacus e do Kintsugema e pediu mudança nas do Karakanto e do Alvorante; **essas duas ficam como estão até ele dizer o que mudar**.
+Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do dono, com o modelo, a textura e as animações dos pacotes dele, sem mudança. Número, raridade, peso, atributos, golpes, onde vive e no que trabalha foram proposta. Em 27/12 o dono aprovou as fichas do Garnaparte, do Esporacus e do Kintsugema e pediu mudança nas do Karakanto e do Alvorante. As fichas novas dos dois ([Karakanto](FICHA_KARAKANTO.md) e [Alvorante](FICHA_ALVORANTE.md)) entraram no jogo em 28/12, e a tabela já mostra os números delas.
 
 | Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
 |---|---|---|---|---|---|---|---|---|
 | 025 | Garnaparte | Terra | Caipira | 4,0 kg | 80 / 20 / 55 / 50 / 75 / 90 | planícies (também as nevadas) | obra 2, cuidado 1 | vai no braço |
-| 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 125 / 35 / 100 / 85 / 100 / 60 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
-| 027 | Alvorante | Ar e Escuridão | Encantado | 9,0 kg | 115 / 115 / 70 / 75 / 85 / 90 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
+| 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 88 / 62 / 112 / 72 / 95 / 76 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
+| 027 | Alvorante | Ar e Escuridão | Encantado | 9,0 kg | 124 / 118 / 64 / 71 / 78 / 95 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
 | 028 | Esporacus | Fogo e Planta | Raçudo | 6,9 kg | 110 / 30 / 65 / 55 / 80 / 90 | floresta varrida pelo vento, selva esparsa | fogo 2, lenha 2 | vai no braço |
 | 029 | Kintsugema | Terra e Água | Raçudo | 13,5 kg | 50 / 70 / 95 / 90 / 95 / 30 | cavernas verdejantes, rios | rega 2, mina 2 | vai no braço |
 
@@ -59,15 +59,15 @@ Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do do
 
 O Cisnevão, "O Guardião da Aurora", e o Corvéu, "O Senhor dos Corvos", entraram a pedido do dono, com o modelo, a textura e as animações aprovados, sem mudança. A escolha do começo passou de seis para **oito iniciais**, um de cada elemento.
 
-**Tudo na tabela é provisório.** Serve para eles funcionarem no jogo enquanto o dono escolhe a ficha, os golpes, a passiva e o hábito.
+As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)) foram fechadas com o dono em 27/12 e entraram no jogo em 28/12: atributos, passiva, golpes, hábito e a grade de cada nível. Peso, onde vive e trabalho continuam como proposta.
 
 | Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
 |---|---|---|---|---|---|---|---|---|
-| 030 | Cisnevão | Gelo | Encantado | 7,4 kg | 45 / 110 / 120 / 110 / 105 / 60 | espinhos de gelo e encostas de neve | cuidado 3, obra 2 | leva uma pessoa |
-| 031 | Corvéu | Escuridão | Encantado | 5,4 kg | 130 / 80 / 65 / 75 / 90 / 110 | taigas antigas, de noite | carga 3, mina 2 (vara a noite) | leva uma pessoa |
+| 030 | Cisnevão | Gelo | Encantado | 7,4 kg | 48 / 148 / 106 / 84 / 104 / 60 | espinhos de gelo e encostas de neve | cuidado 3, obra 2 | leva uma pessoa |
+| 031 | Corvéu | Escuridão | Encantado | 5,4 kg | 128 / 74 / 61 / 83 / 82 / 122 | taigas antigas, de noite | carga 3, mina 2 (vara a noite) | leva uma pessoa |
 
 - **Movimentos próprios na Rinha:** a Aurora de Diamante e o voo do Cisnevão; o Presságio, a Revoada e o voo do Corvéu.
-- **Passiva:** ainda não têm. A ficha diz "Passiva a escolher".
+- **Passiva:** o Cisnevão tem o Zero Absoluto e o Corvéu, a Ilusão de Penas (ver [COMBATE.md](COMBATE.md)). Com o Cisnevão entrou também um estado novo, o **Congelamento**.
 - **Voz:** o cacarejo de sempre, cada um no seu tom, até as vozes novas serem feitas e ouvidas.
 - **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
 - **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
@@ -95,9 +95,11 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. De manhã, um galo puxa o outro (cartão aprovado em 23/12): quem já está por ali, até 64 blocos, canta numa fila com as visitas que chegam, do mais longe ao mais perto, um de cada vez, até 8 em uns 10 segundos, e quem fecha é o que dormiu no alto do poleiro. Uma fila por manhã, a mesma para os amigos que estão juntos; debaixo da terra ou numa Rinha não se ouve. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez; desde 27/12 a planície tem morador, o Garnaparte, e eles fazem companhia a ele. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
 
-**Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, a Lenda, que só desce na tempestade para quem já tem galetos dos 6 elementos. Os quatro primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
+**Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, e as duas Lendas: o Quetzalcocó, que só desce na tempestade para quem já tem galetos dos 6 elementos, e o Wukocó, que só vem quando ela acaba. Os três primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
 **A Lenda** (pedido do dono, 25/12: *"Quero deixar os lendários como uma aparição extremamente rara, realmente a captura apenas com a batalha é algo muito bom, e dificultar a batalha com ele"* e *"Não numere ele, apenas deixe muito raro de aparecer, e quando aparecer deixe uma mensagem no chat"*). Não é mais uma só por mundo: vem em uma de cada dez tempestades, perto de quem está em selva ou montanha, uma de cada vez. Quando ela desce, todos leem na conversa, e quem está no mesmo mundo lê também para que lado ela está. Ela espera 5 minutos, mesmo se a tempestade acabar antes. Só aceita a Pena depois de vencida, e aí é captura certa. Quem lança um galeto contra ela sem Pena no inventário é avisado uma vez e pode lutar assim mesmo. Perder não a transforma em rival: ela continua ali, e dá para tentar de novo enquanto não vai embora. Na Rinha, ela tem três vezes o Vigor de uma Lenda e muda de canto a cada barra que cai.
+
+**A segunda Lenda, o Wukocó** (ficha fechada com o dono em 27/12, no jogo desde 28/12). Quando a tempestade termina de dia, uma em cada dez vezes ele desce da nuvem, nas montanhas ou na selva de bambu, a céu aberto, para quem já tem um galeto de nível 50 ou mais. Vem no máximo uma vez por tempestade. O jogo dá 5 minutos depois que a chuva para: se ninguém estiver no lugar certo, ele não vem. A luta é dele, em três barras: na **Nuvem**, tem +25% de esquiva; na **Montanha**, a Tempestade de Areia toma a roda; no **Rei**, o bastão já está no tamanho máximo e ele não para para se gabar. A captura segue a regra da outra Lenda: só depois de vencido.
 
 **Vozes** (23/12, ideia 10; aprovadas uma a uma em 27/12): as 29 primeiras espécies têm voz própria, feita do zero por conta (`ferramentas/sons/voz.py`, com uma receita por espécie em `receitas.py`), sem nenhum som gravado de ninguém. São seis sons por espécie: dois chamados à toa, o cocoricó, a dor, a queda e a alegria. Quem já vale está em `galetocraft_dados/vozes.json`; uma espécie nova fica fora dessa lista, e usa o cacarejo do jogo no seu tom, até o dono ouvir a voz dela. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
@@ -106,7 +108,6 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 **Aprovadas pelo dono em 23/12**, as artes do terreiro: poleiro, escada do galinheiro, espantalho, sete cadeiras de macarrão, quatro galistas, plumas e estandarte, fogueira e acampamento dos Mestres, ícones da caderneta, lugares dos Mestres, placas dos motes e fitas da escada. Só mudam se o dono pedir.
 
 **Provisório, à espera do dono:**
-- **Wukocó inteiro:** o dono vai escrever a ficha à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md). Até lá, o jogo usa o rascunho (Encantado, Ar + Terra, 24 kg, soma de atributos 550) e ninguém mexe nos números.
 - **Chance dos encontros raros** e biomas deles.
 - **Golpes de suporte adaptados** (dependiam de regras que o jogo não tem):
   - G082 e N014 ganharam um efeito parecido.
@@ -124,7 +125,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 303 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 315 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
@@ -135,7 +136,7 @@ O guia completo, com regras, passivas e os 303 golpes, está em [COMBATE.md](COM
 **Segunda parte (22/12, "de resto aplique e faça o ajuste necessário"):**
 
 - **Ritmo:** a fórmula do dano perdeu o ×1,2. As lutas duram de 0,2 a 0,3 rodada a mais (tabela no COMBATE.md).
-- **Hábitos:** 23 espécies têm um jeito de brigar, escrito na tela. O do Wukocó vem com a ficha do dono.
+- **Hábitos:** 23 espécies têm um jeito de brigar, escrito na tela. O do Wukocó entrou com a ficha do dono, em 28/12.
 - **Kit automático:** quem não escolheu golpes leva pelo menos 2 ataques de verdade e o golpe do hábito.
 - **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
 - **Têmpera** por vitória e botão de **Rinha acelerada**.

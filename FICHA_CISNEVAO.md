@@ -1,6 +1,6 @@
 # Ficha do Cisnevão (#030)
 
-> **Ficha fechada com o dono em 27/12/2026. Ainda não está no jogo:** entra quando o dono mandar implementar. O que não aparece aqui (raridade, elemento, peso, ala, onde vive, trabalho) continua como hoje.
+> **Ficha fechada com o dono em 27/12/2026. No jogo desde 28/12/2026.** O que não aparece aqui (raridade, elemento, peso, ala, onde vive, trabalho) continua como hoje.
 
 **O que o dono pediu:** passiva poderosa mas simples; mago de controle com grande dano mágico, sem foco em velocidade, que gera dano e vantagem para o time. E um estado negativo novo no jogo: o **Congelamento**.
 
@@ -81,8 +81,9 @@ Perde a próxima vez. Depois o gelo quebra e o estado passa sozinho. Se levar um
 - Conta como estado negativo para tudo que fala deles (cura, imunidade, captura, passiva do Wukocó).
 - A Geada da passiva não é estado: é uma marca, e convive com qualquer estado.
 
-## Para a hora de implementar
+## Como ficou no jogo
 
-- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` e levar ao dono o que sair da faixa.
-- O Voo Glacial hoje é físico e passa a mágico.
-- Os sete golpes de Gelo comuns também podem ser aprendidos por outros galetos: decidir quem na hora de fazer os outros de Gelo.
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 51% → 56% de vitórias. 3 contra 3: 67% → 72%.
+- O Voo Glacial passou de físico a mágico.
+- A Espora de Granizo entrou com poder 30 em cada um dos 3 acertos (90 no total). Com 80 em cada um, seria o golpe mais forte do jogo por 40 de fôlego.
+- Falta decidir quem mais aprende os sete golpes de Gelo comuns, na hora de fazer os outros galetos de Gelo.

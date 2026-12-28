@@ -1,6 +1,6 @@
 # Ficha do Karakanto (#026)
 
-> **Ficha aprovada pelo dono em 27/12/2026. Ainda não está no jogo:** entra quando o dono mandar implementar. O que não aparece aqui (raridade, elementos, peso, alas, onde vive, trabalho) continua como hoje.
+> **Ficha aprovada pelo dono em 27/12/2026. No jogo desde 28/12/2026.** O que não aparece aqui (raridade, elementos, peso, alas, onde vive, trabalho) continua como hoje.
 
 **O que o dono pediu (27/12/2026):** um suporte de controle que envenena bem, controla a velocidade dentro do campo e usa armadilhas. Status bem distribuídos e naturais, com pontos fortes e fracos, sem ser bom em tudo.
 
@@ -58,7 +58,7 @@ Boneco de laca de um teatro sem dono. Campeão, Planta e Terra, 9,2 kg, Arcanos 
 
 **Com os Mestres (15):** Arranco de Tronco, Hino das Raízes, Fotossíntese de Poleiro, Marreta de Barro, Lança de Obsidiana, Muralha Escavada, Quebra-Postura, Seiva de Ferro, Areia nos Encaixes, Cipó Descascador, Dissipação Absoluta, Espinho Venenoso, Casca Compartilhada, Quebra-Ímpeto, Broca de Raiz.
 
-## Para a hora de implementar
+## Como ficou no jogo
 
-- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` e levar ao dono o que sair da faixa.
-- A passiva Fios Invisíveis sai do jogo; o Teatro de Fios e o Ato Final mudam de regra (hoje falam de golpe repetido).
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 61% → 52% de vitórias. 3 contra 3: 72% → 68%.
+- A passiva Fios Invisíveis saiu do jogo; o Teatro de Fios e o Ato Final mudaram de regra.

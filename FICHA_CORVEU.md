@@ -1,6 +1,6 @@
 # Ficha do Corvéu (#031)
 
-> **Ficha fechada com o dono em 27/12/2026. Ainda não está no jogo:** entra quando o dono mandar implementar. O que não aparece aqui (raridade, elemento, peso, ala, onde vive, trabalho) continua como hoje.
+> **Ficha fechada com o dono em 27/12/2026. No jogo desde 28/12/2026.** O que não aparece aqui (raridade, elemento, peso, ala, onde vive, trabalho) continua como hoje.
 
 **O que o dono pediu:** um ilusionista, com uma certa afinidade com golpes de Fogo.
 
@@ -74,8 +74,7 @@ Como furar: golpe que acerta 2 ou mais vezes (o primeiro acerto desfaz a ilusão
 | Silêncio do Selo | Neutro | suporte | – | 40 | O último golpe do adversário fica travado por 3 rodadas. |
 | Dissipação Absoluta | Neutro | suporte | – | 30 | Só funciona se o adversário tiver um bônus. Rouba todos os bônus do adversário. |
 
-## Para a hora de implementar
+## Como ficou no jogo
 
-- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` e levar ao dono o que sair da faixa.
-- Primeiro a medir: Fogo-Fátuo com ilusão (Chamusca garantida) seguido do Arrasto Magmático (+100% em quem está com Chamusca).
-- "Uma ilusão": só existe uma por vez em cada lado.
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 47% → 77% de vitórias. 3 contra 3: 67% → 80%.
+- "Uma ilusão": só existe uma por vez em cada lado. A de graça, da passiva, vem só na primeira vez que ele entra na Rinha.

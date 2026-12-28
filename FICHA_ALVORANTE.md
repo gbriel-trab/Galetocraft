@@ -1,6 +1,6 @@
 # Ficha do Alvorante (#027)
 
-> **Ficha aprovada pelo dono em 27/12/2026. Ainda não está no jogo:** entra quando o dono mandar implementar. O que não aparece aqui (raridade, elementos, peso, alas, onde vive, trabalho) continua como hoje.
+> **Ficha aprovada pelo dono em 27/12/2026. No jogo desde 28/12/2026.** O que não aparece aqui (raridade, elementos, peso, alas, onde vive, trabalho) continua como hoje.
 
 **O que o dono pediu:** o primeiro atacante híbrido do jogo, que ataca tanto físico quanto mágico, com uma passiva impactante. Poderoso, para ser muito escolhido.
 
@@ -60,8 +60,7 @@ O Galo do Eclipse: esgrimista nobre, com armadura no peito e uma pena que vira e
 
 A Caçada Cortavento sai de vez: junto com o Eclipse, daria o triplo do dano. O Vulto na Janela sai dos Mestres porque agora vem por nível.
 
-## Para a hora de implementar
+## Como ficou no jogo
 
-- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` (1 contra 1 e 3 contra 3) e levar ao dono o que sair da faixa. O primeiro número a olhar é o +100% que continua depois de derrubar.
-- Dos Mestres, o Rasante Ressonante e a Tempestade Interior também dão +50% no próximo ataque: medir junto com o Eclipse.
-- A passiva Alvorada e Eclipse sai do jogo, e os três golpes só dele mudam de regra.
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 74% → 61% de vitórias. 3 contra 3: 80% → 69%. O ensaio não planeja o Eclipse; uma pessoa tira mais dele.
+- A passiva Alvorada e Eclipse saiu do jogo, e os três golpes só dele mudaram de regra.

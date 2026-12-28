@@ -1,6 +1,6 @@
 # Ficha do Wukocó (#024), para preencher à mão
 
-> **Ficha fechada pelo dono em 27/12/2026. Ainda não está no jogo:** vale a coluna "O seu"; onde ela está vazia, continua o valor de hoje. Entra no jogo quando o dono mandar implementar.
+> **Ficha fechada pelo dono em 27/12/2026. No jogo desde 28/12/2026.** Vale a coluna "O seu"; onde ela está vazia, continua o valor de hoje.
 
 **Esta ficha é do dono do jogo.** Os valores abaixo são o rascunho que está no jogo hoje. Troque só o que quiser; o que ficar como está continua valendo.
 
@@ -100,8 +100,9 @@ Tem o Vigor de três galetos, em três barras. Entre uma barra e outra, o bastã
 | 2. A Montanha | Desce da nuvem batendo no chão e chama a Tempestade de Areia (Terra +25%). | Trocar o clima. |
 | 3. O Rei | O bastão já começa no tamanho máximo, e ele não se gaba mais. | Acabar logo, com o galeto mais forte que sobrou. |
 
-## 9. Para a hora de implementar
+## 9. Como ficou no jogo
 
-- Nenhum número desta ficha foi testado em luta: medir com `ferramentas/simular_rinha.sh` e levar ao dono o que sair da faixa.
-- A luta de Lenda que existe (`Chefes.Lenda`) é do Quetzalcocó: não usar a mesma no Wukocó.
-- O encontro "quando a tempestade termina" ainda não existe em `Encontros.java`.
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 84% → 91% de vitórias, acima do Quetzalcocó (84%). 3 contra 3: 87% → 93%.
+- **Luta:** é só dele (`Chefes.Rei`), nas três barras acima.
+- **Encontro:** depois que a tempestade termina, o jogo espera 5 minutos por alguém de galeto nível 50 no lugar certo. Se ninguém aparecer, ele não vem.
+- **Trabalho:** a obra foi de 3 para 4, porque no jogo só Lenda tem um trabalho no 4.
