@@ -27,6 +27,9 @@ import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caminhos.Resposta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mato.NinhoDoMatoBlock;
+import br.galetocraft.ninho.Ninhada;
+import br.galetocraft.ninho.NinhoDeChocoBlock;
+import br.galetocraft.ninho.Ovo;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
@@ -112,6 +115,12 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				r.abre = r.passo.abre();
 			}
 			case NINHO -> r.item(NinhoDoMatoBlock.BLOCO);
+			case NINHADA -> {
+				r.item(NinhoDeChocoBlock.BLOCO);
+				final Ovo pronto = Ninhada.pronto(eu);
+				if (pronto != null)
+					r.lugar(Agora.lugar(eu, l -> l.tipo().equals("ninho") && l.onde().equals(pronto.onde().orElseThrow().pos())));
+			}
 			case BASE -> r.noPoleiro(PostosDaBase.PEDREIRA);
 			case PEDIDO -> {
 				r.sinal("mapa/lugar_pedido");

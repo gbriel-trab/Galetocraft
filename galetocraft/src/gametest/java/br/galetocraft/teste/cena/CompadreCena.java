@@ -20,6 +20,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.galo.Individuo.Sexo;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Plumas;
@@ -166,6 +167,8 @@ public final class CompadreCena implements CenaNoJogo {
 		});
 		plumas(7);
 		palco.bando("castoroco:22", "axococo:12", "pirococo:12", "cocorrego:12", "esporoco:12");
+		// com um casal certo no Plantel, chocar um ovo é sempre uma das ideias
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).comCapturado(NinhoCena.galeto(p, "taturico:12", Sexo.FEMEA)).comCapturado(NinhoCena.galeto(p, "taturico:12", Sexo.MACHO))));
 		conhece("sirenoco", "cabacoco");
 		sabe(Que.POVO, "", "andes", "", "Alto do Tear", 800, -300);
 		sabe(Que.ESPECIE, "sirenoco", "beira_mar", "sirenoco", "", 700, 200);
@@ -242,7 +245,7 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> aponta() == Proximo.GALETARIO), "sem escolher, é o próximo passo do jogo: " + aponta());
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		final List<Proximo> vistas = new ArrayList<>();
-		for (String v : List.of("passear", "passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
+		for (String v : List.of("passear", "passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
 			tocar("carimbo_" + v);
 			Ponteiro.mover(palco, 2, 2);
 			palco.esperar(6);
@@ -252,9 +255,9 @@ public final class CompadreCena implements CenaNoJogo {
 			palco.foto("20_" + vistas.size() + "_" + v + "_" + p);
 		}
 		palco.conferirIgual(List.of(Proximo.POVO, Proximo.FOTO, Proximo.NINHO, Proximo.GALETARIO), vistas.subList(0, 4), "quem já estava no passeio vai para o próximo, e dá a volta");
-		palco.conferirIgual(3, Set.copyOf(vistas.subList(4, 7)).size(), "três coisas para cuidar: " + vistas.subList(4, 7));
-		palco.conferirIgual(vistas.get(4), vistas.get(7), "e volta à primeira");
-		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(8, 11), "para lutar");
+		palco.conferirIgual(Set.of(Proximo.BASE, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), Set.copyOf(vistas.subList(4, 8)), "quatro coisas para cuidar: " + vistas.subList(4, 8));
+		palco.conferirIgual(vistas.get(4), vistas.get(8), "e volta à primeira");
+		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(9, 12), "para lutar");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(10);
 		abrir();
