@@ -173,7 +173,7 @@ public final class Despojos {
 	 * ficar à vista. Se ali é parede ou não tem chão, aos pés de quem ganhou.
 	 */
 	private static Vec3 naFrente(ServerLevel mundo, ServerPlayer p, Vec3 vencido) {
-		final Vec3 rumo = vencido.subtract(p.position()).multiply(1, 0, 1), pe = p.position().add(0, 0.8, 0);
+		final Vec3 rumo = vencido.subtract(p.position()).multiply(1, 0, 1), pe = p.position().add(0, 0.5, 0);
 		if (rumo.lengthSqr() < 0.01)
 			return pe;
 		final Vec3 la = pe.add(rumo.normalize().scale(Math.min(2.2, rumo.length())));
@@ -191,7 +191,7 @@ public final class Despojos {
 	private static void soltar(ServerLevel mundo, Vec3 onde, ServerPlayer para, double forca, List<ItemStack> coisas) {
 		final Vec3 rumo = para.position().subtract(onde).multiply(1, 0, 1), pulo = rumo.lengthSqr() < 0.01 ? Vec3.ZERO : rumo.normalize().scale(forca);
 		for (ItemStack pilha : coisas) {
-			final ItemEntity e = new ItemEntity(mundo, onde.x, onde.y, onde.z, pilha, pulo.x + (mundo.getRandom().nextDouble() - 0.5) * 0.12, 0.28,
+			final ItemEntity e = new ItemEntity(mundo, onde.x, onde.y, onde.z, pilha, pulo.x + (mundo.getRandom().nextDouble() - 0.5) * 0.12, 0.2,
 					pulo.z + (mundo.getRandom().nextDouble() - 0.5) * 0.12);
 			e.setDefaultPickUpDelay();
 			mundo.addFreshEntity(e);

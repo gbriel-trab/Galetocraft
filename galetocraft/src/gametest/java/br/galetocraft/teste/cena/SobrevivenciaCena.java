@@ -114,7 +114,9 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		}), "a carne cai na frente de quem venceu, não lá longe");
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.comando("tp @p ~ ~ ~ 0 38");
-		palco.esperar(3);
+		palco.esperar(16);
+		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(4)).stream().filter(ItemEntity::onGround).count()) >= 2,
+				"e fica no chão, à vista, esperando que ele pegue");
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.foto("1_despojos");
 		final Map<String, Integer> t = tudo();
