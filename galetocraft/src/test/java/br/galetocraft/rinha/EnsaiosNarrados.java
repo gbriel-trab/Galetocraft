@@ -312,6 +312,10 @@ final class EnsaiosNarrados {
 		ilusao.uso("gc031o003").usa("garra_afiada").uso("gc031o003", "garra_afiada").uso("gc031o003").descansar().uso("gc031o005").uso("fumaca_e_espelhos");
 		ilusao.dado.valor = 0.8;
 		ilusao.usa("garra_afiada", "garra_afiada").uso("truque_trocado").rodada();
+		final Palco coroa = new Palco("coroa", "alectarion", "salambrasa+morcegalo");
+		coroa.usa("G002").descansar().usa("G002").descansar().usa("G002", "garra_afiada").descansar().uso("gc032o004").uso("gc032o003").descansar();
+		coroa.r.meu().adaptado.put(br.galetocraft.dados.Elemento.AGUA, 1);
+		coroa.uso("gc032o005").descansar().usa("inverno_nos_ossos").rodada().usa("inverno_nos_ossos").rodada();
 		final Palco fios = new Palco("fios", "karakanto", "cocorrego");
 		fios.uso("gc026o004").uso("G040").descansar().uso("gc026o005").rodada();
 		final Palco correntes = new Palco("correntes", "esporacus", "taturico");

@@ -1435,6 +1435,23 @@
     "usuario_ilusao": true
    }
   },
+  "gc032o003": {
+   "nome": "Pena-Lâmina",
+   "texto": "+50% de dano se o adversário for de um elemento a que ele já se adaptou.",
+   "dano_extra": [
+    {
+     "se": {
+      "usuario_adaptado": true
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "gc032o005": {
+   "nome": "Oitava Volta",
+   "texto": "Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.",
+   "melhor_elemento": true
+  },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
    "texto": "Usa a Defesa Física no lugar do Ataque.",

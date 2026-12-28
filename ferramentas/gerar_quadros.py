@@ -590,7 +590,7 @@ def fitomorfos(larg, alt):
 
 
 def colossais(larg, alt):
-    """No alto da serra, vistos de baixo: os três maiores contra o céu, com as chapadas lá atrás."""
+    """No alto da serra, vistos de baixo: os quatro maiores contra o céu, com as chapadas lá atrás."""
     c = Cena()
 
     def altura(x, z):
@@ -601,9 +601,10 @@ def colossais(larg, alt):
         base = mistura(np.broadcast_to(cor("#9a6a48"), (*x.shape, 3)), cor("#c79a66"), suave(0.35, 0.65, n))
         return mistura(base, cor("#8a9a45"), suave(0.60, 0.68, nuvem(x * 1.2 + 9, z * 1.2, 16, 3)) * 0.85) * (0.86 + 0.28 * nuvem(x * 5, z * 5, 9, 2))[..., None]
     chao(c, (-6, 6), (-3.4, 5), altura, tinta)
-    c.galeto("cocorak", 0.05, 0.45, 1.5, giro=-10, clipe="exibir", t=0.12)
-    c.galeto("frankoco", -2.25, 0.42, 0.1, giro=12, clipe="cantar", t=0.3)
-    c.galeto("cocorrego", 2.25, 0.42, 0.1, giro=-16, clipe="cantar", t=0.3)
+    c.galeto("cocorak", 1.0, 0.5, 1.9, giro=-10, clipe="exibir", t=0.12)
+    c.galeto("alectarion", -0.62, 0.45, 0.0, giro=10, clipe="briga", t=0.3)
+    c.galeto("frankoco", -2.45, 0.42, 0.7, giro=12, clipe="cantar", t=0.3)
+    c.galeto("cocorrego", 2.4, 0.42, 0.3, giro=-16, clipe="cantar", t=0.3)
     pedra(c, -3.9, 0.1, 1.6, (0.9, 0.7, 0.7), "#a2714c", 3, faixas=0.08)
     pedra(c, 4.0, 0.0, 1.8, (0.9, 0.9, 0.7), "#a2714c", 8, faixas=0.08)
     pedra(c, -0.9, 0.2, -1.9, (0.34, 0.24, 0.3), "#b08258", 6, lado=0.1)
@@ -693,13 +694,14 @@ def couracados(larg, alt):
         base = mistura(np.broadcast_to(cor("#a98f74"), (*x.shape, 3)), cor("#d3b793"), suave(0.35, 0.65, n))
         return mistura(base, cor("#c9743c"), suave(0.60, 0.66, nuvem(x * 1.6 + 9, z * 1.6, 16, 3)) * 0.5) * (0.86 + 0.28 * nuvem(x * 5, z * 5, 9, 2))[..., None]
     chao(c, (-7.5, 7.5), (-3.2, 8), altura, tinta)
-    c.galeto("quartzalo", -1.5, 0.5, 1.15, giro=14, clipe="cantar", t=0.3, tamanho=1.12)
-    c.galeto("carangoco", 1.6, 0.5, 1.15, giro=-12, clipe="exibir", t=0.3, tamanho=1.12)
+    c.galeto("quartzalo", -1.72, 0.5, 1.1, giro=14, clipe="cantar", t=0.3, tamanho=1.12)
+    c.galeto("carangoco", 1.78, 0.5, 1.1, giro=-12, clipe="exibir", t=0.3, tamanho=1.12)
     c.galeto("taturico", -2.4, 0.08, -0.5, giro=20, clipe="exibir", t=0.3, tamanho=1.05)
     c.galeto("espinhoco", 2.45, 0.08, -0.5, giro=-22, clipe="cantar", t=0.3, tamanho=1.05)
     c.galeto("salambrasa", 0.05, 0.08, -0.7, giro=-4, clipe="exibir", t=0.3, tamanho=1.12)
-    c.galeto("kintsugema", 0.62, 0.5, 1.9, giro=-6, clipe="exibir", t=0.3, tamanho=1.08)
-    c.galeto("cisnevao", -0.5, 0.5, 2.1, giro=10, clipe="exibir", t=0.3, tamanho=0.98)
+    c.galeto("kintsugema", 0.98, 0.5, 1.5, giro=-8, clipe="exibir", t=0.3, tamanho=1.08)
+    c.galeto("cisnevao", -0.92, 0.5, 2.0, giro=10, clipe="briga", t=0.3, tamanho=0.96)
+    c.galeto("alectarion", 0.08, 0.22, 2.4, giro=-4, clipe="briga", t=0.3, tamanho=0.94)
     pedra(c, -4.7, 1.2, 4.4, (1.7, 1.6, 1.5), "#c09a80", 3, lado=0.15, rugas=0.05)
     pedra(c, 4.5, 1.05, 4.6, (1.75, 1.35, 1.5), "#b8937a", 9, lado=0.15, rugas=0.05)
     pedra(c, 3.8, 2.75, 4.7, (0.95, 0.62, 0.9), "#caa58a", 12, lado=0.14, rugas=0.05)

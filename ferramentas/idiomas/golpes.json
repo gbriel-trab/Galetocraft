@@ -628,5 +628,11 @@
   "golpe.truque_trocado": ["Truque Trocado", "Switcheroo"],
   "golpe.truque_trocado.efeito": ["Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão.", "Acts first. Switches with an ally on the bench, who comes in with an illusion."],
   "golpe.gc031o005": ["Revoada do Eclipse", "Eclipse Flock"],
-  "golpe.gc031o005.efeito": ["Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano).", "Hits twice if the user has an illusion (the 2nd hit deals half damage)."]
+  "golpe.gc031o005.efeito": ["Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano).", "Hits twice if the user has an illusion (the 2nd hit deals half damage)."],
+  "golpe.gc032o003": ["Pena-Lâmina", "Blade Feather"],
+  "golpe.gc032o003.efeito": ["+50%% de dano se o adversário for de um elemento a que ele já se adaptou.", "+50%% damage if the foe is of an element it has already adapted to."],
+  "golpe.gc032o004": ["Véu de Penas", "Veil of Feathers"],
+  "golpe.gc032o004.efeito": ["Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar.", "Adapts once to the foe's element, without having to take a hit."],
+  "golpe.gc032o005": ["Oitava Volta", "Eighth Turn"],
+  "golpe.gc032o005.efeito": ["Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.", "Strikes with the element that hurts the foe most, among Earth and the elements it has already adapted to."]
 }

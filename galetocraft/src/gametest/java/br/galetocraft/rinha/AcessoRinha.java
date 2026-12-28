@@ -248,6 +248,11 @@ public final class AcessoRinha {
 				c.crescendo, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.elos, c.emendas, c.eclipse);
 	}
 
+	/** O elemento com que este golpe sai agora, contra quem está do outro lado. */
+	public static br.galetocraft.dados.Elemento saiCom(ServerPlayer p, String golpe) {
+		return Novatos.comoSai(golpe(golpe), rinha(p).meu(), rinha(p).adv).elemento();
+	}
+
 	/** Qual do time do jogador está na arena (0 = o primeiro). */
 	public static int ativo(ServerPlayer p) {
 		final Rinha r = rinha(p);

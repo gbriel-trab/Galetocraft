@@ -1904,6 +1904,16 @@
    ],
    "nao_repete": true
   },
+  "gc032o004": {
+   "nome": "Véu de Penas",
+   "texto": "Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "adaptar"
+    }
+   ]
+  },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
    "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",

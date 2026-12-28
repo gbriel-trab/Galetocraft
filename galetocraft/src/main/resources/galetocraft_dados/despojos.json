@@ -51,6 +51,7 @@
 		"esporacus": {"deixa": "1-2 gunpowder", "raro": "1 skull_banner_pattern"},
 		"kintsugema": {"deixa": "2-4 lapis_lazuli", "raro": "3 gold_ingot"},
 		"cisnevao": {"deixa": "1-2 blue_ice", "raro": "1 tide_armor_trim_smithing_template"},
-		"corveu": {"deixa": "1-2 ender_pearl", "raro": "2 echo_shard"}
+		"corveu": {"deixa": "1-2 ender_pearl", "raro": "2 echo_shard"},
+		"alectarion": {"deixa": "1-2 emerald", "raro": "1 sentry_armor_trim_smithing_template"}
 	}
 }

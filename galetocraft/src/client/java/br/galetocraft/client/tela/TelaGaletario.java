@@ -159,12 +159,7 @@ public class TelaGaletario extends TelaBase {
 		return sb.toString();
 	}
 
-	/**
-	 * Ordem dos elementos ao redor da roda, começando no topo e seguindo no sentido horário. Quem empata fica de frente um para o
-	 * outro: por isso nenhuma seta passa pelo meio. É a roda de seis de antes, com o Gelo no alto e a Escuridão embaixo.
-	 */
-	private static final Elemento[] RODA = { Elemento.GELO, Elemento.FOGO, Elemento.AR, Elemento.PLANTA, Elemento.ESCURIDAO, Elemento.ELETRICO,
-			Elemento.AGUA, Elemento.TERRA };
+	private static final Elemento[] RODA = Elemento.RODA.toArray(Elemento[]::new);
 
 	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
 	private static int tintaDe(Elemento e) {

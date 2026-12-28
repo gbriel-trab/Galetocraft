@@ -166,6 +166,8 @@ A("G052", 70, nao_repete())
 A("gc025o005", 70, por_aliado(10, 50, "de_pe"), extra=10)
 A("gc026o005", 70, bruto("Dispara na hora todas as armadilhas que estão no terreiro do adversário.", {"tipo": "dispara_armadilhas"}, preco=20))
 A("gc029o003", 30, usa_defesa_magica())
+A("gc032o003", 40, mais(50, "adaptado"))
+A("gc032o005", 80, melhor_elemento(), extra=10)
 
 # ---------------------------------------------------------------- Escuridão
 A("bote_no_breu", 30, mais(50, "com_estado"))
@@ -368,6 +370,7 @@ S("gc020a019", 30, limite(25, 2))
 S("gc020a021", 40, armadilha("fica Tonto", estado="Tontura"))
 S("gc020a024", 30, sem_cura(3), expoe(25))
 S("gc025o004", 40, provoca(2), enfraquece(50, 2))
+S("gc032o004", 40, adaptar())
 S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo": "emenda_dupla"}), prioridade=True)
 
 # ---------------------------------------------------------------- Escuridão
@@ -443,6 +446,8 @@ PASSIVAS = {
                           "25% menos. Trocar de galeto tira a Geada."),
     31: ("Ilusão de Penas", "Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se "
                             "desfaz, o próximo ataque dele causa +50% de dano."),
+    32: ("Adaptação", "Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado "
+                      "negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
@@ -514,6 +519,8 @@ HABITOS = {
          [{"se": {"alvo_marca": "Geada"}, "golpes": ["gc030o005"]}, {"golpes": ["lasca_de_gelo", "crina_poderosa"]}]),
     31: ("Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez.",
          [{"se": {"usuario_ilusao": False}, "golpes": ["gc031o003"]}, {"se": {"usuario_ilusao": True}, "usa": "mais_forte"}]),
+    32: ("Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento.",
+         [{"se": {"usuario_adaptado": False}, "golpes": ["gc032o004"]}, {"usa": "mais_caro"}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

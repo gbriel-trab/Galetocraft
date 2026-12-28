@@ -29,9 +29,10 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 	}
 
 	/** Dano esperado do golpe agora, com as regras que mais pesam (condições, clima, acertos, bônus). */
-	static double dano(Rinha r, Combatente atk, Combatente def, Golpe g) {
-		if (!Rinha.ofensivo(g))
+	static double dano(Rinha r, Combatente atk, Combatente def, Golpe cartao) {
+		if (!Rinha.ofensivo(cartao))
 			return 0;
+		final Golpe g = Novatos.comoSai(cartao, atk, def);
 		final JsonObject regras = Suportes.get().ataque(g.id());
 		final boolean fisico = "fisico".equals(g.categoria());
 		final boolean atravessa = regras != null && regras.has("ignora_protecao") || MotorSuporte.valeSe(regras, "ignora_protecao_se", atk, def, r.campo);
@@ -59,6 +60,7 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			v *= 1 - Regras.QUEIMADURA_DANO;
 		if (atk.eclipse > 0)
 			v *= 2;
+		v *= Novatos.chega(g, def);
 		double acertos = 1;
 		if (regras != null && regras.has("sequencia")) {
 			acertos = 0;

@@ -36,6 +36,11 @@ public record Golpe(int especie, String grupo, int posicao, String id, String no
 				&& efeitoNucleo.get(chave).getAsJsonPrimitive().isBoolean() && efeitoNucleo.get(chave).getAsBoolean();
 	}
 
+	/** O mesmo golpe saindo com outro elemento (Oitava Volta). */
+	public Golpe comElemento(Elemento outro) {
+		return new Golpe(especie, grupo, posicao, id, nome, outro, categoria, poder, energia, efeito, descricao, estado, chanceEstado, efeitoNucleo);
+	}
+
 	public boolean original() {
 		return "original".equals(grupo);
 	}

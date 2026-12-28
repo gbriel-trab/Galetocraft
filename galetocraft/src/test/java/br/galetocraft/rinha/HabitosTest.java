@@ -73,6 +73,15 @@ class HabitosTest {
 	}
 
 	@Test
+	void alectarionPrimeiroEstudaDepoisJuntaParaOMaisForte() {
+		final Cena c = new Cena("salambrasa", "alectarion");
+		assertEquals("gc032o004", joga(c), "o Véu de Penas, contra quem ele ainda não conhece");
+		assertEquals(1, c.ele().adaptado.get(Elemento.FOGO));
+		c.ele().energia = 100;
+		assertEquals("gc032o005", joga(c), "e aí a Oitava Volta");
+	}
+
+	@Test
 	void indomadoLevaAtaquesDeVerdade() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			for (int nivel : new int[] { 5, 12, 25, 50 }) {

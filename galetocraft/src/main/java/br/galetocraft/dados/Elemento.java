@@ -25,6 +25,13 @@ public enum Elemento {
 	/** Os oito da matriz, na ordem das listas do jogo (o Nexo é só do #023, e o Neutro não tem vantagem nem desvantagem). */
 	public static final List<Elemento> OITO = List.of(FOGO, AGUA, PLANTA, TERRA, AR, ELETRICO, GELO, ESCURIDAO);
 
+	/**
+	 * Ordem dos elementos ao redor da roda, começando no topo e seguindo no sentido horário. Quem empata fica de frente um para o
+	 * outro: por isso nenhuma seta passa pelo meio. É a roda de seis de antes, com o Gelo no alto e a Escuridão embaixo. As pedras da
+	 * coroa do Alectarion seguem a mesma ordem.
+	 */
+	public static final List<Elemento> RODA = List.of(GELO, FOGO, AR, PLANTA, ESCURIDAO, ELETRICO, AGUA, TERRA);
+
 	/** Nome como está no banco vigente (na tela, use {@link #nome(Lingua)}). */
 	public final String nome;
 	/** Cor usada nos textos da interface. */

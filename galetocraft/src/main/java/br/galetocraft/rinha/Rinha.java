@@ -833,6 +833,11 @@ final class Rinha {
 			if (c.vivo())
 				c.ganharEnergia(c == meu() ? folegoDaRodada(c) : Regras.ENERGIA_REGEN);
 		adv.ganharEnergia(folegoDaRodada(adv));
+		for (Combatente c : List.of(meu(), adv)) {
+			if ("Afogamento".equals(c.estado))
+				Novatos.sofreuEstado(c);
+			Novatos.fimDaRodada(c, ctx);
+		}
 		turno++;
 		avisarPrazo();
 		if (chefe != null)
@@ -914,6 +919,8 @@ final class Rinha {
 	private void estadoFimDeRodada(Combatente c, boolean meuLado) {
 		if (!c.vivo() || c.estado == null || c.chegouAgora)
 			return;
+		if ("Queimadura".equals(c.estado) || "Envenenamento".equals(c.estado))
+			Novatos.sofreuEstado(c);
 		final double presa = Passivas.marcado(c) ? 1 + Passivas.PRESA_DANO : 1; // Sonar Predatório vale nos estados também
 		switch (c.estado) {
 			case "Queimadura" -> {
@@ -1207,7 +1214,12 @@ final class Rinha {
 				agir(ent(lado), ItemDeRinha.de(n.campo()));
 			};
 		};
-		passo(n.texto(), efeito, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
+		final int coroa = Novatos.coroa(lado ? meu() : adv);
+		passo(n.texto(), () -> {
+			efeito.run();
+			if (ent(lado) != null)
+				ent(lado).acenderCoroa(coroa);
+		}, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
 	}
 
 	private static ParticleOptions particulaDoCampo(String id) {
@@ -1568,6 +1580,8 @@ final class Rinha {
 			if (tipo.equals("armadilha") && (e.has("lado") && !e.has("recebido")
 					|| (e.has("lado") ? armadilhasLadoAdv : armadilhasMeuLado).stream().anyMatch(a -> a.fonte().equals(g.id())))
 					|| tipo.equals("ilusao") && adv.ilusao
+					|| tipo.equals("adaptar") && !Novatos.podeAdaptar(adv, meu())
+					|| tipo.equals("estado") && !e.has("alvo") && Novatos.imune(meu(), e.get("estado").getAsString())
 					|| tipo.equals("campo") && campo.ativo(e.get("campo").getAsString())
 					|| tipo.equals("estado") && !e.has("alvo") && (meu().estado != null || meu().semCongelar > 0 && "Congelamento".equals(e.get("estado").getAsString())))
 				return true;
@@ -1630,9 +1644,10 @@ final class Rinha {
 	}
 
 	/** Uma ação inteira, de quem quer que seja (os testes chamam direto). */
-	void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
+	void executar(Combatente atk, Combatente def, Golpe cartao, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
+		final Golpe g = Novatos.comoSai(cartao, atk, def);
 		feitos.vaiAgir(def);
 		atk.ultimaCategoria = null; // só conta o golpe que foi executado de verdade
 		atk.comecarAcao();
@@ -1645,12 +1660,15 @@ final class Rinha {
 				particulas(ent(atkMeu), ParticleTypes.SNOWFLAKE, 24);
 				som(ent(atkMeu), SoundEvents.GLASS_BREAK, 0.8f);
 			});
+			Novatos.avisarVencido(atk, "Congelamento", ctx);
 			return;
 		}
 		if (!atk.podeUsar(g)) {
 			passo(t("rinha.sem_folego", nomeLado(atk, atkMeu), g.nome(lingua)), null);
 			return;
 		}
+		if ("Paralisia".equals(atk.estado) || "Tontura".equals(atk.estado))
+			Novatos.sofreuEstado(atk);
 		if ("Paralisia".equals(atk.estado) && rnd.nextDouble() < Regras.PARALISIA_CHANCE) {
 			passo(t("rinha.em_choque", nomeLado(atk, atkMeu)),
 					() -> particulas(ent(atkMeu), ParticleTypes.ELECTRIC_SPARK, 16));
@@ -1677,9 +1695,9 @@ final class Rinha {
 			return;
 		}
 		if (!atkMeu) {
-			golpesVistosAdv.computeIfAbsent(atk, c -> new java.util.LinkedHashSet<>()).add(g);
+			golpesVistosAdv.computeIfAbsent(atk, c -> new java.util.LinkedHashSet<>()).add(cartao);
 			ultimoGolpeDe = atk;
-			ultimoGolpeAdv = g;
+			ultimoGolpeAdv = cartao;
 			// o golpe demonstrado no treino não é da espécie do Mestre: não entra no Galetário dela
 			if (!ensaio() && (desafio == null || !desafio.ensina() || !g.id().equals(desafio.golpe.id())))
 				br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
@@ -1738,6 +1756,8 @@ final class Rinha {
 					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
 		}
 
+		if (g != cartao)
+			passo(t("rinha.saiu_com", g.nome(lingua), g.elemento().nome(lingua)), null);
 		// golpe que o bando ainda não usou nesta Rinha anima a torcida (variar o kit compensa)
 		if (!Combatente.concentracao(g) && (atkMeu ? usadosMeu : usadosAdv).add(g.id()))
 			animar(atkMeu, Torcida.INEDITO, t("rinha.torcida.inedito"));
@@ -2150,7 +2170,7 @@ final class Rinha {
 			if (quebrou)
 				dano *= Passivas.bonus(t("rinha.nota.quebra"), (int) numero(regras, "quebra_dano", 0), notas);
 			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas)
-					* Novatos.fatorDano(lingua, atk, def, notas);
+					* Novatos.fatorDano(lingua, g, atk, def, notas);
 			if (h == 0)
 				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
 			if (furia)
@@ -2510,6 +2530,8 @@ final class Rinha {
 				passo(t("rinha.ja_esta_com", nomeLado(alvo, alvoMeu), Nomes.estado(lingua, alvo.estado)), null);
 			return false;
 		}
+		if (Novatos.barrouEstado(alvo, estado, ctx))
+			return false;
 		if ("Congelamento".equals(estado) && alvo.semCongelar > 0) {
 			if (avisar)
 				passo(t("rinha.nao_congela", nomeLado(alvo, alvoMeu)), null);
@@ -2535,6 +2557,7 @@ final class Rinha {
 		if (Agrados.lenco(alvo, doEstado("rinha.protegeu.", estado), ctx))
 			return false;
 		alvo.estado = estado;
+		alvo.sofreuEstado = false;
 		alvo.ocorrenciasVeneno = 0;
 		final ParticleOptions p = switch (estado) {
 			case "Queimadura" -> ParticleTypes.FLAME;
@@ -3382,7 +3405,8 @@ final class Rinha {
 		o.add("equipeAdv", eqAdv);
 
 		final JsonArray golpes = new JsonArray();
-		for (Golpe g : m.golpes) {
+		for (Golpe cartao : m.golpes) {
+			final Golpe g = Novatos.comoSai(cartao, m, adv);
 			final JsonObject j = new JsonObject();
 			j.addProperty("nome", g.nome(lingua));
 			j.addProperty("elemento", g.elemento() == null ? "" : g.elemento().name());
@@ -3449,7 +3473,8 @@ final class Rinha {
 		return golpesVistosAdv.getOrDefault(c, java.util.Set.of());
 	}
 
-	private JsonObject golpeJson(Golpe g, Combatente dono) {
+	private JsonObject golpeJson(Golpe cartao, Combatente dono) {
+		final Golpe g = Novatos.comoSai(cartao, dono, ctx.adversario(dono));
 		final JsonObject j = new JsonObject();
 		j.addProperty("nome", g.nome(lingua));
 		j.addProperty("elemento", g.elemento() == null ? "" : g.elemento().name());

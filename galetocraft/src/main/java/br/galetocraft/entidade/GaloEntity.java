@@ -169,6 +169,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** O cliente também precisa saber que o galeto está numa Rinha, para trocar a parada pela "briga". */
 	private static final EntityDataAccessor<Boolean> EM_RINHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
+	/** As pedras acesas da coroa do Alectarion na Rinha: dois bits por elemento (0 apagada, 1 fraca, 2 forte), na ordem de Elemento. */
+	private static final EntityDataAccessor<Integer> COROA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -183,6 +185,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	protected void defineSynchedData(SynchedEntityData.Builder dados) {
 		super.defineSynchedData(dados);
 		dados.define(EM_RINHA, false);
+		dados.define(COROA, 0);
 		dados.define(SITUACAO, NORMAL);
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
 		dados.define(CHEFE, "");
@@ -460,10 +463,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public void definirEmRinha(boolean valor) {
 		this.emRinha = valor;
 		entityData.set(EM_RINHA, valor);
+		acenderCoroa(0);
 		situacao(NORMAL);
 		setNoAi(valor);
 		setInvulnerable(valor);
 		getNavigation().stop();
+	}
+
+	/** Acende na coroa do Alectarion as pedras dos elementos a que ele se adaptou; 0 apaga todas. */
+	public void acenderCoroa(int pedras) {
+		entityData.set(COROA, pedras);
+	}
+
+	public int coroa() {
+		return entityData.get(COROA);
 	}
 
 	/** Fim da Rinha: sai da pose de briga, mas continua parado, a salvo e fora do alcance dos outros até a cena acabar. */
@@ -781,7 +794,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
 			PROTECAO, VITORIA, ESQUIVA, "costura_tectonica", "veredito_da_porta_fechada", "trovoada", "poleiro", "ferrao", "marionete",
-			"esgrima", "voo", "espora", "espeto", "guarda", "mare", "aurora", "pressagio", "revoada"};
+			"esgrima", "voo", "espora", "espeto", "guarda", "mare", "aurora", "pressagio", "revoada", "adaptacao", "oitava_volta"};
 	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
 

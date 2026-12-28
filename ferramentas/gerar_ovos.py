@@ -422,9 +422,23 @@ def corveu(i):
     i.estampa("#E8283C", lambda x, y: abs(x - 14.4 - (y - 27) * 0.4) < 1 and 27 < y < 31)
 
 
+def alectarion(i):
+    topete(i, "#C1173E", (((18, 8), (12, 3.6), (5.4, 5.4)), ((19, 8), (15, 1.8), (9, 0.8)), ((20, 8), (19.6, 2), (15.4, 0.4)), ((21, 9), (24.4, 5), (22.4, 1.4))), 2.4)
+    i.casca("#F1E6EA")
+    i.cara("#F1E6EA", pele="#F1E6EA", bico=OURO, papada="#C1173E")
+    for x in range(7, 25):  # o véu de penas no lugar dos olhos, com as pontas subindo para fora
+        fim = round(18.4 - abs(x - 15.5) * 0.36)
+        for y in range(fim - 6, fim):
+            if (x, y) in i.pele and not (13 <= x <= 18 and y > 16):
+                i.ponto(x, y, "#9C8092" if y == fim - 1 else "#C9B2BF" if (x - y) % 4 == 0 else "#FFFAF4")
+    i.estampa("#3E343E", lambda x, y: abs(abs(x - 15.5) - (24.4 - y)) < 1 and 19 < y < 25)  # a marca em V do peito
+    i.estampa(OURO, lambda x, y: y in (25, 26)), i.estampa("#D98F22", lambda x, y: y == 26 and x % 3 == 0)  # o cordão da cintura
+    i.estampa("#51464F", lambda x, y: y > 26), i.estampa(OURO, lambda x, y: y in (27, 28, 29) and x in (13, 14, 17, 18))  # a saia escura e os dois pingentes
+
+
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion)
 
 
 def fazer(f):

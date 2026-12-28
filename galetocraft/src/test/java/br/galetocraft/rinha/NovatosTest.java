@@ -17,12 +17,18 @@ import org.junit.jupiter.api.Test;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Suportes;
 
 /** As passivas e os golpes exclusivos de #025 a #031, o Congelamento na Rinha de ensaio; e, no fim, a fita com o nome da passiva em todas as espécies. */
 class NovatosTest {
 	private static final String BASICO = "garra_afiada", MAGICO = "G048"; // Garra Afiada e Grão de Pedra: 0 de fôlego
 	private static final String PRENDE = "G142";
+
+	/** Golpes físicos de um acerto só: Espora Incandescente, Cauda de Ressaca, Lança de Obsidiana, Espora de Cobre e Ferrão de Trepadeira. */
+	private static final String FOGO = "G002", AGUA = "G016", TERRA = "G047", RAIO = "G072", PLANTA = "G030";
 
 	private static double razao(Cena sem, Cena com, String golpe) {
 		return com.uso(golpe) / (double) sem.uso(golpe);
@@ -454,6 +460,183 @@ class NovatosTest {
 		assertEquals(3, c.eu().emendas);
 	}
 
+	// ---------------------------------------------------------------- Alectarion
+
+	@Test
+	void aCoroaAprendeOElementoDaPancada() {
+		final Cena c = new Cena("alectarion", "salambrasa");
+		final int inteiro = c.usa(FOGO);
+		assertTrue(c.narrou("aprendeu o elemento Fogo: recebe −25%"), "" + c.narracao);
+		c.descansar();
+		assertEquals(inteiro * 0.75, c.usa(FOGO), 1, "a segunda já chega menor");
+		assertTrue(c.narrou("aprendeu o elemento Fogo: recebe −50%"), "" + c.narracao);
+		for (int i = 0; i < 2; i++) {
+			c.descansar();
+			c.narracao.clear();
+			assertEquals(inteiro * 0.5, c.usa(FOGO), 1, "da terceira em diante, metade");
+			assertTrue(c.narrou("Adaptação −50%"), "" + c.narracao);
+			assertFalse(c.narrou("aprendeu"), "duas voltas por elemento, não mais");
+		}
+		c.descansar();
+		assertEquals(new Cena("alectarion", "salambrasa").usa(AGUA), c.usa(AGUA), "cada elemento se aprende sozinho");
+		assertEquals(Map.of(Elemento.FOGO, 2, Elemento.AGUA, 1), c.eu().adaptado);
+	}
+
+	@Test
+	void golpeNeutroFuraACoroa() {
+		final Cena c = new Cena("alectarion", "cocorak");
+		final int inteiro = c.usa(BASICO);
+		c.descansar();
+		c.usa(BASICO);
+		c.descansar();
+		assertEquals(inteiro, c.usa(BASICO));
+		assertEquals(Map.of(), c.eu().adaptado);
+	}
+
+	@Test
+	void aAdaptacaoSoDefendeENaoSaiDeCampoComEle() {
+		final Cena c = new Cena("alectarion+taturico", "salambrasa"), novo = new Cena("alectarion", "salambrasa");
+		c.usa(TERRA);
+		c.usa(TERRA);
+		c.descansar();
+		assertEquals(novo.uso(TERRA), c.uso(TERRA), "bater, ele bate igual");
+		c.descansar();
+		c.uso("G094"); // Troca Ensaiada
+		assertEquals("taturico", c.eu().id());
+		assertEquals(Map.of(), c.meus.getFirst().adaptado);
+	}
+
+	@Test
+	void oVeuDePenasEstudaOAdversario() {
+		final Cena c = new Cena("alectarion", "morcegalo"); // Ar e Escuridão
+		c.eu().hp /= 2;
+		final int vigor = c.eu().hp;
+		c.uso("gc032o004");
+		assertEquals(Map.of(Elemento.AR, 1, Elemento.ESCURIDAO, 1), c.eu().adaptado);
+		c.eu().energia = 100;
+		c.uso("gc032o004");
+		assertEquals(Map.of(Elemento.AR, 2, Elemento.ESCURIDAO, 2), c.eu().adaptado);
+		assertEquals(vigor, c.eu().hp, "não cura");
+		c.eu().energia = 100;
+		c.narracao.clear();
+		c.uso("gc032o004");
+		assertTrue(c.narrou("não tem mais o que aprender"), "" + c.narracao);
+	}
+
+	@Test
+	void aPenaLaminaCortaMelhorQuemElaJaConhece() {
+		final Cena antes = new Cena("alectarion", "salambrasa"), depois = new Cena("alectarion", "salambrasa"), outro = new Cena("alectarion", "salambrasa");
+		depois.eu().adaptado.put(Elemento.FOGO, 1);
+		outro.eu().adaptado.put(Elemento.AGUA, 2);
+		assertEquals(1.5, razao(antes, depois, "gc032o003"), 0.03);
+		assertEquals(1, razao(new Cena("alectarion", "salambrasa"), outro, "gc032o003"), 1e-9, "conta o elemento do adversário, não o que ele levou");
+	}
+
+	@Test
+	void aOitavaVoltaSaiComOElementoQueMaisMachuca() {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final Golpe volta = Cena.golpe("gc032o005");
+		int trocas = 0;
+		for (int n = 1; n <= d.totalEspecies(); n++) {
+			final Cena c = new Cena("alectarion", d.especie(n).id());
+			assertEquals(Elemento.TERRA, Novatos.comoSai(volta, c.eu(), c.ele()).elemento(), "sem adaptação, Terra");
+			Elemento.OITO.forEach(e -> c.eu().adaptado.put(e, 1));
+			final double terra = Regras.multiplicadorElemental(d, Elemento.TERRA, c.ele().especie),
+					maior = Elemento.OITO.stream().mapToDouble(e -> Regras.multiplicadorElemental(d, e, c.ele().especie)).max().orElseThrow();
+			final Elemento saiu = Novatos.comoSai(volta, c.eu(), c.ele()).elemento();
+			assertEquals(maior, Regras.multiplicadorElemental(d, saiu, c.ele().especie), 1e-9, c.ele().id());
+			assertEquals(terra == maior, saiu == Elemento.TERRA, c.ele().id() + ": no empate, fica Terra");
+			c.uso("gc032o005");
+			assertEquals(saiu != Elemento.TERRA, c.narrou("saiu com o elemento " + saiu.nome + "!"), "" + c.narracao);
+			if (saiu != Elemento.TERRA) {
+				trocas++;
+				final Cena sem = new Cena("alectarion", c.ele().id()), com = refeita(c);
+				sem.ele().hp = com.ele().hp = 9999; // para o golpe caber inteiro
+				sem.ele().ilusao = com.ele().ilusao = false;
+				assertEquals(maior / terra, razao(sem, com, "gc032o005"), 0.07 * maior / terra, c.ele().id() + " (a conta tem uma parte fixa)");
+			}
+		}
+		assertTrue(trocas > 5, "" + trocas);
+		final Cena outra = new Cena("alectarion", "cocorion");
+		outra.eu().adaptado.put(Elemento.GELO, 2);
+		assertEquals(Elemento.TERRA, Novatos.comoSai(Cena.golpe(TERRA), outra.eu(), outra.ele()).elemento(), "só a Oitava Volta muda");
+	}
+
+	/** A mesma cena do começo, com o que ele já aprendeu. */
+	private static Cena refeita(Cena c) {
+		final Cena nova = new Cena(c.eu().id(), c.ele().id());
+		nova.eu().adaptado.putAll(c.eu().adaptado);
+		return nova;
+	}
+
+	@Test
+	void umEstadoNegativoSoPegaUmaVez() {
+		final Cena c = new Cena("alectarion+taturico", "karakanto");
+		c.usa("gc026o003");
+		assertEquals("Envenenamento", c.eu().estado, "o primeiro pega");
+		c.descansar();
+		c.fimDaRodada();
+		assertTrue(c.eu().hp < c.eu().hpMax, "e machuca uma rodada");
+		assertNull(c.eu().estado);
+		assertTrue(c.narrou("se adaptou! Envenenamento passou"), "" + c.narracao);
+		c.narracao.clear();
+		c.usa("gc026o003");
+		assertNull(c.eu().estado, "depois disso, não pega mais");
+		assertTrue(c.narrou("Envenenamento não pega mais em"), "" + c.narracao);
+		c.dado.valor = 0.24; // a chance do golpe acontece, e ele não esquiva
+		c.usa(FOGO);
+		assertEquals("Queimadura", c.eu().estado, "mas outro estado ainda pega uma vez");
+		c.dado.valor = Cena.NUNCA;
+		c.fimDaRodada();
+		assertNull(c.eu().estado);
+		c.descansar();
+		c.uso("G094");
+		c.uso("G094");
+		assertEquals("alectarion", c.eu().id());
+		c.usa("gc026o003");
+		assertEquals("Envenenamento", c.eu().estado, "saiu de campo: a coroa esqueceu");
+	}
+
+	@Test
+	void todoEstadoPassaDepoisDeUmaRodada() {
+		for (String estado : List.of("Queimadura", "Envenenamento", "Paralisia", "Tontura", "Congelamento", "Afogamento")) {
+			final Cena c = new Cena("alectarion", "taturico"), outro = new Cena("cocorak", "taturico");
+			c.eu().estado = outro.eu().estado = estado;
+			int rodadas = 0;
+			while (c.eu().estado != null && rodadas < 6) {
+				c.descansar();
+				c.uso(BASICO);
+				c.fimDaRodada();
+				rodadas++;
+			}
+			assertEquals(1, rodadas, estado);
+			assertTrue(c.eu().estadosVencidos.contains(estado), estado);
+		}
+	}
+
+	/** O que vai para a tela: dois bits por elemento, cada um com a pedra dele. */
+	@Test
+	void aCoroaAcendeUmaPedraPorElemento() {
+		final Cena c = new Cena("alectarion", "salambrasa");
+		assertEquals(0, Novatos.coroa(c.eu()));
+		c.usa(FOGO);
+		final int uma = Novatos.coroa(c.eu());
+		assertEquals(1, uma >> 2 * Elemento.FOGO.ordinal() & 3);
+		c.descansar();
+		c.usa(FOGO);
+		c.descansar();
+		c.usa(PLANTA);
+		assertEquals(2, Novatos.coroa(c.eu()) >> 2 * Elemento.FOGO.ordinal() & 3);
+		assertEquals(1, Novatos.coroa(c.eu()) >> 2 * Elemento.PLANTA.ordinal() & 3);
+		assertEquals(2, Integer.bitCount(Novatos.coroa(c.eu())), "e mais nenhuma");
+		c.eu().adaptado.clear();
+		for (Elemento e : Elemento.values())
+			if (e != Elemento.NEUTRO)
+				c.eu().adaptado.put(e, 2);
+		for (Elemento e : Elemento.values())
+			assertEquals(e == Elemento.NEUTRO ? 0 : 2, Novatos.coroa(c.eu()) >> 2 * e.ordinal() & 3, e.nome);
+	}
+
 	// ---------------------------------------------------------------- a fita com o nome da passiva
 
 	/** Como fazer cada passiva agir. Espécie nova sem linha aqui faz a prova falhar: a fita dela tem de aparecer. */
@@ -522,6 +705,7 @@ class NovatosTest {
 			Map.entry("cisnevao", c -> c.uso(MAGICO)),
 			Map.entry("corveu", c -> c.usa(BASICO)),
 			Map.entry("esporacus", c -> c.uso(BASICO)),
+			Map.entry("alectarion", c -> c.usa(FOGO)),
 			Map.entry("kintsugema", c -> c.usa(BASICO)));
 
 	@Test
@@ -542,7 +726,7 @@ class NovatosTest {
 	/** Quem não fez nada não ganha fita: a guarda de um golpe que não machuca ninguém. */
 	@Test
 	void semMotivoAFitaNaoDesce() {
-		for (String id : List.of("pirococo", "esporoco", "quartzalo", "faiscoco", "garnaparte", "kintsugema", "esporacus", "karakanto", "cisnevao", "alvorante")) {
+		for (String id : List.of("pirococo", "esporoco", "quartzalo", "faiscoco", "garnaparte", "kintsugema", "esporacus", "karakanto", "cisnevao", "alvorante", "alectarion")) {
 			final Cena c = new Cena(id, "vagalo");
 			c.eu().passivaAgiu = false;
 			c.uso("concentracao");

@@ -48,7 +48,8 @@ class EspeciaisTest {
 				java.util.Map.entry("quetzalcoco", List.of("tempestade")), java.util.Map.entry("wukoco", List.of("bastao")), java.util.Map.entry("cocorvolt", List.of("trovoada")),
 				java.util.Map.entry("garnaparte", List.of("poleiro")), java.util.Map.entry("karakanto", List.of("ferrao", "marionete")), java.util.Map.entry("alvorante", List.of("esgrima", "voo")),
 				java.util.Map.entry("esporacus", List.of("espora", "espeto")), java.util.Map.entry("kintsugema", List.of("guarda", "mare")),
-				java.util.Map.entry("cisnevao", List.of("aurora", "voo")), java.util.Map.entry("corveu", List.of("pressagio", "revoada", "voo")));
+				java.util.Map.entry("cisnevao", List.of("aurora", "voo")), java.util.Map.entry("corveu", List.of("pressagio", "revoada", "voo")),
+				java.util.Map.entry("alectarion", List.of("adaptacao", "oitava_volta")));
 		esperado.forEach((id, clipes) -> {
 			final Especie e = DadosGaletocraft.get().especie(id);
 			final List<ClipesRinha.Clipe> toca = DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g)).filter(java.util.Objects::nonNull).toList();

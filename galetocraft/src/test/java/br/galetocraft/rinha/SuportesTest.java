@@ -33,18 +33,18 @@ class SuportesTest {
 	private static final Set<String> TIPOS = Set.of("campo", "mod", "cura", "protecao", "troca", "armadilha", "limpar_armadilhas",
 			"estado", "cura_estado_bando", "escudo", "em", "sacrificio", "ascensao", "ressuscita", "dissipa_campo", "energia",
 			"limpa_redutores", "torcida", "prender", "veneno_avanca", "limpa_estado", "passa_estado", "rouba_bonus", "arranca_defesas",
-			"eclipse_duplo", "ilusao", "dispara_armadilhas", "emenda_dupla");
+			"eclipse_duplo", "ilusao", "dispara_armadilhas", "emenda_dupla", "adaptar");
 	/** Chaves de regra dos ataques (ataques.json) que o motor lê. */
 	private static final Set<String> REGRAS = Set.of("nome", "texto", "apos_dano", "dano_extra", "vigor_perdido", "quebra", "quebra_dano",
 			"acertos", "acertos_se", "sequencia", "chance_segundo", "gasta_tudo", "usa_defesa", "defesa_fraca", "prioridade", "prioridade_sob",
 			"por_ultimo", "ignora_defesa_se", "ignora_protecao", "dreno", "recuo", "custa_vigor", "barato_ferido", "nao_repete",
 			"sem_esquiva", "uso_seguido", "gasta", "eco", "invoca", "estado_por_acerto", "bate_e_volta",
-			"usa_defesa_magica", "por_aliado", "gasta_emendas", "estado_garantido_se", "prioridade_se", "sem_esquiva_se", "segundo_se", "ignora_protecao_se");
+			"usa_defesa_magica", "por_aliado", "gasta_emendas", "estado_garantido_se", "prioridade_se", "sem_esquiva_se", "segundo_se", "ignora_protecao_se", "melhor_elemento");
 	private static final Set<String> CONDICOES = Set.of("clima", "santuario", "algum_clima", "alvo_estado", "alvo_com_estado", "alvo_preso", "alvo_marca",
 			"alvo_encarecido", "alvo_reducao", "alvo_energia_menor", "alvo_mais_folego", "alvo_menos_folego", "alvo_vigor_menor",
 			"alvo_usou_suporte", "velocidade", "velocidade_razao", "usuario_energia_menor", "usuario_vigor_menor", "usuario_mais_vigor",
 			"usuario_menos_vigor", "usuario_curado", "usuario_atingido", "usuario_renasceu", "usuario_estreia", "usuario_ultimo_elemento",
-			"torcida_minima", "nao", "alvo_ja_agiu", "alvo_armadilha", "usuario_escapou", "usuario_bastao", "usuario_sol", "usuario_eclipse", "usuario_ilusao");
+			"torcida_minima", "nao", "alvo_ja_agiu", "alvo_armadilha", "usuario_escapou", "usuario_bastao", "usuario_sol", "usuario_eclipse", "usuario_ilusao", "usuario_adaptado");
 
 	/** Contexto de teste: dois times, sem esquiva (a não ser que o teste peça), notas guardadas. */
 	static final class Teste implements MotorSuporte.Contexto {

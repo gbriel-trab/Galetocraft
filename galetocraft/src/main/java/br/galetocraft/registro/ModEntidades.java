@@ -90,9 +90,11 @@ public final class ModEntidades {
 	/** #030 Cisnevão, o Guardião da Aurora: o inicial de Gelo. */
 	public static final EntityType<GaloEntity> CISNEVAO = galo("cisnevao", 0.95f, 2.42f, false, 50, 0.25, 6);
 	/** #031 Corvéu, o Senhor dos Corvos: o inicial de Escuridão. */
-	public static final EntityType<GaloEntity> CORVEU = galo("corveu", 0.95f, 2.57f, false, 42, 0.29, 8);
+	public static final EntityType<GaloEntity> CORVEU = galo("corveu", 0.95f, 2.54f, false, 42, 0.29, 8);
+	/** #032 Alectarion, o General das Oito Voltas: a coroa de pedra conta na altura. */
+	public static final EntityType<GaloEntity> ALECTARION = galo("alectarion", 1.15f, 3.08f, false, 58, 0.21, 7);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #031). */
+	/** Todas as espécies, na ordem do Galetário (#001 a #032). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

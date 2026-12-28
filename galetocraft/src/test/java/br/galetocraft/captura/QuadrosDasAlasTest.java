@@ -27,14 +27,14 @@ import br.galetocraft.texto.Textos.Lingua;
 
 /** Os quadros das alas: quem é de cada turma, quando ela se completa e se cada quadro tem a pintura dele. */
 class QuadrosDasAlasTest {
-	/** O cartão que o dono aprovou, ala por ala, mais os cinco de 27/12. */
+	/** O cartão que o dono aprovou, ala por ala, mais os de 27 e 28/12. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
 			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu"),
 			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco"),
-			"colossais", Set.of("cocorrego", "cocorak", "frankoco"),
+			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
 			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
-			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao"),
+			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao", "alectarion"),
 			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco", "karakanto"),
 			"aligeros", Set.of("vagalo", "morcegalo", "libeloco", "mariposoco", "sirenoco"));
 
@@ -69,14 +69,14 @@ class QuadrosDasAlasTest {
 		// a Sirenocó é dos Hidromorfos e o Cocórrego também é dos Colossais, só pela ala secundária
 		assertEquals(Set.of(), aReceber(capturados("cocorrego", "axococo")));
 		assertEquals(Set.of("hidromorfos"), aReceber(capturados("cocorrego", "axococo", "sirenoco")));
-		assertEquals(Set.of("colossais"), aReceber(capturados("cocorrego", "cocorak", "frankoco")));
+		assertEquals(Set.of("colossais"), aReceber(capturados("cocorrego", "cocorak", "frankoco", "alectarion")));
 	}
 
 	@Test
 	void umGaletoPodeCompletarDuasAlas() {
-		final String[] antes = { "axococo", "sirenoco", "cocorak", "frankoco" };
+		final String[] antes = { "axococo", "sirenoco", "cocorak", "frankoco", "alectarion" };
 		assertEquals(Set.of(), aReceber(capturados(antes)));
-		assertEquals(Set.of("hidromorfos", "colossais"), aReceber(capturados("axococo", "sirenoco", "cocorak", "frankoco", "cocorrego")));
+		assertEquals(Set.of("hidromorfos", "colossais"), aReceber(capturados("axococo", "sirenoco", "cocorak", "frankoco", "alectarion", "cocorrego")));
 	}
 
 	@Test
