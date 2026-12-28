@@ -14,6 +14,24 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Formas iniciais aprovadas · V2
+
+Cinerim, Marulino e Oleana têm 13 animações cada. A V2 foi aprovada com as proporções revisadas. Os três têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.
+
+| Forma inicial | Elemento | Especial visual | Modelos 3D | Pranchas |
+|---|---|---|---|---|
+| Cinerim | Fogo | Primeira Chama | [BBMODEL](Cinerim_V2.bbmodel) · [GLB](Cinerim_V2.glb) | [Vistas](Cinerim_V2_Vistas.png) · [Comparação](Cinerim_V2_Comparacao.png) |
+| Marulino | Água | Onda | [BBMODEL](Marulino_V2.bbmodel) · [GLB](Marulino_V2.glb) | [Vistas](Marulino_V2_Vistas.png) · [Comparação](Marulino_V2_Comparacao.png) |
+| Oleana | Planta | Pólen | [BBMODEL](Oleana_V2.bbmodel) · [GLB](Oleana_V2.glb) | [Vistas](Oleana_V2_Vistas.png) · [Comparação](Oleana_V2_Comparacao.png) |
+
+[Trio V2](Iniciais_3D_V2.png) · [Mesma escala do Renacocó V7.1](Iniciais_Renacoco_V2.png) · [V1 e V2 de frente](Iniciais_V1_V2.png)
+
+[Pacote para o Claude](Galetocraft_Iniciais_V2_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Iniciais_V2_MC1.21.11.zip)
+
+[Giro em 360°](Iniciais_V2_360.mp4) · [Animações e especiais](Iniciais_V2_Animacoes.mp4)
+
+Extraia o pacote para o Claude em uma pasta própria. Use o `manifesto.json` e execute o `validar.py` de cada pasta de personagem. O arquivo `Prompt_Opus.txt` orienta a integração dos 12 recursos no mod. No visualizador, use a V1 apenas para comparação. A aprovação é visual. Os testes nativos no Blockbench e no Minecraft seguem pendentes.
+
 ## Oito modelos adicionais aprovados
 
 Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 105 animações ao todo. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
