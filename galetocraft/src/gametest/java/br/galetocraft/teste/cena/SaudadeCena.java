@@ -209,7 +209,7 @@ public final class SaudadeCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> {
 				for (GaloEntity g : corpos(p))
 					for (int i = 0; i < 400; i++) {
-						final double x = 0.5 + (sorte.nextDouble() - 0.5) * 2.4, y = -60 + (sorte.nextBoolean() ? 0 : sorte.nextInt(17) / 16.0), z = 8.5 + (sorte.nextDouble() - 0.5) * 2.4;
+						final double x = 0.5 + (sorte.nextDouble() - 0.5) * 2.4, y = -60 + (i < 200 ? sorte.nextInt(34) / 16.0 : 0), z = 8.5 + (sorte.nextDouble() - 0.5) * 2.4;
 						if (p.level().noCollision(g, g.getDimensions(g.getPose()).makeBoundingBox(x, y, z))) {
 							g.getNavigation().stop();
 							g.snapTo(x, y, z);
@@ -238,7 +238,7 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.log("atrasados: " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
 		palco.foto("semana_asas");
 		fora("semana_asas_de_fora");
-		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f", g.especie(), g.getX(), g.getZ())).toList()));
+		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f %.1f", g.especie(), g.getX(), g.getY(), g.getZ())).toList()));
 		palco.conferir(palco.noServidor(p -> AcessoSaudade.foraDoLugar(casa(p))) < 0.1, "cada um bem no lugar dele");
 		palco.conferirIgual(List.of(), palco.noServidor(SaudadeCena::apertados), "sem empurrar: ninguém dentro do outro, do dono nem fora do terreiro");
 		palco.conferir(cantou(10, 90), "todos cantam juntos (" + cantos() + ")");

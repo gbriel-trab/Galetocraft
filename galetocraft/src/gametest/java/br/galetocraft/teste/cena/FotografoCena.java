@@ -656,7 +656,10 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		cena(Cena.REVOADA, 6000, "libeloco", Papel.VIAJANTE, g -> {});
 		cena(Cena.AMIZADE, 6000, "mariposoco", Papel.MORADOR, g -> {});
 		cena(Cena.BANHO, 6000, "axococo", Papel.MATO, g -> {});
-		cena(Cena.NO_AR, 6000, "cocorion", Papel.MATO, g -> g.voar(true));
+		cena(Cena.NO_AR, 6000, "cocorion", Papel.MATO, g -> {
+			g.voar(true);
+			g.tocar("olhar"); // olha em volta no ar: continua sendo um voo
+		});
 		cena(Cena.CARA, 6000, "wukoco", Papel.CHEFE, g -> {});
 		cena(Cena.SERENATA, 18000, "sirenoco", Papel.MATO, GaloEntity::cantar);
 		cena(Cena.NEVE, 6000, "renacoco", Papel.MATO, g -> {});

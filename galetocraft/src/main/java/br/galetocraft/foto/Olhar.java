@@ -107,9 +107,9 @@ public final class Olhar {
 		final Pose doGesto = gesto.startsWith("trabalho_") ? Pose.TRABALHANDO : switch (gesto) {
 			case GaloEntity.CANTAR, GaloEntity.CANTO, GaloEntity.NOTA, GaloEntity.DESAFINA -> Pose.CANTANDO;
 			case GaloEntity.EXIBIR, GaloEntity.APRESENTACAO, GaloEntity.VITORIA -> Pose.EXIBINDO;
-			case GaloEntity.BOCEJAR -> Pose.BOCEJANDO;
-			case "ciscar" -> Pose.CISCANDO;
-			case "olhar" -> Pose.OLHANDO;
+			case GaloEntity.BOCEJAR -> g.isVoando() ? null : Pose.BOCEJANDO; // no ar, o voo é que aparece
+			case "ciscar" -> g.isVoando() ? null : Pose.CISCANDO;
+			case "olhar" -> g.isVoando() ? null : Pose.OLHANDO;
 			default -> null;
 		};
 		if (doGesto != null)
