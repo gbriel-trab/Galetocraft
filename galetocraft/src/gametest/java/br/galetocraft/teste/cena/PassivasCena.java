@@ -32,7 +32,7 @@ public final class PassivasCena implements CenaNoJogo {
 	private static final String FISICO = "garra_afiada", MAGICO = "crina_poderosa", PEDRA = "G048", PARADO = "concentracao";
 
 	/** GALETO_GOLPE=id: das provas dos golpes, só a deste. */
-	private static final String GOLPE = System.getenv().getOrDefault("GALETO_GOLPE", "");
+	private static final List<String> GOLPE = java.util.stream.Stream.of(System.getenv().getOrDefault("GALETO_GOLPE", "").split(",")).filter(g -> !g.isEmpty()).toList();
 
 	@Override
 	public void rodar(Palco palco) {
@@ -304,15 +304,16 @@ public final class PassivasCena implements CenaNoJogo {
 			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"),
 			List.of("alectarion", "gc032o003", "gc032o004", "gc032o005"), List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"), List.of("quetzalcoco", "gc023o003", "gc023o004", "gc023o005"),
 			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
-			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"));
+			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"),
+			List.of("cinerim", "G007", "G010"), List.of("marulino", "G017", "G022"), List.of("oleana", "G035", "G040"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
-		if (!GOLPE.isEmpty())
-			palco.conferir(GOLPES.stream().anyMatch(l -> l.contains(GOLPE)), "a cena conhece o golpe " + GOLPE);
+		for (String g : GOLPE)
+			palco.conferir(GOLPES.stream().anyMatch(l -> l.contains(g)), "a cena conhece o golpe " + g);
 		for (List<String> l : GOLPES)
 			for (String id : l.subList(1, l.size())) {
-				if (!GOLPE.isEmpty() && !GOLPE.equals(id))
+				if (!GOLPE.isEmpty() && !GOLPE.contains(id))
 					continue;
 				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;

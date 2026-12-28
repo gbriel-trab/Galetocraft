@@ -33,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_MODULO=Entrega GALETO_MUNDO=normal: as fotos da página e da entrega, em 1920 × 1080, num mundo de verdade, com relevo,
  * árvore e flor. GALETO_ENTREGA=captura,rinha,mapa escolhe as partes; com GALETO_MUNDO=inteiro há também "vila", o mapa em volta de
  * uma vila (de GALETO_ESTILO, se vier); "novos" são os três modelos de 28/12 no cascalho, de dia e com a coroa acesa ao
- * anoitecer. Só fotografa: quem confere são as outras cenas.
+ * anoitecer; "primeiras" são as três primeiras formas ao lado do Renacocó, e cada movimento delas em fotos seguidas. Só fotografa
+ * (menos os olhos das primeiras formas, que aqui se conferem): quem confere são as outras cenas.
  */
 public final class EntregaCena implements CenaNoJogo {
 	private static final List<String> PARTES = List.of(System.getenv().getOrDefault("GALETO_ENTREGA", "captura,rinha,mapa").split(","));
@@ -59,6 +60,8 @@ public final class EntregaCena implements CenaNoJogo {
 			vila();
 		if (PARTES.contains("novos"))
 			novos();
+		if (PARTES.contains("primeiras"))
+			primeiras();
 		palco.comando("gamerule fall_damage true");
 		palco.semNinguem();
 		MapaCena.longe(palco, 5);
@@ -285,6 +288,42 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.comando("time set 13200");
 		vista(meio.add(-2.2, 2.2, -3.2), meio.add(0, 1.1, 0), "novos_noite");
 		palco.comando("time set 2500");
+	}
+
+	/** Cinerim, Marulino e Oleana no campo aberto, com o Renacocó ao lado, e cada movimento de cada uma em sete fotos. */
+	private void primeiras() {
+		final BlockPos onde = campo(Biomes.MEADOW, 9);
+		final int x = onde.getX(), z = onde.getZ();
+		final List<String> elas = List.of("cinerim", "marulino", "oleana");
+		final Vec3 meio = new Vec3(x + 0.5, chao(x, z), z + 0.5);
+		nasce("renacoco:30", x + 3, z);
+		final List<UUID> trio = List.of(nasce("cinerim:12", x + 1, z), nasce("marulino:12", x - 1, z), nasce("oleana:12", x - 3, z));
+		vista(meio.add(0, 1.5, -4.6), meio.add(0, 0.8, 0), "primeiras_com_renacoco");
+		vista(meio.add(-1, 1.1, -3), meio.add(-1, 0.6, 0), "primeiras_trio");
+		palco.semNinguem();
+		for (int i = 0; i < elas.size(); i++) {
+			final String quem = elas.get(i);
+			final UUID g = nasce(quem + ":12", x, z);
+			vista(meio.add(-1.1, 1, -2.1), meio.add(0, 0.65, 0), quem + "_parada");
+			for (String clipe : List.of(List.of("primeira_chama", "onda", "polen").get(i), "voo", "vitoria", "ataque_investida", "dor", "dor_somado", "desmaio")) {
+				final int dura = Math.min(77, br.galetocraft.dados.Animacoes.de(quem).ticks(clipe));
+				palco.conferir(palco.noServidor(p -> {
+					final GaloEntity galo = RinhaNoPalco.achar(p, g);
+					if (!clipe.equals("desmaio"))
+						return galo.tocar(clipe);
+					galo.desmaiar(true);
+					return galo.isDesmaiado();
+				}), quem + " faz " + clipe);
+				palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+				for (int f = 0; f < 7; f++) {
+					palco.esperar(Math.max(2, dura / 7));
+					palco.foto("clipe_" + quem + "_" + clipe + "_" + f);
+				}
+				palco.esperar(12);
+			}
+			palco.semNinguem();
+		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 	}
 
 	/** O olho neste ponto, olhando para outro, sem nada da interface. */

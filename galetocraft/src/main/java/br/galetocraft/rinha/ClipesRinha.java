@@ -76,6 +76,10 @@ final class ClipesRinha {
 				case "gc032o005" -> new Clipe("oitava_volta", 73);
 				default -> null;
 			};
+			// as primeiras formas: a chama, a onda e o pólen que cada uma aprendeu a fazer, no golpe do comecinho e no forte
+			case "cinerim" -> "G007".equals(g.id()) || "G010".equals(g.id()) ? new Clipe("primeira_chama", 33) : null;
+			case "marulino" -> "G017".equals(g.id()) || "G022".equals(g.id()) ? new Clipe("onda", 40) : null;
+			case "oleana" -> "G035".equals(g.id()) || "G040".equals(g.id()) ? new Clipe("polen", 39) : null;
 			default -> null;
 		};
 	}

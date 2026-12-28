@@ -710,6 +710,8 @@ def aplicar():
     especies = ler("especies.json")
     lista = especies["especies"] if isinstance(especies.get("especies"), list) else list(especies["especies"].values())
     for e in lista:
+        if e["numero"] not in PASSIVAS and "forma_adulta" in e:       # a primeira forma, até a ficha dela chegar (completar_dados.py)
+            continue
         nome, texto = PASSIVAS[e["numero"]]
         e["passiva"], e["passiva_descricao"] = nome or e["passiva"], texto
         if e["id"] in VIGOR:

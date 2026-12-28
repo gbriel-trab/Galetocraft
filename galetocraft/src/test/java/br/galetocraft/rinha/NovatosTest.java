@@ -714,6 +714,8 @@ class NovatosTest {
 		final Set<String> mudas = new HashSet<>();
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final String id = DadosGaletocraft.get().especie(n).id();
+			if (DadosGaletocraft.get().especie(n).primeiraForma()) // ficha provisória: ainda sem passiva
+				continue;
 			assertTrue(AGE.containsKey(id), "falta dizer como a passiva de " + id + " age");
 			final Cena c = new Cena(id, "taturico".equals(id) ? "cocorak" : "taturico");
 			c.eu().passivaAgiu = false; // o que ela fez ao entrar já teve a fita dela

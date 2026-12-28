@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
 import software.bernie.geckolib.cache.model.GeoQuad;
@@ -89,6 +90,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final int AZUL = 0xA6C8FF;
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
+	/** O tamanho da pálpebra das primeiras formas com o olho fechado, nos clipes aprovados. */
+	private static final float OLHO_FECHADO = 1.0638f;
 	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
 
 	private final float alturaCaixa;
@@ -351,6 +354,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 		balancar(info, ossos);
 		debater(info, ossos);
+		ossos.ifPresent("piscar", GaloRenderer::noTamanho);
 
 		final int nivel = nivelDeDetalhe(info.renderState().distanceToCameraSq);
 
@@ -364,6 +368,14 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 				ossos.ifPresent(nome, osso -> osso.skipRender(true));
 			}
 		}
+	}
+
+	/**
+	 * A pálpebra das primeiras formas se esconde encolhendo até quase nada. Se ele pisca bem na hora em que outro clipe também fecha os
+	 * olhos dele, os dois tamanhos se multiplicam: aqui ela para no de olho fechado, em vez de tapar a tela.
+	 */
+	private static void noTamanho(BoneSnapshot palpebra) {
+		palpebra.setScale(Math.min(palpebra.getScaleX(), OLHO_FECHADO), Math.min(palpebra.getScaleY(), OLHO_FECHADO), Math.min(palpebra.getScaleZ(), OLHO_FECHADO));
 	}
 
 	/** Soma o olhar (inclinação e giro da cabeça em relação ao corpo) à cabeça e ao pescoço já animados. */

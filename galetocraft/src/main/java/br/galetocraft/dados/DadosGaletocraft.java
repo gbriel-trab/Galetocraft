@@ -69,6 +69,11 @@ public final class DadosGaletocraft {
 		return Collections.unmodifiableCollection(porId.values());
 	}
 
+	/** As que não são a primeira forma de ninguém, na ordem do Galetário: é delas que saem os times de quem não é jogador. */
+	public List<Especie> adultas() {
+		return porId.values().stream().filter(e -> !e.primeiraForma()).toList();
+	}
+
 	public int totalEspecies() {
 		return porId.size();
 	}
@@ -185,7 +190,7 @@ public final class DadosGaletocraft {
 					texto(o, "raridade"), List.copyOf(elementos), atributos,
 					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
 					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
-					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")));
+					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")), texto(o, "forma_adulta"));
 			emJogo.addAll(elementos);
 			porId.put(esp.id(), esp);
 			porNumero.put(esp.numero(), esp);

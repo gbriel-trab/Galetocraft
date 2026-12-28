@@ -94,5 +94,11 @@
   "habito.corveu": ["Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez.", "Remakes its illusion whenever it fades and attacks from behind it. Break through with moves that hit more than once."],
   "passiva.alectarion": ["Adaptação", "Adaptation"],
   "passiva.alectarion.texto": ["Depois do primeiro golpe de um elemento, recebe 25%% menos dano dele; depois do segundo, 50%%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo.", "After the first move of an element, takes 25%% less damage from it; after the second, 50%%. Neutral moves get through. A negative status lasts only 1 round, and never sticks again. Loses it all on leaving the field."],
-  "habito.alectarion": ["Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento.", "Studious: first adapts to your element, then saves breath and lets loose its strongest move. Hit it with Neutral moves or switch to a galeto of another element."]
+  "habito.alectarion": ["Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento.", "Studious: first adapts to your element, then saves breath and lets loose its strongest move. Hit it with Neutral moves or switch to a galeto of another element."],
+  "passiva.cinerim": ["Passiva a escolher", "Passive to be chosen"],
+  "passiva.cinerim.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it is still to be chosen."],
+  "passiva.marulino": ["Passiva a escolher", "Passive to be chosen"],
+  "passiva.marulino.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it is still to be chosen."],
+  "passiva.oleana": ["Passiva a escolher", "Passive to be chosen"],
+  "passiva.oleana.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it is still to be chosen."]
 }

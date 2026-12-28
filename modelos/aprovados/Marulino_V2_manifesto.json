@@ -1,0 +1,278 @@
+{
+  "nome": "Marulino",
+  "id": "marulino",
+  "versao": "V2",
+  "elementos": [
+    "Água"
+  ],
+  "categoria": "Forma inicial",
+  "identificador_geometria": "geometry.marulino",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Marulino_V2.bbmodel",
+      "sha256": "5520ccad8a3214c0b165ad1d2803a96ef7c6373323d3c547d496319fda497d4a",
+      "bytes": 920994
+    },
+    "glb": {
+      "arquivo": "Marulino_V2.glb",
+      "sha256": "2ee45d95855f68f99e496dfe3ef17555157f43cbcbad9b112fc1354e46450398",
+      "bytes": 309804
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/marulino.animation.json",
+      "sha256": "40b3c94c2eeffec8272a4010213f71637d577b7f143a8aed70b90b06d8d7612e",
+      "bytes": 166354,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/marulino.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/marulino.geo.json",
+      "sha256": "e6b92701c2ea2c5ed881d8e842ff79a91a9b4411e74d5c58662daa81af87966d",
+      "bytes": 21320,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/marulino.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/marulino.png",
+      "sha256": "60d5be509dc10ae55c3aba28ca3a11726228dd1a61dcb32c40d79a4b5ba93083",
+      "bytes": 4371,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/marulino.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/marulino_glowmask.png",
+      "sha256": "e1cabc0d8e1e6da0ae3da0f7505ad25fa945baae636baeb0bd3465bf7c5a60dc",
+      "bytes": 143,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/marulino_glowmask.png"
+    }
+  },
+  "ossos": 29,
+  "pecas": 62,
+  "volumes": 35,
+  "planos": 27,
+  "textura_px": [
+    128,
+    128
+  ],
+  "clipes": [
+    "animation.marulino.idle",
+    "animation.marulino.walk",
+    "animation.marulino.corrida",
+    "animation.marulino.briga",
+    "animation.marulino.ataque",
+    "animation.marulino.ataque_investida",
+    "animation.marulino.esquiva",
+    "animation.marulino.dor",
+    "animation.marulino.apresentacao",
+    "animation.marulino.repouso",
+    "animation.marulino.vitoria",
+    "animation.marulino.onda",
+    "animation.marulino.voo"
+  ],
+  "total_clipes": 13,
+  "movimentos": {
+    "idle": {
+      "rotulo": "Em espera",
+      "duracao_s": 4.6,
+      "loop": true,
+      "minimo_xyz": [
+        -0.50559,
+        0.00199,
+        -0.39064
+      ],
+      "maximo_xyz": [
+        0.49439,
+        1.12733,
+        0.28145
+      ]
+    },
+    "walk": {
+      "rotulo": "Caminhada",
+      "duracao_s": 1.0,
+      "loop": true,
+      "minimo_xyz": [
+        -0.51429,
+        0.00197,
+        -0.41208
+      ],
+      "maximo_xyz": [
+        0.51429,
+        1.12996,
+        0.25637
+      ]
+    },
+    "corrida": {
+      "rotulo": "Corrida",
+      "duracao_s": 0.6,
+      "loop": true,
+      "minimo_xyz": [
+        -0.58278,
+        0.00199,
+        -0.44585
+      ],
+      "maximo_xyz": [
+        0.58278,
+        1.14291,
+        0.2568
+      ]
+    },
+    "briga": {
+      "rotulo": "Guarda de Rinha",
+      "duracao_s": 2.4,
+      "loop": true,
+      "minimo_xyz": [
+        -0.53244,
+        0.00199,
+        -0.4236
+      ],
+      "maximo_xyz": [
+        0.61438,
+        1.10052,
+        0.26322
+      ]
+    },
+    "ataque": {
+      "rotulo": "Bicada",
+      "duracao_s": 0.8,
+      "loop": false,
+      "minimo_xyz": [
+        -0.57188,
+        0.00199,
+        -0.76307
+      ],
+      "maximo_xyz": [
+        0.57188,
+        1.15183,
+        0.41973
+      ]
+    },
+    "ataque_investida": {
+      "rotulo": "Investida",
+      "duracao_s": 1.3,
+      "loop": false,
+      "minimo_xyz": [
+        -0.65974,
+        0.00199,
+        -0.9545
+      ],
+      "maximo_xyz": [
+        0.67172,
+        1.19177,
+        0.3289
+      ]
+    },
+    "esquiva": {
+      "rotulo": "Esquiva",
+      "duracao_s": 1.0,
+      "loop": false,
+      "minimo_xyz": [
+        -0.78776,
+        0.00199,
+        -0.37638
+      ],
+      "maximo_xyz": [
+        0.43954,
+        1.19621,
+        0.37429
+      ]
+    },
+    "dor": {
+      "rotulo": "Dano",
+      "duracao_s": 0.8,
+      "loop": false,
+      "minimo_xyz": [
+        -0.57003,
+        0.00199,
+        -0.43411
+      ],
+      "maximo_xyz": [
+        0.60404,
+        1.121,
+        0.44312
+      ]
+    },
+    "apresentacao": {
+      "rotulo": "Apresentação",
+      "duracao_s": 2.6,
+      "loop": false,
+      "minimo_xyz": [
+        -0.67732,
+        0.00199,
+        -0.38903
+      ],
+      "maximo_xyz": [
+        0.67408,
+        1.2555,
+        0.29153
+      ]
+    },
+    "repouso": {
+      "rotulo": "Repouso",
+      "duracao_s": 4.8,
+      "loop": true,
+      "minimo_xyz": [
+        -0.43836,
+        0.00199,
+        -0.43816
+      ],
+      "maximo_xyz": [
+        0.43836,
+        1.09589,
+        0.23877
+      ]
+    },
+    "vitoria": {
+      "rotulo": "Vitória",
+      "duracao_s": 2.8,
+      "loop": false,
+      "minimo_xyz": [
+        -0.71979,
+        0.00199,
+        -0.38576
+      ],
+      "maximo_xyz": [
+        0.69778,
+        1.25649,
+        0.32473
+      ]
+    },
+    "onda": {
+      "rotulo": "Onda",
+      "duracao_s": 3.6,
+      "loop": false,
+      "minimo_xyz": [
+        -0.67507,
+        0.00199,
+        -1.61103
+      ],
+      "maximo_xyz": [
+        0.54888,
+        1.13681,
+        0.28426
+      ]
+    },
+    "voo": {
+      "rotulo": "Salto com asas",
+      "duracao_s": 2.5,
+      "loop": false,
+      "minimo_xyz": [
+        -0.7247,
+        0.00177,
+        -0.42772
+      ],
+      "maximo_xyz": [
+        0.72797,
+        1.33538,
+        0.2399
+      ]
+    }
+  },
+  "escala_editor_para_geo": 0.5517241379310345,
+  "altura_visual_em_espera": 1.106,
+  "unidade": "Altura aproximada e limites XYZ em blocos. Amostras a 60 Hz. A escala no jogo é ajustável.",
+  "validacao": {
+    "GLB": "Importado no Blender 4.3.2 e conferido por clipe.",
+    "dados": "Animações, ossos, UVs, texturas, pivôs da hierarquia, duração e ciclos verificados.",
+    "Blockbench": "Abertura nativa pendente.",
+    "Minecraft": "Teste no cliente pendente."
+  }
+}

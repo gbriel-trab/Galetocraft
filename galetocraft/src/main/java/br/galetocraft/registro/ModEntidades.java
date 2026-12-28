@@ -94,7 +94,15 @@ public final class ModEntidades {
 	/** #032 Alectarion, o General das Oito Voltas: a coroa de pedra conta na altura. */
 	public static final EntityType<GaloEntity> ALECTARION = galo("alectarion", 1.15f, 3.08f, false, 58, 0.21, 7);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #032). */
+	// As primeiras formas (28/12/2026), no tamanho em que foram aprovadas: pouco mais de um bloco. O número ainda pode mudar.
+	/** #033 Cinerim, a primeira forma do Pirococó (imune a fogo, como ele). */
+	public static final EntityType<GaloEntity> CINERIM = galo("cinerim", 0.75f, 1.17f, true, 24, 0.27, 4);
+	/** #034 Marulino, a primeira forma do Cocórrego. */
+	public static final EntityType<GaloEntity> MARULINO = galo("marulino", 0.8f, 1.1f, false, 30, 0.24, 4);
+	/** #035 Oleana, a primeira forma da Esporocó. */
+	public static final EntityType<GaloEntity> OLEANA = galo("oleana", 0.75f, 1.15f, false, 22, 0.26, 3);
+
+	/** Todas as espécies, na ordem do Galetário (#001 a #035). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

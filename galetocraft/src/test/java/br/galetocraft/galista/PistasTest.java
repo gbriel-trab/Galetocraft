@@ -116,7 +116,7 @@ class PistasTest {
 
 	@Test
 	void aFraseDeCadaEspecieSaiInteiraNasDuasLinguas() {
-		assertEquals(32, TODAS.size());
+		assertEquals(35, TODAS.size());
 		for (Especie e : TODAS)
 			for (Lingua l : Lingua.values()) {
 				final String t = ler(Pistas.texto(e), l);
@@ -125,7 +125,7 @@ class PistasTest {
 				assertTrue(t.endsWith(".") && !t.contains("..") && !t.contains("  "), t);
 				assertTrue(t.length() < 170, "cabe no balão: " + t);
 				if (l == Lingua.PT)
-					assertTrue(t.startsWith(List.of("esporoco", "sirenoco").contains(e.id()) ? "A " : "O "), t);
+					assertTrue(t.startsWith(List.of("esporoco", "sirenoco", "oleana").contains(e.id()) ? "A " : "O "), t);
 			}
 	}
 

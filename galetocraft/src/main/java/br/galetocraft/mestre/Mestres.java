@@ -253,8 +253,7 @@ public final class Mestres {
 	}
 
 	static List<Especie> especiesNoJogo() {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		return java.util.stream.IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(e -> e != null && noJogo(e)).toList();
+		return DadosGaletocraft.get().adultas().stream().filter(Mestres::noJogo).toList();
 	}
 
 	private static boolean noJogo(Especie e) {

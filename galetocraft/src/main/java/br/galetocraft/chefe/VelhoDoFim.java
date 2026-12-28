@@ -451,9 +451,9 @@ public final class VelhoDoFim {
 		return l.subList(0, Math.min(q.seus(), l.size()));
 	}
 
-	/** De quem é a estátua que ele dá: do primeiro do Bando que ainda não tem a dele. Vazio = todos têm. */
+	/** De quem é a estátua que ele dá: do primeiro do Bando que ainda não tem a dele. Vazio = todos têm (ou são primeiras formas, que não têm estátua). */
 	private static String estatua(ServerPlayer p) {
-		return EquipeTreinador.de(p).equipe().stream().map(Guardado::especie).filter(e -> !br.galetocraft.trabalho.obra.Livro.tem(p, Plantas.estatua(e))).findFirst().orElse("");
+		return EquipeTreinador.de(p).equipe().stream().map(Guardado::especie).filter(e -> Plantas.folha(Plantas.estatua(e)) != null && !br.galetocraft.trabalho.obra.Livro.tem(p, Plantas.estatua(e))).findFirst().orElse("");
 	}
 
 	/** Os de escolher, se há algum esperando: sempre os mesmos até ela escolher. Sem estátua a dar, o terceiro é uma marmita. */

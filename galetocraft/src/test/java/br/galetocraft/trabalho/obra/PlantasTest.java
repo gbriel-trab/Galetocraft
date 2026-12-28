@@ -90,11 +90,10 @@ class PlantasTest {
 		assertEquals("base", Plantas.povos().get(0));
 	}
 
-	/** Cada galeto tem a sua estátua, no fim do livro e na ordem do Galetário: um corpo só, encostado no pedestal. */
+	/** Cada galeto adulto tem a sua estátua, no fim do livro e na ordem do Galetário: um corpo só, encostado no pedestal. */
 	@Test
 	void cadaGaletoTemUmaEstatua() {
-		final List<String> todos = new ArrayList<>();
-		DadosGaletocraft.get().especies().forEach(e -> todos.add(e.id()));
+		final List<String> todos = DadosGaletocraft.get().adultas().stream().map(br.galetocraft.dados.Especie::id).toList();
 		assertEquals(todos, Plantas.todas().stream().map(Plantas.Folha::deQuem).filter(java.util.Objects::nonNull).toList());
 		assertEquals(Plantas.ESTATUA, Plantas.povos().getLast());
 		assertEquals(todos.size(), Livro.todas(Plantas.ESTATUA));

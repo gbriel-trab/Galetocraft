@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A oficina: os 32 galetos fazendo o serviço de cada um, a carga pulando do bico para o alto da cabeça e os blocos do trabalho de perto.
+ * A oficina: os 35 galetos fazendo o serviço de cada um, a carga pulando do bico para o alto da cabeça e os blocos do trabalho de perto.
  * GALETO_OFICINA=gestos,cargas,blocos escolhe a parte (sem nada, todas).
  */
 public final class OficinaCena implements CenaNoJogo {
@@ -38,7 +38,8 @@ public final class OficinaCena implements CenaNoJogo {
 			Map.entry("cabacoco", Talento.OBRA), Map.entry("wukoco", Talento.MINA), Map.entry("quetzalcoco", Talento.PLANTIO),
 			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA),
 			Map.entry("garnaparte", Talento.OBRA), Map.entry("karakanto", Talento.LENHA), Map.entry("alvorante", Talento.CARGA),
-			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA));
+			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA),
+			Map.entry("cinerim", Talento.FOGO), Map.entry("marulino", Talento.REGA), Map.entry("oleana", Talento.PLANTIO));
 	private static final Item[] CARGAS = {Items.OAK_LOG, Items.IRON_ORE, Items.CARROT, Items.BRICKS, Items.COD, Items.CHEST, Items.WHEAT, Items.STONE};
 	private static final int POR_FOTO = 6, Z = 6;
 

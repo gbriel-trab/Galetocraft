@@ -97,10 +97,10 @@ public final class QuadrosDasAlas {
 		ServerTickEvents.END_SERVER_TICK.register(QuadrosDasAlas::tick);
 	}
 
-	/** As oito alas, da ficha das espécies. Quem não tem ala (Quetzalcocó e Wukocó) fica de fora. */
+	/** As oito alas, da ficha das espécies. Quem não tem ala (Quetzalcocó e Wukocó) e as primeiras formas ficam de fora: quadro que já se ganhou não volta a faltar. */
 	public static List<Ala> alas() {
 		if (alas == null)
-			alas = juntar(DadosGaletocraft.get().especies());
+			alas = juntar(DadosGaletocraft.get().adultas());
 		return alas;
 	}
 

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
@@ -430,7 +429,7 @@ public class TelaVelho extends TelaBase {
 	private void oCeu(GuiGraphics g, int x, int y, int mx, int my, List<Component> dica) {
 		cartao(g, x, y, Textos.s("velho.tela.ceu"));
 		noite(g, x + 5, y + 17, CARTAO_L - 10, 42, 0);
-		final List<Especie> todas = StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).toList();
+		final List<Especie> todas = DadosGaletocraft.get().adultas();
 		final Descobertas d = Descobertas.de(minecraft.player);
 		int tem = 0;
 		for (int i = 0; i < todas.size(); i++) {

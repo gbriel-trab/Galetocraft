@@ -1,12 +1,13 @@
-"""Coloca no mod os 32 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 35 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 128 recursos e gera os complementos das 32
+  python ferramentas/integrar_aprovados.py                 # copia os 140 recursos e gera os complementos das 35
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
 1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo
-   manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela. Modelo,
+   manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela; das primeiras formas, do zip
+   das três, conferido pelo manifesto de cada uma. Modelo,
    textura e animações aprovados nunca são reescritos aqui (menos a escala das peças do Cocórvolt V7.1: ESCALA_DAS_PECAS). (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
    Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
 2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
@@ -60,6 +61,8 @@ FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
 NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
          (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3"), (30, "cisnevao", "Cisnevão", "V7_5"),
          (31, "corveu", "Corvéu", "V7_5"), (32, "alectarion", "Alectarion", "V7_5")]
+# As primeiras formas (28/12/2026): vêm num zip só, e cada uma traz o manifesto dela, com o SHA-256 de cada recurso.
+PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2"), (34, "marulino", "Marulino", "V2"), (35, "oleana", "Oleana", "V2")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -99,9 +102,9 @@ def nula(canal, v):
     p = PADRAO[canal]
     return max(abs(v[k] - p[k]) for k in range(3)) < TOL[canal]
 
-# ---------------------------------------------------------------- pálpebras (osso único 'palpebras')
+# ---------------------------------------------------------------- pálpebras (um osso só: 'palpebras', ou 'piscar' nas primeiras formas)
 def palpebra_fechada(rig, anims, idle):
-    """Como o idle aprovado fecha os olhos: (canal, aberto, fechado). O modelo esconde as pálpebras um pouco atrás da
+    """Como o idle aprovado fecha os olhos: (osso, canal, aberto, fechado). O modelo esconde as pálpebras um pouco atrás da
     superfície do olho e pisca empurrando o osso para a frente (posição) ou inchando-o (escala)."""
     n = rig.palpebra_unica
     if not n or n not in anims[idle].ossos: return None
@@ -112,13 +115,13 @@ def palpebra_fechada(rig, anims, idle):
         for i in range(int(a.duracao * 100) + 1):
             v = valor(a, n, canal, i / 100)
             d = max(abs(v[k] - aberto[k]) for k in range(3))
-            if d > 1e-4 and (melhor is None or d > melhor[0]): melhor = (d, canal, aberto, v)
+            if d > 1e-4 and (melhor is None or d > melhor[0]): melhor = (d, n, canal, aberto, v)
     return melhor and melhor[1:]
 
 def olhos(anim, olho, pontos, aditiva):
     """pontos: {tempo: 0 aberto .. 1 fechado}, em degraus (o olho fecha de uma vez, como no Cobblemon)."""
     if not olho: return
-    canal, aberto, fechado = olho
+    osso, canal, aberto, fechado = olho
     def v(f):
         if aditiva:
             return tuple((fechado[k] / aberto[k]) ** f if canal == "scale" else (fechado[k] - aberto[k]) * f for k in range(3))
@@ -129,7 +132,7 @@ def olhos(anim, olho, pontos, aditiva):
         if ant is None or f == ant: chaves[f"{_n(t)}"] = [_n(x) for x in v(f)]
         else: chaves[f"{_n(t)}"] = {"pre": [_n(x) for x in v(ant)], "post": [_n(x) for x in v(f)]}
         ant = f
-    anim.ossos.setdefault("palpebras", {})[canal] = chaves
+    anim.ossos.setdefault(osso, {})[canal] = chaves
 
 # ---------------------------------------------------------------- conversões
 def aditiva(nome, anim, rig, bases):
@@ -188,7 +191,7 @@ def por_cima(nome, rig, base, gerado, fps):
 def acordado(dorme, olho):
     """A pose de dormir, de barriga no chão, com os olhos abertos: ele deitou porque quis. Pisca devagar, uma vez por volta."""
     a = Animacao("deitado", dorme.duracao)
-    a.ossos = {o: c for o, c in dorme.ossos.items() if o != "palpebras"}
+    a.ossos = {o: c for o, c in dorme.ossos.items() if not olho or o != olho[0]}
     meio = 0.55 * a.duracao
     olhos(a, olho, {0: 0, meio: 1, meio + 0.3: 0, a.duracao: 0}, aditiva=False)
     return a
@@ -198,7 +201,7 @@ def sono_em_pe(repouso, olho):
     a = Animacao("dormir", _n(repouso.duracao))
     baixa = {"pescoco": 8, "cabeca": 16}
     for osso, canais in repouso.ossos.items():
-        if osso == "palpebras": continue
+        if olho and osso == olho[0]: continue
         a.ossos[osso] = {}
         for canal in canais:
             graus = baixa.get(osso, 0) if canal == "rotation" else 0
@@ -455,7 +458,9 @@ def sem_acento(nome): return unicodedata.normalize("NFD", nome).encode("ascii", 
 def modelos():
     numerados = json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
     return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{sem_acento(nome)}_{v}.md",
-                         "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS]
+                         "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS] + [
+        {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{nome}_{v}_manifesto.json",
+         "zip": f"Galetocraft_Iniciais_{v}_MC1.21.11.zip"} for n, id_, nome, v in PRIMEIRAS_FORMAS]
 
 # O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
 # as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a
@@ -481,6 +486,13 @@ def arquivos(m):
             yield dado, RAIZ / "galetocraft" / r["destino_sugerido"], sha(dado)
         return
     pacote = APROVADOS / m["zip"]
+    if "manifesto" in m:
+        with zipfile.ZipFile(pacote) as z:
+            for r in json.loads((APROVADOS / m["manifesto"]).read_text(encoding="utf-8"))["recursos"].values():
+                dado = z.read(r["arquivo"].removeprefix("recursos/"))
+                if sha(dado) != r["sha256"]: raise SystemExit(f"{r['arquivo']}: não confere com {m['manifesto']}")
+                yield dado, RAIZ / "galetocraft" / r["destino_sugerido"], sha(dado)
+        return
     if sha(pacote.read_bytes()) not in (APROVADOS / m["ficha"]).read_text(encoding="utf-8"):
         raise SystemExit(f"{pacote.name}: não confere com a ficha {m['ficha']}")
     with zipfile.ZipFile(pacote) as z:

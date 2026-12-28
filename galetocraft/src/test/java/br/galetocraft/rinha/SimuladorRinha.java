@@ -166,7 +166,10 @@ final class SimuladorRinha {
 		return melhor;
 	}
 
+	/** As adultas; com -Dformas=todas, também as primeiras formas, que são mais fracas de propósito e desmanchariam a média de todo mundo. */
 	static List<Especie> especies() {
+		if (!"todas".equals(System.getProperty("formas")))
+			return DadosGaletocraft.get().adultas();
 		final List<Especie> l = new ArrayList<>();
 		for (int i = 1; i <= DadosGaletocraft.get().totalEspecies(); i++)
 			l.add(DadosGaletocraft.get().especie(i));
@@ -216,7 +219,7 @@ final class SimuladorRinha {
 	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
 	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
 		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
-				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito());
+				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
 		final Combatente c = galeto(outra, NIVEL, rnd, null);
 		c.golpes.replaceAll(g -> g.elemento() == null || g.elemento() == Elemento.NEUTRO ? g : new Golpe(g.especie(), g.grupo(), g.posicao(), g.id(), g.nome(), el, g.categoria(),
 				g.poder(), g.energia(), g.efeito(), g.descricao(), g.estado(), g.chanceEstado(), g.efeitoNucleo()));

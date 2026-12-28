@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IntSummaryStatistics;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -72,9 +71,7 @@ public final class TrioDaEscada {
 	}
 
 	private static List<Especie> daRaridade(String raridade, List<Especie> jaVao) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		return IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie)
-				.filter(e -> e != null && e.raridade().equals(raridade) && !jaVao.contains(e)).toList();
+		return DadosGaletocraft.get().adultas().stream().filter(e -> e.raridade().equals(raridade) && !jaVao.contains(e)).toList();
 	}
 
 	/** Este galeto vence um elemento que vence alguém do trio? É o que torna perigoso insistir na mesma vantagem. */

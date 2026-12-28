@@ -22,7 +22,7 @@ class RegrasTest {
 
 	@Test
 	void especiesDoModExistemNoBanco() {
-		assertEquals(32, d.totalEspecies());
+		assertEquals(35, d.totalEspecies());
 		for (String id : List.of("pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico",
 				"axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa", "renacoco"))
 			esp(id);
@@ -33,7 +33,7 @@ class RegrasTest {
 	@Test
 	void trintaGolpesPorEspecie() {
 		for (Especie e : d.especies())
-			assertEquals(30, d.golpes(e.numero()).size(), e.nome());
+			assertEquals(e.primeiraForma() ? 27 : 30, d.golpes(e.numero()).size(), e.nome()); // a primeira forma ainda não sabe os três que são só da adulta
 	}
 
 	/** Tabela da regra "Tipagem Dupla V1" (13/11/2026). */

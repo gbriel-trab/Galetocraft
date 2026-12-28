@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -159,7 +158,7 @@ public record VelhoRegras(int nivel, int cabem, List<String> bando, List<Mote> m
 
 	/** Os galetos deste pedido neste dia: os mesmos para todo mundo. */
 	public Dia galetos(Pedido p, long semente, long dia) {
-		final List<Especie> l = new ArrayList<>(StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false)
+		final List<Especie> l = new ArrayList<>(DadosGaletocraft.get().adultas().stream()
 				.filter(e -> !Regras.lendario(e.raridade()) && NoiteRegras.get().golpes().containsKey(e.id()) && (p.mote() == null || !p.mote().barra(e, null))).toList());
 		Collections.shuffle(l, new Random(semente * 17 + dia * 7_919));
 		final List<Especie> dele = new ArrayList<>();

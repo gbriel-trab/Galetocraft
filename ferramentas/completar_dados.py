@@ -16,7 +16,8 @@ Origem de cada parte:
 - grade de #019 a #022: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
 - #024 Wukocó, #026 Karakanto, #027 Alvorante, #030 Cisnevão e #031 Corvéu: fichas do dono (FICHA_*.md), fechadas em
-  27/12/2026; #032 Alectarion, em 28/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir.
+  27/12/2026; #032 Alectarion, em 28/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir;
+- #033 Cinerim, #034 Marulino e #035 Oleana, as primeiras formas: ficha provisória, tirada da forma adulta (PRIMEIRAS_FORMAS).
 
 Uso: python3 ferramentas/completar_dados.py
 """
@@ -665,6 +666,39 @@ def com_as_fichas_do_dono(especies, golpes, aprendizado):
     return especies, sorted(golpes, key=lambda g: g["especie"])
 
 
+# ================================================================ AS PRIMEIRAS FORMAS (28/12/2026): só os modelos são do dono
+# Ele aprovou o modelo, o nome e o elemento dos três. A ficha ainda não veio: até lá, cada um é a forma adulta em ponto pequeno, por
+# conta e sem nada inventado. Atributos: 60%, de 5 em 5. Peso: a metade. Golpes: os mesmos, menos os três que são só do adulto. Mora
+# onde ele mora e é mais raro no mato (resposta do dono de 28/12). Sem passiva e sem hábito. Quando a ficha chegar, ela entra em
+# SO_DAS_FICHAS e em GRADE_DAS_FICHAS, e a linha dela sai daqui.
+PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "pirococo"), (34, "marulino", "Marulino", "cocorrego"), (35, "oleana", "Oleana", "esporoco")]
+DO_ADULTO, CHANCE_NO_MATO = 0.6, 0.1
+SEM_PASSIVA = ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida.")
+
+
+def com_as_primeiras_formas(especies, golpes, aprendizado, habitats):
+    """As três, tiradas da forma adulta de cada uma. Pode rodar de novo à vontade."""
+    delas = {n for n, *_ in PRIMEIRAS_FORMAS}
+    especies = [e for e in especies if e["numero"] not in delas]
+    golpes = [g for g in golpes if g["especie"] not in delas]
+    por_id = {e["id"]: e for e in especies}
+    for n, id_, nome, adulta in PRIMEIRAS_FORMAS:
+        a = por_id[adulta]
+        especies.append({
+            "numero": n, "id": id_, "nome": nome, "raridade": a["raridade"], "elementos": list(a["elementos"]), "forma_adulta": adulta,
+            "atributos_nivel_50": {k: int(v * DO_ADULTO / 5 + 0.5) * 5 for k, v in a["atributos_nivel_50"].items()},
+            "peso_kg": round(a["peso_kg"] / 2, 1), "passiva": SEM_PASSIVA[0], "passiva_descricao": SEM_PASSIVA[1],
+            "ala_principal": a["ala_principal"], "ala_secundaria": None, "probabilidade_macho": a["probabilidade_macho"]})
+        so_dele = {i["id"] for i in aprendizado[str(a["numero"])] if i["exclusivo"]}
+        assert len(so_dele) == 3, adulta
+        aprendizado[str(n)] = [dict(i) for i in aprendizado[str(a["numero"])] if i["id"] not in so_dele]
+        golpes += [{**g, "especie": n, "status": "PROVISORIO"} for g in golpes if g["especie"] == a["numero"] and g["id"] not in so_dele]
+        casa = habitats[adulta]
+        habitats[id_] = {**casa, "descricao": f"Primeira forma d{'a' if a['probabilidade_macho'] == 0 else 'o'} {a['nome']}: mora nos mesmos lugares e é "
+                         "mais difícil de achar.", "chance": CHANCE_NO_MATO}
+    return especies, sorted(golpes, key=lambda g: g["especie"])
+
+
 def main():
     especies = ler("especies.json")
     lista = [e for e in especies["especies"] if e["numero"] != 24]
@@ -741,14 +775,15 @@ def main():
         aprendizado["especies"][numero] = lista
     com_os_de_escuridao(especies["especies"], novos, aprendizado["especies"])
     especies["especies"], novos = com_as_fichas_do_dono(especies["especies"], novos, aprendizado["especies"])
+    habitats = ler("habitats.json")
+    habitats["especies"].update(HABITATS)
+    especies["especies"], novos = com_as_primeiras_formas(especies["especies"], novos, aprendizado["especies"], habitats["especies"])
     golpes["golpes"] = novos
     aprendizado["especies"] = dict(sorted(aprendizado["especies"].items(), key=lambda e: int(e[0])))
     gravar("aprendizado.json", aprendizado)
     gravar("golpes.json", golpes)
     gravar("especies.json", especies)
 
-    habitats = ler("habitats.json")
-    habitats["especies"].update(HABITATS)
     habitats["_campos"]["encontro"] = ("se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de "
                                        "cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por "
                                        "mundo, vai embora um tempo depois); exige_elementos (quantos dos 6 no bando); exige_nivel (o "

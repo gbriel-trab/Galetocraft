@@ -227,6 +227,27 @@
 					"type": "minecraft:model",
 					"model": "galetocraft:item/ovo/alectarion"
 				}
+			},
+			{
+				"when": "cinerim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cinerim"
+				}
+			},
+			{
+				"when": "marulino",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/marulino"
+				}
+			},
+			{
+				"when": "oleana",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/oleana"
+				}
 			}
 		],
 		"fallback": {
