@@ -302,12 +302,14 @@ public final class PassivasCena implements CenaNoJogo {
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
 			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"),
-			List.of("alectarion", "gc032o003", "gc032o004", "gc032o005"), List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"),
+			List.of("alectarion", "gc032o003", "gc032o004", "gc032o005"), List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"), List.of("quetzalcoco", "gc023o003", "gc023o004", "gc023o005"),
 			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
 			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
+		if (!GOLPE.isEmpty())
+			palco.conferir(GOLPES.stream().anyMatch(l -> l.contains(GOLPE)), "a cena conhece o golpe " + GOLPE);
 		for (List<String> l : GOLPES)
 			for (String id : l.subList(1, l.size())) {
 				if (!GOLPE.isEmpty() && !GOLPE.equals(id))
