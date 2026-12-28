@@ -330,6 +330,17 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.esperar(5);
 		final int colheu = tudo().getOrDefault("milho", 0);
 		palco.conferir(colheu >= 14 && colheu <= 32, "oito pés maduros deram " + colheu + " espigas");
+		// as mãos de quem trabalha na roça: colhe, deixa replantado, e planta a espiga que carrega
+		palco.fazerNoServidor(p -> {
+			final BlockPos aqui = new BlockPos(0, -60, 7);
+			final ServerLevel mundo = (ServerLevel) p.level();
+			palco.conferir(br.galetocraft.trabalho.Roca.plantar(mundo, p, aqui, new ItemStack(Milho.ESPIGA)) && mundo.getBlockState(aqui).is(Milho.PE), "o galeto planta a espiga");
+			palco.conferir(br.galetocraft.trabalho.Roca.cresce(mundo.getBlockState(aqui)) && !br.galetocraft.trabalho.Roca.madura(mundo, aqui), "e sabe que ainda vai crescer");
+			mundo.setBlockAndUpdate(aqui, Milho.PE.getStateForAge(7));
+			final List<ItemStack> deu = br.galetocraft.trabalho.Roca.colher(mundo, p, aqui, ItemStack.EMPTY, null);
+			palco.conferir(deu != null && contar(deu, Milho.ESPIGA) >= 1, "colhe o pé maduro: " + deu);
+			palco.conferirIgual(0, mundo.getBlockState(aqui).getValue(CropBlock.AGE), "e deixa replantado");
+		});
 		palco.fazerNoServidor(p -> {
 			for (int x = -5; x <= 5; x++)
 				for (int z = 2; z <= 8; z++) {

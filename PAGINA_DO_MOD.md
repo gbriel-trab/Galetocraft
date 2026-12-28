@@ -10,13 +10,16 @@ Pronto para colar quando o mod for publicado (Modrinth, CurseForge ou outro site
 
 ## Galetocraft
 
-Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
+Trinta e um galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
 
-- **29 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
+- **31 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
 - **Sete Mestres** que acampam perto de você. Cada um ensina golpes e sabe um pedaço da história da manhã em que o galo não cantou. Quem vence os sete pode chamar todos para uma noite só.
 - **Outros desafios:** os Donos do Pedaço, uma casa que não estava ali ontem, um galo empacado que pede dois Bandos, o galo que não dorme, o velho do Fim, a Copa dos Espantalhos e Lendas muito raras. Quando uma delas aparece, o chat avisa.
 - **Coisas para fazer sem Rinha:** corrida da porteira, balança do largo, concurso de canto, ladrões de milho, mapa rasgado, fotógrafo da praça e noites de lua cheia.
+- **Feito para a sobrevivência.** Cada galeto deixa uma coisa que os outros não deixam: carne, penas, ferro, redstone, pó de blaze, pérolas, até totem e élitros. No escuro alguns chegam bravos, e tocha protege.
+- **Um mundo que paga quem anda.** Ninhos escondidos em dez tipos de lugar, do campo ao Fim, cada um com o seu tesouro e o seu disco; penas especiais nos baús das construções; e uma trilha de metas para seguir.
+- **Mina e roça.** As penas especiais e a ração de treino pedem minério; o milho se planta, se assa e vira comida de galeto; e as fêmeas do poleiro botam ovo.
 - **Uma Pena para cada hora.** A captura não é só sorte: canse o galeto na Rinha, escolha a pena certa (de noite, na chuva, na toca) e, se ele escapar três vezes, espere a cisma passar ou ofereça uma quirera.
 - **Vilas e cidades de muitos povos:** a estepe da Mongólia, o Nilo antigo, o Japão de Edo, os Kassena de Burkina Faso e Gana, os Andes, os fiordes, Samoa, o Vietnã, a Pérsia, os maias do Yucatán, uma vila do futuro e seis regiões do Brasil. Cada uma tem as suas casas, a sua gente, o seu prato e as suas lojas, e o milho dourado (o Grão) é o dinheiro.
 - **Os galetos moram com as pessoas.** Acendem os lampiões, regam a horta, ajudam no balcão, brincam com as crianças e cantam de manhã. No largo há um quadro de pedidos e, em toda vila, um aprendiz que quer ser seu rival.
@@ -47,13 +50,16 @@ Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, num mund
 
 ## Galetocraft
 
-Twenty-nine monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
+Thirty-one monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
 
-- **29 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
+- **31 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves and knows a piece of the story of the morning the rooster didn't crow. Once you beat all seven, you can invite them over for one big night.
 - **More challenges:** the Turf Bosses, a house that wasn't there yesterday, a stubborn giant that takes two Flocks, the rooster that never sleeps, the old man of the End, the Scarecrow Cup and very rare Legends. When one shows up, the chat tells you.
 - **Things to do without a battle:** a gate race, the scale on the square, a singing contest, corn thieves, a torn map, the town photographer and full-moon nights.
+- **Made for survival.** Every galeto leaves something the others don't: meat, feathers, iron, redstone, blaze powder, pearls, even totems and elytra. Some show up angry in the dark, and torches keep you safe.
+- **A world that rewards wandering.** Nests hidden in ten kinds of places, from the plains to the End, each with its own treasure and music disc; special feathers in structure chests; and a trail of goals to follow.
+- **Mining and farming.** Special feathers and training feed call for ore; corn can be planted, roasted and ground into galeto feed; and the hens on your perch lay eggs.
 - **A feather for every hour.** Catching isn't just luck: tire the galeto out in a Rinha, pick the right feather (at night, in the rain, down in a burrow), and if it slips away three times, wait for it to calm down or offer some cracked corn.
 - **Villages and towns from many cultures:** the Mongolian steppe, the ancient Nile, Edo-period Japan, the Kassena of Burkina Faso and Ghana, the Andes, the fjords, Samoa, Vietnam, Persia, the Maya of Yucatán, a town from the future and six regions of Brazil. Each has its own houses, people, dish and shops, and golden corn kernels are the money.
 - **Galetos live with the villagers.** They light the lamps, water the gardens, help behind the counter, play with the children and crow in the morning. Every square has a notice board with favors to do, and every village has an apprentice who wants to be your rival.

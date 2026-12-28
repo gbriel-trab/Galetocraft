@@ -120,17 +120,22 @@ final class Balaio {
 				mundo.addFreshEntity(caiu);
 			}
 		}
-		// as fêmeas deixam também um ovo cada uma: é a granja do terreiro
-		final int ovos = (int) presentes.stream().filter(Presente::femea).count();
-		if (ovos > 0)
-			jogador.getInventory().placeItemBackInInventory(new ItemStack(Items.EGG, ovos));
-		jogador.sendSystemMessage(ovos == 0 ? frase : Component.empty().append(frase).append(Textos.t("balaio.ovos", new ItemStack(Items.EGG).getHoverName(), ovos)));
+		final ItemStack ovos = ovos(presentes);
+		jogador.sendSystemMessage(ovos.isEmpty() ? frase : Component.empty().append(frase).append(Textos.t("balaio.ovos", ovos.getHoverName(), ovos.getCount())));
+		if (!ovos.isEmpty())
+			jogador.getInventory().placeItemBackInInventory(ovos);
 		final Vec3 meio = PoleiroBlock.balaio(poleiro.getBlockPos(), poleiro.getBlockState());
 		mundo.playSound(null, meio.x, meio.y, meio.z, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.7f, 1.25f);
 		mundo.playSound(null, meio.x, meio.y, meio.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.25f, 0.9f);
 		for (int rgb : PENAS)
 			mundo.sendParticles(ParticulasRinha.pena(rgb), meio.x, meio.y + 0.25, meio.z, 2, 0.12, 0.08, 0.12, 0.03);
 		Rasgado.noBalaio(jogador);
+	}
+
+	/** As fêmeas deixam também um ovo cada uma: é a granja do terreiro. */
+	static ItemStack ovos(List<Presente> presentes) {
+		final int quantas = (int) presentes.stream().filter(Presente::femea).count();
+		return quantas == 0 ? ItemStack.EMPTY : new ItemStack(Items.EGG, quantas);
 	}
 
 	/** "Do balaio: Carvão do Pirococó · Bacalhau do Cocórrego". Com muitos, só os melhores e quantos mais. */

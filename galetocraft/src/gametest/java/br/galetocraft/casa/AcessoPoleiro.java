@@ -43,6 +43,11 @@ public final class AcessoPoleiro {
 		return p.presentes().stream().map(x -> x.nome().getString() + ": " + x.item().getCount() + " " + BuiltInRegistries.ITEM.getKey(x.item().getItem()).getPath()).toList();
 	}
 
+	/** Quantas fêmeas deixaram presente: cada uma põe também um ovo. */
+	public static int ovos(PoleiroMemoria p) {
+		return (int) p.presentes().stream().filter(Balaio.Presente::femea).count();
+	}
+
 	/** O balaio confere o dia agora, sem esperar a vez dele. */
 	public static void conferirBalaio(PoleiroMemoria p) {
 		p.deixarPresentes((ServerLevel) p.getLevel());

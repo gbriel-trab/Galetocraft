@@ -410,3 +410,18 @@ Vitórias em %, antes → depois, com o kit automático e quem luta escolhendo s
 | 100 | 81% e 90% | 54% e 64% |
 
 Refaz com `ferramentas/simular_rinha.sh especies 30` e `ferramentas/simular_rinha.sh chefes 200 lenda rei`.
+
+## Sobrevivência: quanto rende o mundo (28/12/2026)
+
+Medido no Minecraft, em mundos novos, com as provas Sobrevivencia e SobrevivenciaMundo.
+
+| O quê | Quanto |
+|---|---|
+| Ninhos cheios numa área de 161 × 161 blocos | superfície em terra firme 4 a 5; cavernas 4 a 16; mar 0; Fim 4 |
+| Visitas em 6 minutos, parado | caverna 6 (4 bravas); Nether 14 (11 bravas); Fim 9 (todas bravas) |
+| Bravo no nível 10, sem armadura | tira 1 coração e meio por bicada e desiste em 5 golpes de espada de ferro |
+| Capim que dá espiga | 5 em 100 |
+
+- **Itens do Minecraft sem caminho nenhum** (o mod tira os bichos, e com eles o que eles davam): eram 68, contando receitas, baús e o balaio; ficaram menos de 40. O que sobrou é carne de outros bichos, ovos coloridos, cabeças, estampas e discos.
+- **O raro não depende só de sorte:** o Galetário diz quem deixa o quê, e a chance dobra num bravo.
+- **O calmo não vira caça.** Quem quer carne vence uma Rinha ou enfrenta um bravo.
