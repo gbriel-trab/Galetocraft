@@ -33,6 +33,7 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		this.palco = palco;
 		palco.comando("gamemode survival @p");
+		palco.comando("gamerule spawn_mobs true"); // o mundo de teste nasce sem
 		palco.comando("difficulty normal");
 		palco.comando("effect give @p resistance infinite 5 true");
 		palco.comando("effect give @p fire_resistance infinite 1 true");
@@ -53,6 +54,7 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 		palco.comando("execute in minecraft:" + mundo + " run tp @p " + x + " " + y + " " + z);
 		palco.chegar();
 		palco.carregar(x - RAIO, z - RAIO, x + RAIO, z + RAIO);
+		palco.esperar(60); // o Minecraft só anota os pontos (os ninhos) uns ticks depois de o terreno ficar pronto
 	}
 
 	private void sair(String mundo) {
@@ -82,8 +84,8 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 	}
 
 	/** Vai até o primeiro ninho que serve e fotografa. */
-	private boolean verUm(String foto, java.util.function.Predicate<BlockPos> qual) {
-		final List<BlockPos> l = palco.noServidor(p -> AcessoMato.achar(p, RAIO).stream().filter(qual)
+	private boolean verUm(String foto, java.util.function.BiPredicate<ServerLevel, BlockPos> qual) {
+		final List<BlockPos> l = palco.noServidor(p -> AcessoMato.achar(p, RAIO).stream().filter(b -> qual.test((ServerLevel) p.level(), b))
 				.sorted(Comparator.comparingDouble(b -> b.distSqr(p.blockPosition()))).toList());
 		for (BlockPos b : l)
 			if (aoLado(b)) {
@@ -144,9 +146,9 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 			aqui.forEach((k, v) -> soma.merge(k, v, Integer::sum));
 			total += aqui.values().stream().mapToInt(i -> i).sum();
 			if (!foto)
-				foto = verUm("1_ninho_na_superficie", b -> palco.noServidor(p -> p.level().canSeeSky(b)));
+				foto = verUm("1_ninho_na_superficie", (m, b) -> m.canSeeSky(b));
 			if (!fundo)
-				fundo = verUm("1_ninho_na_caverna", b -> b.getY() < 40);
+				fundo = verUm("1_ninho_na_caverna", (m, b) -> b.getY() < 40);
 			sair("overworld");
 		}
 		palco.log("por área de 161×161 blocos: " + soma + ", " + total + " em " + lugares.length + " áreas");
@@ -156,7 +158,7 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 
 	private void caverna() {
 		ir("overworld", 0, 150, 0);
-		palco.conferir(verUm("2_caverna", b -> b.getY() < 0), "há ninho no fundo");
+		palco.conferir(verUm("2_caverna", (m, b) -> b.getY() < 0), "há ninho no fundo");
 		palco.comando("effect give @p night_vision infinite 0 true");
 		quemVem("2_caverna_quem", "no fundo da caverna", 6, 2);
 		palco.comando("effect clear @p night_vision");
@@ -167,7 +169,7 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 		ir("the_nether", 0, 120, 0);
 		palco.log("ninhos no Nether: " + contar());
 		palco.conferir(!contar().isEmpty(), "o Nether tem ninho");
-		palco.conferir(verUm("3_nether", b -> true), "dá para chegar a um ninho do Nether");
+		palco.conferir(verUm("3_nether", (m, b) -> true), "dá para chegar a um ninho do Nether");
 		quemVem("3_nether_quem", "no Nether", 6, 3);
 		sair("the_nether");
 	}
@@ -176,7 +178,7 @@ public final class SobrevivenciaMundoCena implements CenaNoJogo {
 		ir("the_end", 1300, 100, 0);
 		palco.log("ninhos no Fim: " + contar());
 		palco.conferir(!contar().isEmpty(), "o Fim tem ninho");
-		palco.conferir(verUm("4_fim", b -> true), "dá para chegar a um ninho do Fim");
+		palco.conferir(verUm("4_fim", (m, b) -> true), "dá para chegar a um ninho do Fim");
 		quemVem("4_fim_quem", "no Fim", 6, 3);
 		sair("the_end");
 	}

@@ -217,8 +217,10 @@ public class TelaEspecie extends TelaBase {
 			g.drawString(font, Textos.s("especie.so_femea"), x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
 		else {
 			final String m = "♂ " + Math.round(pm * 100) + "%", f = "♀ " + Math.round((1 - pm) * 100) + "%";
+			// na tela pequena, um ao lado do outro: embaixo fica o que ela deixa
+			final boolean lado = base - topo < 50;
 			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
-			g.drawString(font, f, x + 6, topo + 15, LivroAntigo.TINTA_ROSA, false);
+			g.drawString(font, f, x + 6 + (lado ? font.width(m) + 4 : 0), topo + (lado ? 5 : 15), LivroAntigo.TINTA_ROSA, false);
 		}
 		despojos(g, x + 5, base - 21, mx, my, dica);
 		Oficios.canto(g, font, toque, esp.id(), capturada, x + w - 5, topo + 5, mx, my, dica);
@@ -236,6 +238,7 @@ public class TelaEspecie extends TelaBase {
 		g.renderItem(d.raro(), x + 21, y + 1);
 		if (!toque.ler("despojos", x, y, 38, 18, mx, my))
 			return;
+		dica.clear(); // o quadro em volta diz que o modelo gira
 		dica.addAll(font.split(Textos.t("despojos.titulo").withColor(0xFFC23D), 200));
 		dica.addAll(font.split(Textos.t("despojos.sempre", d.deixa().getHoverName()), 200));
 		dica.addAll(font.split(Textos.t("despojos.raro", d.raro().getHoverName(), Despojos.chanceDoRaro(esp.raridade(), false)), 200));

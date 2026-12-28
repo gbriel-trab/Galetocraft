@@ -117,7 +117,10 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.conferir(t.getOrDefault("feather", 0) >= 1, "e pena: " + t);
 		palco.conferir(t.size() >= 3, "e o material da espécie: " + t);
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> p.totalExperience) > xp), "a pessoa ganha XP de gente");
-		palco.conferir(meta("carne") && meta("despojos") && !meta("dez_despojos"), "a trilha marcou a carne e a primeira espécie");
+		palco.conferir(meta("despojos") && !meta("dez_despojos"), "a trilha marcou a primeira espécie");
+		palco.fazerNoServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40), e -> e.getItem().is(Items.CHICKEN)).stream().findFirst()
+				.ifPresent(e -> p.teleportTo(e.getX(), e.getY(), e.getZ())));
+		palco.conferir(palco.esperarAte(60, () -> meta("carne")), "e, com a carne na mochila, a primeira meta");
 
 		palco.semNinguem();
 		palco.fazerNoServidor(p -> p.getInventory().clearContent());
@@ -396,6 +399,10 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		final int quantos = palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.size());
 		palco.log("a aba tem " + quantos + " coisas");
 		palco.conferir(quantos > 150, "a aba tem tudo: " + quantos);
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.stream().filter(i -> {
+			final var modelo = i.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+			return modelo == null || mc.getModelManager().getItemModel(modelo) instanceof net.minecraft.client.renderer.item.MissingItemModel;
+		}).map(i -> BuiltInRegistries.ITEM.getKey(i.getItem()).getPath()).toList()), "ninguém na aba é um quadrado roxo");
 		for (int i = 1; i <= 4; i++) {
 			final float ate = i / 4f;
 			palco.fazerNoCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().scrollTo(ate));
@@ -448,14 +455,22 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- o companheiro que acha ninho
 
+	private String aviso() {
+		return palco.noCliente(mc -> {
+			final var texto = ((br.galetocraft.teste.mixin.GuiAcesso) mc.gui).galetocraft$aviso();
+			return texto == null ? "" : texto.getString();
+		});
+	}
+
 	private void companheiro() {
 		AjudaNoPalco.limpo(palco);
 		palco.bando("cocorrego:20");
-		palco.contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LEVAR);
+		palco.fazerNoServidor(p -> br.galetocraft.casa.ColoEMontaria.porAoLado(p, br.galetocraft.captura.EquipeTreinador.de(p).equipe().getFirst()));
 		palco.esperar(20);
-		palco.log("ao lado: " + AjudaNoPalco.fora(palco) + " " + AjudaNoPalco.corpo(palco));
+		palco.conferirIgual("cocorrego", AjudaNoPalco.fora(palco), "o companheiro está fora");
 		palco.fazerNoServidor(p -> p.level().setBlockAndUpdate(new BlockPos(6, -60, 10), NinhoDoMatoBlock.BLOCO.defaultBlockState()));
-		palco.esperar(200);
+		palco.conferir(palco.esperarAte(300, () -> aviso().contains("ninho")), "ele avisa do ninho: " + aviso());
+		palco.esperar(12);
 		palco.foto("7_ninho_por_perto");
 	}
 }

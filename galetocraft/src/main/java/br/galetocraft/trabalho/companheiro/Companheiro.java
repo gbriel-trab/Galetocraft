@@ -493,30 +493,29 @@ public final class Companheiro {
 			}
 			if (sozinho(quem))
 				porPerto(quem, g, l, agora);
+			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
+				l.ninhoEm = agora + Medidas.um("ninho");
 		}
 		if (agora >= l.gravaEm) {
 			gravar(quem, l);
 			l.gravaEm = agora + MINUTO;
 		}
-		if (agora >= l.ninhoEm) {
-			l.ninhoEm = agora + Medidas.um("ninho");
-			ninhoPerto(quem, l, agora);
-		}
 		if (agora % 4 == 0)
 			mostrar(quem, l);
 	}
 
-	/** Há um ninho cheio por perto? Qualquer galeto percebe: à toa e parado, olha para lá e cisca, uma vez para cada ninho. */
-	private static void ninhoPerto(ServerPlayer quem, Lida l, int agora) {
+	/** Há um ninho cheio por perto? Qualquer galeto percebe: à toa e parado, olha para lá e cisca, uma vez para cada ninho. False = agora não deu para olhar. */
+	private static boolean ninhoPerto(ServerPlayer quem, Lida l, int agora) {
 		final GaloEntity c = corpo(quem);
 		final AoLado passos = ColoEMontaria.aoLado(quem);
 		if (c == null || passos == null || l.tarefa != null || !passos.parado(agora))
-			return;
+			return false;
 		Achados.ninhoPerto(quem.level(), c.blockPosition(), Achados.FAREJA).filter(n -> !n.equals(l.ninho)).ifPresent(n -> {
 			l.ninho = n;
 			passos.apontar(c, Vec3.atCenterOf(n), agora);
 			quem.displayClientMessage(Textos.t("trabalho.ninho", Apelidos.nome(ColoEMontaria.guardadoFora(quem))), true);
 		});
+		return true;
 	}
 
 	private static void comecar(Lida l, Talento t, Tarefa nova, @Nullable Ordem ordem) {
