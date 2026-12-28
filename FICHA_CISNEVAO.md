@@ -56,7 +56,7 @@ O Guardião da Aurora, inicial de Gelo: asas de gelo, armadura e um diamante no 
 
 | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
 |---|---|---|---|---|---|
-| Palma Celeste | Neutro | mágico | 100 | 50 | Acerta sempre a defesa mais fraca do adversário. |
+| Coluna de Espuma | Água | mágico | 60 | 30 | 50% de chance de Afogamento. |
 | Grito Harmônico | Neutro | mágico | 80 | 40 | +50% de dano com 50 ou mais de Torcida. |
 | Eco do Cocoricó | Neutro | mágico | 40 | 0 | +10 na sua Torcida. |
 | Espora de Granizo (novo) | Gelo | físico | 80 | 40 | Acerta 3 vezes. |
