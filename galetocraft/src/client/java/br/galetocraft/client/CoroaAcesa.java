@@ -75,14 +75,15 @@ public final class CoroaAcesa<T extends LivingEntity & GeoAnimatable> extends Ge
 			final PoseStack pose = passe.poseStack();
 			pose.pushPose();
 			o.translateAwayFromPivotPoint(pose);
+			// order: depois do corpo do galeto; sem isso ele é desenhado por cima da luz
 			for (GeoCube lamina : pedra.cubes) { // cada lâmina tem o giro dela
 				pose.pushPose();
 				lamina.translateToPivotPoint(pose);
 				lamina.rotate(pose);
 				lamina.translateAwayFromPivotPoint(pose);
-				fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.pedra), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
+				fila.order(1).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.pedra), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(forte ? 255 : 150, cor), 1, 1, FRENTE));
 				if (forte)
-					fila.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.clarao), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(255, cor), luz.largo, luz.alto, 2 * FRENTE));
+					fila.order(2).submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(luz.clarao), (p, tinta) -> faces(lamina, p, tinta, ARGB.color(255, cor), luz.largo, luz.alto, 2 * FRENTE));
 				pose.popPose();
 			}
 			pose.popPose();
