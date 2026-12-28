@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.UUID;
 
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import com.google.gson.JsonArray;
@@ -43,6 +44,11 @@ final class RinhaNoPalco {
 
 	/** Mira e aperta a tecla de lançar. Devolve se a Rinha abriu. */
 	static boolean lancar(Palco palco, UUID alvo) {
+		palco.fazerNoCliente(mc -> { // a façanha da luta anterior pode ter posto na tela a tábua do nome de guerra
+			TelaNome.ouvir(null);
+			if (mc.screen instanceof TelaNome)
+				mc.setScreen(null);
+		});
 		mirar(palco, alvo, 5);
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		final boolean abriu = palco.esperarAte(20, () -> palco.tela().equals("TelaRinha"));
