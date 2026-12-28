@@ -274,7 +274,8 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 		palco.esperar(60);
 		tirar(palco, "chuva", galo.add(0, 0.5, 0), 6, 25, -2.6);
 		palco.comando("weather clear");
-		palco.fazerNoServidor(p -> p.level().setRainLevel(0));
+		// a chuva acaba aos poucos. Zerada à força no servidor, ele não conta a ninguém, e ela ficava caindo na tela até a cena seguinte
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> mc.level.getRainLevel(1)) == 0), "a chuva para também para quem olha");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 
 		// na mão, no inventário e no chão

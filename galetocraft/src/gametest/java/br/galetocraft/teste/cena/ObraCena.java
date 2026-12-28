@@ -380,8 +380,12 @@ public final class ObraCena implements CenaNoJogo {
 		if (casa == null)
 			return;
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> prancheta(p).turma().size() == 2)), "o Castorocó e o Cabacocó vão para a obra: " + como());
-		palco.esperar(15);
-		palco.conferirIgual(1, palco.noCliente(mc -> ObraNoCliente.testeEstacas()), "as estacas com corda marcam o terreno");
+		int demorou = 0; // quem olha confere as obras de 10 em 10 ticks, depois que a notícia chega: com a máquina cheia, ela demora
+		while (demorou < 60 && palco.noCliente(mc -> ObraNoCliente.testeEstacas()) == 0) {
+			palco.esperar(1);
+			demorou++;
+		}
+		palco.conferirIgual(1, palco.noCliente(mc -> ObraNoCliente.testeEstacas()), "as estacas com corda marcam o terreno, em " + demorou + " ticks");
 		palco.conferir(palco.esperarAte(200, () -> vista().prontas() > 25), "os blocos vão entrando: " + como());
 		palco.conferir(palco.noCliente(mc -> ObraNoCliente.testeSeguir()) > 0, "o dono vê o que vem a seguir");
 		voar();
