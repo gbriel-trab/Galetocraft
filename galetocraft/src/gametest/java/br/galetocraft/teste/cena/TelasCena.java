@@ -397,7 +397,8 @@ public final class TelasCena implements CenaNoJogo {
 		tela("ninho_ovo", () -> new TelaNinho(NINHO));
 		tela("linhagem", mc -> {
 			final Linhagem dosPais = filho(casal[0], casal[1], List.of(), "");
-			return new TelaLinhagem(null, meu(mc, 0).comLinhagem(filho(casal[0].comLinhagem(dosPais), casal[1].comLinhagem(dosPais), List.of(new Linhagem.Puxou(2, true), new Linhagem.Puxou(4, false)),
+			// com outro número, para a tela não procurar no Bando o que está sendo mostrado
+			return new TelaLinhagem(null, new EquipeTreinador.Guardado(java.util.UUID.randomUUID(), meu(mc, 0).especie(), meu(mc, 0).individuo()).comLinhagem(filho(casal[0].comLinhagem(dosPais), casal[1].comLinhagem(dosPais), List.of(new Linhagem.Puxou(2, true), new Linhagem.Puxou(4, false)),
 					Assinatura.de(meu(mc, 1))).comGemeo(meu(mc, 2).id(), Assinatura.de(meu(mc, 2)))));
 		});
 		tela("familia", mc -> new TelaFamilia(null, meu(mc, 0).comLinhagem(filho(casal[0], casal[1], List.of(), "")), true));
