@@ -2,7 +2,7 @@
 
 > **Em criação com o dono. Não está no jogo.**
 >
-> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque e a passiva (seção 3). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
+> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque, os atributos (seção 2) e a passiva (seção 3). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
 >
 > **Todo o resto é sugestão e não vale até o dono decidir.** Os testes só vêm depois que a ficha fechar.
 
@@ -26,17 +26,19 @@ Só de Terra: bate em dobro em Fogo, Elétrico e Gelo; apanha em dobro de Água,
 
 ## 2. Atributos no nível 50
 
-| Atributo | Proposta | Cocórrego | Renacocó | Cocórak | O seu |
-|---|---|---|---|---|---|
-| Vigor | **170** | 155 | 160 | 140 | |
-| Ataque Físico | 70 | 45 | 80 | 180 | |
-| Ataque Mágico | 10 | 45 | 40 | 25 | |
-| Defesa Física | **150** | 135 | 100 | 80 | |
-| Defesa Mágica | 120 | 105 | 100 | 70 | |
-| Agilidade | 30 | 65 | 70 | 55 | |
-| **Soma** | **550** | **550** | **550** | **550** | |
+> **Fechados pelo dono em 28/12/2026.** A regra dele: nenhum galeto pode ser exageradamente poderoso e eficiente.
 
-Seria o maior Vigor e a maior Defesa Física do jogo, e a segunda maior Defesa Mágica, empatada com a do Quetzalcocó. O preço é bater pouco e quase sempre agir depois. O Cocórak continua sendo o Encantado de Terra que bate; este é o que não cai.
+| Atributo | Alectarion | Cocórrego | Renacocó | Cocórak |
+|---|---|---|---|---|
+| Vigor | **150** | 155 | 160 | 140 |
+| Ataque Físico | **90** | 45 | 80 | 180 |
+| Ataque Mágico | **30** | 45 | 40 | 25 |
+| Defesa Física | **130** | 135 | 100 | 80 |
+| Defesa Mágica | **105** | 105 | 100 | 70 |
+| Agilidade | **45** | 65 | 70 | 55 |
+| **Soma** | **550** | 550 | 550 | 550 |
+
+Um bom tanque nos atributos, sem ser o primeiro em nada: quem o deixa chato de lidar é a Adaptação. O Cocórak continua sendo o Mítico de Terra do ataque.
 
 ## 3. Passiva
 
@@ -90,7 +92,7 @@ Seria o maior Vigor e a maior Defesa Física do jogo, e a segunda maior Defesa M
 | 47 | Colisão de Pedreira | Terra | físico | 110 | 60 | Abaixo da metade do Vigor, gasta só 30 de fôlego. | |
 | 50 | ★ Oitava Volta | | | | | | |
 
-Duas peças seguram o conjunto. O **Impacto Blindado** transforma a maior defesa do jogo em dano. A **Patada Rasteira** quase sempre ganha os +50%, porque quase todo mundo é mais ágil que ele.
+Duas peças seguram o conjunto. O **Impacto Blindado** transforma a Defesa Física dele em dano. A **Patada Rasteira** quase sempre ganha os +50%, porque quase todo mundo é mais ágil que ele.
 
 ### Com os Mestres (15)
 
@@ -141,6 +143,6 @@ A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vit
 
 ## 9. O que falta
 
-- Decidir com o dono, uma parte de cada vez: os golpes só dele, os atributos, os golpes comuns, o jeito de brigar e onde ele vive.
+- Decidir com o dono, uma parte de cada vez: os golpes só dele, os golpes comuns, o jeito de brigar e onde ele vive.
 - Acertar a arte (os quatro pontos da seção 8) antes do modelo 3D.
 - Só depois da ficha fechada: pôr no jogo e testar.
