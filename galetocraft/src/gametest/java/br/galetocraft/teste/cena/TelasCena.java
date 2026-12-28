@@ -149,6 +149,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
+	/** GALETO_ESPECIE=alectarion,corveu…: a página no Galetário e a ficha de cada um destes também. */
+	private static final List<String> ELES = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(",")).stream().filter(e -> !e.isEmpty()).toList();
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
 	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2), NINHO = new BlockPos(-1, -60, 3);
 	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(6, -60, 2), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
@@ -213,7 +215,7 @@ public final class TelasCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, eq);
 			p.setAttached(Descobertas.TIPO, Descobertas.VAZIA);
 			for (Especie e : DadosGaletocraft.get().especies())
-				if (e.numero() <= 14)
+				if (e.numero() <= 14 || ELES.contains(e.id()))
 					Descobertas.capturar(p, e, um.individuo());
 				else if (e.numero() <= 19)
 					Descobertas.encontrar(p, e);
@@ -313,6 +315,14 @@ public final class TelasCena implements CenaNoJogo {
 		for (int i = 0; i < 4; i++) {
 			final int lista = i;
 			tela("especie" + i, () -> new TelaEspecie(null, DadosGaletocraft.get().especie("taturico")), t -> ((TelaEspecie) t).abrirLista(lista));
+		}
+		for (String e : ELES) {
+			for (int i = 0; i < 4; i++) {
+				final int lista = i;
+				tela(e + "_especie" + i, () -> new TelaEspecie(null, DadosGaletocraft.get().especie(e)), t -> ((TelaEspecie) t).abrirLista(lista));
+			}
+			tela(e + "_ficha", mc -> new TelaGaleto(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
+			tela(e + "_golpes", mc -> new TelaGolpes(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);

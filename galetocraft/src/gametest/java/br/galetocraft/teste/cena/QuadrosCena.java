@@ -115,7 +115,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		capturar("sirenoco");
 		palco.conferirIgual(1, quadros().size(), "outra Sirenocó não traz outro quadro");
 
-		soCapturou("axococo", "sirenoco", "cocorak", "frankoco");
+		soCapturou("axococo", "sirenoco", "cocorak", "frankoco", "alectarion");
 		palco.esperar(12);
 		palco.conferirIgual(List.of(), quadros(), "sem o Cocórrego, nenhuma das duas");
 		capturar("cocorrego");
