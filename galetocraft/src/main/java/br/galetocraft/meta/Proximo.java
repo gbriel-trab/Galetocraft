@@ -52,6 +52,8 @@ public enum Proximo {
 	POVO(Vontade.PASSEAR),
 	/** Encher o álbum de fotos. */
 	FOTO(Vontade.PASSEAR),
+	/** Procurar ninhos: cada lugar do mundo guarda uma coisa. */
+	NINHO(Vontade.PASSEAR),
 	/** Fazer a base crescer. */
 	BASE(Vontade.CUIDAR),
 	/** Um pedido do quadro da vila. */
@@ -172,8 +174,9 @@ public enum Proximo {
 					l.add(GALETARIO);
 				if (c.extras.povo)
 					l.add(POVO);
-				if (c.extras.visitou && c.extras.foto || l.isEmpty())
+				if (c.extras.visitou && c.extras.foto)
 					l.add(FOTO);
+				l.add(NINHO);
 			}
 			case CUIDAR -> {
 				if (!c.ajuda)

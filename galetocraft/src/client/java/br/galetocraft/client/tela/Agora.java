@@ -199,6 +199,7 @@ final class Agora {
 			case FESTA -> festa(Meta.values().length - feitas(eu).size());
 			case POVO -> povo(eu, povo(eu));
 			case FOTO -> new Passo(qual, Textos.conta("agora.foto", fotos(eu)), como(qual), TelaAlbum::new);
+			case NINHO -> passo(qual, null);
 			case BASE -> new Passo(qual, frase(qual, Turma.nivel(eu) + 1), como(qual), null);
 			case PEDIDO -> pedido(eu);
 			case OBRA -> passo(qual, TelaPrancheta::livro);
