@@ -48,6 +48,7 @@
   "pista.e": ["%1$s e %2$s", "%1$s and %2$s"],
   "pista.no_nether": ["%s, lá no Nether", "%s, down in the Nether"],
   "pista.elementos": ["E só para quem tem galetos de %s elementos.", "And only for those with galetos of %s elements."],
+  "pista.nivel": ["E só para quem tem um galeto de nível %s.", "And only for those with a level %s galeto."],
 
   "pista.quando.qualquer.qualquer": ["Qualquer hora serve.", "Any time will do."],
   "pista.quando.qualquer.limpo": ["Vá com o céu limpo.", "Go when the sky is clear."],
@@ -57,6 +58,7 @@
   "pista.quando.dia.limpo": ["Só aparece de dia, com o céu limpo.", "It only shows up by day, under a clear sky."],
   "pista.quando.dia.chuva": ["Só aparece de dia, com chuva.", "It only shows up by day, in the rain."],
   "pista.quando.dia.tempestade": ["Só aparece de dia, na tempestade.", "It only shows up by day, in a thunderstorm."],
+  "pista.quando.dia.fim_da_tempestade": ["Só aparece de dia, quando uma tempestade termina.", "It only shows up by day, when a thunderstorm ends."],
   "pista.quando.noite.qualquer": ["Só aparece de noite.", "It only shows up at night."],
   "pista.quando.noite.limpo": ["Só aparece de noite, com o céu limpo.", "It only shows up at night, under a clear sky."],
   "pista.quando.noite.chuva": ["Só aparece de noite, com chuva.", "It only shows up at night, in the rain."],

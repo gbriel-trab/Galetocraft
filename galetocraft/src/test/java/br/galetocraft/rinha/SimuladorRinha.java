@@ -346,6 +346,7 @@ final class SimuladorRinha {
 	static void medirChefes(int n, List<String> so) {
 		final List<Medido> todos = new ArrayList<>(List.of(
 				new Medido("lenda", 80, soEle("quetzalcoco", 80), null, Chefes.Lenda::new, 60, 70, 80, 90, 100),
+				new Medido("rei", 80, soEle("wukoco", 80), null, Chefes.Rei::new, 60, 70, 80, 90, 100),
 				new Medido("casa", NIVEL, soEle("cabacoco", NIVEL), null, Chefes::casa, NIVEL),
 				new Medido("casa sem ler", NIVEL, soEle("cabacoco", NIVEL), null, Chefes::casa, NIVEL)));
 		for (DonosRegras.Dono d : DonosRegras.N.donos().values())

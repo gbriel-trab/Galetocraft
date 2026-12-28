@@ -38,8 +38,9 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Carga Termoelétrica / Último Remendo | Thermoelectric Charge / Last Stitch |
 | Dó, Ré, Mi; Crescendo Oceânico; Grande Finale | Do, Re, Mi; Ocean Crescendo; Grand Finale |
 | estado negativo | bad status |
-| Chamusca / Envenenamento / Afogamento / Tontura / Choque | Scorch / Poison / Drowning / Dizziness / Shock |
-| com Chamusca, Envenenado, em Choque... | Scorched, Poisoned, Drowning, Dizzy, Shocked |
+| Chamusca / Envenenamento / Afogamento / Tontura / Choque / Congelamento | Scorch / Poison / Drowning / Dizziness / Shock / Freeze |
+| com Chamusca, Envenenado, em Choque, congelado... | Scorched, Poisoned, Drowning, Dizzy, Shocked, frozen |
+| Geada (a marca do Cisnevão); ilusão; Eclipse Total | Frost; illusion; Total Eclipse |
 | clima; santuário | weather; sanctuary |
 | Chuva / Ensolarado / Ventania / Tempestade de Areia | Rain / Sunny / Gale / Sandstorm |
 | Santuário dos Raios / das Raízes | Sanctuary of Lightning / of Roots |

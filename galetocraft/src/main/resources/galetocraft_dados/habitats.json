@@ -10,7 +10,7 @@
   "distancia_minima_mesma_especie": "não chega se já houver outro da mesma espécie a até N blocos",
   "caverna": "se existir (true), visita quem está no fundo da caverna, no escuro; não anda de passagem por outros biomas",
   "agua": "se existir (true), pode chegar com os pés na água rasa; não anda de passagem por outros biomas",
-  "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); exige_elementos (quantos dos 6 no bando)"
+  "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora um tempo depois); exige_elementos (quantos dos 6 no bando); exige_nivel (o maior do bando). Com clima fim_da_tempestade, o sorteio é um só, quando a tempestade termina (chance_por_tempestade)"
  },
  "especies": {
   "pirococo": {
@@ -338,7 +338,7 @@
    }
   },
   "wukoco": {
-   "descricao": "Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro.",
+   "descricao": "Rei da nuvem dourada: quando a tempestade vai embora, ele desce para ver se sobrou alguém à altura.",
    "biomas": [
     "#minecraft:is_mountain",
     "minecraft:bamboo_jungle"
@@ -348,10 +348,12 @@
    "horario": "dia",
    "ceu_aberto": true,
    "perto_de_agua": 0,
-   "distancia_minima_mesma_especie": 160,
+   "distancia_minima_mesma_especie": 0,
    "encontro": {
-    "chance_por_minuto": 0.03,
-    "clima": "limpo"
+    "clima": "fim_da_tempestade",
+    "chance_por_tempestade": 0.1,
+    "unico": true,
+    "exige_nivel": 50
    }
   },
   "garnaparte": {

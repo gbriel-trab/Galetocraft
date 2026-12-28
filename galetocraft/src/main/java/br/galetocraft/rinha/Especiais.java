@@ -16,10 +16,12 @@ import br.galetocraft.texto.Textos.Lingua;
  */
 final class Especiais {
 	/** Marcas que um golpe deixa no adversário (saem com ele de campo). Aqui e nos dados o nome é só o id: na tela, use {@link #marca}. */
-	static final String BRASA = "Brasa Regeneradora", ECO = "Eco Submerso", SELO = "Selo da Cabana";
+	static final String BRASA = "Brasa Regeneradora", ECO = "Eco Submerso", SELO = "Selo da Cabana", GEADA = "Geada";
 	private static final int DUAS_RODADAS = 3;
 	private static final double SELO_CURA = 0.5, SELO_PERDA = 0.05, REGENERACAO = 0.05;
-	static final int ASCENSAO_MAX = 2, BASTAO_MAX = 5;
+	static final int ASCENSAO_MAX = 2, BASTAO_MAX = 2;
+	/** Quanto o bastão do Wukocó dá de dano físico por tamanho, em %. */
+	static final int BASTAO_DANO = 25;
 
 	private Especiais() {}
 
@@ -69,7 +71,7 @@ final class Especiais {
 	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Campo campo, List<String> notas) {
 		double f = 1;
 		if (atk.bastao > 0 && !magico(g))
-			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.bastao"), atk.bastao * ("gc024o005".equals(g.id()) ? 20 : 10), notas); // Queda da Montanha: em dobro
+			f *= Passivas.doDono(atk, Textos.em(lingua, "motor.nota.bastao"), atk.bastao * BASTAO_DANO, notas);
 		if (e(atk, "frankoco") && atk.hp < atk.hpMax * 0.5)
 			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "quetzalcoco") && magico(g) && campo.ativo("ventania"))
@@ -107,11 +109,8 @@ final class Especiais {
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", marca(ctx.lingua(), BRASA), ctx.nome(atk), c), atk,
 					MotorSuporte.Visual.CURA));
 		}
-		if (e(atk, "wukoco") && fisico && atk.bastao < BASTAO_MAX && atk.vivo()) {
-			atk.bastao++;
-			atk.passivaAgiu = true;
-			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.bastao", ctx.nome(atk), atk.bastao * 10), atk, MotorSuporte.Visual.BUFF));
-		}
+		if (fisico)
+			crescerBastao(atk, "gc024o003".equals(g.id()) ? 2 : 1, ctx); // Giro do Bastão Dourado: dois tamanhos de uma vez
 		switch (g.id()) {
 			case "gc019o004" -> marcar(def, BRASA, ctx);
 			// o Selo é da passiva do Cabacocó: quem só aprendeu o Sussurro do Assoalho não o deixa
@@ -149,11 +148,39 @@ final class Especiais {
 		atk.usouEco = false;
 	}
 
+	/** Bastão Indomável (Wukocó): o bastão cresce, até o tamanho máximo. */
+	private static void crescerBastao(Combatente c, int tamanhos, MotorSuporte.Contexto ctx) {
+		if (!e(c, "wukoco") || !c.vivo() || c.bastao >= BASTAO_MAX)
+			return;
+		c.bastao = Math.min(BASTAO_MAX, c.bastao + tamanhos);
+		c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t(c.bastao == BASTAO_MAX ? "motor.passiva.bastao.maximo" : "motor.passiva.bastao", ctx.nome(c), c.bastao * BASTAO_DANO), c,
+				MotorSuporte.Visual.BUFF));
+	}
+
+	/** Bastão Indomável: nenhum estado negativo pega no Wukocó, e cada tentativa faz o bastão crescer. Devolve true se ele barrou este. */
+	static boolean barrouEstado(Combatente c, MotorSuporte.Contexto ctx) {
+		if (!e(c, "wukoco"))
+			return false;
+		c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.indomavel", ctx.nome(c)), c, MotorSuporte.Visual.PROTECAO));
+		crescerBastao(c, 1, ctx);
+		return true;
+	}
+
 	private static void marcar(Combatente def, String marca, MotorSuporte.Contexto ctx) {
 		if (!def.vivo())
 			return;
 		def.marcas.put(marca, DUAS_RODADAS);
 		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.marcou." + chave(marca), ctx.nome(def)), def, MotorSuporte.Visual.DEBUFF));
+	}
+
+	/** Geada (Cisnevão): só anuncia em quem ainda não estava com ela; nos outros, o prazo recomeça. */
+	static void gear(Combatente def, MotorSuporte.Contexto ctx) {
+		if (def.marcas.containsKey(GEADA))
+			def.marcas.put(GEADA, DUAS_RODADAS);
+		else
+			marcar(def, GEADA, ctx);
 	}
 
 	/** Escudo que absorve dano direto ({@code rodadas} 0 = até quebrar). Não soma: fica o maior. */
@@ -286,7 +313,7 @@ final class Especiais {
 		c.partitura = "";
 		c.melodias.clear();
 		c.grandeFinale = c.ascensao = c.bastao = 0;
-		c.crescendo = c.usouEco = false;
+		c.crescendo = c.usouEco = c.seGabou = false;
 	}
 
 	/** Linhas para a lista de efeitos ativos da tela. */
@@ -306,6 +333,6 @@ final class Especiais {
 		if (c.ascensao > 0)
 			l.add(Textos.em(lingua, "motor.ativo.ascensao", Textos.dado(lingua, "golpe.gc023o005", "Ascensão do Nexo"), c.ascensao * 50));
 		if (c.bastao > 0)
-			l.add(Textos.em(lingua, "motor.ativo.bastao", c.bastao * 10));
+			l.add(Textos.em(lingua, "motor.ativo.bastao", c.bastao * BASTAO_DANO));
 	}
 }

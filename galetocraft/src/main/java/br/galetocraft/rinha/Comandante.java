@@ -34,7 +34,7 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			return 0;
 		final JsonObject regras = Suportes.get().ataque(g.id());
 		final boolean fisico = "fisico".equals(g.categoria());
-		final boolean atravessa = regras != null && regras.has("ignora_protecao");
+		final boolean atravessa = regras != null && regras.has("ignora_protecao") || MotorSuporte.valeSe(regras, "ignora_protecao_se", atk, def, r.campo);
 		// como na hora do golpe, com o fôlego já pago: há golpe que olha o que sobrou, o do outro ou o que acabou de gastar
 		final int gastoAntes = atk.folegoGasto;
 		atk.folegoGasto = atk.custo(g);
@@ -57,6 +57,8 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 		v *= (1 + atk.danoCausado(fisico) / 100.0) * (1 + def.danoRecebido(fisico, atravessa) / 100.0);
 		if ("Queimadura".equals(atk.estado))
 			v *= 1 - Regras.QUEIMADURA_DANO;
+		if (atk.eclipse > 0)
+			v *= 2;
 		double acertos = 1;
 		if (regras != null && regras.has("sequencia")) {
 			acertos = 0;
@@ -68,6 +70,8 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 		else if (regras != null && regras.has("acertos_se")
 				&& MotorSuporte.condicao(regras.getAsJsonObject("acertos_se").getAsJsonObject("se"), atk, def, r.campo))
 			acertos = 1 + (regras.getAsJsonObject("acertos_se").has("fracao_segundo") ? regras.getAsJsonObject("acertos_se").get("fracao_segundo").getAsDouble() : 1);
+		else if (MotorSuporte.valeSe(regras, "segundo_se", atk, def, r.campo))
+			acertos = 1 + Regras.FRACAO_SEGUNDO_GOLPE;
 		atk.energia += atk.folegoGasto;
 		atk.folegoGasto = gastoAntes;
 		return v * acertos;

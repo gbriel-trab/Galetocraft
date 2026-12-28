@@ -28,7 +28,7 @@ from pathlib import Path
 
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados"
 ESTADO = {"chamusca": ("Queimadura", "Chamusca"), "veneno": ("Envenenamento", "Envenenamento"), "afogamento": ("Afogamento", "Afogamento"),
-          "tontura": ("Tontura", "Tontura"), "choque": ("Paralisia", "Choque")}
+          "tontura": ("Tontura", "Tontura"), "choque": ("Paralisia", "Choque"), "congelamento": ("Congelamento", "Congelamento")}
 CLIMA = {"sol": ("clima", "ensolarado", "o Ensolarado", "no Ensolarado"), "chuva": ("clima", "chuva", "a Chuva", "na Chuva"),
          "ventania": ("clima", "ventania", "a Ventania", "na Ventania"),
          "areia": ("clima", "tempestade_areia", "a Tempestade de Areia", "na Tempestade de Areia"),
@@ -65,10 +65,25 @@ CATS = {None: "", "fisico": " físicos", "magico": " mágicos"}
 # ---------------------------------------------------------------- pedaços dos ataques
 
 
-def chance(qual, p):
+def chance(qual, p, preco=None):
     banco, nome = ESTADO[qual]
     return E(f"{nome} garantid{'a' if nome in ('Chamusca', 'Tontura') else 'o'}." if p == 100 else f"{p}% de chance de {nome}.",
-             {25: 10, 50: 20, 100: 40}[p], estado=(banco, p / 100))
+             {25: 10, 50: 20, 100: 40}[p] if preco is None else preco, estado=(banco, p / 100))
+
+
+def garantido(qual, quando, preco=0):
+    """O estado do golpe pega com certeza se a condição valer. Ela é vista no começo da ação, antes do que o próprio golpe muda."""
+    banco, nome = ESTADO[qual]
+    se, frase = CONDICAO[quando]
+    a = "a" if nome in ("Chamusca", "Tontura") else "o"
+    return E(f"Garantid{a} {frase}.", preco, {"estado_garantido_se": se})
+
+
+def so_garantido(qual, quando, preco=10):
+    """O mesmo, num golpe que sem a condição não deixa estado nenhum."""
+    banco, nome = ESTADO[qual]
+    se, frase = CONDICAO[quando]
+    return E(f"{nome} garantid{'a' if nome in ('Chamusca', 'Tontura') else 'o'} {frase}.", preco, {"estado_garantido_se": se}, estado=(banco, 0))
 
 
 def chance_por_acerto(qual, p):
@@ -89,8 +104,18 @@ def primeiro_no(clima):
     return E(f"{cap(no)}, age primeiro.", 10, {"prioridade_sob": cid})
 
 
+def primeiro_se(quando):
+    se, frase = CONDICAO[quando]
+    return E(f"Age primeiro {frase}.", 10, {"prioridade_se": se})
+
+
 def certeiro():
     return E("Não pode ser esquivado.", 10, {"sem_esquiva": True})
+
+
+def certeiro_se(quando):
+    se, frase = CONDICAO[quando]
+    return E(f"{cap(frase)}, não pode ser esquivado.", 10, {"sem_esquiva_se": se})
 
 
 def acertos(n):
@@ -103,6 +128,11 @@ def acertos_ate(n, p):
 
 def acerto_extra(p):
     return E(f"{p}% de chance de acertar 2 vezes (a 2ª com metade do dano).", 10, {"chance_segundo": p / 100})
+
+
+def acerta_2_se(quando):
+    se, frase = CONDICAO[quando]
+    return E(f"Acerta 2 vezes {frase} (a 2ª com metade do dano).", 10, {"segundo_se": se})
 
 
 CONDICAO = {
@@ -135,8 +165,14 @@ CONDICAO = {
     "torcida": ({"torcida_minima": 50}, "com 50 ou mais de Torcida"),
     "algum_clima": ({"algum_clima": True}, "se houver um clima ativo"),
     "repetiu": ({"alvo_repetiu": True}, "em quem repetiu o último golpe"),
-    "alvorada": ({"usuario_hora": "alvorada"}, "na Alvorada"),
-    "eclipse": ({"usuario_hora": "eclipse"}, "no Eclipse"),
+    "mais_agil": ({"velocidade": "maior"}, "se o adversário for menos ágil"),
+    "geada": ({"alvo_marca": "Geada"}, "em quem está com Geada"),
+    "depois": ({"alvo_ja_agiu": True}, "se agir depois do adversário"),
+    "nao_acertou": ({"usuario_escapou": True}, "se o último ataque do adversário não acertou o usuário"),
+    "sem_sol": ({"usuario_sol": False}, "se o Sol não estiver no céu"),
+    "eclipse": ({"usuario_eclipse": True}, "no Eclipse Total"),
+    "ilusao": ({"usuario_ilusao": True}, "se tiver uma ilusão"),
+    "bastao_maximo": ({"usuario_bastao": 2}, "com o bastão no tamanho máximo"),
 }
 for _k, (_t, _id, _o, _no) in CLIMA.items():
     CONDICAO[_k] = ({_t: _id}, _no)
@@ -188,10 +224,6 @@ def gasta_emendas(pct, teto):
     return E(f"Gasta as Emendas de Ouro: +{pct}% de dano por emenda (até +{teto}%).", 10, {"gasta_emendas": {"pct": pct, "teto": teto}})
 
 
-def fios(n):
-    return E(f"Prende {n} Fios Invisíveis de uma vez.", 10, {"fios": n})
-
-
 def solta():
     return E("Tira os redutores do usuário e o solta, se estiver Preso.", 10, efeitos=[{"tipo": "limpa_redutores", "silencioso": True}])
 
@@ -207,8 +239,11 @@ def ignora_defesa(p, quando=None):
     return E(f"{cap(frase)}, ignora {p}% da defesa.", 10, {"ignora_defesa_se": {"se": se, "fracao": p / 100}})
 
 
-def atravessa():
-    return E("Atravessa proteções, escudos e bônus de defesa.", 10, {"ignora_protecao": True})
+def atravessa(quando=None):
+    if quando is None:
+        return E("Atravessa proteções, escudos e bônus de defesa.", 10, {"ignora_protecao": True})
+    se, frase = CONDICAO[quando]
+    return E(f"{cap(frase)}, atravessa proteções, escudos e bônus de defesa.", 10, {"ignora_protecao_se": se})
 
 
 def quebra(p):
@@ -487,12 +522,12 @@ def provoca(n):
     return E(f"O adversário só pode atacar ou se concentrar {rod(n)}.", 0, efeitos=_mod("alvo", so_ataca=True, rodadas=n))
 
 
-def so_repete(n):
-    return E(f"{cap(rod(n))}, o adversário só pode repetir o último golpe ou se concentrar.", 0, efeitos=_mod("alvo", so_repete=True, rodadas=n))
+def faz_errar(pct, n):
+    return E(f"{cap(rod(n))}, os ataques do adversário têm {pct}% de chance de errar.", 0, efeitos=_mod("alvo", precisao=-pct, rodadas=n))
 
 
-def para_a_hora(n):
-    return E(f"{cap(rod(n))}, a hora não vira: a Alvorada ou o Eclipse em curso continua.", 0, efeitos=[{"tipo": "para_a_hora", "rodadas": n}])
+def ilusao():
+    return E("Cria uma ilusão: o próximo golpe recebido acerta nela.", 0, efeitos=[{"tipo": "ilusao"}])
 
 
 def ao_esquivar(n):
@@ -602,6 +637,8 @@ def regras(g, nome):
     r = {"nome": nome, "texto": frase(g), "exige": exige, "efeitos": ef}
     if g["prioridade"]:
         r["prioridade"] = True
+    if any(p["regra"].get("nao_repete") for p in g["partes"]):
+        r["nao_repete"] = True
     return r
 
 

@@ -833,6 +833,18 @@
     0.5
    ]
   },
+  "avalanche": {
+   "nome": "Avalanche",
+   "texto": "+50% de dano se agir depois do adversário.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_ja_agiu": true
+     },
+     "pct": 50
+    }
+   ]
+  },
   "ave_fenix": {
    "nome": "Ave Fênix",
    "texto": "+50% de dano depois de renascer.",
@@ -852,6 +864,18 @@
     {
      "se": {
       "alvo_com_estado": true
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "carta_na_manga": {
+   "nome": "Carta na Manga",
+   "texto": "+50% de dano se o último ataque do adversário não acertou o usuário.",
+   "dano_extra": [
+    {
+     "se": {
+      "usuario_escapou": true
      },
      "pct": 50
     }
@@ -889,6 +913,11 @@
     "fracao_segundo": 0.5
    }
   },
+  "espora_de_granizo": {
+   "nome": "Espora de Granizo",
+   "texto": "Acerta 3 vezes.",
+   "acertos": 3
+  },
   "estalo_das_branquias": {
    "nome": "Estalo das Brânquias",
    "texto": "+50% de dano se recuperou Vigor desde a última ação.",
@@ -905,6 +934,13 @@
    "nome": "Estalo Voltaico",
    "texto": "Acerta 2 vezes.",
    "acertos": 2
+  },
+  "fogo_fatuo": {
+   "nome": "Fogo-Fátuo",
+   "texto": "25% de chance de Chamusca. Garantida se tiver uma ilusão.",
+   "estado_garantido_se": {
+    "usuario_ilusao": true
+   }
   },
   "gc015o003": {
    "nome": "Fio de Ionização",
@@ -1285,6 +1321,13 @@
     }
    ]
   },
+  "gc024o005": {
+   "nome": "Queda da Montanha",
+   "texto": "Com o bastão no tamanho máximo, não pode ser esquivado.",
+   "sem_esquiva_se": {
+    "usuario_bastao": 2
+   }
+  },
   "gc025o003": {
    "nome": "Bico de Baioneta",
    "texto": "No próximo golpe físico recebido, 25% menos dano e metade do dano volta para quem bateu.",
@@ -1308,44 +1351,33 @@
   },
   "gc026o003": {
    "nome": "Ferrão de Laca",
-   "texto": "Prende 2 Fios Invisíveis de uma vez.",
-   "fios": 2
+   "texto": "50% de chance de Envenenamento. Garantido se o adversário for menos ágil.",
+   "estado_garantido_se": {
+    "velocidade": "maior"
+   }
   },
   "gc026o005": {
    "nome": "Ato Final",
-   "texto": "+50% de dano em quem repetiu o último golpe.",
-   "dano_extra": [
+   "texto": "Dispara na hora todas as armadilhas que estão no terreiro do adversário.",
+   "apos_dano": [
     {
-     "se": {
-      "alvo_repetiu": true
-     },
-     "pct": 50
+     "tipo": "dispara_armadilhas"
     }
    ]
   },
   "gc027o003": {
    "nome": "Estocada da Alvorada",
-   "texto": "+50% de dano na Alvorada.",
-   "dano_extra": [
-    {
-     "se": {
-      "usuario_hora": "alvorada"
-     },
-     "pct": 50
-    }
-   ]
+   "texto": "Age primeiro se o Sol não estiver no céu.",
+   "prioridade_se": {
+    "usuario_sol": false
+   }
   },
   "gc027o005": {
    "nome": "Noite ao Meio-Dia",
-   "texto": "+50% de dano no Eclipse.",
-   "dano_extra": [
-    {
-     "se": {
-      "usuario_hora": "eclipse"
-     },
-     "pct": 50
-    }
-   ]
+   "texto": "No Eclipse Total, atravessa proteções, escudos e bônus de defesa.",
+   "ignora_protecao_se": {
+    "usuario_eclipse": true
+   }
   },
   "gc028o003": {
    "nome": "Espora de Bronze",
@@ -1386,8 +1418,10 @@
   },
   "gc030o005": {
    "nome": "Aurora de Diamante",
-   "texto": "Não pode ser esquivado.",
-   "sem_esquiva": true
+   "texto": "Congelamento garantido em quem está com Geada.",
+   "estado_garantido_se": {
+    "alvo_marca": "Geada"
+   }
   },
   "gc031o004": {
    "nome": "Voo Noturno",
@@ -1396,15 +1430,10 @@
   },
   "gc031o005": {
    "nome": "Revoada do Eclipse",
-   "texto": "+50% de dano em quem está abaixo da metade do Vigor.",
-   "dano_extra": [
-    {
-     "se": {
-      "alvo_vigor_menor": 0.5
-     },
-     "pct": 50
-    }
-   ]
+   "texto": "Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano).",
+   "segundo_se": {
+    "usuario_ilusao": true
+   }
   },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
@@ -1445,6 +1474,18 @@
    "nome": "Lâminas de Vento",
    "texto": "50% de chance de acertar 2 vezes (a 2ª com metade do dano).",
    "chance_segundo": 0.5
+  },
+  "lasca_de_gelo": {
+   "nome": "Lasca de Gelo",
+   "texto": "+50% de dano em quem perdeu Agilidade.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_reducao": "VELOCIDADE"
+     },
+     "pct": 50
+    }
+   ]
   },
   "luz_apagada": {
    "nome": "Luz Apagada",
@@ -1533,6 +1574,20 @@
       "alvo_preso": true
      },
      "pct": 50
+    }
+   ]
+  },
+  "sopro_polar": {
+   "nome": "Sopro Polar",
+   "texto": "O adversário perde 25% de Agilidade por 2 rodadas.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 2
     }
    ]
   },

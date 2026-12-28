@@ -52,6 +52,9 @@ import net.minecraft.world.entity.EntityType;
  * A Lenda (pedido de 25/12/2026) é uma aparição raríssima, e não tem limite de quantidade: só na tempestade, só para quem tem
  * galetos dos 6 elementos, uma de cada vez no mundo e uma por tempestade, com aviso para todos. Ela espera pelo menos
  * {@link #ESPERA}, mesmo que o céu limpe antes, e só aceita a Pena depois de vencida.
+ * <p>
+ * O Wukocó é a Lenda que vem quando a tempestade vai embora: de cada dez que terminam de dia, uma o faz descer, na frente do
+ * primeiro que estiver no lugar dele com um galeto de nível 50 nos cinco minutos seguintes.
  */
 public final class Encontros {
 	private static final int INTERVALO = 1200;
@@ -66,9 +69,16 @@ public final class Encontros {
 	private static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
 			b -> b.persistent(Codec.STRING.listOf()));
 
-	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */
+	/** O clima de quem vem depois da tempestade. */
+	private static final String FIM_DA_TEMPESTADE = "fim_da_tempestade";
+
+	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. A chance é por minuto, ou por tempestade que termina. */
 	record Regra(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat habitat, double chance, String clima, boolean naAgua, boolean unico,
-			int exigeElementos) {}
+			int exigeElementos, int exigeNivel) {
+		boolean depoisDaTempestade() {
+			return FIM_DA_TEMPESTADE.equals(clima);
+		}
+	}
 
 	private static final List<Regra> REGRAS = new ArrayList<>();
 	/** Jogador → o encontro que ele tem agora. */
@@ -77,13 +87,16 @@ public final class Encontros {
 	private static final Map<GaloEntity, Long> UNICOS = new HashMap<>();
 	/** Já desceu uma nesta tempestade. */
 	private static boolean unicoNestaTempestade;
+	/** Uma tempestade ainda não terminou de passar; e quem o fim da última chamou, até que hora do mundo ele ainda desce. */
+	private static boolean tempestadePassando;
+	private static final Map<Regra, Long> CHAMADOS = new HashMap<>();
 
 	private Encontros() {}
 
 	static void adicionar(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat h, JsonObject e) {
-		REGRAS.add(new Regra(tipo, h, e.get("chance_por_minuto").getAsDouble(), e.has("clima") ? e.get("clima").getAsString() : "qualquer",
+		REGRAS.add(new Regra(tipo, h, e.get(e.has("chance_por_minuto") ? "chance_por_minuto" : "chance_por_tempestade").getAsDouble(), e.has("clima") ? e.get("clima").getAsString() : "qualquer",
 				e.has("na_agua") && e.get("na_agua").getAsBoolean(), e.has("unico") && e.get("unico").getAsBoolean(),
-				e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0));
+				e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0, e.has("exige_nivel") ? e.get("exige_nivel").getAsInt() : 0));
 	}
 
 	static List<Regra> regras() {
@@ -101,7 +114,8 @@ public final class Encontros {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVO.clear();
 			UNICOS.clear();
-			unicoNestaTempestade = false;
+			CHAMADOS.clear();
+			unicoNestaTempestade = tempestadePassando = false;
 		});
 		// /galetos encontro <espécie>: chama um encontro para perto (teste e servidores)
 		CommandRegistrationCallback.EVENT.register((comandos, registros, ambiente) -> comandos.register(
@@ -124,12 +138,40 @@ public final class Encontros {
 	}
 
 	private static void tick(MinecraftServer servidor) {
-		if (servidor.getTickCount() % 100 == 0)
+		if (servidor.getTickCount() % 100 == 0) {
 			despedidas(servidor);
+			depoisDaTempestade(servidor);
+		}
 		if (servidor.getTickCount() % INTERVALO != 0)
 			return;
 		for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
 			sortear(p);
+	}
+
+	/** O céu abriu: sorteia quem desce agora. Quem foi chamado aparece para o primeiro que estiver no lugar dele, até o prazo acabar. */
+	private static void depoisDaTempestade(MinecraftServer servidor) {
+		final ServerLevel mundo = servidor.overworld();
+		if (mundo.isThundering()) {
+			tempestadePassando = true;
+			CHAMADOS.clear();
+		} else if (tempestadePassando && !mundo.isRaining()) {
+			tempestadePassando = false;
+			for (Regra r : REGRAS)
+				if (r.depoisDaTempestade() && HabitatGaletos.horarioCerto(r.habitat().horario(), mundo) && mundo.getRandom().nextDouble() < r.chance())
+					CHAMADOS.put(r, mundo.getGameTime() + ESPERA);
+		}
+		CHAMADOS.values().removeIf(ate -> mundo.getGameTime() > ate);
+		for (Regra r : List.copyOf(CHAMADOS.keySet()))
+			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
+				if (livre(p) && vale(r, p) && chegar(p, r) != null) {
+					CHAMADOS.remove(r);
+					break;
+				}
+	}
+
+	/** Este jogador pode receber um encontro agora: está onde visita chega, fora de Rinha e sem outro encontro por perto. */
+	private static boolean livre(ServerPlayer p) {
+		return Visitas.recebe(p) && !GerenciadorRinhas.emRinha(p) && !temEncontro(p);
 	}
 
 	/**
@@ -147,22 +189,21 @@ public final class Encontros {
 		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
 			final boolean sobra = !vistos.add(g.getType());
-			if (g.emRinha() || g.preso() || !sobra && (tempestade || g.papel().rival() || g.level().getGameTime() < UNICOS.get(g)))
+			final boolean daNuvem = esp != null && REGRAS.stream().anyMatch(r -> r.depoisDaTempestade() && r.habitat().id().equals(esp.id()));
+			if (g.emRinha() || g.preso() || !sobra && (tempestade && !daNuvem || g.papel().rival() || g.level().getGameTime() < UNICOS.get(g)))
 				continue;
 			g.discard();
 			if (!sobra)
-				avisar(servidor, Textos.t("encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
+				avisar(servidor, Textos.t(daNuvem ? "encontro.partiu.nuvem" : "encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
 		}
 	}
 
 	private static void sortear(ServerPlayer p) {
-		if (!Visitas.recebe(p) || GerenciadorRinhas.emRinha(p))
-			return;
-		if (temEncontro(p))
+		if (!livre(p))
 			return;
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
-			if (vale(r, p) && p.getRandom().nextDouble() < chance(r, p) && chegar(p, r) != null)
+			if (!r.depoisDaTempestade() && vale(r, p) && p.getRandom().nextDouble() < chance(r, p) && chegar(p, r) != null)
 				return;
 	}
 
@@ -193,12 +234,18 @@ public final class Encontros {
 		final boolean clima = switch (r.clima()) {
 			case "tempestade" -> mundo.isThundering();
 			case "chuva" -> mundo.isRaining();
-			case "limpo" -> !mundo.isRaining();
+			case "limpo", FIM_DA_TEMPESTADE -> !mundo.isRaining();
 			default -> true;
 		};
-		if (!clima || r.unico() && (unicoNestaTempestade || UNICOS.keySet().stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
+		if (!clima || r.unico() && (unicoNestaTempestade && !r.depoisDaTempestade() || UNICOS.keySet().stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
 			return false;
-		return r.exigeElementos() <= 0 || elementosDoBando(p) >= r.exigeElementos();
+		return (r.exigeElementos() <= 0 || elementosDoBando(p) >= r.exigeElementos()) && (r.exigeNivel() <= 0 || maiorNivel(p) >= r.exigeNivel());
+	}
+
+	/** O nível do galeto mais forte do jogador, entre o bando e o plantel. */
+	private static int maiorNivel(ServerPlayer p) {
+		final EquipeTreinador eq = EquipeTreinador.de(p);
+		return java.util.stream.Stream.concat(eq.equipe().stream(), eq.reservas().stream()).mapToInt(g -> g.individuo().nivel()).max().orElse(0);
 	}
 
 	/** Quantos dos 6 elementos o jogador tem entre o bando e o plantel. */
@@ -244,8 +291,8 @@ public final class Encontros {
 		if (!mundo.addFreshEntity(g))
 			return null;
 		if (r.unico()) {
-			unicoNestaTempestade = true;
-			desceu(g);
+			unicoNestaTempestade |= !r.depoisDaTempestade();
+			desceu(g, r.depoisDaTempestade() ? ".nuvem" : "");
 		}
 		if (CantoRaro.avisar(g))
 			g.chegar(null, true);
@@ -255,11 +302,11 @@ public final class Encontros {
 	}
 
 	/** A Lenda desceu: todos ficam sabendo na conversa, e quem está no mesmo mundo, também para que lado. */
-	private static void desceu(GaloEntity g) {
+	private static void desceu(GaloEntity g, String como) {
 		final String nome = g.dadosEspecie().nome();
 		for (ServerPlayer p : ((ServerLevel) g.level()).getServer().getPlayerList().getPlayers())
-			Recados.avisar(p, Recados.Assunto.AVISO, p.level() == g.level() ? Textos.t("encontro.desceu.rumo", nome, Rumo.nome(p.position(), g.blockPosition()))
-					: Textos.t("encontro.desceu", nome), ChatFormatting.LIGHT_PURPLE, false, null);
+			Recados.avisar(p, Recados.Assunto.AVISO, p.level() == g.level() ? Textos.t("encontro.desceu.rumo" + como, nome, Rumo.nome(p.position(), g.blockPosition()))
+					: Textos.t("encontro.desceu" + como, nome), ChatFormatting.LIGHT_PURPLE, false, null);
 	}
 
 	/** Só para o teste automático: como se ela já tivesse esperado os cinco minutos. */

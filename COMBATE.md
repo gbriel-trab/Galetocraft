@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Onde se mexe:** os 303 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 29 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 315 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 31 passivas, dos estados e de alguns golpes originais (de #019 a #031), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -59,7 +59,7 @@ São oito elementos desde 27/12/2026, quando entraram **Gelo** e **Escuridão**.
 - **Na roda do Galetário**, quem empata fica de frente um para o outro. É a roda de antes, com o Gelo no alto e a Escuridão embaixo.
 - **Nexo** (só do Quetzalcocó): vence Fogo, Ar e Gelo; perde para Elétrico e Escuridão. No Quetzalcocó inteiro, Gelo tira o dobro e Escuridão tira a metade.
 - **Escuridão tem cinco galetos** (os quatro primeiros decididos pelo dono em 27/12): Vagaló (Elétrico e Escuridão), Morcegalo (Ar e Escuridão), Alvorante (Ar e Escuridão), Cabacocó (Planta e Escuridão, no lugar de Planta e Terra) e o Corvéu, só de Escuridão. Os golpes dela estão na lista do fim.
-- **Gelo tem um galeto**, o Cisnevão, que é o inicial dele e entrou na noite de 27/12 com dois golpes de Gelo provisórios. O Corvéu entrou junto, como inicial de Escuridão. Escada, dicas, filtros e balaio já contam o Gelo.
+- **Gelo tem um galeto**, o Cisnevão, que é o inicial dele. Desde 28/12 o elemento tem dez golpes: sete ataques e três suportes. O Corvéu entrou junto, como inicial de Escuridão. Escada, dicas, filtros e balaio já contam o Gelo.
 
 **Por que esta combinação.** Para cada um dos seis ganhar uma vantagem e uma desvantagem, o que o Gelo vence tem de vencer a Escuridão. Com o Fogo derretendo o Gelo, sobram 10 combinações. Medida: o mesmo galeto veste um elemento de cada vez e enfrenta o elenco de hoje (nível 50, 1 contra 1).
 
@@ -87,6 +87,7 @@ Na mesma medida, com mais lutas: Fogo 40,7%, Água 44,7%, Planta 43,8%, Terra 44
 | Afogamento | em vez de recuperar 20 de fôlego por rodada, perde 20 |
 | Tontura | 25% de chance de o golpe falhar; se for um ataque, ele perde Vigor |
 | Choque | 25% de chance de perder a vez e 25% menos Agilidade |
+| Congelamento | perde a próxima rodada e descongela. Golpe de Fogo derrete antes da hora. Quem acabou de descongelar não congela de novo por 3 rodadas |
 
 Qualquer um deles facilita a captura do indomado, todos na mesma medida (+10 na conta da Pena).
 
@@ -112,6 +113,7 @@ Qualquer um deles facilita a captura do indomado, todos na mesma medida (+10 na 
 - **Ar:** corre, se esquiva e repete.
 - **Elétrico:** carrega e emenda um golpe no outro.
 - **Escuridão:** some de vista, espera a hora e dá o bote.
+- **Gelo:** cobre de Geada, segura e congela.
 - **Sem elemento:** joga para a torcida.
 
 ## Torcida
@@ -154,14 +156,14 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
 | #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem. |
-| #024 Wukocó | Bastão que Cresce | Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo. |
+| #024 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
 | #025 Garnaparte | Complexo de Imperador | Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais. |
-| #026 Karakanto | Fios Invisíveis | Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano volta. |
-| #027 Alvorante | Alvorada e Eclipse | Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se revezam, uma por rodada. |
+| #026 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
+| #027 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
 | #028 Esporacus | Quebra-Correntes | Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo. |
 | #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
-| #030 Cisnevão | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #031 Corvéu | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
+| #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -249,14 +251,14 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #021 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
 | #022 Sirenocó | Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte. |
 | #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
-| #024 Wukocó | à espera da ficha do dono |
+| #024 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
 | #025 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
-| #026 Karakanto | Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes. |
-| #027 Alvorante | Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico). |
+| #026 Karakanto | Só ataca com o palco armado: arma uma armadilha e, com ela no chão, usa o golpe mais forte. Varra o terreiro para atrasá-lo. |
+| #027 Alvorante | Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia. |
 | #028 Esporacus | Só revida de verdade: depois de apanhar, usa o golpe mais forte. |
 | #029 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
-| #030 Cisnevão | à espera da ficha do dono |
-| #031 Corvéu | à espera da ficha do dono |
+| #030 Cisnevão | Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes. |
+| #031 Corvéu | Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -388,7 +390,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
-**Cisnevão (#030) e Corvéu (#031), à espera do dono.** Os dois são jogáveis com um conjunto provisório: atributos, peso, onde vivem, em que trabalham e golpes por nível. Os cinco golpes próprios (Voo Glacial, Aurora de Diamante, Presságio, Voo Noturno e Revoada do Eclipse) têm o nome e o movimento das fichas aprovadas dos modelos; o número e o efeito são proposta. **Falta escolher com o dono:** a passiva, o hábito, os golpes de cada nível, a personalidade dos golpes de Gelo e a voz. A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **Também a decidir:** se Gelo e Escuridão ganham clima, santuário e Mestre.
+**As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
 
 **Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
 
@@ -398,12 +400,12 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Espera o dono:**
 
-1. **Ficha do Wukocó**, à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md).
+1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
-**Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
+**Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
 
-## Os 303 golpes
+## Os 315 golpes
 
 <!-- GOLPES: gerado -->
 ### Ar · ataques (23)
@@ -415,7 +417,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Corte de Corrente | 30 | 70 físico | Na Ventania, age primeiro. |
 | Pluma de Corte | 30 | 70 físico | Não pode ser esquivado. |
 | Chute dos Céus | 40 | 80 físico | 25% de chance de Tontura. |
-| Estocada da Alvorada | 40 | 80 físico | +50% de dano na Alvorada. |
+| Estocada da Alvorada | 40 | 80 físico | Age primeiro se o Sol não estiver no céu. |
 | Lâminas de Vento | 40 | 80 físico | 50% de chance de acertar 2 vezes (a 2ª com metade do dano). |
 | Rasante Pacificador | 40 | 70 físico | Os 2 próximos ataques do adversário causam 25% menos dano. |
 | Salto da Nuvem Dourada | 40 | 70 físico | Age primeiro. +25% de esquiva por 2 rodadas. |
@@ -440,7 +442,6 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 |---|---|---|
 | Assobio dos Quatro Ventos | 20 | Invoca a Ventania por 5 rodadas. |
 | Corrente de Evasão | 30 | +25% de esquiva por 3 rodadas. Cada esquiva devolve 20 de fôlego. |
-| Sol Parado | 30 | Por 3 rodadas, a hora não vira: a Alvorada ou o Eclipse em curso continua. |
 | Túnel de Retorno | 30 | Age primeiro. Troca por um aliado da reserva, que entra com +25% de Agilidade por 2 rodadas. |
 | Vórtice de Passagem | 30 | Varre as armadilhas do seu lado. Troca por um aliado da reserva. |
 | Brisa Despertadora | 40 | Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas. |
@@ -450,6 +451,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Passo de Vendaval | 40 | +50% de Agilidade até sair de campo. |
 | Redemoinho de Penas | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar perde 20 de fôlego. |
 | Rugido de Sufoco | 40 | Os 3 próximos ataques do adversário causam 25% menos dano. |
+| Sol Parado | 40 | Age primeiro. O próximo golpe recebido causa 50% menos dano. O Eclipse Total vale por 2 ataques. |
 | Tempestade Interior | 40 | Só funciona na Ventania. Os 3 próximos ataques causam +50% de dano. |
 | Ruído de Barragem | 50 | Tontura garantida no adversário. |
 | Vácuo de Eco | 50 | Só funciona na Ventania. Os 2 próximos golpes mágicos no adversário causam +50% de dano. |
@@ -504,36 +506,40 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (10)
+### Escuridão · ataques (11)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
+| Carta na Manga | 0 | 40 físico | +50% de dano se o último ataque do adversário não acertou o usuário. |
 | Bote no Breu | 30 | 70 físico | +50% de dano em quem está com um estado negativo. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
 | Voo Noturno | 40 | 80 físico | Age primeiro. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
-| Revoada do Eclipse | 80 | 130 físico | +50% de dano em quem está abaixo da metade do Vigor. |
+| Revoada do Eclipse | 80 | 130 físico | Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano). |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
 | Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
 | Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
-| Noite ao Meio-Dia | 80 | 130 mágico | +50% de dano no Eclipse. |
+| Noite ao Meio-Dia | 80 | 130 mágico | No Eclipse Total, atravessa proteções, escudos e bônus de defesa. |
 
-### Escuridão · suportes (3)
+### Escuridão · suportes (5)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
-| Presságio | 30 | O próximo golpe no adversário causa +50% de dano. |
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| Fumaça e Espelhos | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
+| Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
+| Truque Trocado | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
 
-### Fogo · ataques (30)
+### Fogo · ataques (31)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Bico de Brasas | 0 | 40 físico | +50% de dano em quem está com Chamusca. |
 | Bico Luminar | 20 | 60 físico | Recupera 25% do dano causado. |
 | Espora Incandescente | 30 | 70 físico | 25% de chance de Chamusca. |
+| Fogo-Fátuo | 30 | 60 físico | 25% de chance de Chamusca. Garantida se tiver uma ilusão. |
 | Toque da Brasa | 30 | 70 físico | O próximo golpe de suporte gasta 20 de fôlego a menos. |
 | Arrasto Magmático | 40 | 70 físico | +100% de dano em quem está com Chamusca, e a Chamusca passa. |
 | Brasa de Rebate | 40 | 80 físico | No próximo golpe recebido, metade do dano volta para quem bateu. |
@@ -591,12 +597,25 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
 | Juramento da Fênix | 70 | Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó. |
 
-### Gelo · ataques (2)
+### Gelo · ataques (7)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
-| Voo Glacial | 20 | 60 físico | Age primeiro. |
-| Aurora de Diamante | 80 | 130 mágico | Não pode ser esquivado. |
+| Espora de Granizo | 40 | 30 físico | Acerta 3 vezes. |
+| Lasca de Gelo | 0 | 40 mágico | +50% de dano em quem perdeu Agilidade. |
+| Sopro Polar | 20 | 60 mágico | O adversário perde 25% de Agilidade por 2 rodadas. |
+| Voo Glacial | 20 | 60 mágico | Age primeiro. |
+| Estalactite | 30 | 60 mágico | 25% de chance de Congelamento. |
+| Avalanche | 50 | 90 mágico | +50% de dano se agir depois do adversário. |
+| Aurora de Diamante | 80 | 120 mágico | Congelamento garantido em quem está com Geada. |
+
+### Gelo · suportes (3)
+
+| Golpe | Fôlego | O que faz |
+|---|---|---|
+| Espelho de Gelo | 40 | No próximo golpe mágico recebido, 50% menos dano e metade do dano volta para quem bateu. |
+| Guarda da Aurora | 40 | Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar. |
+| Inverno nos Ossos | 50 | Congelamento garantido no adversário. |
 
 ### Neutro · ataques (16)
 
@@ -647,7 +666,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Casco de Bromélia | 30 | 80 físico | Usa a Defesa Física no lugar do Ataque. |
 | Espinho Venenoso | 30 | 40 físico | Envenenamento garantido. |
 | Espora de Bronze | 30 | 70 físico | Tira os redutores do usuário e o solta, se estiver Preso. |
-| Ferrão de Laca | 30 | 70 físico | Prende 2 Fios Invisíveis de uma vez. |
+| Ferrão de Laca | 30 | 60 físico | 50% de chance de Envenenamento. Garantido se o adversário for menos ágil. |
 | Arranco de Tronco | 40 | 70 físico | Os 2 próximos golpes recebidos causam 25% menos dano. |
 | Tesoura de Folhas | 50 | 90 físico | Acerta 2 vezes quem está Envenenado (a 2ª com metade do dano). |
 | Broca de Raiz | 60 | 90 físico | Ignora 50% da defesa do adversário. |
@@ -678,8 +697,8 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pétalas de Conquista | 40 | Só no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim das 3 próximas rodadas. |
 | Pólen Desarmônico | 40 | Os 3 próximos golpes mágicos no adversário causam +25% de dano. |
 | Raízes na Espora | 40 | O adversário perde 10% do Vigor por rodada e o usuário recupera o mesmo, por 3 rodadas. |
+| Teatro de Fios | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar perde 50% de Agilidade por 2 rodadas. |
 | Seiva de Ferro | 50 | Recebe 25% menos dano até sair de campo. Ignora redutores até sair de campo. |
-| Teatro de Fios | 50 | Por 2 rodadas, o adversário só pode repetir o último golpe ou se concentrar. |
 
 ### Sem elemento · suportes (11)
 
@@ -711,7 +730,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pedrada de Seiva | 30 | 60 físico | Recupera 50% do dano causado. |
 | Pisada de Lastro | 30 | 100 físico | Sempre age por último. |
 | Cinzel Quebra-Manto | 40 | 70 físico | Ignora 50% da defesa do adversário. |
-| Giro do Bastão Dourado | 40 | 90 físico | 25% de chance de Tontura. |
+| Giro do Bastão Dourado | 40 | 80 físico | O bastão cresce 2 tamanhos de uma vez. |
 | Martelo de Estratos | 40 | 80 físico | O próximo golpe físico no adversário causa +25% de dano. |
 | Ombro de Cascalho | 40 | 80 físico | O próximo ataque do adversário causa 25% menos dano. |
 | Passo do Peregrino | 40 | 70 físico | Os 2 próximos golpes físicos recebidos causam 25% menos dano. |
@@ -722,9 +741,9 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Colisão de Pedreira | 60 | 110 físico | Abaixo da metade do Vigor, gasta só 30 de fôlego. |
 | Lança de Obsidiana | 60 | 100 físico | Atravessa proteções, escudos e bônus de defesa. |
 | Punho das Dunas | 60 | 90 físico | 50% de chance de Tontura. |
-| Ato Final | 70 | 120 físico | +50% de dano em quem repetiu o último golpe. |
+| Ato Final | 70 | 100 físico | Dispara na hora todas as armadilhas que estão no terreiro do adversário. |
 | Avante, Meu Bando! | 70 | 120 físico | +10% de dano por aliado de pé na reserva (até +50%). |
-| Queda da Montanha | 70 | 120 físico | O bônus de dano do bastão vale o dobro neste golpe. |
+| Queda da Montanha | 70 | 120 físico | Com o bastão no tamanho máximo, não pode ser esquivado. |
 | Sepultamento do Deserto | 80 | 130 físico | +50% de dano em quem está Preso. Invoca a Tempestade de Areia por 5 rodadas. |
 | Grão de Pedra | 0 | 40 mágico | +50% de dano na Tempestade de Areia. |
 | Caco de Porcelana | 30 | 80 mágico | Usa a Defesa Mágica no lugar do Ataque. |

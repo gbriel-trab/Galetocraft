@@ -138,7 +138,7 @@ class PistasTest {
 		assertTrue(pt("renacoco").contains(", lá no Nether."), pt("renacoco"));
 		assertTrue(en("renacoco").contains(", down in the Nether."), en("renacoco"));
 		assertTrue(pt("quetzalcoco").endsWith("Só aparece na tempestade. E só para quem tem galetos de 6 elementos."), pt("quetzalcoco"));
-		assertTrue(pt("wukoco").endsWith("Só aparece de dia, com o céu limpo."), pt("wukoco"));
+		assertTrue(pt("wukoco").endsWith("Só aparece de dia, quando uma tempestade termina. E só para quem tem um galeto de nível 50."), pt("wukoco"));
 		assertTrue(pt("vagalo").endsWith("Só aparece de noite."), pt("vagalo"));
 	}
 

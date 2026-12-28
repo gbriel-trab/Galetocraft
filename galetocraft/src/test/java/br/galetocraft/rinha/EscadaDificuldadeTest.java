@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 
 /** A escada do galinheiro no motor de verdade: um time razoável sobe fácil no começo e briga no degrau 15, sem parede no caminho. */
 class EscadaDificuldadeTest {
-	private static final int LUTAS = 250;
+	/** Com 250 o sorteio andava 5 pontos sozinho (59% virava 65%). */
+	private static final int LUTAS = 1500;
 
 	@Test
 	void aChanceDeVencerCaiAosPoucos() {

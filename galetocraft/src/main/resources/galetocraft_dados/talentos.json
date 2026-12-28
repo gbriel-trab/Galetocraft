@@ -30,7 +30,7 @@
 		"cabacoco": { "obra": 3, "carga": 2, "plantio": 1 },
 		"sirenoco": { "pesca": 3, "rega": 2, "cuidado": 2 },
 		"quetzalcoco": { "plantio": 4, "rega": 4, "carga": 4 },
-		"wukoco": { "obra": 3, "mina": 3, "lenha": 2 },
+		"wukoco": { "obra": 4, "mina": 3, "lenha": 2 },
 		"garnaparte": { "obra": 2, "cuidado": 1 },
 		"karakanto": { "lenha": 3, "obra": 2, "plantio": 1 },
 		"alvorante": { "carga": 3, "plantio": 2 },

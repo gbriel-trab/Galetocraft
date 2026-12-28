@@ -13,10 +13,10 @@ Origem de cada parte:
 - suportes e ataques compartilhados sem efeito no jogo: textos oficiais do banco, com os números de lá (sem balancear). O
   que o combate de 1 contra 1 não comporta foi adaptado e está marcado com "adaptado".
 - grade de #013 a #018 e #023: proposta de aprendizado aprovada (ferramentas/grade_013_018_023.json).
-- grade de #019 a #022 e #024: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
+- grade de #019 a #022: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
-- #024 Wukocó: RASCUNHO. O dono vai escrever a ficha à mão em FICHA_WUKOCO.md (elementos, atributos, passiva, golpes, peso e
-  habitat); quando ele devolver, os valores entram na seção WUKOCÓ, no fim deste arquivo. Até lá, não mudar os números.
+- #024 Wukocó, #026 Karakanto, #027 Alvorante, #030 Cisnevão e #031 Corvéu: fichas do dono (FICHA_*.md), fechadas em
+  27/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir.
 
 Uso: python3 ferramentas/completar_dados.py
 """
@@ -287,7 +287,7 @@ SUPORTES |= {
                 mod("alvo", 1, DEFESA_MAGICA=-25), exige={"estado_alvo": True}),
 }
 
-# Grade de aprendizado de #019 a #022 e #024: PROPOSTA PROVISÓRIA. O banco traz os 30 golpes de cada um, mas não diz quando
+# Grade de aprendizado de #019 a #022: PROPOSTA PROVISÓRIA. O banco traz os 30 golpes de cada um, mas não diz quando
 # se aprende. Mesmo molde das espécies que têm grade: dois básicos no nível 1, os três originais nos níveis 17, 37 e 50, dez
 # aprendíveis do mais simples ao mais forte nos outros níveis (lista abaixo) e os 15 restantes com os Mestres.
 NIVEIS_APRENDIVEIS = [5, 9, 13, 21, 25, 29, 33, 41, 44, 47]
@@ -303,8 +303,9 @@ GRADE_PROVISORIA = {
          "Néctar Corrosivo", "Resina nas Articulações", "Ondulação Rochosa", "Ninho de Pedregulhos"],
     22: ["Gota Disparada", "Sopro Circular", "Orvalho Cortante", "Canto das Nuvens", "Assobio Rasante", "Assobio dos Quatro Ventos",
          "Coluna de Espuma", "Névoa Protetora", "Banho Reparador", "Espinho de Pressão"],
-    24: ["Asa Riscante", "Chute de Cascalho", "Pluma de Corte", "Marreta de Barro", "Assobio dos Quatro Ventos", "Tambor da Areia",
-         "Bicada Turbilhão", "Corrente de Evasão", "Cabeçada de Basalto", "Muralha Escavada"],
+    # a do #024 é a da ficha do dono (FICHA_WUKOCO.md)
+    24: ["Asa Riscante", "Chute de Cascalho", "Pluma de Corte", "Marreta de Barro", "Cocoricó Desafiador", "Tambor da Areia",
+         "Bicada Turbilhão", "Corrente de Evasão", "Cabeçada de Basalto", "Passo do Peregrino"],
 }
 
 
@@ -409,15 +410,13 @@ HABITATS = {
         "encontro": {"chance_por_minuto": 0.02, "clima": "tempestade", "unico": True, "exige_elementos": 6}},
 }
 
-# ================================================================ WUKOCÓ (#024): RASCUNHO, à espera da ficha do dono (FICHA_WUKOCO.md)
+# ================================================================ WUKOCÓ (#024): a ficha do dono (FICHA_WUKOCO.md), de 27/12/2026
 WUKOCO = {
-    "numero": 24, "id": "wukoco", "nome": "Wukocó", "raridade": "Mítico", "elementos": ["Ar", "Terra"],
-    # 550 pontos no nível 50, o total dos Míticos
-    "atributos_nivel_50": {"ataque_fisico": 135, "ataque_magico": 45, "defesa_fisica": 85, "defesa_magica": 70, "hp": 105,
-                           "velocidade": 110},
-    "peso_kg": 24.0, "passiva": "Bastão que Cresce",
-    "passiva_descricao": "Cada golpe físico que acerta faz o bastão crescer: +5% de dano físico (até +20%). Volta ao tamanho "
-                         "normal ao sair de campo.",
+    "numero": 24, "id": "wukoco", "nome": "Wukocó", "raridade": "Lendário", "elementos": ["Ar", "Terra"],
+    # 700 pontos no nível 50, o total das Lendas
+    "atributos_nivel_50": {"ataque_fisico": 175, "ataque_magico": 45, "defesa_fisica": 110, "defesa_magica": 95, "hp": 130,
+                           "velocidade": 145},
+    "peso_kg": 24.0, "passiva": "Bastão Indomável", "passiva_descricao": None,  # o texto é da revisão (revisao_golpes.py)
     "ala_principal": None, "ala_secundaria": None, "probabilidade_macho": 0.5,
 }
 ORIGINAIS_024 = [
@@ -427,7 +426,7 @@ ORIGINAIS_024 = [
     {"id": "gc024o004", "nome": "Salto da Nuvem Dourada", "elemento": "Ar", "categoria": "fisico", "poder": 75, "energia": 35},
     {"id": "gc024o005", "nome": "Queda da Montanha", "elemento": "Terra", "categoria": "fisico", "poder": 115, "energia": 70},
 ]
-# os dois iniciais novos (27/12/2026): o frio de verdade e a mata fechada ainda não tinham dono. Provisório, como a ficha deles
+# os dois iniciais novos (27/12/2026): o frio de verdade e a mata fechada ainda não tinham dono. O lugar é provisório
 HABITATS["cisnevao"] = {
     "descricao": "O Guardião da Aurora: espinhos de gelo e encostas nevadas, a céu aberto.",
     "biomas": ["minecraft:ice_spikes", "minecraft:snowy_slopes"], "peso": 1, "chance": 0.35,
@@ -436,24 +435,17 @@ HABITATS["corveu"] = {
     "descricao": "O Senhor dos Corvos: taiga antiga, entre os pinheiros altos, à noite.",
     "biomas": ["minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga"], "peso": 1, "chance": 0.35,
     "horario": "noite", "ceu_aberto": False, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
-ATAQUES |= {
-    "gc024o003": {"nome": "Giro do Bastão Dourado", "texto": "Gira o bastão: 20% de chance de Tontura."},
-    "gc024o004": {"nome": "Salto da Nuvem Dourada",
-                  "texto": "Cai da nuvem: age antes do adversário e ganha +15 de esquiva por 2 ações.",
-                  "prioridade": True,
-                  "apos_dano": [{"tipo": "mod", "alvo": "proprio", "acoes": 2, "esquiva": 15}]},
-    "gc024o005": {"nome": "Queda da Montanha", "texto": "O bastão desce como uma montanha: +20% de dano contra alvo Tonto.",
-                  "dano_extra": [{"se": {"alvo_estado": "Tontura"}, "pct": 20}]},
-}
+# os textos daqui são só de partida: a regra e a frase que valem são da revisão
+ATAQUES |= {i: {"nome": n, "texto": n} for i, n in (("gc024o003", "Giro do Bastão Dourado"), ("gc024o004", "Salto da Nuvem Dourada"),
+                                                    ("gc024o005", "Queda da Montanha"))}
 HABITATS["wukoco"] = {
-    "descricao": "Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro.",
+    "descricao": "Rei da nuvem dourada: quando a tempestade vai embora, ele desce para ver se sobrou alguém à altura.",
     "biomas": ["#minecraft:is_mountain", "minecraft:bamboo_jungle"], "peso": 1, "chance": 1.0,
-    "horario": "dia", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 160,
-    "encontro": {"chance_por_minuto": 0.03, "clima": "limpo"}}
-# 25 aprendíveis: 10 de Ar, 9 de Terra e 6 de fora, todos do catálogo que já existe (na proporção dos outros de 2 elementos)
-APRENDIVEIS_024 = ["G057", "G058", "G059", "G060", "G061", "G067", "G068", "G070", "G105", "G118",
-                   "G043", "G044", "G045", "G046", "G047", "G053", "G054", "G111", "N013",
-                   "G086", "G088", "G099", "G087", "G002", "G072"]
+    "horario": "dia", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 0,
+    "encontro": {"clima": "fim_da_tempestade", "chance_por_tempestade": 0.1, "unico": True, "exige_nivel": 50}}
+# 25 aprendíveis: os 10 por nível da GRADE_PROVISORIA e os 15 dos Mestres
+APRENDIVEIS_024 = ["G057", "G043", "G058", "G044", "G098", "G053", "G059", "G068", "G045", "gc019a004",
+                   "G060", "G061", "G070", "G105", "G118", "G046", "G047", "G111", "G086", "G099", "G087", "G002", "G072", "G067", "G054"]
 
 
 def golpe(especie, posicao, base, regras, status):
@@ -557,70 +549,96 @@ def com_os_de_escuridao(especies, golpes, aprendizado):
         aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
 
 
-# ================================================================ CISNEVÃO (#030) E CORVÉU (#031): os iniciais de Gelo e de Escuridão
-# Modelo aprovado e no jogo desde 27/12/2026. Atributos, passiva, golpes, peso e lugar são PROVISÓRIOS: o dono vai decidir a ficha
-# dos dois, como a de todos desde o Wukocó. Até lá:
-# - golpes próprios, só os que a ficha aprovada do modelo já nomeia (Voo Glacial e Aurora de Diamante; Presságio, Voo Noturno e
-#   Revoada do Eclipse), com uma regra simples cada um (revisao_golpes.py);
-# - o resto da grade são golpes que já existiam: os de Escuridão, os Neutros e os sem elemento. De Gelo ainda não há nenhum;
-# - 550 pontos no nível 50, como todo Encantado. Sem passiva e sem jeito de brigar.
+# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030) e Corvéu (#031)
+# Fechadas com o dono em 27/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
+# textos dos golpes, as passivas e os hábitos são da revisão (revisao_golpes.py).
 INICIAIS_NOVOS = [
     {"numero": 30, "id": "cisnevao", "nome": "Cisnevão", "raridade": "Mítico", "elementos": ["Gelo"],
-     "atributos_nivel_50": {"ataque_fisico": 45, "ataque_magico": 110, "defesa_fisica": 120, "defesa_magica": 110, "hp": 105,
+     "atributos_nivel_50": {"ataque_fisico": 48, "ataque_magico": 148, "defesa_fisica": 106, "defesa_magica": 84, "hp": 104,
                             "velocidade": 60},
-     "peso_kg": 7.4, "passiva": "Passiva a escolher", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": None,
+     "peso_kg": 7.4, "passiva": "Zero Absoluto", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": None,
      "probabilidade_macho": 0.5},
     {"numero": 31, "id": "corveu", "nome": "Corvéu", "raridade": "Mítico", "elementos": ["Escuridão"],
-     "atributos_nivel_50": {"ataque_fisico": 130, "ataque_magico": 80, "defesa_fisica": 65, "defesa_magica": 75, "hp": 90,
-                            "velocidade": 110},
-     "peso_kg": 5.4, "passiva": "Passiva a escolher", "passiva_descricao": None, "ala_principal": "Arcanos", "ala_secundaria": None,
+     "atributos_nivel_50": {"ataque_fisico": 128, "ataque_magico": 74, "defesa_fisica": 61, "defesa_magica": 83, "hp": 82,
+                            "velocidade": 122},
+     "peso_kg": 5.4, "passiva": "Ilusão de Penas", "passiva_descricao": None, "ala_principal": "Arcanos", "ala_secundaria": None,
      "probabilidade_macho": 0.5},
 ]
-# id: (nome, elemento, categoria)
-GOLPES_DOS_INICIAIS = {
-    "gc030o003": ("Voo Glacial", "Gelo", "fisico"), "gc030o005": ("Aurora de Diamante", "Gelo", "magico"),
+# os que já tinham ficha no banco: só mudam os atributos
+ATRIBUTOS_DO_DONO = {
+    26: {"ataque_fisico": 88, "ataque_magico": 62, "defesa_fisica": 112, "defesa_magica": 72, "hp": 95, "velocidade": 76},
+    27: {"ataque_fisico": 124, "ataque_magico": 118, "defesa_fisica": 64, "defesa_magica": 71, "hp": 78, "velocidade": 95},
+}
+# id: (nome, elemento, categoria). Os que têm número de espécie no id são só dela; os outros qualquer galeto pode vir a aprender
+GOLPES_DAS_FICHAS = {
+    "gc030o003": ("Voo Glacial", "Gelo", "magico"), "gc030o004": ("Guarda da Aurora", "Gelo", "suporte"),
+    "gc030o005": ("Aurora de Diamante", "Gelo", "magico"),
     "gc031o003": ("Presságio", "Escuridão", "suporte"), "gc031o004": ("Voo Noturno", "Escuridão", "fisico"),
     "gc031o005": ("Revoada do Eclipse", "Escuridão", "fisico"),
+    "lasca_de_gelo": ("Lasca de Gelo", "Gelo", "magico"), "sopro_polar": ("Sopro Polar", "Gelo", "magico"),
+    "estalactite": ("Estalactite", "Gelo", "magico"), "avalanche": ("Avalanche", "Gelo", "magico"),
+    "espora_de_granizo": ("Espora de Granizo", "Gelo", "fisico"), "espelho_de_gelo": ("Espelho de Gelo", "Gelo", "suporte"),
+    "inverno_nos_ossos": ("Inverno nos Ossos", "Gelo", "suporte"),
+    "carta_na_manga": ("Carta na Manga", "Escuridão", "fisico"), "fumaca_e_espelhos": ("Fumaça e Espelhos", "Escuridão", "suporte"),
+    "truque_trocado": ("Truque Trocado", "Escuridão", "suporte"), "fogo_fatuo": ("Fogo-Fátuo", "Fogo", "fisico"),
 }
 # número: (os cinco da ficha, {nível: golpe}, treino de Mestre)
-GRADE_DOS_INICIAIS = {
-    30: (["crina_poderosa", "concentracao", "gc030o003", "elo_regenerativo", "gc030o005"],
-         {5: "gc030o003", 9: "G095", 13: "G092", 17: "guarda_do_tatu", 21: "G100", 25: "gc019a005", 29: "G093", 33: "G099",
-          37: "elo_regenerativo", 41: "G097", 44: "gc019a025", 47: "gc019a012", 50: "gc030o005"},
-         ["garra_afiada", "G085", "G086", "G087", "G088", "G089", "G090", "G091", "G094", "G098", "G101", "G136", "G141",
-          "gc020a010", "gc019a007"]),
+GRADE_DAS_FICHAS = {
+    26: (["garra_afiada", "concentracao", "gc026o003", "gc026o004", "gc026o005"],
+         {5: "G029", 9: "G043", 13: "G121", 17: "gc026o003", 21: "G030", 25: "G040", 29: "armadilha_de_cipos", 33: "G032",
+          37: "gc026o004", 41: "G138", 44: "G046", 47: "G055", 50: "gc026o005"},
+         ["G031", "G039", "G041", "G044", "G047", "G054", "G091", "G109", "G126", "G127", "G141", "espinho_venenoso", "G042", "G124",
+          "G033"]),
+    27: (["garra_afiada", "concentracao", "gc027o003", "gc027o004", "gc027o005"],
+         {5: "G057", 9: "G062", 13: "G067", 17: "gc027o003", 21: "G063", 25: "G068", 29: "G058", 33: "G064", 37: "gc027o004",
+          41: "G060", 44: "vulto_na_janela", 47: "G066", 50: "gc027o005"},
+         ["G011", "G059", "G061", "G065", "G069", "G070", "G087", "G093", "G105", "G114", "G118", "G123", "G129", "G135",
+          "rasante_ressonante", "bote_no_breu", "luz_apagada", "ruido_branco", "vela_soprada", "troco_no_escuro"]),
+    30: (["crina_poderosa", "concentracao", "gc030o003", "gc030o004", "gc030o005"],
+         {5: "lasca_de_gelo", 9: "G095", 13: "sopro_polar", 17: "gc030o003", 21: "estalactite", 25: "espelho_de_gelo", 29: "avalanche",
+          33: "G099", 37: "gc030o004", 41: "G097", 44: "inverno_nos_ossos", 47: "gc019a012", 50: "gc030o005"},
+         ["G022", "G093", "G092", "espora_de_granizo", "gc019a005", "G091", "guarda_do_tatu", "elo_regenerativo", "G100", "gc019a025",
+          "G094", "G098", "G101", "G136", "G141"]),
     31: (["garra_afiada", "concentracao", "gc031o003", "gc031o004", "gc031o005"],
-         {5: "rasante_ressonante", 9: "ruido_branco", 13: "bote_no_breu", 17: "gc031o003", 21: "vulto_na_janela", 25: "G087",
-          29: "vela_soprada", 33: "luz_apagada", 37: "gc031o004", 41: "troco_no_escuro", 44: "G136", 47: "G101", 50: "gc031o005"},
-         ["crina_poderosa", "G085", "G086", "G088", "G089", "G090", "G091", "G093", "G094", "G095", "G098", "G099", "G141",
-          "guarda_do_tatu", "gc019a007"]),
+         {5: "carta_na_manga", 9: "ruido_branco", 13: "bote_no_breu", 17: "gc031o003", 21: "fogo_fatuo", 25: "fumaca_e_espelhos",
+          29: "rasante_ressonante", 33: "luz_apagada", 37: "gc031o004", 41: "truque_trocado", 44: "G144", 47: "G101", 50: "gc031o005"},
+         ["G002", "G005", "G013", "G131", "vulto_na_janela", "vela_soprada", "troco_no_escuro", "G085", "G090", "G091", "gc019a007",
+          "G087", "G098", "G136", "G141"]),
 }
 
 
-def com_os_iniciais_novos(especies, golpes, aprendizado):
-    """A ficha, os golpes e a grade dos dois. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
-    novos = {e["numero"] for e in INICIAIS_NOVOS}
-    especies = sorted([e for e in especies if e["numero"] not in novos] + INICIAIS_NOVOS, key=lambda e: e["numero"])
+def com_as_fichas_do_dono(especies, golpes, aprendizado):
+    """Os atributos, os golpes e a grade dos quatro. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    iniciais = {e["numero"] for e in INICIAIS_NOVOS}
+    especies = sorted([e for e in especies if e["numero"] not in iniciais] + INICIAIS_NOVOS, key=lambda e: e["numero"])
+    for e in especies:
+        if e["numero"] in ATRIBUTOS_DO_DONO:
+            assert sum(ATRIBUTOS_DO_DONO[e["numero"]].values()) == sum(e["atributos_nivel_50"].values()), e["nome"]
+            e["atributos_nivel_50"] = ATRIBUTOS_DO_DONO[e["numero"]]
     fichas = {}
-    for i in [i for n, l in aprendizado.items() if int(n) not in novos for i in l] + [g for g in golpes if g["especie"] not in novos]:
-        fichas.setdefault(i["id"], i)
+    for i in [i for l in aprendizado.values() for i in l] + golpes:
+        if i["id"] not in GOLPES_DAS_FICHAS:
+            fichas.setdefault(i["id"], i)
     campos = ("id", "nome", "elemento", "categoria", "poder", "energia", "descricao", "efeito", "estado", "chance_estado", "efeito_nucleo")
 
     def ficha(gid):
-        if gid in GOLPES_DOS_INICIAIS:
-            nome, elemento, categoria = GOLPES_DOS_INICIAIS[gid]
+        if gid in GOLPES_DAS_FICHAS:
+            nome, elemento, categoria = GOLPES_DAS_FICHAS[gid]
             return {**dict.fromkeys(campos), "id": gid, "nome": nome, "elemento": elemento, "categoria": categoria, "efeito_nucleo": {}, "banco": None}
         return {**{k: fichas[gid].get(k) for k in campos}, "banco": fichas[gid].get("banco")}
 
-    golpes = [g for g in golpes if g["especie"] not in novos]
-    for n, (originais, por_nivel, mestre) in GRADE_DOS_INICIAIS.items():
+    golpes = [g for g in golpes if g["especie"] not in GRADE_DAS_FICHAS]
+    for n, (originais, por_nivel, mestre) in GRADE_DAS_FICHAS.items():
         niveis = [(1, g) for g in originais[:2]] + sorted(por_nivel.items())
-        aprendizado[str(n)] = [{**ficha(g), "exclusivo": g in GOLPES_DOS_INICIAIS, "metodo": "nivel", "nivel": nivel} for nivel, g in niveis] + [
+        aprendizado[str(n)] = [{**ficha(g), "exclusivo": g.startswith(f"gc{n:03d}"), "metodo": "nivel", "nivel": nivel} for nivel, g in niveis] + [
             {**ficha(g), "exclusivo": False, "metodo": "mestre"} for g in mestre]
-        resto = [g for _, g in niveis if g not in originais] + mestre
+        # os de Escuridão que o Alvorante ganhou por ser do elemento vêm além dos 30 da ficha (com_os_de_escuridao)
+        extras = ("bote_no_breu", "luz_apagada", "ruido_branco", "vela_soprada", "troco_no_escuro") if n in DE_ESCURIDAO else ()
+        resto = [g for _, g in niveis if g not in originais] + [g for g in mestre if g not in extras]
+        assert len(originais) + len(resto) == 30, n
         for grupo, ids in (("original", originais), ("aprendivel", resto)):
-            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "PROPOSTA_PROVISORIA"} for p, g in enumerate(ids)]
-    return especies, golpes
+            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "FICHA_DO_DONO"} for p, g in enumerate(ids)]
+    return especies, sorted(golpes, key=lambda g: g["especie"])
 
 
 def main():
@@ -670,7 +688,7 @@ def main():
             g["descricao"] = textos[g["id"]]["texto"]
         novos.append(g)
     novos += [golpe(23, i + 1, b, textos, "OFICIAL_DOCUMENTAL") for i, b in enumerate(ORIGINAIS_023)]
-    novos += [golpe(24, i + 1, b, textos, "PROPOSTA_PROVISORIA") for i, b in enumerate(ORIGINAIS_024)]
+    novos += [golpe(24, i + 1, b, textos, "FICHA_DO_DONO") for i, b in enumerate(ORIGINAIS_024)]
     novos += [{**por_id[i], "especie": 24, "grupo": "aprendivel", "posicao": n + 1} for n, i in enumerate(APRENDIVEIS_024)]
     ordem = {"original": 0, "aprendivel": 1}
     novos.sort(key=lambda g: (g["especie"], ordem[g["grupo"]], g["posicao"]))
@@ -700,7 +718,7 @@ def main():
         assert len(lista) == 30, numero
         aprendizado["especies"][numero] = lista
     com_os_de_escuridao(especies["especies"], novos, aprendizado["especies"])
-    especies["especies"], novos = com_os_iniciais_novos(especies["especies"], novos, aprendizado["especies"])
+    especies["especies"], novos = com_as_fichas_do_dono(especies["especies"], novos, aprendizado["especies"])
     golpes["golpes"] = novos
     aprendizado["especies"] = dict(sorted(aprendizado["especies"].items(), key=lambda e: int(e[0])))
     gravar("aprendizado.json", aprendizado)
@@ -711,7 +729,9 @@ def main():
     habitats["especies"].update(HABITATS)
     habitats["_campos"]["encontro"] = ("se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de "
                                        "cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por "
-                                       "mundo, vai embora com a tempestade); exige_elementos (quantos dos 6 no bando)")
+                                       "mundo, vai embora um tempo depois); exige_elementos (quantos dos 6 no bando); exige_nivel (o "
+                                       "maior do bando). Com clima fim_da_tempestade, o sorteio é um só, quando a tempestade "
+                                       "termina (chance_por_tempestade)")
     gravar("habitats.json", habitats)
     from collections import Counter
     conta = Counter(g["especie"] for g in novos)

@@ -179,7 +179,7 @@ public final class ConsertosCena implements CenaNoJogo {
 			LutaDeTeste.suaVez(palco);
 			for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
 				palco.contexto.getInput().resizeWindow(t[0], t[1]);
-				for (String estado : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+				for (String estado : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento")) {
 					palco.fazerNoServidor(p -> AcessoRinha.adoecer(p, estado));
 					palco.esperar(6);
 					palco.conferirIgual(estado, estado().getAsJsonObject("adv").get("estado").getAsString(), "a tela sabe que ele está com " + estado);

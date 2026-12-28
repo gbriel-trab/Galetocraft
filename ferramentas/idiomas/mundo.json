@@ -4,6 +4,9 @@
   "encontro.partiu": ["A tempestade passou e o %s partiu com os ventos.", "The storm is over, and %s left with the winds."],
   "encontro.desceu": ["Os ventos se curvam: um %s desceu com a tempestade!", "The winds bow down: %s has come with the storm!"],
   "encontro.desceu.rumo": ["Os ventos se curvam: um %1$s desceu com a tempestade, %2$s daqui!", "The winds bow down: %1$s has come with the storm, to the %2$s!"],
+  "encontro.partiu.nuvem": ["O %s cansou de esperar, pulou na nuvem dourada e foi embora.", "%s got tired of waiting, hopped on its golden cloud and left."],
+  "encontro.desceu.nuvem": ["O céu abriu: um %s desceu na nuvem dourada atrás de alguém à altura!", "The sky has cleared: %s came down on its golden cloud, looking for a worthy rival!"],
+  "encontro.desceu.rumo.nuvem": ["O céu abriu: um %1$s desceu na nuvem dourada, %2$s daqui, atrás de alguém à altura!", "The sky has cleared: %1$s came down on its golden cloud, to the %2$s, looking for a worthy rival!"],
   "subtitles.galetocraft.canto_raro": ["Um canto diferente ao longe", "An unusual song in the distance"],
   "pacote.so_galetos": ["Galetocraft: sem as metas dos bichos do Minecraft", "Galetocraft: no goals about Minecraft's own mobs"]
 }

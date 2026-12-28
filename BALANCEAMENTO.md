@@ -378,3 +378,35 @@ O Quetzalcocó aparece com 2% de chance por minuto enquanto troveja, para quem e
 
 São horas de jogo no lugar certo: quem corre para a montanha quando o tempo fecha gasta menos, e quem está longe perde aquele temporal. O número está em `habitats.json`, em `chance_por_minuto`.
 <!-- fim: captura -->
+
+## As cinco fichas do dono (28/12/2026)
+
+Vitórias em %, antes → depois, com o kit automático e quem luta escolhendo sempre o golpe de maior efeito na hora. No 1 contra 1, cada espécie enfrenta todas as outras (30 lutas por par). No 3 contra 3, ela leva dois galetos sorteados contra três sorteados (250 lutas; a média das espécies é 73 no nível 12, 65 no 25 e 70 no 50). A margem é de uns 3 pontos.
+
+| Galeto | 1 contra 1, nível 50 | 3 contra 3, nível 12 | nível 25 | nível 50 |
+|---|---|---|---|---|
+| Wukocó (Lenda) | 84 → **91** | 88 → 97 | 84 → 92 | 87 → 93 |
+| Karakanto | 61 → **52** | 75 → 75 | 68 → 68 | 72 → 68 |
+| Alvorante | 74 → **67** | 82 → 79 | 77 → 72 | 80 → 74 |
+| Cisnevão | 51 → **56** | 74 → 84 | 57 → 68 | 67 → 72 |
+| Corvéu | 47 → **75** | 80 → 76 | 67 → 75 | 67 → 79 |
+| Quetzalcocó, para comparar | 87 → 84 | 94 → 90 | 88 → 85 | 90 → 85 |
+
+- **Wukocó** passou o Quetzalcocó e é o galeto mais forte do jogo.
+- **Corvéu** é o Encantado mais forte no 1 contra 1, empatado com o Pirococó (75%), e um dos três melhores no 3 contra 3.
+- **Alvorante** tinha caído para 61% (73, 67 e 69 no 3 contra 3), e o dono pediu o ajuste no mesmo dia: agora ele entra em campo com a Lua no céu e recupera 40 de fôlego quando o Eclipse chega. A tabela já mostra o depois. Quem alterna físico e mágico, em vez de só bater com o mais forte, vence **75%** no 1 contra 1 do nível 50, no nível dos Encantados mais fortes.
+- **Wukocó e Corvéu** ficaram como estão nas fichas: o primeiro é Lenda e mais difícil de vencer, e o segundo ainda vai ser jogado por gente antes de qualquer mudança.
+- **Karakanto** também caiu no 1 contra 1. Suporte de controle aparece pouco num ensaio que só ataca.
+- **O resto do elenco** quase não mudou: a escada continua na mesma dificuldade (degrau 15, no nível 12: 56% antes e depois, com 3.000 lutas).
+
+**A luta das duas Lendas** (nível 80, 200 lutas; bando de três escolhido a dedo, sem comida e com comida):
+
+| Nível do bando | Quetzalcocó | Wukocó |
+|---|---|---|
+| 60 | 15% e 27% | 8% e 15% |
+| 70 | 35% e 51% | 20% e 33% |
+| 80 | 56% e 69% | 35% e 45% |
+| 90 | 72% e 87% | 43% e 55% |
+| 100 | 81% e 90% | 54% e 64% |
+
+Refaz com `ferramentas/simular_rinha.sh especies 30` e `ferramentas/simular_rinha.sh chefes 200 lenda rei`.

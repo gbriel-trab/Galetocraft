@@ -33,18 +33,18 @@ class SuportesTest {
 	private static final Set<String> TIPOS = Set.of("campo", "mod", "cura", "protecao", "troca", "armadilha", "limpar_armadilhas",
 			"estado", "cura_estado_bando", "escudo", "em", "sacrificio", "ascensao", "ressuscita", "dissipa_campo", "energia",
 			"limpa_redutores", "torcida", "prender", "veneno_avanca", "limpa_estado", "passa_estado", "rouba_bonus", "arranca_defesas",
-			"para_a_hora", "emenda_dupla");
+			"eclipse_duplo", "ilusao", "dispara_armadilhas", "emenda_dupla");
 	/** Chaves de regra dos ataques (ataques.json) que o motor lê. */
 	private static final Set<String> REGRAS = Set.of("nome", "texto", "apos_dano", "dano_extra", "vigor_perdido", "quebra", "quebra_dano",
 			"acertos", "acertos_se", "sequencia", "chance_segundo", "gasta_tudo", "usa_defesa", "defesa_fraca", "prioridade", "prioridade_sob",
 			"por_ultimo", "ignora_defesa_se", "ignora_protecao", "dreno", "recuo", "custa_vigor", "barato_ferido", "nao_repete",
 			"sem_esquiva", "uso_seguido", "gasta", "eco", "invoca", "estado_por_acerto", "bate_e_volta",
-			"usa_defesa_magica", "por_aliado", "fios", "gasta_emendas");
+			"usa_defesa_magica", "por_aliado", "gasta_emendas", "estado_garantido_se", "prioridade_se", "sem_esquiva_se", "segundo_se", "ignora_protecao_se");
 	private static final Set<String> CONDICOES = Set.of("clima", "santuario", "algum_clima", "alvo_estado", "alvo_com_estado", "alvo_preso", "alvo_marca",
 			"alvo_encarecido", "alvo_reducao", "alvo_energia_menor", "alvo_mais_folego", "alvo_menos_folego", "alvo_vigor_menor",
 			"alvo_usou_suporte", "velocidade", "velocidade_razao", "usuario_energia_menor", "usuario_vigor_menor", "usuario_mais_vigor",
 			"usuario_menos_vigor", "usuario_curado", "usuario_atingido", "usuario_renasceu", "usuario_estreia", "usuario_ultimo_elemento",
-			"torcida_minima", "nao", "usuario_hora", "alvo_repetiu");
+			"torcida_minima", "nao", "alvo_ja_agiu", "alvo_armadilha", "usuario_escapou", "usuario_bastao", "usuario_sol", "usuario_eclipse", "usuario_ilusao");
 
 	/** Contexto de teste: dois times, sem esquiva (a não ser que o teste peça), notas guardadas. */
 	static final class Teste implements MotorSuporte.Contexto {
@@ -64,6 +64,9 @@ class SuportesTest {
 		public Lingua lingua() {
 			return lingua;
 		}
+
+		@Override
+		public void dispararArmadilhas(Combatente alvo) {}
 
 		@Override
 		public List<Combatente> time(Combatente c) {
@@ -834,7 +837,7 @@ class SuportesTest {
 				new Caso("G001", 50, c -> c.ele().estado = "Queimadura"), new Caso("G015", 50, c -> c.ele().estado = "Afogamento"),
 				new Caso("G029", 50, c -> c.ele().estado = "Envenenamento"), new Caso("G043", 50, c -> c.ele().estado = "Tontura"),
 				new Caso("G071", 50, c -> c.ele().estado = "Paralisia"), new Caso("gc018o005", 50, c -> c.ele().estado = "Envenenamento"),
-				new Caso("gc024o005", 60, c -> c.eu().bastao = 3), new Caso("sepultamento_do_deserto", 50, c -> c.ele().preso = 2),
+				new Caso("gc024o005", 50, c -> c.eu().bastao = 2), new Caso("sepultamento_do_deserto", 50, c -> c.ele().preso = 2),
 				new Caso("gc020o003", 50, c -> c.eu().atingidoDesdeAcao = true), new Caso("G061", 50, c -> c.ele().hp = c.ele().hpMax / 3),
 				new Caso("gc019a007", 50, c -> c.eu().hp = c.eu().hpMax / 3), new Caso("ave_fenix", 50, c -> c.eu().renasceu = true),
 				new Caso("G019", 50, c -> c.eu().energia = 90), new Caso("G064", 50, c -> c.ele().energia = 90), new Caso("N008", 50, c -> c.ele().energia = 40),

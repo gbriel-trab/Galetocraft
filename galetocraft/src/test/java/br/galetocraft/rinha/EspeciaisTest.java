@@ -287,18 +287,40 @@ class EspeciaisTest {
 	}
 
 	@Test
-	void bastaoDoWukocoCresceAteCinquentaPorCento() {
+	void bastaoDoWukocoCresceDuasVezes() {
 		final Cena c = new Cena("wukoco", "taturico");
 		c.uso("crina_poderosa");
 		assertEquals(0, c.eu().bastao); // só golpe físico
-		for (int i = 1; i <= 7; i++) {
+		for (int i = 1; i <= 4; i++) {
 			c.descansar();
 			c.uso("garra_afiada");
-			assertEquals(Math.min(5, i), c.eu().bastao);
+			assertEquals(Math.min(2, i), c.eu().bastao);
 		}
-		assertTrue(c.narrou("Bastão +50%"));
+		assertTrue(c.narrou("Bastão +25%") && c.narrou("Bastão +50%"), "" + c.narracao);
 		c.eu().sairDeCampo();
 		assertEquals(0, c.eu().bastao);
+		c.descansar();
+		c.uso("gc024o003"); // o Giro cresce dois tamanhos de uma vez
+		assertEquals(2, c.eu().bastao);
+	}
+
+	@Test
+	void nenhumEstadoPegaNoWukoco() {
+		final Cena c = new Cena("wukoco", "cisnevao");
+		c.usa("inverno_nos_ossos");
+		org.junit.jupiter.api.Assertions.assertNull(c.eu().estado);
+		assertEquals(1, c.eu().bastao, "e cada tentativa faz o bastão crescer");
+		assertTrue(c.narrou("Nenhum estado negativo pega em"), "" + c.narracao);
+	}
+
+	@Test
+	void comOBastaoNoMaximoNinguemEsquivaDaMontanha() {
+		final Cena c = new Cena("wukoco", "cocorion");
+		c.dado.valor = Cena.SEMPRE;
+		assertEquals(0, c.uso("gc024o005"));
+		c.eu().bastao = 2;
+		c.descansar();
+		assertTrue(c.uso("gc024o005") > 0, "" + c.narracao);
 	}
 
 	@Test
@@ -325,10 +347,10 @@ class EspeciaisTest {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final var ap = br.galetocraft.dados.Aprendizado.get();
 			// na grade oficial, #007 tem 14 golpes por nível; as outras espécies, 15.
-			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela os golpes que não têm por nível
+			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela golpes que não têm por nível
 			assertEquals(n == 7 ? 14 : 15, ap.porNivel(n).size(), "#" + n);
 			if (n >= 13)
-				assertEquals(n == 27 ? 21 : n == 21 ? 18 : 15, ap.porMestre(n).size(), "#" + n);
+				assertEquals(n == 27 ? 20 : n == 21 ? 18 : 15, ap.porMestre(n).size(), "#" + n);
 			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
 			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
 		}
