@@ -290,9 +290,9 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.comando("time set 2500");
 	}
 
-	/** Cinerim, Marulino e Oleana na flor do campo, com o Renacocó ao lado, e cada movimento de cada uma em sete fotos. */
+	/** Cinerim, Marulino e Oleana no campo aberto, com o Renacocó ao lado, e cada movimento de cada uma em sete fotos. */
 	private void primeiras() {
-		final BlockPos onde = campo(Biomes.FLOWER_FOREST, 6);
+		final BlockPos onde = campo(Biomes.MEADOW, 9);
 		final int x = onde.getX(), z = onde.getZ();
 		final List<String> elas = List.of("cinerim", "marulino", "oleana");
 		final Vec3 meio = new Vec3(x + 0.5, chao(x, z), z + 0.5);
