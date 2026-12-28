@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -208,6 +209,12 @@ public final class QuadrosDasAlas {
 			quadro.set(DataComponents.ITEM_NAME, Textos.t("alas.quadro", ala.nome()));
 		}
 		return quadro;
+	}
+
+	/** Um quadro de cada ala, para a aba do criativo. */
+	public static List<ItemStack> todos(HolderLookup.Provider registros) {
+		final var pinturas = registros.lookupOrThrow(Registries.PAINTING_VARIANT);
+		return alas().stream().flatMap(a -> pinturas.get(a.pintura()).stream()).map(QuadrosDasAlas::item).toList();
 	}
 
 	/** O quadro da ala, tirado do registro (cenas e testes). */

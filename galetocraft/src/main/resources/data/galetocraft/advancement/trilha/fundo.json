@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/bravo",
+  "display": {
+    "icon": {
+      "id": "minecraft:deepslate_diamond_ore"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.fundo.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.fundo.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

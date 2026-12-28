@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/raro",
+  "display": {
+    "icon": {
+      "id": "minecraft:bundle"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.dez_despojos.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.dez_despojos.como"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "galetocraft:ninho_do_mato"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.raiz.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.raiz.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "minecraft:block/moss_block",
+    "show_toast": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

@@ -26,6 +26,7 @@ import br.galetocraft.foto.Pose;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caminhos.Resposta;
 import br.galetocraft.meta.Proximo;
+import br.galetocraft.mato.NinhoDoMatoBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
@@ -110,6 +111,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				r.item(ModItens.MAQUINA_EMPRESTADA);
 				r.abre = r.passo.abre();
 			}
+			case NINHO -> r.item(NinhoDoMatoBlock.BLOCO);
 			case BASE -> r.noPoleiro(PostosDaBase.PEDREIRA);
 			case PEDIDO -> {
 				r.sinal("mapa/lugar_pedido");

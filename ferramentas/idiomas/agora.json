@@ -62,6 +62,8 @@
   "agora.foto": ["Faltam %s fotos no seu álbum", "%s photos missing from your album"],
   "agora.foto.um": ["Falta só uma foto no seu álbum", "Just one photo missing from your album"],
   "agora.foto.como": ["O fotógrafo do largo tira o retrato e empresta a máquina para levar ao mato.", "The photographer in the square takes portraits and lends you a camera for the wild."],
+  "agora.ninho": ["Procure ninhos no mato", "Look for nests in the wild"],
+  "agora.ninho.como": ["Cada lugar guarda uma coisa. Leve um galeto ao lado: ele avisa quando há um por perto.", "Every place holds something different. Keep a galeto at your side: it lets you know when one is near."],
   "agora.base": ["Leve a sua base ao nível %s", "Bring your base to level %s"],
   "agora.base.como": ["Clique no poleiro e abra a aba Base: ela mostra o que falta.", "Click your perch and open the Base tab: it shows what's missing."],
   "agora.pedido": ["Ajude alguém de uma vila", "Help someone in a village"],

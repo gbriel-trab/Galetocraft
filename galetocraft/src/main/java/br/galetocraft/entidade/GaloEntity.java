@@ -131,6 +131,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
 	/** Como ele anda quando tem o que fazer, sincronizado: {@link #AJUDA} = é o companheiro de alguém e anda ao lado da pessoa; {@link #COM_PRESSA} = está correndo. */
 	private static final EntityDataAccessor<Byte> AO_LADO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	/** Quer briga com quem passar ({@link br.galetocraft.mato.Bravos}). Todos veem: a mira avisa e o corpo fica corado. */
+	private static final EntityDataAccessor<Boolean> BRAVO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final byte AJUDA = 1, COM_PRESSA = 2;
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
 	public static final int COMPASSO = 120, PASSAGEM = 6;
@@ -186,6 +188,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
+		dados.define(BRAVO, false);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -577,6 +580,27 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.individuo = ind;
 	}
 
+	/** Está bravo: avança em quem chegar perto. */
+	public boolean bravo() {
+		return entityData.get(BRAVO);
+	}
+
+	/** Fica bravo, ou amansa. */
+	public void embravecer(boolean sim) {
+		if (sim == bravo())
+			return;
+		entityData.set(BRAVO, sim);
+		if (sim) {
+			setDormindo(false);
+			br.galetocraft.mato.Bravos.medir(this);
+		}
+	}
+
+	/** O grito de quem encara alguém. */
+	public void encarar() {
+		makeSound(getHurtSound(level().damageSources().generic()));
+	}
+
 	/** Selvagem = não pertence a treinador nenhum. */
 	public boolean selvagem() {
 		return !papel().copia();
@@ -627,6 +651,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			saida.putString("papel", papel().name());
 		if (this.emRinha)
 			saida.putBoolean("em_rinha", true);
+		if (bravo())
+			saida.putBoolean("bravo", true);
 	}
 
 	@Override
@@ -642,6 +668,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			if (nivel != this.individuo.nivel())
 				this.individuo.definirNivel(nivel);
 		}
+		entityData.set(BRAVO, entrada.getBooleanOr("bravo", false));
 		// foi guardado no meio de uma Rinha que não continua: volta a se mexer (senão ficaria parado e invulnerável para sempre)
 		if (entrada.getBooleanOr("em_rinha", false)) {
 			setNoAi(false);
@@ -659,6 +686,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.goalSelector.addGoal(0, new FazerDeCasaGoal(this));
 		this.goalSelector.addGoal(1, new FugirGoal(this));
 		this.goalSelector.addGoal(1, new br.galetocraft.captura.QuireraGoal(this));
+		this.goalSelector.addGoal(2, new br.galetocraft.mato.BravoGoal(this));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));
@@ -1241,6 +1269,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 		if (this.tickCount % 100 == 0)
 			br.galetocraft.captura.Cisma.arejar(this);
+		if (this.tickCount % 40 == 0 && bravo())
+			br.galetocraft.mato.Bravos.amansar(this, mundo);
 		if (this.tickCount % 40 != 0 || !aToa())
 			return;
 		// Renacocó ferido e sossegado: cura-se com a chama (recupera 20% da vida quando ela sobe, a 1,7 s)
@@ -1306,14 +1336,21 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			situacao(NORMAL);
 	}
 
-	/** Fora da Rinha, o que vem de um jogador assusta e não tira vida; o resto do mundo machuca como sempre. */
+	/**
+	 * Fora da Rinha, o que vem de um jogador assusta e não tira vida; o resto do mundo machuca como sempre. Só o bravo encara: ele
+	 * se cansa até desistir ({@link br.galetocraft.mato.Bravos#espantado}).
+	 */
 	@Override
 	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
 		if (this.preso && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
 			return false;
 		if (selvagem() && fonte.getEntity() instanceof Player quem && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			if (disponivel() && papel() != Papel.CHEFE) // chefe nem pisca
+			if (bravo() && papel() == Papel.MATO && disponivel())
+				return apanhar(mundo, fonte, dano, quem);
+			if (disponivel() && papel() != Papel.CHEFE) { // chefe nem pisca
 				assustar(mundo, quem);
+				br.galetocraft.mato.Despojos.perdeUmaPena(this, quem);
+			}
 			return false;
 		}
 		final boolean feriu = super.hurtServer(mundo, fonte, dano);
@@ -1322,6 +1359,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			if (isAlive())
 				acionar(DOR_SOMADA, 3);
 		}
+		return feriu;
+	}
+
+	/** O bravo aguenta tantas pancadas quantas o nível dele deixa. A última não o mata: ele larga o que tem e foge. */
+	private boolean apanhar(ServerLevel mundo, DamageSource fonte, float dano, Player quem) {
+		final float antes = getHealth(), sobra = this.invulnerableTime > 10 ? this.lastHurt : 0;
+		if (dano - sobra >= antes) {
+			br.galetocraft.mato.Bravos.espantado(mundo, this, quem);
+			assustar(mundo, quem);
+			return true;
+		}
+		final boolean feriu = super.hurtServer(mundo, fonte, dano);
+		if (feriu)
+			acionar(DOR_SOMADA, 3);
 		return feriu;
 	}
 
@@ -1678,7 +1729,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
 			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda
-			return !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival()
+			return !this.galo.bravo() && !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival()
 					&& (this.galo.papel() != Papel.CHEFE || br.galetocraft.chefe.ChefesNoMundo.dorme(this.galo)) && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& !this.galo.isAssustado() && this.galo.onGround() && !this.galo.isInWater();
 		}

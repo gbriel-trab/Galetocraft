@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/raiz",
+  "display": {
+    "icon": {
+      "id": "minecraft:egg"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.ninho.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.ninho.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "parent": "galetocraft:trilha/racao",
+  "display": {
+    "icon": {
+      "id": "galetocraft:pena_toca"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.oficina.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.oficina.como"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "pena_toca": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_toca"
+      }
+    },
+    "pena_sereno": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_sereno"
+      }
+    },
+    "pena_molhada": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_molhada"
+      }
+    },
+    "pena_chumbo": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_chumbo"
+      }
+    },
+    "pena_vento": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_vento"
+      }
+    },
+    "pena_pintada": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_pintada"
+      }
+    },
+    "pena_cafune": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:pena_cafune"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pena_toca",
+      "pena_sereno",
+      "pena_molhada",
+      "pena_chumbo",
+      "pena_vento",
+      "pena_pintada",
+      "pena_cafune"
+    ]
+  ],
+  "rewards": {
+    "experience": 30
+  }
+}

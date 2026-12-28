@@ -66,6 +66,12 @@ public final class HabitatGaletos {
 
 	private static final Map<String, Habitat> HABITATS = lerHabitats();
 	private static final List<Morador> MORADORES = new ArrayList<>();
+	/** Um andarilho e o quanto ele vale no sorteio do lugar. */
+	record Andarilho(Morador quem, double frequencia) {}
+
+	/** Quem anda por onde quase ninguém mora: a dimensão, ou {@value #FUNDO} para as cavernas do mundo de cima. */
+	private static final Map<String, Map<String, Double>> ANDARILHOS = lerAndarilhos();
+	static final String FUNDO = "fundo";
 	private static final Set<String> NOTURNOS = HABITATS.values().stream().filter(h -> h.horario().equals("noite")).map(Habitat::id)
 			.collect(Collectors.toUnmodifiableSet());
 
@@ -82,6 +88,22 @@ public final class HabitatGaletos {
 	/** As espécies que chegam de visita. */
 	static List<Morador> moradores() {
 		return MORADORES;
+	}
+
+	/** Este mundo não tem morador nem dia, mas tem andarilhos: o Nether e o Fim. */
+	static boolean terraDeAndarilhos(Level mundo) {
+		return ANDARILHOS.containsKey(mundo.dimension().identifier().toString());
+	}
+
+	/** Quem pode estar andando por aqui: no fundo da terra ou, fora do mundo de cima, na dimensão toda. */
+	static List<Andarilho> andarilhos(Level mundo, boolean subsolo) {
+		final Map<String, Double> daqui = ANDARILHOS.getOrDefault(subsolo ? FUNDO : mundo.dimension().identifier().toString(), Map.of());
+		return MORADORES.stream().filter(m -> daqui.containsKey(m.habitat().id())).map(m -> new Andarilho(m, daqui.get(m.habitat().id()))).toList();
+	}
+
+	/** Os lugares de andarilho em que esta espécie aparece ("fundo", "minecraft:the_nether"...), para o Galetário. Vale nos dois lados. */
+	public static List<String> andaPor(String especie) {
+		return ANDARILHOS.entrySet().stream().filter(e -> e.getValue().containsKey(especie)).map(Map.Entry::getKey).toList();
 	}
 
 	/** As espécies que moram neste bioma e chegam de visita nele, de dia ou de noite (vazio: só quem está de passagem). */
@@ -139,7 +161,7 @@ public final class HabitatGaletos {
 	}
 
 	/** O bioma é um dos da lista ("#grupo" ou "bioma"). */
-	static boolean combina(Holder<Biome> bioma, List<String> biomas) {
+	public static boolean combina(Holder<Biome> bioma, List<String> biomas) {
 		for (String b : biomas)
 			if (b.startsWith("#") ? bioma.is(TagKey.create(Registries.BIOME, Identifier.parse(b.substring(1))))
 					: bioma.is(ResourceKey.create(Registries.BIOME, Identifier.parse(b))))
@@ -151,6 +173,16 @@ public final class HabitatGaletos {
 		final Map<String, Habitat> l = new LinkedHashMap<>();
 		ler().getAsJsonObject("especies").entrySet().forEach(e -> l.put(e.getKey(), habitat(e.getKey(), e.getValue().getAsJsonObject())));
 		return java.util.Collections.unmodifiableMap(l);
+	}
+
+	private static Map<String, Map<String, Double>> lerAndarilhos() {
+		final Map<String, Map<String, Double>> l = new LinkedHashMap<>();
+		ler().getAsJsonObject("andarilhos").entrySet().forEach(lugar -> {
+			final Map<String, Double> dali = new LinkedHashMap<>();
+			lugar.getValue().getAsJsonObject().entrySet().forEach(e -> dali.put(e.getKey(), e.getValue().getAsDouble()));
+			l.put(lugar.getKey(), dali);
+		});
+		return l;
 	}
 
 	private static Habitat habitat(String id, JsonObject o) {

@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/ninho",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.cinco_ninhos.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.cinco_ninhos.como"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

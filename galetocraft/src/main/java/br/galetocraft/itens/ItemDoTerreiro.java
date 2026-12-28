@@ -21,8 +21,14 @@ public class ItemDoTerreiro extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack pilha, TooltipContext contexto, TooltipDisplay exibicao, Consumer<Component> linhas, TooltipFlag flag) {
-		linhas.accept(Component.translatable(getDescriptionId() + ".dica").withStyle(ChatFormatting.GOLD));
-		if (Language.getInstance().has(getDescriptionId() + ".como"))
-			linhas.accept(Component.translatable(getDescriptionId() + ".como").withStyle(ChatFormatting.GRAY));
+		dizer(this, linhas);
+	}
+
+	/** As linhas do item, também para quem não pode ser desta classe (o que se planta). */
+	public static void dizer(Item item, Consumer<Component> linhas) {
+		final String id = item.getDescriptionId();
+		linhas.accept(Component.translatable(id + ".dica").withStyle(ChatFormatting.GOLD));
+		if (Language.getInstance().has(id + ".como"))
+			linhas.accept(Component.translatable(id + ".como").withStyle(ChatFormatting.GRAY));
 	}
 }

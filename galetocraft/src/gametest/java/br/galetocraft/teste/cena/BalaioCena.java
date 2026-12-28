@@ -92,7 +92,11 @@ public final class BalaioCena implements CenaNoJogo {
 		return (PoleiroMemoria) p.level().getBlockEntity(onde);
 	}
 
+	/** Os ovos do balaio olhado por último: um de cada fêmea que deixou presente. */
+	private int ovos;
+
 	private List<String> presentes(BlockPos onde) {
+		ovos = palco.noServidor(p -> AcessoPoleiro.ovos(memoria(p, onde)));
 		return palco.noServidor(p -> AcessoPoleiro.presentes(memoria(p, onde)));
 	}
 
@@ -167,15 +171,18 @@ public final class BalaioCena implements CenaNoJogo {
 		return m;
 	}
 
-	private static Map<String, Integer> somar(List<String> presentes) {
+	/** Os presentes juntos, com os {@link #ovos}. */
+	private Map<String, Integer> somar(List<String> presentes) {
 		final Map<String, Integer> m = new HashMap<>();
 		presentes.stream().map(s -> s.substring(s.lastIndexOf(": ") + 2).split(" ")).forEach(x -> m.merge(x[1], Integer.parseInt(x[0]), Integer::sum));
+		if (ovos > 0)
+			m.merge("egg", ovos, Integer::sum);
 		return m;
 	}
 
 	private static Map<String, Integer> noChao(ServerPlayer p) {
 		final Map<String, Integer> m = new HashMap<>();
-		p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(12))
+		p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(12), e -> !e.getItem().is(br.galetocraft.registro.ModItens.PEDACO_DE_MAPA))
 				.forEach(e -> m.merge(BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath(), e.getItem().getCount(), Integer::sum));
 		return m;
 	}
@@ -431,7 +438,7 @@ public final class BalaioCena implements CenaNoJogo {
 		tocar(olhoNaFrente(Direction.NORTH, 1.6), balaio());
 		palco.foto("frase_de_dez");
 		palco.log("dez moradores: " + PlumasCena.LEU);
-		palco.conferirIgual(4, PlumasCena.LEU.isEmpty() ? 0 : PlumasCena.LEU.get(0).split("·").length, "dez presentes: a frase conta três e quantos mais");
+		palco.conferirIgual(ovos > 0 ? 5 : 4, PlumasCena.LEU.isEmpty() ? 0 : PlumasCena.LEU.get(0).split("·").length, "dez presentes: a frase conta três, quantos mais e os ovos");
 	}
 
 	private void mouse(String parte, int i) {

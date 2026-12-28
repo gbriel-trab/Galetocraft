@@ -302,6 +302,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		if (level instanceof ServerLevel mundo) {
 			turma.guardar(mundo);
 			balaio.presentes().forEach(p -> Containers.dropItemStack(mundo, onde.getX(), onde.getY(), onde.getZ(), p.item().copy()));
+			Containers.dropItemStack(mundo, onde.getX(), onde.getY(), onde.getZ(), Balaio.ovos(balaio.presentes()));
 		}
 		balaio = Balaio.Conta.VAZIA;
 		if (level instanceof ServerLevel mundo && dono != null && mundo.getServer().getPlayerList().getPlayer(dono) instanceof ServerPlayer p)

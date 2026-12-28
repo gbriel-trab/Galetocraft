@@ -1,0 +1,28 @@
+{
+	"variants": {
+		"age=0": {
+			"model": "galetocraft:block/milho/idade_0"
+		},
+		"age=1": {
+			"model": "galetocraft:block/milho/idade_1"
+		},
+		"age=2": {
+			"model": "galetocraft:block/milho/idade_2"
+		},
+		"age=3": {
+			"model": "galetocraft:block/milho/idade_3"
+		},
+		"age=4": {
+			"model": "galetocraft:block/milho/idade_4"
+		},
+		"age=5": {
+			"model": "galetocraft:block/milho/idade_5"
+		},
+		"age=6": {
+			"model": "galetocraft:block/milho/idade_6"
+		},
+		"age=7": {
+			"model": "galetocraft:block/milho/idade_7"
+		}
+	}
+}

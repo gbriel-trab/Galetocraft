@@ -199,8 +199,8 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:
 
-- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro; e, desde a versão 0.4.0, lã, couro e penas no armarinho das vilas, e flechas na ferraria). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
-- varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
+- lã, couro, carne, ovos, penas, flechas e pérolas de Ender não vêm mais de bicho. Desde a versão 0.7.0 vêm dos **galetos**: carne e penas de todos, couro do Castorocó, lã da Mariposocó, linha do Morcegalo, pérolas do Vagaló, do Alvorante e do Corvéu, ovos das fêmeas do poleiro e dos ninhos (ver "Sobrevivência"). Continuam também nos baús, no balaio do poleiro, no armarinho e na ferraria das vilas. A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- varas de blaze vêm da Salambrasa e do Faíscocó (o raro deles), de quem é vencido no Nether, dos ninhos de lá e do balaio do poleiro (um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia; sem esse Sangue, um pó ou creme de magma);
 - aldeões e trocas: não há mais aldeão. No lugar das vilas dele nascem as vilas do mod, com gente e comércio (ver "Vilas e cidades"). As vilas que já existem num mundo antigo continuam lá, vazias;
 - o dragão: o portal de volta do End abre sozinho;
 - 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;
@@ -1038,6 +1038,113 @@ A foto não é uma cópia da tela. O jogo guarda a espécie, a pose, o lugar, a 
 3. **As folhas ficam no Galetário**, na página da pluma de cada Mestre, para reler quando quiser. Quem já tinha vencido um Mestre antes da 0.5.0 encontra a folha dele lá.
 
 Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Historia`, `mestre/Resposta` e `client/tela/TelaFolha`; os versos em `ferramentas/idiomas/historia.json`; as gravuras saem de `ferramentas/gerar_historia.py`; a chave que liga e desliga tudo é `galetocraft_dados/historia.json`. Prova no jogo: módulo `Historia`.
+
+## Sobrevivência (28/12, versão 0.7.0)
+
+Pedido do dono: "Faça modificações que facilitem e atraiam jogadores do modo survival […] coisas no geral que deem vontade ao jogador de explorar o mundo e ser recompensado por isso". A ideia que amarra tudo: **cada galeto e cada lugar do mundo têm uma coisa que os outros não têm**, e o jogo diz onde ela está.
+
+### Os despojos: o que um galeto do mato deixa
+
+| Como | O que vem |
+|---|---|
+| Vencer na Rinha | carne, 1 a 3 penas, o material dele, talvez o raro, e XP de gente (a do encantamento) |
+| Espantar um bravo na espada ou na flecha | só carne, penas e 5 de XP: ele foge vivo |
+| Bater num que está calmo | nada além de uma pena por dia: ele leva um susto e foge, sem se machucar (decisão do dono em "Bater no galeto do mato": "ele só foge") |
+| Capturar no meio da Rinha | só a XP: ele veio com você |
+
+- **Carne:** 1 até 6 kg, 2 até 14 kg, 3 para os maiores. Quem é de Fogo já deixa a carne assada.
+- **Material:** ganha mais um a cada 25 níveis.
+- **Onde cai:** a dois passos de quem venceu, para o lado do vencido (nunca dentro da lava, da água ou da parede: aí cai aos pés). O de um bravo espantado na mão cai de onde ele estava.
+- **Raro:** Caipira 10 em 100, Raçudo 25, Campeão e Encantado 50, Lenda sempre. De um bravo, a chance dobra.
+- **XP de gente:** 5, e mais um a cada 5 níveis do vencido.
+- **Outros mundos:** quem é vencido no Nether ou no Fim deixa também uma coisa de lá.
+- A página da espécie no Galetário mostra os dois ícones, o de sempre e o raro (com moldura dourada), de quem a pessoa já conhece.
+
+| Galeto | Sempre | Raro |
+|---|---|---|
+| Pirococó | 1-2 Pó de Blaze | 1 Totem da Imortalidade |
+| Cocórrego | 1-2 Concha de Náutilo | 1 Coração do Mar |
+| Esporocó | 2-3 Bola de Slime | 1 Maçã Dourada |
+| Cocórak | 2-3 Ouro Bruto | 1 molde de armadura Enfeite de Dunas |
+| Cocórion | 2-3 Projétil de Vento | 1 molde de armadura Enfeite de Fluxo |
+| Cocórvolt | 3-5 Pó de Redstone | 1 molde de armadura Enfeite de Parafuso |
+| Taturico | 1-2 Ferro Bruto | 1 Esmeralda |
+| Axococó | 1-2 Bola de Slime | 1 Esponja |
+| Vagaló | 1-2 Pó de Pedra-Luminosa | 1 Pérola de Ender |
+| Morcegalo | 1-2 Linha | 1 Membrana de Espectro |
+| Espinhocó | 2-3 Farinha de Osso | 1 Cenoura Dourada |
+| Salambrasa | 1-3 Carvão | 1 Vara de Blaze |
+| Quartzaló | 2-3 Quartzo do Nether | 4 Fragmento de Ametista |
+| Carangocó | 1-2 Fragmento de Prismarinho | 1 Escama de Tartaruga |
+| Faíscocó | 1-2 Pólvora | 1 Vara de Blaze |
+| Libelocó | 1-2 Bolsa de Tinta | 1 Membrana de Espectro |
+| Castorocó | 1-2 Couro | 1 Sela |
+| Mariposocó | 1-2 Lã Branca | 3 Frasco d'Encantamento |
+| Renacocó | 1-2 Lágrima de Ghast | 1 Estrela do Nether |
+| Frankocó | 2-4 Lingote de Cobre | 1 Cabeça de Creeper |
+| Cabacocó | 1-2 Osso | 1 Crânio de Esqueleto |
+| Sirenocó | 1-2 Cristais de Prismarinho | 1 Tridente |
+| Quetzalcocó | 3-5 Esmeralda | 1 Élitros |
+| Wukocó | 3-5 Lingote de Ouro | 1 Maçã Dourada Encantada |
+| Garnaparte | 2-3 Pepita de Ouro | 1 Luneta |
+| Karakanto | 1-2 Favo de Mel | 1 Etiqueta |
+| Alvorante | 1-2 Pérola de Ender | 2 Fragmento de Eco |
+| Esporacus | 1-2 Pólvora | 1 Figura para Estandarte |
+| Kintsugema | 2-4 Lápis-Lazúli | 3 Lingote de Ouro |
+| Cisnevão | 1-2 Gelo Azul | 1 molde de armadura Enfeite de Maré |
+| Corvéu | 1-2 Pérola de Ender | 2 Fragmento de Eco |
+
+### Galetos bravos
+
+Chegam no escuro, querendo briga com quem joga. Só Caipira e Raçudo.
+
+- **Quantos:** de noite ao ar livre, 50 em 100 dos que chegam; no fundo da caverna, 50; no Nether e no Fim, todos. **Tocha protege:** com luz acima de 7 (11 no Nether), ninguém chega bravo.
+- **O que fazem:** correm um pouco menos que uma pessoa correndo, armam a bicada (meio segundo para erguer o escudo ou sair da frente) e tiram 1 coração, mais meio a cada 10 níveis. No máximo dois avançam ao mesmo tempo.
+- **Como resolver:** a Rinha (que dá tudo), a espada (ele cansa e foge vivo) ou a luz do dia. Quem ainda não tem galeto não leva bicada.
+- **Sossego:** 6 segundos depois de cada Rinha ou de cada fuga.
+- **Como saber:** o corpo pulsa em vermelho, e a mira escreve "bravo".
+- **Para desligar:** `/gamerule galetocraft:bravos false`, ou a dificuldade Pacífico.
+
+### Ninhos do mato
+
+Nascem no chão do mundo, em **terreno novo**: na superfície, nas cavernas, no Nether e no Fim. Cada um dá duas coisas comuns do lugar; 25 em 100 têm uma boa, 5 em 100 uma ótima (cada lugar guarda um disco de música só dele), e 25 em 100 têm um dono que volta bravo. O galeto que anda ao lado avisa quando há um ninho cheio a até 32 blocos.
+
+| Lugar | Duas destas | 25 em 100 | 5 em 100 |
+|---|---|---|---|
+| Fim | 1-2 Pérola de Ender, 2-4 Fruta-do-Coro, 2-4 Pena, 1-2 Membrana de Espectro | 1 Casco de Shulker, 1-2 Bafo do Dragão, 1-2 Diamante | 1 Pena de Cafuné, 2 Casco de Shulker, 1 disco C418 – 11 |
+| Nether | 2-4 Quartzo do Nether, 3-6 Pepita de Ouro, 1-2 Fungo do Nether, 1-2 Creme de Magma, 1-3 Pó de Pedra-Luminosa, 1-2 Bola de Fogo | 1 Vara de Blaze, 1-2 Lingote de Ouro, 1 Lágrima de Ghast | 1 Detritos Ancestrais, 1 Crânio de Esqueleto-Wither, 1 disco C418 – mall |
+| Fundo da terra (abaixo de 0) | 1-3 Ferro Bruto, 2-4 Pó de Redstone, 2-4 Lápis-Lazúli, 1-2 Ouro Bruto, 3-5 Tocha | 1 Diamante, 1 Pena de Toca, 2-4 Fragmento de Ametista | 2 Diamante, 1-2 Fragmento de Eco, 1 disco C418 – 13 |
+| Caverna | 1-3 Carvão, 1-2 Ferro Bruto, 1-3 Cobre Bruto, 1-2 Linha, 2-4 Tocha | 1 Pena de Toca, 2-4 Pó de Redstone, 1-2 Ouro Bruto | 1 Diamante, 1 Etiqueta, 1 disco C418 – cat |
+| Neve e gelo | 1-2 Pele de Coelho, 1-2 Couro, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1 Esmeralda, 2-4 Gelo Compactado | 1 Diamante, 1 Pena Pintada, 1 disco C418 – wait |
+| Montanha | 1-3 Carvão, 1-3 Sílex, 1-2 Ferro Bruto, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1 Esmeralda, 1-2 Ouro Bruto | 1 Diamante, 3 Esmeralda, 1 disco C418 – stal |
+| Deserto e savana | 1-3 Cobre Bruto, 2-4 Pepita de Ouro, 1-2 Osso, 1-2 Pele de Coelho, 1-3 Pena | 1 Pena Pé de Vento, 1-2 Ouro Bruto, 1 Escama de Tatu | 1 Pé de Coelho, 1 Maçã Dourada, 1 disco C418 – strad |
+| Praia, rio e mangue | 1-3 Bola de Argila, 1-2 Bacalhau Cru, 1-2 Bola de Slime, 1-2 Bolsa de Tinta, 1-2 Fragmento de Prismarinho, 1-3 Pena | 1 Pena Molhada, 1 Escama de Tartaruga, 1 Concha de Náutilo | 1 Esponja, 1 Coração do Mar, 1 disco C418 – mellohi |
+| Floresta, taiga e selva | 1-2 Maçã, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo, 1-2 Favo de Mel, 2-4 Graveto | 1 Pena do Sereno, 1 Quirera, 1 Frasco de Mel | 1 Maçã Dourada, 1 Sela, 1 disco C418 – chirp |
+| Campo e o resto | 1-3 Milho, 1-3 Sementes de Trigo, 1-3 Pena, 1-2 Ovo, 1-2 Cenoura, 1-2 Batata | 1 Quirera, 1 Pena Pintada, 1-2 Punhado de Grãos | 1 Maçã Dourada, 1 Etiqueta, 1 disco C418 – far |
+
+
+### Minerar
+
+- **Quem mora embaixo da terra** deixa minério: Taturico (ferro), Cocórak (ouro), Quartzaló (quartzo e ametista), Frankocó (cobre), Cocórvolt (redstone), Kintsugema (lápis-lazúli).
+- **Andarilhos:** o fundo da terra, o Nether e o Fim, onde quase ninguém morava, agora recebem visita. Ninguém mudou de casa: é outro lugar para encontrar, com despojos próprios.
+- **Penas de oficina:** as penas especiais continuam feitas com pena de galeto e minério, e a **Ração de Treino** pede quirera, ferro, cobre, redstone e lápis-lazúli.
+- **Baús do Minecraft:** 19 construções ganharam coisas do mod, cada uma a sua pena (mina: Toca; masmorra: Sereno; pirâmide: Pé de Vento; naufrágio: Molhada…). A Pena Mestra aparece em 5 a 10 de cada 100 baús dos lugares mais difíceis.
+
+### A roça
+
+- **Milho:** a primeira espiga sai do capim (5 em 100), de um ninho do campo ou da Casa de Ração. Planta-se em terra arada, cresce em oito tamanhos e aceita farinha de osso. Come-se assado, vira quirera (2 espigas = 4) e serve no lugar do trigo na broa de fubá e no angu reforçado.
+- **Os galetos** plantam, regam e colhem o milho como as outras plantas.
+- **Ovo:** cada fêmea que mora no poleiro deixa um por dia, junto com o presente.
+
+### A trilha do mato
+
+Catorze metas novas na tela de Progressos do Minecraft (tecla L), da primeira carne à visita ao Fim. Vencer todas as espécies ou achar ninho nos dez tipos de lugar dá uma Pena Mestra. O compadre do Galetário também sugere procurar ninhos.
+
+### A aba do criativo
+
+Tudo o que é do mod está numa aba só, **Galetocraft**, em ordem: penas e exploração, milho e treino, itens da Rinha, comida, base e postos de trabalho, desafios, os outros blocos, os quadros das alas e os ovos. Um **botão com a Pena**, à esquerda da tela do criativo, abre a aba direto. As penas aparecem também em Ferramentas, as comidas em Comida e os ovos em Ovos. Item novo entra sozinho: uma prova confere que nenhum ficou de fora e que nenhum está sem desenho.
+
+**Onde mora cada coisa:** `mato/Despojos` + `despojos.json`; `mato/Bravos` e `mato/BravoGoal` + `bravos.json`; `mato/Achados` e `mato/NinhoDoMatoBlock` + `achados.json`; `mato/Milho`; `mato/Trilha`; os andarilhos em `habitats.json`; a aba em `registro/AbaDoMod` (a ordem está no alto do arquivo); os ninhos do mundo em `worldgen/placed_feature/ninho_*.json`. Cenas: Sobrevivencia e SobrevivenciaMundo (`GALETO_MUNDO=normal`).
 
 ## O que falta
 

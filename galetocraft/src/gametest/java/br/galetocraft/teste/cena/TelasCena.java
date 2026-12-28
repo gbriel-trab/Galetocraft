@@ -349,6 +349,9 @@ public final class TelasCena implements CenaNoJogo {
 	private void daBase() {
 		if (Stream.concat(Stream.of("base"), POSTOS.keySet().stream().map(n -> "posto_" + n)).noneMatch(TelasCena::querem))
 			return;
+		// quem mora no poleiro passeia por ali: com alguém em cima do lugar, o Minecraft não deixa pôr o bloco
+		palco.fazerNoServidor(p -> Palco.galetos(p).stream().filter(g -> POSTOS.values().stream().anyMatch(o -> o.distToCenterSqr(g.position()) < 6))
+				.forEach(g -> g.snapTo(0.5, -60, -6.5)));
 		POSTOS.forEach((nome, onde) -> palco.conferir(palco.noServidor(p -> PostosCena.por(p, PostosCena.bloco(nome), onde, 0)), lingua + ": " + nome + " no lugar"));
 		palco.esperar(60); // a turma se arruma sozinha
 		palco.fazerNoServidor(p -> p.setPos(0.5, -60, 3.5));

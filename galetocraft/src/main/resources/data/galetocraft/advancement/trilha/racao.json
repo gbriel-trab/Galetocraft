@@ -1,0 +1,27 @@
+{
+  "parent": "galetocraft:trilha/milho",
+  "display": {
+    "icon": {
+      "id": "galetocraft:racao_de_treino"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.racao.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.racao.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "racao_de_treino": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "galetocraft:racao_de_treino"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

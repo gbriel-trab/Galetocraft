@@ -1,0 +1,54 @@
+{
+  "parent": "galetocraft:trilha/cinco_ninhos",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.ninhos.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.ninhos.como"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "fim": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether": {
+      "trigger": "minecraft:impossible"
+    },
+    "fundo": {
+      "trigger": "minecraft:impossible"
+    },
+    "caverna": {
+      "trigger": "minecraft:impossible"
+    },
+    "frio": {
+      "trigger": "minecraft:impossible"
+    },
+    "morro": {
+      "trigger": "minecraft:impossible"
+    },
+    "seco": {
+      "trigger": "minecraft:impossible"
+    },
+    "agua": {
+      "trigger": "minecraft:impossible"
+    },
+    "mata": {
+      "trigger": "minecraft:impossible"
+    },
+    "campo": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "galetocraft:trilha/ninhos"
+    ]
+  }
+}

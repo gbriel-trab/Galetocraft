@@ -220,6 +220,13 @@ def gravar():
     _escrever(RECURSOS / "blockstates/maquina_de_retrato.json", {"variants": {f"facing={l}": {"model": "galetocraft:block/fotografo/maquina", **({"y": y} if y else {})} for l, y in giros.items()}})
     _escrever(RECURSOS / "blockstates/pano_pintado.json", {"variants": {f"facing={l},parte={p}": {"model": "galetocraft:block/fotografo/" + ("armacao" if p == 4 else "vazio"),
                                                                                                   **({"y": y} if y and p == 4 else {})} for l, y in giros.items() for p in range(9)}})
+    # os dois na mão e na aba do criativo; a armação é de três blocos, e encolhe para caber
+    _escrever(RECURSOS / "items/maquina_de_retrato.json", {"model": {"type": "minecraft:model", "model": "galetocraft:block/fotografo/maquina"}})
+    _escrever(RECURSOS / "items/pano_pintado.json", {"model": {"type": "minecraft:model", "model": "galetocraft:item/pano_pintado"}})
+    _escrever(RECURSOS / "models/item/pano_pintado.json", {"parent": "galetocraft:block/fotografo/armacao", "display": {
+        "gui": {"rotation": [14, 208, 0], "translation": [0, 0, 0], "scale": [0.27, 0.27, 0.27]}, "ground": {"translation": [0, 2, 0], "scale": [0.12, 0.12, 0.12]},
+        "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 3, 0], "scale": [0.16, 0.16, 0.16]},
+        "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 3, 0], "scale": [0.16, 0.16, 0.16]}}})
     item().salvar("generated")
     molduras()
     print("estúdio gravado")

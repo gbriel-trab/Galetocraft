@@ -108,6 +108,21 @@ class ArquivosDoModTest {
 		}
 	}
 
+	/** Sem o arquivo do item, ele aparece na mão e na aba do criativo como um quadrado roxo e preto. */
+	@Test
+	void todoBlocoTemDesenhoNaMao() throws IOException {
+		final Path arte = MONTADOS.resolve("assets/galetocraft");
+		final List<String> roxos = new ArrayList<>();
+		try (Stream<Path> l = Files.list(arte.resolve("blockstates"))) {
+			for (Path b : l.toList()) {
+				final String nome = b.getFileName().toString();
+				if (!nome.equals("pe_de_milho.json") && !Files.exists(arte.resolve("items").resolve(nome))) // o pé de milho só existe plantado
+					roxos.add(nome);
+			}
+		}
+		assertEquals(List.of(), roxos);
+	}
+
 	private static JsonObject abrir(Path a) throws IOException {
 		try (Reader r = Files.newBufferedReader(a)) {
 			final JsonReader leitor = new JsonReader(r);

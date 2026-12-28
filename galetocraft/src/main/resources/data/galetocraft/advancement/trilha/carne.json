@@ -1,0 +1,34 @@
+{
+  "parent": "galetocraft:trilha/raiz",
+  "display": {
+    "icon": {
+      "id": "minecraft:cooked_chicken"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.carne.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.carne.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:chicken",
+              "minecraft:cooked_chicken"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.function.BiPredicate;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -19,6 +20,7 @@ import br.galetocraft.captura.Memoria;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.Animacoes;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.mato.Achados;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.jogador.Preferencias;
@@ -80,7 +82,9 @@ public final class Companheiro {
 		@Nullable Gesto depois;
 		final Map<Talento, Integer> feitos = new EnumMap<>(Talento.class);
 		final Cuidado.Sossego sossego = new Cuidado.Sossego();
-		int gestoEm, gravaEm, farejaEm, curou;
+		int gestoEm, gravaEm, farejaEm, ninhoEm, curou;
+		/** O último ninho que ele mostrou. */
+		@Nullable BlockPos ninho;
 		Andamento mandado = Andamento.NINGUEM;
 
 		Lida(UUID galeto, int agora) {
@@ -489,6 +493,8 @@ public final class Companheiro {
 			}
 			if (sozinho(quem))
 				porPerto(quem, g, l, agora);
+			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
+				l.ninhoEm = agora + Medidas.um("ninho");
 		}
 		if (agora >= l.gravaEm) {
 			gravar(quem, l);
@@ -496,6 +502,20 @@ public final class Companheiro {
 		}
 		if (agora % 4 == 0)
 			mostrar(quem, l);
+	}
+
+	/** Há um ninho cheio por perto? Qualquer galeto percebe: à toa e parado, olha para lá e cisca, uma vez para cada ninho. False = agora não deu para olhar. */
+	private static boolean ninhoPerto(ServerPlayer quem, Lida l, int agora) {
+		final GaloEntity c = corpo(quem);
+		final AoLado passos = ColoEMontaria.aoLado(quem);
+		if (c == null || passos == null || l.tarefa != null || !passos.parado(agora))
+			return false;
+		Achados.ninhoPerto(quem.level(), c.blockPosition(), Achados.FAREJA).filter(n -> !n.equals(l.ninho)).ifPresent(n -> {
+			l.ninho = n;
+			passos.apontar(c, Vec3.atCenterOf(n), agora);
+			quem.displayClientMessage(Textos.t("trabalho.ninho", Apelidos.nome(ColoEMontaria.guardadoFora(quem))), true);
+		});
+		return true;
 	}
 
 	private static void comecar(Lida l, Talento t, Tarefa nova, @Nullable Ordem ordem) {

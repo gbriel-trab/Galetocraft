@@ -301,9 +301,11 @@ public final class TelasLinguaCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.fazerNoServidor(p -> Palco.galetos(p).forEach(g -> g.definirIndividuo(Individuo.novo(g.dadosEspecie(), RandomSource.create(5), 50))));
 		palco.esperar(10);
+		// sem Pena nenhuma, o primeiro toque diante de uma Lenda só avisa
+		palco.fazerNoServidor(p -> p.getInventory().add(new net.minecraft.world.item.ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA)));
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
-		palco.esperar(25);
-		palco.conferirIgual("TelaRinha", palco.tela(), "a Rinha abriu");
+		palco.conferir(palco.esperarAte(200, () -> "TelaRinha".equals(palco.tela())), "a Rinha abriu: " + palco.tela());
+		palco.esperar(10);
 		if (!"TelaRinha".equals(palco.tela()))
 			return null;
 		mexer(TelaRinha.class, TelaRinha::fecharBoasVindas);

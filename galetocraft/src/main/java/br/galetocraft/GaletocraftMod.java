@@ -80,6 +80,9 @@ public class GaletocraftMod implements ModInitializer {
 		Visitas.registrar();
 		Encontros.registrar();
 
+		// ---- sobrevivência: despojos, bravos, ninhos, milho e a trilha ----
+		br.galetocraft.mato.VidaNoMato.registrar();
+
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		br.galetocraft.rinha.ParticulasRinha.registrar();
 		br.galetocraft.rinha.XpBando.registrar();
@@ -146,12 +149,6 @@ public class GaletocraftMod implements ModInitializer {
 		// depois de todos os blocos e itens: o que as lojas vendem e a aba do modo criativo
 		br.galetocraft.comercio.DadosComercio.get();
 		ModBlocos.registrar();
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
-
-		// os ovos dos galos aparecem na aba de ovos geradores do modo criativo
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS)
-				.register(entradas -> ModItens.OVOS_GALOS.forEach(entradas::accept));
 
 		LOGGER.info("Galetocraft carregado: {} galos prontos!", ModEntidades.GALOS.size());
 	}

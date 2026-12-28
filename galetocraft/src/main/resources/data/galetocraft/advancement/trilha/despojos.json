@@ -1,0 +1,117 @@
+{
+  "parent": "galetocraft:trilha/dez_despojos",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.despojos.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.despojos.como"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "pirococo": {
+      "trigger": "minecraft:impossible"
+    },
+    "cocorrego": {
+      "trigger": "minecraft:impossible"
+    },
+    "esporoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "cocorak": {
+      "trigger": "minecraft:impossible"
+    },
+    "cocorion": {
+      "trigger": "minecraft:impossible"
+    },
+    "cocorvolt": {
+      "trigger": "minecraft:impossible"
+    },
+    "taturico": {
+      "trigger": "minecraft:impossible"
+    },
+    "axococo": {
+      "trigger": "minecraft:impossible"
+    },
+    "vagalo": {
+      "trigger": "minecraft:impossible"
+    },
+    "morcegalo": {
+      "trigger": "minecraft:impossible"
+    },
+    "espinhoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "salambrasa": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartzalo": {
+      "trigger": "minecraft:impossible"
+    },
+    "carangoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "faiscoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "libeloco": {
+      "trigger": "minecraft:impossible"
+    },
+    "castoroco": {
+      "trigger": "minecraft:impossible"
+    },
+    "mariposoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "renacoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "frankoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "cabacoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "sirenoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "quetzalcoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "wukoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "garnaparte": {
+      "trigger": "minecraft:impossible"
+    },
+    "karakanto": {
+      "trigger": "minecraft:impossible"
+    },
+    "alvorante": {
+      "trigger": "minecraft:impossible"
+    },
+    "esporacus": {
+      "trigger": "minecraft:impossible"
+    },
+    "kintsugema": {
+      "trigger": "minecraft:impossible"
+    },
+    "cisnevao": {
+      "trigger": "minecraft:impossible"
+    },
+    "corveu": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "galetocraft:trilha/despojos"
+    ]
+  }
+}

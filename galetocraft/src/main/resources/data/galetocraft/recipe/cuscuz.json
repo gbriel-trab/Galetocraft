@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "galetocraft:milho",
+    "galetocraft:milho",
+    "galetocraft:milho"
+  ],
+  "result": {
+    "id": "galetocraft:cuscuz",
+    "count": 1
+  }
+}

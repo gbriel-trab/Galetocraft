@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/fundo",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.nether.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.nether.como"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -146,8 +146,8 @@ class ProximoTest {
 		a.escolheu = a.venceu = a.vila = a.poleiro = a.visitou = a.povo = a.foto = a.base = true;
 		a.bando = 5;
 		a.plumas = 3;
-		assertEquals(List.of(Proximo.GALETARIO, Proximo.POVO, Proximo.FOTO), a.ideias(Vontade.PASSEAR));
-		assertEquals(List.of(0, 1, 2, 0), IntStream.range(0, 4).mapToObj(dia -> Proximo.deHoje(a.ideias(Vontade.PASSEAR), dia)).toList());
+		assertEquals(List.of(Proximo.GALETARIO, Proximo.POVO, Proximo.FOTO, Proximo.NINHO), a.ideias(Vontade.PASSEAR));
+		assertEquals(List.of(0, 1, 2, 3, 0), IntStream.range(0, 5).mapToObj(dia -> Proximo.deHoje(a.ideias(Vontade.PASSEAR), dia)).toList());
 		assertEquals(List.of(Proximo.BASE, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
 		assertEquals(List.of(Proximo.PLUMAS, Proximo.ESCADA), a.ideias(Vontade.LUTAR));
 		assertEquals(0, Proximo.deHoje(a.ideias(Vontade.LUTAR), 1));

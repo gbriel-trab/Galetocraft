@@ -242,7 +242,7 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> aponta() == Proximo.GALETARIO), "sem escolher, é o próximo passo do jogo: " + aponta());
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		final List<Proximo> vistas = new ArrayList<>();
-		for (String v : List.of("passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
+		for (String v : List.of("passear", "passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
 			tocar("carimbo_" + v);
 			Ponteiro.mover(palco, 2, 2);
 			palco.esperar(6);
@@ -251,10 +251,10 @@ public final class CompadreCena implements CenaNoJogo {
 			vistas.add(p);
 			palco.foto("20_" + vistas.size() + "_" + v + "_" + p);
 		}
-		palco.conferirIgual(List.of(Proximo.POVO, Proximo.FOTO, Proximo.GALETARIO), vistas.subList(0, 3), "quem já estava no passeio vai para o próximo, e dá a volta");
-		palco.conferirIgual(3, Set.copyOf(vistas.subList(3, 6)).size(), "três coisas para cuidar: " + vistas.subList(3, 6));
-		palco.conferirIgual(vistas.get(3), vistas.get(6), "e volta à primeira");
-		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(7, 10), "para lutar");
+		palco.conferirIgual(List.of(Proximo.POVO, Proximo.FOTO, Proximo.NINHO, Proximo.GALETARIO), vistas.subList(0, 4), "quem já estava no passeio vai para o próximo, e dá a volta");
+		palco.conferirIgual(3, Set.copyOf(vistas.subList(4, 7)).size(), "três coisas para cuidar: " + vistas.subList(4, 7));
+		palco.conferirIgual(vistas.get(4), vistas.get(7), "e volta à primeira");
+		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(8, 11), "para lutar");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(10);
 		abrir();

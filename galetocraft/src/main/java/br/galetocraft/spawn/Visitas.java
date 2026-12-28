@@ -16,6 +16,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.mato.Bravos;
 import br.galetocraft.mundo.LuaCheia;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.spawn.HabitatGaletos.Morador;
@@ -47,7 +48,9 @@ import net.minecraft.world.phys.Vec3;
  *     quem já está por ali ({@link FilaDeCantos}).</li>
  * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio é de Caipiras de
  *     passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: a planície, que não tem morador, vive deles.</li>
- * <li><b>No fundo da caverna</b>: só quem é de caverna, no escuro.</li>
+ * <li><b>No fundo da caverna</b>, no escuro: quem é de caverna e, no que sobra, os andarilhos do fundo da terra.</li>
+ * <li><b>No Nether e no Fim</b>: só andarilhos ({@code habitats.json}), a qualquer hora e sem canto, porque lá não há dia.</li>
+ * <li><b>Bravos</b>: no escuro, parte de quem chega explorando vem querendo briga ({@link Bravos}).</li>
  * </ul>
  * O teto é a regra do mundo {@link ModRegras#VISITAS_POR_JOGADOR} (0 = ninguém chega). Longe do jogador, eles somem aos poucos,
  * como qualquer criatura do Minecraft.
@@ -108,7 +111,7 @@ public final class Visitas {
 	private enum Chegada { CHEGOU, SEM_LUGAR, NINGUEM }
 
 	/** Quem o sorteio escolheu. */
-	record Escolhido(Morador quem, boolean dePassagem) {}
+	record Escolhido(Morador quem, boolean dePassagem, boolean andarilho) {}
 
 	private Visitas() {}
 
@@ -134,7 +137,7 @@ public final class Visitas {
 
 	/** Compara o período, não a hora: quem dorme pula a madrugada e acorda com as visitas chegando. */
 	private static void virada(ServerLevel mundo, int agora) {
-		if (!temVisitas(mundo))
+		if (!temDia(mundo))
 			return;
 		final boolean noite = noite(mundo.getDayTime());
 		final Boolean era = ERA_NOITE.put(mundo.dimension(), noite);
@@ -156,7 +159,7 @@ public final class Visitas {
 	}
 
 	/** É noite pelo relógio do mundo. Não olha a claridade: a trovoada escurece o céu sem anoitecer. */
-	static boolean noite(long hora) {
+	public static boolean noite(long hora) {
 		final long h = Math.floorMod(hora, 24000L);
 		return h >= ANOITECE && h < AMANHECE;
 	}
@@ -165,8 +168,12 @@ public final class Visitas {
 		return ESPERAS.computeIfAbsent(p.getUUID(), id -> new Espera(p, agora));
 	}
 
-	/** Só onde há céu e dia: nem Nether nem Fim. */
+	/** Onde há céu e dia, chegam moradores e cantores; no Nether e no Fim, só os andarilhos de lá. */
 	private static boolean temVisitas(ServerLevel mundo) {
+		return temDia(mundo) || HabitatGaletos.terraDeAndarilhos(mundo);
+	}
+
+	private static boolean temDia(ServerLevel mundo) {
 		return mundo.dimensionType().hasSkyLight() && !mundo.dimensionType().hasFixedTime() && !mundo.dimensionType().hasCeiling();
 	}
 
@@ -319,8 +326,8 @@ public final class Visitas {
 	 */
 	private static Chegada trazer(ServerPlayer p, List<GaloEntity> perto, double de, double ate, Vec3 rumo, boolean cantando, double dado) {
 		final ServerLevel mundo = (ServerLevel) p.level();
-		final boolean subsolo = Lugares.noSubsolo(p);
-		final Terreno terreno = subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		final boolean semDia = !temDia(mundo), subsolo = !semDia && Lugares.noSubsolo(p);
+		final Terreno terreno = semDia ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
 		Escolhido quem = null;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
 			// caverna estreita não tem 24 blocos de vão: lá vale mais perto
@@ -336,8 +343,10 @@ public final class Visitas {
 				continue;
 			if (!Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
 				continue;
-			if (por(mundo, p, quem, pos, cantando, visto) == null)
+			final GaloEntity g = por(mundo, p, quem, pos, cantando, visto);
+			if (g == null)
 				return Chegada.SEM_LUGAR;
+			Bravos.sortear(mundo, g, subsolo, cantando);
 			return Chegada.CHEGOU;
 		}
 		return Chegada.SEM_LUGAR;
@@ -362,13 +371,55 @@ public final class Visitas {
 		}
 		final int i = sortear(ContaDaPena.comMaisEncantados(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
 		if (i >= 0)
-			return new Escolhido(casa.get(i), false);
-		if (subsolo || agua || !cabeDePassagem)
+			return new Escolhido(casa.get(i), false, false);
+		if (subsolo || HabitatGaletos.terraDeAndarilhos(mundo))
+			return andarilho(mundo, subsolo, rnd);
+		if (agua || !cabeDePassagem)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
 			if (passa(m, mundo, pos))
 				passando.add(m);
-		return passando.isEmpty() ? null : new Escolhido(passando.get(rnd.nextInt(passando.size())), true);
+		return passando.isEmpty() ? null : new Escolhido(passando.get(rnd.nextInt(passando.size())), true, false);
+	}
+
+	/** Um dos que andam por onde quase ninguém mora. Null só se o lugar não tem nenhum. */
+	private static Escolhido andarilho(ServerLevel mundo, boolean subsolo, RandomSource rnd) {
+		final List<HabitatGaletos.Andarilho> daqui = HabitatGaletos.andarilhos(mundo, subsolo);
+		double alvo = rnd.nextDouble() * daqui.stream().mapToDouble(HabitatGaletos.Andarilho::frequencia).sum();
+		for (HabitatGaletos.Andarilho a : daqui)
+			if ((alvo -= a.frequencia()) < 0)
+				return new Escolhido(a.quem(), false, true);
+		return null;
+	}
+
+	/**
+	 * Alguém comum daqui, posto perto da pessoa fora das contas das visitas: o dono do ninho que ela acabou de mexer.
+	 *
+	 * @return null se não achou quem nem onde desta vez
+	 */
+	public static GaloEntity trazerComum(ServerPlayer p, double de, double ate) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		if (!recebe(p) || !temVisitas(mundo))
+			return null;
+		final boolean semDia = !temDia(mundo), subsolo = !semDia && Lugares.noSubsolo(p);
+		final Terreno terreno = semDia ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		final List<Morador> podem = new ArrayList<>();
+		for (HabitatGaletos.Andarilho a : HabitatGaletos.andarilhos(mundo, subsolo))
+			if (Bravos.deBriga(DadosGaletocraft.get().especie(a.quem().habitat().id())))
+				podem.add(a.quem());
+		if (podem.isEmpty())
+			for (Morador m : HabitatGaletos.moradores())
+				if (m.passeia() && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo))
+					podem.add(m);
+		if (podem.isEmpty())
+			return null;
+		final Escolhido quem = new Escolhido(podem.get(p.getRandom().nextInt(podem.size())), true, false);
+		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
+			final BlockPos pos = Lugares.ponto(p, terreno, de, ate, null);
+			if (pos != null && !Lugares.naAguaRasa(mundo, pos) && Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
+				return por(mundo, p, quem, pos, false, Lugares.visto(mundo, pos));
+		}
+		return null;
 	}
 
 	/** Esta espécie é dos Encantados. */
@@ -387,6 +438,8 @@ public final class Visitas {
 	private static boolean serve(Escolhido e, ServerLevel mundo, BlockPos pos) {
 		if (Lugares.naAguaRasa(mundo, pos) && !e.quem().habitat().agua())
 			return false;
+		if (e.andarilho())
+			return true;
 		return e.dePassagem() ? passa(e.quem(), mundo, pos) : HabitatGaletos.mora(e.quem().habitat(), e.quem().tipo(), mundo, pos);
 	}
 
