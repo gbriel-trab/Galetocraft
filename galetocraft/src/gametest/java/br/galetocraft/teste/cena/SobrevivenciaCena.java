@@ -90,6 +90,15 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			m.merge(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath(), s.getCount(), Integer::sum);
 	}
 
+	/** Uma foto sem avisos nos cantos nem conversa velha embaixo. */
+	private void foto(String nome) {
+		palco.fazerNoCliente(mc -> {
+			mc.getToastManager().clear();
+			mc.gui.getChat().clearMessages(false);
+		});
+		palco.foto(nome);
+	}
+
 	private boolean meta(String id) {
 		return palco.noServidor(p -> {
 			final var m = p.level().getServer().getAdvancements().get(GaletocraftMod.id("trilha/" + id));
@@ -112,14 +121,12 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			final var l = p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40));
 			return l.stream().anyMatch(e -> e.getItem().is(Items.CHICKEN)) && l.stream().allMatch(e -> e.distanceTo(p) < 3.5);
 		}), "a carne cai na frente de quem venceu, não lá longe");
-		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.comando("execute as @p at @s run tp @s ~ ~ ~ 0 38");
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> {
 			final var l = p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40));
 			return !l.isEmpty() && l.stream().allMatch(e -> e.onGround() && e.distanceTo(p) < 4);
 		})), "e pousa no chão, à vista (o que rolar até o pé já entra na mochila)");
-		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
-		palco.foto("1_despojos");
+		foto("1_despojos");
 		final Map<String, Integer> t = tudo();
 		palco.conferir(t.getOrDefault("chicken", 0) >= 1, "o vencido larga carne crua: " + t);
 		palco.conferir(t.getOrDefault("feather", 0) >= 1, "e pena: " + t);
@@ -160,9 +167,9 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.comando("effect give @p night_vision 600 0 true");
 		RinhaNoPalco.mirar(palco, id, 0);
 		palco.conferir(palco.esperarAte(120, () -> dele(id, g -> g != null && g.distanceTo(g.level().getNearestPlayer(g, 40)) < 3)), "ele vem para cima");
-		palco.foto("2_bravo_perto");
+		foto("2_bravo_perto");
 		palco.conferir(palco.esperarAte(120, () -> vida() < 20), "e bica");
-		palco.foto("2_bravo_bicou");
+		foto("2_bravo_bicou");
 		palco.esperar(2);
 		final float tirou = 20 - vida();
 		palco.conferir(tirou >= 1 && tirou <= Bravos.bicada(10) * 1.01, "a bicada do nível 10 tira " + tirou + " (até " + Bravos.bicada(10) + ")");
@@ -187,13 +194,13 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			});
 			palco.esperar(13);
 			if (golpes == 1)
-				palco.foto("2_bravo_apanhando");
+				foto("2_bravo_apanhando");
 		}
 		palco.conferir(golpes >= 3 && golpes <= 8, "cansou em " + golpes + " golpes de espada de ferro");
 		final Map<String, Integer> t = tudo();
 		palco.conferir(t.getOrDefault("chicken", 0) >= 1 && t.getOrDefault("feather", 0) >= 1, "largou carne e pena: " + t);
 		palco.conferir(dele(id, g -> g == null || g.isAlive()), "e foi embora vivo");
-		palco.foto("2_bravo_foi");
+		foto("2_bravo_foi");
 		palco.conferir(meta("bravo"), "a trilha marcou o bravo");
 		palco.semNinguem();
 
@@ -222,7 +229,7 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		}
 		palco.log("em cima ao mesmo tempo: " + mais[0]);
 		palco.conferir(mais[0] >= 1 && mais[0] <= AcessoMato.emCima() + 1, "no máximo " + AcessoMato.emCima() + " em cima: " + mais[0]);
-		palco.foto("2_bravos");
+		foto("2_bravos");
 
 		// quem não tem galeto, o Pacífico, a regra e o dia
 		palco.comando("gamerule galetocraft:bravos false");
@@ -273,13 +280,13 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		});
 		palco.comando("tp @p 1.5 -60 1.0 0 40");
 		palco.esperar(10);
-		palco.foto("3_ninhos");
+		foto("3_ninhos");
 		palco.comando("tp @p 0.5 -60 1.2 0 35");
 		palco.esperar(5);
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> !p.level().getBlockState(onde).getValue(NinhoDoMatoBlock.CHEIO))), "o clique esvazia o ninho");
 		palco.esperar(3);
-		palco.foto("3_ninho_pego");
+		foto("3_ninho_pego");
 		final Map<String, Integer> t = tudo();
 		palco.conferir(t.size() >= 2 && t.size() <= 4, "saíram as coisas do lugar: " + t);
 		palco.conferir(meta("ninho") && meta("ninhos") && !meta("cinco_ninhos"), "a trilha marcou o ninho e o lugar dele");
@@ -318,7 +325,7 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		});
 		palco.comando("tp @p 0.0 -59.5 1.0 0 12");
 		palco.esperar(6);
-		palco.foto("4_roca");
+		foto("4_roca");
 		palco.comando("tp @p 0.5 -60 1.6 0 41");
 		palco.esperar(5);
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
@@ -398,7 +405,7 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get())));
 		palco.esperar(5);
-		palco.foto("5_criativo");
+		foto("5_criativo");
 		final int[] botao = palco.noCliente(mc -> {
 			for (var f : mc.screen.children())
 				if (f instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getClass().getSimpleName().equals("BotaoDaAba"))
@@ -408,13 +415,13 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.conferir(botao.length == 2, "o botão da Pena está na tela do criativo");
 		if (botao.length == 2) {
 			Ponteiro.mover(palco, botao[0], botao[1]);
-			palco.foto("5_botao");
+			foto("5_botao");
 			palco.contexto.getInput().pressMouse(0);
 			palco.esperar(4);
 		}
 		palco.conferir(palco.noCliente(mc -> ((FabricCreativeInventoryScreen) mc.screen).getSelectedItemGroup() == AbaDoMod.aba()), "um clique abre a aba do mod");
 		Ponteiro.mover(palco, 2, 2);
-		palco.foto("5_aba");
+		foto("5_aba");
 		final int quantos = palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.size());
 		palco.log("a aba tem " + quantos + " coisas");
 		palco.conferir(quantos > 150, "a aba tem tudo: " + quantos);
@@ -426,7 +433,7 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			final float ate = i / 4f;
 			palco.fazerNoCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().scrollTo(ate));
 			palco.esperar(2);
-			palco.foto("5_aba_" + i);
+			foto("5_aba_" + i);
 		}
 		palco.conferirIgual(List.of(), AcessoAba.quemSumiu(), "a ordem da aba só fala de quem existe");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -444,19 +451,19 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> mc.setScreen(new TelaEspecie(null, DadosGaletocraft.get().especie(e))));
 			palco.esperar(4);
 			Ponteiro.mover(palco, 2, 2);
-			palco.foto("6_" + e);
+			foto("6_" + e);
 			for (String onde : List.of("despojos", "mora")) {
 				final double[] t = palco.noCliente(mc -> ((TelaEspecie) mc.screen).testeToque(onde));
 				palco.conferir(t != null, e + " mostra " + onde);
 				if (t != null) {
 					Ponteiro.mover(palco, t[0], t[1]);
-					palco.foto("6_" + e + "_" + onde);
+					foto("6_" + e + "_" + onde);
 				}
 			}
 		}
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario()));
 		palco.esperar(4);
-		palco.foto("6_galetario");
+		foto("6_galetario");
 		palco.fazerNoServidor(p -> {
 			for (String m : List.of("ninho", "bravo", "carne", "milho", "nether"))
 				p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(), "advancement grant @p only galetocraft:trilha/" + m);
@@ -468,7 +475,7 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 			mc.player.connection.getAdvancements().setSelectedTab(mc.player.connection.getAdvancements().get(GaletocraftMod.id("trilha/raiz")), true);
 		});
 		palco.esperar(6);
-		palco.foto("6_trilha");
+		foto("6_trilha");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
@@ -490,6 +497,6 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.level().setBlockAndUpdate(new BlockPos(6, -60, 10), NinhoDoMatoBlock.BLOCO.defaultBlockState()));
 		palco.conferir(palco.esperarAte(300, () -> aviso().contains("ninho")), "ele avisa do ninho: " + aviso());
 		palco.esperar(12);
-		palco.foto("7_ninho_por_perto");
+		foto("7_ninho_por_perto");
 	}
 }
