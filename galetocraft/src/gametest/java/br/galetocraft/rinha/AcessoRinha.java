@@ -52,6 +52,26 @@ public final class AcessoRinha {
 		return rinha(p).adv.campo.ativo(id);
 	}
 
+	private static Rinha ultima;
+
+	/** O outro lado fica por um fio e sem fôlego para golpe nenhum, e os seus inteiros. */
+	public static void semForcas(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		if (r == null)
+			return;
+		ultima = r;
+		descansarTodos(p); // os de pé
+		r.advs.forEach(c -> {
+			c.hp = Math.min(c.hp, 1);
+			c.energia = 0;
+		});
+	}
+
+	/** Foi o jogador que venceu a Rinha do último {@link #semForcas}? */
+	public static boolean venceu() {
+		return ultima != null && Boolean.TRUE.equals(ultima.venceu);
+	}
+
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
 	public static void descansarSeus(ServerPlayer p) {
 		rinha(p).meus.forEach(c -> {

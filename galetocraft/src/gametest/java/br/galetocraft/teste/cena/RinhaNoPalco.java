@@ -100,11 +100,14 @@ final class RinhaNoPalco {
 		return vez(palco) ? -1 : limite;
 	}
 
-	/** Lança e vence: o outro lado fica com 1 de Vigor. */
+	/** Lança e vence: em toda rodada o outro lado está por um fio e sem fôlego. Só conta a vitória, não a Rinha que acabou. */
 	static boolean vencer(Palco palco, UUID alvo) {
-		if (!lancar(palco, alvo) || !vez(palco))
+		if (!lancar(palco, alvo))
 			return false;
-		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
-		return ateOFim(palco, 30) >= 0;
+		for (int rodada = 0; rodada < 30 && vez(palco); rodada++) {
+			palco.fazerNoServidor(br.galetocraft.rinha.AcessoRinha::semForcas);
+			agir(palco);
+		}
+		return !vez(palco) && palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.venceu());
 	}
 }
