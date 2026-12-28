@@ -105,6 +105,7 @@ class Danca:
         self.L = L
         self.passo = min(0.75 * L, 0.16 * self.alt) if self.pernas else 0.16 * self.alt
         if L < 0.2 * self.alt: self.passo = max(self.passo, 0.085 * self.alt)   # perna curta debaixo de corpo grande
+        if L < 0.13 * self.alt: self.passo = 0.092 * self.alt                    # as primeiras formas: quase só corpo
         if self.nuvem: self.passo = 4.0                                          # os dois passos cabem em cima da nuvem
         self.afunda = min(0.055 * self.alt, 0.28 * L) * (0.85 + 0.5 * self.pesado)
         self.cantos = {n: _cantos(o) for n, o in rig.ossos.items() if o["cubos"]}
@@ -152,7 +153,7 @@ class Danca:
     def base(self, osso, canal, q):
         c = self.idle.ossos.get(osso, {}).get(canal)
         if c is None: return PADRAO[canal]
-        t = 0.0 if osso == "palpebras" else self.idle.duracao * q / QUADROS     # quem pisca é o controlador de piscar
+        t = 0.0 if osso == self.r.palpebra_unica else self.idle.duracao * q / QUADROS     # quem pisca é o controlador de piscar
         t = min(t, self.idle.duracao)
         return tuple(c.valor(t, {"anim_time": t, "life_time": t}))
 

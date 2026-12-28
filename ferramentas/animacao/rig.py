@@ -55,7 +55,8 @@ class Rig:
         self.asas2 = pares(r"asa_[de]2")
         self.asas3 = pares(r"asa_[de]3")
         self.palpebras = pares(r"palpebra_[de]")
-        self.palpebra_unica = "palpebras" if "palpebras" in self.ossos else None   # um osso só para as duas (entregas do GPT)
+        # um osso só para as duas (entregas do GPT); nas primeiras formas ele se chama "piscar"
+        self.palpebra_unica = next((n for n in ("palpebras", "piscar") if n in self.ossos), None)
         self.olhos = pares(r"olho_[de]")
         self.orelhas = pares(r"orelha_[de]")
         self.talismas = pares(r"talisma_[de]")

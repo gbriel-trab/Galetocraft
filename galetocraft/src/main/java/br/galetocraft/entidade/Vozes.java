@@ -74,7 +74,9 @@ public final class Vozes {
 			// miúdos e espevitados
 			Map.entry("garnaparte", 1.345f), Map.entry("quartzalo", 1.38f), Map.entry("axococo", 1.45f), Map.entry("faiscoco", 1.51f),
 			Map.entry("kintsugema", 1.55f), Map.entry("libeloco", 1.59f),
-			Map.entry("vagalo", 1.74f), Map.entry("morcegalo", 1.90f));
+			Map.entry("vagalo", 1.74f), Map.entry("morcegalo", 1.90f),
+			// as primeiras formas: a voz da família, ainda fina
+			Map.entry("marulino", 1.625f), Map.entry("cinerim", 1.70f), Map.entry("oleana", 1.82f));
 
 	/** Até onde se ouve um canto à toa, em blocos. */
 	static final double ALCANCE = 16;

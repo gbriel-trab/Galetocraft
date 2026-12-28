@@ -49,7 +49,8 @@ class EspeciaisTest {
 				java.util.Map.entry("garnaparte", List.of("poleiro")), java.util.Map.entry("karakanto", List.of("ferrao", "marionete")), java.util.Map.entry("alvorante", List.of("esgrima", "voo")),
 				java.util.Map.entry("esporacus", List.of("espora", "espeto")), java.util.Map.entry("kintsugema", List.of("guarda", "mare")),
 				java.util.Map.entry("cisnevao", List.of("aurora", "voo")), java.util.Map.entry("corveu", List.of("pressagio", "revoada", "voo")),
-				java.util.Map.entry("alectarion", List.of("adaptacao", "oitava_volta")));
+				java.util.Map.entry("alectarion", List.of("adaptacao", "oitava_volta")), java.util.Map.entry("cinerim", List.of("primeira_chama")),
+				java.util.Map.entry("marulino", List.of("onda")), java.util.Map.entry("oleana", List.of("polen")));
 		esperado.forEach((id, clipes) -> {
 			final Especie e = DadosGaletocraft.get().especie(id);
 			final List<ClipesRinha.Clipe> toca = DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g)).filter(java.util.Objects::nonNull).toList();
@@ -69,7 +70,7 @@ class EspeciaisTest {
 			assertNotNull(e, "#" + n);
 			assertFalse(e.passivaDescricao() == null || n >= 19 && e.passivaDescricao().isBlank(), e.nome() + " sem descrição da passiva");
 			final List<Golpe> originais = DadosGaletocraft.get().golpes(n).stream().filter(Golpe::original).toList();
-			assertEquals(5, originais.size(), e.nome());
+			assertEquals(e.primeiraForma() ? 2 : 5, originais.size(), e.nome());
 			for (Golpe g : originais) {
 				assertNotNull(g.id(), e.nome() + ": " + g.nome());
 				assertNotNull(g.categoria(), e.nome() + ": " + g.nome());
@@ -376,8 +377,12 @@ class EspeciaisTest {
 			final var ap = br.galetocraft.dados.Aprendizado.get();
 			// na grade oficial, #007 tem 14 golpes por nível; as outras espécies, 15.
 			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela golpes que não têm por nível
-			assertEquals(n == 7 ? 14 : 15, ap.porNivel(n).size(), "#" + n);
-			if (n >= 13)
+			// a primeira forma ainda não aprende os três que são só da adulta
+			final Especie adulta = DadosGaletocraft.get().especie(DadosGaletocraft.get().especie(n).formaAdulta());
+			assertEquals(n == 7 ? 14 : adulta != null ? 12 : 15, ap.porNivel(n).size(), "#" + n);
+			if (adulta != null)
+				assertEquals(ap.porMestre(adulta.numero()).size(), ap.porMestre(n).size(), "#" + n);
+			else if (n >= 13)
 				assertEquals(n == 27 ? 20 : n == 21 ? 18 : 15, ap.porMestre(n).size(), "#" + n);
 			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
 			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");

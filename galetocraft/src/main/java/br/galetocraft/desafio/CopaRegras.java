@@ -11,7 +11,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -71,8 +70,7 @@ public record CopaRegras(int semana, int guarda, List<Mote> motes, List<Comandan
 		final List<Especie> l = new ArrayList<>(daTerra.stream().distinct().map(d::especie).filter(Objects::nonNull).toList());
 		Collections.shuffle(l, sorte);
 		// numa terra de poucos galetos, o time se completa com os Caipiras de toda parte
-		final List<Especie> comuns = new ArrayList<>(IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie)
-				.filter(e -> e != null && Regras.caipira(e.raridade()) && !l.contains(e)).toList());
+		final List<Especie> comuns = new ArrayList<>(d.adultas().stream().filter(e -> Regras.caipira(e.raridade()) && !l.contains(e)).toList());
 		Collections.shuffle(comuns, sorte);
 		return Mestres.galetos(Stream.concat(l.stream(), comuns.stream()).limit(3).toList(), 1, RandomSource.create(sorte.nextLong()));
 	}

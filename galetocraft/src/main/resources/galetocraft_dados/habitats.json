@@ -488,6 +488,45 @@
    "ceu_aberto": true,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "cinerim": {
+   "descricao": "Primeira forma do Pirococó: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:savanna",
+    "minecraft:badlands"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "dia",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "marulino": {
+   "descricao": "Primeira forma do Cocórrego: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 6,
+   "distancia_minima_mesma_especie": 128
+  },
+  "oleana": {
+   "descricao": "Primeira forma da Esporocó: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:swamp"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

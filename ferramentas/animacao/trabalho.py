@@ -24,7 +24,8 @@ NOMES = ("obra", "lenha", "mina", "plantio", "rega", "fogo", "energia", "carga",
 RITMO = {"pirococo": 16, "cocorrego": 22, "esporoco": 18, "cocorak": 24, "cocorion": 16, "cocorvolt": 16, "taturico": 20, "axococo": 18,
          "vagalo": 16, "morcegalo": 16, "espinhoco": 18, "salambrasa": 18, "quartzalo": 22, "carangoco": 20, "faiscoco": 16, "libeloco": 16,
          "castoroco": 18, "mariposoco": 18, "renacoco": 20, "frankoco": 24, "cabacoco": 24, "sirenoco": 20, "quetzalcoco": 22, "wukoco": 18,
-         "garnaparte": 16, "karakanto": 20, "alvorante": 18, "esporacus": 18, "kintsugema": 22, "cisnevao": 22, "corveu": 20, "alectarion": 24}
+         "garnaparte": 16, "karakanto": 20, "alvorante": 18, "esporacus": 18, "kintsugema": 22, "cisnevao": 22, "corveu": 20, "alectarion": 24,
+         "cinerim": 16, "marulino": 18, "oleana": 18}
 DEVAGAR = {"bocejar": 44}                                                             # o que não é golpe leva o tempo que precisa
 SEM_PRESSA = {"plantio", "rega", "fogo", "energia", "carga", "pesca", "cuidado"}      # pedem um pouco mais de tempo que uma martelada
 
@@ -79,7 +80,7 @@ class Trabalho(Danca):
         if (osso, canal) not in self._media:
             c = self.idle.ossos.get(osso, {}).get(canal)
             if c is None: v = PADRAO[canal]
-            elif osso == "palpebras": v = tuple(c.valor(0, {"anim_time": 0, "life_time": 0}))
+            elif osso == self.r.palpebra_unica: v = tuple(c.valor(0, {"anim_time": 0, "life_time": 0}))
             else:
                 T, vs = self.idle.duracao, []
                 for i in range(40):

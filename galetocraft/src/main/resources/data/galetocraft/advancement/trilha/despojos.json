@@ -109,6 +109,15 @@
     },
     "alectarion": {
       "trigger": "minecraft:impossible"
+    },
+    "cinerim": {
+      "trigger": "minecraft:impossible"
+    },
+    "marulino": {
+      "trigger": "minecraft:impossible"
+    },
+    "oleana": {
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {

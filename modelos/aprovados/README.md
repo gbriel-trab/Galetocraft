@@ -14,6 +14,24 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Formas iniciais aprovadas · V2
+
+Cinerim, Marulino e Oleana têm 13 animações cada. A V2 foi aprovada com as proporções revisadas. Os três têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.
+
+| Forma inicial | Elemento | Especial visual | Modelos 3D | Pranchas |
+|---|---|---|---|---|
+| Cinerim | Fogo | Primeira Chama | [BBMODEL](Cinerim_V2.bbmodel) · [GLB](Cinerim_V2.glb) | [Vistas](Cinerim_V2_Vistas.png) · [Comparação](Cinerim_V2_Comparacao.png) |
+| Marulino | Água | Onda | [BBMODEL](Marulino_V2.bbmodel) · [GLB](Marulino_V2.glb) | [Vistas](Marulino_V2_Vistas.png) · [Comparação](Marulino_V2_Comparacao.png) |
+| Oleana | Planta | Pólen | [BBMODEL](Oleana_V2.bbmodel) · [GLB](Oleana_V2.glb) | [Vistas](Oleana_V2_Vistas.png) · [Comparação](Oleana_V2_Comparacao.png) |
+
+[Mesma escala do Renacocó V7.1](Iniciais_Renacoco_V2.png)
+
+[Recursos para Minecraft 1.21.11](Galetocraft_Iniciais_V2_MC1.21.11.zip)
+
+O pacote inteiro, os vídeos e a comparação com a V1 estão na ramificação `entrega/galetario-aprovados-001-024`.
+
+As três estão no mod desde 28/12/2026, com a ficha provisória descrita em [JOGABILIDADE.md](../../JOGABILIDADE.md).
+
 ## Oito modelos adicionais aprovados
 
 Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 105 animações ao todo. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.

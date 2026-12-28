@@ -33,6 +33,10 @@ class HabitosTest {
 	void todaEspecieTemHabito() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
+			if (e.primeiraForma()) { // ficha provisória: o hábito vem com a de verdade
+				assertNull(e.habito(), e.nome());
+				continue;
+			}
 			assertNotNull(e.habito(), e.nome());
 			assertFalse(e.habito().texto().isBlank(), e.nome());
 			final Cena c = new Cena("cocorak", e.id());

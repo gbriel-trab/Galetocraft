@@ -481,6 +481,13 @@
 				}
 			},
 			{
+				"when": "galeto_cinerim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cinerim"
+				}
+			},
+			{
 				"when": "galeto_cisnevao",
 				"model": {
 					"type": "minecraft:model",
@@ -593,10 +600,24 @@
 				}
 			},
 			{
+				"when": "galeto_marulino",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_marulino"
+				}
+			},
+			{
 				"when": "galeto_morcegalo",
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_morcegalo"
+				}
+			},
+			{
+				"when": "galeto_oleana",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_oleana"
 				}
 			},
 			{

@@ -126,7 +126,7 @@ class BalaioTest {
 
 	private static Especie comElementos(Especie e, List<Elemento> elementos) {
 		return new Especie(e.numero(), e.id(), e.nome(), e.raridade(), elementos, e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(), e.alaSecundaria(),
-				e.probabilidadeMacho(), e.passivaDescricao(), e.habito());
+				e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
 	}
 
 	/** O exemplo do cartão no degrau 1, e quem tem dois elementos traz ora de um, ora de outro. */

@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 32 espécies, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 32 espécies e três primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -71,6 +71,33 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 - **Voz:** o cacarejo de sempre, cada um no seu tom, até as vozes novas serem feitas e ouvidas.
 - **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
 - **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
+
+## As primeiras formas: Cinerim, Marulino e Oleana (28/12, versão 0.11.0)
+
+Entraram os três modelos aprovados na **V2**, sem nenhuma mudança neles, com as 13 animações de cada um. Pelas cores, pelas roupas e pelos elementos, são as primeiras formas de três iniciais.
+
+| Nº | Primeira forma | Vira (quando houver evolução) | Elemento | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em |
+|---|---|---|---|---|---|---|---|
+| 033 | Cinerim | Pirococó | Fogo | 2,9 kg | 20 / 110 / 35 / 55 / 55 / 50 | savana e badlands, de dia | fogo 2 |
+| 034 | Marulino | Cocórrego | Água | 4,0 kg | 25 / 25 / 80 / 65 / 95 / 40 | praia e costa de pedra | rega 2, pesca 1, carga 1 |
+| 035 | Oleana (só fêmeas) | Esporocó | Planta | 2,5 kg | 15 / 70 / 40 / 85 / 70 / 50 | floresta escura e pântano | plantio 2, cuidado 1 |
+
+**O que é do dono:** o modelo, o nome e o elemento. **O que é provisório:** a ficha inteira, que ainda não veio. Até lá, cada uma é a forma adulta em ponto pequeno, por conta (`PRIMEIRAS_FORMAS`, em `ferramentas/completar_dados.py`):
+
+- **Atributos:** 60% dos da adulta, de 5 em 5. **Peso:** a metade.
+- **Golpes:** os mesmos da adulta, nos mesmos níveis, menos os três que são só dela.
+- **Passiva e hábito:** nenhum. A tela diz "Passiva a escolher".
+- **Número:** o fim da lista, para não mudar o número de ninguém.
+
+**Como estão no jogo:**
+
+- **No mato**, nos mesmos lugares da adulta e bem mais raras (o dono pediu: "mais rara no mato"). Vão no colo, trabalham, têm página, foto, ovo, estandarte e ícone no mapa.
+- **No ninho**, o ovo continua a sair como a mãe: de um casal de Pirococós nasce Pirococó, e de uma Cinerim nasce Cinerim. Quando houver evolução, o ovo da família passa a dar a primeira forma (`NinhoRegras.nasce`).
+- **A escolha do começo** continua com os oito adultos, até haver evolução.
+- **Ficam de fora:** os times dos Mestres, da Escada, da Copa, dos galistas e das vilas (são mais fracas de propósito), os quadros das alas, as constelações e as estátuas. Quem já tinha completado uma coleção dessas não perde nada.
+- **Movimento próprio na Rinha:** a Primeira Chama do Cinerim, no Sopro de Cinzas e no Estouro de Magma; a Onda do Marulino, na Pancada de Maré e na Coluna de Espuma; o Pólen da Oleana, no Perfume Ácido e na Armadilha de Pólen. É só visual.
+- **Voz:** o cacarejo de sempre, fininho, até a voz nova ser feita e ouvida.
+- **A pálpebra delas** se esconde encolhendo, e não recuando como nos outros. Se duas animações fechassem o olho ao mesmo tempo, ela ficaria gigante: o jogo agora segura o tamanho dela (`GaloRenderer.noTamanho`).
 
 ## O jogo sem o Nexo (28/12, versão 0.10.1)
 
@@ -161,7 +188,7 @@ O guia completo, com regras, passivas e os 318 golpes, está em [COMBATE.md](COM
 **Segunda parte (22/12, "de resto aplique e faça o ajuste necessário"):**
 
 - **Ritmo:** a fórmula do dano perdeu o ×1,2. As lutas duram de 0,2 a 0,3 rodada a mais (tabela no COMBATE.md).
-- **Hábitos:** as 32 espécies têm cada uma um jeito de brigar, escrito na tela. O do Wukocó entrou com a ficha do dono, em 28/12.
+- **Hábitos:** as 32 espécies adultas têm cada uma um jeito de brigar, escrito na tela. O do Wukocó entrou com a ficha do dono, em 28/12.
 - **Kit automático:** quem não escolheu golpes leva pelo menos 2 ataques de verdade e o golpe do hábito.
 - **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
 - **Têmpera** por vitória e botão de **Rinha acelerada**.
@@ -1119,6 +1146,9 @@ Pedido do dono: "Faça modificações que facilitem e atraiam jogadores do modo 
 | Cisnevão | 1-2 Gelo Azul | 1 molde de armadura Enfeite de Maré |
 | Corvéu | 1-2 Pérola de Ender | 2 Fragmento de Eco |
 | Alectarion | 1-2 Esmeralda | 1 molde de armadura Enfeite da Sentinela |
+| Cinerim | 1 Pó de Blaze | 1 Totem da Imortalidade |
+| Marulino | 1 Concha de Náutilo | 1 Coração do Mar |
+| Oleana | 1-2 Bola de Slime | 1 Maçã Dourada |
 
 ### Galetos bravos
 
@@ -1234,18 +1264,18 @@ O dono já decidiu quatro pontos (28/12):
 - **Segurar a evolução:** o jogo **pergunta** antes. Quem diz não pode mudar de ideia depois, na ficha.
 - **O tempo do ovo** fica como está.
 
-Quando ele fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
+As três primeiras já chegaram (Cinerim, Marulino e Oleana, ver "As primeiras formas"). Quando o jogo tiver evolução, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
 
 **Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). Da 0.9.0: `ninho/Anilha`, `ninho/Segredo` (o que já está decidido dentro do ovo), `ninho/OvoItem`, `ninho/Surpresas` (ovo perdido e do Mestre), `ninho/Familias` e `captura/Familia`, `ninho/Pio`, `vila/PedeFilhote`, `client/tela/TelaFamilia` e `TelaFilhote`, `client/ninho/AnilhaNoPe`. O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest`, `SurpresasTest`, `PedeFilhoteTest` e as cenas `Ninho`, `Quadro` (parte `filhote`) e `Cadeira`.
 
 ## O que falta
 
 - **Rinha:** todo golpe das 32 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Evoluções** (28/12): o dono vai fazer as primeiras formas de vários galetos. Ele já decidiu as regras gerais (ver "Reprodução"); falta a façanha e o nível de cada família. O ovo já está pronto para dar a primeira forma (ver "Reprodução").
+- **Evoluções** (28/12): três primeiras formas já estão no jogo (Cinerim, Marulino e Oleana), com ficha provisória. O dono já decidiu as regras gerais (ver "Reprodução"). Faltam a ficha de verdade das três, o nível e a façanha de cada família, e as primeiras formas dos outros cinco iniciais.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.
-- **Espécies:** as 32 estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
+- **Espécies:** as 32 e as três primeiras formas estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 

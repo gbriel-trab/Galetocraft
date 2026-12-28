@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.StreamSupport;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -87,7 +86,7 @@ public final class GaletosDaVila {
 		final Set<Talento> falta = FAZ_FALTA.stream().filter(f -> f.stream().noneMatch(sabem::contains)).findFirst().orElse(Set.of());
 		final Predicate<Especie> sabe = e -> falta.stream().anyMatch(t -> Talentos.nivel(e.id(), t) > 0), serve = e -> caipira(e) != raro && cabe(e);
 		final List<Especie> dali = daTerra.stream().map(DadosGaletocraft.get()::especie).filter(serve).toList();
-		final List<Especie> todas = StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(serve).toList();
+		final List<Especie> todas = DadosGaletocraft.get().adultas().stream().filter(serve).toList();
 		for (List<Especie> entre : List.of(dali.stream().filter(sabe).toList(), todas.stream().filter(sabe).toList(), dali, todas))
 			if (!entre.isEmpty())
 				return menosVista(entre, moram, sorte);

@@ -1284,6 +1284,78 @@
      }
     ]
    }
+  },
+  {
+   "numero": 33,
+   "id": "cinerim",
+   "nome": "Cinerim",
+   "raridade": "Mítico",
+   "elementos": [
+    "Fogo"
+   ],
+   "forma_adulta": "pirococo",
+   "atributos_nivel_50": {
+    "ataque_fisico": 20,
+    "ataque_magico": 110,
+    "defesa_fisica": 35,
+    "defesa_magica": 55,
+    "hp": 55,
+    "velocidade": 50
+   },
+   "peso_kg": 2.9,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 34,
+   "id": "marulino",
+   "nome": "Marulino",
+   "raridade": "Mítico",
+   "elementos": [
+    "Água"
+   ],
+   "forma_adulta": "cocorrego",
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 25,
+    "defesa_fisica": 80,
+    "defesa_magica": 65,
+    "hp": 95,
+    "velocidade": 40
+   },
+   "peso_kg": 4.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 35,
+   "id": "oleana",
+   "nome": "Oleana",
+   "raridade": "Mítico",
+   "elementos": [
+    "Planta"
+   ],
+   "forma_adulta": "esporoco",
+   "atributos_nivel_50": {
+    "ataque_fisico": 15,
+    "ataque_magico": 70,
+    "defesa_fisica": 40,
+    "defesa_magica": 85,
+    "hp": 70,
+    "velocidade": 50
+   },
+   "peso_kg": 2.5,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Fitomorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.0
   }
  ]
 }

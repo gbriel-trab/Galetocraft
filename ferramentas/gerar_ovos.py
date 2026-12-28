@@ -436,9 +436,43 @@ def alectarion(i):
     i.estampa("#51464F", lambda x, y: y > 26), i.estampa(OURO, lambda x, y: y in (27, 28, 29) and x in (13, 14, 17, 18))  # a saia escura e os dois pingentes
 
 
+def cinerim(i):
+    for x in (11.2, 20.8):  # a coroinha vermelha, com o buraco no meio
+        i.bola(x, 6.6, 2.5, 3.6, "#E23A46")
+    topete(i, "#E23A46", (((18, 8), (21, 4.4), (23.6, 0.8)),), 2.2)
+    i.casca("#6E2450")
+    i.estampa(OURO, lambda x, y: y in (9, 10) and 3 < abs(x - 15.5) < 8 and (y == 9) == (abs(x - 15.5) > 5))  # os fios de ouro da testa
+    i.carimbo(15, 7, [".x.", "xxx", ".x."], "#B06AE8")
+    i.estampa("#F4E2C2", lambda x, y: y > 20 and y - 20 < 7 - abs(x - 15.5) * 0.9 + (x % 3 == 0))  # o peito claro
+    i.cara("#C46A1E", pele="#F4E2C2", papada=VERMELHO)
+
+
+def marulino(i):
+    i.bola(12, 6.4, 3.4, 3.8, "#2E78D8")
+    topete(i, "#E8F4FC", (((13, 6), (17, 1.4), (22.6, 5.4)),), 2.3)  # a onda na cabeça
+    i.casca("#57A0E8")
+    i.estampa("#F08A28", lambda x, y: y > 20 and abs(x - 15.5) > (24 - y) * 0.9)
+    i.estampa("#24407A", lambda x, y: 20 < y < 25 and abs(abs(x - 15.5) - (24 - y) * 0.9) < 1.3)
+    i.estampa("#F6F0E4", lambda x, y: y > 25 and y - 26 <= 1.4 * math.sin(x * 1.25) and y - 26 > 1.4 * math.sin(x * 1.25) - 1.3)
+    i.carimbo(14, 23, ["xxxx", ".xx.", "x..x"], OURO)
+    i.cara("#B0601C", papada=VERMELHO)
+    i.carimbo(7, 18, ["xxx", "x.x", "x.."], "#D8F0FF"), i.carimbo(22, 18, ["xxx", "x.x", "..x"], "#D8F0FF")  # os caracóis do rosto
+
+
+def oleana(i):
+    i.cano(((22, 9), (27, 4), (29, 11)), lambda s: 1.2, "#8EBE3A")  # a haste e o botão, ainda fechado
+    i.bola(29, 13.6, 2.1, 2.9, "#C8246A")
+    i.bola(15, 7, 6.4, 4.4, "#D8344A")
+    topete(i, "#D8344A", (((19, 7), (22, 5), (23.4, 2)),), 1.9)
+    i.casca("#F2E4CC")
+    i.estampa("#1F5A40", lambda x, y: y > 18 and abs(x - 15.5) > 4.6 + (y - 18) * 0.12)
+    i.estampa("#A8CC34", lambda x, y: y > 25 - (x % 3 == 0))
+    i.cara("#7AC03A", papada=VERMELHO)
+
+
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, cinerim, marulino, oleana)
 
 
 def fazer(f):

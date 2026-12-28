@@ -14,13 +14,19 @@ import br.galetocraft.texto.Textos.Lingua;
  * @param atributosNivel50 os seis atributos-base, definidos no nível 50
  * @param habito           o jeito de brigar dos indomados dela (null = ataca ao acaso)
  * @param probabilidadeMacho 0 = só fêmeas (Esporocó, Sirenocó), 1 = só machos (Cocórion, Cocórvolt)
+ * @param formaAdulta      a espécie de quem esta é a primeira forma ("pirococo", para o Cinerim); null = ela já é a adulta
  */
 public record Especie(int numero, String id, String nome, String raridade, List<Elemento> elementos,
 		EnumMap<Atributo, Integer> atributosNivel50, double pesoKg, String passiva,
-		String alaPrincipal, String alaSecundaria, double probabilidadeMacho, String passivaDescricao, Habito habito) {
+		String alaPrincipal, String alaSecundaria, double probabilidadeMacho, String passivaDescricao, Habito habito, String formaAdulta) {
 
 	public int base(Atributo atributo) {
 		return atributosNivel50.getOrDefault(atributo, 1);
+	}
+
+	/** Esta é a primeira forma de outra espécie? Mora no mato e nasce no ninho; nos times de quem não é jogador e nas coleções de antes, só entram as adultas. */
+	public boolean primeiraForma() {
+		return formaAdulta != null;
 	}
 
 	/** Nome da passiva na língua de quem lê. */

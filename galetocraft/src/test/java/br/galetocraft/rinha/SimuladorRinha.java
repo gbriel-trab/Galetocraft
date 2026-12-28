@@ -216,7 +216,7 @@ final class SimuladorRinha {
 	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
 	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
 		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
-				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito());
+				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
 		final Combatente c = galeto(outra, NIVEL, rnd, null);
 		c.golpes.replaceAll(g -> g.elemento() == null || g.elemento() == Elemento.NEUTRO ? g : new Golpe(g.especie(), g.grupo(), g.posicao(), g.id(), g.nome(), el, g.categoria(),
 				g.poder(), g.energia(), g.efeito(), g.descricao(), g.estado(), g.chanceEstado(), g.efeitoNucleo()));

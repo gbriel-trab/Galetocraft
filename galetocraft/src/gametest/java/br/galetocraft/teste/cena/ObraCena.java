@@ -675,7 +675,7 @@ public final class ObraCena implements CenaNoJogo {
 			palco.esperar(30);
 			if (primeira)
 				Ponteiro.telaGrande(palco, () -> palco.foto("estatua_ganha"));
-			palco.conferirIgual(List.of(1, br.galetocraft.dados.DadosGaletocraft.get().totalEspecies()), palco.noCliente(mc -> List.of(Livro.quantas(mc.player, Plantas.ESTATUA), Livro.todas(Plantas.ESTATUA))), "uma de todas");
+			palco.conferirIgual(List.of(1, br.galetocraft.dados.DadosGaletocraft.get().adultas().size()), palco.noCliente(mc -> List.of(Livro.quantas(mc.player, Plantas.ESTATUA), Livro.todas(Plantas.ESTATUA))), "uma de todas");
 			final Encaixe casa = comecar(id, "", v(5.5, -58.4, 5.5), v(5.5, -60, -9 - p1.fundo() / 2.0));
 			if (casa == null)
 				continue;

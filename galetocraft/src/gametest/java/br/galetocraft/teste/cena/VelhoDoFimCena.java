@@ -512,7 +512,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.conferirIgual(0, palco.noCliente(mc -> CeuDoVelho.testeNoCeu()), "em pé não há constelação nenhuma");
 		botao("sentar");
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> p.getVehicle() instanceof AssentoEntity)), "a pessoa se senta na outra pedra");
-		palco.conferir(palco.esperarAte(40, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == DadosGaletocraft.get().totalEspecies()), "e todas aparecem no céu");
+		palco.conferir(palco.esperarAte(40, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == DadosGaletocraft.get().adultas().size()), "e todas aparecem no céu");
 		final double lado = palco.noServidor(p -> p.position().distanceTo(VelhoDoFim.testeCorpo().position()));
 		palco.conferir(lado > 1 && lado < 2, "ao lado dele (" + lado + ")");
 		palco.esperar(100);
@@ -532,14 +532,14 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			palco.foto("5_ceu_apagada");
 		});
 		int achou = 0;
-		for (br.galetocraft.dados.Especie e : DadosGaletocraft.get().especies()) {
+		for (br.galetocraft.dados.Especie e : DadosGaletocraft.get().adultas()) {
 			olhar(e.id());
 			if (palco.esperarAte(20, () -> e.id().equals(palco.noCliente(mc -> CeuDoVelho.testeEscolhida()))))
 				achou++;
 			else
 				palco.log("não deu para olhar a de " + e.id() + ": veio " + palco.noCliente(mc -> CeuDoVelho.testeEscolhida()));
 		}
-		palco.conferirIgual(DadosGaletocraft.get().totalEspecies(), achou, "sentado, dá para olhar todas");
+		palco.conferirIgual(DadosGaletocraft.get().adultas().size(), achou, "sentado, dá para olhar todas");
 		palco.contexto.getInput().holdKeyFor((Options o) -> o.keyShift, 6);
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> p.getVehicle() == null)), "Shift levanta");
 		palco.conferir(palco.esperarAte(60, () -> palco.noCliente(mc -> CeuDoVelho.testeNoCeu()) == 0), "e o céu volta a ser só escuro");

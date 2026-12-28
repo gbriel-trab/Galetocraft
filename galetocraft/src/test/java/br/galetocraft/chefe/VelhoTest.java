@@ -21,7 +21,6 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.IntBinaryOperator;
 import java.util.stream.LongStream;
-import java.util.stream.StreamSupport;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.MinecraftLigado;
@@ -225,7 +224,7 @@ class VelhoTest {
 	@Test
 	void cadaGaletoTemAConstelacaoEAHistoriaDele() throws IOException {
 		final JsonObject ceu = JsonParser.parseString(Files.readString(Path.of("src/main/resources/galetocraft_dados/constelacoes.json"))).getAsJsonObject().getAsJsonObject("especies");
-		final List<Especie> todas = StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).toList();
+		final List<Especie> todas = DadosGaletocraft.get().adultas(); // as primeiras formas não têm constelação
 		assertEquals(todas.size(), ceu.size());
 		assertTrue(br.galetocraft.client.chefe.CeuDoVelho.testeCabem() >= todas.size(), "falta lugar no céu: ponha mais uma fileira");
 		for (Especie e : todas) {

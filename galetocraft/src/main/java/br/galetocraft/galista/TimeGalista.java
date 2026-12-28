@@ -50,7 +50,6 @@ public final class TimeGalista {
 	}
 
 	private static List<Especie> deRaridade(String... raridades) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		return IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(e -> e != null && List.of(raridades).contains(e.raridade())).toList();
+		return DadosGaletocraft.get().adultas().stream().filter(e -> List.of(raridades).contains(e.raridade())).toList();
 	}
 }
