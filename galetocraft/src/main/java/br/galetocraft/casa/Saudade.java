@@ -80,6 +80,9 @@ public final class Saudade implements Folia {
 		/** No meio de um pulo: de onde saiu e quando (−1 = no chão). */
 		Vec3 saida = Vec3.ZERO;
 		long pulou = -1;
+		/** Onde estava da última vez que se olhou se ele anda, e para onde vai, e até quando, se tem de dar a volta na vara do poleiro. */
+		Vec3 antes = Vec3.ZERO, volta = Vec3.ZERO;
+		long olhou, contorna;
 
 		Convidado(GaloEntity corpo) {
 			this.corpo = corpo;
@@ -223,7 +226,7 @@ public final class Saudade implements Folia {
 			lugares(mundo, terreiro, dono);
 		boolean todos = true;
 		for (Convidado c : festa)
-			todos &= mover(c, dono, agora);
+			todos &= mover(c, terreiro, dono, agora);
 		if (!chegaram) {
 			if (!todos && agora - desde < CORRIDA)
 				return;
@@ -320,7 +323,7 @@ public final class Saudade implements Folia {
 	// ---------------------------------------------------------------- quem se mexe
 
 	/** Um passo deste convidado. Devolve se ele já está no lugar dele. */
-	private boolean mover(Convidado c, ServerPlayer dono, long agora) {
+	private boolean mover(Convidado c, PoleiroVida terreiro, ServerPlayer dono, long agora) {
 		final GaloEntity g = c.corpo;
 		g.getLookControl().setLookAt(dono, 30, 40);
 		if (c.pulou >= 0) {
@@ -345,6 +348,21 @@ public final class Saudade implements Folia {
 				g.move(MoverType.SELF, c.lugar.subtract(g.position()).multiply(1, 0, 1).scale(Math.min(1, 0.07 / falta)));
 			PoleiroVida.virar(g, PoleiroVida.giroPara(g.position(), dono.position()));
 			return true;
+		}
+		// a vara do poleiro passa por cima do bloco do lado, e o caminho do jogo não a vê: quem anda contra ela sai para longe do poleiro e tenta de novo
+		if (agora - c.olhou >= 12) {
+			if (agora - c.olhou < 24 && g.position().closerThan(c.antes, 0.2)) {
+				final Vec3 fora = g.position().subtract(terreiro.centro()).multiply(1, 0, 1);
+				c.volta = terreiro.centro().add((fora.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : fora.normalize()).scale(2.4));
+				c.contorna = agora + 14;
+			}
+			c.antes = g.position();
+			c.olhou = agora;
+		}
+		if (agora < c.contorna) {
+			g.getNavigation().stop();
+			g.getMoveControl().setWantedPosition(c.volta.x, g.getY(), c.volta.z, g.modPasseio());
+			return false;
 		}
 		if (falta < 2) { // o caminho do jogo acaba um pouco antes: o fim ele anda reto
 			g.getNavigation().stop();
