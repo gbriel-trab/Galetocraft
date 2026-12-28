@@ -39,7 +39,7 @@ public class TelaFilhote extends TelaBase {
 	/** Quem ela pensa em mandar (null = ainda escolhe). */
 	private @Nullable UUID escolhido;
 
-	TelaFilhote(Screen pai, Quadro.Mostra mostra, PedeFilhote pede) {
+	public TelaFilhote(Screen pai, Quadro.Mostra mostra, PedeFilhote pede) {
 		super(Textos.t("pedido.filhote"));
 		this.pai = pai;
 		this.mostra = mostra;

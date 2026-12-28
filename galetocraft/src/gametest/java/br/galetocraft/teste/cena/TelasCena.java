@@ -120,6 +120,7 @@ import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
+import br.galetocraft.vila.Quadro;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -309,7 +310,7 @@ public final class TelasCena implements CenaNoJogo {
 		plumas(Plumas.MESTRES.size());
 		tela("livro_sete", () -> new TelaGaletario(3));
 		plumas(3);
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 4; i++) {
 			final int lista = i;
 			tela("especie" + i, () -> new TelaEspecie(null, DadosGaletocraft.get().especie("taturico")), t -> ((TelaEspecie) t).abrirLista(lista));
 		}
@@ -399,6 +400,8 @@ public final class TelasCena implements CenaNoJogo {
 			return new TelaLinhagem(null, meu(mc, 0).comLinhagem(filho(casal[0].comLinhagem(dosPais), casal[1].comLinhagem(dosPais), List.of(new Linhagem.Puxou(2, true), new Linhagem.Puxou(4, false)),
 					Assinatura.de(meu(mc, 1))).comGemeo(meu(mc, 2).id(), Assinatura.de(meu(mc, 2)))));
 		});
+		tela("familia", mc -> new TelaFamilia(null, meu(mc, 0).comLinhagem(filho(casal[0], casal[1], List.of(), "")), true));
+		tela("familia_prontos", mc -> new TelaFamilia(null, meu(mc, 0).comLinhagem(filho(casal[0], casal[1], List.of(), "")), false));
 		palco.fazerNoServidor(Ninhada::testeEsvaziar);
 		palco.comando("setblock " + NINHO.getX() + " " + NINHO.getY() + " " + NINHO.getZ() + " air");
 	}
@@ -439,6 +442,8 @@ public final class TelasCena implements CenaNoJogo {
 		tela("quadro_revoada", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p,
 				AcessoQuadro.deMentira(p, PERTO, Textos.t("quadro.aviso.revoada.amanha", DadosGaletocraft.get().especie("mariposoco").nome()), "sino", "forno", "encomenda"))));
 		tela("quadro_canto", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, Textos.t("quadro.aviso.canto.hoje"), "sino", "forno", "encomenda"))));
+		final Quadro.Mostra mostra = palco.noServidor(p -> AcessoQuadro.deMentira(p, PERTO, "sino", "forno", "encomenda"));
+		tela("filhote", mc -> new TelaFilhote(null, mostra, mostra.filhote().orElseThrow()));
 		palco.fazerNoServidor(AcessoQuadro::zerar);
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());

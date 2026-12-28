@@ -54,6 +54,7 @@ public final class NinhoDeChocoBlock extends Block implements EntityBlock {
 		Anilha.registrar();
 		OvoItem.registrar();
 		Surpresas.registrar();
+		Pio.registrar();
 		Ninhada.registrar();
 		Familias.registrar();
 		Choca.registrar();

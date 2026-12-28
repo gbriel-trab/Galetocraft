@@ -212,6 +212,11 @@ public final class Choca {
 		return (float) Math.toDegrees(Math.atan2(daqui.x - ali.x, ali.z - daqui.z));
 	}
 
+	/** A mãe deste ovo, se está ao lado do ninho agora. */
+	static @Nullable GaloEntity mae(UUID ovo) {
+		return MAES.get(ovo);
+	}
+
 	private static Stream<GaloEntity> nascidos() {
 		return NASCIMENTOS.stream().flatMap(n -> n.quem.stream().map(g -> n.corpos.get(g.id()))).filter(Objects::nonNull);
 	}

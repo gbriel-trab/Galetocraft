@@ -576,4 +576,20 @@ class NinhoTest {
 			}
 		}
 	}
+
+	/** Os pios vão se juntando até o fim, e só no último minuto. */
+	@Test
+	void oOvoPiaCadaVezMaisDepressa() {
+		assertEquals(0, Pio.intervalo(Pio.COMECA + 1), "antes do último minuto, silêncio");
+		assertEquals(0, Pio.intervalo(0), "pronto, silêncio");
+		int antes = Integer.MAX_VALUE, pios = 0;
+		for (long resta = Pio.COMECA; resta > 0;) {
+			final int d = Pio.intervalo(resta);
+			assertTrue(d >= Pio.JUNTO && d <= antes, "a " + resta + " do fim: " + d);
+			antes = d;
+			resta -= d;
+			pios++;
+		}
+		assertTrue(pios >= 10 && pios <= 30, "pios num ovo: " + pios);
+	}
 }
