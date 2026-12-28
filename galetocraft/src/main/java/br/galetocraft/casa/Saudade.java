@@ -61,6 +61,8 @@ public final class Saudade implements Folia {
 	private static final double ANDOU = 2.5, DE_PASSAGEM = 4;
 	/** Um pulo de quem dança em volta: ticks no ar, de quanto em quanto tempo, quanto anda na roda e até onde alcança. */
 	private static final int NO_AR = 11, ENTRE_PULOS = 18;
+	/** Daqui para cima do chão da festa ele está no poleiro, e desce a esta distância do meio dele. */
+	private static final double NO_ALTO = 0.7, EM_VOLTA = 2, PERTO_DO_LUGAR = 0.3;
 	private static final double GIRO_DO_PULO = Math.toRadians(42), PULO_MAX = 3;
 
 	private final PoleiroMemoria casa;
@@ -77,12 +79,9 @@ public final class Saudade implements Folia {
 	private static final class Convidado {
 		final GaloEntity corpo;
 		Vec3 lugar;
-		/** No meio de um pulo: de onde saiu e quando (−1 = no chão). */
-		Vec3 saida = Vec3.ZERO;
+		/** No meio de um pulo: de onde saiu, onde cai e quando saiu (−1 = no chão). */
+		Vec3 saida = Vec3.ZERO, cai = Vec3.ZERO;
 		long pulou = -1;
-		/** Onde estava da última vez que se olhou se ele anda, e para onde vai, e até quando, se tem de dar a volta na vara do poleiro. */
-		Vec3 antes = Vec3.ZERO, volta = Vec3.ZERO;
-		long olhou, contorna;
 
 		Convidado(GaloEntity corpo) {
 			this.corpo = corpo;
@@ -226,10 +225,13 @@ public final class Saudade implements Folia {
 			lugares(mundo, terreiro, dono);
 		boolean todos = true;
 		for (Convidado c : festa)
-			todos &= mover(c, terreiro, dono, agora);
+			todos &= mover(mundo, c, terreiro, dono, agora);
 		if (!chegaram) {
 			if (!todos && agora - desde < CORRIDA)
 				return;
+			for (Convidado c : festa)
+				if (c.pulou < 0 && c.lugar.subtract(c.corpo.position()).horizontalDistance() >= PERTO_DO_LUGAR)
+					PoleiroVida.comPenas(mundo, c.corpo, c.lugar); // não achou caminho a tempo: vem de uma vez, para não perder a festa
 			chegaram = true;
 			desde = agora;
 			// só agora a festa aconteceu: interrompida na corrida, ela continua devida
@@ -323,12 +325,12 @@ public final class Saudade implements Folia {
 	// ---------------------------------------------------------------- quem se mexe
 
 	/** Um passo deste convidado. Devolve se ele já está no lugar dele. */
-	private boolean mover(Convidado c, PoleiroVida terreiro, ServerPlayer dono, long agora) {
+	private boolean mover(ServerLevel mundo, Convidado c, PoleiroVida terreiro, ServerPlayer dono, long agora) {
 		final GaloEntity g = c.corpo;
 		g.getLookControl().setLookAt(dono, 30, 40);
 		if (c.pulou >= 0) {
 			final double f = Math.min(1, (agora - c.pulou) / (double) NO_AR);
-			final Vec3 p = c.saida.lerp(c.lugar, f);
+			final Vec3 p = c.saida.lerp(c.cai, f);
 			g.setPos(p.x, p.y + Math.sin(Math.PI * f) * 0.55, p.z);
 			g.setDeltaMovement(Vec3.ZERO);
 			g.resetFallDistance();
@@ -338,10 +340,10 @@ public final class Saudade implements Folia {
 				c.pulou = -1;
 				g.playSound(SoundEvents.CHICKEN_STEP, 0.4f, 0.8f);
 			}
-			return true;
+			return c.cai == c.lugar; // quem só desceu do poleiro ainda tem de vir
 		}
 		final double falta = c.lugar.subtract(g.position()).horizontalDistance();
-		if (falta < 0.3) {
+		if (falta < PERTO_DO_LUGAR) {
 			g.getNavigation().stop();
 			// o último meio passo: quem para um pouco antes do lugar acaba encostado no vizinho
 			if (falta > 0.02)
@@ -349,21 +351,8 @@ public final class Saudade implements Folia {
 			PoleiroVida.virar(g, PoleiroVida.giroPara(g.position(), dono.position()));
 			return true;
 		}
-		// a vara do poleiro passa por cima do bloco do lado, e o caminho do jogo não a vê: quem anda contra ela sai para longe do poleiro e tenta de novo
-		if (agora - c.olhou >= 12) {
-			if (agora - c.olhou < 24 && g.position().closerThan(c.antes, 0.2)) {
-				final Vec3 fora = g.position().subtract(terreiro.centro()).multiply(1, 0, 1);
-				c.volta = terreiro.centro().add((fora.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : fora.normalize()).scale(2.4));
-				c.contorna = agora + 14;
-			}
-			c.antes = g.position();
-			c.olhou = agora;
-		}
-		if (agora < c.contorna) {
-			g.getNavigation().stop();
-			g.getMoveControl().setWantedPosition(c.volta.x, g.getY(), c.volta.z, g.modPasseio());
+		if (g.getY() - c.lugar.y > NO_ALTO && descer(mundo, c, terreiro, dono, agora))
 			return false;
-		}
 		if (falta < 2) { // o caminho do jogo acaba um pouco antes: o fim ele anda reto
 			g.getNavigation().stop();
 			g.getMoveControl().setWantedPosition(c.lugar.x, c.lugar.y, c.lugar.z, g.modPasseio());
@@ -372,9 +361,30 @@ public final class Saudade implements Folia {
 		return false;
 	}
 
+	/** Do alto do poleiro não há caminho a pé: ele desce de um pulo, para o lado de onde vai, se há chão livre ali. */
+	private boolean descer(ServerLevel mundo, Convidado c, PoleiroVida terreiro, ServerPlayer dono, long agora) {
+		final Vec3 meio = terreiro.centro(), rumo = c.lugar.subtract(meio);
+		if (c.corpo.position().subtract(meio).horizontalDistance() > EM_VOLTA)
+			return false;
+		for (int i = 0; i < 8; i++) {
+			final double giro = Math.atan2(rumo.z, rumo.x) + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.PI / 4;
+			final Vec3 cai = serve(mundo, terreiro, dono, new Vec3(meio.x + Math.cos(giro) * EM_VOLTA, c.lugar.y, meio.z + Math.sin(giro) * EM_VOLTA), c.corpo);
+			if (cai != null && festa.stream().allMatch(o -> o == c || !perto(cai, o.pulou >= 0 ? o.cai : o.corpo.position(), c.corpo, o.corpo))) {
+				saltar(mundo, c, cai, agora);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static void pular(ServerLevel mundo, Convidado c, Vec3 para, long agora) {
-		c.saida = c.corpo.position();
 		c.lugar = para;
+		saltar(mundo, c, para, agora);
+	}
+
+	private static void saltar(ServerLevel mundo, Convidado c, Vec3 para, long agora) {
+		c.saida = c.corpo.position();
+		c.cai = para;
 		c.pulou = agora;
 		c.corpo.getNavigation().stop();
 		mundo.playSound(null, c.saida.x, c.saida.y, c.saida.z, SoundEvents.PARROT_FLY, SoundSource.NEUTRAL, 0.25f, Vozes.tom(c.corpo.especie()));
