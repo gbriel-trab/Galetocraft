@@ -1,10 +1,12 @@
 # Ficha do Alectarion (#032)
 
-> **Rascunho 2, de 28/12/2026. Ainda não está no jogo.** O dono já decidiu: nome, título, **Mítico** (no jogo aparece como Encantado), **Terra** e **tanque absurdo**. Os nomes Adaptação, Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte. O resto é proposta.
+> **Em criação com o dono. Não está no jogo.**
+>
+> **Decidido pelo dono:** o nome, o título, Mítico (no jogo aparece como Encantado), Terra, tanque e a passiva (seção 3). Os nomes Oitava Volta, Véu de Penas, Pena-Lâmina e Coroa de Pedra vieram da arte dele.
+>
+> **Todo o resto é sugestão e não vale até o dono decidir.** Os testes só vêm depois que a ficha fechar.
 
-**Como preencher:** troque só o que quiser na coluna "O seu", ou responda no chat. Onde ela ficar vazia, vale a proposta.
-
-**A ideia em uma frase:** ele é o galeto mais difícil de derrubar do jogo, e fica mais difícil a cada golpe. O jogo tem oito elementos, e a coroa tem oito pedras: cada elemento que acerta nele acende a sua.
+**A ideia em uma frase:** um tanque muito chato de lidar, por causa principalmente da passiva de adaptação.
 
 ## 1. Quem ele é
 
@@ -38,17 +40,15 @@ Seria o maior Vigor e a maior Defesa Física do jogo, e a segunda maior Defesa M
 
 ## 3. Passiva
 
-**Adaptação.** Todo golpe que acerta nele acende a pedra do elemento do golpe. Elemento com a pedra acesa causa 50% menos dano nele, até ele sair de campo.
+> **Fechada pelo dono em 28/12/2026.**
 
-- O golpe que acende a pedra entra inteiro. A redução vale a partir do seguinte.
-- Golpe Neutro, sem elemento ou de Nexo não acende pedra e nunca é reduzido.
-- Um elemento que bate em dobro nele passa a bater normal depois de aceso.
+**Adaptação.** A coroa memoriza o elemento de cada golpe que ele leva. Depois do primeiro golpe de um elemento, ele recebe 25% menos dano desse elemento; depois do segundo, 50%. Um estado negativo pega nele, mas dura só 1 rodada, e então ele fica imune àquele estado. Só perde a adaptação quando sai de campo.
 
-**Como furar:** trocar de elemento a cada golpe, usar golpe Neutro, veneno e armadilha, ou obrigar a troca.
-
-**Por que não repete outra:** a do Castorocó olha se o golpe foi físico ou mágico e só lembra do último. A do Kintsugema soma por pancada, seja qual for. Esta olha o elemento e guarda todos.
-
-- **A sua:**
+- São no máximo duas adaptações por elemento, até 50%.
+- O golpe que ensina entra antes da redução: o primeiro entra inteiro, o segundo com 25% a menos, e do terceiro em diante com 50% a menos.
+- Golpe Neutro ou sem elemento fura a defesa: não ensina nada e nunca é reduzido.
+- É totalmente defensiva: não aumenta o dano dele nem devolve dano.
+- Diferente do Wukocó, em quem nenhum estado negativo pega, ele sofre o estado uma vez antes de se adaptar.
 
 ## 4. Jeito de brigar quando é indomado
 
@@ -139,38 +139,8 @@ A luta de três barras do rascunho 1 saiu, porque é só das Lendas. As oito vit
 3. A Pena-Lâmina não aparece nas vistas de frente e de costas.
 4. As costas mostram quatro penas na cauda; o perfil mostra três.
 
-## 9. O que foi medido
+## 9. O que falta
 
-Pus o Alectarion em uma cópia do jogo, fora do repositório, com a passiva e os três golpes funcionando, e o fiz lutar contra os 31 galetos de hoje. São jogadores simulados que escolhem quase sempre o golpe que mais machuca, então servem para comparar, não para prever uma pessoa jogando.
-
-**Quantas rodadas aguenta só apanhando (nível 50)**
-
-| Galeto | Rodadas |
-|---|---|
-| **Alectarion** | **12,1** |
-| Cocórrego | 8,2 |
-| Renacocó | 7,5 |
-| Alectarion sem a passiva | 7,4 |
-| Frankocó | 5,1 |
-| Cocórak | 4,8 |
-
-**Quanto vence**
-
-| Medida | Resultado |
-|---|---|
-| Um contra um, nível 50 | 70% (Cocórak 66%, Cocórrego 72%, Renacocó 73%, Corvéu 75%) |
-| Um contra um, nível 25 | 78% |
-| Um contra um, nível 12 | 85% (Renacocó 81%) |
-| Três contra três, nível 50, com dois colegas sorteados | 58% |
-| Quem o vence quase sempre | Cocórrego, Cocórion, Sirenocó, Corvéu, Quetzalcocó e Wukocó |
-
-- **Ele aguenta 48% mais que o melhor tanque de hoje e vence tanto quanto os outros Encantados.** Água, Ar e Escuridão continuam ganhando dele.
-- **A Adaptação fica em 50% de uma vez.** Testei também 25% no primeiro golpe e 50% no segundo: deu o mesmo resultado, com uma regra a mais para explicar.
-- **Ele é forte no começo.** No nível 12 os galetos têm poucos elementos para trocar. É o número a vigiar.
-- **A luta entre dois Alectarions é longa:** perto de 30 rodadas, mas sempre acaba.
-
-## 10. O que falta
-
-- O dono aprovar ou trocar a passiva, os atributos e o jeito de encontrar.
+- Decidir com o dono, uma parte de cada vez: os golpes só dele, os atributos, os golpes comuns, o jeito de brigar e onde ele vive.
 - Acertar a arte (os quatro pontos da seção 8) antes do modelo 3D.
-- Pôr no jogo: as pedras da passiva, o golpe que troca de elemento, a cura de uma vez por Rinha e a melodia dele. As regras de luta já foram testadas na cópia, mas o código definitivo ainda não foi escrito.
+- Só depois da ficha fechada: pôr no jogo e testar.
