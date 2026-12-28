@@ -3786,7 +3786,7 @@
   "galetocraft.passagem.vou.regatao.3": "Hora de remar. Amanhã tem outra margem!",
   "galetocraft.passagem.vou.regatao.4": "O sol vai dormir e a canoa vai andar!",
   "galetocraft.passiva.alvorante": "Eclipse Total",
-  "galetocraft.passiva.alvorante.texto": "Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100%% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua.",
+  "galetocraft.passiva.alvorante.texto": "Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100%% de dano e ninguém esquiva. Se derrubar, o Eclipse continua.",
   "galetocraft.passiva.axococo": "Memória das Brânquias",
   "galetocraft.passiva.axococo.texto": "No começo da próxima ação, recupera 25%% do dano que levou (50%% na Chuva).",
   "galetocraft.passiva.cabacoco": "Maldição do Lar Faminto",

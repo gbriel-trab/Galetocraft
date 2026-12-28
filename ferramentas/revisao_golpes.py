@@ -434,8 +434,8 @@ PASSIVAS = {
     25: (None, "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais."),
     26: ("Laca Venenosa", "Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de "
                           "Agilidade enquanto ele estiver em campo."),
-    27: ("Eclipse Total", "Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100% de dano "
-                          "e ninguém esquiva. Se derrubar o adversário, o Eclipse continua."),
+    27: ("Eclipse Total", "Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de "
+                          "fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua."),
     28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
                "sair de campo."),
     29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),

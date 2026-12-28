@@ -387,14 +387,15 @@ Vitórias em %, antes → depois, com o kit automático e quem luta escolhendo s
 |---|---|---|---|---|
 | Wukocó (Lenda) | 84 → **91** | 88 → 97 | 84 → 92 | 87 → 93 |
 | Karakanto | 61 → **52** | 75 → 75 | 68 → 68 | 72 → 68 |
-| Alvorante | 74 → **61** | 82 → 73 | 77 → 67 | 80 → 69 |
+| Alvorante | 74 → **67** | 82 → 79 | 77 → 72 | 80 → 74 |
 | Cisnevão | 51 → **56** | 74 → 84 | 57 → 68 | 67 → 72 |
-| Corvéu | 47 → **77** | 80 → 77 | 67 → 76 | 67 → 80 |
+| Corvéu | 47 → **75** | 80 → 76 | 67 → 75 | 67 → 79 |
 | Quetzalcocó, para comparar | 87 → 84 | 94 → 90 | 88 → 85 | 90 → 85 |
 
 - **Wukocó** passou o Quetzalcocó e é o galeto mais forte do jogo.
-- **Corvéu** é o Encantado mais forte no 1 contra 1, empatado com o Pirococó (77%), e um dos três melhores no 3 contra 3.
-- **Alvorante** caiu. O Eclipse Total pede plano (um golpe físico, um mágico e só então o golpe grande), e o ensaio não planeja: na mão de uma pessoa vale mais do que aqui.
+- **Corvéu** é o Encantado mais forte no 1 contra 1, empatado com o Pirococó (75%), e um dos três melhores no 3 contra 3.
+- **Alvorante** tinha caído para 61% (73, 67 e 69 no 3 contra 3), e o dono pediu o ajuste no mesmo dia: agora ele entra em campo com a Lua no céu e recupera 40 de fôlego quando o Eclipse chega. A tabela já mostra o depois. Quem alterna físico e mágico, em vez de só bater com o mais forte, vence **75%** no 1 contra 1 do nível 50, no nível dos Encantados mais fortes.
+- **Wukocó e Corvéu** ficaram como estão nas fichas: o primeiro é Lenda e mais difícil de vencer, e o segundo ainda vai ser jogado por gente antes de qualquer mudança.
 - **Karakanto** também caiu no 1 contra 1. Suporte de controle aparece pouco num ensaio que só ataca.
 - **O resto do elenco** quase não mudou: a escada continua na mesma dificuldade (degrau 15, no nível 12: 56% antes e depois, com 3.000 lutas).
 

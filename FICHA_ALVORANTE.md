@@ -22,7 +22,9 @@ O Galo do Eclipse: esgrimista nobre, com armadura no peito e uma pena que vira e
 
 ## Passiva
 
-**Eclipse Total.** Ataque físico que acerta acende o Sol. Ataque mágico que acerta chama a Lua. Com os dois no céu vem o Eclipse Total: o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua e o próximo ataque vem dobrado também. Senão, o céu limpa e começa de novo.
+**Eclipse Total.** Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; ataque mágico que acerta chama a Lua. Com os dois no céu vem o Eclipse Total: ele recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua e o próximo ataque vem dobrado também. Senão, o céu limpa e começa de novo, sem Sol e sem Lua.
+
+*Ajuste de 28/12, pedido pelo dono depois da medição:* a Lua de entrada e os 40 de fôlego são novos. Com isso a Estocada da Alvorada já traz o Eclipse no primeiro golpe, e sobra fôlego para a Noite ao Meio-Dia logo depois.
 
 ## Jeito de brigar quando é indomado
 
@@ -62,5 +64,5 @@ A Caçada Cortavento sai de vez: junto com o Eclipse, daria o triplo do dano. O 
 
 ## Como ficou no jogo
 
-- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 74% → 61% de vitórias. 3 contra 3: 80% → 69%. O ensaio não planeja o Eclipse; uma pessoa tira mais dele.
+- As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). 1 contra 1 no nível 50: 67% de vitórias batendo sempre com o golpe mais forte, 75% alternando físico e mágico. 3 contra 3: 74%.
 - A passiva Alvorada e Eclipse saiu do jogo, e os três golpes só dele mudaram de regra.

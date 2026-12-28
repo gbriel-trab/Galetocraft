@@ -1043,7 +1043,7 @@
    },
    "peso_kg": 9.0,
    "passiva": "Eclipse Total",
-   "passiva_descricao": "Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua.",
+   "passiva_descricao": "Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua.",
    "ala_principal": "Galiformes",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 1.0,

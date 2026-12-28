@@ -3786,7 +3786,7 @@
   "galetocraft.passagem.vou.regatao.3": "Time to paddle. There's another shore tomorrow!",
   "galetocraft.passagem.vou.regatao.4": "The sun's off to bed and the canoe's off to sail!",
   "galetocraft.passiva.alvorante": "Total Eclipse",
-  "galetocraft.passiva.alvorante.texto": "A physical attack that lands lights the Sun; a magic one, the Moon. With both in the sky, its next attack deals +100%% damage and can't be dodged. If it knocks out the foe, the Eclipse goes on.",
+  "galetocraft.passiva.alvorante.texto": "Enters the field with the Moon up. A physical attack that hits lights the Sun; a magic one calls the Moon. With both up, it recovers 40 breath, and the next attack deals +100%% damage and can't be dodged. If it takes the foe down, the Eclipse goes on.",
   "galetocraft.passiva.axococo": "Gill Memory",
   "galetocraft.passiva.axococo.texto": "At the start of its next action, it recovers 25%% of the damage it took (50%% in the Rain).",
   "galetocraft.passiva.cabacoco": "Curse of the Hungry Hut",

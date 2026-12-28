@@ -159,7 +159,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #024 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
 | #025 Garnaparte | Complexo de Imperador | Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais. |
 | #026 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
-| #027 Alvorante | Eclipse Total | Ataque físico que acerta acende o Sol; ataque mágico, a Lua. Com os dois no céu, o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar o adversário, o Eclipse continua. |
+| #027 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
 | #028 Esporacus | Quebra-Correntes | Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo. |
 | #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
 | #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
@@ -400,7 +400,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Espera o dono:**
 
-1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Alvorante e o Karakanto caíram.
+1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; o Quetzalcocó, 84%, e o Wukocó, 91%. É o esperado pela soma dos atributos.

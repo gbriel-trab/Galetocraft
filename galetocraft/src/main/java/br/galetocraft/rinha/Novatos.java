@@ -21,6 +21,8 @@ final class Novatos {
 	static final double LACA_CHANCE = 0.25, LACA_VELOCIDADE = 0.25;
 	/** Em %: o Eclipse Total, a Geada (nos dois sentidos) e o ataque que vem depois da ilusão. */
 	private static final int ECLIPSE = 100, GEADA = 25, DEPOIS_DA_ILUSAO = 50;
+	/** O fôlego que o Alvorante recupera quando o Sol e a Lua se encontram. */
+	private static final int FOLEGO_DO_ECLIPSE = 40;
 
 	private Novatos() {}
 
@@ -35,8 +37,12 @@ final class Novatos {
 
 	// ------------------------------------------------------------------ entrar e sair
 
-	/** Ilusão de Penas: na primeira entrada na Rinha, o Corvéu já vem com uma ilusão no lugar dele. */
+	/** O Alvorante entra sempre com a Lua no céu; o Corvéu, só na primeira vez na Rinha, com uma ilusão no lugar dele. */
 	static void aoEntrar(Combatente c, MotorSuporte.Contexto ctx) {
+		if (e(c, "alvorante") && c.vivo()) {
+			c.lua = c.passivaAgiu = true;
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.lua", ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
+		}
 		if (!e(c, "corveu") || c.estreouIlusao || !c.vivo())
 			return;
 		c.estreouIlusao = c.passivaAgiu = true;
@@ -75,7 +81,7 @@ final class Novatos {
 
 	/**
 	 * Fim de um ataque do Alvorante, acerte ou não. O que veio do Eclipse gasta uma vez dele, menos se derrubou o adversário; fora do
-	 * Eclipse, o físico que acerta acende o Sol e o mágico chama a Lua.
+	 * Eclipse, o físico que acerta acende o Sol e o mágico chama a Lua. O encontro dos dois devolve fôlego.
 	 */
 	static void fimDoAtaque(Golpe g, Combatente atk, Combatente def, boolean noEclipse, boolean acertou, MotorSuporte.Contexto ctx) {
 		if (!e(atk, "alvorante"))
@@ -106,6 +112,7 @@ final class Novatos {
 			atk.eclipse = atk.eclipseDuplo ? 2 : 1;
 			atk.eclipseDuplo = false;
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.eclipse", ctx.nome(atk)), atk, MotorSuporte.Visual.BUFF));
+			MotorSuporte.ganhar(atk, FOLEGO_DO_ECLIPSE, ctx);
 		} else
 			ctx.nota(new MotorSuporte.Nota(ctx.t(fisico ? "motor.passiva.sol" : "motor.passiva.lua", ctx.nome(atk)), atk, MotorSuporte.Visual.BUFF));
 	}

@@ -121,12 +121,13 @@ class NovatosTest {
 	@Test
 	void solELuaTrazemOEclipse() {
 		final Cena c = new Cena("alvorante", "cocorrego");
-		c.uso(BASICO);
-		assertTrue(c.eu().sol && !c.eu().lua);
-		c.uso(BASICO);
-		assertEquals(0, c.eu().eclipse, "dois físicos não chamam a Lua");
+		assertTrue(c.eu().lua && !c.eu().sol, "entra com a Lua no céu");
 		c.uso(MAGICO);
+		assertEquals(0, c.eu().eclipse, "outro mágico não acende o Sol");
+		c.eu().energia = 30;
+		c.uso(BASICO);
 		assertEquals(1, c.eu().eclipse);
+		assertTrue(c.narrou("40 de fôlego"), "" + c.narracao);
 		assertFalse(c.narrou("Eclipse Total +100%"), "o que traz o Eclipse ainda bate normal");
 		final Cena sem = new Cena("alvorante", "cocorrego");
 		c.descansar();
@@ -134,6 +135,19 @@ class NovatosTest {
 		assertTrue(c.narrou("Eclipse Total +100%"), "" + c.narracao);
 		assertEquals(0, c.eu().eclipse);
 		assertFalse(c.eu().sol || c.eu().lua, "o golpe do Eclipse não acende o Sol de novo");
+		c.uso(BASICO);
+		assertTrue(c.eu().sol && c.eu().eclipse == 0, "depois do Eclipse, começa do zero");
+	}
+
+	@Test
+	void aLuaVoltaQuandoOAlvoranteVoltaACampo() {
+		final Cena c = new Cena("alvorante+taturico", "cocorrego");
+		c.uso(BASICO);
+		assertEquals(1, c.eu().eclipse);
+		c.uso("G094"); // Troca Ensaiada
+		c.uso("G094");
+		assertEquals("alvorante", c.eu().id());
+		assertTrue(c.eu().lua && !c.eu().sol && c.eu().eclipse == 0, "o Eclipse não espera na reserva");
 	}
 
 	@Test
@@ -155,7 +169,6 @@ class NovatosTest {
 		antes.uso("gc027o004");
 		antes.descansar();
 		antes.uso(BASICO);
-		antes.uso(MAGICO);
 		assertEquals(2, antes.eu().eclipse, "guarda para o próximo");
 		durante.eu().eclipse = 1;
 		durante.uso("gc027o004");
