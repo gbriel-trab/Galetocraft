@@ -442,3 +442,19 @@ Simulação (1.500 vezes) de quem captura dez no mato, cruza os dois melhores, c
 - **Nível 1 e 5 milhos:** o filhote não é atalho para lutar hoje. É projeto para depois.
 - **O golpe ensinado divide a vaga com o de compadre.** Ninguém entra na Rinha com dois golpes de fora.
 - **Lenda não faz ninho.** Continua sendo a que se acha uma vez.
+
+### Com o piso e a anilha da 0.9.0 (28/12/2026)
+
+O piso faz a linhagem longa render: o melhor da oitava geração passa de 200 para 230 de Sangue (de 240), na conta de `estudos/reproducao/simula_ninho.py`. Antes de ligar, medimos quanto isso pesa na Rinha com o motor de verdade (`ferramentas/simular_rinha.sh sangue 4`, nível 50, perto de 3.800 lutas em cada número das cinco primeiras colunas). Vitórias em 100:
+
+| Soma do Sangue | contra a mesma espécie, do mato | contra todas, do mato | da mesma espécie com +5 níveis | com +10 | com +15 | contra o elemento que a vence |
+|---|---|---|---|---|---|---|
+| sorteada, como no mato | 52 | 51 | 30 | 16 | 8 | 23 |
+| 167 (o melhor de dez do mato) | 64 | 54 | 41 | 22 | 11 | 28 |
+| 200 (8ª geração sem piso) | 75 | 56 | 52 | 31 | 15 | 30 |
+| **230 (8ª geração com piso)** | **83** | **58** | **62** | **39** | **22** | **32** |
+| 240 (perfeito) | 86 | 59 | 65 | 42 | 25 | 32 |
+
+- **O piso pode ficar:** contra todas as espécies, ele muda 2 lutas em 100. O que decide continua sendo a espécie, os golpes e o elemento.
+- **Dez níveis a mais vencem o melhor Sangue** (39 em 100), e o elemento certo também (32 em 100). Criar é vantagem, não atalho.
+- **Na luta entre dois iguais, o Sangue pesa** (83 em 100). É o prêmio de oito gerações, e só aparece aí.
