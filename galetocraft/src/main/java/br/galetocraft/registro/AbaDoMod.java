@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.QuadrosDasAlas;
+import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.registro.ModBlocos.ComDesenhos;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -33,7 +34,7 @@ public final class AbaDoMod {
 			"pena_figurinha", "pena_primeira", "pena_cafune", "pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "vassoura", "ninho_do_mato",
 			"milho", "milho_assado", "racao_de_treino", "angu_reforcado", "pimenta_malagueta", "rapadura", "guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina",
 			"matraca", "laco_do_ninho", "broa_de_fuba", "caldo_de_cana", "cha_de_boldo", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada",
-			"graos", "poleiro", "ninho_de_choco", "rede", "balanca", "galo_do_telhado", "prancheta", "toco", "pedreira", "cocho", "bica", "fole", "dinamo", "pesqueiro", "estaca",
+			"graos", "poleiro", "ninho_de_choco", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "ovo_de_galeto", "rede", "balanca", "galo_do_telhado", "prancheta", "toco", "pedreira", "cocho", "bica", "fole", "dinamo", "pesqueiro", "estaca",
 			"escada_galinheiro", "espantalho", "porteira_de_corrida");
 	private static CreativeModeTab aba;
 
@@ -61,6 +62,7 @@ public final class AbaDoMod {
 	static void tudo(HolderLookup.Provider registros, Consumer<ItemStack> saida) {
 		final Map<Item, List<ItemStack>> resto = new LinkedHashMap<>();
 		ModItens.todos().forEach(i -> resto.put(i, List.of(new ItemStack(i))));
+		resto.put(OvoItem.ITEM, OvoItem.exemplos()); // um de cada galeto que faz ninho
 		for (Block b : ModBlocos.todos()) {
 			final Item dele = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(b));
 			resto.put(dele, b instanceof ComDesenhos varios ? varios.desenhos() : List.of(new ItemStack(dele)));

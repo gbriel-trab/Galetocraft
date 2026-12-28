@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mato.Leitura.Monte;
+import br.galetocraft.ninho.Surpresas;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.spawn.Visitas;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -116,6 +117,7 @@ public final class Achados {
 	static void mexeu(ServerPlayer p, BlockPos pos) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		Trilha.ninho(p, lugar(mundo, pos).id());
+		Surpresas.noMato(p, pos, mundo.dimension() == ServerLevel.OVERWORLD && embaixo(mundo, pos));
 		if (Bravos.ligado(mundo) && !EquipeTreinador.de(p).equipe().isEmpty() && !Bravos.abrigada(p) && p.getRandom().nextInt(100) < DONO) {
 			final GaloEntity dono = Visitas.trazerComum(p, 7, 14);
 			if (dono != null)

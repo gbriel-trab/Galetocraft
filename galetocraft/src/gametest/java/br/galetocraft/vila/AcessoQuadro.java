@@ -74,6 +74,22 @@ public final class AcessoQuadro {
 		memoria(mundo, praca).testePregar(mundo, Stream.of(quais).map(q -> Coisa.valueOf(q.toUpperCase(java.util.Locale.ROOT))).toList(), nivel, vizinha == null ? null : largo(mundo, vizinha).vila());
 	}
 
+	/** O filhote que esta vila pede (null = nenhum). */
+	public static @Nullable PedeFilhote filhote(ServerLevel mundo, BlockPos praca) {
+		final QuadroMemoria q = memoria(mundo, praca);
+		return q == null ? null : q.filhote(mundo);
+	}
+
+	/** Os galetos que moram no poleiro que recebe o filhote. */
+	public static List<br.galetocraft.captura.EquipeTreinador.Guardado> moram(ServerLevel mundo, BlockPos praca) {
+		return PedeFilhote.poleiro(mundo, memoria(mundo, praca)).orElseThrow().retratos();
+	}
+
+	/** Os corpos deles que estão no mundo. */
+	public static List<GaloEntity> corpos(ServerLevel mundo, BlockPos praca) {
+		return PedeFilhote.poleiro(mundo, memoria(mundo, praca)).orElseThrow().corpos();
+	}
+
 	public static List<Pedido> todos() {
 		return List.copyOf(Pedido.todos());
 	}
@@ -118,7 +134,7 @@ public final class AcessoQuadro {
 		final Anotados tem = new Anotados(List.of(new Anotado(la, vila("estepe.vila.0", "estepe.17"), quadro, papel("parede", quadro), 6, false),
 				new Anotado(la, vila("edo.cidade.2", "edo.17"), quadro, papel("encomenda", quadro), 6, true)), 7, 1, List.of(new Anotados.Feito(aqui, hoje.getFirst().coisa())));
 		p.setAttached(Anotados.TIPO, tem);
-		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, aviso);
+		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, aviso, java.util.Optional.of(new PedeFilhote("axococo", br.galetocraft.dados.Atributo.HP.ordinal(), hoje.getFirst().quem(), 2, false)));
 	}
 
 	/** Um nome de vila, dos mais compridos. */

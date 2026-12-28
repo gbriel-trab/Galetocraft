@@ -52,6 +52,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -72,6 +74,8 @@ public final class Ninhada {
 	private static final TagKey<Block> CALOR = TagKey.create(Registries.BLOCK, GaletocraftMod.id("esquenta_ninho"));
 	/** Até onde o braço alcança o ninho, em blocos. */
 	private static final double ALCANCE = 8;
+	/** Com menos luz do céu que isto já dá para ver o ovo contra a lanterna. */
+	private static final int ESCURO = 8;
 	/** De quanto em quanto tempo se conferem os ovos, e o calor em volta deles, em ticks. */
 	private static final int CONFERE = 20, CONFERE_CALOR = 100;
 
@@ -90,11 +94,15 @@ public final class Ninhada {
 		}
 	}
 
-	/** Cliente → servidor: este casal põe um ovo neste ninho. */
-	public record Botar(BlockPos onde, UUID mae, UUID pai) implements CustomPacketPayload {
+	/** Cliente → servidor: este casal põe um ovo neste ninho; {@code anilha}: a que um dos dois usa ({@link Anilha#id}), ou "". */
+	public record Botar(BlockPos onde, UUID mae, UUID pai, String anilha, boolean naMae) implements CustomPacketPayload {
 		public static final Type<Botar> TIPO = new Type<>(GaletocraftMod.id("ninho_botar"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Botar> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Botar::onde, UUIDUtil.STREAM_CODEC, Botar::mae,
-				UUIDUtil.STREAM_CODEC, Botar::pai, Botar::new);
+				UUIDUtil.STREAM_CODEC, Botar::pai, ByteBufCodecs.stringUtf8(32), Botar::anilha, ByteBufCodecs.BOOL, Botar::naMae, Botar::new);
+
+		public Botar(BlockPos onde, UUID mae, UUID pai) {
+			this(onde, mae, pai, "", false);
+		}
 
 		@Override
 		public Type<Botar> type() {
@@ -126,6 +134,41 @@ public final class Ninhada {
 		}
 	}
 
+	/** Cliente → servidor: entre duas famílias, o filhote leva a do pai ou a da mãe. */
+	public record DaFamilia(UUID ovo, boolean doPai) implements CustomPacketPayload {
+		public static final Type<DaFamilia> TIPO = new Type<>(GaletocraftMod.id("ninho_familia"));
+		static final StreamCodec<RegistryFriendlyByteBuf, DaFamilia> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, DaFamilia::ovo, ByteBufCodecs.BOOL, DaFamilia::doPai,
+				DaFamilia::new);
+
+		@Override
+		public Type<DaFamilia> type() {
+			return TIPO;
+		}
+	}
+
+	/** Cliente → servidor: tira este ovo do ninho, para levar na mão. */
+	public record Levar(UUID ovo) implements CustomPacketPayload {
+		public static final Type<Levar> TIPO = new Type<>(GaletocraftMod.id("ninho_levar"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Levar> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Levar::ovo, Levar::new);
+
+		@Override
+		public Type<Levar> type() {
+			return TIPO;
+		}
+	}
+
+	/** Servidor → cliente: o que se vê dentro do ovo deste ninho com a lanterna atrás dele. */
+	public record Contraluz(BlockPos onde, boolean femea, boolean penaDourada) implements CustomPacketPayload {
+		public static final Type<Contraluz> TIPO = new Type<>(GaletocraftMod.id("ninho_contraluz"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Contraluz> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Contraluz::onde, ByteBufCodecs.BOOL, Contraluz::femea,
+				ByteBufCodecs.BOOL, Contraluz::penaDourada, Contraluz::new);
+
+		@Override
+		public Type<Contraluz> type() {
+			return TIPO;
+		}
+	}
+
 	/** Cliente → servidor: abre este ovo, que já está pronto. */
 	public record Nascer(UUID ovo) implements CustomPacketPayload {
 		public static final Type<Nascer> TIPO = new Type<>(GaletocraftMod.id("ninho_nascer"));
@@ -140,7 +183,10 @@ public final class Ninhada {
 	static void registrar() {
 		GaletocraftMod.LOGGER.debug("Ovos no ninho: {}", TIPO);
 		PayloadTypeRegistry.playS2C().register(Abrir.TIPO, Abrir.CODEC);
+		PayloadTypeRegistry.playS2C().register(Contraluz.TIPO, Contraluz.CODEC);
 		PayloadTypeRegistry.playC2S().register(Botar.TIPO, Botar.CODEC);
+		PayloadTypeRegistry.playC2S().register(DaFamilia.TIPO, DaFamilia.CODEC);
+		PayloadTypeRegistry.playC2S().register(Levar.TIPO, Levar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Puxar.TIPO, Puxar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Ensinar.TIPO, Ensinar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Nascer.TIPO, Nascer.CODEC);
@@ -148,6 +194,8 @@ public final class Ninhada {
 		ServerPlayNetworking.registerGlobalReceiver(Puxar.TIPO, (p, ctx) -> puxar(ctx.player(), p));
 		ServerPlayNetworking.registerGlobalReceiver(Ensinar.TIPO, (p, ctx) -> ensinar(ctx.player(), p));
 		ServerPlayNetworking.registerGlobalReceiver(Nascer.TIPO, (p, ctx) -> nascer(ctx.player(), p));
+		ServerPlayNetworking.registerGlobalReceiver(DaFamilia.TIPO, (p, ctx) -> mudar(ctx.player(), p.ovo(), o -> o.daFamilia(p.doPai())));
+		ServerPlayNetworking.registerGlobalReceiver(Levar.TIPO, (p, ctx) -> levar(ctx.player(), p));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (s.getTickCount() % CONFERE == 0)
 				s.getPlayerList().getPlayers().forEach(p -> conferir(p, s.getTickCount() % CONFERE_CALOR == 0));
@@ -168,7 +216,7 @@ public final class Ninhada {
 
 	/** O ovo que esta fêmea já está chocando (null = nenhum). */
 	public static @Nullable Ovo choca(Player jogador, UUID mae) {
-		return de(jogador).stream().filter(o -> o.mae().id().equals(mae)).findFirst().orElse(null);
+		return de(jogador).stream().filter(o -> o.mae().filter(m -> m.id().equals(mae)).isPresent()).findFirst().orElse(null);
 	}
 
 	private static void gravar(ServerPlayer jogador, List<Ovo> ovos) {
@@ -182,10 +230,33 @@ public final class Ninhada {
 			gravar(jogador, depois);
 	}
 
+	/** O que mudou na família dos pais muda também no retrato deles que está em cada ovo. */
+	static void mudarPais(ServerPlayer jogador, UnaryOperator<Guardado> mudanca) {
+		de(jogador).forEach(o -> mudar(jogador, o.id(), x -> x.comPais(mudanca)));
+	}
+
 	/** Só para as cenas de teste. */
 	public static void testeMudar(ServerPlayer jogador, UUID qual, UnaryOperator<Ovo> mudanca) {
 		mudar(jogador, qual, mudanca);
 		conferir(jogador, true);
+	}
+
+	/** Só para as cenas de teste: o ovo passa a guardar isto lá dentro. Devolve a identidade nova dele. */
+	public static UUID testeSegredo(ServerPlayer jogador, UUID qual, boolean gemeos, boolean penaDourada) {
+		Ovo o = achar(jogador, qual);
+		Segredo s;
+		do {
+			o = o.outro();
+			s = Segredo.de(o, jogador.level().getSeed());
+		} while (s.gemeos() != gemeos || s.gemas().getFirst().penaDourada() != penaDourada);
+		final Ovo novo = o;
+		testeMudar(jogador, qual, x -> novo);
+		return novo.id();
+	}
+
+	/** Só para as cenas de teste: é fêmea quem está dentro do ovo? */
+	public static boolean testeFemea(ServerPlayer jogador, UUID qual) {
+		return Segredo.de(achar(jogador, qual), jogador.level().getSeed()).gemas().getFirst().sexo() == Sexo.FEMEA;
 	}
 
 	/** Só para as cenas de teste: um ovo destes dois neste ninho, sem milho e sem perguntar nada. */
@@ -231,8 +302,9 @@ public final class Ninhada {
 
 	/** Quem pode ensinar o primeiro golpe: a mãe e o pai, como estavam quando puseram o ovo, e o resto do Bando de hoje. */
 	public static List<Guardado> professores(EquipeTreinador equipe, Ovo ovo) {
-		final List<Guardado> l = new ArrayList<>(List.of(ovo.mae(), ovo.pai()));
-		equipe.equipe().stream().filter(g -> !g.id().equals(ovo.mae().id()) && !g.id().equals(ovo.pai().id())).forEach(l::add);
+		final List<Guardado> l = new ArrayList<>(Stream.of(ovo.mae(), ovo.pai()).flatMap(Optional::stream).toList());
+		final List<UUID> pais = l.stream().map(Guardado::id).toList();
+		equipe.equipe().stream().filter(g -> !pais.contains(g.id())).forEach(l::add);
 		return l;
 	}
 
@@ -270,7 +342,7 @@ public final class Ninhada {
 
 	/** A mãe é de Fogo, há fogo encostado ou um galeto de Fogo por perto? */
 	private static boolean quente(ServerLevel mundo, BlockPos ninho, Ovo ovo) {
-		if (NinhoRegras.esquenta(DadosGaletocraft.get().especie(ovo.mae().especie())))
+		if (ovo.mae().filter(m -> NinhoRegras.esquenta(DadosGaletocraft.get().especie(m.especie()))).isPresent())
 			return true;
 		final int r = NinhoRegras.N.raio();
 		for (BlockPos b : BlockPos.betweenClosed(ninho.offset(-r, -1, -r), ninho.offset(r, 1, r))) {
@@ -336,6 +408,69 @@ public final class Ninhada {
 		ServerPlayNetworking.send(p, new Abrir(ninho.getBlockPos()));
 	}
 
+	/** Clicou no ninho com um ovo na mão: se o ninho é dele e está vazio, o ovo volta a chocar ali. False = nada feito. */
+	static boolean porDaMao(ServerPlayer p, NinhoMemoria ninho, ItemStack pilha) {
+		final OvoItem.Levado levado = OvoItem.em(pilha);
+		if (levado == null || !pode(p))
+			return false;
+		if (ninho.dono() == null)
+			ninho.tomarPosse(p);
+		if (!ninho.ehDe(p) || !ninho.ovo().vazio() || em(p, ninho.lugar()) != null || de(p).size() >= NinhoRegras.N.ovos()) {
+			p.displayClientMessage(!ninho.ehDe(p) ? Textos.t("ninho.de_outro", ninho.nomeDoDono()) : de(p).size() >= NinhoRegras.N.ovos()
+					? Textos.t("ninho.cheia", NinhoRegras.N.ovos()) : Textos.t("ninho.ocupado"), true);
+			return false;
+		}
+		Ovo ovo = levado.de().filter(quem -> !quem.equals(p.getUUID())).isPresent() ? levado.ovo().dadoPor(levado.nome()) : levado.ovo();
+		if (achar(p, ovo.id()) != null || EquipeTreinador.de(p).achar(ovo.id()) != null) // a mesma cesta duas vezes (o criativo copia)
+			ovo = ovo.outro();
+		if (p.hasInfiniteMaterials())
+			ovo = ovo.faltando(Math.min(ovo.falta(0), NinhoRegras.demora(DadosGaletocraft.get().especie(ovo.especie()), p)));
+		pilha.consume(1, p);
+		gravar(p, Stream.concat(de(p).stream(), Stream.of(ovo)).toList());
+		por(p, ovo, ninho);
+		return true;
+	}
+
+	/** Tira o ovo do ninho e o põe na mão da pessoa. Devolve false se o pedido não vale agora. */
+	public static boolean levar(ServerPlayer p, Levar pedido) {
+		final Ovo ovo = pode(p) ? achar(p, pedido.ovo()) : null;
+		final NinhoMemoria ninho = ovo == null || ovo.onde().filter(o -> o.dimension().equals(p.level().dimension())).isEmpty() ? null : ninhoDele(p, ovo.onde().get().pos());
+		if (ninho == null)
+			return false;
+		gravar(p, de(p).stream().filter(o -> !o.id().equals(ovo.id())).toList());
+		ninho.mostrar(NinhoMemoria.Visto.NENHUM);
+		entregar(p, OvoItem.com(ovo.naMao(agora(p.level())), p));
+		p.level().playSound(null, ninho.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 0.8f);
+		return true;
+	}
+
+	/** Na mão ou na mochila; sem lugar, cai aos pés. */
+	static void entregar(ServerPlayer p, ItemStack pilha) {
+		if (!p.getInventory().add(pilha))
+			p.drop(pilha, false);
+	}
+
+	/**
+	 * Uma lanterna atrás do ovo, no escuro: vê-se quem está lá dentro. False = de dia, sem ovo ou no ninho dos outros a lanterna não
+	 * serve para nada, e o clique é como outro qualquer.
+	 */
+	static boolean contraluz(ServerPlayer p, NinhoMemoria ninho) {
+		final Ovo ovo = ninho.ehDe(p) && !Choca.abrindo(ninho) ? em(p, ninho.lugar()) : null;
+		final BlockPos onde = ninho.getBlockPos();
+		if (ovo == null || p.level().getBrightness(LightLayer.SKY, onde.above()) - p.level().getSkyDarken() >= ESCURO)
+			return false;
+		if (!ovo.transparece(agora(p.level()))) {
+			p.displayClientMessage(Textos.t("ninho.luz.cedo"), true);
+			return true;
+		}
+		final Segredo.Gema gema = Segredo.de(ovo, p.level().getSeed()).gemas().getFirst();
+		ServerPlayNetworking.send(p, new Contraluz(onde, gema.sexo() == Sexo.FEMEA, gema.penaDourada()));
+		p.displayClientMessage(Textos.t(gema.sexo() == Sexo.FEMEA ? "ninho.luz.femea" : "ninho.luz.macho").append(gema.penaDourada() ? Textos.t("ninho.luz.pena") : Component.empty())
+				.withStyle(gema.penaDourada() ? ChatFormatting.GOLD : ChatFormatting.WHITE), true);
+		p.level().playSound(null, onde, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.6f, 1.3f);
+		return true;
+	}
+
 	private static boolean pode(ServerPlayer p) {
 		return p.isAlive() && !p.isSpectator() && !GerenciadorRinhas.emRinha(p);
 	}
@@ -350,9 +485,14 @@ public final class Ninhada {
 		final EquipeTreinador eq = EquipeTreinador.de(p);
 		final Guardado mae = eq.achar(pedido.mae()), pai = eq.achar(pedido.pai());
 		if (ninho == null || !ninho.ovo().vazio() || em(p, ninho.lugar()) != null || mae == null || pai == null || NinhoRegras.recusa(mae, pai) != null
-				|| de(p).size() >= NinhoRegras.N.ovos() || choca(p, mae.id()) != null || !comerMilho(p))
+				|| de(p).size() >= NinhoRegras.N.ovos() || choca(p, mae.id()) != null)
 			return false;
-		Ovo ovo = Ovo.de(mae, pai);
+		final Anilha anilha = Anilha.de(pedido.anilha());
+		if (!pedido.anilha().isEmpty() && (anilha == null || !p.hasInfiniteMaterials() && p.getInventory().countItem(anilha.item) == 0) || !comerMilho(p))
+			return false;
+		if (anilha != null && !p.hasInfiniteMaterials())
+			p.getInventory().clearOrCountMatchingItems(i -> i.is(anilha.item), 1, p.inventoryMenu.getCraftSlots());
+		Ovo ovo = Ovo.de(mae, pai, anilha == null ? Anilha.Posta.NENHUMA : new Anilha.Posta(anilha.id, pedido.naMae()), "");
 		ovo = ovo.faltando(NinhoRegras.demora(DadosGaletocraft.get().especie(ovo.especie()), p));
 		gravar(p, Stream.concat(de(p).stream(), Stream.of(ovo)).toList());
 		por(p, ovo, ninho);
@@ -376,7 +516,8 @@ public final class Ninhada {
 	}
 
 	public static boolean puxar(ServerPlayer p, Puxar pedido) {
-		if (achar(p, pedido.ovo()) == null || pedido.atributo() < 0 || pedido.atributo() >= Atributo.values().length)
+		final Ovo ovo = achar(p, pedido.ovo());
+		if (ovo == null || ovo.semPais() || pedido.atributo() < 0 || pedido.atributo() >= Atributo.values().length)
 			return false;
 		mudar(p, pedido.ovo(), o -> o.puxando(pedido.atributo(), pedido.daMae()));
 		return true;
@@ -394,20 +535,37 @@ public final class Ninhada {
 	/** Abre o ovo: o filhote já entra no Bando (ou no Plantel), e a cena acontece no ninho ({@link Choca}). */
 	public static boolean nascer(ServerPlayer p, Nascer pedido) {
 		final Ovo ovo = pode(p) ? achar(p, pedido.ovo()) : null;
-		if (ovo == null || !ovo.pronto(agora(p.level())) || ovo.puxou() < 0 || !ovo.onde().get().dimension().equals(p.level().dimension()))
+		if (ovo == null || !ovo.pronto(agora(p.level())) || ovo.faltaEscolher() > 0 || !ovo.onde().get().dimension().equals(p.level().dimension()))
 			return false;
 		final NinhoMemoria ninho = ninhoDele(p, ovo.onde().get().pos());
 		if (ninho == null)
 			return false;
 		final Especie esp = DadosGaletocraft.get().especie(ovo.especie());
-		final Guardado filhote = NinhoRegras.filhote(ovo, p.getRandom()).comMemoria(Memoria.deHoje(p));
-		final EquipeTreinador depois = EquipeTreinador.de(p).comCapturado(filhote);
+		final List<Guardado> filhotes = NinhoRegras.filhotes(ovo, Segredo.de(ovo, p.level().getSeed()), pressa(p, ovo), p.getRandom()).stream()
+				.map(f -> f.comMemoria(Memoria.deHoje(p))).toList();
+		EquipeTreinador depois = EquipeTreinador.de(p);
+		for (Guardado f : filhotes)
+			depois = depois.comCapturado(f);
 		gravar(p, de(p).stream().filter(o -> !o.id().equals(ovo.id())).toList());
 		EquipeTreinador.gravar(p, depois);
-		Descobertas.capturar(p, esp, filhote.individuo());
-		Trilha.nasceu(p, filhote.linhagem().temAvos());
-		Choca.nascer(p, ninho, filhote, padrinho(p, ovo), Textos.t(depois.foiParaEquipe(filhote) ? "ninho.nasceu.bando" : "ninho.nasceu.plantel", Apelidos.nome(filhote)));
+		filhotes.forEach(f -> Descobertas.capturar(p, esp, f.individuo()));
+		final Guardado primeiro = filhotes.getFirst();
+		Trilha.nasceu(p, primeiro.linhagem().temAvos());
+		final boolean noBando = depois.foiParaEquipe(filhotes.getLast());
+		Choca.nascer(p, ninho, filhotes, padrinho(p, ovo), filhotes.size() > 1 ? Textos.t(noBando ? "ninho.nasceram.bando" : "ninho.nasceram.plantel", esp.nome())
+				: Textos.t(noBando ? "ninho.nasceu.bando" : "ninho.nasceu.plantel", Apelidos.nome(primeiro)));
+		Familias.nasceu(p, primeiro);
 		return true;
+	}
+
+	/** Até que nível o filhote aprende em dobro: conta o nível de hoje dos pais que ainda são da pessoa, e o de quando puseram o ovo dos outros. */
+	private static int pressa(ServerPlayer p, Ovo ovo) {
+		return ovo.semPais() ? 0 : NinhoRegras.pressa(nivel(p, ovo.mae().get()), nivel(p, ovo.pai().get()));
+	}
+
+	private static int nivel(ServerPlayer p, Guardado daEpoca) {
+		final Guardado hoje = EquipeTreinador.de(p).achar(daEpoca.id());
+		return (hoje == null ? daEpoca : hoje).individuo().nivel();
 	}
 
 	private static @Nullable Guardado padrinho(ServerPlayer p, Ovo ovo) {

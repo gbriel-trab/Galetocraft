@@ -12,6 +12,8 @@ import br.galetocraft.comercio.Pratos;
 import br.galetocraft.corrida.PorteiraBlock;
 import br.galetocraft.mato.Milho;
 import br.galetocraft.mato.NinhoDoMatoBlock;
+import br.galetocraft.ninho.Anilha;
+import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.vila.BarroPintado;
@@ -65,6 +67,8 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		PorteiraBlock.registrar();
 		Milho.ESPIGA.asItem(); // o milho e o ninho nascem com a classe deles; os arquivos de mundo falam do ninho
 		NinhoDoMatoBlock.BLOCO.asItem();
+		Anilha.OURO.item.asItem();
+		OvoItem.ITEM.asItem();
 		for (var l : listas)
 			fechada(l, true);
 	}

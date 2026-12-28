@@ -1,0 +1,230 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"cases": [
+			{
+				"when": "cocorak",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cocorak"
+				}
+			},
+			{
+				"when": "cocorion",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cocorion"
+				}
+			},
+			{
+				"when": "cocorrego",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cocorrego"
+				}
+			},
+			{
+				"when": "esporoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/esporoco"
+				}
+			},
+			{
+				"when": "pirococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/pirococo"
+				}
+			},
+			{
+				"when": "axococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/axococo"
+				}
+			},
+			{
+				"when": "cabacoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cabacoco"
+				}
+			},
+			{
+				"when": "carangoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/carangoco"
+				}
+			},
+			{
+				"when": "castoroco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/castoroco"
+				}
+			},
+			{
+				"when": "cocorvolt",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cocorvolt"
+				}
+			},
+			{
+				"when": "espinhoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/espinhoco"
+				}
+			},
+			{
+				"when": "faiscoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/faiscoco"
+				}
+			},
+			{
+				"when": "frankoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/frankoco"
+				}
+			},
+			{
+				"when": "libeloco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/libeloco"
+				}
+			},
+			{
+				"when": "mariposoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/mariposoco"
+				}
+			},
+			{
+				"when": "morcegalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/morcegalo"
+				}
+			},
+			{
+				"when": "quartzalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/quartzalo"
+				}
+			},
+			{
+				"when": "quetzalcoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/quetzalcoco"
+				}
+			},
+			{
+				"when": "renacoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/renacoco"
+				}
+			},
+			{
+				"when": "salambrasa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/salambrasa"
+				}
+			},
+			{
+				"when": "sirenoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/sirenoco"
+				}
+			},
+			{
+				"when": "taturico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/taturico"
+				}
+			},
+			{
+				"when": "vagalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/vagalo"
+				}
+			},
+			{
+				"when": "wukoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/wukoco"
+				}
+			},
+			{
+				"when": "garnaparte",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/garnaparte"
+				}
+			},
+			{
+				"when": "karakanto",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/karakanto"
+				}
+			},
+			{
+				"when": "alvorante",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/alvorante"
+				}
+			},
+			{
+				"when": "esporacus",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/esporacus"
+				}
+			},
+			{
+				"when": "kintsugema",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/kintsugema"
+				}
+			},
+			{
+				"when": "cisnevao",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cisnevao"
+				}
+			},
+			{
+				"when": "corveu",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/corveu"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "galetocraft:item/ovo/faiscoco"
+		}
+	}
+}

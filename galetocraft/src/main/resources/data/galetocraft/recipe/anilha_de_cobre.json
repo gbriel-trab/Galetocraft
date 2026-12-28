@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "galetocraft:anilha_de_cobre",
+    "count": 1
+  }
+}

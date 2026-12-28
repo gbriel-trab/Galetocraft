@@ -123,6 +123,9 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.Sossego::tique);
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNome::esperar);
 		br.galetocraft.client.tela.AvisoDaCartela.registrar();
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.ninho.Familias.Oferecer.TIPO, (pacote, ctx) -> br.galetocraft.client.tela.TelaFamilia.ouvir(ctx.client(), pacote));
+		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaFamilia::esperar);
+		AoSair.registrar(() -> br.galetocraft.client.tela.TelaFamilia.ouvir(net.minecraft.client.Minecraft.getInstance(), null));
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 
 		// ---- Mestres: fogueira e galista de passagem ----

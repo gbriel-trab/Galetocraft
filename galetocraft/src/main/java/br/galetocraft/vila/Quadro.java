@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -58,7 +59,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Quadro {
 	/** De longe do quadro e das coisas dele não se pega papel. */
-	private static final double ALCANCE = 10;
+	public static final double ALCANCE = 10;
 	/** No colo: até onde da coisa vale, e até onde ele ainda espera a pessoa voltar. */
 	private static final double PERTINHO = 3.5, SAIU = 8;
 	/** A caixa está entregue quando a pessoa chega a tantos blocos do meio do largo. */
@@ -66,12 +67,12 @@ public final class Quadro {
 	/** Até onde o largo tem de estar carregado para a caixa achar um canto nele. */
 	private static final int LARGO = 16;
 
-	/** Servidor → a própria pessoa: abre a tela. {@code foco}: o papel que ela veio ver ({@link #SEM_FOCO} = nenhum). {@code rabisco}: o que alguém escreveu embaixo dele (vazio = nada). */
-	public record Mostra(BlockPos quadro, GlobalPos praca, Component vila, long dia, List<Bilhete> hoje, int foco, Component rabisco) implements CustomPacketPayload {
+	/** Servidor → a própria pessoa: abre a tela. {@code foco}: o papel que ela veio ver ({@link #SEM_FOCO} = nenhum). {@code rabisco}: o que alguém escreveu embaixo dele (vazio = nada). {@code filhote}: o que a vila pede de quem faz ninho. */
+	public record Mostra(BlockPos quadro, GlobalPos praca, Component vila, long dia, List<Bilhete> hoje, int foco, Component rabisco, Optional<PedeFilhote> filhote) implements CustomPacketPayload {
 		public static final Type<Mostra> TIPO = new Type<>(GaletocraftMod.id("quadro"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Mostra> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Mostra::quadro, GlobalPos.STREAM_CODEC, Mostra::praca,
 				ComponentSerialization.STREAM_CODEC, Mostra::vila, ByteBufCodecs.VAR_LONG, Mostra::dia, Bilhete.NA_REDE.apply(ByteBufCodecs.list()), Mostra::hoje, ByteBufCodecs.VAR_INT,
-				Mostra::foco, ComponentSerialization.STREAM_CODEC, Mostra::rabisco, Mostra::new);
+				Mostra::foco, ComponentSerialization.STREAM_CODEC, Mostra::rabisco, ByteBufCodecs.optional(PedeFilhote.NA_REDE), Mostra::filhote, Mostra::new);
 
 		@Override
 		public Type<Mostra> type() {
@@ -109,6 +110,7 @@ public final class Quadro {
 
 	static void registrar() {
 		Anotados.registrar();
+		PedeFilhote.registrar();
 		PayloadTypeRegistry.playS2C().register(Mostra.TIPO, Mostra.CODEC);
 		PayloadTypeRegistry.playC2S().register(Mexe.TIPO, Mexe.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Mexe.TIPO, (m, ctx) -> mexer(ctx.player(), m));
@@ -146,7 +148,7 @@ public final class Quadro {
 			return;
 		final List<Bilhete> hoje = q.deHoje();
 		final int qual = IntStream.range(0, hoje.size()).filter(i -> hoje.get(i).coisa() == foco).findFirst().orElse(SEM_FOCO);
-		ServerPlayNetworking.send(p, new Mostra(q.getBlockPos(), q.praca(), largo.vila().nome(), q.dia(), hoje, qual, rabisco(p)));
+		ServerPlayNetworking.send(p, new Mostra(q.getBlockPos(), q.praca(), largo.vila().nome(), q.dia(), hoje, qual, rabisco(p), Optional.ofNullable(q.filhote(p.level()))));
 	}
 
 	/** O que alguém escreveu embaixo do quadro: o evento de hoje ou de amanhã; num dia comum, talvez alguém tenha visto o velho do Fim. */
@@ -269,11 +271,15 @@ public final class Quadro {
 	}
 
 	private static void agradecer(ServerLevel mundo, @Nullable PovoEntity quem, ServerPlayer p, Coisa coisa) {
+		agradecer(mundo, quem, p, coisa.obrigado());
+	}
+
+	static void agradecer(ServerLevel mundo, @Nullable PovoEntity quem, ServerPlayer p, Component obrigado) {
 		if (quem == null || quem.rotina == null || !quem.closerThan(p, 24))
 			return;
 		quem.rotina.conversar(p);
 		quem.rotina.acenar(80);
-		quem.dizer(coisa.obrigado());
+		quem.dizer(obrigado);
 	}
 
 	// ---------------------------------------------------------------- a encomenda

@@ -32,6 +32,8 @@ RECEITAS = {
     "cuscuz": (G + "cuscuz", 1, [G + "milho"] * 3, G + "milho"),
     "ninho_de_choco": (G + "ninho_de_choco", 1, [M + "wheat"] * 3 + [M + "feather"] * 2 + [M + "stick"] * 4, M + "feather"),
 }
+# quatro lingotes em roda: id do metal
+ANILHAS = {"anilha_de_cobre": M + "copper_ingot", "anilha_de_ferro": M + "iron_ingot", "anilha_de_ouro": M + "gold_ingot"}
 # as que já existiam e passam a aceitar milho no lugar do trigo
 COM_MILHO = ("quirera", "broa_de_fuba", "angu_reforcado")
 FOGO = {"smelting": ("milho_assado", 200), "smoking": ("milho_assado_no_defumador", 100), "campfire_cooking": ("milho_assado_na_fogueira", 600)}
@@ -89,6 +91,9 @@ def receitas():
     for nome, (faz, quantos, pede, ensino) in RECEITAS.items():
         gravar(f"recipe/{nome}", {"type": M + "crafting_shapeless", "category": "misc", "ingredients": pede, "result": {"id": faz, "count": quantos}})
         ensina(nome, ensino)
+    for nome, metal in ANILHAS.items():
+        gravar(f"recipe/{nome}", {"type": M + "crafting_shaped", "category": "misc", "pattern": [" # ", "# #", " # "], "key": {"#": metal}, "result": {"id": G + nome, "count": 1}})
+        ensina(nome, metal)
     for jeito, (nome, ticks) in FOGO.items():
         gravar(f"recipe/{nome}", {"type": M + jeito, "category": "food", "ingredient": G + "milho", "result": {"id": G + "milho_assado"}, "experience": 0.35, "cookingtime": ticks})
         ensina(nome, G + "milho")

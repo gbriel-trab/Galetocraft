@@ -1146,7 +1146,7 @@ Tudo o que é do mod está numa aba só, **Galetocraft**, em ordem: penas e expl
 
 **Onde mora cada coisa:** `mato/Despojos` + `despojos.json`; `mato/Bravos` e `mato/BravoGoal` + `bravos.json`; `mato/Achados` e `mato/NinhoDoMatoBlock` + `achados.json`; `mato/Milho`; `mato/Trilha`; os andarilhos em `habitats.json`; a aba em `registro/AbaDoMod` (a ordem está no alto do arquivo); os ninhos do mundo em `worldgen/placed_feature/ninho_*.json`. Cenas: Sobrevivencia e SobrevivenciaMundo (`GALETO_MUNDO=normal`).
 
-## Reprodução: o ninho de choco (28/12, versão 0.8.0)
+## Reprodução: o ninho de choco (28/12, versões 0.8.0 e 0.9.0)
 
 Pedido do dono: "Pode começar a reprodução dos galetos". No meio do caminho ele mudou o rumo: "esqueça sobre os pintinhos, mais para frente farei as primeiras formas de diversos galetos que temos no jogo. O jogo terá evoluções !!". Por isso **não há pintinho**: do ovo sai o galeto na forma que já existe, no nível 1.
 
@@ -1164,11 +1164,12 @@ Pedido do dono: "Pode começar a reprodução dos galetos". No meio do caminho e
 ### As regras
 
 - **Espécie:** a da mãe. Se a espécie dela só tem machos no jogo, a do pai.
-- **Sangue:** o atributo escolhido é garantido. Cada um dos outros cinco tem 50 em 100 de sair igual ao da mãe ou ao do pai; se não sair, é sorteado como no mato.
+- **Sangue:** o atributo escolhido é garantido. Cada um dos outros cinco tem 50 em 100 de sair igual ao da mãe ou ao do pai; se não sair, é sorteado, mas **nunca abaixo do mais fraco dos dois** (0.9.0). Antes de gastar o milho, a tela mostra o que pode sair em cada atributo ("24+").
 - **Pena dourada:** se a mãe ou o pai tem, 10 em 100.
 - **O golpe ensinado** ocupa a vaga de compadre. O filhote pode trocá-lo depois, dividindo espiga, como qualquer galeto.
 - **Limites:** até 3 ovos por pessoa, um por ninho, e cada mãe choca um por vez. Só quem pôs o ninho mexe nele.
 - **O ovo não se perde.** Se quebram o ninho, se ele explode ou some, o ovo fica guardado com você, com o tempo parado, e volta a chocar no próximo ninho que você puser.
+- **XP em dobro:** o filhote ganha o dobro de XP até a metade do nível do mais fraco dos pais (no máximo até o 30). A ficha mostra até onde: "×2 até 12".
 - **O tempo passa com você longe**, mas só com o mundo aberto (num servidor, só com ele ligado).
 
 ### Linhagem
@@ -1177,20 +1178,45 @@ Quem nasceu no ninho tem a fita azul **Linhagem** na ficha: a árvore com mãe, 
 
 Duas metas novas na Trilha: o primeiro filhote e o primeiro com avós conhecidos. O ninho com ovo aparece no mapa, e a tela Agora lembra do ninho quando você tem um casal ou um ovo pronto.
 
-### Ideias à espera do dono
+### O que entrou na 0.9.0
 
-Dezesseis ideias e quatro perguntas sobre a reprodução, com a pesquisa e a conta do sorteio, estão em [`estudos/reproducao/ESTUDO.md`](estudos/reproducao/ESTUDO.md). Nenhuma está programada.
+O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estudos/reproducao/ESTUDO.md)). Doze estão no jogo:
+
+- **Filhote com piso** e **o que pode sair:** ver as regras, acima.
+- **Quem combina com quem:** na página da espécie no Galetário, a fita **Ninho** mostra com quem ela faz par. Quem você ainda não conhece aparece só como sombra, e quem só tem macho ou só fêmea traz o aviso.
+- **Anilha:** um anel de cobre, ferro ou ouro (quatro lingotes; muda só a cor). Ponha na mãe ou no pai antes do ovo e escolha **mais um atributo** daquele lado. É uma por ovo, e depois ela fica no pé do filhote. O Libelocó não tem perna, então nele ela só aparece na ficha.
+- **Ovo contra a luz:** da metade do choco em diante, de noite, clique no ninho com um lampião na mão. A sombra mostra se é macho ou fêmea e se tem pena dourada. Espiar não muda nada.
+- **Duas gemas:** 5 em 100 ovos trazem dois filhotes. Só se descobre ao abrir. O que você escolheu vale para os dois, e quem não couber no Bando vai para o Plantel.
+- **Nome de família:** quando nasce o primeiro neto, você escolhe nome e cor da família. Aparece na ficha, na Linhagem e na entrada da Rinha. Se o pai e a mãe são de famílias diferentes, você escolhe qual fica ao abrir o ovo.
+- **Filhote aprende depressa:** o XP em dobro das regras, acima.
+- **Ovo de presente:** "Levar o ovo" o põe na mochila, com o tempo parado. Quem o receber põe num ninho dele e escolhe a quem puxou. A ficha conta de quem veio, e o ovo dado abre a sua vaga.
+- **Ovo perdido:** 5 em 100 ninhos do mato guardam um ovo de galeto dali, de uma espécie que você já pegou. Ninguém sabe quem são os pais, e um dos seis atributos vem com 30 de Sangue ou mais.
+- **Ovo do Mestre:** vença a revanche da cadeira **com um mote**, com todos os seus de pé, e ele deixa um ovo do Bando dele. É um por Mestre, sete no jogo. Os pais têm 20 de Sangue ou mais em tudo.
+- **Encomenda de filhote:** de três em três dias, o quadro da vila pede um filhote de ninho, às vezes com um atributo de 25 ou mais. Paga 60 Grãos, mais 20 se ele tem avós de ninho e mais 20 pelo atributo pedido. Ele passa a morar no poleiro da vila, com o nome que você deu. A tela pede para **segurar** o botão, porque ele não volta.
+
+**Falta uma:** *o ovo responde* (o pio no último minuto) está programado e desligado. Só liga quando o dono escolher um dos três sons, com `"pio": true` em `ninho.json` e o som feito por `ferramentas/sons/pio.py`.
+
+**Espera as primeiras formas:** *filhote atrás da mãe*, também aprovada.
+
+**Não entram:** *um ninho de cada povo* e *álbum da família*, que o dono recusou.
 
 ### Para as evoluções
 
-Quando o dono fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
+O dono já decidiu quatro pontos (28/12):
 
-**Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest` e a cena `Ninho`.
+- **O que faz evoluir:** nível e façanha, **os dois juntos**, com a ficha sempre mostrando o que falta.
+- **Onde aparece a primeira forma:** no ninho **e** no mato, mais rara no mato.
+- **Segurar a evolução:** o jogo **pergunta** antes. Quem diz não pode mudar de ideia depois, na ficha.
+- **O tempo do ovo** fica como está.
+
+Quando ele fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
+
+**Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). Da 0.9.0: `ninho/Anilha`, `ninho/Segredo` (o que já está decidido dentro do ovo), `ninho/OvoItem`, `ninho/Surpresas` (ovo perdido e do Mestre), `ninho/Familias` e `captura/Familia`, `ninho/Pio` (desligado), `vila/PedeFilhote`, `client/tela/TelaFamilia` e `TelaFilhote`, `client/ninho/AnilhaNoPe`. O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest`, `SurpresasTest`, `PedeFilhoteTest` e as cenas `Ninho`, `Quadro` (parte `filhote`) e `Cadeira`.
 
 ## O que falta
 
 - **Rinha:** todo golpe das 31 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Evoluções** (28/12): o dono vai fazer as primeiras formas de vários galetos. Falta decidir com ele quando e como cada um evolui. O ovo já está pronto para dar a primeira forma (ver "Reprodução").
+- **Evoluções** (28/12): o dono vai fazer as primeiras formas de vários galetos. Ele já decidiu as regras gerais (ver "Reprodução"); falta a façanha e o nível de cada família. O ovo já está pronto para dar a primeira forma (ver "Reprodução").
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.

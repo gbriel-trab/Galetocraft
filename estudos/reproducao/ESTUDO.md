@@ -2,7 +2,20 @@
 
 Pedido do dono, em 28/12/2026: "Veja tudo que já fizemos sobre o sistema de reprodução do jogo, procure ideias e faça uma pesquisa detalhada sobre o assunto, me mande aquela planilha de aprovar ou não".
 
-São 16 ideias e 4 perguntas, na página privada "Sugestões para o terreiro". **Nada daqui está programado: só entra o que o dono aprovar.** O que o ninho já faz está em [`JOGABILIDADE.md`](../../JOGABILIDADE.md), na seção "Reprodução: o ninho de choco".
+São 16 ideias e 4 perguntas, na página privada "Sugestões para o terreiro".
+
+## O que o dono respondeu (28/12/2026)
+
+- **Sim (14):** `piso`, `previa`, `casais`, `anilha`, `pio`, `luz`, `familia`, `apressado`, `encomenda`, `presente`, `perdido`, `gemas`, `mestre` e `atras`.
+- **Não (2):** `cestos` e `album`.
+- **O que faz um galeto evoluir?** Nível e façanha, os dois juntos, com a ficha mostrando o que falta.
+- **Onde aparece a primeira forma?** No ninho e no mato (no mato, mais rara).
+- **Dá para segurar a evolução?** O jogo pergunta antes; quem diz não pode mudar depois, na ficha.
+- **O tempo do ovo está bom?** Fica como está.
+
+**Na versão 0.9.0** entraram doze das catorze. `pio` está programado e desligado até o dono escolher o som; `atras` espera as primeiras formas que ele vai fazer. O resto deste estudo é o texto de quando as ideias foram propostas.
+
+ O que o ninho já faz está em [`JOGABILIDADE.md`](../../JOGABILIDADE.md), na seção "Reprodução: o ninho de choco".
 
 **Limites da pesquisa:** quase nenhum fórum abre deste ambiente, então as fontes foram lidas pelos trechos que a busca mostra, não pela página inteira. As contas são de sorteio no computador, com as regras do jogo, e não de gente jogando.
 

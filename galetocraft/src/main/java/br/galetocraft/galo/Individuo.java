@@ -62,14 +62,18 @@ public final class Individuo {
 			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre),
 			Codec.STRING.optionalFieldOf("compadre", "").forGetter(Individuo::golpeDeCompadre),
 			Codec.STRING.optionalFieldOf("compadre_de", "").forGetter(Individuo::quemEnsinou),
-			Codec.BOOL.optionalFieldOf("pena_dourada", false).forGetter(Individuo::penaDourada))
+			Codec.BOOL.optionalFieldOf("pena_dourada", false).forGetter(Individuo::penaDourada),
+			Codec.STRING.optionalFieldOf("anilha", "").forGetter(Individuo::anilha),
+			Codec.INT.optionalFieldOf("pressa", 0).forGetter(Individuo::pressa))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
 			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre, String compadreDe,
-			boolean penaDourada) {
+			boolean penaDourada, String anilha, int pressa) {
 		final Individuo ind = new Individuo();
 		ind.penaDourada = penaDourada;
+		ind.anilha = anilha;
+		ind.pressa = pressa;
 		ind.compadre = compadre;
 		ind.compadreDe = compadreDe;
 		ind.escolherGolpes(golpes);
@@ -106,6 +110,10 @@ public final class Individuo {
 	private String compadreDe = "";
 	/** Solta penas douradas ao andar ({@code mundo.PenaDourada}). É só bonito: a força é a mesma. */
 	private boolean penaDourada;
+	/** O anel que ele tem no pé ({@code ninho.Anilha}), ou "". */
+	private String anilha = "";
+	/** Até que nível ele ganha XP em dobro, por ter nascido no ninho (0 = nunca). */
+	private int pressa;
 
 	private Individuo() {}
 
@@ -122,6 +130,8 @@ public final class Individuo {
 		c.compadre = compadre;
 		c.compadreDe = compadreDe;
 		c.penaDourada = penaDourada;
+		c.anilha = anilha;
+		c.pressa = pressa;
 		return c;
 	}
 
@@ -142,11 +152,11 @@ public final class Individuo {
 		return ind;
 	}
 
-	/** Quem sai do ovo: no nível 1, com o Sangue que a herança decidiu ({@code ninho.NinhoRegras}) e o sexo pela espécie. */
-	public static Individuo doOvo(Especie especie, int[] sangue, RandomSource rnd) {
+	/** Quem sai do ovo: no nível 1, com o Sangue e o sexo que o ninho decidiu ({@code ninho.NinhoRegras}). */
+	public static Individuo doOvo(int[] sangue, Sexo sexo) {
 		final Individuo ind = new Individuo();
 		ind.definirNivel(1);
-		ind.sexo = sortearSexo(especie, rnd);
+		ind.sexo = sexo;
 		for (int i = 0; i < ind.sangue.length; i++)
 			ind.sangue[i] = Math.clamp(sangue[i], SANGUE_MIN, SANGUE_MAX);
 		return ind;
@@ -164,7 +174,7 @@ public final class Individuo {
 	}
 
 	/** Sexo pela distribuição da espécie (Cocórion/Cocórvolt só machos; Esporocó/Sirenocó só fêmeas). */
-	static Sexo sortearSexo(Especie especie, RandomSource rnd) {
+	public static Sexo sortearSexo(Especie especie, RandomSource rnd) {
 		final double p = especie == null ? 0.5 : especie.probabilidadeMacho();
 		if (p >= 1.0)
 			return Sexo.MACHO;
@@ -254,6 +264,22 @@ public final class Individuo {
 		penaDourada = valor;
 	}
 
+	/** O anel que ele tem no pé, ou "". */
+	public String anilha() {
+		return anilha;
+	}
+
+	/** Até que nível a XP dele vale em dobro (0 = nunca). */
+	public int pressa() {
+		return pressa;
+	}
+
+	/** O que ele traz do ninho: o anel da mãe ou do pai e até que nível aprende depressa. */
+	public void trazerDoNinho(String anel, int ateONivel) {
+		anilha = anel;
+		pressa = ateONivel;
+	}
+
 	/** Só para o galeto que nasce no mato: um em cada {@code umEm} vem com a pena dourada. */
 	public void sortearPenaDourada(RandomSource rnd, int umEm) {
 		penaDourada = rnd.nextInt(umEm) == 0;
@@ -268,12 +294,19 @@ public final class Individuo {
 		this.xp = DadosGaletocraft.get().xpTotal(this.nivel);
 	}
 
+	/** Quanto a mais ele leva desta XP por aprender depressa: o dobro, até chegar ao nível da {@link #pressa()}. */
+	public long aMais(long quantidade) {
+		if (nivel >= pressa || quantidade <= 0)
+			return 0;
+		return Math.min(quantidade, Math.max(0, Math.ceilDiv(DadosGaletocraft.get().xpTotal(pressa) - xp, 2L)));
+	}
+
 	/** Soma XP e sobe quantos níveis couberem. Devolve quantos níveis subiu. */
 	public int ganharXp(long quantidade) {
 		if (quantidade <= 0 || nivel >= Regras.NIVEL_MAXIMO)
 			return 0;
 		final int antes = nivel;
-		xp += quantidade;
+		xp += quantidade + aMais(quantidade);
 		nivel = Regras.nivelPorXp(DadosGaletocraft.get(), xp);
 		return nivel - antes;
 	}
@@ -301,6 +334,10 @@ public final class Individuo {
 			saida.putString("compadre_de", compadreDe);
 		if (penaDourada)
 			saida.putBoolean("pena_dourada", true);
+		if (!anilha.isEmpty())
+			saida.putString("anilha", anilha);
+		if (pressa > 0)
+			saida.putInt("pressa", pressa);
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -329,6 +366,8 @@ public final class Individuo {
 		ind.compadre = entrada.getStringOr("compadre", "");
 		ind.compadreDe = entrada.getStringOr("compadre_de", "");
 		ind.penaDourada = entrada.getBooleanOr("pena_dourada", false);
+		ind.anilha = entrada.getStringOr("anilha", "");
+		ind.pressa = entrada.getIntOr("pressa", 0);
 		return ind;
 	}
 }

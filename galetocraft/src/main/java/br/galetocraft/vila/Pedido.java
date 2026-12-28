@@ -74,6 +74,8 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	private static final int FALTANDO;
 	/** Uma espécie serve para um pedido de peso se de cada galeto dela este tanto cabe no que se pede. */
 	private static final double QUASE_TODOS = 0.75;
+	/** O papel que pede um filhote de ninho. */
+	public static final PedeFilhote.Numeros FILHOTE;
 	private static final Map<Coisa, Pedido> TODOS = new EnumMap<>(Coisa.class);
 	private static final Map<Tipo, Integer> PAGA = new EnumMap<>(Tipo.class), SORTE = new EnumMap<>(Tipo.class);
 	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>(), BALANCAS = new HashMap<>(),
@@ -92,6 +94,7 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 		CAPRICHADO = o.get("caprichado").getAsInt();
 		VOLTA = o.get("volta").getAsInt() * 20;
 		FALTANDO = o.get("faltando").getAsInt();
+		FILHOTE = PedeFilhote.Numeros.ler(o.getAsJsonObject("filhote"));
 		o.getAsJsonObject("paga").entrySet().forEach(e -> PAGA.put(Tipo.de(e.getKey()), e.getValue().getAsInt()));
 		o.getAsJsonObject("sorte").entrySet().forEach(e -> SORTE.put(Tipo.de(e.getKey()), e.getValue().getAsInt()));
 		cantos(o.getAsJsonObject("cantos"), CANTOS);

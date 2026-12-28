@@ -5,13 +5,23 @@
 		"milho": "quantas espigas de milho o casal come para pôr um ovo",
 		"minutos": "quanto o ovo demora, pela raridade de quem vai nascer, com o ninho frio",
 		"calor": "vezes: o ovo quentinho choca tantas vezes mais depressa; raio: a que distância um fogo esquenta; raio_do_galeto: a que distância um galeto de Fogo esquenta",
-		"puxa": "chance, em 100, de cada um dos outros cinco atributos sair a um dos pais; se não sai, é sorteado como no mato",
-		"pena_dourada": "chance, em 100, de quem tem pai ou mãe de pena dourada nascer com ela"
+		"puxa": "chance, em 100, de cada um dos outros cinco atributos sair a um dos pais; se não sai, é sorteado como no mato, mas nunca abaixo do pior dos dois",
+		"pena_dourada": "chance, em 100, de quem tem pai ou mãe de pena dourada nascer com ela",
+		"duas_gemas": "de cada 100 ovos, quantos trazem dois filhotes",
+		"pressa": "o nível mais alto até onde o filhote pode ganhar XP em dobro (ele ganha até a metade do nível do pai mais fraco)",
+		"achado": "em_100: de cada 100 ninhos do mato, quantos têm um ovo de galeto; sangue: o menor valor do atributo forte de quem sai dele",
+		"sangue_do_mestre": "o menor valor de cada atributo do casal de um Mestre, o do ovo que ele deixa",
+		"pio": "o ovo pia no último minuto (precisa do som em sounds/ninho, feito por ferramentas/sons/pio.py)"
 	},
 	"ovos_no_maximo": 3,
 	"milho": 5,
 	"minutos": { "Comum": 10, "Raro": 15, "Épico": 20, "Mítico": 30 },
 	"calor": { "vezes": 2, "raio": 2, "raio_do_galeto": 6 },
 	"puxa": 50,
-	"pena_dourada": 10
+	"pena_dourada": 10,
+	"duas_gemas": 5,
+	"pressa": 30,
+	"achado": { "em_100": 5, "sangue": 30 },
+	"sangue_do_mestre": 20,
+	"pio": false
 }

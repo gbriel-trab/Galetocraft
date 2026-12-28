@@ -23,6 +23,7 @@ import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.ninho.Surpresas;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
@@ -94,12 +95,13 @@ public final class Cadeiras {
 	 * @param motes    os dois motes da noite ({@link Mote#id})
 	 * @param elemento o elemento da noite, para o mote do elemento
 	 * @param jaValeu  a XP desta noite já foi ganha
+	 * @param ovo      ele ainda tem um ovo para quem o vencer num mote, com todos de pé
 	 */
-	public record Abrir(int entidade, String slug, long noite, List<String> motes, String elemento, boolean jaValeu) implements CustomPacketPayload {
+	public record Abrir(int entidade, String slug, long noite, List<String> motes, String elemento, boolean jaValeu, boolean ovo) implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("cadeira_abrir"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Abrir> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Abrir::entidade,
 				ByteBufCodecs.STRING_UTF8, Abrir::slug, ByteBufCodecs.VAR_LONG, Abrir::noite, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(4)), Abrir::motes,
-				ByteBufCodecs.STRING_UTF8, Abrir::elemento, ByteBufCodecs.BOOL, Abrir::jaValeu, Abrir::new);
+				ByteBufCodecs.STRING_UTF8, Abrir::elemento, ByteBufCodecs.BOOL, Abrir::jaValeu, ByteBufCodecs.BOOL, Abrir::ovo, Abrir::new);
 
 		@Override
 		public Type<Abrir> type() {
@@ -343,7 +345,7 @@ public final class Cadeiras {
 			return;
 		m.conversar(p, true);
 		ServerPlayNetworking.send(p, new Abrir(m.getId(), m.slug(), qualNoite(mundo), motes(mundo, m.slug()).stream().map(Mote::id).toList(),
-				elemento(mundo, dados).name(), jaValeu(p, m.slug())));
+				elemento(mundo, dados).name(), jaValeu(p, m.slug()), Surpresas.temOvo(p, m.slug())));
 	}
 
 	/** Já venceu este Mestre na cadeira esta noite? Pela conta de {@link Dia}: com o relógio parado, a revanche ficaria gasta para sempre. */
@@ -388,7 +390,7 @@ public final class Cadeiras {
 						: new String[] { mote.verso(lingua, 1) + " " + mote.verso(lingua, 2), mote.regra(lingua, elemento) })
 				.nofim(Textos.em(lingua, "cadeira.rinha.perdeu", nome), Textos.em(lingua, "cadeira.rinha.deixou", nome))
 				.com(m).em(lugar)
-				.aoTerminar(r -> acabou(r, m, slug, hoje));
+				.aoTerminar(r -> acabou(r, m, slug, hoje, mote != null));
 		if (jaValeu(p, slug))
 			d.semXp().semTempera();
 		if (GerenciadorRinhas.iniciar(p, d, l.galetos()))
@@ -419,7 +421,7 @@ public final class Cadeiras {
 	}
 
 	/** Chamado com o jogador já solto; o Mestre volta sozinho para a cadeira quando a arena sai da frente. */
-	private static void acabou(EventosRinha.Resultado r, MestreEntity m, String slug, long dia) {
+	private static void acabou(EventosRinha.Resultado r, MestreEntity m, String slug, long dia, boolean comMote) {
 		final ServerPlayer p = r.jogador();
 		if (r.venceu()) {
 			final Map<String, Long> l = new HashMap<>(p.getAttachedOrElse(REVANCHES, Map.of()));
@@ -432,6 +434,8 @@ public final class Cadeiras {
 			} finally {
 				naRevanche = false;
 			}
+			if (comMote && r.sobra().vigor().values().stream().allMatch(v -> v > 0))
+				Surpresas.doMestre(p, slug, Mestres.nome(slug), Mestres.especiesDoTime(m.dados()), r.nivelAdv(), m.isRemoved() ? p.position() : m.position());
 		}
 		if (!m.isRemoved() && (r.venceu() || r.fim() == EventosRinha.Fim.DERROTA))
 			m.dizer(r.venceu() ? Prosa.PERDEU : Prosa.GANHOU);

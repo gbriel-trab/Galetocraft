@@ -20,6 +20,9 @@ import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Motes;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.ninho.OvoItem;
+import br.galetocraft.ninho.Surpresas;
+import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Mote;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -29,6 +32,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Cadeira na calçada (ideia 22): o prêmio, sentar, a visita ao pôr do sol, os motes, a revanche e a despedida. */
@@ -38,6 +42,8 @@ public final class CadeiraCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		PlumasCena.ouvir();
+		EventosRinha.TERMINOU.register(r -> dePe = r.venceu() && r.sobra().vigor().values().stream().allMatch(v -> v > 0));
+		palco.fazerNoServidor(Surpresas::testeEsquecer);
 		try {
 			premio(palco);
 			sentar(palco);
@@ -298,7 +304,7 @@ public final class CadeiraCena implements CenaNoJogo {
 					mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
 				});
 				final Cadeiras.Abrir a = palco.noServidor(p -> new Cadeiras.Abrir(mestre(p, CADEIRA).getId(), "braseiro", noite,
-						Motes.daNoite(p.level().getSeed(), "braseiro", noite).stream().map(Mote::id).toList(), "ELETRICO", false));
+						Motes.daNoite(p.level().getSeed(), "braseiro", noite).stream().map(Mote::id).toList(), "ELETRICO", false, true));
 				palco.fazerNoCliente(mc -> mc.setScreen(new TelaCadeira(a)));
 				palco.esperar(3);
 				mouse(palco, 0, true);
@@ -320,6 +326,9 @@ public final class CadeiraCena implements CenaNoJogo {
 	}
 
 	// ---------------------------------------------------------------- a revanche
+
+	/** Na última Rinha, todos os da pessoa acabaram de pé? */
+	private static boolean dePe;
 
 	private static void revanche(Palco palco) {
 		final long xp = palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(2).individuo().xp());
@@ -346,6 +355,8 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(2).individuo().xp()) > xp, "a vitória dá XP");
 		palco.conferir(palco.noServidor(p -> Cadeiras.testeJaValeu(p, "braseiro")), "a desta noite já valeu");
 		palco.conferir(palco.noServidor(p -> PlumasCena.meta(p, "cadeira")), "a caderneta marca a cadeira");
+		palco.log("todos acabaram de pé: " + dePe);
+		palco.conferirIgual(dePe ? 1 : 0, ovos(palco), "com mote, o ovo do Mestre vem se todos acabaram de pé");
 		palco.conferirIgual(0L, cadeirasNaBolsa(palco, "braseiro"), "a cadeira dele já está ali: não ganha outra");
 		palco.conferir(ate(palco, 600, m -> m.sentado() && m.position().distanceTo(new Vec3(0.5, -60, -5.5)) < 0.1), "depois da cena, ele volta para a cadeira");
 		palco.comando("tp @p 2.2 -60 -2.6 140 12");
@@ -353,7 +364,13 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.foto("depois");
 	}
 
+	/** Quantos ovos estão na mochila ou no chão, perto. */
+	private static int ovos(Palco palco) {
+		return palco.noServidor(p -> p.getInventory().countItem(OvoItem.ITEM) + p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(30), i -> i.getItem().is(OvoItem.ITEM)).size());
+	}
+
 	private static void segundaVez(Palco palco) {
+		final int tinha = ovos(palco);
 		final long xp = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum());
 		palco.comando("tp @p 0.5 -60 -3.6 180 20");
 		palco.conferir(conversar(palco), "na mesma noite dá para pedir de novo");
@@ -372,6 +389,7 @@ public final class CadeiraCena implements CenaNoJogo {
 		// a tela de dar nome ao galeto, depois da vitória
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferirIgual(xp, palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum()), "a XP é uma vez por noite");
+		palco.conferirIgual(tinha, ovos(palco), "sem mote, nenhum ovo");
 		ate(palco, 600, MestreEntity::sentado);
 	}
 

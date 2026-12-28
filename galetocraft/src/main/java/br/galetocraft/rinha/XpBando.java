@@ -33,7 +33,7 @@ public final class XpBando {
 	private XpBando() {}
 
 	/** O que a XP fez com um galeto: o nível a que ele subiu (0 = não subiu) e os golpes que aprendeu no caminho. */
-	record Ganho(int subiuPara, List<Aprendizado.Item> golpes) {
+	record Ganho(int subiuPara, List<Aprendizado.Item> golpes, long aMais) {
 		boolean subiu() {
 			return subiuPara > 0;
 		}
@@ -85,8 +85,9 @@ public final class XpBando {
 	/** Soma a XP. Quem sobe aprende os golpes do caminho, e o golpe novo já entra na vaga que o jogador deixou livre. */
 	static Ganho ganhar(Especie especie, Individuo individuo, long xp) {
 		final int antes = individuo.nivel();
+		final long aMais = individuo.aMais(xp);
 		if (individuo.ganharXp(xp) <= 0)
-			return new Ganho(0, List.of());
+			return new Ganho(0, List.of(), aMais);
 		final List<Aprendizado.Item> golpes = especie == null ? List.of() : Aprendizado.get().porNivel(especie.numero()).stream()
 				.filter(g -> g.nivel() > antes && g.nivel() <= individuo.nivel()).toList();
 		for (Aprendizado.Item novo : golpes) {
@@ -96,7 +97,7 @@ public final class XpBando {
 			escolhidos.add(novo.id());
 			individuo.escolherGolpes(escolhidos);
 		}
-		return new Ganho(individuo.nivel(), golpes);
+		return new Ganho(individuo.nivel(), golpes, aMais);
 	}
 
 	static Ganho ganhar(EquipeTreinador.Guardado g, long xp) {
@@ -192,6 +193,8 @@ public final class XpBando {
 			ganhos.add(linha);
 			for (EquipeTreinador.Guardado g : quem) {
 				final Ganho ganho = ganhar(g, xp);
+				if (ganho.aMais() > 0)
+					ganhos.add(Textos.t("xp.depressa", Apelidos.nome(g), ganho.aMais()));
 				if (!ganho.subiu())
 					continue;
 				subiram.add(new Subiu(Apelidos.nome(g), ganho.subiuPara()));

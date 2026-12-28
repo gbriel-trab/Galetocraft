@@ -14,6 +14,7 @@ import br.galetocraft.dados.Animacoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.ninho.Anilha;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.spawn.Lugares;
 import br.galetocraft.spawn.NiveisDoMato;
@@ -124,6 +125,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private static final EntityDataAccessor<Byte> CASA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O nível dele, para o cliente mostrar a quem mira nele (0 = ainda não chegou). Acompanha o indivíduo a cada tick. */
 	private static final EntityDataAccessor<Integer> NIVEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
+	/** A anilha que ele tem no pé: 0 = nenhuma; senão, o lugar dela em {@link Anilha} mais um. */
+	private static final EntityDataAccessor<Byte> ANILHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
 	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
@@ -185,6 +188,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(CHEFE, "");
 		dados.define(CASA, (byte) 0);
 		dados.define(NIVEL, 0);
+		dados.define(ANILHA, (byte) 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
@@ -937,6 +941,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
+	/** O anel no pé dele, ou null. */
+	public @Nullable Anilha anilha() {
+		final byte qual = entityData.get(ANILHA);
+		return qual == 0 ? null : Anilha.values()[qual - 1];
+	}
+
 	public void calar(int ticks) {
 		this.ambientSoundTime = Math.min(this.ambientSoundTime, -ticks);
 	}
@@ -950,6 +960,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				fumegar();
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
+			final Anilha anel = Anilha.de(individuo().anilha());
+			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
