@@ -138,14 +138,29 @@ public final class Individuo {
 		ind.definirNivel(NIVEL_SELVAGEM_MIN + rnd.nextInt(NIVEL_SELVAGEM_MAX - NIVEL_SELVAGEM_MIN + 1));
 		ind.sexo = sortearSexo(especie, rnd);
 		for (int i = 0; i < ind.sangue.length; i++)
-			ind.sangue[i] = SANGUE_MIN + rnd.nextInt(SANGUE_MAX - SANGUE_MIN + 1);
+			ind.sangue[i] = sortearSangue(rnd);
 		return ind;
+	}
+
+	/** Quem sai do ovo: no nível 1, com o Sangue que a herança decidiu ({@code ninho.NinhoRegras}) e o sexo pela espécie. */
+	public static Individuo doOvo(Especie especie, int[] sangue, RandomSource rnd) {
+		final Individuo ind = new Individuo();
+		ind.definirNivel(1);
+		ind.sexo = sortearSexo(especie, rnd);
+		for (int i = 0; i < ind.sangue.length; i++)
+			ind.sangue[i] = Math.clamp(sangue[i], SANGUE_MIN, SANGUE_MAX);
+		return ind;
+	}
+
+	/** O Sangue de um atributo de quem nasce no mato. */
+	public static int sortearSangue(RandomSource rnd) {
+		return SANGUE_MIN + rnd.nextInt(SANGUE_MAX - SANGUE_MIN + 1);
 	}
 
 	/** Sorteia o Sangue mais uma vez e fica com o maior de cada atributo (média de 27 em vez de 20). */
 	public void melhorarSangue(RandomSource rnd) {
 		for (int i = 0; i < sangue.length; i++)
-			sangue[i] = Math.max(sangue[i], SANGUE_MIN + rnd.nextInt(SANGUE_MAX - SANGUE_MIN + 1));
+			sangue[i] = Math.max(sangue[i], sortearSangue(rnd));
 	}
 
 	/** Sexo pela distribuição da espécie (Cocórion/Cocórvolt só machos; Esporocó/Sirenocó só fêmeas). */

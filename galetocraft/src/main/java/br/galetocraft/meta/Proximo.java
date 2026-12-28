@@ -54,6 +54,8 @@ public enum Proximo {
 	FOTO(Vontade.PASSEAR),
 	/** Procurar ninhos: cada lugar do mundo guarda uma coisa. */
 	NINHO(Vontade.PASSEAR),
+	/** Chocar um ovo, ou abrir o que já está pronto. */
+	NINHADA(Vontade.CUIDAR),
 	/** Fazer a base crescer. */
 	BASE(Vontade.CUIDAR),
 	/** Um pedido do quadro da vila. */
@@ -98,9 +100,11 @@ public enum Proximo {
 	 * @param povo    há por perto uma vila de um povo que ele não conhece
 	 * @param foto    falta foto no álbum
 	 * @param base    a base dele ainda pode crescer
+	 * @param casal   ele tem um casal que pode pôr um ovo
+	 * @param pronto  há um ovo dele pronto para abrir
 	 */
-	public record Extras(boolean visitou, boolean povo, boolean foto, boolean base) {
-		public static final Extras NENHUM = new Extras(false, false, false, false);
+	public record Extras(boolean visitou, boolean povo, boolean foto, boolean base, boolean casal, boolean pronto) {
+		public static final Extras NENHUM = new Extras(false, false, false, false, false, false);
 	}
 
 	/** O próximo passo de quem segue o jogo do começo ao fim. */
@@ -179,12 +183,16 @@ public enum Proximo {
 				l.add(NINHO);
 			}
 			case CUIDAR -> {
+				if (c.extras.pronto)
+					l.add(NINHADA);
 				if (!c.ajuda)
 					l.add(AJUDA);
 				if (!c.poleiro)
 					l.add(POLEIRO);
 				if (c.poleiro && c.extras.base)
 					l.add(BASE);
+				if (c.extras.casal && !c.extras.pronto)
+					l.add(NINHADA);
 				if (c.extras.visitou)
 					l.add(PEDIDO);
 				if (c.poleiro || l.isEmpty())

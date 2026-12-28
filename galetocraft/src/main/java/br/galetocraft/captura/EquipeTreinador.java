@@ -32,16 +32,21 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 
 	/**
 	 * Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente + o que ele viveu + o que ele
-	 * leva ({@link ItemDeRinha#id} da marmita ou do adereço; "" = nada).
+	 * leva ({@link ItemDeRinha#id} da marmita ou do adereço; "" = nada) + de quem ele é filho.
 	 */
-	public record Guardado(UUID id, String especie, Individuo individuo, Memoria memoria, String agrado) {
+	public record Guardado(UUID id, String especie, Individuo individuo, Memoria memoria, String agrado, Linhagem linhagem) {
 		public static final Codec<Guardado> CODEC = RecordCodecBuilder.create(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Guardado::id),
 				Codec.STRING.fieldOf("especie").forGetter(Guardado::especie),
 				Individuo.CODEC.fieldOf("individuo").forGetter(Guardado::individuo),
 				Memoria.CODEC.optionalFieldOf("memoria", Memoria.NOVA).forGetter(Guardado::memoria),
-				Codec.STRING.optionalFieldOf("agrado", "").forGetter(Guardado::agrado))
+				Codec.STRING.optionalFieldOf("agrado", "").forGetter(Guardado::agrado),
+				Linhagem.CODEC.optionalFieldOf("linhagem", Linhagem.DO_MATO).forGetter(Guardado::linhagem))
 				.apply(i, Guardado::new));
+
+		public Guardado(UUID id, String especie, Individuo individuo, Memoria memoria, String agrado) {
+			this(id, especie, individuo, memoria, agrado, Linhagem.DO_MATO);
+		}
 
 		public Guardado(UUID id, String especie, Individuo individuo, Memoria memoria) {
 			this(id, especie, individuo, memoria, "");
@@ -52,16 +57,20 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		}
 
 		public Guardado comMemoria(Memoria nova) {
-			return new Guardado(id, especie, individuo, nova, agrado);
+			return new Guardado(id, especie, individuo, nova, agrado, linhagem);
 		}
 
 		public Guardado comIndividuo(Individuo novo) {
-			return new Guardado(id, especie, novo, memoria, agrado);
+			return new Guardado(id, especie, novo, memoria, agrado, linhagem);
+		}
+
+		public Guardado comLinhagem(Linhagem nova) {
+			return new Guardado(id, especie, individuo, memoria, agrado, nova);
 		}
 
 		/** Com esta marmita ou este adereço (null = sem nada). */
 		public Guardado comAgrado(@Nullable ItemDeRinha novo) {
-			return new Guardado(id, especie, individuo, memoria, novo == null ? "" : novo.id);
+			return new Guardado(id, especie, individuo, memoria, novo == null ? "" : novo.id, linhagem);
 		}
 
 		/** A marmita ou o adereço que ele leva, ou null. */

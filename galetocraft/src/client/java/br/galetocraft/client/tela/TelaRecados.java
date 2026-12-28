@@ -121,7 +121,7 @@ public class TelaRecados extends TelaDoLivro {
 
 	private static void desenho(GuiGraphics g, Assunto a, int x, int y) {
 		switch (a) {
-			case MESTRE, CADEIRA, GALISTA, RIVAL, REDUTO, VILA, CHEFE -> Icones.desenho(g, GaletocraftMod.id("mapa/lugar_" + a.id()), x, y, 1, 255);
+			case MESTRE, CADEIRA, GALISTA, RIVAL, REDUTO, VILA, CHEFE, NINHO -> Icones.desenho(g, GaletocraftMod.id("mapa/lugar_" + a.id()), x, y, 1, 255);
 			case PENA -> g.renderItem(new ItemStack(ModItens.PENA_CAPTURA), x - 8, y - 8);
 			case BASE -> g.renderItem(new ItemStack(PoleiroBlock.POLEIRO), x - 8, y - 8);
 			case ALA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_alas", x - 8, y - 8, -1);

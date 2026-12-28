@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/milho",
+  "display": {
+    "icon": {
+      "id": "galetocraft:ninho_de_choco"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.nasceu.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.nasceu.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

@@ -311,6 +311,18 @@ LUGARES = {
             "cwrwwwrwwcs",
             "sccwwcwwcs.",
             ".s.ccscc..."],
+    # um ovo no ninho de choco
+    "ninho": ["....www....",
+              "...wwwws...",
+              "...wwowwc..",
+              "..wowwwwc..",
+              "..wwwwowc..",
+              "t.cwowwcs.t",
+              "TtTcwwcsTtT",
+              "ntTtTTtTtTn",
+              "NNNNNNNNNNn",
+              "mMmmmMmmmMm",
+              "nNnnnnnNnnn"],
     # a pena dourada: aonde o compadre mandou ir
     "caminho": [".......ooo.",
                 ".....ooyyoo",

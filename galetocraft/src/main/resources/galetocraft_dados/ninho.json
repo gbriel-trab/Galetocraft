@@ -1,0 +1,17 @@
+{
+	"_leia": "Ninho de choco: a reprodução dos galetos. Escrito à mão; o dono pode mudar os números. Quem cruza com quem sai das alas de especies.json.",
+	"_campos": {
+		"ovos_no_maximo": "quantos ovos uma pessoa pode ter chocando ao mesmo tempo",
+		"milho": "quantas espigas de milho o casal come para pôr um ovo",
+		"minutos": "quanto o ovo demora, pela raridade de quem vai nascer, com o ninho frio",
+		"calor": "vezes: o ovo quentinho choca tantas vezes mais depressa; raio: a que distância um fogo esquenta; raio_do_galeto: a que distância um galeto de Fogo esquenta",
+		"puxa": "chance, em 100, de cada um dos outros cinco atributos sair a um dos pais; se não sai, é sorteado como no mato",
+		"pena_dourada": "chance, em 100, de quem tem pai ou mãe de pena dourada nascer com ela"
+	},
+	"ovos_no_maximo": 3,
+	"milho": 5,
+	"minutos": { "Comum": 10, "Raro": 15, "Épico": 20, "Mítico": 30 },
+	"calor": { "vezes": 2, "raio": 2, "raio_do_galeto": 6 },
+	"puxa": 50,
+	"pena_dourada": 10
+}

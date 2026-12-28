@@ -20,11 +20,11 @@ import org.junit.jupiter.api.Test;
 class ProximoTest {
 	/** O caminho de uma pessoa, que os testes vão mudando. */
 	private static final class Alguem {
-		boolean escolheu, venceu, ajuda = true, vila, poleiro, noite, dono, lenda, visitou, povo, foto, base;
+		boolean escolheu, venceu, ajuda = true, vila, poleiro, noite, dono, lenda, visitou, povo, foto, base, casal, pronto;
 		int bando, plumas, faltam = 23, recorde;
 
 		Caminho caminho() {
-			return new Caminho(escolheu, venceu, ajuda, bando, vila, poleiro, plumas, noite, dono, faltam, recorde, 30, lenda, new Extras(visitou, povo, foto, base));
+			return new Caminho(escolheu, venceu, ajuda, bando, vila, poleiro, plumas, noite, dono, faltam, recorde, 30, lenda, new Extras(visitou, povo, foto, base, casal, pronto));
 		}
 
 		Proximo agora() {
@@ -149,6 +149,11 @@ class ProximoTest {
 		assertEquals(List.of(Proximo.GALETARIO, Proximo.POVO, Proximo.FOTO, Proximo.NINHO), a.ideias(Vontade.PASSEAR));
 		assertEquals(List.of(0, 1, 2, 3, 0), IntStream.range(0, 5).mapToObj(dia -> Proximo.deHoje(a.ideias(Vontade.PASSEAR), dia)).toList());
 		assertEquals(List.of(Proximo.BASE, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
+		a.casal = true;
+		assertEquals(List.of(Proximo.BASE, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
+		a.pronto = true;
+		assertEquals(Proximo.NINHADA, a.ideias(Vontade.CUIDAR).getFirst(), "ovo pronto é a primeira coisa a cuidar");
+		assertEquals(1, a.ideias(Vontade.CUIDAR).stream().filter(p -> p == Proximo.NINHADA).count());
 		assertEquals(List.of(Proximo.PLUMAS, Proximo.ESCADA), a.ideias(Vontade.LUTAR));
 		assertEquals(0, Proximo.deHoje(a.ideias(Vontade.LUTAR), 1));
 		a.vila = false;

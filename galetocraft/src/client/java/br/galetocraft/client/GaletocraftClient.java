@@ -170,6 +170,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGaleto(null, galeto));
 		});
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
+		br.galetocraft.client.ninho.NinhoRenderer.registrar();
 
 		// ---- a base: postos ----
 		br.galetocraft.trabalho.base.PostosDaBase.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));

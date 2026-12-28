@@ -30,6 +30,7 @@ RECEITAS = {
     "racao_de_treino": (G + "racao_de_treino", 1, [G + "quirera", M + "iron_ingot", M + "copper_ingot", M + "redstone", M + "lapis_lazuli"], G + "quirera"),
     "quirera_de_milho": (G + "quirera", 4, [G + "milho"] * 2, G + "milho"),
     "cuscuz": (G + "cuscuz", 1, [G + "milho"] * 3, G + "milho"),
+    "ninho_de_choco": (G + "ninho_de_choco", 1, [M + "wheat"] * 3 + [M + "feather"] * 2 + [M + "stick"] * 4, M + "feather"),
 }
 # as que já existiam e passam a aceitar milho no lugar do trigo
 COM_MILHO = ("quirera", "broa_de_fuba", "angu_reforcado")
@@ -55,6 +56,8 @@ METAS = {
     "milho": ("raiz", G + "milho", "task", 10, tem(G + "milho")),
     "racao": ("milho", G + "racao_de_treino", "task", 20, fez("racao_de_treino")),
     "oficina": ("racao", G + "pena_toca", "goal", 30, fez(*PENAS)),
+    "nasceu": ("milho", G + "ninho_de_choco", "task", 20, IMPOSSIVEL),
+    "linhagem": ("nasceu", M + "oak_sapling", "goal", 50, IMPOSSIVEL),
     "ninho": ("raiz", M + "egg", "task", 10, IMPOSSIVEL),
     "cinco_ninhos": ("ninho", M + "compass", "goal", 50, IMPOSSIVEL),
     "ninhos": ("cinco_ninhos", M + "spyglass", "challenge", 100, pedacos("achados.json", "lugares")),

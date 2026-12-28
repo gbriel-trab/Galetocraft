@@ -269,8 +269,10 @@ public final class Moradores {
 					ServerPlayNetworking.send(jogador, new Ficha(g.id()));
 				else
 					jogador.displayClientMessage(Textos.t("poleiro.de_quem", Apelidos.nome(g), p.nomeDoDono()), true);
-				break;
+				return InteractionResult.SUCCESS;
 			}
+		if (mao == InteractionHand.MAIN_HAND && quem instanceof ServerPlayer jogador)
+			br.galetocraft.ninho.Choca.clicar(jogador, galeto);
 		return InteractionResult.SUCCESS;
 	}
 

@@ -14,6 +14,7 @@ import br.galetocraft.lacos.Compadres;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -261,7 +262,7 @@ public class TelaCompadres extends TelaBase {
 			final int iy = ly + 1 + i * LINHA;
 			final boolean sobre = toque.por("golpe" + lado + "." + item.id(), x + 1, iy, COLUNA - 2, LINHA, mx, my, () -> ensinar(lado, item.id())),
 					este = item.id().equals(ensina[lado]);
-			golpe(g, item, x + 1, iy, COLUNA - 2, este, sobre);
+			golpe(g, font, item, x + 1, iy, COLUNA - 2, este, sobre);
 			if (sobre)
 				dica.addAll(DicaGolpe.linhas(font, item));
 		}
@@ -280,7 +281,8 @@ public class TelaCompadres extends TelaBase {
 		}
 	}
 
-	private void golpe(GuiGraphics g, Aprendizado.Item item, int x, int y, int w, boolean este, boolean sobre) {
+	/** Uma linha da lista de golpes: o ícone do elemento, o nome e o poder. */
+	static void golpe(GuiGraphics g, Font font, Aprendizado.Item item, int x, int y, int w, boolean este, boolean sobre) {
 		if (este || sobre)
 			g.fill(x, y, x + w, y + LINHA, este ? 0xFF6E4A1C : 0x50FFE0A0);
 		final String sp = LivroAntigo.spriteElemento(item.elemento());
@@ -301,7 +303,7 @@ public class TelaCompadres extends TelaBase {
 		g.drawString(font, Textos.s("compadres.aprendeu", especie(quem).nome()), x + 13, y + 1, Terreiro.DOURADO, true);
 		g.fill(x, y + 14, x + COLUNA, y + 14 + LINHA + 6, 0x66140A04);
 		g.renderOutline(x, y + 14, COLUNA, LINHA + 6, COR_BORDA);
-		golpe(g, item, x + 2, y + 17, COLUNA - 4, false, false);
+		golpe(g, font, item, x + 2, y + 17, COLUNA - 4, false, false);
 		if (toque.ler("aprendeu." + quem.id(), x, y + 14, COLUNA, LINHA + 6, mx, my))
 			dica.addAll(DicaGolpe.linhas(font, item));
 	}

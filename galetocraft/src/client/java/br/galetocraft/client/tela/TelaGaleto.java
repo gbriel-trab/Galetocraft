@@ -99,7 +99,13 @@ public class TelaGaleto extends TelaBase {
 		final int fx = LivroAntigo.fita(g, font, toque, "voltar", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERMELHA, Textos.s("tela.voltar"), false, mx, my, this::onClose);
 		final int gx = LivroAntigo.fita(g, font, toque, "golpes", fx - 4, lv.y() + 2, 12, LivroAntigo.FITA_VERDE, Textos.s("tela.golpes"), false, mx, my, this::abrirGolpes);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
-		fitasDosLacos(g, gx - 4, lv.y() + 2, mx, my, dica);
+		int lx = gx - 4;
+		if (atual().linhagem().doNinho())
+			lx = LivroAntigo.fita(g, font, toque, "linhagem", lx, lv.y() + 2, 12, 0xFF2E5C8A, Textos.s("linhagem.fita"), false, mx, my,
+					() -> minecraft.setScreen(new TelaLinhagem(this, atual()))) - 4;
+		if (toque.acesa("linhagem", mx, my))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
+		fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica);
 
 		if (esp == null) {
 			g.drawString(font, Textos.s("ficha.desconhecida", galeto.especie()), lv.pe() + 8, lv.py() + 8, TINTA, false);
@@ -222,7 +228,7 @@ public class TelaGaleto extends TelaBase {
 
 		// a história dele, a lápis, como a legenda da prancha
 		final List<FormattedCharSequence> legenda = new ArrayList<>();
-		for (Component l : historia(memoria))
+		for (Component l : historia(memoria, galeto.linhagem().doNinho()))
 			legenda.addAll(font.split(l, w));
 		final String trabalha = minecraft.player == null ? null : Turma.onde(minecraft.player, galeto.id());
 		if (trabalha != null)
@@ -316,10 +322,12 @@ public class TelaGaleto extends TelaBase {
 	 * O que se sabe da vida dele: "Savana, dia 3", "12 Rinhas, 9 vitórias", "Primeiro dono: Zeca". O que não foi anotado (galeto
 	 * de antes deste registro, bioma sem nome) não aparece.
 	 */
-	private static List<Component> historia(Memoria m) {
+	private static List<Component> historia(Memoria m, boolean doNinho) {
 		final List<Component> l = new ArrayList<>();
 		final String bioma = m.lugar().isEmpty() ? "" : "biome." + m.lugar().replace(':', '.').replace('/', '.');
-		if (m.dia() >= 0)
+		if (doNinho)
+			l.add(Textos.t("historia.nasceu", m.dia() + 1));
+		else if (m.dia() >= 0)
 			l.add(I18n.exists(bioma) ? Textos.t("historia.veio_de", Component.translatable(bioma), m.dia() + 1) : Textos.t("historia.dia", m.dia() + 1));
 		if (m.rinhas() > 0)
 			l.add(Component.empty().append(m.rinhas() == 1 ? Textos.t("historia.rinhas.1") : Textos.t("historia.rinhas.n", m.rinhas())).append(", ")
