@@ -89,7 +89,7 @@ public final class Encontros {
 	private static boolean unicoNestaTempestade;
 	/** Uma tempestade ainda não terminou de passar; e quem o fim da última chamou, até que hora do mundo ele ainda desce. */
 	private static boolean tempestadePassando;
-	private static final Map<Regra, Long> CHAMADOS = new HashMap<>();
+	static final Map<Regra, Long> CHAMADOS = new HashMap<>();
 
 	private Encontros() {}
 
@@ -149,7 +149,7 @@ public final class Encontros {
 	}
 
 	/** O céu abriu: sorteia quem desce agora. Quem foi chamado aparece para o primeiro que estiver no lugar dele, até o prazo acabar. */
-	private static void depoisDaTempestade(MinecraftServer servidor) {
+	static void depoisDaTempestade(MinecraftServer servidor) {
 		final ServerLevel mundo = servidor.overworld();
 		if (mundo.isThundering()) {
 			tempestadePassando = true;

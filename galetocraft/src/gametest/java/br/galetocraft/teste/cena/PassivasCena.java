@@ -218,20 +218,42 @@ public final class PassivasCena implements CenaNoJogo {
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
-			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"));
+			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o004", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"),
+			List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"),
+			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
+			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
 		for (List<String> l : GOLPES)
 			for (String id : l.subList(1, l.size())) {
-				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50"))
+				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;
 				final String nome = palco.noCliente(mc -> AcessoRinha.golpe(id).nome(Textos.Lingua.daTela()));
 				final int folego = palco.noServidor(p -> AcessoRinha.lado(p, true)).folego();
 				final List<Visto> v = rodada(palco, l.getFirst() + "_" + id, FOTOS);
 				palco.conferir(v.stream().anyMatch(x -> x.fala().contains(nome)), l.getFirst() + " usa " + nome + " (tinha " + folego + " de fôlego)");
+				if (id.equals("inverno_nos_ossos"))
+					gelo(palco);
 				acabar(palco);
 			}
+	}
+
+	/** O outro ficou congelado: a tela mostra, ele perde a vez, o gelo quebra e por três rodadas não pega de novo. */
+	private static void gelo(Palco palco) {
+		LutaDeTeste.suaVez(palco);
+		palco.log("congelado: " + palco.noServidor(p -> AcessoRinha.lado(p, false)));
+		palco.foto("congelado");
+		final List<Visto> v = new ArrayList<>();
+		for (int i = 0; i < 2; i++) {
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			palco.esperar(4);
+			v.addAll(rodada(palco, "gelo_" + i, false));
+			LutaDeTeste.suaVez(palco);
+		}
+		final Textos.Lingua lingua = palco.noCliente(mc -> Textos.Lingua.daTela());
+		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(Textos.em(lingua, "rinha.congelado", "").trim())), "congelado, ele perde a vez e o gelo quebra");
+		palco.conferir(v.stream().anyMatch(x -> x.fala().contains(Textos.em(lingua, "rinha.nao_congela", "").trim())), "e logo depois não congela de novo");
 	}
 
 	// ------------------------------------------------------------------ cada passiva

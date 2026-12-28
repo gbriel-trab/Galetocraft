@@ -47,6 +47,11 @@ public final class AcessoRinha {
 			});
 	}
 
+	/** Este clima ou santuário está valendo na arena? */
+	public static boolean campo(ServerPlayer p, String id) {
+		return rinha(p).adv.campo.ativo(id);
+	}
+
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
 	public static void descansarSeus(ServerPlayer p) {
 		rinha(p).meus.forEach(c -> {

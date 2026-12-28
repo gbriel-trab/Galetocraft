@@ -167,6 +167,11 @@ public final class Saudade implements Folia {
 		return festa.stream().filter(c -> c.pulou < 0).mapToDouble(c -> c.lugar.subtract(c.corpo.position()).horizontalDistance()).max().orElse(0);
 	}
 
+	List<String> atrasados() {
+		return festa.stream().filter(c -> c.pulou < 0 && c.lugar.subtract(c.corpo.position()).horizontalDistance() > 0.1)
+				.map(c -> "%s em %s, para %s, %s".formatted(c.corpo.especie(), c.corpo.position(), c.lugar, c.corpo.getNavigation().isDone() ? "sem caminho" : "no caminho")).toList();
+	}
+
 	/** Há uma festa acontecendo neste poleiro? */
 	boolean acontece() {
 		return !festa.isEmpty();

@@ -56,6 +56,7 @@ public final class ChefesCena implements CenaNoJogo {
 		parte("corpo", this::corpo);
 		parte("dono", this::dono);
 		parte("lenda", this::lenda);
+		parte("rei", this::rei);
 		parte("casa", this::casa);
 		parte("poco", this::poco);
 		parte("cinco", this::cinco);
@@ -318,6 +319,42 @@ public final class ChefesCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("lenda"), palco.noServidor(Trofeus::de), "vencer a Lenda dá o desenho dela para o estandarte");
 		palco.foto("lenda_trofeu");
 		palco.comando("weather clear");
+	}
+
+	/** O Wukocó em três partes: a nuvem (esquiva), a montanha (areia) e o rei (bastão no máximo). Entre elas ele perde uma rodada se gabando. */
+	private void rei() {
+		palco.bando("cocorak:80", "cocorrego:80", "esporoco:80");
+		palco.fazerNoServidor(p -> p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA)));
+		if (!abriu("o Wukocó", LutaDeTeste.contraIndomado(palco, "wukoco:80")))
+			return;
+		palco.esperar(12);
+		palco.foto("rei_nuvem");
+		LutaDeTeste.suaVez(palco);
+		palco.conferirIgual(2, riscos(), "a barra dele tem dois riscos");
+		palco.conferirIgual(Textos.s("chefe.rei.aviso.1"), aviso(), "na nuvem, o cartão diz que ele esquiva mais");
+		palco.foto("rei_comeco");
+		ateOProximoRisco(20); // com a esquiva, alguns golpes passam em branco
+		palco.conferirIgual(1, riscos(), "ele desceu da nuvem no primeiro risco");
+		palco.conferir(palco.noServidor(p -> AcessoRinha.campo(p, "tempestade_areia")), "e a areia subiu");
+		palco.conferirIgual(0, palco.noServidor(p -> AcessoRinha.lado(p, false)).bastao(), "o bastão encolheu");
+		palco.conferirIgual(Textos.s("chefe.rei.aviso.gaba"), aviso(), "e o cartão avisa a rodada livre");
+		palco.foto("rei_montanha");
+		final int meu = palco.noServidor(p -> {
+			AcessoRinha.descansarSeus(p);
+			AcessoRinha.adversarioAguenta(p);
+			return AcessoRinha.lado(p, true).vigor();
+		});
+		LutaDeTeste.jogar(palco, false);
+		palco.esperar(4);
+		LutaDeTeste.suaVez(palco);
+		palco.conferirIgual(meu, palco.noServidor(p -> AcessoRinha.lado(p, true)).vigor(), "nessa rodada ele só se gaba");
+		palco.conferirIgual(Textos.s("chefe.rei.aviso.2"), aviso(), "depois, o cartão diz que a Terra bate mais");
+		ateOProximoRisco(20);
+		palco.conferirIgual(0, riscos(), "o último risco");
+		palco.conferirIgual(2, palco.noServidor(p -> AcessoRinha.lado(p, false)).bastao(), "o Rei já começa com o bastão no tamanho máximo");
+		palco.foto("rei_rei");
+		vencer();
+		palco.conferirIgual(List.of("lenda"), palco.noServidor(Trofeus::de), "vencer o Wukocó também dá o desenho da Lenda");
 	}
 
 	private void casa() {

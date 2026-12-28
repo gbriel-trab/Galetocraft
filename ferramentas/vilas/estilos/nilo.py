@@ -553,7 +553,7 @@ def tres_casas_de_artesao(c):
     p.por(8, y, 16, "decorated_pot").por(9, y, 16, "barrel[facing=up]").por(18, y, 15, "decorated_pot")
     lampiao(p, E, 0, y, 0), lampiao(p, E, 18, y, 0)
     secos(p, 8)
-    p.marcar("ponto", 9, y, 0).marcar("ponto", 3, y, 0).marcar("quintal", 9, y, 15)
+    p.marcar("ponto", 9, y, 0).marcar("ponto", 3, y, 0).marcar("quintal", 7, y, 15)
     return p.fechar()
 
 

@@ -202,8 +202,13 @@ public final class SaudadeCena implements CenaNoJogo {
 	private void semana() {
 		palco.conferir(volta(8, 0, "0.5 -60 2 0 15"), "uma semana sem abrir o jogo: a festa começa");
 		palco.conferirIgual(10, festa().size(), "vem o poleiro inteiro");
-		palco.conferir(palco.esperarAte(160, () -> palco.noServidor(p -> AcessoSaudade.devidos(p) == 0)), "chegam");
+		for (int t = 0; t < 170 && !palco.noServidor(p -> AcessoSaudade.devidos(p) == 0); t += 10) {
+			palco.esperar(10);
+			palco.log("aos " + t + ": " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
+		}
+		palco.conferir(palco.noServidor(p -> AcessoSaudade.devidos(p) == 0), "chegam");
 		palco.esperar(26);
+		palco.log("atrasados: " + palco.noServidor(p -> AcessoSaudade.atrasados(casa(p))));
 		palco.foto("semana_asas");
 		fora("semana_asas_de_fora");
 		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f", g.especie(), g.getX(), g.getZ())).toList()));

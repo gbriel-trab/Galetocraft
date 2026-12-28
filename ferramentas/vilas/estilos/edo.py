@@ -440,7 +440,7 @@ def fila_de_casinhas(c):
     varal(p, E, 13, y, 1, 5, ("white", c.pano, "white")), cerejeira(p, 3, y, 3, 6, 4)
     lampiao(p, E, 0, y, 5), lampiao(p, E, 18, y, 5)
     p.por(8, y, 16, "barrel[facing=up]").por(10, y, 16, "decorated_pot"), musgar(p, 8, .5)
-    p.marcar("ponto", 9, y, 0).marcar("ponto", 4, y, 6).marcar("quintal", 9, y, 15).marcar("ponto", 14, y, 5)
+    p.marcar("ponto", 9, y, 0).marcar("ponto", 4, y, 6).marcar("quintal", 7, y, 15).marcar("ponto", 14, y, 5)
     return p.fechar()
 
 
