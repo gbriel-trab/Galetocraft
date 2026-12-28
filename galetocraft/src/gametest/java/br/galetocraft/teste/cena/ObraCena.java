@@ -238,6 +238,14 @@ public final class ObraCena implements CenaNoJogo {
 		return -1;
 	}
 
+	/** De quantas obras se veem as estacas. Quem olha confere de 10 em 10 ticks, e só depois que a notícia chega do servidor. */
+	private void estacas(int quantas, String oQue) {
+		int demorou = 0;
+		for (; demorou < 60 && palco.noCliente(mc -> ObraNoCliente.testeEstacas()) != quantas; demorou++)
+			palco.esperar(1);
+		palco.conferirIgual(quantas, palco.noCliente(mc -> ObraNoCliente.testeEstacas()), oQue + ", em mais " + demorou + " ticks");
+	}
+
 	private String como() {
 		return palco.noServidor(p -> {
 			final Prancheta q = prancheta(p);
@@ -380,12 +388,7 @@ public final class ObraCena implements CenaNoJogo {
 		if (casa == null)
 			return;
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> prancheta(p).turma().size() == 2)), "o Castorocó e o Cabacocó vão para a obra: " + como());
-		int demorou = 0; // quem olha confere as obras de 10 em 10 ticks, depois que a notícia chega: com a máquina cheia, ela demora
-		while (demorou < 60 && palco.noCliente(mc -> ObraNoCliente.testeEstacas()) == 0) {
-			palco.esperar(1);
-			demorou++;
-		}
-		palco.conferirIgual(1, palco.noCliente(mc -> ObraNoCliente.testeEstacas()), "as estacas com corda marcam o terreno, em " + demorou + " ticks");
+		estacas(1, "as estacas com corda marcam o terreno");
 		palco.conferir(palco.esperarAte(200, () -> vista().prontas() > 25), "os blocos vão entrando: " + como());
 		palco.conferir(palco.noCliente(mc -> ObraNoCliente.testeSeguir()) > 0, "o dono vê o que vem a seguir");
 		voar();
@@ -413,7 +416,7 @@ public final class ObraCena implements CenaNoJogo {
 		final int[] sobrou = palco.noServidor(p -> AcessoObra.estoque(p.level(), prancheta(p)));
 		palco.log("material antes " + Arrays.toString(tinha) + ", depois " + Arrays.toString(sobrou) + ", a casa pede " + Arrays.stream(Material.values()).map(abrigo::custo).toList());
 		palco.conferir(Arrays.stream(Material.values()).allMatch(m -> tinha[m.ordinal()] - sobrou[m.ordinal()] >= abrigo.custo(m) - 9 && tinha[m.ordinal()] - sobrou[m.ordinal()] <= abrigo.custo(m) + 40), "gastou o que a casa pede");
-		palco.conferirIgual(0, palco.noCliente(mc -> ObraNoCliente.testeEstacas()), "as estacas somem");
+		estacas(0, "as estacas somem");
 		foto("pronta", casa);
 		abrir();
 		palco.esperar(25);
