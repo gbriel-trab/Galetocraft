@@ -156,7 +156,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (animavel instanceof Sombra s)
 			return ARGB.color(Math.round(255 * s.vista(parcial)), AZUL);
 		if (animavel instanceof GaloEntity g && g.bravo()) { // corado de raiva, num vaivém como quem bufa
-			final int frio = Math.round(178 + 34 * Mth.sin((g.tickCount + parcial) * 0.35f));
+			final int frio = Math.round(195 + 30 * Mth.sin((g.tickCount + parcial) * 0.35f));
 			return ARGB.color(255, frio, frio);
 		}
 		return super.getRenderColor(animavel, nada, parcial);
