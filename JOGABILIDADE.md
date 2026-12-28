@@ -1177,6 +1177,10 @@ Quem nasceu no ninho tem a fita azul **Linhagem** na ficha: a árvore com mãe, 
 
 Duas metas novas na Trilha: o primeiro filhote e o primeiro com avós conhecidos. O ninho com ovo aparece no mapa, e a tela Agora lembra do ninho quando você tem um casal ou um ovo pronto.
 
+### Ideias à espera do dono
+
+Dezesseis ideias e quatro perguntas sobre a reprodução, com a pesquisa e a conta do sorteio, estão em [`estudos/reproducao/ESTUDO.md`](estudos/reproducao/ESTUDO.md). Nenhuma está programada.
+
 ### Para as evoluções
 
 Quando o dono fizer as primeiras formas, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
