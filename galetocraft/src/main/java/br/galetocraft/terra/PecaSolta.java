@@ -2,7 +2,6 @@ package br.galetocraft.terra;
 
 import java.util.List;
 
-import br.galetocraft.registro.ModBlocos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -27,12 +26,12 @@ final class PecaSolta extends TemplateStructurePiece {
 	private final boolean estatua;
 
 	private PecaSolta(StructureTemplateManager moldes, Identifier qual, Rotation giro, boolean estatua, BlockPos onde) {
-		super(ModBlocos.PECA_SOLTA, 0, moldes, qual, qual.toString(), ajuste(giro, estatua), onde);
+		super(Tipos.PECA, 0, moldes, qual, qual.toString(), ajuste(giro, estatua), onde);
 		this.estatua = estatua;
 	}
 
 	PecaSolta(StructureTemplateManager moldes, CompoundTag dados) {
-		super(ModBlocos.PECA_SOLTA, dados, moldes, qual -> ajuste(Rotation.values()[dados.getIntOr("giro", 0) & 3], dados.getBooleanOr("estatua", false)));
+		super(Tipos.PECA, dados, moldes, qual -> ajuste(Rotation.values()[dados.getIntOr("giro", 0) & 3], dados.getBooleanOr("estatua", false)));
 		this.estatua = dados.getBooleanOr("estatua", false);
 	}
 

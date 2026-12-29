@@ -583,15 +583,15 @@ final class ArenaTerreiro {
 
 	// ------------------------------------------------------------------ números flutuantes
 
-	/** Número de dano (vermelho) ou de cura (verde) que sobe de cima do galeto e some. */
+	/** Número de dano (vermelho) ou de cura (verde) que sobe do meio do galeto e some; em cima dele está a plaquinha da vida. */
 	void numero(Entity alvo, String texto, int cor) {
 		if (removida || alvo == null || !alvo.isAlive())
 			return;
 		final String t = tag + "_n" + (++numero);
-		final double y = alvo.getY() + alvo.getBbHeight() + 0.25;
+		final double y = alvo.getY() + 0.35 * alvo.getBbHeight();
 		cmd(String.format(Locale.ROOT,
 				"summon minecraft:text_display %.3f %.3f %.3f {text:{text:\"%s\",color:\"#%06X\",bold:1b},billboard:\"center\","
-						+ "background:0,shadow:1b,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
+						+ "background:0,shadow:1b,see_through:1b,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
 						+ "translation:[0f,0f,0f],scale:[1.8f,1.8f,1.8f]},Tags:[\"%s\",\"%s\",\"%s\"]}",
 				alvo.getX(), y, alvo.getZ(), texto, cor & 0xFFFFFF, MARCA, tag, t));
 		agendar(1, () -> cmd("data merge entity @e[tag=" + t + ",limit=1] {start_interpolation:0,interpolation_duration:22,"

@@ -12,6 +12,8 @@
   "rinha.painel.fugir.mesmo": ["De novo!", "Again!"],
   "rinha.golpe.forte": ["Forte!", "Strong!"],
   "rinha.golpe.fraco": ["Fraco", "Weak"],
+  "rinha.golpe.forte.contra": ["Forte contra %s!", "Strong against %s!"],
+  "rinha.golpe.fraco.contra": ["Fraco contra %s", "Weak against %s"],
   "rinha.golpe.ajuda": ["Apoio", "Support"],
   "rinha.camera": ["Câmera", "Camera"],
   "rinha.camera.dica": ["Arraste o mouse para girar e use a roda para chegar perto.", "Drag the mouse to turn it and use the wheel to get closer."],

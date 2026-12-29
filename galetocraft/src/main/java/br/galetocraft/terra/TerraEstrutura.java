@@ -3,7 +3,6 @@ package br.galetocraft.terra;
 import java.util.Optional;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.registro.ModBlocos;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -34,6 +33,6 @@ public final class TerraEstrutura extends Structure {
 
 	@Override
 	public StructureType<?> type() {
-		return ModBlocos.TERRA;
+		return Tipos.TERRA;
 	}
 }

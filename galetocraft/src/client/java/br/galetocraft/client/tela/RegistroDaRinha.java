@@ -17,8 +17,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O registro da Rinha, para qualquer um acompanhar: uma frase por vez, numa faixa com a cara de quem ela fala, o nome do seu galeto em
- * verde, o do outro em vermelho e o número do golpe bem grande. Tudo o que já passou fica num pergaminho, por rodada.
+ * O registro da Rinha, para qualquer um acompanhar: uma frase por vez, no caderno do canto, o nome do seu galeto em verde e o do outro em
+ * vermelho. Tudo o que já passou fica num pergaminho, por rodada.
  */
 final class RegistroDaRinha {
 	/** De quem a frase fala: do seu, do outro, ou de nenhum dos dois. */
@@ -48,8 +48,7 @@ final class RegistroDaRinha {
 		}
 	}
 
-	private static final int GUARDA = 80, FAIXA = 28, CARA = 20;
-	private static final int VERDE = 0xFF9BE27A, VERMELHO = 0xFFFF9A8A, DOURADO = 0xFFFFD86A;
+	private static final int GUARDA = 80, LINHA = 10, NUMERO = 0x9A3A10, DESBOTADA = 0xFFA08860;
 
 	private final List<Linha> linhas = new ArrayList<>();
 	private String ultima = "";
@@ -187,44 +186,30 @@ final class RegistroDaRinha {
 		return l.numero == 0 ? l : new Linha(l.rodada, CONTA.matcher(l.texto).replaceAll(""), l.nomes, l.numero, l.cura);
 	}
 
-	/** A faixa com a frase de agora, com o pé em {@code pe}. */
-	void faixa(GuiGraphics g, Font font, int largura, int pe, boolean acelera) {
+	/** No caderno: a frase de agora em tinta forte, aparecendo letra por letra, e em cima dela, se cabe, o fim das que vieram antes, já desbotado. */
+	void caderno(GuiGraphics g, Font font, int x, int y, int w, int h) {
 		if (linhas.isEmpty())
 			return;
+		final int cabem = h / LINHA;
 		final Linha l = semConta(linhas.getLast());
-		final Nome quem = l.quem();
-		final boolean cara = quem != null && !quem.especie.isEmpty();
-		final int w = Math.min(330, largura - 12), x = (largura - w) / 2, y = pe - FAIXA;
-		AjudaNaTela.placa(g, x, y, w, FAIXA);
-		g.fill(x, y, x + 2, y + FAIXA, quem == null || quem.lado == Lado.NENHUM ? Terreiro.DOURADO : quem.lado == Lado.MEU ? 0xFF4F9E3A : 0xFFB0281E);
-		if (cara)
-			TelaBase.figura(g, quem.especie, x + 6, y + (FAIXA - CARA) / 2, CARA, -1);
-		int direita = x + w - 6;
-		if (l.numero > 0) {
-			final String n = (l.cura ? "+" : "−") + l.numero;
-			direita -= font.width(n) * 2;
-			g.pose().pushMatrix();
-			g.pose().translate(direita, y + 7);
-			g.pose().scale(2, 2);
-			g.drawString(font, n, 0, 0, l.cura ? 0xFF8BE05A : 0xFFFF5A48, true);
-			g.pose().popMatrix();
-			direita -= 6;
-		} else if (acelera && System.currentTimeMillis() / 400 % 2 == 0) {
-			direita -= font.width("▶▶");
-			g.drawString(font, "▶▶", direita, y + 10, 0xFFB89870, true);
-			direita -= 4;
-		}
-		final int tx = x + (cara ? 12 + CARA : 8), tw = direita - tx, letras = (int) Math.min(l.texto.length(), (System.currentTimeMillis() - desde) / 14);
+		final int letras = (int) Math.min(l.texto.length(), (System.currentTimeMillis() - desde) / 14);
 		// a quebra é a da frase inteira: as palavras não pulam de linha enquanto ela aparece
-		final List<FormattedCharSequence> todas = font.split(Component.literal(l.texto), tw), visiveis = font.split(pintar(l, letras, VERDE, VERMELHO, DOURADO), tw);
-		final int altura = Math.min(2, todas.size()) * 10;
-		for (int i = 0; i < Math.min(2, visiveis.size()); i++)
-			g.drawString(font, visiveis.get(i), tx, y + (FAIXA - altura) / 2 + 1 + i * 10, Terreiro.TEXTO, true);
+		final int altura = Math.min(cabem, font.split(Component.literal(l.texto), w).size());
+		final List<FormattedCharSequence> visiveis = font.split(pintar(l, letras, LivroAntigo.TINTA_VERDE, LivroAntigo.TINTA_VERMELHA, NUMERO), w);
+		final List<FormattedCharSequence> velhas = new ArrayList<>();
+		for (int i = linhas.size() - 2; i >= 0 && velhas.size() < cabem - altura; i--)
+			velhas.addAll(0, font.split(Component.literal(semConta(linhas.get(i)).texto), w));
+		final int sobra = Math.min(cabem - altura, velhas.size()), pula = velhas.size() - sobra;
+		int yl = y;
+		for (int i = pula; i < velhas.size(); i++, yl += LINHA)
+			g.drawString(font, velhas.get(i), x, yl, DESBOTADA, false);
+		for (int i = 0; i < Math.min(altura, visiveis.size()); i++, yl += LINHA)
+			g.drawString(font, visiveis.get(i), x, yl, LivroAntigo.TINTA, false);
 	}
 
 	/** O pergaminho com tudo o que já aconteceu, a rodada nova embaixo. */
-	void pergaminho(GuiGraphics g, Font font, int largura, int altura) {
-		final int w = Math.min(280, largura - 20), h = Math.min(180, altura - 84), x = (largura - w) / 2, y = 40, dentro = w - 24;
+	void pergaminho(GuiGraphics g, Font font, int largura, int altura, int ate) {
+		final int w = Math.min(260, ate - 10), h = Math.min(190, altura - 26), x = Math.max(5, Math.min(ate - w, (largura - w) / 2)), y = 20, dentro = w - 24;
 		g.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0x60000000);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, h);
 		final String titulo = Textos.s("rinha.registro");
@@ -236,7 +221,7 @@ final class RegistroDaRinha {
 				rodada = l.rodada;
 				tudo.add(new Object[] { Textos.t("rinha.registro.rodada", rodada).getVisualOrderText(), LivroAntigo.SEPIA, 0 });
 			}
-			for (FormattedCharSequence f : font.split(pintar(l, Integer.MAX_VALUE, LivroAntigo.TINTA_VERDE, LivroAntigo.TINTA_VERMELHA, 0x9A3A10), dentro - 8))
+			for (FormattedCharSequence f : font.split(pintar(l, Integer.MAX_VALUE, LivroAntigo.TINTA_VERDE, LivroAntigo.TINTA_VERMELHA, NUMERO), dentro - 8))
 				tudo.add(new Object[] { f, LivroAntigo.TINTA, 8 });
 		}
 		final int cabem = (h - 32) / 10;

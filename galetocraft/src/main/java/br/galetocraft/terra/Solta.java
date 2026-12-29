@@ -2,7 +2,6 @@ package br.galetocraft.terra;
 
 import java.util.Optional;
 
-import br.galetocraft.registro.ModBlocos;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -47,6 +46,6 @@ public final class Solta extends Structure {
 
 	@Override
 	public StructureType<?> type() {
-		return ModBlocos.SOLTA;
+		return Tipos.SOLTA;
 	}
 }

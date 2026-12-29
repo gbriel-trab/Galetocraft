@@ -110,6 +110,7 @@ public final class Terras {
 	private Terras() {}
 
 	public static void registrar() {
+		Tipos.registrar();
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			for (ServerPlayer p : List.copyOf(s.getPlayerList().getPlayers()))
 				if ((s.getTickCount() + p.getId()) % 20 == 0)

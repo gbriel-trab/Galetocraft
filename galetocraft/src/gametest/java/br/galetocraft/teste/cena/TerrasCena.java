@@ -91,7 +91,8 @@ public final class TerrasCena implements CenaNoJogo {
 			final BoundingBox caixa = palco.noServidor(p -> {
 				final Structure ela = p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(GaletocraftMod.id("maravilha_" + qual));
 				final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(la), e -> e == ela).stream().findFirst().orElse(null);
-				return s == null ? null : s.getBoundingBox();
+				// a caixa da construção inteira leva 12 blocos de folga em volta quando o terreno se ajeita a ela: aqui, só as peças
+				return s == null ? null : BoundingBox.encapsulatingBoxes(s.getPieces().stream().map(x -> x.getBoundingBox()).toList()).orElseThrow();
 			});
 			palco.conferir(caixa != null, qual + ": nasceu onde a busca disse, " + la.toShortString());
 			if (caixa == null)

@@ -48,6 +48,7 @@ final class CamaraDaRinha {
 	private @Nullable Vec3 ator;
 	/** Onde os dois ficam quando ninguém está no meio de um golpe. */
 	private @Nullable Vec3 lugarMeu, lugarDele;
+	private double alturaMeu = 1, alturaDele = 1;
 	/** As teclas que estão embaixo: girar (−1 a 1), inclinar e aproximar. */
 	private int girando, inclinando, chegando;
 	private long mudouEm;
@@ -128,6 +129,8 @@ final class CamaraDaRinha {
 			lugarMeu = meu == null ? lugarMeu : meu.position();
 			lugarDele = dele == null ? lugarDele : dele.position();
 		}
+		alturaMeu = meu == null ? alturaMeu : meu.getBbHeight();
+		alturaDele = dele == null ? alturaDele : dele.getBbHeight();
 
 		if (girando != 0 || inclinando != 0 || chegando != 0) {
 			soltar();
@@ -167,6 +170,12 @@ final class CamaraDaRinha {
 			desce = Math.abs(desceQuer - desce) < 0.05f ? desceQuer : Mth.lerp((float) k, desce, desceQuer);
 		}
 		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 2.2 * 2.2);
+	}
+
+	/** Um palmo acima da cabeça de um dos dois, onde ele luta (e não onde o golpe o levou agora). */
+	@Nullable Vec3 cabeca(boolean adversario) {
+		final Vec3 pe = adversario ? lugarDele : lugarMeu;
+		return pe == null ? null : pe.add(0, (adversario ? alturaDele : alturaMeu) + 0.3, 0);
 	}
 
 	/** De quem a câmera chega perto: quem apanhou ou se curou agora; sem nada disso, ninguém. */

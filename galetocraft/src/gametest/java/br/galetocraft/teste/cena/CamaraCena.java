@@ -63,6 +63,29 @@ public final class CamaraCena implements CenaNoJogo {
 					String.format(Locale.ROOT, "%s: %s aparece (x %.0f a %.0f, y %.0f a %.0f)", nome, i == 0 ? "o seu" : "o outro", v[i][0], v[i][2], v[i][1], v[i][3]));
 	}
 
+	/** As duas plaquinhas estão inteiras na tela, fora dos cantos, uma longe da outra, e em cima de quem é de cada uma. */
+	private void placas(String nome) {
+		final double[][] p = { palco.noCliente(mc -> tela(mc).testePlaca(false)), palco.noCliente(mc -> tela(mc).testePlaca(true)) };
+		final int[] t = Ponteiro.tela(palco);
+		final int[][] cantos = palco.noCliente(mc -> tela(mc).testeCantos());
+		final boolean espera = palco.noCliente(mc -> tela(mc).aguardando());
+		for (int i = 0; i < 2; i++) {
+			final double[] c = p[i];
+			final String de = nome + ": a plaquinha " + (i == 0 ? "do seu" : "do outro");
+			palco.conferir(c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= t[0] && c[1] + c[3] <= t[1], String.format(Locale.ROOT, "%s está inteira na tela (%.0f, %.0f)", de, c[0], c[1]));
+			for (int k = 0; k < cantos.length; k++)
+				if (!espera || k > 1)
+					palco.conferir(!batem(c, cantos[k]), de + " não encosta no canto " + k);
+			final double pe = c[1] + c[3], meio = c[0] + c[2] / 2;
+			palco.conferir(Math.abs(meio - c[4]) < c[2] && c[5] - pe > -30 && c[5] - pe < 70, String.format(Locale.ROOT, "%s está em cima dele: a %.0f para o lado e %.0f para cima", de, meio - c[4], c[5] - pe));
+		}
+		palco.conferir(!batem(p[0], new int[] { (int) p[1][0], (int) p[1][1], (int) p[1][2], (int) p[1][3] }), nome + ": uma plaquinha não tapa a outra");
+	}
+
+	private static boolean batem(double[] a, int[] b) {
+		return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+	}
+
 	private void abrir() {
 		palco.comando("fill -20 -60 -20 20 -50 20 minecraft:air");
 		palco.bando("cocorrego:30", "taturico:22", "faiscoco:18");
@@ -75,6 +98,7 @@ public final class CamaraCena implements CenaNoJogo {
 	private void painel() {
 		palco.conferirIgual("CINEMA", angulo(), "começa nos olhos do treinador");
 		palco.conferir(doOlho() < 0.05, "e lá está a câmera");
+		placas("começo");
 		palco.foto("1_sua_vez");
 		final JsonArray golpes = palco.noCliente(mc -> tela(mc).estado().getAsJsonArray("golpes"));
 		palco.conferir(golpes.asList().stream().allMatch(g -> g.getAsJsonObject().has("vantagem")), "todo golpe diz se é forte ou fraco");
@@ -97,6 +121,15 @@ public final class CamaraCena implements CenaNoJogo {
 		palco.conferirIgual("galetos", palco.noCliente(mc -> tela(mc).testeMenu()), "G abre a troca");
 		palco.foto("1_trocar");
 		tecla(GLFW.GLFW_KEY_ESCAPE);
+		tecla(GLFW.GLFW_KEY_I);
+		palco.conferirIgual("itens", palco.noCliente(mc -> tela(mc).testeMenu()), "I abre os itens");
+		palco.esperar(3);
+		palco.foto("1_itens");
+		Ponteiro.telaGrande(palco, () -> {
+			palco.esperar(4);
+			palco.foto("1_itens_grande");
+		});
+		tecla(GLFW.GLFW_KEY_ESCAPE);
 	}
 
 	private void angulos() {
@@ -112,6 +145,7 @@ public final class CamaraCena implements CenaNoJogo {
 				palco.conferir(doOlho() > 1.2, nome + ": a câmera saiu dos olhos (" + String.format(Locale.ROOT, "%.1f", doOlho()) + " blocos)");
 				osDois(nome);
 			}
+			placas(nome);
 			palco.foto("2_" + nome.toLowerCase(Locale.ROOT));
 		}
 	}
@@ -135,6 +169,7 @@ public final class CamaraCena implements CenaNoJogo {
 		palco.conferirIgual("LIVRE", angulo(), "arrastar solta a câmera");
 		palco.conferir(onde().distanceTo(antes) > 2, "e ela girou em volta da roda: " + onde().distanceTo(antes));
 		osDois("arrastada");
+		placas("arrastada");
 		palco.foto("3_arrastada");
 		final Vec3 meio = palco.noServidor(p -> {
 			final var g = AcessoRinha.emCampo(p);
