@@ -153,7 +153,8 @@ public final class Palco {
 
 	/** Foto da tela em build/run/clientGameTest/screenshots. */
 	public void foto(String nome) {
-		contexto.takeScreenshot(cena.toLowerCase(java.util.Locale.ROOT) + "_" + nome);
+		final var opcoes = net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions.of(cena.toLowerCase(java.util.Locale.ROOT) + "_" + nome);
+		contexto.takeScreenshot(System.getenv("GALETO_FOTO_GRANDE") == null ? opcoes : opcoes.withSize(1920, 1080)); // grande: para a página do mod
 	}
 
 	/** Roda no servidor, com o jogador do teste. */
