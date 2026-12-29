@@ -38,7 +38,7 @@ public final class NinhoRegras {
 
 	/** Os números de galetocraft_dados/ninho.json. */
 	public record Numeros(int ovos, int milho, Map<String, Integer> minutos, int calor, int raio, int raioDoGaleto, int puxa, int penaDourada, int gemas, int pressa,
-			int achado, int sangueDoAchado, int sangueDoMestre, boolean pio) {}
+			int achado, int sangueDoAchado, int sangueDoMestre, boolean pio, int atrasDaMae) {}
 
 	/** Por que estes dois não fazem ninho. */
 	public enum Recusa { SEXO, LENDA, ALA }
@@ -55,7 +55,7 @@ public final class NinhoRegras {
 			return new Numeros(o.get("ovos_no_maximo").getAsInt(), o.get("milho").getAsInt(), Map.copyOf(minutos), calor.get("vezes").getAsInt(), calor.get("raio").getAsInt(),
 					calor.get("raio_do_galeto").getAsInt(), o.get("puxa").getAsInt(), o.get("pena_dourada").getAsInt(), o.get("duas_gemas").getAsInt(), o.get("pressa").getAsInt(),
 				o.getAsJsonObject("achado").get("em_100").getAsInt(), o.getAsJsonObject("achado").get("sangue").getAsInt(),
-					o.get("sangue_do_mestre").getAsInt(), o.get("pio").getAsBoolean());
+					o.get("sangue_do_mestre").getAsInt(), o.get("pio").getAsBoolean(), o.get("atras_da_mae").getAsInt());
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo ninho.json", e);
 		}
@@ -122,14 +122,20 @@ public final class NinhoRegras {
 
 	// ---------------------------------------------------------------- o choco
 
-	/** Quantos ticks o ovo desta espécie demora, com o ninho frio. */
+	/** Quantos ticks o ovo desta espécie demora, com o ninho frio. Conta a raridade da família: o ovo de um Encantado continua demorando o que demorava, mesmo saindo dele um Raçudo. */
 	public static int demora(Especie e) {
-		return N.minutos().getOrDefault(e.raridade(), 30) * TICKS_POR_MINUTO;
+		return N.minutos().getOrDefault(DadosGaletocraft.get().raridadeDaFamilia(e), 30) * TICKS_POR_MINUTO;
 	}
 
 	/** Quanto demora para esta pessoa: quem está no criativo não espera. */
 	public static int demora(Especie e, Player quem) {
 		return quem.hasInfiniteMaterials() ? CRIATIVO : demora(e);
+	}
+
+	/** Ainda é filhotinho: saiu do ovo há tão pouco tempo que anda atrás da mãe ({@code hoje} é o dia do mundo). */
+	public static boolean filhotinho(Guardado g, long hoje) {
+		final long dias = hoje - g.memoria().dia();
+		return !g.linhagem().pais().isEmpty() && g.memoria().dia() >= 0 && dias >= 0 && dias <= N.atrasDaMae();
 	}
 
 	/** Galeto de Fogo esquenta o ninho; a mãe de Fogo esquenta sempre o dela. */

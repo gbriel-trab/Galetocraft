@@ -1289,18 +1289,18 @@
    "numero": 33,
    "id": "cinerim",
    "nome": "Cinerim",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Fogo"
    ],
    "forma_adulta": "pirococo",
    "atributos_nivel_50": {
-    "ataque_fisico": 20,
-    "ataque_magico": 110,
-    "defesa_fisica": 35,
-    "defesa_magica": 55,
-    "hp": 55,
-    "velocidade": 50
+    "ataque_fisico": 30,
+    "ataque_magico": 145,
+    "defesa_fisica": 45,
+    "defesa_magica": 75,
+    "hp": 70,
+    "velocidade": 65
    },
    "peso_kg": 2.9,
    "passiva": "Ainda pequeno",
@@ -1313,18 +1313,18 @@
    "numero": 34,
    "id": "marulino",
    "nome": "Marulino",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Água"
    ],
    "forma_adulta": "cocorrego",
    "atributos_nivel_50": {
-    "ataque_fisico": 25,
-    "ataque_magico": 25,
-    "defesa_fisica": 80,
-    "defesa_magica": 65,
-    "hp": 95,
-    "velocidade": 40
+    "ataque_fisico": 35,
+    "ataque_magico": 35,
+    "defesa_fisica": 105,
+    "defesa_magica": 85,
+    "hp": 120,
+    "velocidade": 50
    },
    "peso_kg": 4.0,
    "passiva": "Ainda pequeno",
@@ -1337,18 +1337,18 @@
    "numero": 35,
    "id": "oleana",
    "nome": "Oleana",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Planta"
    ],
    "forma_adulta": "esporoco",
    "atributos_nivel_50": {
-    "ataque_fisico": 15,
-    "ataque_magico": 70,
-    "defesa_fisica": 40,
-    "defesa_magica": 85,
-    "hp": 70,
-    "velocidade": 50
+    "ataque_fisico": 20,
+    "ataque_magico": 90,
+    "defesa_fisica": 50,
+    "defesa_magica": 115,
+    "hp": 95,
+    "velocidade": 60
    },
    "peso_kg": 2.5,
    "passiva": "Ainda pequeno",
@@ -1361,18 +1361,18 @@
    "numero": 36,
    "id": "dunico",
    "nome": "Dunico",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Terra"
    ],
    "forma_adulta": "cocorak",
    "atributos_nivel_50": {
-    "ataque_fisico": 110,
-    "ataque_magico": 15,
-    "defesa_fisica": 50,
-    "defesa_magica": 40,
-    "hp": 85,
-    "velocidade": 35
+    "ataque_fisico": 140,
+    "ataque_magico": 20,
+    "defesa_fisica": 60,
+    "defesa_magica": 55,
+    "hp": 110,
+    "velocidade": 45
    },
    "peso_kg": 5.0,
    "passiva": "Ainda pequeno",
@@ -1385,18 +1385,18 @@
    "numero": 37,
    "id": "ventisco",
    "nome": "Ventisco",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Ar"
    ],
    "forma_adulta": "cocorion",
    "atributos_nivel_50": {
-    "ataque_fisico": 95,
-    "ataque_magico": 20,
-    "defesa_fisica": 40,
-    "defesa_magica": 35,
-    "hp": 50,
-    "velocidade": 100
+    "ataque_fisico": 120,
+    "ataque_magico": 25,
+    "defesa_fisica": 50,
+    "defesa_magica": 45,
+    "hp": 60,
+    "velocidade": 130
    },
    "peso_kg": 1.9,
    "passiva": "Ainda pequeno",
@@ -1409,18 +1409,18 @@
    "numero": 38,
    "id": "trovim",
    "nome": "Trovim",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Elétrico"
    ],
    "forma_adulta": "cocorvolt",
    "atributos_nivel_50": {
-    "ataque_fisico": 15,
-    "ataque_magico": 95,
-    "defesa_fisica": 35,
-    "defesa_magica": 40,
-    "hp": 55,
-    "velocidade": 95
+    "ataque_fisico": 20,
+    "ataque_magico": 120,
+    "defesa_fisica": 45,
+    "defesa_magica": 50,
+    "hp": 70,
+    "velocidade": 125
    },
    "peso_kg": 2.6,
    "passiva": "Ainda pequeno",
@@ -1433,18 +1433,18 @@
    "numero": 39,
    "id": "cisneve",
    "nome": "Cisneve",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Gelo"
    ],
    "forma_adulta": "cisnevao",
    "atributos_nivel_50": {
-    "ataque_fisico": 30,
-    "ataque_magico": 90,
-    "defesa_fisica": 65,
-    "defesa_magica": 50,
-    "hp": 60,
-    "velocidade": 35
+    "ataque_fisico": 40,
+    "ataque_magico": 115,
+    "defesa_fisica": 85,
+    "defesa_magica": 65,
+    "hp": 80,
+    "velocidade": 45
    },
    "peso_kg": 3.7,
    "passiva": "Ainda pequeno",
@@ -1457,18 +1457,18 @@
    "numero": 40,
    "id": "corvino",
    "nome": "Corvino",
-   "raridade": "Mítico",
+   "raridade": "Raro",
    "elementos": [
     "Escuridão"
    ],
    "forma_adulta": "corveu",
    "atributos_nivel_50": {
-    "ataque_fisico": 75,
-    "ataque_magico": 45,
-    "defesa_fisica": 35,
-    "defesa_magica": 50,
-    "hp": 50,
-    "velocidade": 75
+    "ataque_fisico": 100,
+    "ataque_magico": 60,
+    "defesa_fisica": 45,
+    "defesa_magica": 65,
+    "hp": 65,
+    "velocidade": 95
    },
    "peso_kg": 2.7,
    "passiva": "Ainda pequeno",

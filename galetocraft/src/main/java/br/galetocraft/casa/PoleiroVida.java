@@ -22,6 +22,7 @@ import br.galetocraft.casa.PoleiroRegras.Hora;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.ninho.NinhoRegras;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.ParticulasRinha;
@@ -353,6 +354,7 @@ public final class PoleiroVida {
 				chegar(mundo, m, g, !chegouGente);
 			}
 		}
+		filhotes(mundo);
 		olharANoite(mundo, jaDormem);
 		if (jaDormem && arenas.isEmpty()) {
 			escolherVaras(mundo);
@@ -360,6 +362,17 @@ public final class PoleiroVida {
 			naVara().forEach(m -> acomodar(mundo, m));
 			chao.forEach(m -> acomodar(mundo, m));
 			cena(Cena.DORMINDO, mundo.getGameTime());
+		}
+	}
+
+	/** Quem nasceu há pouco e tem a mãe morando aqui anda atrás dela. Se ela saiu com o dono, ele espera em casa. */
+	private void filhotes(ServerLevel mundo) {
+		for (Morador m : moradores.values()) {
+			final Guardado g = m.corpo == null ? null : retrato(m.id);
+			if (g == null)
+				continue;
+			final Morador mae = NinhoRegras.filhotinho(g, mundo.getDayCount()) ? moradores.get(g.linhagem().pais().getFirst()) : null;
+			m.corpo.seguir(mae == null ? null : mae.corpo);
 		}
 	}
 

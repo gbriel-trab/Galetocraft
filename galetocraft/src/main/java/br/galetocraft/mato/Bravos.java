@@ -86,9 +86,9 @@ public final class Bravos {
 		return conta("canseira", nivel);
 	}
 
-	/** Pode ficar bravo: só quem é comum no mato. Campeão, Encantado e Lenda não se misturam. */
+	/** Pode ficar bravo: só quem é comum no mato. Campeão, Encantado, Lenda e filhote não se misturam. */
 	public static boolean deBriga(Especie e) {
-		final String r = e == null ? "" : Nomes.raridade(e.raridade());
+		final String r = e == null || e.primeiraForma() ? "" : Nomes.raridade(e.raridade());
 		return r.startsWith("Caipira") || r.startsWith("Raçudo");
 	}
 

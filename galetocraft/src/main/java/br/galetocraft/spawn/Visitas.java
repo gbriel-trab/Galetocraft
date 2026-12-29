@@ -568,7 +568,7 @@ public final class Visitas {
 
 	/** Quantos vêm com o chefe, pela raridade: os Caipiras em bando, os Raçudos em dupla ou trio, os raros sozinhos (ou com um pequeno). */
 	static int companheiros(Especie e, RandomSource rnd) {
-		return e == null ? 0 : switch (e.raridade()) {
+		return e == null || e.primeiraForma() ? 0 : switch (e.raridade()) {
 			case CAIPIRA -> 2 + rnd.nextInt(3);
 			case RACUDO -> 1 + rnd.nextInt(2);
 			default -> 0;

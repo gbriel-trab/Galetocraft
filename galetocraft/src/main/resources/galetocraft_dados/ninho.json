@@ -11,7 +11,8 @@
 		"pressa": "o nível mais alto até onde o filhote pode ganhar XP em dobro (ele ganha até a metade do nível do pai mais fraco)",
 		"achado": "em_100: de cada 100 ninhos do mato, quantos têm um ovo de galeto; sangue: o menor valor do atributo forte de quem sai dele",
 		"sangue_do_mestre": "o menor valor de cada atributo do casal de um Mestre, o do ovo que ele deixa",
-		"pio": "o ovo pia no último minuto e a mãe responde: true ou false (o som é o casca de ferramentas/sons/pio.py, escolhido pelo dono em 28/12)"
+		"pio": "o ovo pia no último minuto e a mãe responde: true ou false (o som é o casca de ferramentas/sons/pio.py, escolhido pelo dono em 28/12)",
+		"atras_da_mae": "por quantos dias, depois do dia em que nasce, o filhote anda atrás da mãe no terreiro do poleiro"
 	},
 	"ovos_no_maximo": 3,
 	"milho": 5,
@@ -23,5 +24,6 @@
 	"pressa": 30,
 	"achado": { "em_100": 5, "sangue": 30 },
 	"sangue_do_mestre": 20,
-	"pio": true
+	"pio": true,
+	"atras_da_mae": 1
 }

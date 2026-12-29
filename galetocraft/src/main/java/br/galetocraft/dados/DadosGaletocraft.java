@@ -70,6 +70,11 @@ public final class DadosGaletocraft {
 	}
 
 	/** A primeira forma desta espécie; ela mesma, se não tem uma menor. */
+	/** A raridade da família: a da forma adulta. As primeiras formas são Raras, e só viram Míticas ao evoluir (pedido do dono, 29/12). */
+	public String raridadeDaFamilia(Especie e) {
+		return (e.primeiraForma() ? especie(e.formaAdulta()) : e).raridade();
+	}
+
 	public Especie primeiraFormaDe(Especie e) {
 		return e == null ? null : porId.values().stream().filter(p -> e.id().equals(p.formaAdulta())).findFirst().orElse(e);
 	}

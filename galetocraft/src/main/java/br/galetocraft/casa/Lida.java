@@ -264,7 +264,7 @@ public final class Lida implements Folia {
 		}
 		for (GaloEntity c : terreiro.livres()) {
 			final Guardado g = terreiro.quemE(c);
-			if (g == null || !c.onGround() || c.isPassenger())
+			if (g == null || !c.onGround() || c.isPassenger() || c.mae() != null) // o filhote de hoje anda atrás da mãe: trabalho, só amanhã
 				continue;
 			final Obreiro o = new Obreiro(c, g.id());
 			final Afazer a = proximo(mundo, o, agora);
