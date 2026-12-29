@@ -3,6 +3,7 @@ package br.galetocraft.client.golpe;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
@@ -10,7 +11,11 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.RedeRinha;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,6 +26,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class EfeitosDosGolpes {
 	private static final List<Cena> CENAS = new ArrayList<>();
+	/** As coisas 3D que estão no ar agora. Passou disto, as mais velhas saem primeiro. */
+	private static final List<Peca> PECAS = new ArrayList<>();
+	private static final int MUITAS = 1400;
+	/** Uma textura toda branca: a cor vem de cada cubinho. */
+	private static final Identifier BRANCO = GaletocraftMod.id("textures/golpe/branco.png");
 	/** O quanto a câmera da luta ainda treme (0 a 1). */
 	private static float tremor;
 
@@ -32,10 +42,35 @@ public final class EfeitosDosGolpes {
 			if (mc.level == null || mc.isPaused())
 				return;
 			tremor *= 0.72f;
+			PECAS.removeIf(p -> p.mundo != mc.level);
+			new ArrayList<>(PECAS).forEach(Peca::tick);
+			PECAS.removeIf(Peca::morta);
 			CENAS.forEach(Cena::tick);
 			CENAS.removeIf(c -> c.mundo != mc.level || c.acabou());
+			if (PECAS.size() > MUITAS)
+				PECAS.subList(0, PECAS.size() - MUITAS).clear();
 		});
-		AoSair.registrar(CENAS::clear);
+		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> desenhar(ctx, false));
+		WorldRenderEvents.END_MAIN.register(ctx -> desenhar(ctx, true));
+		AoSair.registrar(() -> {
+			CENAS.clear();
+			PECAS.clear();
+		});
+	}
+
+	static Peca solta(Peca p) {
+		PECAS.add(p);
+		return p;
+	}
+
+	private static void desenhar(WorldRenderContext ctx, boolean transparente) {
+		final Minecraft mc = Minecraft.getInstance();
+		if (PECAS.isEmpty() || mc.level == null)
+			return;
+		final Pincel3D b = new Pincel3D(ctx.matrices().last(), ctx.consumers().getBuffer(transparente ? RenderTypes.entityTranslucent(BRANCO) : RenderTypes.entityCutoutNoCull(BRANCO)),
+				ctx.worldState().cameraRenderState.pos, transparente, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		for (Peca p : PECAS)
+			p.desenha(b);
 	}
 
 	public static void receber(Minecraft mc, RedeRinha.Efeito e) {
@@ -103,6 +138,11 @@ public final class EfeitosDosGolpes {
 			return Vec3.ZERO;
 		final float t = Minecraft.getInstance().gui.getGuiTicks() + parcial;
 		return new Vec3(Mth.sin(t * 2.7f), Mth.sin(t * 3.9f + 1), Mth.sin(t * 3.1f + 2)).scale(0.07 * quanto);
+	}
+
+	/** Para as provas: quantas coisas 3D estão no ar. */
+	public static int testePecas() {
+		return PECAS.size();
 	}
 
 	/** Para as provas: quantas cenas estão no ar. */

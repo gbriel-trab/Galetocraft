@@ -2,27 +2,25 @@
 (estado, cura, clima...). Uma linha por golpe; nenhum fica sem e não há dois iguais (EfeitosTest confere).
 
 Saída (galetocraft/src/main/resources):
-    galetocraft_dados/efeitos.json                              as receitas, os quadros de cada desenho e onde fica o bico de cada espécie
-    assets/galetocraft/textures/particle/golpe/<desenho>_<paleta>_<quadro>.png     só as pinturas que alguma receita usa
+    galetocraft_dados/efeitos.json          as receitas, as paletas e onde fica o bico de cada espécie
+    galetocraft_dados/efeitos_modelos.bin   os modelos 3D em cubinhos que elas usam
 
-A linha: id | paleta miúdo | gestos separados por ";". O vocabulário dos gestos está em client/golpe/Gestos.java; os desenhos e as
-paletas, em ferramentas/efeitos_desenhos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele dura:ticks ang:graus.
+A linha: id | paleta miúdo | gestos separados por ";". O vocabulário dos gestos está em client/golpe/Gestos.java; os modelos e as
+paletas, em ferramentas/efeitos_modelos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele dura:ticks ang:graus.
 
 Uso: python3 ferramentas/efeitos_golpes.py            grava tudo
      python3 ferramentas/efeitos_golpes.py --conferir  só diz o que falta
 """
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
-from efeitos_desenhos import GRANDES, MIUDOS, PALETAS, paleta, pintar, quadros
+from efeitos_modelos import GRANDES, MIUDOS, PALETAS, RODAS, grava
 
 RAIZ = Path(__file__).resolve().parents[1]
 RECURSOS = RAIZ / "galetocraft/src/main/resources"
 DADOS = RECURSOS / "galetocraft_dados"
-TEXTURAS = RECURSOS / "assets/galetocraft/textures/particle/golpe"
 
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
@@ -467,29 +465,6 @@ def sons(pal, gestos, vira):
 
 
 ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando"}
-# o que cada gesto pinta além do que a receita diz: (desenho, paleta; None = a da receita)
-PINTA = {"carga": [("clarao", None)], "orbe": [("clarao", None)], "circulo": [("circulo", None)], "aura": [], "rastro": [("risco", None), ("fumaca", "cinza"), ("fumaca", None)], "arma": [("estrelinha", None)],
-         "mira": [("aro", None)], "ceu": [], "notas": [("nota", None)], "aneis": [("aro", None)], "tornado": [("redemoinho", None)], "sopro": [], "estrela": [("estrela", None)], "corte": [("corte", None)], "garra": [("garra", None)],
-         "anel": [("anel", None)], "estouro": [("clarao", None)], "racha": [("racha", None)], "gira": [("redemoinho", None)], "raio": [("raio", None), ("anel", None)], "arcos": [("raio", None)], "nuvem": [("fumaca", None)],
-         "ondula": [("aro", None)], "suga": [("clarao", None)], "escudo": [("anel", None)], "setas": [("seta", None)], "cura": [("coracao", None), ("anel", None)], "armadilha": [("anel", None)], "arena": [("anel", None)], "banho": [("aro", None)]}
-PADRAO = {"golpe": "bico", "arma": "lanca", "ceu": "sol", "sopro": "labareda", "feixe": "jato", "chicote": "cipo", "corre": "onda", "brota": "pico", "cai": "pedra_grande", "bando": "corvo", "estouro": "fumaca", "racha": "pedra",
-          "picos": "pico", "coluna": "coluna", "prende": "corrente", "selo": "pata", "abre": "flor", "escudo": "placa", "acende": "labareda"}
-SEMPRE = [("risco", "ar"), ("fumaca", "neutro"), ("estrela", "ouro"), ("anel", "ouro"), ("estrelinha", "ouro")]
-
-
-def pinturas(pal, miudo, gestos):
-    """Os pares (desenho, paleta) que esta receita usa."""
-    for g in gestos:
-        n, coisas, o = partes(g); p, m = o.get("p", pal), o.get("m", miudo); yield m, p
-        for d, q in PINTA.get(n, []): yield d, q or p
-        achou = [c for c in coisas if c in GRANDES or c in MIUDOS]
-        for c in achou: yield c, p
-        if not achou and n in PADRAO: yield PADRAO[n], p
-        if n == "mira": yield "clarao", o.get("sombra", "escuridao")
-        if n == "estouro": yield (achou or ["fumaca"])[0], o.get("fumo", p)
-        if n == "racha": yield (achou or ["pedra"])[0], o.get("pedra", p)
-
-
 LUGARES = {"bico", "peito", "pes", "cauda", "alto", "corpo", "asas"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
@@ -530,7 +505,7 @@ def main():
             n, coisas, o = partes(g)
             if n not in NOMES: erros.append(f"{i}: gesto {n}?")
             for c in coisas:
-                if c not in GRANDES and c not in MIUDOS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
+                if c not in GRANDES and c not in MIUDOS and c not in RODAS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
             if o.get("p", "fogo") not in PALETAS: erros.append(f"{i}: paleta {o['p']}?")
     for e in erros: print("  ERRO", e)
     if erros: raise SystemExit(1)
@@ -539,19 +514,13 @@ def main():
         p, m, g = r; vira = 0.92 + (sum(map(ord, i)) * 7 % 17) / 100
         return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira)}
     def forca(g): return 1.0 if g["poder"] is None else round(min(1.32, 0.82 + g["poder"] * 0.0036), 2)
-    usadas = sorted({x for r in [*receitas.values(), *sinais.values()] for x in pinturas(*r)} | set(SEMPRE))
-    if TEXTURAS.exists(): shutil.rmtree(TEXTURAS)
-    TEXTURAS.mkdir(parents=True)
-    desenhos = {}
-    for d, p in usadas:
-        q = quadros(d); desenhos[f"{d}_{p}"] = len(q)
-        for k, t in enumerate(q): pintar(t, paleta(p)).save(TEXTURAS / f"{d}_{p}_{k}.png", optimize=True)
     def linha(o): return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
     def bloco(d): return "{\n" + ",\n".join(f'    "{k}": {linha(v)}' for k, v in d.items()) + "\n  }"
-    texto = ('{\n  "_aviso": "Gerado por ferramentas/efeitos_golpes.py. Mude a tabela de lá e rode de novo.",\n  "bicos": ' + bloco(bicos()) + ',\n  "desenhos": ' + bloco(desenhos)
+    texto = ('{\n  "_aviso": "Gerado por ferramentas/efeitos_golpes.py. Mude a tabela de lá e rode de novo.",\n  "bicos": ' + bloco(bicos()) + ',\n  "paletas": ' + bloco(PALETAS)
              + ',\n  "golpes": ' + bloco({i: monta(i, receitas[i], forca(g)) for i, g in banco.items()}) + ',\n  "sinais": ' + bloco({i: monta(i, r, 1.0) for i, r in sinais.items()}) + "\n}\n")
     (DADOS / "efeitos.json").write_text(texto, encoding="utf-8")
-    n = sum(desenhos.values()); print(f"{len(receitas)} golpes, {len(sinais)} sinais, {len(desenhos)} pinturas, {n} quadros, {sum(f.stat().st_size for f in TEXTURAS.iterdir()) // 1024} KB")
+    modelos = [*GRANDES, *MIUDOS]; peso = grava(DADOS / "efeitos_modelos.bin", modelos)
+    print(f"{len(receitas)} golpes, {len(sinais)} sinais, {len(modelos)} modelos, {peso // 1024} KB")
 
 
 if __name__ == "__main__": main()

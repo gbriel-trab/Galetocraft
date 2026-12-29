@@ -4,12 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -56,11 +60,46 @@ class EfeitosTest {
 		});
 	}
 
+	/** Os nomes dos modelos 3D gravados, com quantos cubinhos cada um tem. */
+	private static Map<String, Integer> modelos() throws IOException {
+		final Map<String, Integer> m = new HashMap<>();
+		try (DataInputStream d = new DataInputStream(new GZIPInputStream(Efeitos.class.getResourceAsStream("/galetocraft_dados/efeitos_modelos.bin")))) {
+			for (int n = d.readUnsignedShort(); n > 0; n--) {
+				final String nome = new String(d.readNBytes(d.readUnsignedByte()), StandardCharsets.UTF_8);
+				assertTrue(d.readUnsignedByte() > 0, nome);
+				int menor = Integer.MAX_VALUE;
+				for (int q = d.readUnsignedByte(); q > 0; q--) {
+					final int x = d.readUnsignedByte(), y = d.readUnsignedByte(), z = d.readUnsignedByte();
+					int cheios = 0;
+					for (byte t : d.readNBytes(x * y * z)) {
+						assertTrue(t >= 0 && t <= 7, nome);
+						cheios += t == 0 ? 0 : 1;
+					}
+					menor = Math.min(menor, cheios);
+				}
+				m.put(nome, menor);
+			}
+			assertEquals(-1, d.read());
+		}
+		return m;
+	}
+
 	@Test
-	void todoDesenhoTemTodosOsQuadros() {
-		for (String d : E.desenhos().keySet())
-			for (int i = 0; i < E.quadros(d); i++)
-				assertNotNull(EfeitosTest.class.getResource("/assets/galetocraft/textures/particle/golpe/" + d + "_" + i + ".png"), d + " " + i);
+	void tudoOQueAsReceitasPedemTemModelo3D() throws IOException {
+		final Map<String, Integer> m = modelos();
+		m.forEach((nome, cubinhos) -> assertTrue(cubinhos > 6, nome + " " + cubinhos));
+		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "anel", "aro", "circulo");
+		todas().forEach(r -> {
+			assertTrue(m.containsKey(r.miudo()), r.miudo());
+			assertEquals(5, E.paleta(r.paleta()).length);
+			r.gestos().forEach(g -> {
+				g.coisas().forEach(c -> assertTrue(m.containsKey(c) || lugares.contains(c), c));
+				if (g.opcoes().containsKey("p"))
+					assertEquals(5, E.paleta(g.opcoes().get("p")).length);
+				if (g.opcoes().containsKey("m"))
+					assertTrue(m.containsKey(g.opcoes().get("m")), g.toString());
+			});
+		});
 	}
 
 	@Test

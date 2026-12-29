@@ -55,7 +55,7 @@ public final class Efeitos {
 
 	private static final Efeitos TODOS = new Efeitos();
 	private final Map<String, Receita> golpes = new LinkedHashMap<>(), sinais = new LinkedHashMap<>();
-	private final Map<String, Integer> desenhos = new LinkedHashMap<>();
+	private final Map<String, int[]> paletas = new LinkedHashMap<>();
 	private final Map<String, double[]> bicos = new LinkedHashMap<>();
 
 	public static Efeitos get() {
@@ -67,7 +67,7 @@ public final class Efeitos {
 			if (in == null)
 				throw new IllegalStateException("efeitos.json ausente");
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-			o.getAsJsonObject("desenhos").entrySet().forEach(e -> desenhos.put(e.getKey(), e.getValue().getAsInt()));
+			o.getAsJsonObject("paletas").entrySet().forEach(e -> paletas.put(e.getKey(), java.util.Arrays.stream(e.getValue().getAsString().split(" ")).mapToInt(c -> Integer.parseInt(c.substring(1), 16)).toArray()));
 			o.getAsJsonObject("bicos").entrySet().forEach(e -> bicos.put(e.getKey(),
 					new double[] { e.getValue().getAsJsonArray().get(0).getAsDouble(), e.getValue().getAsJsonArray().get(1).getAsDouble() }));
 			ler(o.getAsJsonObject("golpes"), golpes);
@@ -104,13 +104,16 @@ public final class Efeitos {
 		return sinais;
 	}
 
-	/** Quantos quadros tem este desenho nesta paleta ("corte_fogo"); 0 se ele não foi pintado. */
-	public int quadros(String desenho) {
-		return desenhos.getOrDefault(desenho, 0);
+	/** As cinco cores desta paleta, do escuro ao brilho. */
+	public int[] paleta(String nome) {
+		final int[] p = paletas.get(nome);
+		if (p == null)
+			throw new IllegalArgumentException("paleta que não existe: " + nome);
+		return p;
 	}
 
-	public Map<String, Integer> desenhos() {
-		return desenhos;
+	public Map<String, int[]> paletas() {
+		return paletas;
 	}
 
 	/** Onde fica a ponta do bico de cada espécie, em frações da altura dela: para cima e para a frente. */

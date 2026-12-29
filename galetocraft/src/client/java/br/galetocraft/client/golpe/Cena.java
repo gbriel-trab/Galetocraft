@@ -4,15 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.Efeitos;
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.sounds.SoundSource;
@@ -120,11 +116,6 @@ final class Cena {
 		return corpo(ele) * tamanho;
 	}
 
-	/** O quanto uma pancada vem para a frente para aparecer por cima do corpo deste galeto ({@link Tinta#frente}). */
-	double capa(GaloEntity g) {
-		return 0.35 + 0.85 * corpo(g);
-	}
-
 	Vec3 pes(GaloEntity g) {
 		return g.position().add(0, 0.04, 0);
 	}
@@ -191,24 +182,32 @@ final class Cena {
 		return (int) Math.max(1, Math.round(n * (s == ParticleStatus.ALL ? 1 : s == ParticleStatus.DECREASED ? 0.6 : 0.3)));
 	}
 
-	/** Um desenho nesta paleta, pronto para ajustar. Já está no mundo. */
-	Tinta pinta(String desenho, String paleta, Vec3 onde) {
-		final Tinta nova = new Tinta(mundo, imagens(desenho, paleta), onde);
-		Minecraft.getInstance().particleEngine.add(nova);
-		return nova;
+	/** Uma coisa 3D nesta paleta, pronta para ajustar. Já está no mundo. */
+	Peca pinta(String coisa, String paleta, Vec3 onde) {
+		return EfeitosDosGolpes.solta(switch (coisa) {
+			case "anel" -> new Roda(mundo, Roda.Jeito.ANEL, paleta, onde);
+			case "aro" -> new Roda(mundo, Roda.Jeito.ARO, paleta, onde);
+			case "circulo" -> new Roda(mundo, Roda.Jeito.CIRCULO, paleta, onde);
+			default -> new Peca(mundo, coisa, paleta, onde);
+		});
 	}
 
-	Tinta pinta(String desenho, Vec3 onde) {
-		return pinta(desenho, receita.paleta(), onde);
+	/** O fio de um golpe que passa em volta de quem levou, do lado de quem bateu. {@code inclina}: 0 = deitado, 90 = de baixo para cima. */
+	Peca lamina(String paleta, double raio, double inclina, double sobe, double larga) {
+		final double a = Math.toRadians(inclina);
+		final Vec3 frente = rumo().scale(-1), corre = lado().scale(Math.cos(a)).add(0, Math.sin(a), 0);
+		return EfeitosDosGolpes.solta(new Lamina(mundo, paleta, meio(ele).add(0, sobe, 0), frente, corre, -1.75, 1.75, larga, 5)).tam(raio * 0.94, raio * 1.08).vive(10).beiras(0, 0);
 	}
 
-	static TextureAtlasSprite[] imagens(String desenho, String paleta) {
-		final TextureAtlas folha = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES);
-		final int n = Math.max(1, Efeitos.get().quadros(desenho + "_" + paleta));
-		final TextureAtlasSprite[] q = new TextureAtlasSprite[n];
-		for (int i = 0; i < n; i++)
-			q[i] = folha.getSprite(GaletocraftMod.id("golpe/" + desenho + "_" + paleta + "_" + i));
-		return q;
+	/** Daqui para os olhos de quem vê. */
+	Vec3 paraCamera(Vec3 daqui) {
+		final Vec3 d = Minecraft.getInstance().gameRenderer.getMainCamera().position().subtract(daqui);
+		return d.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : d.normalize();
+	}
+
+	/** Onde a pancada encosta: na frente do corpo de quem leva. */
+	Vec3 encosta() {
+		return meio(ele).subtract(rumo().scale(0.42 * corpo(ele)));
 	}
 
 	void sons(String quando, Vec3 onde) {
