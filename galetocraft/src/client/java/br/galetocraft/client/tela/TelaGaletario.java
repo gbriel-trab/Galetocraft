@@ -336,7 +336,7 @@ public class TelaGaletario extends TelaBase {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int folha = folha(), total = Math.min(d.totalEspecies(), (folha + 1) * POR_FOLHA);
 		final br.galetocraft.captura.Descobertas desc = descobertas();
-		final int colunas = COLUNAS, linhas = LINHAS, porPagina = colunas * linhas, esp = 3;
+		final int colunas = COLUNAS, linhas = LINHAS, porPagina = colunas * linhas, esp = 3, vao = 1; // quase encostadas: assim cabe "Salambrasa"
 		List<FormattedCharSequence> dica = null;
 		for (int n = folha * POR_FOLHA + 1; n <= total; n++) {
 			final Especie e = d.especie(n);
@@ -344,10 +344,10 @@ public class TelaGaletario extends TelaBase {
 				continue;
 			final int i = (n - 1) % porPagina;
 			final boolean direita = (n - 1) % POR_FOLHA >= porPagina;
-			final int x0 = direita ? meio + 5 : pe + 4, x1 = direita ? pd - 4 : meio - 5;
+			final int x0 = direita ? meio + 4 : pe + 3, x1 = direita ? pd - 3 : meio - 4;
 			final int y0 = py + 5, y1 = py + ph - 14;
-			final int cw = (x1 - x0 - (colunas - 1) * esp) / colunas, ch = (y1 - y0 - (linhas - 1) * esp) / linhas;
-			final int cx = x0 + (i % colunas) * (cw + esp), cy = y0 + (i / colunas) * (ch + esp);
+			final int cw = (x1 - x0 - (colunas - 1) * vao) / colunas, ch = (y1 - y0 - (linhas - 1) * esp) / linhas;
+			final int cx = x0 + (i % colunas) * (cw + vao), cy = y0 + (i / colunas) * (ch + esp);
 			final br.galetocraft.captura.Descobertas.Conhecimento con = desc.conhecimento(e.id());
 			final boolean capturada = con == br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
 			final boolean conhecida = con != br.galetocraft.captura.Descobertas.Conhecimento.DESCONHECIDA, noJogo = EscolhaInicial.disponivel(e);
@@ -363,6 +363,9 @@ public class TelaGaletario extends TelaBase {
 				final int lado = Math.min(cw - 22, ch - 13);
 				if (!icone(g, e.id(), cx + (cw - lado) / 2 + 3, cy + 2, lado))
 					modelo(g, e.id(), cx + 2, cy + 2, cx + cw - 2, cy + ch - 11, mx, my);
+				final int larga = font.width(e.nome());
+				if (larga > cw - 3) // "Quetzalcocó": a moldura abre para o nome passar inteiro
+					g.fill(cx + (cw - larga) / 2 - 1, cy + ch - 10, cx + (cw + larga) / 2 + 1, cy + ch - 2, LivroAntigo.PERGAMINHO);
 				pequeno(g, e.nome(), cx + cw / 2f, cy + ch - 10, capturada ? TINTA : TINTA_SUAVE, true);
 				// capturado: a Pena de Captura no canto da prancha
 				if (capturada) {
