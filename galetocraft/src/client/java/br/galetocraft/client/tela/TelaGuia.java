@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
  */
 public final class TelaGuia extends TelaBase {
-	private static final int LINHA = 14, LISTA = 142;
+	private static final int LINHA = 13, LISTA = 142;
 	/** Quem faz o papel do galeto do mato nas figuras: um Caipira, que qualquer um encontra. */
 	private static final String DO_MATO = "taturico";
 

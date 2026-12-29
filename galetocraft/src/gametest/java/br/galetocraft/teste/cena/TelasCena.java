@@ -992,6 +992,8 @@ public final class TelasCena implements CenaNoJogo {
 
 	/** Na janela em que sobra lugar ao lado do livro, o nome vai escrito na orelha. */
 	private void orelhas() {
+		plumas(0);
+		palco.esperar(4);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(4);
 		palco.foto("orelhas_de_quem_comeca");
