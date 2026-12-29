@@ -424,9 +424,9 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.fazerNoServidor(p -> LutaDeTeste.indomados(p).getFirst().individuo().definirPenaDourada(true));
 		palco.conferir(LutaDeTeste.lancar(palco), "a Rinha abre");
-		final List<Vec3> penas = durante(34);
+		final List<Vec3> penas = durante(30); // a conta começa uns ticks depois de a tela abrir
 		palco.conferirIgual(0, penas.size(), "atrás da faixa VS, nenhuma: ninguém as veria");
-		penas.addAll(durante(5));
+		penas.addAll(durante(9));
 		palco.foto("11_rinha_a");
 		penas.addAll(durante(12));
 		palco.foto("11_rinha_b");
