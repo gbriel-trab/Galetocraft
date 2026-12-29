@@ -1,7 +1,7 @@
 {
 	"_leia": "A base em volta do poleiro: quanto leva cada posto, o que ele dá, o que apressa o trabalho e o que cada nível da base pede e dá. Escrito à mão; o dono pode mudar.",
 	"_campos": {
-		"segundos_por_servico": "quanto um galeto de ritmo 1 (talento 1, nível 0) leva em cada serviço do posto",
+		"segundos_por_servico": "quanto um galeto de ritmo 1 (talento 1, nível 0) leva em cada serviço do posto (estaca é a roça; estaca_cavar, estaca_lenha e estaca_construir são as outras áreas da Estaca de Trabalho). Com o dono por perto ele ainda anda até cada bloco, então demora mais",
 		"minerio_em_cem": "de cada cem pedras da pedreira, quantas trazem um minério junto",
 		"minerios": "que minério pode vir, pelo nível do talento de quem cava (vale o que é daquele nível para baixo). Nunca diamante, esmeralda nem detrito antigo",
 		"toras": "que tora sai de cada muda no toco",

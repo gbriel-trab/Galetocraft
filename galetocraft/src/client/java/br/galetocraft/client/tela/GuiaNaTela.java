@@ -21,6 +21,7 @@ import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mapa.Radar;
+import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.guia.Guia;
@@ -146,9 +147,9 @@ public final class GuiaNaTela {
 		}
 	}
 
-	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha ou com a máquina de fotos na mão, ele não aparece. */
+	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha, com a máquina de fotos ou marcando uma área, ele não aparece. */
 	private static boolean aparece(Minecraft mc) {
-		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
+		return !Demarcar.demarcando() && mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
 				&& !mc.debugEntries.isOverlayVisible();
 	}
 
