@@ -29,6 +29,7 @@ class AgoraTest {
 		assertFalse(Agora.fogueiraQueServe(braseiro, List.of("mare", "braseiro")));
 		assertTrue(Agora.fogueiraQueServe(mare, List.of("braseiro")));
 		assertTrue(Agora.fogueiraQueServe(lugar("mestre", Textos.t("mapa.lugar.mestre.quem")), List.of("braseiro", "mare")), "de longe não se sabe de quem é: vale ir ver");
+		assertFalse(Agora.fogueiraQueServe(lugar("mestre", Textos.t("mapa.lugar.mestre", Mestres.nome("granizo"))), List.of()), "os de longe não pintam pluma");
 		assertFalse(Agora.fogueiraQueServe(lugar("vila", Textos.t("mapa.lugar.mestre.quem")), List.of()));
 	}
 

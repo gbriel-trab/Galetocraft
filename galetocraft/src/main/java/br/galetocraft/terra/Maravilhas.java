@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +32,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
@@ -40,6 +42,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  */
 public final class Maravilhas {
 	public static final TagKey<Structure> ETIQUETA = TagKey.create(Registries.STRUCTURE, GaletocraftMod.id("maravilha"));
+	static final ResourceKey<StructureSet> CONJUNTO = ResourceKey.create(Registries.STRUCTURE_SET, GaletocraftMod.id("maravilhas"));
 	private static final String NOME = "maravilha_";
 	public static final List<String> TODAS = List.of("labirinto", "ninho", "cabeca", "balao", "moinho", "mirante", "acampamento", "navio", "arvore", "esfinge",
 			"ovo_de_gelo", "carroca", "pegada");

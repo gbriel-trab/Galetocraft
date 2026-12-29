@@ -10,14 +10,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
 
-/** Retratos dos sete Mestres: de frente, de costas, sentados, andando, acenando, tocando o berrante e no escuro, para ver o que acende. */
+/** Retratos dos nove Mestres: de frente, de costas, sentados, andando, acenando, tocando o berrante e no escuro, para ver o que acende. */
 public final class RetratosMestresCena implements CenaNoJogo {
 	private static final double CHAO = -60;
 
 	@Override
 	public void rodar(Palco palco) {
 		final List<String> todos = Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList();
-		palco.conferirIgual(7, todos.size(), "são sete Mestres");
+		palco.conferirIgual(9, todos.size(), "são nove Mestres");
 		palco.limpar();
 		palco.comando("gamemode spectator @p");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
@@ -30,41 +30,41 @@ public final class RetratosMestresCena implements CenaNoJogo {
 			palco.esperar(30);
 			palco.foto("um_" + slug);
 		}
-		// os sete em fila
+		// todos em fila
 		palco.semNinguem();
 		palco.fazerNoServidor(p -> {
-			for (int i = 0; i < 7; i++)
-				por((ServerLevel) p.level(), todos.get(i), new Vec3(5.1 - i * 1.7, CHAO, 9), 180, false);
+			for (int i = 0; i < todos.size(); i++)
+				por((ServerLevel) p.level(), todos.get(i), new Vec3(6.8 - i * 1.7, CHAO, 9), 180, false);
 		});
-		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 5.4, 0, 0.5);
+		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 6.8, 0, 0.5);
 		palco.esperar(30);
 		palco.foto("fila_dia");
-		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 5.4, 180, 0.5);
+		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 6.8, 180, 0.5);
 		palco.foto("fila_costas");
 		palco.comando("time set midnight");
-		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 5.4, 0, 0.5);
+		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 6.8, 0, 0.5);
 		palco.esperar(30);
 		palco.foto("fila_noite");
 		palco.comando("time set noon");
 		// sentados, acenando
 		palco.semNinguem();
 		palco.fazerNoServidor(p -> {
-			for (int i = 0; i < 7; i++)
-				por((ServerLevel) p.level(), todos.get(i), new Vec3(5.1 - i * 1.7, CHAO, 9), 160, true);
+			for (int i = 0; i < todos.size(); i++)
+				por((ServerLevel) p.level(), todos.get(i), new Vec3(6.8 - i * 1.7, CHAO, 9), 160, true);
 		});
-		olhar(palco, new Vec3(0, CHAO + 0.9, 9), 5.4, 20, 0.6);
+		olhar(palco, new Vec3(0, CHAO + 0.9, 9), 6.8, 20, 0.6);
 		palco.esperar(30);
 		palco.foto("fila_sentados");
 		for (int i = 1; i <= 2; i++) { // as duas de saia, de perto
-			olhar(palco, new Vec3(5.1 - i * 1.7, CHAO + 0.8, 9), 2.4, 45, 0.5);
+			olhar(palco, new Vec3(6.8 - i * 1.7, CHAO + 0.8, 9), 2.4, 45, 0.5);
 			palco.foto("sentada_" + todos.get(i));
 		}
 		palco.semNinguem();
 		palco.fazerNoServidor(p -> {
-			for (int i = 0; i < 7; i++)
-				por((ServerLevel) p.level(), todos.get(i), new Vec3(5.1 - i * 1.7, CHAO, 9), 180, false).acenar(true);
+			for (int i = 0; i < todos.size(); i++)
+				por((ServerLevel) p.level(), todos.get(i), new Vec3(6.8 - i * 1.7, CHAO, 9), 180, false).acenar(true);
 		});
-		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 5.4, -25, 0.5);
+		olhar(palco, new Vec3(0, CHAO + 1.1, 9), 6.8, -25, 0.5);
 		palco.esperar(30);
 		palco.foto("fila_acenando");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);

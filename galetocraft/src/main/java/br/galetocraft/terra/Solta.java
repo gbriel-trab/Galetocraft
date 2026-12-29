@@ -35,7 +35,7 @@ public final class Solta extends Structure {
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
 		final Rotation giro = Rotation.getRandom(c.random());
 		final Vec3i tam = c.structureTemplateManager().getOrCreate(this.peca).getSize(giro);
-		if (Terras.pertoDoMeio(c.registryAccess(), c.seed(), c.chunkPos()))
+		if (Terras.pertoDoMeio(c.registryAccess(), c.seed(), c.chunkPos()) || CasasDosMestres.daqui(this.peca) != null && Terras.pertoDe(Maravilhas.CONJUNTO, c.registryAccess(), c.seed(), c.chunkPos(), 4))
 			return Optional.empty();
 		final int x = c.chunkPos().getMiddleBlockX(), z = c.chunkPos().getMiddleBlockZ();
 		final BlockPos chao = Chao.achar(c.chunkGenerator(), c.heightAccessor(), c.randomState(), x, z, Math.min(tam.getX(), tam.getZ()) / 2, this.ladeira, this.naAgua);

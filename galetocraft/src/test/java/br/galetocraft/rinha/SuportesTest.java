@@ -271,7 +271,7 @@ class SuportesTest {
 		assertEquals(0.10, Campos.get().def("ventania").defesa().get(Elemento.AR).get(Atributo.DEFESA_MAGICA), 1e-9);
 		assertFalse(Campos.get().def("santuario_raizes").clima());
 		// regra única: todo clima e todo santuário dura 5 rodadas, e o bônus é de 25% (10% no elemento amigo)
-		for (String id : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios")) {
+		for (String id : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios", "nevasca", "santuario_sombras")) {
 			assertEquals(5, Campos.get().def(id).rodadas(), id);
 			Campos.get().def(id).dano().values().forEach(v -> assertTrue(Set.of(0.10, 0.25).contains(Math.abs(v)), id + ": " + v));
 		}

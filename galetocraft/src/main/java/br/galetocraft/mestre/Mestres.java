@@ -58,6 +58,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Mestres Elementais no mundo (acervo oficial v1.1, elenco provisório e Competência Didática, 10/11/2026):
@@ -78,7 +79,7 @@ public final class Mestres {
 	private static final int INTERVALO = 1200;
 	/** Força do berrante: com o volume das vozes no Baixo, dá para ouvir a mais de 100 blocos. */
 	static final float VOLUME_BERRANTE = 20;
-	private static final Set<String> MESTRAS = Set.of("mare", "verdejar", "ventania");
+	private static final Set<String> MESTRAS = Set.of("mare", "verdejar", "ventania", "penumbra");
 
 	/** Os Mestres carregados agora e os que acabaram de carregar. Olhados só no fim do tick do servidor. */
 	static final Set<MestreEntity> NO_MUNDO = new LinkedHashSet<>();
@@ -193,7 +194,7 @@ public final class Mestres {
 		return Textos.t("classe_mestre." + Math.max(0, Math.min(2, classe)));
 	}
 
-	/** A classe de quem está ensinando: Instrutora, Veterana ou Mestra para as três Mestras. */
+	/** A classe de quem está ensinando: Instrutora, Veterana ou Mestra para as Mestras. */
 	public static MutableComponent classe(int classe, String slug) {
 		return Textos.t("classe_mestre." + Math.max(0, Math.min(2, classe)) + (MESTRAS.contains(slug) ? ".f" : ""));
 	}
@@ -282,8 +283,8 @@ public final class Mestres {
 
 	static void treinar(ServerPlayer jogador, Treinar t) {
 		final Entity ent = jogador.level().getEntity(t.entidade());
-		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino, nem quem largou o acampamento para isso
-		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() || mestre.fora() || GerenciadorRinhas.emRinha(jogador)
+		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino, nem quem largou o acampamento para isso; quem está em casa, dá
+		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() && mestre.casa() == null || mestre.fora() || GerenciadorRinhas.emRinha(jogador)
 				|| mestre.distanceToSqr(jogador) > MestreEntity.ALCANCE_DA_CONVERSA * MestreEntity.ALCANCE_DA_CONVERSA)
 			return;
 		if (mestre.treinandoComOutro(jogador)) { // os dois estavam com a conversa aberta e o outro clicou antes
@@ -314,7 +315,7 @@ public final class Mestres {
 			jogador.displayClientMessage(Textos.t("mestres.fraco", nome(mestre.slug())).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
-		final Vec3 lugar = Roda.lugar(jogador, mestre.position(), true);
+		final Vec3 lugar = mestre.casa() != null && noTerreiro(jogador, mestre) instanceof Vec3 l ? l : Roda.lugar(jogador, mestre.position(), true);
 		if (lugar == null) {
 			jogador.displayClientMessage(Textos.t("desafio.sem_espaco").withStyle(ChatFormatting.GRAY), true);
 			return;
@@ -333,6 +334,27 @@ public final class Mestres {
 			mestre.treinar(jogador);
 		else
 			jogador.displayClientMessage(Textos.t("mestres.sem_lugar").withStyle(ChatFormatting.GRAY), true);
+	}
+
+	/** O treino na casa dele é no terreiro da frente: leva a pessoa até a beira da roda e devolve para onde ela abre. Null se lá não dá. */
+	private static @Nullable Vec3 noTerreiro(ServerPlayer jogador, MestreEntity mestre) {
+		final Vec3 meio = mestre.casa().terreiro(), frente = mestre.casa().paraCasa();
+		for (int giro : new int[] { 40, 20, 0, 60, -20, 80 }) { // a casa aparece atrás da briga
+			final Vec3 rumo = frente.yRot((float) -Math.toRadians(giro)), pe = Roda.beira(meio, rumo);
+			final BlockPos bloco = BlockPos.containing(pe);
+			if (Roda.tropecos(jogador.level(), pe, rumo, true) < 0 || !jogador.level().noCollision(jogador, jogador.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(pe).deflate(0.05))
+					|| !jogador.level().getFluidState(bloco).isEmpty())
+				continue;
+			jogador.stopRiding();
+			jogador.teleportTo(pe.x, pe.y, pe.z);
+			return pe.add(rumo.scale(5));
+		}
+		return null;
+	}
+
+	/** O dono da casa está nela agora, por aqui? Então ele não acampa ao lado. */
+	private static boolean emCasaPerto(ServerLevel mundo, Vec3 onde, String slug) {
+		return NO_MUNDO.stream().anyMatch(m -> m.level() == mundo && m.casa() != null && m.slug().equals(slug) && m.position().closerThan(onde, MestreEntity.VAI_ATE));
 	}
 
 	// ---------------------------------------------------------------- chegada
@@ -372,7 +394,7 @@ public final class Mestres {
 				continue;
 			final Holder<Biome> bioma = mundo.getBiome(c.fogueira());
 			for (Aprendizado.Mestre m : Aprendizado.get().mestres())
-				if (disponivel(m) && combina(bioma, m.biomas()))
+				if (disponivel(m) && combina(bioma, m.biomas()) && !emCasaPerto(mundo, c.fogo(), m.slug()))
 					vagas.computeIfAbsent(m, x -> new ArrayList<>()).add(c);
 		}
 		final Aprendizado.Mestre m = Acampamento.sortear(List.copyOf(vagas.keySet()), x -> Plumas.venceu(p, x.slug()), rnd);
@@ -461,6 +483,11 @@ public final class Mestres {
 			mundo.addFreshEntity(e);
 		}
 		return e;
+	}
+
+	/** Este Mestre já está por aqui como convidado: em casa, numa cadeira ou na roda dos sete? */
+	public static boolean convidadoPerto(ServerLevel mundo, Vec3 onde, String slug, double raio) {
+		return NO_MUNDO.stream().anyMatch(m -> m.level() == mundo && !m.isRemoved() && m.convidado() && m.slug().equals(slug) && m.position().closerThan(onde, raio));
 	}
 
 	public static boolean combina(Holder<Biome> bioma, List<String> biomas) {

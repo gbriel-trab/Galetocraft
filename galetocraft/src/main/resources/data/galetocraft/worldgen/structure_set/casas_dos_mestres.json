@@ -1,0 +1,50 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 22,
+		"separation": 9,
+		"salt": 24011847,
+		"exclusion_zone": {
+			"other_set": "galetocraft:cidades",
+			"chunk_count": 6
+		}
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:casa_de_mestre_braseiro",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_mare",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_verdejar",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_cascalho",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_ventania",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_faisca",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_terreiro",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_granizo",
+			"weight": 1
+		},
+		{
+			"structure": "galetocraft:casa_de_mestre_penumbra",
+			"weight": 1
+		}
+	]
+}

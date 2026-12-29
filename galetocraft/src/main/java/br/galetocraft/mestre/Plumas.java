@@ -33,19 +33,33 @@ public final class Plumas {
 			b -> b.persistent(Codec.STRING.listOf()).initializer(List::of).copyOnDeath()
 					.syncWith(ByteBufCodecs.fromCodec(Codec.STRING.listOf()), AttachmentSyncPredicate.targetOnly()));
 
+	/** Os Mestres de longe: ensinam e têm casa como os outros, mas não são dos sete e não pintam pluma no estandarte. */
+	public static final List<String> DE_FORA = List.of("granizo", "penumbra");
+
+	private static final AttachmentType<List<String>> VENCIDOS_DE_FORA = AttachmentRegistry.create(GaletocraftMod.id("mestres_de_fora"),
+			b -> b.persistent(Codec.STRING.listOf()).initializer(List::of).copyOnDeath()
+					.syncWith(ByteBufCodecs.fromCodec(Codec.STRING.listOf()), AttachmentSyncPredicate.targetOnly()));
+
 	private Plumas() {}
 
 	public static void registrar() {
-		GaletocraftMod.LOGGER.debug("Plumas dos Mestres: {}", TIPO);
+		GaletocraftMod.LOGGER.debug("Plumas dos Mestres: {}, {}", TIPO, VENCIDOS_DE_FORA);
 	}
 
-	/** Os Mestres vencidos, na ordem em que foram vencidos. */
+	/** Os dos sete já vencidos, na ordem em que foram vencidos. */
 	public static List<String> de(Player jogador) {
 		return jogador.getAttachedOrElse(TIPO, List.of());
 	}
 
 	public static boolean venceu(Player jogador, String slug) {
-		return de(jogador).contains(slug);
+		return de(jogador).contains(slug) || jogador.getAttachedOrElse(VENCIDOS_DE_FORA, List.of()).contains(slug);
+	}
+
+	/** Todo Mestre já vencido, dos sete ou de longe. */
+	public static List<String> vencidos(Player jogador) {
+		final List<String> l = new ArrayList<>(de(jogador));
+		l.addAll(jogador.getAttachedOrElse(VENCIDOS_DE_FORA, List.of()));
+		return List.copyOf(l);
 	}
 
 	public static int quantas(Player jogador) {
@@ -59,7 +73,13 @@ public final class Plumas {
 	/** Venceu este Mestre: pinta a pluma, se ainda não estava pintada, e avisa o jogo. */
 	public static void vencer(ServerPlayer jogador, String slug) {
 		final boolean primeira = !venceu(jogador, slug);
-		if (primeira) {
+		if (primeira && DE_FORA.contains(slug)) {
+			final List<String> l = new ArrayList<>(jogador.getAttachedOrElse(VENCIDOS_DE_FORA, List.of()));
+			l.add(slug);
+			jogador.setAttached(VENCIDOS_DE_FORA, List.copyOf(l));
+			Recados.avisar(jogador, Recados.Assunto.MESTRE, Textos.t("plumas.de_fora", Textos.t("mestres.do." + slug)), ChatFormatting.GOLD, false, null);
+			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.2f);
+		} else if (primeira) {
 			final List<String> l = new ArrayList<>(de(jogador));
 			l.add(slug);
 			jogador.setAttached(TIPO, List.copyOf(l));

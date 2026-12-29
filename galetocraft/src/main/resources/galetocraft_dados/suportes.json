@@ -1179,6 +1179,17 @@
     }
    ]
   },
+  "cai_a_noite": {
+   "nome": "Cai a Noite",
+   "texto": "Invoca o Santuário das Sombras por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "santuario_sombras"
+    }
+   ]
+  },
   "coro_das_dunas": {
    "nome": "Coro das Dunas",
    "texto": "Invoca a Tempestade de Areia por 5 rodadas. Os 2 próximos ataques causam +25% de dano.",
@@ -1970,6 +1981,17 @@
      "tipo": "cura",
      "alvo": "bando",
      "fracao": 0.25
+    }
+   ]
+  },
+  "primeira_neve": {
+   "nome": "Primeira Neve",
+   "texto": "Invoca a Nevasca por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "nevasca"
     }
    ]
   },

@@ -34,7 +34,7 @@ import net.minecraft.util.RandomSource;
  * {@code java ... br.galetocraft.rinha.EnsaiosNarrados EN arquivo.txt}.
  */
 final class EnsaiosNarrados {
-	private static final List<String> CAMPOS = List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios");
+	private static final List<String> CAMPOS = List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios", "nevasca", "santuario_sombras");
 	private static final List<String> ESTADOS = List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento");
 	private static final List<String> REGIOES = List.of("CABECA", "ASAS", "TRONCO", "PERNAS");
 	private static final int[] NIVEIS = { 10, 30, 50 };

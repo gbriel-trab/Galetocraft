@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /** Uma peça que nasce sozinha no mundo: uma maravilha inteira ({@link Solta}), o terreiro de uma terra ou a estátua dela ({@link TerraEstrutura}). */
@@ -41,6 +42,11 @@ final class PecaSolta extends TemplateStructurePiece {
 		final Vec3i tam = molde.getSize(giro);
 		final BlockPos canto = meio.offset(-tam.getX() / 2, 0, -tam.getZ() / 2);
 		return new PecaSolta(moldes, qual, giro, estatua, molde.getZeroPositionWithTransform(canto, Mirror.NONE, giro));
+	}
+
+	/** O lugar do mundo de um ponto contado de dentro da peça, como ela foi desenhada. */
+	BlockPos noMundo(BlockPos dentro) {
+		return StructureTemplate.calculateRelativePosition(this.placeSettings, dentro).offset(this.templatePosition);
 	}
 
 	private static StructurePlaceSettings ajuste(Rotation giro, boolean estatua) {

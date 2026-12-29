@@ -197,6 +197,8 @@ final class Campo {
 			case "tempestade_areia" -> Elemento.TERRA;
 			case "santuario_raizes" -> Elemento.PLANTA;
 			case "santuario_raios" -> Elemento.ELETRICO;
+			case "nevasca" -> Elemento.GELO;
+			case "santuario_sombras" -> Elemento.ESCURIDAO;
 			default -> Elemento.NEUTRO;
 		};
 	}

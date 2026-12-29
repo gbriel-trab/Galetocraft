@@ -1,11 +1,13 @@
 """Prova do conferidor: estraga os arquivos das vilas de vários jeitos, um de cada vez, e vê se conferir_vilas.py recusa cada um.
 
-Uso: python3 ferramentas/conferir_vilas_prova.py          (trabalha numa cópia; ConferirVilasTest também roda isto)
+Uso: python3 ferramentas/conferir_vilas_prova.py          (trabalha em cópias, várias ao mesmo tempo; ConferirVilasTest também roda isto)
 """
 import json
+import os
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import conferir_vilas
@@ -88,28 +90,41 @@ def casos(raiz):
     }
 
 
-def main():
+def estragar(parte, partes):
+    """Uma parte dos estragos, numa cópia só dela: os erros achados em cada um."""
+    achados = {}
     with tempfile.TemporaryDirectory() as pasta:
         raiz = Path(pasta) / "data"
         shutil.copytree(jogo.NOSSOS / "data", raiz)
         base = conferir_vilas.Conferidor(raiz)
         if base.tudo():
-            sys.exit("os arquivos já estavam errados antes de estragar: %s" % base.erros[:3])
-        passaram = []
-        for nome, (arquivo, estraga) in casos(raiz).items():
+            return "os arquivos já estavam errados antes de estragar: %s" % base.erros[:3]
+        for nome, (arquivo, estraga) in list(casos(raiz).items())[parte::partes]:
             p = raiz / arquivo
             antes = p.read_bytes() if p.exists() else None
             estraga(p)
             c = conferir_vilas.Conferidor(raiz)
             i = "galetocraft:" + arquivo.removeprefix("galetocraft/structure/").removesuffix(".nbt")
             c.plantas = {k: v for k, v in base.plantas.items() if k != i}            # as outras peças não mudaram
-            erros = c.tudo()
-            print("%s %s: %s" % ("recusou" if erros else "PASSOU ", nome, erros[0] if erros else ""))
-            if not erros:
-                passaram.append(nome)
+            achados[nome] = c.tudo()
             p.unlink() if antes is None else p.write_bytes(antes)
-        print("%d estragos, %d passaram" % (len(casos(raiz)), len(passaram)))
-        sys.exit(1 if passaram else 0)
+    return achados
+
+
+def main():
+    quantos = len(casos(jogo.NOSSOS / "data"))
+    partes = min(quantos, os.cpu_count() or 1, 4)
+    with ProcessPoolExecutor(partes) as turma:
+        voltas = list(turma.map(estragar, range(partes), [partes] * partes))
+    for v in voltas:
+        if isinstance(v, str):
+            sys.exit(v)
+    achados = {nome: erros for v in voltas for nome, erros in v.items()}
+    for nome, erros in achados.items():
+        print("%s %s: %s" % ("recusou" if erros else "PASSOU ", nome, erros[0] if erros else ""))
+    passaram = [nome for nome, erros in achados.items() if not erros]
+    print("%d estragos, %d passaram" % (len(achados), len(passaram)))
+    sys.exit(1 if passaram or len(achados) != quantos else 0)
 
 
 if __name__ == "__main__":

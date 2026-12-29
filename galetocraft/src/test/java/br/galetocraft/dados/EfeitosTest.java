@@ -115,7 +115,7 @@ class EfeitosTest {
 		for (String s : List.of("queimadura", "envenenamento", "afogamento", "tontura", "paralisia", "congelamento", "gelo_quebrou", "derreteu", "cura", "buff", "debuff", "protecao", "energia", "armadilha",
 				"falha", "tranco", "quebrou", "ilusao", "embalo", "treino", "furia", "cinzas", "selo", "dreno", "eco"))
 			assertNotNull(E.de("sinal:" + s), s);
-		for (String c : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios")) {
+		for (String c : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios", "nevasca", "santuario_sombras")) {
 			assertNotNull(E.de("sinal:campo_" + c), c);
 			assertNotNull(E.de("sinal:ambiente_" + c), c);
 		}

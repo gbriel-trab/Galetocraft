@@ -176,13 +176,18 @@ public final class Terras {
 
 	/** Este pedaço do mundo está a menos de cinco pedaços do meio de uma terra que pode nascer. */
 	static boolean pertoDoMeio(net.minecraft.core.RegistryAccess registros, long semente, ChunkPos pedaco) {
-		final StructureSet conjunto = registros.lookupOrThrow(Registries.STRUCTURE_SET).getValue(CONJUNTO);
+		return pertoDe(CONJUNTO, registros, semente, pedaco, 5);
+	}
+
+	/** Este pedaço está a menos de tantos pedaços de um lugar onde pode nascer alguém deste conjunto. */
+	static boolean pertoDe(ResourceKey<StructureSet> qual, net.minecraft.core.RegistryAccess registros, long semente, ChunkPos pedaco, int longe) {
+		final StructureSet conjunto = registros.lookupOrThrow(Registries.STRUCTURE_SET).getValue(qual);
 		if (conjunto == null || !(conjunto.placement() instanceof RandomSpreadStructurePlacement lugar))
 			return false;
 		for (int i = -1; i <= 1; i++)
 			for (int j = -1; j <= 1; j++) {
-				final ChunkPos meio = lugar.getPotentialStructureChunk(semente, pedaco.x + i * 5, pedaco.z + j * 5);
-				if (meio.getChessboardDistance(pedaco) < 5)
+				final ChunkPos meio = lugar.getPotentialStructureChunk(semente, pedaco.x + i * longe, pedaco.z + j * longe);
+				if (meio.getChessboardDistance(pedaco) < longe)
 					return true;
 			}
 		return false;

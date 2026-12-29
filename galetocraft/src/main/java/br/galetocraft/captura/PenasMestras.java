@@ -34,7 +34,7 @@ final class PenasMestras {
 	}
 
 	private static void pagar(ServerPlayer jogador) {
-		final List<String> venceu = Plumas.de(jogador), pagas = jogador.getAttachedOrElse(PAGAS, List.of());
+		final List<String> venceu = Plumas.vencidos(jogador), pagas = jogador.getAttachedOrElse(PAGAS, List.of());
 		final int faltam = (int) venceu.stream().filter(m -> !pagas.contains(m)).count();
 		if (faltam == 0)
 			return;

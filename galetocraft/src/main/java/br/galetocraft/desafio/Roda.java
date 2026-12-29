@@ -82,6 +82,11 @@ public final class Roda {
 		return pe.add(rumo.scale(FRENTE)).add(new Vec3(-rumo.z, 0, rumo.x).scale(LADO));
 	}
 
+	/** Onde a pessoa fica para a roda abrir com o meio aqui, virada para este rumo: o contrário de {@link #meio}. */
+	public static Vec3 beira(Vec3 meio, Vec3 rumo) {
+		return meio.subtract(rumo.scale(FRENTE)).subtract(new Vec3(-rumo.z, 0, rumo.x).scale(LADO));
+	}
+
 	/**
 	 * Quantas colunas da roda não são chão seco na altura do pé de quem luta (um galeto na ladeira ou na água vale por muitas); −1 se alguém
 	 * não teria onde pisar.

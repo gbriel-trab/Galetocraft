@@ -6,6 +6,8 @@
   "mestres.do.cascalho": ["do Mestre Cascalho", "Master Gravel"],
   "mestres.do.ventania": ["da Mestra Ventania", "Master Gale"],
   "mestres.do.faisca": ["do Mestre Faísca", "Master Spark"],
+  "mestres.do.granizo": ["do Mestre Granizo", "Master Hail"],
+  "mestres.do.penumbra": ["da Mestra Penumbra", "Master Dusk"],
   "mestres.do.terreiro": ["do Mestre Terreiro", "Master Yard"],
 
   "mestres.casa.braseiro": ["Altar de Cinzas", "Ash Altar"],
@@ -14,6 +16,8 @@
   "mestres.casa.cascalho": ["Pátio de Pedregulho", "Gravel Yard"],
   "mestres.casa.ventania": ["Terreiro dos Ventos", "Yard of Winds"],
   "mestres.casa.faisca": ["Posto de Condutância", "Lightning Post"],
+  "mestres.casa.granizo": ["Oficina de Gelo", "Ice Workshop"],
+  "mestres.casa.penumbra": ["Teatro de Sombras", "Shadow Theater"],
   "mestres.casa.terreiro": ["Dojo de Campo", "Field Dojo"],
 
   "mestres.chegou": ["Um berrante %s: tem Mestre acampado. Siga a fumaça!", "A horn to the %s: a Master set up camp. Follow the smoke!"],
