@@ -72,7 +72,7 @@ public final class MapaCusto {
 	static void medir(Palco palco) {
 		final List<String> especies = new ArrayList<>();
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final double giro = especies.size() * 2.4, longe = 8 + 2 * especies.size();
+			final double giro = especies.size() * 2.4, longe = 8 + 60.0 * especies.size() / DadosGaletocraft.get().totalEspecies(); // até 68 blocos: mais longe do que isso o Minecraft já não os manda
 			final var id = RinhaNoPalco.indomado(palco, e.id() + ":12", 0.5 + longe * Math.cos(giro), 0.5 + longe * Math.sin(giro));
 			palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, id).setNoAi(true));
 			especies.add(e.id());
