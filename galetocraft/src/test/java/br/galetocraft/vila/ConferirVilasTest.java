@@ -59,6 +59,7 @@ import org.junit.jupiter.api.Test;
 public class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
 	private static final TagKey<Structure> MARAVILHAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "maravilha"));
+	private static final TagKey<Structure> SOLTAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "solta"));
 	private static final TagKey<Structure> CASAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "casa_de_mestre"));
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
@@ -103,6 +104,10 @@ public class ConferirVilasTest {
 		for (String nome : casas)
 			assertTrue(construcoes.getValue(Identifier.fromNamespaceAndPath("galetocraft", nome)).biomes().stream().allMatch(Holder::isBound), nome + ": nasce em biomas que existem");
 		nossas.removeAll(casas);
+		final Set<String> soltas = etiquetadas(construcoes, SOLTAS), todas = new TreeSet<>(maravilhas);
+		todas.addAll(casas);
+		todas.add("terra");
+		assertEquals(todas, soltas, "nenhuma árvore do Minecraft nasce dentro delas (Clareira)");
 		nossas.remove("terra");
 		assertEquals(nossas, vilas, "toda vila nossa está na etiqueta, e só elas");
 		for (String nome : nossas) {

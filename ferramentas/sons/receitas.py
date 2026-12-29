@@ -1,4 +1,4 @@
-"""As 29 receitas de voz. O tom de cada uma é o da tabela de entidade/Vozes.java; a matéria é o bicho.
+"""As 40 receitas de voz. O tom de cada uma é o da tabela de entidade/Vozes.java; a matéria é o bicho.
 
 Uma sílaba é (sílaba, segundos, tom, pausa depois, força, o que muda na voz). O tom conta em semitons a partir da nota da espécie:
 um número, (de, até) ou {fração do tempo: tom}. Os seis sons de cada uma são funções da semente.
@@ -676,3 +676,241 @@ receita("kintsugema", "Louça fina: canta baixinho e tine; no fim, a emenda de o
     "dor": [("u", 0.20, {0: 4, 0.2: 6, 1: -1})],
     "queda": [("u", 0.20, 4, 0.04), ("uo", 0.75, {0: 2, 0.4: -2, 1: -9})],
     "alegria": [("u", 0.10, 0, 0.03), ("u", 0.10, 4, 0.03), ("u", 0.10, 7, 0.03), ("ui", 0.32, {0: 9, 0.5: 12, 1: 12})]}, _)
+
+
+# ---------------------------------------------------------------- 30 Cisnevão: a trompa do lago gelado
+def gelo_canta(dura, de, ate, r):
+    """O lago congelado que estala longe: o agudo chega antes do grave, e o estalo vira um "piu" que despenca."""
+    t = tempo(dura); f = ate + (de - ate) * np.exp(-t / (dura * 0.10))
+    s = np.sin(2 * np.pi * np.cumsum(f) / TAXA) * np.exp(-t / (dura * 0.30)) + 0.35 * np.sin(4 * np.pi * np.cumsum(f) / TAXA + 0.6) * np.exp(-t / (dura * 0.16))
+    return s * np.clip(t / 0.002, 0, 1) * np.clip((dura - t) / 0.03, 0, 1) * 0.6
+
+
+GEADA = ((1, 1, 1), (2.32, 0.5, 0.7), (4.25, 0.22, 0.4))
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.7, "queda": 0.55, "alegria": 0.45}.get(som, 0.22)); base = f.voz.base; fim = f.marcas[-1][0] + f.marcas[-1][1]
+    if som == "canto":
+        f.soma(gelo_canta(0.55, 5200, 420, r), f.marcas[-1][0] + 0.02, 0.20); f.soma(gelo_canta(0.70, 4300, 300, r), fim - 0.10, 0.26)
+        for i, tom in enumerate((24, 19, 26)): f.soma(sino(base * 2 ** (tom / 12), 0.5, GEADA, 0.16), fim - 0.35 + 0.13 * i, 0.09)
+        return longe(f.som, sala=0.6, molhado=0.26, fosco=3000, semente=30)
+    if som == "queda": f.soma(gelo_canta(0.70, 3600, 240, r), fim - 0.35, 0.32)
+    elif som == "alegria":
+        for i, tom in enumerate((12, 19, 24)): f.soma(sino(base * 2 ** (tom / 12), 0.45, GEADA, 0.16), f.marcas[-1][0] + 0.08 * i, 0.14)
+    elif som == "dor": f.soma(gelo_canta(0.24, 5000, 900, r), 0, 0.28)
+    else: f.soma(gelo_canta(0.30, 3800, 700, r), f.marcas[-1][0], 0.08)
+    return longe(f.som, sala=0.22, molhado=0.12, fosco=3000, semente=30)
+
+
+receita("cisnevao", "Trompa de cisne num lago congelado: o gelo responde longe.", Voz(0.70, brilho=0.75, nasal=0.22, sopro=0.05, veludo=0.12, rouco=0.002, sobe=-2.2, cai=-1.2, entra=0.045, sai=0.16, treme=(0.28, 4.4)), {
+    "chamado_1": [("ho", 0.22, {0: -2, 0.4: 0, 1: -1}, 0.05), ("ho", 0.26, (-1, -4))],
+    "chamado_2": [("hu", 0.36, {0: -5, 0.5: 0, 1: -2})],
+    "canto": [("ho", 0.26, 0, 0.05), ("hó", 0.30, 5, 0.04), ("hóo", 1.20, {0: 12, 0.42: 12, 0.6: 9, 0.8: 7, 1: 7})],
+    "dor": [("hó", 0.26, {0: 5, 0.2: 8, 1: -2})],
+    "queda": [("óo", 1.10, {0: 9, 0.3: 5, 0.6: 0, 1: -8})],
+    "alegria": [("ho", 0.13, 0, 0.03), ("ho", 0.13, 5, 0.03), ("hó", 0.40, {0: 9, 0.4: 12, 1: 12})]}, _)
+
+
+# ---------------------------------------------------------------- 31 Corvéu: o corvo e a sombra dele
+def _(som, f, r):
+    # a ilusão canta junto: a mesma frase, meio tom abaixo de uma oitava, atrasada e abafada
+    atraso = {"canto": 0.16, "queda": 0.20, "alegria": 0.10}.get(som, 0.08)
+    f.cresce({"canto": 0.55, "queda": 0.5, "alegria": 0.4}.get(som, 0.2)); d = len(f.som) / TAXA
+    sombra = Frase(f.voz.outra(base=f.voz.base / 2, brilho=1.3, sopro=0.20, rouco=0.004, ronco=0.1), f.notas, int(r.integers(1, 9999))).som
+    f.soma(sombra, atraso, 0.55 if som in ("canto", "queda", "alegria") else 0.34)
+    if som in ("canto", "queda"):
+        t = tempo(d); f.soma(chiado(len(t), [(700, 0.5, 1), (1900, 0.5, 0.4)], r) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 3.1 * t)), 0, 0.10)
+    if som == "canto":
+        for i in range(5): n = int(0.075 * TAXA); f.soma(chiado(n, [(520, 0.6, 1), (1500, 0.6, 0.4)], r) * np.sin(np.linspace(0, np.pi, n)) ** 2, d - 0.62 + 0.105 * i, 0.34 - 0.05 * i)   # as asas indo embora
+    return longe(f.som, sala=0.45 if som in ("canto", "queda") else 0.2, molhado={"canto": 0.24, "queda": 0.24}.get(som, 0.10), fosco=1800, semente=31)
+
+
+receita("corveu", "Grasnado rouco, e a sombra dele canta atrasada, mais grave.", Voz(0.83, tamanho=0.90, brilho=0.4, nasal=0.35, sopro=0.10, veludo=0.12, rouco=0.012, ronco=0.18, sobe=-3, cai=-3.5, entra=0.012, sai=0.09, treme=(0.45, 4.8)), {
+    "chamado_1": caca(("ra", 0.15, (-1, -5), 0.0, 1.0, {"cede": 1.3})),
+    "chamado_2": caca(("ka", 0.08, -3, 0.06), ("ra", 0.17, (0, -4), 0.0, 1.0, {"cede": 1.3})),
+    "canto": [("ra", 0.24, 0, 0.05), ("ra", 0.20, 3, 0.04), ("ra", 0.22, 7, 0.03), ("rao", 1.00, {0: 8, 0.25: 8, 0.45: 7, 0.7: 3, 1: 0})],
+    "dor": [("ra", 0.22, {0: 5, 0.2: 7, 1: -4})],
+    "queda": [("rao", 1.00, {0: 7, 0.3: 3, 0.6: 0, 1: -9})],
+    "alegria": [("ka", 0.09, 0, 0.03), ("ka", 0.09, 3, 0.03), ("ka", 0.09, 7, 0.03), ("ra", 0.34, {0: 10, 0.5: 12, 1: 12})]}, _)
+
+
+# ---------------------------------------------------------------- 32 Alectarion: o corno do general de pedra
+LAJE = [(118, 1), (196, 0.75), (355, 0.45), (690, 0.25), (1240, 0.12)]
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.70, "queda": 0.6, "alegria": 0.4}.get(som, 0.22)); fim = f.marcas[-1][0] + f.marcas[-1][1]
+    def pedra(onde, forca, k=1.0): f.soma(batida([(c * k, p) for c, p in LAJE], 0.055, r, 0.45), onde, forca)
+    # o corno: a mesma frase uma oitava acima, só bocal e ar
+    f.soma(Frase(f.voz.outra(base=f.voz.base * 2, brilho=1.2, nasal=0.4, ronco=0, veludo=0.12, sopro=0.05), f.notas, int(r.integers(1, 9999))).som, 0.0, 0.34)
+    if som == "canto":
+        pedra(0.0, 0.9); pedra(f.marcas[1][0], 0.9); pedra(f.marcas[-1][0], 1.1, 0.85)
+        for i in range(8): pedra(fim - 0.14 + 0.072 * i, 0.42 + 0.03 * i, 1.75 - 0.09 * i)         # as oito voltas da coroa travando, uma por uma
+        return longe(f.som, sala=0.35, molhado=0.20, fosco=1900, semente=32)
+    if som == "alegria":
+        for i in range(3): pedra(f.marcas[i][0], 0.7, 1.2 - 0.1 * i)
+    elif som == "queda": pedra(fim - 0.18, 1.0, 0.8); pedra(fim + 0.10, 0.55, 1.0); pedra(fim + 0.24, 0.35, 1.2)
+    elif som == "dor": pedra(0.0, 0.9)
+    else: pedra(f.marcas[-1][0] + f.marcas[-1][1] - 0.02, 0.45)
+    return longe(f.som, sala=0.2, molhado=0.10, fosco=1900, semente=32)
+
+
+receita("alectarion", "Corno de guerra dentro da pedra; no fim, as oito voltas travam.", Voz(0.507, brilho=0.32, nasal=0.18, ronco=0.34, rouco=0.005, sopro=0.04, sobe=-1.8, cai=-1.5, entra=0.04, sai=0.14, treme=(0.22, 4.0)), {
+    "chamado_1": [("ró", 0.34, {0: -5, 0.4: -3, 1: -7}, 0.0, 1.0, {"cede": 1.0})],
+    "chamado_2": [("ró", 0.18, -3, 0.06), ("ró", 0.26, (0, -5), 0.0, 1.0, {"cede": 1.0})],
+    "canto": [("ró", 0.30, 0, 0.09), ("ró", 0.30, 0, 0.09), ("ra", 0.26, 7, 0.03), ("aó", 1.10, {0: 12, 0.55: 12, 0.7: 10, 0.85: 7, 1: 7})],
+    "dor": [("ra", 0.28, {0: 3, 0.2: 5, 1: -4})],
+    "queda": [("raó", 1.15, {0: 7, 0.3: 3, 0.6: 0, 1: -9})],
+    "alegria": [("ró", 0.15, 0, 0.05), ("ró", 0.15, 5, 0.05), ("ra", 0.42, {0: 7, 0.4: 12, 1: 12})]}, _, grave=45)
+
+
+# ================================================================ as primeiras formas
+# Cada uma canta a música de quem vai ser, mais fina e apressada, e a nota comprida falha no meio: ainda está aprendendo.
+def falha(nota, fim, onde=0.42, salto=5):
+    """A nota comprida de quem está mudando de voz: segura, escapa para cima por um instante e volta."""
+    return {0: nota, onde: nota, onde + 0.03: nota + salto, onde + 0.13: nota + salto, onde + 0.17: nota - 1, 0.8: nota - 1, 1: fim}
+
+
+# ---------------------------------------------------------------- 33 Cinerim, que vira Pirococó
+def _(som, f, r):
+    f.cresce({"canto": 0.4, "alegria": 0.3, "queda": 0.3}.get(som, 0.12)); fim = f.marcas[-1][0] + f.marcas[-1][1]
+    if som in ("canto", "alegria"):   # o fósforo: risca, pega e chia
+        t = tempo(0.34); risca = chiado(len(t), [(3000, 0.5, 1), (5200, 0.5, 0.6)], r) * (np.exp(-((t - 0.05) / 0.03) ** 2) + 0.55 * np.exp(-((t - 0.16) / 0.09) ** 2)); f.soma(risca, fim - 0.06, 0.32)
+    f.soma(estalos(len(f.som) / TAXA, 14, r, cor=(2200, 4600)), 0, 0.30)
+
+
+receita("cinerim", "O canto do Pirococó, apressado, que falha no meio; no fim, um fósforo risca.", Voz(1.69, tamanho=1.16, brilho=0.55, sopro=0.05, rouco=0.004, sobe=-3, cai=-3, treme=(0.5, 7.0), sai=0.05), {
+    "chamado_1": caca(("ki", 0.055, -4, 0.07), ("ki", 0.055, -4, 0.07), ("ké", 0.10, (0, -3))),
+    "chamado_2": caca(("ki", 0.06, -2, 0.06), ("ko", 0.10, (-2, -6))),
+    "canto": [("ki", 0.08, 0, 0.03), ("ki", 0.08, 0, 0.03), ("ré", 0.11, (4, 5), 0.02), ("kéo", 0.62, falha(9, 4))],
+    "dor": [("ki", 0.17, {0: 4, 0.2: 8, 1: -1})],
+    "queda": [("kéo", 0.70, {0: 5, 0.2: 6, 1: -7})],
+    "alegria": [("ki", 0.06, 0, 0.02), ("ki", 0.06, 4, 0.02), ("ki", 0.06, 7, 0.02), ("ré", 0.24, {0: 12, 0.5: 13, 1: 11})]}, _)
+
+
+# ---------------------------------------------------------------- 34 Marulino, que vira Cocórrego
+def _(som, f, r):
+    f.cresce({"canto": 0.5, "alegria": 0.35, "queda": 0.4}.get(som, 0.15)); d = len(f.som) / TAXA
+    gotas = {"canto": ((-0.50, 1.0), (-0.36, 1.25), (-0.18, 1.5)), "alegria": ((-0.34, 1.2), (-0.22, 1.5)), "queda": ((-0.30, 1.1), (-0.16, 0.8))}.get(som, ((-0.14, 1.2),))
+    for quando, k in gotas: f.soma(bolha(700 * k, 1500 * k, 0.06, r), d + quando, 0.34)
+
+
+receita("marulino", "Assobio de bambu fininho, com três gotas pingando no fim.", Voz(1.623, brilho=2.1, sopro=0.07, veludo=0.34, rouco=0.002, sobe=-4, cai=-1, treme=(0.6, 5.6), entra=0.03, sai=0.08), {
+    "chamado_1": [("hu", 0.18, {0: -4, 0.5: 0, 1: 0})],
+    "chamado_2": [("hu", 0.10, 0, 0.02), ("hu", 0.16, {0: 1, 0.5: 0, 1: -4})],
+    "canto": [("hu", 0.18, 0, 0.0), ("u", 0.11, 1, 0.0), ("u", 0.16, 5, 0.02), ("hu", 0.70, falha(7, 5, salto=4))],
+    "dor": [("hu", 0.18, {0: 5, 0.25: 8, 1: -2})],
+    "queda": [("ho", 0.72, {0: 5, 0.3: 2, 0.6: 0, 1: -8})],
+    "alegria": [("hu", 0.09, 0, 0.0), ("u", 0.09, 5, 0.0), ("u", 0.09, 7, 0.0), ("hu", 0.26, {0: 12, 1: 12})]}, _)
+
+
+# ---------------------------------------------------------------- 35 Oleana, que vira Esporocó
+def _(som, f, r):
+    f.cresce({"canto": 0.35, "alegria": 0.3, "queda": 0.35}.get(som, 0.12)); d = len(f.som) / TAXA; t = tempo(d)
+    # folhinhas que se mexem junto com ela
+    f.soma(chiado(len(t), [(3600, 0.5, 1), (6000, 0.4, 0.5)], r) * (0.5 + 0.5 * np.sin(2 * np.pi * 7.5 * t + 1)) ** 2 * np.sin(np.pi * np.clip(t / d, 0, 1)), 0, 0.075 if som in ("canto", "alegria", "queda") else 0.05)
+
+
+receita("oleana", "Assobio de folha entre os dedos, com a rama se mexendo.", Voz(1.48, brilho=0.85, nasal=0.42, sopro=0.08, veludo=0.24, oco=0.4, rouco=0.003, sobe=-1.5, cai=-1.5, entra=0.03, sai=0.08, treme=(0.4, 6.0)), {
+    "chamado_1": [("hu", 0.10, -3, 0.04), ("hu", 0.14, (0, -2))],
+    "chamado_2": [("hi", 0.18, {0: -5, 0.6: 0, 1: -1})],
+    "canto": [("hu", 0.11, 0, 0.03), ("hu", 0.11, 4, 0.03), ("hi", 0.14, 7, 0.03), ("hiu", 0.66, falha(9, 4))],
+    "dor": [("hi", 0.18, {0: 3, 0.2: 7, 1: -2})],
+    "queda": [("hiu", 0.72, {0: 4, 0.4: 1, 1: -8})],
+    "alegria": [("hu", 0.08, 4, 0.02), ("hu", 0.08, 7, 0.02), ("hi", 0.08, 9, 0.02), ("hi", 0.25, {0: 12, 1: 9})]}, _)
+
+
+# ---------------------------------------------------------------- 36 Dunico, que vira Cocórak
+def _(som, f, r):
+    f.cresce({"canto": 0.45, "alegria": 0.25, "queda": 0.4}.get(som, 0.15)); fim = f.marcas[-1][0] + f.marcas[-1][1]
+    def pedrinha(onde, forca, k): f.soma(batida([(c * k, p) for c, p in PEDRA], 0.014, r, 0.4), onde, forca)
+    if som in ("canto", "queda"):
+        onde = fim - 0.12
+        for i in range(6): pedrinha(onde, 0.55 - 0.06 * i, r.uniform(1.9, 2.8)); onde += 0.10 * 0.86 ** i          # rola ladeira abaixo
+    else:
+        for onde, dura, _, forca in f.marcas: pedrinha(onde, 0.45 * forca, r.uniform(1.9, 2.5))
+
+
+receita("dunico", "Voz de barriga cheia, com pedrinhas rolando ladeira abaixo.", Voz(1.415, tamanho=1.02, brilho=0.45, ronco=0.30, rouco=0.005, sobe=-2, cai=-3, treme=(0.3, 5.0), sai=0.05), {
+    "chamado_1": caca(("ko", 0.08, -3, 0.09), ("ko", 0.11, (-3, -6))),
+    "chamado_2": [("ro", 0.20, {0: -4, 0.4: -1, 1: -5}, 0.0, 1.0, {"cede": 1.2})],
+    "canto": [("ko", 0.12, 0, 0.05), ("ko", 0.12, 0, 0.05), ("ra", 0.18, (3, 5), 0.0), ("ao", 0.60, falha(5, -2, salto=7))],
+    "dor": [("ka", 0.18, {0: 2, 0.2: 5, 1: -3})],
+    "queda": [("rao", 0.74, {0: 3, 0.2: 4, 1: -7})],
+    "alegria": [("ko", 0.09, 0, 0.04), ("ko", 0.09, 0, 0.04), ("ra", 0.25, {0: 4, 0.5: 8, 1: 6})]}, _)
+
+
+# ---------------------------------------------------------------- 37 Ventisco, que vira Cocórion
+CATAVENTO = [(1250, 1), (2100, 0.5)]
+
+
+def _(som, f, r):
+    f.cresce({"canto": 0.4, "alegria": 0.3, "queda": 0.4}.get(som, 0.12)); d = len(f.som) / TAXA
+    if som in ("canto", "alegria", "queda"):   # um cata-vento de papel gira atrás dele: dispara e vai parando
+        f.soma(roda_dentada(d, {0: 12, 0.35 * d: 34, d: 8} if som != "queda" else {0: 30, d: 4}, CATAVENTO, 0.008, r, forca=lambda t: np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.7), 0, 0.16)
+    for onde, dura, _, forca in f.marcas:
+        n = int((min(dura, 0.18) + 0.04) * TAXA); f.soma(chiado(n, [(1900, 0.4, 1)], r) * np.sin(np.linspace(0, np.pi, n)) ** 2, max(0, onde - 0.03), 0.12 * forca)
+
+
+receita("ventisco", "Assobio que passa correndo, com um cata-vento girando atrás.", Voz(1.656, brilho=2.0, sopro=0.07, veludo=0.20, rouco=0.002, sobe=-5, cai=-4, entra=0.010, sai=0.05, treme=(0.3, 8.0)), {
+    "chamado_1": [("i", 0.09, {0: -5, 0.7: 1, 1: 0})],
+    "chamado_2": [("i", 0.07, (-4, 0), 0.04), ("i", 0.09, (0, -5))],
+    "canto": [("i", 0.07, (-2, 5), 0.03), ("i", 0.07, (-2, 5), 0.03), ("i", 0.09, (3, 9), 0.02), ("iu", 0.54, falha(10, 2, salto=4))],
+    "dor": [("i", 0.15, {0: 7, 0.2: 9, 1: 0})],
+    "queda": [("iu", 0.66, {0: 8, 0.35: 3, 0.45: 5, 1: -8})],
+    "alegria": [("i", 0.06, (0, 5), 0.02), ("i", 0.06, (4, 8), 0.02), ("i", 0.22, {0: 8, 0.4: 12, 1: 10})]}, _)
+
+
+# ---------------------------------------------------------------- 38 Trovim, que vira Cocórvolt
+def _(som, f, r):
+    f.cresce({"canto": 0.25, "alegria": 0.2, "queda": 0.3}.get(som, 0.08))
+    for onde, dura, _, forca in f.marcas:      # cada soluço solta um choquinho
+        for i in range(3): f.soma(estalos(0.05, 160, r, cor=(3800, 7000), some=(0.0008, 0.002)), max(0, onde - 0.012 + 0.018 * i), 0.55 * forca * (1 - 0.25 * i))
+    if som in ("canto", "queda"): d = len(f.som) / TAXA; f.soma(estalos(0.22, 70, r, cor=(3400, 6500), some=(0.0008, 0.002)), d - 0.24, 0.5)
+
+
+receita("trovim", "Soluça, e cada soluço é um choquinho.", Voz(1.812, tamanho=1.12, brilho=0.7, veludo=0.0, sopro=0.02, rouco=0.001, sobe=-6, cai=0.5, entra=0.004, sai=0.012, treme=(0.0, 5), pele=zumbido(0.45)), {
+    "chamado_1": [("i", 0.05, -3, 0.10), ("i", 0.05, 2)],
+    "chamado_2": [("i", 0.05, 0, 0.03), ("o", 0.11, (-4, -5))],
+    "canto": [("o", 0.20, (0, 1), 0.06, 0.8), ("i", 0.05, 7, 0.05), ("i", 0.05, 7, 0.05), ("i", 0.05, 12, 0.07), ("éa", 0.36, {0: 9, 0.3: 9, 0.33: 14, 0.5: 14, 0.55: 9, 1: 5})],
+    "dor": [("i", 0.06, 8, 0.02), ("a", 0.10, (4, -2))],
+    "queda": [("a", 0.17, (5, 3), 0.05), ("a", 0.12, (1, -1), 0.06, 0.8), ("o", 0.24, (-3, -9), 0.0, 0.65)],
+    "alegria": [("i", 0.045, 0, 0.025), ("i", 0.045, 5, 0.025), ("i", 0.045, 7, 0.025), ("i", 0.17, 12)]}, _)
+
+
+# ---------------------------------------------------------------- 39 Cisneve, que vira Cisnevão
+def _(som, f, r):
+    f.cresce({"canto": 0.5, "alegria": 0.4, "queda": 0.45}.get(som, 0.2)); base = f.voz.base; fim = f.marcas[-1][0] + f.marcas[-1][1]
+    if som in ("canto", "alegria"):
+        for i, tom in enumerate((12, 16, 19)): f.soma(sino(base * 2 ** (tom / 12), 0.4, GEADA, 0.12), fim - 0.22 + 0.075 * i, 0.12)
+    elif som == "queda": f.soma(gelo_canta(0.36, 4800, 700, r), fim - 0.18, 0.18)
+    elif som == "dor": f.soma(gelo_canta(0.14, 6000, 1600, r), 0, 0.18)
+    else: f.soma(sino(base * 2 ** (12 / 12), 0.25, GEADA, 0.07), f.marcas[-1][0], 0.08)
+
+
+receita("cisneve", "Treme de friozinho, e a geada tine no fim.", Voz(1.776, tamanho=1.10, brilho=1.2, nasal=0.15, sopro=0.08, veludo=0.14, rouco=0.002, sobe=-2, cai=-1.2, entra=0.03, sai=0.09, treme=(0.75, 10.5)), {
+    "chamado_1": [("hu", 0.13, {0: -2, 0.4: 0, 1: -1}, 0.04), ("hu", 0.16, (-1, -4))],
+    "chamado_2": [("hu", 0.24, {0: -4, 0.5: 0, 1: -2})],
+    "canto": [("hu", 0.15, 0, 0.04), ("hu", 0.17, 5, 0.03), ("huo", 0.76, falha(9, 4, salto=3))],
+    "dor": [("hu", 0.18, {0: 4, 0.2: 7, 1: -2})],
+    "queda": [("uo", 0.76, {0: 6, 0.3: 3, 0.6: 0, 1: -7})],
+    "alegria": [("hu", 0.09, 0, 0.02), ("hu", 0.09, 4, 0.02), ("hu", 0.28, {0: 7, 0.4: 9, 1: 9})]}, _)
+
+
+# ---------------------------------------------------------------- 40 Corvino, que vira Corvéu
+def _(som, f, r):
+    f.cresce({"canto": 0.6, "alegria": 0.45, "queda": 0.5}.get(som, 0.24))
+    # a sombra dele ainda não sabe cantar junto: repete depois, baixinho, e mais grave do que ele
+    ultima = Frase(f.voz.outra(base=f.voz.base * 2 ** (-7 / 12), brilho=1.5, sopro=0.22, rouco=0.004), f.notas[-1:], int(r.integers(1, 9999))).som
+    f.soma(ultima, f.marcas[-1][0] + min(0.34, f.marcas[-1][1] * 0.75 + 0.06), 0.42 if som in ("canto", "alegria", "queda") else 0.28)
+    return longe(f.som, sala=0.22, molhado=0.10, fosco=2200, semente=40)
+
+
+receita("corvino", "Grasna fininho, e a sombra repete baixinho depois.", Voz(1.849, tamanho=1.10, brilho=0.6, nasal=0.35, sopro=0.08, veludo=0.08, rouco=0.009, sobe=-3, cai=-3.5, entra=0.010, sai=0.06, treme=(0.5, 6.0)), {
+    "chamado_1": caca(("ra", 0.10, (-1, -5), 0.0, 1.0, {"cede": 1.3})),
+    "chamado_2": caca(("ka", 0.055, -3, 0.05), ("ra", 0.11, (0, -4), 0.0, 1.0, {"cede": 1.3})),
+    "canto": [("ra", 0.14, 0, 0.04), ("ra", 0.12, 3, 0.03), ("ra", 0.13, 7, 0.03), ("rao", 0.56, falha(8, 0, salto=4))],
+    "dor": [("ra", 0.16, {0: 4, 0.2: 7, 1: -3})],
+    "queda": [("rao", 0.70, {0: 6, 0.3: 3, 0.6: 0, 1: -8})],
+    "alegria": [("ka", 0.065, 0, 0.025), ("ka", 0.065, 3, 0.025), ("ka", 0.065, 7, 0.025), ("ra", 0.24, {0: 9, 0.5: 12, 1: 11})]}, _)

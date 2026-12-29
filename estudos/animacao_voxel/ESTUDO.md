@@ -16,7 +16,7 @@ Medido em 29/12 por [`medir_clipes.py`](medir_clipes.py) e lido no código.
 
 | O quê | Hoje |
 |---|---|
-| Clipes | 1.514 clipes, 40 galetos (cerca de 35 cada um) |
+| Clipes | 1.514 clipes, 40 galetos (cerca de 38 cada um) |
 | De uma pose à outra | 97% em linha reta, com quadros bem juntinhos; 3% em curva |
 | Gestos de golpe | **dois por galeto** (`ataque` e `ataque_investida`) para os 321 golpes do jogo |
 | O bote | `ataque` dura 1,25 s e a parte mais rápida vem em 0,43 s; `ataque_investida`, 1,70 s e 0,63 s |

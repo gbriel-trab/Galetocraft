@@ -156,8 +156,12 @@ final class Gestos {
 					}
 					return;
 				}
-				(DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08)).tam(0.2 * meu, 0.95 * c.corpo(quem) * k)
-						.vive(Math.max(6, T - agora) + 14).beiras(6, 6).laco(5)
+				final Peca astro = (DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08));
+				if (coisa.equals("lua")) // a lua não pisca: ou é a crescente ou é o eclipse ("eclipse:sim")
+					astro.quadro(g.opcoes().containsKey("eclipse") ? 0 : 1);
+				else
+					astro.laco(5);
+				astro.tam(0.2 * meu, 0.95 * c.corpo(quem) * k).vive(Math.max(6, T - agora) + 14).beiras(6, 6)
 						.guia((t, idade) -> t.vai(c.pes(quem).add(0, alto - 0.5 * Math.exp(-idade * 0.3), 0)));
 			}
 			case "notas" ->

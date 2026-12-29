@@ -194,11 +194,11 @@ sopro_polar | gelo floco | sopro fumaca; nuvem; espalha floco n:12; setas desce 
 bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; golpe pata desce; garra; nuvem
 carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
-gc031o005 | escuridao pena | ceu lua; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
+gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
 rasante_ressonante | escuridao risco | rastro; aneis aro; golpe asa desce; corte ang:-70; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
-gc027o005 | escuridao sombrinha | ceu lua t:1.3; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
+gc027o005 | escuridao sombrinha | ceu lua t:1.3 eclipse:sim; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
 troco_no_escuro | escuridao sombrinha | carga corpo; atira bola n:2; estouro; suga sombrinha n:8; garra ang:-40
 vela_soprada | madeira brasa | sopro fumaca p:cinza; selo vela alto:0.8 dura:20 p:madeira; nuvem p:escuridao; espalha brasa n:5 p:fogo
 vulto_na_janela | escuridao sombrinha | orbe alto olho; selo olho dura:22 t:1.2 laco:1; nuvem; setas desce em:ele

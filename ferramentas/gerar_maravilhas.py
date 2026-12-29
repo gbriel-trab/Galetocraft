@@ -635,7 +635,7 @@ def main():
     gravar(DADOS / "worldgen/structure/terra.json", dict(type="galetocraft:terra", biomes="#minecraft:is_overworld", step="surface_structures", spawn_overrides={}, terrain_adaptation="beard_thin"))
     gravar(DADOS / "worldgen/structure_set/terras.json", dict(placement=dict(type="minecraft:random_spread", spacing=24, separation=10, salt=24011832,
            exclusion_zone=dict(other_set="galetocraft:cidades", chunk_count=7)), structures=[dict(structure="galetocraft:terra", weight=1)]))
-    gravar(DADOS / "tags/worldgen/structure/solta.json", dict(values=["#galetocraft:maravilha", "galetocraft:terra"]))
+    gravar(DADOS / "tags/worldgen/structure/solta.json", dict(values=["#galetocraft:maravilha", "galetocraft:terra", "#galetocraft:casa_de_mestre"]))
 
 
 if __name__ == "__main__":

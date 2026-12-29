@@ -54,8 +54,8 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 		});
 	}
 
-	private void olhar(Vec3 de, Vec3 para, String nome) {
-		final int chao = palco.noServidor(p -> p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) Math.floor(de.x), (int) Math.floor(de.z)));
+	private void olhar(Vec3 de, Vec3 para, String nome, boolean doChao) {
+		final int chao = !doChao ? -64 : palco.noServidor(p -> p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) Math.floor(de.x), (int) Math.floor(de.z)));
 		palco.comando(String.format(Locale.ROOT, "tp @p %.1f %.1f %.1f facing %.1f %.1f %.1f", de.x, Math.max(de.y, chao + 1), de.z, para.x, para.y, para.z));
 		palco.chegar();
 		voar();
@@ -110,6 +110,9 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 		final BlockPos meio = caixa.getCenter();
 		final int graos = palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS));
 		palco.comando("tp @p " + meio.getX() + " " + (caixa.maxY() + 2) + " " + meio.getZ());
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS)) > graos), slug + ": quem pisa lá ganha Grãos");
+		palco.esperar(25);
+		palco.foto(slug + "_letreiro");
 		palco.chegar();
 		voar();
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> dono(p, slug) != null)), slug + ": o Mestre está em casa");
@@ -128,9 +131,9 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 			palco.conferirIgual(1, p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(64)).size(), slug + ": e é um só");
 		});
 		final Vec3 terreiro = casa.terreiro(), casaRumo = casa.paraCasa(), lado = new Vec3(-casaRumo.z, 0, casaRumo.x), miolo = terreiro.add(casaRumo.scale(8)).add(0, 6, 0);
-		olhar(terreiro.subtract(casaRumo.scale(17)).add(lado.scale(17)).add(0, 17, 0), miolo.add(0, -2, 0), slug + "_alto");
-		olhar(terreiro.subtract(casaRumo.scale(11)).add(lado.scale(5)).add(0, 1.2, 0), miolo, slug + "_chao");
-		olhar(casa.assento().subtract(casaRumo.scale(3.4)).add(lado.scale(1.2)).add(0, 0.2, 0), casa.assento().add(0, 1.1, 0), slug + "_dono");
+		olhar(terreiro.subtract(casaRumo.scale(17)).add(lado.scale(17)).add(0, 17, 0), miolo.add(0, -2, 0), slug + "_alto", true);
+		olhar(terreiro.subtract(casaRumo.scale(11)).add(lado.scale(5)).add(0, 1.2, 0), miolo, slug + "_chao", true);
+		olhar(casa.assento().subtract(casaRumo.scale(3.4)).add(lado.scale(1.2)).add(0, 0.2, 0), casa.assento().add(0, 1.1, 0), slug + "_dono", false);
 		if (treinar)
 			treinar(slug, casa);
 	}
@@ -179,6 +182,8 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 			palco.conferir(palco.noServidor(p -> p.getInventory().contains(s -> s.is(ModItens.PENAS_ESPECIAIS.get(br.galetocraft.captura.PenaEspecial.MESTRA)))), slug + ": mas deixa a Pena Mestra");
 		}
 		palco.conferir(palco.esperarAte(700, () -> palco.noServidor(p -> dono(p, slug) instanceof MestreEntity m && m.sentado() && m.position().distanceTo(casa.assento()) < 0.3)), slug + ": e volta a sentar em casa");
+		palco.fazerNoCliente(mc -> mc.setScreen(null)); // a pergunta do nome de guerra
+		palco.esperar(5);
 		palco.foto(slug + "_depois");
 		palco.comando("gamemode creative @p");
 		palco.esperar(5);
