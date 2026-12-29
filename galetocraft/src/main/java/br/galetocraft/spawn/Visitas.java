@@ -69,7 +69,7 @@ public final class Visitas {
 	/** De onde a onde chega uma turma, em blocos. */
 	private static final double DAQUI = 20, ATE_LA = 60;
 	/** Conta para o jogador quem está até aqui dele. */
-	static final double PERTO = 72;
+	public static final double PERTO = 72;
 	/** Amigos até esta distância um do outro dividem o mesmo bando em volta, em vez de dobrar. */
 	static final double JUNTOS = 32;
 	/**

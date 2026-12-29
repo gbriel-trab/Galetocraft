@@ -21,9 +21,11 @@ import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mapa.Radar;
+import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
+import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
@@ -96,7 +98,7 @@ public final class GuiaNaTela {
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(Guia.Cumpriu.TIPO, (c, ctx) -> {
 			for (Passo p : Passo.values())
-				if (p.id().equals(c.passo()) && p != Passo.ESCOLHER)
+				if (p.id().equals(c.passo()) && p != Passo.ESCOLHER && Opcoes.guia())
 					FESTAS.add(p);
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(GuiaNaTela::tique);
@@ -201,6 +203,8 @@ public final class GuiaNaTela {
 				final Dupla.Convite c = Dupla.Convite.de(eu);
 				yield Dica.so(c == null ? Textos.t("guia.ajudar.faz", Component.keybind("key.galetocraft.ajuda")) : c.frase());
 			}
+			case CURAR -> tem(eu, CuradorBlock.CURADOR.asItem()) ? new Dica(null, true, Textos.t("guia.curar.tem")) : Dica.so(texto);
+			case GUARDAR -> tem(eu, CaixaBlock.CAIXA.asItem()) ? new Dica(null, true, Textos.t("guia.guardar.tem")) : Dica.so(texto);
 			case MAPA -> new Dica(tecla(Mapa.TECLA_MAPA), false, texto);
 			case TRES -> Dica.so(texto);
 			case POLEIRO -> tem(eu, PoleiroBlock.POLEIRO.asItem()) ? new Dica(null, true, texto)
@@ -240,8 +244,8 @@ public final class GuiaNaTela {
 		if (!aparece(mc))
 			return;
 		final LocalPlayer eu = mc.player;
-		final int[] onde = Mapinha.embaixo(eu);
-		if (festa != null)
+		final int[] onde = Mapinha.direita(eu);
+		if (festa != null && Opcoes.guia())
 			festejar(g, mc.font, festa, onde[0], onde[1]);
 		else if (Opcoes.guia() && eu.hasAttached(Guia.TIPO)) {
 			final Passo passo = Guia.de(eu).daVez();
@@ -258,7 +262,7 @@ public final class GuiaNaTela {
 		lugar = new int[] { x, y, w, h };
 	}
 
-	private static void daVez(GuiGraphics g, Font font, LocalPlayer eu, Passo passo, int x, int y, float parte) {
+	private static void daVez(GuiGraphics g, Font font, LocalPlayer eu, Passo passo, int beirada, int y, float parte) {
 		final Dica d = dica(eu, passo);
 		final int antes = d.tecla != null ? font.width(d.tecla) + 9 : d.rato ? 13 : 0;
 		final List<FormattedCharSequence> linhas = font.split(d.texto, TEXTO - antes);
@@ -266,7 +270,7 @@ public final class GuiaNaTela {
 		final double longe = alvo == null ? 0 : alvo.onde.multiply(1, 0, 1).distanceTo(eu.position().multiply(1, 0, 1));
 		final boolean seta = alvo != null && longe > CHEGOU;
 		final int larga = Math.max(font.width(titulo(passo)), Math.max(antes + linhas.stream().mapToInt(font::width).max().orElse(0), seta ? 70 : 0));
-		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = FOLGA + 11 + Math.max(linhas.size() * 10, d.tecla != null ? 15 : 12) + (conta != null ? 7 : 0) + (seta ? 13 : 0) + 8;
+		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = FOLGA + 11 + Math.max(linhas.size() * 10, d.tecla != null ? 15 : 12) + (conta != null ? 7 : 0) + (seta ? 13 : 0) + 8, x = beirada - w;
 		moldura(g, x, y, w, h, Terreiro.DOURADO);
 		TelaBase.figura(g, parceiro(eu), x + FOLGA, y + FOLGA + 1, CARA, -1);
 		final int tx = x + FOLGA + CARA + 5;
@@ -332,10 +336,10 @@ public final class GuiaNaTela {
 		g.pose().popMatrix();
 	}
 
-	private static void festejar(GuiGraphics g, Font font, Passo passo, int x, int y) {
+	private static void festejar(GuiGraphics g, Font font, Passo passo, int beirada, int y) {
 		final Component viva = Textos.t("guia.viva"), nome = titulo(passo);
 		final List<ItemStack> premio = passo.premio();
-		final int larga = Math.max(font.width(viva), font.width(nome)), w = FOLGA * 2 + 20 + larga + 6 + premio.size() * 20, h = 32;
+		final int larga = Math.max(font.width(viva), font.width(nome)), w = FOLGA * 2 + 20 + larga + 6 + premio.size() * 20, h = 32, x = beirada - w;
 		final int sobe = Math.max(0, resta - FESTA + 6); // chega com um pulinho
 		moldura(g, x, y - sobe, w, h, 0xFF8BE05A);
 		g.fill(x + 2, y - sobe + 1, x + w - 1, y - sobe + h - 1, 0x70357A2A);
@@ -360,10 +364,10 @@ public final class GuiaNaTela {
 	}
 
 	/** Quem já aprendeu tudo: uma ideia do que fazer, por uns segundos. */
-	private static void recado(GuiGraphics g, Font font, LocalPlayer eu, Component frase, int x, int y) {
+	private static void recado(GuiGraphics g, Font font, LocalPlayer eu, Component frase, int beirada, int y) {
 		final List<FormattedCharSequence> linhas = font.split(frase, TEXTO);
 		final int larga = Math.max(font.width(Textos.t("guia.agora")), linhas.stream().mapToInt(font::width).max().orElse(0));
-		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = Math.max(CARA + FOLGA * 2, FOLGA * 2 + 11 + linhas.size() * 10);
+		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = Math.max(CARA + FOLGA * 2, FOLGA * 2 + 11 + linhas.size() * 10), x = beirada - w;
 		moldura(g, x, y, w, h, Terreiro.DOURADO);
 		TelaBase.figura(g, parceiro(eu), x + FOLGA, y + FOLGA, CARA, -1);
 		int ly = y + FOLGA + 1;
@@ -388,7 +392,7 @@ public final class GuiaNaTela {
 			return;
 		final Vec3 q = mc.gameRenderer.projectPointToScreen(onde);
 		final double x = (q.x + 1) / 2 * g.guiWidth(), y = (1 - q.y) / 2 * g.guiHeight();
-		if (x < 8 || y < 14 || x > g.guiWidth() - 8 || y > g.guiHeight() - 45 || lugar != null && x < lugar[0] + lugar[2] + 8 && y < lugar[1] + lugar[3] + 14)
+		if (x < 8 || y < 14 || x > g.guiWidth() - 8 || y > g.guiHeight() - 45 || lugar != null && x > lugar[0] - 8 && y > lugar[1] - 14 && y < lugar[1] + lugar[3] + 14)
 			return;
 		final double pulo = Math.abs(Math.sin((mc.player.tickCount + parte) * 0.18)) * 5;
 		g.pose().pushMatrix();

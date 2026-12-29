@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "galetocraft:graos",
+    "F": "minecraft:iron_ingot",
+    "T": "#minecraft:planks"
+  },
+  "pattern": [
+    "GGG",
+    "TFT",
+    "TTT"
+  ],
+  "result": {
+    "id": "galetocraft:curador",
+    "count": 1
+  }
+}

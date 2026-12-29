@@ -175,7 +175,7 @@ public final class TurmasCena implements CenaNoJogo {
 	private void semChefe() {
 		final List<UUID> ids = tres();
 		palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, ids.getFirst()).discard());
-		palco.esperar(80);
+		palco.esperarAte(600, () -> palco.noServidor(p -> ids.subList(1, 4).stream().noneMatch(i -> ids.getFirst().equals(RinhaNoPalco.achar(p, i).turma()))));
 		final UUID novo = palco.noServidor(p -> RinhaNoPalco.achar(p, ids.get(3)).turma());
 		palco.conferirIgual(ids.get(1), novo, "sem o chefe, assume o mais forte dos que ficaram");
 		palco.conferir(palco.noServidor(p -> ids.subList(1, 4).stream().allMatch(i -> RinhaNoPalco.achar(p, i).papel() == Papel.MATO && ids.get(1).equals(RinhaNoPalco.achar(p, i).turma()))), "e os três o seguem");

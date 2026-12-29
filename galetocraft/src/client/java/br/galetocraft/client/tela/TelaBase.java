@@ -67,7 +67,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 
 	/** As teclas que abrem telas. Numa tela aberta por uma delas, a mesma tecla fecha e as outras trocam de tela. */
 	private static final List<Atalho> ATALHOS = List.of(
-			new Atalho(GaletocraftClient.TECLA_EQUIPE, t -> t instanceof TelaEquipe || t instanceof TelaPlantel, TelaEquipe::new),
+			new Atalho(GaletocraftClient.TECLA_EQUIPE, t -> t instanceof TelaEquipe || t instanceof TelaCaixa, TelaEquipe::new),
 			new Atalho(GaletocraftClient.TECLA_GALETARIO, t -> t instanceof TelaGaletario || t instanceof TelaDoLivro, TelaGaletario::new),
 			new Atalho(Mapa.TECLA_MAPA, t -> t instanceof TelaMapa, TelaMapa::new),
 			new Atalho(GuiaNaTela.TECLA, t -> t instanceof TelaGuia, TelaGuia::new));

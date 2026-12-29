@@ -10,13 +10,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.BandosProntos;
+import br.galetocraft.captura.Caixas;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.FiltroPlantel;
 import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.client.GaletocraftClient;
-import br.galetocraft.client.tela.TelaPlantel;
+import br.galetocraft.client.tela.TelaCaixa;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.galo.Individuo;
@@ -34,7 +35,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 
-/** O Bando e o Plantel usados com o mouse e o teclado de verdade: mover, favoritar, buscar, filtrar, Bandos prontos, rolar e fechar. */
+/** O Bando e a Caixa usados com o mouse e o teclado de verdade: mover, favoritar, buscar, filtrar, Bandos prontos, rolar e fechar. */
 @SuppressWarnings("UnstableApiUsage")
 public final class PlantelCena implements CenaNoJogo {
 	private static final List<String> CINCO = List.of("taturico:12", "axococo:9", "vagalo:30", "pirococo:41", "cocorak:7");
@@ -106,7 +107,7 @@ public final class PlantelCena implements CenaNoJogo {
 		fecha(GaletocraftClient.TECLA_GALETARIO, "H fecha o Galetário");
 
 		abrirPlantel();
-		fecha(GaletocraftClient.TECLA_EQUIPE, "G fecha o Plantel, que saiu do Bando");
+		fecha(GaletocraftClient.TECLA_EQUIPE, "G fecha a Caixa");
 		abrirPlantel();
 		mover("ninho", 1);
 		teclado.pressMouse(1);
@@ -117,14 +118,13 @@ public final class PlantelCena implements CenaNoJogo {
 		mover("ninho", 1);
 		teclado.pressMouse(1);
 		teclado.pressKey(InputConstants.KEY_ESCAPE);
-		palco.conferirIgual("TelaPlantel", palco.tela(), "Esc na ficha volta ao Plantel");
+		palco.conferirIgual("TelaCaixa", palco.tela(), "Esc na ficha volta à Caixa");
 		teclado.pressKey(InputConstants.KEY_ESCAPE);
-		palco.conferirIgual("TelaEquipe", palco.tela(), "Esc no Plantel volta ao Bando");
-		teclado.pressKey(InputConstants.KEY_ESCAPE);
-		palco.conferirIgual("nenhuma", palco.tela(), "Esc no Bando fecha");
+		palco.conferirIgual("nenhuma", palco.tela(), "Esc na Caixa fecha");
 		abrirPlantel();
 		clicar("voltar", 0);
-		palco.conferirIgual("TelaEquipe", palco.tela(), "a seta volta ao Bando");
+		palco.conferirIgual("nenhuma", palco.tela(), "a seta fecha a Caixa");
+		teclado.pressKey(GaletocraftClient.TECLA_EQUIPE);
 		teclado.pressKey(GaletocraftClient.TECLA_GALETARIO);
 		palco.conferirIgual("TelaGaletario", palco.tela(), "H no Bando vai para o Galetário");
 		fecha(GaletocraftClient.TECLA_GALETARIO, "e H de novo fecha");
@@ -136,7 +136,7 @@ public final class PlantelCena implements CenaNoJogo {
 			palco.conferirIgual("nenhuma", palco.tela(), "com a tecla trocada, G não abre mais");
 			abrirPlantel();
 			teclado.pressKey(InputConstants.KEY_G);
-			palco.conferirIgual("TelaPlantel", palco.tela(), "nem fecha");
+			palco.conferirIgual("TelaCaixa", palco.tela(), "nem fecha");
 			fecha(GaletocraftClient.TECLA_EQUIPE, "a tecla nova (" + nova.getName() + ") fecha");
 		}
 		trocarTecla(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_G));
@@ -177,9 +177,10 @@ public final class PlantelCena implements CenaNoJogo {
 		arrastar("vaga", 0, "vaga", 2, () -> palco.foto("ordem"));
 		igual(List.of(c, e, b, d), "arrastar dentro do Bando troca a ordem");
 		arrastar("vaga", 3, "placa", 0, () -> palco.foto("guardar"));
-		igual(List.of(c, e, b), "arrastar para a placa guarda no Plantel");
+		igual(List.of(c, e, b), "arrastar para a placa guarda na Caixa");
 		arrastar("vaga", 2, "ninho", 20, null);
 		igual(List.of(c, e), "arrastar para um ninho vazio também");
+		palco.conferirIgual(20, vaga(b), "e ele fica no ninho em que foi solto");
 		clicarComShift("ninho", ninho(f));
 		igual(List.of(c, e, f), "Shift + clique leva do Plantel");
 		clicarComShift("vaga", 1);
@@ -205,8 +206,10 @@ public final class PlantelCena implements CenaNoJogo {
 		mouse(new int[] { 2, 2 });
 		palco.contexto.getInput().pressMouse(0);
 		igual(List.of(c, f), "solto fora de tudo, volta para onde estava");
+		final int antesE = vaga(e), antesB = vaga(b);
 		arrastar("ninho", ninho(e), "ninho", ninho(b), null);
-		igual(List.of(c, f), "de um ninho para outro não muda nada");
+		igual(List.of(c, f), "de um ninho para outro, o Bando não muda");
+		palco.conferirIgual(List.of(antesE, antesB), List.of(vaga(b), vaga(e)), "e os dois trocam de ninho");
 
 		clicarComShift("vaga", 1);
 		clicarComShift("vaga", 0);
@@ -232,7 +235,7 @@ public final class PlantelCena implements CenaNoJogo {
 		clicar("estrela", EquipeTreinador.VAGAS_EQUIPE + 14);
 		palco.esperar(15);
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).achar(um).memoria().favorito()), "clicar na estrela marca o favorito");
-		palco.conferirIgual(um, visiveis().get(0).id(), "o favorito vem para o primeiro ninho");
+		palco.conferirIgual(um, visiveis().get(14).id(), "e ele continua no ninho dele");
 		palco.conferir(palco.noServidor(p -> !EquipeTreinador.de(p).achar(um).podeSair() && EquipeTreinador.de(p).sem(um) == null),
 				"o servidor não deixa o favorito sair da equipe (soltar ou trocar)");
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).sem(EquipeTreinador.de(p).reservas().get(30).id()) != null), "os outros podem sair");
@@ -246,13 +249,12 @@ public final class PlantelCena implements CenaNoJogo {
 		mover("vaga", 3);
 		palco.esperar(3);
 		palco.foto("favoritos");
-		mover("estrela", EquipeTreinador.VAGAS_EQUIPE);
+		mover("estrela", EquipeTreinador.VAGAS_EQUIPE + 14);
 		palco.esperar(3);
 		palco.foto("estrela_mouse");
-		final UUID primeiro = visiveis().get(0).id();
-		clicar("estrela", EquipeTreinador.VAGAS_EQUIPE);
+		clicar("estrela", EquipeTreinador.VAGAS_EQUIPE + 14);
 		palco.esperar(15);
-		palco.conferir(palco.noServidor(p -> !EquipeTreinador.de(p).achar(primeiro).memoria().favorito()), "clicar de novo tira a estrela");
+		palco.conferir(palco.noServidor(p -> !EquipeTreinador.de(p).achar(um).memoria().favorito()), "clicar de novo tira a estrela");
 	}
 
 	// ---------------------------------------------------------------- busca e filtro
@@ -272,12 +274,12 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.conferir(!visiveis().isEmpty() && visiveis().stream().allMatch(g -> g.especie().equals("pirococo"))
 				&& visiveis().size() == todos.stream().filter(g -> g.especie().equals("pirococo")).count(), "busca por espécie sem ligar para acento nem maiúscula");
 		clicar("limpar", 0);
-		palco.conferirIgual(Math.min(todos.size(), 33), Math.min(visiveis().size(), 33), "o × limpa a busca");
+		palco.conferirIgual(Caixas.LUGARES, visiveis().size(), "o × limpa a busca");
 		clicar("busca", 0);
 		teclado.pressKey(GaletocraftClient.TECLA_EQUIPE);
 		teclado.typeChars("g");
 		palco.esperar(3);
-		palco.conferirIgual("TelaPlantel", palco.tela(), "escrever a letra da tecla na busca não fecha a tela");
+		palco.conferirIgual("TelaCaixa", palco.tela(), "escrever a letra da tecla na busca não fecha a tela");
 		palco.conferir(!visiveis().isEmpty() && visiveis().size() < todos.size() && visiveis().stream().allMatch(g -> nome(g).contains("g")), "e a letra entra na busca");
 		clicar("limpar", 0);
 		clicar("busca", 0);
@@ -306,7 +308,7 @@ public final class PlantelCena implements CenaNoJogo {
 			palco.esperar(2);
 			final Elemento e = FILTROS.get(i);
 			final long tem = todos.stream().filter(g -> DadosGaletocraft.get().especie(g.especie()).elementos().contains(e)).count();
-			palco.conferir(visiveis().stream().allMatch(g -> DadosGaletocraft.get().especie(g.especie()).elementos().contains(e)) && visiveis().size() == Math.min(tem, 33) && tem > 0,
+			palco.conferir(visiveis().stream().allMatch(g -> DadosGaletocraft.get().especie(g.especie()).elementos().contains(e)) && visiveis().size() == Math.min(tem, Caixas.LUGARES) && tem > 0,
 					"filtro de " + e + ": " + visiveis().size() + " galetos");
 			if (e == Elemento.TERRA) {
 				clicar("busca", 0);
@@ -319,7 +321,7 @@ public final class PlantelCena implements CenaNoJogo {
 		}
 		palco.conferir(todos.stream().allMatch(g -> FILTROS.stream().anyMatch(DadosGaletocraft.get().especie(g.especie()).elementos()::contains)), "todo galeto aparece em algum filtro");
 		clicar("filtro", 0);
-		palco.conferirIgual(33, Math.min(33, visiveis().size()), "o ícone de todos tira o filtro");
+		palco.conferirIgual(Caixas.LUGARES, visiveis().size(), "o ícone de todos tira o filtro");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
@@ -400,7 +402,8 @@ public final class PlantelCena implements CenaNoJogo {
 		for (CustomPacketPayload falso : new CustomPacketPayload[] { new BandosProntos.Pedido(true, -1), new BandosProntos.Pedido(true, 3), new BandosProntos.Pedido(false, -1),
 				new BandosProntos.Pedido(false, Integer.MAX_VALUE), new BandosProntos.Pedido(false, 2), new OrganizarBando.Pedido("trocar", r, r2),
 				new OrganizarBando.Pedido("trocar", b.get(0), UUID.randomUUID()), new OrganizarBando.Pedido("trocar", b.get(0), b.get(0)), new OrganizarBando.Pedido("levar", r, r),
-				new OrganizarBando.Pedido("favorito", UUID.randomUUID(), r), new OrganizarBando.Pedido("soltar", r, r), new OrganizarBando.Pedido("", r, r) })
+				new OrganizarBando.Pedido("favorito", UUID.randomUUID(), r), new OrganizarBando.Pedido("soltar", r, r), new OrganizarBando.Pedido("", r, r),
+				new Caixas.Pedido(b.get(0), -1), new Caixas.Pedido(b.get(0), Integer.MAX_VALUE), new Caixas.Pedido(b.get(0), Caixas.MINIMO * Caixas.LUGARES), new Caixas.Pedido(UUID.randomUUID(), 3), new Caixas.Pedido(r, 0) })
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(falso));
 		palco.esperar(10);
 		palco.conferirIgual(antes, estado(), "pedidos falsos não mudam nada");
@@ -409,7 +412,7 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "cocorrego:12") && palco.noServidor(GerenciadorRinhas::emRinha), "Rinha aberta");
 		for (CustomPacketPayload pedido : new CustomPacketPayload[] { new BandosProntos.Pedido(true, 0), new OrganizarBando.Pedido("trocar", b.get(0), r),
-				new OrganizarBando.Pedido("guardar", b.get(4), r), new OrganizarBando.Pedido("frente", b.get(4), r), new OrganizarBando.Pedido("favorito", r, r) })
+				new OrganizarBando.Pedido("guardar", b.get(4), r), new OrganizarBando.Pedido("frente", b.get(4), r), new OrganizarBando.Pedido("favorito", r, r), new Caixas.Pedido(b.get(4), 9) })
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(pedido));
 		palco.esperar(10);
 		palco.conferirIgual(antes, estado(), "durante a Rinha o Bando não muda");
@@ -469,44 +472,82 @@ public final class PlantelCena implements CenaNoJogo {
 
 	private void trezentos() {
 		equipe(CINCO, muitos(295));
+		TelaCaixa.testeCaixa(0);
 		abrirPlantel();
 		final var mao = palco.contexto.getInput();
-		final UUID topo = visiveis().get(0).id();
-		final int colunas = palco.noCliente(mc -> (((TelaPlantel) mc.screen).onde("milho", 0)[0] - ((TelaPlantel) mc.screen).onde("ninho", 0)[0] + 17) / 34);
-		final List<Guardado> tudo = palco.noServidor(p -> FiltroPlantel.ver(EquipeTreinador.de(p).reservas(), "", null, g -> ""));
+		final List<UUID> r = palco.noServidor(p -> EquipeTreinador.de(p).reservas().stream().map(Guardado::id).toList());
+		palco.conferirIgual(r.subList(0, 30), ids(), "a primeira caixa tem os trinta primeiros");
+		mover("ninho", 16);
 		mao.scroll(-1);
 		mao.scroll(-1);
 		palco.esperar(2);
-		palco.conferirIgual(tudo.get(2 * colunas).id(), visiveis().get(0).id(), "a roda desce uma fileira por vez");
-		mover("milho", 5);
+		palco.conferirIgual(r.subList(60, 90), ids(), "a roda passa uma caixa por vez");
+		palco.foto("trezentos");
+		clicar("depois", 0);
+		palco.esperar(1);
+		palco.conferirIgual(r.subList(90, 120), ids(), "a seta da direita passa para a seguinte");
+		clicar("antes", 0);
+		clicar("antes", 0);
+		palco.esperar(1);
+		palco.conferirIgual(1, TelaCaixa.caixa(), "e a da esquerda volta");
+		clicar("quadro", 0);
+		mover("caixa", 9);
+		palco.esperar(3);
+		palco.foto("quadro");
+		clicar("caixa", 9);
+		palco.esperar(2);
+		palco.conferirIgual(r.subList(270, 295), ids(), "o quadro leva direto à décima caixa, com os vinte e cinco que sobraram");
+		palco.foto("trezentos_fim");
+		TelaCaixa.testeCaixa(0);
+		palco.esperar(1);
+		clicar("antes", 0);
+		palco.esperar(2);
+		palco.conferirIgual(49, TelaCaixa.caixa(), "antes da primeira vem a última: são cinquenta caixas");
+		palco.conferir(ids().isEmpty(), "e ela está vazia");
+
+		// levar para outra caixa sem largar: parado na seta com o botão apertado, e solto numa caixa do quadro
+		TelaCaixa.testeCaixa(8);
+		palco.esperar(1);
+		final UUID anda = r.get(240), outro = r.get(241);
+		mover("ninho", 0);
 		mao.holdMouse(0);
 		palco.esperar(1);
-		mover("milho", 150);
-		palco.esperar(2);
-		palco.foto("trezentos_fim");
+		mover("depois", 0);
+		palco.conferir(palco.esperarAte(40, () -> TelaCaixa.caixa() == 9), "segurando um galeto em cima da seta, a caixa vira sozinha");
+		mover("ninho", 29);
+		palco.foto("levando");
 		mao.releaseMouse(0);
-		palco.conferirIgual(tudo.get(294).id(), visiveis().getLast().id(), "a espiga puxada até embaixo mostra o último");
-		mao.scroll(-1);
+		palco.esperar(8);
+		palco.conferirIgual(9 * 30 + 29, vaga(anda), "e ele fica no ninho em que foi solto, na outra caixa");
+		TelaCaixa.testeCaixa(8);
 		palco.esperar(1);
-		palco.conferirIgual(tudo.get(294).id(), visiveis().getLast().id(), "e não passa do fim");
-		for (int i = 0; i < 40; i++)
-			mao.scroll(1);
-		palco.esperar(2);
-		palco.conferirIgual(topo, visiveis().get(0).id(), "de volta ao começo");
-		mao.scroll(-1);
-		mao.scroll(-1);
-		mao.scroll(-1);
-		mover("ninho", 16);
-		palco.esperar(3);
-		palco.foto("trezentos");
+		clicar("ninho", 1);
+		clicar("quadro", 0);
+		palco.esperar(1);
+		clicar("caixa", 30);
+		palco.esperar(8);
+		palco.conferirIgual(30 * 30, vaga(outro), "solto numa caixa do quadro, vai para o primeiro ninho dela");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+
+		TelaCaixa.testeCaixa(0);
+		abrirPlantel();
 		final double cheio = quadro();
-		palco.fazerNoCliente(mc -> mc.screen.onClose());
+		palco.fazerNoCliente(mc -> mc.setScreen(new br.galetocraft.client.tela.TelaEquipe()));
 		final double doBando = quadro();
 		equipe(CINCO, List.of());
 		abrirPlantel();
 		final double vazio = quadro();
 		palco.conferir(cheio < vazio + 1.5, String.format(java.util.Locale.ROOT, "trabalho da tela por quadro: %.2f ms com 300 galetos, %.2f ms sem nenhum, %.2f ms no Bando", cheio, vazio, doBando));
+		palco.foto("vazia");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	private List<UUID> ids() {
+		return visiveis().stream().map(Guardado::id).toList();
+	}
+
+	private int vaga(UUID id) {
+		return palco.noServidor(p -> EquipeTreinador.de(p).achar(id).memoria().vaga());
 	}
 
 	/** As mesmas telas em 1920 × 1080: cabem inteiras, com mais ninhos à vista. */
@@ -526,7 +567,7 @@ public final class PlantelCena implements CenaNoJogo {
 		mover("ninho", 1);
 		palco.esperar(2);
 		palco.foto("grande");
-		palco.fazerNoCliente(mc -> mc.screen.onClose());
+		palco.fazerNoCliente(mc -> mc.setScreen(new br.galetocraft.client.tela.TelaEquipe()));
 		palco.esperar(2);
 		palco.foto("grande_bando");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -587,25 +628,16 @@ public final class PlantelCena implements CenaNoJogo {
 	}
 
 	private List<Guardado> visiveis() {
-		return palco.noCliente(mc -> ((TelaPlantel) mc.screen).visiveis());
+		return palco.noCliente(mc -> ((TelaCaixa) mc.screen).visiveis());
 	}
 
-	/** Em que ninho à vista está este galeto. */
+	/** Em que ninho da caixa à vista está este galeto. */
 	private int ninho(UUID id) {
-		return visiveis().stream().map(Guardado::id).toList().indexOf(id);
+		return visiveis().stream().filter(g -> g.id().equals(id)).findFirst().map(g -> g.memoria().vaga() % Caixas.LUGARES).orElse(-1);
 	}
 
 	private void abrirPlantel() {
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_EQUIPE);
-		palco.esperar(1);
-		// a placa "Plantel" fica no canto de baixo do Bando
-		mouse(palco.noCliente(mc -> new int[] { (mc.screen.width + 378) / 2 - 24, (mc.screen.height - 166) / 2 + 4 + 166 - 16 }));
-		palco.esperar(1);
-		palco.contexto.getInput().pressMouse(0);
-		palco.esperar(1);
-		if (!"TelaPlantel".equals(palco.tela()))
-			throw new AssertionError("a placa não abriu o Plantel: " + palco.tela());
+		CaixaNoPalco.abrir(palco);
 	}
 
 	private void mouse(int[] onde) {
@@ -614,7 +646,7 @@ public final class PlantelCena implements CenaNoJogo {
 	}
 
 	private void mover(String parte, int i) {
-		mouse(palco.noCliente(mc -> ((TelaPlantel) mc.screen).onde(parte, i)));
+		mouse(palco.noCliente(mc -> ((TelaCaixa) mc.screen).onde(parte, i)));
 		palco.esperar(1);
 	}
 
@@ -627,7 +659,7 @@ public final class PlantelCena implements CenaNoJogo {
 	private void clicarComShift(String parte, int i) {
 		mover(parte, i);
 		palco.fazerNoCliente(mc -> {
-			final int[] o = ((TelaPlantel) mc.screen).onde(parte, i);
+			final int[] o = ((TelaCaixa) mc.screen).onde(parte, i);
 			final MouseButtonEvent clique = new MouseButtonEvent(o[0], o[1], new MouseButtonInfo(0, InputConstants.MOD_SHIFT));
 			mc.screen.mouseClicked(clique, false);
 			mc.screen.mouseReleased(clique);
@@ -639,7 +671,7 @@ public final class PlantelCena implements CenaNoJogo {
 	private void clicarDuasVezes(String parte, int i) {
 		mover(parte, i);
 		palco.fazerNoCliente(mc -> {
-			final int[] o = ((TelaPlantel) mc.screen).onde(parte, i);
+			final int[] o = ((TelaCaixa) mc.screen).onde(parte, i);
 			final MouseButtonEvent clique = new MouseButtonEvent(o[0], o[1], new MouseButtonInfo(0, 0));
 			for (int k = 0; k < 2; k++) {
 				mc.screen.mouseClicked(clique, k == 1);

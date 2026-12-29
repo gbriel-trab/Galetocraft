@@ -83,9 +83,9 @@ public final class NoiteCordel {
 		return l;
 	}
 
-	/** Como o galeto é chamado no verso: só pelo apelido, se tiver, que o nome completo está no rol. */
+	/** Como o galeto é chamado no verso: só pelo nome de guerra, se tiver, que o nome completo está no rol. */
 	private static Component verso(String jogador, EquipeTreinador.Guardado g) {
-		return g == null ? Component.literal(jogador) : g.memoria().apelido().isEmpty() ? Apelidos.nome(g) : Apelidos.apelido(g.individuo(), g.memoria().apelido());
+		return g == null ? Component.literal(jogador) : g.memoria().guerra().isEmpty() ? Apelidos.nome(g) : Apelidos.apelido(g.individuo(), g.memoria().apelido());
 	}
 
 	private static int versao(RandomSource rnd) {

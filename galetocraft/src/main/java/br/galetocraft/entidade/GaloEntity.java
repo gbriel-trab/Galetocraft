@@ -542,6 +542,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
 	}
 
+	/**
+	 * O jogo apaga aos poucos quem está a mais de 32 blocos de todo mundo, à vista ou não: o mato se esvaziava sozinho com a pessoa
+	 * parada. Aqui ele só some depois de sair das contas dela ({@link br.galetocraft.spawn.Visitas#PERTO}).
+	 */
+	@Override
+	public boolean removeWhenFarAway(double longe) {
+		return longe > br.galetocraft.spawn.Visitas.PERTO * br.galetocraft.spawn.Visitas.PERTO;
+	}
+
 	/** Servidor: quem o soltou, enquanto ele se despede sem pressa (null = não é o caso). */
 	Player soltoPor;
 

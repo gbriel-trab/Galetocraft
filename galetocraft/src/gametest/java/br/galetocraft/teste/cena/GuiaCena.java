@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * O guia de quem chega: o cartão mostra uma coisa por vez, com a tecla e a seta; cumprir dá o presente uma vez só, em qualquer ordem;
- * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os onze passos.
+ * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os treze passos.
  */
 public final class GuiaCena implements CenaNoJogo {
 	private Palco palco;
@@ -78,7 +78,8 @@ public final class GuiaCena implements CenaNoJogo {
 		if (c == null)
 			return;
 		final int[] t = palco.noCliente(mc -> new int[] { mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight() });
-		palco.conferir(c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= t[0] / 2 - 91 + 60 && c[1] + c[3] <= t[1] - 42, "o cartão cabe (" + qual + "): " + Arrays.toString(c) + " em " + Arrays.toString(t));
+		// à direita, sem encostar na mira nem na barra dos chefes, que fica no meio
+		palco.conferir(c[0] >= t[0] / 2 + 20 && c[1] >= 32 && c[0] + c[2] <= t[0] && c[1] + c[3] <= t[1] - 42, "o cartão cabe (" + qual + "): " + Arrays.toString(c) + " em " + Arrays.toString(t));
 	}
 
 	private void comeco() {
@@ -143,14 +144,14 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.conferir(!estado().fez(Passo.TRES), "não se pula o que ainda não é a vez");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Guia.Pedido("capturar", true)));
-		palco.conferir(palco.esperarAte(20, () -> daVez() == Passo.AJUDAR), "pular passa a vez");
+		palco.conferir(palco.esperarAte(20, () -> daVez() == Passo.CURAR), "pular passa a vez");
 		palco.conferirIgual(antes, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum()), "e não dá presente");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Guia.Pedido("vila", false)));
 		palco.esperar(4);
 		palco.conferir(!estado().fez(Passo.VILA), "dizer que foi à vila não basta");
 
 		// os cartões que faltam ver
-		for (Passo passo : List.of(Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.POLEIRO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
+		for (Passo passo : List.of(Passo.CURAR, Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.GUARDAR, Passo.POLEIRO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
 			ate(passo);
 			palco.esperarAte(140, () -> palco.noCliente(mc -> GuiaNaTela.testeFesta() == null));
 			palco.esperar(12);
@@ -164,7 +165,7 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Guia.testePassos(p, antesDe(Passo.TRES)));
 		palco.fazerNoServidor(p -> {
 			final List<Guardado> tres = new ArrayList<>(EquipeTreinador.de(p).equipe());
-			for (String e : List.of("caipira", "marulino"))
+			for (String e : List.of("taturico", "marulino"))
 				tres.add(new Guardado(UUID.randomUUID(), e, Individuo.novo(DadosGaletocraft.get().especie(e), p.getRandom(), 5)));
 			EquipeTreinador.gravar(p, new EquipeTreinador(tres, List.of(), true, false));
 		});
@@ -181,7 +182,7 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
-	/** "Como se joga": as onze folhas, e a mesma tecla fecha. */
+	/** "Como se joga": as treze folhas, e a mesma tecla fecha. */
 	private void folhas() {
 		ate(Passo.TRES);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGuia()));

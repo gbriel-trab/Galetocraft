@@ -273,7 +273,7 @@ public final class TelasCena implements CenaNoJogo {
 	private void doJogador() {
 		tela("inicial", TelaInicial::new, t -> ((TelaInicial) t).escolher("cocorrego"));
 		tela("bando", TelaEquipe::new);
-		tela("plantel", () -> new TelaPlantel(null));
+		tela("plantel", () -> new TelaCaixa(null));
 		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
 		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));
 		tela("compadres", mc -> new TelaCompadres(null, meu(mc, 0).id()));
@@ -927,28 +927,25 @@ public final class TelasCena implements CenaNoJogo {
 
 	private void costumes() {
 		lingua = "pt";
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaPlantel(null)));
+		TelaCaixa.testeCaixa(0);
+		CaixaNoPalco.abrir(palco);
 		palco.esperar(3);
-		// na beira de baixo a seta rola a lista, e a escolha passa para quem ficou no lugar
-		final List<Integer> ninhos = palco.noCliente(mc -> aberta(mc).testeToques().keySet().stream().filter(n -> n.matches("ninho\\d+")).map(n -> Integer.parseInt(n.substring(5))).toList());
-		final int colunas = palco.noCliente(mc -> {
-			final Map<String, int[]> l = aberta(mc).testeToques();
-			return (int) ninhos.stream().filter(n -> l.get("ninho" + n)[1] == l.get("ninho" + ninhos.get(0))[1]).count();
-		}), ultimaFila = ninhos.size() - colunas;
-		palco.fazerNoCliente(mc -> aberta(mc).testeIr("ninho" + ultimaFila));
+		// as setas do teclado andam pelos ninhos; a seta da caixa, tocada com o Enter, passa para a seguinte
+		palco.fazerNoCliente(mc -> aberta(mc).testeIr("ninho0"));
 		palco.esperar(1);
-		tecla(InputConstants.KEY_DOWN);
-		palco.conferirIgual("ninho" + (ultimaFila + colunas), escolhida(), "na beira da lista a seta rola uma fila, e o ninho novo é o escolhido");
-		tecla(InputConstants.KEY_PAGEUP);
-		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().containsKey("ninho0")), "Page Up volta ao começo");
-		palco.conferir(escolhida().startsWith("ninho"), "e a escolha continua num ninho, " + escolhida());
+		tecla(InputConstants.KEY_RIGHT);
+		palco.conferirIgual("ninho1", escolhida(), "a seta anda para o ninho do lado");
+		tocar("depois");
+		palco.conferirIgual(1, TelaCaixa.caixa(), "Enter na seta da caixa passa para a seguinte");
+		tocar("antes");
+		palco.conferirIgual(0, TelaCaixa.caixa(), "e volta");
 
-		// o Plantel sem mouse: Enter pega, Enter solta, Esc devolve, Shift+Enter abre a ficha
-		final List<Guardado> aVista = palco.noCliente(mc -> List.copyOf(((TelaPlantel) mc.screen).visiveis()));
+		// a Caixa sem mouse: Enter pega, Enter solta, Esc devolve, Shift+Enter abre a ficha
+		final List<Guardado> aVista = palco.noCliente(mc -> List.copyOf(((TelaCaixa) mc.screen).visiveis()));
 		tocar("ninho0");
 		palco.foto("costume_na_mao");
 		tecla(InputConstants.KEY_ESCAPE);
-		palco.conferirIgual("TelaPlantel", palco.tela(), "Esc com alguém na mão só devolve ele");
+		palco.conferirIgual("TelaCaixa", palco.tela(), "Esc com alguém na mão só devolve ele");
 		tocar("ninho0");
 		tocar("vaga1");
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(1).id().equals(aVista.get(0).id()))), "Enter no ninho e Enter na vaga: ele entra no Bando");
@@ -959,7 +956,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferirIgual("TelaGaleto", palco.tela(), "Shift+Enter faz o mesmo que o botão direito");
 		tecla(InputConstants.KEY_ESCAPE);
-		palco.conferirIgual("TelaPlantel", palco.tela(), "e o Esc volta para o Plantel");
+		palco.conferirIgual("TelaCaixa", palco.tela(), "e o Esc volta para o Plantel");
 
 		// a caixa de escrever: o Enter entra nela, as letras são dela, o Tab sai para a coisa seguinte
 		tocar("busca");
@@ -970,7 +967,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> mc.screen.getFocused() == null), "o Tab sai da caixa");
 		palco.conferirIgual("limpar", escolhida(), "para a coisa que vem depois dela");
 		tecla(InputConstants.KEY_RETURN);
-		palco.conferirIgual(aVista.size(), palco.noCliente(mc -> ((TelaPlantel) mc.screen).visiveis().size()), "e o Enter no × mostra todos outra vez");
+		palco.conferirIgual(aVista.size(), palco.noCliente(mc -> ((TelaCaixa) mc.screen).visiveis().size()), "e o Enter no × mostra todos outra vez");
 
 		// o livro: Page Down vira a página dos golpes, e quem aprende abre a espécie
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(2)));

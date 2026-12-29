@@ -17,7 +17,7 @@
   "companheiro.ninguem.cuidado": ["Ninguém do Bando sabe curar.", "No one in your Flock can heal."],
   "companheiro.pede_nivel": ["Isto pede %1$s de nível %2$s.", "This takes level %2$s %1$s."],
   "companheiro.sabe": ["%s sabe.", "%s can."],
-  "companheiro.sabe.plantel": ["%s sabe, e está no seu Plantel.", "%s can, and it's in your Coop."],
+  "companheiro.sabe.plantel": ["%s sabe, e está na sua Caixa.", "%s can, and it's in your Box."],
 
   "oficio.nivel": ["%s · nível %s", "%s · level %s"],
   "oficio.falta": ["Já fez %s de %s. Aí ele sobe um nível.", "%s of %s done. Then it gains a level."],

@@ -86,7 +86,7 @@ final class Feitos {
 			final Conta n = conta(c);
 			if (n.vigor == c.hp)
 				continue;
-			n.perdeuVigor |= c.hp < (n.vigor < 0 ? c.hpMax : n.vigor);
+			n.perdeuVigor |= c.hp < (n.vigor < 0 ? c.chegou : n.vigor);
 			n.vigor = c.hp;
 			n.quaseCaiu |= c.vivo() && c.hp <= c.hpMax * VIRADA_DE;
 			n.virou |= n.quaseCaiu && c.hp - c.vigorDeComida >= c.hpMax * VIRADA_ATE; // com Broa não é virada
@@ -232,7 +232,7 @@ final class Feitos {
 	/** A façanha mais rara de cada galeto do jogador, na ordem do bando, numa Rinha que ele acabou de vencer. */
 	Map<Combatente, Facanha> melhores(Rinha r) {
 		final Map<Combatente, Facanha> l = new java.util.LinkedHashMap<>();
-		final boolean contraRival = r.desafio == null && !r.adv.apelido.isEmpty();
+		final boolean contraRival = r.desafio == null && !br.galetocraft.captura.Apelidos.guerra(r.adv.apelido).isEmpty();
 		for (Combatente c : r.meus)
 			de(c, r.meus, c == r.meu(), contraRival).stream().findFirst().ifPresent(f -> l.put(c, f));
 		return l;

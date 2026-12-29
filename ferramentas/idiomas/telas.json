@@ -53,7 +53,7 @@
   "inicial.em_breve": ["Em breve", "Coming soon"],
   "inicial.em_breve.dica": ["Em breve: o modelo dele ainda está sendo feito.", "Coming soon: its model is still being made."],
   "inicial.chegou": ["%s %s entrou no seu bando!", "%s %s joined your Flock!"],
-  "inicial.no_plantel": ["%s %s foi para o Plantel: o seu Bando está cheio!", "%s %s went to the Coop: your Flock is full!"],
+  "inicial.no_plantel": ["%s %s foi para a Caixa: o seu Bando está cheio!", "%s %s went to the Box: your Flock is full!"],
   "inicial.teclas": ["%2$s solta o seu galeto. Mirando num selvagem, começa a Rinha! %1$s mostra o Bando.", "%2$s lets your galeto out. Aim at a wild one and the Rinha begins! %1$s shows your Flock."],
 
   "galolpeteca.titulo": ["Galolpeteca", "Galolpeteca"],

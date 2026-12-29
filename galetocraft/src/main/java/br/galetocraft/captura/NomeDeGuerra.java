@@ -145,7 +145,7 @@ public final class NomeDeGuerra {
 	}
 
 	private static boolean semNome(ServerPlayer jogador, EquipeTreinador.Guardado g) {
-		return g != null && !g.memoria().nomeOferecido() && g.memoria().apelido().isEmpty()
+		return g != null && !g.memoria().nomeOferecido() && g.memoria().guerra().isEmpty()
 				&& ofertas(jogador).stream().noneMatch(o -> o.galeto().equals(g.id()));
 	}
 

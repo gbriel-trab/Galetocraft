@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "galetocraft:caixa"
+      }
+    },
+    "tem_bau": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chest"
+          }
+        ]
+      }
+    },
+    "tem_tabuas": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_bau",
+      "tem_tabuas"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:caixa"
+    ]
+  }
+}

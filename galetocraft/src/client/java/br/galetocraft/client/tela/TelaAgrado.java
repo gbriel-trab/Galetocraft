@@ -232,7 +232,7 @@ public class TelaAgrado extends TelaBase {
 			cartao(g, q, i, x + treme(q.id(), tick), y, aceso, mx, my, tick);
 			if (aceso) {
 				sobre = q;
-				if (!q.memoria().apelido().isEmpty()) // no cartão só cabe a espécie
+				if (!q.memoria().guerra().isEmpty()) // no cartão só cabe o nome
 					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), toque.ponteiroX(mx), toque.ponteiroY(my));
 			}
 			x += CARTAO_L + VAO;
@@ -264,7 +264,7 @@ public class TelaAgrado extends TelaBase {
 			if (voando)
 				voar(g, cx, cy, 1 + t / VOO);
 		}
-		final String nome = LivroAntigo.caber(font, esp == null ? q.especie() : esp.nome(), CARTAO_L - 6);
+		final String nome = LivroAntigo.caber(font, Apelidos.chamado(q), CARTAO_L - 6);
 		g.drawCenteredString(font, nome, x + CARTAO_L / 2, y + NICHO + 7, serve ? aceso ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO : Terreiro.APAGADO);
 		g.drawCenteredString(font, Textos.s("tela.nivel", q.individuo().nivel()), x + CARTAO_L / 2, y + NICHO + 18, serve ? Terreiro.SUAVE : Terreiro.APAGADO);
 		g.drawString(font, String.valueOf(i + 1), x + CARTAO_L - 11, y + 6, aceso ? Terreiro.DOURADO : 0xFFB89870, true);

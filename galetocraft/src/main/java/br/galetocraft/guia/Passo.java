@@ -7,6 +7,7 @@ import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.registro.ModItens;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** O que se aprende no começo do jogo, na ordem em que o {@link Guia} ensina: uma coisa por vez, e um presente por cada uma. */
 public enum Passo {
@@ -18,12 +19,16 @@ public enum Passo {
 	SOLTAR,
 	/** Capturar um galeto com a Pena. */
 	CAPTURAR,
+	/** Fazer um Curador e curar o time. */
+	CURAR,
 	/** Pedir ajuda ao galeto. */
 	AJUDAR,
 	/** Abrir o mapa. */
 	MAPA,
 	/** Ter três no Bando. */
 	TRES,
+	/** Fazer a Caixa e abri-la. */
+	GUARDAR,
 	/** Montar um poleiro, com alguém nele. */
 	POLEIRO,
 	/** Chegar a uma terra que tem dono. */
@@ -38,8 +43,9 @@ public enum Passo {
 		return switch (this) {
 			case ESCOLHER -> List.of();
 			case LUTAR -> List.of(new ItemStack(ModItens.PAO_DE_QUEIJO, 5));
-			case SOLTAR, AJUDAR, MAPA -> List.of(new ItemStack(ModItens.GRAOS, 10));
-			case CAPTURAR -> List.of(new ItemStack(PenaEspecial.PRIMEIRA.item(), 5));
+			case SOLTAR, AJUDAR, MAPA, GUARDAR -> List.of(new ItemStack(ModItens.GRAOS, 10));
+			case CURAR -> List.of(new ItemStack(Items.IRON_INGOT));
+			case CAPTURAR -> List.of(new ItemStack(PenaEspecial.PRIMEIRA.item(), 5), new ItemStack(Items.IRON_INGOT));
 			case TRES -> List.of(new ItemStack(PoleiroBlock.POLEIRO));
 			case POLEIRO -> List.of(new ItemStack(ModItens.RACAO_DE_TREINO, 5));
 			case TERRA, VILA -> List.of(new ItemStack(ModItens.GRAOS, 25));

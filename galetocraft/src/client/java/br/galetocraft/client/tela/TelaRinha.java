@@ -158,6 +158,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final boolean eraReproduzindo = estado != null && estado.get("reproduzindo").getAsBoolean();
 		this.estado = novo;
 		final boolean reproduzindo = novo.get("reproduzindo").getAsBoolean();
+		// a vez voltou: acabou a rodada que se via, ou (acelerada) ela passou inteira entre um recado do servidor e o outro
+		final boolean voltouAVez = !reproduzindo && (eraReproduzindo || aguardando);
 		if (!reproduzindo)
 			aguardando = false;
 		if (novo.get("trocaObrigatoria").getAsBoolean())
@@ -165,7 +167,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		else if (eraReproduzindo && !reproduzindo)
 			menu = "principal";
 		// Torcida cheia: o próximo golpe já sai embalado, sem ninguém precisar saber disso. Quem quer guardar para depois desliga (E)
-		if (!reproduzindo && eraReproduzindo && !comMira() && torcidaAcesa())
+		if (voltouAVez && !comMira() && torcidaAcesa())
 			penaModo = 1;
 		if (!reproduzindo)
 			penaModo = comMira() ? Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0)

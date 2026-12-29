@@ -314,20 +314,27 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			EquipeTreinador.gravar(p, eq);
 		});
 		contexto.waitTicks(5);
-		contexto.setScreen(() -> new br.galetocraft.client.tela.TelaPlantel(new TelaEquipe()));
+		servidor.runOnServer(s -> { // a tela só mexe em quem está guardado com o bloco por perto
+			final var p = s.getPlayerList().getPlayers().get(0);
+			final var onde = p.blockPosition().above(2);
+			p.level().setBlockAndUpdate(onde, br.galetocraft.registro.CaixaBlock.CAIXA.defaultBlockState());
+			p.level().setBlockAndUpdate(onde.above(), br.galetocraft.registro.CaixaBlock.CAIXA.defaultBlockState()
+					.setValue(br.galetocraft.registro.CaixaBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+			br.galetocraft.captura.Caixas.abrir(p, onde);
+		});
 		contexto.waitTicks(5);
 		contexto.takeScreenshot("plantel_1");
 		final List<java.util.UUID> bando = ids(servidor, false), plantel = ids(servidor, true);
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
-			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
+			((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
 		});
 		contexto.waitTicks(10);
 		contexto.takeScreenshot("plantel_2_trocado");
 		conferir(ids(servidor, false).get(1).equals(plantel.get(0)) && ids(servidor, true).contains(bando.get(1)), "plantel: o guardado e o do Bando trocam de lugar: " + resumoBando(servidor));
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
-			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
+			((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
 		});
 		contexto.waitTicks(10);
 		conferir(ids(servidor, false).get(0).equals(plantel.get(0)), "plantel: o segundo passa para a frente: " + resumoBando(servidor));
@@ -336,7 +343,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			for (int i = 0; i < eq.equipe().size(); i++)
 				if (eq.equipe().get(i).especie().equals("cinerim")) {
-					((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
+					((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
 					break;
 				}
 		});

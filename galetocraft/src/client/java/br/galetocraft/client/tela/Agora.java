@@ -220,7 +220,7 @@ final class Agora {
 	private static Passo bando(int pede, boolean noPlantel) {
 		final Component frase = frase(Proximo.BANDO, pede);
 		if (noPlantel)
-			return new Passo(Proximo.BANDO, frase, Textos.t("agora.bando.como.plantel"), () -> new TelaPlantel(Minecraft.getInstance().screen));
+			return new Passo(Proximo.BANDO, frase, Textos.t("agora.bando.como.plantel"), () -> new TelaGuia(br.galetocraft.guia.Passo.GUARDAR));
 		return new Passo(Proximo.BANDO, frase, pede == Proximo.BANDO_DO_MESTRE ? como(Proximo.BANDO, pede) : Textos.t("agora.bando.como.cheio"), aba(1));
 	}
 

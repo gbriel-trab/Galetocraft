@@ -121,6 +121,16 @@ public final class Mapinha {
 		return new int[] { FOLGA, c[0] == FOLGA ? c[1] + lado() + PLACA + 3 : FOLGA };
 	}
 
+	/** De onde o lado direito da tela está livre, embaixo do mapinha se ele mora ali: a beirada da direita e a altura, {x, y}. O primeiro aviso de Progresso do Minecraft, que toma o canto por uns segundos, cabe em cima. */
+	public static int[] direita(LocalPlayer eu) {
+		final int beirada = Minecraft.getInstance().getWindow().getGuiScaledWidth() - FOLGA;
+		final int y = 36 + (eu.getActiveEffects().isEmpty() ? 0 : EFEITOS / 2);
+		if (!Opcoes.mapinha())
+			return new int[] { beirada, y };
+		final int[] c = canto(eu);
+		return new int[] { beirada, c[0] != FOLGA && c[1] < y + 40 ? c[1] + lado() + PLACA + 3 : y };
+	}
+
 	/** Onde o mapinha começa, de cima para baixo, em cada canto. */
 	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos, int[] fixas) {
 		final int noPe = altura - lado - FOLGA_NORTE - 2; // embaixo dele ainda cabe a plaquinha

@@ -8,10 +8,12 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.trabalho.Ajuda;
+import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
+import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -22,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +34,9 @@ import org.jspecify.annotations.Nullable;
  * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
  */
 public final class TelaGuia extends TelaBase {
-	private static final int LINHA = 16, LISTA = 142;
+	private static final int LINHA = 15, LISTA = 142;
+	/** Quem faz o papel do galeto do mato nas figuras: um Caipira, que qualquer um encontra. */
+	private static final String DO_MATO = "taturico";
 
 	private Passo visto;
 	/** Quantos pontos sobram entre a explicação e o presente. */
@@ -137,6 +142,27 @@ public final class TelaGuia extends TelaBase {
 
 	// ---------------------------------------------------------------- as figuras
 
+	/** A mesa de trabalho com a receita e, do outro lado da seta, o que sai dela. */
+	private void receita(GuiGraphics g, int x, int y, int w, int h, ItemStack sai, Item... nove) {
+		g.fillGradient(x, y, x + w, y + h, 0xFFB98A56, 0xFF9A6C3E);
+		for (int ty = y + 9; ty < y + h; ty += 10)
+			g.fill(x, ty, x + w, ty + 1, 0x40331A08);
+		final int gx = x + w / 2 - 70, gy = y + (h - 56) / 2;
+		g.fill(gx - 2, gy - 2, gx + 58, gy + 58, 0xFF4A2C16);
+		for (int i = 0; i < 9; i++) {
+			final int cx = gx + i % 3 * 19, cy = gy + i / 3 * 19;
+			g.fill(cx, cy, cx + 18, cy + 18, 0xFFD9C09A);
+			g.renderItem(new ItemStack(nove[i]), cx + 1, cy + 1);
+		}
+		final int sx = gx + 66, sy = y + h / 2;
+		g.fill(sx, sy - 2, sx + 12, sy + 2, 0xFF3A2010);
+		for (int i = 0; i < 6; i++)
+			g.fill(sx + 12 + i, sy - 6 + i, sx + 13 + i, sy + 6 - i, 0xFF3A2010);
+		g.fill(sx + 24, sy - 27, sx + 78, sy + 27, 0xFF4A2C16);
+		g.fill(sx + 26, sy - 25, sx + 76, sy + 25, 0xFFF0DDB8);
+		coisa(g, sai, sx + 27, sy - 24, 3);
+	}
+
 	/** Um pedacinho de campo com o que o passo ensina: galetos, coisas e teclas, grandes. */
 	private void quadro(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int h) {
 		final int chao = y + h - 16, meio = x + w / 2, t = eu.tickCount;
@@ -157,7 +183,7 @@ public final class TelaGuia extends TelaBase {
 			}
 			case LUTAR -> {
 				figura(g, meu, meio - 74 + pula * 3, chao - 46, 52, -1);
-				figura(g, "caipira", meio + 26 - pula * 3, chao - 40, 46, -1);
+				figura(g, DO_MATO, meio + 26 - pula * 3, chao - 40, 46, -1);
 				tecla(g, meio, y + 10, GaletocraftClient.TECLA_LANCAR);
 			}
 			case SOLTAR -> {
@@ -167,13 +193,17 @@ public final class TelaGuia extends TelaBase {
 			case CAPTURAR -> {
 				final int anda = t % 40 * 2;
 				coisa(g, new ItemStack(ModItens.PENA_CAPTURA), meio - 62 + Math.min(anda, 56), y + 24 - (int) (10 * Math.sin(Math.min(anda, 56) / 56.0 * Math.PI)), 2);
-				figura(g, "caipira", meio + 24, chao - 44, 50, -1);
+				figura(g, DO_MATO, meio + 24, chao - 44, 50, -1);
 				g.pose().pushMatrix();
 				g.pose().translate(x + 8, y + 8);
 				g.pose().scale(2);
 				AjudaNaTela.rato(g, 0, 0, true);
 				g.pose().popMatrix();
 			}
+			case CURAR -> receita(g, x, y, w, h, new ItemStack(CuradorBlock.CURADOR), ModItens.GRAOS, ModItens.GRAOS, ModItens.GRAOS, Items.OAK_PLANKS, Items.IRON_INGOT, Items.OAK_PLANKS, Items.OAK_PLANKS,
+					Items.OAK_PLANKS, Items.OAK_PLANKS);
+			case GUARDAR -> receita(g, x, y, w, h, new ItemStack(CaixaBlock.CAIXA), Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.CHEST, Items.OAK_PLANKS, Items.OAK_PLANKS,
+					Items.IRON_INGOT, Items.OAK_PLANKS);
 			case AJUDAR -> {
 				figura(g, meu, meio - 60 + pula * 4, chao - 46, 52, -1);
 				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 60, 2);
@@ -187,14 +217,14 @@ public final class TelaGuia extends TelaBase {
 			case TRES -> {
 				final List<String> bando = EquipeTreinador.de(eu).equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
 				for (int i = 0; i < 3; i++)
-					figura(g, i < bando.size() ? bando.get(i) : "caipira", meio - 74 + i * 51, chao - 42 - (i == t / 8 % 3 ? 2 : 0), 46, i < bando.size() ? -1 : 0xA0302010);
+					figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 74 + i * 51, chao - 42 - (i == t / 8 % 3 ? 2 : 0), 46, i < bando.size() ? -1 : 0xA0302010);
 			}
 			case POLEIRO -> {
 				coisa(g, new ItemStack(PoleiroBlock.POLEIRO), meio - 58, chao - 44, 3);
 				figura(g, meu, meio + 6, chao - 44, 50, -1);
 			}
 			case TERRA -> {
-				final String dono = Guia.de(eu).dono().isEmpty() ? "caipira" : Guia.de(eu).dono();
+				final String dono = Guia.de(eu).dono().isEmpty() ? DO_MATO : Guia.de(eu).dono();
 				figura(g, dono, meio - 20, chao - 58, 72, -1);
 				figura(g, meu, meio - 66, chao - 22, 30, -1);
 			}

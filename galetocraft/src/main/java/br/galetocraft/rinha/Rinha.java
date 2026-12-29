@@ -249,7 +249,7 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo(adv.apelido.isEmpty() ? t("rinha.apareceu", adv.nome())
+			passo(Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
@@ -368,7 +368,7 @@ final class Rinha {
 	private String chamada(Combatente c) {
 		if (c.guardado != null && c.guardado.linhagem().familia().tem() && !c.jaEntrou)
 			return t("familia.entra", c.nomeCompleto(lingua), c.guardado.linhagem().familia().completo(lingua));
-		return c.apelido.isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
+		return Apelidos.guerra(c.apelido).isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
 	}
 
 	/** Quem manda os galetos do lado de lá: "Braseiro" ou "O adversário". */
@@ -3485,7 +3485,8 @@ final class Rinha {
 		if (c.apelido.isEmpty())
 			return;
 		lado.addProperty("nomeCompleto", c.nomeCompleto(lingua));
-		lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
+		if (!Apelidos.guerra(c.apelido).isEmpty())
+			lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
 	}
 
 	/** O que este galeto do outro lado já mostrou: nada dos companheiros dele. */

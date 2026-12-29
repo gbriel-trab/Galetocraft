@@ -13,7 +13,7 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.tela.TelaCompadres;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaInicial;
-import br.galetocraft.client.tela.TelaPlantel;
+import br.galetocraft.client.tela.TelaCaixa;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -206,7 +206,7 @@ public final class ConsertosCena implements CenaNoJogo {
 			for (String nome : List.of("bando", "plantel", "compadres")) {
 				palco.fazerNoCliente(mc -> mc.setScreen(switch (nome) {
 					case "bando" -> new TelaEquipe();
-					case "plantel" -> new TelaPlantel(null);
+					case "plantel" -> new TelaCaixa(null);
 					default -> new TelaCompadres(null, mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(0).id());
 				}));
 				palco.esperar(4);

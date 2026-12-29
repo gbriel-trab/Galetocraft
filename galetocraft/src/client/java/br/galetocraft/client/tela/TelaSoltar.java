@@ -58,7 +58,7 @@ public class TelaSoltar extends TelaBase {
 			case LENDA -> Textos.t("mato.lenda");
 			case FAVORITO -> Textos.t("mato.favorito");
 			case ULTIMO -> Textos.t("mato.ultimo");
-			case LONGE -> Textos.t("mato.longe" + sexo, especie().nome(), casa);
+			case LONGE -> Textos.t("mato.longe" + sexo, Apelidos.chamado(galeto), casa);
 			case NENHUMA -> Textos.t("mato.aqui" + sexo, casa);
 		};
 	}
@@ -131,7 +131,7 @@ public class TelaSoltar extends TelaBase {
 				Terreiro.dica(g, font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, Textos.t("mato.conta.dica"))), mx, my);
 		}
 		if (trava == Trava.NENHUMA)
-			segurar.desenhar(g, font, toque, "soltar", tx, botaoY, tw, BOTAO_A, Textos.s("mato.segure", especie().nome()), mx, my, tick, true, 0xFF9E2A22);
+			segurar.desenhar(g, font, toque, "soltar", tx, botaoY, tw, BOTAO_A, Textos.s("mato.segure", Apelidos.chamado(galeto)), mx, my, tick, true, 0xFF9E2A22);
 		else
 			segurar.esvaziar();
 		botao(g, "fica", tx, y + ALTURA - 14 - BOTAO_A, tw, BOTAO_A, Textos.s("mato.fica"), true, mx, my, this::onClose);

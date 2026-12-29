@@ -99,6 +99,12 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote));
 		});
 
+		// o bloco da Caixa: é o único jeito de abrir a tela dela
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.Caixas.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaCaixa(null));
+		});
+
 		// a Pena na tela mostra o nível de quem está jogando neste computador
 		br.galetocraft.captura.PenaCapturaItem.quemOlha = () -> net.minecraft.client.Minecraft.getInstance().player;
 
@@ -247,6 +253,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- trabalho: o companheiro e a tecla da ajuda ----
 		br.galetocraft.client.trabalho.Ajuda.registrar();
 		br.galetocraft.client.tela.GuiaNaTela.registrar();
+		br.galetocraft.client.tela.TimeNaTela.registrar();
 
 		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

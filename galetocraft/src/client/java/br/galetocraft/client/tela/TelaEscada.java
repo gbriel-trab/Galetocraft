@@ -148,7 +148,7 @@ public class TelaEscada extends TelaBase {
 		g.renderOutline(x, y, FICHA_L, FICHA_A, COR_BORDA_FRACA);
 		figura(g, f.especie(), x + (FICHA_L - 34) / 2, y + 2, 34, 0xFFFFFFFF);
 		final Especie e = DadosGaletocraft.get().especie(f.especie());
-		final String nome = LivroAntigo.caber(font, e == null ? f.especie() : e.nome(), FICHA_L - 4), nivel = Textos.s("espantalho.placa.nivel", f.nivel());
+		final String nome = LivroAntigo.caber(font, br.galetocraft.captura.Apelidos.chamado(f.especie(), f.apelido()), FICHA_L - 4), nivel = Textos.s("espantalho.placa.nivel", f.nivel());
 		g.drawString(font, nome, x + (FICHA_L - font.width(nome)) / 2, y + 36, Terreiro.TEXTO, true);
 		final int n = e == null ? 0 : e.elementos().size(), l = font.width(nivel) + n * 11;
 		g.drawString(font, nivel, x + (FICHA_L - l) / 2, y + 47, Terreiro.SUAVE, true);

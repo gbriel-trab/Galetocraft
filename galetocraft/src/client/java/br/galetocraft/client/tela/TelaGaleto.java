@@ -160,6 +160,20 @@ public class TelaGaleto extends TelaBase {
 		return toque.meio(nome);
 	}
 
+	/** O lado do lapisinho ao lado do nome. */
+	private static final int LAPIS = 9;
+
+	private static void lapis(GuiGraphics g, int x, int y, int cor) {
+		for (int i = 0; i < 6; i++)
+			g.fill(x + 2 + i, y + 5 - i, x + 4 + i, y + 7 - i, cor);
+		g.fill(x + 1, y + 7, x + 2, y + 8, cor);
+	}
+
+	/** Ele é do jogador (e não alguém que se está só olhando). */
+	private boolean meu() {
+		return minecraft != null && minecraft.player != null && EquipeTreinador.de(minecraft.player).achar(galeto.id()) != null;
+	}
+
 	private double[] peninha;
 
 	/** Para o teste automático: o meio da peninha dourada ao lado do nome, ou null se ele não a tem. */
@@ -178,15 +192,28 @@ public class TelaGaleto extends TelaBase {
 
 		// nome em letra grande (escala inteira, nítida)
 		final boolean pena = ind.penaDourada();
-		final int escNome = font.width(esp.nome()) * 2 + (pena ? Galinheiro.PENA + 4 : 0) <= w ? 2 : 1;
+		final String chamado = Apelidos.chamado(galeto);
+		final int enfeites = LAPIS + 4 + (pena ? Galinheiro.PENA + 2 : 0) + (Anilha.de(ind.anilha()) != null ? 14 : 0);
+		final int escNome = font.width(chamado) * 2 + enfeites <= w ? 2 : 1;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + 12);
 		g.pose().scale(escNome, escNome);
-		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
+		g.drawString(font, chamado, 0, 0, TINTA, false);
 		g.pose().popMatrix();
+		// o nome é dele, e muda com um clique: o lapisinho ao lado conta isso
+		final int nomeL = font.width(chamado) * escNome, lx = x + nomeL + 3, lapisY = y + 9 + 3 * escNome;
+		if (meu()) {
+			final boolean sobre = toque.por("nome", x - 2, y + 10, nomeL + 6 + LAPIS, 9 * escNome + 2, mx, my, () -> minecraft.setScreen(new TelaRenomear(this, atual())));
+			lapis(g, lx, lapisY, sobre ? VERMELHA : TINTA_SUAVE);
+			if (sobre) {
+				g.fill(x, y + 11 + 8 * escNome, x + nomeL, y + 12 + 8 * escNome, VERMELHA);
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("renomear.dica")));
+			}
+		}
+		final int depois = x + nomeL + 4 + (meu() ? LAPIS + 2 : 0);
 		peninha = null;
 		if (pena) {
-			final int px = x + font.width(esp.nome()) * escNome + 4, py = y + 9 + 2 * escNome;
+			final int px = depois, py = y + 9 + 2 * escNome;
 			Galinheiro.sprite(g, "pena_dourada", px, py, Galinheiro.PENA, Galinheiro.PENA);
 			peninha = new double[] { px + Galinheiro.PENA / 2.0, py + Galinheiro.PENA / 2.0 };
 			if (toque.ler("pena", px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4, mx, my))
@@ -195,15 +222,19 @@ public class TelaGaleto extends TelaBase {
 
 		final Anilha anel = Anilha.de(ind.anilha());
 		if (anel != null) {
-			final int ax = x + font.width(esp.nome()) * escNome + 4 + (pena ? Galinheiro.PENA + 2 : 0), ay = y + 9 + 2 * escNome;
+			final int ax = depois + (pena ? Galinheiro.PENA + 2 : 0), ay = y + 9 + 2 * escNome;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Galinheiro.sprite("anilha"), ax, ay, 12, 12, LivroAntigo.misturar(anel.cor, TINTA, 0.25));
 			if (toque.ler("anilha", ax - 1, ay - 1, 14, 14, mx, my))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ficha.anilha")));
 		}
 
-		// nome de guerra na linha de baixo: "Taturico" / "o Teimoso"
+		// embaixo, a espécie de quem tem nome próprio, e o nome de guerra: "Taturico" / "o Teimoso"
 		int ey = y + 12 + 9 * escNome;
-		if (!memoria.apelido().isEmpty()) {
+		if (!memoria.nomeProprio().isEmpty()) {
+			g.drawString(font, esp.nome(), x, ey, TINTA_SUAVE, false);
+			ey += 10;
+		}
+		if (!memoria.guerra().isEmpty()) {
 			g.drawString(font, Textos.s("apelido.artigo." + Apelidos.sexo(ind), Apelidos.apelido(ind, memoria.apelido())), x, ey, VERMELHA, false);
 			ey += 10;
 		}

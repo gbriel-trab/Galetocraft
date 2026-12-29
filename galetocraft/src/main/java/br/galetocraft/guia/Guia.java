@@ -136,6 +136,11 @@ public final class Guia {
 			cumprir(p, passo);
 	}
 
+	/** Ela acabou de fazer isto: quem viu (o Curador, a Caixa) conta. */
+	public static void marcar(ServerPlayer p, Passo passo) {
+		cumprir(p, passo);
+	}
+
 	/** Fez: anota e dá o presente, uma vez só. */
 	private static void cumprir(ServerPlayer p, Passo passo) {
 		if (!p.hasAttached(TIPO) || de(p).fez(passo))
@@ -176,7 +181,7 @@ public final class Guia {
 		p.setAttached(TIPO, e);
 	}
 
-	/** O que dá para ver que ela já fez. O mapa, só o cliente sabe. */
+	/** O que dá para ver que ela já fez. O mapa, só o cliente sabe; o Curador e a Caixa contam sozinhos ({@link #marcar}). */
 	private static boolean fez(ServerPlayer p, Passo passo) {
 		final EquipeTreinador eq = EquipeTreinador.de(p);
 		return switch (passo) {
@@ -184,8 +189,8 @@ public final class Guia {
 			case LUTAR -> Caderneta.cumprida(p, Meta.RINHA);
 			case SOLTAR -> ColoEMontaria.guardadoFora(p) != null;
 			case CAPTURAR -> Caderneta.cumprida(p, Meta.PENA);
-			case AJUDAR -> !eq.equipe().isEmpty() && Dupla.Convite.de(p) == null;
-			case MAPA -> false;
+			case AJUDAR -> !eq.equipe().isEmpty() && Dupla.jaPediu(p);
+			case MAPA, CURAR, GUARDAR -> false;
 			case TRES -> eq.equipe().size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
 			case POLEIRO -> Caderneta.cumprida(p, Meta.POLEIRO);
 			case TERRA -> Terras.conhece(p);

@@ -13,6 +13,7 @@ import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Preferencias;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -125,9 +126,10 @@ public class TelaEquipe extends TelaBase {
 		if (sGal)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.galetario.dica", GaletocraftClient.TECLA_GALETARIO.getTranslatedKeyMessage())));
 
-		final String pl = Textos.s("plantel.titulo") + " " + eq.reservas().size();
+		// quem está guardado: daqui só se vê quantos são. A placa mostra como se faz a Caixa, que é por onde se mexe neles
+		final String pl = Textos.s("bando.caixa", eq.reservas().size());
 		final int pw = font.width(pl) + 14, px = x0 + LARGURA - MARGEM - pw;
-		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(new TelaPlantel(this))))
+		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(new TelaGuia(Passo.GUARDAR))))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.plantel.dica")));
 
 		// quem aprende na vitória: cinco grãos cheios (o bando inteiro) ou um só (quem lutou)
@@ -272,10 +274,10 @@ public class TelaEquipe extends TelaBase {
 			dica.addAll(Galinheiro.dicaComPena(font, gd));
 	}
 
-	/** A espécie e, se ele tem apelido, o resto do nome na linha de baixo: "Taturico," / "o Teimoso". Inteiro, só na dica. */
+	/** O nome dele e, se ele tem apelido, o resto do nome na linha de baixo: "Taturico," / "o Teimoso". Inteiro, só na dica. */
 	private List<String> nome(EquipeTreinador.Guardado gd, Especie esp) {
 		final String inteiro = Apelidos.nome(gd).getString();
-		final int corte = inteiro.indexOf(' ', esp == null ? 0 : esp.nome().length());
+		final int corte = inteiro.indexOf(' ', Apelidos.chamado(gd).length());
 		if (corte < 0)
 			return List.of(LivroAntigo.caber(font, inteiro, NOME_L));
 		final List<String> l = List.of(inteiro.substring(0, corte), inteiro.substring(corte + 1));

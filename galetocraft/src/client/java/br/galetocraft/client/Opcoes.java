@@ -53,6 +53,8 @@ public final class Opcoes {
 	private boolean detalhes;
 	/** O guia mostra no canto da tela a coisa da vez. */
 	private boolean guia = true;
+	/** O time aparece embaixo do mapinha e ao lado da mochila. */
+	private boolean time = true;
 	/** O mapinha aparece no canto da tela? Quem já joga com outro mod de mapa começa com ele desligado, para não ter dois. */
 	private boolean mapinha = MAPAS.stream().noneMatch(FabricLoader.getInstance()::isModLoaded);
 	/** Em que canto ele fica, de que tamanho (índice de {@link #LADOS}), a que distância (0 perto a 2 longe). */
@@ -156,6 +158,15 @@ public final class Opcoes {
 
 	public static void detalhes(boolean mostra) {
 		de().detalhes = mostra;
+		salvar();
+	}
+
+	public static boolean time() {
+		return de().time;
+	}
+
+	public static void time(boolean aparece) {
+		de().time = aparece;
 		salvar();
 	}
 

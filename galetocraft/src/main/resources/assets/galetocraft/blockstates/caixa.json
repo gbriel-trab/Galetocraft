@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "galetocraft:block/caixa/caixa"
+    },
+    "facing=north,half=upper": {
+      "model": "galetocraft:block/caixa/vazio"
+    },
+    "facing=east,half=lower": {
+      "model": "galetocraft:block/caixa/caixa",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "galetocraft:block/caixa/vazio"
+    },
+    "facing=south,half=lower": {
+      "model": "galetocraft:block/caixa/caixa",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "galetocraft:block/caixa/vazio"
+    },
+    "facing=west,half=lower": {
+      "model": "galetocraft:block/caixa/caixa",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "galetocraft:block/caixa/vazio"
+    }
+  }
+}
