@@ -73,16 +73,18 @@ MOLAS = [
     (r"penas_[de]\d?|laminas_[de]|remiges_[de]|primarias_[de]|coberturas_[de]|leque_[de]|ponta_[de]", (3.6, .28, 20, .9)),
     (r"chapeu_brilho", (5.0, .3, 5, .5)),
 ]
-def mola_de(nome):
+PROPRIAS = {("trovim", "crista"): (5.6, .42, 4, .35)}              # a crista dele é o chapéu: pano duro, quase não balança
+def mola_de(nome, id_=None):
     if "_lod" in nome: return None
+    if (id_, nome) in PROPRIAS: return PROPRIAS[id_, nome]
     for padrao, m in MOLAS:
         if re.fullmatch(padrao, nome): return m
     return None
 
 
 class Esqueleto:
-    def __init__(self, id_, recursos, base):
-        self.id = id_
+    def __init__(self, id_, recursos, base, neutro="idle", bloco=0.0):
+        self.id = id_; self.neutro = neutro; self.bloco = bloco       # bloco = quantos blocos do jogo vale uma unidade do modelo
         self.ossos, self.tam_tex = bedrock.carregar_geo(Path(recursos) / f"geckolib/models/entity/{id_}.geo.json")
         self.base = base                                        # {clipe: bedrock.Animacao} aprovados, guardados como estavam
         self.ordem = []; visto = set()
@@ -92,7 +94,7 @@ class Esqueleto:
             if p in self.ossos: poe(p)
             visto.add(n); self.ordem.append(n)
         for n in self.ossos: poe(n)
-        p0 = base["idle"].amostrar(0)
+        p0 = base[neutro].amostrar(0)
         z3, u3 = (0, 0, 0), (1, 1, 1)
         self.n_rot = {}; self.n_pos = {}; self.n_esc = {}; self.NR = {}; self.Nb = {}; self.pivo = {}; self.P = {}
         for n in self.ordem:
@@ -165,9 +167,12 @@ class Esqueleto:
             for cl, q in (("dormir", .5), ("piscar", .5)):
                 if cl in self.base and n in self.base[cl].ossos: f = self.base[cl].amostrar(self.base[cl].duracao * q)[n]; break
             if f:
-                n0 = self.base["idle"].amostrar(0).get(n, ((0, 0, 0), (0, 0, 0), (1, 1, 1)))
+                n0 = self.base[self.neutro].amostrar(0).get(n, ((0, 0, 0), (0, 0, 0), (1, 1, 1)))
                 self.olho[n] = [np.array(b, float) - np.array(a, float) for a, b in zip(n0, f)]
-        self.moles = {n: m for n in self.ordem if n not in ("corpo", "peito") and (m := mola_de(n)) and min(self.n_esc[n]) > .05}
+        self.moles = {n: m for n in self.ordem if n not in ("corpo", "peito") and (m := mola_de(n, self.id)) and min(self.n_esc[n]) > .05}
+        elos = [n for n in self.moles if re.fullmatch(r"cauda_\d+", n)]
+        if len(elos) >= 3:
+            for i, n in enumerate(sorted(elos)): fr, am, li, pe = self.moles[n]; self.moles[n] = (3.4 - .25 * i, .5, li * 2.0 / len(elos), pe * 1.3 / len(elos))
         # para onde aponta cada peça mole (do pivô ao meio dela), com um braço igual para todas: 0,2 da altura
         self.ponta = {}
         for n in self.moles:
@@ -176,6 +181,10 @@ class Esqueleto:
             v = (q.min(0) + q.max(0)) / 2 - self.P[n]; l = np.linalg.norm(v)
             self.ponta[n] = v / l if l > .15 else np.array([0, -1.0, 0])
         self.moles = {n: m for n, m in self.moles.items() if m}
+
+        estrutura = re.compile(r"corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|(asa|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe)_[de]|cauda|crista|gola")
+        self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and "_lod" not in n]
+        self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
 
     def cena(self, nome, dur, laco=False, fps=FPS): return Cena(self, nome, dur, laco, fps)
 
@@ -200,10 +209,15 @@ class Cena:
         self.solto = {k: z() for k in "de"}                                                    # 1 = o pé vai junto com o corpo (no ar)
         self.gira_pes = z()                                                                    # 1 = os pés giram com o corpo (rolar)
         self.est = np.ones(self.n)                                                             # estica (>1) e achata (<1)
+        self.centro = e.C                                                                      # em volta de onde o corpo gira
+        self.tam = {}                                                                          # osso: escala no tempo (some/aparece)
         self.extra = {}                                                                        # osso: (rot (T,3) com sentido, pos (T,3))
         self.cru = {}                                                                          # osso: {canal: (T,3)} copiado do aprovado
         self.vento = 0.0                                                                       # panos e penas deitam para trás (graus)
         self.molas = 1.0; self.solta_fim = .16; self.sem_mola = set()
+        self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
+        self.soma = False                                                                      # True = clipe que soma por cima de outro (só a diferença)
+        self.obrigados = ()                                                                    # ossos que precisam estar no clipe mesmo parados
 
     # atalhos
     def asas(self, **v):
@@ -222,20 +236,31 @@ class Cena:
         """Traz do clipe aprovado os canais destes ossos (efeitos), no tempo dele ou esticado."""
         b = self.e.base.get(clipe)
         if not b: return
-        k = escala_tempo if escala_tempo else (b.duracao / self.dur if self.laco else 1)
-        am = [b.amostrar(min(max(0, (t - de) * k), b.duracao)) for t in self.t]
+        if self.laco:                                          # quantas voltas inteiras do aprovado cabem nesta
+            v = max(1, round(self.dur / b.duracao)); k = v * b.duracao / self.dur; hs = [((t - de) * k) % b.duracao for t in self.t]; hs[-1] = hs[0]
+        else: k = escala_tempo or 1; hs = [min(max(0, (t - de) * k), b.duracao) for t in self.t]
+        am = [b.amostrar(h) for h in hs]
         for n in ossos:
             if n not in b.ossos: continue
             self.cru[n] = [np.array([q[n][c] for q in am], float) for c in range(3)]
 
     # -------------------------------------------------- resolver
     def assar(self):
+        if self.assenta is not None and np.any(self.assenta):   # primeiro sem molas, só para medir; duas vezes chega
+            m, self.molas = self.molas, 0; e = self.e
+            partes = [(n, (e.cantos(n) - e.Nb[n]) @ e.NR[n]) for n in e.ordem if n not in e.escondidos and n not in e.efeitos and (n in ("corpo", "peito", "cabeca", "pescoco", e.crista) or n in e.asa.values()) and len(e.cantos(n))]
+            for _ in range(2):
+                self._assa(); baixo = np.min([(np.einsum("tij,pj->tpi", self.WR[n], q) + self.Wb[n][:, None, :])[..., 1].min(1) for n, q in partes], 0)
+                self.y = self.y - self.assenta * (baixo - e.chao) / e.L
+            self.molas = m
+        return self._assa()
+    def _assa(self):
         e = self.e; T = self.n; U = np.ones(T); um = np.broadcast_to(np.eye(3), (T, 3, 3))
         WR, Wb = {}, {}; saida = {}
         L, HC = e.L, e.cab_h
         Rcorpo = gira(self.pit, self.yaw, self.rol); move = np.stack([self.x, self.y, -self.z], -1) * L
         # corpo inteiro como movimento do mundo neutro: gira em volta do quadril e anda
-        def corpo_leva(p): return np.einsum("tij,j->ti", Rcorpo, np.asarray(p, float) - e.C) + e.C + move
+        def corpo_leva(p): return np.einsum("tij,j->ti", Rcorpo, np.asarray(p, float) - self.centro) + self.centro + move
         esc = np.stack([1 / np.sqrt(self.est), self.est, 1 / np.sqrt(self.est)], -1)
         mundo = {}
         # pernas
@@ -254,7 +279,7 @@ class Cena:
             q0 = e.cantos(pe) - A0; Ap[:, 1] = e.chao + q["y"] * L - np.einsum("tij,pj->tpi", Rp, q0)[..., 1].min(1)
             w = self.solto[k][:, None]
             if self.solto[k].any():                             # no ar: o pé acompanha o corpo
-                alvo2 = np.einsum("tij,tj->ti", Rcorpo, Ap - e.C) + e.C + move
+                alvo2 = np.einsum("tij,tj->ti", Rcorpo, Ap - self.centro) + self.centro + move
                 Ap = Ap * (1 - w) + alvo2 * w
                 Rs = np.where(self.solto[k][:, None, None] > .5, Rcorpo @ Rp, Rp) if set(np.unique(self.solto[k])) <= {0.0, 1.0} else so_rot(Rp * (1 - w[..., None]) + (Rcorpo @ Rp) * w[..., None])
                 Rp = Rs
@@ -290,6 +315,7 @@ class Cena:
             pai = e.pai(n); PR, Pb = (WR[pai], Wb[pai]) if pai in WR else (um, np.zeros((T, 3)))
             NP = e.NR[pai] if pai in e.NR else np.eye(3)
             pv = e.pivo[n]; R = np.broadcast_to(euler(e.n_rot[n]), (T, 3, 3)); pos = np.broadcast_to(e.n_pos[n], (T, 3)); S = np.broadcast_to(e.n_esc[n], (T, 3))
+            if n in self.tam and n in mundo: S = S * np.broadcast_to(np.asarray(self.tam[n], float), (T,))[:, None]
             if n in self.cru:
                 r, p, s_ = self.cru[n]; R = euler(np.array(e.ossos[n]["rot"], float) + r); pos, S = p, s_
             elif n in mundo:
@@ -314,6 +340,7 @@ class Cena:
                     d = gira(-self.leque * f, 0, 0)
                 elif n in e.olho:
                     f = self.olhos[:, None]; r, p, s_ = e.olho[n]; R = euler(e.n_rot[n] + r * f); pos = pos + p * f; S = S + s_ * f
+                if n in self.tam: S = S * np.broadcast_to(np.asarray(self.tam[n], float), (T,))[:, None]
                 if n in self.extra:
                     r, p = self.extra[n]; dx = gira(r[:, 0], r[:, 1], r[:, 2]); d = dx if d is None else d @ dx; m = p if m is None else m + p
                 if d is not None: R = NP.T @ d @ NP @ R
@@ -325,8 +352,8 @@ class Cena:
                     Rw = gira(self.cpit, self.cyaw, self.crol) @ delta @ neutro
                     R = np.swapaxes(so_rot(PR), 1, 2) @ Rw
                     Xw = np.einsum("tij,tj->ti", PR, pv + pos) + Pb
-                    Xw = Xw + np.stack([self.cx, self.cy, -self.cz], -1) * HC
-                    Xw[:, 1] -= self.y * L * self.firme_y
+                    off = np.stack([self.cx, self.cy, -self.cz], -1) * HC; fi = self.firme[:, None]; Xw = Xw + off * fi + np.einsum("tij,tj->ti", Rcorpo, off) * (1 - fi)
+                    lim = .22 * HC; Xw[:, 1] -= lim * np.tanh((self.y - self._lenta(self.y)) * L * self.firme_y / lim)      # só o sobe e desce ligeiro; a postura leva a cabeça junto
                     pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), Xw - Pb) - pv
             if n in e.moles and n not in self.cru and n not in self.sem_mola and self.molas > 0:
                 R = self._mola(n, PR, Pb, R, pos, pv)
@@ -334,6 +361,15 @@ class Cena:
             saida[n] = (R, pos, S)
         self.WR, self.Wb = WR, Wb
         return self._canais(saida)
+
+    def _lenta(self, v, jan=.26):
+        """A parte lenta de um controle (média em volta de cada instante)."""
+        n = max(1, int(round(jan / self.dt)))
+        if self.laco:
+            if 2 * n + 1 >= self.n - 1: return np.full(self.n, v[:-1].mean())
+            w = np.concatenate([v[-1 - n:-1], v, v[1:n + 1]])
+        else: w = np.concatenate([np.full(n, v[0]), v, np.full(n, v[-1])])
+        k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
 
     def _mola(self, n, PR, Pb, R, pos, pv):
         """Simula a ponta da peça presa por mola na posição dela e devolve o giro que olha para essa ponta."""
@@ -368,15 +404,21 @@ class Cena:
 
     # -------------------------------------------------- guardar
     def _canais(self, saida):
-        e = self.e; ossos = {}
+        e = self.e; ossos = {}; tp = .016 * max(1, e.H / 24)
         for n in e.ordem:
-            R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float)
-            r = para_euler(R) - rep
-            r = r - 360 * np.round(r[0] / 360)
-            c = {}
-            if np.abs(r).max() > .04: c["rotation"] = enxuga(self.t, r * [-1, -1, 1], .22, self.laco)
-            if np.abs(pos).max() > .004: c["position"] = enxuga(self.t, pos * [-1, 1, 1], .016 * max(1, e.H / 24), self.laco)
-            if np.abs(S - 1).max() > .002: c["scale"] = enxuga(self.t, S, .004, self.laco)
+            R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float); r = para_euler(R); c = {}
+            if self.soma:
+                r0 = e.n_rot[n]; r = r - r0; r = r - 360 * np.round(r[0] / 360); p = pos - e.n_pos[n]; q = np.where(e.n_esc[n] > .02, S / np.maximum(e.n_esc[n], .02), 1.0)
+                if np.abs(r).max() < .12 and np.abs(p).max() < .012 and np.abs(q - 1).max() < .003: continue
+                if np.abs(r).max() >= .12 or np.abs(rep).max() > 1e-6: c["rotation"] = enxuga(self.t, (r + rep) * [-1, -1, 1], .22, self.laco)      # o GeckoLib tira o repouso do que é somado
+                if np.abs(p).max() >= .012: c["position"] = enxuga(self.t, p * [-1, 1, 1], tp, self.laco)
+                if np.abs(q - 1).max() >= .003: c["scale"] = enxuga(self.t, q, .004, self.laco)
+            else:
+                r = r - rep; r = r - 360 * np.round(r[0] / 360)
+                if np.abs(r).max() > .04: c["rotation"] = enxuga(self.t, r * [-1, -1, 1], .22, self.laco)
+                if np.abs(pos).max() > .004: c["position"] = enxuga(self.t, pos * [-1, 1, 1], tp, self.laco)
+                if np.abs(S - 1).max() > .002: c["scale"] = enxuga(self.t, S, .004, self.laco)
+                if not c and n in self.obrigados: c["rotation"] = [0, 0, 0]
             if c: ossos[n] = c
         d = {"animation_length": round(self.dur, 4), "bones": ossos}
         if self.laco: d = {"loop": True, **d}

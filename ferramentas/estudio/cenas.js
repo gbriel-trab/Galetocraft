@@ -24,7 +24,13 @@ function enquadrar(d, vista, zoom) {
   const c = caixa(d.modelo), v = VISTAS[vista] || VISTAS.lado, alt = c.hi[1] - Math.min(0, c.lo[1]), larg = Math.max(c.hi[0] - c.lo[0], c.hi[2] - c.lo[2]), tam = Math.max(alt, larg * .95) * 1.3 / (zoom || 1);
   palco.camera = { giro: v[0], sobe: v[1], fov: 24, dist: tam / 2 / Math.tan(12 * Math.PI / 180), alvo: [0, alt * .5, (c.lo[2] + c.hi[2]) / 2] };
 }
-function pose(d, cena, t) { const c = d.clipes[cena.clipe]; if (!c) return {}; let p = c.em(t); if (cena.soma) { const s = d.clipes[cena.soma]; if (s) p = E.somar(p, s.em(Math.max(0, t - (cena.somaEm || 0)))); } return p; }
+/** O clipe somado traz o repouso do osso junto (o GeckoLib o tira): aqui ele também sai. */
+function semRepouso(d, p) { const q = {}; for (const n in p) { const i = d.modelo.indice[n]; if (i === undefined) continue; const o = d.modelo.ossos[i].rot, x = p[n]; q[n] = { r: x.rot0 ? x.r : x.r.map((v, k) => v - o[k]), p: x.p, s: x.s }; } return q; }
+function pose(d, cena, t) {
+  const c = d.clipes[cena.clipe]; if (!c) return {};
+  if (cena.sobre) { const b = d.clipes[cena.sobre]; return E.somar(b.em(t % b.duracao), semRepouso(d, c.em(t))); }      // clipe somado visto por cima de um laço
+  let p = c.em(t); if (cena.soma) { const s = d.clipes[cena.soma]; if (s) p = E.somar(p, semRepouso(d, s.em(Math.max(0, t - (cena.somaEm || 0))))); } return p;
+}
 function ator(d) { return d.ator || (d.ator = palco.ator(d.modelo, d.t, d.g)); }
 function pontaDe(m, nome) {                                // o vértice mais longe do pivô: a ponta da asa, do bico, do pé
   const i = m.indice[nome]; if (i === undefined) return null; const p = m.ossos[i].pivo; let mel = null, dm = -1;

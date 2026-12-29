@@ -215,8 +215,8 @@ function somar(base, extra) {
 // ------------------------------------------------------------------ desenho
 const VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in float o;
-uniform vec4 M[240]; uniform mat4 VP; uniform vec4 lugar; uniform float sombra; uniform vec3 sol; centroid out vec2 q; out float luz; out vec3 mundo;
-void main(){ int k=int(o+.5), f=k/256; int i=(k-f*256)*3; vec4 a=M[i],b=M[i+1],c=M[i+2]; vec4 P=vec4(p,1.); vec3 w=vec3(dot(a,P),dot(b,P),dot(c,P));
+uniform vec4 M[240]; uniform mat4 VP; uniform vec4 lugar; uniform float sombra; uniform vec3 sol; centroid out vec2 q; out float luz; out vec3 mundo; flat out int plano;
+void main(){ int k=int(o+.5), f=k/256; plano=f; int i=(k-f*256)*3; vec4 a=M[i],b=M[i+1],c=M[i+2]; vec4 P=vec4(p,1.); vec3 w=vec3(dot(a,P),dot(b,P),dot(c,P));
  vec3 N=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)));
  if((f&1)!=0) N.x=abs(N.x); if((f&2)!=0) N.y=abs(N.y); if((f&4)!=0) N.z=abs(N.z);
  float cs=cos(lugar.w), sn=sin(lugar.w); w=vec3(cs*w.x+sn*w.z,w.y,-sn*w.x+cs*w.z); N=vec3(cs*N.x+sn*N.z,N.y,-sn*N.x+cs*N.z);
@@ -224,8 +224,8 @@ void main(){ int k=int(o+.5), f=k/256; int i=(k-f*256)*3; vec4 a=M[i],b=M[i+1],c
  luz=min(1.,(max(0.,dot(A,N))+max(0.,dot(B,N)))*.6+.4);
  if(sombra>.5){ float h=max(w.y,0.); w=vec3(w.x+sol.x*h,.02,w.z+sol.z*h);} mundo=w; q=uv; gl_Position=VP*vec4(w,1.);} `;
 const FS = `#version 300 es
-precision highp float; centroid in vec2 q; in float luz; in vec3 mundo; uniform sampler2D tex, brilho; uniform float sombra, temBrilho; uniform vec4 tinta; out vec4 c;
-void main(){ vec4 t=texture(tex,q); if(t.a<.1) discard; if(sombra>.5){ c=vec4(0.,0.,0.,sombra-1.+.0); return;}
+precision highp float; centroid in vec2 q; in float luz; in vec3 mundo; flat in int plano; uniform sampler2D tex, brilho; uniform float sombra, temBrilho; uniform vec4 tinta; out vec4 c;
+void main(){ if(plano!=0 && gl_FrontFacing) discard; vec4 t=texture(tex,q); if(t.a<.1) discard; if(sombra>.5){ c=vec4(0.,0.,0.,sombra-1.+.0); return;}
  vec3 k=t.rgb*luz; if(temBrilho>.5){ vec4 g=texture(brilho,q); k=mix(k,g.rgb,g.a);} k=mix(k,tinta.rgb,tinta.a); c=vec4(k,1.);} `;
 const VC = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; uniform mat4 VP; out vec3 w; void main(){ w=p; gl_Position=VP*vec4(p,1.);} `;

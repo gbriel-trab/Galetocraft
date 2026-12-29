@@ -6,6 +6,7 @@
  *
  * Opções (depois dos nomes, na forma chave=valor): vista=lado|frente|34|tras, tam=260, de=0, ate=1 (s), pasta=... (clipes de
  * outra pasta), rastro=osso1,osso2 (desenha o caminho da ponta), andar=1 (o chão corre na velocidade do galeto).
+ * sobre=idle mostra um clipe somado por cima desse laço (cantar, olhar, bocejar...).
  * roteiro: {"larg":640,"alt":480,"fps":60,"colunas":2,"voltas":1,"cenas":[{"especie":"cocorak","clipe":"walk","pasta":null,"titulo":"antes",...}]} */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -26,7 +27,7 @@ const salvar = (arq, dado) => fs.writeFileSync(arq, Buffer.from(dado.split(',')[
 try {
   const [modo, saida, ...r] = nomes;
   if (modo === 'folha') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: [{ especie: r[0], clipe: r[1], pasta: opc.pasta }], quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
-  else if (modo === 'folhas') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: r[1].split(',').map(e => ({ especie: e, clipe: r[0], pasta: opc.pasta })), quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
+  else if (modo === 'folhas') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: r[1].split(',').map(e => ({ especie: e, clipe: r[0], pasta: opc.pasta, sobre: opc.sobre })), quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
   else if (modo === 'antesdepois') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: r[1].split(',').flatMap(e => [{ especie: e, clipe: r[0], pasta: opc.antes, nota: 'antes' }, { especie: e, clipe: r[0], pasta: opc.pasta, nota: 'depois' }]), quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
   else if (modo === 'filme') {
     const rot = { ...JSON.parse(fs.readFileSync(r[0], 'utf8')), ...opc }; const info = await pag.evaluate(o => Cenas.preparar(o), rot);

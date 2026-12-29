@@ -1,0 +1,131 @@
+"""Gestos de uma vez só da vida no terreiro. Os que podem tocar com o galeto andando, no poleiro ou no colo são SOMADOS (só a
+diferença); os outros mandam no corpo inteiro."""
+import numpy as np
+from curvas import K, F, onda, pulso, treme
+from poses import poses, mais, vezes, cabeca_no_chao
+from viver import sorte, bate_asas, altura_da_barriga, TAU, sentado, assina
+
+# ------------------------------------------------------------------ somados
+def cantar(e, j):
+    """O canto do galo: enche o peito, estica o pescoço para o céu, abre o bico e segura tremendo; esvazia e assenta."""
+    c = e.cena("cantar", 2.0); c.soma = True; t = c.t
+    poses(c, [(0, {}),
+        (.34, dict(ppit=9, cpit=16, cz=-.05, cy=-.05, abre=4, est=.975, cauda=-4, cristaa=-6), "io"),
+        (.56, dict(ppit=-13, pit=-5, cpit=-30, cz=.10, cy=.14, abre=15, est=1.035, bico=30, cauda=13, leque=9, cristaa=12, olhos=.75), "volta"),
+        (1.32, dict(ppit=-15, pit=-6, cpit=-34, cz=.13, cy=.17, abre=20, est=1.04, bico=34, cauda=16, leque=12, cristaa=14, olhos=.85), "lin"),
+        (1.58, dict(ppit=5, pit=1, cpit=9, cz=.02, cy=-.04, abre=3, est=.985, bico=6, cauda=-2, leque=0, cristaa=-4, olhos=.3), "io"),
+        (1.98, dict(ppit=0, pit=0, cpit=0, cz=0, cy=0, abre=0, est=1, bico=0, cauda=0, leque=0, cristaa=0, olhos=0), "io")])
+    m = treme(t, 15, .58, 1.4, some=.3); c.cpit += 1.6 * m; c.bico += 3 * m; c.ppit += .8 * m
+    for k in "de": c.a[k]["abre"] += 1.4 * treme(t, 15, .6, 1.4, fase=.1)
+    c.firme[:] = .2; c.firme_y[:] = 0
+    return c
+
+def olhar(e, j):
+    """Curiosidade: três olhadas de ave, com a cabeça tombando para ver melhor com um olho só."""
+    c = e.cena("olhar", 3.0); c.soma = True; r = sorte(e, "olhar"); s = r.choice((-1, 1)); n = .5 * j.nobre; jt = "sai" if j.nobre < .5 else "io"; d = .11 + n
+    poses(c, [(0, {}), (.2, {}), (.2 + d, dict(cyaw=34 * s, cpit=-3, pyaw=5 * s), jt), (.95, dict(cyaw=36 * s, cpit=-3, pyaw=5 * s)), (.95 + d, dict(cyaw=30 * s, cpit=4, crol=20 * s, cz=.04), jt),
+        (1.55, dict(cyaw=30 * s, cpit=4, crol=21 * s)), (1.55 + d * 1.2, dict(cyaw=-30 * s, cpit=2, crol=-3 * s, pyaw=-5 * s, cz=0), jt), (2.35, dict(cyaw=-32 * s, cpit=2, crol=-3 * s, pyaw=-5 * s)), (2.35 + max(d, .14), dict(cyaw=0, cpit=0, crol=0, pyaw=0), jt), (2.98, dict(cyaw=0))])
+    c.cristaa += 6 * pulso(c.t, 1.15, .35)
+    return c
+
+def bocejar(e, j):
+    c = e.cena("bocejar", 2.2); c.soma = True; t = c.t
+    poses(c, [(0, {}), (.5, dict(cpit=-8, cy=.05, ppit=-3, bico=12, olhos=.5, abre=2)), (.95, dict(cpit=-24, crol=7, cy=.1, ppit=-9, bico=40, olhos=1, abre=9, est=1.02, cauda=6)),
+        (1.4, dict(cpit=-20, crol=9, cy=.08, ppit=-8, bico=36, olhos=1, abre=8, est=1.02, cauda=6)), (1.72, dict(cpit=11, crol=2, cy=-.05, ppit=4, bico=0, olhos=.9, abre=0, est=.99, cauda=-3)), (2.18, dict(cpit=0, crol=0, cy=0, ppit=0, olhos=0, est=1, cauda=0))])
+    c.cyaw += 5 * treme(t, 7, 1.74, 2.12); c.firme[:] = .3
+    return c
+
+def nota(e, j):
+    """Uma nota da bandinha: balança com o corpo todo e solta a voz."""
+    c = e.cena("nota", 1.2); c.soma = True; s = sorte(e, "nota").choice((-1, 1))
+    poses(c, [(0, {}), (.16, dict(cpit=9, ppit=4, y=-.05, est=.98, rol=-2 * s)), (.34, dict(cpit=-19, crol=8 * s, ppit=-7, y=.02, est=1.025, bico=26, abre=10, cauda=9, rol=4 * s, olhos=.7), "volta"),
+        (.82, dict(cpit=-17, crol=10 * s, ppit=-7, est=1.02, bico=22, abre=11, cauda=9, rol=4 * s, olhos=.8), "lin"), (1.18, dict(cpit=0, crol=0, ppit=0, y=0, est=1, bico=0, abre=0, cauda=0, rol=0, olhos=0))])
+    c.cpit += 1.2 * treme(c.t, 13, .36, .9); c.firme[:] = .2; c.firme_y[:] = 0
+    return c
+
+def desafina(e, j):
+    """Errou a nota: engasga, percebe, encolhe e olha para os lados disfarçando."""
+    c = e.cena("desafina", 2.0); c.soma = True
+    poses(c, [(0, {}), (.18, dict(cpit=-20, bico=30, ppit=-6, cy=.08), "volta"), (.34, dict(cpit=-6, crol=17, bico=8, ppit=2, cy=.02), "tiro"), (.46, dict(cpit=-16, crol=-14, bico=34, abre=14), "tiro"), (.62, dict(cpit=2, crol=6, bico=0, abre=3), "tiro"),
+        (.86, dict(cpit=17, crol=0, cy=-.14, ppit=7, y=-.05, abre=-3, cristaa=-14, cauda=-9, est=.97)), (1.1, dict(cyaw=26, cpit=13), "sai"), (1.32, dict(cyaw=26)), (1.44, dict(cyaw=-26), "sai"), (1.66, dict(cyaw=-26)), (1.98, dict(cyaw=0, cpit=0, crol=0, cy=0, ppit=0, y=0, abre=0, cristaa=0, cauda=0, est=1))])
+    c.firme[:] = .3
+    return c
+
+# ------------------------------------------------------------------ corpo inteiro
+def sacudir(e, j):
+    """Sacode as penas: arrepia inteiro, a sacudida nasce na cabeça e desce até o rabo, assenta com um tranco."""
+    D = 1.5; c = e.cena("sacudir", D); t = c.t
+    poses(c, [(0, j.pose), (.28, mais(j.pose, dict(y=-.07, est=.965, abre=11, cristaa=9, cauda=5, leque=7, cpit=8, olhos=.8))), (.98, mais(j.pose, dict(y=-.04, est=.985, abre=16, cristaa=11, cauda=7, leque=10, cpit=5, olhos=1))),
+        (1.16, mais(j.pose, dict(y=.03, est=1.03, abre=2, cristaa=2, cauda=4, leque=0, cpit=-5, olhos=.2)), "sai"), (D, mais(j.pose, dict(y=0, est=1, abre=0, cristaa=0, cauda=0, leque=0, cpit=0, olhos=0)))])
+    f = 6.4 - 1.6 * j.peso
+    c.crol += 17 * treme(t, f, .24, .92); c.cyaw += 9 * treme(t, f, .24, .92, fase=.12); c.prol += 6 * treme(t, f, .34, 1.02, fase=.05); c.pyaw += 5 * treme(t, f, .34, 1.02, fase=.2)
+    c.rol += 4.5 * treme(t, f, .42, 1.08); c.cauday += 24 * treme(t, f, .5, 1.24); c.caudar += 14 * treme(t, f, .5, 1.24, fase=.2)
+    for k, s in (("d", 1), ("e", -1)): c.a[k]["abre"] += 10 * treme(t, f * 1.0, .32, 1.06, fase=.1 * s); c.a[k]["leque"] += 8 * treme(t, f, .36, 1.1, fase=.2)
+    c.firme[:] = .4; c.firme_y[:] = 0
+    return c
+
+def ciscar(e, j):
+    """Cisca de verdade: olha o chão, raspa com um pé, raspa com o outro, dá um passinho atrás com os olhos e bica o que achou."""
+    D = 2.8; c = e.cena("ciscar", D); t = c.t; A, B = "d_", "e_"
+    q = 1 if e.L > .28 * e.H else 1.9
+    P = [(0, j.pose), (.22, mais(j.pose, dict(pit=12, ppit=7, cpit=26, cyaw=9, y=-.05)))]
+    def passo(h, l, o, s):                                     # raspada: o pé sobe, estica para a frente e puxa a terra para trás com força
+        return [(h + .13, mais(j.pose, dict(pit=9, ppit=5, cpit=20, cyaw=-6 * s, y=-.03, x=-.09 * s, rol=-5 * s, abre=9)) | {l + "py": .3 * q, l + "pz": .34 * q, l + "ppe": -22, o + "py": 0, o + "pz": 0, o + "ppe": 0}),
+                (h + .24, mais(j.pose, dict(pit=5, ppit=2, cpit=16, cyaw=-6 * s, y=-.07, x=-.09 * s, rol=-5 * s, abre=13)) | {l + "py": .0, l + "pz": .1 * q, l + "ppe": 0, o + "py": 0, o + "pz": 0, o + "ppe": 0}, "entra"),
+                (h + .34, mais(j.pose, dict(pit=2, ppit=0, cpit=13, cyaw=-6 * s, y=-.02, x=-.09 * s, rol=-5 * s, abre=9)) | {l + "py": .1 * q, l + "pz": -.62 * q, l + "ppe": 62, o + "py": 0, o + "pz": 0, o + "ppe": 0}, "tiro")]
+    P += passo(.28, A, B, 1) + passo(.62, A, B, 1)
+    P += [(1.12, mais(j.pose, dict(pit=8, ppit=4, cpit=20, x=0, rol=0, y=-.05)) | {"d_py": 0, "d_pz": 0, "d_ppe": 0, "e_py": 0, "e_pz": 0, "e_ppe": 0})]
+    P += passo(1.12, B, A, -1)
+    P += [(1.66, mais(j.pose, dict(pit=10, ppit=5, cpit=24, crol=15, cyaw=8, x=0, rol=0, y=-.05)) | {"d_py": 0, "d_pz": 0, "d_ppe": 0, "e_py": 0, "e_pz": 0, "e_ppe": 0}),
+          (1.86, mais(j.pose, dict(pit=6, ppit=2, cpit=14, crol=8, y=-.04)), "sai")]
+    chao = dict(pit=34, ppit=17, cpit=44, crol=0, cyaw=0, cz=.12, cy=-.16, y=-.2, cauda=10); chao = vezes(chao, cabeca_no_chao(e, j.pose, chao, .0))
+    P += [(1.97, mais(j.pose, chao, dict(bico=16)), "entra"), (2.03, mais(j.pose, chao, dict(bico=0)), "tiro"), (2.16, mais(j.pose, vezes(chao, .72)), "io"), (2.24, mais(j.pose, chao, dict(bico=14)), "entra"), (2.3, mais(j.pose, chao, dict(bico=0)), "tiro"),
+          (2.52, mais(j.pose, dict(pit=-2, ppit=-3, cpit=-14, cy=.03, bico=8, y=0, cauda=0)), "sai"), (2.62, mais(j.pose, dict(cpit=-10, bico=0)), "tiro"), (D, mais(j.pose, dict(pit=0, ppit=0, cpit=0, cz=0, cy=0, cyaw=0, crol=0, y=0)))]
+    poses(c, P, passo=.12, atraso=.7); c.firme[:] = .9; c.firme_y[:] = 0
+    c.firme[(t > 1.86) & (t < 2.5)] = .0
+    c.firme = np.convolve(np.pad(c.firme, 6, "edge"), np.ones(13) / 13, "valid"); return c
+
+def exibir(e, j):
+    """Mostra o que tem: abaixa carregando, explode para cima de asas abertas, bate duas vezes e canta curto."""
+    D = 1.8; c = e.cena("exibir", D); t = c.t; pes = .55 + .45 * (1 - j.peso); a = 74 if not e.braco["d"] else 62
+    poses(c, [(0, j.pose), (.3, mais(j.pose, dict(y=-.24, pit=17, ppit=8, cpit=16, est=.95, abre=-3, frente=6, cauda=-8, olhos=.4))),
+        (.5, mais(j.pose, dict(y=.1 * pes, pit=-13, ppit=-13, cpit=-13, est=1.055, abre=a, lequea=16, frente=-10, cauda=24, leque=18, bico=26, cristaa=13, olhos=0, ppe=24)), "volta"),
+        (1.18, mais(j.pose, dict(y=.05 * pes, pit=-11, ppit=-12, cpit=-15, est=1.045, abre=a * .92, lequea=14, frente=-8, cauda=22, leque=17, bico=24, cristaa=12, ppe=14)), "lin"),
+        (1.44, mais(j.pose, dict(y=-.07, pit=4, ppit=3, cpit=4, est=.98, abre=8, lequea=0, frente=0, cauda=4, leque=2, bico=0, cristaa=0, ppe=0))), (D, mais(j.pose, dict(y=0, pit=0, ppit=0, cpit=0, est=1, abre=0, cauda=0, leque=0)))])
+    b = treme(t, 4.4, .56, 1.24, some=.35); c.y += .035 * pes * -b
+    for k in "de": c.a[k]["abre"] += -24 * b; c.a[k]["leque"] += -10 * np.interp(t - .04, t, b)
+    c.crol += 2.2 * treme(t, 13, .55, 1.2); c.firme[:] = .3; c.firme_y[:] = 0
+    return c
+
+# ------------------------------------------------------------------ cair e levantar
+def caido(e, j, lado):
+    """A pose de quem apagou: de lado no chão, pernas moles, cabeça largada."""
+    return dict(rol=84 * lado, yaw=10 * lado, pit=4, ppit=6, prol=4 * lado, cpit=8, crol=16 * lado, cyaw=10 * lado, olhos=1, bico=9, cristaa=-9, cauda=-12, d_abre=26 if lado < 0 else 4, e_abre=26 if lado > 0 else 4,
+                solto=1, d_pz=.18, e_pz=-.12, d_ppe=26, e_ppe=40, py=.12)
+
+def desmaio(e, j):
+    """Nocaute: fica bambo, dá dois passos de bêbado, apaga e tomba de lado; quica, a perna treme e a cabeça assenta (1,3 s)."""
+    D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; s = sorte(e, "queda").choice((-1, 1)); L, O = ("d_", "e_") if s > 0 else ("e_", "d_"); k = caido(e, j, s)
+    zero = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0, solto=0)
+    poses(c, [(0, zero), (.16, dict(y=-.12, pit=-8, cpit=-14, crol=-14 * s, est=.96, abre=16, olhos=.2, bico=16), "tiro"), (.42, dict(y=-.08, pit=4, rol=11 * s, crol=20 * s, cpit=6, est=1, abre=10, olhos=.6, bico=8, x=.1 * s) | {L + "px": .16}),
+        (.7, dict(y=-.12, pit=2, rol=-9 * s, crol=-20 * s, cpit=10, olhos=.8, x=-.08 * s) | {O + "px": .14}), (.92, dict(y=-.16, pit=-3, rol=13 * s, crol=14 * s, cpit=-4, olhos=1, bico=12, abre=14, x=.12 * s)),
+        (1.3, k | dict(x=.34 * s, y=0, est=1), "entra"), (1.4, k | dict(rol=77 * s, x=.36 * s, crol=6 * s, d_ppe=44, e_ppe=20)), (1.54, k | dict(x=.36 * s, est=.985)), (1.68, k | dict(d_ppe=36, est=1)), (D, k)], passo=.16)
+    c.assenta = K(t, [(0, 0), (.95, 0), (1.3, 1, "entra"), (D, 1)]); c.y += .07 * pulso(t, 1.41, .1)
+    c.firme[:] = 0; c.firme_y[:] = 0; c.caiu = s
+    c.obriga_final = True
+    return c
+
+def levantar(e, j):
+    """Volta a si: uma perna mexe, a cabeça ergue e tomba, empurra o chão com a asa, fica de pé bambo, sacode as penas (1,7 a 2,7 s) e assenta."""
+    D = 3.2; c = e.cena("levantar", D); t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = caido(e, j, s); L, O = ("d_", "e_") if s > 0 else ("e_", "d_")
+    de_pe = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0)
+    poses(c, [(0, k | dict(x=.36 * s)), (.2, k | dict(d_ppe=44)), (.4, k | dict(crol=-12 * s, cpit=-8, olhos=.5, bico=0)), (.62, k | dict(crol=6 * s, cpit=6, olhos=.8)), (.8, k | dict(crol=-24 * s, cpit=-6, olhos=.3, rol=70 * s) | {L + "abre": 30}),
+        (1.24, de_pe | dict(solto=0, rol=16 * s, yaw=0, pit=16, ppit=10, prol=0, x=.1 * s, y=-.3, cpit=16, crol=6 * s, cyaw=0, abre=22, cauda=2, cristaa=-6, olhos=.6, est=.96)),
+        (1.56, de_pe | dict(rol=-5 * s, pit=4, ppit=3, x=-.04 * s, y=-.09, cpit=8, crol=-6 * s, abre=12, cauda=5, olhos=.9, est=.97)),
+        (1.76, dict(rol=0, x=0, y=-.07, est=.965, abre=12, cristaa=9, cauda=6, leque=8, cpit=8, crol=0, olhos=1)), (2.5, dict(y=-.04, abre=16, cristaa=11, cauda=7, leque=10, est=.985)),
+        (2.7, dict(y=.04, pit=-4, ppit=-5, est=1.035, abre=3, cristaa=4, cauda=9, leque=2, cpit=-8, olhos=0), "sai"), (D, mais(j.pose, dict(y=0, pit=0, ppit=0, est=1, abre=0, cristaa=0, cauda=0, leque=0, cpit=0)))], passo=.12)
+    f = 6.0 - 1.5 * j.peso; de = 1.72
+    c.crol += 17 * treme(t, f, de, de + .7); c.cyaw += 9 * treme(t, f, de, de + .7, fase=.12); c.prol += 6 * treme(t, f, de + .08, de + .78); c.rol += 4 * treme(t, f, de + .14, de + .84); c.cauday += 24 * treme(t, f, de + .2, de + .96); c.caudar += 14 * treme(t, f, de + .2, de + .96, fase=.2)
+    for q, z in (("d", 1), ("e", -1)): c.a[q]["abre"] += 10 * treme(t, f, de + .05, de + .8, fase=.1 * z)
+    c.assenta = K(t, [(0, 1), (.8, 1), (1.24, 0)]); c.firme = K(t, [(0, 0), (1.0, 0), (1.6, .5), (D, .8)]); c.firme_y[:] = 0
+    return c
