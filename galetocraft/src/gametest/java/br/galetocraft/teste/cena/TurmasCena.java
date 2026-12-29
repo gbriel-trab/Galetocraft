@@ -25,8 +25,8 @@ public final class TurmasCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
-		Relogio.comandos(palco, "fill -20 -60 -20 20 -50 20 minecraft:air", "time set 1000", "gamerule spawn_mobs true", "gamerule galetocraft:visitas_por_jogador 10",
-				"fillbiome -48 -64 -48 47 -40 47 minecraft:savanna");
+		Relogio.comandos(palco, "fill -20 -60 -20 20 -50 20 minecraft:air", "time set 1000", "gamerule spawn_mobs true", "gamerule galetocraft:visitas_por_jogador 10");
+		Relogio.bioma(palco, "savanna", 80);
 		chegam();
 		vivem();
 		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 0");
@@ -75,8 +75,12 @@ public final class TurmasCena implements CenaNoJogo {
 
 	/** Dois minutos de vida: tudo o que eles fazem tem de aparecer sozinho. */
 	private void vivem() {
-		palco.comando("fill 6 -61 6 9 -61 9 minecraft:water");
-		palco.comando("fill 6 -62 6 9 -62 9 minecraft:clay");
+		// quatro poças, e nada na mão: a Pena espanta a curiosidade
+		for (int[] o : new int[][] { { 9, 9 }, { -14, 10 }, { 12, -16 }, { -12, -12 } }) {
+			palco.comando("fill " + o[0] + " -62 " + o[1] + " " + (o[0] + 4) + " -62 " + (o[1] + 4) + " minecraft:clay");
+			palco.comando("fill " + o[0] + " -61 " + o[1] + " " + (o[0] + 4) + " -61 " + (o[1] + 4) + " minecraft:water");
+		}
+		palco.comando("clear @p");
 		final Set<String> visto = new HashSet<>();
 		final Map<UUID, Vec3> antes = new HashMap<>();
 		palco.fazerNoServidor(p -> mato(p).forEach(g -> antes.put(g.getUUID(), g.position())));
@@ -159,6 +163,9 @@ public final class TurmasCena implements CenaNoJogo {
 		palco.foto("3_turma");
 		palco.fazerNoServidor(p -> p.attack(RinhaNoPalco.achar(p, ids.get(1))));
 		palco.esperar(6);
+		palco.log("depois do tapa: " + palco.noServidor(p -> ids.stream().map(i -> RinhaNoPalco.achar(p, i))
+				.map(g -> g.papel() + (g.isAssustado() ? " corre" : " parado") + (g.turma() == null ? " sozinho" : "") + (g.bravo() ? " bravo" : "") + (g.preso() ? " preso" : "") + (g.isPassenger() ? " montado" : "")
+						+ " a " + Math.round(g.distanceTo(RinhaNoPalco.achar(p, ids.get(1))))).toList()));
 		palco.conferir(palco.noServidor(p -> ids.stream().allMatch(i -> RinhaNoPalco.achar(p, i).isAssustado())), "bateu num, a turma toda corre");
 		palco.foto("3_debandada");
 		palco.esperar(160);

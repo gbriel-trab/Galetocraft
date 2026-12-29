@@ -11,7 +11,8 @@ public enum Filtro {
 	GALETOS("rival", Marco.REVOADA),
 	/** Mestres e gente de passagem. */
 	GENTE("mestre", "cadeira", "galista", "mascate"),
-	VILAS("vila", "comerciante"),
+	/** Vilas, e as maravilhas e terras que a pessoa já achou. */
+	VILAS("vila", "comerciante", "maravilha", "terra"),
 	/** O que é da pessoa: poleiros, redutos e ninhos com ovo. */
 	CASA("poleiro", "reduto", "ninho"),
 	/** As marcas que ela pôs, onde caiu e os pedidos que pegou. */

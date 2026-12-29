@@ -1,0 +1,60 @@
+{
+  "parent": "galetocraft:trilha/maravilha",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.maravilhas.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.maravilhas.como"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "labirinto": {
+      "trigger": "minecraft:impossible"
+    },
+    "ninho": {
+      "trigger": "minecraft:impossible"
+    },
+    "cabeca": {
+      "trigger": "minecraft:impossible"
+    },
+    "balao": {
+      "trigger": "minecraft:impossible"
+    },
+    "moinho": {
+      "trigger": "minecraft:impossible"
+    },
+    "mirante": {
+      "trigger": "minecraft:impossible"
+    },
+    "acampamento": {
+      "trigger": "minecraft:impossible"
+    },
+    "navio": {
+      "trigger": "minecraft:impossible"
+    },
+    "arvore": {
+      "trigger": "minecraft:impossible"
+    },
+    "esfinge": {
+      "trigger": "minecraft:impossible"
+    },
+    "ovo_de_gelo": {
+      "trigger": "minecraft:impossible"
+    },
+    "carroca": {
+      "trigger": "minecraft:impossible"
+    },
+    "pegada": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

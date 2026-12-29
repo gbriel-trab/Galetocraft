@@ -40,6 +40,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 public final class Clareira {
 	/** O lago ocupa um quadrado de 16 blocos, a partir do canto. */
 	private static final int LAGO = 15;
+	/** As construções que nascem sozinhas longe das vilas: também não querem árvore no meio. */
+	private static final net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure> SOLTAS = net.minecraft.tags.TagKey.create(Registries.STRUCTURE,
+			br.galetocraft.GaletocraftMod.id("solta"));
 	/** Até onde abaixo do chão da vila isto ainda importa: um lago a mais que isto fica escondido na pedra. */
 	private static final int FUNDO = 12;
 	/** O registro da rua só guarda a altura de onde ela sai; daí ela sobe ou desce com o morro. */
@@ -121,7 +124,8 @@ public final class Clareira {
 	/** As vilas que passam por este pedaço do mundo que está nascendo. */
 	static Stream<StructureStart> vilas(WorldGenRegion regiao, int x, int z) {
 		final var registro = regiao.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		return regiao.getChunk(x, z).getAllReferences().entrySet().stream().filter(e -> registro.wrapAsHolder(e.getKey()).is(Vilas.ETIQUETA))
+		return regiao.getChunk(x, z).getAllReferences().entrySet().stream().filter(e -> registro.wrapAsHolder(e.getKey()).is(Vilas.ETIQUETA)
+				|| registro.wrapAsHolder(e.getKey()).is(SOLTAS))
 				.flatMap(e -> e.getValue().longStream().mapToObj(ChunkPos::new).filter(c -> regiao.hasChunk(c.x, c.z))
 						.map(c -> regiao.getChunk(c.x, c.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey())))
 				.filter(s -> s != null && s.isValid());

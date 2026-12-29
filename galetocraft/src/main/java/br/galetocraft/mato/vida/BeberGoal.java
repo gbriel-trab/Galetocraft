@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 /** Com água por perto, vai até a beira, bebe uns goles e volta para a turma. */
 final class BeberGoal extends Goal {
-	private static final int CHANCE = 900, RAIO = 10, ANDA_MAX = 200;
+	private static final int CHANCE = 600, RAIO = 14, ANDA_MAX = 200;
 	private final GaloEntity galo;
 	private BlockPos agua, beira;
 	private int comecou, goles, proximo;

@@ -1,0 +1,66 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 16,
+		"separation": 7,
+		"salt": 24011813,
+		"exclusion_zone": {
+			"other_set": "galetocraft:cidades",
+			"chunk_count": 6
+		}
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:maravilha_labirinto",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:maravilha_ninho",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_cabeca",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_balao",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_moinho",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:maravilha_mirante",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:maravilha_acampamento",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_navio",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_arvore",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:maravilha_esfinge",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:maravilha_ovo_de_gelo",
+			"weight": 5
+		},
+		{
+			"structure": "galetocraft:maravilha_carroca",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:maravilha_pegada",
+			"weight": 2
+		}
+	]
+}

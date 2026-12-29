@@ -87,6 +87,14 @@ public final class ModBlocos {
 	}
 
 	/** Chamado depois que todos os blocos foram registrados: cria a aba do modo criativo. */
+	/** As construções que nascem sozinhas no mapa e as terras de cada espécie ({@code terra}). */
+	public static final net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType PECA_SOLTA = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, GaletocraftMod.id("solta"),
+			(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.StructureTemplateType) br.galetocraft.terra.PecasSoltas::ler);
+	public static final net.minecraft.world.level.levelgen.structure.StructureType<br.galetocraft.terra.Solta> SOLTA = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			GaletocraftMod.id("solta"), () -> br.galetocraft.terra.Solta.CODEC);
+	public static final net.minecraft.world.level.levelgen.structure.StructureType<br.galetocraft.terra.TerraEstrutura> TERRA = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			GaletocraftMod.id("terra"), () -> br.galetocraft.terra.TerraEstrutura.CODEC);
+
 	public static void registrar() {
 		AbaDoMod.registrar();
 	}

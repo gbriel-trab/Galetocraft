@@ -1,0 +1,31 @@
+{
+	"values": [
+		"minecraft:plains",
+		"minecraft:sunflower_plains",
+		"minecraft:meadow",
+		"minecraft:flower_forest",
+		"minecraft:savanna",
+		"minecraft:savanna_plateau",
+		"minecraft:forest",
+		"minecraft:birch_forest",
+		"minecraft:old_growth_birch_forest",
+		"minecraft:dark_forest",
+		"minecraft:windswept_forest",
+		"minecraft:cherry_grove",
+		"minecraft:taiga",
+		"minecraft:old_growth_pine_taiga",
+		"minecraft:old_growth_spruce_taiga",
+		"minecraft:snowy_taiga",
+		"minecraft:desert",
+		"minecraft:badlands",
+		"minecraft:wooded_badlands",
+		"minecraft:eroded_badlands",
+		"minecraft:jungle",
+		"minecraft:sparse_jungle",
+		"minecraft:bamboo_jungle",
+		"minecraft:pale_garden",
+		"minecraft:stony_shore",
+		"minecraft:swamp",
+		"minecraft:mangrove_swamp"
+	]
+}

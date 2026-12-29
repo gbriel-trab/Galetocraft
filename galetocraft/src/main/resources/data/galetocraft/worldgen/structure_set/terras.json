@@ -1,0 +1,18 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 24,
+		"separation": 10,
+		"salt": 24011832,
+		"exclusion_zone": {
+			"other_set": "galetocraft:cidades",
+			"chunk_count": 7
+		}
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:terra",
+			"weight": 1
+		}
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"type": "galetocraft:solta",
+	"biomes": "#galetocraft:has_structure/maravilha_pegada",
+	"step": "surface_structures",
+	"spawn_overrides": {},
+	"terrain_adaptation": "none",
+	"peca": "galetocraft:maravilha/pegada",
+	"abaixo": 2,
+	"ladeira": 3,
+	"na_agua": false
+}

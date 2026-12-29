@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Curioso: de vez em quando um deles chega perto de quem está por ali, vira a cabeça, olha bem e volta para a turma. Pena na mão espanta a curiosidade. */
 final class CuriosoGoal extends Goal {
-	private static final int CHANCE = 500, DESCANSO = 500;
+	private static final int CHANCE = 240, DESCANSO = 500;
 	/** De cada pessoa, quando outro curioso pode vir (tempo do mundo): um de cada vez. */
 	private static final Map<UUID, Long> VEZ = new HashMap<>();
 
@@ -39,9 +39,14 @@ final class CuriosoGoal extends Goal {
 	public boolean canUse() {
 		if (this.galo.getRandom().nextInt(reducedTickDelay(CHANCE)) != 0 || !Turma.livre(this.galo))
 			return false;
-		this.quem = Turma.pessoaPerto(this.galo, 18);
+		this.quem = Turma.pessoaPerto(this.galo, 24);
 		return this.quem != null && this.quem.distanceTo(this.galo) > 5 && !assusta(this.quem) && this.quem.getDeltaMovement().horizontalDistanceSqr() < 0.01
-				&& VEZ.getOrDefault(this.quem.getUUID(), 0L) <= this.galo.level().getGameTime() && this.galo.getSensing().hasLineOfSight(this.quem);
+				&& descansou() && this.galo.getSensing().hasLineOfSight(this.quem);
+	}
+
+	private boolean descansou() {
+		final long falta = VEZ.getOrDefault(this.quem.getUUID(), 0L) - this.galo.level().getGameTime();
+		return falta <= 0 || falta > DESCANSO; // passou do descanso inteiro: a conta é de outro mundo
 	}
 
 	@Override
@@ -53,7 +58,7 @@ final class CuriosoGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return this.galo.tickCount < this.ate && this.quem.isAlive() && !assusta(this.quem) && !this.galo.isAssustado() && !this.galo.emRinha() && !this.galo.isDormindo() && this.quem.distanceTo(this.galo) < 24;
+		return this.galo.tickCount < this.ate && this.quem.isAlive() && !assusta(this.quem) && !this.galo.isAssustado() && !this.galo.emRinha() && !this.galo.isDormindo() && this.quem.distanceTo(this.galo) < 32;
 	}
 
 	@Override

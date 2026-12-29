@@ -59,10 +59,15 @@ public final class NiveisDoMato {
 
 	/** O nível mais alto daqui: no Nether, no Fim e no fundo da terra não há lugar manso. */
 	public static int tetoDe(net.minecraft.world.level.LevelReader mundo, net.minecraft.core.BlockPos onde) {
-		if (!(mundo instanceof net.minecraft.server.level.ServerLevel s) || s.dimension() != net.minecraft.world.level.Level.OVERWORLD || onde.getY() < 40)
+		if (!(mundo instanceof net.minecraft.server.level.ServerLevel s) || s.dimension() != net.minecraft.world.level.Level.OVERWORLD || fundo(s, onde))
 			return TETO;
 		final net.minecraft.core.BlockPos comeco = s.getRespawnData().pos();
 		return tetoA(Math.hypot(onde.getX() - comeco.getX(), onde.getZ() - comeco.getZ()));
+	}
+
+	/** No fundo da terra: bem abaixo do chão dali. */
+	private static boolean fundo(net.minecraft.server.level.ServerLevel mundo, net.minecraft.core.BlockPos onde) {
+		return mundo.hasChunkAt(onde) && onde.getY() < mundo.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, onde.getX(), onde.getZ()) - 24;
 	}
 
 	/** O nível de um galeto desta espécie que acaba de aparecer num lugar em que ninguém passa do nível {@code teto}. */

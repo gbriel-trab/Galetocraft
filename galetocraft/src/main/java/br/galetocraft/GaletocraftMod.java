@@ -79,6 +79,8 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
+		br.galetocraft.terra.Terras.registrar();
+		br.galetocraft.terra.Maravilhas.registrar();
 
 		// ---- sobrevivência: despojos, bravos, ninhos, milho e a trilha ----
 		br.galetocraft.mato.VidaNoMato.registrar();

@@ -86,7 +86,7 @@ public final class CapturaPena {
 	}
 
 	/** A folga da mira de quem lança, em graus: não precisa acertar em cheio, basta olhar para ele. */
-	private static final double FOLGA = Math.cos(Math.toRadians(10));
+	private static final double FOLGA = Math.cos(Math.toRadians(14));
 
 	/** Como {@link #alvoNaMira(Player, double, Predicate)}, mas quem passa perto do meio da tela também serve: o mais perto dele. */
 	public static GaloEntity alvoQuaseNaMira(Player jogador, double alcance, Predicate<GaloEntity> serve) {

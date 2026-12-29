@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
  * Visita no terreiro (ideia 2): sem bicho nenhum do Minecraft, os galetos são a única vida do mundo, e é daqui que eles vêm.
  * Eles não nascem com o mundo nem entram na lista de animais dos biomas: chegam perto de cada jogador, em turmas.
  * <ul>
- * <li><b>Explorando</b>: turmas inteiras, a 26–84 blocos, onde ninguém está olhando, depressa enquanto o mato está vazio e devagar
+ * <li><b>Explorando</b>: turmas inteiras, a 20–60 blocos, onde ninguém está olhando, depressa enquanto o mato está vazio e devagar
  *     quando já há movimento: quem anda encontra galetos vivendo por ali ({@link br.galetocraft.mato.vida.Turma}).</li>
  * <li><b>Amanhecer e anoitecer</b> (também quando se dorme): até {@value #CANTORES} chegam cantando a 12–24 blocos, um depois do
  *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia. De manhã eles chegam logo e cantam na fila de
@@ -66,10 +66,10 @@ public final class Visitas {
 
 	/** Cada ponto da regra do mundo vale tantos galetos em volta de cada jogador: com 10, o mato cheio. */
 	public static final int POR_PONTO = 4;
-	/** De onde a onde chega uma turma. Além dos 60 blocos um galeto nem aparece desenhado: dali em diante vale até bem na frente. */
-	private static final double DAQUI = 26, ATE_LA = 84;
+	/** De onde a onde chega uma turma, em blocos. */
+	private static final double DAQUI = 20, ATE_LA = 60;
 	/** Conta para o jogador quem está até aqui dele. */
-	static final double PERTO = 88;
+	static final double PERTO = 72;
 	/** Amigos até esta distância um do outro dividem o mesmo bando em volta, em vez de dobrar. */
 	static final double JUNTOS = 32;
 	/**
@@ -235,7 +235,8 @@ public final class Visitas {
 		e.antes = onde;
 		if (!temVisitas((ServerLevel) p.level()) || p.isSpectator())
 			return;
-		final int teto = teto(p);
+		// na terra de uma espécie o mato é mais cheio
+		final int daRegra = teto(p), teto = daRegra > 0 && br.galetocraft.terra.Terras.mandaEm((ServerLevel) p.level(), p.blockPosition()) != null ? daRegra + daRegra / 4 : daRegra;
 		final List<GaloEntity> perto = doJogador(p);
 		// a regra baixou, ou dois bandos se encontraram: os mais antigos vão embora, um de cada vez
 		if (perto.size() > teto)
@@ -347,7 +348,9 @@ public final class Visitas {
 			if (pos == null || visto && i < Lugares.ESCONDIDAS || VassouraBlock.espanta(mundo, pos))
 				continue;
 			if (quem == null) {
-				quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
+				quem = subsolo || semDia ? null : daTerra(mundo, pos, p.getRandom());
+				if (quem == null)
+					quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
 				if (quem == null)
 					return Chegada.NINGUEM;
 			} else if (!serve(quem, mundo, pos))
@@ -538,6 +541,31 @@ public final class Visitas {
 		return g;
 	}
 
+	/** Numa terra ({@link br.galetocraft.terra.Terras}), três em cada quatro que chegam são da espécie que manda nela. */
+	private static Escolhido daTerra(ServerLevel mundo, BlockPos pos, RandomSource rnd) {
+		final String dono = br.galetocraft.terra.Terras.mandaEm(mundo, pos);
+		if (dono == null || rnd.nextInt(4) == 0)
+			return null;
+		for (Morador m : HabitatGaletos.moradores())
+			if (m.habitat().id().equals(dono)) {
+				final Escolhido e = new Escolhido(m, false, false);
+				return serve(e, mundo, pos) ? e : null;
+			}
+		return null;
+	}
+
+	/** Este mundo recebe galetos do mato (o do criador de mapas pode ter desligado). */
+	public static boolean podeChegar(ServerLevel mundo) {
+		return mundo.getGameRules().get(GameRules.SPAWN_MOBS) && mundo.getGameRules().get(ModRegras.VISITAS_POR_JOGADOR) > 0;
+	}
+
+	/** Põe alguns da mesma espécie em volta deste, na turma dele: a guarda do chefe de uma terra. */
+	public static void guarda(ServerLevel mundo, GaloEntity chefe, int quantos) {
+		for (Morador m : HabitatGaletos.moradores())
+			if (m.tipo() == chefe.getType())
+				acompanhar(mundo, new Escolhido(m, false, false), chefe, Terreno.SUPERFICIE, java.util.Collections.nCopies(quantos, m.tipo()), quantos);
+	}
+
 	/** Quantos vêm com o chefe, pela raridade: os Caipiras em bando, os Raçudos em dupla ou trio, os raros sozinhos (ou com um pequeno). */
 	static int companheiros(Especie e, RandomSource rnd) {
 		return e == null ? 0 : switch (e.raridade()) {
@@ -561,6 +589,11 @@ public final class Visitas {
 		final Especie pequeno = especie == null ? null : DadosGaletocraft.get().primeiraFormaDe(especie);
 		if (pequeno != null && pequeno != especie && rnd.nextInt(10) < COM_PEQUENO)
 			vem.add(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(pequeno.id())));
+		acompanhar(mundo, e, chefe, terreno, vem, cabem);
+	}
+
+	private static void acompanhar(ServerLevel mundo, Escolhido e, GaloEntity chefe, Terreno terreno, List<? extends net.minecraft.world.entity.EntityType<?>> vem, int cabem) {
+		final RandomSource rnd = mundo.getRandom();
 		int vieram = 0;
 		for (net.minecraft.world.entity.EntityType<?> tipo : vem) {
 			if (vieram >= cabem)

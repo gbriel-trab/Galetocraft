@@ -1,0 +1,11 @@
+{
+	"type": "galetocraft:solta",
+	"biomes": "#galetocraft:has_structure/maravilha_moinho",
+	"step": "surface_structures",
+	"spawn_overrides": {},
+	"terrain_adaptation": "beard_thin",
+	"peca": "galetocraft:maravilha/moinho",
+	"abaixo": 0,
+	"ladeira": 8,
+	"na_agua": false
+}
