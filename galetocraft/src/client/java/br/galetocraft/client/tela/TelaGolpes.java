@@ -256,11 +256,15 @@ public class TelaGolpes extends TelaBase {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), nx, y + 2, 10, 10);
 			nx += 12;
 		}
+		final int gasta = i.energia() == null ? 0 : i.energia();
 		final String custo = custo(i.energia(), "—");
-		final int cw = font.width(custo);
+		final int cw = Simples.ligado() ? Simples.larguraDoFolego(gasta) : font.width(custo);
 		g.drawString(font, nome(i, x + w - cw - 8 - nx, s), nx, y + 3, c, false);
-		g.drawString(font, custo, x + w - 4 - cw, y + 3, TINTA_SUAVE, false);
-		final String sub = fixa ? Textos.s("vagas.fixa") : s ? Textos.s("vagas.tirar") : fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()));
+		if (Simples.ligado())
+			Simples.folego(g, x + w - 4 - cw, y + 3, gasta, true);
+		else
+			g.drawString(font, custo, x + w - 4 - cw, y + 3, TINTA_SUAVE, false);
+		final String sub = fixa ? Textos.s("vagas.fixa") : s ? Textos.s("vagas.tirar") : Simples.ligado() && !poder(i.poder()).isEmpty() ? poder(i.poder()) : fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()));
 		g.drawString(font, LivroAntigo.caber(font, sub, w - 12), x + 6, y + 12, fixa ? SEPIA : s ? VERMELHA : SEPIA, false);
 		if (compadre)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + w - 13, y + 12, 9, 9);

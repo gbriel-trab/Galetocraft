@@ -49,13 +49,12 @@
   "inicial.papel.agilidade": ["Veloz", "Fast"],
   "inicial.papel.vigor": ["Muita vida", "Lots of Vigor"],
   "inicial.clique": ["Clique num galeto para escolher", "Click a galeto to choose it"],
-  "inicial.escolhido": ["%s · Nível %s", "%s · Level %s"],
   "inicial.confirmar": ["Este é o meu!", "This one's mine!"],
   "inicial.em_breve": ["Em breve", "Coming soon"],
   "inicial.em_breve.dica": ["Em breve: o modelo dele ainda está sendo feito.", "Coming soon: its model is still being made."],
   "inicial.chegou": ["%s %s entrou no seu bando!", "%s %s joined your Flock!"],
-  "inicial.no_plantel": ["%s %s foi para o Plantel: o seu Bando está cheio!", "%s %s went to the Coop: your Flock is full!"],
-  "inicial.teclas": ["Aperte %1$s para vê-lo e %2$s para lançá-lo numa Rinha.", "Press %1$s to see it and %2$s to throw it into a Rinha."],
+  "inicial.no_plantel": ["%s %s foi para a Caixa: o seu Bando está cheio!", "%s %s went to the Box: your Flock is full!"],
+  "inicial.teclas": ["%2$s solta o seu galeto. Mirando num selvagem, começa a Rinha! %1$s mostra o Bando.", "%2$s lets your galeto out. Aim at a wild one and the Rinha begins! %1$s shows your Flock."],
 
   "galolpeteca.titulo": ["Galolpeteca", "Galolpeteca"],
   "galolpeteca.vistos": ["%s/%s vistos", "%s/%s seen"],
@@ -140,7 +139,7 @@
 
   "dica.atacar": ["Atacar", "Attack"],
   "dica.atacar.frase": ["Escolha um golpe", "Pick a move"],
-  "dica.atacar.texto": ["Toque em %s (tecla 1). Passe o mouse num golpe para ler o que ele faz. Golpes fortes gastam mais fôlego.", "Click %s (key 1). Hover over a move to read what it does. Strong moves cost more breath."],
+  "dica.atacar.texto": ["Clique num golpe ou aperte o número dele (1 a 5). Verde é forte contra este adversário; vermelho é fraco. O número azul é o fôlego que ele gasta.", "Click a move or press its number (1 to 5). Green is strong against this foe; red is weak. The blue number is the breath it costs."],
   "dica.folego": ["Fôlego", "Breath"],
   "dica.folego.frase": ["+20 por rodada", "+20 per round"],
   "dica.folego.texto": ["Todo galeto entra em campo com 100 de fôlego e recupera 20 por rodada. A %s não gasta nada, dá +%s de fôlego e tem 50%% de chance de tirar um estado negativo.", "Every galeto enters the field with 100 breath and recovers 20 per round. %s costs nothing, gives +%s breath and has a 50%% chance to clear a bad status."],
@@ -164,8 +163,8 @@
   "dica.adversario.texto": ["A aba Adversário conta como a espécie briga: descubra o ponto fraco e aproveite. Mestre em desvantagem de elemento troca de galeto. Cada vitória dá Têmpera a quem lutou.", "The Foe tab tells you how the species fights: find its weak spot and use it. A Master at an element disadvantage switches galetos. Every win gives Grit to whoever fought."],
   "dica.trocar": ["Trocar", "Switch"],
   "dica.trocar.frase": ["Gasta a rodada", "Uses up the round"],
-  "dica.trocar.texto": ["Toque em %s (tecla 2). Trocar gasta a rodada; quem entra começa com 100 de fôlego.", "Click %s (key 2). Switching uses up the round; whoever comes in starts with 100 breath."],
+  "dica.trocar.texto": ["Toque em %s (tecla G). Trocar gasta a rodada; quem entra começa com 100 de fôlego.", "Click %s (G key). Switching uses up the round; whoever comes in starts with 100 breath."],
   "dica.capturar": ["Itens e fugir", "Items and running"],
   "dica.capturar.frase": ["Penas, comida e a saída", "Catch, feed or leave"],
-  "dica.capturar.texto": ["%s (tecla 3): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado negativo. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla 4): dois toques e você sai da luta.", "%s (key 3): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Snacks help your galeto: two per Rinha, never the same one. %s (key 4): two presses and you leave the fight."]
+  "dica.capturar.texto": ["%s (tecla I): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado negativo. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla F): dois toques e você sai da luta.", "%s (I key): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Snacks help your galeto: two per Rinha, never the same one. %s (F key): two presses and you leave the fight."]
 }

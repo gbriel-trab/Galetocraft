@@ -69,6 +69,11 @@ public final class DadosGaletocraft {
 		return Collections.unmodifiableCollection(porId.values());
 	}
 
+	/** A primeira forma desta espécie; ela mesma, se não tem uma menor. */
+	public Especie primeiraFormaDe(Especie e) {
+		return e == null ? null : porId.values().stream().filter(p -> e.id().equals(p.formaAdulta())).findFirst().orElse(e);
+	}
+
 	/** As que não são a primeira forma de ninguém, na ordem do Galetário: é delas que saem os times de quem não é jogador. */
 	public List<Especie> adultas() {
 		return porId.values().stream().filter(e -> !e.primeiraForma()).toList();

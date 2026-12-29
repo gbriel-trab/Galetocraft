@@ -33,7 +33,7 @@ public final class NivelNaMira {
 	/** Uma vez por tick, só o que está na linha da mira (a mesma conta da tecla de desafiar). */
 	private static void olhar(Minecraft mc) {
 		alvo = mc.player == null || mc.level == null || mc.screen != null || Visor.aberto() ? null
-				: CapturaPena.alvoNaMira(mc.player, GerenciadorRinhas.ALCANCE_ARREMESSO, NivelNaMira::mostra);
+				: CapturaPena.alvoQuaseNaMira(mc.player, GerenciadorRinhas.ALCANCE_ARREMESSO, NivelNaMira::mostra);
 	}
 
 	/** Solto no mundo, sem estar de partida nem numa Rinha. */

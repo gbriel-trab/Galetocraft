@@ -24,7 +24,7 @@
   "agora.rinha.como": ["Mire num galeto do mato e aperte %s.", "Aim at a wild galeto and press %s."],
   "agora.bando": ["Junte %s galetos no Bando", "Get %s galetos in your Flock"],
   "agora.bando.como": ["Canse um na Rinha e use a Pena. Mestre só acampa perto de quem já tem %s.", "Tire one out in a Rinha and use the Feather. Masters only camp near those who have %s."],
-  "agora.bando.como.plantel": ["Você tem galeto guardado no Plantel. Toque para trazer.", "You have galetos resting in your Coop. Click to bring one over."],
+  "agora.bando.como.plantel": ["Você tem galeto guardado. Abra uma Caixa de Galetos e traga ele.", "You have galetos stored away. Open a Galeto Box and bring one over."],
   "agora.bando.como.cheio": ["Varie os elementos: onde um apanha, outro resolve.", "Mix the elements: where one struggles, another shines."],
   "agora.vila": ["Ache uma vila", "Find a village"],
   "agora.vila.como": ["Tem uma %1$s, a uns %2$s blocos daqui, com lojas de comida e de coisas para a Rinha.", "There's one about %2$s blocks %1$s of here, with shops for food and Rinha goods."],

@@ -17,6 +17,9 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(Camera.class)
 abstract class CameraMixin {
 	@Shadow
+	private boolean detached;
+
+	@Shadow
 	private float getMaxZoom(float quanto) {
 		throw new AssertionError();
 	}
@@ -38,6 +41,8 @@ abstract class CameraMixin {
 		if (dela != null) {
 			setRotation(dela.giro(), dela.desce());
 			setPosition(dela.onde());
+			if (dela.deFora())
+				detached = true;
 			return;
 		}
 		final float quanto = tela.recuo(tick);

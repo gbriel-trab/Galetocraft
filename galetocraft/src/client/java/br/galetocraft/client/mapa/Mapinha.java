@@ -113,6 +113,33 @@ public final class Mapinha {
 		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos, fixas) };
 	}
 
+	/**
+	 * Onde cabe uma coluna de {@code altura} no lado esquerdo da tela, {x, y}: embaixo do mapinha, se ele mora ali; no alto, se ele
+	 * mora do outro lado; e ao lado dele, se ele é tão grande que não sobra lugar embaixo. Nunca em cima das linhas do F3 que a pessoa
+	 * deixou na tela.
+	 */
+	public static int[] embaixo(LocalPlayer eu, int altura) {
+		final int pe = Minecraft.getInstance().getWindow().getGuiScaledHeight() - 2;
+		final int alto = Math.max(FOLGA, Math.min(fixas[0] + 3, pe - altura));
+		if (!Opcoes.mapinha())
+			return new int[] { FOLGA, alto };
+		final int[] c = canto(eu);
+		if (c[0] != FOLGA)
+			return new int[] { FOLGA, alto };
+		final int y = c[1] + lado() + PLACA + 3;
+		return y + altura <= pe ? new int[] { FOLGA, y } : new int[] { FOLGA + lado() + 4, alto };
+	}
+
+	/** De onde o lado direito da tela está livre, embaixo do mapinha se ele mora ali: a beirada da direita e a altura, {x, y}. O primeiro aviso de Progresso do Minecraft, que toma o canto por uns segundos, cabe em cima. */
+	public static int[] direita(LocalPlayer eu) {
+		final int beirada = Minecraft.getInstance().getWindow().getGuiScaledWidth() - FOLGA;
+		final int y = Math.max(36 + (eu.getActiveEffects().isEmpty() ? 0 : EFEITOS / 2), fixas[1] + 3);
+		if (!Opcoes.mapinha())
+			return new int[] { beirada, y };
+		final int[] c = canto(eu);
+		return new int[] { beirada, c[0] != FOLGA && c[1] < y + 40 ? c[1] + lado() + PLACA + 3 : y };
+	}
+
 	/** Onde o mapinha começa, de cima para baixo, em cada canto. */
 	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos, int[] fixas) {
 		final int noPe = altura - lado - FOLGA_NORTE - 2; // embaixo dele ainda cabe a plaquinha

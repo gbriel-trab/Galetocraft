@@ -261,7 +261,7 @@ public class TelaEspantalho extends TelaBase {
 			g.renderOutline(cx, cy, coluna(), 32, COR_BORDA_FRACA);
 			figura(g, f.especie(), cx + 2, cy + 2, 28, 0xFFFFFFFF);
 			final Especie e = DadosGaletocraft.get().especie(f.especie());
-			final String apelido = apelido(f), especie = e == null ? f.especie() : e.nome();
+			final String apelido = apelido(f), especie = Apelidos.chamado(f.especie(), f.apelido());
 			g.drawString(font, LivroAntigo.caber(font, apelido.isEmpty() ? especie : especie + " \"" + apelido + "\"", coluna() - 38), cx + 35, cy + 7, Terreiro.TEXTO, true);
 			final String nivel = Textos.s("desafio.nivel", f.nivel());
 			g.drawString(font, nivel, cx + 35, cy + 18, Terreiro.SUAVE, true);
@@ -280,7 +280,8 @@ public class TelaEspantalho extends TelaBase {
 	}
 
 	private String apelido(Ficha f) {
-		return f.apelido().startsWith("#") ? Textos.s("apelido." + f.apelido().substring(1) + (f.femea() ? ".f" : ".m")) : f.apelido();
+		final String guerra = Apelidos.guerra(f.apelido());
+		return guerra.startsWith("#") ? Textos.s("apelido." + guerra.substring(1) + (f.femea() ? ".f" : ".m")) : guerra;
 	}
 
 	private void elementos(GuiGraphics g, Especie e, int x, int y) {

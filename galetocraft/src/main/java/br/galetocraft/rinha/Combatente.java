@@ -34,6 +34,8 @@ final class Combatente {
 	int hp;
 	/** Quantos galetos vale o Vigor dele: 1, ou mais num {@link Chefe}. */
 	double vezes = 1;
+	/** Quanto do dano dele vale (1 = todo): o atrevido da estreia bate de leve, para a primeira luta ser de aprender. */
+	double forca = 1;
 	/** O risco da barra em que o Vigor de um chefe para: nenhum golpe passa dele (0 = não há risco). */
 	int risco;
 	/** Quantas vezes maior ele é desenhado, e o nome que ele tem no lugar do da espécie (null = o dela). */
@@ -147,6 +149,8 @@ final class Combatente {
 	boolean bonusLeitura;
 	/** Levou acerto nesta rodada (sem acerto, a pressão decai 10). */
 	boolean acertadoNaRodada;
+	/** Com quanto Vigor ele chegou à Rinha. */
+	int chegou;
 	/** Guarda escolhida para a rodada (−1 = neutra). */
 	int guarda = -1;
 
@@ -176,7 +180,13 @@ final class Combatente {
 			this.golpes = List.copyOf(l);
 		}
 		this.hpMax = individuo.atributo(especie, Atributo.HP);
-		this.hp = hpMax;
+		this.hp = chegou = hpMax;
+	}
+
+	/** Entra na Rinha com o Vigor que trouxe da última ({@link br.galetocraft.cura.Saude}), em %. */
+	Combatente cansado(int vigor) {
+		hp = chegou = Math.max(1, (int) Math.ceil(hpMax * vigor / 100.0));
+		return this;
 	}
 
 	/** O galeto de um adversário também pode ter nome de guerra (o do jogador já vem da memória dele). */
@@ -189,7 +199,7 @@ final class Combatente {
 	Combatente comVigorDe(double galetos) {
 		final double um = vigorDeUm();
 		vezes = galetos;
-		hpMax = hp = (int) Math.round(um * galetos);
+		hpMax = hp = chegou = (int) Math.round(um * galetos);
 		return this;
 	}
 
@@ -489,7 +499,7 @@ final class Combatente {
 	}
 
 	String nome() {
-		return nomeProprio != null ? nomeProprio : especie.nome();
+		return nomeProprio != null ? nomeProprio : br.galetocraft.captura.Apelidos.chamado(id(), apelido);
 	}
 
 	String id() {

@@ -27,6 +27,6 @@
   "rival.voltou_ao_mato": ["%s, voltou para o mato.", "%s went back to the wild."],
   "rival.capturado.bando.m": ["%s, é seu! (bando %s/%s)", "%s is yours! (Flock %s/%s)"],
   "rival.capturado.bando.f": ["%s, é sua! (bando %s/%s)", "%s is yours! (Flock %s/%s)"],
-  "rival.capturado.plantel.m": ["%s, é seu! (plantel)", "%s is yours! (Coop)"],
-  "rival.capturado.plantel.f": ["%s, é sua! (plantel)", "%s is yours! (Coop)"]
+  "rival.capturado.plantel.m": ["%s, é seu! Foi para a Caixa.", "%s is yours! It went to the Box."],
+  "rival.capturado.plantel.f": ["%s, é sua! Foi para a Caixa.", "%s is yours! It went to the Box."]
 }

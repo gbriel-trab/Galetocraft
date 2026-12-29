@@ -216,6 +216,12 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.comando("gamerule galetocraft:visitas_por_jogador 1");
 		final UUID visita = RinhaNoPalco.indomado(palco, "vagalo:5", 0.5, 40.5);
 		palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, visita).addTag(Visitas.MARCA));
+		// as outras vagas, com quem chegou depois dela
+		palco.esperar(3);
+		for (int i = 1; i < Visitas.POR_PONTO; i++) {
+			final UUID outra = RinhaNoPalco.indomado(palco, "vagalo:5", 0.5 + 6 * i, 40.5);
+			palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, outra).addTag(Visitas.MARCA));
+		}
 		// sem vassoura, alguns pontos do sorteio de lugar não servem: tenta de novo, como o jogo faria no minuto seguinte
 		final boolean veio = palco.noServidor(p -> {
 			for (int i = 0; i < 20; i++)
@@ -255,7 +261,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 				}
 			}
 			m.removePlayerImmediately(f, Entity.RemovalReason.DISCARDED);
-			palco.conferirIgual(40, vieram.size(), "vieram 40 visitas");
+			palco.conferir(vieram.size() >= 40, "vieram 40 visitas, ou a turma da última também: " + vieram.size());
 			return vieram.stream().filter(b -> b.closerThan(onde, 32)).count();
 		});
 		palco.comando("gamerule spawn_mobs false");

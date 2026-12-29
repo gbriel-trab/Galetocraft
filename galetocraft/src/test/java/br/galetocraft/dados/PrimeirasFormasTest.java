@@ -76,13 +76,15 @@ class PrimeirasFormasTest {
 		});
 	}
 
-	/** Enquanto o jogo não tem evolução, o ovo da adulta continua a dar a adulta; o da primeira forma dá a primeira forma. */
+	/** Do ovo sai sempre a primeira forma da família da mãe (ou a do pai, quando ela só tem machos). */
 	@Test
-	void oOvoSaiComoAMae() {
+	void doOvoSaiSempreAPrimeiraForma() {
 		final Especie oleana = D.especie("oleana"), esporoco = D.especie("esporoco"), cinerim = D.especie("cinerim"), pirococo = D.especie("pirococo");
 		assertTrue(NinhoRegras.fazNinho(oleana) && NinhoRegras.fazNinho(cinerim));
-		assertEquals(esporoco, NinhoRegras.nasce(esporoco, pirococo));
-		assertEquals(pirococo, NinhoRegras.nasce(pirococo, cinerim));
+		assertEquals(oleana, NinhoRegras.nasce(esporoco, pirococo));
+		assertEquals(cinerim, NinhoRegras.nasce(pirococo, cinerim));
+		assertEquals(D.especie("ventisco"), NinhoRegras.nasce(esporoco, D.especie("cocorion")));
+		assertEquals(D.especie("taturico"), NinhoRegras.nasce(D.especie("taturico"), pirococo));
 		assertEquals(cinerim, NinhoRegras.nasce(cinerim, pirococo));
 		assertTrue(NinhoRegras.combinam(cinerim, pirococo));
 	}

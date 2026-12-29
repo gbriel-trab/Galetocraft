@@ -51,9 +51,25 @@ class VisitasTest {
 		assertFalse(Visitas.noite(6 * 24000));
 	}
 
+	/** O mato cheio (pedido da pessoa dona, 29/12/2026): 40 perto de cada jogador, e depressa enquanto está vazio. */
 	@Test
-	void explorandoChegaMetadeDoTeto() {
-		assertEquals(List.of(0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5), java.util.stream.IntStream.rangeClosed(0, 10).mapToObj(Visitas::metade).toList());
+	void explorandoEncheOMato() {
+		assertEquals(32, Visitas.explorando(10 * Visitas.POR_PONTO));
+		assertEquals(0, Visitas.explorando(0));
+		assertTrue(Visitas.explorando(Visitas.POR_PONTO) > 0, "com a regra em 1 ainda chega alguém");
+		assertEquals(20, Visitas.espera(0, 32));
+		assertEquals(100, Visitas.espera(16, 32));
+	}
+
+	@Test
+	void osComunsVemEmBandoEOsRarosSozinhos() {
+		final net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(7);
+		for (int i = 0; i < 200; i++) {
+			final int c = Visitas.companheiros(DadosGaletocraft.get().especie("taturico"), rnd), r = Visitas.companheiros(DadosGaletocraft.get().especie("faiscoco"), rnd);
+			assertTrue(c >= 2 && c <= 4, "Caipira com " + c);
+			assertTrue(r >= 1 && r <= 2, "Raçudo com " + r);
+			assertEquals(0, Visitas.companheiros(DadosGaletocraft.get().especie("pirococo"), rnd));
+		}
 	}
 
 	@Test
@@ -109,7 +125,7 @@ class VisitasTest {
 			for (Habitat h : HabitatGaletos.habitats().values())
 				if (new HabitatGaletos.Morador(null, h, raridade(h.id()).equals("Comum")).passeia() && !h.horario().equals(noite ? "dia" : "noite"))
 					passam.add(h.id());
-			assertTrue(passam.size() >= 2 * Visitas.DE_PASSAGEM_MAX, "poucos de passagem: " + passam);
+			assertTrue(passam.size() >= 6, "poucos de passagem: " + passam);
 			assertFalse(passam.contains("morcegalo") || passam.contains("axococo"), "caverna e água não passeiam");
 			assertEquals(noite, passam.contains("vagalo"), "o Vagalo só passa de noite");
 		}

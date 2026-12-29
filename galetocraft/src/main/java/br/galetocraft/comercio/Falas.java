@@ -192,7 +192,7 @@ final class Falas {
 			if (g != null)
 				l.add(new Assunto("no_braco", Apelidos.nome(g)));
 		}
-		e.equipe().stream().filter(g -> !g.memoria().apelido().isEmpty()).findFirst().ifPresent(g -> l.add(new Assunto("famoso", Apelidos.nome(g))));
+		e.equipe().stream().filter(g -> !g.memoria().guerra().isEmpty()).findFirst().ifPresent(g -> l.add(new Assunto("famoso", Apelidos.nome(g))));
 		e.equipe().stream().filter(g -> List.of("Mítico", "Lendário", "Lendário Original").contains(raridade(g))).findFirst()
 				.ifPresent(g -> l.add(new Assunto("raro", nomeDaEspecie(g.especie()))));
 		if (Plumas.todas(p))

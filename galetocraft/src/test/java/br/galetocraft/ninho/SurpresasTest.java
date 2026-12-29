@@ -51,7 +51,8 @@ class SurpresasTest {
 				final Ovo o = Surpresas.doMestre(m.slug(), bando, 40, RND).orElseThrow(() -> new AssertionError(m.slug() + " não tem casal: " + doBando));
 				final Guardado mae = o.mae().orElseThrow(), pai = o.pai().orElseThrow();
 				assertNull(NinhoRegras.recusa(mae, pai), m.slug());
-				assertTrue(doBando.contains(mae.especie()) && doBando.contains(pai.especie()) && doBando.contains(o.especie()), m.slug());
+				assertTrue(doBando.contains(mae.especie()) && doBando.contains(pai.especie()), m.slug());
+				assertTrue(bando.stream().anyMatch(e -> DadosGaletocraft.get().primeiraFormaDe(e).id().equals(o.especie())), m.slug() + ": o filhote é de uma família do Bando dele, e veio " + o.especie());
 				assertEquals(Sexo.FEMEA, mae.individuo().sexo());
 				assertEquals(40, pai.individuo().nivel());
 				assertEquals(m.slug(), Linhagem.veioDe(o.origem(), Linhagem.DO_MESTRE));

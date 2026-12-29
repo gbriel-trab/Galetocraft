@@ -1,0 +1,51 @@
+package br.galetocraft.terra;
+
+import java.util.Optional;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+
+/** Uma construção solta no mapa: uma peça só, virada para qualquer lado, em chão plano e longe do meio de uma terra ({@link Terras}). */
+public final class Solta extends Structure {
+	public static final MapCodec<Solta> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Identifier.CODEC.fieldOf("peca").forGetter(s -> s.peca),
+			Codec.INT.optionalFieldOf("abaixo", 0).forGetter(s -> s.abaixo), Codec.INT.optionalFieldOf("ladeira", 7).forGetter(s -> s.ladeira),
+			Codec.BOOL.optionalFieldOf("na_agua", false).forGetter(s -> s.naAgua)).apply(i, Solta::new));
+
+	private final Identifier peca;
+	/** Quantas camadas da peça ficam embaixo do chão, e a maior diferença de altura que o terreno pode ter. */
+	private final int abaixo, ladeira;
+	private final boolean naAgua;
+
+	private Solta(StructureSettings ajustes, Identifier peca, int abaixo, int ladeira, boolean naAgua) {
+		super(ajustes);
+		this.peca = peca;
+		this.abaixo = abaixo;
+		this.ladeira = ladeira;
+		this.naAgua = naAgua;
+	}
+
+	@Override
+	protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
+		final Rotation giro = Rotation.getRandom(c.random());
+		final Vec3i tam = c.structureTemplateManager().getOrCreate(this.peca).getSize(giro);
+		if (Terras.pertoDoMeio(c.registryAccess(), c.seed(), c.chunkPos()))
+			return Optional.empty();
+		final int x = c.chunkPos().getMiddleBlockX(), z = c.chunkPos().getMiddleBlockZ();
+		final BlockPos chao = Chao.achar(c.chunkGenerator(), c.heightAccessor(), c.randomState(), x, z, Math.min(tam.getX(), tam.getZ()) / 2, this.ladeira, this.naAgua);
+		if (chao == null)
+			return Optional.empty();
+		return Optional.of(new GenerationStub(chao, b -> b.addPiece(PecaSolta.noMeio(c.structureTemplateManager(), this.peca, giro, false, chao.below(this.abaixo)))));
+	}
+
+	@Override
+	public StructureType<?> type() {
+		return Tipos.SOLTA;
+	}
+}

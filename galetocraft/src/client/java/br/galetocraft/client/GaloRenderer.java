@@ -254,7 +254,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDeitado() || galo.isDesmaiado() || galo.isLevantando() || galo.feitoCasa() != GaloEntity.FeitoCasa.NAO));
 		estado.addGeckolibData(BrilhoParcialGeoLayer.APAGADO, animavel instanceof GaloEntity galo && galo.feitoCasa() == GaloEntity.FeitoCasa.APAGADA);
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
-		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
+		// quem anda com a pessoa e ganhou nome dela usa o mesmo letreiro de quem está na mira
+		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo() || animavel instanceof GaloEntity galo && !galo.papel().rival() && galo.isCustomNameVisible());
 		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
@@ -301,7 +302,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	}
 
 	/**
-	 * O nome do rival e o de quem está na mira são um letreiro: letra com contorno escuro, acesa também à noite, do mesmo
+	 * O nome do rival, o de quem está na mira e o que a pessoa deu a quem anda com ela são um letreiro: letra com contorno escuro, acesa também à noite, do mesmo
 	 * tamanho das letras da tela a qualquer distância. O do rival aparece atrás de blocos, apagado, como os nomes do Minecraft; o de quem está
 	 * na mira, não. O nome dos outros é o do próprio Minecraft.
 	 */

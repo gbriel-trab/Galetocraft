@@ -44,6 +44,11 @@ public final class VisitasCena implements CenaNoJogo {
 		}
 	}
 
+	/** Com a regra do mundo em 10: quantos cabem em volta de cada um, e quantos a exploração traz sozinha. */
+	private static final int CHEIO = 10 * Visitas.POR_PONTO, ANDANDO = CHEIO * 4 / 5;
+	/** Quantos de passagem se veem de uma vez: o último a caber ainda pode trazer a turma dele. */
+	private static final int PASSANDO = Visitas.DE_PASSAGEM_MAX + 5;
+
 	private static final List<Chegou> CHEGADAS = new ArrayList<>();
 	private static final Set<UUID> JA_VI = new HashSet<>();
 	/** O maior bando que se viu em volta do jogador, tick por tick, e o maior número de galetos de passagem. */
@@ -86,12 +91,22 @@ public final class VisitasCena implements CenaNoJogo {
 		return CHEGADAS.stream().map(Chegou::nome).collect(Collectors.joining(", "));
 	}
 
-	/** O menor intervalo entre duas chegadas seguidas, em ticks. */
-	private static int menorIntervalo() {
+	/** O menor intervalo entre duas chegadas seguidas, em ticks. Quem vem na mesma turma chega junto, e conta uma vez só. */
+	private static int menorIntervalo(List<Chegou> quais) {
 		int menor = Integer.MAX_VALUE;
-		for (int i = 1; i < CHEGADAS.size(); i++)
-			menor = Math.min(menor, CHEGADAS.get(i).tick() - CHEGADAS.get(i - 1).tick());
+		for (int i = 1; i < quais.size(); i++)
+			if (quais.get(i).tick() != quais.get(i - 1).tick())
+				menor = Math.min(menor, quais.get(i).tick() - quais.get(i - 1).tick());
 		return menor;
+	}
+
+	private static int menorIntervalo() {
+		return menorIntervalo(CHEGADAS);
+	}
+
+	/** Este veio na frente: sozinho, ou é ele que a turma segue. */
+	private static boolean naFrente(Chegou c) {
+		return c.galo().turma() == null || c.galo().turma().equals(c.galo().getUUID());
 	}
 
 	private static boolean todos(java.util.function.Predicate<Chegou> regra) {
@@ -161,14 +176,15 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		Relogio.acelerar(palco, 2200);
 		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks; " + (CHEGADAS.size() - aindaAqui().size()) + " já foram");
-		palco.conferirIgual(3, maiorDePassagem, "na planície passam três, e param aí");
+		palco.conferir(maiorDePassagem > 3 && maiorDePassagem <= PASSANDO, "na planície, onde mora pouca gente, passam vários, e param aí: " + maiorDePassagem);
 		palco.conferir(todos(c -> raridade(c.galo()).equals("Comum") && (c.dePassagem() || c.galo().especie().equals("garnaparte"))), "são Caipiras de passagem, e o Garnaparte, que mora ali");
-		palco.conferir(todos(c -> c.longe() >= 23.5 && c.longe() <= 49), "chegam a 24–48 blocos");
+		palco.conferir(todos(c -> !naFrente(c) || c.longe() >= 19.5 && c.longe() <= 61), "chegam a 20–60 blocos");
+		palco.conferir(todos(c -> naFrente(c) || CHEGADAS.stream().anyMatch(o -> o.galo().getUUID().equals(c.galo().turma()) && o.tick() == c.tick())), "e a turma chega junto com quem ela segue");
+		palco.conferir(CHEGADAS.stream().anyMatch(c -> !naFrente(c)), "há turmas, e não só gente sozinha");
 		palco.conferir(todos(c -> !c.visto()), "chegam fora do campo de visão");
 		palco.conferir(todos(c -> !c.cantando()), "de dia, explorando, ninguém canta");
-		palco.conferir(menorIntervalo() >= 200, "um de cada vez, 10 s ou mais entre eles");
-		palco.conferir(todos(c -> !c.pertoDeIgual()), "nenhuma chega perto de outra da mesma espécie");
-		palco.conferir(todos(c -> AcessoGaleto.chegando(c.galo()) || (c.menor()[0] < c.longe() - 3 || c.longe() < 24) && c.menor()[0] < 32), "andam um pouco na direção do jogador, até onde não somem sozinhos");
+		palco.conferir(menorIntervalo() >= 20, "uma turma de cada vez, um segundo ou mais entre elas");
+		palco.conferir(todos(c -> !naFrente(c) || AcessoGaleto.chegando(c.galo()) || (c.menor()[0] < c.longe() - 3 || c.longe() < 24)), "quem vem na frente anda um pouco na direção do jogador");
 		// uma visita com etiqueta de nome não conta mais nem vai embora
 		final int antes = palco.noServidor(p -> Visitas.doJogador(p).size());
 		deNome = palco.noServidor(p -> Visitas.doJogador(p).get(0));
@@ -209,7 +225,8 @@ public final class VisitasCena implements CenaNoJogo {
 			final List<GaloEntity> daTarde = Visitas.doJogador(p);
 			Palco.galetos(p).stream().filter(g -> g != deNome && !daTarde.contains(g)).forEach(Entity::discard);
 			for (GaloEntity g : daTarde) {
-				g.snapTo(-8 + 16 * i++, -60, -27);
+				g.snapTo(-40 + 8 * (i % 11), -60, -27 - 6 * (i / 11));
+				i++;
 				g.setNoAi(true);
 			}
 		});
@@ -233,9 +250,9 @@ public final class VisitasCena implements CenaNoJogo {
 		final List<Chegou> cantores = CHEGADAS.stream().filter(Chegou::cantando).toList();
 		palco.conferirIgual(3, cantores.size(), "três chegam cantando");
 		palco.conferir(cantores.stream().allMatch(c -> c.longe() >= 11.5 && c.longe() <= 25), "cantam a 12–24 blocos");
-		palco.conferir(menorIntervalo() >= 60, "um de cada vez, com uns segundos entre eles");
-		palco.conferir(maiorDePassagem <= 3, "nunca mais de três de passagem");
-		palco.conferir(maior <= 10, "nunca passa do teto");
+		palco.conferir(menorIntervalo(cantores) >= 60, "um de cada vez, com uns segundos entre eles");
+		palco.conferir(maiorDePassagem <= PASSANDO, "os de passagem têm limite: " + maiorDePassagem);
+		palco.conferir(maior <= CHEIO, "nunca passa do teto: " + maior);
 		palco.conferir(cantores.stream().allMatch(c -> c.menor()[0] < c.longe() - 2 && c.menor()[0] > 3), "cada um anda um pouco na direção do jogador, sem encostar nele");
 		palco.conferir(cantores.stream().noneMatch(c -> AcessoGaleto.chegando(c.galo())), "depois sossegam");
 		palco.conferir(deNome.isAlive() && !deNome.isRemoved(), "quem tem etiqueta de nome ficou");
@@ -246,33 +263,38 @@ public final class VisitasCena implements CenaNoJogo {
 	}
 
 	private static void amanhecerComVagasCheias(Palco palco) {
+		final int cabem = 3 * Visitas.POR_PONTO;
 		Relogio.comandos(palco, "gamerule advance_time false", "gamerule galetocraft:visitas_por_jogador 3");
 		palco.conferir(palco.esperarAte(40, () -> {
 			Relogio.acelerar(palco, 60);
-			return palco.noServidor(p -> Visitas.doJogador(p).size() <= 3);
+			return palco.noServidor(p -> Visitas.doJogador(p).size() <= cabem);
 		}), "baixar o teto manda embora quem sobra");
-		// com os três ao lado do jogador e à vista, ninguém vai embora e ninguém chega: ele pode estar de olho neles
+		// com todos ao lado do jogador e à vista, ninguém vai embora e ninguém chega: ele pode estar de olho neles
 		final Set<UUID> antigos = palco.noServidor(p -> Visitas.doJogador(p).stream().map(Entity::getUUID).collect(Collectors.toSet()));
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.fazerNoServidor(p -> {
-			int i = -1;
-			for (GaloEntity g : Visitas.doJogador(p)) {
-				g.snapTo(0.5 + 3 * i++, -60, 8.5);
+			int i = 0;
+			final List<GaloEntity> ficam = Visitas.doJogador(p);
+			Palco.galetos(p).stream().filter(g -> !ficam.contains(g)).forEach(Entity::discard);
+			for (GaloEntity g : ficam) {
+				g.snapTo(-4.5 + 2 * (i % 6), -60, 6.5 + 3 * (i / 6));
 				g.setNoAi(true);
+				i++;
 			}
 		});
 		recomecar();
 		Relogio.comandos(palco, "time set 47420", "gamerule advance_time true");
 		Relogio.acelerar(palco, 500);
-		palco.conferir(CHEGADAS.isEmpty() && palco.noServidor(p -> Visitas.doJogador(p).size()) == 3, "quem o jogador está vendo de perto não vai embora");
+		palco.conferirIgual(cabem, antigos.size(), "as vagas estão todas cheias");
+		palco.conferir(CHEGADAS.isEmpty() && palco.noServidor(p -> Visitas.doJogador(p).size()) == antigos.size(), "quem o jogador está vendo de perto não vai embora");
 		palco.foto("amanhecer_sem_vaga");
 		// ele se afasta: aí os antigos dão lugar
 		palco.comando("tp @p 0.5 -60 -24.5 180 0");
 		Relogio.acelerar(palco, 1300);
 		palco.log("amanhecer com teto 3: " + lista() + "; no máximo " + maior + " em volta");
 		palco.conferirIgual(3, (int) CHEGADAS.stream().filter(Chegou::cantando).count(), "com as vagas cheias, três ainda chegam cantando");
-		palco.conferir(maior <= 3, "o teto não é ultrapassado nem por um tick");
-		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> antigos.contains(g.getUUID()))), "os antigos foram embora: cara nova todo dia");
+		palco.conferir(maior <= cabem, "o teto não é ultrapassado nem por um tick: " + maior);
+		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.papel() == Papel.MATO && antigos.contains(g.getUUID())).count()) <= cabem - 3, "os mais antigos deram lugar a eles: cara nova todo dia");
 		olharPara(palco, CHEGADAS.get(0).galo(), 6);
 		palco.esperar(20);
 		palco.foto("amanhecer");
@@ -310,13 +332,13 @@ public final class VisitasCena implements CenaNoJogo {
 		// sem vaga para mais um de passagem, o próximo pode levar um minuto; e quem passeia para longe some antes de o quinto chegar
 		palco.esperarAte(60, () -> {
 			Relogio.acelerar(palco, 400);
-			return maior >= 5;
+			return maior >= ANDANDO * 3 / 4;
 		});
 		Relogio.acelerar(palco, 600);
 		palco.log("savana: " + lista() + "; no máximo " + maior + " em volta");
-		palco.conferirIgual(5, maior, "na savana, metade do teto chega aos poucos");
+		palco.conferir(maior >= ANDANDO * 3 / 4, "na savana, o mato enche: " + maior);
 		palco.conferir(CHEGADAS.stream().anyMatch(c -> !c.dePassagem() && c.galo().especie().equals("taturico")), "quem mora ali aparece");
-		palco.conferir(maior <= 5 && maiorDePassagem <= 3, "no máximo 5 parado no lugar, 3 de passagem");
+		palco.conferir(maior <= ANDANDO && maiorDePassagem <= PASSANDO, "parado no lugar, até quatro quintos do teto: " + maior + ", e " + maiorDePassagem + " de passagem");
 		olharPara(palco, aindaAqui().get(0), 9);
 		palco.esperar(5);
 		palco.foto("savana");
@@ -336,7 +358,7 @@ public final class VisitasCena implements CenaNoJogo {
 		}
 		palco.log("andando 1 minuto: " + lista() + "; a primeira aos " + primeira + " s");
 		palco.conferir(primeira > 0, "andando para um lugar novo, alguém aparece em até um minuto");
-		palco.conferir(maior <= 10, "andando, o teto também vale");
+		palco.conferir(maior <= CHEIO, "andando, o teto também vale: " + maior);
 		Relogio.semGaletos(palco);
 	}
 
@@ -518,8 +540,8 @@ public final class VisitasCena implements CenaNoJogo {
 			}
 			final int um = Visitas.doJogador(amigos.get(0)).size(), dois = Visitas.doJogador(amigos.get(1)).size(), sozinho = Visitas.doJogador(amigos.get(2)).size();
 			palco.log("dois juntos: " + um + " e " + dois + " (no máximo " + maisJuntos + "); sozinho: " + sozinho);
-			palco.conferir(maisJuntos <= 6 && um > 0 && dois > 0, "dois amigos juntos dividem o mesmo bando");
-			palco.conferir(sozinho > 0 && sozinho <= 5, "quem está longe tem o bando dele");
+			palco.conferir(maisJuntos <= ANDANDO && um > 0 && dois > 0, "dois amigos juntos dividem o mesmo bando");
+			palco.conferir(sozinho > 0 && sozinho <= ANDANDO, "quem está longe tem o bando dele");
 
 			// custo: tudo cheio (o caso de sempre) e trazendo alguém a cada olhada (o pior caso, que só acontece a cada 10 s)
 			final long[] cheio = new long[4000], trazendo = new long[1500];

@@ -12,6 +12,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
@@ -108,6 +109,9 @@ public class TelaGaleto extends TelaBase {
 					() -> minecraft.setScreen(new TelaLinhagem(this, atual()))) - 4;
 		if (toque.acesa("linhagem", mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
+		if (Evolucao.pronto(atual()))
+			lx = LivroAntigo.fita(g, font, toque, "evoluir", lx, lv.y() + 2, 12, LivroAntigo.FITA_DOURADA, Textos.s("evolucao.botao"), true, mx, my,
+					() -> minecraft.setScreen(new TelaEvolucao(this, atual()))) - 4;
 		fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica);
 
 		if (esp == null) {
@@ -156,6 +160,20 @@ public class TelaGaleto extends TelaBase {
 		return toque.meio(nome);
 	}
 
+	/** O lado do lapisinho ao lado do nome. */
+	private static final int LAPIS = 9;
+
+	private static void lapis(GuiGraphics g, int x, int y, int cor) {
+		for (int i = 0; i < 6; i++)
+			g.fill(x + 2 + i, y + 5 - i, x + 4 + i, y + 7 - i, cor);
+		g.fill(x + 1, y + 7, x + 2, y + 8, cor);
+	}
+
+	/** Ele é do jogador (e não alguém que se está só olhando). */
+	private boolean meu() {
+		return minecraft != null && minecraft.player != null && EquipeTreinador.de(minecraft.player).achar(galeto.id()) != null;
+	}
+
 	private double[] peninha;
 
 	/** Para o teste automático: o meio da peninha dourada ao lado do nome, ou null se ele não a tem. */
@@ -174,15 +192,28 @@ public class TelaGaleto extends TelaBase {
 
 		// nome em letra grande (escala inteira, nítida)
 		final boolean pena = ind.penaDourada();
-		final int escNome = font.width(esp.nome()) * 2 + (pena ? Galinheiro.PENA + 4 : 0) <= w ? 2 : 1;
+		final String chamado = Apelidos.chamado(galeto);
+		final int enfeites = LAPIS + 4 + (pena ? Galinheiro.PENA + 2 : 0) + (Anilha.de(ind.anilha()) != null ? 14 : 0);
+		final int escNome = font.width(chamado) * 2 + enfeites <= w ? 2 : 1;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + 12);
 		g.pose().scale(escNome, escNome);
-		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
+		g.drawString(font, chamado, 0, 0, TINTA, false);
 		g.pose().popMatrix();
+		// o nome é dele, e muda com um clique: o lapisinho ao lado conta isso
+		final int nomeL = font.width(chamado) * escNome, lx = x + nomeL + 3, lapisY = y + 9 + 3 * escNome;
+		if (meu()) {
+			final boolean sobre = toque.por("nome", x - 2, y + 10, nomeL + 6 + LAPIS, 9 * escNome + 2, mx, my, () -> minecraft.setScreen(new TelaRenomear(this, atual())));
+			lapis(g, lx, lapisY, sobre ? VERMELHA : TINTA_SUAVE);
+			if (sobre) {
+				g.fill(x, y + 11 + 8 * escNome, x + nomeL, y + 12 + 8 * escNome, VERMELHA);
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("renomear.dica")));
+			}
+		}
+		final int depois = x + nomeL + 4 + (meu() ? LAPIS + 2 : 0);
 		peninha = null;
 		if (pena) {
-			final int px = x + font.width(esp.nome()) * escNome + 4, py = y + 9 + 2 * escNome;
+			final int px = depois, py = y + 9 + 2 * escNome;
 			Galinheiro.sprite(g, "pena_dourada", px, py, Galinheiro.PENA, Galinheiro.PENA);
 			peninha = new double[] { px + Galinheiro.PENA / 2.0, py + Galinheiro.PENA / 2.0 };
 			if (toque.ler("pena", px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4, mx, my))
@@ -191,15 +222,19 @@ public class TelaGaleto extends TelaBase {
 
 		final Anilha anel = Anilha.de(ind.anilha());
 		if (anel != null) {
-			final int ax = x + font.width(esp.nome()) * escNome + 4 + (pena ? Galinheiro.PENA + 2 : 0), ay = y + 9 + 2 * escNome;
+			final int ax = depois + (pena ? Galinheiro.PENA + 2 : 0), ay = y + 9 + 2 * escNome;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Galinheiro.sprite("anilha"), ax, ay, 12, 12, LivroAntigo.misturar(anel.cor, TINTA, 0.25));
 			if (toque.ler("anilha", ax - 1, ay - 1, 14, 14, mx, my))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ficha.anilha")));
 		}
 
-		// nome de guerra na linha de baixo: "Taturico" / "o Teimoso"
+		// embaixo, a espécie de quem tem nome próprio, e o nome de guerra: "Taturico" / "o Teimoso"
 		int ey = y + 12 + 9 * escNome;
-		if (!memoria.apelido().isEmpty()) {
+		if (!memoria.nomeProprio().isEmpty()) {
+			g.drawString(font, esp.nome(), x, ey, TINTA_SUAVE, false);
+			ey += 10;
+		}
+		if (!memoria.guerra().isEmpty()) {
 			g.drawString(font, Textos.s("apelido.artigo." + Apelidos.sexo(ind), Apelidos.apelido(ind, memoria.apelido())), x, ey, VERMELHA, false);
 			ey += 10;
 		}
@@ -251,6 +286,8 @@ public class TelaGaleto extends TelaBase {
 		final String trabalha = minecraft.player == null ? null : Turma.onde(minecraft.player, galeto.id());
 		if (trabalha != null)
 			legenda.addAll(font.split(Textos.t("historia.trabalha", Talento.de(trabalha) != null ? Talento.de(trabalha).nome() : Component.translatable("block.galetocraft." + trabalha)), w));
+		if (Evolucao.adulta(atual()) != null)
+			legenda.addAll(font.split(ind.nivel() >= Evolucao.NIVEL ? Textos.t("evolucao.pronto") : Textos.t("evolucao.no_nivel", Evolucao.NIVEL), w));
 		int yLegenda = yPassiva - 5 - legenda.size() * 10;
 		final int base = legenda.isEmpty() ? yPassiva - 5 : yLegenda - 3;
 		for (FormattedCharSequence l : legenda) {
@@ -376,7 +413,7 @@ public class TelaGaleto extends TelaBase {
 		} else {
 			final long ini = d.xpTotal(nivel), fim = d.xpTotal(nivel + 1);
 			fracao = (ind.xp() - ini) / (double) Math.max(1, fim - ini);
-			xpTxt = "XP " + (ind.xp() - ini) + " / " + (fim - ini);
+			xpTxt = Simples.ligado() ? "" : "XP " + (ind.xp() - ini) + " / " + (fim - ini);
 		}
 		g.drawString(font, xpTxt, x + w - font.width(xpTxt), y, TINTA_SUAVE, false);
 		if (nivel < ind.pressa()) {
@@ -391,10 +428,34 @@ public class TelaGaleto extends TelaBase {
 		LivroAntigo.ornamento(g, x, ly, w);
 		ly += 5;
 
-		// atributos: sigla, valor, barra a tinta, Sangue e Têmpera
+		if (Simples.ligado()) {
+			g.drawString(font, Textos.s("simples.jeito"), x, ly, VERMELHA, false);
+			detalhes(g, x + w, ly, mx, my);
+			ly += 12;
+			for (Simples.Jeito j : Simples.Jeito.values()) {
+				Simples.linha(g, font, j, j.estrelas(esp), x, ly, w);
+				ly += Simples.LINHA;
+			}
+			ly += 4;
+		} else
+			ly = atributos(g, esp, ind, x, ly, w, mx, my, dica);
+		leva(g, d, esp, ind, x, ly, w, y + h, mx, my, dica);
+	}
+
+	/** "mais ›" mostra todos os números; "menos ›" volta às estrelas. */
+	private void detalhes(GuiGraphics g, int direita, int y, int mx, int my) {
+		final String t = Textos.s(Simples.ligado() ? "simples.mais" : "simples.menos");
+		final int tw = font.width(t), tx = direita - tw;
+		g.drawString(font, t, tx, y, toque.por("detalhes", tx - 2, y - 1, tw + 2, 10, mx, my, () -> br.galetocraft.client.Opcoes.detalhes(Simples.ligado())) ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
+	}
+
+	/** Atributos: sigla, valor, barra a tinta, Sangue e Têmpera. Devolve onde acaba. */
+	private int atributos(GuiGraphics g, Especie esp, Individuo ind, int x, int de, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		int ly = de;
 		final int colSg = x + w - 22, colTp = x + w;
 		final String siglaSg = Textos.s("sangue.sigla"), siglaTp = Textos.s("tempera.sigla");
 		g.drawString(font, Textos.s("detalhes.atributos"), x, ly, VERMELHA, false);
+		detalhes(g, x + font.width(Textos.s("detalhes.atributos")) + 8 + font.width(Textos.s("simples.menos")), ly, mx, my);
 		g.drawString(font, siglaSg, colSg - font.width(siglaSg), ly, COR_SANGUE, false);
 		g.drawString(font, siglaTp, colTp - font.width(siglaTp), ly, COR_TEMPERA, false);
 		final int topoAtr = ly;
@@ -421,9 +482,12 @@ public class TelaGaleto extends TelaBase {
 			dica.addAll(font.split(Textos.t("ficha.tempera", siglaTp).withColor(0xD9A05B), 200));
 			dica.addAll(font.split(Textos.t("ficha.tempera.dica", Individuo.TEMPERA_POR_VITORIA, Individuo.TEMPERA_MAXIMA), 200));
 		}
-		ly += 3;
+		return ly + 3;
+	}
 
-		// golpes que ele leva para a Rinha, um por linha: filete na cor do elemento, nome a tinta e o custo à direita
+	/** Os golpes que ele leva para a Rinha, um por linha: filete na cor do elemento, nome a tinta e o custo à direita. */
+	private void leva(GuiGraphics g, DadosGaletocraft d, Especie esp, Individuo ind, int x, int de, int w, int ate, int mx, int my, List<FormattedCharSequence> dica) {
+		int ly = de;
 		g.drawString(font, Textos.s("vagas.leva"), x, ly, VERMELHA, false);
 		final String trocar = Textos.s("ficha.trocar");
 		final int tw = font.width(trocar), tx = x + w - tw;
@@ -435,7 +499,7 @@ public class TelaGaleto extends TelaBase {
 		for (int i = 0; i < golpes.size(); i++) {
 			final Golpe gp = golpes.get(i);
 			final int qx = x, qy = ly + i * (qh + 1);
-			if (qy + qh > y + h)
+			if (qy + qh > ate)
 				break;
 			final boolean sobre = toque.ler("golpe" + i, qx, qy, qw, qh, mx, my);
 			final int c = tinta(gp.elemento());
@@ -443,16 +507,20 @@ public class TelaGaleto extends TelaBase {
 			g.renderOutline(qx, qy, qw, qh, sobre ? c : LivroAntigo.misturar(PERGAMINHO, c, 0.5));
 			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
 			g.drawString(font, gp.nome(lingua), qx + 6, qy + 2, c, false);
-			final String custo = gp.energia() == null || gp.energia() == 0 ? "—" : Textos.s("tela.folego", gp.energia());
-			g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
+			if (Simples.ligado()) {
+				final int gasta = gp.energia() == null ? 0 : gp.energia();
+				Simples.folego(g, qx + qw - 4 - Simples.larguraDoFolego(gasta), qy + 3, gasta, true);
+			} else {
+				final String custo = custo(gp.energia(), "—");
+				g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
+			}
 			final boolean deCompadre = gp.id().equals(ind.golpeDeCompadre());
 			if (deCompadre)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), qx + 8 + font.width(gp.nome(lingua)), qy + 1, 9, 9);
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(gp.nome(lingua)).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : gp.elemento().cor), 200));
-				final String sub = (gp.causaDano() ? Nomes.categoria(lingua, gp.categoria()) + " · " + Textos.s("tela.poder", gp.poder()) : Nomes.categoria(lingua, gp.categoria()))
-						+ (gp.energia() == null ? "" : " · " + Textos.s("tela.folego", gp.energia()));
+				final String sub = fatos(gp.causaDano() && Simples.ligado() ? "" : Nomes.categoria(lingua, gp.categoria()), gp.causaDano() ? poder(gp.poder()) : "", custo(gp.energia(), ""));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (gp.descricao() != null)
 					dica.addAll(font.split(Component.literal(gp.descricao(lingua)), 200));
@@ -491,6 +559,11 @@ public class TelaGaleto extends TelaBase {
 		if (minecraft != null)
 			minecraft.setScreen(t);
 		return t;
+	}
+
+	/** Para o teste automático: o meio do "mais ›" (ou "menos ›"). */
+	public double[] testeDetalhes() {
+		return toque.meio("detalhes");
 	}
 
 	/** Para o teste automático: gira o modelo (graus). */

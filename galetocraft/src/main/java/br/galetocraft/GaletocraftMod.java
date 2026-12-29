@@ -79,6 +79,9 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
+		br.galetocraft.terra.Terras.registrar();
+		br.galetocraft.terra.Maravilhas.registrar();
+		br.galetocraft.guia.Guia.registrar();
 
 		// ---- sobrevivência: despojos, bravos, ninhos, milho e a trilha ----
 		br.galetocraft.mato.VidaNoMato.registrar();
@@ -88,6 +91,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.rinha.XpBando.registrar();
 		br.galetocraft.rival.Rivais.registrar();
 		br.galetocraft.captura.NomeDeGuerra.registrar();
+		br.galetocraft.captura.Renomear.registrar();
 		br.galetocraft.meta.Cartelas.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
@@ -97,6 +101,8 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- casa: poleiro, colo e montaria ----
 		PoleiroBlock.registrar();
+		br.galetocraft.cura.CuradorBlock.registrar();
+		br.galetocraft.cura.Saude.registrar();
 		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
 		br.galetocraft.casa.RedeBlock.registrar();

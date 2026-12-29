@@ -57,7 +57,7 @@ class PedeFilhoteTest {
 			}
 	}
 
-	/** Toda vila tem um galeto da terra que faz ninho, e o que ela pede é sempre um deles. */
+	/** Toda vila tem um galeto da terra que faz ninho, e o que ela pede é sempre um deles, na forma em que sai do ovo. */
 	@Test
 	void todaVilaPedeUmFilhoteDaTerra() {
 		final RandomSource rnd = RandomSource.create(3);
@@ -67,7 +67,8 @@ class PedeFilhoteTest {
 			for (int i = 0; i < 80; i++) {
 				final PedeFilhote p = PedeFilhote.sortear(daTerra, QUEM, 2, false, rnd);
 				assertNotNull(p, estilo);
-				assertTrue(daTerra.contains(p.especie()) && NinhoRegras.fazNinho(DadosGaletocraft.get().especie(p.especie())), estilo + " " + p.especie());
+				final var d = DadosGaletocraft.get();
+				assertTrue(daTerra.stream().anyMatch(t -> d.primeiraFormaDe(d.especie(t)).id().equals(p.especie())) && NinhoRegras.fazNinho(d.especie(p.especie())), estilo + " " + p.especie());
 				atributos.add(p.atributo());
 			}
 		}

@@ -9,6 +9,7 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -100,14 +101,18 @@ final class Licoes {
 		ClientPlayNetworking.send(new Estreia.Resposta(false));
 	}
 
-	/** De que lado do alvo o balão fica. AO_PE: embaixo e à esquerda, com a ponta comprida subindo até ele. */
-	enum Lugar { ACIMA, EMBAIXO, AO_PE }
+	/** De que lado do alvo o balão fica. AO_PE: embaixo e à esquerda, com a ponta comprida subindo até ele; AO_LADO: à esquerda, com a ponta deitada. */
+	enum Lugar { ACIMA, EMBAIXO, AO_PE, AO_LADO }
 
 	/** O balão da lição de agora, dentro de {@code area} e apontando para {@code alvo} (null = o alvo não está na tela). */
 	void balao(GuiGraphics g, Font font, Alvo area, Alvo alvo, String chave, Lugar lugar) {
 		balao = null;
 		if (alvo == null)
 			return;
+		if (lugar == Lugar.AO_LADO) {
+			aoLado(g, font, area, alvo, Textos.t(chave));
+			return;
+		}
 		final boolean sobe = lugar != Lugar.ACIMA, aoPe = lugar == Lugar.AO_PE;
 		final int meio = alvo.x() + alvo.w() / 2, pe = alvo.y() + alvo.h();
 		// em cima dos botões ele divide a linha com o "Já sei jogar": começa depois dele e, se preciso, quebra a frase mais cedo
@@ -125,7 +130,7 @@ final class Licoes {
 		final int x = Math.max(esquerda, Math.min(area.x() + area.w() - w, switch (lugar) {
 			case ACIMA -> meio + PONTA + 8 - w;
 			case EMBAIXO -> meio - w / 2;
-			case AO_PE -> alvo.x() - 8 - w;
+			default -> alvo.x() - 8 - w;
 		}));
 		final int y = aoPe ? Math.min(area.y() + area.h() - h, Math.max(area.y(), alvo.y() + 12)) : (sobe ? pe + PONTA + 3 : alvo.y() - h - PONTA - 3) + balanco;
 		contorno(g, alvo);
@@ -144,6 +149,28 @@ final class Licoes {
 			g.drawString(font, l, x + MARGEM, yl, TINTA, false);
 			yl += 10;
 		}
+		balao = new Alvo(x, y, w, h);
+	}
+
+	/** O balão no vão entre {@code area.x} e o alvo, na altura do meio dele. */
+	private void aoLado(GuiGraphics g, Font font, Alvo area, Alvo alvo, Component texto) {
+		final int direita = alvo.x() - PONTA - 4, cabe = Math.min(LARGURA, direita - area.x());
+		final List<FormattedCharSequence> linhas = font.split(texto, cabe - 2 * MARGEM);
+		final int w = linhas.stream().mapToInt(font::width).max().orElse(0) + 2 * MARGEM, h = linhas.size() * 10 + 2 * MARGEM - 2;
+		final int balanco = (int) Math.round(Math.sin(System.currentTimeMillis() / 220.0) * 1.5);
+		final int x = direita - w + balanco, meio = alvo.y() + alvo.h() / 2, y = Math.clamp(meio - h / 2, area.y(), Math.max(area.y(), area.y() + area.h() - h));
+		contorno(g, alvo);
+		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, TINTA);
+		g.fill(x, y, x + w, y + h, CREME);
+		g.fill(x, y, x + w, y + 2, Terreiro.DOURADO);
+		for (int i = 0; i <= PONTA; i++) {
+			final int l = PONTA - i;
+			g.fill(x + w + i, meio - l - 1, x + w + i + 1, meio + l + 1, TINTA);
+			if (l > 0)
+				g.fill(x + w + i, meio - l, x + w + i + 1, meio + l, CREME);
+		}
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawString(font, linhas.get(i), x + MARGEM, y + MARGEM + i * 10, TINTA, false);
 		balao = new Alvo(x, y, w, h);
 	}
 

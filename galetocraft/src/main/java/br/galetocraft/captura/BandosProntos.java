@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.cura.Saude;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -76,9 +77,10 @@ public final class BandosProntos {
 			return;
 		}
 		final EquipeTreinador depois = eq.comBando(de(jogador, p.vaga()));
-		if (depois == null)
+		if (depois == null || !Caixas.pertoDela(jogador))
 			return;
 		EquipeTreinador.gravar(jogador, depois);
+		Saude.soOBando(jogador);
 		Vozes.tocar(Vozes.Som.CHAMADO, jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
 	}
 }

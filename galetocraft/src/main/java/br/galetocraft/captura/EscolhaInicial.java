@@ -24,13 +24,13 @@ import net.minecraft.sounds.SoundSource;
 
 /**
  * Escolha do galeto inicial (pedido do dono, 21/11/2026): na primeira entrada o jogador escolhe um dos 8 iniciais,
- * um de cada elemento, e ele começa no nível 1. Só aparecem para escolha os que já estão no jogo (modelo aprovado);
+ * um de cada elemento, na primeira forma (pedido de 29/12/2026: ele evolui no nível 20), e ele começa no nível 1. Até evoluir, aprende em dobro. Só aparecem para escolha os que já estão no jogo (modelo aprovado);
  * os outros ficam como "em breve" na tela.
  */
 public final class EscolhaInicial {
 	public static final int NIVEL_INICIAL = 1;
-	/** Os números deles no Galetário, na ordem da tela: os seis primeiros e os de Gelo e Escuridão, que chegaram depois. */
-	private static final List<Integer> NUMEROS = List.of(1, 2, 3, 4, 5, 6, 30, 31);
+	/** Os números deles no Galetário, na ordem da tela: as oito primeiras formas, do Cinerim ao Corvino. */
+	private static final List<Integer> NUMEROS = List.of(33, 34, 35, 36, 37, 38, 39, 40);
 
 	private EscolhaInicial() {}
 
@@ -93,6 +93,7 @@ public final class EscolhaInicial {
 		if (esp == null || !NUMEROS.contains(esp.numero()) || !disponivel(esp))
 			return;
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
+		ind.trazerDoNinho("", br.galetocraft.evolucao.Evolucao.NIVEL);
 		final EquipeTreinador depois = eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador)));
 		EquipeTreinador.gravar(jogador, depois);
 		Descobertas.capturar(jogador, esp, ind);

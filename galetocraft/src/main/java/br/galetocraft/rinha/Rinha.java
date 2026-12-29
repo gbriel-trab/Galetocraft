@@ -249,7 +249,7 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo(adv.apelido.isEmpty() ? t("rinha.apareceu", adv.nome())
+			passo(Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
@@ -368,7 +368,7 @@ final class Rinha {
 	private String chamada(Combatente c) {
 		if (c.guardado != null && c.guardado.linhagem().familia().tem() && !c.jaEntrou)
 			return t("familia.entra", c.nomeCompleto(lingua), c.guardado.linhagem().familia().completo(lingua));
-		return c.apelido.isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
+		return Apelidos.guerra(c.apelido).isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
 	}
 
 	/** Quem manda os galetos do lado de lá: "Braseiro" ou "O adversário". */
@@ -2181,6 +2181,7 @@ final class Rinha {
 				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
 				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
+			dano *= atk.forca;
 			if (chefe != null && atk == chefe.quem && chefe.teimosia != 0)
 				dano *= Passivas.bonus(t("rinha.nota.teimosia"), chefe.teimosia, notas);
 			if (danoCausado != 0)
@@ -3331,6 +3332,16 @@ final class Rinha {
 			}
 		}
 		o.addProperty("trocaObrigatoria", trocaObrigatoria && !reproduzindo);
+		if (arena != null) { // a câmera da tela gira em volta dela
+			final JsonArray ar = new JsonArray();
+			ar.add(arena.centro().x);
+			ar.add(arena.centro().y);
+			ar.add(arena.centro().z);
+			ar.add(arena.raio());
+			o.add("arena", ar);
+			o.addProperty("corpoMeu", entMeu == null ? -1 : entMeu.getId());
+			o.addProperty("corpoDele", entAdv == null ? -1 : entAdv.getId());
+		}
 		if (desafio == null && entAdv != null && entAdv.papel() == br.galetocraft.entidade.Papel.ESTREIA)
 			o.addProperty("estreia", true); // a tela ensina uma coisa por vez
 		o.addProperty("penaRitmo", penaRitmo && !penaCriadaAgora ? 1 : 0);
@@ -3417,6 +3428,7 @@ final class Rinha {
 			j.addProperty("estado", g.estado() == null ? "" : g.estado());
 			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
 			j.addProperty("id", g.id());
+			j.addProperty("vantagem", vantagem(g, adv));
 			final String motivo = motivo(g, m);
 			j.addProperty("pode", m.podeUsar(g) && motivo == null);
 			if (motivo != null)
@@ -3460,12 +3472,21 @@ final class Rinha {
 		return o;
 	}
 
+	/** O elemento deste golpe contra quem está do outro lado: 1 = forte, −1 = fraco, 0 = tanto faz (ou nem é de ataque). */
+	private static int vantagem(Golpe g, Combatente alvo) {
+		if (g.poder() == null || g.poder() <= 0 || !"fisico".equals(g.categoria()) && !"magico".equals(g.categoria()))
+			return 0;
+		final double m = Regras.multiplicadorElemental(DadosGaletocraft.get(), g.elemento(), alvo.especie);
+		return m > 1.01 ? 1 : m < 0.99 ? -1 : 0;
+	}
+
 	/** O nome completo e a linha do apelido ("o Teimoso"), para o cartão e a abertura; quem não tem fica sem os campos. */
 	private void nomeDeGuerra(JsonObject lado, Combatente c) {
 		if (c.apelido.isEmpty())
 			return;
 		lado.addProperty("nomeCompleto", c.nomeCompleto(lingua));
-		lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
+		if (!Apelidos.guerra(c.apelido).isEmpty())
+			lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
 	}
 
 	/** O que este galeto do outro lado já mostrou: nada dos companheiros dele. */

@@ -32,8 +32,8 @@ class TextosDasTelasTest {
 	private static final Path TELAS = Path.of("src/client/java/br/galetocraft/client/tela");
 	private static final Pattern COMENTARIO = Pattern.compile("/\\*.*?\\*/|//[^\n]*", Pattern.DOTALL);
 	private static final Pattern ENTRE_ASPAS = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
-	/** O que pode ficar no código: chave, nome de arquivo ou de campo, formato de número, símbolo solto e palavra igual nas duas línguas. */
-	private static final Pattern SEM_FRASE = Pattern.compile("([a-z0-9.][A-Za-z0-9_./:]*)?|%0?\\d*[ds]|[^\\p{L}]*(kg)?|XP |VS|Rinha|Galeto|contra-ataque|(?i:embalo)[ !✔]*");
+	/** O que pode ficar no código: chave, nome de arquivo ou de campo, formato de número, símbolo solto, a letra de uma tecla e palavra igual nas duas línguas. */
+	private static final Pattern SEM_FRASE = Pattern.compile("([a-z0-9.][A-Za-z0-9_./:]*)?|%0?\\d*[ds]|[^\\p{L}]*(kg)?|[A-Z]|XP |VS|Rinha|Galeto|contra-ataque|(?i:embalo)[ !✔]*");
 
 	private static String codigo(String tela) throws IOException {
 		return COMENTARIO.matcher(Files.readString(TELAS.resolve(tela + ".java"))).replaceAll("");

@@ -3,6 +3,7 @@
  "_campos": {
   "desafiante": "quem desafia cada inicial: Caipira, sem vantagem de elemento e com hábito simples (a conta de quanto o jogador vence está no teste EstreiaTest)",
   "vigor": "com quanto do Vigor o desafiante entra: veio de longe",
+  "forca": "quanto do dano dele vale: ele bate de leve, para a primeira luta ser de aprender",
   "cansado": "com este tanto do Vigor ou menos, a Pena pega com certeza",
   "espera_escolha": "tiques entre a escolha do inicial e a chegada (20 = 1 segundo)",
   "espera_entrada": "o mesmo, para quem saiu no meio e voltou"
@@ -15,7 +16,8 @@
   "cocorion": "morcegalo",
   "cocorvolt": "axococo", "cisnevao": "libeloco", "corveu": "vagalo"
  },
- "vigor": 0.85,
+ "vigor": 0.65,
+ "forca": 0.5,
  "cansado": 0.5,
  "espera_escolha": 50,
  "espera_entrada": 120

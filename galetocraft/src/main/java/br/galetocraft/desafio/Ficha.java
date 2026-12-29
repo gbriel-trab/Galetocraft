@@ -15,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 public record Ficha(UUID id, String especie, int nivel, boolean femea, String apelido) {
 	public static final StreamCodec<RegistryFriendlyByteBuf, Ficha> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Ficha::id,
 			ByteBufCodecs.stringUtf8(64), Ficha::especie, ByteBufCodecs.VAR_INT, Ficha::nivel, ByteBufCodecs.BOOL, Ficha::femea,
-			ByteBufCodecs.stringUtf8(64), Ficha::apelido, Ficha::new);
+			ByteBufCodecs.stringUtf8(96), Ficha::apelido, Ficha::new);
 
 	public static Ficha de(Guardado g) {
 		return new Ficha(g.id(), g.especie(), g.individuo().nivel(), g.individuo().sexo() == Individuo.Sexo.FEMEA, g.memoria().apelido());

@@ -167,14 +167,14 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
 | #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
 | #032 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
-| #033 Cinerim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #034 Marulino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #035 Oleana | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #036 Dunico | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #037 Ventisco | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #038 Trovim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #039 Cisneve | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
-| #040 Corvino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #033 Cinerim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #034 Marulino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #035 Oleana | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #036 Dunico | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #037 Ventisco | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -293,7 +293,7 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 
 ## XP
 
-- **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. O Plantel não ganha.
+- **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. Quem está na Caixa não ganha.
 - **Quanto vale:** `(25 + 15 × o maior dos dois níveis) × raridade × ajuste`. O ajuste é 1 contra alguém do mesmo nível e muda 3% por nível de diferença, de 0,5 (ele é bem mais fraco) a 1,5 (bem mais forte). Assim o mato, que para no 50, continua valendo depois disso (24/12, resposta do dono: "Pagar melhor no mato").
 - **Um trio paga os três.** Cada galeto que o Mestre, o galista ou o espantalho traz conta como uma vitória, como já contava na Têmpera.
 - **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% de uma conta menor, que só olha o nível dele: captura não custa luta. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
@@ -407,7 +407,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **Vagaló, Morcegalo e Alvorante não perderam golpe.** Os golpes de Escuridão que não são assinatura entram no treino dos quatro, para quem não os tem por nível. O Colapso Sonoro do Morcegalo continua de Ar: de Escuridão, ele chegaria a 60% no nível 50.
 - **Quem sentiu:** os de Fogo, Terra e Elétrico, que a Escuridão vence, caem até 9 pontos (Quartzaló, Salambrasa, Faíscocó e Frankocó); os de Água e Ar sobem até 4.
 - **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; na Noite dos sete, o trio do Vagaló leva o Cocórrego como coringa, e o Frankocó entra no lugar do Cabacocó no trio do Mestre Cascalho; e a casa da mata passou de 2 para 2,5 galetos de Vigor.
-- **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros do Plantel e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
+- **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros da Caixa e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
 
 **As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). O Alectarion (#032) também luta como está na ficha dele ([Alectarion](FICHA_ALECTARION.md)). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.

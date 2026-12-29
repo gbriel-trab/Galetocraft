@@ -22,7 +22,7 @@
   "noite.tela.luta": ["Luta %1$s de %2$s: %3$s", "Fight %1$s of %2$s: %3$s"],
   "noite.tela.nivel": ["Todos no nível %s", "Everyone at level %s"],
   "noite.tela.seu_time": ["O seu time", "Your team"],
-  "noite.tela.escolha": ["Escolha até 3, do Bando ou do Plantel", "Pick up to 3, from your Flock or your Coop"],
+  "noite.tela.escolha": ["Escolha até 3, do Bando ou da Caixa", "Pick up to 3, from your Flock or your Box"],
   "noite.tela.lutar": ["Lutar!", "Fight!"],
   "noite.tela.golpes": ["Golpes: %s", "Moves: %s"],
   "noite.tela.vence": ["Bate forte em: %s", "Hits hard: %s"],

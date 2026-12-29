@@ -13,6 +13,9 @@ Pronto para colar quando o mod for publicado (Modrinth, CurseForge ou outro site
 Quarenta galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
 
 - **40 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
+- **Fácil de começar.** Escolha um filhote entre oito, e um guia mostra uma coisa por vez, com um presente em cada passo. No nível 20 ele evolui.
+- **O seu time sempre à vista:** os cinco na tela e na mochila, com o nome que você der a cada um. Um Curador e uma Caixa enorme, feitos na mesa de trabalho, cuidam do resto.
+- **Um mundo cheio deles.** Turmas de galetos passeiam, brincam, bebem água e medem forças pelo mapa. Há terras em que uma espécie manda, com uma estátua gigante no meio, e treze maravilhas para achar.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
 - **Sete Mestres** que acampam perto de você. Cada um ensina golpes e sabe um pedaço da história da manhã em que o galo não cantou. Quem vence os sete pode chamar todos para uma noite só.
 - **Outros desafios:** os Donos do Pedaço, uma casa que não estava ali ontem, um galo empacado que pede dois Bandos, o galo que não dorme, o velho do Fim, a Copa dos Espantalhos e Lendas muito raras. Quando uma delas aparece, o chat avisa.
@@ -54,6 +57,9 @@ Quarenta galos-monstro para capturar, treinar e levar para a Rinha, num mundo de
 Forty monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
 
 - **40 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
+- **Easy to pick up.** Choose one of eight little ones, and a guide teaches one thing at a time, with a present for every step. At level 20 it evolves.
+- **Your team, always in sight:** all five on screen and in your inventory, each with the name you give it. A Healer and a huge Galeto Box, both crafted at the crafting table, take care of the rest.
+- **A world full of them.** Flocks of galetos stroll, play tag, drink and show off all over the map. Some lands are ruled by one species, with a giant statue in the middle, and there are thirteen wonders to find.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves and knows a piece of the story of the morning the rooster didn't crow. Once you beat all seven, you can invite them over for one big night.
 - **More challenges:** the Turf Bosses, a house that wasn't there yesterday, a stubborn giant that takes two Flocks, the rooster that never sleeps, the old man of the End, the Scarecrow Cup and very rare Legends. When one shows up, the chat tells you.

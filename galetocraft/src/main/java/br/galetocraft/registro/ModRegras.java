@@ -7,7 +7,7 @@ import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 /** Regras do mundo (tela de criar mundo e comando /gamerule). */
 public final class ModRegras {
-	/** Quantos galetos do mato cabem perto de cada jogador, de 0 (nenhum chega) a 10 (ideia 2). */
+	/** Quão cheio de galetos é o mato, de 0 (nenhum chega) a 10: cada ponto são quatro perto de cada jogador ({@code spawn.Visitas}). */
 	public static final GameRule<Integer> VISITAS_POR_JOGADOR = GameRuleBuilder.forInteger(10).range(0, 10)
 			.category(GameRuleCategory.SPAWNING).buildAndRegister(GaletocraftMod.id("visitas_por_jogador"));
 	/** Nome de guerra só dos prontos, sem texto escrito pelo jogador: bom para servidor (ideia 8). */

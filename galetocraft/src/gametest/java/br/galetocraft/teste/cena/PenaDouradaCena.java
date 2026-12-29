@@ -18,7 +18,7 @@ import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.mundo.PenaDouradaParticle;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaGaleto;
-import br.galetocraft.client.tela.TelaPlantel;
+import br.galetocraft.client.tela.TelaCaixa;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.tela.TelaTroca;
 import br.galetocraft.entidade.GaloEntity;
@@ -326,7 +326,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		Ponteiro.mover(palco, cartao[0] - 20, cartao[1] + 65);
 		palco.esperar(3);
 		palco.foto("6_bando_dica" + fim);
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaPlantel(null)));
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaixa(null)));
 		Ponteiro.mover(palco, 2, 2);
 		palco.esperar(8);
 		palco.foto("7_plantel" + fim);

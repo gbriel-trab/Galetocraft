@@ -44,11 +44,8 @@ public class TelaInicial extends TelaBase {
 		if (escolhido < 0 || !EscolhaInicial.disponivel(iniciais.get(escolhido)))
 			return;
 		ClientPlayNetworking.send(new EscolhaInicial.Escolher(iniciais.get(escolhido).id()));
-		// introdução: logo depois do inicial, o Galetário abre na aba Começo (elementos e a troca)
-		if (minecraft != null)
-			minecraft.setScreen(new TelaGaletario(0));
-		else
-			onClose();
+		// direto para o mundo: quem ensina o que fazer é o guia, uma coisa por vez
+		onClose();
 	}
 
 	/** Papel do galeto na Rinha, pelo maior atributo da ficha. */
@@ -134,7 +131,7 @@ public class TelaInicial extends TelaBase {
 			Terreiro.placa(g, bx, by, bw, 18, s, true);
 			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
 			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
-			g.drawString(font, Textos.s("inicial.escolhido", e.nome(), EscolhaInicial.NIVEL_INICIAL), x + 14, by + 5, CREME, true);
+			g.drawString(font, Textos.s("inicial.vira", e.nome(), br.galetocraft.evolucao.Evolucao.NIVEL), x + 14, by + 5, CREME, true);
 		} else {
 			g.drawString(font, Textos.s("inicial.clique"), x + 14, by + 5, TAN, true);
 		}
@@ -149,6 +146,8 @@ public class TelaInicial extends TelaBase {
 			l.addAll(font.split(Component.literal(fatos(el == null ? "" : el.nome(lingua), Nomes.raridade(lingua, sob.raridade()))).withColor(0xDCC3A0), 200));
 			if (!EscolhaInicial.disponivel(sob))
 				l.addAll(font.split(Textos.t("inicial.em_breve.dica"), 200));
+			else if (sob.primeiraForma())
+				l.addAll(font.split(Textos.t("evolucao.no_nivel", br.galetocraft.evolucao.Evolucao.NIVEL).withColor(0xFFD54A), 200));
 			else if (sob.passiva() != null) {
 				l.addAll(font.split(Component.literal("◆ " + sob.passiva(lingua)).withColor(0xFFD54A), 200));
 				if (sob.passivaDescricao() != null)

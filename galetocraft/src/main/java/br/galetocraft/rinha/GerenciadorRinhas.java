@@ -11,6 +11,7 @@ import java.util.function.Function;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.cura.Saude;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
@@ -290,9 +291,9 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.bando_vazio");
 			return;
 		}
-		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
-		if (alvo == null) {
-			aviso(jogador, "rinha.aviso.mire");
+		final GaloEntity alvo = CapturaPena.alvoQuaseNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
+		if (alvo == null) { // ninguém para desafiar: o galeto sai para o mundo, ou volta de lá
+			br.galetocraft.casa.ColoEMontaria.lancar(jogador);
 			return;
 		}
 		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo) || lendaSemPena(jogador, alvo))
@@ -536,14 +537,19 @@ public final class GerenciadorRinhas {
 		if (espAlvo == null)
 			return false;
 
-		// até 3 galetos da equipe, na ordem dela (HP cheio: o banco ainda não define cura entre Rinhas)
-		final List<Combatente> meus = combatentes(equipe.equipe(), 0, TAMANHO_EQUIPE_RINHA);
-		if (meus.isEmpty())
+		// até 3 galetos da equipe, na ordem dela, com o Vigor que cada um trouxe da última luta; quem dorme de cansaço fica de fora
+		final List<Combatente> meus = combatentes(equipe.equipe().stream().filter(g -> !Saude.dorme(jogador, g.id())).toList(), 0, TAMANHO_EQUIPE_RINHA);
+		if (meus.isEmpty()) {
+			jogador.displayClientMessage(Textos.t("cura.todos_dormem", Math.max(1, (Saude.acordaEm(jogador) + 19) / 20)).withStyle(ChatFormatting.YELLOW), true);
 			return false;
+		}
+		meus.forEach(c -> c.cansado(Saude.agora(jogador, c.guardado.id())));
 		alvo.pousar();
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
-		if (alvo.papel() == Papel.ESTREIA)
+		if (alvo.papel() == Papel.ESTREIA) {
 			adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor()); // veio de longe
+			adv.forca = Elenco.get().forca();
+		}
 
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);

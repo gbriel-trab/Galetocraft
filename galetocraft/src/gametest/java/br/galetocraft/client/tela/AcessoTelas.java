@@ -64,6 +64,12 @@ public final class AcessoTelas {
 		return cantos(t.licoes.balao());
 	}
 
+	/** A câmera da Rinha volta aos olhos do treinador, e é assim que a próxima começa. */
+	public static void camaraDoComeco(TelaRinha t) {
+		CamaraDaRinha.testeVoltar();
+		t.testeCinema();
+	}
+
 	/** O botão "Já sei jogar", do mesmo jeito. */
 	public static double[] jaSei(TelaRinha t) {
 		return cantos(t.licoes.jaSei());

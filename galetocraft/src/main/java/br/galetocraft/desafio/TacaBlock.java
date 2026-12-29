@@ -63,7 +63,7 @@ public final class TacaBlock extends BlocoDoTerreiro implements EntityBlock {
 		public static final Codec<Gravado> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.optionalFieldOf("dono", "").forGetter(Gravado::dono),
 				Codec.STRING.optionalFieldOf("especie", "").forGetter(Gravado::especie), Codec.STRING.optionalFieldOf("apelido", "").forGetter(Gravado::apelido)).apply(i, Gravado::new));
 		static final StreamCodec<ByteBuf, Gravado> NA_REDE = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), Gravado::dono, ByteBufCodecs.stringUtf8(64), Gravado::especie,
-				ByteBufCodecs.stringUtf8(64), Gravado::apelido, Gravado::new);
+				ByteBufCodecs.stringUtf8(96), Gravado::apelido, Gravado::new);
 
 		static Gravado de(String dono, Guardado g) {
 			return new Gravado(dono, g.especie(), g.memoria().apelido());
@@ -75,8 +75,8 @@ public final class TacaBlock extends BlocoDoTerreiro implements EntityBlock {
 
 		/** "Trovão", ou "Cocórvolt" se ele não tem nome de guerra. */
 		public String galeto() {
-			final Especie e = DadosGaletocraft.get().especie(especie);
-			return !apelido.isEmpty() || e == null ? apelido : e.nome();
+			final String proprio = br.galetocraft.captura.Apelidos.proprio(apelido), guerra = br.galetocraft.captura.Apelidos.guerra(apelido);
+			return !proprio.isEmpty() ? proprio : guerra.isEmpty() ? br.galetocraft.captura.Apelidos.chamado(especie, "") : guerra;
 		}
 	}
 

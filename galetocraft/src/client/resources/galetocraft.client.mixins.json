@@ -10,6 +10,7 @@
 		"ClientAdvancementsAcesso",
 		"ItemInHandLayerMixin",
 		"ItemInHandRendererMixin",
+		"JanelaAcesso",
 		"PlayerModelMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",

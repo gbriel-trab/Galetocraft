@@ -12,8 +12,16 @@ public interface MostraOMundo {
 		return 0;
 	}
 
-	/** Onde está uma câmera, e para onde ela olha, em graus. */
-	record Camara(Vec3 onde, float giro, float desce) {}
+	/**
+	 * Onde está uma câmera, e para onde ela olha, em graus.
+	 *
+	 * @param deFora ela saiu dos olhos de quem joga: o corpo dele aparece na cena
+	 */
+	record Camara(Vec3 onde, float giro, float desce, boolean deFora) {
+		public Camara(Vec3 onde, float giro, float desce) {
+			this(onde, giro, desce, false);
+		}
+	}
 
 	/** De onde se vê a cena; null = do olho de quem joga. */
 	default @Nullable Camara camara(float tick) {

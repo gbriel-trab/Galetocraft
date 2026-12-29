@@ -6,6 +6,7 @@ Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/b
   milho.png           a espiga que corre na barra de rolagem (nine-slice na vertical)
   estrela.png / estrela_vazia.png      favorito e não favorito
   grao.png / grao_vazio.png            quem aprende na vitória (Dividir XP)
+  tampa.png, tampa_sobre.png, tampa_off.png    a plaquinha de uma caixa no quadro de todas (32×18, de uma pincelada só: são cinquenta)
   lupa.png, tudo.png, guardar.png, certo.png, voltar.png       ícones dos botões
 Uso: python3 ferramentas/gerar_sprites_bando.py
 """
@@ -218,3 +219,26 @@ mapa("voltar", ["...#...",
                 "..##...",
                 "...#..."], {"#": (255, 240, 216, 255)})
 print("sprites do Bando:", sorted(p.name for p in SAIDA.glob("*.png")))
+
+
+# ---------------------------------------------------------------- plaquinha do quadro das caixas
+def tampa(placa, w=32, h=18, borda=3):
+    """A placa da Rinha já no tamanho certo, com o trilho onde corre o tanto que a caixa está cheia."""
+    de = Image.open(SAIDA.parent / f"rinha/{placa}.png").convert("RGBA")
+    miolo = de.width - 2 * borda
+
+    def fonte(v, tamanho):
+        return v if v < borda else de.width - (tamanho - v) if v >= tamanho - borda else borda + (v - borda) % miolo
+
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):
+            c = de.getpixel((fonte(x, w), fonte(y, h)))
+            if 4 <= x < w - 4 and 13 <= y < 15:
+                c = tuple(round(a * 0.31 + b * 0.69) for a, b in zip(c[:3], (20, 10, 4))) + (255,)
+            im.putpixel((x, y), c)
+    return im
+
+
+for estado in ("", "_sobre", "_off"):
+    tampa("placa" + estado).save(SAIDA / f"tampa{estado}.png")

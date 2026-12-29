@@ -67,13 +67,13 @@ public final class RivalCena implements CenaNoJogo {
 	/** Perder de verdade para um indomado: ele vira o rival. */
 	private void nasce() {
 		palco.bando("axococo:2");
-		final UUID id = RinhaNoPalco.indomado(palco, "taturico:30", 0.5, 6.5);
+		final UUID id = RinhaNoPalco.indomado(palco, "taturico:15", 0.5, 6.5);
 		palco.conferir(RinhaNoPalco.lancar(palco, id), "a Rinha contra o indomado abre");
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a Rinha acaba");
 		palco.esperar(5);
 		palco.conferirIgual(Papel.RIVAL, papel(id), "perdeu: o indomado virou rival");
 		palco.conferir(MapaCena.noMapa(palco, "rival"), "o lugar da revanche entra no mapa");
-		palco.conferirIgual(31, nivel(id), "o rival subiu um nível");
+		palco.conferirIgual(16, nivel(id), "o rival subiu um nível");
 		palco.conferir(palco.noServidor(p -> {
 			final GaloEntity g = g(p, id);
 			// qual apelido depende de quantos rivais as cenas de antes já criaram neste mundo
@@ -143,7 +143,9 @@ public final class RivalCena implements CenaNoJogo {
 	/** Perder a revanche não muda nada; vencer faz ele baixar a crista, e a Pena pega na primeira. */
 	private void revanche() {
 		final UUID id = rival;
-		palco.conferir(RinhaNoPalco.lancar(palco, id), "o dono da rixa pode desafiar o rival");
+		palco.conferir(!RinhaNoPalco.lancar(palco, id), "com o time todo dormindo da derrota, não há revanche");
+		palco.bando("axococo:2");
+		palco.conferir(RinhaNoPalco.lancar(palco, id), "descansado, o dono da rixa pode desafiar o rival");
 		palco.esperar(2);
 		palco.foto("2_revanche_abertura");
 		palco.conferir(palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaRinha) mc.screen).estado().getAsJsonObject("adv").get("nomeCompleto").getAsString())
@@ -151,7 +153,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a revanche perdida acaba");
 		palco.esperar(5);
 		palco.conferirIgual(Papel.RIVAL, papel(id), "perdeu a revanche: ele continua rival");
-		palco.conferirIgual(31, nivel(id), "sem subir de novo");
+		palco.conferirIgual(16, nivel(id), "sem subir de novo");
 
 		palco.bando("cocorrego:60");
 		palco.comando("advancement revoke @p everything"); // a cena da caderneta, no mesmo mundo, marca todas

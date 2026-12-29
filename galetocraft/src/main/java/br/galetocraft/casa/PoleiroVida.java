@@ -314,6 +314,17 @@ public final class PoleiroVida {
 		return ids;
 	}
 
+	/** Quem anda para a um palmo do lugar marcado: ele se ajeita até lá, para não dormir encostado no vizinho. Diz se já está no lugar. */
+	private static boolean acomodar(GaloEntity c, Vec3 alvo) {
+		final Vec3 falta = new Vec3(alvo.x - c.getX(), 0, alvo.z - c.getZ());
+		final double quanto = falta.horizontalDistance();
+		if (quanto <= 0.02 || quanto >= 0.6)
+			return true;
+		final Vec3 passo = falta.scale(Math.min(1, 0.04 / quanto));
+		c.setPos(c.getX() + passo.x, c.getY(), c.getZ() + passo.z);
+		return false;
+	}
+
 	/** Tira quem não mora mais aqui ou saiu com o dono, traz quem falta e acerta nível e apelido de quem mudou. */
 	private void completar(ServerLevel mundo, boolean chegouGente) {
 		final Set<UUID> fora = comODono(mundo);
@@ -331,6 +342,8 @@ public final class PoleiroVida {
 			final Morador m = moradores.computeIfAbsent(g.id(), Morador::new);
 			if (m.corpo != null && m.corpo.isRemoved())
 				m.corpo = null;
+			if (m.corpo != null && !m.corpo.especie().equals(g.especie()))
+				sumir(m, true); // evoluiu: volta crescido
 			if (m.corpo != null) {
 				if (m.corpo.individuo().nivel() != g.individuo().nivel())
 					m.corpo.definirIndividuo(g.individuo().copia());
@@ -734,7 +747,8 @@ public final class PoleiroVida {
 			}
 			case ESPERANDO -> {
 				virar(c, m.giro);
-				cochilar(m, agora);
+				if (acomodar(c, m.alvo)) // só deita depois de chegar ao lugar dele
+					cochilar(m, agora);
 			}
 			case PULANDO -> {
 				final double f = Math.min(1, t / (double) PULO), alto = Math.max(0.5, 0.9 - (m.alvo.y - m.saida.y) * 0.2);

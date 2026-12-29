@@ -55,6 +55,12 @@ public final class Trilha {
 			marcar(p, "dez_despojos", "feito");
 	}
 
+	/** Achou uma maravilha do mapa que ainda não conhecia. */
+	public static void maravilha(ServerPlayer p, String qual) {
+		marcar(p, "maravilha", "feito");
+		marcar(p, "maravilhas", qual);
+	}
+
 	/** Um ovo dele abriu; com {@code temAvos}, já é a terceira geração. */
 	public static void nasceu(ServerPlayer p, boolean temAvos) {
 		marcar(p, "nasceu", "feito");

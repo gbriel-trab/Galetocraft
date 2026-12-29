@@ -21,8 +21,10 @@ import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mapa.Marco;
 import br.galetocraft.client.mapa.Rumo;
 import br.galetocraft.client.tela.AcessoTelas;
+import br.galetocraft.client.tela.GuiaNaTela;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaNota;
+import br.galetocraft.client.tela.TimeNaTela;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.comercio.Noticias;
 import br.galetocraft.galista.Aparencia;
@@ -353,20 +355,29 @@ public final class MapaCasosCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> Mapinha.meio()[0] > mc.getWindow().getGuiScaledWidth() / 2 && Mapinha.meio()[1] > mc.getWindow().getGuiScaledHeight() / 2), "sem nada ali, ele fica no canto que a pessoa escolheu");
 	}
 
-	/** O F3 deixa linhas na tela mesmo fechado (aqui, a da versão e as coordenadas): o mapinha não muda nem um pixel delas. */
+	/** O F3 deixa linhas na tela mesmo fechado (aqui, a da versão e as coordenadas): o mapinha, o time e o cartão do guia não mudam nem um pixel delas. */
 	private void linhasDoF3() {
 		ir(0.5, 0.5);
 		palco.comando("tp @p 0.5 -60 0.5 180 90"); // olhando para o chão: atrás das linhas nada se mexe
 		palco.comando("weather clear"); // nem a chuva da cena de antes
 		palco.esperar(100);
-		palco.fazerNoCliente(mc -> Opcoes.mapinha(false));
+		palco.fazerNoCliente(mc -> {
+			Opcoes.mapinha(false);
+			Opcoes.time(false);
+			Opcoes.guia(false);
+		});
 		palco.esperar(10);
 		final BufferedImage limpa = foto("5_sem_linhas");
 		palco.fazerNoCliente(mc -> List.of(DebugScreenEntries.GAME_VERSION, DebugScreenEntries.PLAYER_POSITION, DebugScreenEntries.SYSTEM_SPECS)
 				.forEach(l -> mc.debugEntries.setStatus(l, DebugScreenEntryStatus.ALWAYS_ON)));
 		palco.esperar(3);
 		final BufferedImage linhas = foto("5_linhas");
-		palco.fazerNoCliente(mc -> Opcoes.mapinha(true));
+		palco.fazerNoCliente(mc -> {
+			Opcoes.mapinha(true);
+			Opcoes.time(true);
+			Opcoes.guia(true);
+		});
+		palco.esperar(5);
 		for (Opcoes.Canto c : List.of(Opcoes.Canto.CIMA_ESQUERDA, Opcoes.Canto.CIMA_DIREITA)) {
 			palco.fazerNoCliente(mc -> Opcoes.mapinhaCanto(c));
 			palco.esperar(3);
@@ -383,6 +394,7 @@ public final class MapaCasosCena implements CenaNoJogo {
 					}
 			palco.conferir(noCaminho > 2000, c + ": há linhas do F3 onde o mapinha costuma ficar, " + noCaminho + " pixels delas");
 			palco.conferir(tapadas == 0, c + ": ele começa embaixo delas, sem tapar nenhuma: " + tapadas + " pixels");
+			palco.conferir(palco.noCliente(mc -> TimeNaTela.testeLugar() != null && GuiaNaTela.testeLugar() != null), c + ": e o time e o guia continuam na tela");
 		}
 		palco.fazerNoCliente(mc -> {
 			mc.debugEntries.loadProfile(DebugScreenProfile.DEFAULT);

@@ -96,6 +96,11 @@ final class ArenaTerreiro {
 		return centro;
 	}
 
+	/** Do meio até a cerca. */
+	double raio() {
+		return raioCerca;
+	}
+
 	static boolean ativa(Entity e) {
 		for (String t : e.getTags())
 			if (ATIVAS.contains(t))
@@ -578,9 +583,9 @@ final class ArenaTerreiro {
 
 	// ------------------------------------------------------------------ números flutuantes
 
-	/** Número de dano (vermelho) ou de cura (verde) que sobe de cima do galeto e some. */
+	/** Número de dano (vermelho) ou de cura (verde) que sobe de cima do galeto e some, para quem assiste: quem luta o vê na própria tela. */
 	void numero(Entity alvo, String texto, int cor) {
-		if (removida || alvo == null || !alvo.isAlive())
+		if (removida || alvo == null || !alvo.isAlive() || mundo.players().stream().noneMatch(p -> !GerenciadorRinhas.emRinha(p) && p.distanceToSqr(alvo) < 48 * 48))
 			return;
 		final String t = tag + "_n" + (++numero);
 		final double y = alvo.getY() + alvo.getBbHeight() + 0.25;

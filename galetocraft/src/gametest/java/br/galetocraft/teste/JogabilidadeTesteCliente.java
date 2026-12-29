@@ -70,7 +70,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.takeScreenshot("jogabilidade_0_escolha_inicial");
 			contexto.runOnClient(mc -> {
 				if (mc.screen instanceof br.galetocraft.client.tela.TelaInicial t)
-					t.escolher("pirococo");
+					t.escolher("cinerim");
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot("jogabilidade_0b_inicial_escolhido");
@@ -81,8 +81,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(10);
 			// a estreia tem a cena dela (EstreiaCena); aqui, "Já sei jogar"
 			contexto.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new br.galetocraft.estreia.Estreia.Resposta(false)));
-			// introdução do Galetário abre sozinha depois do inicial
-			conferirIgual("TelaGaletario", nomeDaTela(contexto), "depois do inicial abre o Galetário");
+			// a escolha volta direto ao mundo: quem ensina é o guia, e o Galetário espera a pessoa abrir
+			conferirIgual("nenhuma", nomeDaTela(contexto), "depois do inicial, direto para o mundo");
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
+			contexto.waitTicks(5);
 			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");
 			// mouse sobre o Fogo: só as setas dele acendem
 			contexto.getInput().setCursorPos(270, 135);
@@ -107,7 +109,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
-			conferirIgual("true [pirococo]", servidor.computeOnServer(s -> {
+			conferirIgual("true [cinerim]", servidor.computeOnServer(s -> {
 				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
 				return eq.escolheuInicial() + " " + eq.equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
 			}), "o inicial escolhido está no Bando");
@@ -129,8 +131,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					final var bioma = biomas.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(b)));
 					final List<String> moram = br.galetocraft.spawn.HabitatGaletos.quemMora(bioma);
 					log("bioma " + b + ": " + (moram.isEmpty() ? "só quem está de passagem" : String.join(" ", moram)));
-					if (moram.isEmpty() != b.equals("plains"))
-						throw new AssertionError("moradores trocados no bioma " + b + ": " + moram);
+					if (moram.isEmpty())
+						throw new AssertionError("ninguém mora no bioma " + b);
 					bioma.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().forEach(e -> {
 						if (e.value().type().getDescriptionId().contains("galetocraft"))
 							throw new AssertionError("galeto na lista de animais do bioma " + b);
@@ -314,20 +316,27 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			EquipeTreinador.gravar(p, eq);
 		});
 		contexto.waitTicks(5);
-		contexto.setScreen(() -> new br.galetocraft.client.tela.TelaPlantel(new TelaEquipe()));
+		servidor.runOnServer(s -> { // a tela só mexe em quem está guardado com o bloco por perto
+			final var p = s.getPlayerList().getPlayers().get(0);
+			final var onde = p.blockPosition().above(2);
+			p.level().setBlockAndUpdate(onde, br.galetocraft.registro.CaixaBlock.CAIXA.defaultBlockState());
+			p.level().setBlockAndUpdate(onde.above(), br.galetocraft.registro.CaixaBlock.CAIXA.defaultBlockState()
+					.setValue(br.galetocraft.registro.CaixaBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+			br.galetocraft.captura.Caixas.abrir(p, onde);
+		});
 		contexto.waitTicks(5);
 		contexto.takeScreenshot("plantel_1");
 		final List<java.util.UUID> bando = ids(servidor, false), plantel = ids(servidor, true);
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
-			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
+			((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
 		});
 		contexto.waitTicks(10);
 		contexto.takeScreenshot("plantel_2_trocado");
 		conferir(ids(servidor, false).get(1).equals(plantel.get(0)) && ids(servidor, true).contains(bando.get(1)), "plantel: o guardado e o do Bando trocam de lugar: " + resumoBando(servidor));
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
-			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
+			((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
 		});
 		contexto.waitTicks(10);
 		conferir(ids(servidor, false).get(0).equals(plantel.get(0)), "plantel: o segundo passa para a frente: " + resumoBando(servidor));
@@ -335,8 +344,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			for (int i = 0; i < eq.equipe().size(); i++)
-				if (eq.equipe().get(i).especie().equals("pirococo")) {
-					((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
+				if (eq.equipe().get(i).especie().equals("cinerim")) {
+					((br.galetocraft.client.tela.TelaCaixa) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
 					break;
 				}
 		});

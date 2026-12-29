@@ -112,10 +112,12 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 	 * Grava a equipe nova no jogador e manda para a tela dele o que mudou. Todo o jogo passa por aqui: nada de setAttached
 	 * solto. Serve também depois de mexer no {@link Individuo} de um galeto (que é o mesmo objeto): {@code gravar(p, de(p).copia())}.
 	 */
-	public static void gravar(ServerPlayer jogador, EquipeTreinador nova) {
+	public static void gravar(ServerPlayer jogador, EquipeTreinador pedida) {
+		final EquipeTreinador nova = Caixas.arrumar(pedida);
 		jogador.setAttached(TIPO, nova);
 		SincroniaEquipe.mandar(jogador, nova);
 		nova.marcarMetas(jogador);
+		br.galetocraft.evolucao.Evolucao.vigiar(jogador, nova);
 	}
 
 	/** Metas da caderneta que a equipe mostra sozinha (na entrada também, para quem já jogava antes delas). */
@@ -219,12 +221,17 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		if (ea >= 0 && eb >= 0 && ea != eb)
 			Collections.swap(e, ea, eb);
 		else if (ea >= 0 && rb >= 0)
-			e.set(ea, r.set(rb, e.get(ea)));
+			e.set(ea, r.set(rb, naVagaDe(e.get(ea), r.get(rb))));
 		else if (eb >= 0 && ra >= 0)
-			e.set(eb, r.set(ra, e.get(eb)));
+			e.set(eb, r.set(ra, naVagaDe(e.get(eb), r.get(ra))));
 		else
 			return null;
 		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
+	}
+
+	/** Quem vai para a Caixa fica no lugar de quem saiu dela. */
+	private static Guardado naVagaDe(Guardado entra, Guardado sai) {
+		return entra.comMemoria(entra.memoria().comVaga(sai.memoria().vaga()));
 	}
 
 	/** Leva um galeto do plantel para o bando (se houver vaga). Null se não der. */

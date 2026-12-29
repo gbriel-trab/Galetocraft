@@ -232,7 +232,7 @@ public class TelaMestre extends TelaBase {
 			figura(g, gd.especie(), ax + 2, ay + 2, 18, 0xFFFFFFFF);
 			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
 			if (s && esp != null)
-				dica.addAll(font.split(Textos.t("mestres.galeto", esp.nome(), gd.individuo().sexo().simbolo, gd.individuo().nivel()), 200));
+				dica.addAll(font.split(Textos.t("mestres.galeto", br.galetocraft.captura.Apelidos.chamado(gd), gd.individuo().sexo().simbolo, gd.individuo().nivel()), 200));
 			ax += 25;
 		}
 		int ly = ay + 28;

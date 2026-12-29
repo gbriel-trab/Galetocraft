@@ -106,7 +106,7 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 
 	/** Um ovo sem pai nem mãe, achado no ninho do mato deste bioma. */
 	public static Ovo achado(Especie especie, String bioma) {
-		return novo(especie, Optional.empty(), Optional.empty(), Anilha.Posta.NENHUMA, Linhagem.ACHADO + "|" + bioma);
+		return novo(DadosGaletocraft.get().primeiraFormaDe(especie), Optional.empty(), Optional.empty(), Anilha.Posta.NENHUMA, Linhagem.ACHADO + "|" + bioma);
 	}
 
 	private static Ovo novo(Especie especie, Optional<Guardado> mae, Optional<Guardado> pai, Anilha.Posta anilha, String origem) {

@@ -138,7 +138,7 @@ public final class CantoCena implements CenaNoJogo {
 	private static void umaVezSo(Palco palco) {
 		palco.comando("time set noon");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
-		final GaloEntity g = encontro(palco, "wukoco");
+		final GaloEntity g = encontro(palco, "sirenoco"); // os de um só no mundo (Quetzalcocó e Wukocó) seguram os próximos até com etiqueta
 		final UUID id = g.getUUID();
 		// etiqueta de nome: sem ela ele some com o jogador tão longe
 		palco.conferir(palco.noServidor(AcessoVisitas::temEncontro), "enquanto ele está por ali, não vem outro raro");
@@ -148,7 +148,7 @@ public final class CantoCena implements CenaNoJogo {
 		final List<SoundInstance> primeira = palco.noCliente(mc -> Cantoria.ultima());
 		palco.comando("tp @p 600.5 -60 600.5 0 0");
 		palco.esperar(120);
-		palco.conferir(palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) == null), "longe, o pedaço do mundo do Wukocó fecha");
+		palco.conferir(palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) == null), "longe, o pedaço do mundo dele fecha");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) != null)), "de volta, ele ainda está lá");
 		palco.acordar(48); // é até onde os encontros procuram lugar

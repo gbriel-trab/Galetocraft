@@ -26,7 +26,17 @@ final class LutaDeTeste {
 		palco.comando(String.format(Locale.ROOT, "summon galetocraft:%s 0.5 -60 4 {Rotation:[180f,0f],NoAI:1b}", g[0]));
 		palco.esperar(10);
 		palco.fazerNoServidor(p -> indomados(p).forEach(e -> e.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie(g[0]), p.getRandom(), Integer.parseInt(g[1])))));
+		descansados(palco);
 		return lancar(palco);
+	}
+
+	/** O Bando inteiro (o Vigor fica de uma luta do mato para a outra) e sem o convite de evoluir na frente da tela. */
+	private static void descansados(Palco palco) {
+		palco.fazerNoServidor(br.galetocraft.cura.Saude::curar);
+		palco.fazerNoCliente(mc -> {
+			if (mc.screen instanceof br.galetocraft.client.tela.TelaEvolucao)
+				mc.setScreen(null);
+		});
 	}
 
 	/** Põe o indomado na mira de quem já está no lugar (montado, por exemplo) e lança, sem mover o jogador. */
@@ -40,6 +50,7 @@ final class LutaDeTeste {
 			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, e.getEyePosition());
 		});
 		palco.esperar(4);
+		descansados(palco);
 		return lancar(palco);
 	}
 

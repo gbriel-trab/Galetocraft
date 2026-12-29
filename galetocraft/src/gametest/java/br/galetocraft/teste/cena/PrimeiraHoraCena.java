@@ -96,7 +96,7 @@ public final class PrimeiraHoraCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.foto("01_inicial");
 		palco.fazerNoCliente(mc -> {
-			((TelaInicial) mc.screen).escolher("cocorvolt");
+			((TelaInicial) mc.screen).escolher("trovim");
 			((TelaInicial) mc.screen).confirmar();
 		});
 		palco.esperar(12);

@@ -189,6 +189,10 @@ public final class Lugares {
 		return true;
 	}
 
+	static boolean firme(ServerLevel mundo, BlockPos chao) {
+		return mundo.isLoaded(chao) && chaoFirme(mundo, chao);
+	}
+
 	/** O corpo inteiro cabe ali, sem parede, fogo, cacto nem trilho no caminho. */
 	static boolean cabe(ServerLevel mundo, EntityType<?> tipo, BlockPos pos, Terreno terreno) {
 		return (terreno == Terreno.AGUA || naAguaRasa(mundo, pos) || SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(mundo, pos, tipo))

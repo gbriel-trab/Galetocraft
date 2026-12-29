@@ -57,6 +57,7 @@ import org.junit.jupiter.api.Test;
  */
 public class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
+	private static final TagKey<Structure> MARAVILHAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "maravilha"));
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
 	/** As etiquetas de bloco do Minecraft e do mod, que no jogo chegam com o mundo. */
@@ -85,10 +86,17 @@ public class ConferirVilasTest {
 		final RegistryAccess.Frozen mundo = comoOJogoLe(); // um arquivo errado estoura aqui, com o nome dele
 		final Registry<Structure> construcoes = mundo.lookupOrThrow(Registries.STRUCTURE);
 		final Set<String> nossas = construcoes.keySet().stream().filter(k -> k.getNamespace().equals("galetocraft")).map(Identifier::getPath).collect(Collectors.toCollection(TreeSet::new));
-		assertTrue(nossas.containsAll(List.of("cidade_fazenda", "sitio_fazenda", "vila_fazenda")), "veio " + nossas);
-		final Set<String> etiquetadas = new TreeSet<>();
-		construcoes.getTagOrEmpty(VILAS).forEach(h -> etiquetadas.add(h.unwrapKey().orElseThrow().identifier().getPath()));
-		assertEquals(nossas, etiquetadas, "toda vila nossa está na etiqueta, e só elas");
+		assertTrue(nossas.containsAll(List.of("cidade_fazenda", "sitio_fazenda", "vila_fazenda", "terra")), "veio " + nossas);
+		final Set<String> maravilhas = etiquetadas(construcoes, MARAVILHAS), vilas = etiquetadas(construcoes, VILAS);
+		assertEquals(nossas.stream().filter(n -> n.startsWith("maravilha_")).collect(Collectors.toCollection(TreeSet::new)), maravilhas, "toda construção solta está na etiqueta, e só elas");
+		assertEquals(13, maravilhas.size());
+		for (String nome : maravilhas) {
+			final Structure s = construcoes.getValue(Identifier.fromNamespaceAndPath("galetocraft", nome));
+			assertTrue(s.biomes().size() > 0 && s.biomes().stream().allMatch(Holder::isBound), nome + ": nasce em algum bioma que existe");
+		}
+		nossas.removeAll(maravilhas);
+		nossas.remove("terra");
+		assertEquals(nossas, vilas, "toda vila nossa está na etiqueta, e só elas");
 		for (String nome : nossas) {
 			assertTrue(nome.matches("(sitio|vila|cidade)_[a-z]+"), nome + ": o nome diz o tamanho e o estilo");
 			assertTrue(DadosDaVila.estilos().contains(nome.substring(nome.indexOf('_') + 1)), nome + ": o estilo tem nomes de lugar e galetos da terra em vilas.json");
@@ -97,6 +105,12 @@ public class ConferirVilasTest {
 			for (Holder<Biome> b : s.biomes())
 				assertTrue(b.isBound(), nome + ": o bioma existe");
 		}
+	}
+
+	private static Set<String> etiquetadas(Registry<Structure> construcoes, TagKey<Structure> etiqueta) {
+		final Set<String> l = new TreeSet<>();
+		construcoes.getTagOrEmpty(etiqueta).forEach(h -> l.add(h.unwrapKey().orElseThrow().identifier().getPath()));
+		return l;
 	}
 
 	@Test
@@ -115,7 +129,7 @@ public class ConferirVilasTest {
 	void todoBlocoDasPecasExiste() throws IOException {
 		final Set<String> ruins = new TreeSet<>();
 		int quantas = 0;
-		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure/vila"))) {
+		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure"))) {
 			for (Path a : arquivos.filter(f -> f.toString().endsWith(".nbt")).toList()) {
 				quantas++;
 				final CompoundTag peca = NbtIo.readCompressed(a, NbtAccounter.unlimitedHeap());
@@ -188,7 +202,7 @@ public class ConferirVilasTest {
 		final var desenhos = comoOJogoLe().lookupOrThrow(Registries.BANNER_PATTERN);
 		final Set<String> ruins = new TreeSet<>();
 		int itens = 0, panos = 0, baus = 0;
-		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure/vila"))) {
+		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure"))) {
 			for (Path a : arquivos.filter(f -> f.toString().endsWith(".nbt")).toList())
 				for (var t : NbtIo.readCompressed(a, NbtAccounter.unlimitedHeap()).getListOrEmpty("blocks")) {
 					final CompoundTag memoria = ((CompoundTag) t).getCompoundOrEmpty("nbt");

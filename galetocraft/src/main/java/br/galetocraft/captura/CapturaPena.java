@@ -85,6 +85,28 @@ public final class CapturaPena {
 		return visivel(jogador, acerto.getLocation()) ? galo : null;
 	}
 
+	/** A folga da mira de quem lança, em graus: não precisa acertar em cheio, basta olhar para ele. */
+	private static final double FOLGA = Math.cos(Math.toRadians(14));
+
+	/** Como {@link #alvoNaMira(Player, double, Predicate)}, mas quem passa perto do meio da tela também serve: o mais perto dele. */
+	public static GaloEntity alvoQuaseNaMira(Player jogador, double alcance, Predicate<GaloEntity> serve) {
+		final GaloEntity certo = alvoNaMira(jogador, alcance, serve);
+		if (certo != null)
+			return certo;
+		final Vec3 olho = jogador.getEyePosition(), olhar = jogador.getViewVector(1f);
+		GaloEntity melhor = null;
+		double quanto = FOLGA;
+		for (GaloEntity g : jogador.level().getEntitiesOfClass(GaloEntity.class, jogador.getBoundingBox().expandTowards(olhar.scale(alcance)).inflate(3), serve)) {
+			final Vec3 meio = g.getBoundingBox().getCenter(), ate = meio.subtract(olho);
+			final double c = ate.normalize().dot(olhar);
+			if (c > quanto && ate.lengthSqr() < alcance * alcance && visivel(jogador, meio)) {
+				quanto = c;
+				melhor = g;
+			}
+		}
+		return melhor;
+	}
+
 	private static boolean visivel(Player jogador, Vec3 ponto) {
 		final Vec3 olho = jogador.getEyePosition();
 		return jogador.level().clip(new ClipContext(olho, ponto, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,

@@ -1,0 +1,11 @@
+{
+	"type": "galetocraft:solta",
+	"biomes": "#galetocraft:has_structure/maravilha_arvore",
+	"step": "surface_structures",
+	"spawn_overrides": {},
+	"terrain_adaptation": "beard_thin",
+	"peca": "galetocraft:maravilha/arvore",
+	"abaixo": 0,
+	"ladeira": 8,
+	"na_agua": false
+}

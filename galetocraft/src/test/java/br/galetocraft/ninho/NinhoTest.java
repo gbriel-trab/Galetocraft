@@ -114,7 +114,7 @@ class NinhoTest {
 		assertTrue(combinam > 100, "casais possíveis: " + combinam);
 	}
 
-	/** Todo galeto que não é Lenda pode sair de um ovo, e ninguém nasce de sexo que a espécie não tem. */
+	/** Todo galeto que não é Lenda pode sair de um ovo, na forma em que a família dele começa: quem evolui não nasce adulto. */
 	@Test
 	void todoGaletoQueNaoELendaPodeNascer() {
 		final Set<String> nascem = new HashSet<>();
@@ -122,11 +122,11 @@ class NinhoTest {
 			for (Especie b : todas())
 				if (tem(a, Sexo.FEMEA) && tem(b, Sexo.MACHO) && NinhoRegras.recusa(galeto(a.id(), Sexo.FEMEA, 5), galeto(b.id(), Sexo.MACHO, 5)) == null) {
 					final Especie n = NinhoRegras.nasce(a, b);
-					assertSame(b.probabilidadeMacho() >= 1 ? b : a, n);
+					assertSame(DadosGaletocraft.get().primeiraFormaDe(b.probabilidadeMacho() >= 1 ? b : a), n);
 					nascem.add(n.id());
 				}
 		for (Especie e : todas())
-			assertEquals(!Regras.lendario(e.raridade()), nascem.contains(e.id()), e.id());
+			assertEquals(!Regras.lendario(e.raridade()) && DadosGaletocraft.get().primeiraFormaDe(e) == e, nascem.contains(e.id()), e.id());
 	}
 
 	// ---------------------------------------------------------------- o tempo

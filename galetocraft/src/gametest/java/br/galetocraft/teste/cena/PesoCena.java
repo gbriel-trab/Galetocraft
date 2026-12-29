@@ -123,7 +123,7 @@ public final class PesoCena implements CenaNoJogo {
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		final int pedacos = palco.noServidor(p -> ((ServerLevel) p.level()).getChunkSource().getLoadedChunksCount());
 		gasto = pior = olhadas = 0;
-		// uma noite cai no meio: explorando chegam 5; na virada, mais 3 cantando
+		// uma noite cai no meio: explorando chegam até 32; na virada, mais 3 cantando
 		palco.comando("time set 12000");
 		palco.comando("gamerule advance_time true");
 		final int ticks = 2400;
@@ -134,7 +134,7 @@ public final class PesoCena implements CenaNoJogo {
 		final List<Integer> quantos = palco.noServidor(p -> GENTE.stream().map(f -> Visitas.doJogador(f).size()).toList());
 		palco.log(String.format(Locale.ROOT, "%d jogadores: as visitas gastam %.1f µs por tick (pior tick %.0f µs, %d olhadas); galetos em volta de cada um: %s; tick inteiro do servidor %.2f ms sem galetos e %.2f ms com eles",
 				n, porTick, umPior, olhadas, quantos, vazio, cheio));
-		palco.conferir(quantos.stream().allMatch(q -> q > 0 && q <= 10), n + " jogadores: cada um com o bando dele, nunca mais de 10");
+		palco.conferir(quantos.stream().allMatch(q -> q > 0 && q <= 10 * Visitas.POR_PONTO), n + " jogadores: cada um com o bando dele, nunca mais de " + 10 * Visitas.POR_PONTO);
 		palco.conferir(porTick < 500, n + " jogadores: menos de 1% do tick");
 		palco.conferirIgual(pedacos, palco.noServidor(p -> ((ServerLevel) p.level()).getChunkSource().getLoadedChunksCount()), "nenhum pedaço de mundo carregado a mais");
 		palco.comando("time set noon");
@@ -167,10 +167,10 @@ public final class PesoCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -50 1000.5 -90 0");
 		palco.esperar(100);
 		palco.log("voando 900 blocos em 30 s: " + vieram + " chegaram (mais " + antes + " antes de ele sair), no máximo " + maior + " em volta; depois que ele foi embora: " + SAIRAM);
-		palco.conferir(vieram >= 1 && vieram <= 4, "voando depressa ainda vem gente, e pouca: " + vieram);
-		palco.conferir(java.util.stream.IntStream.range(1, QUANDO.size()).allMatch(i -> QUANDO.get(i) - QUANDO.get(i - 1) >= 200), "um de cada vez, 10 segundos ou mais entre eles: " + QUANDO);
+		palco.conferir(vieram >= 1 && SAIRAM.values().stream().mapToInt(Integer::intValue).sum() >= vieram, "voando depressa também se vê gente lá embaixo, e quem ficou para trás some: vieram " + vieram + ", saíram " + SAIRAM);
+		palco.conferir(java.util.stream.IntStream.range(1, QUANDO.size()).allMatch(i -> QUANDO.get(i).equals(QUANDO.get(i - 1)) || QUANDO.get(i) - QUANDO.get(i - 1) >= 20), "uma turma de cada vez, um segundo ou mais entre elas");
 		palco.comando("forceload remove all");
-		palco.conferir(maior <= 5, "e não passa da metade do teto");
+		palco.conferir(maior <= 8 * Visitas.POR_PONTO, "e não passa de quatro quintos do teto: " + maior);
 		Relogio.comandos(palco, "gamemode survival @p", "tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(20);
 	}

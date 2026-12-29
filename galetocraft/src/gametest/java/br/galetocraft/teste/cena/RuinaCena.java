@@ -474,6 +474,12 @@ public final class RuinaCena implements CenaNoJogo {
 		return true;
 	}
 
+	/** Os pratos dos povos na mochila, um nome para cada unidade. */
+	private List<String> pratos() {
+		return palco.noServidor(p -> br.galetocraft.vila.Povos.todos().stream().map(x -> x.prato().id()).distinct()
+				.flatMap(id -> java.util.Collections.nCopies(p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", id))), id).stream()).toList());
+	}
+
 	private void premio() {
 		por("mansao");
 		if (!vencerTudo())
@@ -494,12 +500,12 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferirIgual(xp, palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum()), "nem XP");
 		passarDias(1);
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "um dia depois eles estão lá");
+		final List<String> tinha = pratos(); // a festa do Mutirão, na cena de antes, também dá um
 		if (!vencerTudo())
 			return;
 		palco.conferirIgual(1, quantos("vitral_de_cogumelos"), "o enfeite é um só");
-		final List<String> pratos = palco.noServidor(p -> br.galetocraft.vila.Povos.todos().stream().map(x -> x.prato().id())
-				.filter(id -> p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", id))) > 0).toList());
-		palco.conferirIgual(1, pratos.size(), "no dia seguinte o dono serve um prato: " + pratos);
+		final List<String> pratos = pratos();
+		palco.conferirIgual(tinha.size() + 1, pratos.size(), "no dia seguinte o dono serve um prato: tinha " + tinha + ", tem " + pratos);
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum()) > xp, "e a luta dá XP de novo");
 	}
 

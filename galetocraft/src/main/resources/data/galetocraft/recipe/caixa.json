@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:chest",
+    "F": "minecraft:iron_ingot",
+    "T": "#minecraft:planks"
+  },
+  "pattern": [
+    "TTT",
+    "TBT",
+    "TFT"
+  ],
+  "result": {
+    "id": "galetocraft:caixa",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "galetocraft:trilha/raiz",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "galetocraft.trilha.maravilha.titulo"
+    },
+    "description": {
+      "translate": "galetocraft.trilha.maravilha.como"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

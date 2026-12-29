@@ -246,7 +246,7 @@ public class TelaCompadres extends TelaBase {
 	private void lista(GuiGraphics g, int lado, Guardado professor, Guardado aluno, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final Lingua l = Lingua.daTela();
 		final List<Aprendizado.Item> itens = Aprendizado.paraLer(Compadres.ensina(professor, aluno), l);
-		g.drawString(font, LivroAntigo.caber(font, Textos.s("compadres.ensina", especie(professor).nome()), COLUNA - 28), x, y, Terreiro.DOURADO, true);
+		g.drawString(font, LivroAntigo.caber(font, Textos.s("compadres.ensina", br.galetocraft.captura.Apelidos.chamado(professor)), COLUNA - 28), x, y, Terreiro.DOURADO, true);
 		if (toque.ler("ensina" + lado, x, y - 1, COLUNA - 28, 11, mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("compadres.fora.dica")));
 		final int ly = y + 11;
@@ -273,7 +273,7 @@ public class TelaCompadres extends TelaBase {
 		if (!antigo.isEmpty() && Aprendizado.get().item(antigo) != null) {
 			final String nome = Aprendizado.get().item(antigo).nome(l);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, ay - 1, 9, 9);
-			g.drawString(font, LivroAntigo.caber(font, "! " + Textos.s("compadres.esquece", especie(aluno).nome(), nome), COLUNA - 12), x + 12, ay, 0xFFFF9A7A, true);
+			g.drawString(font, LivroAntigo.caber(font, "! " + Textos.s("compadres.esquece", br.galetocraft.captura.Apelidos.chamado(aluno), nome), COLUNA - 12), x + 12, ay, 0xFFFF9A7A, true);
 			if (toque.ler("esquece" + lado, x, ay - 1, COLUNA, 10, mx, my)) {
 				dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("compadres.esquece", Apelidos.nome(aluno), nome)));
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("compadres.esquece.dica")));
@@ -300,7 +300,7 @@ public class TelaCompadres extends TelaBase {
 		if (item == null)
 			return;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, y, 9, 9);
-		g.drawString(font, Textos.s("compadres.aprendeu", especie(quem).nome()), x + 13, y + 1, Terreiro.DOURADO, true);
+		g.drawString(font, Textos.s("compadres.aprendeu", br.galetocraft.captura.Apelidos.chamado(quem)), x + 13, y + 1, Terreiro.DOURADO, true);
 		g.fill(x, y + 14, x + COLUNA, y + 14 + LINHA + 6, 0x66140A04);
 		g.renderOutline(x, y + 14, COLUNA, LINHA + 6, COR_BORDA);
 		golpe(g, font, item, x + 2, y + 17, COLUNA - 4, false, false);

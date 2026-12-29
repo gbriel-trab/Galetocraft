@@ -120,6 +120,7 @@ public final class AprendizCena implements CenaNoJogo {
 		olhar();
 		palco.esperar(8);
 		palco.foto("convite");
+		palco.fazerNoServidor(p -> AcessoAprendiz.demorar(ele, 200)); // só andaria agora se fosse atrás da pessoa
 		final Vec3 chamou = nele(e -> e.position());
 		perto(8);
 		palco.esperar(100);

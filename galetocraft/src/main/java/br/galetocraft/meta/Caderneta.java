@@ -64,6 +64,12 @@ public final class Caderneta {
 
 	public static void registrar() {}
 
+	/** Ele já cumpriu esta? */
+	public static boolean cumprida(ServerPlayer jogador, Meta meta) {
+		final AdvancementHolder m = jogador.level().getServer().getAdvancements().get(GaletocraftMod.id("caderneta/" + meta.id()));
+		return m != null && jogador.getAdvancements().getOrStartProgress(m).isDone();
+	}
+
 	/** Marca a meta como cumprida (na segunda vez não faz nada). */
 	public static void marcar(ServerPlayer jogador, Meta meta) {
 		if (meta == Meta.COLO) // a cartela tem esta também, quantas vezes vier

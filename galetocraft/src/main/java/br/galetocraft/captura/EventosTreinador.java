@@ -69,8 +69,10 @@ public final class EventosTreinador {
 							return 1;
 						}))));
 		EscolhaInicial.registrar();
+		br.galetocraft.evolucao.Evolucao.registrar();
 		EquiparGolpes.registrar();
 		OrganizarBando.registrar();
+		Caixas.registrar();
 	}
 
 	private static int listar(CommandSourceStack fonte) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
