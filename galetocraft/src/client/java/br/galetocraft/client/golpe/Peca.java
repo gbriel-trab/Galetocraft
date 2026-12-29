@@ -222,7 +222,11 @@ class Peca {
 		return vive;
 	}
 
-	/** Na hora de aparecer: falso, ela nem aparece. */
+	/** Só aparece depois de {@link #cabe} deixar, no primeiro tick dela. */
+	boolean pedeLugar() {
+		return false;
+	}
+
 	boolean cabe() {
 		return true;
 	}
@@ -232,7 +236,7 @@ class Peca {
 			atraso--;
 			return;
 		}
-		if (idade == 0 && !cabe()) {
+		if (idade == 0 && pedeLugar() && !cabe()) {
 			morta = true;
 			return;
 		}
@@ -306,7 +310,7 @@ class Peca {
 	}
 
 	final void desenha(Pincel3D b) {
-		if (atraso > 0 || morta)
+		if (atraso > 0 || morta || idade == 0 && pedeLugar())
 			return;
 		final Vec3 p = onde(b.parcial);
 		if (p.distanceToSqr(b.olho) < 0.4 + ate * ate * 0.4) // colada nos olhos de quem vê, taparia tudo

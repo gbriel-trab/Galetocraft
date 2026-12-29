@@ -28,9 +28,12 @@ final class Roda extends Peca {
 	}
 
 	@Override
+	boolean pedeLugar() {
+		return jeito == Jeito.ANEL && tamanhoCheio() >= GRANDE;
+	}
+
+	@Override
 	boolean cabe() {
-		if (jeito != Jeito.ANEL || tamanhoCheio() < GRANDE)
-			return true;
 		final long agora = mundo.getGameTime();
 		GRANDES.removeIf(t -> t > agora || t <= agora - SEGUNDO);
 		return GRANDES.size() < CABEM && GRANDES.add(agora);
