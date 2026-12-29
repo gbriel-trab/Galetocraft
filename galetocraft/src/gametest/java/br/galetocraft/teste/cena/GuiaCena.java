@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * O guia de quem chega: o cartão mostra uma coisa por vez, com a tecla e a seta; cumprir dá o presente uma vez só, em qualquer ordem;
- * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os treze passos.
+ * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os catorze passos.
  */
 public final class GuiaCena implements CenaNoJogo {
 	private Palco palco;
@@ -36,6 +36,7 @@ public final class GuiaCena implements CenaNoJogo {
 		passos();
 		folhas();
 		esconder();
+		depois();
 		veterano();
 	}
 
@@ -182,7 +183,7 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
-	/** "Como se joga": as treze folhas, e a mesma tecla fecha. */
+	/** "Como se joga": as catorze folhas, e a mesma tecla fecha. */
 	private void folhas() {
 		ate(Passo.TRES);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGuia()));
@@ -208,6 +209,24 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> Opcoes.guia(true));
 		palco.esperar(6);
 		palco.conferir(cartao() != null, "e volta quando a pessoa quer");
+	}
+
+	/** Aprendeu tudo: o cartão diz uma coisa para fazer agora, e a mesma tecla leva ao galeto que a aponta. Sem o cartão, "Como se joga" tem o botão. */
+	private void depois() {
+		palco.fazerNoServidor(p -> Guia.testePassos(p, List.of(Passo.values())));
+		palco.conferir(palco.esperarAte(400, () -> daVez() == null && palco.noCliente(mc -> GuiaNaTela.testeEAgora(mc.player))), "aprendeu tudo: o cartão diz o que fazer agora");
+		palco.esperar(4);
+		grande("8_e_agora");
+		palco.contexto.getInput().pressKey(GuiaNaTela.TECLA);
+		palco.esperar(8);
+		palco.conferirIgual("TelaGaletario", palco.tela(), "e a tecla dele abre a página do E agora");
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGuia()));
+		palco.esperar(6);
+		palco.foto("8_como_se_joga_no_fim");
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGuia) mc.screen).testeToque("agora")));
+		palco.esperar(4);
+		palco.conferirIgual("TelaGaletario", palco.tela(), "e o botão de Como se joga também");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
 	/** Quem já jogava: o que ele já fez não volta, e não vem uma chuva de presentes. */

@@ -74,8 +74,10 @@ final class Carga implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			final ServerLevel mundo = quem.level();
+			if (!chegou)
+				return Baus.serve(mundo.getBlockEntity(bau));
 			conta += ritmo;
 			while (conta >= leva && !falta.isEmpty()) {
 				final Pilha p = falta.poll();
@@ -116,25 +118,10 @@ final class Carga implements Ordem {
 		}
 	}
 
-	/** Puxa o que caiu no chão por perto. O que alguém jogou fora de propósito fica onde está. Devolve quantas pilhas pegou. */
-	static int puxar(ServerPlayer quem, Vec3 onde, @Nullable GaloEntity corpo, int nivel) {
-		if (quem.hasInfiniteMaterials())
-			return 0;
-		int pegou = 0;
-		for (ItemEntity i : quem.level().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(onde, 0, 0, 0).inflate(Medidas.de("carga", nivel)), i -> i.isAlive() && !i.hasPickUpDelay() && !(i.getOwner() instanceof Player))) {
-			final ItemStack s = i.getItem();
-			final int antes = s.getCount();
-			final ItemStack resto = s.copy();
-			Entrega.guardar(quem, resto);
-			if (resto.getCount() == antes)
-				continue;
-			(corpo == null ? quem : corpo).take(i, antes - resto.getCount()); // é o voo do item até ele, para quem vê
-			if (resto.isEmpty())
-				i.discard();
-			else
-				i.setItem(resto);
-			pegou++;
-		}
-		return pegou;
+	/** O que caiu no chão por perto é para ele catar. O que alguém jogou fora de propósito fica onde está. */
+	static void procurar(ServerPlayer quem, Vec3 onde, Papo papo, int nivel) {
+		for (ItemEntity i : quem.level().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(onde, 0, 0, 0).inflate(Medidas.de("carga", nivel)),
+				i -> i.isAlive() && !i.hasPickUpDelay() && !(i.getOwner() instanceof Player)))
+			papo.catar(i);
 	}
 }

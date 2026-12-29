@@ -2,14 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "minecraft:wheat",
+    "P": "minecraft:feather",
     "G": "minecraft:stick",
-    "F": "minecraft:stone_hoe",
     "T": "#minecraft:logs"
   },
   "pattern": [
     " P ",
-    "GFG",
+    "GTG",
     " T "
   ],
   "result": {

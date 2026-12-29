@@ -43,11 +43,11 @@ import org.jspecify.annotations.Nullable;
 public final class Mapa {
 	/** Tecla M: abre o mapa grande. */
 	public static final KeyMapping TECLA_MAPA = tecla("mapa", InputConstants.KEY_M);
-	/** Tecla N: troca a distância do mapinha; segurando, esconde ou mostra. */
-	public static final KeyMapping TECLA_MAPINHA = tecla("mapinha", InputConstants.KEY_N);
-	/** Tecla B: marca o lugar onde a pessoa está. */
-	public static final KeyMapping TECLA_MARCAR = tecla("marcar", InputConstants.KEY_B);
-	/** Quantos tiques é "segurar"; de quanto em quanto o chão vai para o disco; a que distância B muda a marca que já existe. */
+	/** Troca a distância do mapinha; segurando, esconde ou mostra. Sai sem tecla, porque as opções fazem o mesmo: quem quiser escolhe uma. */
+	public static final KeyMapping TECLA_MAPINHA = tecla("mapinha", InputConstants.UNKNOWN.getValue());
+	/** Marca o lugar onde a pessoa está. Sai sem tecla, porque no mapa grande é só clicar: quem quiser escolhe uma. */
+	public static final KeyMapping TECLA_MARCAR = tecla("marcar", InputConstants.UNKNOWN.getValue());
+	/** Quantos tiques é "segurar"; de quanto em quanto o chão vai para o disco; a que distância a tecla muda a marca que já existe. */
 	private static final int SEGURAR = 10, SALVAR = 1200, MESMA_MARCA = 4;
 	/** Até onde o rival anda em volta do lugar em que espera, em blocos. */
 	private static final int ESPERA = 24;

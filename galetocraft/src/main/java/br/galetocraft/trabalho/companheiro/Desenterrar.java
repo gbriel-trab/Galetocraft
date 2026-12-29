@@ -48,10 +48,12 @@ final class Desenterrar implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			if (!onde.equals(Rasgado.cova(quem)))
 				return false;
-			fez += ritmo;
+			if (!chegou)
+				return true;
+			fez += Math.min(ritmo, 1.3);
 			if (fez < CADA * (feitos + 1))
 				return true;
 			feitos++;
@@ -63,7 +65,7 @@ final class Desenterrar implements Ordem {
 				return true;
 			final List<ItemStack> terra = Maos.quebrar(mundo, quem, onde, Maos.picareta(1), Companheiro.corpo(quem));
 			if (terra != null) {
-				Entrega.dar(quem, terra);
+				Companheiro.cair(quem, Vec3.atCenterOf(onde), terra);
 				Rasgado.desenterrar(quem, onde);
 			}
 			return false;
@@ -72,6 +74,11 @@ final class Desenterrar implements Ordem {
 		@Override
 		public Vec3 foco() {
 			return Vec3.atBottomCenterOf(onde.above());
+		}
+
+		@Override
+		public BlockPos onde() {
+			return onde;
 		}
 
 		@Override

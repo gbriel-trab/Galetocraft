@@ -7,26 +7,6 @@
         "recipe": "galetocraft:estaca"
       }
     },
-    "tem_trigo": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:wheat"
-          }
-        ]
-      }
-    },
-    "tem_enxada": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:stone_hoe"
-          }
-        ]
-      }
-    },
     "tem_poleiro": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -36,14 +16,23 @@
           }
         ]
       }
+    },
+    "tem_pena": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:feather"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "tem_a_receita",
-      "tem_trigo",
-      "tem_enxada",
-      "tem_poleiro"
+      "tem_poleiro",
+      "tem_pena"
     ]
   ],
   "rewards": {

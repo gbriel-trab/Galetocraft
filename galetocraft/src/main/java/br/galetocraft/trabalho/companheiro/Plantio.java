@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Colhe tudo o que está maduro em volta e deixa plantado de novo. */
@@ -119,16 +121,21 @@ final class Plantio implements Ordem {
 		private final Set<BlockPos> plantou = new HashSet<>();
 
 		Colher(List<BlockPos> lugares, Map<BlockPos, BlockState> quebradas) {
-			super(lugares, Medidas.um("ticks.colheita"));
+			super(lugares, Talento.PLANTIO);
 			this.quebradas = quebradas;
 		}
 
 		@Override
+		boolean serve(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			return Maos.pode(mundo, quem, p) && (Roca.madura(mundo, p) || quebradas.containsKey(p) && mundo.getBlockState(p).isAir());
+		}
+
+		@Override
 		boolean fazer(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			final BlockState quebrada = quebradas.get(p);
+			final BlockState quebrada = Roca.madura(mundo, p) ? null : quebradas.get(p);
 			final List<ItemStack> deu = quebrada != null ? null : Roca.colher(mundo, quem, p, quem.getMainHandItem(), Companheiro.corpo(quem));
 			if (deu != null)
-				Entrega.dar(quem, deu);
+				Companheiro.cair(quem, Vec3.atCenterOf(p), deu);
 			else if (quebrada == null || !replantar(quem, mundo, p, quebrada.getCloneItemStack(mundo, p, false)))
 				return false;
 			plantou.add(p);
@@ -197,10 +204,15 @@ final class Plantio implements Ordem {
 
 		@Override
 		public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
-			return new Fila(emVolta(alvo.above(), Medidas.de("colheita", Talentos.nivel(galeto, Talento.PLANTIO)), p -> vazia(quem.level(), p)), Medidas.um("ticks.colheita")) {
+			return new Fila(emVolta(alvo.above(), Medidas.de("colheita", Talentos.nivel(galeto, Talento.PLANTIO)), p -> vazia(quem.level(), p)), Talento.PLANTIO) {
+				@Override
+				boolean serve(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
+					return vazia(mundo, onde) && Maos.pode(mundo, p, onde) && !semente(p.getInventory(), i -> serveAqui(mundo, onde, i)).isEmpty();
+				}
+
 				@Override
 				boolean fazer(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
-					return vazia(mundo, onde) && semear(p, mundo, onde, i -> true);
+					return semear(p, mundo, onde, i -> true);
 				}
 			};
 		}

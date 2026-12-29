@@ -77,6 +77,8 @@ import br.galetocraft.galista.Aparencia;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
@@ -283,6 +285,8 @@ public final class TelasCena implements CenaNoJogo {
 		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
 		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
 		tela("guia", () -> new TelaGuia());
+		tela("area", () -> new TelaArea(POSTOS.get("estaca")));
+		tela("guia_area", () -> new TelaGuia(Passo.AREA));
 		tela("guia_caixa", () -> new TelaGuia(br.galetocraft.guia.Passo.GUARDAR));
 		tela("renomear", mc -> new br.galetocraft.client.tela.TelaRenomear(null, meu(mc, 0)));
 		tela("nome", mc -> new TelaNome(meu(mc, 3), Facanha.VOLTA_POR_CIMA, true));
@@ -988,6 +992,17 @@ public final class TelasCena implements CenaNoJogo {
 
 	/** Na janela em que sobra lugar ao lado do livro, o nome vai escrito na orelha. */
 	private void orelhas() {
+		plumas(0);
+		palco.esperar(4);
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
+		palco.esperar(4);
+		palco.foto("orelhas_de_quem_comeca");
+		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte") == null && aberta(mc).testeToques().get("orelha.mapa") != null), "quem começa só vê as orelhas que já servem");
+		palco.fazerNoServidor(p -> {
+			Escada.testePor(p, 0, 3);
+			Guia.testePassos(p, List.of(Passo.values()));
+		});
+		MapaCena.conhece(palco, "vagalo", "taturico", "castoroco", "frankoco", "axococo");
 		for (String l : List.of("pt_br", "en_us")) {
 			final String antes = palco.lingua(l);
 			palco.contexto.getInput().resizeWindow(1920, 1080);

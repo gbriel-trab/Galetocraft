@@ -13,6 +13,7 @@ import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Figuras;
+import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.client.obra.Encaixar;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -106,7 +107,7 @@ public final class AjudaNaTela {
 			doIndomado(g, mc);
 			return;
 		}
-		final Ajuda.Servico s = aparece(mc) && !Encaixar.encaixando() && !Ajuda.TECLA.isUnbound() ? Ajuda.dica(mc.player) : null;
+		final Ajuda.Servico s = aparece(mc) && !Encaixar.encaixando() && !Demarcar.demarcando() && !Ajuda.TECLA.isUnbound() ? Ajuda.dica(mc.player) : null;
 		if (s == null)
 			return;
 		final String nome = Ajuda.TECLA.getTranslatedKeyMessage().getString();

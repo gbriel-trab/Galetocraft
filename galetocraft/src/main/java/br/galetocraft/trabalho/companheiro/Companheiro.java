@@ -18,19 +18,18 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.Memoria;
 import br.galetocraft.casa.ColoEMontaria;
-import br.galetocraft.dados.Animacoes;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mato.Achados;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.trabalho.area.NaArea;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -47,9 +46,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,8 +58,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O companheiro que ajuda, do lado do servidor: ouve a tecla, escolhe quem vai, faz o serviço andar pela conta do tempo e cuida do
- * que o galeto faz só de estar por perto. Os passos do corpo são de {@link AoLado}: se ele não chega, o serviço anda assim mesmo.
+ * O companheiro que ajuda, do lado do servidor: ouve a tecla, escolhe quem vai, faz o serviço andar e cuida do que o galeto faz só de
+ * estar por perto. Os passos do corpo são de {@link AoLado}, e o serviço espera por eles: longe do bloco, nada se quebra.
  */
 public final class Companheiro {
 	/** Chaves em {@link Preferencias}: ele trabalha? E trabalha sem ninguém pedir? */
@@ -69,6 +68,11 @@ public final class Companheiro {
 	private static final int GESTO = 12, MINUTO = 1200;
 	/** Com tantos feitos num serviço só, ele canta baixo no fim. */
 	private static final int CANTA = 4;
+	/** Sem chão para o corpo dele por este tempo todo (ticks), ele larga o serviço. */
+	private static final int SEM_CHAO = 200;
+
+	/** De quanto em quanto quem trabalhava numa área vê se há mais o que fazer (ticks), e até que distância da pessoa ela pode estar. */
+	private static final int VOLTA = 60, VOLTA_DE = 32;
 
 	/** O que há com o galeto que está fora com uma pessoa. */
 	private static final class Lida {
@@ -82,7 +86,11 @@ public final class Companheiro {
 		@Nullable Gesto depois;
 		final Map<Talento, Integer> feitos = new EnumMap<>(Talento.class);
 		final Cuidado.Sossego sossego = new Cuidado.Sossego();
-		int gestoEm, gravaEm, farejaEm, ninhoEm, curou;
+		/** O que ele derrubou e ainda não chegou à pessoa. */
+		final Papo papo = new Papo();
+		/** A estaca em que ele trabalhava: se aparece serviço nela, ele volta (null = nenhuma, ou a pessoa o fez parar). */
+		@Nullable BlockPos area;
+		int gestoEm, gravaEm, farejaEm, ninhoEm, curou, escondido, voltaEm;
 		/** O último ninho que ele mostrou. */
 		@Nullable BlockPos ninho;
 		Andamento mandado = Andamento.NINGUEM;
@@ -174,6 +182,7 @@ public final class Companheiro {
 		GaletocraftMod.LOGGER.debug("Companheiro: {} {}", Dupla.TIPO, Dupla.PEDIDOS);
 		Alforje.registrar();
 		Ordens.registrar(5, new Desenterrar());
+		br.galetocraft.trabalho.area.NaArea.registrar();
 		Ordens.registrar(10, new Lenha());
 		Ordens.registrar(20, new Mina());
 		Ordens.registrar(30, new Plantio());
@@ -245,8 +254,10 @@ public final class Companheiro {
 		final Lida antes = LIDAS.get(quem.getUUID());
 		if (antes != null && antes.tarefa != null && antes.ordem != null && antes.ordem.getClass() == e.ordem().getClass() && antes.galeto.equals(e.quem().id())) {
 			final Tarefa.DeNovo deNovo = antes.tarefa.deNovo(alvo);
-			if (deNovo == Tarefa.DeNovo.PARA)
+			if (deNovo == Tarefa.DeNovo.PARA) {
 				largar(quem, antes);
+				antes.area = null;
+			}
 			if (deNovo != Tarefa.DeNovo.OUTRO)
 				return;
 		}
@@ -259,6 +270,8 @@ public final class Companheiro {
 		final Lida l = lida(quem, e.quem().id());
 		l.depois = null;
 		comecar(l, t, nova, e.ordem());
+		if (e.ordem() instanceof NaArea)
+			l.area = alvo.immutable();
 		Dupla.pediu(quem, t);
 		final GaloEntity c = corpo(quem);
 		if (c != null)
@@ -368,7 +381,7 @@ public final class Companheiro {
 
 	// ---------------------------------------------------------------- sozinho
 
-	/** A pessoa quebrou um bloco com as mãos dela: se é coisa do ofício do galeto que está fora, ele continua o que ela começou. */
+	/** A pessoa quebrou um bloco com as mãos dela: para quem escolheu assim nas opções, o galeto que está fora continua o que ela começou, se é do ofício dele. */
 	private static void quebrou(net.minecraft.world.entity.player.Player pessoa, Level mundo, BlockPos p, BlockState s) {
 		if (Maos.trabalhando() || !(pessoa instanceof ServerPlayer quem) || quem instanceof FakePlayer || !sozinho(quem))
 			return;
@@ -398,7 +411,7 @@ public final class Companheiro {
 		if (Vec3.atCenterOf(gesto.onde).distanceTo(quem.position()) > Medidas.LONGE_DO_SERVICO)
 			return null;
 		return switch (gesto.talento) {
-			case LENHA -> Lenha.sozinho(quem, g, gesto.onde, gesto.oque);
+			case LENHA -> Lenha.sozinho(quem, gesto.onde, gesto.oque);
 			case MINA -> Mina.seguir(quem, g, gesto.onde, gesto.oque);
 			default -> Plantio.colher(quem, g, gesto.onde, gesto.plantas);
 		};
@@ -423,7 +436,7 @@ public final class Companheiro {
 				}
 				case CARGA -> {
 					if (agora % 10 == 0)
-						l.somar(t, Carga.puxar(quem, onde, c, nivel));
+						Carga.procurar(quem, onde, l.papo, nivel);
 				}
 				case PESCA -> Pesca.perto(quem, onde, Talentos.ritmo(g, t));
 				case CUIDADO -> {
@@ -491,8 +504,15 @@ public final class Companheiro {
 					comecar(l, gesto.talento, t, null);
 				}
 			}
-			if (sozinho(quem))
+			if (Preferencias.de(quem, AJUDA) && podeAgora(quem))
 				porPerto(quem, g, l, agora);
+			final int catou = l.papo.viver(quem, corpo(quem), agora);
+			if (catou > 0 && (l.tarefa == null || l.tarefa instanceof Catar))
+				l.somar(Talento.CARGA, Talentos.nivel(g, Talento.CARGA) > 0 ? catou : 0);
+			if (l.tarefa == null && l.depois == null && !l.papo.entregando() && l.papo.noChao() > 0)
+				comecar(l, l.talento, new Catar(l.papo, quem.position()), null);
+			if (l.area != null && l.tarefa == null && l.depois == null && !l.papo.entregando() && agora >= l.voltaEm)
+				voltarAArea(quem, g, l, agora);
 			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
 				l.ninhoEm = agora + Medidas.um("ninho");
 		}
@@ -502,6 +522,20 @@ public final class Companheiro {
 		}
 		if (agora % 4 == 0)
 			mostrar(quem, l);
+	}
+
+	/** A roça amadureceu, puseram mudas ou blocos na estaca: ele volta ao trabalho dele sem ninguém pedir outra vez. */
+	private static void voltarAArea(ServerPlayer quem, Guardado g, Lida l, int agora) {
+		l.voltaEm = agora + VOLTA;
+		if (ColoEMontaria.montado(quem) || !l.area.closerToCenterThan(quem.position(), VOLTA_DE))
+			return;
+		final Optional<Ordem> o = NaArea.deVolta(quem, l.area);
+		if (o == null)
+			l.area = null;
+		else if (o.isPresent() && o.get().comecar(quem, g, l.area, Direction.UP, ItemStack.EMPTY) instanceof Tarefa t) {
+			ColoEMontaria.porAoLado(quem, g);
+			comecar(l, o.get().talento(), t, o.get());
+		}
 	}
 
 	/** Há um ninho cheio por perto? Qualquer galeto percebe: à toa e parado, olha para lá e cisca, uma vez para cada ninho. False = agora não deu para olhar. */
@@ -527,21 +561,28 @@ public final class Companheiro {
 
 	private static void trabalhar(ServerPlayer quem, Guardado g, Lida l, int agora) {
 		final Tarefa t = l.tarefa;
-		if (!t.foco().closerThan(quem.position(), Medidas.LONGE_DO_SERVICO)) {
+		final GaloEntity c = corpo(quem);
+		final AoLado passos = ColoEMontaria.aoLado(quem);
+		l.escondido = c == null ? l.escondido + 1 : 0;
+		if (!t.foco().closerThan(quem.position(), t.longe()) || l.escondido > SEM_CHAO) {
 			largar(quem, l);
 			return;
 		}
-		final boolean segue = t.andar(quem, Talentos.ritmo(g, l.talento));
+		if (l.papo.entregando())
+			return;
+		if (c != null && passos != null && passos.naoAlcanca(t.onde()) && !t.semLugar()) {
+			avisar(quem, "companheiro.nao_alcanco");
+			largar(quem, l);
+			return;
+		}
+		final boolean chegou = c != null && passos != null && passos.chegou(t.onde()), segue = t.andar(quem, Talentos.ritmo(g, l.talento), chegou);
 		final int novos = t.feitos() - l.contados;
-		final GaloEntity c = corpo(quem);
 		if (novos > 0) {
 			l.contados += novos;
 			if (t.ensina())
 				l.somar(l.talento, novos);
-			if (c != null)
-				riscar(c, t.olhar());
 		}
-		if (c != null && agora >= l.gestoEm && (novos > 0 || t.total() == 0)) {
+		if (c != null && chegou && !t.bica() && agora >= l.gestoEm && (novos > 0 || t.total() == 0)) {
 			t.gesto(c, l.talento);
 			l.gestoEm = agora + (novos > 0 ? GESTO : 4 * GESTO);
 		}
@@ -550,13 +591,6 @@ public final class Companheiro {
 		if (c != null && t.feitos() >= CANTA)
 			Vozes.tocar(Vozes.Som.ALEGRIA, quem.level(), c, c.especie(), 0.3f);
 		largar(quem, l);
-	}
-
-	/** Uma pena vai do bico até onde ele mexeu: é ela que liga o galeto ao bloco que some lá em cima. */
-	private static void riscar(GaloEntity c, Vec3 onde) {
-		final var cores = Animacoes.de(c.especie()).penas();
-		final Vec3 bico = c.position().add(Vec3.directionFromRotation(0, c.yBodyRot).scale(c.getBbWidth() / 2)).add(0, c.getBbHeight() * 0.75, 0), ate = onde.subtract(bico);
-		((ServerLevel) c.level()).sendParticles(ParticulasRinha.pena(cores.get(c.getRandom().nextInt(cores.size()))), bico.x, bico.y, bico.z, 0, ate.x, ate.y + 0.4, ate.z, 0.13);
 	}
 
 	/** Larga o que estava fazendo, resolve o que ficou pela metade e põe na conta dele o que já fez. */
@@ -569,11 +603,13 @@ public final class Companheiro {
 		l.tarefa = null;
 		l.ordem = null;
 		t.encerrar(quem);
+		l.voltaEm = quem.level().getServer().getTickCount() + VOLTA;
 		gravar(quem, l);
 	}
 
 	private static void fechar(ServerPlayer quem, Lida l) {
 		largar(quem, l);
+		l.papo.esvaziar(quem);
 		gravar(quem, l);
 	}
 
@@ -619,16 +655,30 @@ public final class Companheiro {
 		return ColoEMontaria.corpo(quem);
 	}
 
-	/** Onde está o serviço de agora (null = à toa). */
-	static @Nullable Vec3 foco(ServerPlayer quem) {
+	/** O serviço a que o corpo dele tem de ir agora (null = à toa, ou levando para a pessoa o que já catou). */
+	static @Nullable Tarefa vaiA(ServerPlayer quem) {
 		final Lida l = LIDAS.get(quem.getUUID());
-		return l == null || l.tarefa == null ? null : l.tarefa.foco();
+		return l == null || l.papo.entregando() ? null : l.tarefa;
 	}
 
-	/** Para onde ele olha enquanto faz o serviço de agora (null = à toa). */
-	static @Nullable Vec3 olhar(ServerPlayer quem) {
+	/** Ainda há coisa no papo dele, ou no chão para ele catar? */
+	public static boolean leva(ServerPlayer quem) {
 		final Lida l = LIDAS.get(quem.getUUID());
-		return l == null || l.tarefa == null ? null : l.tarefa.olhar();
+		return l != null && (l.papo.leva() || l.papo.noChao() > 0);
+	}
+
+	/** O que saiu deste bloco cai ali mesmo, e ele cata depois. */
+	static void cair(ServerPlayer quem, Vec3 onde, List<ItemStack> oque) {
+		final Lida l = LIDAS.get(quem.getUUID());
+		if (l != null)
+			l.papo.cair(quem, onde, oque);
+	}
+
+	/** O que ele fisgou pula da água para o lado dele. */
+	static void pular(ServerPlayer quem, Vec3 deOnde, List<ItemStack> oque) {
+		final Lida l = LIDAS.get(quem.getUUID());
+		if (l != null)
+			l.papo.pular(quem, deOnde, corpo(quem), oque);
 	}
 
 	/** As plantas desta pessoa podem dar um pulo agora? Só de tempos em tempos; perguntar já gasta a vez. */

@@ -32,6 +32,22 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Planejado e de perto (29/12, versão 0.14.0, pedido do dono)
+
+O dono viu um galeto quebrando blocos longe dele e itens que não caíam, e pediu: trabalho natural, bloco por bloco, na frente do galeto; uma área escolhida pela pessoa para cada trabalho; e o jogo todo mais fácil de aprender.
+
+| O que mudou | Como ficou | Código | Cena |
+|---|---|---|---|
+| **De perto** | O serviço andava pelo relógio, sem esperar o corpo. Agora nada se quebra enquanto o galeto não chega e não fica de frente. Vale para a tecla Z, a base e a Prancheta. | `trabalho/AteOBloco`, `Bicada`, `Tombo` | Companheiro, Postos, Obra |
+| **Os itens** | O que ele quebra cai no chão, e ele recolhe com o bico e entrega. Nada some, nem no criativo; o que cairia num buraco ele puxa. | `trabalho/companheiro/{Papo,Catar}`, `Cata` | Companheiro |
+| **A área** | A Estaca de Trabalho: cavar, lenha, roça e construir, com corda e bandeirinhas. | `trabalho/area/`, `client/obra/{Demarcar,Cercado}`, `client/tela/TelaArea` | Area |
+| **Só quando pedem** | De fábrica, ele não continua mais sozinho o que a pessoa começou. | `jogador/Preferencias` | Companheiro (`quieto`) |
+| **Menos coisa repetida** | Pedreira e Toco do Lenhador aposentados; as teclas N e B saem vazias. | `registro/AbaDoMod`, `client/mapa/Mapa` | Mapa |
+| **O livro cresce** | O Galetário começa com a caderneta e o mapa. As outras orelhas nascem quando há o que ver nelas: recados no primeiro recado, cartela com 3 espécies, coleções com 5, estandarte no primeiro degrau ou na primeira pluma, plantas depois do poleiro, álbum na primeira foto. | `client/tela/Marcadores` | Telas (`orelhas`) |
+| **"E agora?" numa tecla só** | Enquanto se aprende, J abre "Como se joga". Quando os 14 passos acabam, o cartão diz uma ideia do que fazer, e J leva à página em que o galeto a aponta; em "Como se joga" há um botão para lá. | `client/tela/{GuiaNaTela,TelaGuia}` | Guia |
+| **Livro de receitas** | As sete penas ficam num botão só, e as três anilhas noutro. | `data/galetocraft/recipe` | — |
+| **O guia** | Um passo novo, "Dê um trabalho a ele": quem pede a primeira ajuda ganha uma Estaca. Quem monta o poleiro ganha a Prancheta de Obra. São 14 passos. | `guia/Passo` | Guia |
+
 ## Mais simples, mais vivo (29/12, versão 0.13.0, pedidos do dono)
 
 O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que uma criança entenda, um tutorial, soltar o galeto com o R, câmera livre na Rinha, um mundo cheio de galetos vivendo, construções e regiões com dono, o time na tela, nome para o galeto, uma caixa enorme e um curador, os dois feitos na mesa de trabalho, e níveis que não assustem.
@@ -329,10 +345,10 @@ O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mund
 | Tecla | O que faz |
 |---|---|
 | **M** | Abre e fecha o mapa grande. Ele também está na orelha **Mapa** do Galetário |
-| **N** | Troca a distância do mapinha: perto, médio, longe. Segurada, esconde o mapinha ou traz de volta |
-| **B** | Marca o lugar onde você está. Em cima de uma marca sua, abre a marca para mudar |
+| *(sem tecla)* | Trocar a distância do mapinha, ou escondê-lo: em Opções do terreiro, Mapa |
+| *(sem tecla)* | Marcar o lugar onde você está: no mapa grande, clicando nele |
 
-As três teclas podem ser trocadas em Opções › Controles.
+Desde a 0.14.0 as duas últimas saem sem tecla, para haver menos o que decorar. Quem gosta escolhe uma em Opções › Controles.
 
 **Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador, o rival de outro jogador e os que estão numa Rinha não aparecem.
 
@@ -375,7 +391,7 @@ O que está longe espera na beira do mapa, mostrando o lado: o que você está s
 
 A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: as setas ou W A S D andam pelo mapa com uma mira no meio, o Enter abre o que está na mira, e o Tab passa pelos botões.
 
-**Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
+**Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla de marcar, para quem escolheu uma, marca na hora, com o nome do bioma. Só você vê as suas.
 
 **Opções do terreiro** (a fita ♪ do Galetário, que antes só tinha os sons) ganhou a página **Mapa**: ligar o mapinha, escolher o canto, o tamanho, se em cima fica o norte ou a sua frente, as coordenadas e o que aparece. O mapinha muda ali do lado, na hora. Quem já usa outro mod de mapa começa com o nosso mapinha desligado; a tecla M continua valendo.
 
@@ -614,11 +630,28 @@ Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, 
 
 ### O companheiro (tecla Z)
 
-- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore, veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
-- **Ele também começa sozinho** quando a pessoa começa: cortou a primeira tora, ele derruba o resto; colheu a primeira planta, ele colhe em volta. Isso se desliga em Opções do terreiro, Ajuda.
+- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore (o tronco ou a copa; se já falta um pedaço do tronco, ele cuida do que ficou em cima e do toco), veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
+- **Ele trabalha de perto, um bloco por vez:** anda até o bloco, fica de frente, bica até rachar e só então passa ao seguinte. A árvore, depois da última bicada, tomba inteira; se é baixinha, ele tira antes as folhas do caminho até o tronco. O que cai fica no chão e ele recolhe com o bico; no fim, entrega.
+- **Ele só trabalha quando pedem.** Quem gosta que ele continue sozinho o que a pessoa começou liga isso em Opções do terreiro, Ajuda ("Sozinho").
 - **Z sem mirar em nada** manda ele de volta; segurar também. Um quadradinho ao lado da barra de itens mostra quem está fora e quanto falta.
 - **Por perto, sem pedir nada:** quem é de carga puxa o que caiu no chão e leva um alforje; quem é de fogo ou energia clareia o escuro; quem é de mina fareja veio debaixo da terra; quem é de cuidado cura quem parou de apanhar.
 - **Cuidados dele:** não encosta em bloco com lava ao lado, não quebra parede de toras nem copa posta à mão, e só mexe onde a pessoa pode mexer.
+
+### A Estaca de Trabalho: escolher a área (29/12, versão 0.14.0)
+
+Feita de uma pena, dois gravetos e duas toras. Fincar abre quatro desenhos: **Cavar**, **Lenha**, **Roça** e **Construir**. Escolhido um, aponta-se no mundo o canto oposto da área (até 32 por 32), a roda do mouse (ou o R) muda o fundo ou a altura, um clique marca e Shift com clique desiste.
+
+| Área | O que fazem nela | Acaba? |
+|---|---|---|
+| **Cavar** (azul) | Tiram a terra e a pedra camada por camada, de cima para baixo, até 32 de fundo, e deixam uma escadinha encostada na parede para subir. Fundo 0 só aplaina o que passa do chão. | Sim |
+| **Lenha** (vermelha) | Derrubam as árvores que crescerem ali e plantam as mudas em fileiras | Não |
+| **Roça** (amarela) | Aram, semeiam, colhem e replantam | Não |
+| **Construir** (roxa) | Levantam um muro em volta, até 16 de altura, ou um piso (altura 0), com os blocos que a pessoa pôs na estaca ou no baú ao lado | Sim |
+
+- **Quem trabalha:** quem está com a pessoa e sabe o ofício começa na hora. Perto de um poleiro, os moradores que sabem vão para lá, até três numa área grande. Quem anda com a pessoa volta sozinho à área quando há serviço de novo (a roça amadureceu, puseram mudas ou blocos na estaca), enquanto ela estiver a até 32 blocos; Z na estaca o faz parar.
+- **Onde vai o que sai:** para o baú a até três blocos da estaca, ou para a caixa dela.
+- **Como se vê:** estacas nos cantos, corda e bandeirinhas da cor do serviço. Quando acaba, elas somem e a estaca mostra uma bandeira de pronto.
+- **Longe dali**, a conta continua: ao voltar, os blocos que cabiam naquele tempo foram feitos.
 
 ### A base em volta do poleiro
 
@@ -626,15 +659,14 @@ Cada poleiro com moradores é o meio de uma base. Quem mora nele assume sozinho 
 
 | Posto | Trabalho | O que faz |
 |---|---|---|
-| Pedreira | mina | a pedra brota nela, igual ao bloco de amostra; 4 em cada 100 trazem minério |
-| Toco do Lenhador | lenha | uma árvore atrás da outra: a muda vira tora |
-| Estaca da Roça | plantio | semeia, colhe e replanta em volta |
+| Estaca de Trabalho | mina, lenha, plantio ou obra | cuida da área marcada (a parte de cima) |
 | Bica de Bambu | rega | molha a roça e faz crescer mais depressa |
 | Fole | fogo | mantém até 4 fornalhas acesas sem carvão |
 | Dínamo | energia | apressa os postos a até 12 blocos e acende as lâmpadas à noite |
 | Pesqueiro | pesca | peixe o dia inteiro |
 | Prancheta de Obra | obra | levanta casas (a parte seguinte) |
 
+- **A Pedreira e o Toco do Lenhador saíram** das receitas e da aba do criativo na 0.14.0: davam pedra e tora do nada, e a Estaca faz o mesmo no mundo de verdade. Quem já tem um continua com ele funcionando.
 - **Carga e cuidado** não têm posto: quem é de carga leva o que os postos fazem até os baús, e quem é de cuidado cura quem está na base e deixa todos 10% mais rápidos.
 - **O Cocho** alimenta todos de manhã: a base rende 25% mais naquele dia.
 - **De noite** só trabalha quem vara a noite. **Longe da base** a conta anda: ao voltar, o que foi feito está nos baús.
@@ -662,9 +694,9 @@ A segunda orelha do Livro de Plantas, "Estátuas", guarda uma planta para cada g
 
 - **Números:** `talentos.json`, `companheiro.json`, `base.json` e `obra.json`, todos escritos à mão e explicados neles mesmos.
 - **Textos:** `ferramentas/idiomas/` em `trabalho.json`, `companheiro.json`, `postos.json` e `obra.json` (os nomes das casas de vila moram aqui também).
-- **Código:** `trabalho/` (talentos e mãos), `trabalho/companheiro/` (cada ordem é um arquivo), `trabalho/base/` (cada posto é um arquivo), `trabalho/obra/` (`Canteiro` é a conta da obra, `Vistoria` diz se a casa cabe) e, no jogo de quem vê, `client/trabalho/` e `client/obra/`.
+- **Código:** `trabalho/` (talentos e mãos), `trabalho/companheiro/` (cada ordem é um arquivo), `trabalho/base/` (cada posto é um arquivo), `trabalho/area/` (cada faina é um arquivo; `AteOBloco`, `Bicada` e `Tombo`, em `trabalho/`, são o passo, a bicada e a queda da árvore de todos), `trabalho/obra/` (`Canteiro` é a conta da obra, `Vistoria` diz se a casa cabe) e, no jogo de quem vê, `client/trabalho/` e `client/obra/`.
 - **Plantas do começo:** desenhadas em `ferramentas/gerar_plantas.py`. As das vilas são lidas das próprias peças: vila nova já traz as plantas dela.
-- **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo,estatua,galeria`).
+- **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo,estatua,galeria`) e Area (`GALETO_AREA=cavar,morro,lenha,roca,muro,piso,base,mudar`).
 
 ## Povos do mundo, galetos nas vilas, quadro de pedidos e aprendizes (26/12, versão 0.5.0)
 

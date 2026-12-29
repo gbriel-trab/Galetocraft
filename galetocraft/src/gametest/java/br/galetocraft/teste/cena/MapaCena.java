@@ -61,7 +61,13 @@ public final class MapaCena implements CenaNoJogo {
 		this.palco = palco;
 		final String lingua = palco.lingua("pt_br");
 		final int longe = palco.noCliente(mc -> mc.options.renderDistance().get());
-		palco.fazerNoCliente(mc -> normal());
+		palco.fazerNoCliente(mc -> {
+			normal();
+			// as duas saem de fábrica sem tecla: quem quer escolhe
+			Mapa.TECLA_MAPINHA.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_N));
+			Mapa.TECLA_MARCAR.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_B));
+			net.minecraft.client.KeyMapping.resetMapping();
+		});
 		if (Rede.dedicado())
 			sairEVoltar();
 		else {

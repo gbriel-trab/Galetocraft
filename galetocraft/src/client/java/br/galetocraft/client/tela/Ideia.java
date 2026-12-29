@@ -121,7 +121,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				if (pronto != null)
 					r.lugar(Agora.lugar(eu, l -> l.tipo().equals("ninho") && l.onde().equals(pronto.onde().orElseThrow().pos())));
 			}
-			case BASE -> r.noPoleiro(PostosDaBase.PEDREIRA);
+			case BASE -> r.noPoleiro(PostosDaBase.ESTACA);
 			case PEDIDO -> {
 				r.sinal("mapa/lugar_pedido");
 				final Lugar pegou = Agora.lugar(eu, l -> l.tipo().equals("pedido"));

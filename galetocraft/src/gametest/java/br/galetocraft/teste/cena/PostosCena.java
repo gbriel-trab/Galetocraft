@@ -16,9 +16,11 @@ import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.trabalho.area.Area;
 import br.galetocraft.trabalho.base.AcessoBase;
 import br.galetocraft.trabalho.base.Base;
 import br.galetocraft.trabalho.base.Cocho;
+import br.galetocraft.trabalho.base.Estaca;
 import br.galetocraft.trabalho.base.Parado;
 import br.galetocraft.trabalho.base.PostoBlock;
 import br.galetocraft.trabalho.base.PostoComCaixa;
@@ -191,6 +193,7 @@ public final class PostosCena implements CenaNoJogo {
 		palco.comando("setblock -7 -60 3 air");
 		palco.comando("setblock -7 -61 3 dirt");
 		palco.conferir(palco.noServidor(p -> por(p, PostosDaBase.ESTACA, ESTACA, 180) && posto(p, ESTACA).ehDe(p)), "e a estaca no meio da roça");
+		palco.fazerNoServidor(p -> ((Estaca) posto(p, ESTACA)).marcar(p.level(), Area.antiga(ESTACA, 4)));
 		palco.fazerNoServidor(p -> {
 			p.setPos(0.5, -60, 7.5); // o poleiro só atende quem está perto dele
 			AcessoBase.amostra(posto(p, PEDREIRA), Items.ANDESITE);

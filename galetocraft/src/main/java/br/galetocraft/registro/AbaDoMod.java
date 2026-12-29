@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import br.galetocraft.GaletocraftMod;
@@ -34,8 +35,10 @@ public final class AbaDoMod {
 			"pena_figurinha", "pena_primeira", "pena_cafune", "pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "vassoura", "ninho_do_mato",
 			"milho", "milho_assado", "racao_de_treino", "angu_reforcado", "pimenta_malagueta", "rapadura", "guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina",
 			"matraca", "laco_do_ninho", "broa_de_fuba", "caldo_de_cana", "cha_de_boldo", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada",
-			"graos", "poleiro", "ninho_de_choco", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "ovo_de_galeto", "rede", "balanca", "galo_do_telhado", "prancheta", "toco", "pedreira", "cocho", "bica", "fole", "dinamo", "pesqueiro", "estaca",
+			"graos", "poleiro", "ninho_de_choco", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "ovo_de_galeto", "rede", "balanca", "galo_do_telhado", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro",
 			"escada_galinheiro", "espantalho", "porteira_de_corrida");
+	/** Continuam funcionando em quem já os tem, mas ninguém mais faz um: a estaca de trabalho faz o mesmo, no mundo de verdade. */
+	private static final Set<String> APOSENTADOS = Set.of("pedreira", "toco");
 	private static CreativeModeTab aba;
 
 	private AbaDoMod() {}
@@ -67,6 +70,7 @@ public final class AbaDoMod {
 			final Item dele = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(b));
 			resto.put(dele, b instanceof ComDesenhos varios ? varios.desenhos() : List.of(new ItemStack(dele)));
 		}
+		APOSENTADOS.forEach(id -> resto.remove(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(id))));
 		final List<ItemStack> ordem = new ArrayList<>();
 		for (String id : ORDEM) {
 			final List<ItemStack> este = resto.remove(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(id)));

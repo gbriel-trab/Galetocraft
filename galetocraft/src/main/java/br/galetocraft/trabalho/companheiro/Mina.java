@@ -1,11 +1,14 @@
 package br.galetocraft.trabalho.companheiro;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.trabalho.Bicada;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
@@ -86,8 +89,18 @@ final class Mina implements Ordem {
 		final List<ItemStack> deu = com == null ? null : Maos.quebrar(mundo, quem, p, com, Companheiro.corpo(quem));
 		if (deu == null)
 			return false;
-		Entrega.dar(quem, deu);
+		Companheiro.cair(quem, Vec3.atCenterOf(p), deu);
 		return true;
+	}
+
+	/** Dá para tirar isto daqui, com o bico dele ou com a picareta da pessoa? */
+	private static boolean pode(ServerPlayer quem, ServerLevel mundo, BlockPos p, int nivel) {
+		return !Veio.encostaEmLava(mundo, p) && Maos.pode(mundo, quem, p) && ferramenta(quem, nivel, mundo.getBlockState(p)) != null;
+	}
+
+	/** A pessoa está em cima dele: vai depois dos outros, e só quando ela sair. */
+	private static double emCima(ServerLevel mundo, BlockPos p) {
+		return seguraAlguem(mundo, p) ? 1e4 : 0;
 	}
 
 	private static boolean seguraAlguem(ServerLevel mundo, BlockPos p) {
@@ -96,15 +109,56 @@ final class Mina implements Ordem {
 
 	private static final class Cavar extends Fila {
 		private final int nivel;
+		/** A pedra que ele tira só para chegar no minério. */
+		private final Set<BlockPos> caminho = new HashSet<>();
 
 		Cavar(List<BlockPos> veio, int nivel) {
-			super(veio, Medidas.um("ticks.minerio"));
+			super(veio, Talento.MINA);
 			this.nivel = nivel;
 		}
 
 		@Override
+		boolean serve(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			return (Natureza.minerio(mundo.getBlockState(p)) || caminho.contains(p) && Natureza.chaoFundo(mundo.getBlockState(p))) && pode(quem, mundo, p, nivel);
+		}
+
+		/** Entre ele e o minério, a pedra mais perto dele e mais na linha dos dois. */
+		@Override
+		@Nullable BlockPos naFrente(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			final var c = Companheiro.corpo(quem);
+			final BlockPos de = c == null ? quem.blockPosition() : c.blockPosition();
+			final Vec3 daqui = Vec3.atCenterOf(de), linha = Vec3.atCenterOf(p).subtract(daqui);
+			BlockPos melhor = null;
+			double menor = Double.MAX_VALUE;
+			for (BlockPos q : BlockPos.betweenClosed(Math.min(de.getX(), p.getX()), Math.min(de.getY(), p.getY()), Math.min(de.getZ(), p.getZ()),
+					Math.max(de.getX(), p.getX()), Math.max(de.getY() + 1, p.getY()), Math.max(de.getZ(), p.getZ()))) {
+				if (fora(q) || !Natureza.chaoFundo(mundo.getBlockState(q)) || !exposto(mundo, q) || !pode(quem, mundo, q, nivel) || seguraAlguem(mundo, q))
+					continue;
+				final Vec3 ate = Vec3.atCenterOf(q).subtract(daqui);
+				final double nela = Math.clamp(ate.dot(linha) / Math.max(1, linha.lengthSqr()), 0, 1), nota = 4 * ate.distanceTo(linha.scale(nela)) + ate.length();
+				if (nota < menor) {
+					menor = nota;
+					melhor = q.immutable();
+				}
+			}
+			if (melhor != null)
+				caminho.add(melhor);
+			return melhor;
+		}
+
+		@Override
+		int bicadas(ServerLevel mundo, BlockPos p, double ritmo) {
+			return Bicada.quantas(mundo.getBlockState(p).getDestroySpeed(mundo, p), ritmo);
+		}
+
+		@Override
+		double nota(ServerLevel mundo, BlockPos p, Vec3 daqui) {
+			return super.nota(mundo, p, daqui) + emCima(mundo, p);
+		}
+
+		@Override
 		boolean fazer(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			return Natureza.minerio(mundo.getBlockState(p)) && quebrar(quem, mundo, p, nivel);
+			return quebrar(quem, mundo, p, nivel);
 		}
 	}
 
@@ -141,7 +195,7 @@ final class Mina implements Ordem {
 		private boolean paredes = true;
 
 		Escavar(Corredor c, int nivel) {
-			super(List.of(), Medidas.um("ticks.pedra"));
+			super(List.of(), Talento.MINA);
 			this.corredor = c;
 			this.nivel = nivel;
 			this.limite = Medidas.de("corredor", nivel);
@@ -150,17 +204,30 @@ final class Mina implements Ordem {
 		}
 
 		@Override
-		int ticks(ServerLevel mundo, BlockPos p) {
-			return Natureza.minerio(mundo.getBlockState(p)) ? Medidas.um("ticks.minerio") : super.ticks(mundo, p);
+		boolean serve(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			return Natureza.chaoFundo(mundo.getBlockState(p)) && pode(quem, mundo, p, nivel);
+		}
+
+		@Override
+		int bicadas(ServerLevel mundo, BlockPos p, double ritmo) {
+			return Bicada.quantas(mundo.getBlockState(p).getDestroySpeed(mundo, p), ritmo);
+		}
+
+		/** O de cima primeiro. */
+		@Override
+		double nota(ServerLevel mundo, BlockPos p, Vec3 daqui) {
+			return super.nota(mundo, p, daqui) - 100 * p.getY() + emCima(mundo, p);
 		}
 
 		@Override
 		boolean fazer(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			return Natureza.chaoFundo(mundo.getBlockState(p)) && quebrar(quem, mundo, p, nivel);
+			return quebrar(quem, mundo, p, nivel);
 		}
 
 		@Override
 		boolean depois(ServerPlayer quem, ServerLevel mundo) {
+			if (inalcancaveis())
+				return false;
 			if (!paredes) {
 				// o que sobrou de pé não deixou quebrar (é de alguém, ou caiu cascalho por cima)
 				final List<BlockPos> ficou = corredor.passo(mundo, passo);

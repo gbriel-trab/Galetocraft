@@ -1,5 +1,9 @@
 package br.galetocraft.trabalho.companheiro;
 
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import java.util.Set;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
@@ -34,7 +38,7 @@ public final class Natureza {
 	}
 
 	/** Folha que nasceu ali: a que alguém pôs fica marcada pelo próprio jogo. */
-	static boolean folha(BlockState s) {
+	public static boolean folha(BlockState s) {
 		return s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT);
 	}
 
@@ -46,7 +50,7 @@ public final class Natureza {
 						|| s.is(BlockTags.WART_BLOCKS) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || DO_MATO.contains(s.getBlock()) || minerio(s);
 	}
 
-	static boolean minerio(BlockState s) {
+	public static boolean minerio(BlockState s) {
 		return s.is(ConventionalBlockTags.ORES) || s.is(BlockTags.COAL_ORES) || s.is(BlockTags.COPPER_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.GOLD_ORES)
 				|| s.is(BlockTags.LAPIS_ORES) || s.is(BlockTags.REDSTONE_ORES) || s.is(BlockTags.DIAMOND_ORES) || s.is(BlockTags.EMERALD_ORES) || s.is(Blocks.NETHER_QUARTZ_ORE)
 				|| s.is(Blocks.ANCIENT_DEBRIS);
@@ -60,5 +64,25 @@ public final class Natureza {
 	/** O que um corredor atravessa: a pedra, os minérios e os bolsões de terra e cascalho. */
 	static boolean chaoFundo(BlockState s) {
 		return pedra(s) || minerio(s) || s.is(BlockTags.DIRT) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SOUL_SAND) || s.is(Blocks.SOUL_SOIL);
+	}
+
+	/** O que mais o mundo tem debaixo da terra, além do que é {@link #natural}: arenito, terracota, basalto, obsidiana, veio de minério bruto. */
+	private static final Set<Block> DO_FUNDO = Set.of(Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.BASALT, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.MAGMA_BLOCK,
+			Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, Blocks.RAW_IRON_BLOCK, Blocks.RAW_COPPER_BLOCK, Blocks.RAW_GOLD_BLOCK, Blocks.BONE_BLOCK, Blocks.PRISMARINE,
+			Blocks.GLOWSTONE, Blocks.SCULK, Blocks.COBWEB, Blocks.INFESTED_STONE, Blocks.INFESTED_DEEPSLATE);
+
+	/** Bloco do terreno que se tira de um buraco: nem planta, nem árvore, nem coisa de gente. */
+	public static boolean terreno(BlockState s) {
+		if (s.isAir() || s.canBeReplaced() || tora(s) || s.getBlock() instanceof LeavesBlock || s.getBlock() instanceof VegetationBlock || s.getBlock() instanceof BambooStalkBlock)
+			return false;
+		return natural(s) || s.is(BlockTags.TERRACOTTA) || DO_FUNDO.contains(s.getBlock());
+	}
+
+	/** Tirar este bloco soltaria água ou lava no buraco. */
+	public static boolean seguraLiquido(BlockGetter mundo, BlockPos p) {
+		for (Direction d : Direction.values())
+			if (d != Direction.DOWN && !mundo.getFluidState(p.relative(d)).isEmpty() || mundo.getFluidState(p.relative(d)).is(FluidTags.LAVA))
+				return true;
+		return false;
 	}
 }

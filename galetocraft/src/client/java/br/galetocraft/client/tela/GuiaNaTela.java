@@ -21,6 +21,7 @@ import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mapa.Radar;
+import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.guia.Guia;
@@ -29,6 +30,7 @@ import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.PostosDaBase;
 import br.galetocraft.trabalho.companheiro.Dupla;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -118,7 +120,7 @@ public final class GuiaNaTela {
 	private static void tique(Minecraft mc) {
 		while (TECLA.consumeClick())
 			if (mc.player != null && mc.screen == null)
-				mc.setScreen(new TelaGuia());
+				mc.setScreen(eAgora(mc.player) ? new TelaGaletario(0) : new TelaGuia());
 		final LocalPlayer eu = mc.player;
 		if (eu == null)
 			return;
@@ -145,9 +147,14 @@ public final class GuiaNaTela {
 		}
 	}
 
-	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha ou com a máquina de fotos na mão, ele não aparece. */
+	/** O recado "E agora?" está na tela? Então a tecla leva a ele: à página em que o galeto aponta o que fazer. */
+	private static boolean eAgora(LocalPlayer eu) {
+		return Opcoes.guia() && recado > 0 && depois != null && festa == null && Guia.de(eu).daVez() == null;
+	}
+
+	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha, com a máquina de fotos ou marcando uma área, ele não aparece. */
 	private static boolean aparece(Minecraft mc) {
-		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
+		return !Demarcar.demarcando() && mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
 				&& !mc.debugEntries.isOverlayVisible();
 	}
 
@@ -205,6 +212,7 @@ public final class GuiaNaTela {
 			}
 			case CURAR -> tem(eu, CuradorBlock.CURADOR.asItem()) ? new Dica(null, true, Textos.t("guia.curar.tem")) : Dica.so(texto);
 			case GUARDAR -> tem(eu, CaixaBlock.CAIXA.asItem()) ? new Dica(null, true, Textos.t("guia.guardar.tem")) : Dica.so(texto);
+			case AREA -> tem(eu, PostosDaBase.ESTACA.asItem()) ? new Dica(null, true, texto) : Dica.so(Textos.t("guia.area.sem"));
 			case MAPA -> new Dica(tecla(Mapa.TECLA_MAPA), false, texto);
 			case TRES -> Dica.so(texto);
 			case POLEIRO -> tem(eu, PoleiroBlock.POLEIRO.asItem()) ? new Dica(null, true, texto)
@@ -298,12 +306,16 @@ public final class GuiaNaTela {
 			g.drawString(font, Textos.t("guia.blocos", (int) Math.round(longe)), tx + 17, ty + 1, Terreiro.SUAVE, true);
 		}
 		pontos(g, eu, passo, x + FOLGA, y + h - 6);
-		// a tecla que abre a explicação
-		if (!TECLA.isUnbound()) {
-			final String j = tecla(TECLA);
-			final int jw = font.width(j);
-			g.drawString(font, j, x + w - jw - 4, y + h - 9, Terreiro.APAGADO, false);
-		}
+		cantoDaTecla(g, font, x + w, y + h);
+	}
+
+	/** Pendurada na beirada de baixo, a tecla que abre a explicação: ali ela não cobre palavra nenhuma. */
+	private static void cantoDaTecla(GuiGraphics g, Font font, int direita, int embaixo) {
+		if (TECLA.isUnbound())
+			return;
+		final String j = tecla(TECLA);
+		final int w = font.width(j) + 5;
+		AjudaNaTela.tecla(g, font, j, direita - w - 3, embaixo - 6, w);
 	}
 
 	/** Uma bolinha para cada passo: cheia a que já foi, piscando a da vez. */
@@ -374,6 +386,7 @@ public final class GuiaNaTela {
 		g.drawString(font, Textos.t("guia.agora"), x + FOLGA + CARA + 5, ly, Terreiro.DOURADO, true);
 		for (FormattedCharSequence l : linhas)
 			g.drawString(font, l, x + FOLGA + CARA + 5, ly += 10, Terreiro.TEXTO, true);
+		cantoDaTecla(g, font, x + w, y + h);
 	}
 
 	// ---------------------------------------------------------------- no mundo
@@ -406,6 +419,11 @@ public final class GuiaNaTela {
 	/** Onde o cartão está agora, {x, y, largura, altura}; null = não está na tela. */
 	public static int @Nullable [] testeLugar() {
 		return lugar == null ? null : lugar.clone();
+	}
+
+	/** Para as cenas: o recado "E agora?" está na tela? */
+	public static boolean testeEAgora(LocalPlayer eu) {
+		return eAgora(eu) && lugar != null;
 	}
 
 	/** O que o cartão festeja agora, ou null. */

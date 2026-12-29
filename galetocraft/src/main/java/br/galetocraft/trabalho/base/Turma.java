@@ -314,6 +314,11 @@ public final class Turma {
 				.anyMatch(o -> o != g && Compadres.saoCompadres(g, o));
 	}
 
+	/** Algum morador sabe este trabalho? */
+	public boolean alguemSabe(Talento t) {
+		return casa.retratos().stream().anyMatch(g -> Talentos.nivel(g, t) > 0);
+	}
+
 	/** Refaz a escala no próximo tick: mudou alguma coisa que o dono está olhando. */
 	public void refazer() {
 		pressa = true;

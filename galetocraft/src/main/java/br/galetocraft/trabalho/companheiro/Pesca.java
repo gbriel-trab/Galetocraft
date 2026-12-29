@@ -56,7 +56,21 @@ final class Pesca implements Ordem {
 
 	@Override
 	public Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
-		return new Pescar(alvo);
+		return new Pescar(beira(quem, alvo));
+	}
+
+	/** A água para que a pessoa aponta pode estar no meio do lago: ele pesca na que está mais perto da margem dela, na mesma direção. */
+	private static BlockPos beira(ServerPlayer quem, BlockPos alvo) {
+		final Vec3 de = Vec3.atCenterOf(alvo), ate = new Vec3(quem.getX(), de.y, quem.getZ());
+		BlockPos melhor = alvo;
+		for (int i = 1, n = (int) Math.ceil(de.distanceTo(ate) * 2); i <= n; i++) {
+			final BlockPos p = BlockPos.containing(de.lerp(ate, i / (double) n));
+			if (!agua(quem.level(), p))
+				break;
+			if (pesqueiro(quem.level(), p))
+				melhor = p;
+		}
+		return melhor;
 	}
 
 	private static final class Pescar implements Tarefa {
@@ -70,10 +84,12 @@ final class Pesca implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			final ServerLevel mundo = quem.level();
 			if (!pesqueiro(mundo, onde))
 				return false;
+			if (!chegou)
+				return true;
 			final Vec3 flor = foco();
 			if (mundo.getGameTime() % 8 == 0)
 				mundo.sendParticles(ParticleTypes.FISHING, flor.x, flor.y, flor.z, 2, 0.4, 0, 0.4, 0);
@@ -84,7 +100,7 @@ final class Pesca implements Ordem {
 			feitos++;
 			mundo.sendParticles(ParticleTypes.SPLASH, flor.x, flor.y + 0.1, flor.z, 20, 0.3, 0.1, 0.3, 0.1);
 			mundo.playSound(null, onde, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.4f, 1 + (mundo.getRandom().nextFloat() - mundo.getRandom().nextFloat()) * 0.4f);
-			Entrega.dar(quem, fisgar(quem, mundo));
+			Companheiro.pular(quem, flor.add(0, 0.3, 0), fisgar(quem, mundo));
 			return true;
 		}
 
@@ -97,6 +113,16 @@ final class Pesca implements Ordem {
 		@Override
 		public Vec3 foco() {
 			return Vec3.atBottomCenterOf(onde).add(0, 0.9, 0);
+		}
+
+		@Override
+		public BlockPos onde() {
+			return onde;
+		}
+
+		@Override
+		public double braco() {
+			return 3;
 		}
 
 		@Override

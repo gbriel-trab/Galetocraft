@@ -48,8 +48,13 @@ public final class VooCurto {
 
 	/** Ele levanta voo daqui até ali; null = não há por onde passar, e ele fica no chão. */
 	public static @Nullable VooCurto levantar(ServerLevel mundo, GaloEntity g, Vec3 ate) {
+		return levantar(mundo, g, ate, ALTURAS);
+	}
+
+	/** Ele vai por este arco, ou pelo primeiro destes que passar (em blocos acima da linha reta); null = nenhum passa. */
+	public static @Nullable VooCurto levantar(ServerLevel mundo, GaloEntity g, Vec3 ate, double... alturas) {
 		final Vec3 de = g.position();
-		for (double alto : ALTURAS)
+		for (double alto : alturas)
 			if (livre(mundo, g, de, ate, alto)) {
 				g.getNavigation().stop();
 				g.voar(true);

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -17,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -35,11 +37,64 @@ public record Arvore(List<BlockPos> toras, List<BlockPos> pes, List<BlockPos> co
 	private static final int FOLHAS = 4, PES = 8;
 	/** Quantos andares contam como "de cima", e a quantos passos do tronco uma folha ainda é desta árvore. */
 	private static final int ANDARES = 3, PASSOS = 6;
+	/** Quantos troncos podem faltar no meio, e ela ainda ser uma só. */
+	private static final int VAO = 4;
 
 	/** A árvore deste tronco, ou null se não é tronco ou se pode ser coisa de alguém. */
 	public static @Nullable Arvore achar(BlockGetter mundo, BlockPos tronco) {
 		final BlockState s = mundo.getBlockState(tronco);
-		return Natureza.tora(s) ? de(mundo, tronco, List.of(tronco), s) : null;
+		if (!Natureza.tora(s))
+			return null;
+		final Arvore a = de(mundo, tronco, List.of(tronco), s);
+		if (a == null) { // só o toco? A copa está por cima do que falta
+			BlockPos p = tronco.above();
+			while (igual(s, mundo.getBlockState(p)))
+				p = p.above();
+			p = passar(mundo, p, Direction.UP);
+			return igual(s, mundo.getBlockState(p)) ? de(mundo, tronco, List.of(tronco, p), s) : null;
+		}
+		if (!a.pes.isEmpty())
+			return a;
+		// alguém já tirou uns troncos de baixo: o toco que ficou é dela, e a muda volta ao chão de antes
+		final BlockPos p = passar(mundo, a.toras.getLast().below(), Direction.DOWN);
+		if (igual(s, mundo.getBlockState(p)))
+			return Objects.requireNonNullElse(de(mundo, tronco, List.of(tronco, p), s), a);
+		return chao(mundo, p) ? new Arvore(a.toras, List.of(p.above()), a.copa) : a;
+	}
+
+	/** Atravessa o vão que alguém abriu no tronco. */
+	private static BlockPos passar(BlockGetter mundo, BlockPos p, Direction para) {
+		BlockPos q = p;
+		for (int i = 0; i < VAO && mundo.getBlockState(q).canBeReplaced(); i++)
+			q = q.relative(para);
+		return q;
+	}
+
+	/** Apontou para a copa? O tronco a que esta folha está presa; o próprio tronco, se já é ele (null = nem um nem outro). */
+	public static @Nullable BlockPos tronco(BlockGetter mundo, BlockPos p) {
+		BlockPos daqui = p;
+		for (int falta = LeavesBlock.DECAY_DISTANCE - 1; falta > 0;) {
+			final BlockState s = mundo.getBlockState(daqui);
+			if (Natureza.tora(s))
+				return daqui;
+			if (!Natureza.folha(s) || s.getValue(LeavesBlock.DISTANCE) > falta)
+				return null;
+			falta = s.getValue(LeavesBlock.DISTANCE) - 1;
+			BlockPos passo = null;
+			for (Direction d : Direction.values()) {
+				final BlockState v = mundo.getBlockState(daqui.relative(d));
+				if (falta == 0 ? Natureza.tora(v) : Natureza.folha(v) && v.getValue(LeavesBlock.DISTANCE) == falta) {
+					passo = daqui.relative(d);
+					break;
+				}
+			}
+			if (passo == null)
+				return null;
+			daqui = passo;
+			if (falta == 0)
+				return daqui;
+		}
+		return null;
 	}
 
 	/** Alguém acabou de tirar um tronco destes daqui: o que sobrou da árvore dele. */

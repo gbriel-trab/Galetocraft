@@ -68,10 +68,10 @@ final class Cuidado implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			if (ferido.isRemoved() || !ferido.isAlive() || ferido.level() != quem.level() || ferido.getHealth() >= ferido.getMaxHealth())
 				return false;
-			if (sossego.fora(ferido) && ++tick % leva == 0) {
+			if (sossego.fora(ferido) && chegou && ++tick % leva == 0) {
 				curar(ferido);
 				feitos++;
 			}
@@ -81,6 +81,11 @@ final class Cuidado implements Ordem {
 		@Override
 		public Vec3 foco() {
 			return ferido.position().add(0, 1, 0);
+		}
+
+		@Override
+		public double braco() {
+			return 2.5;
 		}
 
 		@Override

@@ -21,6 +21,7 @@ import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Maos;
+import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.base.Caixa;
 import br.galetocraft.trabalho.base.Parado;
@@ -112,6 +113,8 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 	/** Da última vez que se olhou, ainda havia obra a fazer: é quando isto deixa de ser verdade que há festa. */
 	private boolean emObra;
 	private @Nullable GaloEntity ajudante;
+	/** De quem sai o bloco que está saindo agora (null = de qualquer um dos que estão aqui). */
+	private @Nullable GaloEntity joga;
 	private long ajudou;
 
 	public Prancheta(BlockPos onde, BlockState estado) {
@@ -291,9 +294,22 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 	int ajudar(ServerLevel mundo, int quantos, @Nullable GaloEntity quem) {
 		if (!temServico(mundo))
 			return 0;
+		estaAqui(mundo, quem);
+		joga = quem;
+		final int fez = servir(mundo, quantos);
+		joga = null;
+		return fez;
+	}
+
+	/** Este está na obra, com a mão na massa ou a caminho dela. */
+	void estaAqui(ServerLevel mundo, @Nullable GaloEntity quem) {
 		ajudante = quem;
 		ajudou = mundo.getGameTime();
-		return servir(mundo, quantos);
+	}
+
+	@Override
+	public Servico comCorpo(UUID galeto) {
+		return new Construtor(this);
 	}
 
 	/** Há um companheiro com a mão na massa? */
@@ -347,7 +363,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 
 	/** Da mão de quem um bloco sai: a de um dos construtores ou, sem ninguém à vista, a da própria prancheta. */
 	private Vec3 deOnde(ServerLevel mundo) {
-		final List<GaloEntity> l = construtores(mundo);
+		final List<GaloEntity> l = joga != null ? List.of(joga) : construtores(mundo);
 		if (l.isEmpty())
 			return Vec3.atBottomCenterOf(worldPosition).add(0, 1.1, 0);
 		final GaloEntity g = l.get(mundo.getRandom().nextInt(l.size()));

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Com um bloco na mão da pessoa, completa a camada ou a fileira ({@link Camada}), gastando os blocos da mochila dela. */
@@ -53,9 +54,26 @@ public final class Obra implements Ordem {
 		private final BlockState bloco;
 
 		Construir(List<BlockPos> lugares, ItemStack material, BlockState bloco) {
-			super(lugares, Medidas.um("ticks.obra"));
+			super(lugares, Talento.OBRA);
 			this.material = material;
 			this.bloco = bloco;
+		}
+
+		@Override
+		boolean serve(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			return mundo.getBlockState(p).canBeReplaced() && Maos.pode(mundo, quem, p) && um(quem) != null;
+		}
+
+		/** De baixo para cima, e a fileira de cada andar sem pular nenhum. */
+		@Override
+		double nota(ServerLevel mundo, BlockPos p, Vec3 daqui) {
+			return super.nota(mundo, p, daqui) + 1000 * p.getY();
+		}
+
+		/** Ele estica o pescoço e larga o bloco no lugar. */
+		@Override
+		public double braco() {
+			return 2.2;
 		}
 
 		@Override

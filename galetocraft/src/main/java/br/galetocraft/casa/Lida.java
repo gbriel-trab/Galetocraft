@@ -14,9 +14,13 @@ import java.util.stream.Collectors;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.BlocoDoTerreiro;
+import br.galetocraft.trabalho.AteOBloco;
+import br.galetocraft.trabalho.Maos;
+import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Ponto;
+import br.galetocraft.trabalho.base.PostoMemoria;
 import br.galetocraft.trabalho.base.Turma.Viagem;
 import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
@@ -37,6 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -182,7 +187,7 @@ public final class Lida implements Folia {
 
 	/** Os corpos que já estão trabalhando neste lugar. */
 	public List<GaloEntity> quemEsta(Ponto onde) {
-		return gente.stream().filter(o -> o.chegou && o.afazer instanceof NoPonto p && p.ponto == onde).map(o -> o.corpo).toList();
+		return gente.stream().filter(o -> o.chegou && (o.afazer instanceof NoPonto p && p.ponto == onde || o.afazer instanceof BlocoABloco b && b.posto == onde)).map(o -> o.corpo).toList();
 	}
 
 	/** Alguém ainda vai a caminho desta carga? O que está no chão espera por ele. */
@@ -285,6 +290,8 @@ public final class Lida implements Folia {
 			desapertar(mundo, o, agora);
 		if (!o.chegou) {
 			andar(mundo, o, agora);
+			if (o.afazer instanceof NoPonto n && n.ponto instanceof PostoMemoria p)
+				p.emPessoa(mundo, o.id, 0); // enquanto ele não chega, nada sai de lá
 			return;
 		}
 		final GaloEntity c = o.corpo;
@@ -331,7 +338,7 @@ public final class Lida implements Folia {
 			return descanso(o);
 		}
 		if (p != null)
-			return new NoPonto(p);
+			return p instanceof PostoMemoria m && m.comCorpo(o.id) instanceof Servico s ? new BlocoABloco(m, s) : new NoPonto(p);
 		if (casa.turma().carrega(o.id)) {
 			final Viagem v = casa.turma().viagem(o.id);
 			if (v != null && v != o.carga) {
@@ -584,6 +591,80 @@ public final class Lida implements Folia {
 					espirrar(mundo, c);
 			}
 			return o.suor <= TRABALHA || ponto.pressa(); // no meio do que tem hora, ninguém descansa
+		}
+	}
+
+	/** Faz com o próprio corpo, bloco a bloco: anda até cada um e só mexe no que está na frente dele. */
+	private final class BlocoABloco extends Afazer {
+		/** Sem nada para fazer agora, espera isto (ticks) e olha de novo. */
+		private static final int ESPERA = 30;
+		private final PostoMemoria posto;
+		private final Servico faz;
+		private final AteOBloco passos = new AteOBloco();
+		/** O bloco ao lado do qual ele já está, de frente (null = ainda vai). */
+		private @Nullable BlockPos chegou;
+		private int contados, espera;
+		private boolean acabando;
+
+		BlocoABloco(PostoMemoria posto, Servico faz) {
+			this.posto = posto;
+			this.faz = faz;
+		}
+
+		@Override
+		@Nullable Vec3 foco() {
+			return null; // quem o vira são os passos
+		}
+
+		@Override
+		boolean vale(Obreiro o) {
+			return pontos.apply(o.id) == posto;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			final GaloEntity c = o.corpo;
+			posto.emPessoa(mundo, o.id, faz.feitos() - contados);
+			contados = faz.feitos();
+			final PostoMemoria.Escalado e = posto.turma().stream().filter(x -> x.galeto().equals(o.id)).findFirst().orElse(null);
+			if (acabando || e == null)
+				return passos.pousar(mundo, c);
+			if (t % 20 == 0)
+				AteOBloco.crescer(mundo, c);
+			if (espera > 0) {
+				if (--espera == ESPERA / 2)
+					c.tocar(c.getRandom().nextBoolean() ? "olhar" : "ciscar");
+				return true;
+			}
+			o.suor++;
+			final var quem = Maos.porQuem(mundo, posto.dono(), posto.nomeDoDono());
+			if (!faz.andar(mundo, quem, c, e.nivel(), e.ritmo(), faz.onde().equals(chegou))) {
+				chegou = null;
+				espera = ESPERA;
+				acabando = o.suor > TRABALHA;
+				return true;
+			}
+			final BlockPos para = faz.onde();
+			final AteOBloco.Vez v = passos.ir(mundo, c, para, faz.braco(), c.modPasseio() * 1.2, this::vago, b -> true);
+			chegou = v == AteOBloco.Vez.ESTA ? para : null;
+			if (v == AteOBloco.Vez.NAO_ALCANCA)
+				faz.semLugar();
+			acabando = o.suor > 3 * TRABALHA; // uma área grande não acaba de uma vez: ele também descansa
+			return true;
+		}
+
+		/** Ninguém mais está aqui? */
+		private boolean vago(AABB corpo) {
+			return gente.stream().noneMatch(o -> o.afazer != this && o.corpo.getBoundingBox().inflate(0.1).intersects(corpo));
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			final ServerLevel mundo = (ServerLevel) o.corpo.level();
+			faz.largar(mundo, Maos.porQuem(mundo, posto.dono(), posto.nomeDoDono()), o.corpo);
+			posto.emPessoa(mundo, o.id, faz.feitos() - contados);
+			contados = faz.feitos();
+			passos.soltar(mundo, o.corpo);
 		}
 	}
 

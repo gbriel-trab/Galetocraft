@@ -3,10 +3,15 @@ package br.galetocraft.client.tela;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.IntConsumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.desafio.Escada;
+import br.galetocraft.foto.Album;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
@@ -15,22 +20,27 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
  * O que sai para fora do livro: as fitas do alto, que são as abas do {@link TelaGaletario} (e a dos sons), e as orelhas da
  * beira direita, que abrem as páginas que são telas à parte ({@link TelaDoLivro}). Na beira esquerda, a do Livro de Plantas e a do
- * {@link TelaAlbum álbum de fotos}.
+ * {@link TelaAlbum álbum de fotos}. Quem está começando só vê a caderneta e o mapa: cada orelha nasce com a primeira coisa que há nela.
  */
 final class Marcadores {
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16); o nome curto, {@code orelha.<nome>}; o da dica, {@code <nome>.titulo}. */
 	enum Orelha {
-		CADERNETA(TelaCaderneta::new), RECADOS(TelaRecados::new), CARTELA(TelaCartela::new), ALAS(TelaAlas::new), ESTANDARTE(TelaEstandarte::new), MAPA(TelaMapa::new);
+		CADERNETA(TelaCaderneta::new, p -> true), RECADOS(TelaRecados::new, p -> !Recados.de(p).isEmpty()), CARTELA(TelaCartela::new, p -> Descobertas.de(p).capturadas() >= 3),
+		ALAS(TelaAlas::new, p -> Descobertas.de(p).capturadas() >= 5), ESTANDARTE(TelaEstandarte::new, p -> Escada.de(p).recorde() > 0 || !Plumas.de(p).isEmpty()), MAPA(TelaMapa::new, p -> true);
 
 		private final Supplier<Screen> abre;
+		/** O livro começa fino: a orelha só nasce quando há o que ver nela. */
+		private final Predicate<Player> ja;
 
-		Orelha(Supplier<Screen> abre) {
+		Orelha(Supplier<Screen> abre, Predicate<Player> ja) {
 			this.abre = abre;
+			this.ja = ja;
 		}
 
 		private String nome() {
@@ -71,9 +81,12 @@ final class Marcadores {
 		// o nome vai escrito na orelha quando a janela tem lugar para todos; senão, na dica
 		final int beira = lv.x() + lv.w() - 1;
 		final boolean escritas = beira + ORELHA_L + 6 + Arrays.stream(Orelha.values()).mapToInt(o -> font.width(o.curto())).max().orElse(0) + 4 <= g.guiWidth();
+		int vez = 0;
 		for (Orelha o : Orelha.values()) {
 			final boolean ativa = o == orelha;
-			final int oy = lv.py() + 8 + o.ordinal() * (ORELHA_A + 4), ol = ORELHA_L + (escritas ? font.width(o.curto()) + 6 : 0);
+			if (!ativa && (mc.player == null || !o.ja.test(mc.player)))
+				continue;
+			final int oy = lv.py() + 8 + vez++ * (ORELHA_A + 4), ol = ORELHA_L + (escritas ? font.width(o.curto()) + 6 : 0);
 			final boolean acesa = ativa ? toque.ler("orelha." + o.nome(), beira, oy, ol, ORELHA_A, mx, my)
 					: toque.por("orelha." + o.nome(), beira, oy, ol, ORELHA_A, mx, my, () -> mc.setScreen(o.abre.get()));
 			if (!ativa)
@@ -88,8 +101,11 @@ final class Marcadores {
 				TelaRecados.ponto(g, beira + ol - 5, oy - 2);
 		}
 		// do outro lado, os que são outros livros
-		esquerda(g, font, toque, lv, 0, "plantas", escritas, false, mx, my, () -> mc.setScreen(TelaPrancheta.livro()));
-		esquerda(g, font, toque, lv, 1, "album", escritas, tela instanceof TelaAlbum, mx, my, () -> mc.setScreen(new TelaAlbum()));
+		vez = 0;
+		if (mc.player != null && Guia.de(mc.player).fez(Passo.POLEIRO))
+			esquerda(g, font, toque, lv, vez++, "plantas", escritas, false, mx, my, () -> mc.setScreen(TelaPrancheta.livro()));
+		if (tela instanceof TelaAlbum || mc.player != null && !Album.de(mc.player).equals(Album.VAZIO))
+			esquerda(g, font, toque, lv, vez, "album", escritas, tela instanceof TelaAlbum, mx, my, () -> mc.setScreen(new TelaAlbum()));
 	}
 
 	/** Uma orelha da beira esquerda, a tantas do alto. */
