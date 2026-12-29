@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/** As fotos posadas da página do mod (PAGINA_DO_MOD.md), num mundo de verdade: GALETO_MUNDO=inteiro. Galetos parados diante da casa de um Mestre, sem a tela por cima. */
+/** As fotos posadas da página do mod (PAGINA_DO_MOD.md), num mundo de verdade: GALETO_MUNDO=inteiro (GALETO_QUAIS=verdejar,granizo… só essas). Galetos parados diante da casa de um Mestre, sem a tela por cima. */
 public final class FotosDaPaginaCena implements CenaNoJogo {
 	private static final List<String> GRANDES = List.of("cocorvolt", "cocorion", "esporoco", "pirococo", "cocorrego", "cocorak", "cisnevao", "corveu");
 	private static final List<String> PEQUENOS = List.of("trovim", "ventisco", "oleana", "cinerim", "marulino", "dunico", "cisneve", "corvino");
@@ -61,6 +61,8 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 	}
 
 	private void casa(String slug, int hora, Pose pose, double[][] vistas) {
+		if (!System.getenv().getOrDefault("GALETO_QUAIS", slug).contains(slug))
+			return;
 		final BlockPos la = palco.noServidor(p -> {
 			final ServerLevel m = (ServerLevel) p.level();
 			return m.getChunkSource().getGenerator().findNearestMapStructure(m, HolderSet.direct(m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE,
@@ -72,8 +74,15 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 		palco.carregar(la.getX() - 64, la.getZ() - 64, la.getX() + 64, la.getZ() + 64);
 		palco.chegar();
 		voar();
-		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> dono(p) != null)), slug + ": a casa está lá");
-		final MestreEntity.Casa casa = palco.noServidor(p -> dono(p) == null ? null : dono(p).casa());
+		final BlockPos cumeeira = palco.noServidor(p -> {
+			final var ela = p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(GaletocraftMod.id("casa_de_mestre_" + slug));
+			return ((ServerLevel) p.level()).structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(la), e -> e == ela).stream().findFirst().map(x -> x.getBoundingBox())
+					.map(c -> new BlockPos(c.getCenter().getX(), c.maxY() + 2, c.getCenter().getZ())).orElse(la);
+		});
+		palco.comando("tp @p " + cumeeira.getX() + " " + cumeeira.getY() + " " + cumeeira.getZ()); // o dono só aparece para quem chega na casa
+		voar();
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> dono(p, slug) != null)), slug + ": a casa está lá");
+		final MestreEntity.Casa casa = palco.noServidor(p -> dono(p, slug) == null ? null : dono(p, slug).casa());
 		if (casa == null)
 			return;
 		final Vec3 rumo = casa.paraCasa(), lado = new Vec3(-rumo.z, 0, rumo.x), centro = casa.terreiro();
@@ -95,8 +104,8 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 		palco.comando("kill @e[type=!player,distance=..60,tag=pagina]");
 	}
 
-	private static MestreEntity dono(net.minecraft.server.level.ServerPlayer p) {
-		return p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(80), m -> m.casa() != null).stream().findFirst().orElse(null);
+	private static MestreEntity dono(net.minecraft.server.level.ServerPlayer p, String slug) {
+		return p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(80), m -> m.slug().equals(slug) && m.casa() != null).stream().findFirst().orElse(null);
 	}
 
 	/** Uma fila em arco, olhando para quem fotografa. */
