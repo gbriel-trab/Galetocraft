@@ -1,8 +1,7 @@
 {
 	"_leia": "O companheiro que ajuda (tecla Z). Escrito à mão; o dono pode mudar. Onde há quatro números, são os dos níveis 1, 2, 3 e 4 do talento.",
-	"_por_vez": "Quanto ele faz de cada vez. arvore: toras. veio: minérios. corredor: blocos de comprimento. obra: blocos. colheita: raio, em blocos. alforje: espaços.",
+	"_por_vez": "Quanto ele faz de cada vez. veio: minérios. corredor: blocos de comprimento. obra: blocos. colheita: raio, em blocos. alforje: espaços.",
 	"por_vez": {
-		"arvore": [32, 64, 128, 256],
 		"veio": [8, 16, 32, 64],
 		"corredor": [8, 16, 32, 64],
 		"obra": [16, 32, 64, 128],
@@ -17,15 +16,8 @@
 		"fogo": [9, 11, 13, 14],
 		"energia": [12, 13, 14, 15]
 	},
-	"_ticks": "Quanto tempo leva cada um, em ticks (20 = 1 segundo), para um galeto de ritmo 1. O ritmo divide: ritmo 4 leva um quarto do tempo.",
+	"_ticks": "Quanto tempo leva cada um, em ticks (20 = 1 segundo), para um galeto de ritmo 1. O ritmo divide: ritmo 4 leva um quarto do tempo. O que ele quebra e planta não está aqui: conta por bicadas, pela dureza do bloco.",
 	"ticks": {
-		"tora": 8,
-		"minerio": 12,
-		"pedra": 8,
-		"colheita": 5,
-		"obra": 6,
-		"rega": 3,
-		"lava": 10,
 		"guardar": 5,
 		"peixe": 300,
 		"coracao": 80
@@ -36,7 +28,6 @@
 		"longe": 5,
 		"pula": 16,
 		"sem_caminho": 60,
-		"sem_caminho_no_servico": 40,
 		"deita": 300
 	},
 	"_alcance": "tecla: até onde a pessoa aponta um serviço. servico: mais longe que isto do serviço, ele para e volta. energia: até onde vai a pressa que ele dá.",

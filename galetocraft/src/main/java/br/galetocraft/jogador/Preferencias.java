@@ -27,7 +27,7 @@ public final class Preferencias {
 	public static final String DIVIDIR_XP = "dividir_xp";
 
 	/** Valor de cada escolha em quem nunca mexeu. Só estas chaves existem. */
-	private static final Map<String, Boolean> PADRAO = Map.of(DIVIDIR_XP, true, Companheiro.AJUDA, true, Companheiro.SOZINHO, true);
+	private static final Map<String, Boolean> PADRAO = Map.of(DIVIDIR_XP, true, Companheiro.AJUDA, true, Companheiro.SOZINHO, false);
 
 	public static final AttachmentType<Map<String, Boolean>> TIPO = AttachmentRegistry.create(GaletocraftMod.id("preferencias"),
 			b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.BOOL)).initializer(Map::of).copyOnDeath()

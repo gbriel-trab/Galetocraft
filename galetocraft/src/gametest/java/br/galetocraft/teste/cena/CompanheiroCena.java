@@ -33,6 +33,7 @@ import br.galetocraft.teste.Rede;
 import br.galetocraft.client.trabalho.QuedaDaArvore;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.companheiro.Companheiro;
+import br.galetocraft.jogador.Preferencias;
 import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,6 +77,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 			partes.put("ninguem", this::ninguem);
 			partes.put("lado", this::lado);
 			partes.put("rinha", this::rinha);
+			partes.put("quieto", this::quieto);
 		}
 		partes.forEach((nome, parte) -> {
 			if (!SO.isEmpty() && !SO.contains(nome))
@@ -83,8 +85,10 @@ public final class CompanheiroCena implements CenaNoJogo {
 			palco.log("---- " + nome);
 			limpo(palco);
 			palco.bando("taturico:10", "cocorion:10", "cocorrego:10", "pirococo:12", "cocorvolt:10");
+			palco.fazerNoServidor(p -> p.setAttached(Preferencias.TIPO, Map.of(Companheiro.SOZINHO, true)));
 			parte.run();
 		});
+		palco.fazerNoServidor(p -> p.setAttached(Preferencias.TIPO, Map.of()));
 		limpo(palco);
 		palco.comando("gamerule natural_health_regeneration true");
 	}
@@ -110,6 +114,23 @@ public final class CompanheiroCena implements CenaNoJogo {
 
 	private int servicos(String especie, Talento t) {
 		return palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().filter(g -> g.especie().equals(especie)).findFirst().orElseThrow().memoria().servicos(t));
+	}
+
+	/** De fábrica, ele não mexe em nada que ninguém pediu. */
+	private void quieto() {
+		palco.fazerNoServidor(p -> p.setAttached(Preferencias.TIPO, Map.of()));
+		palco.comando("place feature minecraft:birch 0 -60 3");
+		palco.comando("item replace entity @p weapon.mainhand with iron_axe");
+		palco.esperar(4);
+		final int havia = toras();
+		em(palco, 0.5, 0.5, new Vec3(0.5, -58.6, 3.5));
+		palco.fazerNoServidor(p -> ColoEMontaria.porAoLado(p, EquipeTreinador.de(p).equipe().get(1)));
+		palco.esperar(20);
+		quebrar(0, -59, 3);
+		palco.conferir(!palco.esperarAte(200, () -> toras() < havia - 1) && palco.noServidor(ColoEMontaria::guardadoFora) != null, "quebrei um tronco e ele só ficou olhando (" + toras() + " de " + havia + ")");
+		pedirE(palco, "cocorion", "lenha");
+		palco.conferir(palco.esperarAte(500, () -> toras() == 0), "pedi, e ele derrubou o resto");
+		acabar(palco, 1200);
 	}
 
 	// ---------------------------------------------------------------- lenha

@@ -371,7 +371,7 @@ public final class Companheiro {
 
 	// ---------------------------------------------------------------- sozinho
 
-	/** A pessoa quebrou um bloco com as mãos dela: se é coisa do ofício do galeto que está fora, ele continua o que ela começou. */
+	/** A pessoa quebrou um bloco com as mãos dela: para quem escolheu assim nas opções, o galeto que está fora continua o que ela começou, se é do ofício dele. */
 	private static void quebrou(net.minecraft.world.entity.player.Player pessoa, Level mundo, BlockPos p, BlockState s) {
 		if (Maos.trabalhando() || !(pessoa instanceof ServerPlayer quem) || quem instanceof FakePlayer || !sozinho(quem))
 			return;
@@ -494,7 +494,7 @@ public final class Companheiro {
 					comecar(l, gesto.talento, t, null);
 				}
 			}
-			if (sozinho(quem))
+			if (Preferencias.de(quem, AJUDA) && podeAgora(quem))
 				porPerto(quem, g, l, agora);
 			final int catou = l.papo.viver(quem, corpo(quem), agora);
 			if (catou > 0 && (l.tarefa == null || l.tarefa instanceof Catar))
