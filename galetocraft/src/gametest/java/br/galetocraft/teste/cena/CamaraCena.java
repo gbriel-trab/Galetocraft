@@ -102,7 +102,7 @@ public final class CamaraCena implements CenaNoJogo {
 			final JsonObject estado = tela(mc).estado();
 			final JsonArray campo = new JsonArray();
 			if (sim)
-				for (String e : new String[] { "Fogo", "Água" }) {
+				for (String e : new String[] { "FOGO", "AGUA" }) {
 					final JsonObject c = new JsonObject();
 					c.addProperty("elemento", e);
 					c.addProperty("rodadas", 4);
