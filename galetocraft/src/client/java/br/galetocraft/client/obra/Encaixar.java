@@ -54,6 +54,7 @@ public final class Encaixar {
 	/** A tela fecha e a casa aparece no terreno, com a frente para quem olha. */
 	public static void comecar(BlockPos daPrancheta, String id, String cor) {
 		cancelar();
+		Demarcar.cancelar();
 		prancheta = daPrancheta;
 		planta = id;
 		variante = cor;

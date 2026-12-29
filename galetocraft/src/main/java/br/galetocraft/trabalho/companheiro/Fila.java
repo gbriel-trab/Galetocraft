@@ -1,9 +1,11 @@
 package br.galetocraft.trabalho.companheiro;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -20,12 +22,15 @@ import org.jspecify.annotations.Nullable;
 abstract class Fila implements Tarefa {
 	/** Um bloco sem nenhum lado livre só vai depois de todos os que têm. */
 	private static final double TAPADO = 1e6;
+	/** Quantos blocos ele tira do caminho, no máximo, para chegar a um só. */
+	private static final int ABRE = 8;
 
 	private final Set<BlockPos> falta;
 	private final Talento gesto;
 	private final Bicada bicada = new Bicada();
 	/** Os que não dá para alcançar por enquanto: o que for quebrado ali perto pode abrir caminho. */
-	private final Set<BlockPos> foraDeAlcance = new HashSet<>(), tentados = new HashSet<>();
+	private final Set<BlockPos> foraDeAlcance = new HashSet<>();
+	private final Map<BlockPos, Integer> abertos = new HashMap<>();
 	private @Nullable BlockPos agora;
 	private int feitos;
 	private Vec3 foco;
@@ -101,10 +106,10 @@ abstract class Fila implements Tarefa {
 		return null;
 	}
 
-	/** O que sobrou está todo tapado: tira o que há na frente de um deles, uma vez para cada. */
+	/** O que sobrou está todo tapado: tira mais um bloco da frente de um deles, como quem abre passagem. */
 	private boolean abrirCaminho(ServerPlayer quem, ServerLevel mundo) {
 		for (BlockPos p : List.copyOf(foraDeAlcance)) {
-			final BlockPos q = tentados.add(p) ? naFrente(quem, mundo, p) : null;
+			final BlockPos q = abertos.merge(p, 1, Integer::sum) <= ABRE ? naFrente(quem, mundo, p) : null;
 			if (q != null) {
 				falta.add(q);
 				foraDeAlcance.remove(p);

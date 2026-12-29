@@ -2,6 +2,7 @@ package br.galetocraft.client.obra;
 
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.tela.EncaixeNaTela;
+import br.galetocraft.client.tela.TelaArea;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.trabalho.base.PostoMemoria;
 import br.galetocraft.trabalho.base.Postos;
@@ -14,7 +15,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 
-/** A obra no jogo de quem olha: o que o servidor conta, a casa fantasma, as estacas, os blocos no ar e as casas em 3D nas telas. */
+/** A obra e as áreas de trabalho no jogo de quem olha: o que o servidor conta, a casa fantasma, as estacas, os blocos no ar e as casas em 3D nas telas. */
 public final class ObraNoCliente {
 	private ObraNoCliente() {}
 
@@ -36,19 +37,24 @@ public final class ObraNoCliente {
 		});
 
 		Encaixar.registrar();
+		Demarcar.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(VooDosBlocos::tique);
 		ClientTickEvents.END_CLIENT_TICK.register(ObraNoMundo::tique);
+		ClientTickEvents.END_CLIENT_TICK.register(AreaNoMundo::tique);
 		WorldRenderEvents.BEFORE_ENTITIES.register(VooDosBlocos::desenhar);
 		WorldRenderEvents.END_MAIN.register(ObraNoMundo::desenhar);
+		WorldRenderEvents.END_MAIN.register(AreaNoMundo::desenhar);
 		WorldRenderEvents.END_MAIN.register(Fantasma::desenhar);
 		SpecialGuiElementRegistry.register(c -> new CasaNaTela.Desenho(c.vertexConsumers()));
 		SpecialGuiElementRegistry.register(c -> new Miniatura.Desenho(c.vertexConsumers()));
 		EncaixeNaTela.registrar();
+		TelaArea.registrar();
 		AoSair.registrar(() -> {
 			Postos.esquecerNoCliente();
 			Medicao.doServidor(null);
 			VooDosBlocos.esquecer();
 			ObraNoMundo.esquecer();
+			AreaNoMundo.esquecer();
 			Casas.esquecer();
 		});
 	}
@@ -56,6 +62,10 @@ public final class ObraNoCliente {
 	/** Para as cenas de teste. */
 	public static int testeEstacas() {
 		return ObraNoMundo.testeEstacas();
+	}
+
+	public static int testeAreas() {
+		return AreaNoMundo.testeMarcas();
 	}
 
 	public static int testeSeguir() {

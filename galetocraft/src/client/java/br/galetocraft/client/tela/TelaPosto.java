@@ -12,7 +12,9 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.area.AreaNaTela;
 import br.galetocraft.trabalho.base.Cocho;
+import br.galetocraft.trabalho.base.Estaca;
 import br.galetocraft.trabalho.base.Parado;
 import br.galetocraft.trabalho.base.PostoDaBase;
 import br.galetocraft.trabalho.base.PostoMemoria;
@@ -79,6 +81,8 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 				amostra(g, p.talento());
 			if (menu.espacos == 0 && p instanceof PostoDaBase s)
 				servidos(g, s, mx, my);
+			if (p instanceof Estaca e)
+				area(g, e, mx, my);
 			faixa(g, p, mx, my);
 		} else if (menu.bloco() instanceof Cocho c) {
 			cocho(g, c, mx, my);
@@ -152,7 +156,10 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 			ler(meu ? Textos.t(p.ligado() ? "posto.desligar" : "posto.ligar") : Textos.t("posto.do_dono", p.nomeDoDono()), Galinheiro.DICA_SUAVE);
 		}
 
-		TelaBase.barra(g, x - 1, topPos + BARRA_Y, LADO_X - QUADRO_X + CHAVE_L, 5, p.trabalhando() ? p.barra(tick) : p.andamento(), p.trabalhando() ? TelaBase.OURO : TelaBase.CINZA_ESCURO);
+		if (p instanceof Estaca a && a.total() > 0)
+			TelaBase.barra(g, x - 1, topPos + BARRA_Y, LADO_X - QUADRO_X + CHAVE_L, 5, a.feitas() / (double) a.total(), a.area().faina().cor());
+		else
+			TelaBase.barra(g, x - 1, topPos + BARRA_Y, LADO_X - QUADRO_X + CHAVE_L, 5, p.trabalhando() ? p.barra(tick) : p.andamento(), p.trabalhando() ? TelaBase.OURO : TelaBase.CINZA_ESCURO);
 	}
 
 	/** O nome de quem está escalado: o apelido, para o dono; para quem está de visita, a espécie. */
@@ -192,6 +199,21 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 			g.fill(x + 19 + i, y + 5 + i, x + 20 + i, y + 11 - i, Terreiro.DOURADO);
 	}
 
+	/** O tamanho da área e, no lugar da amostra dos outros postos, o botão de marcar outra. */
+	private void area(GuiGraphics g, Estaca e, int mx, int my) {
+		if (e.area() == null)
+			return;
+		g.drawString(font, AreaNaTela.tamanho(e.area()), leftPos + SERVE_X, topPos + SERVE_Y, Terreiro.TEXTO, true);
+		if (!e.ehDe(minecraft.player))
+			return;
+		final int x = leftPos + PostoMenu.AMOSTRA_X - 2, y = topPos + PostoMenu.AMOSTRA_Y - 2;
+		final boolean acesa = toque.por("mudar_area", x, y, 20, 20, mx, my, () -> minecraft.setScreen(new TelaArea(e.getBlockPos())));
+		Terreiro.placa(g, x, y, 20, 20, acesa, true);
+		sprite(g, "area", x + 2, y + 2, 16);
+		if (acesa)
+			ler(Textos.t("area.mudar"), 0xFFF4E0);
+	}
+
 	/** O que os postos sem espaços servem em volta deles. */
 	private void servidos(GuiGraphics g, PostoDaBase p, int mx, int my) {
 		final String qual = BuiltInRegistries.BLOCK.getKey(p.getBlockState().getBlock()).getPath();
@@ -222,8 +244,12 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 		if (porque != null) {
 			recado(g, porque.desenho(), porque == Parado.DORMINDO || porque == Parado.ESPERANDO || porque == Parado.DESLIGADO ? Terreiro.SUAVE : Terreiro.DOURADO, porque.frase());
 		} else if (!p.turma().isEmpty()) {
-			recado(g, null, Terreiro.TEXTO, nome(minecraft.player, p.turma().getFirst()), Textos.t("posto.falta", p.faltam()));
+			recado(g, null, Terreiro.TEXTO, nome(minecraft.player, p.turma().getFirst()), p instanceof Estaca a ? andamento(a) : Textos.t("posto.falta", p.faltam()));
 		}
+	}
+
+	private static Component andamento(Estaca a) {
+		return a.total() > 0 ? Textos.t("area.feitas", a.feitas(), a.total()) : Textos.t("area.sempre");
 	}
 
 	private void recado(GuiGraphics g, @Nullable Identifier desenho, int cor, Component... frases) {

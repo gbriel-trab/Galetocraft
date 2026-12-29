@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -24,7 +25,11 @@ final class Papo {
 	/** Com tantas pilhas ele para e vai entregar. */
 	private static final int CHEIO = 16;
 
+	/** O que ele jogou e em que tick tem de estar com a pessoa, tenha batido no que for pelo caminho. */
+	private record Voo(ItemEntity oque, int chega) {}
+
 	private final Cata cata = new Cata();
+	private final List<Voo> voando = new ArrayList<>();
 	private int jogaEm;
 	private boolean entregando;
 
@@ -47,19 +52,20 @@ final class Papo {
 	/** Mais um tick: cata o que está ao pé dele e joga para a pessoa o que ele leva. Devolve quantas pilhas pegou. */
 	int viver(ServerPlayer quem, @Nullable GaloEntity c, int agora) {
 		final int pegou = cata.recolher(quem.level(), c);
+		voando.removeIf(v -> chegou(quem, v, agora));
 		if (cata.pilhas() == 0)
 			entregando = false;
 		else if (cata.pilhas() >= CHEIO)
 			entregando = true;
 		if (cata.pilhas() > 0 && agora >= jogaEm && c != null && c.position().closerThan(quem.position(), PERTO + c.getBbWidth() / 2)) {
 			jogaEm = agora + JOGA;
-			jogar(quem, c, cata.tirar());
+			jogar(quem, c, cata.tirar(), agora);
 		}
 		return pegou;
 	}
 
 	/** Do bico para a pessoa, num arco. Não cabe na mochila: fica no alforje; nem lá: cai ao pé dela. */
-	private static void jogar(ServerPlayer quem, GaloEntity c, ItemStack s) {
+	private void jogar(ServerPlayer quem, GaloEntity c, ItemStack s, int agora) {
 		if (!cabe(quem, s))
 			Alforje.guardar(quem, s);
 		if (s.isEmpty())
@@ -73,7 +79,15 @@ final class Papo {
 		i.setTarget(quem.getUUID());
 		i.setThrower(quem); // é dela: nenhum galeto volta a catar
 		mundo.addFreshEntity(i);
+		voando.add(new Voo(i, agora + (int) tempo + 2));
 		mundo.playSound(null, bico.x, bico.y, bico.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.NEUTRAL, 0.35f, 1.3f + mundo.getRandom().nextFloat() * 0.3f);
+	}
+
+	/** Já está com ela? O que bateu numa parede vai até ela do mesmo jeito. */
+	private static boolean chegou(ServerPlayer quem, Voo v, int agora) {
+		if (v.oque.isAlive() && agora >= v.chega)
+			v.oque.playerTouch(quem);
+		return !v.oque.isAlive() || agora >= v.chega;
 	}
 
 	/** Na mochila e no alforje; o que não coube fica na pilha. */
@@ -92,7 +106,7 @@ final class Papo {
 	}
 
 	boolean leva() {
-		return cata.pilhas() > 0;
+		return cata.pilhas() > 0 || !voando.isEmpty();
 	}
 
 	/** O mais perto dos que ainda estão no chão, para ele ir buscar (null = nenhum). */
@@ -111,6 +125,7 @@ final class Papo {
 
 	/** Ele vai embora agora: o que levava e o que ainda ia catar vão direto para a pessoa. */
 	void esvaziar(ServerPlayer quem) {
+		voando.removeIf(v -> chegou(quem, v, v.chega));
 		for (ItemStack s : cata.esvaziar(quem.level())) {
 			guardar(quem, s);
 			if (!s.isEmpty())

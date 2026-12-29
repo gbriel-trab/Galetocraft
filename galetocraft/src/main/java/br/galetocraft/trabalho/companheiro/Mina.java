@@ -1,11 +1,11 @@
 package br.galetocraft.trabalho.companheiro;
 
 import java.util.ArrayList;
-import java.util.Set;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.trabalho.Bicada;
@@ -122,16 +122,28 @@ final class Mina implements Ordem {
 			return (Natureza.minerio(mundo.getBlockState(p)) || caminho.contains(p) && Natureza.chaoFundo(mundo.getBlockState(p))) && pode(quem, mundo, p, nivel);
 		}
 
+		/** Entre ele e o minério, a pedra mais perto dele e mais na linha dos dois. */
 		@Override
 		@Nullable BlockPos naFrente(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			for (Direction d : Direction.values()) {
-				final BlockPos q = p.relative(d);
-				if (Natureza.chaoFundo(mundo.getBlockState(q)) && exposto(mundo, q) && pode(quem, mundo, q, nivel) && !seguraAlguem(mundo, q)) {
-					caminho.add(q);
-					return q;
+			final var c = Companheiro.corpo(quem);
+			final BlockPos de = c == null ? quem.blockPosition() : c.blockPosition();
+			final Vec3 daqui = Vec3.atCenterOf(de), linha = Vec3.atCenterOf(p).subtract(daqui);
+			BlockPos melhor = null;
+			double menor = Double.MAX_VALUE;
+			for (BlockPos q : BlockPos.betweenClosed(Math.min(de.getX(), p.getX()), Math.min(de.getY(), p.getY()), Math.min(de.getZ(), p.getZ()),
+					Math.max(de.getX(), p.getX()), Math.max(de.getY() + 1, p.getY()), Math.max(de.getZ(), p.getZ()))) {
+				if (!Natureza.chaoFundo(mundo.getBlockState(q)) || !exposto(mundo, q) || !pode(quem, mundo, q, nivel) || seguraAlguem(mundo, q))
+					continue;
+				final Vec3 ate = Vec3.atCenterOf(q).subtract(daqui);
+				final double nela = Math.clamp(ate.dot(linha) / Math.max(1, linha.lengthSqr()), 0, 1), nota = 4 * ate.distanceTo(linha.scale(nela)) + ate.length();
+				if (nota < menor) {
+					menor = nota;
+					melhor = q.immutable();
 				}
 			}
-			return null;
+			if (melhor != null)
+				caminho.add(melhor);
+			return melhor;
 		}
 
 		@Override

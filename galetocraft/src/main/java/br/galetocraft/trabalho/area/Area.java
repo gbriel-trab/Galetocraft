@@ -59,6 +59,11 @@ public record Area(Faina faina, int x0, int z0, int x1, int z1, int y, int medid
 		return largura() * fundo();
 	}
 
+	/** Quantos blocos o muro ou o piso pede, num chão liso. */
+	public int blocos() {
+		return medida == 0 || largura() < 3 || fundo() < 3 ? chao() * Math.max(1, medida) : (chao() - (largura() - 2) * (fundo() - 2)) * medida;
+	}
+
 	/** Tudo o que se olha à procura de serviço. */
 	public BoundingBox caixa() {
 		return switch (faina) {
