@@ -158,17 +158,17 @@ def quirera():
     return m
 
 
-@receita("cabo")
+@receita()
 def milho():
     return espiga(Massa("milho"), "#7CA83A", "#F2C230")
 
 
-@receita("cabo")
+@receita()
 def milho_assado():
     return espiga(Massa("milho_assado"), "#C2A050", "#DB9A2C", "#5A2E10")
 
 
-@receita("cabo")
+@receita()
 def pimenta_malagueta():
     m = Massa("pimenta_malagueta")
     for pts, r in (([(18, 24, 18), (23, 19, 20), (24, 12, 20), (21, 4, 19)], 3.4), ([(16, 24, 14), (15, 17, 13), (12, 10, 13), (6, 5, 14)], 3.8)):
@@ -518,7 +518,7 @@ def vassoura():
     return m
 
 
-@receita("cabo")
+@receita("cabinho")
 def apito_de_taquara():
     m = Massa("apito_de_taquara")
     m.poe(m.tubo([(5, 5, 16), (27, 27, 16)], 3.3), "#D6BE62", 0.06)
@@ -534,7 +534,7 @@ def apito_de_taquara():
     return m
 
 
-@receita("cabo")
+@receita("cabinho")
 def matraca():
     m = Massa("matraca")
     m.poe(m.tubo([(3, 3, 16), (12, 12, 16)], 1.6), "#6E4224", 0.07)

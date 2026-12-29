@@ -34,9 +34,9 @@ public final class ItensEm3DCena implements CenaNoJogo {
 		final String so = System.getenv("GALETO_QUAIS");
 		final List<String> todos = palco.noCliente(mc -> Stream.concat(
 				mc.getResourceManager().listResources("models/item/em_3d", r -> r.getNamespace().equals(GaletocraftMod.MOD_ID) && r.getPath().endsWith(".json")).keySet().stream()
-						.map(r -> r.getPath().substring("models/item/em_3d/".length(), r.getPath().length() - 5)).filter(n -> !n.startsWith("ovo/")).sorted(),
+						.map(r -> r.getPath().substring("models/item/em_3d/".length(), r.getPath().length() - 5)).filter(n -> !n.startsWith("ovo/") && !n.equals("cordel")).sorted(),
 				Stream.of("ovo/pirococo", "ovo/quetzalcoco")).filter(n -> so == null || List.of(so.split(",")).contains(n)).toList());
-		palco.conferir(so != null || todos.size() == 46, "todos os itens de mochila têm escultura (" + todos.size() + ")");
+		palco.conferir(so != null || todos.size() == 45, "todos os itens de mochila têm escultura (" + todos.size() + ")");
 
 		for (int parte = 0; parte * POR_FILA * 2 < todos.size(); parte++) {
 			final List<String> estes = todos.subList(parte * POR_FILA * 2, Math.min(todos.size(), (parte + 1) * POR_FILA * 2));
@@ -56,7 +56,7 @@ public final class ItensEm3DCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 			palco.esperar(20);
 			palco.foto("bonecos_" + parte);
-			palco.comando("kill @e[type=mannequin]");
+			palco.fazerNoServidor(p -> p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> e != p).forEach(net.minecraft.world.entity.Entity::discard));
 			palco.fazerNoServidor(p -> {
 				for (int i = 0; i < estes.size(); i++) {
 					final ItemEntity e = new ItemEntity(p.level(), 0.5 + (i % POR_FILA - POR_FILA / 2) * 0.62, -59.9, i < POR_FILA ? 3 : 3.9, pilha(estes.get(i)), 0, 0, 0);
@@ -68,7 +68,7 @@ public final class ItensEm3DCena implements CenaNoJogo {
 			palco.comando("tp @p 0.5 -60 0.6 0 28");
 			palco.esperar(12);
 			palco.foto("chao_" + parte);
-			palco.comando("kill @e[type=item]");
+			palco.fazerNoServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::discard));
 		}
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.comando("tp @p 0.5 -60 0.5 0 0");

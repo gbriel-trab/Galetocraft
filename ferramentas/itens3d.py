@@ -230,19 +230,25 @@ def empacota(peds):
     raise ValueError("não coube")
 
 
+def cabo(perto, longe):
+    """Ferramenta comprida, segurada pela ponta de baixo, como a espada do Minecraft."""
+    return dict(
+        thirdperson_righthand=dict(rotation=[0, -90, 55], translation=[0, 4, 0.5], scale=[longe] * 3),
+        thirdperson_lefthand=dict(rotation=[0, 90, -55], translation=[0, 4, 0.5], scale=[longe] * 3),
+        firstperson_righthand=dict(rotation=[0, -90, 25], translation=[0.6, 3.6, 0.6], scale=[perto] * 3),
+        firstperson_lefthand=dict(rotation=[0, 90, -25], translation=[0.6, 3.6, 0.6], scale=[perto] * 3),
+        ground=dict(rotation=[0, 0, 0], translation=[0, 2, 0], scale=[0.55] * 3),
+        on_shelf=dict(rotation=[0, 180, 0], translation=[0, 0, 0], scale=[1] * 3))
+
+
 NA_MAO = {
     "peca": lambda h: dict(  # prato, copo, bicho de pelúcia: de pé na palma
         thirdperson_righthand=dict(rotation=[70, 0, 0], translation=[0, round(1.2 + h / 14, 2), 0.5], scale=[0.5] * 3),
-        firstperson_righthand=dict(rotation=[8, -28, 0], translation=[1.2, round(1.4 + h / 14, 2), 0], scale=[0.55] * 3),
+        firstperson_righthand=dict(rotation=[8, -28, 0], translation=[-0.9, round(2.6 + h / 14, 2), 0], scale=[0.44] * 3),
         ground=dict(rotation=[0, 0, 0], translation=[0, round(h / 8, 2), 0], scale=[0.55] * 3),
         on_shelf=dict(rotation=[0, 180, 0], translation=[0, round(h / 4 - 8, 2), 0], scale=[1] * 3)),
-    "cabo": lambda h: dict(
-        thirdperson_righthand=dict(rotation=[0, -90, 55], translation=[0, 4, 0.5], scale=[0.85] * 3),
-        thirdperson_lefthand=dict(rotation=[0, 90, -55], translation=[0, 4, 0.5], scale=[0.85] * 3),
-        firstperson_righthand=dict(rotation=[0, -90, 25], translation=[1.13, 3.2, 1.13], scale=[0.68] * 3),
-        firstperson_lefthand=dict(rotation=[0, 90, -25], translation=[1.13, 3.2, 1.13], scale=[0.68] * 3),
-        ground=dict(rotation=[0, 0, 0], translation=[0, 2, 0], scale=[0.55] * 3),
-        on_shelf=dict(rotation=[0, 180, 0], translation=[0, 0, 0], scale=[1] * 3)),
+    "cabo": lambda h: cabo(0.68, 0.85),
+    "cabinho": lambda h: cabo(0.5, 0.62),
 }
 
 
