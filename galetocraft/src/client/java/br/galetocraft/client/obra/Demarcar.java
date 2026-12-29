@@ -16,9 +16,10 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -142,11 +143,15 @@ public final class Demarcar {
 		area = Area.de(faina, estaca, Mth.floor(p.x), Mth.floor(p.z), medida);
 	}
 
-	/** Para onde se aponta: o bloco da mira ou, olhando por cima de tudo, onde o olhar encontraria o chão da estaca. */
+	/** Para onde se aponta: o chão da mira (árvore e capim não tapam a vista) ou, olhando por cima de tudo, onde o olhar encontraria o chão da estaca. */
 	private static Vec3 mira(LocalPlayer eu) {
-		if (eu.pick(ALCANCE, 1, false) instanceof BlockHitResult h && h.getType() == HitResult.Type.BLOCK)
-			return h.getBlockPos().getCenter();
 		final Vec3 olhos = eu.getEyePosition(), olhar = eu.getLookAngle();
+		final BlockPos chao = BlockGetter.traverseBlocks(olhos, olhos.add(olhar.scale(ALCANCE)), eu.level(), (mundo, p) -> {
+			final BlockState s = mundo.getBlockState(p);
+			return s.isAir() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || mundo.clipWithInteractionOverride(olhos, olhos.add(olhar.scale(ALCANCE)), p, s.getCollisionShape(mundo, p), s) == null ? null : p.immutable();
+		}, mundo -> null);
+		if (chao != null)
+			return chao.getCenter();
 		final double desce = estaca.getY() - olhos.y;
 		final double ate = Math.abs(olhar.y) > 1e-3 && desce / olhar.y > 0 ? Math.min(ALCANCE, desce / olhar.y) : ALCANCE;
 		return olhos.add(olhar.scale(ate));

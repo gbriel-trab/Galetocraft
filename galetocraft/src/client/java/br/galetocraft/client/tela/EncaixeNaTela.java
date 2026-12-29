@@ -123,7 +123,7 @@ public final class EncaixeNaTela {
 		final String medida = f.acaba() ? Textos.s("area.medida." + f.id() + (a.medida() == 0 ? ".zero" : ""), a.medida()) : "", marcar = Textos.s("area.marcar"), desistir = Textos.s("obra.cancelar");
 		final int m = f.acaba() ? acao(null, font, null, true, true, medida, 0, 0) + FOLGA : 0, b = acao(null, font, null, true, marcar, 0, 0), c = acao(null, font, shift, true, desistir, 0, 0);
 		final int titulo = 20 + font.width(nome) + FOLGA + font.width(tamanho);
-		final int w = Math.max(titulo + 20, m + b + c + FOLGA * 3), h = 40, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - DO_PE - h;
+		final int w = Math.max(titulo + 20, m + b + c + FOLGA * 3), h = 40, x = (g.guiWidth() - w) / 2, y = 8; // no alto: embaixo está o chão que se marca
 		AjudaNaTela.placa(g, x, y, w, h);
 		g.fill(x + 1, y + 1, x + w - 1, y + 3, f.cor());
 		final int tx = x + (w - titulo) / 2;
@@ -136,7 +136,7 @@ public final class EncaixeNaTela {
 		acao(g, font, null, true, marcar, ax += m, y + 23);
 		acao(g, font, shift, true, desistir, ax + b + FOLGA, y + 23);
 		if (f == Faina.CONSTRUIR) // quantos blocos isto vai pedir, para juntar antes
-			g.renderItem(new ItemStack(Items.COBBLESTONE), faixa(g, font, "    " + Textos.s("area.precisa", a.blocos()), 0xC05A3A22, y - 17) + 3, y - 18);
+			g.renderItem(new ItemStack(Items.COBBLESTONE), faixa(g, font, "    " + Textos.s("area.precisa", a.blocos()), 0xC05A3A22, y + h + 3) + 3, y + h + 2);
 	}
 
 	/** Uma frase numa faixa de cor, no meio da tela. Devolve onde a faixa começa. */

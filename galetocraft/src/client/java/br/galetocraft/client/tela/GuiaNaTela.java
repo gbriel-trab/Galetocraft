@@ -29,6 +29,7 @@ import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.PostosDaBase;
 import br.galetocraft.trabalho.companheiro.Dupla;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -205,6 +206,7 @@ public final class GuiaNaTela {
 			}
 			case CURAR -> tem(eu, CuradorBlock.CURADOR.asItem()) ? new Dica(null, true, Textos.t("guia.curar.tem")) : Dica.so(texto);
 			case GUARDAR -> tem(eu, CaixaBlock.CAIXA.asItem()) ? new Dica(null, true, Textos.t("guia.guardar.tem")) : Dica.so(texto);
+			case AREA -> tem(eu, PostosDaBase.ESTACA.asItem()) ? new Dica(null, true, texto) : Dica.so(Textos.t("guia.area.sem"));
 			case MAPA -> new Dica(tecla(Mapa.TECLA_MAPA), false, texto);
 			case TRES -> Dica.so(texto);
 			case POLEIRO -> tem(eu, PoleiroBlock.POLEIRO.asItem()) ? new Dica(null, true, texto)

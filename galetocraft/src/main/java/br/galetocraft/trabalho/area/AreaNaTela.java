@@ -3,6 +3,8 @@ package br.galetocraft.trabalho.area;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.Estaca;
 import br.galetocraft.trabalho.companheiro.Companheiro;
@@ -72,6 +74,7 @@ public final class AreaNaTela {
 			return false;
 		}
 		e.marcar(mundo, a);
+		Guia.marcar(quem, Passo.AREA);
 		mundo.playSound(null, m.estaca, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1, 0.8f);
 		boolean naBase = false;
 		for (PoleiroMemoria p : Moradores.poleiros(mundo).filter(p -> quem.getUUID().equals(p.dono()) && p.turma().alcanca(m.estaca)).toList()) {

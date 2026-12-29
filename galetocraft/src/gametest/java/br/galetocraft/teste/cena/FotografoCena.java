@@ -737,10 +737,10 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(5);
 		foto("foto_orelha");
-		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta t && t.testeToque("orelha.album") != null), "o álbum tem a sua orelha no Galetário");
-		Ponteiro.clicar(palco, palco.noCliente(mc -> mc.screen instanceof TelaCaderneta t && t.testeToque("orelha.album") != null ? t.testeToque("orelha.album") : new double[] { 1, 1 }));
+		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta t && t.testeToque("orelha.album") == null), "sem foto nenhuma, o Galetário ainda não tem a orelha do álbum");
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaAlbum()));
 		palco.esperar(3);
-		palco.conferirIgual("retratos", folha(), "e ela o abre nos retratos: " + palco.tela());
+		palco.conferirIgual("retratos", folha(), "o álbum abre nos retratos: " + palco.tela());
 		inglesTambem("foto_album_vazio");
 		botao("depois");
 		palco.conferirIgual("retratos2", folha(), "a seta passa para os retratos que não couberam na primeira folha");

@@ -159,12 +159,17 @@ public final class AreaCena implements CenaNoJogo {
 
 	/** Aponta este canto, muda a medida e marca. */
 	private void marcar(int x, int z, int roda, String foto) {
-		em(palco, -2.5, 0.5, new Vec3(x + 0.5, -60, z + 0.5));
+		marcar(-2.5, 0.5, x, z, roda, foto);
+	}
+
+	/** Anda até um lugar com a corda na mão e aponta dali. */
+	private void marcar(double dx, double dz, int x, int z, int roda, String foto) {
+		em(palco, dx, dz, new Vec3(x + 0.5, -60, z + 0.5));
 		for (int i = 0; i < Math.abs(roda); i++)
 			palco.contexto.getInput().scroll(roda > 0 ? 1 : -1);
 		palco.esperar(12);
 		palco.foto(foto + "_aponta");
-		deFora(foto + "_aponta_de_fora", 150, 42, 14);
+		deFora(foto + "_aponta_de_fora", 28, 42, 14);
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.esperar(6);
 		palco.conferir(!palco.noCliente(mc -> Demarcar.demarcando()), "um clique marca");
@@ -192,13 +197,13 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferirIgual(72, palco.noServidor(p -> estaca(p).total()), "75 blocos, menos os três da escadinha");
 		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> ObraNoCliente.testeAreas()) == 1), "com as cordas em volta");
 		palco.esperar(120);
-		deFora("cavar_2_bica", 150, 35, 9);
+		deFora("cavar_2_bica", 28, 35, 9);
 		palco.esperarAte(3000, () -> palco.noServidor(p -> estaca(p).feitas()) >= 30);
-		deFora("cavar_3_meio", 150, 42, 10);
+		deFora("cavar_3_meio", 28, 42, 10);
 		palco.conferir(palco.esperarAte(8000, this::pronta), "a área acaba (" + palco.noServidor(p -> estaca(p).feitas() + " de " + estaca(p).total()) + ")");
 		acabar(palco, 400);
 		conferirDePerto(50);
-		deFora("cavar_4_pronta", 150, 42, 10);
+		deFora("cavar_4_pronta", 28, 42, 10);
 		final int degraus = blocos(palco, -2, -63, 4, 2, -61, 8, s -> !s.isAir());
 		palco.log("de pé: " + degraus);
 		palco.conferir(degraus > 0 && degraus <= 6, "sobra só a escadinha para subir (" + degraus + ")");
@@ -221,18 +226,18 @@ public final class AreaCena implements CenaNoJogo {
 		fincar();
 		escolher(Faina.CAVAR);
 		vigiar();
-		marcar(6, 11, -5, "morro_1");
-		palco.conferirIgual(new Area(Faina.CAVAR, -2, 4, 6, 11, -60, 0), area(), "aponta por cima do morro, sem fundo");
+		marcar(9.5, 14.5, 6, 11, -5, "morro_1"); // de cá, o morro tapa o canto: dá a volta nele
+		palco.conferirIgual(new Area(Faina.CAVAR, -2, 4, 6, 11, -60, 0), area(), "dá a volta no morro e marca, sem fundo");
 		palco.esperar(200);
-		deFora("morro_2_bica", 150, 35, 11);
+		deFora("morro_2_bica", 28, 35, 11);
 		palco.conferir(palco.esperarAte(9000, this::pronta), "o morro acaba (" + palco.noServidor(p -> estaca(p).feitas() + " de " + estaca(p).total()) + ")");
 		acabar(palco, 400);
 		conferirDePerto(80);
 		palco.conferirIgual(0, blocos(palco, -2, -60, 4, 6, -50, 11, s -> !s.isAir()), "não sobra nada acima do chão");
-		palco.conferirIgual(0, blocos(palco, -2, -61, 4, 6, -61, 11, s -> !s.is(Blocks.GRASS_BLOCK)), "e o chão ninguém tocou");
+		palco.conferirIgual(0, blocos(palco, -2, -61, 4, 6, -61, 11, s -> s.isAir()), "e o chão ninguém tocou");
 		palco.conferirIgual(87, noBau(Items.COBBLESTONE), "a pedra toda no baú");
 		palco.conferir(noBau(Items.COAL) >= 1, "e o carvão");
-		deFora("morro_3_pronto", 150, 35, 11);
+		deFora("morro_3_pronto", 28, 35, 11);
 	}
 
 	// ---------------------------------------------------------------- lenha e roça
@@ -248,13 +253,13 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferirIgual(new Area(Faina.LENHA, -2, 4, 7, 13, -60, 0), area(), "10 por 10 de mato");
 		palco.conferir(palco.esperarAte(20, () -> faz(palco).equals("lenha")), "e quem está comigo já começa (" + fora(palco) + ")");
 		palco.esperar(100);
-		deFora("lenha_2_bica", 150, 25, 12);
+		deFora("lenha_2_bica", 28, 25, 12);
 		palco.conferir(palco.esperarAte(2400, () -> blocos(palco, -4, -60, 2, 10, -40, 18, s -> s.is(BlockTags.LOGS)) == 0), "as duas árvores caem");
 		palco.conferir(palco.esperarAte(1200, () -> noBau(s -> s.is(net.minecraft.tags.ItemTags.LOGS)) == toras), "e as " + toras + " toras estão no baú (" + noBau(s -> s.is(net.minecraft.tags.ItemTags.LOGS)) + ")");
 		palco.fazerNoServidor(p -> estaca(p).receber(p.level(), ESTACA, new ItemStack(Items.OAK_SAPLING, 6)));
 		palco.conferir(palco.esperarAte(1200, () -> blocos(palco, -2, -60, 4, 7, -60, 13, s -> s.is(BlockTags.SAPLINGS)) >= 5), "as mudas da estaca viram fileiras ("
 				+ blocos(palco, -2, -60, 4, 7, -60, 13, s -> s.is(BlockTags.SAPLINGS)) + ")");
-		deFora("lenha_3_mudas", 150, 35, 12);
+		deFora("lenha_3_mudas", 28, 35, 12);
 		palco.conferir(!pronta(), "e o mato não acaba nunca");
 	}
 
@@ -267,7 +272,7 @@ public final class AreaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> estaca(p).receber(p.level(), ESTACA, new ItemStack(Items.WHEAT_SEEDS, 64)));
 		palco.conferir(palco.esperarAte(300, () -> faz(palco).equals("plantio")) || blocos(palco, -2, -60, 4, 4, -60, 10, s -> s.is(Blocks.WHEAT)) > 0, "quem está comigo começa (" + fora(palco) + ")");
 		palco.esperar(160);
-		deFora("roca_2_planta", 150, 35, 10);
+		deFora("roca_2_planta", 28, 35, 10);
 		if (!palco.esperarAte(200, () -> !faz(palco).isEmpty())) { // ele já tinha desistido por falta de semente: a tecla na estaca o chama de volta
 			em(palco, -2.5, 0.5, Vec3.atCenterOf(ESTACA));
 			AjudaNoPalco.pedir(palco);
@@ -279,7 +284,7 @@ public final class AreaCena implements CenaNoJogo {
 		if (faz(palco).isEmpty())
 			AjudaNoPalco.pedir(palco);
 		palco.esperar(120);
-		deFora("roca_3_colhe", 150, 35, 10);
+		deFora("roca_3_colhe", 28, 35, 10);
 		palco.conferir(palco.esperarAte(6000, () -> blocos(palco, -2, -60, 4, 4, -60, 10, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) == 7) == 0), "colhe tudo");
 		palco.conferir(palco.esperarAte(600, () -> noBau(Items.WHEAT) >= 48), "e o trigo está no baú (" + noBau(Items.WHEAT) + ")");
 		palco.conferir(blocos(palco, -2, -60, 4, 4, -60, 10, s -> s.is(Blocks.WHEAT)) >= 46, "já plantado de novo");
@@ -299,14 +304,14 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferirIgual(66, palco.noServidor(p -> estaca(p).total()), "66 blocos");
 		palco.conferir(palco.esperarAte(20, () -> faz(palco).equals("obra")), "e o construtor começa (" + fora(palco) + ")");
 		palco.esperar(160);
-		deFora("muro_2_poe", 150, 30, 11);
+		deFora("muro_2_poe", 28, 30, 11);
 		palco.conferir(palco.esperarAte(8000, this::pronta), "o muro fica pronto (" + palco.noServidor(p -> estaca(p).feitas() + " de " + estaca(p).total()) + ")");
 		acabar(palco, 400);
 		palco.conferirIgual(66, blocos(palco, -2, -60, 4, 4, -58, 9, s -> s.is(Blocks.COBBLESTONE) || s.is(Blocks.STONE_BRICKS)), "66 blocos em volta");
 		palco.conferirIgual(0, blocos(palco, -1, -60, 5, 3, -56, 8, s -> !s.isAir()), "e nada no meio");
 		palco.conferirIgual(18, noBau(s -> s.is(Items.COBBLESTONE) || s.is(Items.STONE_BRICKS)), "o que sobrou continua no baú");
 		palco.conferirIgual(0, noChao(), "e nada no chão");
-		deFora("muro_3_pronto", 150, 30, 11);
+		deFora("muro_3_pronto", 28, 30, 11);
 	}
 
 	private void piso() {
@@ -319,7 +324,7 @@ public final class AreaCena implements CenaNoJogo {
 		acabar(palco, 400);
 		palco.conferirIgual(30, blocos(palco, -2, -61, 4, 3, -61, 8, s -> s.is(Blocks.OAK_PLANKS)), "30 tábuas rente ao chão");
 		palco.conferirIgual(10, noBau(Items.OAK_PLANKS), "e dez de volta no baú");
-		deFora("piso_2_pronto", 150, 35, 10);
+		deFora("piso_2_pronto", 28, 35, 10);
 	}
 
 	// ---------------------------------------------------------------- na base, e a tela
@@ -332,7 +337,7 @@ public final class AreaCena implements CenaNoJogo {
 			for (EquipeTreinador.Guardado g : EquipeTreinador.de(p).todos())
 				Moradores.atender(p, new Moradores.Morar(new BlockPos(4, -60, -1), g.id(), true));
 		});
-		palco.conferirIgual(4, palco.noServidor(p -> Moradores.de(p).size()), "quatro moradores");
+		palco.conferirIgual(3, palco.noServidor(p -> Moradores.de(p).size()), "três moradores, que é o que cabe no poleiro");
 		fincar();
 		escolher(Faina.CAVAR);
 		vigiar();
@@ -341,9 +346,9 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferirIgual("", fora(palco), "com gente na base que sabe, ninguém do Bando precisa sair");
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> estaca(p).turma().size()) == 2), "dois da base vão para lá (" + palco.noServidor(p -> estaca(p).turma()) + ")");
 		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> estaca(p).feitas()) >= 4), "e cavam (" + palco.noServidor(p -> estaca(p).feitas()) + ")");
-		deFora("base_2_cavam", 150, 35, 13);
+		deFora("base_2_cavam", 28, 35, 13);
 		palco.conferir(palco.esperarAte(4000, () -> palco.noServidor(p -> estaca(p).feitas()) >= 60), "um bom pedaço (" + palco.noServidor(p -> estaca(p).feitas()) + ")");
-		deFora("base_3_meio", 150, 42, 13);
+		deFora("base_3_meio", 28, 42, 13);
 		conferirDePerto(50);
 		palco.conferir(palco.esperarAte(900, () -> noBau(Items.DIRT) >= 40), "e a terra vai para o baú (" + noBau(Items.DIRT) + ")");
 		// longe, sem corpo nenhum: a conta segue pelo tempo
@@ -380,7 +385,8 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferir(!palco.noCliente(mc -> Demarcar.demarcando()) && palco.noServidor(p -> estaca(p).area() == null), "Shift e clique desistem");
 		palco.fazerNoServidor(p -> estaca(p).marcar(p.level(), new Area(Faina.ROCA, -2, 4, 4, 10, -60, 0)));
 		palco.esperar(12);
-		deFora("mudar_1_bandeiras", 150, 25, 10);
+		deFora("mudar_1_bandeiras", 28, 25, 10);
+		em(palco, -2.5, 0.5, Vec3.atCenterOf(ESTACA));
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.conferir(palco.esperarAte(10, () -> palco.tela().equals("TelaPosto")), "marcada, o clique abre a caixa dela (" + palco.tela() + ")");
 		palco.foto("mudar_2_por_dentro");

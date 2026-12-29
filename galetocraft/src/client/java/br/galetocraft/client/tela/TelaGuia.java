@@ -16,6 +16,7 @@ import br.galetocraft.guia.Passo;
 import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.PostosDaBase;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -34,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
  */
 public final class TelaGuia extends TelaBase {
-	private static final int LINHA = 15, LISTA = 142;
+	private static final int LINHA = 14, LISTA = 142;
 	/** Quem faz o papel do galeto do mato nas figuras: um Caipira, que qualquer um encontra. */
 	private static final String DO_MATO = "taturico";
 
@@ -72,13 +73,13 @@ public final class TelaGuia extends TelaBase {
 			if (aberta || acesa)
 				g.fill(x + 8, ly, x + 8 + LISTA, ly + LINHA - 1, aberta ? 0xB0FFC23D : 0x40FFE8C8);
 			// a caixinha do certo
-			g.fill(x + 11, ly + 2, x + 22, ly + 13, 0xFF24140A);
-			g.fill(x + 12, ly + 3, x + 21, ly + 12, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
+			g.fill(x + 11, ly + 1, x + 22, ly + 12, 0xFF24140A);
+			g.fill(x + 12, ly + 2, x + 21, ly + 11, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
 			if (feito)
-				GuiaNaTela.certo(g, x + 13, ly + 5, 1, 0xFFB8F58A);
+				GuiaNaTela.certo(g, x + 13, ly + 4, 1, 0xFFB8F58A);
 			else if (p == daVez && eu.tickCount / 10 % 2 == 0)
-				g.fill(x + 15, ly + 6, x + 18, ly + 9, 0xFFC0392B);
-			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 4, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
+				g.fill(x + 15, ly + 5, x + 18, ly + 8, 0xFFC0392B);
+			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 3, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
 			ly += LINHA;
 		}
 		folha(g, eu, x + LISTA + 16, y + 12, w - LISTA - 26, Passo.values().length * LINHA - 1);
@@ -209,6 +210,26 @@ public final class TelaGuia extends TelaBase {
 				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 60, 2);
 				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 32, 2);
 				tecla(g, x + 22, y + 10, Ajuda.TECLA);
+			}
+			case AREA -> {
+				coisa(g, new ItemStack(PostosDaBase.ESTACA), meio - 76, chao - 44, 3);
+				// a corda com as bandeirinhas, da estaca ao outro canto
+				final int de = meio - 48, ate = meio + 72;
+				for (int cx = de; cx < ate; cx++) {
+					final double onde = (cx - de) / (double) (ate - de);
+					final int cy = chao - 40 + (int) (8 * 4 * onde * (1 - onde));
+					g.fill(cx, cy, cx + 1, cy + 1, 0xFFF4E6C8);
+					if ((cx - de) % 15 == 5)
+						for (int i = 0; i < 5; i++)
+							g.fill(cx + i / 2, cy + 1 + i, cx + 6 - i / 2, cy + 2 + i, (cx - de) / 15 % 2 == 0 ? 0xFF3E9AE0 : 0xFFF4E6C8);
+				}
+				g.fill(ate, chao - 42, ate + 3, chao + 4, 0xFF7A4B26);
+				// o buraco que ele vai abrindo
+				g.fill(meio + 12, chao, meio + 66, chao + 9, 0xFF6B4A2E);
+				g.fill(meio + 12, chao, meio + 66, chao + 2, 0xFF4A2F1A);
+				figura(g, meu, meio - 32 + pula * 2, chao - 34, 42, -1);
+				coisa(g, new ItemStack(Items.COBBLESTONE), meio + 22, chao - 12 - t % 20 / 2, 1);
+				coisa(g, new ItemStack(Items.DIRT), meio + 42, chao - 8 - (t + 10) % 20 / 2, 1);
 			}
 			case MAPA -> {
 				coisa(g, new ItemStack(Items.FILLED_MAP), meio - 6, y + 8, 3);

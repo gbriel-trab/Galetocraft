@@ -6,6 +6,7 @@ import java.util.Locale;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.trabalho.base.PostosDaBase;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -23,6 +24,8 @@ public enum Passo {
 	CURAR,
 	/** Pedir ajuda ao galeto. */
 	AJUDAR,
+	/** Fincar a Estaca de Trabalho e marcar uma área para ele cuidar. */
+	AREA,
 	/** Abrir o mapa. */
 	MAPA,
 	/** Ter três no Bando. */
@@ -43,11 +46,12 @@ public enum Passo {
 		return switch (this) {
 			case ESCOLHER -> List.of();
 			case LUTAR -> List.of(new ItemStack(ModItens.PAO_DE_QUEIJO, 5));
-			case SOLTAR, AJUDAR, MAPA, GUARDAR -> List.of(new ItemStack(ModItens.GRAOS, 10));
+			case SOLTAR, AREA, MAPA, GUARDAR -> List.of(new ItemStack(ModItens.GRAOS, 10));
+			case AJUDAR -> List.of(new ItemStack(PostosDaBase.ESTACA));
 			case CURAR -> List.of(new ItemStack(Items.IRON_INGOT));
 			case CAPTURAR -> List.of(new ItemStack(PenaEspecial.PRIMEIRA.item(), 5), new ItemStack(Items.IRON_INGOT));
 			case TRES -> List.of(new ItemStack(PoleiroBlock.POLEIRO));
-			case POLEIRO -> List.of(new ItemStack(ModItens.RACAO_DE_TREINO, 5));
+			case POLEIRO -> List.of(new ItemStack(PostosDaBase.PRANCHETA));
 			case TERRA, VILA -> List.of(new ItemStack(ModItens.GRAOS, 25));
 			case CRESCER -> List.of(new ItemStack(ModItens.GRAOS, 50));
 		};
