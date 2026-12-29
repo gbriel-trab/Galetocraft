@@ -30,7 +30,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
-| 6. Depois | Rinha entre jogadores e evoluções. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+| 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
 ## Mais simples, mais vivo (29/12, versão 0.13.0, pedidos do dono)
 
@@ -42,7 +42,7 @@ O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que
 | **O guia** | Um cartão no lado direito diz uma coisa por vez, com a tecla desenhada e uma seta que aponta para onde ir. São 13 passos, cada um com um presente. A tecla **J** ("Como se joga") mostra os treze, com desenho; dá para pular um passo ou esconder o guia. | `guia/`, `client/tela/GuiaNaTela`, `client/tela/TelaGuia` | Guia, PrimeiraHora |
 | **O time na tela** | Os cinco do Bando, embaixo do mapinha: cara, nome, nível, Vigor e quanto falta para subir. Dourado é quem sai primeiro, verde é quem está solto, apagado é quem descansa. | `client/tela/TimeNaTela` | Time |
 | **O time na mochila (E)** | Os mesmos cinco ao lado da janela. Clicar abre a ficha dele, com tudo o que é dele; o botão direito o põe na frente. | `client/tela/TimeNaMochila` | Time |
-| **Nome** | Na ficha, clicar no nome (ou no lápis). Até 14 letras, com um dado que sorteia ideias. O nome de guerra continua existindo ao lado. A regra `galetocraft:so_nomes_prontos` desliga a escrita. | `captura/Renomear`, `client/tela/TelaRenomear` | Time |
+| **Nome** | Na ficha, clicar no nome (ou no lápis). Até 14 letras, com um dado que sorteia ideias. Solto no mundo, ele anda com o nome em cima da cabeça. O nome de guerra continua existindo ao lado. A regra `galetocraft:so_nomes_prontos` desliga a escrita. | `captura/Renomear`, `client/tela/TelaRenomear` | Time |
 | **Vigor entre as lutas** | Depois de uma luta no mato, o Vigor fica como estava. Volta sozinho (do zero ao inteiro em 5 minutos), dormindo na cama ou no **Curador**. Com menos de 20% o galeto descansa e não entra na Rinha. Lutas de Mestre, escada, Copa e as outras com regra própria começam sempre inteiras. | `cura/Saude` | Time |
 | **Curador** | Bloco: três Grãos, um lingote de ferro e tábuas. Um clique cura os cinco, e os ovinhos acendem um por um. | `cura/CuradorBlock` | Time |
 | **Caixa de Galetos** | Bloco: tábuas, um baú e um lingote de ferro. É só por ela que se troca quem está guardado. São 50 caixas de 30 lugares (1.500), e aparece mais uma quando a última enche. | `registro/CaixaBlock`, `captura/Caixas`, `client/tela/TelaCaixa` | Plantel, Time |
@@ -1291,12 +1291,12 @@ O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estu
 
 O dono já decidiu quatro pontos (28/12):
 
-- **O que faz evoluir:** nível e façanha, **os dois juntos**, com a ficha sempre mostrando o que falta.
+- **O que faz evoluir:** nível e façanha, **os dois juntos**, com a ficha sempre mostrando o que falta. (Para os oito iniciais o dono simplificou em 29/12: só o nível 20.)
 - **Onde aparece a primeira forma:** no ninho **e** no mato, mais rara no mato.
 - **Segurar a evolução:** o jogo **pergunta** antes. Quem diz não pode mudar de ideia depois, na ficha.
 - **O tempo do ovo** fica como está.
 
-As dos oito iniciais já chegaram (ver "As primeiras formas"). Quando o jogo tiver evolução, o ovo passa a dar a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
+As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 elas evoluem, e o ovo dá a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
 
 **Onde mora cada coisa:** `ninho/NinhoRegras` + `ninho.json` (todos os números), `ninho/Ninhada` (os ovos da pessoa e os pedidos da tela), `ninho/Ovo`, `ninho/NinhoDeChocoBlock` e `NinhoMemoria` (o bloco), `ninho/Choca` (a mãe e o nascimento), `captura/Linhagem` e `Assinatura`, `client/tela/TelaNinho` e `TelaLinhagem`, `client/ninho/NinhoRenderer` (o ovo no mundo). Da 0.9.0: `ninho/Anilha`, `ninho/Segredo` (o que já está decidido dentro do ovo), `ninho/OvoItem`, `ninho/Surpresas` (ovo perdido e do Mestre), `ninho/Familias` e `captura/Familia`, `ninho/Pio`, `vila/PedeFilhote`, `client/tela/TelaFamilia` e `TelaFilhote`, `client/ninho/AnilhaNoPe`. O caixote e os ovos saem de `ferramentas/gerar_ninho.py`; o que esquenta está na etiqueta `esquenta_ninho`. Provas: `NinhoTest`, `SurpresasTest`, `PedeFilhoteTest` e as cenas `Ninho`, `Quadro` (parte `filhote`) e `Cadeira`.
 

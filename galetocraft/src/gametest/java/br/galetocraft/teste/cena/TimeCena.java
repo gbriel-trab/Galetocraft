@@ -55,6 +55,7 @@ public final class TimeCena implements CenaNoJogo {
 		vigor();
 		curador();
 		caixa();
+		palco.comando("fill -3 -60 -3 3 -58 5 minecraft:air"); // o Curador e a Caixa ficariam no caminho da cena seguinte
 		palco.limpar();
 	}
 
