@@ -102,7 +102,18 @@ public final class ModEntidades {
 	/** #035 Oleana, a primeira forma da Esporocó. */
 	public static final EntityType<GaloEntity> OLEANA = galo("oleana", 0.75f, 1.15f, false, 22, 0.26, 3);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #035). */
+	/** #036 Dunico, a primeira forma do Cocórak. */
+	public static final EntityType<GaloEntity> DUNICO = galo("dunico", 0.8f, 1.16f, false, 34, 0.24, 5);
+	/** #037 Ventisco, a primeira forma do Cocórion. */
+	public static final EntityType<GaloEntity> VENTISCO = galo("ventisco", 0.75f, 1.2f, false, 22, 0.30, 5);
+	/** #038 Trovim, a primeira forma do Cocórvolt: o chapéu conta na altura. */
+	public static final EntityType<GaloEntity> TROVIM = galo("trovim", 0.8f, 1.11f, false, 20, 0.30, 3);
+	/** #039 Cisneve, a primeira forma do Cisnevão. */
+	public static final EntityType<GaloEntity> CISNEVE = galo("cisneve", 0.75f, 1.14f, false, 30, 0.25, 4);
+	/** #040 Corvino, a primeira forma do Corvéu. */
+	public static final EntityType<GaloEntity> CORVINO = galo("corvino", 0.75f, 1.14f, false, 25, 0.29, 5);
+
+	/** Todas as espécies, na ordem do Galetário (#001 a #040). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

@@ -19,6 +19,11 @@
   "cinerim": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
   "marulino": {"altura": 0.62, "lado": 0.46, "cima": -0.65, "frente": 0.05},
   "oleana": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "dunico": {"altura": 0.62, "lado": 0.46, "cima": -0.65, "frente": 0.05},
+  "ventisco": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "trovim": {"altura": 0.62, "lado": 0.46, "cima": -0.65, "frente": 0.05},
+  "cisneve": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "corvino": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
   "kintsugema": {"altura": 0.66, "lado": 0.46, "cima": -0.67, "frente": 0.05}
  },
  "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira; abre = partes que viram para trás enquanto há alguém em cima, em graus (a cauda em arco do Karakanto dá lugar à cabeça de quem monta).",

@@ -119,7 +119,9 @@ public final class Recordes extends SavedData {
 		final PovoDoMundo povo = povos.get(sorte.nextInt(povos.size()));
 		final List<String> nomes = sorte.nextBoolean() ? povo.mulheres() : povo.homens();
 		final double longe = PERTO + sorte.nextDouble() * (LONGE - PERTO);
-		return new Marca((int) Math.round(e.pesoKg() * 10 * (maior ? 1 + longe : 1 - longe)), e.nome(), nomes.get(sorte.nextInt(nomes.size())), Optional.empty(), Optional.empty());
+		// arredonda para o lado do meio: num galeto de 2 kg, 100 g a mais já deixavam a marca quase impossível de bater
+		final double peso = e.pesoKg() * 10 * (maior ? 1 + longe : 1 - longe);
+		return new Marca((int) (maior ? Math.floor(peso) : Math.ceil(peso)), e.nome(), nomes.get(sorte.nextInt(nomes.size())), Optional.empty(), Optional.empty());
 	}
 
 	/** Ele pesou tanto: o que bateu fica no livro. Empate não troca o nome de ninguém; o dono do recorde que volta com outro nome o atualiza. */

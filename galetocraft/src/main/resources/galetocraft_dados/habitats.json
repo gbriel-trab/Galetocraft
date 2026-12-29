@@ -527,6 +527,70 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "dunico": {
+   "descricao": "Primeira forma do Cocórak: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:desert"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "ventisco": {
+   "descricao": "Primeira forma do Cocórion: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "trovim": {
+   "descricao": "Primeira forma do Cocórvolt: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:jagged_peaks",
+    "minecraft:meadow"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cisneve": {
+   "descricao": "Primeira forma do Cisnevão: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:ice_spikes",
+    "minecraft:snowy_slopes"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "corvino": {
+   "descricao": "Primeira forma do Corvéu: mora nos mesmos lugares e é mais difícil de achar.",
+   "biomas": [
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga"
+   ],
+   "peso": 1,
+   "chance": 0.1,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

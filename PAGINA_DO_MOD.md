@@ -10,9 +10,9 @@ Pronto para colar quando o mod for publicado (Modrinth, CurseForge ou outro site
 
 ## Galetocraft
 
-Trinta e cinco galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
+Quarenta galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
 
-- **35 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
+- **40 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
 - **Sete Mestres** que acampam perto de você. Cada um ensina golpes e sabe um pedaço da história da manhã em que o galo não cantou. Quem vence os sete pode chamar todos para uma noite só.
 - **Outros desafios:** os Donos do Pedaço, uma casa que não estava ali ontem, um galo empacado que pede dois Bandos, o galo que não dorme, o velho do Fim, a Copa dos Espantalhos e Lendas muito raras. Quando uma delas aparece, o chat avisa.
@@ -51,9 +51,9 @@ Trinta e cinco galos-monstro para capturar, treinar e levar para a Rinha, num mu
 
 ## Galetocraft
 
-Thirty-five monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
+Forty monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
 
-- **35 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
+- **40 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves and knows a piece of the story of the morning the rooster didn't crow. Once you beat all seven, you can invite them over for one big night.
 - **More challenges:** the Turf Bosses, a house that wasn't there yesterday, a stubborn giant that takes two Flocks, the rooster that never sleeps, the old man of the End, the Scarecrow Cup and very rare Legends. When one shows up, the chat tells you.

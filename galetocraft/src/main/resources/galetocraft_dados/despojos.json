@@ -55,6 +55,11 @@
 		"alectarion": {"deixa": "1-2 emerald", "raro": "1 sentry_armor_trim_smithing_template"},
 		"cinerim": {"deixa": "1 blaze_powder", "raro": "1 totem_of_undying"},
 		"marulino": {"deixa": "1 nautilus_shell", "raro": "1 heart_of_the_sea"},
-		"oleana": {"deixa": "1-2 slime_ball", "raro": "1 golden_apple"}
+		"oleana": {"deixa": "1-2 slime_ball", "raro": "1 golden_apple"},
+		"dunico": {"deixa": "1-2 raw_gold", "raro": "1 dune_armor_trim_smithing_template"},
+		"ventisco": {"deixa": "1-2 wind_charge", "raro": "1 flow_armor_trim_smithing_template"},
+		"trovim": {"deixa": "2-3 redstone", "raro": "1 bolt_armor_trim_smithing_template"},
+		"cisneve": {"deixa": "1 blue_ice", "raro": "1 tide_armor_trim_smithing_template"},
+		"corvino": {"deixa": "1 ender_pearl", "raro": "1 echo_shard"}
 	}
 }

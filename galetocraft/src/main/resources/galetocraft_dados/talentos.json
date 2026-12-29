@@ -41,9 +41,14 @@
 		"alectarion": { "lenha": 3, "mina": 2 },
 		"cinerim": { "fogo": 2 },
 		"marulino": { "rega": 2, "pesca": 1, "carga": 1 },
-		"oleana": { "plantio": 2, "cuidado": 1 }
+		"oleana": { "plantio": 2, "cuidado": 1 },
+		"dunico": { "mina": 2, "carga": 1 },
+		"ventisco": { "lenha": 2 },
+		"trovim": { "energia": 2 },
+		"cisneve": { "cuidado": 2, "obra": 1 },
+		"corvino": { "carga": 2, "mina": 1 }
 	},
-	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu"],
+	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu", "corvino"],
 	"ritmo_por_nivel_do_galeto": 1,
 	"servicos_para_aprender": 300
 }

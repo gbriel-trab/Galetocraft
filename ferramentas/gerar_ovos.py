@@ -470,9 +470,58 @@ def oleana(i):
     i.cara("#7AC03A", papada=VERMELHO)
 
 
+def dunico(i):
+    topete(i, VERMELHO, (((18, 8), (13, 4), (8.6, 4.8)), ((19, 8), (16, 2.2), (11, 1.6)), ((20, 8.4), (20.4, 3), (17, 1))), 2.3)
+    i.casca("#EBCF95")
+    i.estampa("#C87A2C", lambda x, y: y > 21 and abs(x - 15.5) > 7.4 - (y - 21) * 0.1 - (y % 3 == 0))  # a ponta das asas
+    i.carimbo(12, 21, ["...xx...", "..x..x..", ".x.xx.x.", "x.x.x.x.", ".x.x.x..", "..x....x", "...xxxx."], "#4A2018")  # a espiral do peito
+    i.estampa("#4A2018", lambda x, y: 12 <= y <= 14 and 1.6 < abs(x - 15.5) < 8 and y - 12 < (abs(x - 15.5) - 1) * 0.7)  # a máscara
+    i.cara("#F28A1E", papada=VERMELHO)
+
+
+def ventisco(i):
+    topete(i, "#EFD8F6", (((19, 8), (22, 4.6), (27.6, 4.4)), ((17, 7), (19, 2.6), (24.6, 1.2)), ((14, 7), (14, 2.6), (18.6, 0.6)), ((10.4, 8.4), (8.6, 4.4), (10.4, 1.8))), 2.2)
+    i.casca("#EBDDF2")
+    i.estampa("#146A34", lambda x, y: y > 19 and abs(x - 15.5) > (25 - y) * 0.8)
+    i.estampa("#D8283C", lambda x, y: y in (25, 26, 27))  # a faixa
+    i.estampa("#E23A46", lambda x, y: 8 < y < 13 and abs(abs(x - 15.5) - (13 - y) * 1.1) < 1)  # o bico de viúva
+    i.cara("#2EC23A", bico=OURO)
+    i.carimbo(8, 18, ["xx", ".x"], "#E23A46"), i.carimbo(22, 18, ["xx", "x."], "#E23A46")
+
+
+def trovim(i):
+    i.casca("#8A5C98")
+    i.estampa("#4E2C5A", lambda x, y: y > 22)
+    i.estampa("#8A4A34", lambda x, y: y in (24, 25)), i.carimbo(13, 23, ["xxxxxx", "x....x", "x....x", "xxxxxx"], OURO), i.carimbo(15, 24, ["x.", ".x"], "#FFE75A")
+    i.cara("#3AA8F2", papada=VERMELHO, brilha=True)
+    i.placa(((16, 1.4), (30, 10.8), (28.4, 12.8), (3.6, 12.8), (2, 10.8)), "#6B3478", "palha")  # o chapéu de palha roxa
+    i.cano(((9, 9.6), (13, 7.4), (14.6, 9.4), (19, 6.4), (23, 9.8)), 0.9, "#FFD92E")  # o raio do chapéu
+    i.cano(((2.6, 12), (29.4, 12)), 1.0, "#FFD92E"), i.bola(16, 2.6, 1.8, 1.6, OURO)
+    for x in (4.4, 27.6):
+        i.cano(((x, 13), (x, 16.4)), 1.2, OURO)  # os talismãs
+
+
+def cisneve(i):
+    topete(i, "#38D2F8", (((14, 8), (9.6, 4.4), (5, 4.4)), ((15, 8), (12, 2.8), (7.6, 1.4))), 2.1)
+    i.cano(((18.4, 9), (21.4, 6.2), (18.2, 3.6), (20.6, 1.8), (23.4, 3)), lambda s: 1.5 - 0.3 * s, "#F6F4FC"), i.cano(((23.6, 3.2), (25.8, 4)), 0.7, OURO)  # o cisne da crista
+    i.casca("#F4F4FC")
+    i.estampa("#1E9BF2", lambda x, y: y > 24 and abs(x - 15.5) > 5.4 - (y % 3 == 0)), i.estampa("#4CE2F8", lambda x, y: 20 < y <= 24 and abs(x - 15.5) > 7)
+    i.cara("#1E5AE0", papada="#4CD8F8")
+    i.estampa(OURO, lambda x, y: abs(x - 15.5) / 2.6 + abs(y - 25.5) / 3.6 <= 1), i.estampa("#1E6EF0", lambda x, y: abs(x - 15.5) / 1.6 + abs(y - 25.5) / 2.4 <= 1)  # o cristal do peito
+
+
+def corvino(i):
+    topete(i, "#F0244A", (((18, 8), (12.6, 4), (7.4, 5)), ((18, 8), (15, 2), (10, 1.2)), ((20, 8), (20, 2.4), (16.6, 0.6)), ((21, 9), (25.4, 5.4), (26.4, 1.8))), 2.2)
+    i.casca("#33254E")
+    i.estampa("#6A4098", lambda x, y: y > 19 and abs(abs(x - 15.5) - (y - 19) * 0.75) < 0.9)  # o manto cruzado
+    i.estampa("#C2183C", lambda x, y: y > 22 and abs(x - 15.5) > 7.2 - (y % 2))
+    i.cara("#FF3450", pele="#241A36", bico="#A79CB4", papada=VERMELHO, brilha=True)
+    i.carimbo(11, 18, ["x", "x"], "#F0244A"), i.carimbo(20, 18, ["x", "x"], "#F0244A")  # as marcas sob os olhos
+
+
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, cinerim, marulino, oleana)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
 
 
 def fazer(f):

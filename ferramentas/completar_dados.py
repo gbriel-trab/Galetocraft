@@ -17,7 +17,7 @@ Origem de cada parte:
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
 - #024 Wukocó, #026 Karakanto, #027 Alvorante, #030 Cisnevão e #031 Corvéu: fichas do dono (FICHA_*.md), fechadas em
   27/12/2026; #032 Alectarion, em 28/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir;
-- #033 Cinerim, #034 Marulino e #035 Oleana, as primeiras formas: ficha provisória, tirada da forma adulta (PRIMEIRAS_FORMAS).
+- #033 Cinerim a #040 Corvino, as primeiras formas dos oito iniciais: ficha provisória, tirada da forma adulta (PRIMEIRAS_FORMAS).
 
 Uso: python3 ferramentas/completar_dados.py
 """
@@ -667,17 +667,19 @@ def com_as_fichas_do_dono(especies, golpes, aprendizado):
 
 
 # ================================================================ AS PRIMEIRAS FORMAS (28/12/2026): só os modelos são do dono
-# Ele aprovou o modelo, o nome e o elemento dos três. A ficha ainda não veio: até lá, cada um é a forma adulta em ponto pequeno, por
+# Ele aprovou o modelo, o nome e o elemento dos oito (três na V2, cinco na V1). A ficha ainda não veio: até lá, cada um é a forma adulta em ponto pequeno, por
 # conta e sem nada inventado. Atributos: 60%, de 5 em 5. Peso: a metade. Golpes: os mesmos, menos os três que são só do adulto. Mora
 # onde ele mora e é mais raro no mato (resposta do dono de 28/12). Sem passiva e sem hábito. Quando a ficha chegar, ela entra em
 # SO_DAS_FICHAS e em GRADE_DAS_FICHAS, e a linha dela sai daqui.
-PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "pirococo"), (34, "marulino", "Marulino", "cocorrego"), (35, "oleana", "Oleana", "esporoco")]
+PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "pirococo"), (34, "marulino", "Marulino", "cocorrego"), (35, "oleana", "Oleana", "esporoco"),
+                    (36, "dunico", "Dunico", "cocorak"), (37, "ventisco", "Ventisco", "cocorion"), (38, "trovim", "Trovim", "cocorvolt"),
+                    (39, "cisneve", "Cisneve", "cisnevao"), (40, "corvino", "Corvino", "corveu")]
 DO_ADULTO, CHANCE_NO_MATO = 0.6, 0.1
 SEM_PASSIVA = ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida.")
 
 
 def com_as_primeiras_formas(especies, golpes, aprendizado, habitats):
-    """As três, tiradas da forma adulta de cada uma. Pode rodar de novo à vontade."""
+    """As oito, tiradas da forma adulta de cada uma. Pode rodar de novo à vontade."""
     delas = {n for n, *_ in PRIMEIRAS_FORMAS}
     especies = [e for e in especies if e["numero"] not in delas]
     golpes = [g for g in golpes if g["especie"] not in delas]

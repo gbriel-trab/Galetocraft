@@ -495,6 +495,13 @@
 				}
 			},
 			{
+				"when": "galeto_cisneve",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cisneve"
+				}
+			},
+			{
 				"when": "galeto_cocorak",
 				"model": {
 					"type": "minecraft:model",
@@ -527,6 +534,20 @@
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_corveu"
+				}
+			},
+			{
+				"when": "galeto_corvino",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_corvino"
+				}
+			},
+			{
+				"when": "galeto_dunico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_dunico"
 				}
 			},
 			{
@@ -670,10 +691,24 @@
 				}
 			},
 			{
+				"when": "galeto_trovim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_trovim"
+				}
+			},
+			{
 				"when": "galeto_vagalo",
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_vagalo"
+				}
+			},
+			{
+				"when": "galeto_ventisco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_ventisco"
 				}
 			},
 			{

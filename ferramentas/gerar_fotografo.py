@@ -121,7 +121,7 @@ def item():
 
 def moldura(nome, b):
     """Um quadrado que o jogo estica: os cantos ficam, as beiradas se repetem. {@code b}: a grossura, em pontos."""
-    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12, "laca": 12}[nome]
+    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12, "laca": 12, "casca": 12}[nome]
     n = 2 * b + passo * (2 if passo < 12 else 1)
     a = np.zeros((n, n, 4), np.float32)
     r = np.random.default_rng(6)
@@ -181,6 +181,14 @@ def moldura(nome, b):
                     cor = c("#D9A22E")
                 if canto and b > 4 and d in (2, 3):
                     cor = c("#F2C84A") if d == 2 else c("#8A1414")
+            elif nome == "casca":                                              # casca de ovo pintada de sardas, com a rachadura de quem está nascendo
+                cor = c("#F1E2C6") * luz * (0.98 + 0.04 * r.random())
+                if r.random() < (0.13 if b > 4 else 0.16):
+                    cor = c("#B98A5E" if r.random() < 0.7 else "#8FB7A8")
+                if b > 4 and not canto and d == (4, 3, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4)[k]:
+                    cor = c("#6B4630")
+                if d == b - 1:
+                    cor = c("#E9A93C")
             else:                                                              # latão gravado, com um prego em cada canto
                 cor = c("#D9A83F") * luz * (0.97 + 0.05 * r.random())
                 if b > 4 and d == b // 2:
@@ -196,7 +204,7 @@ def moldura(nome, b):
 
 
 def molduras():
-    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca"):
         for b, resto in ((6, ""), (3, "_mini")):
             im, n = moldura(nome, b)
             arq = RECURSOS / f"textures/gui/sprites/foto/moldura_{nome}{resto}.png"
@@ -250,7 +258,7 @@ def ver(saida):
         folha.paste(i, (x, alt - i.height))
         x += i.width + 8
     x = 8
-    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca"):
         for b in (6, 3):
             im, n = moldura(nome, b)
             l, h = (15, 11) if b == 3 else (24, 17)          # montada como o jogo monta: cantos fixos, meio repetido

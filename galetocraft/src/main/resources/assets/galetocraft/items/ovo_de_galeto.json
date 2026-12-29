@@ -248,6 +248,41 @@
 					"type": "minecraft:model",
 					"model": "galetocraft:item/ovo/oleana"
 				}
+			},
+			{
+				"when": "dunico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/dunico"
+				}
+			},
+			{
+				"when": "ventisco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/ventisco"
+				}
+			},
+			{
+				"when": "trovim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/trovim"
+				}
+			},
+			{
+				"when": "cisneve",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/cisneve"
+				}
+			},
+			{
+				"when": "corvino",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/ovo/corvino"
+				}
 			}
 		],
 		"fallback": {

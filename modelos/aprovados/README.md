@@ -14,6 +14,26 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Cinco formas iniciais aprovadas · V1
+
+Dunico, Ventisco, Trovim, Cisneve e Corvino têm 13 animações cada, incluindo um especial de Rinha por espécie. Com o trio V2, o Galetário reúne [oito formas iniciais](Oito_Iniciais.png). Os cinco têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.
+
+| Forma inicial | Elemento | Especial visual | Modelos 3D | Pranchas |
+|---|---|---|---|---|
+| Dunico | Terra | Espiral de areia | [BBMODEL](Dunico_V1.bbmodel) · [GLB](Dunico_V1.glb) | [Vistas](Dunico_V1_Vistas.png) · [Comparação](Dunico_V1_Comparacao.png) |
+| Ventisco | Ar | Corte de vento | [BBMODEL](Ventisco_V1.bbmodel) · [GLB](Ventisco_V1.glb) | [Vistas](Ventisco_V1_Vistas.png) · [Comparação](Ventisco_V1_Comparacao.png) |
+| Trovim | Elétrico | Arco elétrico | [BBMODEL](Trovim_V1.bbmodel) · [GLB](Trovim_V1.glb) | [Vistas](Trovim_V1_Vistas.png) · [Comparação](Trovim_V1_Comparacao.png) |
+| Cisneve | Gelo | Cisne de gelo | [BBMODEL](Cisneve_V1.bbmodel) · [GLB](Cisneve_V1.glb) | [Vistas](Cisneve_V1_Vistas.png) · [Comparação](Cisneve_V1_Comparacao.png) |
+| Corvino | Escuridão | Eclipse | [BBMODEL](Corvino_V1.bbmodel) · [GLB](Corvino_V1.glb) | [Vistas](Corvino_V1_Vistas.png) · [Comparação](Corvino_V1_Comparacao.png) |
+
+[Mesma escala do Renacocó V7.1](Cinco_Iniciais_Renacoco_V1.png) · [As oito formas iniciais](Oito_Iniciais.png)
+
+[Recursos para Minecraft 1.21.11](Galetocraft_Cinco_Iniciais_V1_MC1.21.11.zip)
+
+O pacote inteiro, os vídeos e o Galetário 3D estão na ramificação `entrega/galetario-aprovados-001-024`.
+
+Os cinco estão no mod desde 28/12/2026, com a ficha provisória descrita em [JOGABILIDADE.md](../../JOGABILIDADE.md).
+
 ## Formas iniciais aprovadas · V2
 
 Cinerim, Marulino e Oleana têm 13 animações cada. A V2 foi aprovada com as proporções revisadas. Os três têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.

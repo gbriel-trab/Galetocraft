@@ -494,15 +494,20 @@ As linhas da Lenda são as vitórias do jogador, sem comida, em 200 lutas; difer
 - **Quem o vence sempre no ensaio:** Faíscocó, Renacocó e Cisnevão. São os golpes de Fogo e de Gelo.
 - **Trocar o clima vale mais do que antes:** além de tirar o bônus dos golpes dele, dobra o que Fogo, Gelo e Ar causam.
 
-## As primeiras formas (28/12/2026, versão 0.11.0)
+## As primeiras formas (28/12/2026, versões 0.11.0 e 0.12.0)
 
-Ficha provisória: 60% dos atributos da adulta e os golpes dela, menos os três que são só da adulta. No 1 contra 1, nível 30, contra as outras 34 espécies (30 lutas por par, `-Dformas=todas -- especies 30`):
+Ficha provisória: 60% dos atributos da adulta e os golpes dela, menos os três que são só da adulta. No 1 contra 1, nível 30, contra as outras 39 espécies (30 lutas por par, `-Dformas=todas -- especies 30`):
 
 | Primeira forma | Vence | A adulta dela |
 |---|---|---|
-| Marulino | 33% | Cocórrego, 76% |
-| Cinerim | 20% | Pirococó, 76% |
-| Oleana | 20% | Esporocó, 49% |
+| Ventisco | 43% | Cocórion, 73% |
+| Marulino | 35% | Cocórrego, 77% |
+| Corvino | 33% | Corvéu, 79% |
+| Trovim | 32% | Cocórvolt, 61% |
+| Cisneve | 29% | Cisnevão, 60% |
+| Dunico | 26% | Cocórak, 68% |
+| Cinerim | 23% | Pirococó, 79% |
+| Oleana | 22% | Esporocó, 51% |
 
-- **Servem para começar, não para ficar:** as duas mais fracas perdem para quase todo adulto do mesmo nível. O Marulino, o mais duro dos três, aguenta como um dos Caipiras mais fracos.
+- **Servem para começar, não para ficar:** todas ficam bem abaixo da adulta delas no mesmo nível. O Ventisco é o que mais vence, por ser o mais rápido.
 - **As tabelas de cima continuam só com as 32 adultas.** O simulador deixa as primeiras formas de fora, a não ser que se peça: elas subiriam a média de todo mundo.

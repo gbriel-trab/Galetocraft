@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
-**Primeiras formas:** Cinerim, Marulino e Oleana (#033 a #035) usam os golpes da forma adulta, menos os três que são só dela, e ainda não têm passiva nem hábito: a ficha delas é provisória (ver [JOGABILIDADE.md](JOGABILIDADE.md)).
+**Primeiras formas:** as dos oito iniciais, de Cinerim a Corvino (#033 a #040), usam os golpes da forma adulta, menos os três que são só dela, e ainda não têm passiva nem hábito: a ficha delas é provisória (ver [JOGABILIDADE.md](JOGABILIDADE.md)).
 
 **Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 32 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
@@ -170,6 +170,11 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #033 Cinerim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | #034 Marulino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | #035 Oleana | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #036 Dunico | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #037 Ventisco | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #038 Trovim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #039 Cisneve | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #040 Corvino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -269,6 +274,11 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #033 Cinerim | à espera da ficha do dono |
 | #034 Marulino | à espera da ficha do dono |
 | #035 Oleana | à espera da ficha do dono |
+| #036 Dunico | à espera da ficha do dono |
+| #037 Ventisco | à espera da ficha do dono |
+| #038 Trovim | à espera da ficha do dono |
+| #039 Cisneve | à espera da ficha do dono |
+| #040 Corvino | à espera da ficha do dono |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.

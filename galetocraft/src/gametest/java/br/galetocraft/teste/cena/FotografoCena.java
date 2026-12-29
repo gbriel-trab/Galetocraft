@@ -777,7 +777,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		foto("foto_album_cheio");
-		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && doServidor().ganhou(Moldura.LACA) && !doServidor().ganhou(Moldura.MOSAICO), "as três páginas de retratos cheias dão três molduras");
+		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && doServidor().ganhou(Moldura.LACA) && doServidor().ganhou(Moldura.CASCA) && !doServidor().ganhou(Moldura.MOSAICO), "as quatro páginas de retratos cheias dão quatro molduras");
 		botao("depois");
 		foto("foto_album_cheio2");
 		botao("depois");

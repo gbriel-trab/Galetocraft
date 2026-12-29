@@ -171,18 +171,18 @@ public final class TelaAlbum extends TelaDoLivro {
 		}
 		final Foto amostra = album.rolo().stream().filter(Foto::inteira).findFirst().orElse(AMOSTRA);
 		for (Moldura m : Moldura.values()) {
-			final int[] p = lugar(lv, m.ordinal(), true, 2, CENA_L, CENA_A);
+			final int[] p = lugar(lv, m.ordinal(), true, 3, RETRATO_L, RETRATO_A);
 			final boolean tem = album.ganhou(m), esta = m == album.moldura();
-			final boolean sobre = tem ? toque.por("moldura_" + m.id(), p[0] - 3, p[1] - 3, CENA_L + 6, CENA_A + 6, mx, my, () -> ClientPlayNetworking.send(new Estudio.Emoldurar(m)))
-					: toque.ler("moldura_" + m.id(), p[0] - 3, p[1] - 3, CENA_L + 6, CENA_A + 6, mx, my);
+			final boolean sobre = tem ? toque.por("moldura_" + m.id(), p[0] - 3, p[1] - 3, RETRATO_L + 6, RETRATO_A + 6, mx, my, () -> ClientPlayNetworking.send(new Estudio.Emoldurar(m)))
+					: toque.ler("moldura_" + m.id(), p[0] - 3, p[1] - 3, RETRATO_L + 6, RETRATO_A + 6, mx, my);
 			if (esta)
-				g.renderOutline(p[0] - 5, p[1] - 5, CENA_L + 10, CENA_A + 10, 0xFF8A1414);
+				g.renderOutline(p[0] - 5, p[1] - 5, RETRATO_L + 10, RETRATO_A + 10, 0xFF8A1414);
 			if (tem)
-				Fotos.emoldurada(g, amostra, m, p[0], p[1], CENA_L, CENA_A);
+				Fotos.emoldurada(g, amostra, m, p[0], p[1], RETRATO_L, RETRATO_A);
 			else {
-				Fotos.moldura(g, m, p[0], p[1], CENA_L, CENA_A);
-				g.fill(p[0] - 3, p[1] - 3, p[0] + CENA_L + 3, p[1] + CENA_A + 3, 0x99E9D8AC);
-				g.drawString(font, "?", p[0] + (CENA_L - font.width("?")) / 2, p[1] + CENA_A / 2 - 4, LivroAntigo.SEPIA, false);
+				Fotos.moldura(g, m, p[0], p[1], RETRATO_L, RETRATO_A);
+				g.fill(p[0] - 3, p[1] - 3, p[0] + RETRATO_L + 3, p[1] + RETRATO_A + 3, 0x99E9D8AC);
+				g.drawString(font, "?", p[0] + (RETRATO_L - font.width("?")) / 2, p[1] + RETRATO_A / 2 - 4, LivroAntigo.SEPIA, false);
 			}
 			if (!sobre)
 				continue;
