@@ -1,10 +1,10 @@
 package br.galetocraft.mato.vida;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.List;
 
 import br.galetocraft.entidade.GaloEntity;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -103,7 +103,7 @@ final class PegaPegaGoal extends Goal {
 				if (this.galo.onGround())
 					this.galo.getJumpControl().jump();
 				if (this.galo.level() instanceof ServerLevel mundo)
-					mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, outro.getX(), outro.getY(0.8), outro.getZ(), 5, 0.3, 0.2, 0.3, 0);
+					mundo.sendParticles(Miudos.BRILHO, outro.getX(), outro.getY(0.8), outro.getZ(), 5, 0.3, 0.2, 0.3, 0);
 			}
 		}
 	}
@@ -117,7 +117,7 @@ final class PegaPegaGoal extends Goal {
 		if (p != null && podeSeguir(this.galo) && this.galo.tickCount >= p.ate && this.galo.level() instanceof ServerLevel mundo) {
 			this.galo.getLookControl().setLookAt(p.um == this.galo ? p.dois : p.um);
 			this.galo.tocar(GaloEntity.EXIBIR);
-			mundo.sendParticles(ParticleTypes.NOTE, this.galo.getX(), this.galo.getY(1.1), this.galo.getZ(), 2, 0.3, 0.1, 0.3, 0.6);
+			mundo.sendParticles(Miudos.NOTA, this.galo.getX(), this.galo.getY(1.1), this.galo.getZ(), 2, 0.3, 0.1, 0.3, 0.6);
 		}
 	}
 }

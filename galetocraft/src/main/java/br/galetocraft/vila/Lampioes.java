@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -16,7 +17,6 @@ import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Ponto;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -180,7 +180,7 @@ final class Lampioes {
 				return;
 			mundo.setBlock(onde, mundo.getBlockState(onde).setValue(BlockStateProperties.LIT, acender), Block.UPDATE_ALL);
 			final Vec3 p = onde.getCenter().add(0, 0.7, 0);
-			mundo.sendParticles(!acender ? ParticleTypes.SMOKE : talento == Talento.FOGO ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 10, 0.3, 0.25, 0.3, 0.03);
+			mundo.sendParticles(!acender ? Miudos.FUMACA : talento == Talento.FOGO ? Miudos.CHAMA : Miudos.FAISCA, p.x, p.y, p.z, 10, 0.3, 0.25, 0.3, 0.03);
 			mundo.playSound(null, onde, acender ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 0.7f, 1);
 		}
 	}

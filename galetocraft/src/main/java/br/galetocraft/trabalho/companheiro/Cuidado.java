@@ -1,11 +1,11 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +52,7 @@ final class Cuidado implements Ordem {
 	/** Meio coração, à vista de todos. */
 	static void curar(ServerPlayer quem) {
 		quem.heal(1);
-		quem.level().sendParticles(ParticleTypes.HEART, quem.getX(), quem.getY() + quem.getBbHeight() + 0.2, quem.getZ(), 1, 0.25, 0.1, 0.25, 0);
+		quem.level().sendParticles(Miudos.CORACAO, quem.getX(), quem.getY() + quem.getBbHeight() + 0.2, quem.getZ(), 1, 0.25, 0.1, 0.25, 0);
 	}
 
 	private static final class Curar implements Tarefa {

@@ -1,5 +1,6 @@
 package br.galetocraft.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,7 +27,6 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -228,7 +228,7 @@ final class NoiteEmCurso {
 		// quem estava numa cadeira aqui perto já se despediu e vem agora com os outros
 		for (MestreEntity m : mundo.getEntitiesOfClass(MestreEntity.class, new net.minecraft.world.phys.AABB(lugar.centro()).inflate(Cadeiras.VAI_PARA_A_RODA * 1.5),
 				m -> m.cadeira() != null && m.indoEmbora())) {
-			mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 			m.discard();
 		}
 		for (int i = 0; i < NoiteLugar.ORDEM.size(); i++) {
@@ -242,7 +242,7 @@ final class NoiteEmCurso {
 			final MestreEntity m = Mestres.convidar(mundo, NoiteLugar.ORDEM.get(i), de == null ? lugar.cadeira(i) : de, lugar.giro() + 180);
 			carregar(m, true);
 			m.aoClicar(p -> clicar(m, p));
-			mundo.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.getX(), m.getY() + 1, m.getZ(), 6, 0.4, 0.6, 0.4, 0.005);
+			mundo.sendParticles(Miudos.FUMACA, m.getX(), m.getY() + 1, m.getZ(), 6, 0.4, 0.6, 0.4, 0.005);
 			mestres.add(m);
 		}
 	}
@@ -302,11 +302,11 @@ final class NoiteEmCurso {
 		roda.acender(sim);
 		if (sim) {
 			som(SoundEvents.FIRECHARGE_USE, f, 1.2f, 0.8f);
-			mundo.sendParticles(ParticleTypes.FLAME, f.x, f.y + 0.5, f.z, 60, 0.35, 0.5, 0.35, 0.05);
-			mundo.sendParticles(ParticleTypes.LAVA, f.x, f.y + 0.5, f.z, 14, 0.2, 0.2, 0.2, 0);
+			mundo.sendParticles(Miudos.CHAMA, f.x, f.y + 0.5, f.z, 60, 0.35, 0.5, 0.35, 0.05);
+			mundo.sendParticles(Miudos.BRASA, f.x, f.y + 0.5, f.z, 14, 0.2, 0.2, 0.2, 0);
 		} else {
 			som(SoundEvents.FIRE_EXTINGUISH, f, 0.7f, 1.0f);
-			mundo.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, f.x, f.y + 0.6, f.z, 14, 0.3, 0.4, 0.3, 0.01);
+			mundo.sendParticles(Miudos.FUMACA, f.x, f.y + 0.6, f.z, 14, 0.3, 0.4, 0.3, 0.01);
 		}
 	}
 
@@ -410,7 +410,7 @@ final class NoiteEmCurso {
 		roda.naArena(sim);
 		for (int i = 0; i < mestres.size(); i++) {
 			final MestreEntity m = mestres.get(i);
-			mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, m.getX(), m.getY() + 1, m.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
 			if (!sim)
 				sentar(m, lugar.cadeira(i), lugar.olhaDaCadeira(i), false);
 			else if (m == sorteado())
@@ -611,7 +611,7 @@ final class NoiteEmCurso {
 		final Component nome = p.nome().copy().withStyle(ChatFormatting.GOLD);
 		falar(m, FALA + 40, fala, nome);
 		jogador.displayClientMessage(Textos.t(fala, nome), true); // no lugar do "clique de novo", que ainda estaria na faixa
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + 1.2, m.getZ(), 14, 0.5, 0.5, 0.5, 0);
+		mundo.sendParticles(Miudos.BRILHO, m.getX(), m.getY() + 1.2, m.getZ(), 14, 0.5, 0.5, 0.5, 0);
 		som(SoundEvents.ITEM_PICKUP, jogador.position(), 0.8f, 1.1f);
 		som(SoundEvents.PLAYER_LEVELUP, jogador.position(), 0.5f, 1.4f);
 		darPresente(p);
@@ -733,7 +733,7 @@ final class NoiteEmCurso {
 			resposta.largar();
 		for (MestreEntity m : mestres)
 			if (!m.isRemoved()) {
-				mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.02);
 				m.discard();
 			}
 		if (roda != null)

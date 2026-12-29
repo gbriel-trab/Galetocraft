@@ -10,9 +10,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
- * Os desenhos miúdos do fim da Rinha (ideia 14), em pixel art de ferramentas/gerar_particulas_rinha.py: as estrelas de quem
+ * As coisas miúdas do fim da Rinha (ideia 14): as estrelas de quem
  * caiu e as penas que voam quando ele se sacode. Quem as solta é o próprio galeto, no computador de cada um
- * ({@link br.galetocraft.entidade.GaloEntity}); o movimento delas fica em client/ParticulasDaQueda.
+ * ({@link br.galetocraft.entidade.GaloEntity}); elas são modelos 3D, desenhados por client.golpe.Soltas.
  */
 public final class ParticulasRinha {
 	/**

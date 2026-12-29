@@ -1,5 +1,6 @@
 package br.galetocraft.galista;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -20,7 +21,6 @@ import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.GenteEntity;
 import br.galetocraft.vila.Pessoa;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -445,7 +445,7 @@ public class GalistaEntity extends GenteEntity {
 	/** Vai embora de vez, com os galetos. Fumaça só se alguém pode estar olhando. */
 	void sumir(boolean fumaca) {
 		if (fumaca) {
-			((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 16, 0.3, 0.6, 0.3, 0.02);
+			((ServerLevel) level()).sendParticles(Miudos.NUVEM, getX(), getY(0.5), getZ(), 16, 0.3, 0.6, 0.3, 0.02);
 			recolherCompanhia();
 		}
 		discard();
@@ -465,14 +465,14 @@ public class GalistaEntity extends GenteEntity {
 				g.removeAllGoals(o -> !(o instanceof FloatGoal)); // quem manda neles é ele
 				g.setInvulnerable(true);
 				if (tickCount > 0)
-					((ServerLevel) level()).sendParticles(ParticleTypes.POOF, onde.x, onde.y + 0.5, onde.z, 10, 0.3, 0.4, 0.3, 0.02);
+					((ServerLevel) level()).sendParticles(Miudos.NUVEM, onde.x, onde.y + 0.5, onde.z, 10, 0.3, 0.4, 0.3, 0.02);
 			}
 	}
 
 	/** Tira os dois do mundo com uma fumacinha. */
 	private void recolherCompanhia() {
 		for (GaloEntity g : companhia()) {
-			((ServerLevel) level()).sendParticles(ParticleTypes.POOF, g.getX(), g.getY(0.5), g.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+			((ServerLevel) level()).sendParticles(Miudos.NUVEM, g.getX(), g.getY(0.5), g.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 			g.discard();
 		}
 	}

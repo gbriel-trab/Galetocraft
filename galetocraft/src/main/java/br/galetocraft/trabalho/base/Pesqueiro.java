@@ -1,11 +1,11 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -70,7 +70,7 @@ public final class Pesqueiro extends PostoComCaixa {
 					.withParameter(LootContextParams.ORIGIN, worldPosition.getCenter()).withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
 					.create(LootContextParamSets.FISHING)));
 		}
-		mostrar(mundo, ParticleTypes.SPLASH, 12, foco().add(0, 0.5, 0), SoundEvents.FISHING_BOBBER_SPLASH, 0.15f);
+		mostrar(mundo, Miudos.GOTA, 12, foco().add(0, 0.5, 0), SoundEvents.FISHING_BOBBER_SPLASH, 0.15f);
 		guardar(mundo, deu);
 		return quantos;
 	}

@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -2641,7 +2642,7 @@ final class Rinha {
 		tickChamas = 0;
 		som(e, SoundEvents.BLAZE_SHOOT, 0.8f);
 		som(e, SoundEvents.FIRECHARGE_USE, 0.7f);
-		particulas(e, ParticleTypes.LAVA, 14);
+		particulas(e, Miudos.BRASA, 14);
 		if (e == entMeu)
 			plateiaMinha.comemorar(Torcida.NOCAUTE);
 	}
@@ -2658,15 +2659,15 @@ final class Rinha {
 		final double raio = 0.35 + e.getBbWidth() * 0.6, altura = e.getBbHeight() * 1.05, f = (double) tickChamas / CHAMAS;
 		for (int braco = 0; braco < 3; braco++) {
 			final double a = f * Math.PI * 4 + braco * Math.PI * 2 / 3;
-			mundo.sendParticles(ParticleTypes.FLAME, e.getX() + Math.cos(a) * raio, e.getY() + 0.1 + altura * f, e.getZ() + Math.sin(a) * raio, 2, 0.04, 0.06, 0.04, 0.008);
+			mundo.sendParticles(Miudos.CHAMA, e.getX() + Math.cos(a) * raio, e.getY() + 0.1 + altura * f, e.getZ() + Math.sin(a) * raio, 2, 0.04, 0.06, 0.04, 0.008);
 		}
 		if (tickChamas % 6 == 0)
-			mundo.sendParticles(ParticleTypes.SMALL_FLAME, e.getX(), e.getY() + 0.1, e.getZ(), 10, raio, 0.05, raio, 0.01);
+			mundo.sendParticles(Miudos.CHAMA, e.getX(), e.getY() + 0.1, e.getZ(), 10, raio, 0.05, raio, 0.01);
 		if (tickChamas < CHAMAS)
 			return;
 		for (int i = 0; i < 24; i++) {
 			final double a = Math.PI * 2 * i / 24;
-			mundo.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + altura * 0.75, e.getZ(), 0, Math.cos(a), 0.12, Math.sin(a), 0.16);
+			mundo.sendParticles(Miudos.CHAMA, e.getX(), e.getY() + altura * 0.75, e.getZ(), 0, Math.cos(a), 0.12, Math.sin(a), 0.16);
 		}
 		som(e, SoundEvents.FIREWORK_ROCKET_BLAST, 0.8f);
 	}
@@ -3093,7 +3094,7 @@ final class Rinha {
 	/** Fim sem cena: os galetos de alguém somem, o indomado fica livre e a arena vai embora. */
 	private void desmontar(EventosRinha.Fim comoAcabou) {
 		if (entMeu != null && entMeu.isAlive()) {
-			particulas(entMeu, ParticleTypes.POOF, 12);
+			particulas(entMeu, Miudos.NUVEM, 12);
 			entMeu.discard();
 		}
 		if (entAdv != null && entAdv.isAlive()) {
@@ -3282,7 +3283,7 @@ final class Rinha {
 			e.desmaiar(true);
 			Vozes.cair(e);
 		}
-		particulas(e, ParticleTypes.POOF, 8);
+		particulas(e, Miudos.NUVEM, 8);
 	}
 
 	/** Entrada em cena: a apresentação da espécie, se ela tiver; senão, a exibição que todas têm. */

@@ -1,5 +1,6 @@
 package br.galetocraft.entidade;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 
 import br.galetocraft.rinha.ParticulasRinha;
@@ -120,7 +121,7 @@ final class AdeusGoal extends Goal {
 		for (int i = 0; i < 8; i++)
 			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), this.galo.getX(), this.galo.getY(0.6), this.galo.getZ(), 1,
 					this.galo.getBbWidth() * 0.4, 0.3, this.galo.getBbWidth() * 0.4, 0.05);
-		mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.galo.getX(), this.galo.getY(0.4), this.galo.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
+		mundo.sendParticles(Miudos.NUVEM, this.galo.getX(), this.galo.getY(0.4), this.galo.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
 		this.galo.soltoPor = null;
 		this.galo.discard();
 	}

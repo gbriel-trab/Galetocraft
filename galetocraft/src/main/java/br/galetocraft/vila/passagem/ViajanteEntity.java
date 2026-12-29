@@ -1,10 +1,10 @@
 package br.galetocraft.vila.passagem;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -164,12 +164,12 @@ public class ViajanteEntity extends PovoEntity {
 		if (anda > 0.02 && tickCount % 2 == 0)
 			for (int s = -1; s <= 1; s += 2) {
 				final Vec3 p = position().add(frente.scale(-1.6)).add(lado.scale(s * 0.55));
-				level().addParticle(ParticleTypes.FISHING, p.x, getY() + 0.02, p.z, lado.x * s * 0.03, 0.01, lado.z * s * 0.03);
+				level().addParticle(Miudos.GOTA, p.x, getY() + 0.02, p.z, lado.x * s * 0.03, 0.01, lado.z * s * 0.03);
 			}
 		if (remando() && tickCount % REMADA == REMADA / 2)
 			for (int i = 0; i < 5; i++) {
 				final Vec3 p = position().add(frente.scale(-0.7 + random.nextGaussian() * 0.15)).add(lado.scale(0.85));
-				level().addParticle(ParticleTypes.SPLASH, p.x, getY() + 0.05, p.z, 0, 0.1, 0);
+				level().addParticle(Miudos.GOTA, p.x, getY() + 0.05, p.z, 0, 0.1, 0);
 			}
 	}
 

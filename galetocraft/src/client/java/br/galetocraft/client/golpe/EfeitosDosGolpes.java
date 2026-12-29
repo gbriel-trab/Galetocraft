@@ -30,9 +30,11 @@ public final class EfeitosDosGolpes {
 	private static final List<Peca> PECAS = new ArrayList<>();
 	private static final int MUITAS = 1400;
 	/** Uma textura toda branca: a cor vem de cada cubinho. */
-	private static final Identifier BRANCO = GaletocraftMod.id("textures/golpe/branco.png");
+	static final Identifier BRANCO = GaletocraftMod.id("textures/golpe/branco.png");
 	/** O quanto a câmera da luta ainda treme (0 a 1). */
 	private static float tremor;
+	/** Quantas faces foram desenhadas neste quadro, e no quadro mais cheio desde a última prova. */
+	private static int noQuadro, maisFaces;
 
 	private EfeitosDosGolpes() {}
 
@@ -58,6 +60,10 @@ public final class EfeitosDosGolpes {
 		});
 	}
 
+	static List<Peca> pecas() {
+		return PECAS;
+	}
+
 	static Peca solta(Peca p) {
 		PECAS.add(p);
 		return p;
@@ -71,6 +77,9 @@ public final class EfeitosDosGolpes {
 				ctx.worldState().cameraRenderState.pos, transparente, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		for (Peca p : PECAS)
 			p.desenha(b);
+		noQuadro = transparente ? noQuadro + b.faces : b.faces;
+		if (transparente)
+			maisFaces = Math.max(maisFaces, noQuadro);
 	}
 
 	public static void receber(Minecraft mc, RedeRinha.Efeito e) {
@@ -143,6 +152,13 @@ public final class EfeitosDosGolpes {
 	/** Para as provas: quantas coisas 3D estão no ar. */
 	public static int testePecas() {
 		return PECAS.size();
+	}
+
+	/** Para as provas: quantas faces teve o quadro mais cheio desde a última vez que perguntaram. */
+	public static int testeFaces() {
+		final int n = maisFaces;
+		maisFaces = 0;
+		return n;
 	}
 
 	/** Para as provas: quantas cenas estão no ar. */

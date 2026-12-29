@@ -1,12 +1,12 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.base.PostoMemoria;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -73,7 +73,7 @@ final class Energia implements Ordem {
 			else
 				return false;
 			if (tick % 6 == 0)
-				mundo.sendParticles(ParticleTypes.ELECTRIC_SPARK, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 4, 0.4, 0.4, 0.4, 0.1);
+				mundo.sendParticles(Miudos.FAISCA, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 4, 0.4, 0.4, 0.4, 0.1);
 			return ++tick < dura;
 		}
 

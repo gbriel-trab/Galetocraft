@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +37,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -345,7 +345,7 @@ public final class Quadro {
 			return false;
 		if (!p.position().closerThan(meio, PERTINHO) || ++c.ticks % 20 != 0)
 			return true;
-		p.level().sendParticles(ParticleTypes.HEART, meio.x, meio.y + 0.5, meio.z, 2, 0.3, 0.2, 0.3, 0);
+		p.level().sendParticles(Miudos.CORACAO, meio.x, meio.y + 0.5, meio.z, 2, 0.3, 0.2, 0.3, 0);
 		if (c.ticks / 20 < Pedido.de(p.level().getBlockState(c.onde).getValue(CoisaBlock.QUAL)).vezes())
 			return true;
 		pronto(p, c.onde);

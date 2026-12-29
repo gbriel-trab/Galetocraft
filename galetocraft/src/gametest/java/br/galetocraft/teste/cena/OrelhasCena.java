@@ -14,8 +14,10 @@ import br.galetocraft.client.tela.TelaRecados;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
+import br.galetocraft.jogador.Recados;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /** As orelhas do Galetário: cada uma abre a sua página, as fitas de cima voltam para o livro, em janela pequena e grande. */
 public final class OrelhasCena implements CenaNoJogo {
@@ -26,6 +28,7 @@ public final class OrelhasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> { // quem começa ainda não tem os recados: aqui, já passou do começo
 			Escada.testePor(p, 0, 3);
 			Guia.testePassos(p, List.of(Passo.values()));
+			Recados.guardar(p, Recados.Assunto.values()[0], Component.literal("Um recado de teste"), null);
 		});
 		for (int[] janela : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
 			palco.contexto.getInput().resizeWindow(janela[0], janela[1]);

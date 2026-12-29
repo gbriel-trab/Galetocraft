@@ -1,5 +1,6 @@
 package br.galetocraft.client.trabalho;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -114,7 +115,7 @@ public final class QuedaDaArvore {
 		mundo.playLocalSound(meio.x, meio.y, meio.z, copa.getBreakSound(), SoundSource.BLOCKS, 1.6f, 0.7f, false);
 		for (int i = 0; i < Math.min(40, todos.size()); i++) {
 			final Vec3 p = c.onde(todos.get(ACASO.nextInt(todos.size())), DEITADA);
-			mundo.addParticle(ParticleTypes.POOF, p.x, c.queda.pe().getY() + 0.1, p.z, (ACASO.nextDouble() - 0.5) * 0.16, 0.02, (ACASO.nextDouble() - 0.5) * 0.16);
+			mundo.addParticle(Miudos.NUVEM, p.x, c.queda.pe().getY() + 0.1, p.z, (ACASO.nextDouble() - 0.5) * 0.16, 0.02, (ACASO.nextDouble() - 0.5) * 0.16);
 		}
 	}
 

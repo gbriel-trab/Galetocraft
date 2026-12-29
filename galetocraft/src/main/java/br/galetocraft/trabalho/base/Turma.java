@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -37,7 +38,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -449,7 +449,7 @@ public final class Turma {
 				for (ServerPlayer p : mundo.players())
 					if (p.isAlive() && !p.isSpectator() && p.getHealth() < p.getMaxHealth() && alcanca(p.blockPosition())) {
 						p.heal(1);
-						mundo.sendParticles(ParticleTypes.HEART, p.getX(), p.getY(1), p.getZ(), 1, 0.2, 0.1, 0.2, 0);
+						mundo.sendParticles(Miudos.CORACAO, p.getX(), p.getY(1), p.getZ(), 1, 0.2, 0.1, 0.2, 0);
 					}
 				fez(l.quem.id(), Talento.CUIDADO, 1);
 			}

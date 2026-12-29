@@ -1,5 +1,6 @@
 package br.galetocraft.spawn;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -25,7 +26,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -535,7 +535,7 @@ public final class Visitas {
 			FilaDeCantos.entrar(g);
 		// apareceu na frente de alguém: uma poeirinha, como quem veio correndo
 		if (visto)
-			mundo.sendParticles(ParticleTypes.POOF, x, g.getY(0.5), z, 8, 0.3, 0.3, 0.3, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, x, g.getY(0.5), z, 8, 0.3, 0.3, 0.3, 0.02);
 		GaletocraftMod.LOGGER.debug("Visita: {} chegou a {} blocos de {}{}{}", g.especie(), (int) g.distanceTo(p), p.getName().getString(),
 				e.dePassagem() ? ", de passagem" : "", cantando ? ", cantando" : "");
 		return g;

@@ -1,5 +1,6 @@
 package br.galetocraft.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,7 +40,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -290,8 +290,8 @@ public final class Cadeiras {
 		}
 		m.visitar(c.getBlockPos(), Cadeiras::conversar);
 		m.tocarBaixinho();
-		mundo.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.getX(), m.getY() + 0.4, m.getZ(), 26, 0.45, 0.5, 0.45, 0.012);
-		mundo.sendParticles(ParticleTypes.CLOUD, m.getX(), m.getY() + 1, m.getZ(), 14, 0.35, 0.7, 0.35, 0.02);
+		mundo.sendParticles(Miudos.FUMACA, m.getX(), m.getY() + 0.4, m.getZ(), 26, 0.45, 0.5, 0.45, 0.012);
+		mundo.sendParticles(Miudos.NUVEM, m.getX(), m.getY() + 1, m.getZ(), 14, 0.35, 0.7, 0.35, 0.02);
 		mundo.playSound(null, m.getX(), m.getEyeY(), m.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, Mote.numeros().volumeDoBerrante(),
 				0.98f + mundo.getRandom().nextFloat() * 0.06f);
 		Recados.avisar(dono, Recados.Assunto.CADEIRA, Textos.t("cadeira.chegou", Mestres.nome(slug)), ChatFormatting.GOLD, true, c.getBlockPos());

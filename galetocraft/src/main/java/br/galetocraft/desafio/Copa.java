@@ -1,5 +1,6 @@
 package br.galetocraft.desafio;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -55,7 +56,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -391,7 +391,7 @@ public final class Copa {
 		if (!GerenciadorRinhas.iniciar(p, d, seus.stream().map(Guardado::id).toList()))
 			return;
 		p.level().addFreshEntity(rival); // já no lugar dele, atrás do galeto que manda
-		p.level().sendParticles(ParticleTypes.POOF, rival.getX(), rival.getY() + 1, rival.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+		p.level().sendParticles(Miudos.NUVEM, rival.getX(), rival.getY() + 1, rival.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 		RIVAIS.put(p.getUUID(), rival);
 	}
 
@@ -402,7 +402,7 @@ public final class Copa {
 				return false;
 			final Rival r = e.getValue();
 			if (r.isAlive() && r.level() instanceof ServerLevel m) {
-				m.sendParticles(ParticleTypes.POOF, r.getX(), r.getY() + 1, r.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+				m.sendParticles(Miudos.NUVEM, r.getX(), r.getY() + 1, r.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 				r.discard();
 			}
 			return true;

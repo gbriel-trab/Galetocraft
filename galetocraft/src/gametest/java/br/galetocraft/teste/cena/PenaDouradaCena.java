@@ -1,7 +1,6 @@
 package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -15,7 +14,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroMemoria;
-import br.galetocraft.client.mundo.PenaDouradaParticle;
+import br.galetocraft.client.golpe.Soltas;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.client.tela.TelaCaixa;
@@ -29,10 +28,7 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.teste.Rede;
-import br.galetocraft.teste.mixin.ParticleEngineAcesso;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -89,16 +85,9 @@ public final class PenaDouradaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- contar as penas que o jogador vê
 
-	private static Collection<Object> todas(Minecraft mc) {
-		final List<Object> l = new ArrayList<>();
-		for (ParticleGroup<?> g : ((ParticleEngineAcesso) mc.particleEngine).galetocraft$noAr().values())
-			g.getAll().stream().filter(PenaDouradaParticle.class::isInstance).forEach(l::add);
-		return l;
-	}
-
 	/** Onde estão as penas que apareceram desde a última pergunta. */
 	private List<Vec3> novas() {
-		return palco.noCliente(mc -> todas(mc).stream().filter(vistas::add).map(p -> ((PenaDouradaParticle) p).getBoundingBox().getCenter()).toList());
+		return palco.noCliente(mc -> Soltas.testeDouradas().entrySet().stream().filter(e -> vistas.add(e.getKey())).map(Map.Entry::getValue).toList());
 	}
 
 	/** Deixa passar estes ticks e devolve as penas que nasceram, cada uma vista logo que nasceu. */
@@ -187,7 +176,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> achar(p, dourado).getNavigation().stop());
 		palco.esperar(20);
 		palco.conferirIgual(0, durante(80).size(), "parado, nenhuma");
-		palco.conferirIgual(0, palco.noCliente(mc -> todas(mc).size()), "e as que caíram já sumiram");
+		palco.conferirIgual(0, palco.noCliente(mc -> Soltas.testeDouradas().size()), "e as que caíram já sumiram");
 
 		palco.comando("time set midnight");
 		andar(90, 12, comum, dourado);

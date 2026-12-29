@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.obra;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,7 +34,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -229,7 +229,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 		if (!devendo()) {
 			for (int i = 0; i < 8; i++)
 				PenaDourada.soltar(mundo, telhado.add(Math.cos(i * Math.PI / 4) * c.getXSpan() * 0.45, 0, Math.sin(i * Math.PI / 4) * c.getZSpan() * 0.45), 5);
-			mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, telhado.x, (c.minY() + c.maxY()) / 2.0, telhado.z, 60, c.getXSpan() * 0.4, c.getYSpan() * 0.35, c.getZSpan() * 0.4, 0);
+			mundo.sendParticles(Miudos.BRILHO, telhado.x, (c.minY() + c.maxY()) / 2.0, telhado.z, 60, c.getXSpan() * 0.4, c.getYSpan() * 0.35, c.getZSpan() * 0.4, 0);
 			mundo.playSound(null, telhado.x, telhado.y, telhado.z, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7f, 1.1f);
 		}
 		for (GaloEntity g : construtores(mundo)) {

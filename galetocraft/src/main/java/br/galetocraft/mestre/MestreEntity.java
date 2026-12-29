@@ -1,5 +1,6 @@
 package br.galetocraft.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -17,7 +18,6 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.GenteEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -413,7 +413,7 @@ public class MestreEntity extends GenteEntity {
 			final Vec3 f = campo().fogo();
 			estado(APAGADA, true);
 			mundo.playSound(null, f.x, f.y, f.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.7f, 1.1f);
-			mundo.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, f.x, f.y + 0.6, f.z, 12, 0.2, 0.3, 0.2, 0.01);
+			mundo.sendParticles(Miudos.FUMACA, f.x, f.y + 0.6, f.z, 12, 0.2, 0.3, 0.2, 0.01);
 		}
 		if (!convidado)
 			for (ServerPlayer p : mundo.players())
@@ -472,7 +472,7 @@ public class MestreEntity extends GenteEntity {
 			if (campoAVista() != null) {
 				final Vec3 f = campo().fogo();
 				estado(RECOLHIDO, true);
-				mundo.sendParticles(ParticleTypes.POOF, f.x, f.y + 0.4, f.z, 40, 1.4, 0.3, 1.4, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, f.x, f.y + 0.4, f.z, 40, 1.4, 0.3, 1.4, 0.02);
 				mundo.playSound(null, f.x, f.y, f.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1.0f, 0.8f);
 			}
 		}
@@ -658,7 +658,7 @@ public class MestreEntity extends GenteEntity {
 
 		private void reaparecer() {
 			if (level() instanceof ServerLevel mundo)
-				mundo.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 			sentarNoBanco();
 		}
 
@@ -736,7 +736,7 @@ public class MestreEntity extends GenteEntity {
 
 		private void sentarNela(CadeiraMemoria c, Vec3 pes) {
 			if (resta <= 0 && level() instanceof ServerLevel mundo)
-				mundo.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 			resta = DEMORA;
 			getNavigation().stop();
 			snapTo(pes.x, pes.y, pes.z, Mth.wrapDegrees(Cadeiras.frente(c).toYRot()), 0);

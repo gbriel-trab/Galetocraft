@@ -40,11 +40,15 @@ final class Pincel3D {
 	}
 
 	/** @param opaco menos de 1 desenha tudo na passada transparente */
+	/** Quantas faces este pincel já desenhou. */
+	int faces;
+
 	void modelo(Modelo.Quadro q, int[] paleta, Vec3 p, Quaternionf giro, float tam, boolean acesa, int brilho, float opaco) {
 		final boolean todo = opaco < 0.99f;
 		final int de = transparente ? todo ? 0 : q.solidas() : 0, ate = transparente ? q.faces() : todo ? 0 : q.solidas();
 		if (de >= ate || tam < 0.002f)
 			return;
+		faces += ate - de;
 		for (int f = 0; f < 6; f++) {
 			v.set(Modelo.FACES[f][0], Modelo.FACES[f][1], Modelo.FACES[f][2]).rotate(giro);
 			luz[f] = sombra(v.x, v.y, v.z, acesa);
@@ -69,6 +73,7 @@ final class Pincel3D {
 	void caixa(Vec3 meio, Vec3 a, Vec3 b, Vec3 c, int rgb, boolean acesa, int brilho, float opaco) {
 		if (opaco < 0.99f != transparente)
 			return;
+		faces += 6;
 		final float x = (float) (meio.x - olho.x), y = (float) (meio.y - olho.y), z = (float) (meio.z - olho.z);
 		final Vec3[] e = { a, b, c };
 		for (int f = 0; f < 6; f++) {

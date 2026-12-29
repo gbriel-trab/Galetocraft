@@ -65,7 +65,7 @@ public final class GolpesCena implements CenaNoJogo {
 		palco.comando("gamemode spectator @p");
 		final double alto = ANDARES * ALTO, longe = Math.max(alto / 2 / Math.tan(Math.toRadians(35)), largura / Math.tan(Math.toRadians(35)) / 16 * 9) + 1.2;
 		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + alto / 2 - 0.5, 0), longe, 0, 0.4);
-		int mostrados = 0;
+		int mostrados = 0, maisFaces = 0;
 		for (int i = 0; i < lista.size(); i += POR_FOTO) {
 			final List<String> leva = lista.subList(i, Math.min(lista.size(), i + POR_FOTO));
 			final List<Par> pares = palco.noServidor(j -> {
@@ -99,6 +99,9 @@ public final class GolpesCena implements CenaNoJogo {
 			}
 			mostrados += palco.noCliente(mc -> EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
 			palco.log("LEVA " + i / POR_FOTO + " " + String.join(",", leva));
+			final int faces = palco.noCliente(mc -> EfeitosDosGolpes.testeFaces()) / leva.size();
+			palco.log("FACES " + faces + " por golpe");
+			maisFaces = Math.max(maisFaces, faces);
 			palco.fazerNoServidor(j -> pares.forEach(p -> {
 				p.eu().discard();
 				p.ele().discard();
@@ -106,6 +109,7 @@ public final class GolpesCena implements CenaNoJogo {
 			palco.esperar(14);
 		}
 		palco.conferirIgual(lista.size(), mostrados, "todos os efeitos pedidos apareceram");
+		palco.conferir(maisFaces < 40_000, "nenhum golpe pesa demais: a leva mais cheia teve " + maisFaces + " faces por golpe no mesmo quadro");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		Vitrines.montar(palco, null);

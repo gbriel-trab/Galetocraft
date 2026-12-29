@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,7 +9,6 @@ import br.galetocraft.mixin.FornalhaAcesso;
 import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -103,7 +103,7 @@ public final class Fole extends PostoDaBase {
 			for (AbstractFurnaceBlockEntity f : comComida(mundo))
 				assar(mundo, f, (int) (quantos * ticksPorServico() / ritmo * Math.clamp(ritmo, 1, NO_MAXIMO)));
 		}
-		mostrar(mundo, ParticleTypes.SMALL_FLAME, 5, worldPosition.getCenter().add(0, 0.1, 0), SoundEvents.FIRE_AMBIENT, 0.5f);
+		mostrar(mundo, Miudos.CHAMA, 5, worldPosition.getCenter().add(0, 0.1, 0), SoundEvents.FIRE_AMBIENT, 0.5f);
 		return quantos;
 	}
 

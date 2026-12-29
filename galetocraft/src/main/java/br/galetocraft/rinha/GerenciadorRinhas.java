@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -31,7 +32,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -757,7 +757,7 @@ public final class GerenciadorRinhas {
 	/** Troca o galeto do Mestre em campo (o anterior caiu). */
 	static GaloEntity trocarEntidadeAdv(Rinha r, GaloEntity antigo, Combatente entra) {
 		final Vec3 pos = antigo.position();
-		r.mundo.sendParticles(ParticleTypes.POOF, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
+		r.mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
 		antigo.discard();
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entMeu.position());
 		if (novo != null)
@@ -769,7 +769,7 @@ public final class GerenciadorRinhas {
 	/** Troca o modelo do galeto do treinador em campo (troca voluntária ou obrigatória). */
 	static GaloEntity trocarEntidade(Rinha r, GaloEntity antigo, Combatente entra) {
 		final Vec3 pos = antigo.position();
-		r.mundo.sendParticles(ParticleTypes.POOF, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
+		r.mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
 		antigo.discard();
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entAdv.position());
 		if (novo != null)
@@ -789,7 +789,7 @@ public final class GerenciadorRinhas {
 		g.snapTo(pos.x, pos.y, pos.z, 0, 0);
 		g.definirEmRinha(true);
 		mundo.addFreshEntity(g);
-		mundo.sendParticles(ParticleTypes.CLOUD, pos.x, pos.y + 0.6, pos.z, 16, 0.4, 0.4, 0.4, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.6, pos.z, 16, 0.4, 0.4, 0.4, 0.02);
 		return g;
 	}
 

@@ -1,5 +1,6 @@
 package br.galetocraft.jogador;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +23,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -208,7 +208,7 @@ public final class PenaQueVolta {
 	}
 
 	private static void fumaca(Visita v) {
-		v.mundo.sendParticles(ParticleTypes.POOF, v.galo.getX(), v.galo.getY(0.4), v.galo.getZ(), 12, v.galo.getBbWidth() / 3,
+		v.mundo.sendParticles(Miudos.NUVEM, v.galo.getX(), v.galo.getY(0.4), v.galo.getZ(), 12, v.galo.getBbWidth() / 3,
 				v.galo.getBbHeight() / 4, v.galo.getBbWidth() / 3, 0.02);
 	}
 

@@ -32,7 +32,7 @@ class Peca {
 
 	final ClientLevel mundo;
 	private final @Nullable Modelo modelo;
-	final int[] paleta;
+	int[] paleta;
 	double x, y, z, xo, yo, zo;
 	private Vec3 anda = Vec3.ZERO;
 	private Vira vira = Vira.SOLTA;
@@ -56,6 +56,12 @@ class Peca {
 	}
 
 	// ------------------------------------------------------------------ como ela é
+
+	/** Cinco tons próprios, da sombra ao brilho, no lugar da paleta. */
+	Peca cores(int[] tons) {
+		paleta = tons;
+		return this;
+	}
 
 	/** Metade do tamanho, em blocos, ao nascer e ao acabar. */
 	Peca tam(double nascendo, double acabando) {
@@ -194,6 +200,11 @@ class Peca {
 	}
 
 	// ------------------------------------------------------------------ como ela vive
+
+	/** Some agora. */
+	void acabar() {
+		morta = true;
+	}
 
 	boolean morta() {
 		return morta;

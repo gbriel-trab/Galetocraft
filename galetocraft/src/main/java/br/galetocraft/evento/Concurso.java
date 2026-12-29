@@ -1,5 +1,6 @@
 package br.galetocraft.evento;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -30,7 +31,6 @@ import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -135,7 +135,7 @@ public final class Concurso {
 		caixote.setBlockState(PalcoBlock.de(estilo, frente));
 		caixote.snapTo(praca.getX(), praca.getY() + 1, praca.getZ(), 0, 0); // ele é desenhado a partir do canto do bloco
 		mundo.addFreshEntity(caixote);
-		mundo.sendParticles(ParticleTypes.POOF, meio.x, meio.y + 0.3, meio.z, 10, 0.3, 0.2, 0.3, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, meio.x, meio.y + 0.3, meio.z, 10, 0.3, 0.2, 0.3, 0.02);
 		mundo.playSound(null, praca.above(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1, 0.8f);
 		for (int i = 0; i < cantores.size(); i++)
 			por(cantores.get(i), i);
@@ -207,7 +207,7 @@ public final class Concurso {
 		final Vec3 onde = emVolta(DONOS[qual]);
 		Estrada.pousar(p, onde, meio);
 		mundo.addFreshEntity(p);
-		mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + 0.9, onde.z, 10, 0.25, 0.5, 0.25, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, onde.x, onde.y + 0.9, onde.z, 10, 0.25, 0.5, 0.25, 0.02);
 		c.ali = p;
 	}
 
@@ -334,7 +334,7 @@ public final class Concurso {
 			g.tocar(GaloEntity.NOTA);
 			Vozes.nota(g, N.sobe(folegos));
 			for (int i = 0; i < folegos; i++) // uma nota no ar para cada fôlego: quem está longe também conta
-				mundo.sendParticles(ParticleTypes.NOTE, g.getX() + (i - (folegos - 1) / 2.0) * 0.32, g.getY() + g.getBbHeight() + 0.25, g.getZ(), 0, (folegos * 4 + i) / 24.0, 0, 0, 1);
+				mundo.sendParticles(Miudos.NOTA, g.getX() + (i - (folegos - 1) / 2.0) * 0.32, g.getY() + g.getBbHeight() + 0.25, g.getZ(), 0, (folegos * 4 + i) / 24.0, 0, 0, 1);
 		}
 		passar(Fase.CANTA);
 	}
@@ -379,7 +379,7 @@ public final class Concurso {
 		if (c.corpo != null) {
 			c.corpo.tocar(GaloEntity.DESAFINA);
 			Vozes.desafinar(c.corpo);
-			mundo.sendParticles(ParticleTypes.SMOKE, c.corpo.getX(), c.corpo.getY() + c.corpo.getBbHeight(), c.corpo.getZ(), 6, 0.12, 0.1, 0.12, 0.01);
+			mundo.sendParticles(Miudos.FUMACA, c.corpo.getX(), c.corpo.getY() + c.corpo.getBbHeight(), c.corpo.getZ(), 6, 0.12, 0.1, 0.12, 0.01);
 		}
 		dizer(N.furado(pedido) > 0 ? "canto.riso." : "canto.ih.");
 		passar(Fase.DESAFINA);
@@ -460,7 +460,7 @@ public final class Concurso {
 			return;
 		cantou = true;
 		c.corpo.cantar();
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.corpo.getX(), c.corpo.getY(0.6), c.corpo.getZ(), 14, 0.5, 0.4, 0.5, 0);
+		mundo.sendParticles(Miudos.BRILHO, c.corpo.getX(), c.corpo.getY(0.6), c.corpo.getZ(), 14, 0.5, 0.4, 0.5, 0);
 		Ouvintes.festejar(mundo, meio);
 	}
 
@@ -484,11 +484,11 @@ public final class Concurso {
 				c.corpo.discard();
 			}
 			if (c.ali != null) {
-				mundo.sendParticles(ParticleTypes.POOF, c.ali.getX(), c.ali.getY(0.5), c.ali.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, c.ali.getX(), c.ali.getY(0.5), c.ali.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
 				c.ali.discard();
 			}
 		}
-		mundo.sendParticles(ParticleTypes.POOF, meio.x, meio.y + 0.3, meio.z, 10, 0.3, 0.2, 0.3, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, meio.x, meio.y + 0.3, meio.z, 10, 0.3, 0.2, 0.3, 0.02);
 		caixote.discard();
 		if (acabou && venceram.contains(QUEM_JULGA))
 			Trofeus.ganhar(juiz, Canto.TROFEU);

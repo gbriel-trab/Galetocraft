@@ -1,5 +1,6 @@
 package br.galetocraft.evento;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,7 +11,6 @@ import br.galetocraft.vila.DadosDaVila;
 import br.galetocraft.vila.LugarBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -128,7 +128,7 @@ public final class PalcoBlock extends BlocoDoTerreiro implements EntityBlock {
 	@Override
 	public void animateTick(BlockState estado, Level mundo, BlockPos onde, RandomSource sorte) {
 		if (sorte.nextInt(3) == 0 && mundo.getBlockEntity(onde) instanceof PalcoMemoria m && m.hoje())
-			mundo.addParticle(ParticleTypes.NOTE, onde.getX() + 0.2 + sorte.nextDouble() * 0.6, onde.getY() + 0.9 + sorte.nextDouble() * 0.4,
+			mundo.addParticle(Miudos.NOTA, onde.getX() + 0.2 + sorte.nextDouble() * 0.6, onde.getY() + 0.9 + sorte.nextDouble() * 0.4,
 					onde.getZ() + 0.2 + sorte.nextDouble() * 0.6, sorte.nextInt(25) / 24.0, 0, 0);
 	}
 

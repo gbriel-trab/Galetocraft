@@ -1,5 +1,6 @@
 package br.galetocraft.rival;
 
+import br.galetocraft.efeito.Miudos;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -40,7 +41,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -298,7 +298,7 @@ public final class Rivais {
 		servidor.overworld().setAttached(ESPERAS, Map.copyOf(m));
 		VIVOS.put(g.getUUID(), new Vivo(g));
 
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, g.getX(), g.getY(0.7), g.getZ(), 14, g.getBbWidth() / 2, 0.4, g.getBbWidth() / 2, 0);
+		mundo.sendParticles(Miudos.BRILHO, g.getX(), g.getY(0.7), g.getZ(), 14, g.getBbWidth() / 2, 0.4, g.getBbWidth() / 2, 0);
 		mundo.playSound(null, g.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.7f, 0.8f);
 		Recados.avisar(jogador, Recados.Assunto.RIVAL, g.individuo().nivel() > nivel ? Textos.t("rival.nasceu", nome(g), g.individuo().nivel(), DIAS)
 				: Textos.t("rival.nasceu_no_teto", nome(g), DIAS), ChatFormatting.GOLD, false, x.lugar());
@@ -355,7 +355,7 @@ public final class Rivais {
 		if (g.walkAnimation.speed() >= 0.12f || !g.tocar(GaloEntity.CANTO))
 			g.tocar(GaloEntity.CANTAR);
 		Vozes.cantar(mundo, g, g.especie(), CANTO_VOLUME);
-		mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getEyeY() + 0.5, g.getZ(), 4, 0.3, 0.2, 0.3, 1);
+		mundo.sendParticles(Miudos.NOTA, g.getX(), g.getEyeY() + 0.5, g.getZ(), 4, 0.3, 0.2, 0.3, 1);
 	}
 
 	// ------------------------------------------------------------------ por dentro

@@ -1,5 +1,6 @@
 package br.galetocraft.client.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.mestre.MestreEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -40,7 +41,7 @@ public final class Fumaca {
 		if (d > PERTO)
 			return;
 		if (r.nextInt(45) == 0)
-			mc.particleEngine.createParticle(ParticleTypes.LAVA, f.x, f.y + 0.5, f.z, r.nextFloat() / 2, 0, r.nextFloat() / 2);
+			mc.particleEngine.createParticle(Miudos.BRASA, f.x, f.y + 0.5, f.z, r.nextFloat() / 2, 0, r.nextFloat() / 2);
 		if (r.nextInt(50) == 0)
 			mestre.level().playLocalSound(f.x, f.y + 0.5, f.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.5f + r.nextFloat(), r.nextFloat() * 0.7f + 0.6f, false);
 	}

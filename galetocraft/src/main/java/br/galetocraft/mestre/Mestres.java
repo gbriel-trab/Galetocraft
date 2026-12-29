@@ -1,5 +1,6 @@
 package br.galetocraft.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -34,7 +35,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -427,7 +427,7 @@ public final class Mestres {
 			return null;
 		e.chegar(c);
 		mundo.addFreshEntity(e);
-		mundo.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 1, e.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, e.getX(), e.getY() + 1, e.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
 		mundo.playSound(null, e.getX(), e.getEyeY(), e.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, VOLUME_BERRANTE, 0.96f + rnd.nextFloat() * 0.08f);
 		for (ServerPlayer p : mundo.players())
 			if (p.distanceToSqr(e) < 96 * 96)

@@ -1,5 +1,6 @@
 package br.galetocraft.client.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -117,10 +118,10 @@ public final class NoiteNoTerreiro {
 				p.scale(0.45f + s.nextFloat() * 0.35f);
 		}
 		if (s.nextInt(3) == 0)
-			mc.particleEngine.createParticle(ParticleTypes.SMALL_FLAME, f.x + s.triangle(0, 0.4), f.y + 0.6 + s.nextDouble() * 0.5, f.z + s.triangle(0, 0.4), s.triangle(0, 0.01),
+			mc.particleEngine.createParticle(Miudos.CHAMA, f.x + s.triangle(0, 0.4), f.y + 0.6 + s.nextDouble() * 0.5, f.z + s.triangle(0, 0.4), s.triangle(0, 0.01),
 					0.03 + s.nextDouble() * 0.05, s.triangle(0, 0.01));
 		if (s.nextInt(22) == 0)
-			mc.particleEngine.createParticle(ParticleTypes.LAVA, f.x, f.y + 0.7, f.z, 0, 0, 0);
+			mc.particleEngine.createParticle(Miudos.BRASA, f.x, f.y + 0.7, f.z, 0, 0, 0);
 		if (s.nextInt(26) == 0)
 			r.level().playLocalSound(f.x, f.y + 0.5, f.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.8f + s.nextFloat(), s.nextFloat() * 0.7f + 0.6f, false);
 	}

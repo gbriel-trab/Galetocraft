@@ -1,9 +1,9 @@
 package br.galetocraft.chefe;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.vila.Estrada;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.pathfinder.Path;
@@ -148,7 +148,7 @@ public final class Passada {
 	}
 
 	public static void fumaca(ServerLevel mundo, GaloEntity g) {
-		mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 24, g.getBbWidth() / 2, g.getBbHeight() / 3, g.getBbWidth() / 2, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 24, g.getBbWidth() / 2, g.getBbHeight() / 3, g.getBbWidth() / 2, 0.02);
 	}
 
 	/** O chão firme mais perto deste ponto, a poucos blocos; null se não há (é água, ou a copa de uma árvore). */

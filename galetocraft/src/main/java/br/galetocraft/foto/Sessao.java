@@ -1,5 +1,6 @@
 package br.galetocraft.foto;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Map;
 import java.util.Optional;
 
@@ -24,7 +25,6 @@ import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -199,7 +199,7 @@ public final class Sessao {
 	/** Clarão, e a foto sai. */
 	private void revelar() {
 		final Vec3 lente = Vec3.atBottomCenterOf(maquina).add(0, 1.2, 0).lerp(tapete.add(0, 1.2, 0), 0.25);
-		mundo.sendParticles(ParticleTypes.POOF, lente.x, lente.y + 0.5, lente.z, 6, 0.12, 0.1, 0.12, 0.01);
+		mundo.sendParticles(Miudos.NUVEM, lente.x, lente.y + 0.5, lente.z, 6, 0.12, 0.1, 0.12, 0.01);
 		mundo.playSound(null, lente.x, lente.y, lente.z, SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 1, 1.5f);
 		mundo.playSound(null, lente.x, lente.y, lente.z, SoundEvents.DISPENSER_DISPENSE, SoundSource.PLAYERS, 0.5f, 1.8f);
 		final Vila vila = Vilas.daqui(mundo, pano.getBlockPos());

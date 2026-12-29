@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.Animacoes;
@@ -320,7 +321,7 @@ public final class AoLado {
 		final double l = c.getBbWidth() * 0.4, h = c.getBbHeight();
 		for (int i = 0; i < 8; i++)
 			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), c.getX(), c.getY() + h * 0.5, c.getZ(), 1, l, h * 0.25, l, 0.06);
-		mundo.sendParticles(ParticleTypes.POOF, c.getX(), c.getY() + h * 0.4, c.getZ(), 6, l, h * 0.2, l, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, c.getX(), c.getY() + h * 0.4, c.getZ(), 6, l, h * 0.2, l, 0.02);
 	}
 
 	/** Saiu do aperto: volta ao tamanho dele. */

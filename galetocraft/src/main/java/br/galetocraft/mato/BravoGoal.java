@@ -1,10 +1,10 @@
 package br.galetocraft.mato;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -62,7 +62,7 @@ public final class BravoGoal extends Goal {
 		this.galo.setAggressive(true);
 		Bravos.avanca(this.galo, this.alvo);
 		this.galo.encarar();
-		((ServerLevel) this.galo.level()).sendParticles(ParticleTypes.ANGRY_VILLAGER, this.galo.getX(), this.galo.getBoundingBox().maxY + 0.2, this.galo.getZ(), 3,
+		((ServerLevel) this.galo.level()).sendParticles(Miudos.RAIVA, this.galo.getX(), this.galo.getBoundingBox().maxY + 0.2, this.galo.getZ(), 3,
 				this.galo.getBbWidth() * 0.4, 0.1, this.galo.getBbWidth() * 0.4, 0);
 	}
 

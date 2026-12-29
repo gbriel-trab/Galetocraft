@@ -1,11 +1,11 @@
 package br.galetocraft.mato.vida;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.List;
 
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.ParticulasRinha;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -118,7 +118,7 @@ final class PeitadaGoal extends Goal {
 			vai.setDeltaMovement(para.x, 0.3, para.z);
 			vai.hurtMarked = true;
 		}
-		mundo.sendParticles(ParticleTypes.CLOUD, leva.getX(), leva.getY() + 0.1, leva.getZ(), 5, 0.3, 0.05, 0.3, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, leva.getX(), leva.getY() + 0.1, leva.getZ(), 5, 0.3, 0.05, 0.3, 0.02);
 		final var cores = leva.penas();
 		for (int i = 0; i < 4; i++)
 			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), leva.getX(), leva.getY(0.7), leva.getZ(), 1, 0.25, 0.2, 0.25, 0.06);

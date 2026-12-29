@@ -1,5 +1,6 @@
 package br.galetocraft.rasgado;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.rinha.ParticulasRinha;
@@ -7,7 +8,6 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.LugarBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -59,7 +59,7 @@ public final class BauBlock extends BlocoDoTerreiro implements EntityBlock {
 			m.enterrado(p, tesouro, semente);
 		mundo.playSound(null, onde, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1, 0.6f);
 		mundo.playSound(null, onde, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8f, 1.2f);
-		mundo.sendParticles(ParticleTypes.WAX_ON, onde.getX() + 0.5, onde.getY() + 1.2, onde.getZ() + 0.5, 10, 0.35, 0.15, 0.35, 0);
+		mundo.sendParticles(Miudos.ESTRELINHA, onde.getX() + 0.5, onde.getY() + 1.2, onde.getZ() + 0.5, 10, 0.35, 0.15, 0.35, 0);
 	}
 
 	@Override
@@ -112,7 +112,7 @@ public final class BauBlock extends BlocoDoTerreiro implements EntityBlock {
 		} else if (m.entregue()) {
 			mundo.removeBlock(onde, false);
 			mundo.playSound(null, onde, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 0.6f, 0.7f);
-			mundo.sendParticles(ParticleTypes.POOF, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02);
 		} else
 			m.fechar(); // a pessoa saiu do jogo enquanto a tampa subia: ele espera por ela
 	}

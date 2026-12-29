@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.ContaDaPena;
 import br.galetocraft.captura.Tentativas;
@@ -11,7 +12,6 @@ import br.galetocraft.entidade.Vozes;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -297,7 +297,7 @@ final class CenaFinal {
 	private void recolher(GaloEntity copia) {
 		if (!copia.isAlive())
 			return;
-		mundo.sendParticles(ParticleTypes.POOF, copia.getX(), copia.getY(0.5), copia.getZ(), 14, copia.getBbWidth() / 3, copia.getBbHeight() / 3,
+		mundo.sendParticles(Miudos.NUVEM, copia.getX(), copia.getY(0.5), copia.getZ(), 14, copia.getBbWidth() / 3, copia.getBbHeight() / 3,
 				copia.getBbWidth() / 3, 0.03);
 		copia.discard();
 	}

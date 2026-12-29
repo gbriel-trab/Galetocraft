@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -7,7 +8,6 @@ import br.galetocraft.mixin.AnzolAcesso;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -92,13 +92,13 @@ final class Pesca implements Ordem {
 				return true;
 			final Vec3 flor = foco();
 			if (mundo.getGameTime() % 8 == 0)
-				mundo.sendParticles(ParticleTypes.FISHING, flor.x, flor.y, flor.z, 2, 0.4, 0, 0.4, 0);
+				mundo.sendParticles(Miudos.GOTA, flor.x, flor.y, flor.z, 2, 0.4, 0, 0.4, 0);
 			conta += ritmo;
 			if (conta < leva)
 				return true;
 			conta -= leva;
 			feitos++;
-			mundo.sendParticles(ParticleTypes.SPLASH, flor.x, flor.y + 0.1, flor.z, 20, 0.3, 0.1, 0.3, 0.1);
+			mundo.sendParticles(Miudos.GOTA, flor.x, flor.y + 0.1, flor.z, 20, 0.3, 0.1, 0.3, 0.1);
 			mundo.playSound(null, onde, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.4f, 1 + (mundo.getRandom().nextFloat() - mundo.getRandom().nextFloat()) * 0.4f);
 			Companheiro.pular(quem, flor.add(0, 0.3, 0), fisgar(quem, mundo));
 			return true;

@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,7 +12,6 @@ import br.galetocraft.casa.PoleiroRegras;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
@@ -55,7 +55,7 @@ public final class Dinamo extends PostoDaBase {
 
 	@Override
 	protected int servir(ServerLevel mundo, int quantos) {
-		mostrar(mundo, ParticleTypes.ELECTRIC_SPARK, 8, worldPosition.getCenter().add(0, 0.4, 0), SoundEvents.COPPER_BULB_TURN_ON, 0.25f);
+		mostrar(mundo, Miudos.FAISCA, 8, worldPosition.getCenter().add(0, 0.4, 0), SoundEvents.COPPER_BULB_TURN_ON, 0.25f);
 		return quantos;
 	}
 

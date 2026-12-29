@@ -1,5 +1,6 @@
 package br.galetocraft.chefe;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,7 +40,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -285,7 +285,7 @@ public final class CasaDaMata implements ChefeNoMundo {
 	}
 
 	static void fumaca(ServerLevel mundo, GaloEntity g) {
-		mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 22, 0.6, 0.8, 0.6, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 22, 0.6, 0.8, 0.6, 0.02);
 	}
 
 	private static @Nullable Cabana qual(GaloEntity corpo) {
@@ -420,7 +420,7 @@ public final class CasaDaMata implements ChefeNoMundo {
 		if (r.vem()) {
 			g.individuo().definirNivel(Math.min(g.individuo().nivel(), N.nivelDaCaptura()));
 			CapturaPena.quisVir(p, g);
-			mundo.sendParticles(ParticleTypes.HEART, g.getX(), g.getY() + g.getBbHeight(), g.getZ(), 8, 0.7, 0.4, 0.7, 0);
+			mundo.sendParticles(Miudos.CORACAO, g.getX(), g.getY() + g.getBbHeight(), g.getZ(), 8, 0.7, 0.4, 0.7, 0);
 			g.cantar();
 			VAO_JUNTO.put(g, mundo.getServer().getTickCount() + FESTA);
 		} else {

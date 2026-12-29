@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -29,7 +30,6 @@ import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.PostoBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -427,7 +427,7 @@ public final class PoleiroVida {
 
 	/** Um tufo de poeira com umas penas da cor dele. */
 	public static void sopro(ServerLevel mundo, GaloEntity c) {
-		mundo.sendParticles(ParticleTypes.POOF, c.getX(), c.getY(0.4), c.getZ(), 8, c.getBbWidth() * 0.4, 0.25, c.getBbWidth() * 0.4, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, c.getX(), c.getY(0.4), c.getZ(), 8, c.getBbWidth() * 0.4, 0.25, c.getBbWidth() * 0.4, 0.02);
 		penas(mundo, c, 5);
 	}
 
