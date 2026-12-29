@@ -27,6 +27,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
+import br.galetocraft.jogador.AjustesDoMundo;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rival.Rivais;
@@ -78,6 +79,8 @@ final class Rinha {
 	/** A língua em que esta Rinha é narrada (a do jogador, quando ela começou). */
 	final Textos.Lingua lingua;
 	final ServerLevel mundo;
+	/** Nas Rinhas fáceis, o golpe do outro lado chega mais leve. */
+	private final double maoDoAdversario;
 	final List<Combatente> meus;
 	/** A equipe do adversário (o indomado sozinho, ou os 3 do Mestre) e quem está em campo. */
 	final List<Combatente> advs;
@@ -213,6 +216,7 @@ final class Rinha {
 		this.jogador = jogador;
 		this.lingua = Textos.Lingua.de(jogador);
 		this.mundo = (ServerLevel) jogador.level();
+		this.maoDoAdversario = AjustesDoMundo.maoDoAdversario(mundo.getServer());
 		this.meus = meus;
 		this.advs = advs;
 		this.adv = advs.get(0);
@@ -305,6 +309,7 @@ final class Rinha {
 		this.mote = mote;
 		this.chefe = chefe;
 		this.jogador = null;
+		this.maoDoAdversario = 1;
 		this.lingua = lingua;
 		this.mundo = null;
 		this.meus = meus;
@@ -2213,7 +2218,7 @@ final class Rinha {
 				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
 				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
-			dano *= atk.forca;
+			dano *= atk.forca * (atkMeu ? 1 : maoDoAdversario);
 			if (chefe != null && atk == chefe.quem && chefe.teimosia != 0)
 				dano *= Passivas.bonus(t("rinha.nota.teimosia"), chefe.teimosia, notas);
 			if (danoCausado != 0)

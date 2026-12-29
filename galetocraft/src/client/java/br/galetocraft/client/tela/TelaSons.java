@@ -15,6 +15,7 @@ import br.galetocraft.client.mapa.Filtro;
 import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.jogador.AjustesDoMundo;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.companheiro.Companheiro;
@@ -31,8 +32,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Opções do terreiro (fita "♪" do Galetário e o botão do mapa grande), só deste jogador, em três partes: os sons, que tocam um
- * pedacinho quando o volume muda, o mapinha, que aparece ao lado do jeito que vai ficar, e a ajuda do companheiro.
+ * Os ajustes (a engrenagem do Galetário e do mapa grande), em quatro partes. Três são só deste jogador: os sons, que tocam um pedacinho
+ * quando o volume muda, o mapinha, que aparece ao lado do jeito que vai ficar, e a ajuda. A quarta é do mundo, e só o dono dele muda.
  */
 public class TelaSons extends TelaBase {
 	private static final int LARGURA = 316, TOPO = 32, LINHA = 24, BOTAO_A = 18, NOME = 106, ESCOLHAS = 190;
@@ -40,7 +41,7 @@ public class TelaSons extends TelaBase {
 	private static final int MAPINHA = 106;
 
 	/** As partes, cada uma numa aba. */
-	public enum Parte { SONS, MAPA, AJUDA }
+	public enum Parte { SONS, MAPA, AJUDA, MUNDO }
 
 	/** Uma escolha: o texto (ou, sem desenho, só ele), a frase que o mouse mostra (null = nenhuma, ou o próprio texto se há desenho), se está valendo e o que fazer ao tocar nela. */
 	private record Opcao(String texto, @Nullable Desenho desenho, @Nullable String dica, BooleanSupplier vale, Runnable acao) {}
@@ -65,6 +66,7 @@ public class TelaSons extends TelaBase {
 	private final List<Linha> ajuda = List.of(new Linha("ajuda.op.companheiro", Stream.of("desligada", "so_pedindo", "ligada").map(this::ajuda).toList()),
 			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()), ligado("ajuda.op.guia", Opcoes::guia, Opcoes::guia), ligado("ajuda.op.time", Opcoes::time, Opcoes::time),
 			escolha("ajuda.op.numeros", () -> Opcoes.detalhes() ? 1 : 0, i -> Opcoes.detalhes(i == 1), "ajuda.op.numeros.simples", "ajuda.op.numeros.todos"));
+	private final List<Linha> mundo = Stream.of(AjustesDoMundo.Ajuste.values()).map(TelaSons::doMundo).toList();
 	private Parte parte;
 
 	/** O que está tocando de amostra. */
@@ -78,6 +80,13 @@ public class TelaSons extends TelaBase {
 		super(Textos.t("opcoes.titulo"));
 		this.anterior = anterior;
 		this.parte = parte;
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		if (ClientPlayNetworking.canSend(AjustesDoMundo.Mudar.TIPO))
+			ClientPlayNetworking.send(new AjustesDoMundo.Mudar((byte) -1, (byte) -1)); // como está o mundo?
 	}
 
 	private interface Liga {
@@ -117,6 +126,16 @@ public class TelaSons extends TelaBase {
 					if (ajuda)
 						ClientPlayNetworking.send(new Preferencias.Mudar(Companheiro.SOZINHO, sozinho));
 				});
+	}
+
+	/** Um ajuste do mundo: muda no servidor, e o botão só acende quando a resposta chega. */
+	private static Linha doMundo(AjustesDoMundo.Ajuste a) {
+		final String chave = "mundo.op." + a.nome();
+		return new Linha(chave, IntStream.range(0, a.quantos()).mapToObj(i -> new Opcao(chave + "." + i, null, AjustesDoMundo.visto().pode() ? null : "mundo.op.so_o_dono",
+				() -> AjustesDoMundo.visto().qual(a) == i, () -> {
+					if (AjustesDoMundo.visto().pode())
+						ClientPlayNetworking.send(new AjustesDoMundo.Mudar((byte) a.ordinal(), (byte) i));
+				})).toList());
 	}
 
 	/** Uma mira, com ou sem a plaquinha ao lado. */
@@ -161,6 +180,7 @@ public class TelaSons extends TelaBase {
 			case SONS -> sons;
 			case MAPA -> mapa;
 			case AJUDA -> ajuda;
+			case MUNDO -> mundo;
 		};
 	}
 
@@ -204,7 +224,7 @@ public class TelaSons extends TelaBase {
 			Mapinha.amostra(g);
 			g.nextStratum();
 		}
-		final int x = x0(), y = y0(), aba = (LARGURA - 24 - 2 * 4) / 3;
+		final int x = x0(), y = y0(), aba = (LARGURA - 24 - (Parte.values().length - 1) * 4) / Parte.values().length;
 		Terreiro.tabua(g, x, y, LARGURA, altura(), false);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 9, title.getString(), Terreiro.PANO_VERDE);
 		for (Parte p : Parte.values())
@@ -230,7 +250,7 @@ public class TelaSons extends TelaBase {
 	private void opcao(GuiGraphics g, Opcao o, String nome, int x, int y, int w, int mx, int my) {
 		final boolean sobre = toque.por(nome, x, y, w, BOTAO_A, mx, my, o.acao()), vale = o.vale().getAsBoolean();
 		if (o.desenho() == null)
-			Terreiro.botao(g, font, x, y, w, BOTAO_A, Textos.s(o.texto()), vale || sobre, true);
+			Terreiro.botao(g, font, x, y, w, BOTAO_A, Textos.s(o.texto()), vale || sobre, parte != Parte.MUNDO || AjustesDoMundo.visto().pode());
 		else {
 			Terreiro.placa(g, x, y, w, BOTAO_A, sobre, vale || sobre);
 			o.desenho().desenhar(g, x + w / 2, y + BOTAO_A / 2, vale);

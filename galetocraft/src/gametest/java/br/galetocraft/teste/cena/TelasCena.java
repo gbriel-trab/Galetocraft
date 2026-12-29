@@ -284,6 +284,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("sons", () -> new TelaSons(null));
 		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
 		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
+		tela("sons_mundo", () -> new TelaSons(null, TelaSons.Parte.MUNDO));
 		tela("guia", () -> new TelaGuia());
 		tela("area", () -> new TelaArea(POSTOS.get("estaca")));
 		tela("guia_area", () -> new TelaGuia(Passo.AREA));

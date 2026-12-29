@@ -6,6 +6,7 @@ import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.foto.Album;
@@ -72,9 +73,10 @@ final class Marcadores {
 			final int k = i;
 			ate = LivroAntigo.fita(g, font, toque, "fita" + i, ate, y, 8, CORES[i], nomes[i], i == aba, mx, my, () -> abrirAba.accept(k)) - 3;
 		}
-		// a fita pequena abre os sons do terreiro
-		LivroAntigo.fita(g, font, toque, "sons", ate, y, 16 - font.width("♪"), Terreiro.PANO_MARROM, "♪", false, mx, my, () -> mc.setScreen(new TelaSons(tela)));
-		if (toque.acesa("sons", mx, my))
+		// a fita da engrenagem abre os ajustes
+		final int engrenagem = LivroAntigo.fita(g, font, toque, "ajustes", ate, y, 17, Terreiro.PANO_MARROM, "", false, mx, my, () -> mc.setScreen(new TelaSons(tela)));
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("mapa/botao_opcoes"), engrenagem + 4, y + (toque.acesa("ajustes", mx, my) ? 5 : 3), 9, 9);
+		if (toque.acesa("ajustes", mx, my))
 			Terreiro.dica(g, font, font.split(Textos.t("opcoes.titulo"), 210), mx, my);
 
 		// o nome vai escrito na orelha quando a janela tem lugar para todos; senão, na dica

@@ -47,6 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		// dados salvos do jogador (registrados antes de qualquer mundo carregar)
 		PenaDoJogador.registrar();
 		Preferencias.registrar();
+		br.galetocraft.jogador.AjustesDoMundo.registrar();
 		Recados.registrar();
 		Plumas.registrar();
 		br.galetocraft.rinha.Estandarte.registrar();
