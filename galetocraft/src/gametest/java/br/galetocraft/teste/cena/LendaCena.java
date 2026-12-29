@@ -169,7 +169,8 @@ public final class LendaCena implements CenaNoJogo {
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperarAte(400, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
 		palco.conferirIgual(List.of(Papel.MATO), palco.noServidor(p -> lendas(p).stream().map(GaloEntity::papel).toList()), "perdeu: ela continua ali, e sem rixa");
-		palco.conferir(RinhaNoPalco.lancar(palco, g), "e dá para tentar de novo na mesma aparição");
+		palco.fazerNoServidor(br.galetocraft.cura.Saude::curar);
+		palco.conferir(RinhaNoPalco.lancar(palco, g), "descansado o time, dá para tentar de novo na mesma aparição");
 		RinhaNoPalco.vez(palco);
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.FUGA));
 		palco.esperarAte(200, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));

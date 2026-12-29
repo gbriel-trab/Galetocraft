@@ -201,6 +201,7 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 
 	private void vem() {
 		palco.comando("gamerule minecraft:spawn_mobs true"); // o mundo das provas nasce sem criaturas, e assim nenhuma revoada passa
+		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		int dias = 0;
 		for (; dias < 14 && !palco.noServidor(p -> Calendario.amanha(p.level()) == Calendario.Evento.REVOADA); dias++) {
 			umDia();

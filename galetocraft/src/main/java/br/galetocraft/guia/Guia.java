@@ -141,14 +141,27 @@ public final class Guia {
 		cumprir(p, passo);
 	}
 
+	/** Guarda o presente sem ocupar a mão vazia: é com ela que se põe o galeto no chão e se faz carinho. */
+	private static void guardar(ServerPlayer p, ItemStack pilha) {
+		final net.minecraft.world.entity.player.Inventory mochila = p.getInventory();
+		final int mao = mochila.getSelectedSlot();
+		if (mochila.getItem(mao).isEmpty() && mochila.getSlotWithRemainingSpace(pilha) < 0)
+			for (int i = 0; i < mochila.getNonEquipmentItems().size(); i++)
+				if (i != mao && mochila.getItem(i).isEmpty()) {
+					mochila.setItem(i, pilha);
+					return;
+				}
+		if (mochila.getFreeSlot() < 0 || !mochila.add(pilha))
+			p.drop(pilha, false);
+	}
+
 	/** Fez: anota e dá o presente, uma vez só. */
 	private static void cumprir(ServerPlayer p, Passo passo) {
 		if (!p.hasAttached(TIPO) || de(p).fez(passo))
 			return;
 		p.setAttached(TIPO, de(p).com(passo));
 		for (ItemStack pilha : passo.premio())
-			if (p.getInventory().getFreeSlot() < 0 || !p.getInventory().add(pilha))
-				p.drop(pilha, false);
+			guardar(p, pilha);
 		if (ServerPlayNetworking.canSend(p, Cumpriu.TIPO))
 			ServerPlayNetworking.send(p, new Cumpriu(passo.id()));
 	}
