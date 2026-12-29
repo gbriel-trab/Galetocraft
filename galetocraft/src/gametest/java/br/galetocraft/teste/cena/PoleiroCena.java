@@ -505,17 +505,15 @@ public final class PoleiroCena implements CenaNoJogo {
 	private void rinhaAoAnoitecer() {
 		palco.comando("tp @p 0.5 -60 -14.5 180 10");
 		// quem fica no chão fecha os olhos de 10 a 20 segundos depois de chamado, e a disputa das varas às vezes demora mais do que
-		// isso: tenta duas tardes e, se todos já pegaram no sono, um deles abre os olhos
+		// isso: tenta duas tardes; no fim, um dos que já pegaram no sono abre os olhos
 		for (int i = 0; i < 2 && (i == 0 || palco.noServidor(p -> noChao(p).allMatch(GaloEntity::isDormindo))); i++) {
 			palco.comando("time set noon");
 			esperarCena("SOLTOS", 500);
 			palco.comando("time set 12100");
 			esperarCena("DORMINDO", 900);
 		}
-		palco.fazerNoServidor(p -> {
-			if (noChao(p).allMatch(GaloEntity::isDormindo))
-				noChao(p).findFirst().ifPresent(g -> g.setDormindo(false));
-		});
+		// quem ainda está acordado pode pegar no sono enquanto a Rinha abre; quem já dormiu e foi acordado, não
+		palco.fazerNoServidor(p -> noChao(p).filter(GaloEntity::isDormindo).findFirst().ifPresent(g -> g.setDormindo(false)));
 		palco.conferir(palco.noServidor(p -> noChao(p).anyMatch(g -> !g.isDormindo())), "ao anoitecer ainda há no chão quem esteja de olho aberto: " + cena());
 		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha ao anoitecer");
 		palco.conferir(palco.esperarAte(40, () -> cena().contains("ASSISTINDO")), "quem estava acordado levanta para ver: " + cena());

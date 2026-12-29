@@ -75,6 +75,11 @@ public final class AcessoAprendiz {
 		((Aprendiz) e.rotina).testeEsquecer();
 	}
 
+	/** A hora de ir para outro canto do largo não chega antes disto. */
+	public static void demorar(PovoEntity e, int ticks) {
+		e.rotina.esperar(ticks);
+	}
+
 	public static @Nullable String naEstrada(ServerPlayer p) {
 		final var q = Aprendizes.naEstrada(p, p.getRandom());
 		return q == null ? null : q.nome() + " " + q.cara();
