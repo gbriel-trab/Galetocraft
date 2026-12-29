@@ -37,6 +37,7 @@ public final class SemBichosCena implements CenaNoJogo {
 		// pela criação normal, por fora (new) e pelo comando
 		palco.conferir(palco.noServidor(p -> EntityType.PIG.create(p.level(), EntitySpawnReason.COMMAND) == null), "criar um porco devolve nada");
 		palco.conferir(palco.noServidor(p -> !p.level().addFreshEntity(new Zombie(p.level()))), "um zumbi criado por fora não entra");
+		Relogio.semGaletos(palco); // os da cena anterior não entram na conta
 		palco.comando("summon minecraft:chicken 0 -60 5");
 		palco.comando("summon minecraft:armor_stand 2 -60 5");
 		palco.comando("summon minecraft:oak_boat -2 -60 5 {Passengers:[{id:\"minecraft:villager\"}]}");
