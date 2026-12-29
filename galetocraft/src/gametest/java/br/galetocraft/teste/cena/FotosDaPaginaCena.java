@@ -24,7 +24,8 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 		this.palco = palco;
 		if (!palco.noServidor(p -> p.level().getServer().getWorldData().worldGenOptions().generateStructures()))
 			throw new AssertionError("esta cena pede GALETO_MUNDO=inteiro");
-		Relogio.comandos(palco, "gamemode spectator @p", "gamerule advance_time false", "gamerule spawn_mobs false", "weather clear", "tp @p 0 200 0");
+		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "weather clear", "tp @p 0 200 0"); // quem só espia não acorda o dono da casa
+		voar();
 		palco.fazerNoCliente(mc -> mc.options.fov().set(50));
 		casa("terreiro", 1000, (centro, rumo, lado) -> {
 			fila(GRANDES, 2.05, 2.6, centro, rumo, lado);
@@ -48,6 +49,13 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.fov().set(70));
 	}
 
+	private void voar() {
+		palco.fazerNoServidor(p -> {
+			p.getAbilities().flying = p.getAbilities().mayfly;
+			p.onUpdateAbilities();
+		});
+	}
+
 	private interface Pose {
 		void montar(Vec3 centro, Vec3 rumo, Vec3 lado);
 	}
@@ -63,7 +71,8 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 		palco.comando("tp @p " + la.getX() + " 130 " + la.getZ());
 		palco.carregar(la.getX() - 64, la.getZ() - 64, la.getX() + 64, la.getZ() + 64);
 		palco.chegar();
-		palco.conferir(palco.esperarAte(120, () -> palco.noServidor(p -> dono(p) != null)), slug + ": a casa está lá");
+		voar();
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> dono(p) != null)), slug + ": a casa está lá");
 		final MestreEntity.Casa casa = palco.noServidor(p -> dono(p) == null ? null : dono(p).casa());
 		if (casa == null)
 			return;
@@ -76,6 +85,7 @@ public final class FotosDaPaginaCena implements CenaNoJogo {
 			final int chao = palco.noServidor(p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(de.x), (int) Math.floor(de.z)));
 			palco.comando(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", de.x, Math.max(centro.y + v[2], chao + 1.2) - 1.62, de.z, alvo.x, alvo.y, alvo.z));
 			palco.chegar();
+			voar();
 			final int[] pronto = {0};
 			palco.esperarAte(300, () -> (pronto[0] = palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()) ? pronto[0] + 1 : 0) >= 12);
 			palco.esperar(20);
