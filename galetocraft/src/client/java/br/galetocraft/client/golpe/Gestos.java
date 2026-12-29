@@ -272,15 +272,16 @@ final class Gestos {
 			case "cai" -> { // cai do céu em cima dele
 				final String coisa = g.coisa(0, "pedra_grande");
 				final int n = (int) g.numero("n", 1), leva = Math.max(3, Math.min(T - agora, 7));
+				c.deCima = true;
 				for (int j = 0; j < n; j++) {
 					final int atraso = j * 2;
 					final Vec3 desvio = n == 1 ? Vec3.ZERO : c.roda(j * 2.4, 0.5 * u, 0);
 					c.caminho(T - leva + atraso, T - leva + atraso + 1, i -> {
 						final double cima = 4.2 * u + 1.5, t0 = (n == 1 ? 0.62 : 0.4) * u;
 						final boolean gira = g.opcoes().containsKey("gira");
-						final Peca t = c.pinta(coisa, p, c.meio(c.ele)).tam(t0 * 0.8, t0).vive(leva + 2).beiras(0, 2).guia((x, idade) -> {
+						final Peca t = c.pinta(coisa, p, c.meio(c.ele)).tam(t0 * 0.8, t0).vive(leva + 6).beiras(0, 5).guia((x, idade) -> {
 							final double f = Math.min(1, (double) idade / leva);
-							x.vai(c.pes(c.ele).add(desvio).add(0, c.altura(c.ele) * 0.75 + cima * (1 - f * f), 0));
+							x.vai(c.pes(c.ele).add(desvio).add(0, c.altura(c.ele) * 0.85 + 0.4 * t0 + cima * (1 - f * f), 0));
 						});
 						if (gira)
 							t.tomba(c.qualquer(), 0, 0.35);
@@ -366,7 +367,8 @@ final class Gestos {
 	private static void arma(Cena c, Gesto g, String p, double u) {
 		final String coisa = g.coisa(0, "bico"), jeito = g.coisa(1, "estoca");
 		final int T = c.bate, leva = Math.max(2, Math.min(T - c.t, jeito.equals("pisa") ? 8 : 6)), sobra = 4;
-		final double tam = 0.72 * u, vira = g.numero("lado", 0);
+		final double tam = 0.78 * u, vira = g.numero("lado", 0);
+		c.deCima |= jeito.equals("pisa");
 		c.caminho(T - leva, T - leva + 1, i -> {
 			final Vec3 d = c.rumo(), s = c.lado();
 			if (jeito.equals("aperta") && coisa.equals("mandibula")) {
@@ -381,32 +383,32 @@ final class Gestos {
 			t.guia((x, idade) -> {
 				x.quadro(idade >= leva ? 9 : idade >= leva - 2 ? 1 : 0); // o bico, a pinça e a tesoura fecham na hora de bater
 				final double f = Math.min(1, (double) idade / leva), e = f * f * f, volta = Math.max(0, idade - leva) * 0.05;
-				final Vec3 m = c.meio(c.ele);
+				final Vec3 m = c.meio(c.ele), pele = m.subtract(d.scale(c.fundo(c.ele)));
 				switch (jeito) {
 					case "desce" -> { // de cima para baixo, como quem usa um martelo
-						final double a = Math.toRadians(115 - 125 * e);
+						final double a = Math.toRadians(115 - 145 * e);
 						final Vec3 ei = d.scale(Math.cos(a)).add(0, Math.sin(a), 0).add(s.scale(vira * 0.5 * (1 - e)));
 						x.eixo(ei);
-						x.vai(m.subtract(d.scale(1.15 * u)).add(0, 0.2 * u, 0).add(ei.normalize().scale(0.95 * u)));
+						x.vai(pele.subtract(d.scale(0.95 * u)).add(0, 0.62 * u, 0).add(ei.normalize().scale(0.85 * u)));
 					}
 					case "varre" -> { // de um lado para o outro
 						final double a = Math.toRadians((vira < 0 ? -1 : 1) * (100 - 150 * e));
 						final Vec3 ei = d.scale(Math.cos(a)).add(s.scale(Math.sin(a))).add(0, 0.18, 0);
 						x.eixo(ei);
-						x.vai(m.subtract(d.scale(0.85 * u)).add(ei.normalize().scale(0.8 * u)));
+						x.vai(pele.subtract(d.scale(0.8 * u)).add(ei.normalize().scale(0.75 * u)));
 					}
 					case "sobe" -> { // de baixo para cima
 						x.eixo(CIMA.add(d.scale(0.35)));
-						x.vai(m.subtract(d.scale(0.35 * u)).add(0, (-1.0 + 1.35 * e) * u, 0));
+						x.vai(pele.subtract(d.scale(0.12 * u)).add(0, (-1.0 + 1.35 * e) * u, 0));
 					}
 					case "pisa" -> { // despenca em cima dele
 						x.eixo(new Vec3(0, -1, 0).add(d.scale(0.2)));
-						x.vai(m.add(0, (0.45 + 2.6 * (1 - e)) * u, 0).subtract(d.scale(0.15 * u)));
+						x.vai(m.add(0, 0.5 * c.altura(c.ele) + (0.42 + 2.6 * (1 - e)) * u, 0).subtract(d.scale(0.15 * u)));
 					}
 					default -> { // vai reto, para na hora de bater e recua um dedo
 						final Vec3 ei = d.add(0, -0.12 + g.numero("alto", 0), 0).add(s.scale(vira * 0.4));
 						x.eixo(ei);
-						x.vai(m.subtract(ei.normalize().scale((0.55 + 1.7 * (1 - e) + volta) * u)));
+						x.vai(pele.subtract(ei.normalize().scale((0.45 + 1.7 * (1 - e) + volta) * u)));
 					}
 				}
 			});
@@ -477,7 +479,7 @@ final class Gestos {
 				final Vec3 onde = c.meio(quem);
 				for (int j = c.quantos(g.numero("n", 12)); j > 0; j--) {
 					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u));
-					solto(c, coisa, p, onde.add(c.qualquer().scale(0.2 * u)), v, fino(c, quem) * c.sorte(0.9, 1.5) * g.numero("t", 1));
+					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem))), v, fino(c, quem) * c.sorte(0.9, 1.5) * g.numero("t", 1));
 				}
 			}
 			case "anel" -> { // a onda de choque
@@ -589,7 +591,7 @@ final class Gestos {
 					for (int j = c.quantos(0.8); j > 0; j--) {
 						final Vec3 onde = c.pes(quem).add(c.roda(c.sorte(0, 6.3), 0.5 * Math.max(quem.getBbWidth(), 0.5), c.sorte(0.1, 0.9) * c.altura(quem)));
 						if (coisa.equals("labareda"))
-							c.pinta(coisa, p, onde).tam(0.24 * u, 0.12 * u).vive(9).laco(2).anda(new Vec3(0, 0.03, 0)).beiras(2, 3).eixo(CIMA).rolo(c.sorte(0, 6), 0);
+							c.pinta(coisa, p, onde).tam(0.34 * u, 0.16 * u).vive(9).laco(2).anda(new Vec3(0, 0.03, 0)).beiras(2, 3).eixo(CIMA).rolo(c.sorte(0, 6), 0);
 						else
 							solto(c, coisa, p, onde, new Vec3(0, 0.01, 0), fino(c, quem) * 1.1);
 					}
@@ -791,8 +793,9 @@ final class Gestos {
 
 	/** O estalo da pancada: um ouriço de luz que estoura e lascas que voam para todo lado. */
 	private static void estalo(Cena c, String p, Vec3 onde, double u) {
-		c.pinta("estrela", p, onde).tam(0.3 * u, 0.95 * u).vive(8).beiras(0, 4).tomba(c.qualquer(), c.sorte(0, 6), 0.08);
-		lascas(c, p, onde, 9, u);
+		c.pinta("estrela", p, onde).tam(0.5 * u, 1.05 * u).vive(8).beiras(0, 5).quadro(0).tomba(c.qualquer(), c.sorte(0, 6), 0.08);
+		c.pinta("estrela", p, onde).tam(0.7 * u, 1.55 * u).vive(6).beiras(0, 3).quadro(1).tomba(c.qualquer(), c.sorte(0, 6), 0.05);
+		lascas(c, p, onde, 9, 1.15 * u);
 	}
 
 	/** Lascas compridas que saem do meio e afinam no ar. */

@@ -354,7 +354,9 @@ def onda():
 def coluna():
     q = []
     for k in range(4):
-        f = F(18); r, a = np.hypot(f.x, f.z), np.arctan2(f.z, f.x); e = np.sin(a * 3 + f.y * 0.35 * 1.0471 * 3 / 1.1 - k * math.pi / 2); R = 5.6 + 1.7 * e; m = r < R; f.poe(m, 4).poe(m & (e > 0.35), 5).poe(m & (e < -0.5), 3).poe((r < 8.6) & (r >= R) & (np.sin(a * 2 - f.y * 0.35 + k * math.pi / 2) > 0.72), 7); q.append(f)
+        f = F(18); r, a = np.hypot(f.x, f.z), np.arctan2(f.z, f.x); y = f.y * math.pi / 9; g = k * math.pi / 2  # emenda com a de cima e com o quadro seguinte
+        e = 0.5 * np.sin(2 * a + y - g) + 0.42 * np.sin(3 * a - 2 * y + g) + 0.34 * np.sin(5 * a + 3 * y - 2 * g); R = 5.7 + 1.9 * e; m = r < R
+        f.poe(m, 3).poe(m & (e > -0.35), 4).poe(m & (e > 0.42), 5).poe(m & (e < -0.8), 2).poe((r < 8.7) & (r >= R + 0.6) & (r > 7) & (np.sin(3 * a - y + g) + np.sin(4 * a + 2 * y - g) > 1.25), 7); q.append(f)
     return q
 
 
@@ -394,7 +396,9 @@ def fio(): f = F(16, 3, 16, 3); return [f.poe((abs(f.x) < 0.6) & (abs(f.z) < 0.6
 def jato():
     q = []
     for k in range(4):
-        f = F(16, 14, 16, 14); r, a = np.hypot(f.x, f.z), np.arctan2(f.z, f.x); e = np.sin(a * 2 + f.y * math.pi / 8 - k * math.pi / 2); m = r < 4.3; f.poe(m, 4).poe(m & (e > 0.2), 5).poe((r >= 4.3) & (r < 6.4) & (e < -0.55), 3).poe((r >= 4.3) & (r < 6.4) & (e > 0.75), 7); q.append(f)
+        f = F(16, 14, 16, 14); r, a = np.hypot(f.x, f.z), np.arctan2(f.z, f.x); y = f.y * math.pi / 8; g = k * math.pi / 2  # riscos compridos que correm para a frente
+        e = 0.5 * np.sin(4 * a + 1.3 * np.sin(y - g)) + 0.45 * np.sin(3 * a + 1 + y - g) + 0.3 * np.sin(7 * a - 2 * y + 2 * g); R = 4.4 + 1.3 * e; m = r < R
+        f.poe(m, 3).poe(m & (e > -0.5), 4).poe(m & (e > 0.3), 5).poe((r >= R + 0.7) & (r < 6.7) & (r > 5) & (np.sin(2 * a + 2 * y - 2 * g) + np.sin(5 * a - y + g) > 1.2), 7); q.append(f)
     return q
 
 

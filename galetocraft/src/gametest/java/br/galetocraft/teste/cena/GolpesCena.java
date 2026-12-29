@@ -28,7 +28,8 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final int LARGO = POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 7, ALTO = 5;
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
-	private static final int[] FOTOS = { -9, -2, 2, 9 };
+	/** Em que ticks fotografar, contando da batida. */
+	private static final int[] FOTOS = java.util.Arrays.stream(System.getenv().getOrDefault("GALETO_QUADROS", "-7,-2,2,7").split(",")).mapToInt(Integer::parseInt).toArray();
 
 	private record Par(GaloEntity eu, GaloEntity ele) {}
 

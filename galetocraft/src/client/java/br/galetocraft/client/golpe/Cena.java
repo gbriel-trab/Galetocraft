@@ -33,6 +33,8 @@ final class Cena {
 	double tamanho;
 	/** Quantas vezes já bateu. */
 	int batidas;
+	/** O golpe chega por cima: pedra que cai, pisão, raio. */
+	boolean deCima;
 	private boolean fim;
 	private int parada;
 	private final List<Tarefa> tarefas = new ArrayList<>();
@@ -205,9 +207,14 @@ final class Cena {
 		return d.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : d.normalize();
 	}
 
-	/** Onde a pancada encosta: na frente do corpo de quem leva. */
+	/** Onde a pancada encosta: na frente do corpo de quem leva, ou em cima dele. */
 	Vec3 encosta() {
-		return meio(ele).subtract(rumo().scale(0.42 * corpo(ele)));
+		return deCima ? ele.position().add(0, ele.getBbHeight(), 0) : meio(ele).subtract(rumo().scale(fundo(ele)));
+	}
+
+	/** Do meio do corpo até a frente dele. */
+	double fundo(GaloEntity g) {
+		return Math.max(Efeitos.get().bico(g.especie())[1] * g.getBbHeight() * 0.85, g.getBbWidth() * 0.5);
 	}
 
 	void sons(String quando, Vec3 onde) {

@@ -235,7 +235,7 @@ revide_das_mares | agua gota | orbe peito concha; escudo concha n:5; gira em:eu 
 G067 | ar risco | notas; arena risco vento n:7; gira t:1.4 em:eu; anel chao em:eu
 G068 | ar pena | aura risco; gira em:eu dura:22; orbita pena n:4
 G069 | ar risco | tornado; coluna em:eu p:ar; gira em:eu t:1.2; espalha pena n:8 em:eu
-G070 | ar pena | armadilha redemoinho n:3 gira:1; orbita pena n:6 em:ele dura:16
+G070 | ar pena | carga asas; armadilha redemoinho n:3 gira:1; orbita pena n:6 em:ele dura:16
 G105 | ar risco | carga pes; aura risco; setas sobe; anel chao em:eu; espalha risco n:10 em:eu
 G108 | ar pena | selo olho em:eu alto:1.3 t:0.6 p:ouro; selo aro t:1.5 p:fogo; carga pes; setas sobe p:ouro
 G114 | sangue_frio risco | aura fumaca; orbe peito redemoinho; gira em:eu; arcos em:eu p:ar; setas sobe
@@ -250,7 +250,7 @@ gc027o004 | ouro estrelinha | ceu sol em:eu; circulo; escudo placa n:6; anel fre
 # ------------------------------------------------------------------ SUPORTES Elétricos
 G081 | eletrico faisca | circulo; raio n:4; arena faisca sobe; arcos em:eu
 G082 | eletrico faisca | carga peito; orbe peito coracao; arcos em:eu dura:18; setas sobe; anel frente em:eu
-G083 | eletrico faisca | armadilha faisca n:7 t:1.3; arcos dura:8
+G083 | eletrico faisca | carga bico; armadilha faisca n:7 t:1.3; arcos dura:8
 G084 | eletrico faisca | escudo placa n:6; arcos em:eu; prende raio em:eu n:1
 G103 | eletrico faisca | carga bico; orbe bico clarao; selo aro em:eu t:1.2; arcos em:eu dura:10
 G110 | eletrico faisca | feixe raio alto torto:0.1; acende faisca; orbita faisca n:2 t:1.6; setas sobe
@@ -260,7 +260,7 @@ G132 | escuridao faisca | atira faisca p:eletrico; selo vela p:cinza; nuvem; arc
 G139 | eletrico faisca | circulo em:ele; selo rede dura:22 t:1.3; prende raio n:2; setas desce em:ele
 cortina_cintilante | eletrico estrelinha | chove estrelinha n:4 em:eu p:ouro; coluna em:eu; espalha faisca n:14 em:eu
 gc020a014 | cobre faisca | arma ima; escudo ima n:3; suga faisca p:eletrico n:6; arcos em:eu p:eletrico
-gc020a015 | cobre faisca | armadilha engrenagem n:4 em:eu; arcos em:eu p:eletrico dura:10
+gc020a015 | cobre faisca | armadilha engrenagem n:4 em:eu; arcos em:eu p:eletrico dura:10; espalha rebite em:eu n:8
 gc020a017 | sangue_frio rebite | orbe peito ima; escudo ima n:4 p:sangue_frio; orbita rebite n:7
 gc020a018 | cobre faisca | orbe alto engrenagem; prende fio n:3 em:eu; arcos em:eu p:eletrico; cura m:faisca p:eletrico
 gc020a020 | eletrico faisca | carga corpo; raio n:1 em:eu; banho; espalha faisca n:12 em:eu
@@ -329,7 +329,7 @@ gc026o004 | rosa petala | arma espelho p:ouro; prende fio n:5; armadilha tesoura
 # ------------------------------------------------------------------ SUPORTES de Terra
 G053 | areia areia | selo tambor em:eu alto:1.3 p:madeira t:0.8; aneis; arena areia vento n:8; anel chao em:eu t:1.6
 G054 | terra pedra | picos pico n:7 em:eu t:0.9; racha em:eu; nuvem em:eu p:areia
-G055 | terra pedra | armadilha pedra_grande n:5; racha t:0.8
+G055 | terra pedra | carga pes; armadilha pedra_grande n:5; racha t:0.8
 G056 | terra pedra | orbe alto pedra_grande; coluna em:eu p:areia; orbita pedra n:7; espalha pedra n:8 em:eu
 G102 | terra pedra | carga corpo; escudo pedra_grande n:5; anel chao em:eu; setas sobe
 G111 | terra pedra | picos pico n:9 em:eu; racha em:eu; coluna em:eu p:areia t:0.8; setas sobe p:ouro; escudo placa n:5
