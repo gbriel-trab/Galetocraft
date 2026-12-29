@@ -730,16 +730,16 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		licoes.botaoJaSei(g, font, BORDA, 4, mx, my);
 		if (licoes.atual() == null)
 			return;
-		// os balões que falam da lista ficam numa faixa à direita, em cima dela: nenhum tapa os dois galetos
-		final Licoes.Alvo tela = new Licoes.Alvo(4, 4, width - 8, height - 8), faixa = new Licoes.Alvo(Math.min(width * 72 / 100, lista.x()), 4, width - 4 - Math.min(width * 72 / 100, lista.x()), height - 8);
+		// o balão dos golpes fica no vão entre o caderno e a lista: não tapa nenhum dos dois galetos
+		final Licoes.Alvo tela = new Licoes.Alvo(4, 4, width - 8, height - 8), vao = new Licoes.Alvo(caderno.x() + caderno.w() + 6, 4, width, height - 8);
 		switch (licoes.atual()) {
-			case GOLPE -> licoes.balao(g, font, faixa, aguardando() || !"principal".equals(menu) ? null : new Licoes.Alvo(lista.x(), lista.y(), lista.w(), lista.h()), "estreia.licao.golpe", Licoes.Lugar.ACIMA);
+			case GOLPE -> licoes.balao(g, font, vao, aguardando() || !"principal".equals(menu) ? null : new Licoes.Alvo(lista.x(), lista.y(), lista.w(), lista.h()), "estreia.licao.golpe", Licoes.Lugar.AO_LADO);
 			case TORCIDA -> licoes.balao(g, font, new Licoes.Alvo(4, 4, width / 2 + 9, height - 8), alvoTorcida, "estreia.licao.torcida", Licoes.Lugar.EMBAIXO);
 			case PENA -> {
 				if (alvoPena == null)
 					licoes.balao(g, font, tela, alvoItens, "estreia.licao.pena", Licoes.Lugar.ACIMA);
 				else
-					licoes.balao(g, font, faixa, alvoPena, "estreia.licao.pena.2", Licoes.Lugar.ACIMA);
+					licoes.balao(g, font, new Licoes.Alvo(4, 4, alvoPena.x() + alvoPena.w() + 2, height - 8), alvoPena, "estreia.licao.pena.2", Licoes.Lugar.ACIMA);
 			}
 		}
 	}

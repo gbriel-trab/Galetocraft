@@ -113,6 +113,14 @@ public final class Mapinha {
 		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos, fixas) };
 	}
 
+	/** O primeiro lugar livre no lado esquerdo da tela, embaixo do mapinha se ele mora ali: {x, y}. */
+	public static int[] embaixo(LocalPlayer eu) {
+		if (!Opcoes.mapinha())
+			return new int[] { FOLGA, FOLGA };
+		final int[] c = canto(eu);
+		return new int[] { FOLGA, c[0] == FOLGA ? c[1] + lado() + PLACA + 3 : FOLGA };
+	}
+
 	/** Onde o mapinha começa, de cima para baixo, em cada canto. */
 	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos, int[] fixas) {
 		final int noPe = altura - lado - FOLGA_NORTE - 2; // embaixo dele ainda cabe a plaquinha

@@ -29,21 +29,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "galetocraft:pena_captura",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 5
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "name": "galetocraft:pena_primeira",
           "weight": 2,
           "functions": [

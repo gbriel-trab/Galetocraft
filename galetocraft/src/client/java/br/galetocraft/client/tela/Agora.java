@@ -265,7 +265,7 @@ final class Agora {
 				: new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.como", praca), () -> new TelaMapa(praca));
 	}
 
-	private static @Nullable BlockPos ondeHaVila(LocalPlayer eu) {
+	static @Nullable BlockPos ondeHaVila(LocalPlayer eu) {
 		final Resposta r = vilaPerto(eu);
 		return r != null && r.onde().isPresent() ? r.onde().get() : maisPerto(eu, "vila");
 	}

@@ -63,7 +63,7 @@ public class TelaSons extends TelaBase {
 			ligado("mapa.op.coordenadas", Opcoes::mapinhaCoordenadas, Opcoes::mapinhaCoordenadas),
 			new Linha("mapa.op.mostra", Stream.of(Filtro.values()).map(TelaSons::filtro).toList()));
 	private final List<Linha> ajuda = List.of(new Linha("ajuda.op.companheiro", Stream.of("desligada", "so_pedindo", "ligada").map(this::ajuda).toList()),
-			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()));
+			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()), ligado("ajuda.op.guia", Opcoes::guia, Opcoes::guia));
 	private Parte parte;
 
 	/** O que está tocando de amostra. */

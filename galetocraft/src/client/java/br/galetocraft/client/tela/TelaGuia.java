@@ -1,0 +1,254 @@
+package br.galetocraft.client.tela;
+
+import java.util.List;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.PoleiroBlock;
+import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.Opcoes;
+import br.galetocraft.client.mapa.Mapa;
+import br.galetocraft.client.trabalho.Ajuda;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.evolucao.Evolucao;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
+import br.galetocraft.registro.ModItens;
+import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * "Como se joga" (tecla do guia): à esquerda, o que se aprende no começo, com o que já foi feito marcado; à direita, uma figura grande e
+ * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
+ */
+public final class TelaGuia extends TelaBase {
+	private static final int LINHA = 16, LISTA = 142;
+
+	private Passo visto;
+	/** Quantos pontos sobram entre a explicação e o presente. */
+	private int folga;
+
+	public TelaGuia() {
+		this(null);
+	}
+
+	TelaGuia(@Nullable Passo abre) {
+		super(Textos.t("guia.titulo"));
+		final LocalPlayer eu = Minecraft.getInstance().player;
+		final Passo daVez = eu == null ? null : Guia.de(eu).daVez();
+		this.visto = abre != null ? abre : daVez != null ? daVez : Passo.LUTAR;
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final LocalPlayer eu = minecraft.player;
+		if (eu == null)
+			return;
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		final int w = Math.min(width - 16, 408), h = Passo.values().length * LINHA + 44, x = (width - w) / 2, y = Math.max(8, (height - h) / 2 + 3);
+		Terreiro.tabua(g, x, y, w, h, false);
+		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Textos.s("guia.titulo"), Terreiro.PANO_VERDE);
+		final Guia.Estado e = Guia.de(eu);
+		final Passo daVez = e.daVez();
+		int ly = y + 12;
+		for (Passo p : Passo.values()) {
+			final boolean acesa = toque.por(p.id(), x + 8, ly, LISTA, LINHA - 1, mx, my, () -> visto = p), aberta = p == visto, feito = e.fez(p);
+			if (aberta || acesa)
+				g.fill(x + 8, ly, x + 8 + LISTA, ly + LINHA - 1, aberta ? 0xB0FFC23D : 0x40FFE8C8);
+			// a caixinha do certo
+			g.fill(x + 11, ly + 2, x + 22, ly + 13, 0xFF24140A);
+			g.fill(x + 12, ly + 3, x + 21, ly + 12, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
+			if (feito)
+				GuiaNaTela.certo(g, x + 13, ly + 5, 1, 0xFFB8F58A);
+			else if (p == daVez && eu.tickCount / 10 % 2 == 0)
+				g.fill(x + 15, ly + 6, x + 18, ly + 9, 0xFFC0392B);
+			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 4, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
+			ly += LINHA;
+		}
+		folha(g, eu, x + LISTA + 16, y + 12, w - LISTA - 26, Passo.values().length * LINHA - 1);
+
+		// embaixo: pular o passo, esconder o cartão e a roda dos elementos
+		final int by = y + h - 25;
+		int bx = x + 8;
+		if (daVez != null && daVez == visto && daVez != Passo.ESCOLHER)
+			bx += botao(g, "pular", bx, by, Textos.s("guia.pular"), mx, my, () -> ClientPlayNetworking.send(new Guia.Pedido(daVez.id(), true)));
+		bx += botao(g, "esconder", bx, by, Textos.s(Opcoes.guia() ? "guia.esconder" : "guia.mostrar"), mx, my, () -> Opcoes.guia(!Opcoes.guia()));
+		final String roda = Textos.s("guia.elementos");
+		botao(g, "elementos", x + w - 8 - font.width(roda) - 14, by, roda, mx, my, () -> minecraft.setScreen(new TelaGaletario(0)));
+		toque.contorno(g);
+	}
+
+	private int botao(GuiGraphics g, String nome, int x, int y, String texto, int mx, int my, Runnable acao) {
+		final int w = font.width(texto) + 14;
+		botao(g, nome, x, y, w, 18, texto, true, mx, my, acao);
+		return w + 5;
+	}
+
+	/** A folha do passo: a figura, a explicação e o presente. */
+	private void folha(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int h) {
+		g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x60000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, h);
+		final Component nome = GuiaNaTela.titulo(visto);
+		g.drawString(font, nome, x + (w - font.width(nome)) / 2, y + 7, LivroAntigo.TINTA_VERMELHA, false);
+		final int qx = x + 10, qy = y + 20, qw = w - 20, qh = 78;
+		quadro(g, eu, qx, qy, qw, qh);
+		int ly = qy + qh + 8;
+		for (FormattedCharSequence l : font.split(explica(eu), w - 22)) {
+			g.drawString(font, l, x + 11, ly, LivroAntigo.TINTA, false);
+			ly += 10;
+		}
+		final List<ItemStack> premio = visto.premio();
+		folga = y + h - (premio.isEmpty() ? 6 : 24) - ly;
+		if (premio.isEmpty())
+			return;
+		final boolean ja = Guia.de(eu).fez(visto);
+		final String diz = Textos.s(ja ? "guia.ganhou" : "guia.ganha");
+		final int pw = font.width(diz) + 6 + premio.size() * 20, px = x + (w - pw) / 2, py = y + h - 23;
+		g.drawString(font, diz, px, py + 5, ja ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA_SUAVE, false);
+		int ix = px + font.width(diz) + 6;
+		for (ItemStack pilha : premio) {
+			g.renderItem(pilha, ix, py);
+			g.renderItemDecorations(font, pilha, ix, py);
+			ix += 20;
+		}
+	}
+
+	private Component explica(LocalPlayer eu) {
+		final String chave = "guia." + visto.id() + ".explica";
+		return switch (visto) {
+			case LUTAR, SOLTAR -> Textos.t(chave, Component.keybind("key.galetocraft.lancar"));
+			case AJUDAR -> Textos.t(chave, Component.keybind("key.galetocraft.ajuda"));
+			case MAPA -> Textos.t(chave, Component.keybind("key.galetocraft.mapa"));
+			case CRESCER -> Textos.t(chave, Evolucao.NIVEL);
+			default -> Textos.t(chave);
+		};
+	}
+
+	// ---------------------------------------------------------------- as figuras
+
+	/** Um pedacinho de campo com o que o passo ensina: galetos, coisas e teclas, grandes. */
+	private void quadro(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int h) {
+		final int chao = y + h - 16, meio = x + w / 2, t = eu.tickCount;
+		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, LivroAntigo.SEPIA);
+		g.fillGradient(x, y, x + w, chao, 0xFF9CCBE0, 0xFFE4EFD8);
+		g.fill(x, chao, x + w, y + h, 0xFF6FA045);
+		g.fill(x, chao, x + w, chao + 2, 0xFF8BBF58);
+		for (int i = 0; i < w; i += 11)
+			g.fill(x + i, chao + 5 + i * 7 % 8, Math.min(x + w, x + i + 4), chao + 6 + i * 7 % 8, 0xFF5C8A38);
+		g.enableScissor(x, y, x + w, y + h);
+		final String meu = GuiaNaTela.parceiro(eu);
+		final int pula = t / 6 % 2;
+		switch (visto) {
+			case ESCOLHER -> {
+				figura(g, "marulino", meio - 74, chao - 40, 46, -1);
+				figura(g, "cinerim", meio - 23, chao - 42 - pula, 46, -1);
+				figura(g, "oleana", meio + 28, chao - 40, 46, -1);
+			}
+			case LUTAR -> {
+				figura(g, meu, meio - 74 + pula * 3, chao - 46, 52, -1);
+				figura(g, "caipira", meio + 26 - pula * 3, chao - 40, 46, -1);
+				tecla(g, meio, y + 10, GaletocraftClient.TECLA_LANCAR);
+			}
+			case SOLTAR -> {
+				figura(g, meu, meio + 6, chao - 46 - pula, 52, -1);
+				tecla(g, meio - 36, y + 26, GaletocraftClient.TECLA_LANCAR);
+			}
+			case CAPTURAR -> {
+				final int anda = t % 40 * 2;
+				coisa(g, new ItemStack(ModItens.PENA_CAPTURA), meio - 62 + Math.min(anda, 56), y + 24 - (int) (10 * Math.sin(Math.min(anda, 56) / 56.0 * Math.PI)), 2);
+				figura(g, "caipira", meio + 24, chao - 44, 50, -1);
+				g.pose().pushMatrix();
+				g.pose().translate(x + 8, y + 8);
+				g.pose().scale(2);
+				AjudaNaTela.rato(g, 0, 0, true);
+				g.pose().popMatrix();
+			}
+			case AJUDAR -> {
+				figura(g, meu, meio - 60 + pula * 4, chao - 46, 52, -1);
+				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 60, 2);
+				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 32, 2);
+				tecla(g, x + 22, y + 10, Ajuda.TECLA);
+			}
+			case MAPA -> {
+				coisa(g, new ItemStack(Items.FILLED_MAP), meio - 6, y + 8, 3);
+				tecla(g, meio - 36, y + 26, Mapa.TECLA_MAPA);
+			}
+			case TRES -> {
+				final List<String> bando = EquipeTreinador.de(eu).equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
+				for (int i = 0; i < 3; i++)
+					figura(g, i < bando.size() ? bando.get(i) : "caipira", meio - 74 + i * 51, chao - 42 - (i == t / 8 % 3 ? 2 : 0), 46, i < bando.size() ? -1 : 0xA0302010);
+			}
+			case POLEIRO -> {
+				coisa(g, new ItemStack(PoleiroBlock.POLEIRO), meio - 58, chao - 44, 3);
+				figura(g, meu, meio + 6, chao - 44, 50, -1);
+			}
+			case TERRA -> {
+				final String dono = Guia.de(eu).dono().isEmpty() ? "caipira" : Guia.de(eu).dono();
+				figura(g, dono, meio - 20, chao - 58, 72, -1);
+				figura(g, meu, meio - 66, chao - 22, 30, -1);
+			}
+			case VILA -> {
+				coisa(g, new ItemStack(Items.BELL), meio - 60, chao - 42, 3);
+				coisa(g, new ItemStack(ModItens.GRAOS), meio - 4, chao - 24, 2);
+				coisa(g, new ItemStack(ModItens.PAO_DE_QUEIJO), meio + 34, chao - 26, 2);
+			}
+			case CRESCER -> {
+				final var adulta = Evolucao.adulta(DadosGaletocraft.get().especie(meu));
+				figura(g, adulta == null ? "cinerim" : meu, meio - 70, chao - 36, 40, -1);
+				figura(g, adulta == null ? "pirococo" : adulta.id(), meio + 10, chao - 60, 66, -1);
+				final String n = String.valueOf(Evolucao.NIVEL);
+				g.fill(meio - 24, chao - 26, meio + 6, chao - 22, 0xFF24140A);
+				for (int i = 0; i < 6; i++)
+					g.fill(meio + 6 + i, chao - 30 + i, meio + 7 + i, chao - 18 - i, 0xFF24140A);
+				g.drawString(font, n, meio - 9 - font.width(n) / 2, chao - 38, 0xFF8A1414, false);
+			}
+		}
+		g.disableScissor();
+	}
+
+	/** Um item, bem maior que na mochila. */
+	private static void coisa(GuiGraphics g, ItemStack pilha, int x, int y, int escala) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(escala);
+		g.renderItem(pilha, 0, 0);
+		g.pose().popMatrix();
+	}
+
+	/** A tecla em tamanho dobrado, com o meio aqui. */
+	private void tecla(GuiGraphics g, int cx, int y, KeyMapping qual) {
+		final String nome = qual.getTranslatedKeyMessage().getString();
+		final int w = font.width(nome) + 5;
+		g.pose().pushMatrix();
+		g.pose().translate(cx - w, y);
+		g.pose().scale(2);
+		AjudaNaTela.tecla(g, font, nome, 0, 0, w);
+		g.pose().popMatrix();
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+
+	/** Para as cenas: negativo quando a explicação passa por cima do presente. */
+	public int testeFolga() {
+		return folga;
+	}
+
+	/** Para as cenas: abre este passo. */
+	public void testeVer(Passo passo) {
+		visto = passo;
+	}
+}

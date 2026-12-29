@@ -44,11 +44,8 @@ public class TelaInicial extends TelaBase {
 		if (escolhido < 0 || !EscolhaInicial.disponivel(iniciais.get(escolhido)))
 			return;
 		ClientPlayNetworking.send(new EscolhaInicial.Escolher(iniciais.get(escolhido).id()));
-		// introdução: logo depois do inicial, o Galetário abre na aba Começo (elementos e a troca)
-		if (minecraft != null)
-			minecraft.setScreen(new TelaGaletario(0));
-		else
-			onClose();
+		// direto para o mundo: quem ensina o que fazer é o guia, uma coisa por vez
+		onClose();
 	}
 
 	/** Papel do galeto na Rinha, pelo maior atributo da ficha. */

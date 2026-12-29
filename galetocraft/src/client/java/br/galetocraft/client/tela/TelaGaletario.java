@@ -32,7 +32,7 @@ import net.minecraft.util.FormattedCharSequence;
  * <ul>
  * <li><b>Começo</b> (páginas 1–2, introdução): a roda dos elementos (setas = ×2, modelo do dono) e, na página da
  * direita, a legenda e a lição da Rinha: com vantagem de elemento um golpe forte decide a luta, então em
- * desvantagem se troca de galeto (decisão do dono, 21/11). Abre sozinha depois da escolha do inicial.</li>
+ * desvantagem se troca de galeto (decisão do dono, 21/11).</li>
  * <li><b>Espécies</b> (da página 3 em diante): as pranchas numeradas, 24 em cada folha. Só o que já foi capturado mostra o ícone e o
  * nome (status só depois de obter o galeto, pedido do dono); o resto é silhueta em sépia.</li>
  * <li><b>Galolpeteca</b>: os golpes.</li>

@@ -246,6 +246,7 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- trabalho: o companheiro e a tecla da ajuda ----
 		br.galetocraft.client.trabalho.Ajuda.registrar();
+		br.galetocraft.client.tela.GuiaNaTela.registrar();
 
 		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

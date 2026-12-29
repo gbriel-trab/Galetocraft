@@ -319,16 +319,29 @@ public final class Terras {
 		final boolean primeira = antes == null || !antes.amiga();
 		Maravilhas.dar(p, new ItemStack(ModItens.GRAOS, primeira ? PRIMEIRA : DEPOIS));
 		if (primeira) {
-			Maravilhas.dar(p, new ItemStack(ModItens.PENA_CAPTURA, 5));
+			Maravilhas.dar(p, new ItemStack(br.galetocraft.captura.PenaEspecial.PRIMEIRA.item(), 5));
 			Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("terra.venceu", nome(t.especie())), ChatFormatting.GOLD, true, t.centro());
 		} else
 			Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("terra.venceu.outra"), ChatFormatting.GOLD, false, null);
 	}
 
-	/** Só para os testes: as terras dos quadrados em volta de um ponto, com null onde não nasce nenhuma. */
+	/** Ele já pisou em alguma? */
+	public static boolean conhece(ServerPlayer p) {
+		return !p.getAttachedOrElse(MINHAS, Map.of()).isEmpty();
+	}
+
+	/** A terra mais perto deste ponto, das que ficam a uma caminhada boa; null = não há nenhuma. */
+	public static @Nullable Terra maisPerto(ServerLevel mundo, BlockPos onde) {
+		if (mundo.dimension() != Level.OVERWORLD || !mundo.getServer().getWorldData().worldGenOptions().generateStructures())
+			return null;
+		return emVolta(mundo, onde, 3).stream().filter(java.util.Objects::nonNull).min(java.util.Comparator.comparingDouble(t -> t.longe(onde))).orElse(null);
+	}
+
+	/** As terras dos quadrados em volta de um ponto, com null onde não nasce nenhuma. */
 	static List<Terra> emVolta(ServerLevel mundo, BlockPos onde, int quadrados) {
 		final List<Terra> todas = new ArrayList<>();
-		if (mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(CONJUNTO).placement() instanceof RandomSpreadStructurePlacement lugar)
+		final StructureSet conjunto = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(CONJUNTO);
+		if (conjunto != null && conjunto.placement() instanceof RandomSpreadStructurePlacement lugar)
 			for (int i = -quadrados; i <= quadrados; i++)
 				for (int j = -quadrados; j <= quadrados; j++)
 					todas.add(noQuadrado(mundo, lugar, Math.floorDiv(onde.getX() >> 4, lugar.spacing()) + i, Math.floorDiv(onde.getZ() >> 4, lugar.spacing()) + j));
