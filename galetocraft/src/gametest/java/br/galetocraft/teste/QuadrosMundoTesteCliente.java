@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class QuadrosMundoTesteCliente implements FabricClientGameTest {
+	private static final List<String> COMPLETAS = List.of("colossais", "galiformes", "hidromorfos");
 	private final List<String> falhas = new ArrayList<>();
 
 	@Override
@@ -39,8 +40,10 @@ public class QuadrosMundoTesteCliente implements FabricClientGameTest {
 			mundo.getServer().runOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
 				final Map<String, Descobertas.Registro> m = new java.util.HashMap<>();
-				for (String e : List.of("cocorrego", "axococo", "sirenoco", "cocorak", "frankoco", "cocorion", "cocorvolt", "faiscoco"))
-					m.put(e, new Descobertas.Registro(true, List.of(), List.of()));
+				// a turma inteira de cada uma das três, do jeito que ela está hoje
+				for (QuadrosDasAlas.Ala a : QuadrosDasAlas.alas())
+					if (COMPLETAS.contains(a.slug()))
+						a.turma().forEach(e -> m.put(e.id(), new Descobertas.Registro(true, List.of(), List.of())));
 				p.setAttached(Descobertas.TIPO, new Descobertas(Map.copyOf(m), Map.of()));
 				p.removeAttached(QuadrosDasAlas.TIPO);
 				p.level().addFreshEntity(new Painting(p.level(), new BlockPos(5, -59, 5), Direction.NORTH,
