@@ -118,7 +118,8 @@ public final class TrocaCena implements CenaNoJogo {
 		bandos();
 		olhar();
 		final var tecla = palco.contexto.getInput();
-		tecla.pressKey(o -> o.keyHotbarSlots[4]); // a Pena está na primeira vaga; a mão precisa estar vazia
+		palco.comando("item replace entity @p hotbar.4 with air"); // os presentes do guia enchem as vagas
+		tecla.pressKey(o -> o.keyHotbarSlots[4]); // a mão precisa estar vazia
 		tecla.pressKey(o -> o.keyUse);
 		palco.esperar(3);
 		// se o clique de pé tivesse chamado, a resposta do Zeca abriria a troca

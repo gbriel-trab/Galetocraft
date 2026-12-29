@@ -77,8 +77,8 @@ public final class FogueiraCena implements CenaNoJogo {
 		return palco.noServidor(p -> {
 			final List<String> l = new ArrayList<>();
 			for (Entity e : ((ServerLevel) p.level()).getAllEntities())
-				// com os dias passando pode chegar um mascate: ele não é do Mestre
-				if (!(e instanceof Player || e instanceof br.galetocraft.entidade.GaloEntity || e instanceof ViajanteEntity || e instanceof TendaEntity))
+				// com os dias passando pode chegar um mascate ou um galista: eles não são do Mestre
+				if (!(e instanceof Player || e instanceof br.galetocraft.galista.GalistaEntity || e instanceof br.galetocraft.entidade.GaloEntity || e instanceof ViajanteEntity || e instanceof TendaEntity))
 					l.add(e.getType().toShortString());
 			return l;
 		});
@@ -196,10 +196,11 @@ public final class FogueiraCena implements CenaNoJogo {
 	}
 
 	/** Quantos Mestres o jogo desenha daqui (existir no computador de quem joga não basta: de longe ele deixaria de desenhar). */
-	private static long aVista(Palco palco) {
+	/** Só o desta cena: com os dias passando, outro pode chegar perto do jogador, que está longe. */
+	private long aVista(Palco palco) {
 		return palco.noCliente(mc -> {
 			final Vec3 c = mc.gameRenderer.getMainCamera().position();
-			return mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(200)).stream().filter(m -> m.shouldRender(c.x, c.y, c.z)).count();
+			return mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(200)).stream().filter(m -> m.getUUID().equals(ele.getUUID()) && m.shouldRender(c.x, c.y, c.z)).count();
 		});
 	}
 
