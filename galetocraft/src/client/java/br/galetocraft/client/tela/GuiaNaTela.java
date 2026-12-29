@@ -309,12 +309,13 @@ public final class GuiaNaTela {
 		cantoDaTecla(g, font, x + w, y + h);
 	}
 
-	/** No canto, a tecla que abre a explicação. */
+	/** Pendurada na beirada de baixo, a tecla que abre a explicação: ali ela não cobre palavra nenhuma. */
 	private static void cantoDaTecla(GuiGraphics g, Font font, int direita, int embaixo) {
 		if (TECLA.isUnbound())
 			return;
 		final String j = tecla(TECLA);
-		g.drawString(font, j, direita - font.width(j) - 4, embaixo - 9, Terreiro.APAGADO, false);
+		final int w = font.width(j) + 5;
+		AjudaNaTela.tecla(g, font, j, direita - w - 3, embaixo - 6, w);
 	}
 
 	/** Uma bolinha para cada passo: cheia a que já foi, piscando a da vez. */
@@ -377,16 +378,15 @@ public final class GuiaNaTela {
 	/** Quem já aprendeu tudo: uma ideia do que fazer, por uns segundos. */
 	private static void recado(GuiGraphics g, Font font, LocalPlayer eu, Component frase, int beirada, int y) {
 		final List<FormattedCharSequence> linhas = font.split(frase, TEXTO);
-		final String j = TECLA.isUnbound() ? "" : tecla(TECLA);
-		final int larga = Math.max(font.width(Textos.t("guia.agora")) + 8 + font.width(j), linhas.stream().mapToInt(font::width).max().orElse(0));
+		final int larga = Math.max(font.width(Textos.t("guia.agora")), linhas.stream().mapToInt(font::width).max().orElse(0));
 		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = Math.max(CARA + FOLGA * 2, FOLGA * 2 + 11 + linhas.size() * 10), x = beirada - w;
 		moldura(g, x, y, w, h, Terreiro.DOURADO);
 		TelaBase.figura(g, parceiro(eu), x + FOLGA, y + FOLGA, CARA, -1);
 		int ly = y + FOLGA + 1;
 		g.drawString(font, Textos.t("guia.agora"), x + FOLGA + CARA + 5, ly, Terreiro.DOURADO, true);
-		g.drawString(font, j, x + w - font.width(j) - 4, ly, Terreiro.APAGADO, false);
 		for (FormattedCharSequence l : linhas)
 			g.drawString(font, l, x + FOLGA + CARA + 5, ly += 10, Terreiro.TEXTO, true);
+		cantoDaTecla(g, font, x + w, y + h);
 	}
 
 	// ---------------------------------------------------------------- no mundo
