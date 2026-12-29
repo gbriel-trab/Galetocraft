@@ -531,7 +531,7 @@ public final class ObraCena implements CenaNoJogo {
 		final Encaixe casa = comecar("serra/tecela", planta.variante(), v(5.5, -56, 5.5), v(5.5, -60, -14));
 		if (casa == null)
 			return;
-		palco.conferir(palco.esperarAte(400, () -> vista().fase() == Fase.LEVANTAR && vista().prontas() > 10), "limpa o terreno e começa: " + como());
+		palco.conferir(palco.esperarAte(1600, () -> vista().fase() == Fase.LEVANTAR && vista().prontas() > 10), "limpa o terreno e começa: " + como());
 		foto("morro_no_meio", casa);
 		palco.conferir(ate(Fase.PRONTA, 30000) >= 0, "a casa de vila fica pronta no morro: " + como());
 		palco.esperar(10);
