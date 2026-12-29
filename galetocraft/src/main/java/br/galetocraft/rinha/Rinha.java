@@ -526,6 +526,7 @@ final class Rinha {
 	/** Chamado a cada tick do servidor. */
 	void tick() {
 		animarInvestida();
+		repetirGesto();
 		animarChamas();
 		arena.tick();
 		plateiaMinha.tick();
@@ -1756,23 +1757,18 @@ final class Rinha {
 					Caderneta.marcar(jogador, Caderneta.Meta.EMBALO);
 			}, ANUNCIO_ATAQUE);
 		}
-		final ClipesRinha.Clipe clipe = ClipesRinha.de(atk.id(), g);
+		final ClipesRinha.Clipe clipe = ClipesRinha.toca(atk.id(), g);
 		final int estaAcao = ++acao;
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
 				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
-			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar, ou avançando se for de contato
-			if (clipe != null && ent(atkMeu) != null && ent(atkMeu).tocar(clipe.nome())) {
+			// o corpo faz o gesto do golpe: no lugar, ou indo até o adversário se for de contato
+			gestoDaAcao = clipe;
+			if (ent(atkMeu) != null) {
+				ent(atkMeu).tocar(clipe.nome());
 				if (clipe.avanca())
 					investir(ent(atkMeu), ent(!atkMeu), clipe.impacto());
-			} else if (ofensivo) {
-				investir(ent(atkMeu), ent(!atkMeu), INV_PREPARA + INV_BOTE);
-				// a investida com golpe da espécie (Cocórion: corrida ninja e corte em X): o corte cai em 1,0 s, a chegada ao alvo
-				if (ent(atkMeu) != null)
-					ent(atkMeu).tocar(GaloEntity.ACAO_INVESTIDA);
 			}
-			else if (ent(atkMeu) != null)
-				ent(atkMeu).tocar(GaloEntity.EXIBIR);
 			if (ent(atkMeu) != null)
 				Vozes.tocar(Vozes.Som.CHAMADO, mundo, ent(atkMeu), ent(atkMeu).especie(), 1);
 			final int falta = ateABatida(estaAcao);
@@ -1780,7 +1776,7 @@ final class Rinha {
 				efeito(g.id(), ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.COMECOU, falta, 1);
 			if (quartoGolpe)
 				Caderneta.marcar(jogador, Caderneta.Meta.INEDITO);
-		}, clipe != null ? clipe.impacto() : ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
+		}, clipe.impacto());
 		// treino, golpe sem dano direto: basta o aprendiz em campo ver a execução
 		if (demonstracao(g, atkMeu) && !ofensivo && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
@@ -2322,9 +2318,11 @@ final class Rinha {
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			final String perdeu = Textos.maiuscula(notas.isEmpty() ? t("rinha.perdeu", alvo, final_) : t("rinha.perdeu_com", alvo, final_, String.join(", ", notas)));
 			aBatida = true;
+			final boolean emCheio = mult >= 2 || final_ >= DOR_FORTE * def.vigorDeUm();
 			passo(eficacia != null ? eficacia + " " + perdeu : perdeu, () -> {
-						voltarInvestida();
-						doer(ent(!atkMeu));
+						if (!baterDeNovo(ent(atkMeu), ateABatida(estaAcao)))
+							voltarInvestida();
+						doer(ent(!atkMeu), emCheio);
 						bater(g.id(), atkMeu, mult >= 2 ? 2 : mult <= 0.5 ? 0 : 1);
 						comecarDeNovo(g.id(), atkMeu, estaAcao);
 						if (atkMeu && mult >= 2)
@@ -3187,19 +3185,44 @@ final class Rinha {
 	}
 
 	/**
-	 * Investida em 3 atos (estudo 3 do Cobblemon, §4: preparação, bote, volta). O galeto recua um pouco
-	 * ({@link #INV_PREPARA} ticks), avança acelerando até o alvo ({@link #INV_BOTE} ticks, o pico cai no fim do anúncio
-	 * do golpe) e SEGURA lá até o impacto, a esquiva ou o erro pedirem a volta ({@link #voltarInvestida()}), que leva
-	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks. No golpe de contato com
-	 * animação própria, ele chega ao alvo junto com o corte dela: espera a parte em que o clipe só arma o golpe, ou recua menos.
+	 * Investida em 3 atos, no compasso do gesto do golpe: recua um pouco enquanto arma ({@link #INV_PREPARA} ticks), avança
+	 * acelerando ({@link #INV_BOTE} ticks, a chegada cai junto com a batida) e segura até a batida, a esquiva ou o erro pedirem a
+	 * volta ({@link #voltarInvestida()}): fica mais {@link #INV_FICA} ticks, para o golpe ter peso, e volta num pulinho de costas de
+	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks. Gesto mais comprido espera a
+	 * parte em que ele só arma o golpe; mais curto, recua menos.
 	 */
-	private static final int INV_PREPARA = 12, INV_BOTE = 8, INV_VOLTA = 10, INV_MAXIMO = 40;
+	private static final int INV_PREPARA = 14, INV_BOTE = 8, INV_FICA = 3, INV_VOLTA = 8, INV_MAXIMO = 40;
 	private static final double INV_RECUO = 0.15, INV_AVANCO = 0.9;
+	/** A partir de que parte do Vigor de quem apanha o tranco é o forte. */
+	private static final double DOR_FORTE = 0.25;
 	/** A volta da investida começou (tick da volta, deslocamento de onde voltou). */
 	private int tickVolta = -1;
 	private double deslocamento, deslocamentoNaVolta;
 	/** Ticks parado antes de recuar, e quantos o recuo leva desta vez. */
-	private int esperaInvestida, preparaInvestida = INV_PREPARA;
+	private int esperaInvestida, preparaInvestida = INV_PREPARA, maximoInvestida = INV_MAXIMO;
+	/** O gesto da ação de agora, e em quantos ticks ele recomeça (golpe de vários acertos); 0 = não recomeça. */
+	private ClipesRinha.@Nullable Clipe gestoDaAcao;
+	private @Nullable GaloEntity quemRepete;
+	private int repeteEm;
+
+	/** Golpe de vários acertos: ele fica onde está e faz o gesto outra vez, na conta de bater junto com o próximo acerto. */
+	private boolean baterDeNovo(@Nullable GaloEntity quem, int falta) {
+		if (quem == null || gestoDaAcao == null || falta <= 0)
+			return false;
+		quemRepete = quem;
+		repeteEm = Math.max(1, falta - gestoDaAcao.impacto());
+		if (investindo == quem && tickVolta < 0)
+			maximoInvestida = tickInvestida + falta + INV_MAXIMO;
+		return true;
+	}
+
+	private void repetirGesto() {
+		if (repeteEm <= 0 || --repeteEm > 0)
+			return;
+		if (quemRepete != null && quemRepete.isAlive() && gestoDaAcao != null && !quemRepete.isDesmaiado())
+			quemRepete.tocar(gestoDaAcao.nome());
+		quemRepete = null;
+	}
 
 	private void investir(@Nullable GaloEntity atk, @Nullable GaloEntity alvo, int impacto) {
 		if (atk == null || alvo == null)
@@ -3214,6 +3237,7 @@ final class Rinha {
 		deslocamento = 0;
 		esperaInvestida = Math.max(0, impacto - INV_PREPARA - INV_BOTE);
 		preparaInvestida = Math.clamp(impacto - INV_BOTE, 1, INV_PREPARA);
+		maximoInvestida = INV_MAXIMO;
 	}
 
 	/** O impacto (ou a esquiva, ou o erro) chegou: o atacante volta ao lugar. */
@@ -3235,15 +3259,15 @@ final class Rinha {
 			esperaInvestida--;
 			return;
 		}
-		if (tickVolta < 0 && tickInvestida >= INV_MAXIMO)
+		if (tickVolta < 0 && tickInvestida >= maximoInvestida)
 			voltarInvestida();
 		if (tickVolta >= 0) {
-			if (tickVolta >= INV_VOLTA) {
+			if (tickVolta >= INV_FICA + INV_VOLTA) {
 				restaurarPosicao(investindo);
 				return;
 			}
-			final double f = (double) ++tickVolta / INV_VOLTA;
-			deslocamento = deslocamentoNaVolta * (1 - Math.sin(f * Math.PI / 2));   // sai rápido e assenta devagar
+			final double f = Math.max(0, ++tickVolta - INV_FICA) / (double) INV_VOLTA;
+			deslocamento = deslocamentoNaVolta * (1 - f * f * (3 - 2 * f));             // o pulinho de costas: junto com os pés do gesto
 		} else if (tickInvestida < preparaInvestida) {
 			deslocamento = -INV_RECUO * Math.sin((double) tickInvestida / preparaInvestida * Math.PI / 2);
 		} else if (tickInvestida < preparaInvestida + INV_BOTE) {
@@ -3267,14 +3291,15 @@ final class Rinha {
 		}
 	}
 
-	/**
-	 * Quem apanha reage com o tranco de dor da espécie (animação "dor", 1,25 s: tranco para trás em 0,1 s, olhos
-	 * fechados, volta em 0,5 s), como o "recoil" do Cobblemon em todo dano (estudo 3, §4). Substitui o piscar vermelho
-	 * do Minecraft.
-	 */
-	private void sentirDor(GaloEntity e) {
-		if (e != null && e.isAlive())
-			e.triggerAnim(GaloEntity.CONTROLADOR_ACAO, GaloEntity.ACAO_DOR);
+	/** Quem apanha reage com o corpo: um tranco curto, ou, no golpe em cheio, é jogado para trás e quase cai. */
+	private void sentirDor(@Nullable GaloEntity e, boolean emCheio) {
+		if (e != null && e.isAlive() && !e.isDesmaiado())
+			e.tocar(emCheio ? GaloEntity.DOR_FORTE : GaloEntity.ACAO_DOR);
+	}
+
+	/** O corpo reclama do que não foi pancada: o veneno, o fogo, o próprio erro. */
+	private void sentirDor(@Nullable GaloEntity e) {
+		sentirDor(e, false);
 	}
 
 	/** Cai desmaiado e fica no chão até sair de cena. */
@@ -3311,10 +3336,10 @@ final class Rinha {
 	}
 
 	/** Quem levou o golpe se encolhe e reclama. */
-	private void doer(GaloEntity alvo) {
+	private void doer(GaloEntity alvo, boolean emCheio) {
 		if (alvo == null)
 			return;
-		sentirDor(alvo);
+		sentirDor(alvo, emCheio);
 		mundo.playSound(null, alvo.blockPosition(), Vozes.som(alvo.especie(), Vozes.Som.DOR), SoundSource.NEUTRAL, 1.0f, Vozes.tom(alvo.especie(), Vozes.Som.DOR));
 	}
 

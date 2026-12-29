@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
 import br.galetocraft.client.corrida.Sombra;
+import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.client.tela.MostraOMundo;
 import br.galetocraft.client.trabalho.CargaNaCabeca;
 import br.galetocraft.entidade.GaloEntity;
@@ -34,6 +35,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animation.state.BoneSnapshot;
+import software.bernie.geckolib.animation.state.ControllerState;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
 import software.bernie.geckolib.cache.model.GeoQuad;
@@ -61,6 +63,9 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo,
  * desmaiado ou se levantando, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
  * <p>
+ * Movimento: entre os clipes e o olhar passa a {@link Maciez}, que emenda um movimento no outro sem pulo e faz rabo, crista e panos
+ * sentirem o caminho dele.
+ * <p>
  * Rival de topete: o nome sobre a cabeça tem o mesmo tamanho a qualquer distância, para ser lido de longe, e quem perdeu a revanche baixa a
  * cabeça, deita a crista e solta a cauda e as asas (por cima da animação de ficar parado, que continua respirando).
  * <p>
@@ -83,11 +88,14 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
 	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
+	/** Onde ele está neste quadro, para o corpo sentir o caminho ({@link Maciez}). */
+	private static final DataTicket<Maciez.Quadro> QUADRO = DataTicket.create("galetocraft_quadro", Maciez.Quadro.class);
 	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
 	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
 	/** A luz própria de quem cruza o céu numa cena, de 0 a 15. */
 	private static final int LUZ_NO_CEU = 14;
 	private static final int AZUL = 0xA6C8FF;
+	private static final ControllerState[] SEM_CLIPES = {};
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
 	/** O tamanho da pálpebra das primeiras formas com o olho fechado, nos clipes aprovados. */
@@ -108,7 +116,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	 * @param sombra      raio da sombra no chão
 	 */
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
-		super(contexto, new Modelo<>(especie));
+		super(contexto, new DefaultedEntityGeoModel<>(GaletocraftMod.id(especie)));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
@@ -126,24 +134,6 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public Rosto rosto(LivingEntityRenderState estado) {
 		medir(getGeoModel().getBakedModel(getGeoModel().getModelResource(estado)));
 		return this.rosto;
-	}
-
-	/**
-	 * Modelo da espécie com dois arquivos de animação: os clipes aprovados em &lt;id&gt;.animation.json e os complementos
-	 * (dormir, piscar, desmaio, manias...) em &lt;id&gt;_vida.animation.json, procurados quando o clipe não está no primeiro.
-	 */
-	private static final class Modelo<T extends GeoAnimatable> extends DefaultedEntityGeoModel<T> {
-		private final Identifier[] complementos;
-
-		Modelo(String especie) {
-			super(GaletocraftMod.id(especie));
-			this.complementos = new Identifier[] {buildFormattedAnimationPath(GaletocraftMod.id(especie + "_vida"))};
-		}
-
-		@Override
-		public Identifier[] getAnimationResourceFallbacks(T animavel) {
-			return this.complementos;
-		}
 	}
 
 	/**
@@ -259,6 +249,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
+		estado.addGeckolibData(QUADRO, animavel instanceof GaloEntity galo ? new Maciez.Quadro(Maciez.de(galo), estado.ageInTicks, estado.x, estado.y, estado.z, estado.bodyRot,
+				galo.onGround(), galo.emRinha(), galo.soDesenho || galo.isDormindo() || galo.isDeitado() || galo.isPassenger(), this.escala * estado.scale) : null);
 		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
 		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
 		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
@@ -351,7 +343,13 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		final Maciez.Quadro quadro = info.getOrDefaultGeckolibData(QUADRO, (Maciez.Quadro) null);
+		final double longe = info.renderState().distanceToCameraSq;
+		if (quadro != null)
+			quadro.dele().passar(info.model(), quadro, longe, info.getOrDefaultGeckolibData(DataTickets.ANIMATION_CONTROLLER_STATES, SEM_CLIPES), ossos);
 		olhar(info, ossos);
+		if (quadro != null)
+			quadro.dele().balancar(info.model(), quadro, longe, ossos);
 		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 		balancar(info, ossos);
 		debater(info, ossos);

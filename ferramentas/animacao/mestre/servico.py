@@ -15,7 +15,7 @@ def _golpe(e, j, nome, lista, dur=BICA, passo=.0, firme=.5):
     for p in lista:
         for k in mais(p[1]): usados.setdefault(k, P.get(k, 1.0 if k == "est" else 0.0))
     poses(c, [(0, P | usados)] + [(p[0], {k: (v if k == "est" else v + P.get(k, 0)) for k, v in mais(p[1]).items()}) + tuple(p[2:]) for p in lista] + [(dur, P | usados)], passo=passo, atraso=.6)
-    c.firme[:] = firme; c.firme_y[:] = 0; c.solta_fim = .12; return c
+    c.firme[:] = firme; c.firme_y[:] = 0; c.solta_fim = .12; c.ciclo = True; return c
 
 def trabalho_mina(e, j):
     """Picareta: arma o pescoço e crava o bico para a frente com o peso do corpo; ricocheteia na pedra."""
@@ -72,13 +72,14 @@ def dancar(e, j, par=False):
     S = min(.75, .16 * h) if h < 5 else .115 * h; lv = 1.1 - .55 * j.peso; Q = 1 if e.L > .28 * e.H else 1.5
     su = lambda u: np.clip(u, 0, 1) ** 2 * (3 - 2 * np.clip(u, 0, 1))
     anda = S * (su((b - .1) / 1) + su((b - 2.1) / 1) - su((b - 4.1) / 1) - su((b - 6.1) / 1))
-    k = lambda a=0.0: np.where(((b - a) % 12) < 8, .5 + .5 * np.cos(TAU * (((b - a) % 1) - .62)), 0)     # 1 = pisada (0,62 da batida)
+    passo = lambda a=0.0: su(((b - a) % 12) / .4) * (1 - su(((b - a) % 12 - 7.7) / .5))                # marca o passo nas oito primeiras batidas; entra e sai sem tranco
+    k = lambda a=0.0: passo(a) * (.5 + .5 * np.cos(TAU * (((b - a) % 1) - .62)))     # 1 = pisada (0,62 da batida)
     pisa, pis2, pis3 = k(), k(.12), k(.3)
     # o peso: em que pé está em cada batida
     peso = np.interp((b - .0) % 12, [0, .35, 1.35, 2.35, 3.4, 4.35, 5.35, 6.35, 7.4, 8, 12], [0, -1, 1, -1, 1, 1, -1, 1, -.8, 0, 0]); w = np.convolve(np.concatenate([peso[-13:-1], peso, peso[1:13]]), np.hanning(25) / np.hanning(25).sum(), "valid"); w[-1] = w[0]
     at = lambda v, q: np.interp((t - q) % 6, t, v)
     c.x += s * anda + s * .2 * S * w
-    c.y += (-.05 - .16 * pisa * lv + .05 * (1 - pisa)) * np.where(b < 8, 1, 0) - .06; c.est *= 1 - .03 * pisa * np.where(b < 8, 1, .0)
+    c.y += (-.05 - .16 * pisa * lv + .05 * (1 - pisa)) * passo() - .06; c.est *= 1 - .03 * pisa
     c.rol += -s * 7.5 * w; c.yaw += s * 10 * at(w, .06); c.pyaw += -s * 7 * at(w, .1); c.prol += s * 4 * at(w, .08); c.ppit += 4 * pis2 - 2
     c.cpit += 9 * pis2 - 5; c.crol += s * 9 * at(w, .16); c.cyaw += -s * 7 * at(w, .12); c.cz += .1 * pis2
     c.cauday += s * 22 * at(w, .18); c.cauda += 8 * pis3 + 3; c.leque += 6 * pis3; c.cristaa += 6 * pis3

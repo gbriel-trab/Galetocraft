@@ -27,15 +27,13 @@ class EspeciaisTest {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
 			final Animacoes.Ficha f = Animacoes.de(e.id());
-			for (String c : List.of("idle", "walk", "corrida", "briga", "dor", "ataque", "ataque_investida", "dor_somado", "ataque_somado",
+			for (String c : List.of("idle", "walk", "corrida", "briga", "dor", "dor_forte", "esquiva", "vitoria", "ataque", "dor_somado", "ataque_somado",
 					"cantar", "exibir", "desmaio", "dormir", "sacudir", "olhar"))
 				assertTrue(f.tem(c), e.id() + " sem o clipe " + c);
 			// quem flutua não alcança o chão para ciscar (GaloEntity.mania troca por "olhar")
 			assertEquals(!List.of("libeloco", "wukoco").contains(e.id()), f.tem("ciscar"), e.id() + ": ciscar");
 			for (Golpe g : DadosGaletocraft.get().golpes(n)) {
-				final ClipesRinha.Clipe c = ClipesRinha.de(e.id(), g);
-				if (c == null)
-					continue;
+				final ClipesRinha.Clipe c = ClipesRinha.toca(e.id(), g);
 				assertTrue(f.tem(c.nome()), e.id() + ": " + g.nome() + " pede o clipe " + c.nome());
 				assertTrue(c.impacto() < f.ticks(c.nome()), g.nome() + ": o impacto precisa cair dentro da animação");
 			}
@@ -59,7 +57,7 @@ class EspeciaisTest {
 			final List<ClipesRinha.Clipe> toca = DadosGaletocraft.get().golpes(e.numero()).stream().map(g -> ClipesRinha.de(id, g)).filter(java.util.Objects::nonNull).toList();
 			for (String clipe : clipes) {
 				assertTrue(toca.stream().anyMatch(c -> c.nome().equals(clipe)), id + " nunca toca " + clipe);
-				assertTrue(java.util.Arrays.asList(br.galetocraft.entidade.GaloEntity.testeClipesDeAcao()).contains(clipe), clipe + " precisa estar entre os clipes de ação");
+				assertTrue(br.galetocraft.entidade.GaloEntity.deCorpoInteiro(Animacoes.de(id), clipe), clipe + " precisa tocar de corpo inteiro");
 			}
 			// quem avança chega junto com o corte: dá tempo de recuar e de dar o bote
 			toca.stream().filter(ClipesRinha.Clipe::avanca).forEach(c -> assertTrue(c.impacto() >= 16, id + " " + c.nome()));

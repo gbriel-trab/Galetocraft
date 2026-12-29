@@ -74,6 +74,9 @@ MOLAS = [
     (r"chapeu_brilho", (5.0, .3, 5, .5)),
 ]
 PROPRIAS = {("trovim", "crista"): (5.6, .42, 4, .35)}              # a crista dele é o chapéu: pano duro, quase não balança
+FLUTUA = {"coroa": (1.7, .62)}                                  # solta no ar, seguindo a cabeça: frequência e freio
+
+
 def mola_de(nome, id_=None):
     if "_lod" in nome: return None
     if (id_, nome) in PROPRIAS: return PROPRIAS[id_, nome]
@@ -241,9 +244,11 @@ class Cena:
         self.extra = {}                                                                        # osso: (rot (T,3) com sentido, pos (T,3))
         self.cru = {}                                                                          # osso: {canal: (T,3)} copiado do aprovado
         self.vento = 0.0                                                                       # panos e penas deitam para trás (graus)
-        self.molas = 1.0; self.solta_fim = .16; self.sem_mola = set()
+        self.molas = 1.0; self.solta_fim = .16; self.sem_mola = set(); self.medindo = False
         self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
         self.soma = False                                                                      # True = clipe que soma por cima de outro (só a diferença)
+        self.ciclo = False                                                                     # um gesto que se repete emendado, sem ser laço: acaba onde começa
+        self.parte_de = None                                                                   # {osso: (giro, lugar, tamanho)}: a pose em que o clipe anterior o deixou
         self.obrigados = ()                                                                    # ossos que precisam estar no clipe mesmo parados
         self.rabo_sobe = False                                                                 # False: o rabo comprido deita no chão; True: levanta inteiro
         self.so_corpo = False                                                                  # toca por cima de um laço: o efeito que o clipe não mexe segue vivo no laço
@@ -301,19 +306,20 @@ class Cena:
     # -------------------------------------------------- resolver
     def assar(self):
         if self.assenta is not None and np.any(self.assenta):   # primeiro sem molas, só para medir; duas vezes chega
-            m, self.molas = self.molas, 0; e = self.e
+            m, self.molas = self.molas, 0; self.medindo = True; e = self.e
             partes = [(n, (e.cantos(n) - e.Nb[n]) @ e.NR[n]) for n in e.ordem if n not in e.escondidos and n not in e.efeitos and (n in ("corpo", "peito", "cabeca", "pescoco", e.crista) or n in e.asa.values()) and len(e.cantos(n))]
             for _ in range(2):
                 self._assa(); baixo = np.min([(np.einsum("tij,pj->tpi", self.WR[n], q) + self.Wb[n][:, None, :])[..., 1].min(1) for n, q in partes], 0)
                 self.y = self.y - self.assenta * (baixo - e.chao) / e.L
-            self.molas = m
+            self.molas = m; self.medindo = False
             if e.perna: self._desvia(("corpo",))
         elif self.desvia and self.e.perna: self._desvia()
         return self._assa()
     def _macio(self, d, jan=.11):
         """O maior valor em volta de cada instante, alisado: nunca fica abaixo do pedido e não dá tranco."""
-        n = max(1, int(round(jan / self.dt))); w = np.concatenate([d[-1 - n:-1], d, d[1:n + 1]]) if self.laco else np.concatenate([np.full(n, d[0]), d, np.full(n, d[-1])])
-        w = np.array([w[i:i + 2 * n + 1].max() for i in range(len(d))]); w = np.concatenate([w[-1 - n:-1], w, w[1:n + 1]]) if self.laco else np.concatenate([np.full(n, w[0]), w, np.full(n, w[-1])])
+        n = max(1, int(round(jan / self.dt))); volta = self.laco or self.ciclo
+        borda = lambda x: np.concatenate([x[-1 - n:-1], x, x[1:n + 1]]) if volta else np.concatenate([np.full(n, x[0]), x, np.full(n, x[-1])])
+        w = borda(d); w = borda(np.array([w[i:i + 2 * n + 1].max() for i in range(len(d))]))
         k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
 
     def _deita(self, n, PR, Pb, R, pos, S, pv):
@@ -337,7 +343,7 @@ class Cena:
 
     def _desvia(self, so=None):
         """Nada entra na terra: o corpo e a cabeça sobem, o rabo deita em cima do chão, a asa abre ou avança o que faltar."""
-        e = self.e; m, self.molas = self.molas, 0
+        e = self.e; m, self.molas = self.molas, 0; self.medindo = True
         if not hasattr(e, "_grupos"):
             cab = set(e.desc("cabeca")); rabo = set(e.desc(e.cauda)) if e.cauda else set(); asas = {k: set(e.desc(e.asa[k])) if e.asa[k] and not e.quatro else set() for k in "de"}; pernas = {n for k in "de" for n in e.desc(e.perna[k][0])}
             vale = lambda n: n not in e.efeitos and n not in e.escondidos and n not in pernas and "_lod" not in n and len(e.cantos(n))
@@ -361,7 +367,7 @@ class Cena:
                 if abs(g_[i]) < 1e-4: continue
                 onde, nome = alvo[i]; onde[nome] = onde[nome] + np.sign(g_[i]) * np.minimum(48, macio(d) / abs(g_[i]))
             self._assa(); base = {q: fundo(q) for q in e._grupos}
-        self.molas = m
+        self.molas = m; self.medindo = False
     def _assa(self):
         e = self.e; T = self.n; U = np.ones(T); um = np.broadcast_to(np.eye(3), (T, 3, 3))
         WR, Wb = {}, {}; saida = {}
@@ -467,10 +473,11 @@ class Cena:
             if n in e.moles and n not in self.cru and n not in self.sem_mola and self.molas > 0:
                 R = self._mola(n, PR, Pb, R, pos, pv)
             if self.molas > 0 and self.desvia and n in e.deitam and n not in self.cru and n not in self.segura: R = self._deita(n, PR, Pb, R, pos, S, pv)
+            if n in FLUTUA and "cabeca" in WR: R, pos = self._flutua(PR, R, pos, WR["cabeca"], Wb["cabeca"], *FLUTUA[n])
             WR[n] = PR @ (R * S[:, None, :]); Wb[n] = np.einsum("tij,tj->ti", PR, pv + pos - np.einsum("tij,j->ti", R * S[:, None, :], pv)) + Pb
             saida[n] = (R, pos, S)
         self._pecas(WR, Wb, saida); self.WR, self.Wb = WR, Wb
-        return self._canais(saida)
+        return None if self.medindo else self._canais(saida)
 
     def _lenta(self, v, jan=.26):
         """A parte lenta de um controle (média em volta de cada instante)."""
@@ -480,6 +487,21 @@ class Cena:
             w = np.concatenate([v[-1 - n:-1], v, v[1:n + 1]])
         else: w = np.concatenate([np.full(n, v[0]), v, np.full(n, v[-1])])
         k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
+
+    def _flutua(self, PR, R, pos, HR, Hb, f, zeta):
+        """Coisa solta no ar em cima da cabeça (a coroa do Alectarion): vai atrás dela com atraso e tomba um pouco para onde puxam."""
+        e = self.e; alvo = np.einsum("tij,j->ti", HR, (e.P["cabeca"] - e.Nb["cabeca"]) @ e.NR["cabeca"]) + Hb - e.P["cabeca"]; alvo[:, 1] = np.where(alvo[:, 1] < 0, alvo[:, 1] * .8, alvo[:, 1])      # desce menos que ela, para não encostar
+        w = 2 * math.pi * f; T = self.n; sub = 4; h = self.dt / sub; voltas = 3 if self.laco else 1
+        p = alvo[0].copy(); v = np.zeros(3); res = np.zeros((T, 3)); vel = np.zeros((T, 3))
+        for _ in range(voltas):
+            for i in range(T):
+                a, b = alvo[max(0, i - 1)], alvo[i]
+                for s_ in range(sub if i else 0): v = v + (w * w * (a + (b - a) * (s_ + 1) / sub - p) - 2 * zeta * w * v) * h; p = p + v * h
+                res[i] = p; vel[i] = v
+        if not self.laco and self.solta_fim:                       # acaba junto com a cabeça, sem tranco
+            u = np.clip((self.dur - self.t) / .3, 0, 1); u = (u * u * (3 - 2 * u))[:, None]; res = alvo + (res - alvo) * u; vel = vel * u
+        k = 14 * np.tanh(vel / (1.6 * e.H)); tomba = gira(-k[:, 2], 0 * self.t, -k[:, 0])
+        inv = np.linalg.inv(PR); return np.swapaxes(so_rot(PR), 1, 2) @ tomba @ so_rot(PR) @ R, pos + np.einsum("tij,tj->ti", inv, res)
 
     def _mola(self, n, PR, Pb, R, pos, pv):
         """Simula a ponta da peça presa por mola na posição dela e devolve o giro que olha para essa ponta."""
@@ -513,14 +535,34 @@ class Cena:
         return np.swapaxes(PRr, 1, 2) @ d @ PRr @ R
 
     # -------------------------------------------------- guardar
+    def _emenda(self, saida):
+        """O que se repete acaba exatamente onde começa, e quem se levanta parte da pose em que caiu: a sobra some aos poucos."""
+        def leva(R, pos, S, R1, p1, S1, u):                         # aproxima a pose da pedida, no quanto u manda (0 a 1) em cada instante
+            E = R1 @ np.swapaxes(R[self._em], 0, 1); a = math.acos(max(-1.0, min(1.0, (np.trace(E) - 1) / 2)))
+            if a > .002:
+                k = np.array([E[2, 1] - E[1, 2], E[0, 2] - E[2, 0], E[1, 0] - E[0, 1]]); n = np.linalg.norm(k)
+                if n < 1e-6: q = (E + np.eye(3)) / 2; k = q[:, np.argmax(np.diag(q))]; n = np.linalg.norm(k)      # meia-volta exata
+                if n > 1e-6: R = eixo_ang(np.broadcast_to(k / n, (self.n, 3)), a * u) @ R
+            return R, pos + (p1 - pos[self._em]) * u[:, None], S + (S1 - S[self._em]) * u[:, None]
+        if self.laco or self.ciclo or self.soma:
+            w = min(.3, .25 * self.dur); u = np.clip((self.t - self.dur + w) / w, 0, 1); u = u * u * (3 - 2 * u); self._em = -1
+            for n, (R, pos, S) in saida.items(): R, pos, S = (np.array(np.broadcast_to(x, (self.n,) + x.shape[1:])) for x in (R, pos, S)); saida[n] = leva(R, pos, S, R[0], pos[0], S[0], u)
+        elif self.parte_de:
+            w = .5; u = 1 - np.clip(self.t / w, 0, 1); u = u * u * (3 - 2 * u); self._em = 0
+            for n, (R, pos, S) in saida.items():
+                if n in self.parte_de: saida[n] = leva(np.array(R), np.array(pos), np.array(S), *self.parte_de[n], u)
+        self.ultima = {n: (np.array(R[-1]), np.array(pos[-1]), np.array(S[-1])) for n, (R, pos, S) in saida.items()}
+
     def _canais(self, saida):
+        self._emenda(saida)
         e = self.e; ossos = {}; tp = .0032 * e.H                          # erro que ninguém vê: menos de um por cento da altura do bicho na ponta de cada osso
         vivos = {n for n in e.efeitos if n not in self.cru and n not in self.extra and n not in self.tam and n not in self.segura and n not in {f[0] for f in self.fios} and n not in ("nuvem", "bastao")} if self.so_corpo else ()
         for n in e.ordem:
-            if n in vivos: continue
+            if n in vivos and n not in FLUTUA: continue
             R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float); r = para_euler(R); c = {}; tr = e.folga(n)
             if self.soma:
-                r0 = e.n_rot[n]; r = r - r0; r = r - 360 * np.round(r[0] / 360); p = pos - e.n_pos[n]; q = np.where(e.n_esc[n] > .02, S / np.maximum(e.n_esc[n], .02), 1.0)
+                r = r - r[0]; p = pos - pos[0];              # a diferença é para o começo dele: de pé, a perna já vem dobrada
+                q = np.where(e.n_esc[n] > .02, S / np.maximum(e.n_esc[n], .02), 1.0)
                 if np.abs(r).max() < .12 and np.abs(p).max() < .012 and np.abs(q - 1).max() < .003: continue
                 if np.abs(r).max() >= .12 or np.abs(rep).max() > 1e-6: c["rotation"] = enxuga(self.t, (r + rep) * [-1, -1, 1], tr, self.laco)      # o GeckoLib tira o repouso do que é somado
                 if np.abs(p).max() >= .012: c["position"] = enxuga(self.t, p * [-1, 1, 1], tp, self.laco)

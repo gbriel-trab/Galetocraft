@@ -44,12 +44,8 @@ POSES = {
 
 
 def nomes_dos_clipes(id_):
-    n = {}
-    for sufixo in ("", "_vida"):
-        arq = RECURSOS / f"geckolib/animations/entity/{id_}{sufixo}.animation.json"
-        for nome, d in json.loads(arq.read_text(encoding="utf-8-sig"))["animations"].items():
-            n.setdefault(nome.split(".", 2)[2], (arq, nome, float(d.get("animation_length", 4))))
-    return n
+    arq = RECURSOS / f"geckolib/animations/entity/{id_}.animation.json"
+    return {nome.split(".", 2)[2]: (arq, nome, float(d.get("animation_length", 4))) for nome, d in json.loads(arq.read_text(encoding="utf-8-sig"))["animations"].items()}
 
 
 def talento(id_):

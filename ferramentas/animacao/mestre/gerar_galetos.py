@@ -87,10 +87,14 @@ def especie(a):
         if so and n not in so: continue
         e = esq(n); c = jt[n](e, j); c.nome = n
         if n not in LACOS and n not in SOMADOS: c.so_corpo = True; c.obrigados = mexe - (set(e.efeitos) - {"nuvem", "bastao"})
+        if n == "levantar":                                        # começa na pose exata em que ele caiu
+            if not hasattr(e, "caido"): q = jt["desmaio"](e, j); q.nome = "desmaio"; q.so_corpo = True; q.obrigados = c.obrigados; q.assar(); e.caido = q.ultima
+            c.parte_de = e.caido
         d = c.assar(); clipes[n] = d; medidas[n] = c.dur
         if n not in SOMADOS and (f := na_terra(c))[0] > .07: medidas.setdefault("terra", []).append((n, *f))
         if n in LACOS: mexe |= set(d["bones"])
         if n in ("walk", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if e.perna and j.anda != "paira" else 0
+        if n == "desmaio": e.caido = c.ultima
         if n == "desmaio": medidas["estrelas"] = estrelas(c)
         if n in ("dancar", "dancar_par"): medidas[n + "_a"] = alcance(c, n == "dancar_par")
     if not so or "piscar" in so:

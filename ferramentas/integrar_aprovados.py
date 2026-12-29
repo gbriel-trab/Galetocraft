@@ -1,37 +1,23 @@
 """Coloca no mod os 40 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 160 recursos e gera os complementos das 40
+  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 40
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
-1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo
-   manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela; das primeiras formas, do zip
-   da leva dela (três na V2, cinco na V1), conferido pelo manifesto de cada uma. Modelo,
-   textura e animações aprovados nunca são reescritos aqui (menos a escala das peças do Cocórvolt V7.1: ESCALA_DAS_PECAS). (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
-   Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
-2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
-   cada animação primeiro no arquivo aprovado e só depois neste (getAnimationResourceFallbacks).
-     dormir            pose média do idle aprovado + o sono do gerador, de olhos fechados. O Wukocó dorme em pé, no
-                       'repouso' aprovado dele, de olhos fechados e cabeça baixa
-     piscar            as pálpebras, do jeito que o idle aprovado pisca
-     corrida           Pirococó, Cocórrego e Cocórvolt não têm: feita do walk aprovado, com a receita das outras corridas
-     *_somado          'dor' e 'ataque' aprovados virados em diferença ADITIVA, para somar por cima do andar/correr
-     cantar, exibir, desmaio, levantar, ciscar, sacudir, olhar   do gerador (ferramentas/animacao/galo.py), também
-                       aditivos; quem flutua (Libelocó e Wukocó) não cisca. O 'levantar' começa na pose em que o 'desmaio'
-                       termina e acaba na pose neutra
-     dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
-     deitado           a pose de dormir com os olhos abertos: quem deitou porque quis
-     bocejar           aditivo, uma vez
-     esvoacar          o voo curto de quem não tem 'voo': passa por cima de um rio ou de um barranco batendo asa, em laço
-     nota, desafina    aditivos: um fôlego do concurso de canto, e quando a nota quebra no meio
-     trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
-3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
-   (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
-   em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
+1. Copia <id>.geo.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo manifesto da coleção; das que
+   vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela; das primeiras formas, do zip da leva dela (três na V2,
+   cinco na V1), conferido pelo manifesto de cada uma. Modelo e textura aprovados nunca são reescritos aqui (menos a escala das peças
+   do Cocórvolt V7.1: ESCALA_DAS_PECAS).
+2. Tira dos clipes aprovados o que as animações novas aproveitam: a pose de descanso, o olho fechado e o movimento dos efeitos
+   (fogo, corvos, coroa...), em ferramentas/animacao/base/<id>.json (ver animacao/mestre/base.py). O que o pacote não traz, como a
+   pose de dormir, vem do gerador antigo (ferramentas/animacao/galo.py, danca.py e trabalho.py), numa pasta que se apaga no fim.
+3. Chama ferramentas/animacao/mestre/gerar_galetos.py, que faz TODOS os clipes do jogo em <id>.animation.json e a ficha deles em
+   galetocraft_dados/animacoes.json (duração, velocidade em que o pé não patina, anel de estrelas, espaço da dança). Aqui só entram
+   nela as cores das penas que ele solta quando se sacode.
 4. Ovo gerador e nomes das espécies que ainda não tinham.
 """
-import hashlib, json, math, sys, unicodedata, zipfile
+import hashlib, json, math, subprocess, sys, tempfile, unicodedata, zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -318,12 +304,6 @@ def pe_no_ciclo(rig, anim, n=24):
         saida[lado] = linha
     return saida
 
-def velocidade_natural(rig, anim, altura_caixa):
-    """Blocos por segundo em que o pé de apoio fica parado no chão: dois passos por ciclo."""
-    pes = pe_no_ciclo(rig, anim)
-    if not pes: return None
-    passo = sum(max(z for _, z in l) - min(z for _, z in l) for l in pes.values()) / len(pes)
-    return round(2 * passo * altura_caixa / rig.altura / anim.duracao, 3)
 
 def corrida(rig, walk):
     """Corrida a partir do walk aprovado, com a receita das corridas aprovadas (medida em Esporocó, Cocórak, Faíscocó):
@@ -384,44 +364,6 @@ def queda_do_chao(rig, clipe, solo, caido, minimo=-math.inf):
             linha = [(t, (0.0, -y * max(minimo, valor(fim, "corpo", "position", t)[1] / total), 0.0)) for t in instantes(clipe.duracao)]
             clipe.ossos[osso] = {"position": keyframes(linha, "position")}
 
-def anel_de_estrelas(rig, anims, desmaio, altura_caixa):
-    """O anel em que as estrelas giram em volta da cabeça de quem está caído, em blocos a partir dos pés: [para a esquerda
-    dele, para cima, para a frente, raio]. Fica um pouco acima do meio da cabeça; onde o chapéu, a crista ou a asa tapariam
-    quase todas (Cocórvolt, Cocórak), sobe até pelo menos duas em cada cinco posições ficarem à vista."""
-    baixo = anims.get("solo") or anims["idle"]
-    poses = {}
-    def pose(osso):
-        if osso in poses: return poses[osso]
-        o = rig.ossos[osso]; v = {}
-        for canal in ("rotation", "position", "scale"):
-            m = media(baixo, osso, canal) if canal in baixo.ossos.get(osso, {}) else PADRAO[canal]
-            d = valor(desmaio, osso, canal, desmaio.duracao) if canal in desmaio.ossos.get(osso, {}) else None
-            if canal == "scale": v[canal] = tuple(m[k] * (d[k] if d else 1) for k in range(3)); continue
-            rep = rig.repouso(osso) if canal == "rotation" and d else (0, 0, 0)          # o clipe aditivo traz o repouso somado
-            v[canal] = tuple(m[k] + (d[k] - rep[k] if d else 0) for k in range(3))
-        r, p = v["rotation"], v["position"]
-        m = _matriz(o["pivo"], (o["rot"][0] - r[0], o["rot"][1] - r[1], o["rot"][2] + r[2]), (-p[0], p[1], p[2]), v["scale"])
-        poses[osso] = pose(o["pai"]) @ m if o["pai"] else m
-        return poses[osso]
-    escala = np.array([-1, 1, -1]) * altura_caixa / rig.altura
-    cab = rig.papel["cabeca"]
-    cubos = rig.ossos[cab]["cubos"]
-    meio = [(min(c["de"][k] for c in cubos) + max(c["ate"][k] for c in cubos)) / 2 for k in range(3)]
-    larga = max(cubos, key=lambda c: math.prod(c["ate"][k] - c["de"][k] for k in range(3)))      # o cubo do crânio
-    x, y, z = (pose(cab) @ np.array([*meio, 1.0]))[:3] * escala
-    cabeca = (larga["ate"][0] - larga["de"][0]) / 2 * altura_caixa / rig.altura
-    raio = cabeca + 0.2
-    # o galeto inteiro deitado, em pontos: até onde ele sobe em cada posição do anel
-    grade = np.array([[a, b, c] for a in np.linspace(0, 1, 5) for b in np.linspace(0, 1, 5) for c in np.linspace(0, 1, 5)])
-    pontos = np.concatenate([((pose(n) @ _matriz(c["pivo"], c["rot"]) @ np.c_[np.array(c["de"]) + (np.array(c["ate"]) - c["de"]) * grade,
-                              np.ones(len(grade))].T)[:3].T * escala) for n, o in rig.ossos.items() for c in o["cubos"]])
-    alto = []
-    for k in range(24):
-        a = k / 24 * 2 * math.pi
-        perto = pontos[np.hypot(pontos[:, 0] - x - raio * math.cos(a), pontos[:, 2] - z - raio * math.sin(a)) < 0.09]
-        alto.append(perto[:, 1].max() if len(perto) else 0.0)
-    y = max(y + 0.7 * cabeca + 0.14, float(np.percentile(alto, 40)) + 0.05)
-    return [round(float(v), 3) for v in (x, y, z, raio)]
 
 def penas(geo, textura, rig):
     """As cores das penas que se soltam quando ele se sacode: as que mais aparecem no corpo, nas asas e na cauda."""
@@ -503,9 +445,11 @@ def arquivos(m):
             dado = z.read(f"assets/galetocraft/{nome}")
             yield dado, ASSETS / nome, sha(dado)
 
+def animado(destino): return destino.name.endswith(".animation.json")      # as animações aprovadas ficam no pacote: as do jogo são geradas
+
 def conferir():
-    erros = [str(d.relative_to(RAIZ)) for m in modelos() for _, d, s in arquivos(m) if not d.exists() or sha(d.read_bytes()) != s]
-    total = sum(1 for m in modelos() for _ in arquivos(m))
+    do_mod = [(d, s) for m in modelos() for _, d, s in arquivos(m) if not animado(d)]; total = len(do_mod)
+    erros = [str(d.relative_to(RAIZ)) for d, s in do_mod if not d.exists() or sha(d.read_bytes()) != s]
     print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados")
     for e in erros: print("  DIFERENTE:", e)
     return not erros
@@ -518,12 +462,14 @@ def alturas():
 
 def integrar(m, altura):
     id_ = m["id"]
+    pasta = Path(tempfile.mkdtemp(prefix="galeto_"))
     for dado, destino, _ in arquivos(m):
+        if animado(destino): destino = pasta / destino.name
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(dado)
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
     rig = Rig(geo)
-    anims = bedrock.carregar_animacoes(ASSETS / f"geckolib/animations/entity/{id_}.animation.json")
+    anims = bedrock.carregar_animacoes(pasta / f"{id_}.animation.json")
     gera = Gerador(rig, perfil(id_))
     gerador = {a.nome: a for a in gera.todas()}
     olho = palpebra_fechada(rig, anims, "idle")
@@ -560,22 +506,17 @@ def integrar(m, altura):
     olhos(gerador["nota"], olho, {0: 0, 0.2: 1, 1.0: 0, 1.2: 0}, aditiva=True)
     olhos(gerador["desafina"], olho, {0: 0, 0.12: 1, 0.26: 0, 0.42: 1, 0.6: 0, 2.0: 0}, aditiva=True)
     saida += [gerador["nota"], gerador["desafina"]]
-    estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
+    estilo.salvar(pasta / f"{id_}_vida.animation.json", id_, saida)
+    sys.path.insert(0, str(AQUI / "animacao/mestre"))
+    import base
+    (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps(base.enxuta(pasta, ASSETS, id_), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for f in pasta.iterdir(): f.unlink()
+    pasta.rmdir()
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
         item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")
     idiomas(id_, m["nome"])
-    vida = bedrock.carregar_animacoes(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json")
-    corre = anims.get("corrida") or vida["corrida"]
-    ficha = {"clipes": {n: round(a.duracao * 20) for n, a in list(anims.items()) + list(vida.items())}}
-    for chave, a in (("andar", anims["walk"]), ("correr", corre)):
-        v = velocidade_natural(rig, a, altura)
-        if v: ficha[chave] = v
-    ficha["estrelas"] = anel_de_estrelas(rig, anims, vida["desmaio"], altura)
-    ficha["penas"] = penas(geo, ASSETS / f"textures/entity/{id_}.png", rig)
-    ficha["danca"] = espaco
-    print(f"{m['numero']} {id_}: {len(anims)} clipes aprovados + {len(vida)} complementos"
-          f" (andar {ficha.get('andar')} b/s, correr {ficha.get('correr')} b/s){'' if olho else '  SEM PISCAR'}")
-    return ficha
+    print(f"{m['numero']} {id_}: {len(anims)} clipes aprovados{'' if olho else '  SEM PISCAR'}")
+    return {"penas": penas(geo, ASSETS / f"textures/entity/{id_}.png", rig)}
 
 if __name__ == "__main__":
     if "--conferir" in sys.argv: sys.exit(0 if conferir() else 1)
@@ -585,13 +526,14 @@ if __name__ == "__main__":
     fichas = json.loads(arq.read_text(encoding="utf-8"))["especies"] if arq.exists() else {}
     for m in modelos():
         if pedidos and m["id"] not in pedidos: continue
-        fichas[m["id"]] = integrar(m, caixa[m["id"]])
+        fichas[m["id"]] = fichas.get(m["id"], {}) | integrar(m, caixa[m["id"]])
     ordem = [m["id"] for m in modelos()]
-    arq.write_text(json.dumps({"_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e "
+    arq.write_text(json.dumps({"_aviso": "Gerado por ferramentas/integrar_aprovados.py e ferramentas/animacao/mestre/gerar_galetos.py. clipes = duração em ticks; andar e "
                                "correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o "
                                "anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = "
                                "as cores das penas que voam quando ele se sacode; danca = quanto ele alcança dançando (blocos: para a "
                                "frente, para a frente durante a voltinha e para os lados).",
                                "especies": {i: fichas[i] for i in ordem if i in fichas}}, ensure_ascii=False, indent=1) + "\n",
                    encoding="utf-8")
+    subprocess.run([sys.executable, str(AQUI / "animacao/mestre/gerar_galetos.py"), *pedidos], check=True)
     sys.exit(0 if conferir() else 1)

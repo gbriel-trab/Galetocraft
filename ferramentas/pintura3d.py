@@ -232,11 +232,9 @@ def alturas():
 
 @lru_cache(None)
 def pose(id_, clipe, t):
-    for sufixo in ("", "_vida"):
-        arq = RECURSOS / f"geckolib/animations/entity/{id_}{sufixo}.animation.json"
-        nomes = json.loads(arq.read_text(encoding="utf-8-sig"))["animations"]
-        if f"animation.{id_}.{clipe}" in nomes:
-            return animar_geo.pose(arq, f"animation.{id_}.{clipe}", t)[0]
+    arq = RECURSOS / f"geckolib/animations/entity/{id_}.animation.json"
+    if f"animation.{id_}.{clipe}" in json.loads(arq.read_text(encoding="utf-8-sig"))["animations"]:
+        return animar_geo.pose(arq, f"animation.{id_}.{clipe}", t)[0]
     raise SystemExit(f"{id_} não tem o clipe {clipe}")
 
 
