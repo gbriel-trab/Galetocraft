@@ -30,6 +30,8 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final int ATE_BATER = 22;
 	/** GALETO_ERRA=1: todos erram, para ver o golpe que passa do lado. */
 	private static final boolean ERRA = System.getenv("GALETO_ERRA") != null;
+	/** GALETO_LEVES=1: com os efeitos leves dos Ajustes. */
+	private static final boolean LEVES = System.getenv("GALETO_LEVES") != null;
 	/** Em que ticks fotografar, contando da batida. */
 	private static final int[] FOTOS = java.util.Arrays.stream(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7").split(",")).mapToInt(Integer::parseInt).toArray();
 
@@ -55,7 +57,10 @@ public final class GolpesCena implements CenaNoJogo {
 			lista.addAll(List.of(QUAIS.split(",")));
 		palco.limpar();
 		palco.contexto.getInput().resizeWindow(1920, 1080);
-		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = true;
+			br.galetocraft.client.Opcoes.golpes(LEVES ? br.galetocraft.client.Opcoes.Golpes.LEVES : br.galetocraft.client.Opcoes.Golpes.CHEIOS);
+		});
 		final double largura = LARGO * CASA / 2.0;
 		final int borda = (int) largura + 2;
 		Vitrines.montar(palco, new Vitrines.Cenario("noon", p -> {
@@ -111,7 +116,7 @@ public final class GolpesCena implements CenaNoJogo {
 			palco.esperar(14);
 		}
 		palco.conferirIgual(lista.size(), mostrados, "todos os efeitos pedidos apareceram");
-		palco.conferir(maisFaces < 40_000, "nenhum golpe pesa demais: a leva mais cheia teve " + maisFaces + " faces por golpe no mesmo quadro");
+		palco.conferir(maisFaces < (LEVES ? 15_000 : 40_000), "nenhum golpe pesa demais: a leva mais cheia teve " + maisFaces + " faces por golpe no mesmo quadro");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		Vitrines.montar(palco, null);

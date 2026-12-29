@@ -51,6 +51,8 @@ public final class Opcoes {
 
 	/** As fichas mostram todos os números, em vez de estrelas e palavras. */
 	private boolean detalhes;
+	/** Quantas peças um golpe solta. */
+	private Golpes golpes = Golpes.AUTO;
 	/** O guia mostra no canto da tela a coisa da vez. */
 	private boolean guia = true;
 	/** O time aparece na tela do jogo, embaixo do mapinha. Ao lado da mochila, ele está sempre. */
@@ -66,6 +68,9 @@ public final class Opcoes {
 	private int mapaMostra = -1;
 
 	private Opcoes() {}
+
+	/** Os efeitos dos golpes: com poucas peças, para computador fraco; com todas; ou com todas até o jogo começar a engasgar. */
+	public enum Golpes { LEVES, AUTO, CHEIOS }
 
 	/** Os cantos do mapinha. Embaixo, à esquerda, mora a conversa. */
 	public enum Canto { CIMA_ESQUERDA, CIMA_DIREITA, BAIXO_DIREITA }
@@ -84,6 +89,8 @@ public final class Opcoes {
 			atual.musicaAntes = Math.clamp(atual.musicaAntes, 1, NIVEIS - 1);
 			atual.mapinhaTamanho = Math.clamp(atual.mapinhaTamanho, 0, LADOS.length - 1);
 			atual.mapinhaDistancia = Math.clamp(atual.mapinhaDistancia, 0, 2);
+			if (atual.golpes == null)
+				atual.golpes = Golpes.AUTO;
 			if (atual.mapinhaCanto == null)
 				atual.mapinhaCanto = Canto.CIMA_ESQUERDA;
 		}
@@ -149,6 +156,15 @@ public final class Opcoes {
 
 	public static void compadre(boolean aparece) {
 		de().compadre = aparece;
+		salvar();
+	}
+
+	public static Golpes golpes() {
+		return de().golpes;
+	}
+
+	public static void golpes(Golpes como) {
+		de().golpes = como;
 		salvar();
 	}
 

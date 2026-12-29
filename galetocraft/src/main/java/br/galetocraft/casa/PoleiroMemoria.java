@@ -258,7 +258,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		final GlobalPos aqui = lugar();
 		final List<Guardado> novos = EquipeTreinador.de(jogador).todos().stream().filter(g -> aqui.equals(casas.get(g.id())))
 				.map(g -> retratos.stream().filter(r -> igual(r, g)).findFirst()
-						.orElseGet(() -> new Guardado(g.id(), g.especie(), g.individuo().copia(), g.memoria()))).toList();
+						.orElseGet(() -> new Guardado(g.id(), g.especie(), g.individuo().copia(), g.memoria()).comLinhagem(g.linhagem()))).toList();
 		if (novos.equals(retratos) && nomeDoDono.equals(jogador.getPlainTextName()))
 			return;
 		balaio = balaio.mudou(retratos, novos, Dia.hoje(jogador.level()));

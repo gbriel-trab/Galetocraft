@@ -178,10 +178,11 @@ final class Cena {
 
 	// ------------------------------------------------------------------ o pincel
 
-	/** Quantos soltar, pela opção de partículas do jogo. Os desenhos grandes aparecem sempre. */
+	/** Quantos soltar, pela opção de partículas do jogo e pela dos golpes ({@link EfeitosDosGolpes#leves}). Os desenhos grandes aparecem sempre. */
 	int quantos(double n) {
 		final ParticleStatus s = Minecraft.getInstance().options.particles().get();
-		return (int) Math.max(1, Math.round(n * (s == ParticleStatus.ALL ? 1 : s == ParticleStatus.DECREASED ? 0.6 : 0.3)));
+		final double parte = s == ParticleStatus.MINIMAL || EfeitosDosGolpes.leves() ? 0.3 : s == ParticleStatus.DECREASED ? 0.6 : 1;
+		return (int) Math.max(1, Math.round(n * parte));
 	}
 
 	/** Uma coisa 3D nesta paleta, pronta para ajustar. Já está no mundo. */

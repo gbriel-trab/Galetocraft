@@ -68,7 +68,7 @@
   "mapa.nota.cheio": ["O mapa já tem %s marcas. Apague uma para pôr outra.", "The map already has %s marks. Delete one to add another."],
 
   "opcoes.titulo": ["Ajustes", "Settings"],
-  "opcoes.sons": ["Sons", "Sounds"],
+  "opcoes.sons": ["Som e luz", "Sound & FX"],
   "opcoes.mapa": ["Mapa", "Map"],
   "opcoes.mundo": ["Mundo", "World"],
   "mundo.op.so_o_dono": ["Só o dono do mundo muda isto.", "Only the world owner can change this."],
