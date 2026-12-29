@@ -49,6 +49,8 @@ public final class Opcoes {
 	/** Na primeira página do Galetário, o compadre aponta uma coisa para fazer. */
 	private boolean compadre = true;
 
+	/** As fichas mostram todos os números, em vez de estrelas e palavras. */
+	private boolean detalhes;
 	/** O guia mostra no canto da tela a coisa da vez. */
 	private boolean guia = true;
 	/** O mapinha aparece no canto da tela? Quem já joga com outro mod de mapa começa com ele desligado, para não ter dois. */
@@ -145,6 +147,15 @@ public final class Opcoes {
 
 	public static void compadre(boolean aparece) {
 		de().compadre = aparece;
+		salvar();
+	}
+
+	public static boolean detalhes() {
+		return de().detalhes;
+	}
+
+	public static void detalhes(boolean mostra) {
+		de().detalhes = mostra;
 		salvar();
 	}
 

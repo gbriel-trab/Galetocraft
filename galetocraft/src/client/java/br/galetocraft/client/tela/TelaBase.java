@@ -228,13 +228,17 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		return Arrays.stream(fatos).filter(f -> !f.isEmpty()).collect(Collectors.joining(" · "));
 	}
 
-	/** "poder 40", ou "" para golpe que não causa dano. */
+	/** "poder 40" ou, no jeito simples, "golpe leve"; "" para golpe que não causa dano. */
 	static String poder(Integer poder) {
+		if (Simples.ligado())
+			return poder == null ? "" : Simples.forca(poder);
 		return poder == null || poder <= 0 ? "" : Textos.s("tela.poder", poder);
 	}
 
-	/** "25 Fôl", ou {@code gratis} para golpe que não custa fôlego. */
+	/** "25 Fôl" ou, no jeito simples, "gasta 3 de fôlego"; {@code gratis} para golpe que não custa fôlego. */
 	static String custo(Integer folego, String gratis) {
+		if (Simples.ligado() && folego != null && folego > 0)
+			return Textos.s("simples.gasta", Simples.tracos(folego));
 		return folego == null || folego == 0 ? gratis : Textos.s("tela.folego", folego);
 	}
 

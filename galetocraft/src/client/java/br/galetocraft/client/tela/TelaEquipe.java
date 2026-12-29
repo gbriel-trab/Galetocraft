@@ -134,9 +134,10 @@ public class TelaEquipe extends TelaBase {
 		final boolean divide = minecraft != null && minecraft.player != null && Preferencias.de(minecraft.player, Preferencias.DIVIDIR_XP);
 		final String dv = Textos.s("bando.dividir");
 		final int dw = font.width(dv) + 14 + GRAOS * 7, dx = gx + gw + (px - gx - gw - dw) / 2;
-		final boolean sDv = placa(g, "dividir", dx, y, dw, h, dv, 6, mx, my,
+		final boolean mostra = !Simples.ligado() || !divide; // quem já mudou precisa achar o botão para voltar atrás
+		final boolean sDv = mostra && placa(g, "dividir", dx, y, dw, h, dv, 6, mx, my,
 				() -> ClientPlayNetworking.send(new Preferencias.Mudar(Preferencias.DIVIDIR_XP, !divide)));
-		for (int i = 0; i < GRAOS; i++)
+		for (int i = 0; mostra && i < GRAOS; i++)
 			Galinheiro.sprite(g, divide || i == 0 ? "grao" : "grao_vazio", dx + dw - 5 - (GRAOS - i) * 7, y + 4, 6, 7);
 		if (sDv)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(divide ? "bando.dividir.sim" : "bando.dividir.nao")));

@@ -164,6 +164,9 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			menu = "galetos";
 		else if (eraReproduzindo && !reproduzindo)
 			menu = "principal";
+		// Torcida cheia: o próximo golpe já sai embalado, sem ninguém precisar saber disso. Quem quer guardar para depois desliga (E)
+		if (!reproduzindo && eraReproduzindo && !comMira() && torcidaAcesa())
+			penaModo = 1;
 		if (!reproduzindo)
 			penaModo = comMira() ? Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0)
 					: torcidaAcesa() ? Math.min(penaModo, 1) : 0;
@@ -576,7 +579,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	/** O que vai à direita do nome do golpe: a seta de forte ou fraco e o fôlego que ele gasta. */
 	private int direitaDoGolpe(JsonObject gp) {
 		final int custo = gp.get("energia").getAsInt();
-		return (vantagem(gp) == 0 ? 0 : 10) + (custo > 0 ? font.width(String.valueOf(custo)) + 8 : 0) + 3;
+		return (vantagem(gp) == 0 ? 0 : 10) + (custo > 0 ? (Simples.ligado() ? Simples.larguraDoFolego(custo) + 4 : font.width(String.valueOf(custo)) + 6) + 2 : 0) + 3;
 	}
 
 	private static int vantagem(JsonObject gp) {
@@ -1158,9 +1161,13 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	private void infoGolpe(GuiGraphics g, int x, int y, int w, int h, JsonObject gp) {
 		final Elemento e = elemento(gp.get("elemento").getAsString());
 		final int corNome = e == null ? LivroAntigo.TINTA : LivroAntigo.tinta(e);
-		final String custo = Textos.s("tela.folego", gp.get("energia").getAsInt());
-		final int cw = font.width(custo);
-		g.drawString(font, custo, x + w - cw, y, gp.get("pode").getAsBoolean() ? 0xFFA0521A : LivroAntigo.TINTA_VERMELHA, false);
+		final int gasta = gp.get("energia").getAsInt();
+		final String custo = Textos.s("tela.folego", gasta);
+		final int cw = Simples.ligado() ? Simples.larguraDoFolego(gasta) : font.width(custo);
+		if (Simples.ligado())
+			Simples.folego(g, x + w - cw, y, gasta, gp.get("pode").getAsBoolean());
+		else
+			g.drawString(font, custo, x + w - cw, y, gp.get("pode").getAsBoolean() ? 0xFFA0521A : LivroAntigo.TINTA_VERMELHA, false);
 		int nx = x;
 		final String sp = LivroAntigo.spriteElemento(e);
 		if (sp != null) {
@@ -1168,10 +1175,11 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			nx += 14;
 		}
 		g.drawString(font, LivroAntigo.caber(font, gp.get("nome").getAsString(), x + w - cw - 4 - nx), nx, y, corNome, false);
-		final StringBuilder sb = new StringBuilder(categoria(gp.get("categoria").getAsString()));
-		if (gp.get("poder").getAsInt() > 0)
-			sb.append(" · ").append(Textos.s("tela.poder", gp.get("poder").getAsInt()));
-		if (gp.get("chanceEstado").getAsDouble() > 0)
+		final int poder = gp.get("poder").getAsInt();
+		final StringBuilder sb = new StringBuilder(Simples.ligado() && poder > 0 ? Simples.forca(poder) : categoria(gp.get("categoria").getAsString()));
+		if (poder > 0 && !Simples.ligado())
+			sb.append(" · ").append(Textos.s("tela.poder", poder));
+		if (!Simples.ligado() && gp.get("chanceEstado").getAsDouble() > 0)
 			sb.append(" · ").append(Math.round(gp.get("chanceEstado").getAsDouble() * 100)).append("% ")
 					.append(Nomes.estado(lingua, gp.get("estado").getAsString()));
 		g.drawString(font, LivroAntigo.caber(font, sb.toString(), w), x, y + 10, LivroAntigo.TINTA_SUAVE, false);
@@ -1290,11 +1298,14 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		int direita = bx + bw - 3;
 		if (custo > 0) {
 			final String en = String.valueOf(custo);
-			final int l = font.width(en) + 6;
+			final int l = Simples.ligado() ? Simples.larguraDoFolego(custo) + 4 : font.width(en) + 6;
 			direita -= l;
 			g.fill(direita, ty - 2, direita + l, ty + 9, 0xC0180C06);
 			g.fill(direita, ty + 9, direita + l, ty + 10, pode ? misturar(ENERGIA, 0xFF000000, 0.3) : VERMELHO);
-			g.drawString(font, en, direita + 3, ty, pode ? ENERGIA : VERMELHO, true);
+			if (Simples.ligado())
+				Simples.folego(g, direita + 2, ty, custo, pode);
+			else
+				g.drawString(font, en, direita + 3, ty, pode ? ENERGIA : VERMELHO, true);
 			direita -= 2;
 		}
 		if (vantagem != 0)

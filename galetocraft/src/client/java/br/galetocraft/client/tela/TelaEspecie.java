@@ -198,7 +198,10 @@ public class TelaEspecie extends TelaBase {
 		final int yAtr = yHabito - 27;
 		final Atributo[] ordem = Atributo.values();
 		final int cw = w / 3;
-		for (int i = 0; i < ordem.length; i++) {
+		if (Simples.ligado())
+			for (Simples.Jeito j : Simples.Jeito.values())
+				Simples.linha(g, font, j, capturada ? j.estrelas(esp) : -1, x + j.ordinal() % 2 * (w / 2 + 3), yAtr + j.ordinal() / 2 * 11 - 1, w / 2 - 3);
+		for (int i = 0; !Simples.ligado() && i < ordem.length; i++) {
 			final int ax = x + (i % 3) * cw, ay = yAtr + (i / 3) * 10;
 			final String v = capturada ? String.valueOf(esp.base(ordem[i])) : "??";
 			g.drawString(font, ordem[i].sigla(lingua), ax, ay, TINTA_SUAVE, false);
@@ -206,9 +209,11 @@ public class TelaEspecie extends TelaBase {
 		}
 		final int yTitAtr = yAtr - 11;
 		g.drawString(font, Textos.s("especie.ficha"), x, yTitAtr, VERMELHA, false);
-		final String nv = Textos.s("especie.ficha.nivel");
-		g.drawString(font, nv, x + w - font.width(nv), yTitAtr, TINTA_SUAVE, false);
-		if (toque.ler("ficha", x, yTitAtr - 1, w, yAtr + 21 - yTitAtr, mx, my))
+		final String nv = Textos.s(Simples.ligado() ? "simples.mais" : "simples.menos");
+		final int nx = x + w - font.width(nv);
+		final boolean troca = toque.por("detalhes", nx - 2, yTitAtr - 1, font.width(nv) + 2, 10, mx, my, () -> br.galetocraft.client.Opcoes.detalhes(Simples.ligado()));
+		g.drawString(font, nv, nx, yTitAtr, troca ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
+		if (toque.ler("ficha", x, yTitAtr - 1, nx - 4 - x, yAtr + 21 - yTitAtr, mx, my) && (!Simples.ligado() || !capturada))
 			dica.addAll(font.split(capturada ? Textos.t("especie.ficha.dica") : Textos.t("especie.ficha.oculta"), 200));
 
 		// prancha com o modelo 3D de frente e a proporção de sexos no canto
@@ -223,7 +228,7 @@ public class TelaEspecie extends TelaBase {
 			g.drawString(font, Textos.s("especie.so_macho"), x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
 		else if (pm <= 0.001)
 			g.drawString(font, Textos.s("especie.so_femea"), x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
-		else {
+		else if (!Simples.ligado()) {
 			final String m = "♂ " + Math.round(pm * 100) + "%", f = "♀ " + Math.round((1 - pm) * 100) + "%";
 			// na tela pequena, um ao lado do outro: embaixo fica o que ela deixa
 			final boolean lado = base - topo < 50;
@@ -352,8 +357,8 @@ public class TelaEspecie extends TelaBase {
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(it.nome(lingua)).withColor(it.elemento() == null || it.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : it.elemento().cor), 200));
-				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Nomes.categoria(lingua, it.categoria()), poder(it.poder()),
-						it.energia() == null ? "" : Textos.s("tela.folego", it.energia()));
+				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Simples.ligado() && !poder(it.poder()).isEmpty() ? "" : Nomes.categoria(lingua, it.categoria()),
+						poder(it.poder()), custo(it.energia(), ""));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (it.descricao() != null)
 					dica.addAll(font.split(Component.literal(it.descricao(lingua)), 200));
