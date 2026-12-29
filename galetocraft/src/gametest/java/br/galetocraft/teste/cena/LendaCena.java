@@ -154,6 +154,7 @@ public final class LendaCena implements CenaNoJogo {
 
 	private void comPena() {
 		palco.fazerNoServidor(p -> p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA)));
+		palco.fazerNoCliente(mc -> mc.player.getInventory().setSelectedSlot(0)); // a cena de antes pode ter deixado a mão noutro lugar
 		palco.esperar(3);
 	}
 
