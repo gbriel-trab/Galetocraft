@@ -214,7 +214,7 @@ public final class GuiaCena implements CenaNoJogo {
 	/** Aprendeu tudo: o cartão diz uma coisa para fazer agora, e a mesma tecla leva ao galeto que a aponta. Sem o cartão, "Como se joga" tem o botão. */
 	private void depois() {
 		palco.fazerNoServidor(p -> Guia.testePassos(p, List.of(Passo.values())));
-		palco.conferir(palco.esperarAte(120, () -> cartao() != null && daVez() == null), "aprendeu tudo: o cartão diz o que fazer agora");
+		palco.conferir(palco.esperarAte(400, () -> daVez() == null && palco.noCliente(mc -> GuiaNaTela.testeEAgora(mc.player))), "aprendeu tudo: o cartão diz o que fazer agora");
 		palco.esperar(4);
 		grande("8_e_agora");
 		palco.contexto.getInput().pressKey(GuiaNaTela.TECLA);

@@ -421,6 +421,11 @@ public final class GuiaNaTela {
 		return lugar == null ? null : lugar.clone();
 	}
 
+	/** Para as cenas: o recado "E agora?" está na tela? */
+	public static boolean testeEAgora(LocalPlayer eu) {
+		return eAgora(eu) && lugar != null;
+	}
+
 	/** O que o cartão festeja agora, ou null. */
 	public static @Nullable Passo testeFesta() {
 		return festa;
