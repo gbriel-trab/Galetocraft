@@ -44,6 +44,8 @@ public final class AreaCena implements CenaNoJogo {
 	private static final BlockPos ESTACA = new BlockPos(-3, -60, 3), BAU = ESTACA.west();
 	/** GALETO_AREA=cavar,muro... roda só algumas partes. */
 	private static final String SO = System.getenv().getOrDefault("GALETO_AREA", "");
+	/** Quem está no Bando: GALETO_QUEM=corveu:20 faz o serviço com ele. */
+	private static final String QUEM = System.getenv().getOrDefault("GALETO_QUEM", "taturico:20,cocorion:20,castoroco:20,esporoco:20");
 	private Palco palco;
 
 	/** O que se viu de cada bloco quebrado por um galeto: o mais longe do corpo mais perto, quantos, e quantos no mesmo tick pelo mesmo corpo. */
@@ -69,7 +71,7 @@ public final class AreaCena implements CenaNoJogo {
 				return;
 			palco.log("---- " + nome);
 			limpo(palco);
-			palco.bando("taturico:20", "cocorion:20", "castoroco:20", "esporoco:20");
+			palco.bando(QUEM.split(","));
 			parte.run();
 		});
 		limpo(palco);
