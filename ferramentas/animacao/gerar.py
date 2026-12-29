@@ -55,6 +55,11 @@ PERFIS = {
     "cinerim": dict(peso=0.25, energia=0.85, levanta="salto"),
     "marulino": dict(peso=0.35, energia=0.6, levanta="salto"),
     "oleana": dict(peso=0.25, energia=0.65, amp_cadeia=0.8, levanta="salto"),
+    "dunico": dict(peso=0.45, energia=0.5, fisico="esporao", levanta="balanco"),
+    "ventisco": dict(peso=0.25, energia=0.9, fisico="esporao", levanta="salto"),
+    "trovim": dict(peso=0.3, energia=0.9, levanta="salto"),
+    "cisneve": dict(peso=0.35, energia=0.55, levanta="impulso"),
+    "corvino": dict(peso=0.3, energia=0.75, fisico="esporao", levanta="salto"),
 }
 
 def velocidade(id_, padrao=0.26):

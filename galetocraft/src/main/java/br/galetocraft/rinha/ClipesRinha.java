@@ -76,10 +76,15 @@ final class ClipesRinha {
 				case "gc032o005" -> new Clipe("oitava_volta", 73);
 				default -> null;
 			};
-			// as primeiras formas: a chama, a onda e o pólen que cada uma aprendeu a fazer, no golpe do comecinho e no forte
+			// as primeiras formas: o truque que cada uma aprendeu a fazer, num golpe do comecinho e num dos fortes
 			case "cinerim" -> "G007".equals(g.id()) || "G010".equals(g.id()) ? new Clipe("primeira_chama", 33) : null;
 			case "marulino" -> "G017".equals(g.id()) || "G022".equals(g.id()) ? new Clipe("onda", 40) : null;
 			case "oleana" -> "G035".equals(g.id()) || "G040".equals(g.id()) ? new Clipe("polen", 39) : null;
+			case "dunico" -> "G053".equals(g.id()) || "G046".equals(g.id()) ? new Clipe("espiral_de_areia", 33) : null;
+			case "ventisco" -> "G058".equals(g.id()) || "G060".equals(g.id()) ? new Clipe("corte_de_vento", 36) : null;
+			case "trovim" -> "G077".equals(g.id()) || "G080".equals(g.id()) ? new Clipe("arco_eletrico", 28) : null;
+			case "cisneve" -> "sopro_polar".equals(g.id()) || "avalanche".equals(g.id()) ? new Clipe("cisne_de_gelo", 40) : null;
+			case "corvino" -> "ruido_branco".equals(g.id()) || "luz_apagada".equals(g.id()) ? new Clipe("eclipse", 34) : null;
 			default -> null;
 		};
 	}

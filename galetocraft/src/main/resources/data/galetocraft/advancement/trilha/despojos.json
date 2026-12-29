@@ -118,6 +118,21 @@
     },
     "oleana": {
       "trigger": "minecraft:impossible"
+    },
+    "dunico": {
+      "trigger": "minecraft:impossible"
+    },
+    "ventisco": {
+      "trigger": "minecraft:impossible"
+    },
+    "trovim": {
+      "trigger": "minecraft:impossible"
+    },
+    "cisneve": {
+      "trigger": "minecraft:impossible"
+    },
+    "corvino": {
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_MODULO=Entrega GALETO_MUNDO=normal: as fotos da página e da entrega, em 1920 × 1080, num mundo de verdade, com relevo,
  * árvore e flor. GALETO_ENTREGA=captura,rinha,mapa escolhe as partes; com GALETO_MUNDO=inteiro há também "vila", o mapa em volta de
  * uma vila (de GALETO_ESTILO, se vier); "novos" são os três modelos de 28/12 no cascalho, de dia e com a coroa acesa ao
- * anoitecer; "primeiras" são as três primeiras formas ao lado do Renacocó, e cada movimento delas em fotos seguidas. Só fotografa
+ * anoitecer; "primeiras" são as primeiras formas ao lado do Renacocó, e cada movimento delas em fotos seguidas. Só fotografa
  * (menos os olhos das primeiras formas, que aqui se conferem): quem confere são as outras cenas.
  */
 public final class EntregaCena implements CenaNoJogo {
@@ -290,22 +290,35 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.comando("time set 2500");
 	}
 
-	/** Cinerim, Marulino e Oleana no campo aberto, com o Renacocó ao lado, e cada movimento de cada uma em sete fotos. */
+	/** As oito primeiras formas, na ordem do Galetário, e o truque de cada uma. */
+	private static final List<String> FORMAS = List.of("cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino");
+	private static final List<String> TRUQUES = List.of("primeira_chama", "onda", "polen", "espiral_de_areia", "corte_de_vento", "arco_eletrico", "cisne_de_gelo", "eclipse");
+
+	/**
+	 * As primeiras formas no campo aberto, com o Renacocó ao lado, e cada movimento de cada uma em sete fotos. GALETO_ESPECIE=dunico,trovim escolhe
+	 * de quem são os movimentos (sem nada, das oito).
+	 */
 	private void primeiras() {
 		final BlockPos onde = campo(Biomes.MEADOW, 9);
 		final int x = onde.getX(), z = onde.getZ();
-		final List<String> elas = List.of("cinerim", "marulino", "oleana");
 		final Vec3 meio = new Vec3(x + 0.5, chao(x, z), z + 0.5);
-		nasce("renacoco:30", x + 3, z);
-		final List<UUID> trio = List.of(nasce("cinerim:12", x + 1, z), nasce("marulino:12", x - 1, z), nasce("oleana:12", x - 3, z));
-		vista(meio.add(0, 1.5, -4.6), meio.add(0, 0.8, 0), "primeiras_com_renacoco");
-		vista(meio.add(-1, 1.1, -3), meio.add(-1, 0.6, 0), "primeiras_trio");
+		final List<String> pedidas = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", String.join(",", FORMAS)).split(","));
+		final List<String> elas = FORMAS.stream().filter(pedidas::contains).toList();
+		nasce("renacoco:30", x + 4, z);
+		for (int i = 0; i < 5; i++)
+			nasce(FORMAS.get(3 + i) + ":12", x + 2 - i * 2, z);
+		vista(meio.add(-0.5, 1.6, -6), meio.add(-0.5, 0.9, 0), "primeiras_com_renacoco");
+		vista(meio.add(-2, 1.2, -4.4), meio.add(-2, 0.6, 0), "primeiras_cinco");
+		palco.semNinguem();
+		for (int i = 0; i < 8; i++)
+			nasce(FORMAS.get(i) + ":12", x + 3 - i % 4 * 2, z + (i < 4 ? 1 : -1));
+		vista(meio.add(0, 2.6, -6), meio.add(0, 0.5, 0), "primeiras_oito");
 		palco.semNinguem();
 		for (int i = 0; i < elas.size(); i++) {
 			final String quem = elas.get(i);
 			final UUID g = nasce(quem + ":12", x, z);
 			vista(meio.add(-1.1, 1, -2.1), meio.add(0, 0.65, 0), quem + "_parada");
-			for (String clipe : List.of(List.of("primeira_chama", "onda", "polen").get(i), "voo", "vitoria", "ataque_investida", "dor", "dor_somado", "desmaio")) {
+			for (String clipe : List.of(TRUQUES.get(FORMAS.indexOf(quem)), "voo", "vitoria", "ataque_investida", "dor", "dor_somado", "desmaio")) {
 				final int dura = Math.min(77, br.galetocraft.dados.Animacoes.de(quem).ticks(clipe));
 				palco.conferir(palco.noServidor(p -> {
 					final GaloEntity galo = RinhaNoPalco.achar(p, g);

@@ -305,7 +305,9 @@ public final class PassivasCena implements CenaNoJogo {
 			List.of("alectarion", "gc032o003", "gc032o004", "gc032o005"), List.of("wukoco", "gc024o003", "gc024o004", "gc024o005"), List.of("quetzalcoco", "gc023o003", "gc023o004", "gc023o005"),
 			List.of("cisnevao", "lasca_de_gelo", "sopro_polar", "estalactite", "espelho_de_gelo", "avalanche", "inverno_nos_ossos", "espora_de_granizo"),
 			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"),
-			List.of("cinerim", "G007", "G010"), List.of("marulino", "G017", "G022"), List.of("oleana", "G035", "G040"));
+			List.of("cinerim", "G007", "G010"), List.of("marulino", "G017", "G022"), List.of("oleana", "G035", "G040"),
+			List.of("dunico", "G053", "G046"), List.of("ventisco", "G058", "G060"), List.of("trovim", "G077", "G080"), List.of("cisneve", "sopro_polar", "avalanche"),
+			List.of("corvino", "ruido_branco", "luz_apagada"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {

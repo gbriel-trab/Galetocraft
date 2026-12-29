@@ -170,6 +170,11 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #033 Cinerim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | #034 Marulino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | #035 Oleana | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #036 Dunico | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #037 Ventisco | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #038 Trovim | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #039 Cisneve | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #040 Corvino | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -269,6 +274,11 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #033 Cinerim | à espera da ficha do dono |
 | #034 Marulino | à espera da ficha do dono |
 | #035 Oleana | à espera da ficha do dono |
+| #036 Dunico | à espera da ficha do dono |
+| #037 Ventisco | à espera da ficha do dono |
+| #038 Trovim | à espera da ficha do dono |
+| #039 Cisneve | à espera da ficha do dono |
+| #040 Corvino | à espera da ficha do dono |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.

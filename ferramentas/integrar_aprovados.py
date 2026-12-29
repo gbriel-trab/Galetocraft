@@ -1,13 +1,13 @@
-"""Coloca no mod os 35 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 40 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 140 recursos e gera os complementos das 35
+  python ferramentas/integrar_aprovados.py                 # copia os 160 recursos e gera os complementos das 40
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
 1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo
    manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela; das primeiras formas, do zip
-   das três, conferido pelo manifesto de cada uma. Modelo,
+   da leva dela (três na V2, cinco na V1), conferido pelo manifesto de cada uma. Modelo,
    textura e animações aprovados nunca são reescritos aqui (menos a escala das peças do Cocórvolt V7.1: ESCALA_DAS_PECAS). (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
    Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
 2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
@@ -61,8 +61,10 @@ FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
 NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
          (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3"), (30, "cisnevao", "Cisnevão", "V7_5"),
          (31, "corveu", "Corvéu", "V7_5"), (32, "alectarion", "Alectarion", "V7_5")]
-# As primeiras formas (28/12/2026): vêm num zip só, e cada uma traz o manifesto dela, com o SHA-256 de cada recurso.
-PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2"), (34, "marulino", "Marulino", "V2"), (35, "oleana", "Oleana", "V2")]
+# As primeiras formas (28/12/2026): cada leva vem num zip só, e cada uma traz o manifesto dela, com o SHA-256 de cada recurso.
+PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2", "Iniciais"), (34, "marulino", "Marulino", "V2", "Iniciais"), (35, "oleana", "Oleana", "V2", "Iniciais"),
+                    (36, "dunico", "Dunico", "V1", "Cinco_Iniciais"), (37, "ventisco", "Ventisco", "V1", "Cinco_Iniciais"), (38, "trovim", "Trovim", "V1", "Cinco_Iniciais"),
+                    (39, "cisneve", "Cisneve", "V1", "Cinco_Iniciais"), (40, "corvino", "Corvino", "V1", "Cinco_Iniciais")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -460,7 +462,7 @@ def modelos():
     return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{sem_acento(nome)}_{v}.md",
                          "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS] + [
         {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{nome}_{v}_manifesto.json",
-         "zip": f"Galetocraft_Iniciais_{v}_MC1.21.11.zip"} for n, id_, nome, v in PRIMEIRAS_FORMAS]
+         "zip": f"Galetocraft_{leva}_{v}_MC1.21.11.zip"} for n, id_, nome, v, leva in PRIMEIRAS_FORMAS]
 
 # O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
 # as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a

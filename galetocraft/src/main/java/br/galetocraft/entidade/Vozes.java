@@ -76,7 +76,8 @@ public final class Vozes {
 			Map.entry("kintsugema", 1.55f), Map.entry("libeloco", 1.59f),
 			Map.entry("vagalo", 1.74f), Map.entry("morcegalo", 1.90f),
 			// as primeiras formas: a voz da família, ainda fina
-			Map.entry("marulino", 1.625f), Map.entry("cinerim", 1.70f), Map.entry("oleana", 1.82f));
+			Map.entry("dunico", 1.415f), Map.entry("oleana", 1.48f), Map.entry("marulino", 1.623f), Map.entry("ventisco", 1.656f), Map.entry("cinerim", 1.69f),
+			Map.entry("cisneve", 1.776f), Map.entry("trovim", 1.812f), Map.entry("corvino", 1.849f));
 
 	/** Até onde se ouve um canto à toa, em blocos. */
 	static final double ALCANCE = 16;

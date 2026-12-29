@@ -24,13 +24,16 @@ import br.galetocraft.ninho.NinhoRegras;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
-/** Cinerim, Marulino e Oleana: até a ficha delas chegar, cada uma é a forma adulta em ponto pequeno, e não ocupa o lugar de nenhuma adulta. */
+/** As primeiras formas dos oito iniciais: até a ficha delas chegar, cada uma é a forma adulta em ponto pequeno, e não ocupa o lugar de nenhuma adulta. */
 class PrimeirasFormasTest {
-	private static final Map<String, String> FAMILIAS = Map.of("cinerim", "pirococo", "marulino", "cocorrego", "oleana", "esporoco");
+	private static final Map<String, String> FAMILIAS = Map.of("cinerim", "pirococo", "marulino", "cocorrego", "oleana", "esporoco", "dunico", "cocorak",
+			"ventisco", "cocorion", "trovim", "cocorvolt", "cisneve", "cisnevao", "corvino", "corveu");
+	private static final Map<String, String> TRUQUES = Map.of("cinerim", "primeira_chama", "marulino", "onda", "oleana", "polen", "dunico", "espiral_de_areia",
+			"ventisco", "corte_de_vento", "trovim", "arco_eletrico", "cisneve", "cisne_de_gelo", "corvino", "eclipse");
 	private static final DadosGaletocraft D = DadosGaletocraft.get();
 
 	@Test
-	void saoTresECadaUmaTemAAdultaDela() {
+	void saoOitoECadaUmaTemAAdultaDela() {
 		assertEquals(FAMILIAS, StreamSupport.stream(D.especies().spliterator(), false).filter(Especie::primeiraForma).collect(Collectors.toMap(Especie::id, Especie::formaAdulta)));
 		assertEquals(32, D.adultas().size());
 		FAMILIAS.forEach((menor, maior) -> {
@@ -92,13 +95,14 @@ class PrimeirasFormasTest {
 		for (int degrau = 1; degrau <= 40; degrau++)
 			for (int i = 0; i < 40; i++)
 				TrioDaEscada.sortear(degrau, 20, sorte).forEach(g -> vieram.add(g.especie()));
-		assertTrue(vieram.contains("pirococo") && vieram.contains("cocorrego") && vieram.contains("esporoco"), "os Encantados aparecem: " + vieram);
+		assertTrue(vieram.containsAll(FAMILIAS.values()), "os adultos das oito famílias aparecem: " + vieram);
 		FAMILIAS.keySet().forEach(e -> assertFalse(vieram.contains(e), e));
 	}
 
 	@Test
 	void cabeNoColoECadaUmaTemOClipeEspecialDela() {
-		Map.of("cinerim", "primeira_chama", "marulino", "onda", "oleana", "polen").forEach((e, clipe) -> {
+		assertEquals(FAMILIAS.keySet(), TRUQUES.keySet());
+		TRUQUES.forEach((e, clipe) -> {
 			assertNotNull(ColoFichas.braco(e), e);
 			assertNull(ColoFichas.sela(e), e);
 			assertEquals(72, Animacoes.de(e).ticks(clipe), e);
