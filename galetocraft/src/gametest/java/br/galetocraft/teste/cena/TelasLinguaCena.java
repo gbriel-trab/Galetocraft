@@ -182,7 +182,7 @@ public final class TelasLinguaCena implements CenaNoJogo {
 	private void inicial() {
 		abrir(TelaInicial::new);
 		foto("1a_inicial");
-		mexer(TelaInicial.class, t -> t.escolher("cocorrego"));
+		mexer(TelaInicial.class, t -> t.escolher("marulino"));
 		final int[] meio = palco.noCliente(mc -> new int[] { mc.getWindow().getGuiScaledWidth() / 2, mc.getWindow().getGuiScaledHeight() / 2 });
 		foto("1b_inicial_escolhido", meio[0], meio[1] - 50);
 	}
@@ -384,7 +384,7 @@ public final class TelasLinguaCena implements CenaNoJogo {
 		palco.limpar();
 		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, new EquipeTreinador(List.of(), List.of(), true, false)));
 		palco.esperar(5);
-		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new EscolhaInicial.Escolher("cocorrego")));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new EscolhaInicial.Escolher("marulino")));
 		palco.esperar(10);
 		palco.conferirIgual(1, palco.noServidor(p -> EquipeTreinador.de(p).total()), "o inicial entrou no bando");
 		foto("6a_chegada");

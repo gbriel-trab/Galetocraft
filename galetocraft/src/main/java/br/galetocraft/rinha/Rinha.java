@@ -2181,6 +2181,7 @@ final class Rinha {
 				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
 				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
+			dano *= atk.forca;
 			if (chefe != null && atk == chefe.quem && chefe.teimosia != 0)
 				dano *= Passivas.bonus(t("rinha.nota.teimosia"), chefe.teimosia, notas);
 			if (danoCausado != 0)

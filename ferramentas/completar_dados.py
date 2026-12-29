@@ -675,7 +675,7 @@ PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "pirococo"), (34, "marulino", "Ma
                     (36, "dunico", "Dunico", "cocorak"), (37, "ventisco", "Ventisco", "cocorion"), (38, "trovim", "Trovim", "cocorvolt"),
                     (39, "cisneve", "Cisneve", "cisnevao"), (40, "corvino", "Corvino", "corveu")]
 DO_ADULTO, CHANCE_NO_MATO = 0.6, 0.1
-SEM_PASSIVA = ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida.")
+SEM_PASSIVA = ("Ainda pequeno", "A passiva dele chega quando ele evolui, no nível 20.")
 
 
 def com_as_primeiras_formas(especies, golpes, aprendizado, habitats):

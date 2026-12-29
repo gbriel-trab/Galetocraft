@@ -49,7 +49,6 @@
   "inicial.papel.agilidade": ["Veloz", "Fast"],
   "inicial.papel.vigor": ["Muita vida", "Lots of Vigor"],
   "inicial.clique": ["Clique num galeto para escolher", "Click a galeto to choose it"],
-  "inicial.escolhido": ["%s · Nível %s", "%s · Level %s"],
   "inicial.confirmar": ["Este é o meu!", "This one's mine!"],
   "inicial.em_breve": ["Em breve", "Coming soon"],
   "inicial.em_breve.dica": ["Em breve: o modelo dele ainda está sendo feito.", "Coming soon: its model is still being made."],

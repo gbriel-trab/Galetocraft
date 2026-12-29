@@ -34,6 +34,8 @@ final class Combatente {
 	int hp;
 	/** Quantos galetos vale o Vigor dele: 1, ou mais num {@link Chefe}. */
 	double vezes = 1;
+	/** Quanto do dano dele vale (1 = todo): o atrevido da estreia bate de leve, para a primeira luta ser de aprender. */
+	double forca = 1;
 	/** O risco da barra em que o Vigor de um chefe para: nenhum golpe passa dele (0 = não há risco). */
 	int risco;
 	/** Quantas vezes maior ele é desenhado, e o nome que ele tem no lugar do da espécie (null = o dela). */

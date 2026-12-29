@@ -419,10 +419,10 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaInicial)), "e o comando também");
 		palco.fazerNoCliente(mc -> {
 			mc.setScreen(null);
-			ClientPlayNetworking.send(new br.galetocraft.captura.EscolhaInicial.Escolher("pirococo"));
+			ClientPlayNetworking.send(new br.galetocraft.captura.EscolhaInicial.Escolher("cinerim"));
 		});
 		palco.esperar(8);
-		palco.conferirIgual(List.of("pirococo", "vagalo"), palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().map(EquipeTreinador.Guardado::especie).toList()),
+		palco.conferirIgual(List.of("cinerim", "vagalo"), palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().map(EquipeTreinador.Guardado::especie).toList()),
 				"o inicial entra na frente do Bando");
 		palco.conferir(palco.noServidor(Estreia::pendente), "e a estreia vem");
 		palco.foto("5_inicial_chegou");

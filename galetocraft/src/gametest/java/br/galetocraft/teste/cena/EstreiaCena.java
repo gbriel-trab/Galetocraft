@@ -114,7 +114,7 @@ public final class EstreiaCena implements CenaNoJogo {
 
 	private void caminhoInteiro() {
 		palco.fazerNoServidor(p -> p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 0));
-		escolher("cocorrego");
+		escolher("marulino");
 		palco.conferir(palco.esperarAte(200, () -> tres().size() == 3), "em poucos segundos os três estão no mundo");
 		final List<UUID> ids = tres();
 		palco.conferir(palco.noServidor(p -> Estreia.doJogador(p).stream().allMatch(g -> g.papel() == Papel.ESTREIA && g.isInvulnerable() && !g.shouldBeSaved())), "são da estreia, ninguém os machuca e não são salvos no mundo");
@@ -254,7 +254,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.limpar();
 		palco.comando("time set midnight");
 		apagarBoasVindas();
-		escolher("pirococo");
+		escolher("cinerim");
 		palco.conferir(convite(500), "de noite o convite também abre");
 		palco.esperar(3);
 		palco.foto("7_noite");
@@ -282,7 +282,7 @@ public final class EstreiaCena implements CenaNoJogo {
 
 	private void perdida() {
 		palco.limpar();
-		escolher("cocorak");
+		escolher("dunico");
 		palco.conferir(convite(500), "convite");
 		clicarNoConvite(0);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "'Aceitar' abre a Rinha");
@@ -301,7 +301,7 @@ public final class EstreiaCena implements CenaNoJogo {
 
 		// "Já sei jogar" dentro da Rinha: só as dicas somem
 		palco.limpar();
-		escolher("cocorak");
+		escolher("dunico");
 		palco.conferir(convite(500), "convite de novo, para quem já sabe jogar");
 		clicarNoConvite(0);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")) && esperarLicao("GOLPE"), "a Rinha abre com a lição do golpe");
@@ -316,7 +316,7 @@ public final class EstreiaCena implements CenaNoJogo {
 	/** Fugir ou sair no meio não gasta a estreia. */
 	private void noMeio() {
 		palco.limpar();
-		escolher("esporoco");
+		escolher("oleana");
 		palco.conferir(convite(500), "convite");
 		clicarNoConvite(0);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "Rinha");
@@ -375,7 +375,7 @@ public final class EstreiaCena implements CenaNoJogo {
 	private void ocupado() {
 		palco.limpar();
 		palco.comando("tp @p 0.5 -60 0.5 0 -90");
-		escolher("cocorvolt");
+		escolher("trovim");
 		palco.contexto.getInput().holdKey((Options o) -> o.keyAttack); // de botão apertado, socando o ar
 		palco.conferir(palco.esperarAte(400, () -> tres().size() == 3), "ocupado: os três chegam");
 		palco.esperar(230);
@@ -398,7 +398,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.comando("setblock 100 -60 -4 torch");
 		palco.comando("tp @p 100.5 -60 -2.5 0 5");
 		palco.esperar(10);
-		escolher("cocorion");
+		escolher("ventisco");
 		palco.conferir(convite(600), "na caverna os três também chegam");
 		palco.esperar(3);
 		palco.foto("9_caverna");
@@ -423,7 +423,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.comando("fill 100 -60 0 100 -58 0 air");
 		palco.comando("tp @p 100.5 -60 0.5 0 0");
 		palco.esperar(5);
-		escolher("cocorvolt");
+		escolher("trovim");
 		palco.esperar(200);
 		palco.conferir(tres().isEmpty() && pendente(), "sem lugar, ninguém nasce e a estreia espera");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
@@ -441,7 +441,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.level().getFluidState(new net.minecraft.core.BlockPos(90, -61, 0)).is(net.minecraft.tags.FluidTags.WATER)), "há água em volta da ilhota");
 		palco.comando("tp @p 100.5 -60 -1.5 0 5");
 		palco.esperar(10);
-		escolher("pirococo");
+		escolher("cinerim");
 		palco.conferir(convite(600), "numa ilhota os três também chegam");
 		palco.esperar(3);
 		palco.foto("9_ilhota");

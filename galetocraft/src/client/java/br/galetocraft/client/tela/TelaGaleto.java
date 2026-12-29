@@ -12,6 +12,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
@@ -108,6 +109,9 @@ public class TelaGaleto extends TelaBase {
 					() -> minecraft.setScreen(new TelaLinhagem(this, atual()))) - 4;
 		if (toque.acesa("linhagem", mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
+		if (Evolucao.pronto(atual()))
+			lx = LivroAntigo.fita(g, font, toque, "evoluir", lx, lv.y() + 2, 12, LivroAntigo.FITA_DOURADA, Textos.s("evolucao.botao"), true, mx, my,
+					() -> minecraft.setScreen(new TelaEvolucao(this, atual()))) - 4;
 		fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica);
 
 		if (esp == null) {
@@ -251,6 +255,8 @@ public class TelaGaleto extends TelaBase {
 		final String trabalha = minecraft.player == null ? null : Turma.onde(minecraft.player, galeto.id());
 		if (trabalha != null)
 			legenda.addAll(font.split(Textos.t("historia.trabalha", Talento.de(trabalha) != null ? Talento.de(trabalha).nome() : Component.translatable("block.galetocraft." + trabalha)), w));
+		if (Evolucao.adulta(atual()) != null)
+			legenda.addAll(font.split(ind.nivel() >= Evolucao.NIVEL ? Textos.t("evolucao.pronto") : Textos.t("evolucao.no_nivel", Evolucao.NIVEL), w));
 		int yLegenda = yPassiva - 5 - legenda.size() * 10;
 		final int base = legenda.isEmpty() ? yPassiva - 5 : yLegenda - 3;
 		for (FormattedCharSequence l : legenda) {

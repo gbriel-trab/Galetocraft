@@ -22,7 +22,9 @@ import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.captura.Memoria;
 import br.galetocraft.chefe.VelhoRegras.Pedido;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
@@ -439,8 +441,9 @@ public final class VelhoDoFim {
 	/** A espécie que a pessoa escolheu no começo do jogo; se não a tem mais, outra das iniciais que ela tenha, ou a primeira delas. */
 	private static String comeco(ServerPlayer p) {
 		final List<Guardado> l = EquipeTreinador.de(p).todos();
-		final List<String> iniciais = EscolhaInicial.iniciais().stream().map(e -> e.id()).toList();
-		return Stream.concat(l.stream().filter(g -> g.memoria().inicial()), l.stream()).map(Guardado::especie).filter(iniciais::contains).findFirst().orElse(iniciais.getFirst());
+		// as adultas das oito: ele luta de igual para igual, e é a adulta que as constelações conhecem
+		final List<String> iniciais = EscolhaInicial.iniciais().stream().map(Especie::formaAdulta).toList();
+		return Stream.concat(l.stream().filter(g -> g.memoria().inicial()), l.stream()).map(g -> Evolucao.adulta(g) == null ? g.especie() : Evolucao.adulta(g).id()).filter(iniciais::contains).findFirst().orElse(iniciais.getFirst());
 	}
 
 	/** Quem ele escolhe do Bando desta pessoa hoje. */

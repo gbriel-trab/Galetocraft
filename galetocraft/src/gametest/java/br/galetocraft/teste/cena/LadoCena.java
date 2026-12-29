@@ -251,7 +251,7 @@ public final class LadoCena implements CenaNoJogo {
 	private void estreia() {
 		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, new EquipeTreinador(List.of(), List.of(), true, false)));
 		palco.esperar(5);
-		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new EscolhaInicial.Escolher("cocorrego")));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new EscolhaInicial.Escolher("marulino")));
 		palco.conferir(palco.esperarAte(600, () -> palco.tela().equals("TelaConvite")), "os três da estreia chegam");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		final UUID atrevido = palco.noServidor(p -> Estreia.doJogador(p).get(0).getUUID());

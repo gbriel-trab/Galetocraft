@@ -331,6 +331,8 @@ public final class PoleiroVida {
 			final Morador m = moradores.computeIfAbsent(g.id(), Morador::new);
 			if (m.corpo != null && m.corpo.isRemoved())
 				m.corpo = null;
+			if (m.corpo != null && !m.corpo.especie().equals(g.especie()))
+				sumir(m, true); // evoluiu: volta crescido
 			if (m.corpo != null) {
 				if (m.corpo.individuo().nivel() != g.individuo().nivel())
 					m.corpo.definirIndividuo(g.individuo().copia());

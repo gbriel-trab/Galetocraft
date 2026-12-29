@@ -70,7 +70,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.takeScreenshot("jogabilidade_0_escolha_inicial");
 			contexto.runOnClient(mc -> {
 				if (mc.screen instanceof br.galetocraft.client.tela.TelaInicial t)
-					t.escolher("pirococo");
+					t.escolher("cinerim");
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot("jogabilidade_0b_inicial_escolhido");
@@ -107,7 +107,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
-			conferirIgual("true [pirococo]", servidor.computeOnServer(s -> {
+			conferirIgual("true [cinerim]", servidor.computeOnServer(s -> {
 				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
 				return eq.escolheuInicial() + " " + eq.equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
 			}), "o inicial escolhido está no Bando");
@@ -335,7 +335,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			for (int i = 0; i < eq.equipe().size(); i++)
-				if (eq.equipe().get(i).especie().equals("pirococo")) {
+				if (eq.equipe().get(i).especie().equals("cinerim")) {
 					((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
 					break;
 				}

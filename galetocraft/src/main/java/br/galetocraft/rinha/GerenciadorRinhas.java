@@ -542,8 +542,10 @@ public final class GerenciadorRinhas {
 			return false;
 		alvo.pousar();
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
-		if (alvo.papel() == Papel.ESTREIA)
+		if (alvo.papel() == Papel.ESTREIA) {
 			adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor()); // veio de longe
+			adv.forca = Elenco.get().forca();
+		}
 
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);

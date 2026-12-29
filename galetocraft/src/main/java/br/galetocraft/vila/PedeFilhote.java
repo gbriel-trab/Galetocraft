@@ -108,7 +108,7 @@ public record PedeFilhote(String especie, int atributo, Pessoa quem, int dias, b
 		final List<Especie> podem = daTerra.stream().map(DadosGaletocraft.get()::especie).filter(e -> e != null && NinhoRegras.fazNinho(e)).toList();
 		if (podem.isEmpty())
 			return null;
-		final Especie e = podem.get(sorte.nextInt(podem.size()));
+		final Especie e = DadosGaletocraft.get().primeiraFormaDe(podem.get(sorte.nextInt(podem.size())));
 		final int atributo = sorte.nextInt(100) < n().chance() ? sorte.nextInt(Atributo.values().length) : TANTO_FAZ;
 		return new PedeFilhote(e.id(), atributo, quem, dias, feito);
 	}
@@ -118,9 +118,10 @@ public record PedeFilhote(String especie, int atributo, Pessoa quem, int dias, b
 		return atributo < 0 || atributo >= Atributo.values().length ? null : Atributo.values()[atributo];
 	}
 
-	/** Este serve? Só quem saiu de um ovo. */
+	/** Este serve? Só quem saiu de um ovo, pequeno ou já evoluído. */
 	public boolean serve(Guardado g) {
-		return g.especie().equals(especie) && g.linhagem().doNinho() && (precisa() == null || g.individuo().sangue(precisa()) >= n().sangue());
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		return d.primeiraFormaDe(d.especie(g.especie())) == d.primeiraFormaDe(d.especie(especie)) && g.linhagem().doNinho() && (precisa() == null || g.individuo().sangue(precisa()) >= n().sangue());
 	}
 
 	/** Quantos Grãos a vila dá por um com tantas gerações conhecidas. */

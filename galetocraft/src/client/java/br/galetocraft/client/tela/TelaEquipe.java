@@ -9,6 +9,7 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Preferencias;
@@ -240,13 +241,17 @@ public class TelaEquipe extends TelaBase {
 		// placa "Golpes"
 		final String gl = Textos.s("bando.golpes");
 		final int pw = CARTAO_L - 10, px = x + 5, py = yy + CARTAO_A - 16, ph = 12;
-		final boolean sp = toque.por("golpes" + i, px, py, pw, ph, mx, my, () -> abrir(new TelaGolpes(this, gd)));
+		// quem está pronto para evoluir troca a placa: o que ele mais quer agora é isso (os golpes continuam na página dele)
+		final boolean pronto = Evolucao.pronto(gd);
+		final boolean sp = toque.por(pronto ? "evoluir" + i : "golpes" + i, px, py, pw, ph, mx, my, () -> abrir(pronto ? new TelaEvolucao(this, gd) : new TelaGolpes(this, gd)));
 		// levar no braço ou montar, no canto de cima
 		final int lx2 = x + CARTAO_L - BotaoLevar.LADO - 2, ly2 = yy + 3;
 		final List<FormattedCharSequence> dicaLevar = new ArrayList<>();
 		final boolean sl = BotaoLevar.desenhar(g, font, toque, "levar" + i, gd, lx2, ly2, BotaoLevar.LADO, mx, my, dicaLevar);
 		Terreiro.placa(g, px, py, pw, ph, sp, true);
-		g.drawCenteredString(font, gl, px + pw / 2, py + 2, sp ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
+		if (pronto)
+			g.renderOutline(px, py, pw, ph, 90 + (int) (70 * Math.sin(System.currentTimeMillis() % 6283 / 300.0)) << 24 | 0xFFC23D);
+		g.drawCenteredString(font, pronto ? Textos.s("evolucao.botao") : gl, px + pw / 2, py + 2, sp ? Terreiro.TEXTO_SOBRE : pronto ? Terreiro.DOURADO : Terreiro.TEXTO);
 		if (i == 0) {
 			// a chapinha do primeiro, pregada na beira do cartão
 			final String um = Textos.s("plantel.1");
@@ -259,7 +264,7 @@ public class TelaEquipe extends TelaBase {
 		else if (sl)
 			dica.addAll(dicaLevar);
 		else if (sp)
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.golpes.dica")));
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(pronto ? "evolucao.dica" : "bando.golpes.dica")));
 		else if (s && my >= by - 2)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.xp.dica")));
 		else if (s && (my >= yNome - 1 || toque.escolhida("galeto" + i)))

@@ -99,11 +99,11 @@ public final class NinhoRegras {
 	}
 
 	/**
-	 * Que espécie sai do ovo, sem sorteio: a da mãe; se a do pai só tem machos, a dele, que de outro jeito nunca nasceria. Quando o
-	 * jogo tiver evolução, é aqui que o ovo passa a dar a primeira forma da linha.
+	 * Que espécie sai do ovo, sem sorteio: a da mãe; se a do pai só tem machos, a dele, que de outro jeito nunca nasceria. Do ovo sai
+	 * sempre a primeira forma da linha: o adulto vem depois, evoluindo.
 	 */
 	public static Especie nasce(Especie mae, Especie pai) {
-		return pai.probabilidadeMacho() >= 1 ? pai : mae;
+		return DadosGaletocraft.get().primeiraFormaDe(pai.probabilidadeMacho() >= 1 ? pai : mae);
 	}
 
 	private static boolean temMacho(Especie e) {

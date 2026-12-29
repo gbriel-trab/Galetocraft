@@ -116,6 +116,7 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		jogador.setAttached(TIPO, nova);
 		SincroniaEquipe.mandar(jogador, nova);
 		nova.marcarMetas(jogador);
+		br.galetocraft.evolucao.Evolucao.vigiar(jogador, nova);
 	}
 
 	/** Metas da caderneta que a equipe mostra sozinha (na entrada também, para quem já jogava antes delas). */

@@ -33,9 +33,9 @@ class EstreiaTest {
 				final List<Especie> tres = Elenco.get().sortear(inicial.id(), rnd);
 				assertEquals(3, new HashSet<>(tres).size());
 				assertTrue(tres.stream().allMatch(e -> e.raridade().equals("Comum")), "só Caipira: " + tres);
-				assertEquals(Elenco.get().desafiantes().get(inicial.id()), tres.get(0).id());
+				assertEquals(Elenco.get().atrevido(inicial.id()).id(), tres.get(0).id());
 			}
-			final Especie atrevido = d.especie(Elenco.get().desafiantes().get(inicial.id()));
+			final Especie atrevido = Elenco.get().atrevido(inicial.id());
 			for (Elemento e : atrevido.elementos())
 				assertTrue(Regras.multiplicadorElemental(d, e, inicial) <= 1, atrevido.id() + " leva vantagem sobre " + inicial.id());
 			for (Elemento e : inicial.elementos())
@@ -50,11 +50,12 @@ class EstreiaTest {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final RandomSource rnd = RandomSource.create(11);
 		for (Especie inicial : EscolhaInicial.iniciais()) {
-			final Especie atrevido = d.especie(Elenco.get().desafiantes().get(inicial.id()));
+			final Especie atrevido = Elenco.get().atrevido(inicial.id());
 			int venceu = 0, rodadas = 0, cansou = 0;
 			for (int k = 0; k < RINHAS; k++) {
 				final Combatente meu = new Combatente(inicial, Individuo.novo(inicial, rnd, 1), null), adv = new Combatente(atrevido, Individuo.novo(atrevido, rnd, 1), null);
 				adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor());
+				adv.forca = Elenco.get().forca();
 				final Rinha r = new Rinha(new ArrayList<>(List.of(meu)), new ArrayList<>(List.of(adv)), rnd, 0, false);
 				boolean cansado = false;
 				while (r.venceu == null && r.turno() < 60) {
