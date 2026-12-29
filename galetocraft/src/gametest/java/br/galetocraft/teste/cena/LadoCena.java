@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LadoCena implements CenaNoJogo {
 	/** Onde acaba o cartão e onde começa o painel de baixo, na tela menor (427×240). */
-	private static final int CARTAO = 62, PAINEL = 144;
+	private static final int CARTAO = 46, PAINEL = 165;
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_LADO", "").split(","));
 	private static final BlockPos ONDE = new BlockPos(0, -60, 3);
 

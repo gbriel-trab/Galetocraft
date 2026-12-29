@@ -12,7 +12,6 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Nomes;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -195,31 +194,13 @@ public final class NarracaoCena implements CenaNoJogo {
 
 	/** Põe o mouse em cima do "✦" de um dos cartões, contando como TelaRinha.cartaoGaleto. */
 	private void apontarEfeitos(boolean meu) {
-		apontar(palco.noCliente(mc -> {
-			final TelaRinha t = (TelaRinha) mc.screen;
-			final JsonObject lado = t.estado().getAsJsonObject(meu ? "meu" : "adv");
-			final int comTorcida = (t.width - 136) / 2, cartao = Math.min(Math.min(158, (t.width - 52) / 2), comTorcida >= 140 ? comTorcida : 158);
-			final String sexo = lado.get("sexo").getAsString(), estado = Nomes.estado(lingua, lado.get("estado").getAsString());
-			int x = (meu ? 6 + 51 : t.width - cartao - 6 + 7) + 14 * lado.getAsJsonArray("elementos").size() + 13;
-			final int nome = mc.font.width(lado.get("nome").getAsString()) + 3, nivel = mc.font.width(Textos.s("tela.nivel", lado.get("nivel").getAsInt())) + 6;
-			final int linha = cartao < 158 || nome > cartao - 58 - nivel ? cartao - 58 : cartao - 58 - nivel; // o nível pode ir para o pé do retrato
-			if (nome + mc.font.width(sexo) + 1 > linha) // nome comprido: o sexo desce para esta linha
-				x += mc.font.width(sexo) + 4;
-			return new int[] { x + (estado.isEmpty() ? 0 : mc.font.width(estado) + 8) + 6, 35 };
-		}));
+		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaRinha) mc.screen).testeLugar(meu ? "efeitos_meu" : "efeitos_adv")));
+		palco.esperar(4);
 	}
 
-	/** Põe o mouse em cima do clima, embaixo do selo do turno (como TelaRinha.painelInferior). */
+	/** Põe o mouse em cima do clima, embaixo da Torcida. */
 	private void apontarCampo() {
-		apontar(palco.noCliente(mc -> {
-			final int largura = Math.min(420, mc.screen.width - 12);
-			return new int[] { (mc.screen.width - largura) / 2 + 7 + (int) ((largura - 14) * 0.42) - 10, mc.screen.height - 96 + 33 };
-		}));
-	}
-
-	private void apontar(int[] onde) {
-		final double escala = palco.noCliente(mc -> (double) mc.getWindow().getGuiScale());
-		palco.contexto.getInput().setCursorPos(onde[0] * escala, onde[1] * escala);
+		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaRinha) mc.screen).testeLugar("campo")));
 		palco.esperar(4);
 	}
 }

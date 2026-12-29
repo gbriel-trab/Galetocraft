@@ -51,7 +51,7 @@ public record Dupla(UUID galeto, String especie) {
 	}
 
 	/** Chamou o galeto sem pedir nada: a tecla ela já conhece. */
-	static void chamou(Player quem) {
+	public static void chamou(Player quem) {
 		if (!jaPediu(quem))
 			conta(quem, "chamar");
 	}

@@ -96,6 +96,11 @@ final class ArenaTerreiro {
 		return centro;
 	}
 
+	/** Do meio até a cerca. */
+	double raio() {
+		return raioCerca;
+	}
+
 	static boolean ativa(Entity e) {
 		for (String t : e.getTags())
 			if (ATIVAS.contains(t))

@@ -290,9 +290,9 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.bando_vazio");
 			return;
 		}
-		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
-		if (alvo == null) {
-			aviso(jogador, "rinha.aviso.mire");
+		final GaloEntity alvo = CapturaPena.alvoQuaseNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
+		if (alvo == null) { // ninguém para desafiar: o galeto sai para o mundo, ou volta de lá
+			br.galetocraft.casa.ColoEMontaria.lancar(jogador);
 			return;
 		}
 		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo) || lendaSemPena(jogador, alvo))

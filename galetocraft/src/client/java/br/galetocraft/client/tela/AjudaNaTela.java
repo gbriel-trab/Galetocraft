@@ -6,6 +6,10 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.NivelNaMira;
+import br.galetocraft.captura.PenaCapturaItem;
+import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Figuras;
@@ -98,6 +102,10 @@ public final class AjudaNaTela {
 
 	private static void dica(GuiGraphics g, DeltaTracker tempo) {
 		final Minecraft mc = Minecraft.getInstance();
+		if (aparece(mc) && NivelNaMira.alvo() != null && !NivelNaMira.alvo().isInvisible()) {
+			doIndomado(g, mc);
+			return;
+		}
 		final Ajuda.Servico s = aparece(mc) && !Encaixar.encaixando() && !Ajuda.TECLA.isUnbound() ? Ajuda.dica(mc.player) : null;
 		if (s == null)
 			return;
@@ -107,6 +115,42 @@ public final class AjudaNaTela {
 		tecla(g, mc.font, nome, x + 3, y + 4, tecla);
 		Oficios.desenho(g, s.talento(), x + tecla + 5, y + 3);
 		cara(g, s.escolha().quem().especie(), x + w - 3 - CARA / 2, y + ALTURA / 2, -1);
+	}
+
+	private static boolean ehPena(net.minecraft.world.item.ItemStack pilha) {
+		return pilha.getItem() instanceof PenaCapturaItem || pilha.getItem() instanceof PenaEspecialItem;
+	}
+
+	/** Um indomado na mira: a tecla que o chama para a Rinha e, com uma Pena na mão, o botão do mouse que a usa. */
+	private static void doIndomado(GuiGraphics g, Minecraft mc) {
+		final boolean pena = ehPena(mc.player.getMainHandItem()) || ehPena(mc.player.getOffhandItem());
+		final boolean luta = !GaletocraftClient.TECLA_LANCAR.isUnbound();
+		final String nome = GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage().getString(), rinha = Textos.s("mira.rinha"), captura = Textos.s("mira.pena");
+		final int tecla = mc.font.width(nome) + 5, w = 6 + Math.max(luta ? tecla + 4 + mc.font.width(rinha) : 0, pena ? 15 + mc.font.width(captura) : 0), h = (luta ? 18 : 2) + (pena ? 15 : 0);
+		if (!luta && !pena)
+			return;
+		final int x = g.guiWidth() / 2 + DA_MIRA;
+		int y = (g.guiHeight() - h) / 2;
+		placa(g, x, y, w, h);
+		if (luta) {
+			tecla(g, mc.font, nome, x + 3, y + 2, tecla);
+			g.drawString(mc.font, rinha, x + 7 + tecla, y + 5, Terreiro.TEXTO, true);
+			y += 16;
+		}
+		if (pena) {
+			rato(g, x + 4, y + 2, true);
+			g.drawString(mc.font, captura, x + 17, y + 4, Terreiro.TEXTO, true);
+		}
+	}
+
+	/** Um mouse de 9 por 12 com o botão da vez aceso. */
+	static void rato(GuiGraphics g, int x, int y, boolean direito) {
+		g.fill(x + 1, y, x + 8, y + 12, 0xFF24140A);
+		g.fill(x, y + 1, x + 9, y + 11, 0xFF24140A);
+		g.fill(x + 1, y + 1, x + 8, y + 11, 0xFFFFF0D8);
+		g.fill(x + 4, y + 1, x + 5, y + 6, 0xFF24140A);
+		g.fill(x + 1, y + 5, x + 8, y + 6, 0xFF24140A);
+		g.fill(x + (direito ? 5 : 1), y + 1, x + (direito ? 8 : 4), y + 5, 0xFFE0402A);
 	}
 
 	/** Uma tecla, com o nome dela. */

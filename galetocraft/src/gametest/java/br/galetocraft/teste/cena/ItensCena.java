@@ -38,7 +38,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 /** Comida, marmita e adereço: dar, tirar, treinar com a ração, comer na luta, os limites e onde não vale. */
 @SuppressWarnings("UnstableApiUsage")
 public final class ItensCena implements CenaNoJogo {
-	private static final int DIREITA = 262, ENTER = 257, ESC = 256, E = 69, UM = 49, NUM_1 = 321;
+	private static final int F = 70, G = 71, I = 73, DIREITA = 262, ENTER = 257, ESC = 256, E = 69, UM = 49, NUM_1 = 321;
 	private static final String[] BANDO = { "cocorrego:20", "faiscoco:20", "taturico:18", "axococo:15", "pirococo:12", "vagalo:9" };
 
 	private Palco palco;
@@ -235,7 +235,7 @@ public final class ItensCena implements CenaNoJogo {
 		palco.esperar(45); // a faixa "VS"
 		palco.foto("rinha_medalha");
 		palco.conferir(!palco.noServidor(p -> Itens.tirar(p, ids.get(0))), "no meio da Rinha ninguém tira nem dá");
-		tecla(UM + 2);
+		tecla(I);
 		palco.foto("menu_cheio");
 		palco.conferir(!pode("broa_de_fuba") && !pode("caldo_de_cana"), "inteiro, ele não precisa de Broa nem de Caldo");
 		servidor(p -> AcessoRinha.deixar(p, 40, 35, "Queimadura"));
@@ -269,8 +269,8 @@ public final class ItensCena implements CenaNoJogo {
 		LutaDeTeste.suaVez(palco);
 		palco.conferir(turno() == turno + 1 && tem(ModItens.BROA_DE_FUBA) == 2 && comidas() == 2, "a Broa gasta a vez");
 		palco.conferir(!pode("cha_de_boldo") && tem(ModItens.CHA_DE_BOLDO) == 1, "a terceira comida não cabe: " + item("cha_de_boldo").get("porque").getAsString());
-		tecla(NUM_1 + 2);
-		palco.conferirIgual("itens", menu(), "o teclado numérico abre o menu");
+		tecla(I);
+		palco.conferirIgual("itens", menu(), "o I abre a prateleira");
 		while (palco.noCliente(mc -> rinha().testeItem()) < 3)
 			tecla(DIREITA);
 		tecla(ENTER);
@@ -278,8 +278,11 @@ public final class ItensCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> !rinha().aguardando()) && tem(ModItens.CHA_DE_BOLDO) == 1, "insistir não gasta nada");
 		tecla(ESC);
 		palco.conferirIgual("principal", menu(), "Esc volta");
+		final int vez = turno();
 		tecla(NUM_1);
-		palco.conferirIgual("golpes", menu(), "o 1 do teclado numérico abre os golpes");
+		palco.conferir(palco.noCliente(mc -> rinha().aguardando()), "o 1 do teclado numérico usa o primeiro golpe");
+		LutaDeTeste.suaVez(palco);
+		palco.conferirIgual(vez + 1, turno(), "e a rodada passa");
 
 		// o Embalo na tecla E
 		tecla(E);
@@ -294,22 +297,22 @@ public final class ItensCena implements CenaNoJogo {
 		// Fugir em dois toques
 		if (!"principal".equals(menu()))
 			tecla(ESC);
-		tecla(UM + 3);
+		tecla(F);
 		palco.foto("fugir_1");
 		palco.conferirIgual("TelaRinha", palco.tela(), "um toque só não foge");
 		palco.esperar(70);
-		palco.contexto.getInput().holdKey(UM + 3);
+		palco.contexto.getInput().holdKey(F);
 		palco.esperar(12);
-		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new KeyEvent(UM + 3, 0, 0))); // o computador repete a tecla que está embaixo
+		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new KeyEvent(F, 0, 0))); // o computador repete a tecla que está embaixo
 		palco.esperar(4);
-		palco.contexto.getInput().releaseKey(UM + 3);
+		palco.contexto.getInput().releaseKey(F);
 		palco.conferir(palco.noServidor(GerenciadorRinhas::emRinha) && palco.noCliente(mc -> !rinha().aguardando()), "segurar a tecla não vale por dois toques");
 		palco.esperar(70);
-		tecla(UM + 3);
+		tecla(F);
 		palco.esperar(4);
 		palco.conferir(palco.noServidor(GerenciadorRinhas::emRinha) && palco.noCliente(mc -> !rinha().aguardando()), "o aviso vence em 3 segundos");
 		palco.esperar(8);
-		tecla(UM + 3);
+		tecla(F);
 		palco.conferir(palco.esperarComFolga(() -> !palco.noServidor(GerenciadorRinhas::emRinha)), "o segundo toque foge");
 		palco.esperarComFolga(() -> !"TelaRinha".equals(palco.tela()));
 		palco.conferirIgual(ItemDeRinha.GUIZO, leva(0), "o Guizo continua com ele depois da Rinha");
@@ -347,7 +350,7 @@ public final class ItensCena implements CenaNoJogo {
 		LutaDeTeste.suaVez(palco);
 		palco.conferir(leva(0) == null && leva(1) == ItemDeRinha.GUIZO && leva(2) == ItemDeRinha.MATRACA, "comida, a marmita some da ficha; a dos outros espera");
 		palco.esperar(45);
-		tecla(UM + 1);
+		tecla(G);
 		final int[] t = Ponteiro.tela(palco);
 		Ponteiro.mover(palco, t[0] * 0.55, t[1] - 60);
 		palco.foto("galetos_leva");
@@ -386,7 +389,7 @@ public final class ItensCena implements CenaNoJogo {
 				"na escada não há item nem marmita");
 		Ponteiro.mover(palco, palco.noCliente(mc -> rinha().botaoItens()));
 		palco.foto("escada_sem_itens");
-		tecla(UM + 2);
+		tecla(I);
 		palco.conferirIgual("principal", menu(), "o menu ITENS nem abre");
 		palco.fazerNoCliente(mc -> rinha().enviar("item", 0));
 		LutaDeTeste.suaVez(palco);
@@ -418,7 +421,7 @@ public final class ItensCena implements CenaNoJogo {
 			}
 			Ponteiro.telaGrande(palco, () -> palco.foto("en_menu_grande"));
 			tecla(ESC);
-			tecla(UM + 3);
+			tecla(F);
 			palco.foto("en_fugir");
 			palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 			palco.esperarComFolga(() -> !palco.noServidor(GerenciadorRinhas::emRinha));

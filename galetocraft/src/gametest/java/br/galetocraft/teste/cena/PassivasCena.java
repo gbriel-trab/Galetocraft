@@ -329,12 +329,10 @@ public final class PassivasCena implements CenaNoJogo {
 			}
 	}
 
-	/** Um golpe que troca pede quem entra: Rinha, o golpe e o segundo do Bando, pelas teclas. */
+	/** Um golpe que troca pede quem entra: o golpe e o segundo do Bando, pelas teclas. */
 	private static List<Visto> trocaPeloAliado(Palco palco, String nome) {
-		for (int tecla : new int[] { GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_1 }) {
-			palco.contexto.getInput().pressKey(tecla);
-			palco.esperar(3);
-		}
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_1);
+		palco.esperar(3);
 		palco.foto(nome + "_quem_entra");
 		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_2);
 		palco.esperar(2);

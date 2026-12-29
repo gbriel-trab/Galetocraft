@@ -294,6 +294,80 @@ public final class ColoEMontaria {
 		pularParaArena(f.corpo, doBraco);
 	}
 
+	/** Até onde o galeto lançado voa da mão, em blocos. */
+	private static final double ARREMESSO = 9;
+
+	/**
+	 * A tecla de lançar, sem nenhum indomado na mira: o primeiro do Bando voa da mão para onde a pessoa olha e fica solto, andando
+	 * com ela. Quem já está solto volta para o Bando; quem vai no braço ou de montaria vai para o chão.
+	 */
+	public static void lancar(ServerPlayer jogador) {
+		if (GerenciadorRinhas.emCena(jogador)) {
+			avisar(jogador, "colo.na_arena");
+			return;
+		}
+		final Fora f = FORA.get(jogador.getUUID());
+		if (f != null && f.esperando)
+			return;
+		if (f != null && (f.lugar == Lugar.AO_LADO || f.lugar == Lugar.CHAO)) {
+			jogador.displayClientMessage(Textos.t("solto.volta", nome(jogador, f.galeto)).withStyle(ChatFormatting.GRAY), true);
+			recolher(jogador);
+			return;
+		}
+		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
+		final EquipeTreinador.Guardado g = f == null ? equipe.equipe().getFirst() : doBando(equipe, f.galeto);
+		if (g == null)
+			return;
+		if (f != null && f.lugar == Lugar.MONTARIA)
+			jogador.stopRiding();
+		final Vec3 mao = f != null && f.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie())
+				: jogador.getEyePosition().add(Vec3.directionFromRotation(20, jogador.getYRot() + 40).scale(0.6));
+		porAoLado(jogador, g);
+		final GaloEntity corpo = corpo(jogador);
+		jogador.swing(InteractionHand.MAIN_HAND, true);
+		if (corpo == null) { // sem chão por perto: ele aparece assim que houver
+			avisar(jogador, "solto.sem_chao");
+			return;
+		}
+		PULOS.removeIf(p -> p.quem() == corpo);
+		final Vec3 onde = ondeCai(jogador, corpo.getDimensions(corpo.getPose()));
+		if (onde != null)
+			corpo.setPos(onde);
+		corpo.setYRot(jogador.getYRot());
+		corpo.yBodyRot = corpo.yHeadRot = jogador.getYRot();
+		pularParaArena(corpo, mao);
+		Vozes.cantar(jogador.level(), corpo, g.especie(), 0.7f);
+		jogador.displayClientMessage(Textos.t("solto.vai", nome(jogador, g.id())).withStyle(ChatFormatting.GOLD), true);
+		Dupla.chamou(jogador);
+	}
+
+	private static net.minecraft.network.chat.Component nome(ServerPlayer jogador, UUID id) {
+		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
+		return g == null ? net.minecraft.network.chat.Component.empty() : br.galetocraft.captura.Apelidos.nome(g);
+	}
+
+	/** O chão para onde a pessoa olha, até o alcance do braço dela; null = nenhum lugar em que ele caiba de pé (cai ao lado dela). */
+	private static Vec3 ondeCai(ServerPlayer jogador, EntityDimensions tamanho) {
+		final ServerLevel mundo = jogador.level();
+		final Vec3 olho = jogador.getEyePosition(), fim = olho.add(jogador.getViewVector(1).scale(ARREMESSO));
+		final BlockHitResult bateu = mundo.clip(new net.minecraft.world.level.ClipContext(olho, fim, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, jogador));
+		final Vec3 reto = bateu.getLocation();
+		// de onde o olhar parou, um pouco para cá e para baixo, até o chão
+		for (double volta = tamanho.width() / 2 + 0.1; volta < ARREMESSO; volta += 0.75) {
+			final Vec3 p = reto.add(olho.subtract(reto).normalize().scale(volta));
+			if (p.subtract(jogador.position()).horizontalDistance() < 1.2)
+				return null;
+			for (int dy = 1; dy >= -6; dy--) {
+				final BlockPos b = BlockPos.containing(p.x, p.y + dy, p.z);
+				final double chao = mundo.getBlockFloorHeight(b);
+				final Vec3 onde = new Vec3(p.x, b.getY() + (Double.isFinite(chao) ? Math.max(0, chao) : 0), p.z);
+				if (Double.isFinite(chao) && chao > -1e-3 && chao < 1 && Math.abs(onde.y - jogador.getY()) < 6 && mundo.getFluidState(b).isEmpty() && cabe(mundo, tamanho, onde))
+					return onde;
+			}
+		}
+		return null;
+	}
+
 	private static EquipeTreinador.Guardado doBando(EquipeTreinador equipe, UUID id) {
 		return equipe.equipe().stream().filter(g -> g.id().equals(id)).findFirst().orElse(null);
 	}
