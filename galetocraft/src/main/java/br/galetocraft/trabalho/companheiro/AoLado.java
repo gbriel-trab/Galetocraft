@@ -48,6 +48,8 @@ public final class AoLado {
 	private static final int[] COM_ELA = { 0, 35, -35, 70, -70, 105, -105 };
 	/** Mais perto dos olhos dela que isto, ele tapa o que ela olha. */
 	private static final double NA_CARA = 2.5;
+	/** E, para trabalhar, não escolhe um lugar mais grudado nela que isto. */
+	private static final double COLADO = 1.6;
 	/** Quanto tempo aponta para um minério escondido, e de quanto em quanto bate o pé. */
 	private static final int APONTA = 40, BATE = 12;
 
@@ -149,7 +151,7 @@ public final class AoLado {
 			daLugarAte = agora + CRESCE;
 		}
 		vez = pes.ir(quem.level(), c, bloco, t.braco(), Math.sqrt(CORRENDO / GaloEntity.K_VELOCIDADE) / c.getAttributeValue(Attributes.MOVEMENT_SPEED), b -> !b.intersects(quem.getBoundingBox()),
-				b -> !naFrente(quem, b, foco));
+				b -> !naFrente(quem, b, foco) && !colado(quem, b));
 		return c;
 	}
 
@@ -173,6 +175,14 @@ public final class AoLado {
 		final AABB folga = corpo.inflate(0.3);
 		return corpo.getCenter().closerThan(olhos, NA_CARA + corpo.getXsize() / 2)
 				&& (folga.contains(olhos) || folga.clip(olhos, olhos.add(quem.getLookAngle().scale(5))).isPresent() || foco != null && folga.clip(olhos, foco).isPresent());
+	}
+
+	/** Um corpo aqui ficaria grudado na pessoa, do lado para que ela olha, enchendo a tela? */
+	private static boolean colado(ServerPlayer quem, AABB corpo) {
+		final Vec3 olhos = quem.getEyePosition(), olha = quem.getLookAngle();
+		final double x = Mth.clamp(olhos.x, corpo.minX, corpo.maxX) - olhos.x, z = Mth.clamp(olhos.z, corpo.minZ, corpo.maxZ) - olhos.z;
+		final Vec3 meio = corpo.getCenter().subtract(olhos);
+		return x * x + z * z < COLADO * COLADO && meio.x * olha.x + meio.z * olha.z > 0;
 	}
 
 	private void andar(GaloEntity c) {
