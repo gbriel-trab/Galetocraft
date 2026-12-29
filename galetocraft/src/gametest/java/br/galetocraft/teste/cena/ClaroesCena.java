@@ -97,8 +97,10 @@ public final class ClaroesCena implements CenaNoJogo {
 		conferirARegua(palco);
 		palco.limpar();
 		palco.comando("time set midnight");
-		calmo(palco, "nenhuma captura", capturas(palco));
-		if (!"captura".equals(System.getenv("GALETO_CLAROES"))) {
+		final String quais = System.getenv("GALETO_CLAROES");
+		if (quais == null || quais.equals("captura"))
+			calmo(palco, "nenhuma captura", capturas(palco));
+		if (!"captura".equals(quais)) {
 			double pior = 0;
 			for (Luta l : lutas())
 				pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
@@ -128,7 +130,7 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	/**
 	 * Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez;
-	 * com GALETO_CLAROES=G117,G111, só estes; com GALETO_CLAROES=captura, nenhum: só a captura.
+	 * com GALETO_CLAROES=G117,G111, só estes (com partes ou lista, a captura fica de fora); com GALETO_CLAROES=captura, nenhum: só a captura.
 	 */
 	private static List<Luta> lutas() {
 		final String parte = System.getenv("GALETO_CLAROES");
@@ -154,6 +156,7 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	private static double lutar(Palco palco, String especie, List<String> golpes) throws IOException {
 		palco.limpar();
+		palco.comando("time set midnight"); // limpar o palco traz o meio-dia de volta
 		palco.fazerNoServidor(p -> {
 			final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), 100);
 			golpes.forEach(ind::aprenderComMestre); // alguns só o Mestre ensina
@@ -186,7 +189,10 @@ public final class ClaroesCena implements CenaNoJogo {
 				continue;
 			}
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", qual));
-			pior = Math.max(pior, medir(palco, especie + ", " + nome, 320, true));
+			final double este = medir(palco, especie + ", " + nome, 320, true);
+			if (este > PEQUENA)
+				palco.log("PISCA DEMAIS: " + especie + ", " + nome);
+			pior = Math.max(pior, este);
 		}
 		palco.conferirIgual(List.of(), faltam, "todos os golpes de " + especie + " foram medidos");
 		return pior;
