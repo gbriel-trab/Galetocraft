@@ -3,6 +3,7 @@ package br.galetocraft.captura;
 import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -57,6 +58,7 @@ public final class Renomear {
 		if (nome.equals(g.memoria().nomeProprio()))
 			return false;
 		EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(galeto, x -> x.comMemoria(x.memoria().comNome(nome))));
+		ColoEMontaria.mudouDeNome(p, galeto);
 		return true;
 	}
 }

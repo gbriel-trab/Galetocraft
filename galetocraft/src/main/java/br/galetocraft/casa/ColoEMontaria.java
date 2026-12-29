@@ -456,8 +456,23 @@ public final class ColoEMontaria {
 			return null;
 		corpo.setInvulnerable(true);
 		corpo.setHomeTo(BlockPos.containing(onde), PASSEIO);
+		comNome(corpo, g);
 		nuvem(jogador.level(), corpo.position(), corpo.getBbHeight());
 		return corpo;
+	}
+
+	/** Quem ganhou nome da pessoa o mostra em cima da cabeça, a quem olha para ele. */
+	private static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
+		final String nome = g.memoria().nomeProprio();
+		corpo.setCustomName(nome.isEmpty() ? null : net.minecraft.network.chat.Component.literal(nome));
+	}
+
+	/** Mudou de nome: se ele está solto no mundo agora, a plaquinha muda junto. */
+	public static void mudouDeNome(ServerPlayer jogador, UUID galeto) {
+		final EquipeTreinador.Guardado g = guardadoFora(jogador);
+		final GaloEntity corpo = corpo(jogador);
+		if (g != null && corpo != null && g.id().equals(galeto))
+			comNome(corpo, g);
 	}
 
 	/** Mão livre num bloco que não faz nada com o clique: se ele é o chão, quem está no braço desce ali. */

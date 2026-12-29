@@ -57,9 +57,9 @@ def curador(acesos):
     m.peca((-8, 10, -8), (16, 2, 16), "palha").pintar(PALHA, "palha")
     for nome, o, t in (("n", (-8, 12, -8), (16, 2, 2)), ("s", (-8, 12, 6), (16, 2, 2)), ("o", (-8, 12, -6), (2, 2, 12)), ("l", (6, 12, -6), (2, 2, 12))):
         m.peca(o, t, "rolo_" + nome, 0.12).pintar(tom(PALHA, 0.05), "palha")
-    # um ovinho para cada vaga do Bando, em arco. x cresce para a esquerda de quem está atrás: o primeiro é o da esquerda de quem olha
+    # um ovinho para cada vaga do Bando, em arco, da esquerda para a direita de quem olha
     for i in range(5):
-        x, z = 4.6 - 2.3 * i, (-3.6, -1.4, -0.4, -1.4, -3.6)[i]
+        x, z = 2.3 * i - 4.6, (-3.6, -1.4, -0.4, -1.4, -3.6)[i]
         luz = i < acesos
         ovo = m.peca((x - 1.0, 12.6, z - 1.0), (2, 2, 2), f"ovo{i}", 0.3).pintar(ACESO if luz else OVO, "liso", brilha=luz)
         for lado in ("frente", "tras", "direita", "esquerda"):

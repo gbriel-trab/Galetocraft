@@ -225,6 +225,19 @@ public final class TimeCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.foto("3_time_com_nome");
 		palco.conferirIgual("Pé de Vento", palco.noServidor(p -> Apelidos.chamado(EquipeTreinador.de(p).equipe().getFirst())), "é por ele que o jogo o chama");
+		// solto no mundo, a plaquinha tem o nome dele, e muda com ele
+		palco.comando("tp @p 0.5 -60 0.5 0 20");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new br.galetocraft.rinha.RedeRinha.Lancar()));
+		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> br.galetocraft.casa.ColoEMontaria.corpo(p) != null)), "o R o solta");
+		palco.conferirIgual("Pé de Vento", palco.noServidor(p -> String.valueOf(br.galetocraft.casa.ColoEMontaria.corpo(p).getName().getString())), "solto, ele tem o nome em cima da cabeça");
+		palco.esperar(25);
+		palco.fazerNoServidor(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, br.galetocraft.casa.ColoEMontaria.corpo(p).getEyePosition()));
+		palco.esperar(4);
+		palco.foto("3_solto_com_nome");
+		palco.fazerNoServidor(p -> br.galetocraft.captura.Renomear.renomear(p, EquipeTreinador.de(p).equipe().getFirst().id(), "Trovoada"));
+		palco.conferirIgual("Trovoada", palco.noServidor(p -> br.galetocraft.casa.ColoEMontaria.corpo(p).getName().getString()), "mudou o nome, mudou a plaquinha");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new br.galetocraft.rinha.RedeRinha.Lancar()));
+		palco.esperar(10);
 	}
 
 	// ---------------------------------------------------------------- o Vigor entre as lutas
