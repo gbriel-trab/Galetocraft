@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** A estaca de trabalho: escolher o que se faz, apontar a área no mundo, e os galetos cavando, derrubando, plantando e levantando muro nela. */
 public final class AreaCena implements CenaNoJogo {
+	/** GALETO_GRANDES=1: cada foto de fora sai também em 1920×1080. */
+	private static final boolean GRANDES = "1".equals(System.getenv("GALETO_GRANDES"));
 	private static final BlockPos ESTACA = new BlockPos(-3, -60, 3), BAU = ESTACA.west();
 	/** GALETO_AREA=cavar,muro... roda só algumas partes. */
 	private static final String SO = System.getenv().getOrDefault("GALETO_AREA", "");
@@ -140,6 +142,8 @@ public final class AreaCena implements CenaNoJogo {
 	private void deFora(String nome, float volta, float altura, double longe) {
 		Olhar.deFora(palco, volta, altura, longe);
 		palco.foto(nome);
+		if (GRANDES)
+			Ponteiro.telaGrande(palco, () -> palco.foto(nome + "_grande"));
 		Olhar.deDentro(palco);
 	}
 
