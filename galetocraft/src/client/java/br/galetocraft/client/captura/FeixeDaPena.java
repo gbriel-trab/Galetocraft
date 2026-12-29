@@ -143,6 +143,11 @@ public final class FeixeDaPena {
 		return null;
 	}
 
+	/** Esta pessoa está no meio de uma captura? */
+	public static boolean usando(int jogador) {
+		return CENAS.stream().anyMatch(c -> c.jogador == jogador);
+	}
+
 	/** O que está acontecendo com este galeto agora (null = nada), e há quantos ticks. Para as cenas de teste. */
 	public static @Nullable Momento momento(GaloEntity g) {
 		final Cena c = de(g);
