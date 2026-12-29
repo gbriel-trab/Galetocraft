@@ -628,7 +628,7 @@ Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, 
 
 ### O companheiro (tecla Z)
 
-- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore, veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
+- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore (o tronco ou a copa), veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
 - **Ele trabalha de perto, um bloco por vez:** anda até o bloco, fica de frente, bica até rachar e só então passa ao seguinte. A árvore, depois da última bicada, tomba inteira; se é baixinha, ele tira antes as folhas do caminho até o tronco. O que cai fica no chão e ele recolhe com o bico; no fim, entrega.
 - **Ele só trabalha quando pedem.** Quem gosta que ele continue sozinho o que a pessoa começou liga isso em Opções do terreiro, Ajuda ("Sozinho").
 - **Z sem mirar em nada** manda ele de volta; segurar também. Um quadradinho ao lado da barra de itens mostra quem está fora e quanto falta.

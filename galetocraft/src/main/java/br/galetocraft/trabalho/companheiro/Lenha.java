@@ -28,12 +28,18 @@ final class Lenha implements Ordem {
 
 	@Override
 	public boolean serve(Player quem, BlockPos alvo, Direction face, ItemStack naMao) {
-		return Arvore.achar(quem.level(), alvo) != null;
+		return arvore(quem, alvo) != null;
 	}
 
 	@Override
 	public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
-		return derrubar(quem, Arvore.achar(quem.level(), alvo));
+		return derrubar(quem, arvore(quem, alvo));
+	}
+
+	/** Tanto faz apontar para o tronco ou para a copa. */
+	private static @Nullable Arvore arvore(Player quem, BlockPos alvo) {
+		final BlockPos t = Arvore.tronco(quem.level(), alvo);
+		return t == null ? null : Arvore.achar(quem.level(), t);
 	}
 
 	/** A pessoa quebrou um tronco: ele cuida do resto. */
@@ -135,7 +141,7 @@ final class Lenha implements Ordem {
 
 		@Override
 		public DeNovo deNovo(BlockPos alvo) {
-			return arvore.toras().contains(alvo) ? DeNovo.MESMO : DeNovo.OUTRO;
+			return arvore.toras().contains(alvo) || arvore.copa().contains(alvo) ? DeNovo.MESMO : DeNovo.OUTRO;
 		}
 
 		@Override

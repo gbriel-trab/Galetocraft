@@ -128,7 +128,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(20);
 		quebrar(0, -59, 3);
 		palco.conferir(!palco.esperarAte(200, () -> toras() < havia - 1) && palco.noServidor(ColoEMontaria::guardadoFora) != null, "quebrei um tronco e ele só ficou olhando (" + toras() + " de " + havia + ")");
-		em(palco, 0.5, 0.5, new Vec3(0.5, -57.5, 3.5)); // a de baixo já não está lá
+		em(palco, 0.5, 0.5, new Vec3(0.5, -57.5, 3.5)); // a de baixo já não está lá; a mira bate na copa, e vale como a árvore
 		palco.esperar(4);
 		pedirE(palco, "cocorion", "lenha");
 		palco.conferir(palco.esperarAte(500, () -> toras() == 0), "pedi, e ele derrubou o resto");

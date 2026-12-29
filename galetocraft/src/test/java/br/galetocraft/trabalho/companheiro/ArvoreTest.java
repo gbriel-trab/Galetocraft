@@ -56,6 +56,22 @@ class ArvoreTest {
 		assertNull(Tombo.ramo(new MundoDeMentira(Blocks.GRASS_BLOCK).encher(0, 1, 0, 0, 4, 0, Blocks.OAK_LOG), PE, daqui), "sem folha no caminho não há o que tirar");
 	}
 
+	/** Apontar para a copa vale como apontar para a árvore: a folha sabe a quantos passos está do tronco dela. */
+	@Test
+	void aFolhaLevaAoTroncoDela() {
+		final MundoDeMentira m = new MundoDeMentira(Blocks.GRASS_BLOCK).encher(0, 1, 0, 0, 5, 0, Blocks.OAK_LOG);
+		for (int x = 1; x <= 6; x++)
+			m.por(x, 5, 0, FOLHA.setValue(LeavesBlock.DISTANCE, x));
+		m.por(7, 5, 0, FOLHA.setValue(LeavesBlock.DISTANCE, 7)).por(0, 5, 1, POSTA.setValue(LeavesBlock.DISTANCE, 1));
+		final BlockPos tronco = new BlockPos(0, 5, 0);
+		assertEquals(tronco, Arvore.tronco(m, new BlockPos(1, 5, 0)));
+		assertEquals(tronco, Arvore.tronco(m, new BlockPos(6, 5, 0)));
+		assertEquals(PE, Arvore.tronco(m, PE));
+		assertNull(Arvore.tronco(m, new BlockPos(7, 5, 0)), "solta: já vai cair sozinha");
+		assertNull(Arvore.tronco(m, new BlockPos(0, 5, 1)), "posta por alguém");
+		assertNull(Arvore.tronco(m, new BlockPos(3, 0, 0)));
+	}
+
 	@Test
 	void soFolhaNaoETronco() {
 		assertNull(Arvore.achar(carvalho(FOLHA), new BlockPos(1, 5, 0)));
