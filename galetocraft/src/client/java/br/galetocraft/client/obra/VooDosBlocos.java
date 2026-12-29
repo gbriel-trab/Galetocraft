@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -143,7 +142,7 @@ final class VooDosBlocos {
 				v.item.submit(pose, ctx.commandQueue(), LevelRenderer.getLightColor(mc.level, aqui), OverlayTexture.NO_OVERLAY, 0);
 			} else {
 				pose.translate(-0.5f, -0.5f, -0.5f);
-				final MovingBlockRenderState m = new MovingBlockRenderState();
+				final BlocoNoAr m = new BlocoNoAr();
 				m.randomSeedPos = v.alvo;
 				m.blockPos = aqui;
 				m.blockState = v.bloco;

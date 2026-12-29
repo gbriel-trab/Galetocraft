@@ -3,6 +3,7 @@ package br.galetocraft.client.trabalho;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.galetocraft.client.obra.BlocoNoAr;
 import br.galetocraft.trabalho.Tombo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -13,7 +14,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -151,7 +151,7 @@ public final class QuedaDaArvore {
 					continue;
 				pose.pushPose();
 				pose.translate(b.x(), b.y(), b.z());
-				final MovingBlockRenderState m = new MovingBlockRenderState();
+				final BlocoNoAr m = new BlocoNoAr();
 				final Vec3 aqui = c.onde(b, graus);
 				m.randomSeedPos = pe.offset(b.x(), b.y(), b.z());
 				m.blockPos = BlockPos.containing(aqui.x, Math.max(aqui.y, pe.getY() + 0.5), aqui.z); // a luz de onde ele está agora, nunca a de dentro do chão
