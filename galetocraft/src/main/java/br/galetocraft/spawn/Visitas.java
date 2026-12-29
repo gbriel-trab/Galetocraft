@@ -625,7 +625,7 @@ public final class Visitas {
 			final int x = centro.getX() + rnd.nextInt(9) - 4, z = centro.getZ() + rnd.nextInt(9) - 4;
 			for (int y = centro.getY() + 2; y >= centro.getY() - 2; y--) {
 				final BlockPos pos = new BlockPos(x, y, z);
-				if (!pos.equals(centro) && Lugares.firme(mundo, pos.below()) && !Lugares.naAguaRasa(mundo, pos) && Lugares.cabe(mundo, tipo, pos, terreno))
+				if (!pos.equals(centro) && Lugares.firme(mundo, pos.below()) && !Lugares.naAguaRasa(mundo, pos) && Lugares.cabe(mundo, tipo, pos, terreno) && !VassouraBlock.espanta(mundo, pos))
 					return pos;
 			}
 		}
