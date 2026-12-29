@@ -230,6 +230,7 @@ public final class TimeCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new br.galetocraft.rinha.RedeRinha.Lancar()));
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> br.galetocraft.casa.ColoEMontaria.corpo(p) != null)), "o R o solta");
 		palco.conferirIgual("Pé de Vento", palco.noServidor(p -> String.valueOf(br.galetocraft.casa.ColoEMontaria.corpo(p).getName().getString())), "solto, ele tem o nome em cima da cabeça");
+		palco.conferir(palco.noServidor(p -> br.galetocraft.casa.ColoEMontaria.corpo(p).isCustomNameVisible()), "sempre à vista, e não só na mira");
 		palco.esperar(25);
 		palco.fazerNoServidor(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, br.galetocraft.casa.ColoEMontaria.corpo(p).getEyePosition()));
 		palco.esperar(4);

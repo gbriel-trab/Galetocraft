@@ -461,10 +461,11 @@ public final class ColoEMontaria {
 		return corpo;
 	}
 
-	/** Quem ganhou nome da pessoa o mostra em cima da cabeça, a quem olha para ele. */
+	/** Quem ganhou nome da pessoa o mostra em cima da cabeça enquanto anda pelo mundo com ela. */
 	public static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
 		final String nome = g.memoria().nomeProprio();
 		corpo.setCustomName(nome.isEmpty() ? null : net.minecraft.network.chat.Component.literal(nome));
+		corpo.setCustomNameVisible(!nome.isEmpty());
 	}
 
 	/** Mudou de nome: se ele está solto no mundo agora, a plaquinha muda junto. */
