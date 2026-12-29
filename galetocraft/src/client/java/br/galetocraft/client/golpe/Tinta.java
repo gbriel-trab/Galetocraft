@@ -29,7 +29,9 @@ final class Tinta extends SingleQuadParticle {
 	private Vira vira = Vira.CAMARA;
 	private Vec3 eixo = new Vec3(0, 1, 0), eixoAntes = eixo;
 	private @Nullable Quaternionf plano;
-	private float de = 0.2f, ate = 0.2f, giro, opaco = 1;
+	private float de = 0.2f, ate = 0.2f, giro, opaco = 1, frente;
+	/** O quanto este quadro encolhe por ter vindo para a frente. */
+	private float perto = 1;
 	private int laco, some = 3, nasce = 2, atraso, quadroFixo = -1;
 	private boolean acesa = true;
 	private @Nullable Guia guia;
@@ -77,6 +79,12 @@ final class Tinta extends SingleQuadParticle {
 
 	Tinta opaco(double quanto) {
 		opaco = (float) quanto;
+		return this;
+	}
+
+	/** Desenhada tantos blocos mais perto de quem vê, do mesmo tamanho na tela: a pancada aparece por cima do corpo, e não dentro dele. */
+	Tinta frente(double blocos) {
+		frente = (float) blocos;
 		return this;
 	}
 
@@ -197,7 +205,7 @@ final class Tinta extends SingleQuadParticle {
 	@Override
 	public float getQuadSize(float parcial) {
 		final float t = this.age + parcial, f = Mth.clamp(t / this.lifetime, 0, 1);
-		return Mth.lerp(1 - (1 - f) * (1 - f), de, ate) * (nasce <= 0 ? 1 : Math.min(1, 0.35f + 0.65f * t / nasce));
+		return perto * Mth.lerp(1 - (1 - f) * (1 - f), de, ate) * (nasce <= 0 ? 1 : Math.min(1, 0.35f + 0.65f * t / nasce));
 	}
 
 	@Override
@@ -205,10 +213,15 @@ final class Tinta extends SingleQuadParticle {
 		if (atraso > 0)
 			return;
 		final Vec3 c = camara.position();
-		final float px = (float) (Mth.lerp(parcial, this.xo, this.x) - c.x), py = (float) (Mth.lerp(parcial, this.yo, this.y) - c.y), pz = (float) (Mth.lerp(parcial, this.zo, this.z) - c.z);
-		final float tamanho = getQuadSize(parcial);
-		if (px * px + py * py + pz * pz < 0.5f + tamanho * tamanho * 0.5f)
+		perto = 1;
+		float px = (float) (Mth.lerp(parcial, this.xo, this.x) - c.x), py = (float) (Mth.lerp(parcial, this.yo, this.y) - c.y), pz = (float) (Mth.lerp(parcial, this.zo, this.z) - c.z);
+		final float tamanho = getQuadSize(parcial), longe = Mth.sqrt(px * px + py * py + pz * pz);
+		if (longe * longe < 0.5f + tamanho * tamanho * 0.5f)
 			return; // colada nos olhos de quem vê, taparia tudo
+		perto = frente <= 0 ? 1 : 1 - Math.min(frente / longe, 0.6f);
+		px *= perto;
+		py *= perto;
+		pz *= perto;
 		final int q = quadroFixo >= 0 ? quadroFixo : laco > 0 ? this.age / laco % quadros.length : Math.min(quadros.length - 1, (int) ((this.age + parcial) / this.lifetime * quadros.length));
 		setSprite(quadros[q]);
 		setAlpha(opaco * (some <= 0 ? 1 : Mth.clamp((this.lifetime - this.age - parcial + 1) / some, 0, 1)));

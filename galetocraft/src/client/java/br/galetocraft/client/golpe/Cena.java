@@ -120,6 +120,11 @@ final class Cena {
 		return corpo(ele) * tamanho;
 	}
 
+	/** O quanto uma pancada vem para a frente para aparecer por cima do corpo deste galeto ({@link Tinta#frente}). */
+	double capa(GaloEntity g) {
+		return 0.35 + 0.85 * corpo(g);
+	}
+
 	Vec3 pes(GaloEntity g) {
 		return g.position().add(0, 0.04, 0);
 	}

@@ -458,11 +458,23 @@ def cisne(): return ave(lambda t: por(luz(linha([(24, 22), (21.5, 15), (24, 9)],
 
 
 def galo():
-    """O perfil do galo cantando: cabeça, crista, barbela e bico aberto."""
-    m = poligono([(7, 31), (8, 20), (7, 13), (11, 8), (17, 7), (20, 11), (19, 17), (21, 24), (23, 31)])
-    c = poligono([(7, 12), (4, 6), (8, 7), (8, 1), (12, 5), (15, 0), (16, 6), (19, 3), (18, 9), (11, 9)])
-    b = poligono([(18, 9.5), (28, 6), (20.5, 12)]) | poligono([(18.5, 13), (26, 15), (19, 16)])
-    return [por(luz(c, claro=3, passo=2), solido(m), luz(b, claro=5, passo=1.4), solido(elipse(18.5, 19, 2, 3.4), claro=3), tom(disco(14.5, 11.5, 1.3), 1))]
+    """O perfil do galo cantando: crista de três gomos, bico aberto para cima, barbela e o colar de penas."""
+    pescoco = poligono([(11, 13), (20, 14), (20, 19), (23, 25), (25, 31), (3, 31), (6, 24), (9, 18)]); cabeca = disco(15.5, 11.5, 5.6)
+    crista = disco(8.6, 8, 2.3) | disco(11.4, 3.8, 2.4) | disco(16.4, 2.8, 2.5) | poligono([(8, 9), (12, 5), (17, 4), (18, 8), (11, 12)]); cima = poligono([(19, 6.5), (29, 3), (21, 11)]); baixo = poligono([(20.5, 12), (27, 13), (19.5, 15.5)])
+    colar = [tom(linha([(x, 22), (x - 1.5 + i, 30)], [0.8, 1.4]), 2) for i, x in enumerate((9, 13, 17, 21))]
+    corpo = luz(pescoco | cabeca, claro=4, passo=2)
+    return [por(luz(crista, claro=3, passo=2), corpo, *[np.where(pescoco & (fundo(pescoco) > 1), c, 0).astype(np.uint8) for c in colar], tom(disco(15, 10.5, 3.2), 5), luz(cima, claro=5, passo=1.4), luz(baixo, claro=5, passo=1.4),
+                luz(elipse(20.2, 18.4, 2, 3.2), claro=3, passo=1.4), tom(disco(16.4, 10.2, 1.2), 1))]
+
+
+def bola():
+    """Uma bola de força: miolo aceso, casca de duas cores e línguas que mudam de lugar."""
+    x, y = grade(32); d = np.hypot(x - 16, y - 16); a = np.arctan2(y - 16, x - 16); q = []
+    for k in range(3):
+        r = d + 0.7 * np.sin(a * 5 + k * 2.1) + 0.6 * np.sin(a * 3 - k * 2.1 + 1)
+        m = r < 12.6; dentro = np.hypot(x - 14.4, y - 14) + 0.8 * np.sin(a * 4 + k * 1.6)
+        q.append(por(tom(m, 1), tom(r < 11.4, 2), tom(r < 9.6, 3), tom(dentro < 7, 4), tom(dentro < 4.2, 5)))
+    return q
 
 
 # ------------------------------------------------------------------ o que brota, cai e voa
@@ -876,7 +888,7 @@ def fumaca():
 
 
 # nome → função que devolve os quadros (listas de tons 0 a 5)
-GRANDES = {f.__name__.rstrip("_"): f for f in (corte, garra, estrela, anel, aro, circulo, racha, clarao, bico, espora, pata, asa, pluma, cauda, punho, palma, pinca, mandibula, lanca, martelo, bastao, carta, vela, porta,
+GRANDES = {f.__name__.rstrip("_"): f for f in (corte, garra, estrela, anel, aro, circulo, racha, clarao, bico, espora, pata, asa, pluma, bola, cauda, punho, palma, pinca, mandibula, lanca, martelo, bastao, carta, vela, porta,
            olho, lua, sol, engrenagem, ima, tranca, espelho_, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio,
            cipo, corrente, fio, jato, placa, ninho, concha, caco, bolha, fumaca)}
 _feitos = {}

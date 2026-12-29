@@ -43,10 +43,10 @@ gc019a010 | fogo brasa | golpe palma estoca; estrela t:0.9; anel frente; acende 
 gc019o004 | ouro pena | rastro; bando fenix n:3; corte n:3; orbita labareda n:3
 gc020a007 | cobre rebite | golpe pata varre p:cinza; garra; espalha rebite n:10; nuvem p:cinza
 gc028o005 | fogo confete | arma lanca p:madeira; rastro; golpe lanca estoca p:madeira; estouro; gruda labareda dura:24; espalha petala n:8
-G006 | fogo brasa | atira brasa arco:0.4; estrela t:0.6; espalha brasa n:7
+G006 | fogo brasa | atira bola t:0.8 arco:0.4; estrela t:0.6; espalha brasa n:7
 G007 | cinza brasa | sopro fumaca; nuvem; espalha brasa n:8 p:fogo
 G008 | fogo brasa | circulo em:ele; abre flor roda:0.12; espalha petala n:12; anel chao
-G009 | magma brasa | carga peito; orbe peito coracao; atira clarao; estouro; coluna labareda
+G009 | magma brasa | carga peito; orbe peito coracao; atira bola; estouro; coluna labareda
 G010 | magma barro | mira sombra:magma; carga corpo; coluna; racha barro; estouro fumo:cinza; chove pedra dura:18
 N002 | cinza areia | sopro fumaca p:areia; nuvem t:1.3; chove areia; setas desce em:ele
 N004 | ouro brasa | carga bico; feixe jato bico; estrela t:0.8; espalha estrelinha n:10; acende brasa
@@ -66,7 +66,7 @@ G019 | agua gota | arma bigorna p:madeira; golpe tronco desce p:madeira; coluna;
 N005 | agua bolha | rastro; golpe punho estoca; anel frente; suga gota n:12
 O01403 | agua gota | golpe pinca aperta; estrela t:0.8; ondula; setas desce em:ele
 punho_da_fortaleza | agua gota | carga peito; arma punho; golpe punho desce t:1.35; coluna; racha p:agua pedra:sangue_frio; escudo concha n:4
-G020 | agua gota | atira gota voo:4; estrela t:0.7; espalha gota n:8
+G020 | agua gota | atira bola t:0.8 voo:5; estrela t:0.7; espalha gota n:8
 G021 | agua gota | rajada gota n:6; corte ang:45 t:0.8; corte ang:-45 t:0.8; cura m:gota
 G022 | agua bolha | mira sombra:agua; coluna t:1.2; espalha bolha n:12; ondula
 G023 | agua gota | mira sombra:agua; gira dura:26 t:1.2; prende jato n:3 dura:24; ondula
@@ -89,9 +89,9 @@ N012 | rosa petala | rastro; golpe flor estoca; abre flor; espalha petala n:16; 
 espinho_venenoso | veneno espinho | atira espinho voo:5 de:peito; estrela t:0.6; gruda polen dura:24
 gc026o003 | veneno barro | carga cauda; golpe espora desce; corte ang:-90 p:rosa; gruda barro p:rosa dura:26
 gc028o003 | cobre folha | golpe espora sobe; corte ang:60 p:cobre; banho p:planta m:folha; espalha estrelinha n:8
-G034 | planta folha | atira polen p:madeira arco:0.6; espalha folha n:7; suga polen n:8
+G034 | planta folha | atira bola t:0.5 p:madeira arco:0.6; espalha folha n:7; suga polen n:8
 G035 | rosa petala | sopro fumaca; nuvem; espalha polen n:10 p:veneno
-G036 | rosa gota | atira gota t:1.5 arco:0.7; estouro p:rosa; gruda barro; setas desce em:ele
+G036 | rosa gota | atira bola arco:0.7; estouro p:rosa; gruda barro; setas desce em:ele
 G037 | planta folha | circulo; gira dura:20; prende cipo n:2; espalha folha n:16
 G038 | planta folha | ceu fumaca p:planta; chove lanca n:0.9 dura:16; espalha folha n:7
 N010 | planta gota | feixe cipo peito dura:7; suga gota n:14; cura
@@ -130,7 +130,7 @@ prisao_das_areias | areia areia | mira sombra:areia; gira dura:18; prende cauda 
 punho_das_dunas | areia areia | arma punho; golpe punho estoca t:1.2; estrela t:1.2; espalha areia n:20; nuvem
 sepultamento_do_deserto | areia areia | mira; coluna p:areia; racha pedra; prende cauda n:2; chove areia n:4 dura:22; arena areia vento
 G048 | terra pedra | atira pedra arco:0.3; estrela t:0.6; espalha areia n:8 p:areia
-G049 | lodo barro | feixe jato bico dura:8; espalha barro n:14; gruda barro dura:26
+G049 | lodo barro | feixe jato bico dura:8; estrela t:0.6; espalha barro n:14; gruda barro dura:26
 G050 | terra pedra | corre pico n:3; brota pico; anel chao; espalha pedra n:12
 G051 | terra pedra | mira; brota racha; racha pedra t:1.5; coluna t:0.7 p:areia; nuvem p:areia
 G052 | cristal cristal | mira sombra:cristal; carga corpo; picos pico n:9 t:1.2; estouro; coluna; racha cristal; espalha cristal n:24
@@ -152,7 +152,7 @@ gc024o004 | ouro risco | orbe pes fumaca; rastro; golpe pata pisa; estouro fumo:
 gc027o003 | ouro estrelinha | arma lanca; golpe lanca estoca t:1.1; corte ang:0 t:0.8; corte ang:90 t:0.8; espalha estrelinha n:12
 julgamento_dos_ceus | ar pena | ceu sol p:ar; circulo em:ele; cai lanca n:3 t:1.2; coluna; corte n:3 ang:-90; anel chao t:1.6; espalha pena n:18
 laminas_de_vento | ar risco | carga asas; rajada corte n:4; corte n:2 ang:-45 t:0.9
-G062 | ar risco | sopro redemoinho; gira dura:10; anel frente
+G062 | ar risco | sopro redemoinho t:1.5; estrela t:0.8; gira dura:10; anel frente
 G063 | som nota | notas; aneis aro p:ar; estrela t:0.6; espalha risco n:8 p:ar
 G064 | ar risco | carga bico; atira espinho t:1.4 voo:4; anel frente; anel frente t:0.6; espalha risco n:8
 G065 | escuridao risco | sopro aro p:ar; orbe alto clarao; suga risco p:ar n:12; estouro p:ar; anel frente t:1.4
@@ -201,7 +201,7 @@ luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe as
 rasante_ressonante | escuridao risco | rastro; aneis aro; golpe asa desce; corte ang:-70; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
 gc027o005 | escuridao sombrinha | ceu lua t:1.3; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
-troco_no_escuro | escuridao sombrinha | carga corpo; atira clarao n:2; estouro; suga sombrinha n:8; garra ang:-40
+troco_no_escuro | escuridao sombrinha | carga corpo; atira bola n:2; estouro; suga sombrinha n:8; garra ang:-40
 vela_soprada | madeira brasa | sopro fumaca p:cinza; selo vela alto:0.8 dura:20 p:madeira; nuvem p:escuridao; espalha brasa n:5 p:fogo
 vulto_na_janela | escuridao sombrinha | orbe alto olho; selo olho dura:22 t:1.2 laco:1; nuvem; setas desce em:ele
 # ------------------------------------------------------------------ NEUTRO
@@ -219,7 +219,7 @@ gc020a005 | cobre rebite | golpe asa varre p:cinza t:1.1; corte ang:-20 p:neutro
 gc020a010 | cobre rebite | golpe punho estoca; estrela p:neutro; espalha rebite n:9; escudo engrenagem n:4
 G092 | som nota | notas; selo galo em:eu t:0.7 alto:1.4 p:ouro; aneis; espalha nota n:8
 G093 | som nota | orbe bico galo; notas; aneis; aneis aro p:ouro; estouro nota; anel frente t:1.5; anel chao t:1.5
-crina_poderosa | neutro risco | aura risco; atira clarao voo:6; estrela t:0.7
+crina_poderosa | neutro risco | aura risco; atira bola voo:6; estrela t:0.7
 palma_celeste | ar estrelinha | arma palma; golpe palma pisa t:1.4; estrela t:1.2; coluna; anel chao t:1.5; espalha estrelinha n:14
 # ------------------------------------------------------------------ SUPORTES sem elemento
 G097 | rosa pena | circulo; banho m:pena; cura m:estrelinha; orbita pena n:6 p:neutro
@@ -320,7 +320,7 @@ G041 | planta folha | ceu sol p:ouro em:eu; feixe jato alto dura:4 em:eu; cura m
 G042 | madeira folha | escudo tronco n:6; orbita folha n:7 p:planta; anel chao em:eu p:planta
 G109 | planta gota | aura gota p:ouro; prende cipo n:3 em:eu; escudo placa n:5 p:cinza; setas sobe
 G113 | rosa petala | notas; orbita petala n:10; abre flor em:eu t:0.8; setas sobe; cura
-G121 | ouro barro | atira barro n:4 arco:0.5; gruda barro dura:28 p:ouro; prende jato n:1 p:ouro; setas desce em:ele
+G121 | ouro barro | atira bola t:0.6 n:4 arco:0.5; gruda barro dura:28 p:ouro; prende jato n:1 p:ouro; setas desce em:ele
 G127 | planta espinho | chicote cipo; chicote cipo bico; espalha caquinho n:12 p:neutro; setas desce em:ele; prende cipo n:1
 G133 | veneno polen | rajada polen n:9; nuvem p:rosa; gruda polen; setas desce em:ele
 G138 | planta folha | brota raiz; prende cipo n:3; suga gota n:12; gruda folha

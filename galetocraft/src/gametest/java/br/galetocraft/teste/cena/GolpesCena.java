@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public final class GolpesCena implements CenaNoJogo {
 	private static final String QUAIS = System.getenv().getOrDefault("GALETO_GOLPES", "1/1");
 	private static final int POR_FOTO = Integer.parseInt(System.getenv().getOrDefault("GALETO_POR_FOTO", "6"));
-	private static final int LARGO = POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 6, ALTO = 5;
+	private static final int LARGO = POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 7, ALTO = 5;
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
 	private static final int[] FOTOS = { -9, -2, 2, 9 };
@@ -53,11 +53,12 @@ public final class GolpesCena implements CenaNoJogo {
 		palco.limpar();
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
-		final int largura = LARGO * CASA / 2;
+		final double largura = LARGO * CASA / 2.0;
+		final int borda = (int) largura + 2;
 		Vitrines.montar(palco, new Vitrines.Cenario("noon", p -> {
 			for (int a = 0; a < ANDARES; a++) {
-				p.caixa(-largura - 2, a * ALTO - 1, -2, largura + 2, a * ALTO - 1, 3, "grass_block");
-				p.caixa(-largura - 2, a * ALTO, 4, largura + 2, a * ALTO + ALTO - 1, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
+				p.caixa(-borda, a * ALTO - 1, -2, borda, a * ALTO - 1, 3, "grass_block");
+				p.caixa(-borda, a * ALTO, 4, borda, a * ALTO + ALTO - 1, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
 			}
 		}));
 		palco.comando("gamemode spectator @p");
