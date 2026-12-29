@@ -2,14 +2,16 @@ package br.galetocraft.teste.cena;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.IntBinaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -25,6 +27,7 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
 import com.google.gson.JsonArray;
+import net.minecraft.client.Screenshot;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -201,12 +204,16 @@ public final class ClaroesCena implements CenaNoJogo {
 	/** Olha a tela por tantos tiques (na Rinha, até a vez voltar) e devolve a parte dela que piscou mais do que pode. */
 	private static double medir(Palco palco, String oQue, int tiques, boolean naRinha) throws IOException {
 		final Medida m = new Medida();
+		final Map<Long, CompletableFuture<double[]>> fotos = new LinkedHashMap<>();
 		final long de = agora(palco);
 		for (long t = de; t < de + tiques; t = agora(palco)) { // tirar a foto já leva um tique
-			m.olhar(foto(palco), t);
+			fotos.put(t, foto(palco));
 			if (naRinha && t > de + 60 && palco.noCliente(mc -> !(mc.screen instanceof TelaRinha r) || !r.aguardando()))
 				break;
 		}
+		while (!fotos.values().stream().allMatch(CompletableFuture::isDone))
+			palco.contexto.waitTick();
+		fotos.forEach((t, luz) -> m.olhar(luz.join(), t));
 		palco.log(String.format(Locale.ROOT, "%s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
 				oQue, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
 		return m.area(CLAROES);
@@ -273,16 +280,31 @@ public final class ClaroesCena implements CenaNoJogo {
 	}
 
 	/** A luz (de 0 a 1) de cada pedaço da tela agora. */
-	private static double[] foto(Palco palco) throws IOException {
-		final Path arquivo = palco.contexto.takeScreenshot("claroes_quadro");
-		final BufferedImage im = ImageIO.read(arquivo.toFile());
-		if (!GUARDA)
-			Files.delete(arquivo);
+	private static CompletableFuture<double[]> foto(Palco palco) throws IOException {
+		if (GUARDA) {
+			final BufferedImage im = ImageIO.read(palco.contexto.takeScreenshot("claroes_quadro").toFile());
+			return CompletableFuture.completedFuture(luz(im.getWidth(), im.getHeight(), im::getRGB));
+		}
+		// a foto da biblioteca de teste nunca é solta da memória: com milhares de quadros, o jogo cai
+		final CompletableFuture<double[]> pronta = new CompletableFuture<>();
+		palco.contexto.waitTick();
+		palco.fazerNoCliente(mc -> Screenshot.takeScreenshot(mc.getMainRenderTarget(), im -> {
+			try (im) {
+				pronta.complete(luz(im.getWidth(), im.getHeight(), im::getPixel));
+			} catch (RuntimeException e) {
+				pronta.completeExceptionally(e);
+			}
+		}));
+		return pronta; // a placa de vídeo entrega um pouco depois: não dá para parar e esperar, senão se perdem quadros
+	}
+
+	/** A luz de cada cela da tela. */
+	private static double[] luz(int largura, int altura, IntBinaryOperator cor) {
 		final double[] luz = new double[CELAS];
 		final int[] pontos = new int[CELAS];
-		for (int y = 0; y < im.getHeight(); y++)
-			for (int x = 0; x < im.getWidth(); x++) {
-				final int c = im.getRGB(x, y), cela = y * LINHAS / im.getHeight() * COLUNAS + x * COLUNAS / im.getWidth();
+		for (int y = 0; y < altura; y++)
+			for (int x = 0; x < largura; x++) {
+				final int c = cor.applyAsInt(x, y), cela = y * LINHAS / altura * COLUNAS + x * COLUNAS / largura;
 				luz[cela] += 0.2126 * LINEAR[c >> 16 & 255] + 0.7152 * LINEAR[c >> 8 & 255] + 0.0722 * LINEAR[c & 255];
 				pontos[cela]++;
 			}
@@ -290,4 +312,5 @@ public final class ClaroesCena implements CenaNoJogo {
 			luz[i] /= pontos[i];
 		return luz;
 	}
+
 }
