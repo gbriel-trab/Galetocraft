@@ -11,6 +11,9 @@ import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaRecados;
+import br.galetocraft.desafio.Escada;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -20,6 +23,10 @@ public final class OrelhasCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		palco.limpar();
 		palco.bando("taturico:12");
+		palco.fazerNoServidor(p -> { // quem começa ainda não tem os recados: aqui, já passou do começo
+			Escada.testePor(p, 0, 3);
+			Guia.testePassos(p, List.of(Passo.values()));
+		});
 		for (int[] janela : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
 			palco.contexto.getInput().resizeWindow(janela[0], janela[1]);
 			palco.esperar(5);

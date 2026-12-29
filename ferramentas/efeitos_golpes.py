@@ -243,32 +243,32 @@ G118 | ar pena | circulo; orbita pena n:9 t:1.2; gira em:eu dura:18; setas sobe 
 G123 | ar risco | orbe bico galo; aneis; prende aro n:1; setas desce em:ele; nuvem
 G129 | som nota | aneis aro p:rosa; aneis; rajada nota n:6; orbita estrelinha n:5 em:ele p:ouro
 G135 | escuridao risco | orbe alto aro; gira p:ar; selo aro t:1.8 dura:20; suga risco p:ar n:10; setas desce em:ele
-N018 | ar folha | gira em:eu t:1.3; espalha folha n:12 em:eu p:planta; coluna em:eu p:ar; banho m:risco
-gc019a017 | ar petala | arena petala vento n:3 dura:16; banho m:petala; cura m:estrelinha p:ouro
-gc019a022 | ar pena | orbita fumaca n:6 t:1.2; escudo asa n:5; setas sobe
+N018 | ar folha | aura folha; gira em:eu t:1.3; espalha folha n:12 em:eu p:planta; coluna em:eu p:ar; banho m:risco
+gc019a017 | ar petala | aura petala; arena petala vento n:3 dura:16; banho m:petala; cura m:estrelinha p:ouro
+gc019a022 | ar pena | carga asas; orbita fumaca n:6 t:1.2; escudo asa n:5; setas sobe
 gc027o004 | ouro estrelinha | ceu sol em:eu; circulo; escudo placa n:6; anel frente em:eu t:1.4; orbita estrelinha n:6
 # ------------------------------------------------------------------ SUPORTES Elétricos
 G081 | eletrico faisca | circulo; raio n:4; arena faisca sobe; arcos em:eu
 G082 | eletrico faisca | carga peito; orbe peito coracao; arcos em:eu dura:18; setas sobe; anel frente em:eu
 G083 | eletrico faisca | carga bico; armadilha faisca n:7 t:1.3; arcos dura:8
-G084 | eletrico faisca | escudo placa n:6; arcos em:eu; prende raio em:eu n:1
+G084 | eletrico faisca | carga peito; escudo placa n:6; arcos em:eu; prende raio em:eu n:1
 G103 | eletrico faisca | carga bico; orbe bico clarao; selo aro em:eu t:1.2; arcos em:eu dura:10
 G110 | eletrico faisca | feixe raio alto torto:0.1; acende faisca; orbita faisca n:2 t:1.6; setas sobe
 G115 | eletrico faisca | circulo; coluna em:eu; raio n:1; arcos em:eu dura:24; setas sobe p:ouro
 G125 | cobre rebite | sopro fumaca p:cobre; gruda rebite; nuvem p:cobre; setas desce em:ele
 G132 | escuridao faisca | atira faisca p:eletrico; selo vela p:cinza; nuvem; arcos p:eletrico dura:8; suga faisca p:eletrico ele n:1
 G139 | eletrico faisca | circulo em:ele; selo rede dura:22 t:1.3; prende raio n:2; setas desce em:ele
-cortina_cintilante | eletrico estrelinha | chove estrelinha n:4 em:eu p:ouro; coluna em:eu; espalha faisca n:14 em:eu
+cortina_cintilante | eletrico estrelinha | aura estrelinha p:ouro; chove estrelinha n:4 em:eu p:ouro; coluna em:eu; espalha faisca n:14 em:eu
 gc020a014 | cobre faisca | arma ima; escudo ima n:3; suga faisca p:eletrico n:6; arcos em:eu p:eletrico
-gc020a015 | cobre faisca | armadilha engrenagem n:4 em:eu; arcos em:eu p:eletrico dura:10; espalha rebite em:eu n:8
+gc020a015 | cobre faisca | orbe alto engrenagem; armadilha engrenagem n:4 em:eu; arcos em:eu p:eletrico dura:10; espalha rebite em:eu n:8
 gc020a017 | sangue_frio rebite | orbe peito ima; escudo ima n:4 p:sangue_frio; orbita rebite n:7
 gc020a018 | cobre faisca | orbe alto engrenagem; prende fio n:3 em:eu; arcos em:eu p:eletrico; cura m:faisca p:eletrico
 gc020a020 | eletrico faisca | carga corpo; raio n:1 em:eu; banho; espalha faisca n:12 em:eu
 gc020a022 | cobre estrelinha | selo sino em:eu alto:1.4 t:0.7 p:ouro; aneis aro p:ouro; setas sobe p:eletrico; orbita engrenagem n:3 gira:1
 gc020a023 | eletrico risco | feixe raio peito torto:0.25 dura:10; selo rede dura:14; arcos; setas desce em:ele
-gc020a025 | sangue_frio faisca | escudo ima n:5 t:1.1; anel frente em:eu p:eletrico; orbita faisca n:5 p:eletrico
+gc020a025 | sangue_frio faisca | orbe alto ima; escudo ima n:5 t:1.1; anel frente em:eu p:eletrico; orbita faisca n:5 p:eletrico
 # ------------------------------------------------------------------ SUPORTES de Escuridão
-fumaca_e_espelhos | escuridao sombrinha | orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
+fumaca_e_espelhos | escuridao sombrinha | orbe alto espelho p:sangue_frio; orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
 gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7 t:0.8; prende corrente n:2 p:cinza dura:30; selo tranca dura:20 p:ouro t:0.6
 gc031o003 | escuridao pena | bando corvo n:3; orbita corvo n:3 t:1.2; selo olho em:eu alto:1.4 t:0.7 laco:1; nuvem em:eu
 ruido_branco | cinza sombrinha | aneis aro p:neutro; selo olho p:cinza dura:14; nuvem p:cinza; setas desce em:ele; ondula p:neutro
@@ -284,11 +284,11 @@ G119 | fogo coracao | orbe peito coracao; orbita labareda n:2 t:1.4; acende laba
 G131 | cinza areia | atira fumaca arco:0.3 voo:5; selo olho dura:16 p:cinza; nuvem; suga nota p:ouro n:7
 G143 | magma brasa | carga corpo; escudo espora n:7 p:magma; acende brasa; anel frente em:eu
 N003 | cobre brasa | orbe peito labareda; escudo tronco n:5 p:cobre; prende corrente n:1 em:eu; acende brasa p:fogo
-gc019a011 | fogo brasa | selo ninho em:eu alto:0.15 t:1.2 p:madeira dura:26; acende labareda; cura m:brasa
+gc019a011 | fogo brasa | aura brasa; selo ninho em:eu alto:0.15 t:1.2 p:madeira dura:26; acende labareda; cura m:brasa
 gc019a013 | ouro pena | circulo; escudo asa n:6 p:ouro; abre fenix em:eu roda:0 p:ouro; orbita pena n:5
-gc019a014 | fogo brasa | acende labareda; cura m:brasa; escudo labareda n:4 dura:20
-gc019a015 | fogo brasa | selo ninho em:eu alto:0.1 t:1.3 dura:30 p:madeira; cura; nuvem em:eu p:cinza; gruda labareda em:eu
-gc019a016 | ouro brasa | selo ninho em:eu alto:0.15 p:ouro dura:22; escudo placa n:8; espalha brasa em:eu n:8
+gc019a014 | fogo brasa | carga peito; acende labareda; cura m:brasa; escudo labareda n:4 dura:20
+gc019a015 | fogo brasa | aura brasa; selo ninho em:eu alto:0.1 t:1.3 dura:30 p:madeira; cura; nuvem em:eu p:cinza; gruda labareda em:eu
+gc019a016 | ouro brasa | orbe alto clarao; selo ninho em:eu alto:0.15 p:ouro dura:22; escudo placa n:8; espalha brasa em:eu n:8
 gc019a018 | fogo brasa | banho desce; atira labareda n:2; gruda labareda; cura m:brasa p:ouro
 gc019a019 | fogo coracao | orbe peito coracao p:rosa; orbita coracao n:6 p:rosa; acende brasa; anel chao em:eu; espalha coracao em:eu n:8 p:rosa
 gc019a020 | ouro nota | notas; orbita labareda n:3 p:fogo; aneis aro p:ouro; cura m:nota; anel chao em:eu t:1.5
@@ -308,14 +308,14 @@ G095 | neutro pena | ceu pena em:eu; anel chao em:eu; nuvem em:eu p:areia t:0.8;
 G101 | fogo risco | aura risco; selo olho em:eu alto:1.3 t:0.7; estrela em:eu p:fogo; setas sobe; acende brasa
 G136 | sangue_frio risco | atira tranca voo:8; selo tranca dura:24; prende corrente n:1; anel frente
 G141 | cristal estrelinha | circulo em:ele; suga estrelinha n:14 p:ouro; setas desce em:ele; setas sobe p:ouro; anel frente
-gc019a012 | rosa pena | escudo asa n:5 p:rosa; cura m:pena; orbita pena n:4 p:fogo
-gc019a025 | cinza pena | arena fumaca cai n:2; ondula; ondula em:eu; setas desce em:ele; setas desce em:eu
-gc020a016 | cobre rebite | orbita engrenagem n:5 gira:1 t:1.2; espalha rebite n:14 em:eu; setas desce em:eu p:neutro; cura m:faisca p:eletrico
+gc019a012 | rosa pena | aura pena; escudo asa n:5 p:rosa; cura m:pena; orbita pena n:4 p:fogo
+gc019a025 | cinza pena | aura fumaca; arena fumaca cai n:2; ondula; ondula em:eu; setas desce em:ele; setas desce em:eu
+gc020a016 | cobre rebite | orbe alto engrenagem; orbita engrenagem n:5 gira:1 t:1.2; espalha rebite n:14 em:eu; setas desce em:eu p:neutro; cura m:faisca p:eletrico
 # ------------------------------------------------------------------ SUPORTES de Planta
 G039 | planta folha | notas; circulo t:1.3; picos raiz n:7 em:eu; arena folha sobe
 G040 | veneno polen | carga peito; armadilha flor n:4; nuvem t:0.8
 G041 | planta folha | ceu sol p:ouro em:eu; feixe jato alto dura:4 em:eu; cura m:folha; orbita folha n:6
-G042 | madeira folha | escudo tronco n:6; orbita folha n:7 p:planta; anel chao em:eu p:planta
+G042 | madeira folha | carga peito; escudo tronco n:6; orbita folha n:7 p:planta; anel chao em:eu p:planta
 G109 | planta gota | aura gota p:ouro; prende cipo n:3 em:eu; escudo placa n:5 p:cinza; setas sobe
 G113 | rosa petala | notas; orbita petala n:10; abre flor em:eu t:0.8; setas sobe; cura
 G121 | ouro barro | atira bola t:0.6 n:4 arco:0.5; gruda barro dura:28 p:ouro; prende jato n:1 p:ouro; setas desce em:ele
@@ -323,16 +323,16 @@ G127 | planta espinho | chicote cipo; chicote cipo bico; espalha caquinho n:12 p
 G133 | veneno polen | rajada polen n:9; nuvem p:rosa; gruda polen; setas desce em:ele
 G138 | planta folha | brota raiz; prende cipo n:3; suga gota n:12; gruda folha
 N011 | planta folha | brota cipo; escudo folha n:7 t:1.2; prende cipo n:2 em:eu
-armadilha_de_cipos | planta folha | armadilha raiz n:5; prende cipo n:1 dura:16; anel chao
+armadilha_de_cipos | planta folha | aura folha; armadilha raiz n:5; prende cipo n:1 dura:16; anel chao
 gc017o004 | planta folha | circulo; picos flor n:6 em:eu t:0.8; cura m:petala p:rosa; orbita folha n:4
 gc026o004 | rosa petala | arma espelho p:ouro; prende fio n:5; armadilha tesoura n:3 p:sangue_frio; chove petala
 # ------------------------------------------------------------------ SUPORTES de Terra
 G053 | areia areia | selo tambor em:eu alto:1.3 p:madeira t:0.8; aneis; arena areia vento n:8; anel chao em:eu t:1.6
-G054 | terra pedra | picos pico n:7 em:eu t:0.9; racha em:eu; nuvem em:eu p:areia
+G054 | terra pedra | aura areia p:areia; picos pico n:7 em:eu t:0.9; racha em:eu; nuvem em:eu p:areia
 G055 | terra pedra | carga pes; armadilha pedra_grande n:5; racha t:0.8
 G056 | terra pedra | orbe alto pedra_grande; coluna em:eu p:areia; orbita pedra n:7; espalha pedra n:8 em:eu
 G102 | terra pedra | carga corpo; escudo pedra_grande n:5; anel chao em:eu; setas sobe
-G111 | terra pedra | picos pico n:9 em:eu; racha em:eu; coluna em:eu p:areia t:0.8; setas sobe p:ouro; escudo placa n:5
+G111 | terra pedra | circulo; picos pico n:9 em:eu; racha em:eu; coluna em:eu p:areia t:0.8; setas sobe p:ouro; escudo placa n:5
 G116 | magma faisca | arma bigorna p:cinza; golpe martelo desce em:eu p:cobre; estrela em:eu; espalha faisca n:18 em:eu; setas sobe; acende brasa
 G124 | terra areia | golpe pata pisa; anel chao; nuvem p:areia; setas desce em:ele
 G126 | areia areia | sopro areia; gruda areia; orbita engrenagem n:3 em:ele p:cinza; setas desce em:ele
@@ -340,11 +340,11 @@ G128 | terra pedra | brota racha; racha pedra t:1.2; setas desce em:ele; espalha
 G134 | cristal cristal | circulo em:ele; picos pico n:5 t:0.8; anel chao t:1.4; ondula; setas desce em:ele
 N014 | cinza pedra | mira em:eu; coluna tronco em:eu p:cinza; escudo pedra_grande n:4; prende corrente n:1 em:eu; anel chao em:eu
 O01404 | lodo barro | carga corpo; gruda barro em:eu dura:26; escudo barro n:8 t:1.3; setas desce em:eu
-gc020a011 | cobre barro | gruda barro em:eu p:cobre; escudo placa n:8 p:cobre; prende cauda n:1 em:eu
+gc020a011 | cobre barro | aura barro; gruda barro em:eu p:cobre; escudo placa n:8 p:cobre; prende cauda n:1 em:eu
 gc020a012 | cinza rebite | arma martelo; escudo placa n:6 p:cinza; espalha faisca n:12 em:eu p:eletrico; orbita rebite n:8
-gc020a013 | cinza pedra | escudo pedra_grande n:3 p:terra; setas sobe; espalha pedra n:8 em:eu
-gc020a019 | cobre rebite | prende corrente n:3 em:eu dura:26; escudo tranca n:3 p:cobre; anel frente em:eu
-gc020a021 | terra pedra | armadilha racha n:4; orbita estrelinha n:4 em:ele p:ouro; nuvem p:areia
+gc020a013 | cinza pedra | aura pedra; escudo pedra_grande n:3 p:terra; setas sobe; espalha pedra n:8 em:eu
+gc020a019 | cobre rebite | orbe alto tranca; prende corrente n:3 em:eu dura:26; escudo tranca n:3 p:cobre; anel frente em:eu
+gc020a021 | terra pedra | aura pedra; armadilha racha n:4; orbita estrelinha n:4 em:ele p:ouro; nuvem p:areia
 gc020a024 | cinza rebite | atira tranca p:cinza; prende fio n:3 p:rosa; selo tesoura p:cinza dura:18; setas desce em:ele
 gc025o004 | ouro nota | notas; selo galo em:eu alto:1.5 p:ouro; aneis; aneis aro p:fogo; anel chao em:ele t:1.6; prende aro n:2; setas sobe
 gc029o004 | porcelana estrelinha | orbe peito caco; escudo caco n:6; prende fio n:2 em:eu p:ouro; orbita estrelinha n:6 p:ouro
@@ -354,11 +354,11 @@ G025 | agua gota | notas; ceu fumaca em:eu p:sangue_frio t:1.4; arena gota cai n
 G026 | sangue_frio gota | sopro fumaca; nuvem em:eu t:1.4; escudo bolha n:5; ondula em:eu
 G027 | agua gota | corre onda n:3; coluna em:eu; ondula em:eu; cura
 G028 | agua gota | orbe alto gota; chove gota n:4 em:eu; cura m:bolha; ondula em:eu
-G104 | agua gota | gira em:eu dura:20; escudo gota n:8 t:1.2; prende jato n:1 em:eu
+G104 | agua gota | orbe alto gota; gira em:eu dura:20; escudo gota n:8 t:1.2; prende jato n:1 em:eu
 G107 | agua bolha | circulo; orbe alto bolha; orbita bolha n:5; setas sobe; ondula em:eu
 G137 | lodo barro | corre barro n:3; gruda barro dura:24; prende cauda n:2 p:lodo; setas desce em:ele; ondula
-N006 | agua bolha | armadilha redemoinho n:3 gira:1; gira dura:12 t:0.8; ondula
-N007 | agua bolha | chove bolha n:1 em:eu; banho desce m:gota; cura; ondula em:eu
+N006 | agua bolha | orbe peito bolha; armadilha redemoinho n:3 gira:1; gira dura:12 t:0.8; ondula
+N007 | agua bolha | orbe alto bolha; chove bolha n:1 em:eu; banho desce m:gota; cura; ondula em:eu
 ORIG_ARIA | som nota | notas; circulo p:agua; escudo concha n:6 p:som; orbita nota n:7; prende aro n:3 em:eu dura:24
 gc016o004 | agua gota | orbe peito bolha; selo bolha em:eu t:2 dura:28; banho m:gota; ondula em:eu
 """

@@ -174,7 +174,7 @@ final class Gestos {
 				for (int j = 0; j < n; j++) {
 					final int atraso = j * (int) g.numero("passo", 2), voo = Math.max(3, Math.min(T - agora, (int) g.numero("voo", 7)));
 					final double abre = n == 1 ? 0 : (j - (n - 1) / 2.0) * 0.35;
-					c.caminho(T - voo + atraso, T - voo + atraso + 1, i -> projetil(c, g, coisa, p, m, voo, arco, abre, 0.3 * u));
+					c.caminho(T - voo + atraso, T - voo + atraso + 1, i -> projetil(c, g, coisa, p, m, voo, arco, abre, (FININHAS.contains(coisa) ? 0.44 : 0.34) * u));
 				}
 			}
 			case "rajada" -> { // muitas de uma vez, cada uma no seu caminho
@@ -184,7 +184,7 @@ final class Gestos {
 				c.caminho(Math.max(agora, T - voo - 4), T - voo + 4, i -> {
 					for (int j = 0; j < n; j++)
 						if (j * 8 / n == i)
-							projetil(c, g, coisa, p, null, voo, c.sorte(-0.15, 0.5), c.sorte(-0.8, 0.8), 0.17 * u);
+							projetil(c, g, coisa, p, null, voo, c.sorte(-0.15, 0.5), c.sorte(-0.8, 0.8), (FININHAS.contains(coisa) ? 0.3 : 0.24) * u);
 				});
 			}
 			case "sopro" -> { // um cone que sai do bico
@@ -352,10 +352,10 @@ final class Gestos {
 			t.quadro(0);
 		t.guia((x, idade) -> {
 			final double f = Math.min(1, (double) idade / voo);
-			final Vec3 b = c.meio(c.ele).add(c.lado().scale(abre * 0.35 * u)), antes = new Vec3(0, 0, 0);
+			final Vec3 b = c.encosta().add(c.rumo().scale(0.2 * u)).add(c.lado().scale(abre * 0.35 * u));
 			final Vec3 onde = a.lerp(b, f).add(c.lado().scale(abre * u * Math.sin(f * Math.PI) * 0.8)).add(0, arco * u * 2 * Math.sin(f * Math.PI), 0);
 			if (!gira && !mole)
-				x.eixo(b.subtract(a).add(c.lado().scale(abre * u * Math.cos(f * Math.PI) * 2.2)).add(0, arco * u * 6 * Math.cos(f * Math.PI), 0).add(antes));
+				x.eixo(b.subtract(a).add(c.lado().scale(abre * u * Math.cos(f * Math.PI) * 2.2)).add(0, arco * u * 6 * Math.cos(f * Math.PI), 0));
 			x.vai(onde);
 			if (rastro != null && idade > 0)
 				for (int n = c.quantos(1.5); n > 0; n--)
@@ -366,7 +366,7 @@ final class Gestos {
 	/** Um bico, uma garra ou um martelo de luz que bate no alvo, no caminho que o jeito manda. */
 	private static void arma(Cena c, Gesto g, String p, double u) {
 		final String coisa = g.coisa(0, "bico"), jeito = g.coisa(1, "estoca");
-		final int T = c.bate, leva = Math.max(2, Math.min(T - c.t, jeito.equals("pisa") ? 8 : 6)), sobra = 4;
+		final int T = c.bate, leva = Math.max(2, Math.min(T - c.t, jeito.equals("pisa") ? 8 : 6)), sobra = 7;
 		final double tam = 0.78 * u, vira = g.numero("lado", 0);
 		c.deCima |= jeito.equals("pisa");
 		c.caminho(T - leva, T - leva + 1, i -> {
@@ -479,7 +479,7 @@ final class Gestos {
 				final Vec3 onde = c.meio(quem);
 				for (int j = c.quantos(g.numero("n", 12)); j > 0; j--) {
 					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u));
-					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem))), v, fino(c, quem) * c.sorte(0.9, 1.5) * g.numero("t", 1));
+					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem))), v, fino(c, quem) * c.sorte(1.15, 1.85) * g.numero("t", 1));
 				}
 			}
 			case "anel" -> { // a onda de choque
@@ -588,19 +588,19 @@ final class Gestos {
 				final String coisa = g.coisa(0, m);
 				final int dura = (int) g.numero("dura", 20);
 				c.durante(agora, agora + dura, i -> {
-					for (int j = c.quantos(0.8); j > 0; j--) {
+					for (int j = c.quantos(1); j > 0; j--) {
 						final Vec3 onde = c.pes(quem).add(c.roda(c.sorte(0, 6.3), 0.5 * Math.max(quem.getBbWidth(), 0.5), c.sorte(0.1, 0.9) * c.altura(quem)));
 						if (coisa.equals("labareda"))
 							c.pinta(coisa, p, onde).tam(0.34 * u, 0.16 * u).vive(9).laco(2).anda(new Vec3(0, 0.03, 0)).beiras(2, 3).eixo(CIMA).rolo(c.sorte(0, 6), 0);
 						else
-							solto(c, coisa, p, onde, new Vec3(0, 0.01, 0), fino(c, quem) * 1.1);
+							solto(c, coisa, p, onde, new Vec3(0, 0.01, 0), fino(c, quem) * 1.4);
 					}
 				});
 			}
 			case "nuvem" -> { // fica no ar em volta
 				final GaloEntity quem = em(c, g, c.ele);
 				for (int j = c.quantos(10); j > 0; j--)
-					c.pinta("fumaca", p, c.meio(quem).add(c.qualquer().multiply(0.8 * u, 0.4 * u, 0.8 * u))).tam(0.12 * u, 0.3 * u).vive(22 + c.rnd.nextInt(12)).espera(c.rnd.nextInt(6)).anda(c.qualquer().scale(0.012))
+					c.pinta("fumaca", p, c.meio(quem).add(c.qualquer().multiply(0.8 * u, 0.4 * u, 0.8 * u))).tam(0.18 * u, 0.42 * u).vive(22 + c.rnd.nextInt(12)).espera(c.rnd.nextInt(6)).anda(c.qualquer().scale(0.012))
 							.tomba(c.qualquer(), c.sorte(0, 6), c.sorte(0.02, 0.07)).beiras(4, 12).quadro(c.rnd.nextInt(3));
 			}
 			case "chove" -> {
@@ -618,7 +618,8 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.ele);
 				final double cima = g.numero("alto", 0.5);
 				final int dura = (int) g.numero("dura", 16);
-				c.pinta(g.coisa(0, "pata"), p, c.meio(quem)).olha().tam(1.5 * u, 0.72 * u).vive(dura).beiras(0, 5).laco(g.opcoes().containsKey("laco") ? 4 : 0)
+				final boolean incha = g.coisa(0, "pata").equals("bolha"); // a bolha enche; o carimbo chega grande e assenta
+				c.pinta(g.coisa(0, "pata"), p, c.meio(quem)).olha().tam((incha ? 0.15 : 1.35) * u, (incha ? 0.6 : 0.72) * u).vive(dura).beiras(0, 5).laco(g.opcoes().containsKey("laco") ? 4 : 0)
 						.guia((t, idade) -> t.vai(quem.position().add(0, cima * c.altura(quem) + 0.012 * idade, 0).subtract(c.rumo().scale(0.15 * u))));
 			}
 			case "abre" -> // um desenho nasce no meio e cresce: flor, asa, olho
@@ -715,7 +716,7 @@ final class Gestos {
 				final String coisa = g.coisa(0, m);
 				final int n = (int) g.numero("n", 5);
 				final GaloEntity onde = em(c, g, c.ele);
-				final double tam = (MIUDOS.contains(coisa) ? 0.15 : 0.3) * c.corpo(onde) * k;
+				final double tam = (MIUDOS.contains(coisa) ? 0.22 : 0.36) * c.corpo(onde) * k;
 				final Vec3 a = c.meio(c.eu);
 				for (int j = 0; j < n; j++) {
 					final Vec3 b = c.pes(onde).add(c.roda(j * 6.283 / n + 0.3, 0.95 * c.corpo(onde) + 0.2, 0));
@@ -781,6 +782,8 @@ final class Gestos {
 	/** O que roda parado no ar; o resto (galo, olho, coração) fica de pé. */
 	/** O que tem cara: fica virado para quem vê, balançando. */
 	private static final Set<String> DE_CARA = Set.of("olho", "galo", "coracao", "espelho", "lua", "sol", "carta", "vela", "sino", "tranca", "porta", "punho", "concha", "engrenagem", "ima", "nota");
+	/** Coisas compridas e finas: voando, precisam de mais tamanho para se ver. */
+	private static final Set<String> FININHAS = Set.of("pluma", "pena", "petala", "folha", "espinho", "risco", "faisca", "gota", "polen", "nota", "floco", "areia", "corte", "espora", "bico", "lanca");
 	private static final Set<String> RODAM = Set.of("clarao", "bola", "engrenagem", "circulo", "aro", "redemoinho", "estrelinha");
 	private static final Set<String> MIUDOS = Set.of("brasa", "gota", "folha", "petala", "espinho", "polen", "pedra", "areia", "cristal", "risco", "pena", "faisca", "floco", "nota", "estrelinha",
 			"coracao", "seta", "barro", "rebite", "confete", "caquinho", "sombrinha"), MIUDO_GRANDE = Set.of("lanca", "pico", "pedra_grande", "bolha", "corvo", "carta", "pata", "espora");
