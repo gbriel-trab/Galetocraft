@@ -87,7 +87,7 @@ N012 | rosa petala | rastro; golpe flor estoca; abre flor; espalha petala n:16; 
 espinho_venenoso | veneno espinho | atira espinho voo:5 de:peito; estrela t:0.6; gruda polen dura:24
 gc026o003 | veneno barro | carga cauda; golpe espora desce; corte ang:-90 p:rosa; gruda barro p:rosa dura:26
 gc028o003 | cobre folha | golpe espora sobe; corte ang:60 p:cobre; banho p:planta m:folha; espalha estrelinha n:8
-G034 | planta folha | atira bola t:0.5 p:madeira arco:0.6; espalha folha n:7; suga polen n:8
+G034 | planta folha | atira bola t:0.8 p:madeira arco:0.6; brota flor; espalha folha n:10; suga polen n:12
 G035 | rosa petala | sopro fumaca; nuvem; espalha polen n:10 p:veneno
 G036 | rosa gota | atira bola arco:0.7; estouro p:rosa; gruda barro; setas desce em:ele
 G037 | planta folha | circulo; gira dura:20; prende cipo n:2; espalha folha n:16
@@ -107,7 +107,7 @@ G046 | terra pedra | golpe pata pisa t:1.3; racha pedra; anel chao t:1.5; anel c
 G047 | escuridao cristal | arma lanca; golpe lanca estoca t:1.25; estrela; espalha cristal n:14; corte ang:180 t:0.8
 N013 | cinza pedra | mira; golpe bigorna pisa t:1.2; racha pedra t:1.3; anel chao; nuvem p:areia
 N015 | terra rebite | golpe lanca desce p:sangue_frio; corte ang:-90 t:0.7; espalha rebite n:8 p:cinza; setas desce em:ele
-O01303 | cristal cristal | rajada cristal n:5; estrela t:0.7; espalha cristal n:8
+O01303 | cristal cristal | rajada cristal n:8; estrela t:1.1; corte ang:30 t:0.8; espalha cristal n:14
 O01405 | terra pedra | golpe pinca aperta; estrela t:0.7; espalha pedra n:6
 gc017o003 | madeira gota | atira pedra_grande arco:0.5 t:0.8 p:terra; estrela; gruda gota p:planta; suga gota p:planta n:10
 gc019a004 | areia areia | rastro; golpe pata estoca; anel chao; escudo placa n:4 p:areia; espalha areia n:14
@@ -127,7 +127,7 @@ impacto_blindado | terra pedra | rastro; golpe placa estoca t:1.2; estrela; anel
 prisao_das_areias | areia areia | mira sombra:areia; gira dura:18; prende cauda n:3 dura:28; chove areia
 punho_das_dunas | areia areia | arma punho; golpe punho estoca t:1.2; estrela t:1.2; espalha areia n:20; nuvem
 sepultamento_do_deserto | areia areia | mira; coluna p:areia; racha pedra; prende cauda n:2; chove areia n:4 dura:22; arena areia vento
-G048 | terra pedra | atira pedra arco:0.3; estrela t:0.6; espalha areia n:8 p:areia
+G048 | terra pedra | atira pedra t:1.3 arco:0.3; estouro fumo:areia t:0.8; espalha areia n:16 p:areia
 G049 | lodo barro | feixe jato bico dura:8; estrela t:0.6; espalha barro n:14; gruda barro dura:26
 G050 | terra pedra | corre pico n:3; brota pico; anel chao; espalha pedra n:12
 G051 | terra pedra | mira; brota racha; racha pedra t:1.5; coluna t:0.7 p:areia; nuvem p:areia
@@ -188,11 +188,11 @@ avalanche | gelo floco | corre fumaca n:5 t:1.3; cai pedra_grande n:3; racha flo
 estalactite | gelo cristal | mira sombra:gelo; cai pico t:1.3; estrela; picos pico n:4 t:0.7; espalha cristal n:10
 gc030o003 | gelo pena | ceu floco em:eu; bando cisne n:1; corte ang:0; espalha floco n:14; espalha pena n:6
 gc030o005 | gelo estrelinha | circulo; orbe peito cristal; ceu sol p:gelo; feixe jato peito dura:9; bando cisne n:1 t:1.3; picos pico n:8; coluna; espalha cristal n:20
-lasca_de_gelo | gelo cristal | atira cristal voo:4; estrela t:0.6; espalha cristal n:8
+lasca_de_gelo | gelo cristal | atira cristal t:1.4 voo:4; estrela t:1.1; racha p:gelo; espalha cristal n:14
 sopro_polar | gelo floco | sopro fumaca; nuvem; espalha floco n:12; setas desce em:ele
 # ------------------------------------------------------------------ ESCURIDÃO
 bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; golpe pata desce; garra; nuvem
-carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5; corte ang:35 t:0.8; espalha estrelinha n:7 p:ouro
+carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
 gc031o005 | escuridao pena | ceu lua; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
@@ -235,7 +235,7 @@ revide_das_mares | agua gota | orbe peito concha; escudo concha n:5; gira em:eu 
 G067 | ar risco | notas; arena risco vento n:7; gira t:1.4 em:eu; anel chao em:eu
 G068 | ar pena | aura risco; gira em:eu dura:22; orbita pena n:4
 G069 | ar risco | tornado; coluna em:eu p:ar; gira em:eu t:1.2; espalha pena n:8 em:eu
-G070 | ar pena | carga asas; armadilha redemoinho n:3 gira:1; orbita pena n:6 em:ele dura:16
+G070 | ar pena | carga asas; armadilha redemoinho n:4 gira:1 t:1.3; orbita pena n:12 em:ele dura:20
 G105 | ar risco | carga pes; aura risco; setas sobe; anel chao em:eu; espalha risco n:10 em:eu
 G108 | ar pena | selo olho em:eu alto:1.3 t:0.6 p:ouro; selo aro t:1.5 p:fogo; carga pes; setas sobe p:ouro
 G114 | sangue_frio risco | aura fumaca; orbe peito redemoinho; gira em:eu; arcos em:eu p:ar; setas sobe
