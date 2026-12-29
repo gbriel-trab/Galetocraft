@@ -61,6 +61,7 @@ public final class AjustesCena implements CenaNoJogo {
 		aperta(palco, Ajuste.EVENTOS, 1, ModRegras.EVENTOS, true);
 		aperta(palco, Ajuste.MAPA, 1, ModRegras.MAPA_MOSTRA_GALETOS, true);
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.conferirIgual(java.util.Set.of(), palco.noCliente(mc -> java.util.Set.copyOf(br.galetocraft.client.tela.TelaBase.TESTE_APERTADOS)), "todo texto cabe no botão dele");
 	}
 
 	private static <T> void aperta(Palco palco, Ajuste a, int botao, GameRule<T> regra, T vale) {

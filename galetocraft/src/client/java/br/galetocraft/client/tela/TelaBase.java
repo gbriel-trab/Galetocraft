@@ -46,6 +46,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Base das telas do Galetocraft: painel, cores e o modelo 3D de um galeto desenhado na tela. */
 public abstract class TelaBase extends Screen implements TelaDaCasa {
+	/** Para as provas: os textos que não couberam no botão deles desde o começo do jogo. */
+	public static final java.util.Set<String> TESTE_APERTADOS = new java.util.TreeSet<>();
 	// paleta "Terreiro" (a mesma da Rinha): madeira, creme, dourado do bico e vermelho da crista
 	static final int COR_FUNDO = 0xEE2B1B13;
 	static final int COR_BORDA = 0xFFFFC23D;      // dourado do bico

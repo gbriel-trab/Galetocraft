@@ -184,6 +184,7 @@ public final class TelasCena implements CenaNoJogo {
 			orelhas();
 		if (querem("janelinha"))
 			janelinha();
+		palco.conferirIgual(java.util.Set.of(), palco.noCliente(mc -> java.util.Set.copyOf(TelaBase.TESTE_APERTADOS)), "todo texto cabe no botão dele");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("setblock -3 -60 2 air");
 		palco.comando("clear @p");
@@ -994,6 +995,7 @@ public final class TelasCena implements CenaNoJogo {
 	/** Na janela em que sobra lugar ao lado do livro, o nome vai escrito na orelha. */
 	private void orelhas() {
 		plumas(0);
+		palco.fazerNoServidor(Recados::testeEsquecer);
 		palco.esperar(4);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(4);
@@ -1002,6 +1004,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			Escada.testePor(p, 0, 3);
 			Guia.testePassos(p, List.of(Passo.values()));
+			Recados.guardar(p, Recados.Assunto.values()[0], Component.literal("Um recado de teste"), null);
 		});
 		MapaCena.conhece(palco, "vagalo", "taturico", "castoroco", "frankoco", "axococo");
 		for (String l : List.of("pt_br", "en_us")) {
