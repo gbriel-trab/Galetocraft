@@ -186,6 +186,23 @@ class Esqueleto:
         self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and "_lod" not in n]
         self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
 
+    def folga(self, n):
+        """Quantos graus este osso pode errar sem a ponta dele sair meio por cento da altura do lugar."""
+        if not hasattr(self, "_folga"): self._folga = {}
+        if n not in self._folga:
+            q = np.concatenate([self.cantos(m) for m in [n] + self.desc(n) if len(self.cantos(m))] or [np.zeros((0, 3))])
+            r = np.linalg.norm(q - self.Nb[n], axis=1).max() if len(q) else .3 * self.H
+            self._folga[n] = float(np.clip(np.degrees(.005 * self.H / max(r, 1e-3)) * (1.8 if n in self.moles else 1), .3, 2.2))      # pena solta balançando erra mais sem ninguém ver
+        return self._folga[n]
+
+    def aponta(self, k):
+        """Quantos graus de 'frente' a asa deste lado precisa para ficar reta apontando para a frente (saindo de onde ela descansa)."""
+        n = self.asa.get(k)
+        if not n: return 90.0
+        q = np.concatenate([self.cantos(m) for m in self.desc(n) if len(self.cantos(m))] or [self.P[n][None]]) - self.P[n]
+        r = np.linalg.norm(q, axis=1); p = q[r > .85 * r.max()].mean(0)                          # a ponta (z do modelo: negativo é a frente)
+        return float(np.clip(np.degrees(np.arctan2(-p[1], -p[2])) % 360, 40, 200))
+
     def cena(self, nome, dur, laco=False, fps=FPS): return Cena(self, nome, dur, laco, fps)
 
 
@@ -282,10 +299,11 @@ class Cena:
                 alvo2 = np.einsum("tij,tj->ti", Rcorpo, Ap - self.centro) + self.centro + move
                 Ap = Ap * (1 - w) + alvo2 * w
                 Rs = np.where(self.solto[k][:, None, None] > .5, Rcorpo @ Rp, Rp) if set(np.unique(self.solto[k])) <= {0.0, 1.0} else so_rot(Rp * (1 - w[..., None]) + (Rcorpo @ Rp) * w[..., None])
-                Rp = Rs
+                Rp = Rs; fundo = Ap[:, 1] + np.einsum("tij,pj->tpi", Rp, q0)[..., 1].min(1); Ap[:, 1] += np.maximum(0, e.chao - fundo)      # nem no ar o pé entra na terra
             Rpe = Rp @ e.NR[pe]
             if c2:
                 K0 = e.P[c2]; l1, l2 = np.linalg.norm(K0 - H0), np.linalg.norm(A0 - K0)
+                v = Ap - H; d = np.linalg.norm(v, axis=-1); lim = (l1 + l2) * 1.03; Ap = H + v * np.minimum(1, lim / (d + 1e-9))[:, None]      # a perna não estica além do que tem
                 v = Ap - H; d = np.linalg.norm(v, axis=-1); est = np.maximum(1, d / ((l1 + l2) * .998)); l1e, l2e = l1 * est, l2 * est
                 dd = np.clip(d, abs(l1 - l2) * 1.02 + 1e-3, None); u = v / (d[:, None] + 1e-9)
                 # junta para trás (jarrete de ave), no plano do corpo
@@ -404,18 +422,18 @@ class Cena:
 
     # -------------------------------------------------- guardar
     def _canais(self, saida):
-        e = self.e; ossos = {}; tp = .016 * max(1, e.H / 24)
+        e = self.e; ossos = {}; tp = .0022 * e.H                          # erro que ninguém vê: meio por cento da altura do bicho na ponta de cada osso
         for n in e.ordem:
-            R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float); r = para_euler(R); c = {}
+            R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float); r = para_euler(R); c = {}; tr = e.folga(n)
             if self.soma:
                 r0 = e.n_rot[n]; r = r - r0; r = r - 360 * np.round(r[0] / 360); p = pos - e.n_pos[n]; q = np.where(e.n_esc[n] > .02, S / np.maximum(e.n_esc[n], .02), 1.0)
                 if np.abs(r).max() < .12 and np.abs(p).max() < .012 and np.abs(q - 1).max() < .003: continue
-                if np.abs(r).max() >= .12 or np.abs(rep).max() > 1e-6: c["rotation"] = enxuga(self.t, (r + rep) * [-1, -1, 1], .22, self.laco)      # o GeckoLib tira o repouso do que é somado
+                if np.abs(r).max() >= .12 or np.abs(rep).max() > 1e-6: c["rotation"] = enxuga(self.t, (r + rep) * [-1, -1, 1], tr, self.laco)      # o GeckoLib tira o repouso do que é somado
                 if np.abs(p).max() >= .012: c["position"] = enxuga(self.t, p * [-1, 1, 1], tp, self.laco)
                 if np.abs(q - 1).max() >= .003: c["scale"] = enxuga(self.t, q, .004, self.laco)
             else:
                 r = r - rep; r = r - 360 * np.round(r[0] / 360)
-                if np.abs(r).max() > .04: c["rotation"] = enxuga(self.t, r * [-1, -1, 1], .22, self.laco)
+                if np.abs(r).max() > .04: c["rotation"] = enxuga(self.t, r * [-1, -1, 1], tr, self.laco)
                 if np.abs(pos).max() > .004: c["position"] = enxuga(self.t, pos * [-1, 1, 1], tp, self.laco)
                 if np.abs(S - 1).max() > .002: c["scale"] = enxuga(self.t, S, .004, self.laco)
                 if not c and n in self.obrigados: c["rotation"] = [0, 0, 0]
@@ -432,16 +450,33 @@ class Cena:
         return w
 
 
+def _sen(u): return 1 - np.cos(u * np.pi / 2)
+def _dois(f): return lambda u: np.where(u < .5, f(u * 2) / 2, 1 - f((1 - u) * 2) / 2)
+PASSAGENS = {"linear": lambda u: u, "easeinoutsine": _dois(_sen), "easeinsine": _sen, "easeoutsine": lambda u: 1 - _sen(1 - u), "easeinoutcubic": _dois(lambda u: u ** 3), "easeincubic": lambda u: u ** 3, "easeoutcubic": lambda u: 1 - (1 - u) ** 3,
+             "easeinoutquad": _dois(lambda u: u * u), "easeinquart": lambda u: u ** 4, "easeoutquart": lambda u: 1 - (1 - u) ** 4}      # as mesmas contas do GeckoLib
+_PESO = {}
+def _pesos(m):
+    if m not in _PESO: u = np.arange(1, m) / m; _PESO[m] = np.stack([f(u) for f in PASSAGENS.values()])            # (passagem, instante)
+    return _PESO[m]
+_NOMES = list(PASSAGENS)
+
 def enxuga(t, v, tol, laco):
-    """Guarda só os quadros que a linha reta entre vizinhos não reproduz (Ramer-Douglas-Peucker nos três eixos)."""
-    v = np.asarray(v, float)
+    """Guarda o mínimo de quadros: de cada um, vai o mais longe que alguma das curvas prontas do GeckoLib alcança sem errar mais que tol."""
+    v = np.round(np.asarray(v, float), 2); n = len(t)
     if np.abs(v - v[0]).max() < tol * .5: return [_n(x) for x in v[0]]
-    fica = np.zeros(len(t), bool); fica[0] = fica[-1] = True; pilha = [(0, len(t) - 1)]
-    while pilha:
-        a, b = pilha.pop()
-        if b - a < 2: continue
-        u = ((t[a + 1:b] - t[a]) / (t[b] - t[a]))[:, None]; d = np.abs(v[a + 1:b] - (v[a] * (1 - u) + v[b] * u)).max(1); i = int(d.argmax())
-        if d[i] > tol: m = a + 1 + i; fica[m] = True; pilha += [(a, m), (m, b)]
-    return {_k(t[i]): [_n(x) for x in v[i]] for i in np.nonzero(fica)[0]}
+    def cabe(a, b):
+        if b - a < 2: return "linear"
+        w = _pesos(b - a)[:, :, None]; d = np.abs(v[a] + (v[b] - v[a]) * w - v[a + 1:b]).reshape(len(_NOMES), -1).max(1); i = 0 if d[0] <= tol else int(d.argmin())
+        return _NOMES[i] if d[i] <= tol else None
+    r = {_k(t[0]): [_n(x) for x in v[0]]}; a = 0
+    while a < n - 1:
+        b, j, p = a + 1, "linear", 1
+        while a + 2 * p <= n - 1 and (q := cabe(a, a + 2 * p)): p *= 2; b, j = a + p, q
+        while p > 1:                                               # acerta o comprimento, metade por metade
+            p //= 2
+            if b + p <= n - 1 and (q := cabe(a, b + p)): b, j = b + p, q
+        if b == a + 1 and a + 2 <= n - 1 and (q := cabe(a, a + 2)): b, j = a + 2, q
+        x = [_n(k) for k in v[b]]; r[_k(t[b])] = x if j == "linear" else {"vector": x, "easing": j}; a = b
+    return r
 def _n(x): x = round(float(x), 2); return 0 if x == 0 else (int(x) if x == int(x) else x)
 def _k(x): s = f"{x:.4f}".rstrip("0").rstrip("."); return s or "0"

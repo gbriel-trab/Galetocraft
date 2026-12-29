@@ -105,6 +105,16 @@ def cabeca_no_chao(e, antes, pose, altura=0.0, maximo=1.25):
     i = ok[0]
     return float(fs[i]) if i == 0 else float(np.interp(alvo, [baixo[i], baixo[i - 1]], [fs[i], fs[i - 1]]))
 
+def bicada_no_chao(e, antes, altura=0.0):
+    """A pose de bicar o chão: primeiro os joelhos dobram o que a barriga deixa, e só depois o corpo e o pescoço se dobram o que falta
+    (nunca além de uns 85 graus: daí em diante o que se vê é o topo da cabeça)."""
+    q = [e.cantos(n) for n in ("corpo", e.peito) if n and len(e.cantos(n))]
+    folga = max(0.0, (np.concatenate(q)[:, 1].min() - e.chao) / e.L) if q else .3
+    desce = dict(y=-min(.42, .55 * folga), cz=.1, cy=-.1); dobra = dict(pit=32, ppit=17, cpit=42)
+    ja = sum(antes.get(k, 0) for k in ("pit", "ppit", "cpit")); cabecudo = np.clip((e.cab_h / e.H - .3) / .25, 0, 1)
+    f = cabeca_no_chao(e, mais(antes, desce), dobra, altura, (84 - 16 * cabecudo - ja) / 91)
+    return mais(desce, vezes(dobra, f), dict(cauda=12))
+
 def _poe(c, k, v):
     q = k[2:] if k[:2] in ("d_", "e_") else k; lado = k[0]
     if q in PE: c.p[lado][PE[q]] = c.p[lado][PE[q]] + v

@@ -157,11 +157,14 @@ function vetor(v) {
   if (!Array.isArray(v)) v = [v, v, v];
   return v.map(x => molang(typeof x === 'string' && x.trim() !== '' && !isNaN(x) ? +x : x));
 }
+/* As curvas prontas do GeckoLib que o esqueleto-mestre usa. */
+const sen = u => 1 - Math.cos(u * Math.PI / 2), pot = n => u => u ** n, sai = f => u => 1 - f(1 - u), dois = f => u => u < .5 ? f(u * 2) / 2 : 1 - f((1 - u) * 2) / 2;
+const PASSAGENS = { easeinsine: sen, easeoutsine: sai(sen), easeinoutsine: dois(sen), easeinquad: pot(2), easeoutquad: sai(pot(2)), easeinoutquad: dois(pot(2)), easeincubic: pot(3), easeoutcubic: sai(pot(3)), easeinoutcubic: dois(pot(3)), easeinquart: pot(4), easeoutquart: sai(pot(4)) };
 class Canal {
   constructor(d) {
     this.t = []; this.v = []; this.m = [];
     if (typeof d !== 'object' || Array.isArray(d) || 'vector' in d || 'pre' in d || 'post' in d) { this.t.push(0); this.v.push(vetor(d)); this.m.push('linear'); return; }
-    for (const k of Object.keys(d).sort((a, b) => a - b)) { this.t.push(+k); this.v.push(vetor(d[k])); this.m.push(d[k].lerp_mode || 'linear'); }
+    for (const k of Object.keys(d).sort((a, b) => a - b)) { this.t.push(+k); this.v.push(vetor(d[k])); this.m.push(d[k].easing || d[k].lerp_mode || 'linear'); }
   }
   em(t) {
     const T = this.t, n = T.length, V = this.v;
@@ -169,7 +172,7 @@ class Canal {
     if (n === 1 || t <= T[0]) return val(0);
     if (t >= T[n - 1]) return val(n - 1);
     let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; }
-    const f = (t - T[a]) / (T[b] - T[a] || 1), A = val(a), B = val(b);
+    let f = (t - T[a]) / (T[b] - T[a] || 1); const A = val(a), B = val(b); if (PASSAGENS[this.m[b]]) f = PASSAGENS[this.m[b]](f);
     if (this.m[b] === 'catmullrom') {
       const P = a > 0 ? val(a - 1) : A, Q = b < n - 1 ? val(b + 1) : B;
       return A.map((p1, i) => 0.5 * (2 * p1 + (B[i] - P[i]) * f + (2 * P[i] - 5 * p1 + 4 * B[i] - Q[i]) * f * f + (3 * p1 - P[i] - 3 * B[i] + Q[i]) * f * f * f));

@@ -2,7 +2,7 @@
 diferença); os outros mandam no corpo inteiro."""
 import numpy as np
 from curvas import K, F, onda, pulso, treme
-from poses import poses, mais, vezes, cabeca_no_chao
+from poses import poses, mais, vezes, cabeca_no_chao, bicada_no_chao
 from viver import sorte, bate_asas, altura_da_barriga, TAU, sentado, assina
 
 # ------------------------------------------------------------------ somados
@@ -78,7 +78,7 @@ def ciscar(e, j):
     P += passo(1.12, B, A, -1)
     P += [(1.66, mais(j.pose, dict(pit=10, ppit=5, cpit=24, crol=15, cyaw=8, x=0, rol=0, y=-.05)) | {"d_py": 0, "d_pz": 0, "d_ppe": 0, "e_py": 0, "e_pz": 0, "e_ppe": 0}),
           (1.86, mais(j.pose, dict(pit=6, ppit=2, cpit=14, crol=8, y=-.04)), "sai")]
-    chao = dict(pit=34, ppit=17, cpit=44, crol=0, cyaw=0, cz=.12, cy=-.16, y=-.2, cauda=10); chao = vezes(chao, cabeca_no_chao(e, j.pose, chao, .0))
+    chao = mais(bicada_no_chao(e, j.pose), dict(crol=0, cyaw=0))
     P += [(1.97, mais(j.pose, chao, dict(bico=16)), "entra"), (2.03, mais(j.pose, chao, dict(bico=0)), "tiro"), (2.16, mais(j.pose, vezes(chao, .72)), "io"), (2.24, mais(j.pose, chao, dict(bico=14)), "entra"), (2.3, mais(j.pose, chao, dict(bico=0)), "tiro"),
           (2.52, mais(j.pose, dict(pit=-2, ppit=-3, cpit=-14, cy=.03, bico=8, y=0, cauda=0)), "sai"), (2.62, mais(j.pose, dict(cpit=-10, bico=0)), "tiro"), (D, mais(j.pose, dict(pit=0, ppit=0, cpit=0, cz=0, cy=0, cyaw=0, crol=0, y=0)))]
     poses(c, P, passo=.12, atraso=.7); c.firme[:] = .9; c.firme_y[:] = 0
