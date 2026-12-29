@@ -125,9 +125,11 @@ public class PostoBlock extends BlocoDoTerreiro implements EntityBlock {
 		super.setPlacedBy(mundo, onde, estado, quem, item);
 		if (mundo.isClientSide() || !(quem instanceof Player jogador))
 			return;
-		if (mundo.getBlockEntity(onde) instanceof PostoMemoria p)
+		if (mundo.getBlockEntity(onde) instanceof PostoMemoria p) {
 			p.tomarPosse(jogador);
-		else if (mundo.getBlockEntity(onde) instanceof Cocho c)
+			if (p instanceof Estaca e && jogador instanceof ServerPlayer s)
+				e.abrir(s); // fincou: já diz o que se faz aqui
+		} else if (mundo.getBlockEntity(onde) instanceof Cocho c)
 			c.tomarPosse(jogador);
 	}
 

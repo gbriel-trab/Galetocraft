@@ -1,6 +1,8 @@
 package br.galetocraft.trabalho.companheiro;
 
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +109,8 @@ final class Mina implements Ordem {
 
 	private static final class Cavar extends Fila {
 		private final int nivel;
+		/** A pedra que ele tira só para chegar no minério. */
+		private final Set<BlockPos> caminho = new HashSet<>();
 
 		Cavar(List<BlockPos> veio, int nivel) {
 			super(veio, Talento.MINA);
@@ -115,7 +119,19 @@ final class Mina implements Ordem {
 
 		@Override
 		boolean serve(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			return Natureza.minerio(mundo.getBlockState(p)) && pode(quem, mundo, p, nivel);
+			return (Natureza.minerio(mundo.getBlockState(p)) || caminho.contains(p) && Natureza.chaoFundo(mundo.getBlockState(p))) && pode(quem, mundo, p, nivel);
+		}
+
+		@Override
+		@Nullable BlockPos naFrente(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+			for (Direction d : Direction.values()) {
+				final BlockPos q = p.relative(d);
+				if (Natureza.chaoFundo(mundo.getBlockState(q)) && exposto(mundo, q) && pode(quem, mundo, q, nivel) && !seguraAlguem(mundo, q)) {
+					caminho.add(q);
+					return q;
+				}
+			}
+			return null;
 		}
 
 		@Override

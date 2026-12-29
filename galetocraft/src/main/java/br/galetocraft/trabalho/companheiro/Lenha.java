@@ -75,7 +75,7 @@ final class Lenha implements Ordem {
 			if (++treme % Bicada.ENTRE == Bicada.PEGA)
 				Tombo.tremer(mundo, arvore);
 			if (cai)
-				tombo = Tombo.derrubar(mundo, quem, c, arvore, machado(quem));
+				tombo = Tombo.derrubar(mundo, quem, c, c.position(), arvore, machado(quem));
 			return true;
 		}
 

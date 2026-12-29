@@ -3,6 +3,7 @@ package br.galetocraft.trabalho.companheiro;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -24,7 +25,7 @@ abstract class Fila implements Tarefa {
 	private final Talento gesto;
 	private final Bicada bicada = new Bicada();
 	/** Os que não dá para alcançar por enquanto: o que for quebrado ali perto pode abrir caminho. */
-	private final Set<BlockPos> foraDeAlcance = new HashSet<>();
+	private final Set<BlockPos> foraDeAlcance = new HashSet<>(), tentados = new HashSet<>();
 	private @Nullable BlockPos agora;
 	private int feitos;
 	private Vec3 foco;
@@ -77,6 +78,8 @@ abstract class Fila implements Tarefa {
 		if (agora == null) {
 			falta.removeIf(p -> !serve(quem, mundo, p));
 			agora = proximo(mundo, c == null ? quem.position() : c.position());
+			if (agora == null && abrirCaminho(quem, mundo))
+				return true;
 			if (agora == null)
 				return depois(quem, mundo);
 			foco = Vec3.atCenterOf(agora);
@@ -91,6 +94,24 @@ abstract class Fila implements Tarefa {
 		}
 		tirar(mundo, c);
 		return true;
+	}
+
+	/** Um bloco que está na frente deste, que ninguém alcança, e que se pode tirar para chegar nele (null = nenhum). */
+	@Nullable BlockPos naFrente(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
+		return null;
+	}
+
+	/** O que sobrou está todo tapado: tira o que há na frente de um deles, uma vez para cada. */
+	private boolean abrirCaminho(ServerPlayer quem, ServerLevel mundo) {
+		for (BlockPos p : List.copyOf(foraDeAlcance)) {
+			final BlockPos q = tentados.add(p) ? naFrente(quem, mundo, p) : null;
+			if (q != null) {
+				falta.add(q);
+				foraDeAlcance.remove(p);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private void tirar(ServerLevel mundo, @Nullable GaloEntity c) {

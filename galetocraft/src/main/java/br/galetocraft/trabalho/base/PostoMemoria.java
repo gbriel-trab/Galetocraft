@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.casa.PoleiroRegras;
+import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -88,6 +89,8 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	private @Nullable Parado visto;
 	private double velocidade;
 	private boolean contado;
+	/** Até quando a conta do tempo espera: alguém está fazendo o serviço com o próprio corpo, bloco a bloco. */
+	private long emPessoa;
 
 	protected PostoMemoria(BlockEntityType<?> tipo, BlockPos onde, BlockState estado) {
 		super(tipo, onde, estado);
@@ -110,6 +113,23 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	 * serviço ({@link #temServico}).
 	 */
 	protected abstract int servir(ServerLevel mundo, int quantos);
+
+	/**
+	 * O que este galeto faz aqui com o próprio corpo, bloco a bloco, enquanto há quem veja (null = aqui se trabalha parado, ao lado do
+	 * posto, e a conta é só pelo tempo). É um para cada vez que ele vem.
+	 */
+	public @Nullable Servico comCorpo(UUID galeto) {
+		return null;
+	}
+
+	/** Alguém está aqui em pessoa: o que se faz é o que ele faz, e a conta do tempo espera. */
+	public final void emPessoa(ServerLevel mundo, UUID galeto, int fez) {
+		emPessoa = mundo.getGameTime() + 2 * ACERTO;
+		if (fez > 0) {
+			feitos.merge(galeto, (double) fez, Double::sum);
+			setChanged();
+		}
+	}
 
 	/** Quantos trabalham aqui ao mesmo tempo. */
 	public int lugares() {
@@ -254,6 +274,11 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	private boolean acertar(ServerLevel mundo) {
 		final long agora = mundo.getGameTime(), passou = conta == 0 ? 0 : Math.max(0, agora - conta);
 		final boolean ausencia = passou > AUSENCIA;
+		if (!ausencia && agora < emPessoa) {
+			conta = agora;
+			devendo = false;
+			return true;
+		}
 		if (ausencia && esperou++ < ESPERA && !chegouTudo(mundo))
 			return false;
 		esperou = 0;
@@ -310,7 +335,7 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	/** Quem está por perto fica sabendo quando muda quem trabalha aqui, a que velocidade, ou por que parou. */
 	private void contar(ServerLevel mundo) {
 		final Parado p = parado(mundo);
-		final double v = p != null ? 0 : ritmo(mundo) / ticksPorServico();
+		final double v = p != null || mundo.getGameTime() < emPessoa ? 0 : ritmo(mundo) / ticksPorServico();
 		if (contado && p == visto && v == velocidade)
 			return;
 		contado = true;

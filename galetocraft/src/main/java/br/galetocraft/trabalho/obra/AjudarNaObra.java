@@ -3,7 +3,9 @@ package br.galetocraft.trabalho.obra;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Postos;
+import br.galetocraft.trabalho.companheiro.ComServico;
 import br.galetocraft.trabalho.companheiro.Companheiro;
 import br.galetocraft.trabalho.companheiro.Ordem;
 import br.galetocraft.trabalho.companheiro.Ordens;
@@ -64,60 +66,26 @@ public final class AjudarNaObra implements Ordem {
 	@Override
 	public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
 		final Prancheta p = prancheta(quem, alvo);
-		return p == null ? null : new Ajudar(p);
+		return p == null ? null : new Ajudar(p, Talentos.nivel(galeto, Talento.OBRA));
 	}
 
-	private static final class Ajudar implements Tarefa {
-		/** Até onde ele joga um bloco, além da metade do corpo. */
-		private static final double JOGA = 4;
+	private static final class Ajudar extends ComServico {
 		private final Prancheta prancheta;
-		private double conta;
-		private int feitos;
 
-		Ajudar(Prancheta prancheta) {
+		Ajudar(Prancheta prancheta, int nivel) {
+			super(new Construtor(prancheta), nivel);
 			this.prancheta = prancheta;
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
-			if (prancheta.isRemoved() || !prancheta.temObra())
-				return false;
-			if (!chegou)
-				return true;
-			conta += ritmo / prancheta.ticksPorServico();
-			if (conta < 1)
-				return true;
-			final int quer = (int) conta, fez = prancheta.ajudar(quem.level(), quer, ColoEMontaria.corpo(quem));
-			feitos += fez;
-			conta = fez < quer ? 0 : conta - fez;
-			return true;
-		}
-
-		@Override
-		public Vec3 foco() {
-			return prancheta.foco();
-		}
-
-		/** Ele joga o bloco de alguns passos, sempre do pé da parede em que está. */
-		@Override
-		public double braco() {
-			return JOGA;
-		}
-
-		@Override
-		public int feitos() {
-			return feitos;
+		protected boolean vale() {
+			return !prancheta.isRemoved() && prancheta.temObra();
 		}
 
 		@Override
 		public int total() {
 			final Prancheta.Vista v = prancheta.vista();
-			return v == null || v.fase() != Fase.LEVANTAR ? feitos : feitos + v.total() - v.prontas();
-		}
-
-		@Override
-		public DeNovo deNovo(BlockPos alvo) {
-			return DeNovo.PARA;
+			return v == null || v.fase() != Fase.LEVANTAR ? feitos() : feitos() + v.total() - v.prontas();
 		}
 	}
 }

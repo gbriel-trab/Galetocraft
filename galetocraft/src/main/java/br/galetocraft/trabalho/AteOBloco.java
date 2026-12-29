@@ -155,6 +155,18 @@ public final class AteOBloco {
 		return voo != null;
 	}
 
+	/** Chamaram-no para outra coisa: para de voar onde está, e desce sozinho. */
+	public void soltar(ServerLevel mundo, GaloEntity c) {
+		voo = null;
+		alvo = null;
+		chegou = false;
+		c.getNavigation().stop();
+		if (paira || c.isVoando())
+			pairar(c, false);
+		c.resetFallDistance();
+		crescer(mundo, c);
+	}
+
 	// ---------------------------------------------------------------- escolher o lugar
 
 	/** Escolhe de onde trabalhar e sai para lá. False = não há de onde. */

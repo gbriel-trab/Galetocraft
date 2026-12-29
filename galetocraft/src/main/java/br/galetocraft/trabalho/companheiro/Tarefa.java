@@ -40,6 +40,11 @@ public interface Tarefa {
 		return AteOBloco.BRACO;
 	}
 
+	/** A que distância da pessoa ele ainda trabalha. */
+	default double longe() {
+		return Medidas.LONGE_DO_SERVICO;
+	}
+
 	/** Não há de onde alcançar {@link #onde}. True = há outro lugar para tentar. */
 	default boolean semLugar() {
 		return false;

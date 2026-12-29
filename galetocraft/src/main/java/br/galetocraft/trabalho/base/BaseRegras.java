@@ -66,6 +66,16 @@ public final class BaseRegras {
 
 	private BaseRegras() {}
 
+	/** Com o dono longe, de quantos em quantos minutos a roça dá outra safra. */
+	public static int safra() {
+		return N.safra();
+	}
+
+	/** Quantas de cada semente (ou muda) a estaca guarda para plantar. */
+	public static int sementes() {
+		return N.sementes();
+	}
+
 	private static Numeros ler() {
 		try (InputStream in = BaseRegras.class.getResourceAsStream("/galetocraft_dados/base.json")) {
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();

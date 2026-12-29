@@ -176,6 +176,7 @@ public final class Companheiro {
 		GaletocraftMod.LOGGER.debug("Companheiro: {} {}", Dupla.TIPO, Dupla.PEDIDOS);
 		Alforje.registrar();
 		Ordens.registrar(5, new Desenterrar());
+		br.galetocraft.trabalho.area.NaArea.registrar();
 		Ordens.registrar(10, new Lenha());
 		Ordens.registrar(20, new Mina());
 		Ordens.registrar(30, new Plantio());
@@ -499,7 +500,7 @@ public final class Companheiro {
 			if (catou > 0 && (l.tarefa == null || l.tarefa instanceof Catar))
 				l.somar(Talento.CARGA, Talentos.nivel(g, Talento.CARGA) > 0 ? catou : 0);
 			if (l.tarefa == null && l.depois == null && !l.papo.entregando() && l.papo.noChao() > 0)
-				comecar(l, l.talento, new Catar(l.papo), null);
+				comecar(l, l.talento, new Catar(l.papo, quem.position()), null);
 			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
 				l.ninhoEm = agora + Medidas.um("ninho");
 		}
@@ -537,7 +538,7 @@ public final class Companheiro {
 		final GaloEntity c = corpo(quem);
 		final AoLado passos = ColoEMontaria.aoLado(quem);
 		l.escondido = c == null ? l.escondido + 1 : 0;
-		if (!t.foco().closerThan(quem.position(), Medidas.LONGE_DO_SERVICO) || l.escondido > SEM_CHAO) {
+		if (!t.foco().closerThan(quem.position(), t.longe()) || l.escondido > SEM_CHAO) {
 			largar(quem, l);
 			return;
 		}

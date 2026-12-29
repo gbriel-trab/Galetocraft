@@ -13,6 +13,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.companheiro.Arvore;
 import br.galetocraft.trabalho.companheiro.Natureza;
 import io.netty.buffer.ByteBuf;
+import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -121,11 +122,13 @@ public final class Tombo {
 	/**
 	 * A última bicada: ela sai do lugar e começa a cair.
 	 *
+	 * @param c          quem a derruba (null = ninguém está vendo)
+	 * @param daqui      de que lado ele bica
 	 * @param ferramenta com que as toras e as folhas contam como quebradas (o machado da pessoa empresta os encantamentos)
 	 */
-	public static Tombo derrubar(ServerLevel mundo, ServerPlayer quem, GaloEntity c, Arvore a, ItemStack ferramenta) {
-		final BlockPos meio = pe(a, c.position());
-		final Direction rumo = rumo(mundo, a, meio, c);
+	public static Tombo derrubar(ServerLevel mundo, ServerPlayer quem, @Nullable GaloEntity c, Vec3 daqui, Arvore a, ItemStack ferramenta) {
+		final BlockPos meio = pe(a, daqui);
+		final Direction rumo = rumo(mundo, a, meio, daqui);
 		// gira na beirada do último tronco para aquele lado
 		final BlockPos pe = a.toras().stream().filter(t -> t.getY() == meio.getY() && t.closerThan(meio, 2.5)).max(java.util.Comparator.comparingInt(t -> t.get(rumo.getAxis()) * rumo.getAxisDirection().getStep())).orElse(meio);
 		final Tombo t = new Tombo(pe, rumo, a.pes());
@@ -217,7 +220,7 @@ public final class Tombo {
 	}
 
 	/** O lado em que há menos coisa no caminho e ninguém embaixo; entre iguais, para longe de quem bica. */
-	private static Direction rumo(ServerLevel mundo, Arvore a, BlockPos pe, GaloEntity c) {
+	private static Direction rumo(ServerLevel mundo, Arvore a, BlockPos pe, Vec3 daqui) {
 		final Set<BlockPos> minhas = new HashSet<>(a.toras());
 		final List<LivingEntity> gente = mundo.getEntitiesOfClass(LivingEntity.class, new AABB(pe).inflate(a.toras().getFirst().getY() - pe.getY() + 4, 6, a.toras().getFirst().getY() - pe.getY() + 4), LivingEntity::isAlive);
 		Direction melhor = Direction.NORTH;
@@ -234,7 +237,7 @@ public final class Tombo {
 					if (Math.hypot(g.getX() - p.getX() - 0.5, g.getZ() - p.getZ() - 0.5) < EMBAIXO + g.getBbWidth() / 2)
 						n += g instanceof ServerPlayer ? 40 : 4;
 			}
-			n += 0.5 * (d.getStepX() * (c.getX() - pe.getX() - 0.5) + d.getStepZ() * (c.getZ() - pe.getZ() - 0.5));
+			n += 0.5 * (d.getStepX() * (daqui.x - pe.getX() - 0.5) + d.getStepZ() * (daqui.z - pe.getZ() - 0.5));
 			if (n < menos) {
 				menos = n;
 				melhor = d;

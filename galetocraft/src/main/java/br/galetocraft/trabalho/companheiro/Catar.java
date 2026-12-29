@@ -12,11 +12,15 @@ final class Catar implements Tarefa {
 
 	private final Papo papo;
 	private @Nullable ItemEntity agora;
-	private Vec3 foco = Vec3.ZERO;
+	private Vec3 foco;
 	private int insiste, tinha;
+	/** O corpo dele não chega até este. */
+	private boolean longeDemais;
 
-	Catar(Papo papo) {
+	/** @param daqui para onde ele olha enquanto o que caiu ainda não parou */
+	Catar(Papo papo, Vec3 daqui) {
 		this.papo = papo;
+		this.foco = daqui;
 		this.tinha = papo.noChao();
 	}
 
@@ -24,10 +28,13 @@ final class Catar implements Tarefa {
 	public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 		final int ha = papo.noChao();
 		tinha = Math.max(tinha, ha);
-		if (agora != null && ++insiste > INSISTE)
-			semLugar();
+		final var c = Companheiro.corpo(quem);
+		if (agora != null && c != null && (longeDemais || ++insiste > INSISTE)) {
+			papo.puxar(c, agora);
+			agora = null;
+		}
+		longeDemais = false;
 		if (agora == null || !agora.isAlive()) {
-			final var c = Companheiro.corpo(quem);
 			agora = papo.maisPerto(c == null ? quem.position() : c.position());
 			insiste = 0;
 		}
@@ -50,9 +57,7 @@ final class Catar implements Tarefa {
 
 	@Override
 	public boolean semLugar() {
-		if (agora != null)
-			papo.largar(agora);
-		agora = null;
+		longeDemais = true;
 		return true;
 	}
 

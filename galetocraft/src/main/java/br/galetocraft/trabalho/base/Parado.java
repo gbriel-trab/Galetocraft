@@ -22,6 +22,8 @@ public enum Parado implements StringRepresentable {
 	SEM_MATERIAL,
 	/** Falta dizer o que fazer: a pedra de amostra, a muda, a planta da obra. */
 	SEM_PEDIDO,
+	/** Está tudo feito, de vez. */
+	PRONTO,
 	/** Nada a fazer por enquanto: a roça está crescendo, a fornalha está vazia. */
 	ESPERANDO,
 	/** Quem trabalha aqui está dormindo: volta de manhã. */
