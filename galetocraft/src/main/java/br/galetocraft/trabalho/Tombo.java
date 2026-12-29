@@ -33,6 +33,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,6 +49,8 @@ public final class Tombo {
 	public static final int CAI = 32, ASSENTA = 9;
 	/** Quantos blocos a tela desenha caindo, no máximo: todas as toras e as folhas que couberem. */
 	private static final int DESENHA = 700;
+	/** Até quantos blocos do pé pode haver folha no caminho dele. */
+	private static final int RAMOS = 4;
 	/** Quem está a menos que isto da linha em que ela cai está embaixo dela. */
 	private static final double EMBAIXO = 1.6;
 
@@ -101,6 +104,38 @@ public final class Tombo {
 	public static BlockPos pe(Arvore a, Vec3 daqui) {
 		final int baixo = a.toras().stream().mapToInt(BlockPos::getY).min().orElseThrow();
 		return a.toras().stream().filter(t -> t.getY() == baixo).min(java.util.Comparator.comparingDouble(t -> Vec3.atCenterOf(t).distanceToSqr(daqui))).orElseThrow();
+	}
+
+	/**
+	 * Árvore baixinha tem folha na altura da cabeça, e o corpo dele não chega ao tronco: a próxima folha a tirar para abrir caminho até o
+	 * pé, de fora para dentro, pelo lado em que há menos delas (null = o que está na frente não é folha).
+	 */
+	public static @Nullable BlockPos ramo(BlockGetter mundo, BlockPos pe, Vec3 daqui) {
+		BlockPos melhor = null;
+		double menos = Double.MAX_VALUE;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos fora = null;
+			int quantas = 0;
+			boolean passa = true;
+			for (int k = 1; k <= RAMOS && passa; k++)
+				for (int alto = 0; alto <= 1; alto++) {
+					final BlockPos p = pe.relative(d, k).above(alto);
+					final BlockState s = mundo.getBlockState(p);
+					if (Natureza.folha(s)) {
+						quantas++;
+						fora = p;
+					} else if (!s.getCollisionShape(mundo, p).isEmpty()) {
+						passa = false;
+						break;
+					}
+				}
+			final double nota = quantas * 4 + (passa ? 0 : 20) + Math.sqrt(Vec3.atCenterOf(pe.relative(d, RAMOS)).distanceToSqr(daqui));
+			if (fora != null && nota < menos) {
+				menos = nota;
+				melhor = fora;
+			}
+		}
+		return melhor;
 	}
 
 	/** Mais uma bicada no pé: a copa treme e solta umas folhas. */

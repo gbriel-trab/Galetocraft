@@ -245,7 +245,10 @@ public final class AreaCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- lenha e roça
 
 	private void lenha() {
-		palco.comando("place feature minecraft:oak 1 -60 8");
+		// um carvalho dos baixinhos: a folha começa na altura da cabeça, e ele tem de abrir caminho até o tronco
+		palco.comando("fill -1 -59 6 3 -58 10 oak_leaves[distance=1]");
+		palco.comando("fill 0 -57 7 2 -56 9 oak_leaves[distance=1]");
+		palco.comando("fill 1 -60 8 1 -57 8 oak_log");
 		palco.comando("place feature minecraft:birch 5 -60 11");
 		palco.esperar(4);
 		final int toras = blocos(palco, -4, -60, 2, 10, -40, 18, s -> s.is(BlockTags.LOGS));

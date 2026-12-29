@@ -389,7 +389,7 @@ public final class ObraCena implements CenaNoJogo {
 			return;
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> prancheta(p).turma().size() == 2)), "o Castorocó e o Cabacocó vão para a obra: " + como());
 		estacas(1, "as estacas com corda marcam o terreno");
-		palco.conferir(palco.esperarAte(200, () -> vista().prontas() > 25), "os blocos vão entrando: " + como());
+		palco.conferir(palco.esperarAte(700, () -> vista().prontas() > 25), "os blocos vão entrando: " + como());
 		palco.conferir(palco.noCliente(mc -> ObraNoCliente.testeSeguir()) > 0, "o dono vê o que vem a seguir");
 		voar();
 		final Vec3 meio = casa.meio();

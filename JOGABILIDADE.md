@@ -629,7 +629,7 @@ Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, 
 ### O companheiro (tecla Z)
 
 - **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore, veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
-- **Ele trabalha de perto, um bloco por vez:** anda até o bloco, fica de frente, bica até rachar e só então passa ao seguinte. A árvore, depois da última bicada, tomba inteira. O que cai fica no chão e ele recolhe com o bico; no fim, entrega.
+- **Ele trabalha de perto, um bloco por vez:** anda até o bloco, fica de frente, bica até rachar e só então passa ao seguinte. A árvore, depois da última bicada, tomba inteira; se é baixinha, ele tira antes as folhas do caminho até o tronco. O que cai fica no chão e ele recolhe com o bico; no fim, entrega.
 - **Ele só trabalha quando pedem.** Quem gosta que ele continue sozinho o que a pessoa começou liga isso em Opções do terreiro, Ajuda ("Sozinho").
 - **Z sem mirar em nada** manda ele de volta; segurar também. Um quadradinho ao lado da barra de itens mostra quem está fora e quanto falta.
 - **Por perto, sem pedir nada:** quem é de carga puxa o que caiu no chão e leva um alforje; quem é de fogo ou energia clareia o escuro; quem é de mina fareja veio debaixo da terra; quem é de cuidado cura quem parou de apanhar.
@@ -646,7 +646,7 @@ Feita de uma pena, dois gravetos e duas toras. Fincar abre quatro desenhos: **Ca
 | **Roça** (amarela) | Aram, semeiam, colhem e replantam | Não |
 | **Construir** (roxa) | Levantam um muro em volta, até 16 de altura, ou um piso (altura 0), com os blocos que a pessoa pôs na estaca ou no baú ao lado | Sim |
 
-- **Quem trabalha:** quem está com a pessoa e sabe o ofício começa na hora. Perto de um poleiro, os moradores que sabem vão para lá, até três numa área grande.
+- **Quem trabalha:** quem está com a pessoa e sabe o ofício começa na hora. Perto de um poleiro, os moradores que sabem vão para lá, até três numa área grande. Quem anda com a pessoa volta sozinho à área quando há serviço de novo (a roça amadureceu, puseram mudas ou blocos na estaca), enquanto ela estiver a até 32 blocos; Z na estaca o faz parar.
 - **Onde vai o que sai:** para o baú a até três blocos da estaca, ou para a caixa dela.
 - **Como se vê:** estacas nos cantos, corda e bandeirinhas da cor do serviço. Quando acaba, elas somem e a estaca mostra uma bandeira de pronto.
 - **Longe dali**, a conta continua: ao voltar, os blocos que cabiam naquele tempo foram feitos.

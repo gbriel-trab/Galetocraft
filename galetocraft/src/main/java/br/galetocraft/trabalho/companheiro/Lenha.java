@@ -1,5 +1,7 @@
 package br.galetocraft.trabalho.companheiro;
 
+import java.util.List;
+
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Bicada;
@@ -47,6 +49,10 @@ final class Lenha implements Ordem {
 		private final Arvore arvore;
 		private final Bicada bicada = new Bicada();
 		private final BlockPos pe;
+		/** Uma folha entre ele e o tronco, que sai antes (null = já chega ao tronco). */
+		private @Nullable BlockPos ramo;
+		private Vec3 daqui = Vec3.ZERO;
+		private @Nullable ServerLevel mundo;
 		private int treme;
 		/** Ela já está caindo (null = ainda de pé). */
 		private @Nullable Tombo tombo;
@@ -69,14 +75,37 @@ final class Lenha implements Ordem {
 			if (!Natureza.tora(mundo.getBlockState(pe)) || !Maos.pode(mundo, quem, pe))
 				return false;
 			final GaloEntity c = Companheiro.corpo(quem);
+			if (c != null) {
+				this.mundo = mundo;
+				daqui = c.position();
+			}
 			if (!chegou || c == null)
 				return true;
+			if (ramo != null) {
+				if (bicada.bicar(mundo, c, ramo, Bicada.quantas(mundo.getBlockState(ramo).getDestroySpeed(mundo, ramo), ritmo), Talento.LENHA)) {
+					final List<ItemStack> folha = Maos.quebrar(mundo, quem, ramo, machado(quem), c);
+					if (folha == null)
+						return false;
+					Companheiro.cair(quem, Vec3.atCenterOf(ramo), folha);
+					ramo = null;
+				}
+				return true;
+			}
 			final boolean cai = bicada.bicar(mundo, c, pe, Tombo.bicadas(arvore, ritmo), Talento.LENHA);
 			if (++treme % Bicada.ENTRE == Bicada.PEGA)
 				Tombo.tremer(mundo, arvore);
 			if (cai)
 				tombo = Tombo.derrubar(mundo, quem, c, c.position(), arvore, machado(quem));
 			return true;
+		}
+
+		/** Não chega ao tronco: abre caminho nas folhas, uma de cada vez. */
+		@Override
+		public boolean semLugar() {
+			if (ramo != null)
+				return false;
+			ramo = mundo == null ? null : Tombo.ramo(mundo, pe, daqui);
+			return ramo != null || mundo == null;
 		}
 
 		@Override
@@ -86,12 +115,12 @@ final class Lenha implements Ordem {
 
 		@Override
 		public Vec3 foco() {
-			return tombo == null ? Vec3.atCenterOf(pe) : tombo.meio();
+			return tombo != null ? tombo.meio() : Vec3.atCenterOf(onde());
 		}
 
 		@Override
 		public BlockPos onde() {
-			return pe;
+			return ramo == null ? pe : ramo;
 		}
 
 		@Override

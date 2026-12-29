@@ -82,8 +82,10 @@ public final class AteOBloco {
 			chegou = daqui;
 			if (daqui)
 				lugar = new Lugar(paira ? lugar.pes : c.position(), c.getScale(), paira);
-			else if (!partir(mundo, c, braco, passo, livre, bom))
+			else if (!partir(mundo, c, braco, passo, livre, bom)) {
+				alvo = null;
 				return Vez.NAO_ALCANCA;
+			}
 		}
 		if (chegou) {
 			if (paira)
@@ -175,6 +177,8 @@ public final class AteOBloco {
 		antes = c.position();
 		final List<Lugar> chao = lugares(mundo, c, alvo, braco, livre, bom, false);
 		if (!chao.isEmpty()) {
+			if (chao.getFirst().escala < c.getScale())
+				encolher(c, chao.getFirst().escala); // o caminho até lá também pode ser apertado
 			if (!paira && c.onGround()) {
 				final Map<BlockPos, Lugar> pes = new LinkedHashMap<>();
 				chao.forEach(l -> pes.putIfAbsent(BlockPos.containing(l.pes.x, l.pes.y + 0.1, l.pes.z), l));
@@ -182,7 +186,8 @@ public final class AteOBloco {
 				final Path caminho = c.getNavigation().createPath(pes.keySet(), 0);
 				if (caminho != null && caminho.canReach() && pes.containsKey(caminho.getTarget())) {
 					lugar = pes.get(caminho.getTarget());
-					encolher(c, lugar.escala);
+					if (lugar.escala > c.getScale())
+						crescer(mundo, c);
 					c.getNavigation().moveTo(caminho, passo);
 					return true;
 				}

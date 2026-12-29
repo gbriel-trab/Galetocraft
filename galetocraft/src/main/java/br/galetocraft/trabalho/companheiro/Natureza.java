@@ -38,7 +38,7 @@ public final class Natureza {
 	}
 
 	/** Folha que nasceu ali: a que alguém pôs fica marcada pelo próprio jogo. */
-	static boolean folha(BlockState s) {
+	public static boolean folha(BlockState s) {
 		return s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT);
 	}
 

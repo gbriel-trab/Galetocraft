@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Bicada;
 import br.galetocraft.trabalho.Cata;
+import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Tombo;
@@ -48,6 +49,9 @@ public final class Servente implements Servico {
 	/** Os blocos da pessoa que ele trouxe para pôr. */
 	private ItemStack mao = ItemStack.EMPTY;
 	private int relogio, feitos, bicadas, nivel = 1;
+	/** Bica agora uma folha que está entre ele e o tronco. */
+	private boolean ramo;
+	private @Nullable GaloEntity corpo;
 	/** O corpo dele não chega até este item. */
 	private boolean longeDemais;
 
@@ -59,6 +63,7 @@ public final class Servente implements Servico {
 	@Override
 	public boolean andar(ServerLevel mundo, ServerPlayer quem, GaloEntity c, int nivel, double ritmo, boolean chegou) {
 		this.nivel = nivel;
+		corpo = c;
 		cata.recolher(mundo, c);
 		mostrar(c);
 		estaca.trabalha(this, nivel);
@@ -117,6 +122,7 @@ public final class Servente implements Servico {
 			return true;
 		}
 		arvore = r.arvore(mundo, p);
+		ramo = false;
 		ir(Passo.FAZ, arvore == null ? p : Tombo.pe(arvore, c.position()));
 		return true;
 	}
@@ -138,6 +144,18 @@ public final class Servente implements Servico {
 		if (!chegou)
 			return true;
 		final Talento gesto = estaca.talento();
+		if (arvore != null && ramo) {
+			if (bicada.bicar(mundo, c, onde, Bicada.quantas(mundo.getBlockState(onde).getDestroySpeed(mundo, onde), ritmo), Talento.LENHA)) {
+				final List<ItemStack> folha = Maos.quebrar(mundo, quem, onde, ItemStack.EMPTY, c);
+				if (folha == null)
+					estaca.pular(p);
+				else
+					cata.cair(mundo, Vec3.atCenterOf(onde), c.position(), folha);
+				ramo = false;
+				onde = Tombo.pe(arvore, c.position());
+			}
+			return true;
+		}
 		if (arvore != null) {
 			final boolean cai = bicada.bicar(mundo, c, onde, Tombo.bicadas(arvore, ritmo), Talento.LENHA);
 			if (relogio % Bicada.ENTRE == Bicada.PEGA)
@@ -307,6 +325,15 @@ public final class Servente implements Servico {
 	public void semLugar() {
 		switch (passo) {
 			case FAZ -> {
+				if (arvore != null && !ramo && corpo != null) {
+					final BlockPos folha = Tombo.ramo(corpo.level(), onde, corpo.position());
+					if (folha != null) {
+						ramo = true;
+						onde = folha;
+						return;
+					}
+				}
+				ramo = false;
 				final BlockPos p = estaca.reserva(this);
 				if (p != null)
 					estaca.naoAlcanca(p);

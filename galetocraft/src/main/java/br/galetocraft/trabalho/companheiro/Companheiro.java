@@ -29,6 +29,7 @@ import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.trabalho.area.NaArea;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -70,6 +71,9 @@ public final class Companheiro {
 	/** Sem chão para o corpo dele por este tempo todo (ticks), ele larga o serviço. */
 	private static final int SEM_CHAO = 200;
 
+	/** De quanto em quanto quem trabalhava numa área vê se há mais o que fazer (ticks), e até que distância da pessoa ela pode estar. */
+	private static final int VOLTA = 60, VOLTA_DE = 32;
+
 	/** O que há com o galeto que está fora com uma pessoa. */
 	private static final class Lida {
 		final UUID galeto;
@@ -84,7 +88,9 @@ public final class Companheiro {
 		final Cuidado.Sossego sossego = new Cuidado.Sossego();
 		/** O que ele derrubou e ainda não chegou à pessoa. */
 		final Papo papo = new Papo();
-		int gestoEm, gravaEm, farejaEm, ninhoEm, curou, escondido;
+		/** A estaca em que ele trabalhava: se aparece serviço nela, ele volta (null = nenhuma, ou a pessoa o fez parar). */
+		@Nullable BlockPos area;
+		int gestoEm, gravaEm, farejaEm, ninhoEm, curou, escondido, voltaEm;
 		/** O último ninho que ele mostrou. */
 		@Nullable BlockPos ninho;
 		Andamento mandado = Andamento.NINGUEM;
@@ -248,8 +254,10 @@ public final class Companheiro {
 		final Lida antes = LIDAS.get(quem.getUUID());
 		if (antes != null && antes.tarefa != null && antes.ordem != null && antes.ordem.getClass() == e.ordem().getClass() && antes.galeto.equals(e.quem().id())) {
 			final Tarefa.DeNovo deNovo = antes.tarefa.deNovo(alvo);
-			if (deNovo == Tarefa.DeNovo.PARA)
+			if (deNovo == Tarefa.DeNovo.PARA) {
 				largar(quem, antes);
+				antes.area = null;
+			}
 			if (deNovo != Tarefa.DeNovo.OUTRO)
 				return;
 		}
@@ -262,6 +270,8 @@ public final class Companheiro {
 		final Lida l = lida(quem, e.quem().id());
 		l.depois = null;
 		comecar(l, t, nova, e.ordem());
+		if (e.ordem() instanceof NaArea)
+			l.area = alvo.immutable();
 		Dupla.pediu(quem, t);
 		final GaloEntity c = corpo(quem);
 		if (c != null)
@@ -501,6 +511,8 @@ public final class Companheiro {
 				l.somar(Talento.CARGA, Talentos.nivel(g, Talento.CARGA) > 0 ? catou : 0);
 			if (l.tarefa == null && l.depois == null && !l.papo.entregando() && l.papo.noChao() > 0)
 				comecar(l, l.talento, new Catar(l.papo, quem.position()), null);
+			if (l.area != null && l.tarefa == null && l.depois == null && !l.papo.entregando() && agora >= l.voltaEm)
+				voltarAArea(quem, g, l, agora);
 			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
 				l.ninhoEm = agora + Medidas.um("ninho");
 		}
@@ -510,6 +522,20 @@ public final class Companheiro {
 		}
 		if (agora % 4 == 0)
 			mostrar(quem, l);
+	}
+
+	/** A roça amadureceu, puseram mudas ou blocos na estaca: ele volta ao trabalho dele sem ninguém pedir outra vez. */
+	private static void voltarAArea(ServerPlayer quem, Guardado g, Lida l, int agora) {
+		l.voltaEm = agora + VOLTA;
+		if (ColoEMontaria.montado(quem) || !l.area.closerToCenterThan(quem.position(), VOLTA_DE))
+			return;
+		final Optional<Ordem> o = NaArea.deVolta(quem, l.area);
+		if (o == null)
+			l.area = null;
+		else if (o.isPresent() && o.get().comecar(quem, g, l.area, Direction.UP, ItemStack.EMPTY) instanceof Tarefa t) {
+			ColoEMontaria.porAoLado(quem, g);
+			comecar(l, o.get().talento(), t, o.get());
+		}
 	}
 
 	/** Há um ninho cheio por perto? Qualquer galeto percebe: à toa e parado, olha para lá e cisca, uma vez para cada ninho. False = agora não deu para olhar. */
@@ -577,6 +603,7 @@ public final class Companheiro {
 		l.tarefa = null;
 		l.ordem = null;
 		t.encerrar(quem);
+		l.voltaEm = quem.level().getServer().getTickCount() + VOLTA;
 		gravar(quem, l);
 	}
 

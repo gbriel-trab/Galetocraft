@@ -2,6 +2,7 @@ package br.galetocraft.trabalho.area;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
@@ -44,6 +45,19 @@ public final class NaArea implements Ordem {
 		return Companheiro.mandar(quem, TODAS.get(e.area().faina()), e.getBlockPos(), !naBase);
 	}
 
+	/** Quem já trabalhou nesta estaca pode voltar a ela? Null = ela acabou, foi desligada ou já não existe; vazio = agora não há o que fazer. */
+	public static @Nullable Optional<Ordem> deVolta(ServerPlayer quem, BlockPos estaca) {
+		if (!quem.level().isLoaded(estaca))
+			return Optional.empty();
+		if (!(quem.level().getBlockEntity(estaca) instanceof Estaca e) || e.area() == null)
+			return null;
+		final Ordem o = TODAS.get(e.area().faina());
+		if (!o.serve(quem, estaca, Direction.UP, ItemStack.EMPTY))
+			return null;
+		final Roteiro r = e.roteiro(quem.level());
+		return r == null || !r.tem() || r instanceof Muro && e.material(quem.level()) == null ? Optional.empty() : Optional.of(o);
+	}
+
 	@Override
 	public Talento talento() {
 		return faina.talento();
@@ -73,6 +87,12 @@ public final class NaArea implements Ordem {
 		@Override
 		protected boolean vale() {
 			return !estaca.isRemoved() && estaca.ligado() && area.equals(estaca.area());
+		}
+
+		/** A tecla na mesma estaca o faz parar; noutra, ele vai para lá. */
+		@Override
+		public DeNovo deNovo(BlockPos alvo) {
+			return alvo.equals(estaca.getBlockPos()) ? DeNovo.PARA : DeNovo.OUTRO;
 		}
 
 		@Override
