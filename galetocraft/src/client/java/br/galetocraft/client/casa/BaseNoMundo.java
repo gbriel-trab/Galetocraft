@@ -13,6 +13,7 @@ import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.Balao;
 import br.galetocraft.client.lacos.Pincel;
+import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.client.tela.TelaBase;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.texto.Textos;
@@ -143,7 +144,7 @@ public final class BaseNoMundo {
 
 	private static void desenhar(WorldRenderContext ctx) {
 		final Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || mc.options.hideGui)
+		if (mc.level == null || mc.player == null || mc.options.hideGui || mc.screen != null || Demarcar.demarcando())
 			return;
 		final float parcial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		if (naMira instanceof PostoMemoria p && !p.isRemoved())
