@@ -175,7 +175,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 				ultimoEvento = id;
 				final boolean meu = "meu".equals(ev.get("lado").getAsString());
 				final boolean cura = "cura".equals(ev.get("tipo").getAsString());
-				// desde 07/12 o número sai de cima do galeto, no mundo (ArenaTerreiro); aqui fica o tremor do cartão
+				placas.numero(!meu, (cura ? "+" : "−") + ev.get("valor").getAsInt(), cura ? 0xFF8BE05A : 0xFFFF5A48);
 				if (!cura) {
 					if (meu)
 						tremerMeuAte = System.currentTimeMillis() + 280;
@@ -783,7 +783,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	}
 
 	/** Texto em letra inteira com contorno escuro (cordel): escala inteira para continuar nítido. */
-	private void textoImpresso(GuiGraphics g, String s, int x, int y, int cor, int sombra, int contorno, int escala) {
+	void textoImpresso(GuiGraphics g, String s, int x, int y, int cor, int sombra, int contorno, int escala) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(escala, escala);
@@ -869,7 +869,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int tw = font.width(carimboTexto) * esc, th = 8 * esc;
 		final int pw = tw + 20, ph = th + 14;
 		g.pose().pushMatrix();
-		g.pose().translate(width / 2f, height * 0.32f);
+		g.pose().translate(width / 2f, height * 0.6f);
 		g.pose().rotate((float) Math.toRadians(-5));
 		g.fill(-pw / 2 + 3, -ph / 2 + 3, pw / 2 + 3, ph / 2 + 3, comAlfa(0xFF1A0E07, alfa / 2));
 		g.fill(-pw / 2, -ph / 2, pw / 2, ph / 2, comAlfa(0xFFF0DFB6, alfa));
@@ -877,7 +877,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		g.renderOutline(-pw / 2 + 3, -ph / 2 + 3, pw - 6, ph - 6, comAlfa(0xFF1A0E07, alfa));
 		g.pose().popMatrix();
 		g.pose().pushMatrix();
-		g.pose().translate(width / 2f, height * 0.32f);
+		g.pose().translate(width / 2f, height * 0.6f);
 		g.pose().rotate((float) Math.toRadians(-5));
 		g.pose().translate(-tw / 2f, -th / 2f);
 		g.pose().scale(esc, esc);

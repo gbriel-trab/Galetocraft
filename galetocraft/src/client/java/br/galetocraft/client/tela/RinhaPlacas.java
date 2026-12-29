@@ -50,6 +50,12 @@ final class RinhaPlacas {
 		}
 	}
 
+	/** O que um golpe tirou ou uma cura devolveu, subindo da cabeça do galeto. */
+	private record Numero(boolean adversario, String texto, int cor, long desde) {}
+
+	private static final long SOBE = 1300;
+	private final List<Numero> numeros = new ArrayList<>();
+
 	private final TelaRinha tela;
 	private final Placa minha = new Placa(), dele = new Placa();
 	private long antes;
@@ -89,6 +95,25 @@ final class RinhaPlacas {
 		// a de quem está mais longe primeiro
 		placa(g, font, dele, true, mx, my);
 		placa(g, font, minha, false, mx, my);
+		numeros(g, font);
+	}
+
+	void numero(boolean adversario, String texto, int cor) {
+		numeros.add(new Numero(adversario, texto, cor, System.currentTimeMillis()));
+	}
+
+	/** Os números, bem grandes, na frente de tudo: quem olha de qualquer ângulo vê quanto foi. */
+	private void numeros(GuiGraphics g, Font font) {
+		final long agora = System.currentTimeMillis();
+		numeros.removeIf(n -> agora - n.desde > SOBE);
+		for (Numero n : numeros) {
+			final long t = agora - n.desde;
+			final Placa p = n.adversario ? dele : minha;
+			final int esc = t < 110 ? 4 : t < SOBE - 250 ? 3 : 2, w = font.width(n.texto) * esc;
+			final double sobe = 26 * (1 - Math.pow(1 - t / (double) SOBE, 3));
+			final int x = (int) Math.clamp(p.ancoraX - w / 2.0, 2.0, Math.max(2.0, tela.width - 2.0 - w)), y = (int) Math.clamp(p.ancoraY + 34 - sobe, 24.0, Math.max(24.0, tela.height - 70.0));
+			tela.textoImpresso(g, n.texto, x, y, n.cor, 0xFF000000, 0xFF1A0E07, esc);
+		}
 	}
 
 	private void medir(Font font, Placa p, boolean adversario) {

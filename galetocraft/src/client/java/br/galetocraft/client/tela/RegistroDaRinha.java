@@ -186,7 +186,7 @@ final class RegistroDaRinha {
 		return l.numero == 0 ? l : new Linha(l.rodada, CONTA.matcher(l.texto).replaceAll(""), l.nomes, l.numero, l.cura);
 	}
 
-	/** No caderno: a frase de agora em tinta forte, aparecendo letra por letra, e em cima dela, se cabe, o fim das que vieram antes, já desbotado. */
+	/** No caderno: a frase de agora em tinta forte, aparecendo letra por letra, e em cima dela, já desbotadas, as de antes que couberem inteiras. */
 	void caderno(GuiGraphics g, Font font, int x, int y, int w, int h) {
 		if (linhas.isEmpty())
 			return;
@@ -197,11 +197,14 @@ final class RegistroDaRinha {
 		final int altura = Math.min(cabem, font.split(Component.literal(l.texto), w).size());
 		final List<FormattedCharSequence> visiveis = font.split(pintar(l, letras, LivroAntigo.TINTA_VERDE, LivroAntigo.TINTA_VERMELHA, NUMERO), w);
 		final List<FormattedCharSequence> velhas = new ArrayList<>();
-		for (int i = linhas.size() - 2; i >= 0 && velhas.size() < cabem - altura; i--)
-			velhas.addAll(0, font.split(Component.literal(semConta(linhas.get(i)).texto), w));
-		final int sobra = Math.min(cabem - altura, velhas.size()), pula = velhas.size() - sobra;
+		for (int i = linhas.size() - 2; i >= 0; i--) {
+			final List<FormattedCharSequence> esta = font.split(Component.literal(semConta(linhas.get(i)).texto), w);
+			if (velhas.size() + esta.size() > cabem - altura)
+				break;
+			velhas.addAll(0, esta);
+		}
 		int yl = y;
-		for (int i = pula; i < velhas.size(); i++, yl += LINHA)
+		for (int i = 0; i < velhas.size(); i++, yl += LINHA)
 			g.drawString(font, velhas.get(i), x, yl, DESBOTADA, false);
 		for (int i = 0; i < Math.min(altura, visiveis.size()); i++, yl += LINHA)
 			g.drawString(font, visiveis.get(i), x, yl, LivroAntigo.TINTA, false);
