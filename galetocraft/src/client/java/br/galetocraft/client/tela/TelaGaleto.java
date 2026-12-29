@@ -530,6 +530,11 @@ public class TelaGaleto extends TelaBase {
 		return t;
 	}
 
+	/** Para o teste automático: o meio do "mais ›" (ou "menos ›"). */
+	public double[] testeDetalhes() {
+		return toque.meio("detalhes");
+	}
+
 	/** Para o teste automático: gira o modelo (graus). */
 	public void girar(float graus, float inclinacao) {
 		giro.definir(graus, inclinacao);
