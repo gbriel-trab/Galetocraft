@@ -287,7 +287,7 @@ public final class Terras {
 	private static int nivelDoChefe(ServerLevel mundo, Terra t) {
 		final Especie e = DadosGaletocraft.get().especie(t.especie());
 		final boolean adulta = DadosGaletocraft.get().primeiraFormaDe(e) != e;
-		return Math.max(adulta ? Evolucao.NIVEL + 2 : 1, Math.min(NiveisDoMato.TETO, NiveisDoMato.tetoDe(mundo, t.centro()) + 2));
+		return Math.max(adulta ? Evolucao.NIVEL + 2 : 1, Math.min(NiveisDoMato.tetoDa(e), NiveisDoMato.tetoDe(mundo, t.centro()) + 2));
 	}
 
 	private static void terminou(EventosRinha.Resultado r) {

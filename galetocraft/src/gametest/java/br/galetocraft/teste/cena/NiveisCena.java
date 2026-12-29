@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Os níveis do mato: quem nasce solto não olha o Bando, a Lenda é sempre 80 (também a de um mundo antigo) e o nível aparece em
+ * Os níveis do mato: quem nasce solto não olha o Bando, a Lenda é sempre 50 (também a de um mundo antigo) e o nível aparece em
  * cima de quem está na mira, em português e em inglês, de perto e a 20 blocos, e nunca atrás de parede, com F1 ou na Rinha.
  */
 public final class NiveisCena implements CenaNoJogo {
@@ -88,8 +88,8 @@ public final class NiveisCena implements CenaNoJogo {
 			palco.comando("summon galetocraft:taturico " + (i % 8 * 2 - 7.5) + " -60 " + (6.5 + i / 8 * 2));
 		palco.esperar(3);
 		final List<Integer> niveis = palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.individuo().nivel()).sorted().toList());
-		palco.conferir(niveis.size() == 40 && niveis.getLast() <= NiveisDoMato.TETO && niveis.getFirst() <= 20,
-				"com um nível 90 no Bando, 40 do mato nascem de 1 a 50, e há fracos: " + niveis);
+		palco.conferir(niveis.size() == 40 && niveis.getLast() <= 19 && niveis.getFirst() <= 9,
+				"com um nível 90 no Bando, 40 Caipiras do mato nascem de 1 a 19, e há fracos: " + niveis);
 		palco.semNinguem();
 
 		palco.comando("summon galetocraft:quetzalcoco 0.5 -60 8.5");
@@ -97,8 +97,8 @@ public final class NiveisCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:taturico 10.5 -60 8.5 {galeto:{nivel:70}}");
 		palco.comando("summon galetocraft:taturico 14.5 -60 8.5 {galeto:{nivel:63},papel:DESPEDIDA}");
 		palco.esperar(3);
-		palco.conferirIgual(List.of(80, 80, 50, 63), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
-				"a Lenda nasce no 80, a de um mundo antigo sobe do 70 para o 80, quem anda solto cabe no teto e quem está de partida fica como estava");
+		palco.conferirIgual(List.of(50, 50, 19, 63), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
+				"a Lenda nasce no 50, a de um mundo antigo desce do 70 para o 50, o Caipira cabe no 19 e quem está de partida fica como estava");
 		palco.semNinguem();
 	}
 
@@ -178,12 +178,12 @@ public final class NiveisCena implements CenaNoJogo {
 		palco.conferir(letreiro(id).endsWith(" · Nv. 47") && !letreiro(id).contains("?"), "encontrou: o nome aparece (" + letreiro(id) + ")");
 		palco.semNinguem();
 		final UUID lenda = palco.noServidor(p -> {
-			final GaloEntity g = GaloEntity.porCopia((ServerLevel) p.level(), "quetzalcoco", Individuo.novo(DadosGaletocraft.get().especie("quetzalcoco"), p.getRandom(), 80), Papel.MATO, new Vec3(0.5, -60, 14.5), 180);
+			final GaloEntity g = GaloEntity.porCopia((ServerLevel) p.level(), "quetzalcoco", Individuo.novo(DadosGaletocraft.get().especie("quetzalcoco"), p.getRandom(), 50), Papel.MATO, new Vec3(0.5, -60, 14.5), 180);
 			g.setNoAi(true);
 			return g.getUUID();
 		});
 		mirar(lenda, 9);
-		palco.conferirIgual("??? · Nv. 80", letreiro(lenda), "a Lenda, nunca vista");
+		palco.conferirIgual("??? · Nv. 50", letreiro(lenda), "a Lenda, nunca vista");
 		palco.foto("4_lenda");
 		palco.semNinguem();
 	}

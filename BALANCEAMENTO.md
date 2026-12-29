@@ -211,69 +211,69 @@ Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Ban
 
 A captura repetida não usa a conta da vitória porque não custa luta nenhuma: com ela, passar a Pena em galeto fraco seria o melhor treino do jogo.
 
-**Como ler:** vitórias ou capturas contra um Caipira do nível que o jogo sorteia (do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%), na média das faixas e vencendo todas. Raçudo vale 1,25 vez, Campeão 1,9, Encantado 2,3 e Lenda 2,8. Captura de espécie nova conta como uma vitória. **Antes** do cartão 15, quem assiste nunca subia, e captura não dava XP a ninguém.
+**Como ler:** vitórias ou capturas contra um Caipira do nível que o jogo sorteia (do 1 ao 10, 59,7015%; do 11 ao 19, 40,2985%), na média das faixas e vencendo todas. Raçudo vale 1,25 vez, Campeão 1,9, Encantado 2,3 e Lenda 2,8. Captura de espécie nova conta como uma vitória. **Antes** do cartão 15, quem assiste nunca subia, e captura não dava XP a ninguém.
 
 | Do nível | XP que falta | Vitórias de quem luta | Vitórias de quem assiste | Capturas repetidas, quem lutou | Capturas repetidas, quem assistiu |
 |---|--:|--:|--:|--:|--:|
-| 5 ao 10 | 1.315 | 4 | 7 | 15 | 29 |
-| 10 ao 15 | 3.165 | 9 | 17 | 38 | 75 |
-| 15 ao 20 | 5.765 | 16 | 32 | 74 | 148 |
-| 20 ao 25 | 9.115 | 26 | 51 | 129 | 260 |
-| 25 ao 30 | 13.215 | 38 | 75 | 214 | 432 |
-| 30 ao 35 | 18.065 | 51 | 102 | 344 | 693 |
-| 35 ao 40 | 23.665 | 66 | 132 | 540 | 1.091 |
-| 40 ao 45 | 30.015 | 81 | 161 | 827 | 1.675 |
-| 45 ao 50 | 37.115 | 95 | 189 | 1.226 | 2.491 |
-| 50 ao 60 | 98.530 | 228 | 456 | 4.228 | 8.635 |
-| 60 ao 70 | 135.930 | 274 | 547 | 7.432 | 15.258 |
-| 70 ao 80 | 179.330 | 314 | 628 | 10.751 | 22.126 |
-| 80 ao 90 | 228.730 | 354 | 708 | 13.788 | 28.379 |
-| 90 ao 100 | 284.130 | 394 | 789 | 17.127 | 35.252 |
-| 5 ao 50 | 141.435 | 381 | 763 | 3.403 | 6.890 |
-| 5 ao 100 | 1.068.085 | 1.943 | 3.889 | 56.727 | 116.539 |
+| 5 ao 10 | 1.315 | 7 | 13 | 29 | 58 |
+| 10 ao 15 | 3.165 | 16 | 31 | 79 | 159 |
+| 15 ao 20 | 5.765 | 27 | 54 | 169 | 342 |
+| 20 ao 25 | 9.115 | 41 | 81 | 325 | 662 |
+| 25 ao 30 | 13.215 | 56 | 111 | 602 | 1.231 |
+| 30 ao 35 | 18.065 | 70 | 140 | 1.093 | 2.237 |
+| 35 ao 40 | 23.665 | 82 | 164 | 1.898 | 3.951 |
+| 40 ao 45 | 30.015 | 92 | 184 | 2.936 | 6.139 |
+| 45 ao 50 | 37.115 | 102 | 204 | 3.763 | 7.895 |
+| 50 ao 60 | 98.530 | 234 | 468 | 9.988 | 20.958 |
+| 60 ao 70 | 135.930 | 274 | 548 | 13.779 | 28.913 |
+| 70 ao 80 | 179.330 | 314 | 628 | 18.178 | 38.144 |
+| 80 ao 90 | 228.730 | 354 | 708 | 23.185 | 48.651 |
+| 90 ao 100 | 284.130 | 394 | 789 | 28.800 | 60.435 |
+| 5 ao 50 | 141.435 | 489 | 978 | 10.890 | 22.669 |
+| 5 ao 100 | 1.068.085 | 2.057 | 4.117 | 104.816 | 219.766 |
 
 **O Bando andando junto.** Todos começam no nível 5 e o mesmo galeto luta sempre:
 
 | Quem luta chega ao nível | Vitórias | Quem só assistiu, antes | Quem só assistiu, agora |
 |---|--:|--:|--:|
-| 10 | 4 | 5 | 8 |
-| 20 | 28 | 5 | 15 |
-| 30 | 90 | 5 | 23 |
-| 40 | 207 | 5 | 31 |
-| 50 | 381 | 5 | 39 |
-| 75 | 1.033 | 5 | 59 |
-| 100 | 1.943 | 5 | 78 |
+| 10 | 7 | 5 | 8 |
+| 20 | 48 | 5 | 15 |
+| 30 | 144 | 5 | 23 |
+| 40 | 295 | 5 | 31 |
+| 50 | 489 | 5 | 39 |
+| 75 | 1.148 | 5 | 59 |
+| 100 | 2.057 | 5 | 78 |
 
-### O mato para no 50
+### O teto do mato: 19 para o Caipira, até 50 para os mais raros
 
-O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte. Para quem passa do 50, ninguém do mato é do seu nível, mas a vitória ainda vale pelo menos a metade da de um igual, e o caminho até o 100 cabe no mato.
+O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém mais forte. O Caipira nunca passa do 19; o Raçudo vai até o 30, o Campeão até o 40 e o Encantado até o 50. As contas daqui são só contra Caipiras: quem já passou deles sobe mais depressa com os raros e os Mestres, mas a vitória contra o mais fraco ainda vale pelo menos a metade da de um igual.
 
 A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada 3 lutas. No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. As outras colunas, e as tabelas de cima, não contam a cartela.
 
 | Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |
 |---|--:|--:|--:|--:|
-| 5 ao 10 | 4 | 9 | 4 | 11 |
-| 10 ao 20 | 25 | 42 | 20 | 37 |
-| 20 ao 30 | 63 | 83 | 46 | 57 |
-| 30 ao 40 | 117 | 129 | 78 | 77 |
-| 40 ao 50 | 175 | 177 | 109 | 97 |
-| 50 ao 60 | 228 | 228 | 138 | 117 |
-| 60 ao 70 | 274 | 274 | 164 | 137 |
+| 5 ao 10 | 7 | 9 | 6 | 11 |
+| 10 ao 20 | 42 | 43 | 30 | 37 |
+| 20 ao 30 | 96 | 96 | 61 | 57 |
+| 30 ao 40 | 152 | 152 | 92 | 77 |
+| 40 ao 50 | 194 | 194 | 117 | 97 |
+| 50 ao 60 | 234 | 234 | 141 | 117 |
+| 60 ao 70 | 274 | 274 | 165 | 137 |
 | 70 ao 80 | 314 | 314 | 189 | 157 |
 | 80 ao 90 | 354 | 354 | 213 | 177 |
 | 90 ao 100 | 394 | 394 | 237 | 197 |
-| 5 ao 50 | 381 | 438 | 255 | 276 |
-| 50 ao 100 | 1.562 | 1.562 | 939 | 785 |
+| 5 ao 50 | 489 | 492 | 304 | 276 |
+| 50 ao 100 | 1.569 | 1.569 | 942 | 785 |
 
-A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três primeiros. Do 5 ao 50 são 92 Rinhas contra trios, e do 50 ao 100, 262. A exceção do mato é a Lenda, sempre no 80: vencê-la vale 5.145 de XP para quem está no 50, contra 775 de um Caipira do 50.
+A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três primeiros. Do 5 ao 50 são 92 Rinhas contra trios, e do 50 ao 100, 262. A exceção do mato é a Lenda, sempre no 50: vencê-la vale 2.170 de XP para quem está no 50, contra 775 de um Caipira do 50.
 
 ### Decisão: ficam os valores do cartão
 
 - **Quem luta leva a vitória inteira.** O 100% não mudou; o que mudou é que ninguém do Bando fica parado.
 - **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
-- **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 81 vitórias entrando em campo uma vez por Rinha (como antes) e em 161 só assistindo.
-- **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 3.403 capturas, contra 381 vitórias.
-- **Espécie nova acaba.** As 32 espécies juntas valem umas 49 vitórias contra Caipira, 12% do caminho do 5 ao 50, uma vez só por jogador.
+- **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 85 vitórias entrando em campo uma vez por Rinha (como antes) e em 169 só assistindo.
+- **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 10.890 capturas, contra 489 vitórias.
+- **Espécie nova acaba.** As 40 espécies juntas valem umas 73 vitórias contra Caipira, 15% do caminho do 5 ao 50, uma vez só por jogador.
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->

@@ -140,7 +140,7 @@ class XpBandoTest {
 	private static double mediaAte(Conta conta, int acima, int maior, double... partes) {
 		double soma = 0, peso = 0;
 		for (NiveisDoMato.Faixa f : NiveisDoMato.FAIXAS)
-			for (int nivel = f.de(); nivel <= Math.min(f.ate(), maior + acima); nivel++) {
+			for (int nivel = f.de(); nivel <= Math.min(Math.min(f.ate(), NiveisDoMato.tetoDa(DadosGaletocraft.get().especie("taturico"))), maior + acima); nivel++) {
 				final double cada = f.chance() / (f.ate() - f.de() + 1);
 				long xp = conta.xp(nivel, maior);
 				for (double p : partes)

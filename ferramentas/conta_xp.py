@@ -25,6 +25,7 @@ PARTES = json.loads((DADOS / "xp_bando.json").read_text(encoding="utf-8"))
 PROGRESSAO = json.loads((DADOS / "progressao.json").read_text(encoding="utf-8"))
 MATO = json.loads((DADOS / "niveis_do_mato.json").read_text(encoding="utf-8"))
 TETO = MATO["faixas"][-1]["ate"]
+CAIPIRA = MATO["tetos"]["Comum"]  # o que as faixas sorteiam acima dele é sorteado de novo
 RARIDADE = PROGRESSAO["xp_rinha"]["fator_raridade"]
 TOTAL = {n["nivel"]: n["xp_total"] for n in PROGRESSAO["niveis"]}
 ESPECIES = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
@@ -59,7 +60,7 @@ def media(maior, *fracoes, acima=100, conta=vitoria):
     soma = peso = 0.0
     for f in MATO["faixas"]:
         cada = f["chance"] / (f["ate"] - f["de"] + 1)
-        for n in range(f["de"], f["ate"] + 1):
+        for n in range(f["de"], min(f["ate"], CAIPIRA) + 1):
             if n <= maior + acima:
                 soma += cada * parte(conta(n, maior), *fracoes)
                 peso += cada
@@ -124,8 +125,10 @@ def alcancar(novo, bando, ate, fracao):
 
 def faixas_do_mato():
     """"do 1 ao 10, 40%; do 11 ao 20, 30%..." """
-    total = sum(f["chance"] for f in MATO["faixas"])
-    return "; ".join(f"do {f['de']} ao {f['ate']}, {pct(f['chance'] / total)}" for f in MATO["faixas"])
+    cabem = [(f["de"], min(f["ate"], CAIPIRA), f["chance"] * (min(f["ate"], CAIPIRA) - f["de"] + 1) / (f["ate"] - f["de"] + 1))
+             for f in MATO["faixas"] if f["de"] <= CAIPIRA]
+    total = sum(c for _, _, c in cabem)
+    return "; ".join(f"do {de} ao {ate}, {pct(c / total)}" for de, ate, c in cabem)
 
 
 def num(x):
@@ -203,10 +206,11 @@ def secao():
         linhas.append(f"| {ate} | {num(n)} | 5 | {fica} |")
     linhas += [
         "",
-        f"### O mato para no {TETO}",
+        f"### O teto do mato: {CAIPIRA} para o Caipira, até {TETO} para os mais raros",
         "",
-        f"O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte. Para quem passa "
-        f"do {TETO}, ninguém do mato é do seu nível, mas a vitória ainda vale pelo menos a metade da de um igual, e o caminho até o 100 cabe no mato.",
+        f"O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém mais forte. O Caipira nunca passa "
+        f"do {CAIPIRA}; o Raçudo vai até o {MATO['tetos']['Raro']}, o Campeão até o {MATO['tetos']['Épico']} e o Encantado até o {MATO['tetos']['Mítico']}. As contas daqui são só contra "
+        "Caipiras: quem já passou deles sobe mais depressa com os raros e os Mestres, mas a vitória contra o mais fraco ainda vale pelo menos a metade da de um igual.",
         "",
         f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas. "
         "No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. "

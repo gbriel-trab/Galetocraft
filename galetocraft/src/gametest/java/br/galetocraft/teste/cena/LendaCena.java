@@ -82,7 +82,7 @@ public final class LendaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(260, () -> reis() == 1), "com um de nível 50, ele desce");
 		palco.esperar(10);
 		final var g = palco.noServidor(p -> Palco.galetos(p).stream().filter(x -> x.especie().equals(REI)).findFirst().map(x -> List.of(x.individuo().nivel(), x.blockPosition())).orElse(null));
-		palco.conferir(g != null && g.get(0).equals(80), "no nível 80");
+		palco.conferir(g != null && g.get(0).equals(50), "no nível 50");
 		if (g == null)
 			return;
 		final String rumo = palco.noServidor(p -> Rumo.nome(p.position(), (net.minecraft.core.BlockPos) g.get(1))).getString();
@@ -105,7 +105,7 @@ public final class LendaCena implements CenaNoJogo {
 	}
 
 	private void espera() {
-		palco.bando("cocorak:80", "cocorrego:80", "esporoco:80");
+		palco.bando("cocorak:50", "cocorrego:50", "esporoco:50");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.comando("weather thunder");
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> p.level().isThundering())), "trovoada");
@@ -134,7 +134,7 @@ public final class LendaCena implements CenaNoJogo {
 	private UUID naFrente() {
 		palco.semNinguem();
 		palco.comando("tp @p 0.5 -60 -4 0 10");
-		return RinhaNoPalco.indomado(palco, LENDA + ":80", 0.5, 3.5);
+		return RinhaNoPalco.indomado(palco, LENDA + ":50", 0.5, 3.5);
 	}
 
 	private void semPena() {
