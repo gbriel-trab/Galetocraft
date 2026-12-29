@@ -63,12 +63,17 @@ public final class CartaoDaTroca {
 		p.texto(caber(f, Textos.s("troca.tempera", tempera), L - 53), x + 49, y + 53, SUAVE);
 
 		int ex = x + 6;
-		if (esp != null)
+		if (esp != null) {
+			// dois nomes compridos não cabem lado a lado: aí ficam só os desenhos
+			final boolean nomes = esp.elementos().stream().mapToInt(e -> 13 + f.width(e.nome(l)) + 5).sum() - 5 <= L - 10;
 			for (Elemento e : esp.elementos()) {
 				ex += icone(p, e, ex, y + 69) ? 13 : 0;
-				p.texto(e.nome(l), ex, y + 71, TINTA);
-				ex += f.width(e.nome(l)) + 5;
+				if (nomes || icone(e) == null) {
+					p.texto(e.nome(l), ex, y + 71, TINTA);
+					ex += f.width(e.nome(l)) + 5;
+				}
 			}
+		}
 		p.quadro(x + 6, y + 82, L - 12, 1, SUAVE);
 		int ly = y + 86;
 		if (esp != null)

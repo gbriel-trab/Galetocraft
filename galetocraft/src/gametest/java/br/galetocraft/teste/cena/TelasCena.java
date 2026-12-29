@@ -428,7 +428,7 @@ public final class TelasCena implements CenaNoJogo {
 
 	/** A Linhagem de um filho deste casal, com tudo o que ela pode ter. */
 	private static Linhagem filho(EquipeTreinador.Guardado mae, EquipeTreinador.Guardado pai, List<Linhagem.Puxou> puxou, String padrinho) {
-		return new Linhagem(Linhagem.arvore(mae, pai), List.of(mae.id(), pai.id()), padrinho, puxou, java.util.Optional.empty(), "mestre|assombracao", "Zeca", new Familia("#trovoada", 3));
+		return new Linhagem(Linhagem.arvore(mae, pai), List.of(mae.id(), pai.id()), padrinho, puxou, java.util.Optional.empty(), "mestre|faisca", "Zeca", new Familia("#trovoada", 3));
 	}
 
 	private void deConversa() {
