@@ -24,7 +24,7 @@ import br.galetocraft.ninho.NinhoRegras;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
-/** As primeiras formas dos oito iniciais: até a ficha delas chegar, cada uma é a forma adulta em ponto pequeno, e não ocupa o lugar de nenhuma adulta. */
+/** As primeiras formas dos oito iniciais: Raras, com a base de um Raro nas proporções da adulta, e sem ocupar o lugar de nenhuma adulta. */
 class PrimeirasFormasTest {
 	private static final Map<String, String> FAMILIAS = Map.of("cinerim", "pirococo", "marulino", "cocorrego", "oleana", "esporoco", "dunico", "cocorak",
 			"ventisco", "cocorion", "trovim", "cocorvolt", "cisneve", "cisnevao", "corvino", "corveu");
@@ -40,12 +40,31 @@ class PrimeirasFormasTest {
 			final Especie p = D.especie(menor), a = D.especie(maior);
 			assertFalse(a.primeiraForma(), maior);
 			assertEquals(a.elementos(), p.elementos(), menor);
-			assertEquals(a.raridade(), p.raridade(), menor);
+			assertEquals("Raro", p.raridade(), menor);
+			assertEquals("Mítico", a.raridade(), maior);
+			assertEquals("Mítico", D.raridadeDaFamilia(p), menor);
 			assertEquals(a.probabilidadeMacho(), p.probabilidadeMacho(), menor + ": macho continua macho quando evoluir");
 			assertTrue(p.pesoKg() < a.pesoKg(), menor);
 			for (Atributo at : Atributo.values())
 				assertTrue(p.base(at) < a.base(at) && p.base(at) % 5 == 0, menor + " " + at + ": " + p.base(at));
 		});
+	}
+
+	/** Pedido do dono (29/12): "siga a base de um raro para fazer o basestats deles, seguindo as proporções do que eles já possuem na forma final". */
+	@Test
+	void aSomaEADeUmRaroNasProporcoesDaAdulta() {
+		final Set<Integer> raros = D.adultas().stream().filter(e -> "Raro".equals(e.raridade())).map(PrimeirasFormasTest::soma).collect(Collectors.toSet());
+		assertEquals(1, raros.size());
+		FAMILIAS.forEach((menor, maior) -> {
+			final Especie p = D.especie(menor), a = D.especie(maior);
+			assertEquals(raros.iterator().next(), soma(p), menor);
+			for (Atributo at : Atributo.values())
+				assertEquals(a.base(at) * (double) soma(p) / soma(a), p.base(at), 5, menor + " " + at);
+		});
+	}
+
+	private static int soma(Especie e) {
+		return java.util.Arrays.stream(Atributo.values()).mapToInt(e::base).sum();
 	}
 
 	/** Ela sabe tudo que a adulta sabe, no mesmo nível, menos os três golpes que são só da adulta: esses, só evoluindo. */

@@ -84,9 +84,9 @@ public final class Mato {
 		return HabitatGaletos.vive(g.especie(), bioma) ? Trava.NENHUMA : Trava.LONGE;
 	}
 
-	/** Só os mais comuns formam reduto: Caipira e Raçudo. */
+	/** Só os mais comuns formam reduto: Caipira e Raçudo. As primeiras formas, não: elas andam com a mãe. */
 	public static boolean formaReduto(Especie esp) {
-		return "Comum".equals(esp.raridade()) || "Raro".equals(esp.raridade());
+		return !esp.primeiraForma() && ("Comum".equals(esp.raridade()) || "Raro".equals(esp.raridade()));
 	}
 
 	/** Solta o galeto na frente do jogador. Devolve quem está indo embora, ou null se não pode agora. */

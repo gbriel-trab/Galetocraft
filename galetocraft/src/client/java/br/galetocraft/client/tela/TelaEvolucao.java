@@ -14,6 +14,7 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.texto.Textos;
@@ -148,9 +149,19 @@ public class TelaEvolucao extends TelaBase {
 		figura(g, para.id(), dx + 10, cy + 10, lado - 20, 0xFF000000);
 		g.pose().popMatrix();
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, PONTA, meio - 14 + (int) (System.currentTimeMillis() / 250 % 3), cy + lado / 2 - 12, 27, 24);
+		raridade(g, de, ex + lado / 2, cy + lado - 11, 0xFFF0E2C0);
+		raridade(g, para, dx + lado / 2, cy + lado - 11, Terreiro.DOURADO);
 		final int by = y + h - 40;
 		grande(g, "evoluir", x + 14, by, 176, 28, Textos.s("evolucao.sim"), mx, my, this::evoluir);
 		botao(g, "depois", x + w - 14 - 90, by + 4, 90, 20, Textos.s("evolucao.depois"), true, mx, my, this::onClose);
+	}
+
+	/** A raridade de cada um, no pé do quadro: evoluindo, o Raçudo vira Encantado. */
+	private void raridade(GuiGraphics g, Especie e, int meio, int y, int cor) {
+		final String txt = Nomes.raridade(Textos.Lingua.daTela(), e.raridade());
+		final int w = font.width(txt) + 8;
+		g.fill(meio - w / 2, y - 2, meio + w / 2, y + 9, 0xC0140A04);
+		g.drawCenteredString(font, txt, meio, y, cor);
 	}
 
 	/** O botão que importa: dourado e que respira. */
@@ -207,6 +218,8 @@ public class TelaEvolucao extends TelaBase {
 		if (t < NOME)
 			return;
 		Terreiro.faixaTitulo(g, font, (int) cx, 12, Textos.s("evolucao.virou.tela", Apelidos.nome(antes).getString(), para.nome()), Terreiro.PANO_DOURADO);
+		if (!de.raridade().equals(para.raridade()))
+			raridade(g, para, (int) cx, 32, Terreiro.DOURADO);
 		aprendeu(g, (int) cx, height - 58);
 		if (t >= PRONTA)
 			grande(g, "fim", (int) cx - 80, height - 34, 160, 24, Textos.s("evolucao.viva"), mx, my, this::onClose);

@@ -400,6 +400,16 @@ public final class ObraCena implements CenaNoJogo {
 		palco.esperarAte(100, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 2);
 		palco.esperar(2);
 		palco.foto("levantando_2");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true); // a mesma obra, limpa e com a turma na frente, para a página do mod
+		for (int i = 0; i < 6; i++) {
+			final Vec3 ele = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.position().distanceTo(meio) < 9).min(java.util.Comparator.comparingDouble(g -> g.position().distanceTo(meio))).map(g -> g.position()).orElse(meio));
+			olhar(ele.add(i % 2 == 0 ? 4.2 : -4.2, 3.1, 4.6), ele.add(0, 0.7, 0));
+			palco.esperarAte(120, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 1);
+			palco.esperar(3);
+			palco.foto("de_perto_" + i);
+			palco.esperar(10);
+		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.esperarAte(600, () -> vista().prontas() > 110);
 		olhar(meio.add(-9, 4, 9), meio.add(0, 1.5, 0));
 		palco.esperarAte(100, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 1);

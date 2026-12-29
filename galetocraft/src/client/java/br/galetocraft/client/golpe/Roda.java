@@ -1,5 +1,8 @@
 package br.galetocraft.client.golpe;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -11,12 +14,29 @@ import net.minecraft.world.phys.Vec3;
 final class Roda extends Peca {
 	enum Jeito { ANEL, ARO, CIRCULO }
 
+	/** Quando nasceram os últimos anéis grandes: mais de dois em um segundo, um atrás do outro no chão, e a tela pisca. */
+	private static final Deque<Long> GRANDES = new ArrayDeque<>();
+	private static final int SEGUNDO = 20, CABEM = 2;
+	private static final float GRANDE = 1.2f;
+
 	private final Jeito jeito;
 
 	Roda(ClientLevel mundo, Jeito jeito, String paleta, Vec3 p) {
 		super(mundo, null, paleta, p);
 		this.jeito = jeito;
 		deitada(0, 0);
+	}
+
+	@Override
+	boolean pedeLugar() {
+		return jeito == Jeito.ANEL && tamanhoCheio() >= GRANDE;
+	}
+
+	@Override
+	boolean cabe() {
+		final long agora = mundo.getGameTime();
+		GRANDES.removeIf(t -> t > agora || t <= agora - SEGUNDO);
+		return GRANDES.size() < CABEM && GRANDES.add(agora);
 	}
 
 	@Override
@@ -32,7 +52,9 @@ final class Roda extends Peca {
 					final double a = gira + i * Math.PI * 2 / q, pula = (0.5 + 0.5 * Math.sin(i * 2.4)) * Math.sin(Math.min(1, f * 1.3) * Math.PI) * Math.min(0.16 * r, 0.3);
 					final Vec3 fora = u.scale(Math.cos(a)).add(w.scale(Math.sin(a))), tan = w.scale(Math.cos(a)).subtract(u.scale(Math.sin(a)));
 					final Vec3 deita = fora.scale(0.8).add(n.scale(0.6)), sobe = n.scale(0.8).subtract(fora.scale(0.6));
-					b.caixa(p.add(fora.scale(r)).add(n.scale(pula + e * 0.6)), tan.scale(meia * (i % 3 == 0 ? 0.95 : 0.72)), sobe.scale(e * (i % 2 == 0 ? 1.5 : 0.9)), deita.scale(e * 1.2), paleta[2 + i % 3], acesa, luz, opaco());
+					final Vec3 pedra = p.add(fora.scale(r)).add(n.scale(pula + e * 0.6));
+					final double k = rente(pedra, b.olho);
+					b.caixa(pedra, tan.scale(k * meia * (i % 3 == 0 ? 0.95 : 0.72)), sobe.scale(k * e * (i % 2 == 0 ? 1.5 : 0.9)), deita.scale(k * e * 1.2), paleta[2 + i % 3], acesa, luz, opaco());
 				}
 			}
 			case ARO -> aro(b, p, n, u, w, r, Mth.clamp(0.03 * Math.sqrt(r), 0.018, 0.05) * (1.1 - 0.6 * f), gira, Mth.clamp((int) (tamanhoCheio() * 18), 24, 56), luz);

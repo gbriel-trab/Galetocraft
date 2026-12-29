@@ -377,6 +377,7 @@ S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo"
 S("ruido_branco", 30, enfraquece(50))
 S("gc031o003", 40, ilusao(), nao_repete())
 S("fumaca_e_espelhos", 40, faz_errar(25, 3))
+S("cai_a_noite", 20, clima("sombras"))
 S("truque_trocado", 40, troca("que entra com uma ilusão", ilusao_entrante=True), prioridade=True)
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
@@ -397,6 +398,7 @@ S("gc026o004", 40, armadilha("perde 50% de Agilidade por 2 rodadas", mod={"atrib
 # ---------------------------------------------------------------- Gelo
 S("espelho_de_gelo", 40, devolve(50, "magico", 50))
 S("inverno_nos_ossos", 50, estado("congelamento"))
+S("primeira_neve", 20, clima("nevasca"))
 S("gc030o004", 40, bruto("Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar.",
                          {"tipo": "armadilha", "lado": "proprio", "recebido": -25, "rodadas": 3}))
 
@@ -537,4 +539,7 @@ CAMPOS = {
     "chuva": {}, "ensolarado": {}, "ventania": {}, "tempestade_areia": {},
     "santuario_raizes": {"dano_por_elemento_do_golpe": {"Planta": 0.25}, "cura_fim_rodada_por_elemento": {"Planta": 0.05}},
     "santuario_raios": {"dano_por_elemento_do_golpe": {"Elétrico": 0.25}},
+    # Gelo e Escuridão, desde a 0.16.0: a neve endurece o chão (Terra perde força) e protege quem é de Gelo; na sombra, quem é dela anda mais depressa
+    "nevasca": {"dano_por_elemento_do_golpe": {"Gelo": 0.25, "Terra": -0.25}, "defesa_por_elemento_da_especie": {"Gelo": {"DEFESA_FISICA": 0.1}}},
+    "santuario_sombras": {"dano_por_elemento_do_golpe": {"Escuridão": 0.25}, "defesa_por_elemento_da_especie": {"Escuridão": {"VELOCIDADE": 0.1}}},
 }

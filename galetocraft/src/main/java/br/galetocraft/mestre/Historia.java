@@ -136,7 +136,7 @@ public final class Historia {
 
 	private static void venceu(ServerPlayer p, String slug) {
 		// com os sete em volta do fogo ninguém para a noite no meio: essa folha está no livro, ou fica para a cadeira na calçada
-		if (!falta(p, slug) || NoiteDosSete.emCurso(p) != null)
+		if (!FOLHAS.contains(slug) || !falta(p, slug) || NoiteDosSete.emCurso(p) != null)
 			return;
 		p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(PERTO), m -> m.slug().equals(slug) && !m.indoEmbora()).stream()
 				.min(Comparator.comparingDouble(p::distanceToSqr)).ifPresent(m -> VEZES.put(p.getUUID(), new Vez(m)));

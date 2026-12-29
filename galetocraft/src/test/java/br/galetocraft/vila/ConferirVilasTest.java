@@ -17,6 +17,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import br.galetocraft.dados.Aprendizado;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -58,6 +59,8 @@ import org.junit.jupiter.api.Test;
 public class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
 	private static final TagKey<Structure> MARAVILHAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "maravilha"));
+	private static final TagKey<Structure> SOLTAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "solta"));
+	private static final TagKey<Structure> CASAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "casa_de_mestre"));
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
 	/** As etiquetas de bloco do Minecraft e do mod, que no jogo chegam com o mundo. */
@@ -95,6 +98,16 @@ public class ConferirVilasTest {
 			assertTrue(s.biomes().size() > 0 && s.biomes().stream().allMatch(Holder::isBound), nome + ": nasce em algum bioma que existe");
 		}
 		nossas.removeAll(maravilhas);
+		final Set<String> casas = etiquetadas(construcoes, CASAS);
+		assertEquals(nossas.stream().filter(n -> n.startsWith("casa_de_mestre_")).collect(Collectors.toCollection(TreeSet::new)), casas, "toda casa de Mestre está na etiqueta, e só elas");
+		assertEquals(Aprendizado.get().mestres().stream().map(m -> "casa_de_mestre_" + m.slug()).collect(Collectors.toCollection(TreeSet::new)), casas, "cada Mestre tem a sua");
+		for (String nome : casas)
+			assertTrue(construcoes.getValue(Identifier.fromNamespaceAndPath("galetocraft", nome)).biomes().stream().allMatch(Holder::isBound), nome + ": nasce em biomas que existem");
+		nossas.removeAll(casas);
+		final Set<String> soltas = etiquetadas(construcoes, SOLTAS), todas = new TreeSet<>(maravilhas);
+		todas.addAll(casas);
+		todas.add("terra");
+		assertEquals(todas, soltas, "nenhuma árvore do Minecraft nasce dentro delas (Clareira)");
 		nossas.remove("terra");
 		assertEquals(nossas, vilas, "toda vila nossa está na etiqueta, e só elas");
 		for (String nome : nossas) {

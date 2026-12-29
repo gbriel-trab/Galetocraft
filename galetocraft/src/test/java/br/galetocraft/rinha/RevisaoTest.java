@@ -117,7 +117,7 @@ class RevisaoTest {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			especies.add(DadosGaletocraft.get().especie(n).id());
 		final List<String> estados = new ArrayList<>(List.of("", "Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia", "Congelamento"));
-		final List<String> climas = List.of("", "ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios");
+		final List<String> climas = List.of("", "ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios", "nevasca", "santuario_sombras");
 		int k = 0, usados = 0;
 		for (int n = 1; n <= especies.size(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);

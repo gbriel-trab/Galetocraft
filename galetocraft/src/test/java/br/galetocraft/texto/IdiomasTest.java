@@ -135,7 +135,7 @@ class IdiomasTest {
 			confere.accept("estado." + e.toLowerCase(Locale.ROOT), Nomes.estado(e));
 			confere.accept("estado." + e.toLowerCase(Locale.ROOT) + ".texto", DadosGaletocraft.get().descricaoEstado(e));
 		}
-		for (String c : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios"))
+		for (String c : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios", "nevasca", "santuario_sombras"))
 			confere.accept("campo." + c, Campos.get().def(c).nome());
 		for (Elemento e : Elemento.values())
 			confere.accept("elemento." + e.name().toLowerCase(Locale.ROOT), e.nome);

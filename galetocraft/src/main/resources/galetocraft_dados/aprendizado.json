@@ -165,6 +165,60 @@
     "minecraft:meadow"
    ],
    "parceiros": []
+  },
+  {
+   "id": "ME-08",
+   "slug": "granizo",
+   "nome": "Mestre Granizo",
+   "titulo": "Escultor do Inverno Longo",
+   "elemento": "Gelo",
+   "fala": "O gelo não tem pressa. Quem sabe esperar encontra a rachadura.",
+   "visual": "Casaco azul de pele com barra bordada, capuz peludo, óculos de osso com fenda, barba com pingentes e um bloco de gelo às costas, com uma pena presa dentro.",
+   "estrutura": "Oficina de Gelo",
+   "habitats": [
+    "Campos de neve",
+    "Espinhos de gelo",
+    "Taiga nevada"
+   ],
+   "biomas": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "minecraft:frozen_river",
+    "minecraft:snowy_beach"
+   ],
+   "parceiros": [
+    30,
+    39
+   ]
+  },
+  {
+   "id": "ME-09",
+   "slug": "penumbra",
+   "nome": "Mestra Penumbra",
+   "titulo": "Titereira das Sombras",
+   "elemento": "Escuridão",
+   "fala": "A sombra não esconde ninguém. Ela só espera você olhar direito.",
+   "visual": "Chapéu com uma lua minguante acesa, vestido de céu estrelado, lanterna de papel às costas e um galinho de sombra em cada vareta.",
+   "estrutura": "Teatro de Sombras",
+   "habitats": [
+    "Florestas escuras",
+    "Taigas",
+    "Jardins pálidos"
+   ],
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden",
+    "minecraft:taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga"
+   ],
+   "parceiros": [
+    31,
+    10
+   ]
   }
  ],
  "especies": {
@@ -7049,6 +7103,23 @@
     "metodo": "mestre",
     "banco": null,
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ],
   "10": [
@@ -7751,6 +7822,23 @@
     "exclusivo": false,
     "metodo": "mestre",
     "banco": null,
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
     "balanceado": "revisao_22_12"
    }
   ],
@@ -15607,6 +15695,23 @@
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ],
   "22": [
@@ -19684,6 +19789,23 @@
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ],
   "28": [
@@ -21567,6 +21689,23 @@
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "primeira_neve",
+    "nome": "Primeira Neve",
+    "elemento": "Gelo",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca a Nevasca por 5 rodadas.",
+    "efeito": "Invoca a Nevasca por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ],
   "31": [
@@ -22162,6 +22301,23 @@
      "estado": null,
      "chance_estado": null
     },
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"
@@ -27769,6 +27925,23 @@
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "primeira_neve",
+    "nome": "Primeira Neve",
+    "elemento": "Gelo",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca a Nevasca por 5 rodadas.",
+    "efeito": "Invoca a Nevasca por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ],
   "40": [
@@ -28310,6 +28483,23 @@
      "estado": null,
      "chance_estado": null
     },
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "cai_a_noite",
+    "nome": "Cai a Noite",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 20,
+    "descricao": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "efeito": "Invoca o Santuário das Sombras por 5 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": null,
     "exclusivo": false,
     "metodo": "mestre",
     "balanceado": "revisao_22_12"

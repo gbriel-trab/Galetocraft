@@ -17,12 +17,15 @@ Origem de cada parte:
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
 - #024 Wukocó, #026 Karakanto, #027 Alvorante, #030 Cisnevão e #031 Corvéu: fichas do dono (FICHA_*.md), fechadas em
   27/12/2026; #032 Alectarion, em 28/12/2026. Os números são dele: o que sair da faixa no simulador volta para ele decidir;
-- #033 Cinerim a #040 Corvino, as primeiras formas dos oito iniciais: ficha provisória, tirada da forma adulta (PRIMEIRAS_FORMAS).
+- #033 Cinerim a #040 Corvino, as primeiras formas dos oito iniciais: tiradas da forma adulta (PRIMEIRAS_FORMAS), com a raridade e os atributos
+  de Raro que o dono pediu em 29/12/2026 (primeiras_formas.py).
 
 Uso: python3 ferramentas/completar_dados.py
 """
 import json
 from pathlib import Path
+
+import primeiras_formas
 
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados"
 
@@ -674,7 +677,7 @@ def com_as_fichas_do_dono(especies, golpes, aprendizado):
 PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "pirococo"), (34, "marulino", "Marulino", "cocorrego"), (35, "oleana", "Oleana", "esporoco"),
                     (36, "dunico", "Dunico", "cocorak"), (37, "ventisco", "Ventisco", "cocorion"), (38, "trovim", "Trovim", "cocorvolt"),
                     (39, "cisneve", "Cisneve", "cisnevao"), (40, "corvino", "Corvino", "corveu")]
-DO_ADULTO, CHANCE_NO_MATO = 0.6, 0.1
+CHANCE_NO_MATO = 0.1
 SEM_PASSIVA = ("Ainda pequeno", "A passiva dele chega quando ele evolui, no nível 20.")
 
 
@@ -687,8 +690,8 @@ def com_as_primeiras_formas(especies, golpes, aprendizado, habitats):
     for n, id_, nome, adulta in PRIMEIRAS_FORMAS:
         a = por_id[adulta]
         especies.append({
-            "numero": n, "id": id_, "nome": nome, "raridade": a["raridade"], "elementos": list(a["elementos"]), "forma_adulta": adulta,
-            "atributos_nivel_50": {k: int(v * DO_ADULTO / 5 + 0.5) * 5 for k, v in a["atributos_nivel_50"].items()},
+            "numero": n, "id": id_, "nome": nome, "raridade": primeiras_formas.RARIDADE, "elementos": list(a["elementos"]), "forma_adulta": adulta,
+            "atributos_nivel_50": primeiras_formas.na_proporcao(a["atributos_nivel_50"], primeiras_formas.base(especies)),
             "peso_kg": round(a["peso_kg"] / 2, 1), "passiva": SEM_PASSIVA[0], "passiva_descricao": SEM_PASSIVA[1],
             "ala_principal": a["ala_principal"], "ala_secundaria": None, "probabilidade_macho": a["probabilidade_macho"]})
         so_dele = {i["id"] for i in aprendizado[str(a["numero"])] if i["exclusivo"]}

@@ -156,8 +156,12 @@ final class Gestos {
 					}
 					return;
 				}
-				(DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08)).tam(0.2 * meu, 0.95 * c.corpo(quem) * k)
-						.vive(Math.max(6, T - agora) + 14).beiras(6, 6).laco(5)
+				final Peca astro = (DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08));
+				if (coisa.equals("lua")) // a lua não pisca: ou é a crescente ou é o eclipse ("eclipse:sim")
+					astro.quadro(g.opcoes().containsKey("eclipse") ? 0 : 1);
+				else
+					astro.laco(5);
+				astro.tam(0.2 * meu, 0.95 * c.corpo(quem) * k).vive(Math.max(6, T - agora) + 14).beiras(6, 6)
 						.guia((t, idade) -> t.vai(c.pes(quem).add(0, alto - 0.5 * Math.exp(-idade * 0.3), 0)));
 			}
 			case "notas" ->
@@ -739,8 +743,8 @@ final class Gestos {
 			}
 			case "arena" -> { // o clima ou o santuário toma o terreiro inteiro
 				final Vec3 centro = c.pes(c.eu).lerp(c.pes(c.ele), c.eu == c.ele ? 0 : 0.5);
-				for (int j = g.opcoes().containsKey("leve") ? 2 : 0; j < 2; j++)
-					c.pinta("anel", p, centro.add(0, 0.05, 0)).tam(0.6, 6.5).vive(16).espera(j * 5).beiras(0, 6).deitada(0, 0);
+				if (!g.opcoes().containsKey("leve"))
+					c.pinta("anel", p, centro.add(0, 0.05, 0)).tam(0.6, 6.5).vive(16).beiras(0, 6).deitada(0, 0);
 				final String coisa = g.coisa(0, m);
 				final String jeito = g.coisa(1, "cai");
 				c.durante(agora, agora + (int) g.numero("dura", 34), i -> {

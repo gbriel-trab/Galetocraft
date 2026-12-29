@@ -725,6 +725,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));
+		this.goalSelector.addGoal(3, new br.galetocraft.mato.vida.AtrasDaMaeGoal(this));
 		if (clipes().voa())
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
@@ -928,6 +929,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** O id da turma com que ele vive no mato: o do chefe dela ({@link br.galetocraft.mato.vida.Turma}); null = sozinho. */
 	private java.util.@Nullable UUID turma;
+	/** Servidor: no poleiro, a mãe que este filhote segue pelo terreiro ({@link br.galetocraft.mato.vida.AtrasDaMaeGoal}); null = anda sozinho. */
+	private @Nullable GaloEntity mae;
+
+	public @Nullable GaloEntity mae() {
+		return this.mae;
+	}
+
+	public void seguir(@Nullable GaloEntity qual) {
+		this.mae = qual;
+	}
+
 	/** Servidor: a brincadeira ou a peitada em que ele está agora com outro (os objetivos da turma cuidam dela). */
 	public @Nullable Object brincadeira;
 	/** Servidor: até quando a vontade de ciscar de quem viu outro ciscando dura. */

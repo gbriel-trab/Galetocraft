@@ -48,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Um Mestre Elemental no mundo (acervo oficial v1.1, 10/11/2026). Chega tocando o berrante, acampa por três dias do jogo
@@ -69,7 +70,7 @@ public class MestreEntity extends GenteEntity {
 	private static final EntityDataAccessor<String> FALA = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16, FORA = 32, OFERECENDO = 64;
 	/** Até onde ele deixa o acampamento para sentar numa cadeira ou na roda dos sete. */
-	private static final double VAI_ATE = 128;
+	static final double VAI_ATE = 128;
 
 	/** Quanto dura o toque do berrante na chegada, e o adeus antes de pegar a estrada (com e sem acampamento). */
 	private static final int TICKS_BERRANTE = 90, TICKS_BERRANTE_BAIXINHO = 55, TICKS_FALA = 80, TICKS_ADEUS = 60, TICKS_ADEUS_CONVIDADO = 25;
@@ -89,6 +90,21 @@ public class MestreEntity extends GenteEntity {
 	private int tocando, falando, responder, indo = -1;
 	/** A cadeira em que ele veio sentar (ideia 22; nulo = não veio por cadeira nenhuma). */
 	private BlockPos cadeira;
+	/** A casa em que ele mora, quando é lá que está (nulo = na estrada, numa cadeira ou na Noite dos sete). */
+	private @Nullable Casa casa;
+
+	/**
+	 * A casa de um Mestre no mundo (terra.CasasDosMestres).
+	 *
+	 * @param assento  os pés dele, sentado
+	 * @param giro     para onde ele olha, sentado
+	 * @param terreiro o meio do terreiro da frente, no chão
+	 * @param paraCasa do terreiro para a casa, no plano e de tamanho 1
+	 */
+	public record Casa(Vec3 assento, float giro, Vec3 terreiro, Vec3 paraCasa) {}
+
+	/** Sem ninguém a esta distância, a casa fica vazia; quando alguém chega, ele já está lá. */
+	private static final double SOZINHO = 80;
 
 	public MestreEntity(EntityType<? extends MestreEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -289,6 +305,24 @@ public class MestreEntity extends GenteEntity {
 		return cadeira;
 	}
 
+	/** Está em casa: fica sentado no lugar dele e ensina quem vier. Só para um convidado. */
+	public void morar(Casa onde) {
+		casa = onde;
+		ajeitar();
+	}
+
+	/** A casa em que ele está, ou nulo. */
+	public @Nullable Casa casa() {
+		return casa;
+	}
+
+	private void ajeitar() {
+		snapTo(casa.assento.x, casa.assento.y, casa.assento.z, Mth.wrapDegrees(casa.giro), 0);
+		yHeadRot = yBodyRot = getYRot();
+		// tiraram o banco: ele espera em pé
+		sentar(!level().getBlockState(blockPosition()).getCollisionShape(level(), blockPosition()).isEmpty());
+	}
+
 	/** O berrante da visita: curto, só para quem está em casa. */
 	void tocarBaixinho() {
 		tocar(TICKS_BERRANTE_BAIXINHO);
@@ -436,6 +470,8 @@ public class MestreEntity extends GenteEntity {
 			discard(); // já se despediu e ficou longe de todo mundo: não há quem o veja partir
 		if (cadeira != null && indo < 0)
 			conferirCadeira(mundo, ocupado);
+		if (casa != null && !ocupado && !GerenciadorRinhas.emCenaCom(this) && (mundo.getNearestPlayer(this, SOZINHO) == null || NoiteDosSete.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA)))
+			discard();
 		if (!convidado)
 			estado(FORA, indo < 0 && !ocupado && emOutroLugar(mundo));
 		if (convidado || indo >= 0 || ocupado || fora())
@@ -491,6 +527,7 @@ public class MestreEntity extends GenteEntity {
 		goalSelector.addGoal(2, new AssistirGoal());
 		goalSelector.addGoal(3, new AcamparGoal());
 		goalSelector.addGoal(3, new CadeiraGoal());
+		goalSelector.addGoal(3, new CasaGoal());
 		goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10.0f, 1.0f));
 		goalSelector.addGoal(5, new RandomLookAroundGoal(this));
 	}
@@ -675,6 +712,62 @@ public class MestreEntity extends GenteEntity {
 				entityData.set(FOGUEIRA, Optional.empty());
 				sentar(false);
 			}
+		}
+	}
+
+	/** Em casa: sentado no lugar dele, repara em quem chega. Depois de um treino, volta para lá. */
+	private final class CasaGoal extends Goal {
+		private static final int DEMORA = 160;
+		private int resta, olhar;
+		private Player perto;
+
+		CasaGoal() {
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return casa != null && indo < 0 && alunos.isEmpty() && !GerenciadorRinhas.emCenaCom(MestreEntity.this);
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			resta = DEMORA;
+		}
+
+		@Override
+		public void stop() {
+			sentar(false);
+			getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (casa.assento.distanceTo(position()) > 0.4) {
+				estado(SENTADO, false);
+				if (casa.assento.distanceTo(position()) < 1.6 || --resta <= 0) {
+					if (resta <= 0 && level() instanceof ServerLevel mundo)
+						mundo.sendParticles(Miudos.NUVEM, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+					getNavigation().stop();
+					ajeitar();
+				} else if (getNavigation().isDone() && !getNavigation().moveTo(casa.assento.x, casa.assento.y, casa.assento.z, 0.9))
+					resta = Math.min(resta, 20); // sem caminho: não insiste, reaparece lá
+				return;
+			}
+			resta = DEMORA;
+			if (--olhar <= 0) {
+				olhar = 20;
+				perto = level().getNearestPlayer(MestreEntity.this, 14);
+			}
+			if (perto != null)
+				getLookControl().setLookAt(perto);
+			else
+				getLookControl().setLookAt(casa.terreiro.add(0, 1, 0));
 		}
 	}
 

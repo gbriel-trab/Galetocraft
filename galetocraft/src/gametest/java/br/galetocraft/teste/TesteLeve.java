@@ -29,6 +29,7 @@ final class TesteLeve {
 		contexto.getInput().resizeWindow(320, 240);
 		contexto.runOnClient(mc -> {
 			mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
+			br.galetocraft.client.Opcoes.golpes(br.galetocraft.client.Opcoes.Golpes.CHEIOS); // esta máquina desenha devagar: no automático, as fotos sairiam leves
 			mc.options.menuBackgroundBlurriness().set(0);
 			mc.options.renderDistance().set(4);
 			mc.options.simulationDistance().set(5);

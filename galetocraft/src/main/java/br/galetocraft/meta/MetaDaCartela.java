@@ -194,7 +194,7 @@ public enum MetaDaCartela {
 		/** Um dos que se acham sem caçada: Caipira ou Raçudo. */
 		private static boolean doMato(Predicate<Especie> qual) {
 			for (Especie e : DadosGaletocraft.get().especies())
-				if ((caipira(e) || "Raro".equals(e.raridade())) && qual.test(e))
+				if (!e.primeiraForma() && (caipira(e) || "Raro".equals(e.raridade())) && qual.test(e)) // as primeiras formas são raras de achar no mato
 					return true;
 			return false;
 		}

@@ -307,7 +307,7 @@ public final class PassivasCena implements CenaNoJogo {
 			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"),
 			List.of("cinerim", "G007", "G010"), List.of("marulino", "G017", "G022"), List.of("oleana", "G035", "G040"),
 			List.of("dunico", "G053", "G046"), List.of("ventisco", "G058", "G060"), List.of("trovim", "G077", "G080"), List.of("cisneve", "sopro_polar", "avalanche"),
-			List.of("corvino", "ruido_branco", "luz_apagada"));
+			List.of("corvino", "ruido_branco", "luz_apagada"), List.of("cisnevao", "primeira_neve"), List.of("corveu", "cai_a_noite"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
@@ -325,8 +325,27 @@ public final class PassivasCena implements CenaNoJogo {
 				palco.conferir(v.stream().anyMatch(x -> x.fala().contains(nome)), l.getFirst() + " usa " + nome + " (tinha " + folego + " de fôlego)");
 				if (id.equals("inverno_nos_ossos"))
 					gelo(palco);
+				if (CHAMA.containsKey(id))
+					campo(palco, CHAMA.get(id));
 				acabar(palco);
 			}
+	}
+
+	/** Os golpes que chamam um campo novo, e o campo que cada um chama. */
+	private static final java.util.Map<String, String> CHAMA = java.util.Map.of("primeira_neve", "nevasca", "cai_a_noite", "santuario_sombras");
+
+	/** O campo entrou na luta, dá para ver no terreiro e na tela, e ainda vale na rodada seguinte. */
+	private static void campo(Palco palco, String campo) {
+		LutaDeTeste.suaVez(palco);
+		palco.conferir(palco.noServidor(p -> AcessoRinha.campo(p, campo)), "o campo " + campo + " está valendo");
+		palco.foto(campo + "_1");
+		palco.esperar(12);
+		palco.foto(campo + "_2");
+		palco.fazerNoServidor(AcessoRinha::descansarTodos);
+		palco.esperar(4);
+		rodada(palco, campo + "_depois", false);
+		LutaDeTeste.suaVez(palco);
+		palco.conferir(palco.noServidor(p -> AcessoRinha.campo(p, campo)), "e o campo " + campo + " continua na outra rodada");
 	}
 
 	/** Um golpe que troca pede quem entra: o golpe e o segundo do Bando, pelas teclas. */

@@ -66,10 +66,15 @@ public final class Pistas {
 	/** Da mais fácil de achar para a mais difícil: Caipira, Raçudo, Campeão, Encantado, Lenda. */
 	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário", "Lendário Original");
 	/** A mesma ordem e, na mesma raridade, a do Galetário. */
-	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt((Especie e) -> RARIDADES.indexOf(e.raridade())).thenComparingInt(Especie::numero);
+	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt(Pistas::dificuldade).thenComparingInt(Especie::numero);
 	private static final Set<String> NETHER = Set.of("nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest");
 
 	private Pistas() {}
+
+	/** O lugar na fila de quem é fácil de achar. A primeira forma é Rara, mas no mato é tão difícil quanto a adulta dela. */
+	private static int dificuldade(Especie e) {
+		return RARIDADES.indexOf(br.galetocraft.dados.DadosGaletocraft.get().raridadeDaFamilia(e));
+	}
 
 	static Morada morada(String especie) {
 		return MORADAS.get(especie);
@@ -92,7 +97,7 @@ public final class Pistas {
 				.comparing((Especie e) -> MORADAS.get(e.id()).unico())
 				.thenComparing(e -> d.conhecimento(e.id()) != Conhecimento.DESCONHECIDA)
 				.thenComparing(e -> d.pistas().containsKey(e.id()))
-				.thenComparingInt(e -> RARIDADES.indexOf(e.raridade()))
+				.thenComparingInt(Pistas::dificuldade)
 				.thenComparing(e -> !agora.serve(MORADAS.get(e.id())))).orElse(null);
 	}
 

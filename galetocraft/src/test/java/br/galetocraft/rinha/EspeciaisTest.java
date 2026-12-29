@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import br.galetocraft.dados.Animacoes;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
@@ -378,14 +379,14 @@ class EspeciaisTest {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final var ap = br.galetocraft.dados.Aprendizado.get();
 			// na grade oficial, #007 tem 14 golpes por nível; as outras espécies, 15.
-			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela golpes que não têm por nível
+			// com Mestre são 15; #021 e #027 ganharam a Escuridão depois, e com ela golpes que não têm por nível; Gelo e Escuridão têm mais um, o que chama o campo deles
 			// a primeira forma ainda não aprende os três que são só da adulta
 			final Especie adulta = DadosGaletocraft.get().especie(DadosGaletocraft.get().especie(n).formaAdulta());
 			assertEquals(n == 7 ? 14 : adulta != null ? 12 : 15, ap.porNivel(n).size(), "#" + n);
 			if (adulta != null)
 				assertEquals(ap.porMestre(adulta.numero()).size(), ap.porMestre(n).size(), "#" + n);
 			else if (n >= 13)
-				assertEquals(n == 27 ? 20 : n == 21 ? 18 : 15, ap.porMestre(n).size(), "#" + n);
+				assertEquals((n == 27 ? 20 : n == 21 ? 18 : 15) + (DadosGaletocraft.get().especie(n).elementos().stream().anyMatch(e -> e == Elemento.GELO || e == Elemento.ESCURIDAO) ? 1 : 0), ap.porMestre(n).size(), "#" + n);
 			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
 			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
 		}

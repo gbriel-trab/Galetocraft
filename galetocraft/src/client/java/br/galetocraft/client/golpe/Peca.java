@@ -222,9 +222,22 @@ class Peca {
 		return vive;
 	}
 
+	/** Só aparece depois de {@link #cabe} deixar, no primeiro tick dela. */
+	boolean pedeLugar() {
+		return false;
+	}
+
+	boolean cabe() {
+		return true;
+	}
+
 	void tick() {
 		if (atraso > 0) {
 			atraso--;
+			return;
+		}
+		if (idade == 0 && pedeLugar() && !cabe()) {
+			morta = true;
 			return;
 		}
 		xo = x;
@@ -297,7 +310,7 @@ class Peca {
 	}
 
 	final void desenha(Pincel3D b) {
-		if (atraso > 0 || morta)
+		if (atraso > 0 || morta || idade == 0 && pedeLugar())
 			return;
 		final Vec3 p = onde(b.parcial);
 		if (p.distanceToSqr(b.olho) < 0.4 + ate * ate * 0.4) // colada nos olhos de quem vê, taparia tudo
@@ -305,10 +318,18 @@ class Peca {
 		pinta(b, p);
 	}
 
+	/**
+	 * O quanto do tamanho fica para quem está assim perto dos olhos: inteiro a três blocos, quase nada colado neles. Sem isto um
+	 * pedacinho que passa rente à câmera tapa um pedaço grande da tela e, com muitos deles, a tela pisca.
+	 */
+	static double rente(Vec3 p, Vec3 olho) {
+		return Mth.clamp((p.distanceTo(olho) - 0.6) / 2.4, 0.05, 1);
+	}
+
 	void pinta(Pincel3D b, Vec3 p) {
 		final int n = modelo.quantos();
 		final int q = quadroFixo >= 0 ? quadroFixo : laco > 0 ? idade / laco % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
-		b.modelo(modelo.quadro(q), paleta, p, giro(b.parcial), tamanho(b.parcial), acesa, brilho(), opaco);
+		b.modelo(modelo.quadro(q), paleta, p, giro(b.parcial), tamanho(b.parcial) * (guia == null ? (float) rente(p, b.olho) : 1), acesa, brilho(), opaco);
 	}
 
 	private Quaternionf giro(float parcial) {

@@ -194,11 +194,11 @@ sopro_polar | gelo floco | sopro fumaca; nuvem; espalha floco n:12; setas desce 
 bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; golpe pata desce; garra; nuvem
 carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
-gc031o005 | escuridao pena | ceu lua; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
+gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
 rasante_ressonante | escuridao risco | rastro; aneis aro; golpe asa desce; corte ang:-70; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
-gc027o005 | escuridao sombrinha | ceu lua t:1.3; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
+gc027o005 | escuridao sombrinha | ceu lua t:1.3 eclipse:sim; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
 troco_no_escuro | escuridao sombrinha | carga corpo; atira bola n:2; estouro; suga sombrinha n:8; garra ang:-40
 vela_soprada | madeira brasa | sopro fumaca p:cinza; selo vela alto:0.8 dura:20 p:madeira; nuvem p:escuridao; espalha brasa n:5 p:fogo
 vulto_na_janela | escuridao sombrinha | orbe alto olho; selo olho dura:22 t:1.2 laco:1; nuvem; setas desce em:ele
@@ -268,6 +268,7 @@ gc020a022 | cobre estrelinha | selo sino em:eu alto:1.4 t:0.7 p:ouro; aneis aro 
 gc020a023 | eletrico risco | feixe raio peito torto:0.25 dura:10; selo rede dura:14; arcos; setas desce em:ele
 gc020a025 | sangue_frio faisca | orbe alto ima; escudo ima n:5 t:1.1; anel frente em:eu p:eletrico; orbita faisca n:5 p:eletrico
 # ------------------------------------------------------------------ SUPORTES de Escuridão
+cai_a_noite | escuridao sombrinha | ceu lua p:ouro t:1.2; arena sombrinha sobe; nuvem em:eu t:1.2; orbita estrelinha n:7 em:eu p:ouro
 fumaca_e_espelhos | escuridao sombrinha | orbe alto espelho p:sangue_frio; orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
 gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7 t:0.8; prende corrente n:2 p:cinza dura:30; selo tranca dura:20 p:ouro t:0.6
 gc031o003 | escuridao pena | bando corvo n:3; orbita corvo n:3 t:1.2; selo olho em:eu alto:1.4 t:0.7 laco:1; nuvem em:eu
@@ -301,6 +302,7 @@ gc028o004 | ouro confete | notas; selo galo em:eu alto:1.4 p:fogo t:0.8; espalha
 # ------------------------------------------------------------------ SUPORTES de Gelo
 espelho_de_gelo | gelo floco | orbe alto espelho; escudo espelho n:5; espalha floco n:10 em:eu; anel frente em:eu
 gc030o004 | gelo pena | ceu cisne em:eu; escudo asa n:6; picos pico n:5 em:eu t:0.6; orbita floco n:7
+primeira_neve | gelo floco | ceu fumaca p:gelo; arena floco cai n:9; picos pico n:4 em:eu t:0.6; ondula em:eu
 inverno_nos_ossos | gelo floco | carga bico; feixe jato bico; selo pico t:1.5 dura:24; picos pico n:5 t:0.8; nuvem; espalha floco n:14
 # ------------------------------------------------------------------ SUPORTES Neutros
 G094 | neutro pena | rastro; gira em:eu p:neutro; espalha pena n:12 em:eu; espalha confete n:10 em:eu p:ouro
@@ -395,12 +397,16 @@ campo_ventania | ar risco | arena risco vento n:7; gira t:1.3
 campo_tempestade_areia | areia areia | arena areia vento n:8; gira t:1.2
 campo_santuario_raizes | planta folha | picos raiz n:6; arena folha sobe
 campo_santuario_raios | eletrico faisca | raio n:3; arena faisca sobe
+campo_nevasca | gelo floco | ceu fumaca p:gelo; arena floco cai n:9; anel chao t:1.3
+campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha sobe
 ambiente_ensolarado | ouro brasa | arena brasa sobe n:0.4 dura:18 leve:1
 ambiente_chuva | agua gota | arena gota cai n:2 dura:18 leve:1
 ambiente_ventania | ar risco | arena risco vento n:1 dura:18 leve:1
 ambiente_tempestade_areia | areia areia | arena areia vento n:1.4 dura:18 leve:1
 ambiente_santuario_raizes | planta folha | arena folha sobe n:0.5 dura:18 leve:1
 ambiente_santuario_raios | eletrico faisca | arena faisca sobe n:0.6 dura:18 leve:1
+ambiente_nevasca | gelo floco | arena floco cai n:2 dura:18 leve:1
+ambiente_santuario_sombras | escuridao sombrinha | arena sombrinha sobe n:0.5 dura:18 leve:1
 """
 
 # ------------------------------------------------------------------ os sons, todos do próprio Minecraft: (qual, volume, tom)

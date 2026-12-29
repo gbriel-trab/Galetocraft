@@ -21,7 +21,7 @@ final class Simples {
 
 	/** As quatro coisas que contam um galeto, cada uma com a régua dela: a partir de que valor, no nível 50, vem mais uma estrela. */
 	enum Jeito {
-		VIDA(0xFFC0392B, 60, 80, 100, 135), FORCA(0xFFA0521A, 60, 85, 105, 150), DEFESA(0xFF2E5C8A, 50, 65, 85, 110), RAPIDEZ(0xFF2F7D3A, 40, 60, 90, 125);
+		VIDA(0xFFC0392B, 65, 80, 100, 135), FORCA(0xFFA0521A, 60, 85, 105, 150), DEFESA(0xFF2E5C8A, 50, 65, 85, 110), RAPIDEZ(0xFF2F7D3A, 40, 60, 90, 125);
 
 		final int cor;
 		private final int[] regua;

@@ -88,7 +88,7 @@ public record RuinasRegras(int lutas, int dias, double moradores, int conheceA, 
 
 	/** Quem mora em ruína: Caipiras e Raçudos do mundo inteiro, na ordem do Galetário. */
 	static List<String> gente() {
-		return StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(e -> Regras.caipira(e.raridade()) || "Raro".equals(e.raridade())).map(Especie::id).toList();
+		return StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(e -> !e.primeiraForma() && (Regras.caipira(e.raridade()) || "Raro".equals(e.raridade()))).map(Especie::id).toList();
 	}
 
 	/** Os moradores desta ruína nestes dias, sem repetir: dois para cada luta antes da do dono. */

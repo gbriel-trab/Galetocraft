@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Os ajustes (a engrenagem do Galetário e do mapa grande), em quatro partes. Três são só deste jogador: os sons, que tocam um pedacinho
- * quando o volume muda, o mapinha, que aparece ao lado do jeito que vai ficar, e a ajuda. A quarta é do mundo, e só o dono dele muda.
+ * quando o volume muda, com os efeitos dos golpes, o mapinha, que aparece ao lado do jeito que vai ficar, e a ajuda. A quarta é do mundo, e só o dono dele muda.
  */
 public class TelaSons extends TelaBase {
 	private static final int LARGURA = 316, TOPO = 32, LINHA = 24, BOTAO_A = 18, NOME = 106, ESCOLHAS = 190;
@@ -56,7 +56,7 @@ public class TelaSons extends TelaBase {
 	private final Screen anterior;
 	private final List<Linha> sons = List.of(escolha("sons.vozes", Opcoes::vozes, this::vozes, "sons.mudo", "sons.baixo", "sons.medio", "sons.alto"),
 			escolha("sons.banda", Opcoes::musica, this::banda, "sons.mudo", "sons.baixo", "sons.medio", "sons.alto"),
-			ligado("sons.canto_raro", Opcoes::cantoRaro, Opcoes::cantoRaro));
+			ligado("sons.canto_raro", Opcoes::cantoRaro, Opcoes::cantoRaro), new Linha("golpes.op", Stream.of(Opcoes.Golpes.values()).map(TelaSons::golpes).toList()));
 	private final List<Linha> mapa = List.of(ligado("mapa.op.mapinha", Opcoes::mapinha, Opcoes::mapinha),
 			new Linha("mapa.op.canto", Stream.of(Opcoes.Canto.values()).map(TelaSons::canto).toList()),
 			escolha("mapa.op.tamanho", Opcoes::mapinhaTamanho, Opcoes::mapinhaTamanho, "mapa.op.pequeno", "mapa.op.medio", "mapa.op.grande"),
@@ -111,6 +111,11 @@ public class TelaSons extends TelaBase {
 			g.fill(x, y, x + 4, y + 4, vale ? Terreiro.DOURADO : 0xFFFFF0D8);
 			g.renderOutline(x - 1, y - 1, 6, 6, 0xFF54351C);
 		}, null, () -> Opcoes.mapinhaCanto() == c, () -> Opcoes.mapinhaCanto(c));
+	}
+
+	private static Opcao golpes(Opcoes.Golpes como) {
+		final String nome = "golpes.op." + como.name().toLowerCase(Locale.ROOT);
+		return new Opcao(nome, null, nome + ".dica", () -> Opcoes.golpes() == como, () -> Opcoes.golpes(como));
 	}
 
 	private static Opcao filtro(Filtro f) {

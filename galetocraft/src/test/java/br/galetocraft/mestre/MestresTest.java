@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,8 +85,11 @@ class MestresTest {
 
 	@Test
 	void osSeteDoEstandarteSaoOsSeteDosDados() {
-		assertEquals(new HashSet<>(Plumas.MESTRES), new HashSet<>(Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList()));
+		final Set<String> todos = new HashSet<>(Plumas.MESTRES);
+		todos.addAll(Plumas.DE_FORA);
+		assertEquals(todos, new HashSet<>(Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList()), "os sete e os de longe");
 		assertEquals(7, Plumas.MESTRES.size());
+		assertTrue(Collections.disjoint(Plumas.MESTRES, Plumas.DE_FORA));
 	}
 
 	@Test
@@ -169,14 +173,14 @@ class MestresTest {
 		final List<String> biomas = List.copyOf(new TreeSet<>(quem.keySet()));
 		final Set<String> venceu = new HashSet<>();
 		int minuto = 0;
-		while (venceu.size() < 7) {
+		while (!venceu.containsAll(Plumas.MESTRES)) {
 			// quem segue os desenhos do livro anda dez minutos até um lugar de quem falta e espera; quem passeia muda de bioma a cada dez
 			String aqui;
 			if (seguindoOLivro) {
 				minuto += 10;
 				do
 					aqui = biomas.get(rnd.nextInt(biomas.size()));
-				while (venceu.containsAll(quem.get(aqui)));
+				while (quem.get(aqui).stream().noneMatch(m -> Plumas.MESTRES.contains(m) && !venceu.contains(m)));
 			} else
 				aqui = aoAcaso(rnd);
 			final List<String> daqui = quem.getOrDefault(aqui, List.of());
@@ -205,7 +209,7 @@ class MestresTest {
 		final Map<String, List<String>> quem = quemAcampa();
 		final Set<String> achados = new HashSet<>();
 		quem.values().forEach(achados::addAll);
-		assertEquals(new HashSet<>(Plumas.MESTRES), achados, "todo Mestre tem onde acampar");
+		assertEquals(new HashSet<>(Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList()), achados, "todo Mestre tem onde acampar");
 		final RandomSource rnd = RandomSource.create(2026);
 		final double livro = java.util.stream.IntStream.range(0, 4000).mapToDouble(i -> dias(quem, true, rnd)).average().orElseThrow(),
 				acaso = java.util.stream.IntStream.range(0, 4000).mapToDouble(i -> dias(quem, false, rnd)).average().orElseThrow();

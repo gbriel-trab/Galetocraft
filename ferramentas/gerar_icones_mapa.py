@@ -323,6 +323,18 @@ LUGARES = {
                   ".oyyo.oyyo.",
                   "oyoo...ooyo",
                   "oo.......oo"],
+    # a casa de um Mestre: telhado de duas águas, a porta acesa e a pluma em cima
+    "casa_de_mestre": [".....ff....",
+                       "....fFf....",
+                       "...rrFrr...",
+                       "..rrqrrrr..",
+                       ".rrqrrrrrr.",
+                       "rRRRRRRRRRr",
+                       ".nNNNNNNNn.",
+                       ".nNoyyoNNn.",
+                       ".nNoyyoNNn.",
+                       ".nNoyyoNNn.",
+                       ".mmmmmmmmm."],
     # a terra de uma espécie: a bandeira com a crista
     "terra": ["n.rrrrrrrr.",
               "nrrrrrrrrr.",

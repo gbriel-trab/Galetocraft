@@ -90,6 +90,37 @@
    },
    "energia_inicio_rodada_por_elemento": {},
    "cura_fim_rodada_por_elemento": {}
+  },
+  "nevasca": {
+   "nome": "Nevasca",
+   "tipo": "clima",
+   "rodadas": 5,
+   "dano_por_elemento_do_golpe": {
+    "Gelo": 0.25,
+    "Terra": -0.25
+   },
+   "defesa_por_elemento_da_especie": {
+    "Gelo": {
+     "DEFESA_FISICA": 0.1
+    }
+   },
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
+  },
+  "santuario_sombras": {
+   "nome": "Santuário das Sombras",
+   "tipo": "santuario",
+   "rodadas": 5,
+   "dano_por_elemento_do_golpe": {
+    "Escuridão": 0.25
+   },
+   "defesa_por_elemento_da_especie": {
+    "Escuridão": {
+     "VELOCIDADE": 0.1
+    }
+   },
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
   }
  }
 }

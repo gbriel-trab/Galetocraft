@@ -1,0 +1,11 @@
+{
+	"type": "galetocraft:solta",
+	"biomes": "#galetocraft:has_structure/casa_de_mestre_verdejar",
+	"step": "surface_structures",
+	"spawn_overrides": {},
+	"terrain_adaptation": "beard_thin",
+	"peca": "galetocraft:casa_de_mestre/verdejar",
+	"abaixo": 0,
+	"ladeira": 10,
+	"na_agua": false
+}

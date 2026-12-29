@@ -116,7 +116,7 @@ class VidaNoMatoTest {
 		assertEquals(7, Bravos.bicada(50), "três corações e meio sem armadura, no pior caso do mato");
 		assertTrue(Bravos.canseira(1) <= 16 && Bravos.canseira(50) <= 41);
 		for (Especie e : DadosGaletocraft.get().especies())
-			assertEquals(e.raridade().equals("Comum") || e.raridade().equals("Raro"), Bravos.deBriga(e), e.id() + " (" + e.raridade() + ")");
+			assertEquals(!e.primeiraForma() && (e.raridade().equals("Comum") || e.raridade().equals("Raro")), Bravos.deBriga(e), e.id() + " (" + e.raridade() + ")");
 	}
 
 	@Test

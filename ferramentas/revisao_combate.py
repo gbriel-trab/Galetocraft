@@ -33,7 +33,9 @@ CLIMA = {"sol": ("clima", "ensolarado", "o Ensolarado", "no Ensolarado"), "chuva
          "ventania": ("clima", "ventania", "a Ventania", "na Ventania"),
          "areia": ("clima", "tempestade_areia", "a Tempestade de Areia", "na Tempestade de Areia"),
          "raizes": ("santuario", "santuario_raizes", "o Santuário das Raízes", "no Santuário das Raízes"),
-         "raios": ("santuario", "santuario_raios", "o Santuário dos Raios", "no Santuário dos Raios")}
+         "raios": ("santuario", "santuario_raios", "o Santuário dos Raios", "no Santuário dos Raios"),
+         "nevasca": ("clima", "nevasca", "a Nevasca", "na Nevasca"),
+         "sombras": ("santuario", "santuario_sombras", "o Santuário das Sombras", "no Santuário das Sombras")}
 RODADAS_DO_CAMPO = 5
 # Vigor (atributo no nível 50) que o dono decidiu por cima do banco. Renacocó: 180 -> 160 em 23/12/2026 (ideia 35 do estudo de
 # feedbacks): a soma dos atributos dele passa a 550, igual à dos outros Encantados.

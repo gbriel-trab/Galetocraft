@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
 import br.galetocraft.entidade.GaloEntity;
@@ -28,7 +29,12 @@ public final class EfeitosDosGolpes {
 	private static final List<Cena> CENAS = new ArrayList<>();
 	/** As coisas 3D que estão no ar agora. Passou disto, as mais velhas saem primeiro. */
 	private static final List<Peca> PECAS = new ArrayList<>();
-	private static final int MUITAS = 1400;
+	private static final int MUITAS = 1400, POUCAS = 350;
+	/** O jogo engasga abaixo de tantos quadros por segundo; se foi assim por tantos ticks de golpe, daqui em diante eles vêm leves. */
+	private static final int POUCOS_QUADROS = 30, ENGASGOU = 40;
+	/** Há quantos ticks de golpe o jogo engasga (só conta no automático), e se já se passou para os leves. */
+	private static int engasgo;
+	private static boolean cansou;
 	/** Uma textura toda branca: a cor vem de cada cubinho. */
 	static final Identifier BRANCO = GaletocraftMod.id("textures/golpe/branco.png");
 	/** O quanto a câmera da luta ainda treme (0 a 1). */
@@ -44,20 +50,37 @@ public final class EfeitosDosGolpes {
 			if (mc.level == null || mc.isPaused())
 				return;
 			tremor *= 0.72f;
+			medir(mc);
 			PECAS.removeIf(p -> p.mundo != mc.level);
 			new ArrayList<>(PECAS).forEach(Peca::tick);
 			PECAS.removeIf(Peca::morta);
 			CENAS.forEach(Cena::tick);
 			CENAS.removeIf(c -> c.mundo != mc.level || c.acabou());
-			if (PECAS.size() > MUITAS)
-				PECAS.subList(0, PECAS.size() - MUITAS).clear();
+			final int cabem = leves() ? POUCAS : MUITAS;
+			if (PECAS.size() > cabem)
+				PECAS.subList(0, PECAS.size() - cabem).clear();
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> desenhar(ctx, false));
 		WorldRenderEvents.END_MAIN.register(ctx -> desenhar(ctx, true));
 		AoSair.registrar(() -> {
 			CENAS.clear();
 			PECAS.clear();
+			cansou = false;
+			engasgo = 0;
 		});
+	}
+
+	/** Os golpes vêm com poucas peças: a pessoa quis assim, ou o jogo dela engasgou no meio de um. */
+	public static boolean leves() {
+		return Opcoes.golpes() == Opcoes.Golpes.LEVES || Opcoes.golpes() == Opcoes.Golpes.AUTO && cansou;
+	}
+
+	/** No automático, repara se o jogo engasga enquanto há golpe no ar. Quem limitou os quadros a menos que isso não está engasgando. */
+	private static void medir(Minecraft mc) {
+		if (cansou || CENAS.isEmpty() || Opcoes.golpes() != Opcoes.Golpes.AUTO || !mc.isWindowActive())
+			return;
+		engasgo = mc.getFps() < Math.min(POUCOS_QUADROS, mc.options.framerateLimit().get() * 4 / 5) ? engasgo + 1 : Math.max(0, engasgo - 1);
+		cansou = engasgo >= ENGASGOU;
 	}
 
 	static List<Peca> pecas() {

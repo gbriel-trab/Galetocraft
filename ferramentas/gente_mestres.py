@@ -1,4 +1,4 @@
-"""Os sete Mestres, um corpo para cada um, a partir da descrição oficial (galetocraft_dados/aprendizado.json, "visual").
+"""Os Mestres (os sete e os dois de fora, Granizo e Penumbra), um corpo para cada um, a partir da descrição oficial (galetocraft_dados/aprendizado.json, "visual").
 
 Uso: python3 ferramentas/gente_mestres.py [--ver PASTA] [quem ...]
 Saída: assets/galetocraft/gente/mestre/<id>.geo.json, textures/entity/mestre/<id>.png e <id>_brilho.png (o que fica aceso no escuro).
@@ -767,7 +767,188 @@ def terreiro():
     return b
 
 
-MESTRES = {f.__name__: f for f in (braseiro, mare, verdejar, cascalho, ventania, faisca, terreiro)}
+def granizo():
+    """Escultor de gelo do fim do mundo: capuz de pele, óculos de fenda na testa, barba com pingentes e, nas costas, um bloco de gelo com uma pena presa dentro."""
+    b = Boneco("granizo")
+    pele, barba = "#B9805A", "#DCE8F0"
+    casaco, forro, pelo, gelo, fundo, osso_, couro, coral = "#2F6F9E", "#1F4A70", "#F1EEE4", "#A6E4F5", "#5DB4DC", "#E6D9BC", "#6B4430", "#EE6A4C"
+    c = b.corpo()
+    k = rosto(c["cabeca"], pele, olho="#2E7FB0", sobrancelha=barba, bochecha="#D8705A", idade=1)
+    for x in (1, 2, 5, 6):
+        k.ponto("frente", x, 3, barba)
+    # capuz com a beira de pele alta, em volta do rosto
+    q = b.caixa("hat", (-4, 24, -4), (8, 8, 8), "capuz", inflar=0.55).pintar(casaco, "couro")
+    q.linha(-1, tom(casaco, -0.25)), q.coluna("tras", 3, tom(casaco, -0.3), 0, 7), q.coluna("tras", 4, tom(casaco, -0.3), 0, 7)
+    for x in range(8):
+        for y in range(8):
+            q.ponto("frente", x, y, None)
+    for i, (x, y, w, h) in enumerate(((-5, 31, 10, 3), (-6, 24, 2, 8), (4, 24, 2, 8), (-4, 22, 8, 1))):
+        q = b.caixa("hat", (x, y, -5), (w, h, 3), f"pelo{i}", inflar=0.1 * (i % 2)).pintar(pelo, "cabelo")
+        q.linha(-1, tom(pelo, -0.16), passo=2)
+    for i, (x, y, g) in enumerate(((-4, 33, -16), (-1, 33.6, 4), (2, 33, 20))):  # tufos espetados, como uma crista de geada
+        b.caixa("hat", (x, y, -4), (2, 2 + i % 2, 2), f"tufo{i}", giro=(-10, 0, g)).pintar(pelo, "cabelo").linha(0, gelo)
+    # óculos de osso com a fenda, levantados na testa
+    q = b.caixa("hat", (-4, 29, -6), (8, 2, 1), "fenda", inflar=0.15).pintar(osso_, "madeira")
+    q.linha(0, tom(osso_, 0.2), "frente")
+    for x in (1, 2, 5, 6):
+        q.ponto("frente", x, 1, "#2B2320")
+    # barba em três pontas, cada uma com um pingente de gelo aceso
+    q = b.caixa("head", (-4, 23, -5), (8, 3, 2), "barba").pintar(barba, "cabelo")
+    q.ponto("frente", 3, 0, tom("#8A4A3A", -0.1)), q.ponto("frente", 4, 0, tom("#8A4A3A", -0.1))
+    for i, (x, h) in enumerate(((-3.5, 4), (-1, 6), (1.5, 4))):
+        o = b.osso(f"ponta{i}", "head", (x + 1, 23, -4.5), (0, 0, (8, 0, -8)[i]))
+        b.caixa(o, (x, 23 - h, -5.5), (2, h, 2), f"ponta{i}").pintar(barba, "cabelo", k=-0.04 * i).linha(-1, tom(gelo, 0.2))
+        q = b.caixa(o, (x + 0.5, 21 - h, -5), (1, 2, 1), f"pingente{i}").pintar(gelo, "liso", brilha=True).linha(-1, "#FFFFFF", brilha=True)
+        b.balanca(o, "x", 3, 0.05, i, passo=6)
+    # casaco comprido, com a barra bordada de galos e geada
+    c["corpo"].pintar(casaco, "couro")
+    v = b.caixa("body", (-4, 12, -2), (8, 12, 4), "casaco", inflar=0.6).pintar(casaco, "couro")
+    v.coluna("frente", 3, pelo, 0, 11), v.coluna("frente", 4, tom(pelo, -0.12), 0, 11)
+    v.desenho("tras", 1, 2, ["..gg..", "g.gg.g", ".gggg.", "gggggg", ".gggg.", "g.gg.g", "..gg.."], {"g": gelo})
+    for y in (2, 5, 8):
+        v.ponto("frente", 2, y, osso_), v.ponto("frente", 5, y, osso_)
+    q = b.caixa("body", (-5, 5, -3), (10, 7, 6), "saia", inflar=0.35).pintar(casaco, "couro", k=-0.04)
+    q.linha(3, coral), q.linha(4, forro)
+    for lado in ("frente", "tras", "direita", "esquerda"):
+        for x in range(q.medida(lado)[0]):
+            q.ponto(lado, x, 4, coral if x % 3 == 0 else gelo if x % 3 == 1 else forro)
+    q.linha(-1, pelo), q.linha(-2, tom(pelo, -0.1))
+    f = b.caixa("body", (-5, 11, -3), (10, 2, 6), "cinto", inflar=0.5).pintar(couro, "couro")
+    f.ponto("frente", 4, 0, osso_), f.ponto("frente", 5, 0, osso_), f.ponto("frente", 4, 1, osso_), f.ponto("frente", 5, 1, osso_)
+    # as ferramentas de esculpir: formão de um lado, martelinho do outro
+    b.caixa("body", (-6, 7, -3), (1, 4, 1), "formao_cabo", giro=(0, 0, -6)).pintar(couro, "madeira")
+    b.caixa("body", (-6.5, 4, -3), (2, 3, 1), "formao", giro=(0, 0, -6)).pintar("#9FB3C4", "metal")
+    b.caixa("body", (5.5, 5, -1), (1, 6, 1), "martelo_cabo", giro=(0, 0, 6)).pintar(couro, "madeira")
+    b.caixa("body", (5, 10, -2.5), (2, 2, 4), "martelo", giro=(0, 0, 6)).pintar("#9FB3C4", "metal")
+    # mangas largas de punho peludo e luvas
+    for xx, osso, x in (("bd", "right_arm", -9), ("be", "left_arm", 4)):
+        c[xx].pintar(casaco, "couro").pintar(couro, "couro", y0=9)
+        q = b.caixa(osso, (x, 15, -3), (5, 10, 6), f"manga_{xx}").pintar(casaco, "couro")
+        q.linha(2, coral), q.linha(3, gelo, passo=2)
+        b.caixa(osso, (x, 13, -3), (5, 2, 6), f"punho_{xx}", inflar=0.35).pintar(pelo, "cabelo")
+        b.caixa(osso, (x + 0.5, 11, -2), (4, 3, 4), f"luva_{xx}", inflar=0.2).pintar(couro, "couro")
+    # calça grossa e bota de pele, com a sola de garra para o gelo
+    for xx, osso, x in (("pd", "right_leg", -5), ("pe", "left_leg", 0)):
+        c[xx].pintar(forro, "pano")
+        b.caixa(osso, (x, 0, -3), (5, 5, 6), f"bota_{xx}").pintar(osso_, "couro").linha(-1, "#5A6A78")
+        b.caixa(osso, (x, 5, -3), (5, 2, 6), f"cano_{xx}", inflar=0.3).pintar(pelo, "cabelo")
+        for i in range(2):
+            b.caixa(osso, (x + 0.5 + 2.5 * i, 0, -4), (1, 1, 1), f"garra_{xx}{i}").pintar("#9FB3C4", "metal")
+    # nas costas: o bloco de gelo amarrado, com a pena vermelha dentro
+    o = b.osso("costas_gelo", "body", (0, 18, 3), (4, 0, 0))
+    b.caixa(o, (-1, 14, 6), (2, 8, 1), "pena").pintar(coral, "pena").linha(0, "#FFC24A").coluna("tras", 0, "#FFE3A0", 1, 7)
+    q = b.caixa(o, (-5, 12, 3.5), (10, 11, 7), "bloco").pintar(gelo, "liso")
+    for lado in ("frente", "tras", "direita", "esquerda", "cima"):
+        w, h = q.medida(lado)
+        for x in range(w):
+            for y in range(h):
+                beira = x in (0, w - 1) or y in (0, h - 1)
+                risco = (x + y) % 7 == 0
+                q.ponto(lado, x, y, tom(gelo, 0.45) if beira else tom(gelo, 0.25) if risco else mistura(gelo, fundo, 0.25 + 0.5 * y / h), brilha=beira)
+    for x, y, L in ((3, 2, 7),):  # a janela limpa: a pena aparece inteira
+        for a in range(4):
+            for j in range(L):
+                q.ponto("tras", x + a, y + j, mistura(fundo, "#1E5C86", 0.5))
+        q.desenho("tras", x, y, [".cc.", ".cc.", "cccc", "cyyc", "cyyc", ".yy.", "..y."], {"c": coral, "y": "#FFC24A"}, brilha="y")
+    for x in (-3.5, 2.5):
+        b.caixa(o, (x, 11.5, 3), (1, 12, 8), f"corda{x}").pintar(couro, "couro")
+    return b
+
+
+def penumbra():
+    """Titereira do teatro de sombras: chapéu de lua minguante, vestido de céu estrelado, uma lanterna acesa às costas e um galinho de sombra em cada vareta."""
+    b = Boneco("penumbra")
+    pele, cabelo = "#8A5A48", "#1B1626"
+    noite, ameixa, lua, papel, breu, rosa = "#2B2350", "#5A3A86", "#F4E3A8", "#FFD98A", "#14101E", "#D86FA8"
+    c = b.corpo(tronco=(7, 12, 4), braco=(3, 13, 3), perna=(3, 13, 3))
+    k = rosto(c["cabeca"], pele, olho="#B58AE8", sobrancelha=cabelo, boca="#8E3A58", bochecha="#A8605E", moca=True)
+    k.pintar(cabelo, "cabelo", ("cima", "tras")), k.pintar(cabelo, "cabelo", ("direita", "esquerda"), y1=6), k.pintar(cabelo, "cabelo", "frente", y1=1)
+    for y in range(2, 8):  # metade do rosto na sombra do cabelo
+        k.ponto("frente", 0, y, cabelo), k.ponto("frente", 7, y, cabelo)
+    k.ponto("frente", 1, 2, cabelo), k.ponto("frente", 2, 2, cabelo), k.ponto("frente", 1, 3, cabelo)
+    k.ponto("frente", 6, 6, lua)
+    # cabelo comprido e liso, com contas de prata, que balança inteiro
+    o = b.osso("cabelo_costas", "head", (0, 30, 4))
+    q = b.caixa(o, (-4.5, 15, 3), (9, 17, 2), "cabelo_costas").pintar(cabelo, "cabelo")
+    for x, y in ((1, 5), (4, 9), (7, 6), (2, 12), (6, 13), (4, 3)):
+        q.ponto("tras", x, y, lua, True)
+    q.franja("tras", sorte=7, maximo=3)
+    b.balanca(o, "x", 3, 0.05, passo=10, vento=5)
+    for s in (-1, 1):
+        o = b.osso(f"mecha{s}", "head", (4.5 * s, 30, -2))
+        q = b.caixa(o, (4 if s > 0 else -5, 17, -3), (1, 14, 3), f"mecha{s}").pintar(cabelo, "cabelo", k=0.04).linha(-1, ameixa)
+        q.linha(9, lua)
+        b.balanca(o, "z", 3, 0.05, s, vento=4)
+    # chapéu: copa baixa e a lua minguante em pé, acesa por dentro
+    q = b.caixa("hat", (-6, 32, -6), (12, 1, 12), "aba").pintar(noite, "pano")
+    q.linha(0, lua, passo=2)
+    for x, y in ((2, 3), (9, 2), (10, 8), (3, 10), (6, 11)):
+        q.ponto("cima", x, y, lua, True)
+    b.caixa("hat", (-4, 33, -4), (8, 2, 8), "copa").pintar(noite, "pano", k=0.05).linha(-1, ameixa)
+    o = b.osso("lua", "hat", (0, 35, 0), (0, 0, -14))
+    for i, (x, y, w, h) in enumerate(((-3, 34, 6, 2), (-5, 35, 3, 3), (-6, 37, 3, 5), (-5, 41, 3, 3), (-3, 43, 4, 2), (2, 35, 2, 2), (0, 44, 2, 1), (3, 36.5, 1, 1))):
+        q = b.caixa(o, (x, y, -1), (w, h, 2), f"lua{i}", inflar=0.01 * i).pintar(lua, "pedra", brilha=True)
+        if i in (1, 2, 3):
+            q.ponto("frente", 1, 1, tom(lua, -0.18), True), q.ponto("tras", 1, 1, tom(lua, -0.18), True)
+    e = b.osso("estrela", o, (1.5, 42, 0))  # a estrela pendurada na ponta da lua
+    b.caixa(e, (1, 39, -0.5), (1, 3, 0), "fio").pintar(lua, "liso")
+    b.caixa(e, (0.5, 37, -1), (2, 2, 1), "estrela", giro=(0, 0, 45)).pintar("#FFFFFF", "liso", brilha=True)
+    b.balanca(e, "z", 14, 0.08, vento=12), b.balanca(o, "z", 2, 0.05)
+    # vestido: corpete ameixa e a saia em três degraus, do lusco-fusco à noite
+    c["corpo"].pintar(noite, "pano")
+    v = b.caixa("body", (-4, 12, -2), (8, 12, 4), "corpete", inflar=0.35).pintar(ameixa, "pano")
+    v.desenho("frente", 2, 1, ["l..l", ".ll.", ".ll.", "l..l"], {"l": lua}), v.coluna("frente", 3, tom(ameixa, -0.3), 5, 11), v.coluna("frente", 4, tom(ameixa, -0.3), 5, 11)
+    v.linha(0, breu)
+    for i, (y, w, d, cor) in enumerate(((9, 9, 6, ameixa), (5, 11, 8, mistura(ameixa, noite, 0.6)), (1, 12, 9, noite))):
+        q = b.caixa("body", (-w / 2, y, -d / 2), (w, 4 if i else 3, d), f"saia{i}").pintar(cor, "pano")
+        q.linha(-1, tom(cor, 0.25), passo=2), q.pintar(breu, "liso", "baixo")
+        r = q.r
+        for lado in ("frente", "tras", "direita", "esquerda"):
+            L, h = q.medida(lado)
+            for _ in range(2 + i):
+                q.ponto(lado, r.randrange(L), r.randrange(h - 1), lua, True)
+    f = b.caixa("body", (-5, 11, -3), (10, 2, 6), "faixa").pintar(breu, "pano").linha(0, rosa, passo=3)
+    for xx, osso, x in (("pd", "right_leg", -4), ("pe", "left_leg", 0)):
+        c[xx].pintar(breu, "pano")
+        b.caixa(osso, (x, 0, -3), (4, 2, 5), f"sapato_{xx}").pintar(noite, "couro").linha(0, lua, passo=2)
+    # mangas que terminam em ponta, como asa de morcego, e a vareta com o galinho de sombra
+    for s, osso, xx, x in ((-1, "right_arm", "bd", -8), (1, "left_arm", "be", 4)):
+        c[xx].pintar(noite, "pano", y1=8).pintar(pele, "pele", y0=9)
+        q = b.caixa(osso, (x, 18, -2), (4, 6, 4), f"manga{s}", inflar=0.35).pintar(ameixa, "pano").linha(-1, lua, passo=2)
+        o = b.osso(f"asa{s}", osso, (6 * s, 18, 1.5), (14, 0, 0))
+        q = b.caixa(o, (6 * s, 8, -1), (0, 10, 6), f"asa{s}")
+        for lado in ("direita", "esquerda"):
+            q.pintar(ameixa, "pano", lado), q.linha(0, lua, lado)
+            for xq in range(6):
+                fim = (10, 8, 9, 7, 8, 5)[xq if lado == "esquerda" else xq]
+                for y in range(fim, 10):
+                    q.ponto(lado, xq if lado == "esquerda" else 5 - xq, y, None)
+        b.balanca(o, "x", 4, 0.07, s, passo=10, vento=6)
+        # a vareta sai da mão para cima; o galinho é um recorte preto com o olho aceso
+        v = b.osso(f"vareta{s}", osso, (6 * s, 11, -2), (30, 0, -24 * s))
+        b.caixa(v, (5.5 * s - 0.5, 8, -2.5), (1, 9, 1), f"vareta{s}").pintar("#B98A4E", "madeira")
+        g = b.osso(f"galinho{s}", v, (5.5 * s, 17, -2), (-22, 0, 20 * s))
+        q = b.caixa(g, (5.5 * s - 4, 16, -2), (8, 8, 0), f"galinho{s}")
+        figura = ["..rr....", ".nnn....", "ynon...n", ".nnn..nn", ".nnnnnnn", "..nnnnn.", "...nnn..", "...n.n.."]
+        for lado in ("frente", "tras"):
+            q.desenho(lado, 0, 0, figura if (lado == "frente") == (s < 0) else [l[::-1] for l in figura], {"n": breu, "r": rosa, "y": lua, "o": papel}, brilha="oy")
+        b.balanca(g, "z", 10, 0.12, s * 1.2, passo=8)
+    # nas costas: a lanterna de papel que faz as sombras
+    o = b.osso("costas_lanterna", "body", (0, 20, 3))
+    b.caixa(o, (-3, 22, 6), (6, 1, 5), "tampa").pintar(breu, "madeira"), b.caixa(o, (-3, 13, 6), (6, 1, 5), "fundo").pintar(breu, "madeira")
+    q = b.caixa(o, (-2.5, 14, 6.5), (5, 8, 4), "papel").pintar(papel, "liso", brilha=True)
+    q.desenho("tras", 0, 1, ["..n..", ".nn.n", "nonnn", ".nnn.", "..n..", ".n.n."], {"n": breu, "o": papel}, brilha="o")
+    for lado in ("direita", "esquerda"):
+        q.desenho(lado, 0, 2, [".n..", "nnnn", ".nn.", ".n.n"], {"n": breu})
+    for x in (-3, 2):
+        for z in (6, 10):
+            b.caixa(o, (x, 14, z), (1, 8, 1), f"quina{x}{z}").pintar(breu, "madeira")
+    b.caixa(o, (-1, 23, 4), (2, 1, 5), "alca").pintar("#B98A4E", "madeira")
+    b.balanca(o, "x", 2, 0.05, passo=6)
+    return b
+
+
+MESTRES = {f.__name__: f for f in (braseiro, mare, verdejar, cascalho, ventania, faisca, terreiro, granizo, penumbra)}
 
 if __name__ == "__main__":
     a = sys.argv[1:]

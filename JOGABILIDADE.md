@@ -126,24 +126,62 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 - **Estreia:** o Cisnevão encontra o Libelocó, e o Corvéu, o Vagaló.
 - **Alas:** o Cisnevão é Couraçado e o Corvéu é Arcano. Os quadros das duas alas foram repintados com eles.
 
+## Casas dos Mestres, Gelo e Escuridão completos e itens em 3D (29/12, versão 0.16.0)
+
+**Cada Mestre tem uma casa no mundo.** São nove, uma de cada jeito, e nascem em terra nova:
+
+| Mestre | Casa | Como é | Onde |
+|---|---|---|---|
+| Braseiro | Altar de Cinzas | uma garra de basalto que segura uma chama | deserto e badlands |
+| Maré | Pavilhão das Marés | um pavilhão debaixo de uma onda de vidro | praias e manguezais |
+| Verdejar | Jardim das Raízes | uma árvore velha que levantou as raízes | florestas e selvas |
+| Cascalho | Pedreira | um guindaste, blocos cortados e uma gruta | montanhas e costa de pedra |
+| Ventania | Torre dos Ventos | um cata-vento gigante, com birutas em volta | campos, campinas e colinas |
+| Faísca | Oficina do Raio | uma bobina de cobre com raios de vidro | colinas de vento e planaltos de savana |
+| Terreiro | Dojo de Campo | um dojo de palha com varanda | campos e savana |
+| Granizo | Oficina de Gelo | um iglu ao lado de um galo de gelo quase pronto | campos, taigas e encostas de neve |
+| Penumbra | Teatro de Sombras | um palco com cortina roxa e um galo de sombra na tela | florestas escuras, taigas e jardins pálidos |
+
+- **O Mestre mora lá.** Fica sentado, repara em quem chega e ensina como no acampamento. O treino é no terreiro da frente da casa, e depois ele volta a sentar.
+- **Achar a casa** dá 25 Grãos, um recado, o nome dela na tela e um ponto no mapa. Dentro há um baú.
+- **O acampamento continua.** O Mestre não acampa perto da própria casa, e ela fica vazia na Noite dos sete.
+- **Nenhuma árvore do Minecraft nasce dentro** (`vila/Clareira`).
+- **Onde mora cada coisa:** `ferramentas/gerar_casas_dos_mestres.py` (as nove construções), `terra/CasasDosMestres`, `mestre/MestreEntity` (`morar`), `casas_dos_mestres.json`.
+
+**Gelo e Escuridão ficaram completos,** como os outros seis elementos:
+
+- **Nevasca**, o clima do Gelo, e **Santuário das Sombras**, da Escuridão (números em [COMBATE.md](COMBATE.md)).
+- **Dois golpes que os chamam:** Primeira Neve e Cai a Noite. Só se aprendem com Mestre, para não mexer na ficha de ninguém.
+- **Dois Mestres novos:** Mestre Granizo, Escultor do Inverno Longo, e Mestra Penumbra, Titereira das Sombras. Eles moram nas casas deles e não acampam. Ficam **fora do estandarte e da Noite dos sete**, que continuam com os sete de antes: quem já completou não perde nada. Vencer um deles dá a Pena Mestra.
+- **É tudo proposta:** nomes, visual, números e golpes esperam a opinião do dono (`ferramentas/gelo_e_escuridao.py`).
+
+**Os itens são 3D.** As 45 comidas, bebidas, enfeites e ferramentas que eram um desenho chato, e os ovos das 40 espécies, agora são esculturas de cubinhos na mão, no chão, na estante e na cabeça do galeto que carrega. Na mochila e no quadro continua o desenho de sempre. Cada um tem uma receita em `ferramentas/itens3d_receitas.py`, e `ferramentas/itens3d.py --ver folha.png` mostra todos.
+
+**Efeitos dos golpes:** na engrenagem do livro há três jeitos, **Cheios**, **Automáticos** e **Leves**. No automático, o jogo tira peças dos efeitos se o computador começar a engasgar, e devolve quando folga.
+
 ## As primeiras formas dos oito iniciais (28/12, versões 0.11.0 e 0.12.0)
 
 Entraram os oito modelos aprovados, sem nenhuma mudança neles, com as 13 animações de cada um: Cinerim, Marulino e Oleana na **V2** (0.11.0) e Dunico, Ventisco, Trovim, Cisneve e Corvino na **V1** (0.12.0). Pelas cores, pelas roupas e pelos elementos, cada uma é a primeira forma de um dos oito iniciais.
 
 | Nº | Primeira forma | Vira, no nível 20 | Elemento | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em |
 |---|---|---|---|---|---|---|---|
-| 033 | Cinerim | Pirococó | Fogo | 2,9 kg | 20 / 110 / 35 / 55 / 55 / 50 | savana e badlands, de dia | fogo 2 |
-| 034 | Marulino | Cocórrego | Água | 4,0 kg | 25 / 25 / 80 / 65 / 95 / 40 | praia e costa de pedra | rega 2, pesca 1, carga 1 |
-| 035 | Oleana (só fêmeas) | Esporocó | Planta | 2,5 kg | 15 / 70 / 40 / 85 / 70 / 50 | floresta escura e pântano | plantio 2, cuidado 1 |
-| 036 | Dunico | Cocórak | Terra | 5,0 kg | 110 / 15 / 50 / 40 / 85 / 35 | deserto | mina 2, carga 1 |
-| 037 | Ventisco (só machos) | Cocórion | Ar | 1,9 kg | 95 / 20 / 40 / 35 / 50 / 100 | colinas varridas pelo vento e picos de pedra | lenha 2 |
-| 038 | Trovim (só machos) | Cocórvolt | Elétrico | 2,6 kg | 15 / 95 / 35 / 40 / 55 / 95 | picos irregulares e campina | energia 2 |
-| 039 | Cisneve | Cisnevão | Gelo | 3,7 kg | 30 / 90 / 65 / 50 / 60 / 35 | espinhos de gelo e encostas de neve | cuidado 2, obra 1 |
-| 040 | Corvino | Corvéu | Escuridão | 2,7 kg | 75 / 45 / 35 / 50 / 50 / 75 | taigas antigas, de noite | carga 2, mina 1 |
+| 033 | Cinerim | Pirococó | Fogo | 2,9 kg | 30 / 145 / 45 / 75 / 70 / 65 | savana e badlands, de dia | fogo 2 |
+| 034 | Marulino | Cocórrego | Água | 4,0 kg | 35 / 35 / 105 / 85 / 120 / 50 | praia e costa de pedra | rega 2, pesca 1, carga 1 |
+| 035 | Oleana (só fêmeas) | Esporocó | Planta | 2,5 kg | 20 / 90 / 50 / 115 / 95 / 60 | floresta escura e pântano | plantio 2, cuidado 1 |
+| 036 | Dunico | Cocórak | Terra | 5,0 kg | 140 / 20 / 60 / 55 / 110 / 45 | deserto | mina 2, carga 1 |
+| 037 | Ventisco (só machos) | Cocórion | Ar | 1,9 kg | 120 / 25 / 50 / 45 / 60 / 130 | colinas varridas pelo vento e picos de pedra | lenha 2 |
+| 038 | Trovim (só machos) | Cocórvolt | Elétrico | 2,6 kg | 20 / 120 / 45 / 50 / 70 / 125 | picos irregulares e campina | energia 2 |
+| 039 | Cisneve | Cisnevão | Gelo | 3,7 kg | 40 / 115 / 85 / 65 / 80 / 45 | espinhos de gelo e encostas de neve | cuidado 2, obra 1 |
+| 040 | Corvino | Corvéu | Escuridão | 2,7 kg | 100 / 60 / 45 / 65 / 65 / 95 | taigas antigas, de noite | carga 2, mina 1 |
 
-**O que é do dono:** o modelo, o nome e o elemento. **O que é provisório:** a ficha inteira, que ainda não veio. Até lá, cada uma é a forma adulta em ponto pequeno, por conta (`PRIMEIRAS_FORMAS`, em `ferramentas/completar_dados.py`):
+**O que é do dono:** o modelo, o nome, o elemento, a raridade e a conta dos atributos (29/12: "de raridade Raro, e se transformam em Míticos ao evoluir; siga a base de um Raro, com as proporções do que eles já possuem na forma final").
 
-- **Atributos:** 60% dos da adulta, de 5 em 5. **Peso:** a metade.
+- **Raridade:** Raro (na tela, Raçudo). Ao evoluir vira Mítico (Encantado), e a tela da evolução mostra a troca. Isso muda sozinho a captura, o XP e o nível no mato: hoje elas aparecem até o nível 19.
+- **Atributos:** somam 430, a soma de todo Raro do jogo, divididos na proporção da forma adulta (que soma 550), de 5 em 5 (`ferramentas/primeiras_formas.py`).
+
+**O que ainda é provisório:**
+
+- **Peso:** a metade do da adulta. **Tempo do ovo:** continua o da família, 30 minutos, porque o dono já tinha dito que o tempo do ovo fica como está.
 - **Golpes:** os mesmos da adulta, nos mesmos níveis, menos os três que são só dela.
 - **Passiva e hábito:** nenhum. A tela diz "Ainda pequeno: a passiva dele chega quando ele evolui, no nível 20".
 - **Número:** o fim da lista, para não mudar o número de ninguém.
@@ -1331,7 +1369,7 @@ O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estu
 - **Ovo do Mestre:** vença a revanche da cadeira **com um mote**, com todos os seus de pé, e ele deixa um ovo do Bando dele. É um por Mestre, sete no jogo. Os pais têm 20 de Sangue ou mais em tudo.
 - **Encomenda de filhote:** de três em três dias, o quadro da vila pede um filhote de ninho, às vezes com um atributo de 25 ou mais. Paga 60 Grãos, mais 20 se ele tem avós de ninho e mais 20 pelo atributo pedido. Ele passa a morar no poleiro da vila, com o nome que você deu. A tela pede para **segurar** o botão, porque ele não volta.
 
-**Espera as primeiras formas:** *filhote atrás da mãe*, também aprovada.
+- **Filhote atrás da mãe** (0.16.0): quem nasce anda atrás da mãe no terreiro do poleiro até o fim do dia seguinte, se ela mora ali. Com irmãos, vira fila. No mato, a primeira forma que nasceu com a adulta por perto também vai atrás dela. Ela anda, ele anda; ela para, ele cisca (`mato/vida/AtrasDaMaeGoal`, `atras_da_mae` em `ninho.json`).
 
 **Não entram:** *um ninho de cada povo* e *álbum da família*, que o dono recusou.
 
@@ -1351,9 +1389,10 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 el
 ## O que falta
 
 - **Rinha:** todo golpe das 32 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Evoluções** (28/12): as primeiras formas dos oito iniciais já estão no jogo, com ficha provisória. O dono já decidiu as regras gerais (ver "Reprodução"). Evoluem no nível 20 desde a 0.13.0. Falta a ficha de verdade das oito.
+- **Evoluções:** os oito iniciais evoluem no nível 20. Faltam as primeiras formas dos outros 24, que são do dono.
+- **Vozes:** faltam a do Cisnevão, a do Corvéu, a do Alectarion e as das oito primeiras formas. As receitas estão prontas em `ferramentas/sons/receitas.py`; só entram no jogo depois de o dono ouvir e aprovar.
 - **Servidores:** os ajustes do mundo já se mudam pela engrenagem do livro (0.15.0), e cada um é também uma regra do jogo (`/gamerule`).
-- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
+- **Mestres:** os dois novos (Granizo e Penumbra), as nove casas e o que se ganha nelas são propostas e esperam a opinião do dono. A frequência dos acampamentos se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.
 - **Espécies:** as 32 e as oito primeiras formas estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).
 

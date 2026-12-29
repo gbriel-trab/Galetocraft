@@ -130,7 +130,7 @@ public final class Cadeiras {
 		PayloadTypeRegistry.playC2S().register(Lutar.TIPO, Lutar.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Lutar.TIPO, (l, ctx) -> lutar(ctx.player(), l));
 		EventosRinha.VENCEU_MESTRE.register((jogador, slug, primeira) -> {
-			if (!naRevanche)
+			if (!naRevanche && Plumas.MESTRES.contains(slug)) // os de longe não têm cadeira
 				ganhar(jogador, slug);
 		});
 		Lugares.fonte(Cadeiras::noMapa);
