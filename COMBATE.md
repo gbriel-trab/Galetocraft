@@ -101,8 +101,10 @@ Qualquer um deles facilita a captura do indomado, todos na mesma medida (+10 na 
 | Chuva | Água +25%, Elétrico +10% | Fogo −25% | — |
 | Ventania | Ar +25% | Planta −25% | galetos de Ar: +10% de Defesa Mágica |
 | Tempestade de Areia | Terra +25% | Ar −25% | galetos de Terra: +10% de Defesa Física |
+| Nevasca | Gelo +25% | Terra −25% | galetos de Gelo: +10% de Defesa Física |
 | Santuário das Raízes | Planta +25% | — | galetos de Planta recuperam 5% do Vigor por rodada |
 | Santuário dos Raios | Elétrico +25% | — | galetos Elétricos ganham +10 de fôlego por rodada |
+| Santuário das Sombras | Escuridão +25% | — | galetos de Escuridão: +10% de Agilidade |
 
 **Chuva do céu.** Se está chovendo em cima da roda, a Rinha já começa com Chuva, pelas mesmas 5 rodadas. Debaixo de telhado, na neve, no deserto e na primeira Rinha do jogador, não. A luta nunca muda o tempo do mundo.
 
@@ -408,7 +410,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 - **Quem sentiu:** os de Fogo, Terra e Elétrico, que a Escuridão vence, caem até 9 pontos (Quartzaló, Salambrasa, Faíscocó e Frankocó); os de Água e Ar sobem até 4.
 - **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; na Noite dos sete, o trio do Vagaló leva o Cocórrego como coringa, e o Frankocó entra no lugar do Cabacocó no trio do Mestre Cascalho; e a casa da mata passou de 2 para 2,5 galetos de Vigor.
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros da Caixa e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
-- **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro, os climas e os santuários e os sete Mestres.
+- **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro e o estandarte dos sete Mestres. O clima, o santuário e os Mestres de Gelo e Escuridão chegaram na 0.16.0.
 
 **As cinco fichas do dono (28/12):** Wukocó (agora Lenda), Karakanto, Alvorante, Cisnevão e Corvéu lutam como está nas fichas deles ([Wukocó](FICHA_WUKOCO.md), [Karakanto](FICHA_KARAKANTO.md), [Alvorante](FICHA_ALVORANTE.md), [Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md)). As medidas estão no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md). O Alectarion (#032) também luta como está na ficha dele ([Alectarion](FICHA_ALECTARION.md)). A Cartela ainda não pede vitória sobre galeto de Gelo, porque só o Cisnevão tem esse elemento e ele é raro no mato: a meta entra quando houver mais um. **A decidir com o dono:** se Gelo e Escuridão ganham clima, santuário e Mestre.
 
@@ -543,10 +545,11 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | No Eclipse Total, atravessa proteções, escudos e bônus de defesa. |
 
-### Escuridão · suportes (5)
+### Escuridão · suportes (6)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
+| Cai a Noite | 20 | Invoca o Santuário das Sombras por 5 rodadas. |
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
 | Fumaça e Espelhos | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
 | Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
@@ -630,10 +633,11 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Avalanche | 50 | 90 mágico | +50% de dano se agir depois do adversário. |
 | Aurora de Diamante | 80 | 120 mágico | Congelamento garantido em quem está com Geada. |
 
-### Gelo · suportes (3)
+### Gelo · suportes (4)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
+| Primeira Neve | 20 | Invoca a Nevasca por 5 rodadas. |
 | Espelho de Gelo | 40 | No próximo golpe mágico recebido, 50% menos dano e metade do dano volta para quem bateu. |
 | Guarda da Aurora | 40 | Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar. |
 | Inverno nos Ossos | 50 | Congelamento garantido no adversário. |

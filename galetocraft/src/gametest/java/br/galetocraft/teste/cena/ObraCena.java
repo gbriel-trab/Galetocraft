@@ -405,6 +405,15 @@ public final class ObraCena implements CenaNoJogo {
 		palco.esperarAte(100, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 1);
 		palco.esperar(4);
 		palco.foto("levantando_3");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true); // a mesma obra, limpa, para a página do mod
+		olhar(meio.add(7, 1.6, 6.5), meio.add(0, 0.6, 0));
+		for (int i = 0; i < 3; i++) {
+			palco.esperarAte(120, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 1);
+			palco.esperar(3);
+			palco.foto("de_perto_" + i);
+			palco.esperar(12);
+		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		abrir();
 		palco.esperar(25);
 		palco.foto("tela_da_obra");

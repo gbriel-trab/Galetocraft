@@ -580,7 +580,7 @@ def penumbra():
 
 
 CASAS = dict(braseiro=braseiro, mare=mare, verdejar=verdejar, cascalho=cascalho, ventania=ventania, faisca=faisca, terreiro=terreiro, granizo=granizo, penumbra=penumbra)
-LADEIRA = dict(cascalho=12, faisca=12, granizo=10, verdejar=10)
+LADEIRA = dict(cascalho=10, faisca=10, granizo=10, verdejar=10)
 # o bioma do Mestre inclui rio; a casa da Maré fica na margem, em chão seco
 SEM = {"mare": {"#minecraft:is_river"}, "granizo": {"minecraft:frozen_river"}}
 

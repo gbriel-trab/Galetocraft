@@ -33,7 +33,12 @@ class RegrasTest {
 	@Test
 	void trintaGolpesPorEspecie() {
 		for (Especie e : d.especies())
-			assertEquals(e.primeiraForma() ? 27 : 30, d.golpes(e.numero()).size(), e.nome()); // a primeira forma ainda não sabe os três que são só da adulta
+			assertEquals((e.primeiraForma() ? 27 : 30) + (chamaCampoNovo(e) ? 1 : 0), d.golpes(e.numero()).size(), e.nome()); // a primeira forma ainda não sabe os três que são só da adulta
+	}
+
+	/** Quem é de Gelo ou de Escuridão aprende com Mestre um golpe a mais: o que chama a Nevasca ou o Santuário das Sombras. */
+	private static boolean chamaCampoNovo(Especie e) {
+		return e.elementos().contains(Elemento.GELO) || e.elementos().contains(Elemento.ESCURIDAO);
 	}
 
 	/** Tabela da regra "Tipagem Dupla V1" (13/11/2026). */
