@@ -44,6 +44,8 @@ O dono viu um galeto quebrando blocos longe dele e itens que não caíam, e pedi
 | **Só quando pedem** | De fábrica, ele não continua mais sozinho o que a pessoa começou. | `jogador/Preferencias` | Companheiro (`quieto`) |
 | **Menos coisa repetida** | Pedreira e Toco do Lenhador aposentados; as teclas N e B saem vazias. | `registro/AbaDoMod`, `client/mapa/Mapa` | Mapa |
 | **O livro cresce** | O Galetário começa com a caderneta e o mapa. As outras orelhas nascem quando há o que ver nelas: recados no primeiro recado, cartela com 3 espécies, coleções com 5, estandarte no primeiro degrau ou na primeira pluma, plantas depois do poleiro, álbum na primeira foto. | `client/tela/Marcadores` | Telas (`orelhas`) |
+| **"E agora?" numa tecla só** | Enquanto se aprende, J abre "Como se joga". Quando os 14 passos acabam, o cartão diz uma ideia do que fazer, e J leva à página em que o galeto a aponta; em "Como se joga" há um botão para lá. | `client/tela/{GuiaNaTela,TelaGuia}` | Guia |
+| **Livro de receitas** | As sete penas ficam num botão só, e as três anilhas noutro. | `data/galetocraft/recipe` | — |
 | **O guia** | Um passo novo, "Dê um trabalho a ele": quem pede a primeira ajuda ganha uma Estaca. Quem monta o poleiro ganha a Prancheta de Obra. São 14 passos. | `guia/Passo` | Guia |
 
 ## Mais simples, mais vivo (29/12, versão 0.13.0, pedidos do dono)
@@ -628,7 +630,7 @@ Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, 
 
 ### O companheiro (tecla Z)
 
-- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore (o tronco ou a copa), veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
+- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore (o tronco ou a copa; se já falta um pedaço do tronco, ele cuida do que ficou em cima e do toco), veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
 - **Ele trabalha de perto, um bloco por vez:** anda até o bloco, fica de frente, bica até rachar e só então passa ao seguinte. A árvore, depois da última bicada, tomba inteira; se é baixinha, ele tira antes as folhas do caminho até o tronco. O que cai fica no chão e ele recolhe com o bico; no fim, entrega.
 - **Ele só trabalha quando pedem.** Quem gosta que ele continue sozinho o que a pessoa começou liga isso em Opções do terreiro, Ajuda ("Sozinho").
 - **Z sem mirar em nada** manda ele de volta; segurar também. Um quadradinho ao lado da barra de itens mostra quem está fora e quanto falta.

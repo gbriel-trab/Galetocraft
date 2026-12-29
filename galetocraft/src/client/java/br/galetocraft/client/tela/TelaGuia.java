@@ -89,6 +89,8 @@ public final class TelaGuia extends TelaBase {
 		int bx = x + 8;
 		if (daVez != null && daVez == visto && daVez != Passo.ESCOLHER)
 			bx += botao(g, "pular", bx, by, Textos.s("guia.pular"), mx, my, () -> ClientPlayNetworking.send(new Guia.Pedido(daVez.id(), true)));
+		if (daVez == null) // aprendeu tudo: quem diz o que fazer agora é o galeto dele
+			bx += botao(g, "agora", bx, by, Textos.s("guia.agora"), mx, my, () -> minecraft.setScreen(new TelaGaletario(0)));
 		bx += botao(g, "esconder", bx, by, Textos.s(Opcoes.guia() ? "guia.esconder" : "guia.mostrar"), mx, my, () -> Opcoes.guia(!Opcoes.guia()));
 		final String roda = Textos.s("guia.elementos");
 		botao(g, "elementos", x + w - 8 - font.width(roda) - 14, by, roda, mx, my, () -> minecraft.setScreen(new TelaGaletario(0)));

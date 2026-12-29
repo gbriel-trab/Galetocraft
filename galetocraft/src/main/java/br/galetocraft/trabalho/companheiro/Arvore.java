@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -36,11 +37,37 @@ public record Arvore(List<BlockPos> toras, List<BlockPos> pes, List<BlockPos> co
 	private static final int FOLHAS = 4, PES = 8;
 	/** Quantos andares contam como "de cima", e a quantos passos do tronco uma folha ainda é desta árvore. */
 	private static final int ANDARES = 3, PASSOS = 6;
+	/** Quantos troncos podem faltar no meio, e ela ainda ser uma só. */
+	private static final int VAO = 4;
 
 	/** A árvore deste tronco, ou null se não é tronco ou se pode ser coisa de alguém. */
 	public static @Nullable Arvore achar(BlockGetter mundo, BlockPos tronco) {
 		final BlockState s = mundo.getBlockState(tronco);
-		return Natureza.tora(s) ? de(mundo, tronco, List.of(tronco), s) : null;
+		if (!Natureza.tora(s))
+			return null;
+		final Arvore a = de(mundo, tronco, List.of(tronco), s);
+		if (a == null) { // só o toco? A copa está por cima do que falta
+			BlockPos p = tronco.above();
+			while (igual(s, mundo.getBlockState(p)))
+				p = p.above();
+			p = passar(mundo, p, Direction.UP);
+			return igual(s, mundo.getBlockState(p)) ? de(mundo, tronco, List.of(tronco, p), s) : null;
+		}
+		if (!a.pes.isEmpty())
+			return a;
+		// alguém já tirou uns troncos de baixo: o toco que ficou é dela, e a muda volta ao chão de antes
+		final BlockPos p = passar(mundo, a.toras.getLast().below(), Direction.DOWN);
+		if (igual(s, mundo.getBlockState(p)))
+			return Objects.requireNonNullElse(de(mundo, tronco, List.of(tronco, p), s), a);
+		return chao(mundo, p) ? new Arvore(a.toras, List.of(p.above()), a.copa) : a;
+	}
+
+	/** Atravessa o vão que alguém abriu no tronco. */
+	private static BlockPos passar(BlockGetter mundo, BlockPos p, Direction para) {
+		BlockPos q = p;
+		for (int i = 0; i < VAO && mundo.getBlockState(q).canBeReplaced(); i++)
+			q = q.relative(para);
+		return q;
 	}
 
 	/** Apontou para a copa? O tronco a que esta folha está presa; o próprio tronco, se já é ele (null = nem um nem outro). */

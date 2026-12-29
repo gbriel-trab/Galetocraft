@@ -72,6 +72,21 @@ class ArvoreTest {
 		assertNull(Arvore.tronco(m, new BlockPos(3, 0, 0)));
 	}
 
+	/** A pessoa tirou um tronco do meio, ou os de baixo, e só depois chamou: continua a ser a árvore toda. */
+	@Test
+	void comUmPedacoFaltandoAindaEUmaSo() {
+		final MundoDeMentira m = carvalho(FOLHA);
+		m.tirar(new BlockPos(0, 2, 0));
+		assertEquals(List.of(5, 4, 3, 1), Arvore.achar(m, new BlockPos(0, 4, 0)).toras().stream().map(BlockPos::getY).toList());
+		assertEquals(4, Arvore.achar(m, PE).toras().size(), "apontando para o toco também");
+		assertEquals(List.of(PE), Arvore.achar(m, PE).pes());
+		m.tirar(PE);
+		final Arvore semPe = Arvore.achar(m, new BlockPos(0, 3, 0));
+		assertEquals(3, semPe.toras().size());
+		assertEquals(List.of(PE), semPe.pes(), "a muda volta ao chão de antes");
+		assertNull(Arvore.achar(new MundoDeMentira(Blocks.GRASS_BLOCK).por(0, 1, 0, Blocks.OAK_LOG), PE), "um tronco sozinho não é árvore");
+	}
+
 	@Test
 	void soFolhaNaoETronco() {
 		assertNull(Arvore.achar(carvalho(FOLHA), new BlockPos(1, 5, 0)));

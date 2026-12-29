@@ -131,7 +131,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		em(palco, 0.5, 0.5, new Vec3(0.5, -57.5, 3.5)); // a de baixo já não está lá; a mira bate na copa, e vale como a árvore
 		palco.esperar(4);
 		pedirE(palco, "cocorion", "lenha");
-		palco.conferir(palco.esperarAte(500, () -> toras() == 0), "pedi, e ele derrubou o resto");
+		palco.conferir(palco.esperarAte(500, () -> toras() == 0), "pedi, e ele derrubou o resto, com o toco (" + toras() + ")");
 		acabar(palco, 1200);
 	}
 

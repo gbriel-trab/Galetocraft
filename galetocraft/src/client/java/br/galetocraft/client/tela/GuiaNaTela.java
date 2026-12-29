@@ -120,7 +120,7 @@ public final class GuiaNaTela {
 	private static void tique(Minecraft mc) {
 		while (TECLA.consumeClick())
 			if (mc.player != null && mc.screen == null)
-				mc.setScreen(new TelaGuia());
+				mc.setScreen(eAgora(mc.player) ? new TelaGaletario(0) : new TelaGuia());
 		final LocalPlayer eu = mc.player;
 		if (eu == null)
 			return;
@@ -145,6 +145,11 @@ public final class GuiaNaTela {
 				recado = RECADO;
 			}
 		}
+	}
+
+	/** O recado "E agora?" está na tela? Então a tecla leva a ele: à página em que o galeto aponta o que fazer. */
+	private static boolean eAgora(LocalPlayer eu) {
+		return Opcoes.guia() && recado > 0 && depois != null && festa == null && Guia.de(eu).daVez() == null;
 	}
 
 	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha, com a máquina de fotos ou marcando uma área, ele não aparece. */
@@ -301,12 +306,15 @@ public final class GuiaNaTela {
 			g.drawString(font, Textos.t("guia.blocos", (int) Math.round(longe)), tx + 17, ty + 1, Terreiro.SUAVE, true);
 		}
 		pontos(g, eu, passo, x + FOLGA, y + h - 6);
-		// a tecla que abre a explicação
-		if (!TECLA.isUnbound()) {
-			final String j = tecla(TECLA);
-			final int jw = font.width(j);
-			g.drawString(font, j, x + w - jw - 4, y + h - 9, Terreiro.APAGADO, false);
-		}
+		cantoDaTecla(g, font, x + w, y + h);
+	}
+
+	/** No canto, a tecla que abre a explicação. */
+	private static void cantoDaTecla(GuiGraphics g, Font font, int direita, int embaixo) {
+		if (TECLA.isUnbound())
+			return;
+		final String j = tecla(TECLA);
+		g.drawString(font, j, direita - font.width(j) - 4, embaixo - 9, Terreiro.APAGADO, false);
 	}
 
 	/** Uma bolinha para cada passo: cheia a que já foi, piscando a da vez. */
@@ -369,12 +377,14 @@ public final class GuiaNaTela {
 	/** Quem já aprendeu tudo: uma ideia do que fazer, por uns segundos. */
 	private static void recado(GuiGraphics g, Font font, LocalPlayer eu, Component frase, int beirada, int y) {
 		final List<FormattedCharSequence> linhas = font.split(frase, TEXTO);
-		final int larga = Math.max(font.width(Textos.t("guia.agora")), linhas.stream().mapToInt(font::width).max().orElse(0));
+		final String j = TECLA.isUnbound() ? "" : tecla(TECLA);
+		final int larga = Math.max(font.width(Textos.t("guia.agora")) + 8 + font.width(j), linhas.stream().mapToInt(font::width).max().orElse(0));
 		final int w = FOLGA * 2 + CARA + 5 + larga + 2, h = Math.max(CARA + FOLGA * 2, FOLGA * 2 + 11 + linhas.size() * 10), x = beirada - w;
 		moldura(g, x, y, w, h, Terreiro.DOURADO);
 		TelaBase.figura(g, parceiro(eu), x + FOLGA, y + FOLGA, CARA, -1);
 		int ly = y + FOLGA + 1;
 		g.drawString(font, Textos.t("guia.agora"), x + FOLGA + CARA + 5, ly, Terreiro.DOURADO, true);
+		g.drawString(font, j, x + w - font.width(j) - 4, ly, Terreiro.APAGADO, false);
 		for (FormattedCharSequence l : linhas)
 			g.drawString(font, l, x + FOLGA + CARA + 5, ly += 10, Terreiro.TEXTO, true);
 	}
