@@ -148,7 +148,7 @@ public final class GuiaNaTela {
 	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha ou com a máquina de fotos na mão, ele não aparece. */
 	private static boolean aparece(Minecraft mc) {
 		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
-				&& !mc.getDebugOverlay().showDebugScreen();
+				&& !mc.debugEntries.isOverlayVisible();
 	}
 
 	// ---------------------------------------------------------------- o que apontar
