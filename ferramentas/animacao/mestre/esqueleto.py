@@ -47,13 +47,13 @@ def so_rot(M):
 def para_euler(R):
     """(T,3,3) -> graus (x, y, z) contínuos no tempo, na ordem Rz·Ry·Rx."""
     y = np.arcsin(np.clip(-R[:, 2, 0], -1, 1)); x = np.arctan2(R[:, 2, 1], R[:, 2, 2]); z = np.arctan2(R[:, 1, 0], R[:, 0, 0])
-    e = np.stack([x, y, z], -1) / G
-    ant = np.zeros(3)
-    for i in range(len(e)):                       # escolhe, entre as duas formas iguais, a mais perto do quadro anterior
-        a = e[i]; b = np.array([a[0] + 180, 180 - a[1], a[2] + 180])
-        a = ant + (a - ant + 180) % 360 - 180; b = ant + (b - ant + 180) % 360 - 180
-        e[i] = a if np.abs(a - ant).sum() <= np.abs(b - ant).sum() + 1e-6 else b
-        ant = e[i]
+    e = (np.stack([x, y, z], -1) / G).tolist(); p, q, r = 0.0, 0.0, 0.0
+    for i, (u, v, w) in enumerate(e):             # escolhe, entre as duas formas iguais, a mais perto do quadro anterior (em números simples: é o laço mais usado do gerador)
+        a = (u - p + 180) % 360 - 180; b = (v - q + 180) % 360 - 180; c = (w - r + 180) % 360 - 180
+        f = (u - p) % 360 - 180; g = (-v - q) % 360 - 180; h = (w - r) % 360 - 180
+        if abs(a) + abs(b) + abs(c) > abs(f) + abs(g) + abs(h) + 1e-6: a, b, c = f, g, h
+        p += a; q += b; r += c; e[i] = (p, q, r)
+    e = np.array(e)
     return e
 
 # ------------------------------------------------------------------ o que balança sozinho: (frequência Hz, amortecimento, limite em graus, peso)
@@ -182,7 +182,7 @@ class Esqueleto:
             self.ponta[n] = v / l if l > .15 else np.array([0, -1.0, 0])
         self.moles = {n: m for n, m in self.moles.items() if m}
 
-        estrutura = re.compile(r"corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|(asa|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe)_[de]|cauda|crista|gola")
+        estrutura = re.compile(r"galeto|corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|(asa|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe)_[de]|cauda|crista|gola")
         self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and "_lod" not in n]
         self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
 
@@ -192,7 +192,7 @@ class Esqueleto:
         if n not in self._folga:
             q = np.concatenate([self.cantos(m) for m in [n] + self.desc(n) if len(self.cantos(m))] or [np.zeros((0, 3))])
             r = np.linalg.norm(q - self.Nb[n], axis=1).max() if len(q) else .3 * self.H
-            self._folga[n] = float(np.clip(np.degrees(.005 * self.H / max(r, 1e-3)) * (1.8 if n in self.moles else 1), .3, 2.2))      # pena solta balançando erra mais sem ninguém ver
+            self._folga[n] = float(np.clip(np.degrees(.0085 * self.H / max(r, 1e-3)) * (1.8 if n in self.moles else 1), .4, 3.2))      # pena solta balançando erra mais sem ninguém ver
         return self._folga[n]
 
     def ponta_da_asa(self, k, quanto=.8):
@@ -240,6 +240,7 @@ class Cena:
         self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
         self.soma = False                                                                      # True = clipe que soma por cima de outro (só a diferença)
         self.obrigados = ()                                                                    # ossos que precisam estar no clipe mesmo parados
+        self.so_corpo = False                                                                  # toca por cima de um laço: o efeito que o clipe não mexe segue vivo no laço
         self.desvia = True                                                                     # nada entra na terra (quem deita usa assenta)
         self.segura = {}                                                                       # osso: coisa levada na ponta da asa (ver pega)
         self.fios = []                                                                         # linhas esticadas entre dois pontos do corpo (ver estica)
@@ -483,20 +484,22 @@ class Cena:
 
     # -------------------------------------------------- guardar
     def _canais(self, saida):
-        e = self.e; ossos = {}; tp = .0022 * e.H                          # erro que ninguém vê: meio por cento da altura do bicho na ponta de cada osso
+        e = self.e; ossos = {}; tp = .0032 * e.H                          # erro que ninguém vê: menos de um por cento da altura do bicho na ponta de cada osso
+        vivos = {n for n in e.efeitos if n not in self.cru and n not in self.extra and n not in self.tam and n not in self.segura and n not in {f[0] for f in self.fios} and n not in ("nuvem", "bastao")} if self.so_corpo else ()
         for n in e.ordem:
+            if n in vivos: continue
             R, pos, S = saida[n]; rep = np.array(e.ossos[n]["rot"], float); r = para_euler(R); c = {}; tr = e.folga(n)
             if self.soma:
                 r0 = e.n_rot[n]; r = r - r0; r = r - 360 * np.round(r[0] / 360); p = pos - e.n_pos[n]; q = np.where(e.n_esc[n] > .02, S / np.maximum(e.n_esc[n], .02), 1.0)
                 if np.abs(r).max() < .12 and np.abs(p).max() < .012 and np.abs(q - 1).max() < .003: continue
                 if np.abs(r).max() >= .12 or np.abs(rep).max() > 1e-6: c["rotation"] = enxuga(self.t, (r + rep) * [-1, -1, 1], tr, self.laco)      # o GeckoLib tira o repouso do que é somado
                 if np.abs(p).max() >= .012: c["position"] = enxuga(self.t, p * [-1, 1, 1], tp, self.laco)
-                if np.abs(q - 1).max() >= .003: c["scale"] = enxuga(self.t, q, .004, self.laco)
+                if np.abs(q - 1).max() >= .003: c["scale"] = enxuga(self.t, q, .007, self.laco)
             else:
                 r = r - rep; r = r - 360 * np.round(r[0] / 360)
                 if np.abs(r).max() > .04: c["rotation"] = enxuga(self.t, r * [-1, -1, 1], tr, self.laco)
                 if np.abs(pos).max() > .004: c["position"] = enxuga(self.t, pos * [-1, 1, 1], tp, self.laco)
-                if np.abs(S - 1).max() > .002: c["scale"] = enxuga(self.t, S, .004, self.laco)
+                if np.abs(S - 1).max() > .002: c["scale"] = enxuga(self.t, S, .007, self.laco)
                 if not c and n in self.obrigados: c["rotation"] = [0, 0, 0]
             if c: ossos[n] = c
         d = {"animation_length": round(self.dur, 4), "bones": ossos}
