@@ -1,5 +1,8 @@
 package br.galetocraft.teste.cena;
 
+import br.galetocraft.trabalho.companheiro.Companheiro;
+import br.galetocraft.trabalho.Maos;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -88,11 +91,45 @@ final class AjudaNoPalco {
 		return palco.noServidor(p -> ColoEMontaria.corpo(p) != null);
 	}
 
-	/** Espera ele acabar o que faz. */
+	/** Espera ele acabar o que faz e entregar tudo o que catou. */
 	static void acabar(Palco palco, int limite) {
 		palco.esperar(5);
-		palco.conferir(palco.esperarAte(limite, () -> faz(palco).isEmpty()), "ele acaba o serviço (" + faz(palco) + ")");
-		palco.esperar(3);
+		palco.conferir(palco.esperarAte(limite, () -> faz(palco).isEmpty() && !palco.noServidor(Companheiro::leva)), "ele acaba o serviço (" + faz(palco) + ") e entrega tudo");
+		palco.esperar(12);
+	}
+
+	/** De quem quebra: a que distância o corpo estava de cada bloco, da beirada dele ao meio do bloco, e quantos quebrou no mesmo tick. */
+	private static double maisLonge;
+	private static int quebrados, noMesmo;
+	private static long quando;
+	private static boolean vigia;
+
+	/** A partir daqui, anota a que distância ele quebra cada bloco. */
+	static void vigiar(Palco palco) {
+		palco.fazerNoServidor(p -> {
+			maisLonge = 0;
+			quebrados = 0;
+			noMesmo = 0;
+		});
+		if (vigia)
+			return;
+		vigia = true;
+		PlayerBlockBreakEvents.AFTER.register((mundo, quem, b, estado, memoria) -> {
+			final GaloEntity c = Maos.trabalhando() && quem instanceof ServerPlayer p ? ColoEMontaria.corpo(p) : null;
+			if (c == null || estado.is(net.minecraft.tags.BlockTags.LOGS))
+				return;
+			quebrados++;
+			if (mundo.getGameTime() == quando)
+				noMesmo++;
+			quando = mundo.getGameTime();
+			maisLonge = Math.max(maisLonge, Math.hypot(c.getX() - b.getX() - 0.5, c.getZ() - b.getZ() - 0.5) - c.getBbWidth() / 2);
+		});
+	}
+
+	/** Tudo o que ele quebrou desde {@link #vigiar} foi ao lado dele, um de cada vez. */
+	static void conferirDePerto(Palco palco, int aoMenos) {
+		palco.conferir(palco.noServidor(p -> quebrados >= aoMenos && maisLonge <= 1.95 && noMesmo == 0),
+				"quebrou " + quebrados + ", um de cada vez, sempre ao lado (o mais longe a " + Math.round(maisLonge * 100) / 100.0 + " blocos do bico)");
 	}
 
 	static GaloEntity ele(ServerPlayer p) {

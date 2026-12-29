@@ -88,6 +88,15 @@ public final class Maos {
 	 * {@link #intocavel}. A experiência do minério cai ali mesmo.
 	 */
 	public static @Nullable List<ItemStack> quebrar(ServerLevel mundo, ServerPlayer quem, BlockPos p, ItemStack ferramenta, @Nullable Entity galeto) {
+		return tirar(mundo, quem, p, ferramenta, galeto, true);
+	}
+
+	/** O mesmo que {@link #quebrar}, sem o som nem a poeira: a árvore que tomba leva este bloco com ela. */
+	static @Nullable List<ItemStack> levar(ServerLevel mundo, ServerPlayer quem, BlockPos p, ItemStack ferramenta, @Nullable Entity galeto) {
+		return tirar(mundo, quem, p, ferramenta, galeto, false);
+	}
+
+	private static @Nullable List<ItemStack> tirar(ServerLevel mundo, ServerPlayer quem, BlockPos p, ItemStack ferramenta, @Nullable Entity galeto, boolean aVista) {
 		final BlockState estado = mundo.getBlockState(p);
 		if (intocavel(mundo, p, estado) || !pode(mundo, quem, p))
 			return null;
@@ -96,7 +105,7 @@ public final class Maos {
 			return null;
 		final boolean serve = !estado.requiresCorrectToolForDrops() || ferramenta.isCorrectToolForDrops(estado);
 		final List<ItemStack> caiu = serve ? Block.getDrops(estado, mundo, p, memoria, quem, ferramenta) : List.of();
-		if (!mundo.destroyBlock(p, false, galeto == null ? quem : galeto))
+		if (!(aVista ? mundo.destroyBlock(p, false, galeto == null ? quem : galeto) : mundo.setBlock(p, estado.getFluidState().createLegacyBlock(), Block.UPDATE_ALL)))
 			return null;
 		if (serve)
 			estado.spawnAfterBreak(mundo, p, ferramenta, true);

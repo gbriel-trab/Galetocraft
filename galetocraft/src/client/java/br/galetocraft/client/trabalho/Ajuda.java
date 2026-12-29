@@ -79,6 +79,7 @@ public final class Ajuda {
 		GaloEntity.maoLivre = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getMainHandItem().isEmpty();
 		ClientPlayNetworking.registerGlobalReceiver(Andamento.TIPO, (a, ctx) -> agora = a);
 		ClientTickEvents.END_CLIENT_TICK.register(Ajuda::tique);
+		QuedaDaArvore.registrar();
 		AoSair.registrar(() -> {
 			agora = Andamento.NINGUEM;
 			mira = null;

@@ -6,6 +6,7 @@ import br.galetocraft.dados.Animacoes;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.rinha.ParticulasRinha;
+import br.galetocraft.trabalho.AteOBloco;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -27,13 +28,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Os passos de quem anda ao lado de uma pessoa: segue atrás dela, para quando ela para, sai da frente da mira, vai até o serviço e,
- * se o caminho não deixa, chega num pulo com penas. Onde não há chão para ele (no ar, na água), some e espera. É só o corpo: o
- * serviço anda sozinho, no relógio do {@link Companheiro}.
+ * Os passos de quem anda ao lado de uma pessoa: segue atrás dela, para quando ela para, sai da frente da mira e vai até o bloco do
+ * serviço ({@link AteOBloco}). Se o caminho até ela não deixa, chega num pulo com penas. Onde não há chão para ele (no ar, na água),
+ * some e espera.
  */
 public final class AoLado {
 	private static final double PERTO = Medidas.um("andar.perto"), LONGE = Medidas.um("andar.longe"), PULA = Medidas.um("andar.pula");
-	private static final int SEM_CAMINHO = Medidas.um("andar.sem_caminho"), SEM_CAMINHO_NO_SERVICO = Medidas.um("andar.sem_caminho_no_servico"), DEITA = Medidas.um("andar.deita");
+	private static final int SEM_CAMINHO = Medidas.um("andar.sem_caminho"), DEITA = Medidas.um("andar.deita");
 	/** Blocos por segundo: com a pessoa andando, correndo e quando ele ficou muito para trás. */
 	private static final double ANDANDO = 4.9, CORRENDO = 6.4, ATRASADO = 8;
 	/** De quanto em quanto tempo o escondido procura chão para voltar, e o que se encolheu, espaço para crescer. */
@@ -43,12 +44,8 @@ public final class AoLado {
 	private static final double FOLGA = 1.5;
 	/** Cabe em qualquer corredor de 1 por 2: quem é maior se encolhe até isto quando não há outro jeito. */
 	private static final float LARGO = 0.85f, ALTO = 1.85f;
-	/** A que distância do serviço ele fica, além da metade do corpo. */
-	private static final double BICO = 1.4;
-	/** Em volta da pessoa, em graus a partir das costas dela: para andar com ela, atrás e dos lados; para trabalhar, dos lados, onde ela o vê. */
-	private static final int[] COM_ELA = { 0, 35, -35, 70, -70, 105, -105 }, A_VISTA = { 140, -140, 120, -120, 95, -95, 70, -70, 0 };
-	/** Em volta do serviço, em graus a partir do lado da pessoa: primeiro dos lados; entre ela e o serviço, só se não há outro jeito. */
-	private static final int[] NO_SERVICO = { 45, -45, 75, -75, 105, -105, 140, -140, 180, 0 };
+	/** Em volta da pessoa, em graus a partir das costas dela: atrás e dos lados. */
+	private static final int[] COM_ELA = { 0, 35, -35, 70, -70, 105, -105 };
 	/** Mais perto dos olhos dela que isto, ele tapa o que ela olha. */
 	private static final double NA_CARA = 2.5;
 	/** Quanto tempo aponta para um minério escondido, e de quanto em quanto bate o pé. */
@@ -59,10 +56,11 @@ public final class AoLado {
 
 	private boolean andando;
 	private int procuraEm, paradoDesde, daLugarAte, apontaAte, semCaminho;
+	/** Quem o leva até o bloco do serviço, em que pé está, e de que bloco se trata. */
+	private AteOBloco pes = new AteOBloco();
+	private AteOBloco.@Nullable Vez vez;
+	private @Nullable BlockPos bloco;
 	private Vec3 antes = Vec3.ZERO, pessoaAntes = Vec3.ZERO, aponta = Vec3.ZERO;
-	/** Onde ele fica para fazer o serviço, e o ponto do serviço para o qual este lugar foi escolhido. */
-	private @Nullable Lugar posto;
-	private @Nullable Vec3 postoDe;
 
 	/** Mais um tick. Devolve o corpo dele no mundo agora: pode ser outro (o pulo é uma cópia nova no lugar novo) ou nenhum (escondido). */
 	public @Nullable GaloEntity viver(ServerPlayer quem, @Nullable GaloEntity corpo, @Nullable Guardado g, int agora) {
@@ -72,13 +70,13 @@ public final class AoLado {
 			pessoaAntes = quem.position();
 			paradoDesde = agora;
 		}
-		final Vec3 foco = Companheiro.foco(quem);
+		final Tarefa t = Companheiro.vaiA(quem);
 		if (corpo != null && !corpo.isRemoved() && corpo.level() == quem.level()) {
-			if (agora % CRESCE == 0)
+			if (agora % CRESCE == 0 && t == null)
 				crescer(corpo);
 			if (agora < apontaAte)
 				return apontando(corpo, agora);
-			final GaloEntity c = foco != null ? irAoServico(quem, corpo, g, foco, agora) : seguir(quem, corpo, g, agora);
+			final GaloEntity c = t != null ? irAoServico(quem, corpo, t, agora) : seguir(quem, corpo, g, agora);
 			if (c == null) {
 				penas(corpo);
 				corpo.discard();
@@ -88,7 +86,8 @@ public final class AoLado {
 		}
 		if (corpo != null)
 			corpo.discard();
-		if (agora < procuraEm || voando(quem))
+		vez = null;
+		if (agora < procuraEm || t == null && voando(quem))
 			return null;
 		procuraEm = agora + PROCURA;
 		return aparecer(quem, g);
@@ -107,8 +106,11 @@ public final class AoLado {
 
 	/** Null = não há lugar para ele perto dela agora. */
 	private @Nullable GaloEntity seguir(ServerPlayer quem, GaloEntity c, Guardado g, int agora) {
-		posto = null;
-		postoDe = null;
+		vez = null;
+		if (pes.noAr()) {
+			pes.pousar(quem.level(), c);
+			return c;
+		}
 		final double meia = c.getBbWidth() / 2, longe = plano(c.position(), quem.position()), altura = Math.abs(c.getY() - quem.getY());
 		if (longe > PULA || altura > PULA || c.isInWall())
 			return pular(quem, c, g, comEla(quem, c));
@@ -135,40 +137,30 @@ public final class AoLado {
 		return c;
 	}
 
-	/** Vai até o serviço, para a um passo dele e olha. Sem caminho, chega num pulo; onde não há lugar para ele, fica onde está e olha de lá. Virou para cá e deu com ele? Ele procura outro lugar. */
-	private GaloEntity irAoServico(ServerPlayer quem, GaloEntity c, Guardado g, Vec3 foco, int agora) {
-		c.setDormindo(false);
-		final double meia = c.getBbWidth() / 2;
-		if (agora % 10 == 0 && agora >= daLugarAte && naFrente(quem, c.getBoundingBox(), null)) {
-			postoDe = null;
-			daLugarAte = agora + CRESCE;
-		}
-		if (postoDe == null || plano(postoDe, foco) > 2.5 || Math.abs(postoDe.y - foco.y) > 3 && foco.y < c.getY() + 3) {
-			postoDe = foco;
-			posto = plano(c.position(), foco) < BICO + meia + 1 && Math.abs(foco.y - c.getY()) < 3 && !c.isInWall() && !naFrente(quem, c.getBoundingBox(), foco) ? new Lugar(c.position(), c.getScale())
-					: noServico(quem, c, foco);
-			semCaminho = 0;
-			antes = c.position();
-		}
-		if (posto == null || c.position().distanceToSqr(posto.onde) < 0.8) {
-			parar(c);
-			final Vec3 olhar = Companheiro.olhar(quem);
-			virar(c, olhar == null ? foco : olhar);
-			return c;
-		}
+	/** Vai até o bloco do serviço e fica de frente para ele. Virou para cá e deu com ele tapando a vista? Ele procura outro lado. */
+	private GaloEntity irAoServico(ServerPlayer quem, GaloEntity c, Tarefa t, int agora) {
 		if (!andando)
 			andar(c);
 		c.ajudar(true);
-		if (agora % 10 == 0 || c.getNavigation().isDone())
-			ir(c, posto.onde, CORRENDO);
-		semCaminho++;
-		return semCaminho > SEM_CAMINHO_NO_SERVICO || c.position().distanceToSqr(posto.onde) > PULA * PULA ? pular(quem, c, g, posto) : c;
+		final Vec3 foco = t.foco();
+		bloco = t.onde();
+		if (vez == AteOBloco.Vez.ESTA && agora % 10 == 0 && agora >= daLugarAte && !pes.noAr() && naFrente(quem, c.getBoundingBox(), foco)) {
+			pes.outroLado();
+			daLugarAte = agora + CRESCE;
+		}
+		vez = pes.ir(quem.level(), c, bloco, t.braco(), Math.sqrt(CORRENDO / GaloEntity.K_VELOCIDADE) / c.getAttributeValue(Attributes.MOVEMENT_SPEED), b -> !b.intersects(quem.getBoundingBox()),
+				b -> !naFrente(quem, b, foco));
+		return c;
 	}
 
-	/** Um lugar para trabalhar: perto do serviço (o que está lá no alto se faz daqui de baixo) ou, onde não se pisa (a roça, a água), ao lado da pessoa. */
-	private static @Nullable Lugar noServico(ServerPlayer quem, GaloEntity c, Vec3 foco) {
-		final Lugar l = lugar(quem, c, new Vec3(foco.x, Math.min(foco.y, quem.getY() + 2), foco.z), BICO, quem.position().subtract(foco), NO_SERVICO, foco);
-		return l != null ? l : lugar(quem, c, quem.position(), PERTO, quem.getLookAngle().scale(-1), A_VISTA, foco);
+	/** Está ao lado deste bloco, de frente? */
+	boolean chegou(BlockPos qual) {
+		return vez == AteOBloco.Vez.ESTA && qual.equals(bloco);
+	}
+
+	/** Procurou, e não há de onde alcançar este bloco? */
+	boolean naoAlcanca(BlockPos qual) {
+		return vez == AteOBloco.Vez.NAO_ALCANCA && qual.equals(bloco);
 	}
 
 	private static @Nullable Lugar comEla(ServerPlayer quem, GaloEntity c) {
@@ -230,15 +222,6 @@ public final class AoLado {
 			}
 	}
 
-	private static void virar(GaloEntity c, Vec3 foco) {
-		c.getLookControl().setLookAt(foco.x, foco.y, foco.z, 40, 60);
-		final double dx = foco.x - c.getX(), dz = foco.z - c.getZ();
-		if (dx * dx + dz * dz > 0.04) {
-			c.setYRot(Mth.rotLerp(0.35f, c.getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz))));
-			c.setYBodyRot(c.getYRot());
-		}
-	}
-
 	private static double plano(Vec3 a, Vec3 b) {
 		return Math.hypot(a.x - b.x, a.z - b.z);
 	}
@@ -251,7 +234,7 @@ public final class AoLado {
 	}
 
 	private GaloEntity apontando(GaloEntity c, int agora) {
-		virar(c, aponta);
+		AteOBloco.virar(c, aponta);
 		if ((apontaAte - agora) % BATE == 0) {
 			c.trabalhar(Talento.MINA);
 			final BlockState chao = c.level().getBlockState(c.getOnPos());
@@ -270,10 +253,12 @@ public final class AoLado {
 		final GaloEntity c = GaloEntity.criarCopia(quem.level(), g.especie(), g.individuo(), Papel.COMPANHIA);
 		if (c == null)
 			return null;
-		final Vec3 foco = Companheiro.foco(quem);
-		Lugar l = foco == null ? null : noServico(quem, c, foco);
-		if (l == null)
-			l = comEla(quem, c);
+		final Tarefa t = Companheiro.vaiA(quem);
+		Lugar l = comEla(quem, c);
+		if (l == null && t != null) { // a pessoa está no ar ou na água: ele aparece direto no serviço
+			final Vec3 la = AteOBloco.perto(quem.level(), c, t.onde(), t.braco(), b -> !b.intersects(quem.getBoundingBox()));
+			l = la == null ? null : new Lugar(la, c.getScale());
+		}
 		ColoEMontaria.comNome(c, g);
 		return l == null ? null : porAqui(quem, c, l);
 	}
@@ -281,7 +266,7 @@ public final class AoLado {
 	private @Nullable GaloEntity porAqui(ServerPlayer quem, GaloEntity c, Lugar l) {
 		final Vec3 d = quem.position().subtract(l.onde);
 		final float giro = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-		escalar(c, l.escala);
+		AteOBloco.encolher(c, l.escala);
 		c.snapTo(l.onde.x, l.onde.y, l.onde.z, giro, 0);
 		c.setYHeadRot(giro);
 		c.setYBodyRot(giro);
@@ -302,6 +287,8 @@ public final class AoLado {
 		andando = false;
 		semCaminho = 0;
 		antes = c.position();
+		pes = new AteOBloco();
+		vez = null;
 	}
 
 	/** Some daqui e aparece lá, com penas nas duas pontas. Mudar o mesmo corpo de lugar o faria deslizar pelas paredes na tela de quem vê. */
@@ -326,17 +313,10 @@ public final class AoLado {
 		mundo.sendParticles(ParticleTypes.POOF, c.getX(), c.getY() + h * 0.4, c.getZ(), 6, l, h * 0.2, l, 0.02);
 	}
 
-	private static void escalar(GaloEntity c, float escala) {
-		c.getAttribute(Attributes.SCALE).setBaseValue(escala);
-		c.refreshDimensions();
-	}
-
 	/** Saiu do aperto: volta ao tamanho dele. */
 	private static void crescer(GaloEntity c) {
-		if (c.getScale() < 1 && c.level().noCollision(c, c.getType().getDimensions().makeBoundingBox(c.position()).deflate(0.01))) {
-			escalar(c, 1);
+		if (AteOBloco.crescer((ServerLevel) c.level(), c))
 			penas(c);
-		}
 	}
 
 	/**

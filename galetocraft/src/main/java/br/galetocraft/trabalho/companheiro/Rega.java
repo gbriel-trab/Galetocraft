@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
@@ -37,6 +38,8 @@ final class Rega implements Ordem {
 	private static final double CHANCE_DO_JOGO = 4096 / 3.0 / 20;
 	/** A planta mais lenta cresce uma vez em cada dez: com tantas tentativas, nenhuma fica para trás. */
 	private static final int TENTA = 200;
+	/** Até onde vai o jato, além da metade do corpo dele. */
+	private static final double JATO = 2.6;
 
 	@Override
 	public Talento talento() {
@@ -53,11 +56,21 @@ final class Rega implements Ordem {
 		final BlockPos meio = quem.level().getBlockState(alvo).getBlock() instanceof FarmBlock ? alvo.above() : alvo;
 		final boolean pula = Companheiro.podeRegar(quem);
 		return new Fila(Plantio.emVolta(meio, Medidas.de("colheita", Talentos.nivel(galeto, Talento.REGA)), p -> Roca.planta(quem.level().getBlockState(p)) || seca(quem.level(), p.below())),
-				Medidas.um("ticks.rega")) {
+				Talento.REGA) {
+			@Override
+			boolean serve(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
+				return Maos.pode(mundo, p, onde) && (Roca.planta(mundo.getBlockState(onde)) || seca(mundo, onde.below()));
+			}
+
+			/** O jato vai mais longe que o bico. */
+			@Override
+			public double braco() {
+				return JATO;
+			}
+
 			@Override
 			boolean fazer(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
-				if (!Maos.pode(mundo, p, onde))
-					return false;
+				esguichar(mundo, Companheiro.corpo(p), Vec3.atCenterOf(onde));
 				final boolean molhou = Roca.regar(mundo, onde.below()), cresceu = pula && pular(mundo, onde);
 				if (!molhou && !cresceu && !Roca.planta(mundo.getBlockState(onde)))
 					return false;
@@ -66,6 +79,18 @@ final class Rega implements Ordem {
 				return true;
 			}
 		};
+	}
+
+	/** Do bico até ali, um fio de água. */
+	private static void esguichar(ServerLevel mundo, @Nullable GaloEntity c, Vec3 ate) {
+		if (c == null)
+			return;
+		final Vec3 bico = c.position().add(Vec3.directionFromRotation(0, c.yBodyRot).scale(c.getBbWidth() / 2)).add(0, c.getBbHeight() * 0.75, 0);
+		for (int i = 0; i < 8; i++) {
+			final double t = i / 8.0;
+			final Vec3 p = bico.lerp(ate, t);
+			mundo.sendParticles(ParticleTypes.FALLING_WATER, p.x, p.y + 0.7 * Math.sin(Math.PI * t), p.z, 2, 0.04, 0.04, 0.04, 0);
+		}
 	}
 
 	private static boolean seca(Level mundo, BlockPos terra) {
@@ -135,10 +160,26 @@ final class Rega implements Ordem {
 
 		@Override
 		public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
-			return new Fila(poca(quem.level(), alvo, Medidas.de("veio", Talentos.nivel(galeto, Talento.REGA))), Medidas.um("ticks.lava")) {
+			return new Fila(poca(quem.level(), alvo, Medidas.de("veio", Talentos.nivel(galeto, Talento.REGA))), Talento.REGA) {
+				@Override
+				boolean serve(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
+					return lava(mundo, onde) && Maos.pode(mundo, p, onde);
+				}
+
+				@Override
+				int bicadas(ServerLevel mundo, BlockPos p, double ritmo) {
+					return ritmo < 2 ? 2 : 1;
+				}
+
+				@Override
+				public double braco() {
+					return JATO;
+				}
+
 				@Override
 				boolean fazer(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
-					if (!lava(mundo, onde) || !Maos.por(mundo, p, onde, (mundo.getFluidState(onde).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState()))
+					esguichar(mundo, Companheiro.corpo(p), Vec3.atCenterOf(onde));
+					if (!Maos.por(mundo, p, onde, (mundo.getFluidState(onde).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState()))
 						return false;
 					mundo.levelEvent(null, LevelEvent.LAVA_FIZZ, onde, 0);
 					return true;

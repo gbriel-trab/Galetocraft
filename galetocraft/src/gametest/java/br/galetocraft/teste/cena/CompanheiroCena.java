@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import static br.galetocraft.teste.cena.AjudaNoPalco.acabar;
 import static br.galetocraft.teste.cena.AjudaNoPalco.bloco;
 import static br.galetocraft.teste.cena.AjudaNoPalco.blocos;
+import static br.galetocraft.teste.cena.AjudaNoPalco.conferirDePerto;
 import static br.galetocraft.teste.cena.AjudaNoPalco.corpo;
 import static br.galetocraft.teste.cena.AjudaNoPalco.dica;
 import static br.galetocraft.teste.cena.AjudaNoPalco.ele;
@@ -14,6 +15,7 @@ import static br.galetocraft.teste.cena.AjudaNoPalco.pedir;
 import static br.galetocraft.teste.cena.AjudaNoPalco.pedirE;
 import static br.galetocraft.teste.cena.AjudaNoPalco.segurar;
 import static br.galetocraft.teste.cena.AjudaNoPalco.tem;
+import static br.galetocraft.teste.cena.AjudaNoPalco.vigiar;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -28,7 +30,9 @@ import br.galetocraft.mixin.AnzolAcesso;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.teste.Rede;
+import br.galetocraft.client.trabalho.QuedaDaArvore;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.companheiro.Companheiro;
 import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,9 +128,16 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.conferirIgual("lenha cocorion", dica(palco), "a dica da mira diz o trabalho e quem iria");
 		palco.foto("lenha_1_dica");
 		pedirE(palco, "cocorion", "lenha");
-		palco.esperar(6);
-		palco.foto("lenha_2_derruba");
-		acabar(palco, 400);
+		palco.esperar(40);
+		palco.foto("lenha_2_bica");
+		palco.conferir(palco.esperarAte(300, () -> palco.noCliente(mc -> QuedaDaArvore.quantas()) == 1), "ela começa a tombar");
+		for (int i = 1; i <= 5; i++) {
+			palco.esperar(7);
+			palco.foto("lenha_2_tomba_" + i);
+		}
+		palco.esperar(12);
+		palco.foto("lenha_2_toras_no_chao");
+		acabar(palco, 1200);
 		palco.conferirIgual(0, toras(), "a árvore inteira caiu");
 		palco.conferirIgual(0, blocos(palco, -10, -60, -4, 10, -34, 18, s -> s.is(BlockTags.LEAVES)), "e nenhuma folha ficou no ar");
 		palco.conferirIgual(havia, tem(palco, Items.OAK_LOG), "todas as toras estão na mochila");
@@ -144,8 +155,8 @@ public final class CompanheiroCena implements CenaNoJogo {
 		final int outra = toras();
 		em(palco, 0.5, 0.5, new Vec3(0.5, -58.6, 3.5));
 		quebrar(0, -59, 3);
-		palco.conferir(palco.esperarAte(300, () -> toras() == 0), "quebrei um tronco e ele derrubou o resto sozinho (" + toras() + " de " + outra + ")");
-		acabar(palco, 200);
+		palco.conferir(palco.esperarAte(500, () -> toras() == 0), "quebrei um tronco e ele derrubou o resto sozinho (" + toras() + " de " + outra + ")");
+		acabar(palco, 1200);
 		palco.conferirIgual(1, palco.noServidor(p -> p.getMainHandItem().getDamageValue()), "o machado só gastou com o meu tronco");
 		palco.conferir(tem(palco, Items.BIRCH_LOG) >= outra - 1, "e as toras dele vieram para a mochila");
 	}
@@ -160,9 +171,13 @@ public final class CompanheiroCena implements CenaNoJogo {
 		em(palco, 0.5, 0.5, new Vec3(0.5, -58.5, 4));
 		palco.esperar(6);
 		palco.conferirIgual("mina cocorion", dica(palco), "quem já está fora e dá conta continua, mesmo havendo um mineiro melhor");
+		vigiar(palco);
 		pedirE(palco, "cocorion", "mina");
+		palco.esperar(30);
 		palco.foto("mina_1_veio");
-		acabar(palco, 200);
+		deFora("mina_1_veio_de_fora", 60, 25, 5);
+		acabar(palco, 1200);
+		conferirDePerto(palco, 5);
 		palco.conferirIgual(5, tem(palco, Items.RAW_IRON), "o veio inteiro, também em diagonal");
 		palco.conferirIgual(0, blocos(palco, -9, -60, 4, 9, -53, 24, s -> s.is(Blocks.IRON_ORE)), "não sobrou nenhum");
 
@@ -174,7 +189,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		pedir(palco);
 		palco.conferir(palco.esperarAte(10, () -> fora(palco).equals("taturico") && corpo(palco)), "a troca leva menos de meio segundo");
 		palco.foto("mina_3_troca");
-		acabar(palco, 200);
+		acabar(palco, 600);
 		palco.conferirIgual(2, tem(palco, Items.DIAMOND), "e os diamantes são meus");
 
 		palco.comando("setblock 6 -59 4 gold_ore");
@@ -192,8 +207,8 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.comando("item replace entity @p weapon.mainhand with iron_pickaxe");
 		em(palco, -2.5, 1.5, new Vec3(-2.5, -58.5, 4));
 		quebrar(-3, -59, 4);
-		palco.conferir(palco.esperarAte(100, () -> blocos(palco, -9, -60, 4, 9, -53, 24, s -> s.is(Blocks.COAL_ORE)) == 0), "quebrei um carvão e ele seguiu o veio");
-		acabar(palco, 60);
+		palco.conferir(palco.esperarAte(600, () -> blocos(palco, -9, -60, 4, 9, -53, 24, s -> s.is(Blocks.COAL_ORE)) == 0), "quebrei um carvão e ele seguiu o veio");
+		acabar(palco, 600);
 
 		// o corredor, que para antes da lava
 		palco.comando("clear @p");
@@ -202,10 +217,12 @@ public final class CompanheiroCena implements CenaNoJogo {
 		em(palco, -6.5, 1.5, new Vec3(-6.5, -58.5, 4));
 		palco.esperar(6);
 		palco.conferirIgual("mina taturico", dica(palco), "numa pedra lisa a dica também aparece");
+		vigiar(palco);
 		pedirE(palco, "taturico", "mina");
-		palco.esperar(12);
+		palco.esperar(60);
 		palco.foto("mina_5_corredor");
-		acabar(palco, 400);
+		acabar(palco, 2400);
+		conferirDePerto(palco, 21);
 		int longe = 0;
 		while (bloco(palco, -7, -60, 4 + longe).isAir() && bloco(palco, -7, -59, 4 + longe).isAir())
 			longe++;
@@ -241,10 +258,12 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("plantio taturico", dica(palco), "roça madura chama quem planta");
 		palco.foto("roca_1_dica");
+		vigiar(palco);
 		pedirE(palco, "taturico", "plantio");
-		palco.esperar(10);
+		palco.esperar(40);
 		palco.foto("roca_2_colhe");
-		acabar(palco, 300);
+		acabar(palco, 1500);
+		conferirDePerto(palco, 15);
 		palco.conferirIgual(15, tem(palco, Items.WHEAT), "colheu tudo num raio de 2"); // na mira está a primeira fileira: três para dentro, cinco de largura
 		palco.conferirIgual(80, trigo(0, 7), "e tudo ficou replantado");
 		palco.conferirIgual(65, trigo(7), "o resto da roça ele não tocou");
@@ -255,8 +274,8 @@ public final class CompanheiroCena implements CenaNoJogo {
 		quebrar(1, -60, 4);
 		em(palco, 2.5, 2.5, new Vec3(2.5, -59.6, 4.5));
 		quebrar(2, -60, 4);
-		acabar(palco, 300);
-		palco.esperarAte(100, () -> faz(palco).isEmpty() && trigo(0, 7) == 80);
+		acabar(palco, 1500);
+		palco.esperarAte(300, () -> faz(palco).isEmpty() && trigo(0, 7) == 80);
 		palco.conferirIgual(80, trigo(0, 7), "colhi uns pés e ele replantou todos, sem deixar cova vazia");
 		palco.conferir(trigo(0, 6) >= 15, "e colheu os outros em volta: " + trigo(0, 6));
 
@@ -268,7 +287,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("plantio taturico", dica(palco), "terra arada vazia com semente na mochila também é serviço");
 		pedirE(palco, "taturico", "plantio");
-		acabar(palco, 300);
+		acabar(palco, 900);
 		palco.conferirIgual(10, blocos(palco, -4, -60, 4, 4, -60, 12, s -> s.is(Blocks.BEETROOTS)), "plantou as dez");
 		palco.conferirIgual(0, tem(palco, Items.BEETROOT_SEEDS), "e gastou as dez");
 
@@ -278,15 +297,15 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("rega cocorrego", dica(palco), "roça verde chama quem rega");
 		pedirE(palco, "cocorrego", "rega");
-		palco.esperar(10);
+		palco.esperar(34);
 		palco.foto("roca_3_rega");
-		acabar(palco, 300);
+		acabar(palco, 1800);
 		palco.conferirIgual(0, blocos(palco, -4, -61, 4, 4, -61, 10, s -> s.getBlock() instanceof FarmBlock && s.getValue(FarmBlock.MOISTURE) < 7), "a terra ficou úmida");
 		palco.conferirIgual(0, trigo(2) - blocos(palco, -4, -60, 11, 4, -60, 12, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) == 2), "e toda planta ao alcance deu um pulo");
 		// o fogo que se espalha ele apaga sem ninguém pedir
 		palco.comando("fill 3 -60 -2 5 -60 0 oak_planks");
 		palco.comando("fill 3 -59 -2 5 -59 0 fire");
-		palco.conferir(palco.esperarAte(60, () -> blocos(palco, 1, -60, -4, 8, -56, 3, s -> s.is(Blocks.FIRE)) == 0), "e apagou o fogo solto");
+		palco.conferir(palco.esperarAte(120, () -> blocos(palco, 1, -60, -4, 8, -56, 3, s -> s.is(Blocks.FIRE)) == 0), "e apagou o fogo solto");
 	}
 
 	// ---------------------------------------------------------------- água e lava
@@ -297,10 +316,11 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("pesca cocorrego", dica(palco), "a água chama quem pesca");
 		pedirE(palco, "cocorrego", "pesca");
-		palco.esperar(20);
+		palco.esperar(60);
 		palco.foto("agua_1_pesca");
-		Relogio.acelerar(palco, 300);
-		palco.conferirIgual(2, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum()), "em 15 segundos vieram dois");
+		deFora("agua_1_pesca_de_fora", 60, 20, 5);
+		Relogio.acelerar(palco, 340);
+		palco.conferir(palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum()) >= 2, "em 20 segundos vieram dois");
 		palco.conferirIgual("pesca", faz(palco), "e ele continua até ser chamado");
 		pedir(palco);
 		palco.conferir(palco.esperarAte(10, () -> faz(palco).isEmpty()), "a tecla de novo na água: ele para");
@@ -324,9 +344,9 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("rega cocorrego", dica(palco), "e a lava, quem rega");
 		pedirE(palco, "cocorrego", "rega");
-		palco.esperar(6);
+		palco.esperar(40);
 		palco.foto("agua_2_lava");
-		acabar(palco, 200);
+		acabar(palco, 900);
 		palco.conferirIgual(9, blocos(palco, -1, -61, 5, 1, -61, 7, s -> s.is(Blocks.OBSIDIAN)), "a lava parada virou obsidiana");
 	}
 
@@ -343,7 +363,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.conferirIgual("fogo pirococo", dica(palco), "fornalha apagada chama quem acende");
 		pedirE(palco, "pirococo", "fogo");
-		palco.conferir(palco.esperarAte(10, () -> bloco(palco, 0, -60, 4).getValue(AbstractFurnaceBlock.LIT)), "a fornalha acendeu sem carvão");
+		palco.conferir(palco.esperarAte(80, () -> bloco(palco, 0, -60, 4).getValue(AbstractFurnaceBlock.LIT)), "a fornalha acendeu sem carvão");
 		palco.foto("fogo_1_fornalha");
 		Relogio.acelerar(palco, 420);
 		palco.conferir(fornalha().getItem(2).getCount() >= 2 && fornalha().getItem(1).isEmpty(), "e assa enquanto ele fica por perto: " + fornalha().getItem(2));
@@ -355,10 +375,10 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.comando("setblock -2 -60 4 red_candle[candles=4,lit=false]");
 		em(palco, 1.5, 1.5, new Vec3(2.5, -59.8, 4.5));
 		pedirE(palco, "pirococo", "fogo");
-		palco.conferir(palco.esperarAte(20, () -> bloco(palco, 2, -60, 4).getValue(net.minecraft.world.level.block.CampfireBlock.LIT)), "a fogueira acendeu");
+		palco.conferir(palco.esperarAte(100, () -> bloco(palco, 2, -60, 4).getValue(net.minecraft.world.level.block.CampfireBlock.LIT)), "a fogueira acendeu");
 		em(palco, -0.5, 1.5, new Vec3(-1.5, -59.8, 4.5));
 		pedir(palco);
-		palco.conferir(palco.esperarAte(20, () -> bloco(palco, -2, -60, 4).getValue(CandleBlock.LIT)), "e as velas também");
+		palco.conferir(palco.esperarAte(120, () -> bloco(palco, -2, -60, 4).getValue(CandleBlock.LIT)), "e as velas também");
 
 		// no escuro ele clareia em volta
 		palco.comando("setblock 2 -60 4 air");
@@ -381,7 +401,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperarAte(40, () -> "energia cocorvolt".equals(dica(palco))); // a fornalha acende na vez dela
 		palco.conferirIgual("energia cocorvolt", dica(palco), "fornalha acesa chama quem apressa");
 		pedirE(palco, "cocorvolt", "energia");
-		palco.esperar(6);
+		palco.esperar(50);
 		palco.foto("fogo_4_energia");
 		final int antes = fornalha().getItem(2).getCount();
 		Relogio.acelerar(palco, 400);
@@ -405,7 +425,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.conferir(dica(palco).startsWith("carga "), "o baú chama quem carrega (" + dica(palco) + ")");
 		palco.foto("carga_1_dica");
 		pedir(palco);
-		palco.conferir(palco.esperarAte(60, () -> tem(palco, Items.OAK_LOG) == 0), "guardou o que o baú já tinha");
+		palco.conferir(palco.esperarAte(200, () -> tem(palco, Items.OAK_LOG) == 0), "guardou o que o baú já tinha");
 		final Container bau = palco.noServidor(p -> (Container) p.level().getBlockEntity(new BlockPos(0, -60, 4)));
 		palco.conferirIgual("41 21", palco.noServidor(p -> bau.countItem(Items.COBBLESTONE) + " " + bau.countItem(Items.OAK_LOG)), "sem perder nem criar nada");
 		palco.conferirIgual("10 5", tem(palco, Items.COBBLESTONE) + " " + tem(palco, Items.DIRT), "a barra de baixo fica, e o que o baú não tem também");
@@ -417,7 +437,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.comando("clear @p");
 		em(palco, 0.5, 0.5, new Vec3(0.5, -59.5, 4.2));
 		palco.comando("summon item 3.5 -59.5 2.5 {Item:{id:\"minecraft:emerald\",count:5}}");
-		palco.conferir(palco.esperarAte(60, () -> tem(palco, Items.EMERALD) == 5), "o que caiu a três blocos veio para a mochila");
+		palco.conferir(palco.esperarAte(200, () -> tem(palco, Items.EMERALD) == 5), "o que caiu a três blocos veio para a mochila");
 		palco.fazerNoServidor(p -> p.drop(new ItemStack(Items.DIRT, 3), false, true).setPos(p.getX() + 3, p.getY(), p.getZ()));
 		palco.esperar(70);
 		palco.conferirIgual(0, tem(palco, Items.DIRT), "o que eu joguei fora ficou no chão");
@@ -434,7 +454,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(4);
 		for (String i : new String[] { "diamond", "raw_gold", "wheat", "apple" })
 			palco.comando("summon item 2.5 -59.5 2.5 {Item:{id:\"minecraft:" + i + "\",count:7}}");
-		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(10)).isEmpty())), "com a mochila cheia, ele também pega");
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(10)).isEmpty() && !Companheiro.leva(p))), "com a mochila cheia, ele também pega");
 		palco.comando("item replace entity @p weapon.mainhand with air");
 		palco.fazerNoServidor(p -> {
 			final var g = ele(p);

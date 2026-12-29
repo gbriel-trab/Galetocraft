@@ -1497,6 +1497,7 @@
   "galetocraft.companheiro.alforje": "%s's Saddlebag",
   "galetocraft.companheiro.lava_perto": "There's lava right behind it. Better leave it alone.",
   "galetocraft.companheiro.nada_igual": "Only what the chest already holds goes in, and you have none of it.",
+  "galetocraft.companheiro.nao_alcanco": "He can't reach that from anywhere. Clear a way for him.",
   "galetocraft.companheiro.ninguem.carga": "No one in your Flock can haul things.",
   "galetocraft.companheiro.ninguem.cuidado": "No one in your Flock can heal.",
   "galetocraft.companheiro.ninguem.energia": "No one in your Flock can give power.",

@@ -59,10 +59,12 @@ final class Energia implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			final ServerLevel mundo = quem.level();
 			if (!mundo.isLoaded(onde) || !Maos.pode(mundo, quem, onde))
 				return false;
+			if (!chegou)
+				return true;
 			final BlockEntity b = mundo.getBlockEntity(onde);
 			if (b instanceof AbstractFurnaceBlockEntity f)
 				AbstractFurnaceBlockEntity.serverTick(mundo, onde, mundo.getBlockState(onde), f);
@@ -78,6 +80,11 @@ final class Energia implements Ordem {
 		@Override
 		public Vec3 foco() {
 			return Vec3.atCenterOf(onde);
+		}
+
+		@Override
+		public double braco() {
+			return 2.5;
 		}
 
 		@Override

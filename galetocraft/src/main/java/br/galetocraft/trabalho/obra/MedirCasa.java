@@ -49,7 +49,9 @@ final class MedirCasa implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
+			if (!chegou)
+				return true;
 			Medicao.riscar(quem.level(), caixa, parede, t / (double) MEDE, (t + 1) / (double) MEDE);
 			if (t % 8 == 0)
 				quem.level().playSound(null, foco().x, foco().y, foco().z, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.NEUTRAL, 0.5f, 1.2f);
@@ -62,6 +64,12 @@ final class MedirCasa implements Ordem {
 		@Override
 		public Vec3 foco() {
 			return parede.onde(t / (double) MEDE);
+		}
+
+		/** O giz risca de alguns passos: ele vai andando ao longo da parede. */
+		@Override
+		public double braco() {
+			return 4;
 		}
 
 		@Override

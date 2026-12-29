@@ -5,6 +5,7 @@
   "companheiro.nada_igual": ["Aqui só entra o que o baú já tem, e você não traz nada igual.", "Only what the chest already holds goes in, and you have none of it."],
   "companheiro.lava_perto": ["Tem lava encostada. Melhor deixar quieto.", "There's lava right behind it. Better leave it alone."],
 
+  "companheiro.nao_alcanco": ["Dali ele não alcança. Abra um caminho para ele.", "He can't reach that from anywhere. Clear a way for him."],
   "companheiro.ninguem.obra": ["Ninguém do Bando sabe construir.", "No one in your Flock can build."],
   "companheiro.ninguem.lenha": ["Ninguém do Bando sabe lenhar.", "No one in your Flock can cut wood."],
   "companheiro.ninguem.mina": ["Ninguém do Bando sabe minerar.", "No one in your Flock can mine."],

@@ -68,6 +68,8 @@ public final class AjudarNaObra implements Ordem {
 	}
 
 	private static final class Ajudar implements Tarefa {
+		/** Até onde ele joga um bloco, além da metade do corpo. */
+		private static final double JOGA = 4;
 		private final Prancheta prancheta;
 		private double conta;
 		private int feitos;
@@ -77,9 +79,11 @@ public final class AjudarNaObra implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			if (prancheta.isRemoved() || !prancheta.temObra())
 				return false;
+			if (!chegou)
+				return true;
 			conta += ritmo / prancheta.ticksPorServico();
 			if (conta < 1)
 				return true;
@@ -91,12 +95,13 @@ public final class AjudarNaObra implements Ordem {
 
 		@Override
 		public Vec3 foco() {
-			return prancheta.perto();
+			return prancheta.foco();
 		}
 
+		/** Ele joga o bloco de alguns passos, sempre do pé da parede em que está. */
 		@Override
-		public Vec3 olhar() {
-			return prancheta.foco();
+		public double braco() {
+			return JOGA;
 		}
 
 		@Override

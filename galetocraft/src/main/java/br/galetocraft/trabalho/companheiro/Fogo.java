@@ -55,13 +55,15 @@ final class Fogo implements Ordem {
 	public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
 		if (quem.level().getBlockState(alvo).getBlock() instanceof AbstractFurnaceBlock)
 			return new Manter(quem.level(), alvo, Talentos.nivel(galeto, Talento.FOGO));
-		return new Fila(List.of(alvo), Medidas.um("ticks.colheita")) {
+		return new Fila(List.of(alvo), Talento.FOGO) {
+			@Override
+			boolean serve(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
+				return seAcende(mundo.getBlockState(onde)) && Maos.pode(mundo, p, onde);
+			}
+
 			@Override
 			boolean fazer(ServerPlayer p, ServerLevel mundo, BlockPos onde) {
-				final BlockState s = mundo.getBlockState(onde);
-				if (!seAcende(s) || !Maos.pode(mundo, p, onde))
-					return false;
-				mundo.setBlock(onde, s.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
+				mundo.setBlock(onde, mundo.getBlockState(onde).setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
 				faisca(mundo, onde);
 				return true;
 			}
@@ -86,8 +88,10 @@ final class Fogo implements Ordem {
 		}
 
 		@Override
-		public boolean andar(ServerPlayer quem, double ritmo) {
+		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			final ServerLevel mundo = quem.level();
+			if (!chegou && tick == 0) // depois de acesa, ele pode dar um passo para o lado sem ela se apagar
+				return mundo.getBlockEntity(BlockPos.containing(foco)) instanceof AbstractFurnaceBlockEntity;
 			tick++;
 			boolean alguma = false;
 			for (BlockPos p : fornalhas) {
