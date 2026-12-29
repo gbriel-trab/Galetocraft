@@ -1,6 +1,8 @@
 # Nidhárok · O Devorador do Abismo
 
-**V2 aprovada · Lendário · Escuridão e Fogo**
+**V2 histórica · Lendário · Escuridão e Fogo**
+
+Para integração, use a [V3 aprovada](Nidharok_V3.md). Esta ficha documenta a versão anterior.
 
 [Blockbench](Nidharok_V2.bbmodel) · [GLB](Nidharok_V2.glb) · [Pacote para o Claude](Galetocraft_Nidharok_V2_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Nidharok_V2_MC1.21.11.zip)
 
@@ -14,13 +16,13 @@ A altura visual é de **6 blocos** na pose de referência, do chão à ponta da 
 
 ![V1 e V2 do Nidhárok ao lado do Renacocó V7.1, na mesma escala](Nidharok_V2_Comparacao.png)
 
-A revisão agrupou as penas da crina, separou a asa alta da crista e abriu a curva da cauda. A criatura passou de 197 para 132 peças visuais. Outras 38 peças formam os efeitos. Use a V2 para integração. A V1 aparece apenas para comparação.
+A revisão agrupou as penas da crina, separou a asa alta da crista e abriu a curva da cauda. A criatura passou de 197 para 132 peças visuais. Outras 38 peças formam os efeitos. A imagem acima compara a V1 com a V2.
 
 [Visualizador 3D](Galetario_Nidharok_V2.html) · [Giro de 360°](Nidharok_V2_360.mp4) · [14 animações](Nidharok_V2_Animacoes.mp4) · [Impacto da Ruína Abissal](Nidharok_V2_Ruina.png)
 
 Baixe o HTML e abra em um navegador com WebGL. No vídeo de animações, Devorador de Trevas começa aos 28,1 s e Ruína Abissal aos 31,5 s.
 
-## Integração
+## Recursos históricos da V2
 
 Extraia o pacote para o Claude em uma pasta própria. Execute `python3 validar.py` e consulte `manifesto.json` e `Prompt_Opus.txt`. A pasta `recursos/assets/galetocraft` contém geometria, animações, textura de 256 × 256 pixels e máscara de brilho. Use `geometry.nidharok` e preserve os canais de escala dos efeitos e do piscar.
 

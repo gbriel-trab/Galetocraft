@@ -54,7 +54,7 @@ Extraia o pacote para o Claude em uma pasta própria. Use o `manifesto.json` e e
 
 ## Nove modelos adicionais aprovados
 
-Nidhárok V2, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 119 animações ao todo. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
+Nidhárok V3, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 119 animações ao todo. Use o Nidhárok V3 para integração e mantenha a V2 apenas como referência. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
 
 | Modelo e instruções | Tipo e raridade | Clipes | Modelos 3D | Pacotes |
 |---|---|---:|---|---|
@@ -66,7 +66,7 @@ Nidhárok V2, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Es
 | [Cisnevão](Cisnevao_V7_5.md) | Gelo · Inicial | 13 | [BBMODEL](Cisnevao_V7_5.bbmodel) · [GLB](Cisnevao_V7_5.glb) | [Claude](Galetocraft_Cisnevao_V7_5_Opus.zip) · [Minecraft](Galetocraft_Cisnevao_V7_5_MC1.21.11.zip) |
 | [Corvéu](Corveu_V7_5.md) | Escuridão · Inicial | 14 | [BBMODEL](Corveu_V7_5.bbmodel) · [GLB](Corveu_V7_5.glb) | [Claude](Galetocraft_Corveu_V7_5_Opus.zip) · [Minecraft](Galetocraft_Corveu_V7_5_MC1.21.11.zip) |
 | [Alectarion](Alectarion_V7_5.md) | Terra · Raridade em aberto | 14 | [BBMODEL](Alectarion_V7_5.bbmodel) · [GLB](Alectarion_V7_5.glb) | [Claude](Galetocraft_Alectarion_V7_5_Opus.zip) · [Minecraft](Galetocraft_Alectarion_V7_5_MC1.21.11.zip) |
-| [Nidhárok](Nidharok_V2.md) | Escuridão e Fogo · Lendário | 14 | [BBMODEL](Nidharok_V2.bbmodel) · [GLB](Nidharok_V2.glb) | [Claude](Galetocraft_Nidharok_V2_Opus.zip) · [Minecraft](Galetocraft_Nidharok_V2_MC1.21.11.zip) |
+| [Nidhárok](Nidharok_V3.md) | Escuridão e Fogo · Lendário | 14 | [BBMODEL](Nidharok_V3.bbmodel) · [GLB](Nidharok_V3.glb) | [Claude](Galetocraft_Nidharok_V3_Opus.zip) · [Minecraft](Galetocraft_Nidharok_V3_MC1.21.11.zip) |
 
 Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes nove modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
 
