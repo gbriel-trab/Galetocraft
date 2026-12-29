@@ -247,6 +247,11 @@ class Peca {
 		return Mth.lerp(1 - (1 - f) * (1 - f), de, ate) * (nasce <= 0 ? 1 : Math.min(1, 0.25f + 0.75f * t / nasce)) * (some <= 0 ? 1 : fim * (2 - fim));
 	}
 
+	/** O maior tamanho que ela vai ter. */
+	float tamanhoCheio() {
+		return Math.max(de, ate);
+	}
+
 	/** De 0 a 1, o quanto da vida dela já passou. */
 	float vida(float parcial) {
 		return Mth.clamp((idade + parcial) / vive, 0, 1);

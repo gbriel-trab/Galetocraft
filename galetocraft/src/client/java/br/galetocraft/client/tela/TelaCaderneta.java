@@ -17,19 +17,23 @@ import br.galetocraft.meta.Proximo;
 import br.galetocraft.meta.Tinta;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Anotados;
+import br.galetocraft.vila.Anotados.Anotado;
+import br.galetocraft.vila.Bilhete;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A primeira orelha do Galetário, com tudo o que há para fazer num lugar só: à esquerda, o bilhete "Agora" e as cinco metas
- * grandes; à direita, as vinte linhas da Caderneta do galista.
+ * A orelha "Metas" do Galetário, com tudo o que há para fazer num lugar só: à esquerda, o bilhete "Agora", as cinco metas grandes (cada
+ * uma abre a sua página) e os pedidos das vilas; à direita, as vinte linhas da Caderneta do galista.
  */
 public class TelaCaderneta extends TelaDoLivro {
 	/** O desenho é a casa de 16 pontos com três de cada lado; as metas vão em quatro fileiras de cinco. */
@@ -47,9 +51,11 @@ public class TelaCaderneta extends TelaDoLivro {
 	private @Nullable Meta tocada;
 	/** Quantos pontos sobraram no pé de cada página no último desenho. */
 	private final int[] sobra = new int[2];
+	/** A altura de cada meta grande: com os pedidos embaixo, elas se apertam um pouco. */
+	private int linha = LINHA;
 
 	public TelaCaderneta() {
-		super(Textos.t("caderneta.raiz.titulo"), Marcadores.Orelha.CADERNETA);
+		super(Textos.t("caderneta.raiz.titulo"), Marcadores.Orelha.METAS);
 	}
 
 	@Override
@@ -59,8 +65,13 @@ public class TelaCaderneta extends TelaDoLivro {
 			return;
 		final int x = lv.pe() + 8, w = lv.meio() - lv.pe() - 16, y = lv.py() + 7, ate = lv.py() + lv.ph() - 3;
 		final int bilhete = Agora.bilhete(g, font, toque, Agora.passo(eu), x, y, w, mx, my);
-		sobra[0] = ate - 5 * LINHA - bilhete - 6;
-		grandes(g, eu, x, bilhete + 6 + Math.max(0, sobra[0] / 2), w, mx, my);
+		final List<Anotado> pedidos = Anotados.de(eu).lista();
+		linha = pedidos.isEmpty() ? LINHA : LINHA - 2;
+		sobra[0] = ate - (pedidos.isEmpty() ? 5 : 6) * linha - bilhete - 6;
+		final int gy = bilhete + 6 + Math.max(0, sobra[0] / 2);
+		grandes(g, eu, x, gy, w, mx, my);
+		if (!pedidos.isEmpty())
+			pedidos(g, eu, pedidos, x, gy + 5 * linha, w, mx, my);
 		sobra[1] = ate - metas(g, Agora.feitas(eu), lv.meio() + 9, y, lv.pd() - lv.meio() - 17, mx, my);
 	}
 
@@ -88,15 +99,32 @@ public class TelaCaderneta extends TelaDoLivro {
 				new Grande("escada", "item/caderneta/escada", degrau, outra == null ? ultima.degrau() : outra.degrau(),
 						outra == null ? Textos.t("agora.meta.escada.dica.todas") : Textos.t("agora.meta.escada.dica", outra.degrau()), TelaEstandarte::new))) {
 			grande(g, m, x, y, w, mx, my);
-			y += LINHA;
+			y += linha;
 		}
 	}
 
-	private void grande(GuiGraphics g, Grande m, int x, int y, int w, int mx, int my) {
-		final boolean acesa = toque.por("grande_" + m.id, x - 2, y - 1, w + 4, LINHA - 1, mx, my, () -> minecraft.setScreen(m.abre.get())), cheia = m.tem >= m.pede;
+	/** Os pedidos das vilas que ela pegou: na dica, um por um; o toque mostra no mapa onde o primeiro espera. */
+	private void pedidos(GuiGraphics g, LocalPlayer eu, List<Anotado> lista, int x, int y, int w, int mx, int my) {
+		final Anotado um = lista.getFirst();
+		final BlockPos onde = um.levando() ? um.bilhete().destino().map(Bilhete.Destino::praca).orElse(um.praca().pos()) : um.praca().pos();
+		final boolean acesa = toque.por("pedidos", x - 2, y - 1, w + 4, linha - 1, mx, my, () -> minecraft.setScreen(um.praca().dimension() == eu.level().dimension() ? new TelaMapa(onde) : new TelaMapa()));
 		toque.folha();
 		if (acesa)
-			g.fill(x - 2, y - 1, x + w + 2, y + LINHA - 2, 0x30A0783C);
+			g.fill(x - 2, y - 1, x + w + 2, y + linha - 2, 0x30A0783C);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("mapa/lugar_vila"), x, y, DESENHO, DESENHO);
+		final String conta = String.valueOf(lista.size());
+		g.drawString(font, Textos.s("agora.meta.pedidos"), x + DESENHO + 5, y + 4, acesa ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA, false);
+		g.drawString(font, conta, x + w - font.width(conta), y + 4, LivroAntigo.TINTA_SUAVE, false);
+		if (acesa)
+			Terreiro.dica(g, font, lista.stream().flatMap(a -> java.util.stream.Stream.of(a.bilhete().coisa().titulo().withStyle(ChatFormatting.GOLD), TelaQuadro.precisa(a.bilhete()),
+					(a.levando() ? Textos.t("pedido.levando") : Textos.t("pedido.em", a.vila())).withStyle(ChatFormatting.GRAY))).flatMap(l -> font.split(l, 200).stream()).toList(), mx, my);
+	}
+
+	private void grande(GuiGraphics g, Grande m, int x, int y, int w, int mx, int my) {
+		final boolean acesa = toque.por("grande_" + m.id, x - 2, y - 1, w + 4, linha - 1, mx, my, () -> minecraft.setScreen(m.abre.get())), cheia = m.tem >= m.pede;
+		toque.folha();
+		if (acesa)
+			g.fill(x - 2, y - 1, x + w + 2, y + linha - 2, 0x30A0783C);
 		desenho(g, m.desenho, x, y, -1);
 		final int tx = x + DESENHO + 5;
 		final String conta = m.tem + "/" + m.pede;

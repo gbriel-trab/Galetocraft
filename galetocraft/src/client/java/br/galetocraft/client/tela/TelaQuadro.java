@@ -321,7 +321,7 @@ public class TelaQuadro extends TelaBase {
 		return l;
 	}
 
-	private static MutableComponent precisa(Bilhete b) {
+	static MutableComponent precisa(Bilhete b) {
 		final Pedido p = b.pedido();
 		return switch (p.tipo()) {
 			case ELEMENTO -> Textos.t("pedido.pede.elemento", p.elemento().nome(Lingua.daTela()));

@@ -1,6 +1,7 @@
 package br.galetocraft.client.golpe;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -25,16 +26,16 @@ final class Roda extends Peca {
 		final int luz = brilho();
 		switch (jeito) {
 			case ANEL -> {
-				final int q = 22;
-				final double e = Math.max(0.03, 0.085 * Math.sqrt(r)) * (1.15 - f), meia = Math.PI * r / q;
+				final int q = Mth.clamp((int) (tamanhoCheio() * 14), 18, 56); // roda grande tem mais pedras, não pedras maiores
+				final double e = Mth.clamp(0.085 * Math.sqrt(r), 0.03, 0.11) * (1.15 - f), meia = Math.PI * r / q;
 				for (int i = 0; i < q; i++) {
-					final double a = gira + i * Math.PI * 2 / q, pula = (0.5 + 0.5 * Math.sin(i * 2.4)) * Math.sin(Math.min(1, f * 1.3) * Math.PI) * 0.16 * r;
+					final double a = gira + i * Math.PI * 2 / q, pula = (0.5 + 0.5 * Math.sin(i * 2.4)) * Math.sin(Math.min(1, f * 1.3) * Math.PI) * Math.min(0.16 * r, 0.3);
 					final Vec3 fora = u.scale(Math.cos(a)).add(w.scale(Math.sin(a))), tan = w.scale(Math.cos(a)).subtract(u.scale(Math.sin(a)));
 					final Vec3 deita = fora.scale(0.8).add(n.scale(0.6)), sobe = n.scale(0.8).subtract(fora.scale(0.6));
 					b.caixa(p.add(fora.scale(r)).add(n.scale(pula + e * 0.6)), tan.scale(meia * (i % 3 == 0 ? 0.95 : 0.72)), sobe.scale(e * (i % 2 == 0 ? 1.5 : 0.9)), deita.scale(e * 1.2), paleta[2 + i % 3], acesa, luz, opaco());
 				}
 			}
-			case ARO -> aro(b, p, n, u, w, r, Math.max(0.018, 0.03 * Math.sqrt(r)) * (1.1 - 0.6 * f), gira, 28, luz);
+			case ARO -> aro(b, p, n, u, w, r, Mth.clamp(0.03 * Math.sqrt(r), 0.018, 0.05) * (1.1 - 0.6 * f), gira, Mth.clamp((int) (tamanhoCheio() * 18), 24, 56), luz);
 			case CIRCULO -> {
 				aro(b, p.add(n.scale(0.02)), n, u, w, r, 0.024, gira, 32, luz);
 				aro(b, p.add(n.scale(0.02)), n, u, w, r * 0.68, 0.02, -gira * 1.4, 24, luz);

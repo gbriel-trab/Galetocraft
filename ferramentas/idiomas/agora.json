@@ -98,6 +98,7 @@
   "agora.meta.cartelas": ["Cartelas fechadas", "Cards finished"],
   "agora.meta.cartelas.dica": ["Três carimbos em linha fecham uma. Com %s, a tinta do carimbo muda.", "Three stamps in a row finish one. At %s, your stamp gets a new ink."],
   "agora.meta.cartelas.dica.todas": ["O seu carimbo já tem a melhor tinta.", "Your stamp already has the finest ink."],
+  "agora.meta.pedidos": ["Pedidos das vilas", "Village requests"],
   "agora.meta.escada": ["Degrau da escada", "Ladder rung"],
   "agora.meta.escada.dica": ["No degrau %s tem fita nova, com desenho novo para o estandarte.", "There's a new ribbon at rung %s, with a new design for your banner."],
   "agora.meta.escada.dica.todas": ["Você já tem todas as fitas.", "You already have every ribbon."],

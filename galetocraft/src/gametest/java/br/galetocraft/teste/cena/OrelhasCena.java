@@ -1,5 +1,8 @@
 package br.galetocraft.teste.cena;
 
+import java.util.List;
+import java.util.Map;
+
 import br.galetocraft.client.tela.TelaAlas;
 import br.galetocraft.client.tela.TelaCaderneta;
 import br.galetocraft.client.tela.TelaCartela;
@@ -25,22 +28,26 @@ public final class OrelhasCena implements CenaNoJogo {
 			palco.foto("livro_" + janela[0]);
 			abre(palco, 0, TelaCaderneta.class);
 			abre(palco, 1, TelaRecados.class);
-			abre(palco, 2, TelaCartela.class);
-			abre(palco, 3, TelaAlas.class);
-			abre(palco, 4, TelaEstandarte.class);
+			for (Map.Entry<String, Class<? extends Screen>> pagina : List.<Map.Entry<String, Class<? extends Screen>>>of(Map.entry("cartelas", TelaCartela.class), Map.entry("alas", TelaAlas.class),
+					Map.entry("escada", TelaEstandarte.class))) { // as três moram dentro das metas
+				abre(palco, 0, TelaCaderneta.class);
+				Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("grande_" + pagina.getKey())));
+				palco.conferir(palco.noCliente(mc -> pagina.getValue().isInstance(mc.screen)), "a meta " + pagina.getKey() + " abre a página dela");
+			}
 			palco.foto("pagina_" + janela[0]);
-			abre(palco, 5, TelaMapa.class);
+			abre(palco, 2, TelaMapa.class);
 			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			palco.esperar(2);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no mapa volta para a página do livro");
-			clicar(palco, livro(palco)[0] - 8, livro(palco)[1] + 24 + 8 + 10);
+			clicar(palco, livro(palco)[0] - 8, livro(palco)[1] + 24 + 8 + 26 + 10);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaPrancheta), "a orelha do outro lado abre o Livro de Plantas");
 			palco.esperar(40);
 			palco.foto("plantas_" + janela[0]);
 			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			palco.esperar(2);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no Livro de Plantas volta para a página do livro");
-			abre(palco, 2, TelaCartela.class);
+			clicar(palco, livro(palco)[0] - 8, livro(palco)[1] + 24 + 8 + 10);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta), "a orelha Voltar leva da página do estandarte às metas");
 			// a fita das plumas é a última do alto
 			clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 3), "a fita das plumas volta para o livro");

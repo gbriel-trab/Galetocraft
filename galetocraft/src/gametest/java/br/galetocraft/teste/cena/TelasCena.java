@@ -997,7 +997,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(4);
 		palco.foto("orelhas_de_quem_comeca");
-		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte") == null && aberta(mc).testeToques().get("orelha.mapa") != null), "quem começa só vê as orelhas que já servem");
+		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.recados") == null && aberta(mc).testeToques().get("orelha.mapa") != null), "quem começa só vê as orelhas que já servem");
 		palco.fazerNoServidor(p -> {
 			Escada.testePor(p, 0, 3);
 			Guia.testePassos(p, List.of(Passo.values()));
@@ -1012,7 +1012,7 @@ public final class TelasCena implements CenaNoJogo {
 				mc.setScreen(new TelaRecados());
 			});
 			palco.esperar(6);
-			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte"));
+			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.metas"));
 			palco.conferir(orelha[2] > 40 && !sai(orelha, janela), "o nome cabe escrito na orelha em " + janela[0] + "x" + janela[1] + " " + Arrays.toString(orelha));
 			Ponteiro.mover(palco, orelha[0] + 9, orelha[1] + 9);
 			palco.esperar(2);
