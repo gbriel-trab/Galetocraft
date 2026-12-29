@@ -48,11 +48,19 @@ class Peca {
 	Peca(ClientLevel mundo, @Nullable String modelo, String paleta, Vec3 p) {
 		this.mundo = mundo;
 		this.modelo = modelo == null ? null : Modelo.de(modelo);
-		this.paleta = Efeitos.get().paleta(paleta);
+		this.paleta = "fumaca".equals(modelo) ? lisa(Efeitos.get().paleta(paleta)) : Efeitos.get().paleta(paleta);
 		vai(p);
 		xo = x;
 		yo = y;
 		zo = z;
+	}
+
+	/** Fumaça é macia: os tons dela ficam perto uns dos outros. Com o contraste de sempre, parece pedra. */
+	private static int[] lisa(int[] tons) {
+		final int[] l = new int[tons.length];
+		for (int i = 0; i < l.length; i++)
+			l[i] = Soltas.mistura(tons[i], tons[3], 0.62f);
+		return l;
 	}
 
 	// ------------------------------------------------------------------ como ela é

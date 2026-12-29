@@ -111,7 +111,7 @@ public final class Soltas {
 		return new int[] { mistura(rgb, 0, 0.55f), mistura(rgb, 0, 0.3f), rgb, mistura(rgb, 0xFFFFFF, 0.3f), mistura(rgb, 0xFFFFFF, 0.65f) };
 	}
 
-	private static int mistura(int a, int b, float quanto) {
+	static int mistura(int a, int b, float quanto) {
 		return Mth.lerpInt(quanto, a >> 16 & 255, b >> 16 & 255) << 16 | Mth.lerpInt(quanto, a >> 8 & 255, b >> 8 & 255) << 8 | Mth.lerpInt(quanto, a & 255, b & 255);
 	}
 

@@ -54,7 +54,8 @@ public final class ModSons {
 
 	public static void registrar() {
 		for (Especie e : DadosGaletocraft.get().especies())
-			for (Vozes.Som som : Vozes.Som.values())
-				registrar("voz." + e.id() + "." + som.id());
+			if (Vozes.nova(e.id())) // as outras ainda não têm voz própria: usam o cacarejo
+				for (Vozes.Som som : Vozes.Som.values())
+					registrar("voz." + e.id() + "." + som.id());
 	}
 }
