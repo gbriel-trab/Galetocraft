@@ -108,7 +108,9 @@ public final class CuradorBlock extends BlocoDoTerreiro {
 		// dó, ré, mi, sol, dó
 		final float[] notas = { 0.707f, 0.794f, 0.891f, 1.059f, 1.414f };
 		mundo.playSound(null, onde, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.8f, notas[quantos - 1]);
-		final Vec3 ovo = Vec3.atLowerCornerOf(onde).add(virar(new Vec3((14 - 3 * (quantos - 1)) / 16.0, 1, 0.4), estado.getValue(FACING)));
+		// os ovinhos moram em arco no modelo (ferramentas/gerar_curador.py)
+		final int meio = Math.abs(quantos - 3);
+		final Vec3 ovo = Vec3.atLowerCornerOf(onde).add(virar(new Vec3((12.6 - 2.3 * (quantos - 1)) / 16, 1.02, (meio == 0 ? 7.6 : meio == 1 ? 6.6 : 4.4) / 16), estado.getValue(FACING)));
 		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, ovo.x, ovo.y, ovo.z, 3, 0.06, 0.05, 0.06, 0);
 		if (quantos == EquipeTreinador.VAGAS_EQUIPE) {
 			mundo.playSound(null, onde, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.35f, 1.6f);

@@ -189,7 +189,7 @@ public final class Guia {
 			case LUTAR -> Caderneta.cumprida(p, Meta.RINHA);
 			case SOLTAR -> ColoEMontaria.guardadoFora(p) != null;
 			case CAPTURAR -> Caderneta.cumprida(p, Meta.PENA);
-			case AJUDAR -> !eq.equipe().isEmpty() && Dupla.jaPediu(p);
+			case AJUDAR -> !eq.equipe().isEmpty() && Dupla.jaTrabalhou(p);
 			case MAPA, CURAR, GUARDAR -> false;
 			case TRES -> eq.equipe().size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
 			case POLEIRO -> Caderneta.cumprida(p, Meta.POLEIRO);

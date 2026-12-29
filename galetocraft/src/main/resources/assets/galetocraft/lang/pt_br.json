@@ -1605,7 +1605,7 @@
   "galetocraft.corrida.tempo": "%s:%s,%s",
   "galetocraft.corrida.vizinho": "%s correu na sua pista com um %s: %s. Vença a sombra dessa volta!",
   "galetocraft.cura.dorme": "Descansando: volta a lutar daqui a pouco",
-  "galetocraft.cura.todos_dormem": "Seus galetos estão descansando. Use o Curador, durma numa cama ou espere %s segundos.",
+  "galetocraft.cura.todos_dormem": "Todos cansados! Use o Curador, durma ou espere %s s",
   "galetocraft.cura.vigor": "Vigor: %s%%",
   "galetocraft.curador.inteiros": "Seu time já está inteiro!",
   "galetocraft.curador.pronto": "Seu time está novinho em folha!",

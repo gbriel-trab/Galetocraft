@@ -207,7 +207,7 @@ Conta do cartão 15, *De grão em grão* (`estudos/feedback_jogadores/ESTUDO.md`
 | Captura de espécie nova no Galetário | nada | 100% de uma vitória contra aquele galeto |
 | Captura de espécie repetida | nada | 25% de uma conta menor, que só olha o nível dele |
 
-Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Bando 50% dele. Fora da Rinha, o primeiro do Bando conta como quem lutou. O recém-capturado e quem está no Plantel não ganham. O amigo na arquibancada leva 50% da vitória, até o que ganharia vencendo um Caipira do nível do mais forte dele.
+Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Bando 50% dele. Fora da Rinha, o primeiro do Bando conta como quem lutou. O recém-capturado e quem está na Caixa não ganham. O amigo na arquibancada leva 50% da vitória, até o que ganharia vencendo um Caipira do nível do mais forte dele.
 
 A captura repetida não usa a conta da vitória porque não custa luta nenhuma: com ela, passar a Pena em galeto fraco seria o melhor treino do jogo.
 

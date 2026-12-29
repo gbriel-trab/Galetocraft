@@ -41,9 +41,17 @@ public record Dupla(UUID galeto, String especie) {
 		return quem.getAttachedOrElse(PEDIDOS, Map.of()).getOrDefault(t.id(), 0);
 	}
 
+	/** Como fica anotado quem só chamou o galeto para fora. */
+	private static final String CHAMAR = "chamar";
+
 	/** Já usou a tecla da ajuda alguma vez na vida? */
 	public static boolean jaPediu(Player quem) {
 		return !quem.getAttachedOrElse(PEDIDOS, Map.of()).isEmpty();
+	}
+
+	/** Já pediu um serviço de verdade? Só chamar o galeto para fora não conta. */
+	public static boolean jaTrabalhou(Player quem) {
+		return quem.getAttachedOrElse(PEDIDOS, Map.of()).keySet().stream().anyMatch(o -> !o.equals(CHAMAR));
 	}
 
 	static void pediu(Player quem, Talento t) {
@@ -53,7 +61,7 @@ public record Dupla(UUID galeto, String especie) {
 	/** Chamou o galeto sem pedir nada: a tecla ela já conhece. */
 	public static void chamou(Player quem) {
 		if (!jaPediu(quem))
-			conta(quem, "chamar");
+			conta(quem, CHAMAR);
 	}
 
 	private static void conta(Player quem, String oque) {

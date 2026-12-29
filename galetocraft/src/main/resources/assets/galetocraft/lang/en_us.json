@@ -1605,7 +1605,7 @@
   "galetocraft.corrida.tempo": "%s:%s.%s",
   "galetocraft.corrida.vizinho": "%s raced your track with a %s: %s. Beat the shadow of that lap!",
   "galetocraft.cura.dorme": "Resting: back to fighting soon",
-  "galetocraft.cura.todos_dormem": "Your galetos are resting. Use the Healer, sleep in a bed or wait %s seconds.",
+  "galetocraft.cura.todos_dormem": "All tired! Use the Healer, sleep or wait %s s",
   "galetocraft.cura.vigor": "Vigor: %s%%",
   "galetocraft.curador.inteiros": "Your team is already in top shape!",
   "galetocraft.curador.pronto": "Your team is good as new!",

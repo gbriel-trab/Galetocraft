@@ -282,7 +282,9 @@ public final class TelasCena implements CenaNoJogo {
 		tela("sons", () -> new TelaSons(null));
 		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
 		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
-		tela("guia", TelaGuia::new);
+		tela("guia", () -> new TelaGuia());
+		tela("guia_caixa", () -> new TelaGuia(br.galetocraft.guia.Passo.GUARDAR));
+		tela("renomear", mc -> new br.galetocraft.client.tela.TelaRenomear(null, meu(mc, 0)));
 		tela("nome", mc -> new TelaNome(meu(mc, 3), Facanha.VOLTA_POR_CIMA, true));
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemDeRinha.GUIZO.item())));
 		palco.esperar(3);

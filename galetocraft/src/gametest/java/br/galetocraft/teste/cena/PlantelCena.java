@@ -192,7 +192,7 @@ public final class PlantelCena implements CenaNoJogo {
 		clicarComShift("ninho", ninho(f));
 		palco.esperar(8);
 		clicar("vaga", 1);
-		clicarDuasVezes("ninho", 20);
+		clicarDuasVezes("ninho", 21); // no 20 mora o segundo, desde o arrastar lá de cima
 		igual(List.of(c), "e num ninho vazio também");
 		clicarComShift("ninho", ninho(f));
 		igual(List.of(c, f), "e o Plantel segue funcionando");
@@ -450,7 +450,13 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.foto("bando");
 		final int[] meio = palco.noCliente(mc -> new int[] { mc.screen.width / 2, (mc.screen.height - 166) / 2 + 4 + 166 - 16 });
+		// no jeito simples o botão não aparece: clicar ali não faz nada
 		mouse(meio);
+		palco.esperar(3);
+		palco.contexto.getInput().pressMouse(0);
+		palco.esperar(6);
+		palco.conferir(palco.noServidor(p -> Preferencias.de(p, Preferencias.DIVIDIR_XP)), "no jeito simples a placa de dividir XP fica guardada");
+		palco.fazerNoCliente(mc -> br.galetocraft.client.Opcoes.detalhes(true));
 		palco.esperar(3);
 		palco.foto("dividir_ligado");
 		palco.contexto.getInput().pressMouse(0);
@@ -460,6 +466,7 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.contexto.getInput().pressMouse(0);
 		palco.esperar(8);
 		palco.conferir(palco.noServidor(p -> Preferencias.de(p, Preferencias.DIVIDIR_XP)), "e liga de novo");
+		palco.fazerNoCliente(mc -> br.galetocraft.client.Opcoes.detalhes(false));
 		// sem a Pena, o Bando diz como ela volta
 		palco.comando("clear @p galetocraft:pena_captura");
 		mouse(palco.noCliente(mc -> new int[] { (mc.screen.width + 378) / 2 - 18, (mc.screen.height - 166) / 2 + 6 }));
@@ -476,6 +483,7 @@ public final class PlantelCena implements CenaNoJogo {
 		abrirPlantel();
 		final var mao = palco.contexto.getInput();
 		final List<UUID> r = palco.noServidor(p -> EquipeTreinador.de(p).reservas().stream().map(Guardado::id).toList());
+		palco.esperarAte(60, () -> ids().size() == 30); // trezentos chegam em pedaços
 		palco.conferirIgual(r.subList(0, 30), ids(), "a primeira caixa tem os trinta primeiros");
 		mover("ninho", 16);
 		mao.scroll(-1);

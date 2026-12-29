@@ -80,8 +80,10 @@ public final class SimplesCena implements CenaNoJogo {
 			palco.foto("golpes_na_rinha");
 		});
 		palco.conferir(!embalo(), "sem a Torcida cheia, nada de Embalo");
+		palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "G002")); // um golpe de ataque: o de apoio não gasta o Embalo
 		vigorCheio();
 		palco.fazerNoServidor(p -> AcessoRinha.torcida(p, 100));
+		palco.esperar(4);
 		LutaDeTeste.acelerar(palco, true);
 		golpe();
 		palco.conferirIgual(100, valor(), "encher no meio da vez não gasta");

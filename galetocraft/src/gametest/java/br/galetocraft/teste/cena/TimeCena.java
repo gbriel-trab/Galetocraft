@@ -237,7 +237,7 @@ public final class TimeCena implements CenaNoJogo {
 		LutaDeTeste.suaVez(palco);
 		LutaDeTeste.acelerar(palco, true);
 		palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 40, 100, null));
-		LutaDeTeste.ateOFim(palco, false);
+		LutaDeTeste.ateOFim(palco, true);
 		palco.esperarAte(200, () -> "nenhuma".equals(palco.tela()));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(10);
@@ -313,6 +313,7 @@ public final class TimeCena implements CenaNoJogo {
 
 	private void caixa() {
 		palco.limpar();
+		palco.comando("fill -3 -60 -3 3 -58 5 minecraft:air");
 		final BlockPos onde = palco.noServidor(p -> p.blockPosition().south(2));
 		palco.bando("cinerim:12", "taturico:9");
 		palco.fazerNoServidor(p -> {

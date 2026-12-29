@@ -6,7 +6,7 @@
   "renomear.tirar": ["Só %s", "Just %s"],
   "renomear.dica": ["Clique para mudar o nome", "Click to change the name"],
   "renomear.ideias": ["Bolinha,Trovão,Pipoca,Faísca,Rex,Paçoca,Foguete,Mel,Topete,Campeão,Biscoito,Relâmpago,Sorriso,Farofa,Cometa,Bento,Zeca,Amora,Nino,Pingo,Fubá,Tufão,Esporinha,Canjica,Romeu,Penacho,Valente,Jujuba,Astro,Cacau", "Pebble,Thunder,Popcorn,Sparky,Rex,Cookie,Rocket,Honey,Tuft,Champ,Biscuit,Flash,Sunny,Pepper,Comet,Benny,Ziggy,Berry,Nico,Dot,Waffle,Storm,Spurs,Nugget,Romeo,Plume,Brave,Jelly,Astro,Cocoa"],
-  "cura.todos_dormem": ["Seus galetos estão descansando. Use o Curador, durma numa cama ou espere %s segundos.", "Your galetos are resting. Use the Healer, sleep in a bed or wait %s seconds."],
+  "cura.todos_dormem": ["Todos cansados! Use o Curador, durma ou espere %s s", "All tired! Use the Healer, sleep or wait %s s"],
   "cura.dorme": ["Descansando: volta a lutar daqui a pouco", "Resting: back to fighting soon"],
   "cura.vigor": ["Vigor: %s%%", "Vigor: %s%%"],
   "curador.sem_bando": ["Escolha um galeto primeiro.", "Choose a galeto first."],

@@ -14,10 +14,10 @@ import net.minecraft.world.InteractionHand;
 public final class CaixaNoPalco {
 	private CaixaNoPalco() {}
 
-	/** Põe o bloco atrás da pessoa (se ainda não está lá) e devolve onde. */
+	/** Põe o bloco ao lado da pessoa, fora do caminho das lutas, (se ainda não está lá) e devolve onde. */
 	public static BlockPos por(Palco palco) {
 		return palco.noServidor(p -> {
-			final BlockPos onde = p.blockPosition().relative(p.getDirection().getOpposite(), 2);
+			final BlockPos onde = p.blockPosition().relative(p.getDirection().getClockWise(), 4);
 			if (!p.level().getBlockState(onde).is(CaixaBlock.CAIXA)) {
 				final BlockState e = CaixaBlock.CAIXA.defaultBlockState().setValue(CaixaBlock.FACING, Direction.NORTH);
 				p.level().setBlockAndUpdate(onde, e);

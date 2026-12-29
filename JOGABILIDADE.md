@@ -10,7 +10,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 |---|---|
 | Treinador | **Galista** |
 | Equipe (os 5 que carrega) | **Bando** |
-| Reservas (guardados) | **Plantel** |
+| Reservas (guardados) | **Caixa** (até a 0.12.0, **Plantel**) |
 | Selvagem | **Indomado** |
 | HP | **Vigor** (sigla Vig) |
 | Velocidade | **Agilidade** (sigla Agi) |
@@ -24,13 +24,35 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 |---|---|---|
 | 1. Base de dados | 32 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
-| 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para a Caixa (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
+| 4a. Bando e Caixa | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** A aba das fotos chegou em 27/12 (ver "O fotógrafo da praça"). Falta Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e evoluções. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Mais simples, mais vivo (29/12, versão 0.13.0, pedidos do dono)
+
+O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que uma criança entenda, um tutorial, soltar o galeto com o R, câmera livre na Rinha, um mundo cheio de galetos vivendo, construções e regiões com dono, o time na tela, nome para o galeto, uma caixa enorme e um curador, os dois feitos na mesa de trabalho, e níveis que não assustem.
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **Começo e evolução** | Escolhe-se uma das oito primeiras formas. No nível 20 o jogo pergunta, a pessoa aceita, e a troca acontece na tela. Quem diz "agora não" é perguntado de novo no nível seguinte. Nível, Sangue, Têmpera, golpes, nome e história continuam. | `evolucao/`, `captura/EscolhaInicial` | Evolucao, Estreia |
+| **O guia** | Um cartão no lado direito diz uma coisa por vez, com a tecla desenhada e uma seta que aponta para onde ir. São 13 passos, cada um com um presente. A tecla **J** ("Como se joga") mostra os treze, com desenho; dá para pular um passo ou esconder o guia. | `guia/`, `client/tela/GuiaNaTela`, `client/tela/TelaGuia` | Guia, PrimeiraHora |
+| **O time na tela** | Os cinco do Bando, embaixo do mapinha: cara, nome, nível, Vigor e quanto falta para subir. Dourado é quem sai primeiro, verde é quem está solto, apagado é quem descansa. | `client/tela/TimeNaTela` | Time |
+| **O time na mochila (E)** | Os mesmos cinco ao lado da janela. Clicar abre a ficha dele, com tudo o que é dele; o botão direito o põe na frente. | `client/tela/TimeNaMochila` | Time |
+| **Nome** | Na ficha, clicar no nome (ou no lápis). Até 14 letras, com um dado que sorteia ideias. O nome de guerra continua existindo ao lado. A regra `galetocraft:so_nomes_prontos` desliga a escrita. | `captura/Renomear`, `client/tela/TelaRenomear` | Time |
+| **Vigor entre as lutas** | Depois de uma luta no mato, o Vigor fica como estava. Volta sozinho (do zero ao inteiro em 5 minutos), dormindo na cama ou no **Curador**. Com menos de 20% o galeto descansa e não entra na Rinha. Lutas de Mestre, escada, Copa e as outras com regra própria começam sempre inteiras. | `cura/Saude` | Time |
+| **Curador** | Bloco: três Grãos, um lingote de ferro e tábuas. Um clique cura os cinco, e os ovinhos acendem um por um. | `cura/CuradorBlock` | Time |
+| **Caixa de Galetos** | Bloco: tábuas, um baú e um lingote de ferro. É só por ela que se troca quem está guardado. São 50 caixas de 30 lugares (1.500), e aparece mais uma quando a última enche. | `registro/CaixaBlock`, `captura/Caixas`, `client/tela/TelaCaixa` | Plantel, Time |
+| **Soltar com o R** | Sem galeto na mira, o **R** solta o primeiro do Bando para passear junto, e o recolhe. Com um indomado na mira, começa a Rinha. | `rinha/GerenciadorRinhas`, `casa/ColoEMontaria` | Solto |
+| **Rinha para assistir** | A câmera gira com o mouse em volta da luta e chega mais perto com a roda. As placas ficaram pequenas e nos cantos, cada golpe tem a sua cor e diz se é forte ou fraco, e a luta conta em frases curtas o que aconteceu. | `client/tela/CamaraDaRinha`, `client/tela/TelaRinha` | Camara, Narracao |
+| **Jeito simples** | O galeto é contado em quatro coisas com estrelas (Vida, Força, Defesa e Rapidez), e a força do golpe em palavras. O Embalo se usa sozinho. Quem gosta de números liga em **Z** → Opções → Fichas. | `client/tela/Simples`, `Opcoes.detalhes` | Simples |
+| **Mato cheio** | Os galetos chegam em turmas com um chefe: seguem, brincam de pega-pega, ciscam, bebem, medem forças, chegam perto de quem passa e debandam juntos. | `spawn/Visitas`, `mato/vida/` | Turmas |
+| **Terras com dono** | Pedaços do mapa em que uma espécie manda, com uma estátua gigante no meio e um chefe bem maior que os outros. Quem o vence fica amigo da terra: ganha um prêmio e, a cada dia em que volta, um presente. | `terra/Terras`, `terra/TerraEstrutura` | Terras |
+| **Treze maravilhas** | Construções soltas pelo mapa: Labirinto Verde, Ninho Gigante, Galo de Pedra, Balão-Galo, Moinho Velho, Torre do Vigia, Acampamento Vazio, Navio Encalhado, Casa na Árvore, Esfinge-Galo, Ovo de Gelo, Carroça Tombada e Pegada Gigante. Cada achado dá Grãos e entra no mapa; as treze dão uma Pena Mestra. | `terra/Maravilhas`, `terra/Solta`; desenho em `ferramentas/` | Terras |
+| **Níveis do mato** | Caipira até o 19, Raçudo até o 30, Campeão até o 40, Encantado até o 50, Lenda no 50. Perto do começo do mundo, só galetos fracos. | `spawn/NiveisDoMato`, `niveis_do_mato.json` | Niveis |
 
 ## Só galetos aprovados no jogo
 
@@ -76,7 +98,7 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 
 Entraram os oito modelos aprovados, sem nenhuma mudança neles, com as 13 animações de cada um: Cinerim, Marulino e Oleana na **V2** (0.11.0) e Dunico, Ventisco, Trovim, Cisneve e Corvino na **V1** (0.12.0). Pelas cores, pelas roupas e pelos elementos, cada uma é a primeira forma de um dos oito iniciais.
 
-| Nº | Primeira forma | Vira (quando houver evolução) | Elemento | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em |
+| Nº | Primeira forma | Vira, no nível 20 | Elemento | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em |
 |---|---|---|---|---|---|---|---|
 | 033 | Cinerim | Pirococó | Fogo | 2,9 kg | 20 / 110 / 35 / 55 / 55 / 50 | savana e badlands, de dia | fogo 2 |
 | 034 | Marulino | Cocórrego | Água | 4,0 kg | 25 / 25 / 80 / 65 / 95 / 40 | praia e costa de pedra | rega 2, pesca 1, carga 1 |
@@ -91,14 +113,14 @@ Entraram os oito modelos aprovados, sem nenhuma mudança neles, com as 13 anima�
 
 - **Atributos:** 60% dos da adulta, de 5 em 5. **Peso:** a metade.
 - **Golpes:** os mesmos da adulta, nos mesmos níveis, menos os três que são só dela.
-- **Passiva e hábito:** nenhum. A tela diz "Passiva a escolher".
+- **Passiva e hábito:** nenhum. A tela diz "Ainda pequeno: a passiva dele chega quando ele evolui, no nível 20".
 - **Número:** o fim da lista, para não mudar o número de ninguém.
 
 **Como estão no jogo:**
 
 - **No mato**, nos mesmos lugares da adulta e bem mais raras (o dono pediu: "mais rara no mato"). Vão no colo, trabalham, têm página, foto, ovo, estandarte e ícone no mapa.
-- **No ninho**, o ovo continua a sair como a mãe: de um casal de Pirococós nasce Pirococó, e de uma Cinerim nasce Cinerim. Quando houver evolução, o ovo da família passa a dar a primeira forma (`NinhoRegras.nasce`).
-- **A escolha do começo** continua com os oito adultos, até haver evolução.
+- **No ninho**, do ovo sai sempre a primeira forma da família: de um casal de Pirococós nasce um Cinerim (`NinhoRegras.nasce`).
+- **A escolha do começo** é entre as oito primeiras formas, desde a 0.13.0.
 - **Ficam de fora:** os times dos Mestres, da Escada, da Copa, dos galistas e das vilas (são mais fracas de propósito), os quadros das alas, as constelações e as estátuas. Quem já tinha completado uma coleção dessas não perde nada.
 - **Movimento próprio na Rinha:** a Primeira Chama do Cinerim, no Sopro de Cinzas e no Estouro de Magma; a Onda do Marulino, na Pancada de Maré e na Coluna de Espuma; o Pólen da Oleana, no Perfume Ácido e na Armadilha de Pólen; a Espiral de Areia do Dunico, no Tambor da Areia e no Pisão Sísmico; o Corte de Vento do Ventisco, na Pluma de Corte e no Rasgo de Altitude; o Arco Elétrico do Trovim, no Pulso Condutor e na Ruptura de Alta Tensão; o Cisne de Gelo da Cisneve, no Sopro Polar e na Avalanche; o Eclipse do Corvino, no Ruído Branco e na Luz Apagada. É só visual.
 - **Voz:** o cacarejo de sempre, fininho, até a voz nova ser feita e ouvida.
@@ -234,7 +256,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Recados | `jogador/Recados` (quem avisa chama `Recados.avisar`); tela `client/tela/TelaRecados` | `idiomas/agora.json` | Agora |
 | Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 31 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
 | A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | nível em `penas.json` | Pena |
-| Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
+| A Caixa e os Bandos prontos | `captura/Caixas`, `captura/FiltroPlantel`, `captura/BandosProntos`, `registro/CaixaBlock` | desenho em `ferramentas/gerar_curador.py`, `idiomas/time.json` | Plantel, Time, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
 | Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
@@ -275,7 +297,7 @@ Três jeitos de ajudar um galeto, sem misturar um com o outro. Números, detalhe
 
 Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
 
-**Dar e tirar.** Com o item na mão, um clique no ar abre a escolha: o Bando de corpo inteiro, e um clique (ou as teclas 1 a 5) entrega. O que ele levava volta para a mochila. Se ainda sobra item na mão, a tela continua aberta para dar a outro. Na ficha do galeto, no canto do retrato, a medalha mostra o que ele leva; "Tirar" devolve, e com um item na mão dá para clicar na medalha vazia. Soltar no mato ou trocar com um amigo devolve o item ao dono. Soltar e trocar avisam isso na própria tela. Quem está no Plantel não recebe, mas guarda o que já levava.
+**Dar e tirar.** Com o item na mão, um clique no ar abre a escolha: o Bando de corpo inteiro, e um clique (ou as teclas 1 a 5) entrega. O que ele levava volta para a mochila. Se ainda sobra item na mão, a tela continua aberta para dar a outro. Na ficha do galeto, no canto do retrato, a medalha mostra o que ele leva; "Tirar" devolve, e com um item na mão dá para clicar na medalha vazia. Soltar no mato ou trocar com um amigo devolve o item ao dono. Soltar e trocar avisam isso na própria tela. Quem está na Caixa não recebe, mas guarda o que já levava.
 
 **Ração de Treino.** Na mesma tela, com mais uma pergunta: qual atributo ganha +10 de Têmpera. No teto de 100, a ração não se gasta.
 
@@ -438,7 +460,7 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O Mestre espera.** Ele só acampa perto de quem tem três galetos no Bando, e nunca enquanto os três da estreia estão ali ou a caminho: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
 - **A estreia não insiste.** O convite do atrevido toma a tela só até você responder ou fechar com Esc. Quem fecha responde quando quiser: é mirar nele e apertar R, e a barra lembra uma vez por minuto. Depois de cinco minutos os três desistem e vão embora. Antes, quem fechava o convite ficava sem Mestre, sem mascate e sem galista enquanto os três estivessem por perto, e a tela se abria de novo a cada encontro.
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
-- **O Galetário diz o que fazer agora.** O bilhete "Agora", na orelha nova da Caderneta, mostra sempre o próximo passo (no começo do livro quem fala é o compadre, ver "E agora, compadre?"): escolher o parceiro, vencer a primeira Rinha (ou juntar três no Bando só capturando), pedir a primeira ajuda com a tecla Z, juntar três no Bando, montar o poleiro, achar uma vila, encher o Bando, vencer os Mestres, chamar os sete, vencer os Donos do Pedaço, completar o Galetário, subir a escada e, por último, a Lenda. Depois dela, ele diz quantas metas ainda faltam na Caderneta, e só com as vinte é festa. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela; com galeto esperando no Plantel, o próprio Plantel). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
+- **O Galetário diz o que fazer agora.** O bilhete "Agora", na orelha nova da Caderneta, mostra sempre o próximo passo (no começo do livro quem fala é o compadre, ver "E agora, compadre?"): escolher o parceiro, vencer a primeira Rinha (ou juntar três no Bando só capturando), pedir a primeira ajuda com a tecla Z, juntar três no Bando, montar o poleiro, achar uma vila, encher o Bando, vencer os Mestres, chamar os sete, vencer os Donos do Pedaço, completar o Galetário, subir a escada e, por último, a Lenda. Depois dela, ele diz quantas metas ainda faltam na Caderneta, e só com as vinte é festa. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela; com galeto esperando na Caixa, a página do guia que ensina a fazê-la). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra, a Lenda que desceu ou foi embora: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
 - **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem todos.
 - **Nada cortado no meio.** No espantalho só aparecem bilhetes inteiros. Texto que não cabe termina em reticências, e a dica diz tudo. Nome de guerra comprido quebra em outro lugar do cartão. A dica nunca passa da beira da janela, e a de uma linha ou de um botão aparece em cima ou embaixo dele, sem tapar o que está escrito.
@@ -459,12 +481,12 @@ Toda tela do mod, menos a da Rinha, que tem as teclas dela, funciona também só
 | **Enter** ou **espaço** | Aciona. Nos botões de segurar, segure |
 | **Shift+Enter** | Faz o mesmo que o botão direito (abrir a ficha, ver um golpe) |
 | **Page Up** e **Page Down** | Andam uma página da lista, e viram a página da Galolpeteca |
-| **Esc** | Volta. Com um galeto na mão, no Plantel, só devolve ele |
+| **Esc** | Volta. Com um galeto na mão, na Caixa, só devolve ele |
 
 - Quem está escolhido pelo teclado ganha um contorno dourado. O mouse andou, quem manda é ele.
 - **Listas:** a roda do mouse, as setinhas ▲ ▼ que se clicam e a espiga de milho que se puxa.
 - **Caixa de escrever:** as letras são dela e nenhuma tecla fecha a tela. O Tab, a seta para cima e a seta para baixo saem dela para a coisa mais perto. O cursor só entra nela quando a pessoa pede (Enter ou clique), ou numa tela que já abre para escrever.
-- **Plantel sem mouse:** Enter pega o galeto, ele flutua em cima do lugar escolhido, e Enter de novo solta.
+- **A Caixa sem mouse:** Enter pega o galeto, ele flutua em cima do lugar escolhido, e Enter de novo solta.
 - **Som:** clique na madeira, folha virando no livro e pano no estandarte.
 - **Orelhas do Galetário:** quando sobra lugar ao lado do livro, o nome vai escrito nelas; em janela pequena ele fica na dica.
 - **Galolpeteca:** clicar em quem aprende o golpe abre a página da espécie.
@@ -588,7 +610,7 @@ Onde mora cada coisa:
 
 ## Galetos que trabalham (25/12, versão 0.5.0, pedido do dono: "galetos ajudarem na criação de base, mineração e tudo mais")
 
-Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca e cuidado. O nível do galeto apressa o trabalho, e quem faz 300 serviços do mesmo tipo sobe um nível nele, uma vez só. Nada disso mexe na ficha de Rinha. A tabela é `talentos.json`; aparece na ficha do galeto, na página da espécie e no filtro do Plantel.
+Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca e cuidado. O nível do galeto apressa o trabalho, e quem faz 300 serviços do mesmo tipo sobe um nível nele, uma vez só. Nada disso mexe na ficha de Rinha. A tabela é `talentos.json`; aparece na ficha do galeto, na página da espécie e no filtro da Caixa.
 
 ### O companheiro (tecla Z)
 
@@ -758,7 +780,7 @@ Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça 
 1. **Quando ela vem:** a cada três noites, no máximo, para quem anda de noite na mata com três galetos ou mais no Bando. Aparece de 30 a 50 blocos, ao lado ou atrás de quem passa, nunca na frente dos olhos. Não está no mapa, e a mira não conta quem é: a surpresa é dela. Ao amanhecer, some em fumaça.
 2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três primeiros do Bando e com o Vigor de dois galetos e meio.
 3. **A regra é a janela.** Acesa, porta aberta: pode bater. Apagada, porta fechada: os golpes quase não passam, e ela não ataca. É a hora de respirar, comer ou se curar.
-4. **Vencida, ela escolhe com você:** *Vem comigo* (entra no Bando ou no Plantel, no máximo no nível 50, sem gastar a Pena, mas é preciso ter uma) ou *Vai morar na vila* (senta na beira da vila conhecida mais perto que ainda não tem casa assim, com a janela acesa toda noite e um bom-dia para quem passa). Sem pressa: ela lembra que está esperando, e, se você for embora sem responder, volta noutra noite, em qualquer lugar.
+4. **Vencida, ela escolhe com você:** *Vem comigo* (entra no Bando ou na Caixa, no máximo no nível 50, sem gastar a Pena, mas é preciso ter uma) ou *Vai morar na vila* (senta na beira da vila conhecida mais perto que ainda não tem casa assim, com a janela acesa toda noite e um bom-dia para quem passa). Sem pressa: ela lembra que está esperando, e, se você for embora sem responder, volta noutra noite, em qualquer lugar.
 
 - **Prêmio:** o desenho *Casa que anda* para o estandarte, na primeira vitória.
 - **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): 76 em cada 100 com um Bando qualquer que lê a janela, 56 com o que bate na porta fechada, 95 a 99 com o elemento certo.
@@ -893,7 +915,7 @@ No largo de toda cidade há um espantalho segurando uma lousa. Um clique nele ab
 
 1. **Quem compete:** cópias dos Bandos de quem joga neste mundo, estejam as pessoas no jogo ou não (até seis), e, no que faltar, gente dos povos, com os galetos da terra de cada um. Pelo menos um é sempre da própria cidade. No lugar de um amigo fica um espantalho com o nome dele. O mundo lembra os três primeiros do Bando de cada um, dos 32 que jogaram por último.
 2. **O que se sabe antes:** quem são os oito, os três galetos de cada um e a regra (o mote) de cada fase. Os golpes ficam em segredo.
-3. **Entre uma luta e outra:** a pessoa vê quem vem e escolhe outros três, do Bando ou do Plantel, na ordem em que entram. O Bando volta inteiro, os do outro lado vêm no nível do trio, e não vale comida nem adereço.
+3. **Entre uma luta e outra:** a pessoa vê quem vem e escolhe outros três, do Bando ou da Caixa, na ordem em que entram. O Bando volta inteiro, os do outro lado vêm no nível do trio, e não vale comida nem adereço.
 4. **As outras lutas** se resolvem sozinhas, com o mesmo motor, no nível de quem joga. Quem cai vê a Copa chegar até o fim e começa outra quando quiser. Só não conta a luta que o próprio mundo atrapalhou.
 
 | Até onde foi | O que leva (cada prêmio sai uma vez por semana do jogo) |
@@ -967,7 +989,7 @@ O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões,
 | da Cantiga | de três em três rodadas o galeto deles cochila |
 | da Fantasia | os três deles vêm da mesma espécie dos seus |
 
-4. **A Rinha:** três contra três, todos no nível de quem luta, com quem a pessoa escolher do Bando ou do Plantel. Vencer varia com o plano: de 50 a 89 lutas em cada 100 com um bando comum, do nível 10 ao 80. O do Sabão é o mais difícil, porque é o que quase dá certo.
+4. **A Rinha:** três contra três, todos no nível de quem luta, com quem a pessoa escolher do Bando ou da Caixa. Vencer varia com o plano: de 50 a 89 lutas em cada 100 com um bando comum, do nível 10 ao 80. O do Sabão é o mais difícil, porque é o que quase dá certo.
 5. **Venceu:** eles juram que o próximo é infalível e fogem tropeçando. O saco volta à vila com a pessoa, e quem cuida do celeiro agradece com três pratos da terra. Na primeira vez, o troféu do saco furado. **Perdeu:** o saco furou, e eles também ficam sem nada; quem volta para contar ganha um prato.
 
 - **Mais de uma pessoa:** quem topou e está por perto na hora da vitória vence junto. Se alguém perde e outra pessoa ainda não lutou, eles esperam por ela.
@@ -1005,7 +1027,7 @@ O largo de toda vila vira palco. Não é Rinha: o galeto sobe num caixote e cant
 "O seu Taturico pesa 9,4 quilos? Vai para o quadro!" Dois Taturicos nunca pesam igual, e no largo de toda vila há uma balança para tirar a dúvida.
 
 1. **O peso é de cada um:** vai até 25% para mais ou para menos do peso da espécie. O Taturico (7,5 kg) vai de 5,6 a 9,4. Quase todos ficam perto do meio; os muito leves e os muito pesados são raros (uns 2 em cada 100 de cada lado).
-2. **De onde ele sai:** do Sangue com que o galeto nasceu. Por isso nunca muda, treinar não engorda, e vale até para quem já estava no Plantel antes de existir balança.
+2. **De onde ele sai:** do Sangue com que o galeto nasceu. Por isso nunca muda, treinar não engorda, e vale até para quem já estava guardado antes de existir balança.
 3. **Como se pesa:** clique na balança e escolha um do Bando. Ele pula no estrado, o tampo afunda, o ponteiro gira (uma volta a cada 10 kg, com um estalo por quilo) e pára no peso dele. A régua da tela mostra onde ele ficou entre o mais leve e o mais pesado que um da espécie pode ser.
 4. **O livro do mundo:** guarda o mais pesado e o mais levinho de cada espécie, com o nome de quem trouxe: 58 recordes. Ele já começa com marcas de gente das vilas, fáceis de bater (de 8 a 20 em cada 100 galetos já batem uma delas); só a Lenda começa em branco. Empate não tira o nome de ninguém. Na página dos recordes, os seus ficam em dourado, e a espécie que você ainda não viu aparece só como sombra.
 5. **Conversa de largo:** bateu um recorde, toca o sino, o galeto canta, o quadrinho da balança mostra quem foi e quem está por perto comenta. Durante uma semana do jogo, quem atende nas lojas também. Não há prêmio nem aviso para quem está longe.
@@ -1219,7 +1241,7 @@ Pedido do dono: "Pode começar a reprodução dos galetos". No meio do caminho e
 ### Como se joga
 
 1. **Ninho de choco:** 3 trigos, 2 penas e 4 gravetos. Um toque nele abre a tela.
-2. **O casal:** uma fêmea e um macho seus, do Bando ou do Plantel, que tenham uma **ala em comum** (a do Galetário). A tela apaga quem não combina e diz por quê. Lenda não faz ninho.
+2. **O casal:** uma fêmea e um macho seus, do Bando ou da Caixa, que tenham uma **ala em comum** (a do Galetário). A tela apaga quem não combina e diz por quê. Lenda não faz ninho.
 3. **O ovo** custa 5 espigas de milho. Os dois continuam com você, livres para lutar.
 4. **O choco:** 10 minutos para Comum, 15 para Raro, 20 para Épico e 30 para Mítico. Com calor, metade: fogueira, fogo, lava, magma, fornalha acesa e parecidos encostados no ninho; um galeto de Fogo por perto; ou a mãe ser de Fogo. No criativo são 10 segundos.
 5. **Enquanto ele choca**, a mãe deita ao lado do ninho (de noite, dorme), se não estiver com você, na Rinha nem no poleiro. E você escolhe duas coisas, que pode mudar até abrir:
@@ -1253,7 +1275,7 @@ O dono aprovou 14 das 16 ideias do estudo ([`estudos/reproducao/ESTUDO.md`](estu
 - **Anilha:** um anel de cobre, ferro ou ouro (quatro lingotes; muda só a cor). Ponha na mãe ou no pai antes do ovo e escolha **mais um atributo** daquele lado. É uma por ovo, e depois ela fica no pé do filhote. O Libelocó não tem perna, então nele ela só aparece na ficha.
 - **Ovo contra a luz:** da metade do choco em diante, de noite, clique no ninho com um lampião na mão. A sombra mostra se é macho ou fêmea e se tem pena dourada. Espiar não muda nada.
 - **O ovo responde:** no último minuto do choco o ovo pia, cada vez mais depressa, e a mãe ao lado canta de volta. Pronto, ele se cala. O som é o "de dentro da casca", escolhido pelo dono entre três (`ferramentas/sons/pio.py`); `"pio": false` em `ninho.json` o desliga.
-- **Duas gemas:** 5 em 100 ovos trazem dois filhotes. Só se descobre ao abrir. O que você escolheu vale para os dois, e quem não couber no Bando vai para o Plantel.
+- **Duas gemas:** 5 em 100 ovos trazem dois filhotes. Só se descobre ao abrir. O que você escolheu vale para os dois, e quem não couber no Bando vai para a Caixa.
 - **Nome de família:** quando nasce o primeiro neto, você escolhe nome e cor da família. Aparece na ficha, na Linhagem e na entrada da Rinha. Se o pai e a mãe são de famílias diferentes, você escolhe qual fica ao abrir o ovo.
 - **Filhote aprende depressa:** o XP em dobro das regras, acima.
 - **Ovo de presente:** "Levar o ovo" o põe na mochila, com o tempo parado. Quem o receber põe num ninho dele e escolhe a quem puxou. A ficha conta de quem veio, e o ovo dado abre a sua vaga.
@@ -1281,7 +1303,7 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Quando o jogo tiv
 ## O que falta
 
 - **Rinha:** todo golpe das 32 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Evoluções** (28/12): as primeiras formas dos oito iniciais já estão no jogo, com ficha provisória. O dono já decidiu as regras gerais (ver "Reprodução"). Faltam a ficha de verdade das oito e o nível e a façanha de cada família.
+- **Evoluções** (28/12): as primeiras formas dos oito iniciais já estão no jogo, com ficha provisória. O dono já decidiu as regras gerais (ver "Reprodução"). Evoluem no nível 20 desde a 0.13.0. Falta a ficha de verdade das oito.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.
@@ -1293,7 +1315,7 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Quando o jogo tiv
 - **Sangue — SG** (genética; nome nosso para o que o Pokémon chama de IV): o que o galeto herda da linhagem, "galo de sangue bom". Sorteado de 1 a 40 por atributo (regra `galeria_ivs` do banco), passado aos filhotes na reprodução. Soma 0,5 por ponto ao valor da ficha.
 - **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Desde 22/12, cada galeto derrotado dá +10 no atributo mais alto dele a quem lutou (máximo 100).
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
-- **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
+- **Nível dos indomados:** sorteado, com um teto por raridade (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
 - **Aprendizado por nível:** as 32 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
 
@@ -1674,13 +1696,13 @@ O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ga
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, que faltava ao kit ofensivo dele, entrou em 29/11.
 
-**Indomados** (pedido do dono, terceira leva): o nível é sorteado e não olha jogador nenhum. Do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. O teto é 50, também para o rival que volta mais forte. A Lenda é sempre 80. Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
+**Indomados** (pedido do dono, terceira leva): o nível é sorteado e não olha jogador nenhum. Do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. Desde a 0.13.0 cada raridade tem o seu teto: Caipira até o 19, Raçudo até o 30, Campeão até o 40, Encantado até o 50, também para o rival que volta mais forte. Perto do começo do mundo todos são mansos: até 160 blocos, ninguém passa do 8, e daí em diante cabe um nível a mais a cada 30 blocos. A Lenda é sempre 50 (até a 0.12.0, era 80). Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
 
 ## Escolha do inicial (21/11)
 
 - **Na primeira entrada:** abre a tela "Escolha seu primeiro galeto!" com os 8 iniciais (#001 a #006, #030 e #031), um de cada elemento, cada um com modelo, elemento e papel ("Ataque mágico", "Muita vida", "Resistente", "Veloz"…). O escolhido entra no **nível 1**.
 - **Ainda não aprovados:** os iniciais sem modelo aprovado aparecem como silhueta "Em breve" e ficam disponíveis sozinhos quando entrarem no jogo.
-- **Escolher depois:** dá para fechar e escolher mais tarde, com a tecla G ("Escolher meu inicial") ou `/galetos inicial`, mesmo depois de já ter capturado outros (23/12). O inicial entra na frente do Bando; com o Bando cheio, vai para o Plantel e a estreia não acontece. Cada jogador escolhe uma vez.
+- **Escolher depois:** dá para fechar e escolher mais tarde, com a tecla G ("Escolher meu inicial") ou `/galetos inicial`, mesmo depois de já ter capturado outros (23/12). O inicial entra na frente do Bando; com o Bando cheio, vai para a Caixa e a estreia não acontece. Cada jogador escolhe uma vez.
 
 ### Sem "esponjas de dano" (21/11, receio do dono)
 

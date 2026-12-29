@@ -46,7 +46,7 @@ public final class TelaGuia extends TelaBase {
 		this(null);
 	}
 
-	TelaGuia(@Nullable Passo abre) {
+	public TelaGuia(@Nullable Passo abre) {
 		super(Textos.t("guia.titulo"));
 		final LocalPlayer eu = Minecraft.getInstance().player;
 		final Passo daVez = eu == null ? null : Guia.de(eu).daVez();
