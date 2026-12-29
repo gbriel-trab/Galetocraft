@@ -561,10 +561,9 @@ public class TelaCaixa extends TelaBase {
 				caixa = n;
 				quadro = false;
 			});
-			Terreiro.placa(g, l.x() + 1, l.y() + 1, l.w() - 2, l.h() - 2, s || n == caixa, cheias[i] > 0);
+			Galinheiro.sprite(g, cheias[i] == 0 && !s && n != caixa ? "tampa_off" : s || n == caixa ? "tampa_sobre" : "tampa", l.x() + 1, l.y() + 1, CELULA - 2, TAMPA - 2);
 			final String num = String.valueOf(n + 1);
 			g.drawString(font, num, l.x() + (l.w() - font.width(num)) / 2, l.y() + 4, n == caixa ? Terreiro.DOURADO : cheias[i] > 0 ? Terreiro.TEXTO : Terreiro.SUAVE, true);
-			g.fill(l.x() + 5, l.y() + 14, l.x() + l.w() - 5, l.y() + 16, 0xB0140A04);
 			if (cheias[i] > 0)
 				g.fill(l.x() + 5, l.y() + 14, l.x() + 5 + Math.max(1, (l.w() - 10) * cheias[i] / Caixas.LUGARES), l.y() + 16, cheias[i] == Caixas.LUGARES ? 0xFFE8663A : 0xFF8FD14F);
 			if (s)
