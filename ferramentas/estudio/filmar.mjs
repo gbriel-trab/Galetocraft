@@ -2,6 +2,7 @@
  *
  *   node filmar.mjs folha  saida.png  especie clipe [quadros] [vista]        -> uma tira de quadros do clipe
  *   node filmar.mjs folhas saida.png  clipe esp1,esp2,... [quadros] [vista]  -> uma tira por espécie, empilhadas
+ *   node filmar.mjs retrato pasta/    esp1,esp2,...                          -> uma folha por espécie com todos os clipes dela
  *   node filmar.mjs filme  saida.mp4  roteiro.json                           -> filme (ver "roteiro" embaixo)
  *
  * Opções (depois dos nomes, na forma chave=valor): vista=lado|frente|34|tras, tam=260, de=0, ate=1 (s), pasta=... (clipes de
@@ -28,6 +29,7 @@ try {
   const [modo, saida, ...r] = nomes;
   if (modo === 'folha') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: [{ especie: r[0], clipe: r[1], pasta: opc.pasta }], quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
   else if (modo === 'folhas') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: r[1].split(',').map(e => ({ especie: e, clipe: r[0], pasta: opc.pasta, sobre: opc.sobre })), quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
+  else if (modo === 'retrato') for (const e of r[0].split(',')) salvar(path.join(saida, e + '.png'), await pag.evaluate(o => Cenas.retrato(o), { especie: e, ...opc }));
   else if (modo === 'antesdepois') salvar(saida, await pag.evaluate(o => Cenas.folha(o), { cenas: r[1].split(',').flatMap(e => [{ especie: e, clipe: r[0], pasta: opc.antes, nota: 'antes' }, { especie: e, clipe: r[0], pasta: opc.pasta, nota: 'depois' }]), quadros: +(r[2] || 8), vista: r[3] || opc.vista || 'lado', ...opc }));
   else if (modo === 'filme') {
     const rot = { ...JSON.parse(fs.readFileSync(r[0], 'utf8')), ...opc }; const info = await pag.evaluate(o => Cenas.preparar(o), rot);

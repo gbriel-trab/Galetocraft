@@ -146,8 +146,8 @@ def bola(c, e, j):
     raio = max(hi[1] - lo[1], hi[2] - lo[2]) / 2 * 1.06; e_c = e.C.copy(); c.centro = meio
     c.pit += 360 * f; c.y += (raio + e.chao - meio[1]) / e.L + .05 * np.abs(np.sin(TAU * f))
     for k in "de": c.solto[k][:] = 1; c.p[k]["y"] += .5; c.p[k]["z"] += .1; c.p[k]["pit"] += -40; c.a[k]["abre"] += -4
-    c.firme[:] = 0; c.firme_y[:] = 0; c.cz += -.8; c.cy += -.55; c.cpit += 40; c.cauda += -46; c.olhos += 1
-    for n in [x for k in "de" for x in e.perna[k] if x]: c.tam[n] = .3
+    c.firme[:] = 0; c.firme_y[:] = 0; c.cz += -.8; c.cy += -.55; c.cpit += 40; c.cauda += 20; c.olhos += 1
+    for n in [x for k in "de" for x in e.perna[k] if x] + [x for x in (e.crista, e.cauda) if x]: c.tam[n] = .3
     c.velocidade = TAU * raio / e.L / T
     return c
 

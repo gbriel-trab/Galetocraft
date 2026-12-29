@@ -103,8 +103,32 @@ def caido(e, j, lado):
     return dict(rol=84 * lado, yaw=10 * lado, pit=4, ppit=6, prol=4 * lado, cpit=8, crol=16 * lado, cyaw=10 * lado, olhos=1, bico=9, cristaa=-9, cauda=-12, d_abre=26 if lado < 0 else 4, e_abre=26 if lado > 0 else 4,
                 solto=1, d_pz=.18, e_pz=-.12, d_ppe=26, e_ppe=40, py=.12)
 
+# ------------------------------------------------------------------ quem anda de quatro cai diferente
+def _estatelado(e, s):
+    """Salambrasa apagada: de barriga no chão, as quatro patas escorridas para os lados, queixo no chão e o fogo do rabo caído."""
+    return dict(y=-altura_da_barriga(e) * .97, pit=2, rol=3 * s, ppit=7, cpit=15, crol=15 * s, cyaw=8 * s, cy=-.16, cz=.05, olhos=1, bico=9, cristaa=-9, cauda=-34, cauday=24 * s, d_px=.2, e_px=.2, d_pz=.2, e_pz=.12, d_ppe=24, e_ppe=30)
+def _patas(c, w, treme_em=()):
+    for q, z in (("d", .06), ("e", -.08)): c.a[q]["x"] += .34 * w; c.a[q]["z"] += (-.3 + z) * w; c.a[q]["y"] += .02 * w
+def _desmaio_de_quatro(e, j):
+    D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = _estatelado(e, s); fundo = k["y"]
+    poses(c, [(0, {}), (.16, dict(y=-.1, pit=-7, cpit=-14, crol=-14 * s, est=.96, olhos=.2, bico=16, cauda=8), "tiro"), (.42, dict(y=-.06, pit=3, rol=9 * s, crol=18 * s, cpit=6, est=1, olhos=.6, bico=8, x=.08 * s, cauda=-4)),
+        (.7, dict(y=-.12, rol=-8 * s, crol=-18 * s, cpit=9, olhos=.8, x=-.07 * s)), (.95, dict(y=-.02, pit=-5, rol=4 * s, crol=9 * s, cpit=-11, olhos=1, bico=12, x=0, est=1.03)),
+        (1.24, k | dict(est=.95), "entra"), (1.34, k | dict(y=fundo + .09, est=1.01, cpit=4, cy=-.06, cauda=-8)), (1.5, k | dict(est=.975)), (1.66, k), (D, k)], passo=0)
+    _patas(c, K(t, [(0, 0), (.98, 0), (1.26, 1, "entra"), (D, 1)])); c.crol += 3 * s * pulso(t, 1.62, .12); c.a["d"]["z"] += .05 * pulso(t, 1.74, .08); c.firme[:] = .3; c.firme_y[:] = 0; c.caiu = s; return c
+def _levantar_de_quatro(e, j):
+    D = 3.2; c = e.cena("levantar", D); t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = _estatelado(e, s); f0 = k["y"]; pe = dict(d_px=0, e_px=0, d_pz=0, e_pz=0, d_ppe=0, e_ppe=0)
+    poses(c, [(0, k), (.24, k | dict(cauda=-20, cauday=-10 * s)), (.46, k | dict(cpit=-4, crol=-9 * s, cy=0, olhos=.5, bico=0)), (.7, k | dict(cpit=12, crol=5 * s, cy=-.1, olhos=.85)), (.92, k | dict(cpit=-9, crol=-6 * s, cy=0, olhos=.25, pit=-7, cauda=-6)),
+        (1.3, pe | dict(y=.5 * f0, pit=-13, rol=0, ppit=-4, cpit=-6, crol=0, cyaw=0, cy=0, cz=0, cauda=2, cauday=0, olhos=.5, est=1.02)), (1.62, pe | dict(y=-.12, pit=5, ppit=3, cpit=8, est=.97, olhos=.9, cauda=6)),
+        (1.76, dict(y=-.08, pit=0, est=.965, cristaa=9, cauda=8, cpit=8, olhos=1)), (2.5, dict(y=-.05, cristaa=11, cauda=9, est=.985)), (2.7, dict(y=.04, pit=-4, est=1.03, cristaa=4, cpit=-9, olhos=0, cauda=12), "sai"),
+        (D, mais(j.pose, dict(y=0, pit=0, ppit=0, est=1, cristaa=0, cauda=0, cpit=0)))], passo=0)
+    _patas(c, K(t, [(0, 1), (.92, 1), (1.12, .4), (1.3, 0), (D, 0)]))
+    for q, a in (("d", 1.0), ("e", 1.14)): c.a[q]["y"] += .16 * pulso(t, a, .13)
+    f, de = 5.0, 1.72; c.crol += 15 * treme(t, f, de, de + .7); c.cyaw += 9 * treme(t, f, de, de + .7, fase=.12); c.rol += 5 * treme(t, f, de + .14, de + .84); c.cauday += 30 * treme(t, f, de + .2, de + .96); c.caudar += 14 * treme(t, f, de + .2, de + .96, fase=.2)
+    c.firme = K(t, [(0, .3), (1.0, .4), (1.6, .5), (D, .8)]); c.firme_y[:] = 0; return c
+
 def desmaio(e, j):
     """Nocaute: fica bambo, dá dois passos de bêbado, apaga e tomba de lado; quica, a perna treme e a cabeça assenta (1,3 s)."""
+    if e.quatro: return _desmaio_de_quatro(e, j)
     D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; s = sorte(e, "queda").choice((-1, 1)); L, O = ("d_", "e_") if s > 0 else ("e_", "d_"); k = caido(e, j, s)
     zero = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0, solto=0)
     poses(c, [(0, zero), (.16, dict(y=-.12, pit=-8, cpit=-14, crol=-14 * s, est=.96, abre=16, olhos=.2, bico=16), "tiro"), (.42, dict(y=-.08, pit=4, rol=11 * s, crol=20 * s, cpit=6, est=1, abre=10, olhos=.6, bico=8, x=.1 * s) | {L + "px": .16}),
@@ -117,6 +141,7 @@ def desmaio(e, j):
 
 def levantar(e, j):
     """Volta a si: uma perna mexe, a cabeça ergue e tomba, empurra o chão com a asa, fica de pé bambo, sacode as penas (1,7 a 2,7 s) e assenta."""
+    if e.quatro: return _levantar_de_quatro(e, j)
     D = 3.2; c = e.cena("levantar", D); t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = caido(e, j, s); L, O = ("d_", "e_") if s > 0 else ("e_", "d_")
     de_pe = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0)
     poses(c, [(0, k | dict(x=.36 * s)), (.2, k | dict(d_ppe=44)), (.4, k | dict(crol=-12 * s, cpit=-8, olhos=.5, bico=0)), (.62, k | dict(crol=6 * s, cpit=6, olhos=.8)), (.8, k | dict(crol=-24 * s, cpit=-6, olhos=.3, rol=70 * s) | {L + "abre": 30}),

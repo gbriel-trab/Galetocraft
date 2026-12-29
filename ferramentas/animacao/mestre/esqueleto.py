@@ -159,6 +159,8 @@ class Esqueleto:
         self.larg = float(np.ptp(todos[:, 0])); self.comp = float(np.ptp(todos[:, 2]))
         self.nuca = self.P["cabeca"]
         cab = self.cantos("cabeca"); self.cab_h = float(np.ptp(cab[:, 1])) if len(cab) else .3 * self.H
+        # para que lado a crista levanta: quem a tem caída para trás ergue para a frente; quem a tem na testa, para trás
+        q = self.cantos(self.crista) - self.P[self.crista] if self.crista else np.zeros((0, 3)); m = q.mean(0) if len(q) else np.array([0, 1.0, 1.0]); self.crista_sobe = -1 if m[2] < -.12 * abs(m[1]) else 1
         # olho fechado: do meio do "dormir" (ou do pico do "piscar")
         self.olho = {}
         for n in self.ordem:
@@ -185,6 +187,9 @@ class Esqueleto:
         estrutura = re.compile(r"galeto|corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|(asa|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe)_[de]|cauda|crista|gola")
         self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and "_lod" not in n]
         self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
+        # o que dobra e deita no chão em vez de atravessar: tudo que balança, as asas e o rabo
+        r = set(self.moles) | {m for k in "de" if self.asa[k] and not self.quatro for m in self.desc(self.asa[k])} | (set(self.desc(self.cauda)) if self.cauda else set())
+        self.deitam = {n for n in r if n not in self.efeitos and "_lod" not in n and n != "nuvem"}; self._deitam = {}
 
     def folga(self, n):
         """Quantos graus este osso pode errar sem a ponta dele sair meio por cento da altura do lugar."""
@@ -240,6 +245,7 @@ class Cena:
         self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
         self.soma = False                                                                      # True = clipe que soma por cima de outro (só a diferença)
         self.obrigados = ()                                                                    # ossos que precisam estar no clipe mesmo parados
+        self.rabo_sobe = False                                                                 # False: o rabo comprido deita no chão; True: levanta inteiro
         self.so_corpo = False                                                                  # toca por cima de um laço: o efeito que o clipe não mexe segue vivo no laço
         self.desvia = True                                                                     # nada entra na terra (quem deita usa assenta)
         self.segura = {}                                                                       # osso: coisa levada na ponta da asa (ver pega)
@@ -301,9 +307,35 @@ class Cena:
                 self._assa(); baixo = np.min([(np.einsum("tij,pj->tpi", self.WR[n], q) + self.Wb[n][:, None, :])[..., 1].min(1) for n, q in partes], 0)
                 self.y = self.y - self.assenta * (baixo - e.chao) / e.L
             self.molas = m
+            if e.perna: self._desvia(("corpo",))
         elif self.desvia and self.e.perna: self._desvia()
         return self._assa()
-    def _desvia(self):
+    def _macio(self, d, jan=.11):
+        """O maior valor em volta de cada instante, alisado: nunca fica abaixo do pedido e não dá tranco."""
+        n = max(1, int(round(jan / self.dt))); w = np.concatenate([d[-1 - n:-1], d, d[1:n + 1]]) if self.laco else np.concatenate([np.full(n, d[0]), d, np.full(n, d[-1])])
+        w = np.array([w[i:i + 2 * n + 1].max() for i in range(len(d))]); w = np.concatenate([w[-1 - n:-1], w, w[1:n + 1]]) if self.laco else np.concatenate([np.full(n, w[0]), w, np.full(n, w[-1])])
+        k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
+
+    def _deita(self, n, PR, Pb, R, pos, S, pv):
+        """Pena, pano, corrente ou rabo que varou o chão dobra na raiz e deita em cima dele."""
+        e = self.e
+        if n not in e._deitam:
+            c = e.cantos(n); f = [e.P[m] for m in e.desc(n) if e.pai(m) == n and m in e.deitam]                 # a raiz da peça seguinte também não pode afundar
+            e._deitam[n] = ((np.concatenate([c, np.array(f).reshape(-1, 3)]) - e.Nb[n]) @ e.NR[n], min(e.chao, c[:, 1].min()) - .01 * e.H) if len(c) else None
+        if e._deitam[n] is None: return R
+        q, piso = e._deitam[n]; W = PR @ (R * S[:, None, :]); b = np.einsum("tij,tj->ti", PR, pv + pos - np.einsum("tij,j->ti", R * S[:, None, :], pv)) + Pb
+        p = np.einsum("tij,pj->tpi", W, q) + b[:, None]
+        if (piso - p[..., 1].min(1)).max() < .004 * e.H: return R
+        piv = np.einsum("tij,tj->ti", PR, pv + pos) + Pb; v = p - piv[:, None]; m = v.mean(1); t = np.linalg.norm(m, axis=1, keepdims=True); h = m * [1, 0, 1]
+        g0 = h.mean(0); g0 = np.array([0, 0, 1.0]) if np.linalg.norm(g0) < .12 * t.mean() else g0 / np.linalg.norm(g0); h = h + t * g0 * .35      # para que lado ela deita: sempre o mesmo no clipe inteiro
+        h = h / (np.linalg.norm(h, axis=1, keepdims=True) + 1e-9); a = np.einsum("tpi,ti->tp", v, h); y = v[..., 1]; r = np.sqrt(a * a + y * y) + 1e-6; f = np.broadcast_to((piso - piv[:, 1])[:, None], y.shape)
+        g = np.clip(np.where(y < f, np.arcsin(np.clip(f / r, -1, 1)) - np.arctan2(y, a), 0).max(1), 0, 1.25); u = np.linspace(0, 1, 6)[:, None] * g
+        falta = (f[None] - a[None] * np.sin(u)[..., None] - y[None] * np.cos(u)[..., None]).max(2); g = np.take_along_axis(u, falta.argmin(0)[None], 0)[0]      # peça larga: levantar uma ponta afunda a outra; fica no melhor meio
+        g = self._macio(g, .05)
+        if not self.laco and self.solta_fim: g = g * np.clip((self.dur - self.t) / .08, 0, 1)
+        d = eixo_ang(np.cross(h, np.array([0, 1.0, 0])), g); PRr = so_rot(PR); return np.swapaxes(PRr, 1, 2) @ d @ PRr @ R
+
+    def _desvia(self, so=None):
         """Nada entra na terra: o corpo e a cabeça sobem, o rabo deita em cima do chão, a asa abre ou avança o que faltar."""
         e = self.e; m, self.molas = self.molas, 0
         if not hasattr(e, "_grupos"):
@@ -313,17 +345,14 @@ class Cena:
             e._grupos = {q: [((e.cantos(n) - e.Nb[n]) @ e.NR[n], n) for n in v] for q, v in g.items() if v}
             e._piso = {q: min(e.chao, min(((p @ e.NR[n].T + e.Nb[n])[:, 1].min() for p, n in v))) for q, v in e._grupos.items()}
         def fundo(q): return np.maximum(0, e._piso[q] - .012 * e.H - np.min([(np.einsum("tij,pj->tpi", self.WR[n], p) + self.Wb[n][:, None, :])[..., 1].min(1) for p, n in e._grupos[q]], 0))
-        def macio(d, jan=.11):
-            n = max(1, int(round(jan / self.dt))); w = np.concatenate([d[-1 - n:-1], d, d[1:n + 1]]) if self.laco else np.concatenate([np.full(n, d[0]), d, np.full(n, d[-1])])
-            w = np.array([w[i:i + 2 * n + 1].max() for i in range(len(d))]); w = np.concatenate([w[-1 - n:-1], w, w[1:n + 1]]) if self.laco else np.concatenate([np.full(n, w[0]), w, np.full(n, w[-1])])
-            k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
+        macio = self._macio
         self._assa(); base = {q: fundo(q) for q in e._grupos}
         for volta in range(3):
-            ruins = [q for q, d in base.items() if d.max() > .012 * e.H]
+            ruins = [q for q, d in base.items() if d.max() > .012 * e.H and (not so or q in so)]
             if not ruins: break
             if "corpo" in ruins: self.y = self.y + macio(base["corpo"]) / e.L
             if "cabeca" in ruins: self.cy = self.cy + macio(np.maximum(0, base["cabeca"] - base["corpo"] if "corpo" in ruins else base["cabeca"])) / e.cab_h
-            for q in ("rabo", "d", "e"):
+            for q in (("rabo", "d", "e") if self.rabo_sobe else ("d", "e")):
                 if q not in ruins: continue
                 d = base[q]; alvo = [(self.__dict__, "cauda")] if q == "rabo" else [(self.a[q], "abre"), (self.a[q], "frente")]; ganho = []
                 for onde, nome in alvo:
@@ -413,11 +442,11 @@ class Cena:
                 elif re.fullmatch(r"(leque|remiges|ponta|penas|primarias)_[de]\d?", n) and not e.quatro:
                     k = n.split("_")[1][0]; s = e.lados[k]; a = self.a[k]; f = .5 if n.startswith("penas") else 1.0; d = _z(s * a["leque"] * f)
                 elif n == e.boca: d = _x(-self.bico)
-                elif n == e.crista: d = gira(-self.cristaa, self.cristay, 0)
-                elif n == e.cauda: d = gira(-self.cauda, self.cauday, self.caudar)      # + = levanta... o rabo aponta para trás: subir é girar o nariz para baixo
+                elif n == e.crista: d = gira(self.cristaa * e.crista_sobe, self.cristay, 0)
+                elif n == e.cauda: d = gira(self.cauda, self.cauday, self.caudar)       # + = levanta: o rabo aponta para trás, subir é baixar o nariz
                 elif re.fullmatch(r"cauda_(alta|media|baixa|fundo)|pluma_\d|leque|topete", n) and self.leque.any():
                     f = {"cauda_alta": 1, "topete": 1, "leque": .5, "cauda_media": .15, "cauda_fundo": -.2, "cauda_baixa": -.8, "pluma_0": 1, "pluma_1": .1, "pluma_2": -.8}[n]
-                    d = gira(-self.leque * f, 0, 0)
+                    d = gira((-1 if n[:5] == "pluma" else 1) * self.leque * f, 0, 0)     # + = abre
                 elif n in e.olho:
                     f = self.olhos[:, None]; r, p, s_ = e.olho[n]; R = euler(e.n_rot[n] + r * f); pos = pos + p * f; S = S + s_ * f
                 if n in self.tam: S = S * np.broadcast_to(np.asarray(self.tam[n], float), (T,))[:, None]
@@ -437,6 +466,7 @@ class Cena:
                     pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), Xw - Pb) - pv
             if n in e.moles and n not in self.cru and n not in self.sem_mola and self.molas > 0:
                 R = self._mola(n, PR, Pb, R, pos, pv)
+            if self.molas > 0 and self.desvia and n in e.deitam and n not in self.cru and n not in self.segura: R = self._deita(n, PR, Pb, R, pos, S, pv)
             WR[n] = PR @ (R * S[:, None, :]); Wb[n] = np.einsum("tij,tj->ti", PR, pv + pos - np.einsum("tij,j->ti", R * S[:, None, :], pv)) + Pb
             saida[n] = (R, pos, S)
         self._pecas(WR, Wb, saida); self.WR, self.Wb = WR, Wb

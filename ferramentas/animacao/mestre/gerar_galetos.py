@@ -63,6 +63,15 @@ def alcance(c, par):
         r = [max(r[0], f[~m].max()), max(r[1], f[m].max()), max(r[2], np.abs(w[..., 0]).max())]
     return [round(float(v * e.bloco), 2) for v in r]
 
+def na_terra(c):
+    """Quanto alguma parte (menos as pernas e os efeitos) entra no chão, em alturas do bicho, e qual."""
+    e = c.e; pior = (0.0, "", 0.0)
+    for n in e.ordem:
+        if n in e.efeitos or n in e.escondidos or n == e.id or "_lod" in n or n.startswith(("pe_", "perna", "canela", "coxa")) or not len(q := e.cantos(n)): continue
+        w = (np.einsum("tij,pj->tpi", c.WR[n], (q - e.Nb[n]) @ e.NR[n]) + c.Wb[n][:, None])[..., 1].min(1) - e.chao; m = w.argmin(); f = -(w[m] - min(0, q[:, 1].min() - e.chao)) / e.H
+        if f > pior[0]: pior = (float(f), n, float(c.t[m]))
+    return pior
+
 def especie(a):
     id_, dos_golpes, altura, so, saida = a; t0 = time.time(); j = jeitos.jeito(id_); ant = base.carregar(BASE, id_); jt = lista(id_, dos_golpes); medidas = {}
     e0 = esqueleto.Esqueleto(id_, ASSETS, ant); bloco = altura / float(rig_altura(id_)); clipes = {}; mexe = set(); arq = Path(saida) / f"{id_}.animation.json"
@@ -79,6 +88,7 @@ def especie(a):
         e = esq(n); c = jt[n](e, j); c.nome = n
         if n not in LACOS and n not in SOMADOS: c.so_corpo = True; c.obrigados = mexe - (set(e.efeitos) - {"nuvem", "bastao"})
         d = c.assar(); clipes[n] = d; medidas[n] = c.dur
+        if n not in SOMADOS and (f := na_terra(c))[0] > .07: medidas.setdefault("terra", []).append((n, *f))
         if n in LACOS: mexe |= set(d["bones"])
         if n in ("walk", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if e.perna and j.anda != "paira" else 0
         if n == "desmaio": medidas["estrelas"] = estrelas(c)
@@ -103,13 +113,14 @@ def main():
     arq = DADOS / "animacoes.json"; dados = json.loads(arq.read_text(encoding="utf-8")); t0 = time.time(); Q = B = 0
     with ProcessPoolExecutor(4) as p:
         for id_, m, q, b, s in p.map(especie, [(i, pede.get(num[i], pede.get(str(num[i]), set(golpes.DE_TODOS))), alt[i], so, saida) for i in ids]):
-            f = dados["especies"].setdefault(id_, {}); dur = {n: round(v * 20) for n, v in m.items() if not n.endswith(("_v", "_a")) and n != "estrelas"}; f["clipes"] = (f["clipes"] | dur) if so else dur
+            terra = m.pop("terra", []); f = dados["especies"].setdefault(id_, {}); dur = {n: round(v * 20) for n, v in m.items() if not n.endswith(("_v", "_a")) and n != "estrelas"}; f["clipes"] = (f["clipes"] | dur) if so else dur
             if "walk_v" in m:
                 for k, n in (("andar", "walk_v"), ("correr", "corrida_v")):
                     if m.get(n): f[k] = round(float(m[n]), 3)
                     elif n in m: f.pop(k, None)
             if "estrelas" in m: f["estrelas"] = m["estrelas"]
             if "dancar_a" in m: f["danca"] = [max(x) for x in zip(m["dancar_a"], m["dancar_par_a"])]
+            for t in terra: print(f"    {id_} {t[0]}: {t[2]} entra {t[1]:.2f} no chão aos {t[3]:.2f} s")
             Q += q; B += b; print(f"{id_:12} {len(f['clipes']):3} clipes {q:7} quadros {b / 1024:7.0f} KB  andar {f.get('andar')} correr {f.get('correr')}  ({s:.1f} s)", flush=True)
     if saida == str(ASSETS / "geckolib/animations/entity"): arq.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(ids)} galetos, {Q} quadros, {B / 1048576:.1f} MB em {time.time() - t0:.0f} s")

@@ -56,6 +56,14 @@ const Cenas = window.Cenas = {
     }
     return out.toDataURL('image/png');
   },
+  /* Todos os clipes de um galeto numa folha só, com dois instantes de cada um: para revisar o bicho inteiro de uma olhada. */
+  async retrato(o) {
+    const T = +(o.tam || 128), d = await dados(o.especie, o.pasta), pares = +(o.pares || 7), nomes = Object.keys(d.clipes).filter(n => n !== 'piscar' && (!o.so || o.so.split(',').includes(n))), lin = Math.ceil(nomes.length / pares);
+    const out = document.createElement('canvas'); out.width = T * 2 * pares; out.height = lin * (T + 14); const x = out.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); abrir(T, T);
+    const quando = (n, c) => /^golpe_|^ataque_investida/.test(n) ? [.62, 1.12] : /^apoio_/.test(n) ? [.5, .86] : n === 'desmaio' ? [.5, 2] : n === 'levantar' ? [.9, 1.9] : n === 'dor' ? [.08, .42] : n === 'dor_forte' ? [.2, .5] : n === 'esquiva' ? [.22, .6] : /^trabalho_/.test(n) ? [.18, .36] : c.laco ? [c.duracao * .12, c.duracao * .62] : [c.duracao * .3, c.duracao * .56];
+    nomes.forEach((n, k) => { const c = d.clipes[n], px = (k % pares) * T * 2, py = Math.floor(k / pares) * (T + 14); enquadrar(d, o.vista || '34', +(o.zoom || 1)); quando(n, c).forEach((t, i) => { desenhar(d, { especie: o.especie, clipe: n, pasta: o.pasta, sobre: /^(cantar|olhar|bocejar|nota|desafina|dor_somado|ataque_somado)$/.test(n) ? 'idle' : null }, Math.min(t, c.duracao), o); x.drawImage(tela, px + i * T, py + 14); }); x.fillStyle = '#222'; x.font = '11px sans-serif'; x.fillText(`${n} ${c.duracao}`, px + 3, py + 11); x.strokeStyle = '#0003'; x.strokeRect(px + .5, py + .5, T * 2, T + 14); });
+    return out.toDataURL('image/png');
+  },
   async preparar(r) {
     this.r = r; const cols = +(r.colunas || r.cenas.length), W = +(r.larg || 480), H = +(r.alt || 480), lin = Math.ceil(r.cenas.length / cols); this.d = []; this.cols = cols; this.W = W; this.H = H; abrir(W, H);
     let dur = 0; for (const c of r.cenas) { const d = await dados(c.especie, c.pasta); this.d.push(d); const cl = d.clipes[c.clipe]; dur = Math.max(dur, (cl ? cl.duracao : 0) * (c.voltas || r.voltas || 1) / (c.ritmo || r.ritmo || 1)); }
