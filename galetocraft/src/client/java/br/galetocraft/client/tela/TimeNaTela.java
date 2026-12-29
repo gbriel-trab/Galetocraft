@@ -56,8 +56,8 @@ public final class TimeNaTela {
 		final List<Guardado> time = EquipeTreinador.de(mc.player).equipe();
 		if (time.isEmpty())
 			return;
-		final int[] onde = Mapinha.embaixo(mc.player);
 		final int passo = g.guiHeight() >= JANELA_ALTA ? ALTA : BAIXA;
+		final int[] onde = Mapinha.embaixo(mc.player, passo * EquipeTreinador.VAGAS_EQUIPE);
 		final Guardado fora = Ajuda.fora(mc.player);
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
 			final int y = onde[1] + i * passo;

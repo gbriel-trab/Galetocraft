@@ -7,7 +7,6 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.OrganizarBando;
-import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mixin.JanelaAcesso;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.cura.Saude;
@@ -82,7 +81,7 @@ final class TimeNaMochila {
 			setX(c[0]);
 			setY(c[1] + TITULO + this.i * VAGA);
 			setWidth(c[2]);
-			this.active = this.visible = c[2] > 0 && Opcoes.time() && Minecraft.getInstance().player != null && !EquipeTreinador.de(Minecraft.getInstance().player).equipe().isEmpty();
+			this.active = this.visible = c[2] > 0 && Minecraft.getInstance().player != null && !EquipeTreinador.de(Minecraft.getInstance().player).equipe().isEmpty();
 		}
 
 		@Override

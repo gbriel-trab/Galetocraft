@@ -113,12 +113,18 @@ public final class Mapinha {
 		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos, fixas) };
 	}
 
-	/** O primeiro lugar livre no lado esquerdo da tela, embaixo do mapinha se ele mora ali: {x, y}. */
-	public static int[] embaixo(LocalPlayer eu) {
+	/**
+	 * Onde cabe uma coluna de {@code altura} no lado esquerdo da tela, {x, y}: embaixo do mapinha, se ele mora ali; no alto, se ele
+	 * mora do outro lado; e ao lado dele, se ele é tão grande que não sobra lugar embaixo.
+	 */
+	public static int[] embaixo(LocalPlayer eu, int altura) {
 		if (!Opcoes.mapinha())
 			return new int[] { FOLGA, FOLGA };
 		final int[] c = canto(eu);
-		return new int[] { FOLGA, c[0] == FOLGA ? c[1] + lado() + PLACA + 3 : FOLGA };
+		if (c[0] != FOLGA)
+			return new int[] { FOLGA, FOLGA };
+		final int y = c[1] + lado() + PLACA + 3;
+		return y + altura <= Minecraft.getInstance().getWindow().getGuiScaledHeight() - 2 ? new int[] { FOLGA, y } : new int[] { FOLGA + lado() + 4, FOLGA };
 	}
 
 	/** De onde o lado direito da tela está livre, embaixo do mapinha se ele mora ali: a beirada da direita e a altura, {x, y}. O primeiro aviso de Progresso do Minecraft, que toma o canto por uns segundos, cabe em cima. */
