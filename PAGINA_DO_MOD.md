@@ -70,6 +70,7 @@ A estepe da Mongólia, o Nilo antigo, o Japão de Edo, os Kassena de Burkina Fas
 - Precisa de Minecraft 1.21.11, Fabric Loader 0.20.1 ou mais novo, Fabric API e GeckoLib 5.4.5 ou mais novo.
 - Serve para jogar sozinho e em servidor. No servidor, o mod tem de estar nele e em cada jogador.
 - Em português e em inglês.
+- Os golpes foram medidos quadro a quadro: nenhum pisca mais de três vezes por segundo numa parte grande da tela.
 - Computador mais fraco? Na engrenagem do livro, escolha os efeitos leves.
 - *Uma palavra pode confundir: **Sangue**, aqui, é o que o galeto traz de família, como o talento de cada um. Não tem nada a ver com machucado.*
 - Todos os direitos reservados: não copie, não traduza e não ponha em pacote de mods sem pedir.
@@ -140,6 +141,7 @@ The Mongolian steppe, the ancient Nile, Edo-period Japan, the Kassena of Burkina
 - Requires Minecraft 1.21.11, Fabric Loader 0.20.1 or newer, Fabric API, and GeckoLib 5.4.5 or newer.
 - Works in singleplayer and on servers. On a server, both the server and every player need the mod.
 - In English and Brazilian Portuguese.
+- Moves were measured frame by frame: none flashes more than three times per second over a large part of the screen.
 - Slower computer? Choose light effects under the gear in the book.
 - *One word may be misleading: a galeto's **Bloodline** is what it inherits from its family, like a talent. It has nothing to do with injuries.*
 - All rights reserved: please ask before copying, translating or adding it to a modpack.
