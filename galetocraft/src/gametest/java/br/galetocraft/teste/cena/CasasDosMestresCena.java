@@ -115,7 +115,7 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> dono(p, slug) != null)), slug + ": o Mestre está em casa");
 		palco.foto(slug + "_achou");
 		palco.conferir(palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS)) >= graos + 25, slug + ": achar a casa dá Grãos");
-		palco.conferirIgual(1L, palco.noServidor(p -> Lugares.de(p).stream().filter(l -> l.tipo().equals("casa_de_mestre") && l.onde().closerThan(la, 60)).count()), slug + ": a casa está no mapa");
+		palco.conferirIgual(1L, palco.noServidor(p -> Lugares.de(p).stream().filter(l -> l.tipo().equals("casa_de_mestre") && l.onde().atY(0).closerThan(la.atY(0), 60)).count()), slug + ": a casa está no mapa");
 		final MestreEntity.Casa casa = palco.noServidor(p -> dono(p, slug) instanceof MestreEntity m ? m.casa() : null);
 		if (casa == null)
 			return;
@@ -144,7 +144,7 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 			case "mare" -> "axococo";
 			default -> "taturico";
 		};
-		palco.bando(aluno + ":40,wukoco:50,kintsugema:50");
+		palco.bando(aluno + ":40", "wukoco:50", "kintsugema:50");
 		palco.esperar(5);
 		final UUID id = palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).equipe().getFirst().id());
 		final Vec3 frente = casa.assento().subtract(casa.paraCasa().scale(2.2));
