@@ -743,8 +743,8 @@ final class Gestos {
 			}
 			case "arena" -> { // o clima ou o santuário toma o terreiro inteiro
 				final Vec3 centro = c.pes(c.eu).lerp(c.pes(c.ele), c.eu == c.ele ? 0 : 0.5);
-				for (int j = g.opcoes().containsKey("leve") ? 2 : 0; j < 2; j++)
-					c.pinta("anel", p, centro.add(0, 0.05, 0)).tam(0.6, 6.5).vive(16).espera(j * 5).beiras(0, 6).deitada(0, 0);
+				if (!g.opcoes().containsKey("leve"))
+					c.pinta("anel", p, centro.add(0, 0.05, 0)).tam(0.6, 6.5).vive(16).beiras(0, 6).deitada(0, 0);
 				final String coisa = g.coisa(0, m);
 				final String jeito = g.coisa(1, "cai");
 				c.durante(agora, agora + (int) g.numero("dura", 34), i -> {
