@@ -35,7 +35,7 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 	 * página dela, e quem já ganhou uma não a perde porque o Galetário cresceu.
 	 */
 	public enum Moldura implements net.minecraft.util.StringRepresentable {
-		PAPEL(false, -1), PALHA(false, 0), BARRO(false, 1), MOSAICO(true, 0), LATAO(true, 1), LACA(false, 2);
+		PAPEL(false, -1), PALHA(false, 0), BARRO(false, 1), MOSAICO(true, 0), LATAO(true, 1), LACA(false, 2), CASCA(false, 3);
 
 		private final boolean deCenas;
 		private final int qual;
