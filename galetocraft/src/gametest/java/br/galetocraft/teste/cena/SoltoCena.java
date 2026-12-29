@@ -151,6 +151,7 @@ public final class SoltoCena implements CenaNoJogo {
 		virar(0);
 		r();
 		palco.esperar(5);
+		palco.log("quem está aqui: " + palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.especie() + " " + g.papel() + " há " + g.tickCount + " a " + (int) g.distanceTo(p)).toList()));
 		palco.conferirIgual(0, palco.noServidor(p -> Palco.galetos(p).size()), "sem Bando, o R não inventa ninguém");
 		palco.foto("5_sem_bando");
 		final UUID id = palco.bando("quetzalcoco:80").getFirst();

@@ -70,8 +70,14 @@ public final class TerrasCena implements CenaNoJogo {
 	private void olhar(double x, double y, double z, BlockPos para, String nome) {
 		final int chao = palco.noServidor(p -> p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) x, (int) z));
 		palco.comando(String.format(Locale.ROOT, "tp @p %.1f %.1f %.1f facing %d %d %d", x, Math.max(y, chao + 2), z, para.getX(), para.getY(), para.getZ()));
-		palco.esperar(12);
+		palco.chegar();
+		voar();
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		palco.esperar(20);
+		final int[] pronto = {0};
+		palco.esperarAte(300, () -> (pronto[0] = palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()) ? pronto[0] + 1 : 0) >= 8); // um pedaço que acaba de chegar abre a vista para o seguinte
 		palco.foto(nome);
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 	}
 
 	private void maravilhas() {
@@ -163,6 +169,8 @@ public final class TerrasCena implements CenaNoJogo {
 		olhar(c.getX() + 32, c.getY() + 26, c.getZ() - 40, c.above(9), nome + "_alto");
 		olhar(c.getX() + 9, c.getY() + 3, c.getZ() - 33, c.above(9), nome + "_chao");
 		palco.foto(nome + "_letreiro");
+		// em cima do terreiro, e não na água que pode haver em volta
+		palco.comando("tp @p " + (c.getX() + 0.5) + " " + (c.getY() + 3) + " " + (c.getZ() - 13.5));
 		palco.comando("gamemode survival @p");
 		palco.esperar(1200);
 		final Map<String, Integer> quem = palco.noServidor(p -> {

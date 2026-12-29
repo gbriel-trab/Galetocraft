@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * dois desiste e sai de perto, e o outro canta.
  */
 final class PeitadaGoal extends Goal {
-	private static final int CHANCE = 500, VEZ = 26, TROCAS = 6, ANDA_MAX = 160;
+	private static final int CHANCE = 300, VEZ = 26, TROCAS = 6, ANDA_MAX = 160;
 
 	private static final class Disputa {
 		final GaloEntity um, dois;

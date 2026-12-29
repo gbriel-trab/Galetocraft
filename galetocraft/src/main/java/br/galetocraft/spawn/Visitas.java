@@ -83,7 +83,7 @@ public final class Visitas {
 	static final double SORTEIO_CHEIO = 10;
 
 	/** De quanto em quanto tempo olhar cada jogador, e os intervalos das chegadas (ticks). */
-	private static final int OLHADA = 20, ENTRE_CHEGADAS = 100, SEM_LUGAR = 40, NINGUEM_VEIO = 300;
+	private static final int OLHADA = 20, ENTRE_CHEGADAS = 100, SEM_LUGAR = 40, NINGUEM_VEIO = 60;
 	/** Quanto vale esperar por quem vem cantar (o jogador pode estar numa caverna ou no meio do mar). */
 	private static final int PACIENCIA = 1800;
 
@@ -541,14 +541,14 @@ public final class Visitas {
 		return g;
 	}
 
-	/** Numa terra ({@link br.galetocraft.terra.Terras}), três em cada quatro que chegam são da espécie que manda nela. */
+	/** Numa terra ({@link br.galetocraft.terra.Terras}), cinco em cada seis chegadas são da espécie que manda nela, a qualquer hora e aos bandos: é a casa dela. */
 	private static Escolhido daTerra(ServerLevel mundo, BlockPos pos, RandomSource rnd) {
 		final String dono = br.galetocraft.terra.Terras.mandaEm(mundo, pos);
-		if (dono == null || rnd.nextInt(4) == 0)
+		if (dono == null || rnd.nextInt(6) == 0)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
 			if (m.habitat().id().equals(dono)) {
-				final Escolhido e = new Escolhido(m, false, false);
+				final Escolhido e = new Escolhido(m, false, true);
 				return serve(e, mundo, pos) ? e : null;
 			}
 		return null;
