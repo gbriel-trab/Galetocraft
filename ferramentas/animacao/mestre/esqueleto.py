@@ -195,6 +195,11 @@ class Esqueleto:
             self._folga[n] = float(np.clip(np.degrees(.005 * self.H / max(r, 1e-3)) * (1.8 if n in self.moles else 1), .3, 2.2))      # pena solta balançando erra mais sem ninguém ver
         return self._folga[n]
 
+    def ponta_da_asa(self, k, quanto=.8):
+        """Um ponto perto da ponta da asa, no jeito do osso dela: é onde ela segura as coisas."""
+        n = self.asa[k]; q = np.concatenate([self.cantos(m) for m in self.desc(n) if len(self.cantos(m))]); v = q - self.P[n]; r = np.linalg.norm(v, axis=1); p = self.P[n] + v[r > .85 * r.max()].mean(0) * quanto
+        return (p - self.Nb[n]) @ self.NR[n]
+
     def aponta(self, k):
         """Quantos graus de 'frente' a asa deste lado precisa para ficar reta apontando para a frente (saindo de onde ela descansa)."""
         n = self.asa.get(k)
@@ -235,6 +240,9 @@ class Cena:
         self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
         self.soma = False                                                                      # True = clipe que soma por cima de outro (só a diferença)
         self.obrigados = ()                                                                    # ossos que precisam estar no clipe mesmo parados
+        self.desvia = True                                                                     # nada entra na terra (quem deita usa assenta)
+        self.segura = {}                                                                       # osso: coisa levada na ponta da asa (ver pega)
+        self.fios = []                                                                         # linhas esticadas entre dois pontos do corpo (ver estica)
 
     # atalhos
     def asas(self, **v):
@@ -249,6 +257,28 @@ class Cena:
         r, p = self.extra.get(osso, (np.zeros((self.n, 3)), np.zeros((self.n, 3))))
         r = r + np.stack(np.broadcast_arrays(np.zeros(self.n) + pit, yaw, rol), -1); p = p + np.stack(np.broadcast_arrays(np.zeros(self.n) + x, y, -np.asarray(z, float)), -1)
         self.extra[osso] = (r, p)
+    def pega(self, osso, lado, punho, ponta, peso, pit=0.0, yaw=0.0, rol=0.0, arco_y=0.0, arco_x=0.0):
+        """Leva uma coisa (lança, bastão) na ponta da asa. punho e ponta: dois pontos dela no modelo; peso 0 = guardada no lugar, 1 = na mão;
+        pit/yaw/rol = para onde a ponta olha no mundo (0 = reto para a frente)."""
+        e = self.e; pu, po = np.asarray(punho, float), np.asarray(ponta, float); u = po - pu; u /= np.linalg.norm(u); z = np.zeros(self.n)
+        R0 = arco(u[None], np.array([[0, 0, -1.0]]))[0]; self.segura[osso] = dict(asa=e.asa[lado], mao=e.ponta_da_asa(lado), punho=pu, R=gira(z + pit, z + yaw, z + rol) @ R0, w=np.clip(z + peso, 0, 1), arco=(z + arco_x, z + arco_y))
+    def estica(self, osso, de, ate, comp, cresce, desloca=0.0):
+        """Um fio (cubo em pé de altura comp) do ponto 'de' ao ponto 'ate', cada um (osso, ponto no mundo neutro); cresce 0..1."""
+        e = self.e; loc = lambda o, p: (o, (np.asarray(p, float) - e.Nb[o]) @ e.NR[o]); self.fios.append((osso, loc(*de), loc(*ate), comp, np.clip(np.zeros(self.n) + cresce, 0, 1), desloca))
+    def _pecas(self, WR, Wb, saida):
+        e = self.e; T = self.n
+        def poe(n, Rw, bw, S):
+            pai = e.pai(n); PR, Pb = (WR[pai], Wb[pai]) if pai in WR else (np.broadcast_to(np.eye(3), (T, 3, 3)), np.zeros((T, 3))); pv = e.pivo[n]
+            Rl = np.swapaxes(so_rot(PR), 1, 2) @ Rw; pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), bw - Pb) - pv + Rl @ pv; WR[n], Wb[n] = Rw * S[:, None, :], bw; saida[n] = (Rl, pos, S)
+        for n, g in self.segura.items():
+            R0 = so_rot(WR[n]); X0 = np.einsum("tij,j->ti", R0, g["punho"]) + Wb[n]; Xh = np.einsum("tij,j->ti", WR[g["asa"]], g["mao"]) + Wb[g["asa"]]; w = g["w"]
+            d = np.swapaxes(R0, 1, 2) @ g["R"]; ang = np.arccos(np.clip((np.trace(d, axis1=1, axis2=2) - 1) / 2, -1, 1)); k = np.stack([d[:, 2, 1] - d[:, 1, 2], d[:, 0, 2] - d[:, 2, 0], d[:, 1, 0] - d[:, 0, 1]], -1); k = k / (np.linalg.norm(k, axis=-1, keepdims=True) + 1e-9)
+            R = R0 @ eixo_ang(k, ang * w); m = np.sin(np.pi * w); X = X0 * (1 - w[:, None]) + Xh * w[:, None]; X[:, 0] += g["arco"][0] * m; X[:, 1] += g["arco"][1] * m
+            poe(n, R, X - np.einsum("tij,j->ti", R, g["punho"]), np.ones((T, 3)))
+        for n, (oa, pa), (ob, pb), comp, w, desloca in self.fios:
+            A = np.einsum("tij,j->ti", WR[oa], pa) + Wb[oa]; B = np.einsum("tij,j->ti", WR[ob], pb) + Wb[ob]; A = A + np.array([0, desloca, 0]); v = B - A; l = np.linalg.norm(v, axis=-1)
+            R = arco(np.broadcast_to(np.array([0, 1.0, 0]), (T, 3)), v); S = np.stack([(w > .02) * 1.0, l * w / comp, (w > .02) * 1.0], -1); poe(n, R, A - np.einsum("tij,j->ti", R, e.pivo[n]), S)
+
     def copiar(self, clipe, ossos, escala_tempo=None, de=0.0):
         """Traz do clipe aprovado os canais destes ossos (efeitos), no tempo dele ou esticado."""
         b = self.e.base.get(clipe)
@@ -270,7 +300,38 @@ class Cena:
                 self._assa(); baixo = np.min([(np.einsum("tij,pj->tpi", self.WR[n], q) + self.Wb[n][:, None, :])[..., 1].min(1) for n, q in partes], 0)
                 self.y = self.y - self.assenta * (baixo - e.chao) / e.L
             self.molas = m
+        elif self.desvia and self.e.perna: self._desvia()
         return self._assa()
+    def _desvia(self):
+        """Nada entra na terra: o corpo e a cabeça sobem, o rabo deita em cima do chão, a asa abre ou avança o que faltar."""
+        e = self.e; m, self.molas = self.molas, 0
+        if not hasattr(e, "_grupos"):
+            cab = set(e.desc("cabeca")); rabo = set(e.desc(e.cauda)) if e.cauda else set(); asas = {k: set(e.desc(e.asa[k])) if e.asa[k] and not e.quatro else set() for k in "de"}; pernas = {n for k in "de" for n in e.desc(e.perna[k][0])}
+            vale = lambda n: n not in e.efeitos and n not in e.escondidos and n not in pernas and "_lod" not in n and len(e.cantos(n))
+            g = {"corpo": [n for n in ("corpo", e.peito) if n and vale(n)], "cabeca": [n for n in e.ordem if n in cab and vale(n)], "rabo": [n for n in e.ordem if n in rabo and vale(n)], **{k: [n for n in e.ordem if n in asas[k] and vale(n)] for k in "de"}}
+            e._grupos = {q: [((e.cantos(n) - e.Nb[n]) @ e.NR[n], n) for n in v] for q, v in g.items() if v}
+            e._piso = {q: min(e.chao, min(((p @ e.NR[n].T + e.Nb[n])[:, 1].min() for p, n in v))) for q, v in e._grupos.items()}
+        def fundo(q): return np.maximum(0, e._piso[q] - .012 * e.H - np.min([(np.einsum("tij,pj->tpi", self.WR[n], p) + self.Wb[n][:, None, :])[..., 1].min(1) for p, n in e._grupos[q]], 0))
+        def macio(d, jan=.11):
+            n = max(1, int(round(jan / self.dt))); w = np.concatenate([d[-1 - n:-1], d, d[1:n + 1]]) if self.laco else np.concatenate([np.full(n, d[0]), d, np.full(n, d[-1])])
+            w = np.array([w[i:i + 2 * n + 1].max() for i in range(len(d))]); w = np.concatenate([w[-1 - n:-1], w, w[1:n + 1]]) if self.laco else np.concatenate([np.full(n, w[0]), w, np.full(n, w[-1])])
+            k = np.hanning(2 * n + 3)[1:-1]; return np.convolve(w, k / k.sum(), "valid")
+        self._assa(); base = {q: fundo(q) for q in e._grupos}
+        for volta in range(3):
+            ruins = [q for q, d in base.items() if d.max() > .012 * e.H]
+            if not ruins: break
+            if "corpo" in ruins: self.y = self.y + macio(base["corpo"]) / e.L
+            if "cabeca" in ruins: self.cy = self.cy + macio(np.maximum(0, base["cabeca"] - base["corpo"] if "corpo" in ruins else base["cabeca"])) / e.cab_h
+            for q in ("rabo", "d", "e"):
+                if q not in ruins: continue
+                d = base[q]; alvo = [(self.__dict__, "cauda")] if q == "rabo" else [(self.a[q], "abre"), (self.a[q], "frente")]; ganho = []
+                for onde, nome in alvo:
+                    velho = onde[nome]; onde[nome] = velho + 6.0; self._assa(); ganho.append(d - fundo(q)); onde[nome] = velho
+                ganho = np.array(ganho); m_ = d > .012 * e.H; g_ = ganho[:, m_].mean(1) / 6.0; i = int(np.abs(g_).argmax())
+                if abs(g_[i]) < 1e-4: continue
+                onde, nome = alvo[i]; onde[nome] = onde[nome] + np.sign(g_[i]) * np.minimum(48, macio(d) / abs(g_[i]))
+            self._assa(); base = {q: fundo(q) for q in e._grupos}
+        self.molas = m
     def _assa(self):
         e = self.e; T = self.n; U = np.ones(T); um = np.broadcast_to(np.eye(3), (T, 3, 3))
         WR, Wb = {}, {}; saida = {}
@@ -377,7 +438,7 @@ class Cena:
                 R = self._mola(n, PR, Pb, R, pos, pv)
             WR[n] = PR @ (R * S[:, None, :]); Wb[n] = np.einsum("tij,tj->ti", PR, pv + pos - np.einsum("tij,j->ti", R * S[:, None, :], pv)) + Pb
             saida[n] = (R, pos, S)
-        self.WR, self.Wb = WR, Wb
+        self._pecas(WR, Wb, saida); self.WR, self.Wb = WR, Wb
         return self._canais(saida)
 
     def _lenta(self, v, jan=.26):

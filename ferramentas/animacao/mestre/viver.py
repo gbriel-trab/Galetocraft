@@ -191,6 +191,7 @@ def parado(e, j, nome="idle"):
 
 ASSINA = {}
 def assina(c, e, j):
+    if not ASSINA: import manias
     if e.id in ASSINA: ASSINA[e.id](c, e, j)
     return c
 
@@ -223,7 +224,7 @@ def dormir(e, j, nome="dormir", acordado=False):
         c.a["d" if lado > 0 else "e"]["abre"] += 4
     if j.anda == "paira": c.y[:] = -altura_da_barriga(e) * 1.0; c.asas(abre=-26, varre=-16); c.cauda += 14
     c.copiar("dormir", e.efeitos)
-    return assina(c, e, j)
+    return c
 def replace_nervo(j, f):
     from dataclasses import replace
     return replace(j, nervo=j.nervo * f)
