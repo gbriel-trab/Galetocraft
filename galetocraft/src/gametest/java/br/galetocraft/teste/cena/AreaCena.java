@@ -145,7 +145,7 @@ public final class AreaCena implements CenaNoJogo {
 	private void fincar() {
 		palco.comando("setblock " + BAU.getX() + " " + BAU.getY() + " " + BAU.getZ() + " chest[facing=north]");
 		palco.comando("item replace entity @p weapon.mainhand with galetocraft:estaca");
-		em(palco, -2.5, 0.5, new Vec3(-2.5, -60.99, 3.5));
+		em(palco, -2.5, 0.5, new Vec3(-2.5, -60, 3.5));
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("TelaArea")), "fincar a estaca já pergunta o que fazer (" + palco.tela() + ")");
 		palco.conferir(palco.noServidor(p -> p.level().getBlockEntity(ESTACA) instanceof Estaca e && e.ehDe(p) && e.area() == null), "e ela é minha, sem nada marcado");
@@ -158,7 +158,7 @@ public final class AreaCena implements CenaNoJogo {
 
 	/** Aponta este canto, muda a medida e marca. */
 	private void marcar(int x, int z, int roda, String foto) {
-		em(palco, -2.5, 0.5, new Vec3(x + 0.5, -61, z + 0.5));
+		em(palco, -2.5, 0.5, new Vec3(x + 0.5, -60, z + 0.5));
 		for (int i = 0; i < Math.abs(roda); i++)
 			palco.contexto.getInput().scroll(roda > 0 ? 1 : -1);
 		palco.esperar(12);
@@ -370,7 +370,7 @@ public final class AreaCena implements CenaNoJogo {
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.conferir(palco.esperarAte(10, () -> palco.tela().equals("TelaArea")), "o clique pergunta de novo");
 		escolher(Faina.ROCA);
-		em(palco, -2.5, 0.5, new Vec3(3.5, -61, 9.5));
+		em(palco, -2.5, 0.5, new Vec3(3.5, -60, 9.5));
 		palco.contexto.getInput().holdKey((Options o) -> o.keyShift);
 		palco.esperar(3);
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
