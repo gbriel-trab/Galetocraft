@@ -81,8 +81,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(10);
 			// a estreia tem a cena dela (EstreiaCena); aqui, "Já sei jogar"
 			contexto.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new br.galetocraft.estreia.Estreia.Resposta(false)));
-			// introdução do Galetário abre sozinha depois do inicial
-			conferirIgual("TelaGaletario", nomeDaTela(contexto), "depois do inicial abre o Galetário");
+			// a escolha volta direto ao mundo: quem ensina é o guia, e o Galetário espera a pessoa abrir
+			conferirIgual("nenhuma", nomeDaTela(contexto), "depois do inicial, direto para o mundo");
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
+			contexto.waitTicks(5);
 			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");
 			// mouse sobre o Fogo: só as setas dele acendem
 			contexto.getInput().setCursorPos(270, 135);
@@ -129,8 +131,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					final var bioma = biomas.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(b)));
 					final List<String> moram = br.galetocraft.spawn.HabitatGaletos.quemMora(bioma);
 					log("bioma " + b + ": " + (moram.isEmpty() ? "só quem está de passagem" : String.join(" ", moram)));
-					if (moram.isEmpty() != b.equals("plains"))
-						throw new AssertionError("moradores trocados no bioma " + b + ": " + moram);
+					if (moram.isEmpty())
+						throw new AssertionError("ninguém mora no bioma " + b);
 					bioma.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().forEach(e -> {
 						if (e.value().type().getDescriptionId().contains("galetocraft"))
 							throw new AssertionError("galeto na lista de animais do bioma " + b);
