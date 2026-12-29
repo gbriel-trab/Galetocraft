@@ -1,6 +1,7 @@
 package br.galetocraft.trabalho.companheiro;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.Animacoes;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -273,6 +274,7 @@ public final class AoLado {
 		Lugar l = foco == null ? null : noServico(quem, c, foco);
 		if (l == null)
 			l = comEla(quem, c);
+		ColoEMontaria.comNome(c, g);
 		return l == null ? null : porAqui(quem, c, l);
 	}
 
@@ -309,6 +311,7 @@ public final class AoLado {
 			return null;
 		penas(c);
 		c.discard();
+		ColoEMontaria.comNome(novo, g);
 		return porAqui(quem, novo, l);
 	}
 

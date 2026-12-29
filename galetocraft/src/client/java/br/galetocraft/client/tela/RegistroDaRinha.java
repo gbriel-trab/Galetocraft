@@ -180,7 +180,7 @@ final class RegistroDaRinha {
 	}
 
 	/** A conta do golpe ("(Ensolarado +25%, defesa −50%)") só interessa a quem quer estudar a luta: ela fica no pergaminho, e não na faixa. */
-	private static final java.util.regex.Pattern CONTA = java.util.regex.Pattern.compile(" ?\\([^()]*[+−-]\\d+%[^()]*\\)");
+	private static final java.util.regex.Pattern CONTA = java.util.regex.Pattern.compile(" ?\\([^()]*[+−-][0-9]+%[^()]*\\)");
 
 	private static Linha semConta(Linha l) {
 		return l.numero == 0 ? l : new Linha(l.rodada, CONTA.matcher(l.texto).replaceAll(""), l.nomes, l.numero, l.cura);

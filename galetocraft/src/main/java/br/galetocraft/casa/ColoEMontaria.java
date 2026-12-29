@@ -462,7 +462,7 @@ public final class ColoEMontaria {
 	}
 
 	/** Quem ganhou nome da pessoa o mostra em cima da cabeça, a quem olha para ele. */
-	private static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
+	public static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
 		final String nome = g.memoria().nomeProprio();
 		corpo.setCustomName(nome.isEmpty() ? null : net.minecraft.network.chat.Component.literal(nome));
 	}

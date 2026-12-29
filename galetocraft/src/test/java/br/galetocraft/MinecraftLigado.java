@@ -53,7 +53,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 	 */
 	private static void registrarOsNossos() throws ReflectiveOperationException {
 		final var listas = List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.MOB_EFFECT,
-				BuiltInRegistries.STRUCTURE_PROCESSOR, BuiltInRegistries.BLOCK);
+				BuiltInRegistries.STRUCTURE_PROCESSOR, BuiltInRegistries.STRUCTURE_PIECE, BuiltInRegistries.STRUCTURE_TYPE, BuiltInRegistries.BLOCK);
 		for (var l : listas)
 			fechada(l, false);
 		ModEntidades.GALOS.size();
@@ -69,6 +69,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		NinhoDoMatoBlock.BLOCO.asItem();
 		Anilha.OURO.item.asItem();
 		OvoItem.ITEM.asItem();
+		Class.forName("br.galetocraft.terra.Tipos"); // os tipos das construções soltas e das terras
 		for (var l : listas)
 			fechada(l, true);
 	}

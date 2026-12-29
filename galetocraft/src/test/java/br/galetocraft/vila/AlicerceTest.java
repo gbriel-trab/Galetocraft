@@ -91,7 +91,13 @@ class AlicerceTest {
 		int quantas = 0;
 		try (Stream<Path> l = Files.list(Path.of("build/resources/main/data/galetocraft/worldgen/structure"))) {
 			for (Path a : l.toList()) {
-				assertEquals("beard_box", JsonParser.parseString(Files.readString(a)).getAsJsonObject().get("terrain_adaptation").getAsString(), a.toString());
+				final var j = JsonParser.parseString(Files.readString(a)).getAsJsonObject();
+				if (!j.get("type").getAsString().equals("minecraft:jigsaw")) {
+					// as soltas são uma peça só e só nascem em chão quase plano: ali não há morro para cortar
+					assertTrue(!j.has("ladeira") || j.get("ladeira").getAsInt() <= 10, a + ": ladeira demais para uma construção solta");
+					continue;
+				}
+				assertEquals("beard_box", j.get("terrain_adaptation").getAsString(), a.toString());
 				quantas++;
 			}
 		}
