@@ -85,4 +85,21 @@ class NiveisDoMatoTest {
 		assertEquals(63, NiveisDoMato.noMundo(TATURICO, 63, Papel.RIVAL_VENCIDO));
 		assertEquals(88, NiveisDoMato.noMundo(TATURICO, 88, Papel.DESPEDIDA), "nem o que o dono soltou");
 	}
+
+	/** Perto de onde o mundo começa ninguém é forte demais para quem acabou de chegar; longe, o mato é o de sempre. */
+	@Test
+	void pertoDoComecoSoGenteMansa() {
+		org.junit.jupiter.api.Assertions.assertEquals(8, NiveisDoMato.tetoA(0));
+		org.junit.jupiter.api.Assertions.assertEquals(8, NiveisDoMato.tetoA(160));
+		org.junit.jupiter.api.Assertions.assertEquals(25, NiveisDoMato.tetoA(500));
+		org.junit.jupiter.api.Assertions.assertEquals(NiveisDoMato.TETO, NiveisDoMato.tetoA(1000));
+		final net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(3);
+		final var dados = br.galetocraft.dados.DadosGaletocraft.get();
+		for (int i = 0; i < 2000; i++) {
+			org.junit.jupiter.api.Assertions.assertTrue(NiveisDoMato.sortear(dados.especie("taturico"), rnd, 8) <= 8);
+			org.junit.jupiter.api.Assertions.assertTrue(NiveisDoMato.sortear(dados.especie("cinerim"), rnd, 8) <= 8);
+			org.junit.jupiter.api.Assertions.assertEquals(20, NiveisDoMato.sortear(dados.especie("pirococo"), rnd, 8));
+			org.junit.jupiter.api.Assertions.assertEquals(NiveisDoMato.LENDA, NiveisDoMato.sortear(dados.especie("wukoco"), rnd, 8));
+		}
+	}
 }

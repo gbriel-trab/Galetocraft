@@ -520,7 +520,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 
 	/** Na vez da pessoa: uma linha curta com o que fazer, e ao lado o pergaminho do que já passou. */
 	private void chamada(GuiGraphics g, int mx, int my) {
-		if ("itens".equals(menu) || "mira".equals(menu) || "guarda".equals(menu) || registro.aberto() && height < 300)
+		if ("itens".equals(menu) || "mira".equals(menu) || "guarda".equals(menu) || registro.aberto() && height < 300 || golpeSobMouse >= 0)
 			return;
 		final boolean cai = estado.get("trocaObrigatoria").getAsBoolean();
 		final String txt = Textos.s(cai ? "rinha.chamada.quem_entra" : "galetos".equals(menu) ? "rinha.chamada.trocar" : penaModo == 1 ? "rinha.chamada.embalo" : "rinha.chamada.golpe");

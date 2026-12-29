@@ -166,7 +166,7 @@ final class CamaraDaRinha {
 			giro = Math.abs(Mth.wrapDegrees(giroQuer - giro)) < 0.05f ? giroQuer : Mth.rotLerp((float) k, giro, giroQuer);
 			desce = Math.abs(desceQuer - desce) < 0.05f ? desceQuer : Mth.lerp((float) k, desce, desceQuer);
 		}
-		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 1.2 * 1.2);
+		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 2.2 * 2.2);
 	}
 
 	/** De quem a câmera chega perto: quem apanhou ou se curou agora; sem nada disso, ninguém. */
@@ -187,7 +187,7 @@ final class CamaraDaRinha {
 				yield new Orbita(lugarMeu.lerp(lugarDele, 0.55).add(0, 0.45 * altura, 0), giroDe(v) + 24, 17, 0.55 * v.horizontalDistance() + 2.4 + 0.8 * altura);
 			}
 			case DO_ALTO -> new Orbita(meio.add(0, 0.5, 0), daqui, 55, 9);
-			case DA_FRENTE -> new Orbita(meio.add(0, 0.9, 0), daqui + 180, 20, 7.5);
+			case DA_FRENTE -> new Orbita(meio.add(0, 0.6, 0), daqui + 148, 33, 8);
 			default -> new Orbita(meio.add(0, 1, 0), daqui, 15, 7);
 		};
 	}
@@ -196,8 +196,8 @@ final class CamaraDaRinha {
 	private static Vec3 semParede(LocalPlayer eu, Orbita o, Vec3 meio, double raio) {
 		Vec3 p = o.onde();
 		final double doMeio = p.subtract(meio).horizontalDistance();
-		if (doMeio > raio - 0.9 && doMeio < raio + 2.4 && p.y < meio.y + 2.7)
-			p = new Vec3(p.x, meio.y + 2.7, p.z);
+		if (doMeio > raio - 0.9 && doMeio < raio + 2.4 && p.y < meio.y + 3.4)
+			p = new Vec3(p.x, meio.y + 3.4, p.z);
 		final HitResult bateu = eu.level().clip(new ClipContext(o.foco, p, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
 		if (bateu.getType() == HitResult.Type.MISS)
 			return p;

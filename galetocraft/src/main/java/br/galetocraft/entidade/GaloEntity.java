@@ -654,7 +654,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			EntitySpawnReason motivo, SpawnGroupData dados) {
 		final boolean nasceAgora = individuo == null;
 		if (individuo == null && dadosEspecie() != null)
-			individuo = Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()));
+			individuo = Individuo.novo(dadosEspecie(), getRandom(), motivo == EntitySpawnReason.NATURAL
+					? NiveisDoMato.sortear(dadosEspecie(), getRandom(), NiveisDoMato.tetoDe(mundo, blockPosition())) : NiveisDoMato.sortear(dadosEspecie(), getRandom()));
 		if (nasceAgora && individuo != null)
 			individuo.sortearPenaDourada(getRandom(), mundo instanceof ServerLevel m ? br.galetocraft.mundo.LuaCheia.penaDourada(m) : br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
@@ -670,6 +671,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			saida.putBoolean("em_rinha", true);
 		if (bravo())
 			saida.putBoolean("bravo", true);
+		if (this.turma != null && papel() == Papel.MATO)
+			saida.putString("turma", this.turma.toString());
 	}
 
 	@Override
@@ -686,6 +689,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				this.individuo.definirNivel(nivel);
 		}
 		entityData.set(BRAVO, entrada.getBooleanOr("bravo", false));
+		try {
+			this.turma = entrada.getString("turma").map(java.util.UUID::fromString).orElse(null);
+		} catch (IllegalArgumentException e) {
+			this.turma = null;
+		}
 		// foi guardado no meio de uma Rinha que não continua: volta a se mexer (senão ficaria parado e invulnerável para sempre)
 		if (entrada.getBooleanOr("em_rinha", false)) {
 			setNoAi(false);
@@ -719,6 +727,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				return para != null && level() instanceof ServerLevel mundo && Lugares.pertoDeRinha(mundo, para) ? null : para;
 			}
 		});
+		br.galetocraft.mato.vida.Turma.ensinar(this, this.goalSelector);
 		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 	}
@@ -889,7 +898,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	 *
 	 * @param prioridade desmaio 4 &gt; dor 3 &gt; golpes 2 &gt; canto, exibição e afins 1
 	 */
-	boolean acionar(String clipe, int prioridade) {
+	public boolean acionar(String clipe, int prioridade) {
 		if (this.tickCount < this.acaoAte && prioridade < this.prioridadeAcao || !tocar(clipe))
 			return false;
 		this.acaoAte = this.tickCount + clipes().ticks(clipe);
@@ -897,8 +906,38 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return true;
 	}
 
+	/** Quanto dura este clipe dele, em ticks. */
+	public int duracao(String clipe) {
+		return clipes().ticks(clipe);
+	}
+
+	/** As cores das penas dele. */
+	public java.util.List<Integer> penas() {
+		return clipes().penas();
+	}
+
+	/** O id da turma com que ele vive no mato: o do chefe dela ({@link br.galetocraft.mato.vida.Turma}); null = sozinho. */
+	private java.util.@Nullable UUID turma;
+	/** Servidor: a brincadeira ou a peitada em que ele está agora com outro (os objetivos da turma cuidam dela). */
+	public @Nullable Object brincadeira;
+	/** Servidor: até quando a vontade de ciscar de quem viu outro ciscando dura. */
+	public int vontadeDeCiscarAte;
+
+	/** O que ele está fazendo agora, pelo nome de cada objetivo (para os testes). */
+	public java.util.List<String> objetivos() {
+		return this.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(g -> g.getGoal().getClass().getSimpleName()).toList();
+	}
+
+	public java.util.@Nullable UUID turma() {
+		return this.turma;
+	}
+
+	public void entrarNaTurma(java.util.@Nullable UUID qual) {
+		this.turma = qual;
+	}
+
 	/** Está no meio de um clipe disparado pelo servidor. */
-	boolean ocupado() {
+	public boolean ocupado() {
 		return this.tickCount < this.acaoAte;
 	}
 
@@ -1350,11 +1389,21 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 		if (!grita)
 			return;
+		br.galetocraft.mato.vida.Turma.debandar(this, quem);
 		makeSound(getHurtSound(mundo.damageSources().generic()));
 		acionar(DOR_SOMADA, 3);
 		final var cores = clipes().penas();
 		for (int i = 0; i < 6 + 3 * getBbWidth(); i++)
 			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), getX(), getY(0.6), getZ(), 1, getBbWidth() * 0.35, getBbHeight() * 0.2, getBbWidth() * 0.35, 0.08);
+	}
+
+	/** Alguém da turma dele levou um susto: ele corre junto, sem grito e sem perder pena. */
+	public void assustarJunto(Entity quem) {
+		this.sustoDesde = this.assustadoEm == null ? this.tickCount - UM_GRITO : this.tickCount;
+		this.assustadoEm = position();
+		this.fogeDe = quem;
+		getNavigation().stop();
+		situacao(ASSUSTADO);
 	}
 
 	void sossegarDoSusto() {

@@ -47,6 +47,34 @@ public final class NiveisDoMato {
 
 	private NiveisDoMato() {}
 
+	/** Perto de onde o mundo começa, só gente mansa: até tantos blocos dali, o nível mais alto é {@link #MANSO}... */
+	private static final int COMECO = 160, MANSO = 8;
+	/** ... e daí em diante cabe um nível a mais a cada tantos blocos, até o {@link #TETO}. */
+	private static final int POR_NIVEL = 20;
+
+	/** O nível mais alto que se encontra a esta distância do começo do mundo: quem acabou de chegar não dá de cara com um nível 50. */
+	public static int tetoA(double distancia) {
+		return (int) Math.clamp(MANSO + (distancia - COMECO) / POR_NIVEL, MANSO, TETO);
+	}
+
+	/** O nível mais alto daqui: no Nether, no Fim e no fundo da terra não há lugar manso. */
+	public static int tetoDe(net.minecraft.world.level.LevelReader mundo, net.minecraft.core.BlockPos onde) {
+		if (!(mundo instanceof net.minecraft.server.level.ServerLevel s) || s.dimension() != net.minecraft.world.level.Level.OVERWORLD || onde.getY() < 40)
+			return TETO;
+		final net.minecraft.core.BlockPos comeco = s.getRespawnData().pos();
+		return tetoA(Math.hypot(onde.getX() - comeco.getX(), onde.getZ() - comeco.getZ()));
+	}
+
+	/** O nível de um galeto desta espécie que acaba de aparecer num lugar em que ninguém passa do nível {@code teto}. */
+	public static int sortear(Especie especie, RandomSource rnd, int teto) {
+		if (lenda(especie) || teto >= TETO)
+			return sortear(especie, rnd);
+		// a adulta das que evoluem não existe abaixo do nível de evoluir: perto do começo, ela é o mais forte que há
+		if (especie != null && DadosGaletocraft.get().primeiraFormaDe(especie) != especie)
+			return doMato(rnd, Evolucao.NIVEL, Math.max(Evolucao.NIVEL, teto));
+		return doMato(rnd, 1, especie != null && especie.primeiraForma() ? Math.min(teto, Evolucao.NIVEL - 1) : teto);
+	}
+
 	/** O nível de um galeto desta espécie que acaba de aparecer no mundo. */
 	public static int sortear(Especie especie, RandomSource rnd) {
 		if (lenda(especie))

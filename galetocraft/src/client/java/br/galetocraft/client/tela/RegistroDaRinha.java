@@ -180,11 +180,18 @@ final class RegistroDaRinha {
 		return ultima;
 	}
 
+	/** A conta do golpe ("(Ensolarado +25%, defesa −50%)") só interessa a quem quer estudar a luta: ela fica no pergaminho, e não na faixa. */
+	private static final java.util.regex.Pattern CONTA = java.util.regex.Pattern.compile(" ?\\([^()]*[+−-]\\d+%[^()]*\\)");
+
+	private static Linha semConta(Linha l) {
+		return l.numero == 0 ? l : new Linha(l.rodada, CONTA.matcher(l.texto).replaceAll(""), l.nomes, l.numero, l.cura);
+	}
+
 	/** A faixa com a frase de agora, com o pé em {@code pe}. */
 	void faixa(GuiGraphics g, Font font, int largura, int pe, boolean acelera) {
 		if (linhas.isEmpty())
 			return;
-		final Linha l = linhas.getLast();
+		final Linha l = semConta(linhas.getLast());
 		final Nome quem = l.quem();
 		final boolean cara = quem != null && !quem.especie.isEmpty();
 		final int w = Math.min(330, largura - 12), x = (largura - w) / 2, y = pe - FAIXA;
