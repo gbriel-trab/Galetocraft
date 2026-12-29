@@ -152,6 +152,7 @@ public final class AreaCena implements CenaNoJogo {
 	}
 
 	private void escolher(Faina f) {
+		palco.esperar(3);
 		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaDaCasa) mc.screen).testeToque("area." + f.id())));
 		palco.conferir(palco.tela().equals("nenhuma") && palco.noCliente(mc -> Demarcar.demarcando()), "escolhido " + f.id() + ", a tela fecha e se aponta no mundo");
 	}
@@ -188,8 +189,8 @@ public final class AreaCena implements CenaNoJogo {
 		marcar(2, 8, -2, "cavar_1");
 		palco.conferirIgual(new Area(Faina.CAVAR, -2, 4, 2, 8, -60, 3), area(), "5 por 5, três de fundo");
 		palco.conferir(palco.esperarAte(20, () -> faz(palco).equals("mina")), "e quem está comigo já começa (" + fora(palco) + " " + faz(palco) + ")");
-		palco.conferirIgual(75, palco.noServidor(p -> estaca(p).total()), "75 blocos ao todo");
-		palco.conferirIgual(1, palco.noCliente(mc -> ObraNoCliente.testeAreas()), "com as cordas em volta");
+		palco.conferirIgual(72, palco.noServidor(p -> estaca(p).total()), "75 blocos, menos os três da escadinha");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> ObraNoCliente.testeAreas()) == 1), "com as cordas em volta");
 		palco.esperar(120);
 		deFora("cavar_2_bica", 150, 35, 9);
 		palco.esperarAte(3000, () -> palco.noServidor(p -> estaca(p).feitas()) >= 30);
