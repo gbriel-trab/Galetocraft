@@ -1071,8 +1071,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			dica(g, mx, my, x, ay - 1, w, 6, estado.has("desafio") ? Textos.s("rinha.tela.torcida.de", estado.getAsJsonObject("desafio").get("nome").getAsString(), va, ponta)
 					: Textos.s("rinha.tela.torcida.adversario", va, ponta), Textos.s("rinha.tela.torcida.adversario.dica"));
 		}
-		final int campo = campoAtivo(g, x + w / 2, y + Math.max(h, acesa && !aguardando() ? 17 : 0) + 3, mx, my);
-		// os ganhos sobem flutuando logo abaixo, menos com o balão da lição ali
+		campoAtivo(g, x + w / 2, y + Math.max(h, acesa && !aguardando() ? 17 : 0) + 3, mx, my);
+		// os ganhos aparecem à esquerda da barra (embaixo dela ficam as plaquinhas dos dois), menos com o balão da lição ali
 		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600 || licoes.atual() == Licoes.Licao.TORCIDA);
 		int linha = 0;
 		for (FlutTorcida fl : flutTorcida) {
@@ -1083,8 +1083,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final int alfa = (int) (255 * Math.min(1, 2.5 * (1 - k)));
 			if (alfa < 8)
 				continue;
-			final int fy = y + h + campo + 6 + linha * 10 - (int) (k * 6);
-			g.drawString(font, fl.texto(), x + (w - font.width(fl.texto())) / 2, fy, comAlfa(fl.cor(), alfa), true);
+			final String txt = LivroAntigo.caber(font, fl.texto(), x - BORDA - 6);
+			g.drawString(font, txt, x - 6 - font.width(txt) - (int) (6 * Math.max(0, 1 - 6 * k)), y + 4 + linha * 11, comAlfa(fl.cor(), alfa), true);
 			linha++;
 		}
 	}
