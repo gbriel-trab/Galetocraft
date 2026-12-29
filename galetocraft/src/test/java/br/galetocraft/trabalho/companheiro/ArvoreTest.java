@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import br.galetocraft.trabalho.Tombo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /** O que é árvore do mato e o que é coisa de gente: na dúvida, o companheiro não mexe. */
@@ -35,6 +37,23 @@ class ArvoreTest {
 		assertEquals(List.of(5, 4, 3, 2, 1), a.toras().stream().map(BlockPos::getY).toList());
 		assertEquals(List.of(PE), a.pes());
 		assertEquals(25 * 2 - 2 + 9, a.copa().size());
+	}
+
+	/** Tronco de 4: a folha começa na altura da cabeça. Ele tira uma de cada vez, de fora para dentro, pelo lado de onde vem. */
+	@Test
+	void naBaixinhaEleAbreCaminhoAteOTronco() {
+		final MundoDeMentira m = new MundoDeMentira(Blocks.GRASS_BLOCK).encher(-2, 2, -2, 2, 3, 2, FOLHA).encher(-1, 4, -1, 1, 5, 1, FOLHA).encher(0, 1, 0, 0, 4, 0, Blocks.OAK_LOG);
+		final Vec3 daqui = new Vec3(6.5, 1, 0.5);
+		assertEquals(new BlockPos(2, 2, 0), Tombo.ramo(m, PE, daqui));
+		m.tirar(new BlockPos(2, 2, 0));
+		assertEquals(new BlockPos(1, 2, 0), Tombo.ramo(m, PE, daqui));
+		m.tirar(new BlockPos(1, 2, 0));
+		assertNotNull(Arvore.achar(m, PE), "sem duas folhas, ela ainda é uma árvore");
+		// do outro lado há um muro: vai por onde só há folha
+		m.encher(-4, 1, -1, -4, 3, 1, Blocks.COBBLESTONE);
+		m.por(1, 2, 0, FOLHA).por(2, 2, 0, FOLHA);
+		assertEquals(2, Tombo.ramo(m, PE, new Vec3(-6.5, 1, 0.5)).distManhattan(new BlockPos(0, 2, 0)));
+		assertNull(Tombo.ramo(new MundoDeMentira(Blocks.GRASS_BLOCK).encher(0, 1, 0, 0, 4, 0, Blocks.OAK_LOG), PE, daqui), "sem folha no caminho não há o que tirar");
 	}
 
 	@Test
