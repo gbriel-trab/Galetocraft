@@ -541,7 +541,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int w, h;
 		switch (menu) {
 			case "itens" -> {
-				w = Math.clamp(width * 47 / 100, 178, 214);
+				w = Math.clamp(width * 54 / 100, 178, 230);
 				h = PRATELEIRA_A;
 			}
 			case "galetos" -> {
@@ -560,7 +560,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int ca = "itens".equals(menu) ? PRATELEIRA_A - BOTAO_A - 3 : golpeAceso() == null ? CADERNO_A : alturaDoGolpe(golpeAceso(), esquerda);
 		caderno = new RinhaPlacas.Caixa(BORDA, height - BORDA - ca - (int) Math.round((BOTAO_A + 3) * abre), esquerda, ca);
 		final int tw = Math.min(104, width / 3);
-		torcida = new RinhaPlacas.Caixa((width - tw) / 2, 4, tw, estado.has("torcidaAdv") ? 19 : 13);
+		torcida = new RinhaPlacas.Caixa((width - tw) / 2, 4, tw, estado.has("torcidaAdv") ? 21 : 15);
 		cantinho = new RinhaPlacas.Caixa(width - BORDA - 70, 4, 70, 13);
 	}
 
@@ -1026,7 +1026,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
 		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
 		final JsonObject ta = estado.has("torcidaAdv") ? estado.getAsJsonObject("torcidaAdv") : null;
-		final int h = ta != null ? 19 : 13;
+		final int h = ta != null ? 21 : 15;
 		alvoTorcida = new Licoes.Alvo(x, y, w, h);
 		final long agora = System.currentTimeMillis();
 		final boolean pisca = acesa && agora / 250 % 2 == 0, livre = !aguardando() && aba == null;
@@ -1043,20 +1043,22 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		} else {
 			AjudaNaTela.placa(g, x, y, w, h);
 			g.pose().pushMatrix();
-			g.pose().translate(x + 2, y + 1.5f);
+			g.pose().translate(x + 2, y + 2.5f);
 			g.pose().scale(0.625f, 0.625f);
 			g.renderItem(new ItemStack(Items.GOAT_HORN), 0, 0);
 			g.pose().popMatrix();
-			final int bx = x + 15, bw = w - 19, by = y + 4;
-			g.fill(bx - 1, by - 1, bx + bw + 1, by + 6, 0xFF1A0E07);
+			final int bx = x + 15, bw = w - 18, by = y + 3;
+			g.fill(bx - 1, by - 1, bx + bw + 1, by + 10, 0xFF1A0E07);
 			final int f = (int) (bw * Math.max(0, Math.min(1, valor / (double) ponta)));
-			g.fill(bx, by, bx + f, by + 5, pisca || agora - festaTorcida < 700 ? 0xFFFFF0A0 : DESTAQUE);
+			g.fill(bx, by, bx + f, by + 9, pisca || agora - festaTorcida < 700 ? 0xFFFFF0A0 : DESTAQUE);
 			g.fill(bx, by, bx + f, by + 2, 0x60FFFFFF);
-			dica(g, mx, my, x, y, w, 13, Textos.s("rinha.tela.torcida", valor, ponta), Textos.s("rinha.tela.torcida.pontos"));
+			final String nome = Textos.s("rinha.torcida");
+			g.drawString(font, nome, bx + (bw - font.width(nome)) / 2, by + 1, TEXTO, true);
+			dica(g, mx, my, x, y, w, 15, Textos.s("rinha.tela.torcida", valor, ponta), Textos.s("rinha.tela.torcida.pontos"));
 		}
 		// a torcida do Mestre (treino)
 		if (ta != null) {
-			final int va = ta.get("valor").getAsInt(), bx = x + 15, bw = w - 19, ay = y + 13;
+			final int va = ta.get("valor").getAsInt(), bx = x + 15, bw = w - 19, ay = y + 15;
 			g.fill(bx - 1, ay - 1, bx + bw + 1, ay + 4, 0xFF1A0E07);
 			g.fill(bx, ay, bx + (int) (bw * Math.min(1, va / (double) ponta)), ay + 3, ta.get("acesa").getAsBoolean() && agora / 250 % 2 == 0 ? 0xFFFFB0A0 : 0xFFC0392B);
 			dica(g, mx, my, x, ay - 1, w, 6, estado.has("desafio") ? Textos.s("rinha.tela.torcida.de", estado.getAsJsonObject("desafio").get("nome").getAsString(), va, ponta)

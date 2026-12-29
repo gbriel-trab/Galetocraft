@@ -48,7 +48,7 @@ final class RegistroDaRinha {
 		}
 	}
 
-	private static final int GUARDA = 80, LINHA = 10, NUMERO = 0x9A3A10, DESBOTADA = 0xFFA08860;
+	private static final int GUARDA = 80, LINHA = 10, NUMERO = 0x9A3A10, DESBOTADA = 0xFF8C7450;
 
 	private final List<Linha> linhas = new ArrayList<>();
 	private String ultima = "";
