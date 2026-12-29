@@ -314,6 +314,16 @@ public final class PoleiroVida {
 		return ids;
 	}
 
+	/** Quem anda para a um palmo do lugar marcado: ele se ajeita até lá, para não dormir encostado no vizinho. */
+	private static void acomodar(GaloEntity c, Vec3 alvo) {
+		final Vec3 falta = new Vec3(alvo.x - c.getX(), 0, alvo.z - c.getZ());
+		final double quanto = falta.horizontalDistance();
+		if (quanto > 0.02 && quanto < 0.6) {
+			final Vec3 passo = falta.scale(Math.min(1, 0.04 / quanto));
+			c.setPos(c.getX() + passo.x, c.getY(), c.getZ() + passo.z);
+		}
+	}
+
 	/** Tira quem não mora mais aqui ou saiu com o dono, traz quem falta e acerta nível e apelido de quem mudou. */
 	private void completar(ServerLevel mundo, boolean chegouGente) {
 		final Set<UUID> fora = comODono(mundo);
@@ -735,6 +745,7 @@ public final class PoleiroVida {
 					c.getNavigation().setSpeedModifier(passo);
 			}
 			case ESPERANDO -> {
+				acomodar(c, m.alvo);
 				virar(c, m.giro);
 				cochilar(m, agora);
 			}

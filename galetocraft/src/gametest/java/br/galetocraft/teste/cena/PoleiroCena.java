@@ -127,7 +127,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		for (int i = 0; i < l.size(); i++)
 			for (int j = i + 1; j < l.size(); j++) {
 				final double d = l.get(i).position().subtract(l.get(j).position()).horizontalDistance();
-				if (d < (l.get(i).getBbWidth() + l.get(j).getBbWidth()) * 0.95 - 0.3) // param a até 0,25 do lugar
+				if (d < (l.get(i).getBbWidth() + l.get(j).getBbWidth()) * 0.95 - 0.1) // cada um se ajeita no lugar marcado
 					r.add(String.format(Locale.ROOT, "%s e %s a %.2f", l.get(i).especie(), l.get(j).especie(), d));
 			}
 		return r;
