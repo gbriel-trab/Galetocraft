@@ -12,7 +12,7 @@ As fotos vão à parte, num pacote com o mesmo número de cada marca **[foto 1]*
 
 **[foto 1]**
 
-Quarenta galos-monstro para capturar, treinar e criar, num mundo de povos do mundo inteiro.
+Quarenta galos-monstro para capturar, treinar e criar, num mundo com vilas de muitos povos.
 
 - **Fácil de começar.** Escolha um filhote entre oito. Um guia mostra uma coisa por vez e dá um presente em cada passo.
 - **Ele cresce.** No nível 20, o filhote evolui.
