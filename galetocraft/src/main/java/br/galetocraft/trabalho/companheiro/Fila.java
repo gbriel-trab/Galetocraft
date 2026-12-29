@@ -70,6 +70,11 @@ abstract class Fila implements Tarefa {
 		foco = onde;
 	}
 
+	/** Já tentou este, e o corpo dele não chega? */
+	final boolean fora(BlockPos p) {
+		return foraDeAlcance.contains(p);
+	}
+
 	final boolean inalcancaveis() {
 		return !foraDeAlcance.isEmpty();
 	}
@@ -110,9 +115,8 @@ abstract class Fila implements Tarefa {
 	private boolean abrirCaminho(ServerPlayer quem, ServerLevel mundo) {
 		for (BlockPos p : List.copyOf(foraDeAlcance)) {
 			final BlockPos q = abertos.merge(p, 1, Integer::sum) <= ABRE ? naFrente(quem, mundo, p) : null;
-			if (q != null) {
+			if (q != null) { // o de trás continua fora de alcance até este sair
 				falta.add(q);
-				foraDeAlcance.remove(p);
 				return true;
 			}
 		}

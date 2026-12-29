@@ -132,7 +132,7 @@ final class Mina implements Ordem {
 			double menor = Double.MAX_VALUE;
 			for (BlockPos q : BlockPos.betweenClosed(Math.min(de.getX(), p.getX()), Math.min(de.getY(), p.getY()), Math.min(de.getZ(), p.getZ()),
 					Math.max(de.getX(), p.getX()), Math.max(de.getY() + 1, p.getY()), Math.max(de.getZ(), p.getZ()))) {
-				if (!Natureza.chaoFundo(mundo.getBlockState(q)) || !exposto(mundo, q) || !pode(quem, mundo, q, nivel) || seguraAlguem(mundo, q))
+				if (fora(q) || !Natureza.chaoFundo(mundo.getBlockState(q)) || !exposto(mundo, q) || !pode(quem, mundo, q, nivel) || seguraAlguem(mundo, q))
 					continue;
 				final Vec3 ate = Vec3.atCenterOf(q).subtract(daqui);
 				final double nela = Math.clamp(ate.dot(linha) / Math.max(1, linha.lengthSqr()), 0, 1), nota = 4 * ate.distanceTo(linha.scale(nela)) + ate.length();
