@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -27,14 +28,15 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
+import br.galetocraft.jogador.AjustesDoMundo;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.registro.ModItens;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -78,6 +80,8 @@ final class Rinha {
 	/** A língua em que esta Rinha é narrada (a do jogador, quando ela começou). */
 	final Textos.Lingua lingua;
 	final ServerLevel mundo;
+	/** Nas Rinhas fáceis, o golpe do outro lado chega mais leve. */
+	private final double maoDoAdversario;
 	final List<Combatente> meus;
 	/** A equipe do adversário (o indomado sozinho, ou os 3 do Mestre) e quem está em campo. */
 	final List<Combatente> advs;
@@ -119,7 +123,16 @@ final class Rinha {
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. {@code minimo}: o que a Rinha acelerada não atropela, em ticks. */
-	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo) {}
+	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida) {}
+
+	/** O número da ação que está sendo contada (cada golpe usado é uma), e se o próximo passo é a hora em que ele bate. */
+	private int acao;
+	private boolean aBatida;
+	/** O passo que está na tela agora. */
+	private @Nullable Passo passoAtual;
+	/** Golpe de suporte usado que ainda não mostrou o que faz: o primeiro passo dele leva o efeito. */
+	private @Nullable String suporteNoAr;
+	private boolean suporteMeu;
 
 	private final Deque<Passo> fila = new ArrayDeque<>();
 	private int esperaAtual;
@@ -204,6 +217,7 @@ final class Rinha {
 		this.jogador = jogador;
 		this.lingua = Textos.Lingua.de(jogador);
 		this.mundo = (ServerLevel) jogador.level();
+		this.maoDoAdversario = AjustesDoMundo.maoDoAdversario(mundo.getServer());
 		this.meus = meus;
 		this.advs = advs;
 		this.adv = advs.get(0);
@@ -296,6 +310,7 @@ final class Rinha {
 		this.mote = mote;
 		this.chefe = chefe;
 		this.jogador = null;
+		this.maoDoAdversario = 1;
 		this.lingua = lingua;
 		this.mundo = null;
 		this.meus = meus;
@@ -433,7 +448,7 @@ final class Rinha {
 		evento(true, perda, "dano");
 		passo(t(frase, nomeLado(quem, true), perda), () -> {
 			voltarInvestida();
-			particulas(ent(true), ParticleTypes.CRIT, 14);
+			sinal("tranco", true);
 			sentirDor(ent(true));
 		}, POS_IMPACTO);
 	}
@@ -469,7 +484,20 @@ final class Rinha {
 				log.removeFirst();
 		}
 		olharPassivas();
-		fila.addLast(new Passo(estado(true), efeito, espera, minimo));
+		Runnable mostra = efeito;
+		if (suporteNoAr != null && espera > 0) {
+			final String golpe = suporteNoAr;
+			final boolean meu = suporteMeu;
+			suporteNoAr = null;
+			aBatida = true;
+			mostra = () -> {
+				bater(golpe, meu, 1);
+				if (efeito != null)
+					efeito.run();
+			};
+		}
+		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0));
+		aBatida = false;
 	}
 
 	/** Alguma passiva agiu desde o último passo? O nome dela vai para a tela, do lado de quem a tem. */
@@ -492,7 +520,7 @@ final class Rinha {
 	private void passoFinal() {
 		if (ensaio())
 			return;
-		fila.addLast(new Passo(estado(false), null, 0, 0));
+		fila.addLast(new Passo(estado(false), null, 0, 0, 0));
 	}
 
 	/** Chamado a cada tick do servidor. */
@@ -515,6 +543,7 @@ final class Rinha {
 				bateramLaFora();
 			return;
 		}
+		passoAtual = p;
 		if (p.efeito() != null)
 			p.efeito().run();
 		numeroNoMundo(p.estado());
@@ -522,9 +551,24 @@ final class Rinha {
 			plateiaMinha.arquibancada.ver(p.estado());
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
-		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), p.minimo()) : p.espera();
+		esperaAtual = espera(p);
 		if (fila.isEmpty())
 			acelerado = false; // o clique vale até o fim da rodada
+	}
+
+	private int espera(Passo p) {
+		return acelerado || sempreAcelerado ? Math.min(p.espera(), p.minimo()) : p.espera();
+	}
+
+	/** Em quantos ticks esta ação bate (outra vez), a partir do passo de agora; −1 se ela não bate mais. */
+	private int ateABatida(int qual) {
+		int ticks = passoAtual == null ? 0 : espera(passoAtual) + 1;
+		for (Passo p : fila) {
+			if (p.batida() == qual)
+				return ticks;
+			ticks += espera(p) + 1;
+		}
+		return -1;
 	}
 
 	private boolean reproduzindo() {
@@ -928,7 +972,7 @@ final class Rinha {
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
 				passo(t("rinha.sofre.queimadura", nomeLado(c, meuLado)), () -> {
-					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
+					sinal("queimadura", meuLado);
 					sentirDor(ent(meuLado));
 				});
 			}
@@ -939,7 +983,7 @@ final class Rinha {
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
 				passo(t("rinha.sofre.envenenamento", nomeLado(c, meuLado)), () -> {
-					particulas(ent(meuLado), new DustParticleOptions(0x8A3FD1, 1.2f), 18);
+					sinal("envenenamento", meuLado);
 					sentirDor(ent(meuLado));
 				});
 				// Simbiose Venenosa (Esporocó): cura 10% quando um inimigo sofre dano de veneno
@@ -950,7 +994,7 @@ final class Rinha {
 						outro.passivaAgiu = true;
 						evento(!meuLado, cura, "cura");
 						passo(t("motor.recuperou_vigor_por", outro.especie.passiva(lingua), nomeLado(outro, !meuLado), cura),
-								() -> particulas(ent(!meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
+								() -> sinal("cura", !meuLado));
 					}
 				}
 			}
@@ -1096,7 +1140,7 @@ final class Rinha {
 				final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * a.efeito().get("cura_rodada").getAsDouble() - 1e-9));
 				evento(meuLado, cura, "cura");
 				passo(t("rinha.recupera", a.nome(), nomeLado(c, meuLado), cura),
-						() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 10));
+						() -> sinal("cura", meuLado));
 			}
 			if (a.rodadas()[0] > 0 && --a.rodadas()[0] == 0) {
 				lado.remove(a);
@@ -1177,10 +1221,14 @@ final class Rinha {
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 		final String b = naoFunciona(g, atk);
 		if (b != null) {
-			passo(t("rinha.nao_funcionou", b), () -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 10));
+			passo(t("rinha.nao_funcionou", b), () -> sinal("falha", atkMeu));
 			return;
 		}
+		suporteNoAr = ensaio() ? null : g.id();
+		suporteMeu = atkMeu;
 		MotorSuporte.aplicar(sup, g.id(), g.nome(lingua), atk, def, ctx);
+		if (suporteNoAr != null) // nada contou o que ele fez: o efeito aparece assim mesmo
+			passo(null, null, 1);
 	}
 
 	/** Ataque que invoca clima ou santuário (Prisão Abissal, Sepultamento...): vale mesmo se errar. */
@@ -1193,53 +1241,35 @@ final class Rinha {
 	/** Uma linha da narração dos suportes, com o efeito visual no galeto certo. */
 	private void mostrar(MotorSuporte.Nota n) {
 		final boolean lado = meus.contains(n.quem());
-		final Runnable efeito = switch (n.visual()) {
-			case BUFF -> () -> particulas(ent(lado), new DustParticleOptions(0xFFD54A, 1.2f), 18);
-			case DEBUFF -> () -> particulas(ent(lado), new DustParticleOptions(0x6A4AA0, 1.2f), 18);
-			case CURA -> () -> particulas(ent(lado), ParticleTypes.HAPPY_VILLAGER, 16);
-			case PROTECAO -> () -> particulas(ent(lado), ParticleTypes.END_ROD, 10);
-			case ENERGIA -> () -> particulas(ent(lado), ParticleTypes.ENCHANT, 24);
+		final MotorSuporte.Visual v = n.visual();
+		if (v == MotorSuporte.Visual.FALHA)
+			suporteNoAr = null;
+		final boolean doGolpe = suporteNoAr != null; // o golpe tem o efeito dele: o sinal de sempre só repetiria
+		final Runnable efeito = switch (v) {
 			case ARMADILHA -> () -> {
-				particulas(ent(lado), ParticleTypes.CRIT, 14);
+				sinal("armadilha", lado);
 				sentirDor(ent(lado));
 			};
-			case CAMPO -> () -> {
-				particulas(entMeu, particulaDoCampo(n.campo()), 24);
-				particulas(entAdv, particulaDoCampo(n.campo()), 24);
-				som(ent(lado), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f);
-			};
-			case FALHA -> () -> particulas(ent(lado), ParticleTypes.SMOKE, 8);
+			case CAMPO -> doGolpe ? null : () -> sinal("campo_" + n.campo(), lado);
 			case AGRADO -> () -> {
 				agradoAgiu++;
 				agir(ent(lado), ItemDeRinha.de(n.campo()));
 			};
+			default -> doGolpe ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
 		};
 		final int coroa = Novatos.coroa(lado ? meu() : adv);
 		passo(n.texto(), () -> {
-			efeito.run();
+			if (efeito != null)
+				efeito.run();
 			if (ent(lado) != null)
 				ent(lado).acenderCoroa(coroa);
-		}, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
+		}, v == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
 	}
 
-	private static ParticleOptions particulaDoCampo(String id) {
-		return switch (id == null ? "" : id) {
-			case "ensolarado" -> ParticleTypes.WAX_ON;
-			case "chuva" -> ParticleTypes.FALLING_WATER;
-			case "ventania" -> ParticleTypes.WHITE_ASH;
-			case "tempestade_areia" -> new DustParticleOptions(0xD8B26A, 1.3f);
-			case "santuario_raizes" -> ParticleTypes.SPORE_BLOSSOM_AIR;
-			case "santuario_raios" -> ParticleTypes.ELECTRIC_SPARK;
-			default -> ParticleTypes.CLOUD;
-		};
-	}
-
-	/** Poucas partículas do clima e do santuário em cada rodada (estilo "A discreto" do banco). */
+	/** Um pouco do clima e do santuário em cada rodada (estilo "A discreto" do banco). */
 	private void ambienteDoCampo() {
-		for (String id : campo.ativos()) {
-			particulas(entMeu, particulaDoCampo(id), 6);
-			particulas(entAdv, particulaDoCampo(id), 6);
-		}
+		for (String id : campo.ativos())
+			sinal("ambiente_" + id, true);
 	}
 
 	private void curaDoCampo(Combatente c, boolean meuLado) {
@@ -1249,7 +1279,7 @@ final class Rinha {
 		final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * f - 1e-9));
 		evento(meuLado, cura, "cura");
 		passo(t("rinha.recupera", Campo.nome(lingua, campo.santuario), nomeLado(c, meuLado), cura),
-				() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
+				() -> sinal("cura", meuLado));
 	}
 
 	/** Efeitos de quem está em campo no fim da rodada: marcas, passivas e o que os golpes deixaram; depois a contagem desce. */
@@ -1261,7 +1291,7 @@ final class Rinha {
 			if (perdaSelo > 0 && "cabacoco".equals((meuLado ? adv : meu()).id()))
 				(meuLado ? adv : meu()).passivaAgiu = true;
 			if (perdaSelo > 0)
-				perdaDeRodada(c, meuLado, perdaSelo, t("rinha.perdeu_por", t("motor.marca.selo_da_cabana"), nomeLado(c, meuLado), perdaSelo), 0x4B2E6B);
+				perdaDeRodada(c, meuLado, perdaSelo, t("rinha.perdeu_por", t("motor.marca.selo_da_cabana"), nomeLado(c, meuLado), perdaSelo), "selo");
 			final int renovo = c.vivo() ? Especiais.regeneracao(c) : 0;
 			if (renovo > 0)
 				curaDeRodada(meuLado, renovo, t("rinha.recupera", c.especie.passiva(lingua), nomeLado(c, meuLado), renovo));
@@ -1290,7 +1320,7 @@ final class Rinha {
 			if (m.folegoRodada > 0) {
 				c.ganharEnergia(m.folegoRodada);
 				passo(t("rinha.folego_para", m.nome, m.folegoRodada, nomeLado(c, meuLado)),
-						() -> particulas(ent(meuLado), ParticleTypes.ELECTRIC_SPARK, 16));
+						() -> sinal("energia", meuLado));
 			}
 			if (m.drenoRodada > 0) {
 				final int perda = c.aguenta((int) Math.ceil(c.vigorDeUm() * m.drenoRodada - 1e-9));
@@ -1299,7 +1329,7 @@ final class Rinha {
 				final boolean donoEmCampo = dono != null && dono.vivo() && (dono == meu() || dono == adv);
 				final int cura = donoEmCampo ? dono.curar(perda) : 0;
 				perdaDeRodada(c, meuLado, perda, cura > 0 ? t("rinha.perdeu_e_recuperou", m.nome, nomeLado(c, meuLado), perda, nomeLado(dono, !meuLado), cura)
-						: t("rinha.perdeu_por", m.nome, nomeLado(c, meuLado), perda), 0x6BBF3A);
+						: t("rinha.perdeu_por", m.nome, nomeLado(c, meuLado), perda), "dreno");
 			}
 			if (m.rodadas <= 0 || --m.rodadas > 0)
 				continue;
@@ -1307,7 +1337,7 @@ final class Rinha {
 			if (m.danoAtrasado > 0 && c.vivo()) {
 				final int perda = c.aguenta(m.danoAtrasado);
 				c.hp -= perda;
-				perdaDeRodada(c, meuLado, perda, t("rinha.eco", m.nome, nomeLado(c, meuLado), perda), 0xB8E6F0);
+				perdaDeRodada(c, meuLado, perda, t("rinha.eco", m.nome, nomeLado(c, meuLado), perda), "eco");
 			} else if (c.vivo())
 				passo(t("rinha.acabou", m.nome), null);
 		}
@@ -1315,14 +1345,14 @@ final class Rinha {
 
 	private void curaDeRodada(boolean meuLado, int cura, String texto) {
 		evento(meuLado, cura, "cura");
-		passo(texto, () -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
+		passo(texto, () -> sinal("cura", meuLado));
 	}
 
 	/** O Vigor já desceu: mostra a perda e, se ele caiu, tenta a Chama Reencarnada. */
-	private void perdaDeRodada(Combatente c, boolean meuLado, int perda, String texto, int cor) {
+	private void perdaDeRodada(Combatente c, boolean meuLado, int perda, String texto, String sinal) {
 		evento(meuLado, perda, "dano");
 		passo(texto, () -> {
-			particulas(ent(meuLado), new DustParticleOptions(cor, 1.2f), 14);
+			sinal(sinal, meuLado);
 			sentirDor(ent(meuLado));
 		});
 		if (!c.vivo())
@@ -1657,8 +1687,7 @@ final class Rinha {
 		if ("Congelamento".equals(atk.estado)) {
 			atk.limparEstado();
 			passo(t("rinha.congelado", nomeLado(atk, atkMeu)), () -> {
-				particulas(ent(atkMeu), ParticleTypes.SNOWFLAKE, 24);
-				som(ent(atkMeu), SoundEvents.GLASS_BREAK, 0.8f);
+				sinal("gelo_quebrou", atkMeu);
 			});
 			Novatos.avisarVencido(atk, "Congelamento", ctx);
 			return;
@@ -1671,7 +1700,7 @@ final class Rinha {
 			Novatos.sofreuEstado(atk);
 		if ("Paralisia".equals(atk.estado) && rnd.nextDouble() < Regras.PARALISIA_CHANCE) {
 			passo(t("rinha.em_choque", nomeLado(atk, atkMeu)),
-					() -> particulas(ent(atkMeu), ParticleTypes.ELECTRIC_SPARK, 16));
+					() -> sinal("paralisia", atkMeu));
 			return;
 		}
 		atk.folegoGasto = atk.custo(g);
@@ -1685,7 +1714,7 @@ final class Rinha {
 			}
 			passo(autodano > 0 ? t("rinha.tonto_perdeu", nomeLado(atk, atkMeu), autodano) : t("rinha.tonto", nomeLado(atk, atkMeu)),
 					() -> {
-						particulas(ent(atkMeu), ParticleTypes.NOTE, 10);
+						sinal("tontura", atkMeu);
 						sentirDor(ent(atkMeu));
 					});
 			if (!atk.vivo())
@@ -1721,14 +1750,14 @@ final class Rinha {
 			final Plateia pl = plateia(atkMeu);
 			carimbo(t("rinha.carimbo.embalo"), 0xFFD54A);
 			passo(t("rinha.embalo", nomeLado(atk, atkMeu)), () -> {
-				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
-				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
+				sinal("embalo", atkMeu);
 				pl.fogos();
 				if (atkMeu)
 					Caderneta.marcar(jogador, Caderneta.Meta.EMBALO);
 			}, ANUNCIO_ATAQUE);
 		}
 		final ClipesRinha.Clipe clipe = ClipesRinha.de(atk.id(), g);
+		final int estaAcao = ++acao;
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
 				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
@@ -1746,6 +1775,9 @@ final class Rinha {
 				ent(atkMeu).tocar(GaloEntity.EXIBIR);
 			if (ent(atkMeu) != null)
 				Vozes.tocar(Vozes.Som.CHAMADO, mundo, ent(atkMeu), ent(atkMeu).especie(), 1);
+			final int falta = ateABatida(estaAcao);
+			if (falta > 0)
+				efeito(g.id(), ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.COMECOU, falta, 1);
 			if (quartoGolpe)
 				Caderneta.marcar(jogador, Caderneta.Meta.INEDITO);
 		}, clipe != null ? clipe.impacto() : ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
@@ -1753,7 +1785,7 @@ final class Rinha {
 		if (demonstracao(g, atkMeu) && !ofensivo && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
 			passo(t("rinha.treino.viu", def.nome(), g.nome(lingua)),
-					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
+					() -> sinal("treino", true));
 		}
 
 		if (g != cartao)
@@ -1770,8 +1802,8 @@ final class Rinha {
 					folego = doEstado("rinha.folego_livrou.", atk.estado);
 					atk.limparEstado();
 				}
-				passo(t(folego, nomeLado(atk, atkMeu)),
-						() -> particulas(ent(atkMeu), ParticleTypes.ENCHANT, 30));
+				aBatida = true;
+				passo(t(folego, nomeLado(atk, atkMeu)), () -> bater(g.id(), atkMeu, 1));
 				if (atkMeu && !penaRitmo && Regras.MIRA_ATIVA) {
 					penaRitmo = true;
 					penaValidade = 2;
@@ -1987,6 +2019,7 @@ final class Rinha {
 			passo(null, this::voltarInvestida, 0);
 			return;
 		}
+		final int estaAcao = acao;
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final JsonObject regras = br.galetocraft.dados.Suportes.get().ataque(g.id());
 		final Regiao reg = Regiao.values()[mira];
@@ -2004,12 +2037,12 @@ final class Rinha {
 		if (preco > 0) {
 			atk.hp -= preco;
 			evento(atkMeu, preco, "dano");
-			passo(t("rinha.gastou_vigor", nomeLado(atk, atkMeu), preco), () -> particulas(ent(atkMeu), ParticleTypes.CRIT, 10));
+			passo(t("rinha.gastou_vigor", nomeLado(atk, atkMeu), preco), () -> sinal("tranco", atkMeu));
 		}
 		// Quebra-Forja: antes do dano, desfaz as proteções, o escudo e os bônus de defesa do alvo
 		final boolean quebrou = marca(regras, "quebra") && MotorSuporte.arrancarDefesas(def);
 		if (quebrou)
-			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> particulas(ent(!atkMeu), ParticleTypes.CRIT, 16));
+			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> sinal("quebrou", !atkMeu));
 		// Lança de Obsidiana: proteções, escudo e bônus de defesa não contam
 		final boolean atravessa = marca(regras, "ignora_protecao") || MotorSuporte.valeSe(regras, "ignora_protecao_se", atk, def, campo);
 		// Ferrão de Laca, Fogo-Fátuo e Aurora de Diamante: o estado pega com certeza se a condição já valia no começo
@@ -2098,7 +2131,7 @@ final class Rinha {
 				atk.hp -= perda;
 				evento(atkMeu, perda, "dano");
 				passo(t("rinha.furia", atk.especie.passiva(lingua), nomeLado(atk, atkMeu), perda),
-						() -> particulas(ent(atkMeu), new DustParticleOptions(0xD8B26A, 1.3f), 16));
+						() -> sinal("furia", atkMeu));
 			}
 		}
 		// Galope de Carvão: mais dano quanto menos Vigor (depois do que o golpe custou)
@@ -2126,27 +2159,32 @@ final class Rinha {
 			}
 			if (!inesquivavel && rnd.nextDouble() * 100 < chanceEsquiva(atk, def)) {
 				carimbo(t("rinha.carimbo.esquivou"), 0xF0E6CC);
+				aBatida = true;
 				passo(t("motor.esquivou", alvo), () -> {
 					voltarInvestida();
 					if (ent(!atkMeu) != null)
 						ent(!atkMeu).tocar(GaloEntity.ESQUIVA);
-					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
+					passar(g.id(), atkMeu);
 				});
 				aoEsquivar(def);
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= precisao) {
+				aBatida = true;
 				passo(Regras.MIRA_ATIVA ? t("rinha.errou_mira", reg.comPreposicao(lingua)) : t("rinha.errou", nomeLado(atk, atkMeu)), () -> {
 					voltarInvestida();
-					particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8);
+					passar(g.id(), atkMeu);
 				});
 				break;
 			}
 			// o golpe ia acertar, mas quem estava ali era a ilusão; os outros acertos da mesma ação já pegam nele
 			if (def.ilusao) {
+				aBatida = true;
 				passo(t("rinha.ilusao", alvo), () -> {
 					voltarInvestida();
-					particulas(ent(!atkMeu), ParticleTypes.SQUID_INK, 26);
+					passar(g.id(), atkMeu);
+					sinal("ilusao", !atkMeu);
+					comecarDeNovo(g.id(), atkMeu, estaAcao);
 				});
 				Novatos.desfazerIlusao(def, ctx);
 				continue;
@@ -2181,7 +2219,7 @@ final class Rinha {
 				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
 				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
-			dano *= atk.forca;
+			dano *= atk.forca * (atkMeu ? 1 : maoDoAdversario);
 			if (chefe != null && atk == chefe.quem && chefe.teimosia != 0)
 				dano *= Passivas.bonus(t("rinha.nota.teimosia"), chefe.teimosia, notas);
 			if (danoCausado != 0)
@@ -2281,12 +2319,14 @@ final class Rinha {
 				carimbo(t("rinha.carimbo.super_eficaz"), 0xFFC83A);
 			else if (h > 0)
 				carimbo(multiplo ? t("rinha.carimbo.acerto_n", h + 1) : t("rinha.carimbo.golpe_duplo"), 0xFFE07A);
-			final Elemento el = g.elemento();
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			final String perdeu = Textos.maiuscula(notas.isEmpty() ? t("rinha.perdeu", alvo, final_) : t("rinha.perdeu_com", alvo, final_, String.join(", ", notas)));
+			aBatida = true;
 			passo(eficacia != null ? eficacia + " " + perdeu : perdeu, () -> {
 						voltarInvestida();
-						impacto(ent(!atkMeu), el);
+						doer(ent(!atkMeu));
+						bater(g.id(), atkMeu, mult >= 2 ? 2 : mult <= 0.5 ? 0 : 1);
+						comecarDeNovo(g.id(), atkMeu, estaAcao);
 						if (atkMeu && mult >= 2)
 							Caderneta.marcar(jogador, Caderneta.Meta.VANTAGEM);
 					}, POS_IMPACTO);
@@ -2295,7 +2335,7 @@ final class Rinha {
 		// golpe de Fogo derrete quem está congelado
 		if (acertou && def.vivo() && g.elemento() == Elemento.FOGO && "Congelamento".equals(def.estado)) {
 			def.limparEstado();
-			passo(t("rinha.derreteu", alvo), () -> particulas(ent(!atkMeu), ParticleTypes.DRIPPING_WATER, 24));
+			passo(t("rinha.derreteu", alvo), () -> sinal("derreteu", !atkMeu));
 		}
 		// a contagem dos efeitos: ataque usado conta mesmo se errar; golpe recebido só conta se acertou
 		atk.gastar(contamAtaque);
@@ -2304,7 +2344,7 @@ final class Rinha {
 		Agrados.atacou(atk, def, acertou, ctx);
 		if (salvou) {
 			def.protecoes.remove(salva);
-			passo(t("rinha.aguentou", salva.nome, alvo), () -> particulas(ent(!atkMeu), ParticleTypes.END_ROD, 16));
+			passo(t("rinha.aguentou", salva.nome, alvo), () -> sinal("protecao", !atkMeu));
 		}
 		// a proteção usada some; a que devolve dano devolve agora
 		if (acertou && protecao != null) {
@@ -2315,7 +2355,7 @@ final class Rinha {
 				atk.hp -= volta;
 				evento(atkMeu, volta, "dano");
 				passo(t("rinha.devolveu", protecao.nome, alvo, volta), () -> {
-					particulas(ent(atkMeu), ParticleTypes.CRIT, 14);
+					sinal("tranco", atkMeu);
 					sentirDor(ent(atkMeu));
 				});
 			}
@@ -2351,7 +2391,7 @@ final class Rinha {
 				atk.hp -= perda;
 				evento(atkMeu, perda, "dano");
 				passo(t("rinha.tranco", nomeLado(atk, atkMeu), perda),
-						() -> particulas(ent(atkMeu), ParticleTypes.CRIT, 10));
+						() -> sinal("tranco", atkMeu));
 			}
 		}
 		// Pacto da Retomada: o primeiro ataque que acerta depois de entrar cura
@@ -2361,7 +2401,7 @@ final class Rinha {
 			if (cura > 0) {
 				evento(atkMeu, cura, "cura");
 				passo(t("motor.recuperou_vigor_por", retomada.nome, nomeLado(atk, atkMeu), cura),
-						() -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
+						() -> sinal("cura", atkMeu));
 			}
 		}
 		// Semente Atirada: recupera parte do dano causado
@@ -2371,7 +2411,7 @@ final class Rinha {
 			if (cura > 0) {
 				evento(atkMeu, cura, "cura");
 				passo(t("rinha.sugou", nomeLado(atk, atkMeu), cura),
-						() -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
+						() -> sinal("cura", atkMeu));
 			}
 		}
 		// o que o golpe consome quando a condição valeu (o estado, o clima ou a marca do alvo)
@@ -2393,7 +2433,7 @@ final class Rinha {
 		if (demonstracao(g, atkMeu) && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
 			passo(t("rinha.treino.sentiu", def.nome(), g.nome(lingua)),
-					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
+					() -> sinal("treino", true));
 		}
 		if (def.vivo()) {
 			// ruptura só depois da ação inteira; exposta ao passar de 50 (só com a Mira ligada)
@@ -2450,7 +2490,7 @@ final class Rinha {
 			atk.hp -= perda;
 			evento(atkMeu, perda, "dano");
 			passo(t("rinha.se_feriu", nomeLado(atk, atkMeu), perda), () -> {
-				particulas(ent(atkMeu), ParticleTypes.FLAME, 12);
+				sinal("tranco", atkMeu);
 				sentirDor(ent(atkMeu));
 			});
 		}
@@ -2459,7 +2499,7 @@ final class Rinha {
 		if (ganho > 0) {
 			evento(!atkMeu, ganho, "cura");
 			passo(t("rinha.se_recolheu", nomeLado(def, !atkMeu), ganho),
-					() -> particulas(ent(!atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
+					() -> sinal("cura", !atkMeu));
 		}
 	}
 
@@ -2543,7 +2583,7 @@ final class Rinha {
 			if (m.bloqueiaEstado != null && ("*".equals(m.bloqueiaEstado) || m.bloqueiaEstado.equals(estado))) {
 				alvo.mods.remove(m);
 				passo(t(doEstado("rinha.protegeu.", estado), m.nome, nomeLado(alvo, alvoMeu)),
-						() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
+						() -> sinal("protecao", alvoMeu));
 				final Combatente outro = ctx.adversario(alvo);
 				if (m.devolveEstado && outro != null && outro.vivo() && aplicarEstado(outro, !alvoMeu, estado, true) && alvoMeu)
 					feitos.deixouEstado();
@@ -2552,7 +2592,7 @@ final class Rinha {
 		final Modificador imune = alvo.imuneA(estado);
 		if (imune != null) {
 			passo(t(doEstado("rinha.protegeu.", estado), imune.nome, nomeLado(alvo, alvoMeu)),
-					() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
+					() -> sinal("protecao", alvoMeu));
 			return false;
 		}
 		if (Agrados.lenco(alvo, doEstado("rinha.protegeu.", estado), ctx))
@@ -2560,15 +2600,7 @@ final class Rinha {
 		alvo.estado = estado;
 		alvo.sofreuEstado = false;
 		alvo.ocorrenciasVeneno = 0;
-		final ParticleOptions p = switch (estado) {
-			case "Queimadura" -> ParticleTypes.FLAME;
-			case "Afogamento" -> ParticleTypes.BUBBLE_POP;
-			case "Tontura" -> ParticleTypes.NOTE;
-			case "Paralisia" -> ParticleTypes.ELECTRIC_SPARK;
-			case "Congelamento" -> ParticleTypes.SNOWFLAKE;
-			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
-		};
-		passo(t(doEstado("rinha.recebeu.", estado), nomeLado(alvo, alvoMeu)), () -> particulas(ent(alvoMeu), p, 20));
+		passo(t(doEstado("rinha.recebeu.", estado), nomeLado(alvo, alvoMeu)), () -> sinal(estado.toLowerCase(java.util.Locale.ROOT), alvoMeu));
 		animar(!alvoMeu, Torcida.ESTADO, t("rinha.torcida.estado"));
 		return true;
 	}
@@ -2581,7 +2613,7 @@ final class Rinha {
 		// primeiro ele cai de verdade, com a barra no zero: só quem viu a queda entende que ele voltou
 		passo(t("rinha.cinzas", nomeLado(c, meuLado)), () -> {
 			cair(ent(meuLado));
-			particulas(ent(meuLado), ParticleTypes.LARGE_SMOKE, 12);
+			sinal("cinzas", meuLado);
 		}, CINZAS, CINZAS_MINIMO);
 		c.hp = Math.max(1, (int) Math.ceil(c.vigorDeUm() * 0.10 - 1e-9));
 		c.estado = null;
@@ -2610,7 +2642,7 @@ final class Rinha {
 		tickChamas = 0;
 		som(e, SoundEvents.BLAZE_SHOOT, 0.8f);
 		som(e, SoundEvents.FIRECHARGE_USE, 0.7f);
-		particulas(e, ParticleTypes.LAVA, 14);
+		particulas(e, Miudos.BRASA, 14);
 		if (e == entMeu)
 			plateiaMinha.comemorar(Torcida.NOCAUTE);
 	}
@@ -2627,15 +2659,15 @@ final class Rinha {
 		final double raio = 0.35 + e.getBbWidth() * 0.6, altura = e.getBbHeight() * 1.05, f = (double) tickChamas / CHAMAS;
 		for (int braco = 0; braco < 3; braco++) {
 			final double a = f * Math.PI * 4 + braco * Math.PI * 2 / 3;
-			mundo.sendParticles(ParticleTypes.FLAME, e.getX() + Math.cos(a) * raio, e.getY() + 0.1 + altura * f, e.getZ() + Math.sin(a) * raio, 2, 0.04, 0.06, 0.04, 0.008);
+			mundo.sendParticles(Miudos.CHAMA, e.getX() + Math.cos(a) * raio, e.getY() + 0.1 + altura * f, e.getZ() + Math.sin(a) * raio, 2, 0.04, 0.06, 0.04, 0.008);
 		}
 		if (tickChamas % 6 == 0)
-			mundo.sendParticles(ParticleTypes.SMALL_FLAME, e.getX(), e.getY() + 0.1, e.getZ(), 10, raio, 0.05, raio, 0.01);
+			mundo.sendParticles(Miudos.CHAMA, e.getX(), e.getY() + 0.1, e.getZ(), 10, raio, 0.05, raio, 0.01);
 		if (tickChamas < CHAMAS)
 			return;
 		for (int i = 0; i < 24; i++) {
 			final double a = Math.PI * 2 * i / 24;
-			mundo.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + altura * 0.75, e.getZ(), 0, Math.cos(a), 0.12, Math.sin(a), 0.16);
+			mundo.sendParticles(Miudos.CHAMA, e.getX(), e.getY() + altura * 0.75, e.getZ(), 0, Math.cos(a), 0.12, Math.sin(a), 0.16);
 		}
 		som(e, SoundEvents.FIREWORK_ROCKET_BLAST, 0.8f);
 	}
@@ -2781,7 +2813,7 @@ final class Rinha {
 		if (cura > 0) {
 			c.vigorDeComida += cura;
 			evento(true, cura, "cura");
-			passo(t("motor.recuperou_vigor", c.nome(), cura), () -> particulas(entMeu, ParticleTypes.HAPPY_VILLAGER, 16));
+			passo(t("motor.recuperou_vigor", c.nome(), cura), () -> sinal("cura", true));
 		}
 		if (comida == ItemDeRinha.CHA_DE_BOLDO) {
 			final Modificador m = new Modificador(comida.id, comida.nome(lingua));
@@ -3009,7 +3041,7 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
-		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0));
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
@@ -3062,7 +3094,7 @@ final class Rinha {
 	/** Fim sem cena: os galetos de alguém somem, o indomado fica livre e a arena vai embora. */
 	private void desmontar(EventosRinha.Fim comoAcabou) {
 		if (entMeu != null && entMeu.isAlive()) {
-			particulas(entMeu, ParticleTypes.POOF, 12);
+			particulas(entMeu, Miudos.NUVEM, 12);
 			entMeu.discard();
 		}
 		if (entAdv != null && entAdv.isAlive()) {
@@ -3251,7 +3283,7 @@ final class Rinha {
 			e.desmaiar(true);
 			Vozes.cair(e);
 		}
-		particulas(e, ParticleTypes.POOF, 8);
+		particulas(e, Miudos.NUVEM, 8);
 	}
 
 	/** Entrada em cena: a apresentação da espécie, se ela tiver; senão, a exibição que todas têm. */
@@ -3278,18 +3310,42 @@ final class Rinha {
 		mundo.sendParticles(p, c.x, c.y, c.z, n, e.getBbWidth() / 3, e.getBbHeight() / 3, e.getBbWidth() / 3, 0.05);
 	}
 
-	private void impacto(GaloEntity alvo, Elemento elemento) {
+	/** Quem levou o golpe se encolhe e reclama. */
+	private void doer(GaloEntity alvo) {
 		if (alvo == null)
 			return;
 		sentirDor(alvo);
-		final Vec3 c = alvo.getBoundingBox().getCenter();
-		mundo.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 16, alvo.getBbWidth() / 3, alvo.getBbHeight() / 4,
-				alvo.getBbWidth() / 3, 0.35);
-		if (elemento != null && elemento != Elemento.NEUTRO)
-			mundo.sendParticles(new DustParticleOptions(elemento.cor, 1.4f), c.x, c.y, c.z, 22, alvo.getBbWidth() / 2,
-					alvo.getBbHeight() / 3, alvo.getBbWidth() / 2, 0);
-		mundo.playSound(null, alvo.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 0.8f, 1.1f);
 		mundo.playSound(null, alvo.blockPosition(), Vozes.som(alvo.especie(), Vozes.Som.DOR), SoundSource.NEUTRAL, 1.0f, Vozes.tom(alvo.especie(), Vozes.Som.DOR));
+	}
+
+	/** Manda mostrar o golpe para quem luta e para quem vê a Rinha de fora. O desenho é feito no computador de cada um. */
+	private void efeito(String qual, @Nullable GaloEntity de, @Nullable GaloEntity em, RedeRinha.Momento momento, int ticks, int forca) {
+		if (de == null || em == null)
+			return;
+		final RedeRinha.Efeito e = new RedeRinha.Efeito(qual, de.getId(), em.getId(), momento, ticks, forca);
+		if (jogador.connection != null && !jogador.isRemoved())
+			ServerPlayNetworking.send(jogador, e);
+		PlayerLookup.tracking(de).stream().filter(p -> p != jogador).forEach(p -> ServerPlayNetworking.send(p, e));
+	}
+
+	private void bater(String golpe, boolean atkMeu, int forca) {
+		efeito(golpe, ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.BATEU, 0, forca);
+	}
+
+	private void passar(String golpe, boolean atkMeu) {
+		efeito(golpe, ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.PASSOU, 0, 1);
+	}
+
+	/** Golpe de vários acertos: o próximo já sai para chegar na hora certa. */
+	private void comecarDeNovo(String golpe, boolean atkMeu, int qual) {
+		final int falta = ateABatida(qual);
+		if (falta > 0)
+			efeito(golpe, ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.COMECOU, falta, 1);
+	}
+
+	/** O que não é golpe: estado, cura, clima, proteção. */
+	private void sinal(String qual, boolean meuLado) {
+		efeito("sinal:" + qual, ent(meuLado), ent(meuLado), RedeRinha.Momento.BATEU, 0, 1);
 	}
 
 	// ------------------------------------------------------------------ estado para a tela

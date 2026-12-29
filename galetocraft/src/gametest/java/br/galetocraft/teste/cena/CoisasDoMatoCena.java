@@ -10,8 +10,8 @@ import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.Cisma;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.VassouraBlock;
+import br.galetocraft.client.golpe.Soltas;
 import br.galetocraft.client.captura.MatoNaTela;
-import br.galetocraft.client.mundo.PenaDouradaParticle;
 import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -20,7 +20,6 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.spawn.Visitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
-import br.galetocraft.teste.mixin.ParticleEngineAcesso;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.client.Options;
@@ -306,8 +305,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 	}
 
 	private int douradas() {
-		return palco.noCliente(mc -> (int) ((ParticleEngineAcesso) mc.particleEngine).galetocraft$noAr().values().stream().flatMap(g -> g.getAll().stream())
-				.filter(PenaDouradaParticle.class::isInstance).count());
+		return palco.noCliente(mc -> Soltas.testeDouradas().size());
 	}
 
 	// ---------------------------------------------------------------- Pena Mestra

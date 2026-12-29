@@ -1,5 +1,6 @@
 package br.galetocraft.cura;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Map;
 
 import br.galetocraft.captura.EquipeTreinador;
@@ -12,7 +13,6 @@ import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -111,10 +111,10 @@ public final class CuradorBlock extends BlocoDoTerreiro {
 		// os ovinhos moram em arco no modelo (ferramentas/gerar_curador.py)
 		final int meio = Math.abs(quantos - 3);
 		final Vec3 ovo = Vec3.atLowerCornerOf(onde).add(virar(new Vec3((12.6 - 2.3 * (quantos - 1)) / 16, 1.02, (meio == 0 ? 7.6 : meio == 1 ? 6.6 : 4.4) / 16), estado.getValue(FACING)));
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, ovo.x, ovo.y, ovo.z, 3, 0.06, 0.05, 0.06, 0);
+		mundo.sendParticles(Miudos.BRILHO, ovo.x, ovo.y, ovo.z, 3, 0.06, 0.05, 0.06, 0);
 		if (quantos == EquipeTreinador.VAGAS_EQUIPE) {
 			mundo.playSound(null, onde, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.35f, 1.6f);
-			mundo.sendParticles(ParticleTypes.HEART, onde.getX() + 0.5, onde.getY() + 1.5, onde.getZ() + 0.5, 6, 0.4, 0.25, 0.4, 0);
+			mundo.sendParticles(Miudos.CORACAO, onde.getX() + 0.5, onde.getY() + 1.5, onde.getZ() + 0.5, 6, 0.4, 0.25, 0.4, 0);
 		}
 	}
 

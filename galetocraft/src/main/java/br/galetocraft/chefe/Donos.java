@@ -1,5 +1,6 @@
 package br.galetocraft.chefe;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,7 +43,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -278,7 +278,7 @@ public final class Donos implements ChefeNoMundo {
 		final GaloEntity g = corpo.corpo();
 		if (g == null)
 			return;
-		mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 16, 0.4, 0.4, 0.4, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY() + g.getBbHeight() / 2, g.getZ(), 16, 0.4, 0.4, 0.4, 0.02);
 		for (ServerPlayer p : mundo.players())
 			if (p.distanceTo(g) < FOI_EMBORA)
 				p.displayClientMessage(Textos.t("dono.dormiu", d.nome()).withStyle(ChatFormatting.GRAY), true);
@@ -318,7 +318,7 @@ public final class Donos implements ChefeNoMundo {
 			g.getLookControl().setLookAt(p, 60, 60);
 			if (venceu(p, d.especie())) {
 				g.cantar();
-				mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, g.getX(), g.getY() + g.getBbHeight(), g.getZ(), 7, 0.5, 0.3, 0.5, 0);
+				mundo.sendParticles(Miudos.BRILHO, g.getX(), g.getY() + g.getBbHeight(), g.getZ(), 7, 0.5, 0.3, 0.5, 0);
 				p.displayClientMessage(Textos.t("dono.acena", d.nome()).withStyle(ChatFormatting.GREEN), true);
 			} else
 				g.tocar(GaloEntity.EXIBIR);

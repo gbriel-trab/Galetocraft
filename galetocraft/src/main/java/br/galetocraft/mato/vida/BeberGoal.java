@@ -1,11 +1,11 @@
 package br.galetocraft.mato.vida;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -88,7 +88,7 @@ final class BeberGoal extends Goal {
 		this.goles++;
 		this.galo.acionar("ciscar", 1); // a cabeça desce até a água
 		this.proximo = this.galo.tickCount + Math.max(20, this.galo.duracao("ciscar")) + 8;
-		mundo.sendParticles(ParticleTypes.SPLASH, this.agua.getX() + 0.5 - dx * 0.3, this.agua.getY() + 1, this.agua.getZ() + 0.5 - dz * 0.3, 6, 0.15, 0, 0.15, 0.02);
+		mundo.sendParticles(Miudos.GOTA, this.agua.getX() + 0.5 - dx * 0.3, this.agua.getY() + 1, this.agua.getZ() + 0.5 - dz * 0.3, 6, 0.15, 0, 0.15, 0.02);
 		mundo.playSound(null, this.galo, SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.18f, 1.5f);
 	}
 

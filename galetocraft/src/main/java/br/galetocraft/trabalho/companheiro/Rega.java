@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +13,6 @@ import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -74,7 +74,7 @@ final class Rega implements Ordem {
 				final boolean molhou = Roca.regar(mundo, onde.below()), cresceu = pula && pular(mundo, onde);
 				if (!molhou && !cresceu && !Roca.planta(mundo.getBlockState(onde)))
 					return false;
-				mundo.sendParticles(ParticleTypes.SPLASH, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.1);
+				mundo.sendParticles(Miudos.GOTA, onde.getX() + 0.5, onde.getY() + 0.6, onde.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.1);
 				mundo.playSound(null, onde, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.12f, 1.4f + mundo.getRandom().nextFloat() * 0.4f);
 				return true;
 			}
@@ -89,7 +89,7 @@ final class Rega implements Ordem {
 		for (int i = 0; i < 8; i++) {
 			final double t = i / 8.0;
 			final Vec3 p = bico.lerp(ate, t);
-			mundo.sendParticles(ParticleTypes.FALLING_WATER, p.x, p.y + 0.7 * Math.sin(Math.PI * t), p.z, 2, 0.04, 0.04, 0.04, 0);
+			mundo.sendParticles(Miudos.PINGO, p.x, p.y + 0.7 * Math.sin(Math.PI * t), p.z, 2, 0.04, 0.04, 0.04, 0);
 		}
 	}
 
@@ -124,7 +124,7 @@ final class Rega implements Ordem {
 				continue;
 			Roca.regar(mundo, p.below());
 			Roca.ajudarACrescer(mundo, p);
-			mundo.sendParticles(ParticleTypes.SPLASH, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0);
+			mundo.sendParticles(Miudos.GOTA, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0);
 		}
 		for (BlockPos p : BlockPos.betweenClosed(meio.offset(-raio, -andares, -raio), meio.offset(raio, andares, raio)))
 			if (mundo.isLoaded(p) && fogoSolto(mundo, p) && Maos.pode(mundo, quem, p))
@@ -138,7 +138,7 @@ final class Rega implements Ordem {
 
 	private static void apagar(ServerLevel mundo, BlockPos p) {
 		mundo.levelEvent(null, LevelEvent.SOUND_EXTINGUISH_FIRE, p, 0);
-		mundo.sendParticles(ParticleTypes.SPLASH, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0);
+		mundo.sendParticles(Miudos.GOTA, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0);
 		mundo.removeBlock(p, false);
 	}
 

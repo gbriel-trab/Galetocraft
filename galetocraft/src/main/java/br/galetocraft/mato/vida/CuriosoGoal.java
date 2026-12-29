@@ -1,5 +1,6 @@
 package br.galetocraft.mato.vida;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +10,6 @@ import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -79,7 +79,7 @@ final class CuriosoGoal extends Goal {
 		if (this.olhando++ == 12)
 			this.galo.acionar("olhar", 1);
 		if (this.olhando == 50 && this.galo.level() instanceof ServerLevel mundo) {
-			mundo.sendParticles(ParticleTypes.NOTE, this.galo.getX(), this.galo.getY(1.15), this.galo.getZ(), 1, 0.1, 0, 0.1, 0.5);
+			mundo.sendParticles(Miudos.NOTA, this.galo.getX(), this.galo.getY(1.15), this.galo.getZ(), 1, 0.1, 0, 0.1, 0.5);
 			this.galo.playAmbientSound();
 		}
 		if (this.olhando > 110)

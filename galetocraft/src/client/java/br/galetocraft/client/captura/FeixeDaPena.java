@@ -8,6 +8,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.Tentativas;
 import br.galetocraft.captura.Tentativas.Momento;
+import br.galetocraft.client.golpe.Soltas;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.GaloRenderer;
 import br.galetocraft.dados.Elemento;
@@ -68,7 +69,6 @@ public final class FeixeDaPena {
 	/** A cor do feixe, pelo índice da pena: a de Captura (rubi) e as especiais, na ordem delas. */
 	private static final int[] CORES = { 0xFF2C5C, 0x8FA6FF, 0xFFA02E, 0x35BEFF, 0xBCC6D8, 0x9DE8FF, 0xFF4A6E, 0xC78BFF, 0xFF5530, 0xFFCF36, 0xFF7DA6, 0x5CEB92 };
 	private static final int BRANCO = 0xFFF4F6, OURO = 0xFFD56A;
-	private static final Identifier PENA_SOLTA = GaletocraftMod.id("textures/particle/pena_solta.png");
 
 	private static final List<Cena> CENAS = new ArrayList<>();
 	/** Quem eu venci e está tonto no chão, à espera da última Pena. */
@@ -141,6 +141,11 @@ public final class FeixeDaPena {
 			if (c.galeto == g)
 				return c;
 		return null;
+	}
+
+	/** Esta pessoa está no meio de uma captura? */
+	public static boolean usando(int jogador) {
+		return CENAS.stream().anyMatch(c -> c.jogador == jogador);
 	}
 
 	/** O que está acontecendo com este galeto agora (null = nada), e há quantos ticks. Para as cenas de teste. */
@@ -402,11 +407,11 @@ public final class FeixeDaPena {
 		final double raio = c.raio() * (1.5 - 0.5 * quanto - 0.12 * c.pulso(prendendo ? t : 99)) * (c.pegou() ? 1 - fora : 1 + 1.2 * fora);
 		final double volta = prendendo ? t * 0.16 + 1.9 * quanto * quanto * quanto + quanto * quanto * 3 : c.dura * 0.16 + 4.9 + t * 0.5;
 		final double alto = c.galeto.getBbHeight() * 0.42 + 0.1, tamanho = (0.17 + 0.04 * c.raio()) * Math.min(1, t / 4 + (prendendo ? 0 : 1)) * (1 - 0.7 * fora);
-		ctx.commandQueue().order(1).submitCustomGeometry(ctx.matrices(), RenderTypes.text(PENA_SOLTA), (pose, v) -> {
+		ctx.commandQueue().order(1).submitCustomGeometry(ctx.matrices(), Soltas.tinta(), (pose, v) -> {
 			for (int i = 0; i < PENAS; i++) {
 				final double a = volta + i * Math.PI * 2 / PENAS, y = alto * Math.sin(a * 0.5 + i * 1.7) * 0.8;
 				final Vec3 onde = centro.add(Math.cos(a) * raio, y, Math.sin(a) * raio);
-				pena(pose, v, camera, onde, new Vec3(Math.sin(a), -0.35, -Math.cos(a)), tamanho, clara(i % 3 == 0 ? BRANCO : i % 3 == 1 ? c.cor : OURO));
+				Soltas.pena(pose, v, camera.pos, onde, new Vec3(Math.sin(a), -0.35, -Math.cos(a)), tamanho, clara(i % 3 == 0 ? BRANCO : i % 3 == 1 ? c.cor : OURO));
 			}
 		});
 	}
@@ -414,18 +419,6 @@ public final class FeixeDaPena {
 	/** A cor mais para o branco: a pena é uma pena, não uma mancha. */
 	private static int clara(int rgb) {
 		return 0xFF000000 | Mth.lerpInt(0.28f, rgb >> 16 & 255, 255) << 16 | Mth.lerpInt(0.28f, rgb >> 8 & 255, 255) << 8 | Mth.lerpInt(0.28f, rgb & 255, 255);
-	}
-
-	/** Uma pena no ar, com a ponta para {@code ponta} e a chapa virada para a câmera. O desenho vai de canto a canto. */
-	private static void pena(PoseStack.Pose pose, VertexConsumer v, CameraRenderState camera, Vec3 onde, Vec3 ponta, double meia, int cor) {
-		final Vec3 c = onde.subtract(camera.pos), u = ponta.normalize().scale(meia), w = u.cross(c).normalize().scale(meia);
-		final Vec3[] cantos = { c.subtract(u), c.add(w), c.add(u), c.subtract(w) };
-		final float[][] uv = { { 0, 1 }, { 1, 1 }, { 1, 0 }, { 0, 0 } };
-		for (int lado = 0; lado < 2; lado++)
-			for (int i = 0; i < 4; i++) {
-				final int k = lado == 0 ? i : 3 - i;
-				v.addVertex(pose, (float) cantos[k].x, (float) cantos[k].y, (float) cantos[k].z).setColor(cor).setUv(uv[k][0], uv[k][1]).setLight(LightTexture.FULL_BRIGHT);
-			}
 	}
 
 	/** Pego: ele clareia, encolhe e corre pelo feixe até a pedra. */

@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +9,6 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.registro.ModSons;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -87,7 +87,7 @@ final class Plateia {
 			e.setNoAi(true);
 			e.setNoGravity(true);
 			e.setInvulnerable(true);
-			mundo.sendParticles(ParticleTypes.CLOUD, v.x, v.y + 0.5, v.z, 8, 0.3, 0.3, 0.3, 0.01);
+			mundo.sendParticles(Miudos.NUVEM, v.x, v.y + 0.5, v.z, 8, 0.3, 0.3, 0.3, 0.01);
 			bando.add(e);
 			lugaresDoBando.add(v);
 		}
@@ -126,7 +126,7 @@ final class Plateia {
 	private void dispensar(Mob g) {
 		ATIVAS.remove(g.getUUID());
 		if (g.isAlive()) {
-			mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + 0.3, g.getZ(), 4, 0.2, 0.1, 0.2, 0.01);
+			mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY() + 0.3, g.getZ(), 4, 0.2, 0.1, 0.2, 0.01);
 			g.discard();
 		}
 	}
@@ -166,7 +166,7 @@ final class Plateia {
 			g.setYHeadRot(yaw);
 			g.setYBodyRot(yaw);
 			mundo.addFreshEntity(g);
-			mundo.sendParticles(ParticleTypes.CLOUD, v.x, v.y + 0.3, v.z, 4, 0.2, 0.1, 0.2, 0.01);
+			mundo.sendParticles(Miudos.NUVEM, v.x, v.y + 0.3, v.z, 4, 0.2, 0.1, 0.2, 0.01);
 			galinhas.add(g);
 		}
 	}
@@ -177,12 +177,12 @@ final class Plateia {
 		final int notas = Math.max(1, Math.min(4, pontos / 8));
 		for (Mob g : galinhas) {
 			g.setPos(g.getX(), g.getY() + 0.45, g.getZ());
-			mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getY() + 0.9, g.getZ(), notas, 0.25, 0.15, 0.25, 1.0);
+			mundo.sendParticles(Miudos.NOTA, g.getX(), g.getY() + 0.9, g.getZ(), notas, 0.25, 0.15, 0.25, 1.0);
 		}
 		for (int i = 0; i < bando.size(); i++) {
 			final Vec3 v = lugaresDoBando.get(i);
 			bando.get(i).setPos(v.x, v.y + 0.45, v.z);
-			mundo.sendParticles(ParticleTypes.NOTE, v.x, v.y + bando.get(i).getBbHeight() + 0.5, v.z, notas, 0.3, 0.15, 0.3, 1.0);
+			mundo.sendParticles(Miudos.NOTA, v.x, v.y + bando.get(i).getBbHeight() + 0.5, v.z, notas, 0.3, 0.15, 0.3, 1.0);
 		}
 		if (!galinhas.isEmpty())
 			mundo.playSound(null, galinhas.get(0).blockPosition(), ModSons.VOZ, SoundSource.NEUTRAL, 1.0f, 1.3f);
@@ -199,7 +199,7 @@ final class Plateia {
 		if (ligada) {
 			comemorar(20);
 			for (Mob g : galinhas)
-				mundo.sendParticles(ParticleTypes.HEART, g.getX(), g.getY() + 0.9, g.getZ(), 2, 0.2, 0.2, 0.2, 0);
+				mundo.sendParticles(Miudos.CORACAO, g.getX(), g.getY() + 0.9, g.getZ(), 2, 0.2, 0.2, 0.2, 0);
 		}
 	}
 
@@ -208,7 +208,7 @@ final class Plateia {
 		emFesta = false;
 		comemorar(30);
 		for (Mob g : galinhas)
-			mundo.sendParticles(ParticleTypes.FIREWORK, g.getX(), g.getY() + 2.2, g.getZ(), 18, 0.35, 0.35, 0.35, 0.12);
+			mundo.sendParticles(Miudos.ESTRELINHA, g.getX(), g.getY() + 2.2, g.getZ(), 18, 0.35, 0.35, 0.35, 0.12);
 		if (!galinhas.isEmpty()) {
 			final Mob g = galinhas.get(0);
 			mundo.playSound(null, g.blockPosition(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.NEUTRAL, 1.2f, 1.0f);
@@ -238,7 +238,7 @@ final class Plateia {
 		}
 		if (emFesta && ++festaTick % 20 == 0 && !galinhas.isEmpty()) {
 			final Mob g = galinhas.get((festaTick / 20) % galinhas.size());
-			mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getY() + 0.9, g.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
+			mundo.sendParticles(Miudos.NOTA, g.getX(), g.getY() + 0.9, g.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
 		}
 	}
 
@@ -252,7 +252,7 @@ final class Plateia {
 		galinhas.clear();
 		for (GaloEntity g : bando)
 			if (g.isAlive()) {
-				mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY(0.5), g.getZ(), 10, g.getBbWidth() / 3, g.getBbHeight() / 3, g.getBbWidth() / 3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY(0.5), g.getZ(), 10, g.getBbWidth() / 3, g.getBbHeight() / 3, g.getBbWidth() / 3, 0.02);
 				g.discard();
 			}
 		bando.clear();

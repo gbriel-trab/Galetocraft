@@ -1,5 +1,6 @@
 package br.galetocraft.chefe;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -30,7 +31,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -321,7 +321,7 @@ public abstract class DeTodos implements ChefeNoMundo {
 	/** Um pulo até a roda. */
 	private static void pular(ServerPlayer p, Vec3 onde) {
 		p.stopRiding();
-		p.level().sendParticles(ParticleTypes.POOF, p.getX(), p.getY() + 0.6, p.getZ(), 8, 0.2, 0.4, 0.2, 0.02);
+		p.level().sendParticles(Miudos.NUVEM, p.getX(), p.getY() + 0.6, p.getZ(), 8, 0.2, 0.4, 0.2, 0.02);
 		p.teleportTo(onde.x, onde.y, onde.z);
 	}
 

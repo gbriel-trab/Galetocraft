@@ -26,6 +26,14 @@ public final class ModRegras {
 	public static final GameRule<Boolean> BRAVOS = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(GaletocraftMod.id("bravos"));
 
+	/** O adversário da Rinha bate mais leve ({@code jogador.AjustesDoMundo}): para quem está começando, ou é criança. */
+	public static final GameRule<Boolean> RINHAS_FACEIS = GameRuleBuilder.forBoolean(false)
+			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("rinhas_faceis"));
+
+	/** Quantas vezes conta a XP que os galetos ganham. */
+	public static final GameRule<Integer> EXPERIENCIA = GameRuleBuilder.forInteger(1).range(1, 3)
+			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("experiencia"));
+
 	private ModRegras() {}
 
 	public static void registrar() {}

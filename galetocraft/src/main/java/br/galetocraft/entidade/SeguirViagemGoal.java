@@ -1,9 +1,9 @@
 package br.galetocraft.entidade;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.function.BooleanSupplier;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -49,7 +49,7 @@ public class SeguirViagemGoal extends Goal {
 		final Player perto = quem.level().getNearestPlayer(quem, LONGE);
 		if (++andou >= limite || perto == null) {
 			if (quem.level() instanceof ServerLevel mundo)
-				mundo.sendParticles(ParticleTypes.POOF, quem.getX(), quem.getY() + 1, quem.getZ(), 14, 0.3, 0.6, 0.3, 0.02);
+				mundo.sendParticles(Miudos.NUVEM, quem.getX(), quem.getY() + 1, quem.getZ(), 14, 0.3, 0.6, 0.3, 0.02);
 			quem.discard();
 			return;
 		}

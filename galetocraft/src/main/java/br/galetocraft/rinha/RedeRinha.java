@@ -55,9 +55,35 @@ public final class RedeRinha {
 		}
 	}
 
+	/** Em que ponto está o golpe: vai bater daqui a tantos ticks, bateu agora, ou passou do lado. */
+	public enum Momento { COMECOU, BATEU, PASSOU }
+
+	/**
+	 * Servidor → cliente, para quem luta e para quem assiste: o que mostrar no mundo ({@link br.galetocraft.dados.Efeitos}).
+	 *
+	 * @param qual  o golpe ("G001") ou o sinal ("sinal:cura")
+	 * @param de    quem usou
+	 * @param em    quem levou (num sinal, o mesmo)
+	 * @param ticks no começo, em quantos ticks ele bate
+	 * @param forca 0 = pouco eficaz, 1 = normal, 2 = em cheio
+	 */
+	public record Efeito(String qual, int de, int em, Momento momento, int ticks, int forca) implements CustomPacketPayload {
+		public static final Type<Efeito> TIPO = new Type<>(GaletocraftMod.id("rinha_efeito"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Efeito> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, Efeito::qual, ByteBufCodecs.VAR_INT, Efeito::de, ByteBufCodecs.VAR_INT, Efeito::em,
+				ByteBufCodecs.idMapper(i -> Momento.values()[Math.clamp(i, 0, Momento.values().length - 1)], Momento::ordinal), Efeito::momento,
+				ByteBufCodecs.VAR_INT, Efeito::ticks, ByteBufCodecs.VAR_INT, Efeito::forca, Efeito::new);
+
+		@Override
+		public Type<Efeito> type() {
+			return TIPO;
+		}
+	}
+
 	public static void registrar() {
 		PayloadTypeRegistry.playC2S().register(Lancar.TIPO, Lancar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Acao.TIPO, Acao.CODEC);
 		PayloadTypeRegistry.playS2C().register(Estado.TIPO, Estado.CODEC);
+		PayloadTypeRegistry.playS2C().register(Efeito.TIPO, Efeito.CODEC);
 	}
 }

@@ -1,11 +1,11 @@
 package br.galetocraft.mestre;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
@@ -58,7 +58,7 @@ public final class LequeDePlumas {
 			final Vec3 p = leque.position().subtract(pontoNoLeque(olhar, 0, AO_MEIO * tam)).add(pontoNoLeque(olhar, (i - 3) * PASSO, AO_SIMBOLO * tam))
 					.subtract(olhar.scale(0.15));
 			mundo.sendParticles(new DustParticleOptions(TINTAS[i], 1.4f), p.x, p.y, p.z, 26, 0.22, 0.22, 0.22, 0);
-			mundo.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 10, 0.1, 0.1, 0.1, 0.06);
+			mundo.sendParticles(Miudos.ESTRELINHA, p.x, p.y, p.z, 10, 0.1, 0.1, 0.1, 0.06);
 		}
 	}
 

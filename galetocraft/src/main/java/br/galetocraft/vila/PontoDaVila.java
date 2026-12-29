@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -201,7 +202,7 @@ final class PontoDaVila implements Ponto {
 
 	private @Nullable Carreto fogo(ServerLevel mundo) {
 		acender(mundo, true);
-		mostrar(mundo, ParticleTypes.FLAME, 5, cara(), 0.18);
+		mostrar(mundo, Miudos.CHAMA, 5, cara(), 0.18);
 		som(mundo, SoundEvents.FURNACE_FIRE_CRACKLE, 0.6f);
 		// o pão sai quente e vai para o balcão
 		return golpes % 8 == 0 ? paraABanca(mundo, new ItemStack(Items.BREAD), Oficio.QUITUTES, Oficio.BOTEQUIM) : null;
@@ -210,13 +211,13 @@ final class PontoDaVila implements Ponto {
 	private @Nullable Carreto energia(ServerLevel mundo) {
 		if (deDia(Povo.hora(mundo)))
 			acender(mundo, golpes % 2 == 1);
-		mostrar(mundo, ParticleTypes.ELECTRIC_SPARK, 5, coisa.getCenter(), 0.3);
+		mostrar(mundo, Miudos.FAISCA, 5, coisa.getCenter(), 0.3);
 		som(mundo, SoundEvents.COPPER_BULB_TURN_ON, 0.25f);
 		return null;
 	}
 
 	private @Nullable Carreto rega(ServerLevel mundo) {
-		mostrar(mundo, ParticleTypes.SPLASH, 8, coisa.getCenter().add(0, 0.5, 0), 0.25);
+		mostrar(mundo, Miudos.GOTA, 8, coisa.getCenter().add(0, 0.5, 0), 0.25);
 		som(mundo, SoundEvents.GENERIC_SPLASH, 0.1f);
 		final PontoDaVila horta = golpes % 3 == 0 ? lida.maisPerto(mundo, Talento.PLANTIO, onde, PERTO) : null;
 		return horta == null ? null : new Carreto(new ItemStack(Items.WATER_BUCKET), horta.perto(), (m, g) -> horta.molhar(m));
@@ -227,7 +228,7 @@ final class PontoDaVila implements Ponto {
 		final BlockPos meio = coisa == null ? onde.relative(lado) : coisa;
 		if (!mundo.isLoaded(meio))
 			return;
-		mostrar(mundo, ParticleTypes.SPLASH, 24, meio.getCenter().add(0, 0.4, 0), 0.8);
+		mostrar(mundo, Miudos.GOTA, 24, meio.getCenter().add(0, 0.4, 0), 0.8);
 		mundo.playSound(null, meio, SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.3f, 1.2f);
 		for (BlockPos p : BlockPos.betweenClosed(meio.offset(-2, -1, -2), meio.offset(2, 1, 2)))
 			Roca.regar(mundo, p);
@@ -262,7 +263,7 @@ final class PontoDaVila implements Ponto {
 			return colheita.isEmpty() ? null : paraABanca(mundo, colheita.copyWithCount(1), Oficio.QUITUTES, Oficio.BODEGA, Oficio.RACAO, Oficio.RAIZES);
 		}
 		final BlockPos p = planta(mundo, coisa, false);
-		mostrar(mundo, p == null ? ParticleTypes.COMPOSTER : ParticleTypes.HAPPY_VILLAGER, 4, (p == null ? coisa : p).getCenter(), 0.3);
+		mostrar(mundo, p == null ? Miudos.BRILHO : Miudos.BRILHO, 4, (p == null ? coisa : p).getCenter(), 0.3);
 		som(mundo, p == null ? SoundEvents.COMPOSTER_FILL : SoundEvents.HOE_TILL, 0.3f);
 		if (p != null && golpes % 4 == 1)
 			Roca.ajudarACrescer(mundo, p);
@@ -288,7 +289,7 @@ final class PontoDaVila implements Ponto {
 		if (coisa == null || !mundo.isLoaded(coisa))
 			return;
 		acender(mundo, true);
-		mostrar(mundo, ParticleTypes.FLAME, 10, cara(), 0.25);
+		mostrar(mundo, Miudos.CHAMA, 10, cara(), 0.25);
 		mundo.playSound(null, coisa, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.25f, 1.2f);
 	}
 
@@ -304,10 +305,10 @@ final class PontoDaVila implements Ponto {
 
 	private @Nullable Carreto pesca(ServerLevel mundo) {
 		final Vec3 flor = Vec3.atCenterOf(coisa).add(0, 0.45, 0);
-		mostrar(mundo, ParticleTypes.FISHING, 6, flor, 0.3);
+		mostrar(mundo, Miudos.GOTA, 6, flor, 0.3);
 		if (golpes % 4 != 0)
 			return null;
-		mostrar(mundo, ParticleTypes.SPLASH, 16, flor, 0.3);
+		mostrar(mundo, Miudos.GOTA, 16, flor, 0.3);
 		mundo.playSound(null, coisa, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.2f, 1.1f);
 		return paraABanca(mundo, new ItemStack(mundo.getRandom().nextInt(3) == 0 ? Items.SALMON : Items.COD), Oficio.QUITUTES, Oficio.BOTEQUIM);
 	}
@@ -320,7 +321,7 @@ final class PontoDaVila implements Ponto {
 		if (perto == null)
 			return null;
 		quem.getLookControl().setLookAt(perto, 40, 40);
-		mundo.sendParticles(ParticleTypes.HEART, perto.getX(), perto.getY(1) + 0.2, perto.getZ(), 1, 0.2, 0.1, 0.2, 0);
+		mundo.sendParticles(Miudos.CORACAO, perto.getX(), perto.getY(1) + 0.2, perto.getZ(), 1, 0.2, 0.1, 0.2, 0);
 		if (perto instanceof GaloEntity g && !g.isDormindo() && golpes % 3 == 0)
 			g.tocar("sacudir");
 		return null;

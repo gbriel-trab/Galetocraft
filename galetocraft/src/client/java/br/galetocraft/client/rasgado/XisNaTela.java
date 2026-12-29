@@ -1,5 +1,6 @@
 package br.galetocraft.client.rasgado;
 
+import br.galetocraft.efeito.Miudos;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.rasgado.Rasgado;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,7 +14,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -71,7 +71,7 @@ public final class XisNaTela {
 		onde = cova;
 		// um brilho de vez em quando, para quem está a trinta passos dele
 		if (mundo.random.nextInt(14) == 0)
-			mundo.addParticle(ParticleTypes.WAX_ON, cova.getX() + 0.5 + mundo.random.nextGaussian() * 0.18, cova.getY() + 1.5 + mundo.random.nextFloat() * 0.6, cova.getZ() + 0.5 + mundo.random.nextGaussian() * 0.18, 0, 0.01, 0);
+			mundo.addParticle(Miudos.ESTRELINHA, cova.getX() + 0.5 + mundo.random.nextGaussian() * 0.18, cova.getY() + 1.5 + mundo.random.nextFloat() * 0.6, cova.getZ() + 0.5 + mundo.random.nextGaussian() * 0.18, 0, 0.01, 0);
 	}
 
 	/** Só para as provas: o X está desenhado ali? */

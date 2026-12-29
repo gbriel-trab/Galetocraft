@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,6 @@ import it.unimi.dsi.fastutil.HashCommon;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -459,7 +459,7 @@ public final class Compadre {
 		c.getLookControl().setLookAt(p, 40, 40);
 		c.tocar("sacudir");
 		Vozes.festejar(c);
-		((ServerLevel) c.level()).sendParticles(ParticleTypes.HEART, c.getX(), c.getY(1) + 0.2, c.getZ(), 2, 0.2, 0.1, 0.2, 0);
+		((ServerLevel) c.level()).sendParticles(Miudos.CORACAO, c.getX(), c.getY(1) + 0.2, c.getZ(), 2, 0.2, 0.1, 0.2, 0);
 		p.displayClientMessage(Textos.t(parceria != null ? "vila.parceiro" : "vila.compadre", nome(), dela.eu.getName()), true);
 	}
 }

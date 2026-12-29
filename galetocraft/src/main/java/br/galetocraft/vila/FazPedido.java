@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.function.Consumer;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -7,7 +8,6 @@ import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.companheiro.Tarefa;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -94,13 +94,13 @@ final class FazPedido implements Tarefa {
 
 	/** O que salta da coisa a cada gesto. */
 	private static void faiscas(ServerLevel mundo, Vec3 onde, Pedido p) {
-		final ParticleOptions qual = p.tipo() == Pedido.Tipo.CANTO ? ParticleTypes.NOTE : switch (p.gesto()) {
-			case FOGO -> ParticleTypes.FLAME;
-			case REGA, PESCA -> ParticleTypes.SPLASH;
-			case ENERGIA -> ParticleTypes.ELECTRIC_SPARK;
-			case PLANTIO -> ParticleTypes.HAPPY_VILLAGER;
-			case CUIDADO -> p.coisa() == Coisa.VARAL ? ParticleTypes.CLOUD : ParticleTypes.HEART;
-			default -> ParticleTypes.POOF;
+		final ParticleOptions qual = p.tipo() == Pedido.Tipo.CANTO ? Miudos.NOTA : switch (p.gesto()) {
+			case FOGO -> Miudos.CHAMA;
+			case REGA, PESCA -> Miudos.GOTA;
+			case ENERGIA -> Miudos.FAISCA;
+			case PLANTIO -> Miudos.BRILHO;
+			case CUIDADO -> p.coisa() == Coisa.VARAL ? Miudos.NUVEM : Miudos.CORACAO;
+			default -> Miudos.NUVEM;
 		};
 		mundo.sendParticles(qual, onde.x, onde.y + 0.35, onde.z, p.tipo() == Pedido.Tipo.CANTO ? 3 : 6, 0.3, 0.2, 0.3, 0.02);
 	}

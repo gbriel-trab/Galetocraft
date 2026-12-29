@@ -47,6 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		// dados salvos do jogador (registrados antes de qualquer mundo carregar)
 		PenaDoJogador.registrar();
 		Preferencias.registrar();
+		br.galetocraft.jogador.AjustesDoMundo.registrar();
 		Recados.registrar();
 		Plumas.registrar();
 		br.galetocraft.rinha.Estandarte.registrar();
@@ -88,6 +89,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		br.galetocraft.rinha.ParticulasRinha.registrar();
+		br.galetocraft.efeito.Miudos.registrar();
 		br.galetocraft.rinha.XpBando.registrar();
 		br.galetocraft.rival.Rivais.registrar();
 		br.galetocraft.captura.NomeDeGuerra.registrar();

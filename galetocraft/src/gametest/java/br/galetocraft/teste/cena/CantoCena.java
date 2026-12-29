@@ -1,14 +1,13 @@
 package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import br.galetocraft.client.golpe.Soltas;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mundo.Cantoria;
-import br.galetocraft.client.mundo.PenaDouradaParticle;
 import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.client.tela.TelaSons;
 import br.galetocraft.entidade.AcessoGaleto;
@@ -18,11 +17,9 @@ import br.galetocraft.mundo.CantoRaro;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.spawn.AcessoVisitas;
-import br.galetocraft.teste.mixin.ParticleEngineAcesso;
 import br.galetocraft.teste.mixin.SoundEngineAcesso;
 import br.galetocraft.teste.mixin.SoundManagerAcesso;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
@@ -65,15 +62,8 @@ public final class CantoCena implements CenaNoJogo {
 	}
 
 	/** As penas douradas que estão no ar e onde cada uma está. */
-	private static Map<Particle, Vec3> penas(Palco palco) {
-		return palco.noCliente(mc -> {
-			final Map<Particle, Vec3> m = new IdentityHashMap<>();
-			((ParticleEngineAcesso) mc.particleEngine).galetocraft$noAr().values().forEach(g -> g.getAll().forEach(p -> {
-				if (p instanceof PenaDouradaParticle)
-					m.put(p, p.getBoundingBox().getCenter());
-			}));
-			return m;
-		});
+	private static Map<Object, Vec3> penas(Palco palco) {
+		return palco.noCliente(mc -> Soltas.testeDouradas());
 	}
 
 	/** O volume com que este som sairia agora, com as escolhas do jogador. */
@@ -110,11 +100,11 @@ public final class CantoCena implements CenaNoJogo {
 			palco.conferir(palco.noCliente(mc -> notas.stream().allMatch(s -> volume(mc, s) > 0.02 && volume(mc, s) <= 1)), especie + ": toda nota sai, nenhuma estoura");
 			int maisDeUma = 0, erradas = 0, medidas = 0;
 			for (int t = 0; t < 10; t++) {
-				final Map<Particle, Vec3> antes = penas(palco);
+				final Map<Object, Vec3> antes = penas(palco);
 				palco.esperar(4);
-				final Map<Particle, Vec3> depois = penas(palco);
+				final Map<Object, Vec3> depois = penas(palco);
 				maisDeUma = Math.max(maisDeUma, depois.size());
-				for (Map.Entry<Particle, Vec3> e : antes.entrySet())
+				for (Map.Entry<Object, Vec3> e : antes.entrySet())
 					if (depois.containsKey(e.getKey())) {
 						final Vec3 andou = depois.get(e.getKey()).subtract(e.getValue()), rumo = onde.add(0, 0.8, 0).subtract(e.getValue());
 						if (rumo.length() < 3)
@@ -277,9 +267,9 @@ public final class CantoCena implements CenaNoJogo {
 		palco.conferirIgual(0, penas(palco).size(), "e elas somem");
 		palco.fazerNoServidor(p -> PenaDourada.voar((net.minecraft.server.level.ServerLevel) p.level(), new Vec3(-2, -58.5, -4), new Vec3(0.3, 0, 0)));
 		palco.esperar(2);
-		final Map<Particle, Vec3> antes = penas(palco);
+		final Map<Object, Vec3> antes = penas(palco);
 		palco.esperar(5);
-		final Map<Particle, Vec3> depois = penas(palco);
+		final Map<Object, Vec3> depois = penas(palco);
 		palco.conferir(antes.size() == 1 && antes.keySet().stream().allMatch(p -> depois.containsKey(p) && depois.get(p).x - antes.get(p).x > 1.2), "voar manda uma pena no rumo pedido");
 		palco.esperar(40);
 		palco.fazerNoCliente(mc -> PenasDouradas.apontar(new Vec3(30, -58, -30)));

@@ -70,10 +70,4 @@ class CantoRaroTest {
 			}
 		declarados.keySet().stream().filter(n -> n.startsWith(CantoRaro.PREFIXO)).forEach(n -> assertTrue(usados.contains(n), "ninguém usa " + n));
 	}
-
-	@Test
-	void aPenaDouradaTemDesenho() {
-		ler("particles/pena_dourada.json").getAsJsonArray("textures").forEach(t -> assertNotNull(
-				CantoRaroTest.class.getResource("/assets/galetocraft/textures/particle/" + t.getAsString().replace("galetocraft:", "") + ".png"), t.getAsString()));
-	}
 }

@@ -1,5 +1,6 @@
 package br.galetocraft.entidade;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Objects;
@@ -1060,7 +1061,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private void fumegar() {
 		final Vec3 frente = Vec3.directionFromRotation(0, this.yBodyRot);
 		final double s = getScale() * 0.4;
-		level().addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, true, getX() - (frente.x + frente.z) * s,
+		level().addAlwaysVisibleParticle(Miudos.FUMACA, true, getX() - (frente.x + frente.z) * s,
 				getY() + getBbHeight() * 0.95, getZ() + (frente.x - frente.z) * s, 0, 0.06, 0);
 	}
 
@@ -1329,7 +1330,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			final Player perto = mundo.getNearestPlayer(this, LONGE_PARA_SUMIR);
 			if (perto == null || this.tickCount >= this.emboraEm) {
 				if (perto != null)
-					mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, getX(), getY(0.5), getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+					mundo.sendParticles(Miudos.NUVEM, getX(), getY(0.5), getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 				discard();
 				return;
 			}
@@ -1339,7 +1340,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (this.curaEm > 0 && this.tickCount >= this.curaEm) {
 			this.curaEm = 0;
 			heal(getMaxHealth() * 0.2f);
-			mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.6), getZ(), 14, 0.5, 0.6, 0.5, 0);
+			mundo.sendParticles(Miudos.BRILHO, getX(), getY(0.6), getZ(), 14, 0.5, 0.6, 0.5, 0);
 		}
 		if (this.tickCount % 100 == 0)
 			br.galetocraft.captura.Cisma.arejar(this);

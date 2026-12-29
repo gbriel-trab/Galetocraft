@@ -8,6 +8,7 @@ import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -95,11 +96,50 @@ public final class CamaraCena implements CenaNoJogo {
 		palco.esperar(45); // a faixa "VS"
 	}
 
+	/** Com clima e santuário no alto da tela, nenhuma das plaquinhas pode tapar os dois. */
+	private void comClima() {
+		final java.util.function.Consumer<Boolean> por = sim -> palco.fazerNoCliente(mc -> {
+			final JsonObject estado = tela(mc).estado();
+			final JsonArray campo = new JsonArray();
+			if (sim)
+				for (String e : new String[] { "FOGO", "AGUA" }) {
+					final JsonObject c = new JsonObject();
+					c.addProperty("elemento", e);
+					c.addProperty("rodadas", 4);
+					c.addProperty("nome", e);
+					c.addProperty("descricao", e);
+					campo.add(c);
+				}
+			estado.add("campo", campo);
+		});
+		final com.google.gson.JsonElement antes = palco.noCliente(mc -> tela(mc).estado().get("campo"));
+		por.accept(true);
+		palco.esperar(30);
+		placas("com clima");
+		final double[] clima = palco.noCliente(mc -> tela(mc).testeLugar("campo"));
+		palco.conferir(clima != null, "o clima aparece na tela");
+		palco.foto("1_com_clima");
+		for (int i = 0; i < 2 && clima != null; i++) {
+			final boolean outro = i == 1;
+			final double[] p = palco.noCliente(mc -> tela(mc).testePlaca(outro));
+			// a tela anotou o meio do desenho da direita; o outro fica 25 pontos antes
+			palco.conferir(!batem(p, new int[] { (int) clima[0] - 36, (int) clima[1] - 7, 47, 13 }), "a plaquinha " + (outro ? "do outro" : "do seu") + " não tapa o clima");
+		}
+		palco.fazerNoCliente(mc -> {
+			if (antes == null)
+				tela(mc).estado().remove("campo");
+			else
+				tela(mc).estado().add("campo", antes);
+		});
+		palco.esperar(20);
+	}
+
 	private void painel() {
 		palco.conferirIgual("CINEMA", angulo(), "começa nos olhos do treinador");
 		palco.conferir(doOlho() < 0.05, "e lá está a câmera");
 		placas("começo");
 		palco.foto("1_sua_vez");
+		comClima();
 		final JsonArray golpes = palco.noCliente(mc -> tela(mc).estado().getAsJsonArray("golpes"));
 		palco.conferir(golpes.asList().stream().allMatch(g -> g.getAsJsonObject().has("vantagem")), "todo golpe diz se é forte ou fraco");
 		palco.conferir(golpes.asList().stream().map(g -> g.getAsJsonObject())

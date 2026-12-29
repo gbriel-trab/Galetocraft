@@ -32,6 +32,22 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Tudo em 3D (29/12, versão 0.15.0, pedido do dono)
+
+O dono pediu uma revisão geral, com atenção aos efeitos dos golpes, e foi claro: figura (PNG) como animação num jogo 3D fica tosco. As animações dos galetos não mudaram, só os efeitos.
+
+| O que mudou | Como ficou | Código | Cena |
+|---|---|---|---|
+| **Os golpes** | Cada um dos 318, mais a Concentração, tem um efeito próprio: o preparo em quem usa, o caminho até o outro, a batida e o que sobra. Tudo é modelo 3D de cubinhos (80 modelos: bico, garra, onda, chama, raio, gelo, fênix…), com luz e sombra nos lados. Nada de figura virada para a câmera. | `client/golpe/`, receitas em `ferramentas/efeitos_golpes.py`, modelos em `ferramentas/efeitos_modelos.py` | Golpes, Passivas (`golpes`) |
+| **Os sinais** | Cura, queimadura, gelo, tontura, escudo, clima e os outros avisos da Rinha usam os mesmos modelos. São 37. | `rinha/RedeRinha.Efeito` | Golpes (`sinais`) |
+| **As coisas miúdas** | Fumacinha, coração, nota, chama, faísca, gota, estrela de quem caiu, pena solta e pena dourada também são 3D, no mod inteiro. As penas que giram na captura, também. | `efeito/Miudos`, `client/golpe/Soltas` | Miudos, Captura |
+| **Metas numa página só** | As metas, a cartela, as coleções, a escada e os pedidos das vilas moram na orelha "Metas". A página que se abre dali tem uma orelha para voltar. | `client/tela/{Marcadores,TelaCaderneta}` | Orelhas, Telas |
+| **Ajustes** | A engrenagem do livro abre Sons, Mapa, Ajuda e **Mundo**. | `client/tela/TelaSons` | Ajustes |
+| **O mundo do jeito de cada um** | Na parte Mundo, sem comando: quantos galetos no mato, se há bravos, Rinhas fáceis (o adversário bate com 75%), XP normal, dobro ou triplo, dias especiais e galetos no mapa. Só o dono do mundo muda; no servidor, quem tem permissão de operador. | `jogador/AjustesDoMundo`, `registro/ModRegras` | Ajustes |
+| **Na captura** | A plaquinha da mira some enquanto o feixe segura o galeto. | `client/tela/AjudaNaTela` | Captura |
+
+**Como mexer num efeito:** a receita é uma linha em `ferramentas/efeitos_golpes.py` (`ID | paleta miúdo | gesto; gesto; gesto`); rode o arquivo e ele grava os dados. O vocabulário dos gestos está em `client/golpe/Gestos.java`. `EfeitosTest` cobra uma receita para cada golpe do jogo.
+
 ## Planejado e de perto (29/12, versão 0.14.0, pedido do dono)
 
 O dono viu um galeto quebrando blocos longe dele e itens que não caíam, e pediu: trabalho natural, bloco por bloco, na frente do galeto; uma área escolhida pela pessoa para cada trabalho; e o jogo todo mais fácil de aprender.
@@ -1336,7 +1352,7 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 el
 
 - **Rinha:** todo golpe das 32 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Evoluções** (28/12): as primeiras formas dos oito iniciais já estão no jogo, com ficha provisória. O dono já decidiu as regras gerais (ver "Reprodução"). Evoluem no nível 20 desde a 0.13.0. Falta a ficha de verdade das oito.
-- **Servidores:** modo Simples/Completo e configuração de servidor.
+- **Servidores:** os ajustes do mundo já se mudam pela engrenagem do livro (0.15.0), e cada um é também uma regra do jogo (`/gamerule`).
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** Rinha entre jogadores.
 - **Espécies:** as 32 e as oito primeiras formas estão no jogo; ver acima o que ainda é provisório nas #019 a #024, nas cinco de 27/12 e nos dois iniciais novos (#030 e #031).

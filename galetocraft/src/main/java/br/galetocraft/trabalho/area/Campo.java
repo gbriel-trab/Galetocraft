@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.area;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -14,7 +15,6 @@ import br.galetocraft.trabalho.base.BaseRegras;
 import br.galetocraft.trabalho.base.Estaca;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -149,7 +149,7 @@ final class Campo extends Roteiro {
 			return null;
 		mundo.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
 		if (c != null) {
-			mundo.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5, 5, 0.25, 0.05, 0.25, 0.04);
+			mundo.sendParticles(Miudos.BRILHO, p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5, 5, 0.25, 0.05, 0.25, 0.04);
 			mundo.playSound(null, p, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 0.6f, 1);
 		}
 		return List.of();

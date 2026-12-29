@@ -1,5 +1,6 @@
 package br.galetocraft.evento;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -373,7 +374,7 @@ public final class CenaDoTrio {
 		if (faz < FORA_DA_VISTA || vistos && faz < SOMEM_EM)
 			return true;
 		for (PovoEntity p : gente)
-			mundo.sendParticles(ParticleTypes.POOF, p.getX(), p.getY(0.5), p.getZ(), 16, 0.3, 0.5, 0.3, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, p.getX(), p.getY(0.5), p.getZ(), 16, 0.3, 0.5, 0.3, 0.02);
 		tirarGaletos(mundo, true);
 		sumir(mundo);
 		return false;

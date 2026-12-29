@@ -1,5 +1,6 @@
 package br.galetocraft.estreia;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +34,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -458,10 +458,10 @@ public final class Estreia {
 	/** Não achou caminho: um pulo, uma poeira, e ele já está lá. */
 	private static void pular(GaloEntity g, Vec3 onde) {
 		final ServerLevel mundo = (ServerLevel) g.level();
-		mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY(0.5), g.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, g.getX(), g.getY(0.5), g.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
 		g.getNavigation().stop();
 		g.teleportTo(onde.x, onde.y, onde.z);
-		mundo.sendParticles(ParticleTypes.CLOUD, onde.x, onde.y + 0.4, onde.z, 10, 0.3, 0.3, 0.3, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, onde.x, onde.y + 0.4, onde.z, 10, 0.3, 0.3, 0.3, 0.02);
 	}
 
 	private static void encarar(GaloEntity g, ServerPlayer p) {

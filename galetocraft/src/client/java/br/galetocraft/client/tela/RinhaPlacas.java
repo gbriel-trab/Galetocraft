@@ -90,6 +90,9 @@ final class RinhaPlacas {
 		mirar(dele, true);
 		final double[] a = lugar(minha, emCima, embaixo), b = lugar(dele, emCima, embaixo);
 		separar(a, b);
+		// ao se afastarem, uma delas pode ter ido parar em cima do clima ou da Torcida
+		descer(minha, a, emCima);
+		descer(dele, b, emCima);
 		andar(minha, a, dt);
 		andar(dele, b, dt);
 		// a de quem está mais longe primeiro
@@ -157,10 +160,15 @@ final class RinhaPlacas {
 		for (Caixa c : embaixo)
 			if (bate(x, y, p, c))
 				y = Math.max(BORDA, c.y - 3 - p.bloco());
+		final double[] onde = { x, y };
+		descer(p, onde, emCima);
+		return onde;
+	}
+
+	private static void descer(Placa p, double[] onde, List<Caixa> emCima) {
 		for (Caixa c : emCima)
-			if (bate(x, y, p, c))
-				y = c.y + c.h + 3;
-		return new double[] { x, y };
+			if (bate(onde[0], onde[1], p, c))
+				onde[1] = c.y + c.h + 3;
 	}
 
 	private static boolean bate(double x, double y, Placa p, Caixa c) {

@@ -71,6 +71,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaInicial());
 		});
 		// estado da Rinha vindo do servidor: abre, atualiza ou fecha a tela
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.jogador.AjustesDoMundo.Estado.TIPO, (pacote, ctx) -> br.galetocraft.jogador.AjustesDoMundo.chegou(pacote));
 		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Estado.TIPO, (pacote, ctx) -> {
 			final JsonObject estado = JsonParser.parseString(pacote.json()).getAsJsonObject();
 			final var mc = ctx.client();
@@ -123,7 +124,8 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.captura.MatoNaTela.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
-		ParticulasDaQueda.registrar();
+		br.galetocraft.client.golpe.Soltas.registrar();
+		br.galetocraft.client.golpe.EfeitosDosGolpes.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.Sossego::tique);

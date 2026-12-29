@@ -184,6 +184,7 @@ public final class TelasCena implements CenaNoJogo {
 			orelhas();
 		if (querem("janelinha"))
 			janelinha();
+		palco.conferirIgual(java.util.Set.of(), palco.noCliente(mc -> java.util.Set.copyOf(TelaBase.TESTE_APERTADOS)), "todo texto cabe no botão dele");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("setblock -3 -60 2 air");
 		palco.comando("clear @p");
@@ -284,6 +285,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("sons", () -> new TelaSons(null));
 		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
 		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
+		tela("sons_mundo", () -> new TelaSons(null, TelaSons.Parte.MUNDO));
 		tela("guia", () -> new TelaGuia());
 		tela("area", () -> new TelaArea(POSTOS.get("estaca")));
 		tela("guia_area", () -> new TelaGuia(Passo.AREA));
@@ -426,7 +428,7 @@ public final class TelasCena implements CenaNoJogo {
 
 	/** A Linhagem de um filho deste casal, com tudo o que ela pode ter. */
 	private static Linhagem filho(EquipeTreinador.Guardado mae, EquipeTreinador.Guardado pai, List<Linhagem.Puxou> puxou, String padrinho) {
-		return new Linhagem(Linhagem.arvore(mae, pai), List.of(mae.id(), pai.id()), padrinho, puxou, java.util.Optional.empty(), "mestre|assombracao", "Zeca", new Familia("#trovoada", 3));
+		return new Linhagem(Linhagem.arvore(mae, pai), List.of(mae.id(), pai.id()), padrinho, puxou, java.util.Optional.empty(), "mestre|faisca", "Zeca", new Familia("#trovoada", 3));
 	}
 
 	private void deConversa() {
@@ -993,14 +995,16 @@ public final class TelasCena implements CenaNoJogo {
 	/** Na janela em que sobra lugar ao lado do livro, o nome vai escrito na orelha. */
 	private void orelhas() {
 		plumas(0);
+		palco.fazerNoServidor(Recados::testeEsquecer);
 		palco.esperar(4);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(4);
 		palco.foto("orelhas_de_quem_comeca");
-		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte") == null && aberta(mc).testeToques().get("orelha.mapa") != null), "quem começa só vê as orelhas que já servem");
+		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.recados") == null && aberta(mc).testeToques().get("orelha.mapa") != null), "quem começa só vê as orelhas que já servem");
 		palco.fazerNoServidor(p -> {
 			Escada.testePor(p, 0, 3);
 			Guia.testePassos(p, List.of(Passo.values()));
+			Recados.guardar(p, Recados.Assunto.values()[0], Component.literal("Um recado de teste"), null);
 		});
 		MapaCena.conhece(palco, "vagalo", "taturico", "castoroco", "frankoco", "axococo");
 		for (String l : List.of("pt_br", "en_us")) {
@@ -1012,7 +1016,7 @@ public final class TelasCena implements CenaNoJogo {
 				mc.setScreen(new TelaRecados());
 			});
 			palco.esperar(6);
-			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte"));
+			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.metas"));
 			palco.conferir(orelha[2] > 40 && !sai(orelha, janela), "o nome cabe escrito na orelha em " + janela[0] + "x" + janela[1] + " " + Arrays.toString(orelha));
 			Ponteiro.mover(palco, orelha[0] + 9, orelha[1] + 9);
 			palco.esperar(2);

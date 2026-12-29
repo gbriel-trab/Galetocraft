@@ -1,9 +1,9 @@
 package br.galetocraft.captura;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 
 import br.galetocraft.entidade.GaloEntity;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -54,7 +54,7 @@ public final class CismaGoal extends Goal {
 			this.galo.getLookControl().setLookAt(la.x, la.y + 0.6, la.z, 14, 40);
 		}
 		if (++this.ticks % RESMUNGA == 20)
-			((ServerLevel) this.galo.level()).sendParticles(this.quem, ParticleTypes.ANGRY_VILLAGER, false, false, this.galo.getX(), this.galo.getBoundingBox().maxY - 0.1, this.galo.getZ(), 1, 0, 0, 0, 0);
+			((ServerLevel) this.galo.level()).sendParticles(this.quem, Miudos.RAIVA, false, false, this.galo.getX(), this.galo.getBoundingBox().maxY - 0.1, this.galo.getZ(), 1, 0, 0, 0, 0);
 	}
 
 	@Override

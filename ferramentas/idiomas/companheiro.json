@@ -31,7 +31,7 @@
   "ajuda.op.companheiro": ["Ajuda do companheiro", "Companion's help"],
   "ajuda.op.desligada": ["Desligada", "Off"],
   "ajuda.op.desligada.dica": ["Ele só anda ao seu lado.", "It just walks beside you."],
-  "ajuda.op.so_pedindo": ["Quando peço", "When I ask"],
+  "ajuda.op.so_pedindo": ["Se eu peço", "If I ask"],
   "ajuda.op.so_pedindo.dica": ["Ele trabalha quando você aperta %s ou marca uma área.", "It works when you press %s or mark an area."],
   "ajuda.op.ligada": ["Sozinho", "On its own"],
   "ajuda.op.ligada.dica": ["Você quebra um bloco e ele continua, sem pedir.", "You break one block and it carries on, no need to ask."],

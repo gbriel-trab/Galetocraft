@@ -1,5 +1,6 @@
 package br.galetocraft.corrida;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +37,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -539,7 +539,7 @@ public final class Corrida {
 		final Vec3 la = v.porteiras.getFirst().meio();
 		if (v.fim.venceuASombra() || lugar == 1) {
 			mundo.playSound(null, la.x, la.y + 1, la.z, ModSons.PALMAS, SoundSource.PLAYERS, 1, 1);
-			mundo.sendParticles(ParticleTypes.FIREWORK, la.x, la.y + 5, la.z, 40, 1.6, 0.6, 1.6, 0.12);
+			mundo.sendParticles(Miudos.ESTRELINHA, la.x, la.y + 5, la.z, 40, 1.6, 0.6, 1.6, 0.12);
 		}
 		// as fitas: vencer a própria melhor volta, e a sombra de outra pessoa
 		if (antes != null && tempo < antes.tempo())

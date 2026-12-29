@@ -30,7 +30,7 @@ public class TelaAlas extends TelaDoLivro {
 	private static int lembrada = 0;
 
 	public TelaAlas() {
-		super(Textos.t("alas.titulo"), Marcadores.Orelha.ALAS);
+		super(Textos.t("alas.titulo"), Marcadores.Orelha.METAS);
 	}
 
 	@Override

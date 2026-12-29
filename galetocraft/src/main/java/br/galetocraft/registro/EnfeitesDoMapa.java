@@ -1,11 +1,11 @@
 package br.galetocraft.registro;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -260,7 +260,7 @@ public final class EnfeitesDoMapa {
 			final int tom = FRASES[(int) Math.floorMod(mundo.getGameTime() / 600 + onde.hashCode(), FRASES.length)][nota - 1];
 			if (tom >= 0) {
 				mundo.playSound(null, onde, SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.RECORDS, 0.8f, (float) Math.pow(2, (tom - 12) / 12.0));
-				mundo.sendParticles(ParticleTypes.NOTE, onde.getX() + 0.5, onde.getY() + 1.1, onde.getZ() + 0.5, 0, tom / 24.0, 0, 0, 1);
+				mundo.sendParticles(Miudos.NOTA, onde.getX() + 0.5, onde.getY() + 1.1, onde.getZ() + 0.5, 0, tom / 24.0, 0, 0, 1);
 			}
 			mundo.setBlock(onde, estado.setValue(NOTA, nota == 8 ? 0 : nota + 1), Block.UPDATE_CLIENTS);
 			if (nota < 8)

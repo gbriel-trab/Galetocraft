@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,6 @@ import br.galetocraft.trabalho.area.Roteiro;
 import br.galetocraft.trabalho.area.Servente;
 import br.galetocraft.trabalho.companheiro.Arvore;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -176,7 +176,7 @@ public final class Estaca extends PostoComCaixa {
 		setChanged();
 		mudou();
 		final Vec3 p = worldPosition.getCenter();
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 0.6, p.z, 14, 0.4, 0.4, 0.4, 0);
+		mundo.sendParticles(Miudos.BRILHO, p.x, p.y + 0.6, p.z, 14, 0.4, 0.4, 0.4, 0);
 		mundo.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.6f, 1.3f);
 		if (mundo.getServer().getPlayerList().getPlayer(dono()) instanceof ServerPlayer quem)
 			AreaNaTela.pronta(quem, area);

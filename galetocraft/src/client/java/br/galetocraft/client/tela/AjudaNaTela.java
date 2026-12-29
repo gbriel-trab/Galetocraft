@@ -11,6 +11,7 @@ import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.client.banda.Bandinha;
+import br.galetocraft.client.captura.FeixeDaPena;
 import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Figuras;
 import br.galetocraft.client.obra.Demarcar;
@@ -128,7 +129,7 @@ public final class AjudaNaTela {
 		final boolean luta = !GaletocraftClient.TECLA_LANCAR.isUnbound();
 		final String nome = GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage().getString(), rinha = Textos.s("mira.rinha"), captura = Textos.s("mira.pena");
 		final int tecla = mc.font.width(nome) + 5, w = 6 + Math.max(luta ? tecla + 4 + mc.font.width(rinha) : 0, pena ? 15 + mc.font.width(captura) : 0), h = (luta ? 18 : 2) + (pena ? 15 : 0);
-		if (!luta && !pena)
+		if (!luta && !pena || FeixeDaPena.usando(mc.player.getId())) // no meio da captura, nada fica na frente dele
 			return;
 		final int x = g.guiWidth() / 2 + DA_MIRA;
 		int y = (g.guiHeight() - h) / 2;

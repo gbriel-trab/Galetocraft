@@ -142,6 +142,8 @@ final class Terreiro {
 	/** Botão de placa com o texto centrado. */
 	static void botao(GuiGraphics g, Font font, int x, int y, int w, int h, String txt, boolean sobre, boolean ativo) {
 		placa(g, x, y, w, h, sobre, ativo);
+		if (font.width(txt) > w - 4)
+			TelaBase.TESTE_APERTADOS.add(txt + " (" + font.width(txt) + " > " + w + ")");
 		g.drawCenteredString(font, txt, x + w / 2, y + (h - 8) / 2, !ativo ? APAGADO : sobre ? TEXTO_SOBRE : TEXTO);
 	}
 

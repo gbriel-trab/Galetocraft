@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -911,7 +912,7 @@ public final class Lida implements Folia {
 			if (t % 40 == 5)
 				o.corpo.trabalhar(Talento.CUIDADO);
 			if (t % 40 == 15) {
-				mundo.sendParticles(ParticleTypes.HEART, quem.getX(), quem.getY(1), quem.getZ(), 2, 0.25, 0.15, 0.25, 0);
+				mundo.sendParticles(Miudos.CORACAO, quem.getX(), quem.getY(1), quem.getZ(), 2, 0.25, 0.15, 0.25, 0);
 				if (quem instanceof GaloEntity c)
 					c.tocar("sacudir");
 			}

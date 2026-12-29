@@ -15,6 +15,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.PartilhaXp;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.jogador.AjustesDoMundo;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
@@ -50,7 +51,7 @@ public final class XpBando {
 
 	/** A XP inteira de uma vitória contra um galeto desta espécie e nível, para um lado cujo mais forte tem {@code maiorNivel}. */
 	public static long vitoria(Especie especie, int nivel, int maiorNivel) {
-		return Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
+		return AjustesDoMundo.vezes() * Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
 	}
 
 	/**
@@ -59,12 +60,12 @@ public final class XpBando {
 	 */
 	public static long captura(Especie especie, int nivel, int maiorNivel, boolean especieNova) {
 		return PartilhaXp.get().captura(especieNova ? vitoria(especie, nivel, maiorNivel)
-				: Regras.xpCapturaRepetida(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel), especieNova);
+				: AjustesDoMundo.vezes() * Regras.xpCapturaRepetida(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel), especieNova);
 	}
 
 	/** A XP que cada um do Bando ganha por uma linha da cartela: a de vencer um Caipira do nível do mais forte. */
 	public static long daCartela(int maiorNivel) {
-		return Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem");
+		return AjustesDoMundo.vezes() * Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem");
 	}
 
 	private static int maiorNivel(List<EquipeTreinador.Guardado> galetos) {

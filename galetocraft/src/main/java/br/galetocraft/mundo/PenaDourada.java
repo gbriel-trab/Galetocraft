@@ -18,8 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A pena dourada que voa: partícula "galetocraft:pena_dourada" (assets/particles e textures/particle, desenho de
- * ferramentas/gerar_pena_dourada.py). Com velocidade, ela voa naquele rumo; sem, desce balançando como pena de verdade.
+ * A pena dourada que voa: partícula "galetocraft:pena_dourada", um modelo 3D desenhado por client.golpe.Soltas. Com velocidade, ela voa naquele rumo; sem, desce balançando como pena de verdade.
  * Qualquer parte do jogo pode soltar a mesma pena: {@link #soltar} e {@link #voar}. No lado do jogador, quem precisa apontar
  * um lugar usa {@code client.mundo.PenasDouradas.apontar}.
  */

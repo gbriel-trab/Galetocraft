@@ -1,5 +1,6 @@
 package br.galetocraft.evolucao;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +25,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -162,7 +162,7 @@ public final class Evolucao {
 		if (ServerPlayNetworking.canSend(p, Evoluiu.TIPO))
 			ServerPlayNetworking.send(p, new Evoluiu(id, antes.especie(), para.id(), golpes));
 		final ServerLevel mundo = p.level();
-		mundo.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.6, 0.8, 0.6, 0.25);
+		mundo.sendParticles(Miudos.ESTRELINHA, p.getX(), p.getY() + 1, p.getZ(), 40, 0.6, 0.8, 0.6, 0.25);
 		mundo.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6f, 1.4f);
 		p.displayClientMessage(Textos.t("evolucao.virou", Apelidos.nome(antes), para.nome()).withStyle(ChatFormatting.GOLD), false);
 		return depois;

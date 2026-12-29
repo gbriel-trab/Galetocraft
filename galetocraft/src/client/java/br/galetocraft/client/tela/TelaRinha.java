@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.client.golpe.EfeitosDosGolpes;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.Elemento;
@@ -491,7 +492,11 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			pe.add(botoes);
 			pe.add(temChamada() ? new RinhaPlacas.Caixa(lista.x(), lista.y() - 15, lista.w(), lista.h() + 15) : lista);
 		}
-		placas.desenhar(g, font, List.of(torcida, cantinho), pe, mx, my);
+		final List<RinhaPlacas.Caixa> alto = new ArrayList<>(List.of(torcida));
+		if (!comMira() && quantosNoCampo() > 0)
+			alto.add(caixaDoCampo(torcida));
+		alto.add(cantinho);
+		placas.desenhar(g, font, alto, pe, mx, my);
 		if (!comMira())
 			painelTorcida(g, torcida.x(), torcida.y(), torcida.w(), mx, my);
 		ferramentas(g, cantinho.x(), cantinho.y(), cantinho.w(), cantinho.h(), mx, my);
@@ -699,7 +704,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 
 	@Override
 	public Camara camara(float tick) {
-		return camara.quadro(estado, tick);
+		final Camara c = camara.quadro(estado, tick);
+		return c == null ? null : new Camara(c.onde().add(EfeitosDosGolpes.tremor(tick)), c.giro(), c.desce(), c.deFora());
 	}
 
 	@Override
@@ -1069,8 +1075,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			dica(g, mx, my, x, ay - 1, w, 6, estado.has("desafio") ? Textos.s("rinha.tela.torcida.de", estado.getAsJsonObject("desafio").get("nome").getAsString(), va, ponta)
 					: Textos.s("rinha.tela.torcida.adversario", va, ponta), Textos.s("rinha.tela.torcida.adversario.dica"));
 		}
-		final int campo = campoAtivo(g, x + w / 2, y + Math.max(h, acesa && !aguardando() ? 17 : 0) + 3, mx, my);
-		// os ganhos sobem flutuando logo abaixo, menos com o balão da lição ali
+		campoAtivo(g, x + w / 2, y + alturaDaTorcida() + 3, mx, my);
+		// os ganhos aparecem à esquerda da barra (embaixo dela ficam as plaquinhas dos dois), menos com o balão da lição ali
 		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600 || licoes.atual() == Licoes.Licao.TORCIDA);
 		int linha = 0;
 		for (FlutTorcida fl : flutTorcida) {
@@ -1081,8 +1087,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final int alfa = (int) (255 * Math.min(1, 2.5 * (1 - k)));
 			if (alfa < 8)
 				continue;
-			final int fy = y + h + campo + 6 + linha * 10 - (int) (k * 6);
-			g.drawString(font, fl.texto(), x + (w - font.width(fl.texto())) / 2, fy, comAlfa(fl.cor(), alfa), true);
+			final String txt = LivroAntigo.caber(font, fl.texto(), x - BORDA - 6);
+			g.drawString(font, txt, x - 6 - font.width(txt) - (int) (6 * Math.max(0, 1 - 6 * k)), y + 4 + linha * 11, comAlfa(fl.cor(), alfa), true);
 			linha++;
 		}
 	}
@@ -1121,11 +1127,31 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		dica(g, mx, my, fx, fy, pw, fh, Textos.s("rinha.tela.pena_ritmo"), Textos.s("rinha.tela.pena_ritmo.dica"));
 	}
 
+	/** A barra da Torcida, com a do Mestre no treino, ou o botão EMBALO! */
+	private int alturaDaTorcida() {
+		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
+		return Math.max(estado.has("torcidaAdv") ? 21 : 15, t != null && t.get("acesa").getAsBoolean() && !aguardando() ? 17 : 0);
+	}
+
+	private boolean temMote() {
+		return estado.has("desafio") && estado.getAsJsonObject("desafio").has("mote");
+	}
+
+	private int quantosNoCampo() {
+		return (estado.has("campo") ? estado.getAsJsonArray("campo").size() : 0) + (temMote() ? 1 : 0);
+	}
+
+	/** Onde o clima e a regra da noite vão ficar: as plaquinhas dos dois descem para não cobrir. */
+	private RinhaPlacas.Caixa caixaDoCampo(RinhaPlacas.Caixa torcida) {
+		final int w = quantosNoCampo() * 25 - 3;
+		return new RinhaPlacas.Caixa(torcida.x() + torcida.w() / 2 - w / 2, torcida.y() + alturaDaTorcida() + 3, w, temMote() ? 22 : 13);
+	}
+
 	/** A regra da noite, o clima e o santuário numa fileira com o meio em {@code meio}: o desenho e as rodadas que faltam. Devolve a altura que ocupou. */
 	private int campoAtivo(GuiGraphics g, int meio, int y, int mx, int my) {
 		final JsonArray campo = estado.has("campo") ? estado.getAsJsonArray("campo") : new JsonArray();
-		final boolean mote = estado.has("desafio") && estado.getAsJsonObject("desafio").has("mote");
-		final int n = campo.size() + (mote ? 1 : 0);
+		final boolean mote = temMote();
+		final int n = quantosNoCampo();
 		if (n == 0)
 			return 0;
 		int x = meio - (n * 25 - 3) / 2;

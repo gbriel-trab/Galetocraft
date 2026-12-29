@@ -1,5 +1,6 @@
 package br.galetocraft.captura;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.EnumSet;
 import java.util.UUID;
 
@@ -132,7 +133,7 @@ public final class QuireraGoal extends Goal {
 		Cisma.esquecer(this.galo);
 		this.galo.tocar(GaloEntity.CANTAR);
 		Vozes.festejar(this.galo);
-		mundo.sendParticles(ParticleTypes.HEART, this.galo.getX(), this.galo.getBoundingBox().maxY + 0.2, this.galo.getZ(), 4, 0.25, 0.15, 0.25, 0);
+		mundo.sendParticles(Miudos.CORACAO, this.galo.getX(), this.galo.getBoundingBox().maxY + 0.2, this.galo.getZ(), 4, 0.25, 0.15, 0.25, 0);
 		if (mundo.getPlayerByUUID(r.quem()) instanceof ServerPlayer p)
 			p.displayClientMessage(Textos.t("quirera.comeu", this.galo.dadosEspecie().nome(), ContaDaPena.TENTATIVAS).withStyle(ChatFormatting.GREEN), true);
 	}

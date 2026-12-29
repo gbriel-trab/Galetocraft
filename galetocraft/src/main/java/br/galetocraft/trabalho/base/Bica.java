@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.base;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,7 +9,6 @@ import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -106,7 +106,7 @@ public final class Bica extends PostoDaBase {
 		for (; devo >= 1; devo--) {
 			ultimo = plantas.get(mundo.getRandom().nextInt(plantas.size()));
 			Roca.ajudarACrescer(mundo, ultimo);
-			mostrar(mundo, ParticleTypes.SPLASH, 6, ultimo.getCenter(), SoundEvents.WATER_AMBIENT, 0.1f);
+			mostrar(mundo, Miudos.GOTA, 6, ultimo.getCenter(), SoundEvents.WATER_AMBIENT, 0.1f);
 		}
 		return quantos;
 	}

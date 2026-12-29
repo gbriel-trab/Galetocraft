@@ -1,5 +1,6 @@
 package br.galetocraft.ninho;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +40,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -497,7 +497,7 @@ public final class Ninhada {
 		gravar(p, Stream.concat(de(p).stream(), Stream.of(ovo)).toList());
 		por(p, ovo, ninho);
 		final var meio = pedido.onde().getBottomCenter();
-		p.level().sendParticles(ParticleTypes.HEART, meio.x, meio.y + 0.9, meio.z, 5, 0.35, 0.2, 0.35, 0);
+		p.level().sendParticles(Miudos.CORACAO, meio.x, meio.y + 0.9, meio.z, 5, 0.35, 0.2, 0.35, 0);
 		return true;
 	}
 

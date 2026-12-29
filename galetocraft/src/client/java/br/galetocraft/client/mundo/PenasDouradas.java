@@ -7,7 +7,6 @@ import java.util.List;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.mundo.PenaDourada;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -35,7 +34,6 @@ public final class PenasDouradas {
 	private PenasDouradas() {}
 
 	public static void registrar() {
-		ParticleFactoryRegistry.getInstance().register(PenaDourada.TIPO, PenaDouradaParticle.Fabrica::new);
 		ClientTickEvents.END_CLIENT_TICK.register(PenasDouradas::tick);
 		AoSair.registrar(() -> AVISOS.clear());
 	}

@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +34,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -660,7 +660,7 @@ public final class ColoEMontaria {
 		if (t < 1)
 			return true;
 		if (p.quem().level() instanceof ServerLevel mundo)
-			mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + 0.1, onde.z, 8, 0.25, 0.05, 0.25, 0.02);
+			mundo.sendParticles(Miudos.NUVEM, onde.x, onde.y + 0.1, onde.z, 8, 0.25, 0.05, 0.25, 0.02);
 		return false;
 	}
 
@@ -723,7 +723,7 @@ public final class ColoEMontaria {
 	}
 
 	private static void nuvem(ServerLevel mundo, Vec3 onde, float altura) {
-		mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + altura * 0.45, onde.z, 6 + (int) (6 * altura), 0.15 + altura * 0.12, altura * 0.22, 0.15 + altura * 0.12, 0.02);
+		mundo.sendParticles(Miudos.NUVEM, onde.x, onde.y + altura * 0.45, onde.z, 6 + (int) (6 * altura), 0.15 + altura * 0.12, altura * 0.22, 0.15 + altura * 0.12, 0.02);
 	}
 
 	private static boolean cabe(ServerLevel mundo, EntityDimensions tamanho, Vec3 onde) {

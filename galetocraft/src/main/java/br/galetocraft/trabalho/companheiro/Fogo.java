@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.efeito.Miudos;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -9,7 +10,6 @@ import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -72,7 +72,7 @@ final class Fogo implements Ordem {
 
 	private static void faisca(ServerLevel mundo, BlockPos p) {
 		mundo.playSound(null, p, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5f, mundo.getRandom().nextFloat() * 0.4f + 1.1f);
-		mundo.sendParticles(ParticleTypes.FLAME, p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5, 8, 0.25, 0.2, 0.25, 0.02);
+		mundo.sendParticles(Miudos.CHAMA, p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5, 8, 0.25, 0.2, 0.25, 0.02);
 	}
 
 	/** A fornalha pedida e, conforme o nível, outras encostadas ou quase. */
