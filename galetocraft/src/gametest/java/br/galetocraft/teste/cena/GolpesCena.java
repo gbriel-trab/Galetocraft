@@ -1,0 +1,118 @@
+package br.galetocraft.teste.cena;
+
+import br.galetocraft.client.golpe.EfeitosDosGolpes;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Efeitos;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.rinha.RedeRinha;
+import br.galetocraft.rinha.RedeRinha.Momento;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Os efeitos de todos os golpes, sem Rinha: seis (ou doze) pares de galetos por foto, em dois andares, cada par com um golpe, e quatro fotos por
+ * leva (preparo, caminho, batida e o que fica). GALETO_GOLPES = "1/4" (a parte), ids separados por vírgula, ou "sinais"; GALETO_POR_FOTO = 6 ou 12.
+ */
+public final class GolpesCena implements CenaNoJogo {
+	private static final String QUAIS = System.getenv().getOrDefault("GALETO_GOLPES", "1/1");
+	private static final int POR_FOTO = Integer.parseInt(System.getenv().getOrDefault("GALETO_POR_FOTO", "6"));
+	private static final int LARGO = POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 6, ALTO = 5;
+	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
+	private static final int ATE_BATER = 22;
+	private static final int[] FOTOS = { -9, -2, 2, 9 };
+
+	private record Par(GaloEntity eu, GaloEntity ele) {}
+
+	@Override
+	public void rodar(Palco palco) {
+		final Map<String, Integer> quem = new LinkedHashMap<>(); // golpe → número da espécie que o usa na foto
+		final Set<Integer> jaFoi = new HashSet<>();
+		for (Especie e : DadosGaletocraft.get().adultas())
+			for (Golpe g : DadosGaletocraft.get().golpes(e.numero()))
+				if (!quem.containsKey(g.id()) || jaFoi.add(e.numero()))
+					quem.put(g.id(), e.numero());
+		palco.conferirIgual(Efeitos.get().golpes().size(), quem.size(), "todo golpe das fichas tem receita de efeito");
+		final List<String> lista = new ArrayList<>();
+		if (QUAIS.equals("sinais"))
+			Efeitos.get().sinais().keySet().forEach(s -> lista.add("sinal:" + s));
+		else if (QUAIS.contains("/")) {
+			final int parte = Integer.parseInt(QUAIS.split("/")[0]), de = Integer.parseInt(QUAIS.split("/")[1]);
+			final List<String> todos = new ArrayList<>(Efeitos.get().golpes().keySet());
+			lista.addAll(todos.subList(todos.size() * (parte - 1) / de, todos.size() * parte / de));
+		} else
+			lista.addAll(List.of(QUAIS.split(",")));
+		palco.limpar();
+		palco.contexto.getInput().resizeWindow(1920, 1080);
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		final int largura = LARGO * CASA / 2;
+		Vitrines.montar(palco, new Vitrines.Cenario("noon", p -> {
+			for (int a = 0; a < ANDARES; a++) {
+				p.caixa(-largura - 2, a * ALTO - 1, -2, largura + 2, a * ALTO - 1, 3, "grass_block");
+				p.caixa(-largura - 2, a * ALTO, 4, largura + 2, a * ALTO + ALTO - 1, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
+			}
+		}));
+		palco.comando("gamemode spectator @p");
+		final double alto = ANDARES * ALTO, longe = Math.max(alto / 2 / Math.tan(Math.toRadians(35)), largura / Math.tan(Math.toRadians(35)) / 16 * 9) + 1.2;
+		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + alto / 2 - 0.5, 0), longe, 0, 0.4);
+		int mostrados = 0;
+		for (int i = 0; i < lista.size(); i += POR_FOTO) {
+			final List<String> leva = lista.subList(i, Math.min(lista.size(), i + POR_FOTO));
+			final List<Par> pares = palco.noServidor(j -> {
+				final List<Par> l = new ArrayList<>();
+				for (int k = 0; k < leva.size(); k++) {
+					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
+					final String eu = DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
+					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
+					l.add(new Par(a, leva.get(k).startsWith("sinal:") ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
+				}
+				l.forEach(p -> {
+					j.level().addFreshEntity(p.eu());
+					if (p.ele() != p.eu())
+						j.level().addFreshEntity(p.ele());
+				});
+				return l;
+			});
+			palco.esperar(6);
+			mandar(palco, leva, pares, Momento.COMECOU);
+			int t = 0;
+			for (int f = 0; f < FOTOS.length; f++) {
+				final int ate = ATE_BATER + FOTOS[f];
+				if (t < ATE_BATER && ate >= ATE_BATER) {
+					palco.esperar(ATE_BATER - t);
+					t = ATE_BATER;
+					mandar(palco, leva, pares, Momento.BATEU);
+				}
+				palco.esperar(ate - t);
+				t = ate;
+				palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
+			}
+			mostrados += palco.noCliente(mc -> EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
+			palco.log("LEVA " + i / POR_FOTO + " " + String.join(",", leva));
+			palco.fazerNoServidor(j -> pares.forEach(p -> {
+				p.eu().discard();
+				p.ele().discard();
+			}));
+			palco.esperar(14);
+		}
+		palco.conferirIgual(lista.size(), mostrados, "todos os efeitos pedidos apareceram");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		palco.contexto.getInput().resizeWindow(854, 480);
+		Vitrines.montar(palco, null);
+	}
+
+	private static void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
+		palco.fazerNoServidor(j -> {
+			for (int k = 0; k < golpes.size(); k++)
+				ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), pares.get(k).eu().getId(), pares.get(k).ele().getId(), quando, quando == Momento.COMECOU ? ATE_BATER : 0, 1));
+		});
+	}
+}

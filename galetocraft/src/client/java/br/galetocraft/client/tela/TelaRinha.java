@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.client.golpe.EfeitosDosGolpes;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.Elemento;
@@ -699,7 +700,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 
 	@Override
 	public Camara camara(float tick) {
-		return camara.quadro(estado, tick);
+		final Camara c = camara.quadro(estado, tick);
+		return c == null ? null : new Camara(c.onde().add(EfeitosDosGolpes.tremor(tick)), c.giro(), c.desce(), c.deFora());
 	}
 
 	@Override

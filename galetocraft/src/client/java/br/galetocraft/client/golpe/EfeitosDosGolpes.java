@@ -1,0 +1,112 @@
+package br.galetocraft.client.golpe;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import br.galetocraft.client.AoSair;
+import br.galetocraft.dados.Efeitos;
+import br.galetocraft.dados.Efeitos.Gesto;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.rinha.RedeRinha;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Os golpes da Rinha à vista: cada um com o preparo, o caminho e a batida dele. O servidor diz qual golpe, de quem, em quem e em
+ * quantos ticks bate ({@link RedeRinha.Efeito}); aqui a receita ({@link Efeitos}) vira desenho e som. Vale para quem luta e para
+ * quem assiste.
+ */
+public final class EfeitosDosGolpes {
+	private static final List<Cena> CENAS = new ArrayList<>();
+	/** O quanto a câmera da luta ainda treme (0 a 1). */
+	private static float tremor;
+
+	private EfeitosDosGolpes() {}
+
+	public static void registrar() {
+		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Efeito.TIPO, (e, ctx) -> receber(ctx.client(), e));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (mc.level == null || mc.isPaused())
+				return;
+			tremor *= 0.72f;
+			CENAS.forEach(Cena::tick);
+			CENAS.removeIf(c -> c.mundo != mc.level || c.acabou());
+		});
+		AoSair.registrar(CENAS::clear);
+	}
+
+	public static void receber(Minecraft mc, RedeRinha.Efeito e) {
+		if (mc.level == null || !(mc.level.getEntity(e.de()) instanceof GaloEntity de) || !(mc.level.getEntity(e.em()) instanceof GaloEntity em))
+			return;
+		final Efeitos.Receita r = Efeitos.get().de(e.qual());
+		if (r == null)
+			return;
+		Cena c = null;
+		for (Cena x : CENAS)
+			if (x.receita == r && x.eu == de && x.t - x.bate < 45) // a mesma ação ainda; na rodada que vem é outra cena
+				c = x;
+		switch (e.momento()) {
+			case COMECOU -> {
+				if (c == null || c.batidas == 0) {
+					c = new Cena(mc.level, r, e.qual(), de, em, e.ticks());
+					CENAS.add(c);
+					c.sons("inicio", c.meio(de));
+				} else
+					c.deNovo(e.ticks());
+				comecar(c, c.batidas > 0);
+			}
+			case BATEU -> {
+				if (c == null || c.batidas > 12) {
+					c = new Cena(mc.level, r, e.qual(), de, em, 0);
+					CENAS.add(c);
+				}
+				bater(c, e.forca());
+			}
+			case PASSOU -> {
+				if (c == null)
+					return;
+				c.errou();
+				Gestos.passar(c);
+			}
+		}
+	}
+
+	private static void comecar(Cena c, boolean outraVez) {
+		for (Gesto g : c.receita.gestos())
+			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (g.nome().equals("circulo") || g.nome().equals("ceu") || g.nome().equals("aura"))))
+				Gestos.comecar(c, g);
+		final int voa = Math.max(c.t, c.bate - 7);
+		c.caminho(voa, voa + 1, i -> c.sons("voa", c.meio(c.eu)));
+	}
+
+	private static void bater(Cena c, int forca) {
+		c.bateu();
+		c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
+		for (Gesto g : c.receita.gestos())
+			if (Gestos.DEPOIS.contains(g.nome()))
+				Gestos.bater(c, g);
+		c.sons("bate", c.meio(c.ele));
+		c.daqui(8, () -> c.sons("depois", c.meio(c.eu)));
+		if (forca == 2 && c.eu != c.ele)
+			Gestos.emCheio(c);
+		if (c.eu != c.ele && c.receita.forca() * (forca == 2 ? 1.25 : 1) > 1.08)
+			tremor = Math.max(tremor, forca == 2 ? 1 : 0.6f);
+	}
+
+	/** O quanto a câmera da luta sai do lugar neste quadro. Some com o "Efeito de dano na tela" do Minecraft em zero. */
+	public static Vec3 tremor(float parcial) {
+		final double quanto = tremor * Minecraft.getInstance().options.damageTiltStrength().get();
+		if (quanto < 0.02)
+			return Vec3.ZERO;
+		final float t = Minecraft.getInstance().gui.getGuiTicks() + parcial;
+		return new Vec3(Mth.sin(t * 2.7f), Mth.sin(t * 3.9f + 1), Mth.sin(t * 3.1f + 2)).scale(0.07 * quanto);
+	}
+
+	/** Para as provas: quantas cenas estão no ar. */
+	public static int testeCenas() {
+		return CENAS.size();
+	}
+}
