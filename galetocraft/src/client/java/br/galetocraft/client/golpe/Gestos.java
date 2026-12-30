@@ -76,7 +76,7 @@ final class Gestos {
 		final double k = g.numero("t", 1), u = c.porte() * k, meu = c.corpo(c.eu) * k;
 		switch (g.nome()) {
 			// ---- preparo
-			case "palco" -> Palco.abre(c, p, T - agora + 14); // o mundo escurece em volta dos golpes grandes
+			case "palco" -> Palco.abre(c, p, (int) g.numero("dura", T - agora + 14)); // o mundo escurece em volta dos golpes grandes
 			case "carga" -> { // o elemento se junta num ponto do corpo e vai atrás dele, no gesto do galeto
 				final String onde = g.coisa(0, "bico");
 				final int dura = Math.max(3, T - agora);

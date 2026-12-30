@@ -241,7 +241,7 @@ def agua_aura(k, t):
     """Duas fitas de água que sobem em volta do corpo."""
     g = Grade(36, 36, 36, True); y = g.y; d, c, e = g.vazio(), g.vazio(), np.zeros(g.d, bool)
     for l in (0, 1):
-        a = y * 0.19 - t * PI2 + l * math.pi; R = 14 - 0.12 * y; f = np.sin(math.pi * np.clip(y / 35, 0, 1)) ** 0.5; da = np.angle(np.exp(1j * (g.a - a))); q = np.sqrt((da * R * 0.42) ** 2 + (g.r - R) ** 2); w = 2.5 * f + 0.4; m = 1 - q / w; c = np.where(m > d, 0.5 + 0.5 * np.sin(da * 5), c); e |= (m > 0) & (da > 0.36) & (m > d); d = np.maximum(d, m)
+        a = y * 0.19 - t * PI2 + l * math.pi; R = 14 - 0.12 * y; f = np.sin(math.pi * np.clip(y / 35, 0, 1)) ** 0.5; da = np.angle(np.exp(1j * (g.a - a))); q = np.sqrt((da * R * 0.55) ** 2 + (g.r - R) ** 2); w = 2.1 * f + 0.3; m = 1 - q / w; c = np.where(m > d, 0.5 + 0.5 * np.sin(da * 5), c); e |= (m > 0) & (da > 0.36) & (m > d); d = np.maximum(d, m)
     r = np.random.default_rng(9); n = 14; f = (r.random(n) + t) % 1; a = r.uniform(0, PI2, n) + t; p = np.stack([np.cos(a) * 12, 34 * f, np.sin(a) * 12], 1); d2, _ = bolas(g, p, 1.3 * np.sin(math.pi * f) + 0.3, f); return g.pronto(_agua(np.maximum(d, d2), np.where(d2 > d, 0.75, c), g, e & (d >= d2)))
 
 
