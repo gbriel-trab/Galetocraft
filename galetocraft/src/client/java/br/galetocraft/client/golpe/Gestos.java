@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 final class Gestos {
 	/** O que acontece antes da batida: o preparo de quem bate e o caminho até quem leva. */
 	static final Set<String> ANTES = Set.of("carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas",
-			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando");
+			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco");
 	/** O que acontece na batida e depois dela. */
 	static final Set<String> DEPOIS = Set.of("estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos",
 			"gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura", "orbita", "armadilha", "arena", "banho", "acende", "abre");
@@ -76,6 +76,7 @@ final class Gestos {
 		final double k = g.numero("t", 1), u = c.porte() * k, meu = c.corpo(c.eu) * k;
 		switch (g.nome()) {
 			// ---- preparo
+			case "palco" -> Palco.abre(c, p, T - agora + 14); // o mundo escurece em volta dos golpes grandes
 			case "carga" -> { // o elemento se junta num ponto do corpo e vai atrás dele, no gesto do galeto
 				final String onde = g.coisa(0, "bico");
 				final int dura = Math.max(3, T - agora);
@@ -664,7 +665,7 @@ final class Gestos {
 			case "prende" -> { // laços que se fecham em volta do corpo
 				final String coisa = g.coisa(0, "corrente");
 				final GaloEntity quem = em(c, g, c.ele);
-				final int laços = (int) g.numero("n", 2), dura = (int) g.numero("dura", 24), pedacos = 10;
+				final int laços = (int) g.numero("n", 2), dura = (int) g.numero("dura", 24), pedacos = 13;
 				if (!Set.of("corrente", "anel", "tranca").contains(coisa)) { // corda, cipó, água, luz: sobem rodando e apertam
 					final Peca t = natural(c.veste(quem, familia(p).equals("planta") ? "cipoal" : "laco", p, 13, 1.02), p).vive(dura + 2);
 					if (coisa.equals("labareda"))
@@ -676,7 +677,7 @@ final class Gestos {
 					final double alto = (l + 1.0) / (laços + 1), r1 = Math.max(0.42 * u, quem.getBbWidth() * 0.62), sentido = l % 2 == 0 ? 1 : -1;
 					for (int j = 0; j < pedacos; j++) {
 						final double a0 = j * 6.283 / pedacos;
-						c.pinta(coisa, p, c.meio(quem)).tam(r1 * 0.36).vive(dura).espera(l * 2).beiras(1, 4).laco(3).guia((t, idade) -> {
+						c.pinta(coisa, p, c.meio(quem)).tam(r1 * 0.28).vive(dura).espera(l * 2).beiras(1, 4).laco(3).guia((t, idade) -> {
 							final double f = Math.min(1, idade / 5.0), r = r1 * (2.2 - 1.2 * f * (2 - f)), a = a0 + sentido * 0.5 * (1 - f) * 3;
 							t.eixo(Set.of("labareda", "pico").contains(coisa) ? CIMA : new Vec3(-Math.sin(a), 0, Math.cos(a)));
 							t.vai(c.pes(quem).add(c.roda(a, r, alto * c.altura(quem))));
@@ -728,7 +729,7 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.ele);
 				for (int j = 0; j < 3; j++) {
 					final Vec3 v = c.roda(j * 2.1 + c.sorte(0, 1), 0.55 * u, 0);
-					fumo(c, p, c.pes(quem).add(v).add(0, (0.15 + 0.3 * (j % 2)) * c.altura(quem), 0), (0.8 + 0.12 * j) * u, 30 + 4 * j, v.scale(0.03).add(0, 0.012, 0));
+					fumo(c, p, c.pes(quem).add(v).add(0, (0.12 + 0.22 * (j % 2)) * c.altura(quem), 0), (0.6 + 0.1 * j) * u, 30 + 4 * j, v.scale(0.03).add(0, 0.012, 0));
 				}
 			}
 			case "chove" -> {
@@ -902,7 +903,7 @@ final class Gestos {
 						final Vec3 onde = centro.add(c.roda(c.sorte(0, 6.3), Math.sqrt(c.rnd.nextDouble()) * 5, 0));
 						switch (jeito) {
 							case "sobe" -> solto(c, coisa, p, onde.add(0, 0.1, 0), new Vec3(0, c.sorte(0.05, 0.12), 0), 0.1).vive(26);
-							case "vento" -> solto(c, coisa, p, onde.add(0, c.sorte(0.2, 3), 0), c.rumo().scale(0.38).add(0, c.sorte(-0.02, 0.03), 0), coisa.equals("risco") ? 0.3 : 0.12).vive(14);
+							case "vento" -> solto(c, coisa, p, onde.add(0, c.sorte(0.2, 3), 0), c.rumo().scale(0.38).add(0, c.sorte(-0.02, 0.03), 0), coisa.equals("risco") ? 0.17 : 0.12).vive(14);
 							default -> c.pinta(coisa, p, onde.add(0, 4.5, 0)).tam(0.13).vive(16).laco(4).rolo(c.sorte(0, 6), 0.05).anda(new Vec3(0, -0.3, 0)).beiras(1, 2);
 						}
 					}

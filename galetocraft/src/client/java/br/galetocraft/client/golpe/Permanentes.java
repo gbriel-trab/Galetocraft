@@ -270,7 +270,7 @@ final class Permanentes {
 				l.add(parada("pinca", "areia", 0.2 * k, idade -> c.pes(g).add(c.roda(a, raio() * 1.15, 0.17 * k))).laco(0).eixo(CIMA.add(c.roda(a, -0.45, 0))));
 			}
 			case "luzes" -> { // as luzes dele, cada uma com um fio atrás
-				final Peca p = gira("bola", "eletrico", 0.1 * k, i * VOLTA / 3, 1.25, 0.62 + 0.14 * i, 0.075);
+				final Peca p = gira("luz_bola", "eletrico", 0.17 * k, i * VOLTA / 3, 1.25, 0.62 + 0.14 * i, 0.075);
 				l.add(p);
 				l.add(risca(p, "eletrico", 0.045 * k, 11));
 				if (i == 0)

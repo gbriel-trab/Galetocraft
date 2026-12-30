@@ -628,7 +628,7 @@ def neutro_batida(k, t):
         a = PI2 * j / 12 + 0.1 * (j % 3); R = (22 if j % 2 == 0 else 15) * s; v = np.array([math.cos(a), 0.5 if j % 2 else 0.0, math.sin(a)]); com = 21 * entra(some, 1.4) if j % 2 == 0 else 14.5 * some
         if R - com < 1: continue
         e, u = tubo(g, [v * com, v * (com + (R - com) * 0.3), v * R], [0.5 + 1.0 * some, 2.7 * (1 - some * 0.8), 0.3]); T = np.where(e > 0, np.where((e > 0.45) | (j % 2 == 0), 5, 3), T)
-    R = 5 + 17 * sai(t * 1.3, 2); anel = np.hypot(g.r - R, g.y * 1.2) < 1.9 * (1 - t) + 0.3; T = np.where(anel & (T == 0) & (np.sin(g.a * 9 + 3 * np.sin(g.a * 2)) > -0.7 + 1.5 * t), 4, T); mi, _ = bolas(g, [(0, 0, 0)], [9 * (1 - entre(t, 0.08, 0.36))], [1]); T = np.where(mi > 0, 5, T)
+    R = 5 + 17 * sai(t * 1.3, 2); anel = np.hypot(g.r - R, g.y * 1.2) < 1.9 * (1 - t) + 0.3; T = np.where(anel & (T == 0) & (np.sin(g.a * 9 + 3 * np.sin(g.a * 2)) > -0.7 + 1.5 * t), 4, T); mi, _ = bolas(g, [(0, 0, 0)], [7.5 * (1 - entre(t, 0.05, 0.3))], [1]); T = np.where(mi > 0, np.where(nuvem(g, 0.45, k, 88) > 0.55, 4, 5), T)
     m = 9; v = lados(m, 40, -0.35, 0.4); P = poeira(g, v * (6 + 13 * sai(t * 1.6)), np.full(m, 3.4 * min(1, t * 6) * (1 - 0.4 * t)), entre(t, 0.1, 0.9)); return g.pronto(np.where(T > 0, T, P))
 
 
@@ -682,7 +682,7 @@ def luz_batida(k, t):
 @filme(18)
 def luz_coluna(k, t):
     """Um facho de ouro cai do alto, com anéis e centelhas subindo por dentro."""
-    g = Grade(32, 48, 32, True); y = g.y; s = sai(t * 3, 2); some = entre(t, 0.55, 1); R = 8.5 * s * (1 - 0.9 * entra(some, 1.4)); fio = np.sin(g.a * 8 + 1.5) ; casca = (abs(g.r - R) < 1.0) & (y > 48 * (1 - min(1, t * 6))) & (fio > -0.2 + 0.8 * some); T = np.where(casca, np.where(fio > 0.7, 5, 4), 0); mi = g.r < 2.6 * s * (1 - some); T = np.where(mi, 5, T)
+    g = Grade(32, 48, 32, True); y = g.y; s = sai(t * 3, 2); some = entre(t, 0.55, 1); R = 8.5 * s * (1 - 0.9 * entra(some, 1.4)); fio = np.sin(g.a * 8 + 1.5) ; casca = (abs(g.r - R) < 1.0) & (y > 48 * (1 - min(1, t * 6))) & (fio > -0.2 + 0.8 * some); T = np.where(casca, np.where(fio > 0.93, 5, 7), 0); mi = g.r < 2.4 * s * (1 - entre(t, 0.12, 0.5)); T = np.where(mi, 5, T)
     for l in range(3): f = (l / 3 + t * 1.5) % 1; an = np.hypot(g.r - (R + 3.5), y - 46 * f) < 1.2 * (1 - some); T = np.where(an, 4, T)
     rd = np.random.default_rng(44); n = 18; f = (rd.random(n) + t * 1.4) % 1; a = rd.uniform(0, PI2, n); d, _ = bolas(g, np.stack([np.cos(a) * 13, 46 * f, np.sin(a) * 13], 1), 1.7 * np.sin(math.pi * f) * (1 - some) + 0.01, f); T = np.where((d > 0) & (T == 0), 5, T); ch = (y < 1.4) & (abs(g.r - (6 + 10 * sai(t * 1.6))) < 1.5 * (1 - t) + 0.4); return g.pronto(np.where(ch, 5, T))
 
@@ -902,7 +902,7 @@ def escudo(k, t):
 def laco(k, t):
     """Três voltas de corda sobem do chão rodando e apertam."""
     g = Grade(42, 40, 42, True); T = np.zeros(g.d, np.uint8); s = sai(t * 2.6, 2); some = entre(t, 0.8, 1); m = 34; q = np.linspace(0, 1, m) * s
-    for l in range(2): a = q * PI2 * 2.1 + l * math.pi + 3 * (1 - s); R = 18.5 - 6 * entre(t, 0.2, 0.5) * np.ones(m) + 0.8 * np.sin(a * 3 + t * 20) * (1 - s); p = np.stack([np.cos(a) * R, 3 + 29 * q, np.sin(a) * R], 1); d, h = tubo(g, p, np.full(m, 2.1)); T = np.where(d > 0, np.where(np.sin(h * 110) > 0.55, 5, np.where(d > 0.4, 4, 3)), T)
+    for l in range(2): a = q * PI2 * 1.6 + l * math.pi + 3 * (1 - s); R = 18.5 - 6 * entre(t, 0.2, 0.5) * np.ones(m) + 0.8 * np.sin(a * 3 + t * 20) * (1 - s); p = np.stack([np.cos(a) * R, 3 + 29 * q, np.sin(a) * R], 1); d, h = tubo(g, p, np.full(m, 1.7)); T = np.where(d > 0, np.where(np.sin(h * 90 - t * 30) > 0.86, 5, np.where(d > 0.4, 4, 3)), T)
     return g.pronto(np.where(rala(g, some, 0.4), T, 0))
 
 
@@ -930,13 +930,15 @@ def cura(k, t):
 
 @filme(16)
 def forca(k, t):
-    """Divisas que sobem em volta dele, uma fila atrás da outra. Para fraqueza, o mesmo de cabeça para baixo."""
-    g = Grade(38, 44, 38, True); T = np.zeros(g.d, np.uint8); az = np.mod(g.a / PI2 * 6, 1) - 0.5; dx = abs(az) * PI2 / 6 * 15.5; casca = abs(g.r - 15.5) < 1.15
-    for l in range(3):
-        f = entre(t, 0.12 * l, 0.62 + 0.12 * l)
+    """Setas que sobem em caracol em volta dele, cada uma no seu tempo e com um risco atrás. Para fraqueza, o mesmo de cabeça para baixo."""
+    g = Grade(40, 46, 40, True); T = np.zeros(g.d, np.uint8); casca = abs(g.r - 17) < 1.15
+    for j in range(9):
+        f = entre(t, 0.055 * j, 0.055 * j + 0.5)
         if not 0 < f < 1: continue
-        y = 1 + 36 * sai(f, 1.6); w = 2.5 * math.sin(math.pi * f) ** 0.5; b = g.y - y + dx * 1.05; m = casca & (abs(b) < w) & (dx < 6.2); T = np.where(m, np.where(b > w * 0.2, 5, np.where(b > -w * 0.5, 4, 3)), T)
-        r_ = casca & (dx < 1.1) & (g.y < y - 3) & (g.y > y - 3 - 13 * math.sin(math.pi * f)); T = np.where(r_ & (T == 0), 3, T)
+        az = np.mod(g.a / PI2 - 0.382 * j - 0.12 * f + 0.5, 1) - 0.5; dx = abs(az) * PI2 * 17; v = math.sin(math.pi * f) ** 0.6; y = 2 + 38 * sai(f, 1.7); b = g.y - y + dx
+        for desce, larga, tom in ((0, 5.2, 5), (4.2, 3.6, 4)):
+            T = np.where(casca & (T == 0) & (abs(b + desce) < 1.7 * v) & (dx < larga * v), tom, T)
+        T = np.where(casca & (T == 0) & (dx < 0.8) & (g.y < y - 7) & (g.y > y - 7 - 15 * v), np.where(g.y > y - 12, 4, 3), T)
     return g.pronto(T)
 
 

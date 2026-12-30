@@ -24,6 +24,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 RECURSOS = RAIZ / "galetocraft/src/main/resources"
 DADOS = RECURSOS / "galetocraft_dados"
 
+# Nestes o mundo em volta escurece por um instante: os de muito poder e os que são a marca de um galeto.
+PALCO = 1.2
+COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -41,7 +44,7 @@ gc019a006 | fogo brasa | golpe cauda varre; corte ang:0; espalha brasa n:8
 gc019a008 | ouro brasa | chicote cauda cauda; estrela; corte ang:160; setas desce em:ele
 gc019a010 | fogo brasa | golpe palma estoca; estrela t:0.9; anel frente; acende brasa
 gc019o004 | ouro pena | rastro; bando fenix n:3; corte n:3; orbita labareda n:3
-gc020a007 | cobre rebite | golpe pata varre p:cinza; garra; espalha rebite n:10; nuvem p:cinza
+gc020a007 | cobre rebite | carga pes; golpe pata varre p:cinza; garra; estrela p:eletrico t:0.8; espalha rebite n:14
 gc028o005 | fogo confete | arma lanca p:madeira; rastro; golpe lanca estoca p:madeira; estouro; gruda labareda dura:24; espalha petala n:8
 G006 | fogo brasa | atira bola t:0.8 arco:0.4; estrela t:0.6; espalha brasa n:7
 G007 | cinza brasa | sopro fumaca; nuvem; espalha brasa n:8 p:fogo
@@ -56,9 +59,9 @@ gc015o004 | cinza brasa | aura fumaca; tornado; nuvem; gira em:eu; espalha brasa
 gc015o005 | magma brasa | ceu sol p:magma; tornado; gira; prende labareda n:3 p:fogo; anel chao t:1.4
 gc018o004 | ouro polen | orbe bico; feixe raio bico torto:0.05; abre clarao dura:8; espalha polen n:16
 gc018o005 | fogo petala | brota flor p:magma; abre flor roda:0.05 t:1.3; estouro; chove petala n:2.4; gruda labareda
-penas_de_brasa | fogo pena | rajada pluma n:5; espalha brasa n:6; gruda brasa dura:10
+penas_de_brasa | fogo pena | carga asas; rajada pluma n:7; estrela; estouro t:0.7; espalha brasa n:12; gruda brasa dura:14
 # ------------------------------------------------------------------ ÁGUA
-G015 | agua gota | golpe bico estoca; ondula; espalha gota n:10
+G015 | agua gota | carga bico; golpe bico estoca; estrela; ondula; anel frente; espalha gota n:14
 G016 | agua gota | golpe cauda varre; corte ang:-20 t:1.2; espalha gota n:14; ondula
 G017 | agua gota | rastro; corre onda n:1; estrela p:agua t:1.2; coluna t:0.8; espalha gota n:16
 G018 | agua gota | chicote jato peito; corte ang:120; espalha gota n:12; gruda gota
@@ -66,7 +69,7 @@ G019 | agua gota | arma bigorna p:madeira; golpe tronco desce p:madeira; coluna;
 N005 | agua bolha | rastro; golpe punho estoca; anel frente; suga gota n:12
 O01403 | agua gota | golpe pinca aperta; estrela t:0.8; ondula; setas desce em:ele
 punho_da_fortaleza | agua gota | carga peito; arma punho; golpe punho desce t:1.35; coluna; racha p:agua pedra:sangue_frio; escudo concha n:4
-G020 | agua gota | atira bola t:0.8 voo:5; estrela t:0.7; espalha gota n:8
+G020 | agua gota | carga bico; atira bola t:0.9 voo:5; estrela; ondula; espalha gota n:12
 G021 | agua gota | rajada gota n:6; corte ang:45 t:0.8; corte ang:-45 t:0.8; cura m:gota
 G022 | agua bolha | mira sombra:agua; coluna t:1.2; espalha bolha n:12; ondula
 G023 | agua gota | mira sombra:agua; gira dura:26 t:1.2; prende jato n:3 dura:24; ondula
@@ -79,7 +82,7 @@ gc016o005 | agua gota | tornado; gira; chove gota n:3; arcos p:ar
 gc029o005 | porcelana estrelinha | circulo p:ouro; corre onda n:5 t:1.3 p:ouro; coluna p:ouro; espalha caquinho n:16; gruda estrelinha p:ouro
 prisao_abissal | agua bolha | orbe alto bolha; selo bolha t:1.9 dura:26; prende corrente n:2 p:sangue_frio; gruda bolha dura:26
 # ------------------------------------------------------------------ PLANTA
-G029 | planta folha | chicote cipo; corte ang:150 t:0.9; espalha folha n:8
+G029 | planta folha | carga cauda; chicote cipo; corte ang:150; estrela; espalha folha n:14
 G030 | planta espinho | golpe espora estoca p:veneno; estrela t:0.7; gruda polen p:veneno; espalha espinho n:6
 G031 | madeira folha | golpe tronco varre; estrela; espalha confete n:12; escudo tronco n:4
 G032 | planta folha | arma tesoura; golpe tesoura aperta; corte n:2 ang:-30; espalha folha n:14
@@ -87,7 +90,7 @@ G033 | madeira pedra | brota raiz; golpe raiz sobe t:1.2; estrela; racha pedra p
 N009 | planta folha | rastro; golpe espora varre; corte ang:-110; espalha espinho n:10
 N012 | rosa petala | rastro; golpe flor estoca; abre flor; espalha petala n:16; anel chao p:planta
 espinho_venenoso | veneno espinho | atira espinho voo:5 de:peito; estrela t:0.6; gruda polen dura:24
-gc026o003 | veneno barro | carga cauda; golpe espora desce; corte ang:-90 p:rosa; gruda barro p:rosa dura:26
+gc026o003 | veneno barro | carga cauda; golpe espora desce; corte ang:-90 p:rosa; estouro fumo:rosa; gruda barro p:rosa dura:26
 gc028o003 | cobre folha | golpe espora sobe; corte ang:60 p:cobre; banho p:planta m:folha; espalha estrelinha n:8
 G034 | planta folha | atira bola t:0.8 p:madeira arco:0.6; brota flor; espalha folha n:10; suga polen n:12
 G035 | rosa petala | sopro fumaca; nuvem; espalha polen n:10 p:veneno
@@ -98,11 +101,11 @@ N010 | planta gota | feixe cipo peito dura:7; suga gota n:14; cura
 esporos_venenosos | veneno polen | sopro fumaca; nuvem t:1.3; gruda polen dura:28
 gc017o005 | terra pedra | brota raiz p:madeira; picos raiz n:7 p:madeira; racha pedra; estouro fumo:areia
 gc018o003 | cinza polen | carga bico; sopro fumaca p:ouro; nuvem; gruda labareda p:fogo dura:14
-gc021o003 | escuridao sombrinha | brota raiz p:madeira; selo porta t:0.9 p:madeira; nuvem p:veneno; gruda sombrinha
+gc021o003 | escuridao sombrinha | brota raiz p:madeira; selo porta t:1.2 p:madeira; estouro fumo:veneno; nuvem p:veneno; gruda sombrinha
 gc023o004 | planta petala | circulo em:ele; picos raiz n:8; abre flor t:1.4; arena petala sobe
 rajada_de_espinhos | planta espinho | rajada espinho n:9; estrela t:0.7; espalha espinho n:8
 # ------------------------------------------------------------------ TERRA
-G043 | terra pedra | golpe pata varre t:0.8; espalha pedra n:16; estrela t:0.6
+G043 | terra pedra | golpe pata varre; corte ang:10; estrela; estouro fumo:areia; espalha pedra n:18
 G044 | lodo barro | arma martelo; golpe martelo desce; espalha barro n:18; gruda barro; setas desce em:ele
 G045 | terra pedra | rastro; golpe pedra_grande estoca t:0.8 p:cinza; estrela; racha pedra p:cinza
 G046 | terra pedra | golpe pata pisa t:1.3; racha pedra; anel chao t:1.5; anel chao t:0.9
@@ -134,7 +137,7 @@ G049 | lodo barro | feixe jato bico dura:8; estrela t:0.6; espalha barro n:14; g
 G050 | terra pedra | corre pico n:3; brota pico; anel chao; espalha pedra n:12
 G051 | terra pedra | mira; brota racha; racha pedra t:1.5; coluna t:0.7 p:areia; nuvem p:areia
 G052 | cristal cristal | mira sombra:cristal; carga corpo; picos pico n:9 t:1.2; estouro; coluna; racha cristal; espalha cristal n:24
-N016 | cinza pedra | orbe alto pedra_grande; atira pedra_grande voo:6 gira:1; estrela; racha pedra
+N016 | cinza pedra | orbe alto pedra_grande; atira pedra_grande voo:6 gira:1 t:1.3; estrela p:terra; racha pedra; estouro fumo:cinza; espalha pedra n:12
 O01305 | cristal cristal | tornado; gira; rajada cristal n:8; arena cristal vento
 gc029o003 | porcelana caquinho | orbe peito caco; atira caco n:3 gira:1; espalha caquinho n:14; corte ang:40 t:0.8 p:ouro
 # ------------------------------------------------------------------ AR
@@ -148,13 +151,13 @@ danca_dos_vendavais | ar pena | orbita pena n:8; tornado; corte n:3 ang:0; espal
 gc016o003 | sangue_frio risco | rastro; golpe asa varre lado:-1; corte ang:200 t:1.2; arcos p:ar
 gc019a003 | ouro pena | rastro; bando fenix n:1 p:ouro; corte ang:0 t:0.9; setas desce em:ele
 gc019a009 | ar risco | golpe pata sobe t:1.1; estrela; corte ang:90 t:0.9; espalha risco n:10
-gc024o004 | ouro risco | orbe pes fumaca; rastro; golpe pata pisa; estouro fumo:ouro; corte ang:-45; gira em:eu dura:14
+gc024o004 | ouro risco | carga pes; rastro; golpe pata pisa; racha pedra; corte ang:-45; anel chao; estouro t:0.8
 gc027o003 | ouro estrelinha | arma lanca; golpe lanca estoca t:1.1; corte ang:0 t:0.8; corte ang:90 t:0.8; espalha estrelinha n:12
 julgamento_dos_ceus | ar pena | ceu sol p:ar; circulo em:ele; cai lanca n:3 t:1.2; coluna; corte n:3 ang:-90; anel chao t:1.6; espalha pena n:18
-laminas_de_vento | ar risco | carga asas; rajada corte n:4; corte n:2 ang:-45 t:0.9
+laminas_de_vento | ar risco | carga asas; rajada corte n:5; corte n:3 ang:-45; anel frente; espalha risco n:10
 G062 | ar risco | sopro redemoinho t:1.5; estrela t:0.8; gira dura:10; anel frente
 G063 | som nota | notas; aneis aro p:ar; estrela t:0.6; espalha risco n:8 p:ar
-G064 | ar risco | carga bico; atira espinho t:1.4 voo:4; anel frente; anel frente t:0.6; espalha risco n:8
+G064 | ar risco | carga bico; atira espinho t:1.6 voo:4; estrela; anel frente; anel frente t:0.6; espalha risco n:14
 G065 | escuridao risco | sopro aro p:ar; orbe alto clarao; suga risco p:ar n:12; estouro p:ar; anel frente t:1.4
 G066 | ouro estrelinha | ceu sol; feixe jato ceu dura:8; coluna p:ouro; espalha estrelinha n:18; banho m:estrelinha
 N017 | ar pena | atira pluma n:3 passo:1; corte ang:30 t:0.8; nuvem; espalha pena n:6
@@ -162,13 +165,13 @@ N019 | som pena | atira pluma t:1.4; anel frente; ondula; orbita nota n:3 em:ele
 ORIG_CONTRAPONTO | som nota | notas; aneis aro p:ar; atira nota n:3 t:1.3; gira p:ar; prende aro n:2 dura:18; setas desce em:ele
 colapso_sonoro | som nota | carga peito; aneis; aneis aro p:rosa; estouro; anel frente t:1.6; arcos p:som
 gc023o003 | ar pena | ceu fumaca p:sangue_frio; tornado; raio n:2 p:ar; gira dura:20 t:1.3; espalha pena n:20 p:planta; anel chao t:1.5
-gc023o005 | ouro pena | aura pena p:planta; circulo p:planta; bando fenix n:1 p:planta; corte n:2 ang:-45; coluna em:eu p:ouro; setas sobe
+gc023o005 | ouro pena | aura pena p:planta; circulo p:planta; bando fenix n:2 p:planta; corte n:2 ang:-45; estrela; coluna p:ouro; setas sobe
 # ------------------------------------------------------------------ ELÉTRICO
 G071 | eletrico faisca | golpe bico estoca; estrela t:0.8; arcos dura:8
 G072 | cobre faisca | golpe espora sobe; corte ang:80; arcos p:eletrico; espalha rebite n:5
 G073 | eletrico faisca | rastro; aura faisca; estrela; anel chao; suga faisca n:9
 G074 | eletrico faisca | cai raio n:3; espalha faisca n:12; arcos dura:8
-choque_estatico | eletrico faisca | carga corpo; golpe palma estoca; arcos dura:20; espalha faisca n:9
+choque_estatico | eletrico faisca | carga corpo; golpe palma estoca; estrela; arcos dura:20; anel chao; espalha faisca n:12
 gc020a002 | cobre faisca | orbe bico engrenagem; golpe bico aperta; estrela t:0.8 p:eletrico; espalha faisca n:8 p:eletrico; acende faisca p:eletrico
 gc020a004 | cobre rebite | rastro; estrela p:eletrico; espalha rebite n:16; arcos p:eletrico dura:12; anel frente p:eletrico
 gc020a008 | eletrico faisca | golpe ima aperta p:sangue_frio; prende raio n:2; arcos; setas desce em:ele
@@ -181,11 +184,11 @@ G078 | eletrico faisca | circulo em:ele; prende raio n:3 dura:16; anel chao; arc
 G079 | eletrico faisca | atira rede t:1.5 gira:1 arco:0.6; selo rede t:1.3 dura:14; arcos dura:18
 G080 | eletrico faisca | carga alto; feixe raio alto torto:0.2 dura:8; raio n:3; estouro; racha faisca p:cinza pedra:eletrico
 O01304 | cristal faisca | orbe alto pedra_grande; rajada cristal n:5; arcos p:eletrico; espalha faisca n:12 p:eletrico
-estalo_voltaico | eletrico faisca | rajada faisca n:4; estrela t:0.7; arcos dura:6
+estalo_voltaico | eletrico faisca | carga bico; rajada faisca n:6; estrela; anel frente t:0.8; arcos dura:14
 gc015o003 | gelo faisca | feixe fio bico p:eletrico dura:10; feixe raio bico torto:0.08 dura:6; arcos p:eletrico; setas desce em:ele
 julgamento_dos_raios | eletrico faisca | ceu fumaca p:sangue_frio; circulo em:ele; raio n:5 t:1.3; estouro; racha faisca p:cinza pedra:eletrico; anel chao t:1.8; arcos dura:22
 # ------------------------------------------------------------------ GELO
-espora_de_granizo | gelo cristal | golpe espora estoca; rajada cristal n:3; estrela t:0.6; espalha floco n:6
+espora_de_granizo | gelo cristal | carga pes; golpe espora estoca; rajada cristal n:4; estrela; garra; espalha floco n:14
 avalanche | gelo floco | corre fumaca n:5 t:1.3; cai pedra_grande n:3; racha floco p:gelo; nuvem; espalha floco n:18
 estalactite | gelo cristal | mira sombra:gelo; cai pico t:1.3; estrela; picos pico n:4 t:0.7; espalha cristal n:10
 gc030o003 | gelo pena | ceu floco em:eu; bando cisne n:1; corte ang:0; espalha floco n:14; espalha pena n:6
@@ -198,7 +201,7 @@ carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
 gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
-rasante_ressonante | escuridao risco | rastro; aneis aro; golpe asa desce; corte ang:-70; anel frente p:som
+rasante_ressonante | escuridao risco | carga asas; rastro; aneis aro p:som; golpe asa desce; corte ang:-70; estrela p:som; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
 gc027o005 | escuridao sombrinha | ceu lua t:1.3 eclipse:sim; mira; cai lanca n:4 p:ouro; coluna t:1.2; anel chao t:1.8 p:ouro; estouro; espalha estrelinha n:14 p:ouro
 troco_no_escuro | escuridao sombrinha | carga corpo; atira bola n:2; estouro; suga sombrinha n:8; garra ang:-40
@@ -219,7 +222,7 @@ gc020a005 | cobre rebite | golpe asa varre p:cinza t:1.1; corte ang:-20 p:neutro
 gc020a010 | cobre rebite | golpe punho estoca; estrela p:neutro; espalha rebite n:9; escudo engrenagem n:4
 G092 | som nota | notas; selo galo em:eu t:0.7 alto:1.4 p:ouro; aneis; espalha nota n:8
 G093 | som nota | orbe bico galo; notas; aneis; aneis aro p:ouro; estouro nota; anel frente t:1.5; anel chao t:1.5
-crina_poderosa | neutro risco | aura risco; atira bola voo:6; estrela t:0.7
+crina_poderosa | neutro risco | carga peito; aura risco; sopro redemoinho t:1.1; estrela t:1.1; anel frente; espalha risco n:10
 palma_celeste | ar estrelinha | arma palma; golpe palma pisa t:1.4; estrela t:1.2; coluna; anel chao t:1.5; espalha estrelinha n:14
 # ------------------------------------------------------------------ SUPORTES sem elemento
 G097 | rosa pena | circulo; banho m:pena; cura m:estrelinha; orbita pena n:6 p:neutro
@@ -229,12 +232,12 @@ G100 | neutro folha | circulo p:ouro; anel chao t:2.4 em:eu; gira t:1.4 em:eu; e
 concentracao | ouro polen | carga corpo; banho desce; anel frente em:eu p:ouro
 coro_das_dunas | areia nota | notas; ceu sol p:areia; arena areia vento; setas sobe; orbita nota n:5
 elo_regenerativo | planta coracao | circulo; prende cipo n:2 em:eu dura:22; cura m:folha; orbita coracao n:4
-guarda_do_tatu | terra pedra | carga corpo; escudo placa n:7 t:1.2 p:cobre; orbita pedra n:6; anel chao em:eu
+guarda_do_tatu | terra pedra | carga corpo; escudo placa n:7 t:1.2 p:cobre; racha em:eu p:terra; orbita pedra n:7 t:1.3; anel chao em:eu
 jardim_da_discordia | veneno petala | brota flor; arena petala sobe; abre flor; gruda polen dura:26; setas desce em:ele
 polen_revigorante | ouro polen | carga alto; chove polen n:3 em:eu dura:18; cura m:polen
 revide_das_mares | agua gota | orbe peito concha; escudo concha n:5; gira em:eu dura:16; ondula em:eu
 # ------------------------------------------------------------------ SUPORTES de Ar
-G067 | ar risco | notas; arena risco vento n:7; gira t:1.4 em:eu; anel chao em:eu
+G067 | ar risco | notas; arena risco vento n:3; gira t:1.4 em:eu; anel chao em:eu
 G068 | ar pena | aura risco; gira em:eu dura:22; orbita pena n:4
 G069 | ar risco | tornado; coluna em:eu p:ar; gira em:eu t:1.2; espalha pena n:8 em:eu
 G070 | ar pena | carga asas; armadilha redemoinho n:4 gira:1 t:1.3; orbita pena n:12 em:ele dura:20
@@ -246,14 +249,14 @@ G123 | ar risco | orbe bico galo; aneis; prende aro n:1; setas desce em:ele; nuv
 G129 | som nota | aneis aro p:rosa; aneis; rajada nota n:6; orbita estrelinha n:5 em:ele p:ouro
 G135 | escuridao risco | orbe alto aro; gira p:ar; selo aro t:1.8 dura:20; suga risco p:ar n:10; setas desce em:ele
 N018 | ar folha | aura folha; gira em:eu t:1.3; espalha folha n:12 em:eu p:planta; coluna em:eu p:ar; banho m:risco
-gc019a017 | ar petala | aura petala; arena petala vento n:3 dura:16; banho m:petala; cura m:estrelinha p:ouro
+gc019a017 | ar petala | aura petala; arena petala vento n:2 dura:16; banho m:petala; cura m:estrelinha p:ouro
 gc019a022 | ar pena | carga asas; orbita fumaca n:6 t:1.2; escudo asa n:5; setas sobe
 gc027o004 | ouro estrelinha | ceu sol em:eu; circulo; escudo placa n:6; anel frente em:eu t:1.4; orbita estrelinha n:6
 # ------------------------------------------------------------------ SUPORTES Elétricos
 G081 | eletrico faisca | circulo; raio n:4; arena faisca sobe; arcos em:eu
 G082 | eletrico faisca | carga peito; orbe peito coracao; arcos em:eu dura:18; setas sobe; anel frente em:eu
 G083 | eletrico faisca | carga bico; armadilha faisca n:7 t:1.3; arcos dura:8
-G084 | eletrico faisca | carga peito; escudo placa n:6; arcos em:eu; prende raio em:eu n:1
+G084 | eletrico faisca | carga peito; escudo placa n:6; arcos em:eu; anel chao em:eu
 G103 | eletrico faisca | carga bico; orbe bico clarao; selo aro em:eu t:1.2; arcos em:eu dura:10
 G110 | eletrico faisca | feixe raio alto torto:0.1; acende faisca; orbita faisca n:2 t:1.6; setas sobe
 G115 | eletrico faisca | circulo; coluna em:eu; raio n:1; arcos em:eu dura:24; setas sobe p:ouro
@@ -264,7 +267,7 @@ cortina_cintilante | eletrico estrelinha | aura estrelinha p:ouro; chove estreli
 gc020a014 | cobre faisca | arma ima; escudo ima n:3; suga faisca p:eletrico n:6; arcos em:eu p:eletrico
 gc020a015 | cobre faisca | orbe alto engrenagem; armadilha engrenagem n:4 em:eu; arcos em:eu p:eletrico dura:10; espalha rebite em:eu n:8
 gc020a017 | sangue_frio rebite | orbe peito ima; escudo ima n:4 p:sangue_frio; orbita rebite n:7
-gc020a018 | cobre faisca | orbe alto engrenagem; prende fio n:3 em:eu; arcos em:eu p:eletrico; cura m:faisca p:eletrico
+gc020a018 | cobre faisca | orbe alto engrenagem; orbita engrenagem n:3 t:0.8; arcos em:eu p:eletrico; cura m:faisca p:eletrico
 gc020a020 | eletrico faisca | carga corpo; raio n:1 em:eu; banho; espalha faisca n:12 em:eu
 gc020a022 | cobre estrelinha | selo sino em:eu alto:1.4 t:0.7 p:ouro; aneis aro p:ouro; setas sobe p:eletrico; orbita engrenagem n:3 gira:1
 gc020a023 | eletrico risco | feixe raio peito torto:0.25 dura:10; selo rede dura:14; arcos; setas desce em:ele
@@ -272,21 +275,21 @@ gc020a025 | sangue_frio faisca | orbe alto ima; escudo ima n:5 t:1.1; anel frent
 # ------------------------------------------------------------------ SUPORTES de Escuridão
 cai_a_noite | escuridao sombrinha | ceu lua p:ouro t:1.2; arena sombrinha sobe; nuvem em:eu t:1.2; orbita estrelinha n:7 em:eu p:ouro
 fumaca_e_espelhos | escuridao sombrinha | orbe alto espelho p:sangue_frio; orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
-gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7 t:0.8; prende corrente n:2 p:cinza dura:30; selo tranca dura:20 p:ouro t:0.6
+gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7; racha pedra p:terra; prende corrente n:2 p:cinza dura:26; selo tranca dura:20 p:ouro t:0.8
 gc031o003 | escuridao pena | bando corvo n:3; orbita corvo n:3 t:1.2; selo olho em:eu alto:1.4 t:0.7 laco:1; nuvem em:eu
 ruido_branco | cinza sombrinha | aneis aro p:neutro; selo olho p:cinza dura:14; nuvem p:cinza; setas desce em:ele; ondula p:neutro
 truque_trocado | escuridao estrelinha | orbe alto carta; orbita carta n:4 gira:1; nuvem em:eu t:1.2; espalha estrelinha n:12 em:eu p:ouro
 # ------------------------------------------------------------------ SUPORTES de Fogo
-G011 | ouro brasa | notas; ceu sol em:eu t:1.4; arena brasa sobe; anel chao em:eu
+G011 | ouro brasa | notas; ceu sol em:eu t:1.2; arena brasa sobe n:3; anel chao em:eu
 G012 | cinza brasa | aura fumaca; escudo placa n:5 p:cinza; orbita brasa n:6 p:fogo
 G013 | cinza brasa | atira fumaca n:3 arco:0.6; nuvem; gruda labareda dura:24 p:fogo
 G014 | fogo brasa | carga peito; acende labareda t:1.2; cura; coluna em:eu t:0.7
 G106 | cobre faisca | arma martelo; estrela em:eu p:fogo; espalha faisca n:14 em:eu p:fogo; setas sobe; escudo espora n:4
-G117 | fogo brasa | aura labareda; escudo labareda n:6; prende labareda n:2 em:eu; anel chao em:eu
+G117 | fogo brasa | aura labareda; escudo labareda n:6; orbita labareda n:3; anel chao em:eu
 G119 | fogo coracao | orbe peito coracao; orbita labareda n:2 t:1.4; acende labareda; setas sobe
 G131 | cinza areia | atira fumaca arco:0.3 voo:5; selo olho dura:16 p:cinza; nuvem; suga nota p:ouro n:7
 G143 | magma brasa | carga corpo; escudo espora n:7 p:magma; acende brasa; anel frente em:eu
-N003 | cobre brasa | orbe peito labareda; escudo tronco n:5 p:cobre; prende corrente n:1 em:eu; acende brasa p:fogo
+N003 | cobre brasa | orbe peito labareda; escudo tronco n:5 p:cobre; anel chao em:eu p:fogo; acende brasa p:fogo
 gc019a011 | fogo brasa | aura brasa; selo ninho em:eu alto:0.15 t:1.2 p:madeira dura:26; acende labareda; cura m:brasa
 gc019a013 | ouro pena | circulo; escudo asa n:6 p:ouro; abre fenix em:eu roda:0 p:ouro; orbita pena n:5
 gc019a014 | fogo brasa | carga peito; acende labareda; cura m:brasa; escudo labareda n:4 dura:20
@@ -296,7 +299,7 @@ gc019a018 | fogo brasa | banho desce; atira labareda n:2; gruda labareda; cura m
 gc019a019 | fogo coracao | orbe peito coracao p:rosa; orbita coracao n:6 p:rosa; acende brasa; anel chao em:eu; espalha coracao em:eu n:8 p:rosa
 gc019a020 | ouro nota | notas; orbita labareda n:3 p:fogo; aneis aro p:ouro; cura m:nota; anel chao em:eu t:1.5
 gc019a021 | ouro brasa | circulo; orbita estrelinha n:7; setas sobe p:ouro; cura m:brasa p:fogo
-gc019a023 | ouro pena | aura pena; escudo asa n:4; banho m:pena; coluna em:eu p:ouro t:0.6
+gc019a023 | ouro pena | aura pena; escudo asa n:4; banho m:pena; anel chao em:eu
 gc019a024 | ouro estrelinha | ceu sol em:eu t:0.8; escudo placa n:7; banho m:estrelinha; anel frente em:eu
 gc019o003 | ouro estrelinha | ceu sol em:eu t:1.2; arena estrelinha sobe n:4; banho; cura p:fogo m:brasa
 gc019o005 | fogo pena | circulo t:1.4; aura labareda; abre fenix em:eu roda:0 t:1.5 dura:24; coluna em:eu t:1.2; cura p:ouro; espalha pena n:16 em:eu
@@ -344,26 +347,26 @@ G128 | terra pedra | brota racha; racha pedra t:1.2; setas desce em:ele; espalha
 G134 | cristal cristal | circulo em:ele; picos pico n:5 t:0.8; anel chao t:1.4; ondula; setas desce em:ele
 N014 | cinza pedra | mira em:eu; coluna tronco em:eu p:cinza; escudo pedra_grande n:4; prende corrente n:1 em:eu; anel chao em:eu
 O01404 | lodo barro | carga corpo; gruda barro em:eu dura:26; escudo barro n:8 t:1.3; setas desce em:eu
-gc020a011 | cobre barro | aura barro; gruda barro em:eu p:cobre; escudo placa n:8 p:cobre; prende cauda n:1 em:eu
+gc020a011 | cobre barro | aura barro; gruda barro em:eu p:cobre; escudo placa n:8 p:cobre; anel chao em:eu
 gc020a012 | cinza rebite | arma martelo; escudo placa n:6 p:cinza; espalha faisca n:12 em:eu p:eletrico; orbita rebite n:8
 gc020a013 | cinza pedra | aura pedra; escudo pedra_grande n:3 p:terra; setas sobe; espalha pedra n:8 em:eu
 gc020a019 | cobre rebite | orbe alto tranca; prende corrente n:3 em:eu dura:26; escudo tranca n:3 p:cobre; anel frente em:eu
 gc020a021 | terra pedra | aura pedra; armadilha racha n:4; orbita estrelinha n:4 em:ele p:ouro; nuvem p:areia
 gc020a024 | cinza rebite | atira tranca p:cinza; prende fio n:3 p:rosa; selo tesoura p:cinza dura:18; setas desce em:ele
 gc025o004 | ouro nota | notas; selo galo em:eu alto:1.5 p:ouro; aneis; aneis aro p:fogo; anel chao em:ele t:1.6; prende aro n:2; setas sobe
-gc029o004 | porcelana estrelinha | orbe peito caco; escudo caco n:6; prende fio n:2 em:eu p:ouro; orbita estrelinha n:6 p:ouro
+gc029o004 | porcelana estrelinha | orbe peito caco; escudo caco n:6; orbita estrelinha n:6 p:ouro; banho p:ouro
 gc032o004 | cristal pena | circulo t:1.3; orbe alto circulo; orbita cristal n:8 t:1.2; banho m:pena; suga estrelinha n:8
 # ------------------------------------------------------------------ SUPORTES de Água
 G025 | agua gota | notas; ceu fumaca em:eu p:sangue_frio t:1.4; arena gota cai n:9; ondula em:eu
 G026 | sangue_frio gota | sopro fumaca; nuvem em:eu t:1.4; escudo bolha n:5; ondula em:eu
 G027 | agua gota | corre onda n:3; coluna em:eu; ondula em:eu; cura
 G028 | agua gota | orbe alto gota; chove gota n:4 em:eu; cura m:bolha; ondula em:eu
-G104 | agua gota | orbe alto gota; gira em:eu dura:20; escudo gota n:8 t:1.2; prende jato n:1 em:eu
+G104 | agua gota | orbe alto gota; escudo gota n:8 t:1.2; ondula em:eu; orbita gota n:6
 G107 | agua bolha | circulo; orbe alto bolha; orbita bolha n:5; setas sobe; ondula em:eu
 G137 | lodo barro | corre barro n:3; gruda barro dura:24; prende cauda n:2 p:lodo; setas desce em:ele; ondula
 N006 | agua bolha | orbe peito bolha; armadilha redemoinho n:3 gira:1; gira dura:12 t:0.8; ondula
 N007 | agua bolha | orbe alto bolha; chove bolha n:1 em:eu; banho desce m:gota; cura; ondula em:eu
-ORIG_ARIA | som nota | notas; circulo p:agua; escudo concha n:6 p:som; orbita nota n:7; prende aro n:3 em:eu dura:24
+ORIG_ARIA | som nota | notas; circulo p:agua; escudo concha n:6 p:som; orbita nota n:7; anel chao em:eu
 gc016o004 | agua gota | orbe peito bolha; selo bolha em:eu t:2 dura:28; banho m:gota; ondula em:eu
 """
 
@@ -504,7 +507,7 @@ def sons(pal, gestos, vira):
     return s
 
 
-ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando"}
+ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco"}
 LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
@@ -551,7 +554,7 @@ def main():
     if erros: raise SystemExit(1)
     if "--conferir" in sys.argv: print(f"{len(receitas)} golpes, {len(sinais)} sinais: tudo certo"); return
     def monta(i, r, forca):
-        p, m, g = r; vira = 0.92 + (sum(map(ord, i)) * 7 % 17) / 100
+        p, m, g = r; g = ["palco", *g] if forca >= PALCO or i in COM_PALCO else g; vira = 0.92 + (sum(map(ord, i)) * 7 % 17) / 100
         return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira)}
     def forca(g): return 1.0 if g["poder"] is None else round(min(1.32, 0.82 + g["poder"] * 0.0036), 2)
     def linha(o): return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
