@@ -1,6 +1,6 @@
 # Ficha do Vésperon (#041), para preencher à mão
 
-> **Tudo aqui é provisório.** São os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. Do dono já vieram: raridade Mítico, elementos Escuridão e Gelo, o modelo e as animações.
+> **Tudo aqui é provisório.** São os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. Do dono já vieram: a raridade Mítico, os elementos Escuridão e Gelo e o modelo. As animações já estão prontas no jogo.
 
 **Esta ficha é do dono do jogo.** Troque só o que quiser na coluna "O seu"; o que ficar em branco continua como está. Dá para editar aqui no GitHub (abrir o arquivo, tocar no lápis, salvar) ou copiar, mudar e mandar no chat.
 
