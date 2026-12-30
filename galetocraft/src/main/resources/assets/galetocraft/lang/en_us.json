@@ -2142,7 +2142,7 @@
   "galetocraft.familia.pergunta": "%s is the first to know its grandparents. What is this family called?",
   "galetocraft.familia.titulo": "Family name",
   "galetocraft.famoso.entra": "%1$s, the famous %2$s of these parts, takes the challenge!",
-  "galetocraft.famoso.venceu": "You beat %1$s! +%2$s grains and +%3$s feathers",
+  "galetocraft.famoso.venceu": "%1$s lost! +%2$s grains, +%3$s feathers",
   "galetocraft.ficha.anilha": "Ring on its foot",
   "galetocraft.ficha.depressa": "×2 to %s",
   "galetocraft.ficha.depressa.dica": "Hatched in a nest: earns double XP up to level %s, half the level of its weaker parent.",
