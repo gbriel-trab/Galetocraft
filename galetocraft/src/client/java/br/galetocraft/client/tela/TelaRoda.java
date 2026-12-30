@@ -132,7 +132,7 @@ public class TelaRoda extends TelaBase {
 		caras(g, eu, ele, cx, mx, my);
 		toque.contorno(g);
 		if (!dica.isEmpty())
-			Terreiro.dicaEm(g, font, dica, cx - 12 - dica.stream().mapToInt(font::width).max().orElse(0) / 2, height - CARA - 11);
+			Terreiro.dicaEm(g, font, dica, cx - 12 - dica.stream().mapToInt(font::width).max().orElse(0) / 2, height - CARA - 9);
 	}
 
 	/** O escolhido no meio, numa roda de madeira de beirada dourada, com o nome, o nível e o Vigor. */

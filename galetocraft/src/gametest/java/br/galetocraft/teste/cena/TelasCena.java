@@ -855,7 +855,7 @@ public final class TelasCena implements CenaNoJogo {
 				perdidas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
 			if (dica != null && dela != null && dela[2] > 2 * dela[3] && cruza(dica, dela))
 				tapadas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
-			if (dica != null)
+			if (dica != null && !aqui.equals("sair_da_pagina")) // o canto de fechar tem a dica dele ao lado
 				alturas.add(dica[1] + "+" + dica[3]);
 			if (dica != null && dica[2] * dica[3] > area) {
 				area = dica[2] * dica[3];
