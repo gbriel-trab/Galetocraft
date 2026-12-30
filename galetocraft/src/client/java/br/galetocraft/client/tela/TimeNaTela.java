@@ -15,7 +15,9 @@ import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.foto.Visor;
+import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.client.mapa.Mapinha;
+import br.galetocraft.client.mestre.NoiteNoTerreiro;
 import br.galetocraft.cura.Saude;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -57,9 +59,10 @@ public final class TimeNaTela {
 		TimeNaMochila.registrar();
 	}
 
-	/** Some com F1, F3, telas, na Rinha e com a máquina de fotos. */
+	/** Some com F1, F3, telas, na Rinha, com a máquina de fotos, enquanto os cartões da troca estão no ar e na roda da fogueira: ele cobriria o da esquerda. */
 	private static boolean aparece(Minecraft mc) {
-		return Opcoes.time() && mc.player != null && mc.screen == null && !mc.options.hideGui && !mc.player.isSpectator() && !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !Visor.aberto();
+		return Opcoes.time() && mc.player != null && mc.screen == null && !mc.options.hideGui && !mc.player.isSpectator() && !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !Visor.aberto()
+				&& !TrocaNoAr.noAr() && !NoiteNoTerreiro.naRoda();
 	}
 
 	private static void desenhar(GuiGraphics g, DeltaTracker tempo) {

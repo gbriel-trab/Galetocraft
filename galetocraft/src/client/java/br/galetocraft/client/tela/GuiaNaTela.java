@@ -18,9 +18,11 @@ import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.foto.Visor;
+import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mapa.Radar;
+import br.galetocraft.client.mestre.NoiteNoTerreiro;
 import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.evolucao.Evolucao;
@@ -168,10 +170,10 @@ public final class GuiaNaTela {
 		return Opcoes.guia() && recado > 0 && depois != null && festa == null && Guia.de(eu).daVez() == null;
 	}
 
-	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha, com a máquina de fotos ou marcando uma área, ele não aparece. */
+	/** Com F1, com o F3, com uma tela aberta, de espectador, na Rinha, com a máquina de fotos, marcando uma área, na troca ou na roda da fogueira, ele não aparece. */
 	private static boolean aparece(Minecraft mc) {
 		return !Demarcar.demarcando() && mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto()
-				&& !mc.debugEntries.isOverlayVisible();
+				&& !mc.debugEntries.isOverlayVisible() && !TrocaNoAr.noAr() && !NoiteNoTerreiro.naRoda();
 	}
 
 	// ---------------------------------------------------------------- o que apontar
