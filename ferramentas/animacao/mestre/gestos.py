@@ -86,14 +86,15 @@ def ciscar(e, j):
     c.firme = np.convolve(np.pad(c.firme, 6, "edge"), np.ones(13) / 13, "valid"); return c
 
 def exibir(e, j):
-    """Mostra o que tem: abaixa carregando, explode para cima de asas abertas, bate duas vezes e canta curto."""
-    D = 1.8; c = e.cena("exibir", D); t = c.t; pes = .55 + .45 * (1 - j.peso); a = 74 if not e.braco["d"] else 62
-    poses(c, [(0, j.pose), (.3, mais(j.pose, dict(y=-.24, pit=17, ppit=8, cpit=16, est=.95, abre=-3, frente=6, cauda=-8, olhos=.4))),
-        (.5, mais(j.pose, dict(y=.1 * pes, pit=-13, ppit=-13, cpit=-13, est=1.055, abre=a, lequea=16, frente=-10, cauda=24, leque=18, bico=26, cristaa=13, olhos=0, ppe=24)), "volta"),
-        (1.18, mais(j.pose, dict(y=.05 * pes, pit=-11, ppit=-12, cpit=-15, est=1.045, abre=a * .92, lequea=14, frente=-8, cauda=22, leque=17, bico=24, cristaa=12, ppe=14)), "lin"),
-        (1.44, mais(j.pose, dict(y=-.07, pit=4, ppit=3, cpit=4, est=.98, abre=8, lequea=0, frente=0, cauda=4, leque=2, bico=0, cristaa=0, ppe=0))), (D, mais(j.pose, dict(y=0, pit=0, ppit=0, cpit=0, est=1, abre=0, cauda=0, leque=0)))])
-    b = treme(t, 4.4, .56, 1.24, some=.35); c.y += .035 * pes * -b
-    for k in "de": c.a[k]["abre"] += -24 * b; c.a[k]["leque"] += -10 * np.interp(t - .04, t, b)
+    """Mostra o que tem para a plateia inteira: encolhe torcido, estoura de asas abertas para um lado e varre o peito até o outro, batendo as asas e cantando curto."""
+    D = 1.8; c = e.cena("exibir", D); t = c.t; pes = .55 + .45 * (1 - j.peso); a = 74 if not e.braco["d"] else 62; s = sorte(e, "exibir").choice((-1, 1)); v = 38 - 10 * j.peso
+    aberto = dict(pit=-6, ppit=-9, cpit=-11, est=1.05, abre=a, lequea=16, frente=-4, cauda=24, leque=18, bico=26, cristaa=13, olhos=0, ppe=10)
+    poses(c, [(0, j.pose), (.3, mais(j.pose, dict(y=-.24, pit=15, ppit=8, cpit=16, est=.95, abre=-3, frente=6, cauda=-8, olhos=.4, yaw=.6 * v * s, cyaw=.2 * v * s))),
+        (.48, mais(j.pose, aberto | dict(y=.12 * pes, yaw=-v * s, cyaw=-1.15 * v * s)), "volta"), (.7, mais(j.pose, aberto | dict(y=.06 * pes, yaw=-v * s, cyaw=-1.1 * v * s))),
+        (1.12, mais(j.pose, aberto | dict(y=.06 * pes, yaw=v * s, cyaw=1.2 * v * s, abre=a * .94)), "io"), (1.24, mais(j.pose, aberto | dict(y=.05 * pes, yaw=1.05 * v * s, cyaw=1.15 * v * s, abre=a * .9, bico=20))),
+        (1.48, mais(j.pose, dict(y=-.09, pit=5, ppit=3, cpit=5, est=.975, abre=8, lequea=0, frente=0, cauda=4, leque=2, bico=0, cristaa=0, ppe=0, yaw=0, cyaw=0))), (D, mais(j.pose, dict(y=0, pit=0, ppit=0, cpit=0, est=1, abre=0, cauda=0, leque=0, yaw=0, cyaw=0)))])
+    b = treme(t, 4.6, .54, 1.26, some=.2); c.y += .04 * pes * -b; c.rol += 4 * s * K(t, [(.48, 0), (.6, -1), (.9, 0), (1.12, 1), (1.4, 0)])
+    for k in "de": c.a[k]["abre"] += -26 * b; c.a[k]["leque"] += -10 * np.interp(t - .04, t, b)
     c.crol += 2.2 * treme(t, 13, .55, 1.2); c.firme[:] = .3; c.firme_y[:] = 0
     return c
 

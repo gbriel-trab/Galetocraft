@@ -46,7 +46,7 @@ Valem para qualquer galeto, de hoje e que ainda vai entrar. São as que o gerado
 7. **Parado, a cabeça muda aos trancos:** quieta, um salto curto, quieta. Quem é nobre vira devagar.
 
 ### Golpe
-8. **Quatro tempos que se leem de longe:** armar, bater, segurar, voltar. O armar é para o lado contrário e é devagar; o bater é curtíssimo; o segurar deixa a pose ser vista; o voltar passa um pouco do ponto.
+8. **Quatro tempos que se leem de longe:** armar, bater, segurar, voltar. O armar é para o lado contrário e é devagar; o bater é curtíssimo; o segurar deixa a pose ser vista; o voltar passa um pouco do ponto. A luta é vista **de lado**: quem abre as asas gira o peito para um lado e para o outro, senão a plateia só vê uma tábua inclinada.
 9. **O gesto é o golpe.** Fogo sai do bico de quem soprou; pedra sobe onde o pé bateu; lâmina de vento sai da asa. Quem é de contato vai até lá e encosta. E o efeito **sai da frente**: escudo que fecha em volta dele desce logo, para o galeto aparecer.
 10. **A pancada para o tempo.** Quem acerta para por um instante, quem leva para um pouco menos e treme. São 0,07 s no golpe fraco, 0,11 s no normal e 0,18 s em cheio. E a pancada cai **na batida do gesto**: aviso de regra ("gastou 15 de Vigor", a Fúria) cabe enquanto ele arma, nunca entre o corpo e o dano.
 11. **Quem apanha responde ao tamanho.** Golpe comum: a cabeça chicoteia e um passo segura. Em cheio: sai do chão, cai cambaleando e sacode a cabeça.
