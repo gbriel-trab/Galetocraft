@@ -82,9 +82,9 @@ public final class VisitasCena implements CenaNoJogo {
 		});
 	}
 
-	/** A distância, no plano, até o galeto mais perto dele. */
+	/** A distância, no plano, até o galeto mais perto dele. O filhote que chega com a mãe não conta: ele anda colado nela. */
 	private static double folga(ServerPlayer p, GaloEntity g) {
-		return Palco.galetos(p).stream().filter(o -> o != g && o.isAlive()).mapToDouble(o -> o.position().subtract(g.position()).horizontalDistance()).min().orElse(999);
+		return Palco.galetos(p).stream().filter(o -> o != g && o.isAlive() && (o.turma() == null || !o.turma().equals(g.turma()))).mapToDouble(o -> o.position().subtract(g.position()).horizontalDistance()).min().orElse(999);
 	}
 
 	private static void recomecar() {

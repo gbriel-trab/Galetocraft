@@ -1,4 +1,5 @@
 {
+  "rinha.pular": ["Pular", "Skip"],
   "rinha.registro": ["O que aconteceu", "What happened"],
   "rinha.registro.dica": ["Todas as frases desta Rinha.", "Every message of this Rinha."],
   "rinha.registro.rodada": ["Rodada %s", "Round %s"],

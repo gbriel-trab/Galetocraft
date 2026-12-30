@@ -10,6 +10,8 @@ import java.util.Set;
 
 import br.galetocraft.banda.Batida;
 import br.galetocraft.banda.Instrumento;
+import br.galetocraft.banda.Regente;
+import br.galetocraft.banda.Repertorio;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.tela.TelaRinha;
@@ -50,6 +52,18 @@ public final class BandinhaCena implements CenaNoJogo {
 		palco.esperar(40); // vira no compasso
 	}
 
+	/** Quantas batidas saem em 440 ticks de cada toque, com a torcida cheia. */
+	private static int batidas(boolean porUmFio) {
+		int n = 0;
+		for (Repertorio.Musica m : Repertorio.musicas()) {
+			final Regente r = new Regente(m);
+			r.ouvir(100, porUmFio);
+			for (int i = 0; i < 440; i++)
+				n += r.tique().size();
+		}
+		return n;
+	}
+
 	private void alturas() {
 		palco.bando("cocorrego:20");
 		palco.conferir(escutar(40).isEmpty() && !palco.noCliente(mc -> Bandinha.naRinha()), "fora da Rinha, nada toca");
@@ -65,10 +79,11 @@ public final class BandinhaCena implements CenaNoJogo {
 			palco.conferirIgual(quantos[i], n.size(), "torcida em " + pontos[i] + ": " + palco.noCliente(mc -> Bandinha.regente().nome()) + " " + n);
 		}
 		palco.foto("cheia");
-		final int calmo = escutar(220).values().stream().mapToInt(x -> x).sum();
-		torcida(100, true);
-		final int corrido = escutar(220).values().stream().mapToInt(x -> x).sum();
+		// contado no compasso, e não no relógio: com o computador engasgado, a bandinha de verdade perde batidas
+		final int calmo = batidas(false), corrido = batidas(true);
 		palco.conferir(corrido > calmo, "por um fio a bandinha corre: " + calmo + " batidas viram " + corrido);
+		torcida(100, true);
+		palco.conferirIgual(4, escutar(80).size(), "e tocam os quatro");
 		torcida(30, false);
 		final Map<Instrumento, Integer> esfriou = escutar(80);
 		palco.conferirIgual(Set.of(Instrumento.ZABUMBA), esfriou.keySet(), "a torcida esfria e os instrumentos saem");

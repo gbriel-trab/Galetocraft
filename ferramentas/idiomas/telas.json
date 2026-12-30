@@ -93,6 +93,7 @@
   "especie.nivel.aprende": ["Aprende sozinho ao chegar no nível %s.", "Learns it on its own at level %s."],
   "especie.nivel.visto": ["Visto em combate. O nível em que ele aprende ainda é um mistério.", "Seen in battle. The level it learns this at is still a mystery."],
   "especie.mestre": ["Treino com Mestre", "Master training"],
+  "especie.faltam": ["+%s por descobrir", "+%s to discover"],
   "especie.mestre.dica": ["Encontre os Mestres Elementais para descobrir o que a espécie aprende em treino. Qualquer um dos 7 ensina; golpe forte pede um Veterano ou um Mestre.", "Find the Elemental Masters to discover what this species learns in training. Any of the 7 can teach it; strong moves take a Veteran or a Master."],
   "especie.mestre.oculto": ["Ainda não descoberto. Os Mestres Elementais revelam o que esta espécie aprende em treino.", "Not discovered yet. The Elemental Masters reveal what this species learns in training."],
   "especie.mestre.qualquer": ["Qualquer Mestre ensina.", "Any Master can teach it."],

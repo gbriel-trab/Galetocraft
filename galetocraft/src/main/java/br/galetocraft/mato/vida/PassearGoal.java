@@ -13,8 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O passeio à toa. No mato, cada um tem o seu espaço: quem está perto demais de um que não é da família vai para longe dele, e ninguém
- * escolhe passear para o lado de outro. Nenhum vai para o meio de uma Rinha, e o chefe sem quintal não sai do lugar.
+ * O passeio à toa. No mato, cada um tem o seu espaço: quem está perto demais de outro vai para longe dele, e ninguém escolhe passear para
+ * o lado de outro. Só o filhote e a mãe andam colados. Nenhum vai para o meio de uma Rinha, e o chefe sem quintal não sai do lugar.
  */
 public final class PassearGoal extends WaterAvoidingRandomStrollGoal {
 	/** Mais perto que isto, estão amontoados; o lugar para onde se passeia fica a mais que isto dos outros. */
@@ -28,10 +28,14 @@ public final class PassearGoal extends WaterAvoidingRandomStrollGoal {
 		this.galo = galo;
 	}
 
-	/** Os outros galetos do mato em volta deste, fora a família dele. */
+	/** Os outros galetos do mato em volta deste, fora o filhote e a mãe dele. */
 	static List<GaloEntity> vizinhos(GaloEntity g, double ate) {
 		return g.level().getEntitiesOfClass(GaloEntity.class, g.getBoundingBox().inflate(ate, 4, ate),
-				o -> o != g && o.isAlive() && o.papel() == Papel.MATO && (g.turma() == null || !g.turma().equals(o.turma())));
+				o -> o != g && o.isAlive() && o.papel() == Papel.MATO && !maeEFilhote(g, o));
+	}
+
+	private static boolean maeEFilhote(GaloEntity a, GaloEntity b) {
+		return a.turma() != null && a.turma().equals(b.turma()) && a.dadosEspecie().primeiraForma() != b.dadosEspecie().primeiraForma();
 	}
 
 	@Override

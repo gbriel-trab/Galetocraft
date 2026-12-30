@@ -26,6 +26,10 @@ public final class CenaFinalCena implements CenaNoJogo {
 
 	@Override
 	public void rodar(Palco palco) {
+		if ("pular".equals(System.getenv("GALETO_PARTE"))) {
+			new PularFestaNoPalco(palco).tudo();
+			return;
+		}
 		vitoriaNoMato(palco);
 		palco.limpar();
 		derrotaNoMato(palco);
@@ -46,7 +50,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 	// ---- o que olhar no mundo ----
 
 	/** Peças da arena e galinhas da torcida. */
-	private static int pecas(ServerPlayer p) {
+	static int pecas(ServerPlayer p) {
 		int n = 0;
 		for (Entity e : ((ServerLevel) p.level()).getAllEntities())
 			if (e.getTags().contains("galetocraft_arena") || e.getTags().contains("galetocraft_torcida"))
@@ -54,11 +58,11 @@ public final class CenaFinalCena implements CenaNoJogo {
 		return n;
 	}
 
-	private static List<GaloEntity> copias(ServerPlayer p) {
+	static List<GaloEntity> copias(ServerPlayer p) {
 		return Palco.galetos(p).stream().filter(g -> !g.selvagem()).toList();
 	}
 
-	private static GaloEntity caido(ServerPlayer p) {
+	static GaloEntity caido(ServerPlayer p) {
 		return Palco.galetos(p).stream().filter(g -> g.isDesmaiado() || g.isLevantando()).findFirst().orElse(null);
 	}
 
@@ -67,7 +71,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 		return g.isNoAi() || g.isInvulnerable() || g.emRinha() || g.isDesmaiado() || g.isLevantando();
 	}
 
-	private static void nadaSobrou(Palco palco, String quando) {
+	static void nadaSobrou(Palco palco, String quando) {
 		palco.esperar(2);
 		palco.conferirIgual("0 peças, 0 cópias, 0 presos, cena não", palco.noServidor(p -> pecas(p) + " peças, " + copias(p).size() + " cópias, "
 				+ LutaDeTeste.indomados(p).stream().filter(CenaFinalCena::preso).count() + " presos, cena " + (GerenciadorRinhas.emCena(p) ? "sim" : "não")), quando + ": nada sobrou");
@@ -104,9 +108,6 @@ public final class CenaFinalCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, caido(p).getBoundingBox().getCenter()));
 		palco.esperar(4);
 		palco.conferir(palco.noServidor(p -> CapturaPena.alvoNaMira(p, 20, g -> g == caido(p)) != null), "o vencido está bem na mira, ao alcance");
-		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
-		palco.esperar(3);
-		palco.conferir(palco.tela().equals("nenhuma") && palco.noServidor(p -> !GerenciadorRinhas.emRinha(p) && GerenciadorRinhas.emCena(p)), "a tecla R não pega quem está de saída");
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_EQUIPE);
 		palco.esperar(3);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "abre o Bando durante a cena");
@@ -135,7 +136,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 	}
 
 	/** Um galista de teste com dois galetos, cinco blocos à frente do jogador. */
-	private static Desafio desafio(ServerPlayer p, Entity npc) {
+	static Desafio desafio(ServerPlayer p, Entity npc) {
 		final Desafio d = new Desafio(Desafio.Tipo.GALISTA, "Tonho da Feira", "Tonho", List.of(Palco.galeto("frankoco:10", p.getRandom()), Palco.galeto("esporoco:10", p.getRandom())));
 		return npc != null ? d.com(npc) : d.em(p.position().add(0, 0, 8));
 	}
@@ -202,7 +203,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 -4 90 10");
 		palco.comando("summon galetocraft:axococo -7 -60 -4 {NoAI:1b}");
 		palco.esperar(5);
-		palco.conferir(LutaDeTeste.lancar(palco), "outra Rinha abre no meio da cena");
+		palco.conferir(LutaDeTeste.lancar(palco), "a tecla pula a cena, e outra Rinha abre em seguida");
 		palco.conferirIgual("cena não, 0 no chão", palco.noServidor(p -> "cena " + (GerenciadorRinhas.emCena(p) ? "sim" : "não") + ", "
 				+ Palco.galetos(p).stream().filter(g -> g.isDesmaiado() || g.isLevantando()).count() + " no chão"), "a cena antiga acaba na hora");
 		palco.conferir(palco.noServidor(p -> LutaDeTeste.indomados(p).stream().anyMatch(g -> g.papel() == Papel.DESPEDIDA && !preso(g))), "e o vencido dela corre para o mato");

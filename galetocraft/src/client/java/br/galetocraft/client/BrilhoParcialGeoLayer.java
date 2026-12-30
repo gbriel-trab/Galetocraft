@@ -85,10 +85,16 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 	 * vista no mesmo ponto; aqui o corpo já foi pintado, e só passa a face que está na frente dele.
 	 */
 	private static final Map<Identifier, RenderType> SEM_ORDENAR = new HashMap<>();
+	private static boolean ordenando;
+
+	/** Para a prova comparar: com {@code true}, volta a pôr as faces em ordem, como o GeckoLib faz. */
+	public static void testeOrdenar(boolean sim) {
+		ordenando = sim;
+	}
 
 	private RenderType semOrdenar(R estado) {
 		final RenderType tipo = getRenderType(estado);
-		if (tipo == null || estado instanceof EntityRenderState e && (e.isInvisible || e.appearsGlowing()) || shouldRespectWorldLighting(estado) || shouldAddZOffset(estado))
+		if (tipo == null || ordenando || estado instanceof EntityRenderState e && (e.isInvisible || e.appearsGlowing()) || shouldRespectWorldLighting(estado) || shouldAddZOffset(estado))
 			return tipo;
 		return SEM_ORDENAR.computeIfAbsent(getTextureResource(estado), textura -> RenderType.create("galetocraft_brilho", RenderSetup.builder(tipo.pipeline()).withTexture("Sampler0", textura).createRenderSetup()));
 	}

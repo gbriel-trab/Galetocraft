@@ -200,14 +200,17 @@ public final class CartelaCena implements CenaNoJogo {
 		LutaDeTeste.ateOFim(palco, true);
 		palco.esperar(5);
 		palco.conferir(cartela().fechou(), "fechou");
-		palco.conferir(LutaDeTeste.contraIndomado(palco, "axococo:9"), "outra Rinha, na cena da primeira");
-		LutaDeTeste.suaVez(palco);
-		palco.conferirIgual(0, cartela().fechadas(), "no meio dela ninguém é pago");
 		final Map<UUID, Long> antes = xps();
 		final long premio = XpBando.daCartela(maiorNivel());
-		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
-		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> Cartela.de(p).fechadas() == 1)), "no fim dela o prêmio sai");
+		palco.conferir(palco.noServidor(GerenciadorRinhas::emCena) && cartela().fechadas() == 0, "a festa toca, e o prêmio espera por ela");
+		// quem tem pressa pula a festa: o prêmio não espera mais
+		palco.conferir(LutaDeTeste.pularFesta(palco), "a tecla R pula a festa");
+		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> Cartela.de(p).fechadas() == 1)), "e o prêmio sai na hora");
 		palco.conferirIgual(List.of(premio, premio), ganhos(antes, ids), "inteiro");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "axococo:9"), "e já dá para emendar outra Rinha");
+		LutaDeTeste.suaVez(palco);
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
 	}
 
 	// ---------------------------------------------------------------- captura

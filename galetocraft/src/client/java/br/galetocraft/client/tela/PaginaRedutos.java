@@ -42,7 +42,7 @@ final class PaginaRedutos {
 			g.drawString(font, MeusRedutos.conta(r), fim, ly + 5, LivroAntigo.TINTA_SUAVE, false);
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.longe(r).getString(), w - 78), x + 6, ly + 17, LivroAntigo.TINTA_SUAVE, false);
 			final boolean aqui = toque.ler("reduto" + i, x, ly, w, LINHA - 2, mx, my);
-			if (segurar.get(i).desenhar(g, font, toque, "desfazer" + i, x + w - 66, ly + 13, 63, 13, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22))
+			if (segurar.get(i).desenhar(g, font, toque, "desfazer" + i, x + w - 66, ly + 15, 63, 12, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")));
 			else if (aqui) {
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(r)));

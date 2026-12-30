@@ -57,9 +57,9 @@ public final class Conversa {
 		return g.getRandom().nextInt(CHANCE) == 0 && puxar(g);
 	}
 
-	/** Ele canta de verdade, e quem está por perto responde. Devolve se alguém vai responder. */
+	/** Ele para onde estiver e canta de verdade, e quem está por perto responde. Devolve se alguém vai responder. */
 	public static boolean puxar(GaloEntity g) {
-		if (!(g.level() instanceof ServerLevel mundo) || !Turma.livre(g) || g.brincadeira != null || !g.getNavigation().isDone() || !mundo.canSeeSky(g.blockPosition().above()))
+		if (!(g.level() instanceof ServerLevel mundo) || !Turma.livre(g) || g.brincadeira != null || !mundo.canSeeSky(g.blockPosition().above()))
 			return false;
 		final long agora = mundo.getGameTime();
 		final List<Map.Entry<Vec3, Long>> calados = CALADOS.computeIfAbsent(mundo, k -> new ArrayList<>());
@@ -99,7 +99,9 @@ public final class Conversa {
 	/** Só para as provas: o que impede este de cantar agora. */
 	public static String testePorque(GaloEntity g) {
 		return "livre " + Turma.livre(g) + ", papel " + g.papel() + ", brinca " + (g.brincadeira != null) + ", parado " + g.getNavigation().isDone() + ", céu " + g.level().canSeeSky(g.blockPosition().above())
-				+ ", chegou " + g.chegou() + ", dorme " + g.isDormindo() + ", bravo " + g.bravo() + ", chão " + g.onGround();
+				+ ", chegou " + g.chegou() + ", dorme " + g.isDormindo() + ", bravo " + g.bravo() + ", chão " + g.onGround()
+				+ ", calados " + CALADOS.getOrDefault(g.level(), List.of()).stream().map(c -> (int) c.getKey().distanceTo(g.position()) + "@" + (c.getValue() - g.level().getGameTime())).toList()
+				+ ", vizinhos " + g.level().getEntitiesOfClass(GaloEntity.class, g.getBoundingBox().inflate(OUVE, 12, OUVE), o -> o != g && Turma.livre(o) && o.brincadeira == null).stream().map(o -> o.especie() + "@" + (int) o.distanceTo(g)).toList();
 	}
 
 	/** Só para as provas: ninguém falou há pouco. */

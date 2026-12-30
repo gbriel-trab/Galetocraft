@@ -260,8 +260,12 @@ public final class NomeCena implements CenaNoJogo {
 		responder(4, -1, "");
 		responder(4, Escolha.ESCREVER.ordinal(), "§ # \n\u200b ");
 		palco.conferir(ofertas() == 1 && memoria(4).apelido().isEmpty(), "escolha inventada, galeto dos outros e nome vazio não mudam nada");
-		palco.esperar(20);
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// a cada resposta recusada a Torcida pergunta de novo, quando o jogador sossega: a tábua fecha aqui, e não no meio da próxima conta
+		abriu(200);
+		palco.fazerNoCliente(mc -> {
+			br.galetocraft.client.tela.TelaNome.ouvir(null);
+			mc.setScreen(null);
+		});
 		responder(4, Escolha.ESCREVER.ordinal(), "§l#teimoso\n§r  Zé   Bonito");
 		palco.conferirIgual("lteimoso r Zé Bonito", memoria(4).apelido(), "código de cor e cerquilha saem do nome, e a quebra de linha vira espaço");
 		// o galeto foi embora antes da resposta

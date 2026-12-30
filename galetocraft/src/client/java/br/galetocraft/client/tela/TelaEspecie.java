@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * "Por nível" (com o nível em que cada um é aprendido) e "Com Mestre" (treino com Mestre Elemental), da grade
  * oficial v1261 do banco. Só aparece o que o jogador já descobriu ({@link Descobertas}): encontrar mostra a
  * aparência e os golpes vistos; capturar mostra a ficha toda e os golpes até o nível do galeto; subir de nível e
- * os Mestres revelam o resto. O que falta aparece como "????".
+ * os Mestres revelam o resto. De quantos golpes faltam descobrir, só o número.
  */
 public class TelaEspecie extends TelaBase {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
@@ -48,7 +48,6 @@ public class TelaEspecie extends TelaBase {
 	/** O que o jogador sabe da espécie (lido a cada quadro: muda ao vivo se descobrir algo). */
 	private Descobertas desc = Descobertas.VAZIA;
 	private boolean capturada;
-	private static final String OCULTO = "????";
 	/** O lado de cada retrato da página do ninho. */
 	private static final int CARA = 24;
 
@@ -195,7 +194,7 @@ public class TelaEspecie extends TelaBase {
 		final int cw = w / 3;
 		if (Simples.ligado())
 			for (Simples.Jeito j : Simples.Jeito.values())
-				Simples.linha(g, font, j, capturada ? j.estrelas(esp) : -1, x + j.ordinal() % 2 * (w / 2 + 3), yAtr + j.ordinal() / 2 * 11 - 1, w / 2 - 3);
+				Simples.linha(g, font, j, capturada ? j.estrelas(esp) : -1, x + j.ordinal() % 2 * (w / 2 + 3), yAtr + j.ordinal() / 2 * 11 - 1, w / 2 - (j.ordinal() % 2 == 0 ? 1 : 3));
 		for (int i = 0; !Simples.ligado() && i < ordem.length; i++) {
 			final int ax = x + (i % 3) * cw, ay = yAtr + (i / 3) * 10;
 			final String v = capturada ? String.valueOf(esp.base(ordem[i])) : "??";
@@ -304,8 +303,10 @@ public class TelaEspecie extends TelaBase {
 		final boolean mestre = lista == 1;
 		final List<Aprendizado.Item> itens = Aprendizado.paraLer(mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero()), lingua);
 		g.drawString(font, mestre ? Textos.s("especie.mestre") : Textos.s("especie.nivel"), x, y, VERMELHA, false);
-		final long sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).count();
-		final String n = sabidos + "/" + itens.size();
+		// só os que já se conhece; dos outros, numa linha só, quantos faltam
+		final List<Aprendizado.Item> sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).toList();
+		final int faltam = itens.size() - sabidos.size(), linhas = sabidos.size() + (faltam > 0 ? 1 : 0);
+		final String n = sabidos.size() + "/" + itens.size();
 		g.drawString(font, n, x + w - font.width(n), y, TINTA_SUAVE, false);
 		if (toque.ler("lista", x, y - 1, w, 10, mx, my))
 			dica.addAll(font.split(mestre ? Textos.t("especie.mestre.dica") : Textos.t("especie.nivel.dica"), 200));
@@ -317,27 +318,14 @@ public class TelaEspecie extends TelaBase {
 			}
 			return;
 		}
-		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, itens.size())));
+		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, linhas)));
 		final int colNivel = mestre ? 0 : font.width("50") + 6;
 		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
-		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(itens.size(), cabe); // linhas cujo texto cabe inteiro
+		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(linhas, cabe); // linhas cujo texto cabe inteiro
 		toque.lista(rolagem);
-		for (Aprendizado.Item it : itens.subList(primeira, Math.min(itens.size(), primeira + cabe))) {
+		for (Aprendizado.Item it : sabidos.subList(Math.min(primeira, sabidos.size()), Math.min(sabidos.size(), primeira + cabe))) {
 			final boolean sobre = toque.ler("golpe." + it.id(), x, ly - 1, w, linha, mx, my);
-			final boolean sabe = desc.conheceGolpe(esp.id(), it.id()), sabeNivel = desc.conheceNivel(esp.id(), it.id());
-			if (!sabe) {
-				// ainda não descoberto
-				if (sobre)
-					g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x20A0783C);
-				g.fill(x, ly, x + 2, ly + 8, LivroAntigo.SEPIA_CLARA);
-				if (!mestre)
-					g.drawString(font, "??", x + 4 + colNivel - 4 - font.width("??"), ly, LivroAntigo.SEPIA_CLARA, false);
-				g.drawString(font, OCULTO, x + 6 + colNivel, ly, LivroAntigo.SEPIA, false);
-				if (sobre)
-					dica.addAll(font.split(mestre ? Textos.t("especie.mestre.oculto") : Textos.t("especie.nivel.oculto"), 200));
-				ly += linha;
-				continue;
-			}
+			final boolean sabeNivel = desc.conheceNivel(esp.id(), it.id());
 			final int c = LivroAntigo.tinta(it.elemento());
 			if (sobre)
 				g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x30A0783C);
@@ -369,6 +357,15 @@ public class TelaEspecie extends TelaBase {
 					dica.addAll(font.split(Textos.t("especie.nivel.visto").withColor(0xB8F0A0), 200));
 			}
 			ly += linha;
+		}
+		if (faltam > 0 && primeira + cabe >= linhas) {
+			final boolean sobre = toque.ler("golpe.faltam", x, ly - 1, w, linha, mx, my);
+			if (sobre)
+				g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x20A0783C);
+			g.fill(x, ly, x + 2, ly + 8, LivroAntigo.SEPIA_CLARA);
+			g.drawString(font, Textos.s("especie.faltam", faltam), x + 6 + colNivel, ly, LivroAntigo.SEPIA, false);
+			if (sobre)
+				dica.addAll(font.split(mestre ? Textos.t("especie.mestre.oculto") : Textos.t("especie.nivel.oculto"), 200));
 		}
 		toque.lista(null);
 		rolagem.setas(g, font, toque, x + w - 6, y + 10, y + h - 8, mx, my);

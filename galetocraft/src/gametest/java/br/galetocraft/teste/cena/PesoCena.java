@@ -186,7 +186,7 @@ public final class PesoCena implements CenaNoJogo {
 		}
 	}
 
-	/** Nether, Fim, vazio e o alto do céu: ninguém chega, nada é carregado e a olhada custa quase nada. */
+	/** No vazio e no alto do céu ninguém chega; no Nether e no Fim, só os andarilhos dali. Nada é carregado, e a olhada custa quase nada. */
 	private static void ondeNinguemChega(Palco palco) {
 		int numero = 100;
 		for (String[] l : new String[][] { { "the_nether", "80", "Nether" }, { "the_end", "90", "Fim" }, { "overworld", "-300", "vazio" }, { "overworld", "200", "alto do céu" } }) {
@@ -202,16 +202,27 @@ public final class PesoCena implements CenaNoJogo {
 				final ServerLevel m = (ServerLevel) f.level();
 				final int pedacos = m.getChunkSource().getLoadedChunksCount();
 				int agora = m.getServer().getTickCount() + 10000;
-				final int voltas = 2000, antes = VIERAM.size();
+				final int voltas = 2000;
+				final java.util.Set<UUID> antes = new java.util.HashSet<>(VIERAM);
 				if (l[0].equals("overworld"))
 					palco.conferir(Visitas.recebe(f), l[2] + ": ele pode receber visita, só falta lugar");
 				final long t = System.nanoTime();
 				for (int i = 0; i < voltas; i++)
 					AcessoVisitas.olhar(f, agora += 1300);
 				final double custo = (System.nanoTime() - t) / 1000.0 / voltas;
-				final int vieram = VIERAM.size() - antes; // quem entrou no mundo, a qualquer altura
+				final int vieram = VIERAM.size() - antes.size(); // quem entrou no mundo, a qualquer altura
 				palco.log(String.format(Locale.ROOT, "%s: %.1f µs por olhada (uma por segundo), %d chegaram", l[2], custo, vieram));
-				palco.conferir(vieram == 0 && custo < 1000, l[2] + ": ninguém chega e quase não custa");
+				palco.conferir(custo < 1000, l[2] + ": quase não custa");
+				final String daqui = m.dimension().identifier().toString();
+				final java.util.List<String> quais = new java.util.ArrayList<>();
+				for (Entity e : m.getAllEntities())
+					if (e instanceof GaloEntity g && VIERAM.contains(g.getUUID()) && !antes.contains(g.getUUID()))
+						quais.add(g.especie());
+				if (l[0].equals("overworld"))
+					palco.conferir(vieram == 0, l[2] + ": ninguém chega");
+				else
+					palco.conferir(vieram <= 10 * Visitas.POR_PONTO && quais.stream().allMatch(q -> br.galetocraft.spawn.HabitatGaletos.andaPor(q).contains(daqui)
+							|| br.galetocraft.spawn.HabitatGaletos.vive(q, m.getBiome(f.blockPosition()))), l[2] + ": só chega quem anda por lá: " + quais);
 				palco.conferirIgual(pedacos, m.getChunkSource().getLoadedChunksCount(), l[2] + ": nenhum pedaço carregado a mais");
 				m.removePlayerImmediately(f, Entity.RemovalReason.DISCARDED);
 				GENTE.removeLast();
