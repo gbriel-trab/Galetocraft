@@ -41,8 +41,8 @@ O dono pediu: "melhore eles ao máximo, aproveite das animações dos galetos ta
 | **Cada elemento com vida própria** | O fogo estoura, esfria e vira fuligem; a onda quebra; o gelo racha; o cipó cresce; o raio se abre em galhos. São 96 filmes de cubinhos no lugar de formas que só cresciam. | `ferramentas/efeitos_filmes.py`, `client/golpe/Modelo` | Golpes |
 | **Sai do corpo** | Bicada nasce no bico, asada na asa, pisão no pé, e o rastro segue o corpo. Quem prepara vai ficando aceso na cor do golpe. | `client/golpe/{Pontas,Rastro,Corpo}` | Golpes |
 | **O chão sente** | Os blocos pulam em onda, voam cacos do próprio chão e fica uma marca que some: queimado, geada, poça, musgo, sol riscado. | `client/golpe/Chao` | Golpes |
-| **Luz de verdade** | O golpe clareia o ar e o chão em volta. De dia quase não se nota; à noite e na caverna, manda. | `client/golpe/Luz` | Golpes (`GALETO_HORA=midnight`) |
-| **Palco** | Nos golpes grandes o mundo atrás da luta escurece devagar e volta. | `client/golpe/Palco` | Golpes |
+| **Luz de verdade** | O golpe clareia o ar e o chão em volta. De dia quase não se nota; à noite e na caverna, manda. O fogo de um também clareia o corpo do outro. | `client/golpe/{Luz,Corpo}` | Golpes (`GALETO_HORA=midnight`) |
+| **Palco** | Nos golpes grandes, no golpe-marca de cada galeto adulto e nas passivas do Pirococó, do Alvorante e do Alectarion, o mundo atrás da luta escurece devagar e volta. | `client/golpe/Palco` | Golpes |
 | **O galeto aparece** | Escudo, chama e "ficou mais forte" não cobrem mais o corpo: fecham e logo descem, ou são finos. | `client/golpe/Gestos` | Golpes |
 | **A passiva à vista** | O que está valendo fica em volta do galeto, com a conta certa: as luzes do Vagaló, as chamas do Renacocó, as emendas do Kintsugema, e também veneno, queimadura, tontura e barragem. | `rinha/Auras`, `client/golpe/Permanentes` | Golpes (`auras`), Passivas |
 | **A passiva que age** | Cada uma das 32 espécies adultas tem um estouro só dela na hora em que a passiva muda a luta. | sinais `passiva_<espécie>` | Golpes (`passivas`) |
