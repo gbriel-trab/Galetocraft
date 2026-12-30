@@ -130,7 +130,7 @@ final class CamaraDaRinha {
 		final Vec3 foco, quer;
 		if (t < e.bate - ANTES && e.bate - e.comecou >= PREPARO) {
 			// de frente e de baixo, chegando devagar: ele enche a tela, e a câmera fica sempre entre ele e o outro, que assim não o tapa
-			final double h = Math.max(1, e.de.getBbHeight()), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 1.5, 1.15) * h / emPe + 0.5 * e.de.getBbWidth();
+			final double h = Math.max(1, e.de.getBbHeight()), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 0.95, 0.68) * h / emPe + 0.35 * e.de.getBbWidth();
 			final double frente = Math.min(0.72 * longe, Math.max(0.1, em.subtract(de).dot(rumo) - 0.5 * e.em.getBbWidth() - 0.7));
 			foco = de.add(0, 0.1 * h, 0);
 			quer = foco.add(rumo.scale(frente)).add(lado.scale(Math.sqrt(longe * longe - frente * frente))).add(0, -0.3 * h, 0);

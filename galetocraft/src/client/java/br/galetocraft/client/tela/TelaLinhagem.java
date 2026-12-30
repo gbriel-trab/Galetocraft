@@ -66,9 +66,8 @@ public class TelaLinhagem extends TelaBase {
 		Terreiro.plumagem(g, dentro, topo, w, h, 0xFF23456A);
 		g.fillGradient(dentro, topo, dentro + w, topo + h, 0x40140A04, 0xB0140A04);
 		g.renderOutline(dentro - 1, topo - 1, w + 2, h + 2, COR_BORDA_FRACA);
-		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_DOURADO);
-
 		final Guardado galeto = atual();
+		PaginaDoGaleto.LINHAGEM.fitas(g, font, toque, pai, galeto, width / 2 + 177, LivroAntigo.alturaDasFitas(height), mx, my);
 		final Linhagem l = galeto.linhagem();
 		final int casa = w / 4, cx = x + LARGURA / 2, ya = topo + 12, yp = ya + AVO + 25, yf = yp + PAIS + 26;
 		// os fios vão por trás dos retratos

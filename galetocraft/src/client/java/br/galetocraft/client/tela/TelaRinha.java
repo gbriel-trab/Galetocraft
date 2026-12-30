@@ -502,11 +502,13 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		if (!comMira() && quantosNoCampo() > 0)
 			alto.add(caixaDoCampo(torcida));
 		alto.add(cantinho);
-		placas.desenhar(g, font, alto, pe, mx, my);
-		if (!comMira())
-			painelTorcida(g, torcida.x(), torcida.y(), torcida.w(), mx, my);
-		ferramentas(g, cantinho.x(), cantinho.y(), cantinho.w(), cantinho.h(), mx, my);
-		doLado(g, mx, my);
+		if (camara.corte() != 1) { // enquanto a câmera mostra só quem faz um golpe especial, as placas saem da frente dele
+			placas.desenhar(g, font, alto, pe, mx, my);
+			if (!comMira())
+				painelTorcida(g, torcida.x(), torcida.y(), torcida.w(), mx, my);
+			ferramentas(g, cantinho.x(), cantinho.y(), cantinho.w(), cantinho.h(), mx, my);
+			doLado(g, mx, my);
+		}
 		doCaderno(g, mx, my);
 		nomeDoAngulo(g);
 		carimboImpacto(g);

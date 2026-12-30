@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquiparGolpes;
 import br.galetocraft.dados.Aprendizado;
@@ -130,7 +131,8 @@ public class TelaGolpes extends TelaBase {
 		final EquipeTreinador.Guardado gal = galeto();
 		final Especie esp = DadosGaletocraft.get().especie(gal.especie());
 		final Individuo ind = gal.individuo();
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("tela.golpes"));
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "");
+		LivroAntigo.titulo(g, font, lv.x(), lv.y(), Apelidos.nome(gal).getString(), PaginaDoGaleto.GOLPES.fitas(g, font, toque, pai, gal, lv.pd() - 6, lv.y() + 2, mx, my));
 		if (esp == null) {
 			g.drawString(font, Textos.s("vagas.sem_especie"), lv.pe() + 8, lv.py() + 8, TINTA, false);
 			return;

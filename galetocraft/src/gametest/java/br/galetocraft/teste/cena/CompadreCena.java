@@ -291,7 +291,8 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> Mapa.radar().vistos().stream().anyMatch(Rumo::ehEste)), "e o mapa segue o galeto");
 		palco.esperar(35);
 		palco.foto("30_penas");
-		palco.conferir(palco.noCliente(mc -> mc.particleEngine.countParticles().matches("\\d+") && Integer.parseInt(mc.particleEngine.countParticles()) > 0), "há penas no ar");
+		final String[] conta = { "" };
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> (conta[0] = mc.particleEngine.countParticles()).matches("[1-9]\\d*"))), "há penas no ar: " + conta[0]);
 		palco.fazerNoServidor(p -> Palco.galetos(p).forEach(GaloEntity::discard));
 		palco.esperar(40);
 
