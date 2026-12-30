@@ -302,4 +302,12 @@ public final class AcessoRinha {
 			throw new AssertionError(e);
 		}
 	}
+
+	/** O gesto que este galeto faz neste golpe, o tick em que ele bate e se vai até o outro. */
+	public record Gesto(String nome, int bate, boolean avanca) {}
+
+	public static Gesto gesto(String especie, br.galetocraft.dados.Golpe g) {
+		final ClipesRinha.Clipe c = ClipesRinha.toca(especie, g);
+		return new Gesto(c.nome(), c.impacto(), c.avanca());
+	}
 }
