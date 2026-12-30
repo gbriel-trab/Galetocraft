@@ -311,11 +311,13 @@ public final class PassivasCena implements CenaNoJogo {
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
-		for (String g : GOLPE)
+		final boolean soltos = GOLPE.stream().anyMatch(g -> g.contains(":")); // GALETO_GOLPE=especie:golpe,…: qualquer golpe, de quem for
+		final List<List<String>> todos = soltos ? GOLPE.stream().map(g -> List.of(g.split(":"))).toList() : GOLPES;
+		for (String g : soltos ? List.<String>of() : GOLPE)
 			palco.conferir(GOLPES.stream().anyMatch(l -> l.contains(g)), "a cena conhece o golpe " + g);
-		for (List<String> l : GOLPES)
+		for (List<String> l : todos)
 			for (String id : l.subList(1, l.size())) {
-				if (!GOLPE.isEmpty() && !GOLPE.contains(id))
+				if (!soltos && !GOLPE.isEmpty() && !GOLPE.contains(id))
 					continue;
 				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;
@@ -416,7 +418,8 @@ public final class PassivasCena implements CenaNoJogo {
 			final String passiva = palco.noCliente(mc -> especie.passiva(Textos.Lingua.daTela()));
 			boolean fita = false, certo = false;
 			Fim f = null;
-			for (int i = 0; i < tentativas && !(fita && certo); i++) {
+			int escapou = 0; // golpe que o outro desviou não conta como tentativa: sem batida não há conta para conferir
+			for (int i = 0; i < tentativas + escapou && !(fita && certo); i++) {
 				palco.fazerNoServidor(p -> {
 					AcessoRinha.descansarTodos(p);
 					preparar.accept(p);
@@ -428,6 +431,8 @@ public final class PassivasCena implements CenaNoJogo {
 					break;
 				f = new Fim(palco.noServidor(p -> AcessoRinha.lado(p, true)), palco.noServidor(p -> AcessoRinha.lado(p, false)), eu, ele, v);
 				certo |= this.certo.test(f);
+				if (escapou < 3 && f.disse(palco.noCliente(mc -> Textos.em(Textos.Lingua.daTela(), "motor.esquivou", "").trim())))
+					escapou++;
 				fita |= v.stream().anyMatch(x -> x.fita().equals(passiva));
 				if (palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.fitaDaPassiva(false) != null))
 					palco.foto("fita_" + quem);

@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
+import br.galetocraft.client.golpe.Corpo;
 import br.galetocraft.client.corrida.Sombra;
 import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.client.tela.MostraOMundo;
@@ -121,6 +122,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
 		withRenderLayer(CoroaAcesa::new);
+		withRenderLayer(br.galetocraft.client.golpe.Pontas::new);
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
 			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
 		this.alturaCaixa = alturaCaixa;
@@ -153,6 +155,11 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (animavel instanceof GaloEntity g && g.bravo()) { // corado de raiva, num vaivém como quem bufa
 			final int frio = Math.round(195 + 30 * Mth.sin((g.tickCount + parcial) * 0.35f));
 			return ARGB.color(255, frio, frio);
+		}
+		if (animavel instanceof GaloEntity g) {
+			final int tinta = Corpo.cor(g, parcial);
+			if (tinta != -1)
+				return tinta;
 		}
 		return super.getRenderColor(animavel, nada, parcial);
 	}
@@ -260,6 +267,14 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
 		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
 			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));
+		if (animavel instanceof GaloEntity galo) { // a luz da pancada bate nele
+			final float clareia = Corpo.clareia(galo, partialTick);
+			final int luz = Corpo.luz(galo, partialTick);
+			if (luz > 0)
+				estado.lightCoords = LightTexture.pack(Math.max(LightTexture.block(estado.lightCoords), luz), LightTexture.sky(estado.lightCoords));
+			if (clareia > 0)
+				estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(clareia, false));
+		}
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
 		estado.addGeckolibData(PRESO, preso);
 		if (preso != null) {

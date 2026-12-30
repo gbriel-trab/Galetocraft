@@ -35,6 +35,8 @@ final class Cena {
 	int batidas;
 	/** O golpe chega por cima: pedra que cai, pisão, raio. */
 	boolean deCima;
+	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). */
+	final boolean golpe;
 	private boolean fim;
 	private int parada;
 	private final List<Tarefa> tarefas = new ArrayList<>();
@@ -46,6 +48,7 @@ final class Cena {
 		this.ele = ele;
 		this.bate = ticks;
 		this.tamanho = receita.forca();
+		this.golpe = eu != ele && !qual.startsWith("sinal:") && !qual.startsWith("fica");
 		this.rnd = RandomSource.create(qual.hashCode() * 31L + eu.getId());
 	}
 
@@ -118,6 +121,15 @@ final class Cena {
 		return corpo(ele) * tamanho;
 	}
 
+	/**
+	 * Até onde um efeito em volta deste galeto cresce sem tapar a luta: menos de um terço da distância dos olhos de quem vê, e nunca menos
+	 * que o corpo dele. De longe não muda nada; na câmera da Rinha, que chega perto, o punho gigante fica do tamanho do outro, e não da tela.
+	 */
+	double cabe(double tam, GaloEntity g) {
+		final double longe = Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceTo(meio(g));
+		return Math.min(tam, Math.max(0.9 * corpo(g), 0.3 * longe));
+	}
+
 	Vec3 pes(GaloEntity g) {
 		return g.position().add(0, 0.04, 0);
 	}
@@ -134,8 +146,8 @@ final class Cena {
 		return Vec3.directionFromRotation(0, g.yBodyRot);
 	}
 
-	/** Um ponto do corpo pelo nome que a receita usa. */
-	Vec3 ponto(GaloEntity g, String qual) {
+	/** Onde fica, mais ou menos, um ponto do corpo pelo nome que a receita usa. */
+	private Vec3 parado(GaloEntity g, String qual) {
 		final double h = g.getBbHeight();
 		final Vec3 f = frenteDe(g), p = g.position();
 		return switch (qual) {
@@ -144,11 +156,42 @@ final class Cena {
 				yield p.add(f.x * b[1] * h, b[0] * h, f.z * b[1] * h);
 			}
 			case "peito" -> p.add(f.x * 0.24 * h, h * 0.45, f.z * 0.24 * h);
+			case "asas" -> p.add(f.x * 0.3 * h, h * 0.55, f.z * 0.3 * h);
 			case "pes" -> p.add(f.x * 0.12 * h, 0.12, f.z * 0.12 * h);
 			case "cauda" -> p.add(-f.x * 0.4 * h, h * 0.55, -f.z * 0.4 * h);
 			case "alto" -> p.add(0, h * 1.45, 0);
 			default -> meio(g);
 		};
+	}
+
+	/** Onde está o astro ou a nuvem que este golpe pôs no céu: o raio pode sair dela. */
+	java.util.function.Supplier<Vec3> noCeu;
+
+	/** Um ponto do corpo do jeito que ele está agora, com a animação; se não der para saber, o lugar de sempre. */
+	Vec3 ponto(GaloEntity g, String qual) {
+		final Vec3 v = switch (qual) {
+			case "pes" -> pe(g);
+			case "ceu" -> noCeu == null ? null : noCeu.get();
+			case "asas" -> asa(g);
+			default -> Pontas.onde(g, qual);
+		};
+		return v != null ? v : parado(g, qual);
+	}
+
+	/** O pé que está batendo: o mais levantado e mais à frente. */
+	private Vec3 pe(GaloEntity g) {
+		return adiante(g, Pontas.onde(g, "pe_e"), Pontas.onde(g, "pe_d"));
+	}
+
+	private Vec3 asa(GaloEntity g) {
+		return adiante(g, Pontas.onde(g, "asa_e"), Pontas.onde(g, "asa_d"));
+	}
+
+	private Vec3 adiante(GaloEntity g, Vec3 a, Vec3 b) {
+		if (a == null || b == null)
+			return a == null ? b : a;
+		final Vec3 f = frenteDe(g).add(0, 0.7, 0);
+		return a.subtract(g.position()).dot(f) > b.subtract(g.position()).dot(f) ? a : b;
 	}
 
 	/** Do que bate para o que leva, no chão. Quando os dois são o mesmo, para onde ele olha. */
@@ -195,11 +238,33 @@ final class Cena {
 		});
 	}
 
-	/** O fio de um golpe que passa em volta de quem levou, do lado de quem bateu. {@code inclina}: 0 = deitado, 90 = de baixo para cima. */
-	Peca lamina(String paleta, double raio, double inclina, double sobe, double larga) {
+	/** O filme deste jeito ("batida", "coluna", "bola", "onda", "aura", "corte", "sopro", "feixe") na matéria desta paleta. */
+	static String daMateria(String jeito, String paleta) {
+		final String f = Efeitos.get().familia(paleta), nome = f + "_" + jeito;
+		return Modelo.existe(nome) ? nome : EMPRESTA.getOrDefault(f, "neutro") + "_" + jeito;
+	}
+
+	/** Quem não tem um filme próprio usa o do vizinho, com a cor dele. */
+	private static final java.util.Map<String, String> EMPRESTA = java.util.Map.of("som", "ar", "neutro", "luz", "ar", "agua", "terra", "fogo", "veneno", "agua");
+
+	/** Um filme de cubinhos, que toca uma vez no tempo certo dele. {@code tam}: metade do tamanho inteiro, em blocos. */
+	Peca filme(String nome, String paleta, Vec3 onde, double tam) {
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, onde)).tam(tam).vive(Modelo.de(nome).quantos()).beiras(0, 0);
+	}
+
+	/** Um filme que veste o corpo deste galeto, dos pés à cabeça, e anda com ele. {@code miolo}: quantos cubinhos vão do meio até a parte de dentro dele. */
+	Peca veste(GaloEntity g, String nome, String paleta, double miolo, double folga) {
+		final double larga = Math.max(g.getBbWidth() * 0.62, 0.42) * folga, alta = Math.max(0.75, g.getBbHeight() * 1.12) * folga, cubo = 2.0 / Modelo.INTEIRO;
+		final Modelo m = Modelo.de(nome);
+		final double tam = larga / (miolo * cubo);
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
+	}
+
+	/** O filme de um golpe que passa em arco em volta de quem levou, do lado de quem bateu. {@code inclina}: 0 = deitado, 90 = de baixo para cima. */
+	Peca fio(String nome, String paleta, double tam, double inclina) {
 		final double a = Math.toRadians(inclina);
 		final Vec3 frente = rumo().scale(-1), corre = lado().scale(Math.cos(a)).add(0, Math.sin(a), 0);
-		return EfeitosDosGolpes.solta(new Lamina(mundo, paleta, meio(ele).add(0, sobe, 0), frente, corre, -1.75, 1.75, larga, 5)).tam(raio * 0.94, raio * 1.08).vive(10).beiras(0, 0);
+		return filme(nome, paleta, meio(ele).add(frente.scale(0.34 * tam)), tam).eixo(frente).costas(corre.scale(-1), corre.scale(-1));
 	}
 
 	/** Daqui para os olhos de quem vê. */
