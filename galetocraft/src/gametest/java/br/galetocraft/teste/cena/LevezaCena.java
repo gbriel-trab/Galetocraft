@@ -50,10 +50,11 @@ public final class LevezaCena implements CenaNoJogo {
 	private static void brilho(Palco palco) {
 		final String[][] grupos = { { "vagalo", "renacoco", "vesperon", "corveu", "cocorvolt" }, { "quartzalo", "mariposoco", "sirenoco", "quetzalcoco", "salambrasa" },
 				{ "alectarion", "kintsugema", "cabacoco", "cisnevao", "morcegalo" }, { "pirococo", "alvorante", "wukoco", "faiscoco", "trovim" } };
-		palco.comando("time set midnight");
-		palco.comando("effect clear @p");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (int i = 0; i < grupos.length; i++) {
 			palco.limpar();
+			palco.comando("time set midnight");
+			palco.comando("effect clear @p");
 			palco.comando("tp @p 0.5 -60 -6 0 4");
 			for (int j = 0; j < grupos[i].length; j++)
 				palco.comando(String.format(Locale.ROOT, "summon galetocraft:%s %.1f -60 1 {Rotation:[%df,0f],NoAI:1b}", grupos[i][j], 5.5 - 2.5 * j, 150 + 15 * j));
@@ -69,6 +70,7 @@ public final class LevezaCena implements CenaNoJogo {
 			palco.foto("brilho_" + i + "_outra");
 			palco.comando("tick unfreeze");
 		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.conferir(true, "fotos tiradas");
 	}
 
