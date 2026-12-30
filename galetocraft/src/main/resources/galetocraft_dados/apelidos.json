@@ -1,7 +1,7 @@
 {
 	"pirococo": {
-		"pt": ["Brasa", "Fogaréu", "Tição", "Labareda", "Carvão", "Lava", "Vulcão", "Pimenta"],
-		"en": ["Ember", "Blaze", "Charcoal", "Bonfire", "Lava", "Volcano", "Pepper", "Scorch"]
+		"pt": ["Brasa", "Fogaréu", "Centelha", "Labareda", "Tocha", "Lava", "Vulcão", "Pimenta"],
+		"en": ["Ember", "Blaze", "Torch", "Bonfire", "Lava", "Volcano", "Pepper", "Scorch"]
 	},
 	"cocorrego": {
 		"pt": ["Riacho", "Cascata", "Remanso", "Igarapé", "Correnteza", "Chuvarada", "Pororoca", "Nascente"],
@@ -53,7 +53,7 @@
 	},
 	"carangoco": {
 		"pt": ["Pinça", "Mangue", "Siri", "Goiamum", "Manguebeat", "Casca-Dura", "Maré Baixa", "Beliscão"],
-		"en": ["Pincer", "Mangrove", "Crabby", "Claws", "Sidestep", "Hardshell", "Low Tide", "Nipper"]
+		"en": ["Pincer", "Mangrove", "Crabby", "Claws", "Sidestep", "Hardshell", "Low Tide", "Pinchy"]
 	},
 	"faiscoco": {
 		"pt": ["Pavio", "Rojão", "Estopim", "Fósforo", "Chispa", "Bombinha", "Foguete", "Curto-Circuito"],
@@ -128,8 +128,8 @@
 		"en": ["General", "Crown", "The Eighth", "Rooster King", "Alectryon", "Gold Seal", "Strategist", "Monarch"]
 	},
 	"cinerim": {
-		"pt": ["Foguinho", "Fuligem", "Cinzinha", "Velinha", "Quentinho", "Fagulha", "Pipoca", "Isqueiro"],
-		"en": ["Little Flame", "Sooty", "Ashy", "Candle", "Toasty", "Spark", "Popcorn", "Lighter"]
+		"pt": ["Foguinho", "Braseirinho", "Cinzinha", "Velinha", "Quentinho", "Fagulha", "Pipoca", "Isqueiro"],
+		"en": ["Little Flame", "Flicker", "Glowy", "Candle", "Toasty", "Spark", "Popcorn", "Lighter"]
 	},
 	"marulino": {
 		"pt": ["Marola", "Marujo", "Pocinha", "Bolha", "Pingo", "Conchinha", "Aquário", "Chuá-Chuá"],
@@ -156,8 +156,8 @@
 		"en": ["Snowflake", "Popsicle", "Ice Cream", "Scarf", "Flurry", "Skater", "Chilly", "Snowball"]
 	},
 	"corvino": {
-		"pt": ["Jabuticaba", "Peninha", "Cochicho", "Carvãozinho", "Soneca", "Sombrinha", "Vaga-Noite", "Esconde"],
-		"en": ["Blackberry", "Little Quill", "Hush", "Smudge", "Nap Time", "Little Shade", "Nightlight", "Peekaboo"]
+		"pt": ["Amora", "Peninha", "Cochicho", "Luarzinho", "Soneca", "Sombrinha", "Vaga-Noite", "Esconde"],
+		"en": ["Blackberry", "Little Quill", "Hush", "Moonbeam", "Nap Time", "Little Shade", "Nightlight", "Peekaboo"]
 	},
 	"vesperon": {
 		"pt": ["Vésper", "Lua Nova", "Escarcha", "Vigília", "Sentinela", "Lâmina Fria", "Crepúsculo", "Noite Branca"],
