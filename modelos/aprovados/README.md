@@ -14,6 +14,21 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Polvocó e Baiacó · Marinhos V1
+
+Dois Cocorídeos comuns de Água, com 13 animações cada e sem número de catálogo definido.
+
+| Espécie | Ação em Rinha | Modelo | Prancha |
+|---|---|---|---|
+| Polvocó · O Mestre do Disfarce | Camuflagem de alga e coral | [BBMODEL](Polvoco_V1.bbmodel) · [GLB](Polvoco_V1.glb) | [Vistas e camuflagens](Polvoco_V1_Vistas.png) |
+| Baiacó · O Balão Espinhoso | Inflação com espinhos retráteis | [BBMODEL](Baiaco_V1.bbmodel) · [GLB](Baiaco_V1.glb) | [Vistas e inflação](Baiaco_V1_Vistas.png) |
+
+[Prévia da dupla](Polvoco_Baiaco_V1.png) · [Comparação com o Renacocó](Polvoco_Baiaco_V1_Comparacao.png) · [Animações](Polvoco_Baiaco_V1_Movimentos.mp4) · [Vídeo para celular](Polvoco_Baiaco_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Polvoco_Baiaco_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Polvoco_Baiaco_V1_MC1.21.11.zip)
+
+Após extrair o pacote para o Claude, execute `python3 Polvoco/validar.py` e `python3 Baiaco/validar.py`. O renderizador do mod precisa selecionar a [textura de alga](Polvoco_V1_Alga.png) ou [de coral](Polvoco_V1_Coral.png) durante a camuflagem e restaurar a [pintura principal](Polvoco_V1.png) ao encerrar a ação. A inflação e os espinhos do Baiacó já fazem parte do clipe `inflar`. A aprovação é visual. O teste no Minecraft segue pendente.
+
 ## Cinco formas iniciais aprovadas · V1
 
 Dunico, Ventisco, Trovim, Cisneve e Corvino têm 13 animações cada, incluindo um especial de Rinha por espécie. Com o trio V2, o Galetário reúne [oito formas iniciais](Oito_Iniciais.png). Os cinco têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.
