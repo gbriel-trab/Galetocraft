@@ -172,7 +172,9 @@ def martelo():
 
 def bastao():
     f = F(28, 7, 28, 7); f.poe(f.seg((0, -13, 0), (0, 13, 0), 1.7), 3)
-    for y in (-11.5, 11.5): f.poe(f.caixa((0, y, 0), (6, 5, 6)), 5)
+    for y in (-11.5, 11.5): f.poe(f.caixa((0, y, 0), (6, 5, 6)), 4)                                           # ponteira de ouro lavrada: friso, quinas claras e um sol no topo
+    pont = (f.t > 0) & (abs(f.y) > 9); lx, lz = abs(f.x), abs(f.z); topo = pont & (abs(f.y) > 13)
+    f.poe(pont & (np.floor(abs(f.y)) == 11), 2).poe(pont & (lx > 2) & (lz > 2), 5).poe(topo & (np.maximum(lx, lz) == 2), 2).poe(topo & (np.maximum(lx, lz) <= 1), 4)
     for y in (-8, 0, 8): f.poe(f.toro((0, y, 0), 1.6, 1.0), 4)
     return [f.pele(25, 0.06)]
 
