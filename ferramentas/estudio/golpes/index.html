@@ -29,7 +29,7 @@ video{display:block;width:100%;background:#7d9a5b;border-radius:14px}
 .fila button[aria-pressed=true]{color:var(--fita)}.fila button[aria-pressed=true] .cara{box-shadow:0 0 0 4px var(--fita)}
 @media(min-width:860px){.cena{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
 #par{aspect-ratio:1080/612}
-.estados{list-style:none;padding:0;display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr))}
+.estados{list-style:none;padding:0;display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr))}@media(min-width:1000px){.estados{grid-template-columns:repeat(6,1fr)}}
 .estados img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:14px;background:#7d9a5b}.estados b{display:block;margin-top:8px;font:400 17px/1.15 "Bowlby One",Impact,sans-serif}.estados span{font-size:15px;line-height:1.35}
 .regras{padding-left:1.5em;columns:2 320px;column-gap:48px}.regras li{break-inside:avoid;padding:5px 0}
 .fontes{padding-left:1.2em;columns:2 300px;column-gap:40px}.fontes li{break-inside:avoid;padding:3px 0;overflow-wrap:anywhere}
