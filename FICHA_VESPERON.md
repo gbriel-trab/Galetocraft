@@ -150,7 +150,7 @@ Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só del
 |---|---|
 | O que conta como "golpe" para os joelhos | Só ataque do adversário. Veneno, armadilha e dano devolvido derrubam. |
 | Dois Vésperons lutando | A pancada da asa do outro conta como segunda: com ele já de joelhos, derruba. |
-| Movimento da asa e dos joelhos | Dois gestos novos, com as peças que o modelo já tem. |
+| Movimento da asa e dos joelhos | Dois gestos novos, com as peças que o modelo já tem. **Aprovados pelo dono em 30/12/2026.** |
 | Tom do canto | Desceu de 0,58 para 0,549, para não soar igual ao Karakanto, que agora é da mesma ala. |
 
 **Força medida** (simulador da Rinha, nível 50, todas as 33 adultas):
