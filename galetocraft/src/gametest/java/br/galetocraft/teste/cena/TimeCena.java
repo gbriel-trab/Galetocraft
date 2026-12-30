@@ -52,6 +52,7 @@ public final class TimeCena implements CenaNoJogo {
 		receitas();
 		naTela();
 		naMochila();
+		arrastar();
 		nome();
 		vigor();
 		curador();
@@ -146,6 +147,59 @@ public final class TimeCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.esperar(4);
 		palco.conferir(lugar() != null, "e volta");
+	}
+
+	// ---------------------------------------------------------------- arrastar no Bando (G)
+
+	private String ordem() {
+		return palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().map(Guardado::especie).collect(java.util.stream.Collectors.joining(" ")));
+	}
+
+	private double[] noBando(int i) {
+		return palco.noCliente(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaEquipe t ? t.testeToque("galeto" + i) : null);
+	}
+
+	private void arrastar() {
+		palco.bando("cinerim:12", "taturico:9", "axococo:18", "quetzalcoco:50");
+		palco.fazerNoCliente(mc -> mc.setScreen(new br.galetocraft.client.tela.TelaEquipe()));
+		palco.esperar(4);
+		palco.conferirIgual("cinerim taturico axococo quetzalcoco", ordem(), "o time na ordem de antes");
+		final double[] de = noBando(0), ate = noBando(2);
+		final UUID escolhido = palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(0).id());
+		Ponteiro.mover(palco, de);
+		palco.contexto.getInput().holdMouse(0);
+		palco.esperar(1);
+		for (int i = 1; i <= 6; i++)
+			Ponteiro.mover(palco, de[0] + 1, de[1] + (ate[1] - de[1]) * i / 6);
+		palco.foto("arrastando");
+		palco.contexto.getInput().releaseMouse(0);
+		palco.esperar(6);
+		palco.conferirIgual("axococo taturico cinerim quetzalcoco", ordem(), "arrastar o primeiro até o terceiro troca os dois de lugar");
+		palco.conferir(palco.noCliente(mc -> br.galetocraft.client.tela.Escolhendo.de(mc.player).id()).equals(escolhido), "e o escolhido continua sendo o mesmo galeto");
+		palco.foto("arrastou");
+		// soltar no mesmo lugar, ou depois do último, não estraga nada
+		Ponteiro.mover(palco, noBando(1));
+		palco.contexto.getInput().holdMouse(0);
+		palco.esperar(1);
+		Ponteiro.mover(palco, de[0], de[1] + 400);
+		Ponteiro.mover(palco, noBando(1));
+		palco.contexto.getInput().releaseMouse(0);
+		palco.esperar(6);
+		palco.conferirIgual("axococo taturico cinerim quetzalcoco", ordem(), "voltar com ele para o lugar dele não muda nada");
+		Ponteiro.mover(palco, noBando(1));
+		palco.contexto.getInput().holdMouse(0);
+		palco.esperar(1);
+		Ponteiro.mover(palco, de[0], de[1] + 400);
+		palco.contexto.getInput().releaseMouse(0);
+		palco.esperar(6);
+		palco.conferirIgual("axococo quetzalcoco cinerim taturico", ordem(), "solto lá embaixo, ele vai para o fim do time");
+		palco.contexto.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
+		palco.contexto.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_UP);
+		palco.contexto.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
+		palco.esperar(6);
+		palco.conferirIgual("axococo quetzalcoco taturico cinerim", ordem(), "Shift e a seta levam o escolhido uma vaga para cima");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(2);
 	}
 
 	// ---------------------------------------------------------------- na mochila (E)

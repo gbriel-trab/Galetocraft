@@ -11,6 +11,7 @@
 
   "bando.titulo": ["Bando", "Flock"],
   "bando.vaga": ["vaga", "empty"],
+  "bando.arraste": ["Arraste para mudar a ordem.", "Drag to change the order."],
   "bando.xp.dica": ["Experiência até o próximo nível.", "Experience to the next level."],
   "bando.inicial": ["Escolher meu inicial", "Choose my starter"],
   "bando.galetario": ["Galetário", "Galetário"],
