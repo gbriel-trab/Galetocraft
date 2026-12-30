@@ -136,6 +136,12 @@ public final class SoltoCena implements CenaNoJogo {
 	private void soltoELuta() {
 		palco.esperar(30);
 		virar(0);
+		// enquanto a pessoa olhava para o lado ele pode ter andado: volta para a frente dela
+		palco.fazerNoServidor(p -> Palco.galetos(p).stream().filter(GaloEntity::selvagem).forEach(g -> {
+			g.getNavigation().stop();
+			g.teleportTo(0.5, p.getY(), 7.5);
+		}));
+		palco.esperar(3);
 		palco.foto("4_solto_e_indomado");
 		r();
 		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")), "com um solto, mirar num indomado e apertar R é Rinha");

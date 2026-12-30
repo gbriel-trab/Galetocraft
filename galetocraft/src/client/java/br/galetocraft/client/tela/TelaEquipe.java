@@ -420,7 +420,7 @@ public class TelaEquipe extends TelaBase {
 			g.drawCenteredString(font, a.nome(), bx + bw / 2, y + 21, s ? Terreiro.TEXTO_SOBRE : ouro ? Terreiro.DOURADO : Terreiro.TEXTO);
 			if (a.tecla() != null && !a.tecla().isUnbound() && font.width(a.tecla().getTranslatedKeyMessage()) <= 8)
 				TimeNaTela.tecla(g, font, a.tecla(), bx + bw - 14, y + 2);
-			if (s)
+			if (s && !aberto) // com a mochila já aberta, a frase só taparia o que se vai escolher
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, a.dica()));
 		}
 	}

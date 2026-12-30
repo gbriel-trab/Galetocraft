@@ -166,7 +166,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(40, DadosGaletocraft.get().totalEspecies());
+		assertEquals(41, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final Map<String, JsonObject> clipes = clipes(e.id());
 			final JsonObject desmaio = clipes.get("desmaio"), levantar = clipes.get("levantar"), parado = clipes.get("idle");

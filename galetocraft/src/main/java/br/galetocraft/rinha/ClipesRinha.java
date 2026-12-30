@@ -86,6 +86,14 @@ final class ClipesRinha {
 				case "gc032o005" -> new Clipe("oitava_volta", 73);
 				default -> null;
 			};
+			// a asa-espada: a estocada, a volta inteira com a asa caída desabando, o uivo de joelhos e as três quedas
+			case "vesperon" -> switch (g.id()) {
+				case "gc041o003" -> new Clipe("estocada", 23, true);
+				case "bote_no_breu" -> new Clipe("ceifa", 45, true);
+				case "gc041o004" -> new Clipe("uivo", 61);
+				case "gc041o005" -> new Clipe("salto", 69, true);
+				default -> null;
+			};
 			// as primeiras formas: o truque que cada uma aprendeu a fazer, num golpe do comecinho e num dos fortes
 			case "cinerim" -> "G007".equals(g.id()) || "G010".equals(g.id()) ? new Clipe("primeira_chama", 33) : null;
 			case "marulino" -> "G017".equals(g.id()) || "G022".equals(g.id()) ? new Clipe("onda", 40) : null;

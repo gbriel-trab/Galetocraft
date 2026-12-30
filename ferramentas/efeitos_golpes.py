@@ -7,7 +7,8 @@ Saída (galetocraft/src/main/resources):
     (os filmes de cubinhos, efeitos_filmes.bin, saem de efeitos_filmes.py --grava)
 
 A linha: id | paleta miúdo | gestos separados por ";". O vocabulário dos gestos está em client/golpe/Gestos.java; os modelos e as
-paletas, em ferramentas/efeitos_modelos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele dura:ticks ang:graus.
+paletas, em ferramentas/efeitos_modelos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele|arma dura:ticks ang:graus.
+O que vem na batida também aceita antes:ticks e depois:ticks, para os golpes compridos que dão mais de uma pancada.
 
 Uso: python3 ferramentas/efeitos_golpes.py            grava tudo
      python3 ferramentas/efeitos_golpes.py --conferir  só diz o que falta
@@ -192,6 +193,7 @@ espora_de_granizo | gelo cristal | carga pes; golpe espora estoca; rajada crista
 avalanche | gelo floco | corre fumaca n:5 t:1.3; cai pedra_grande n:3; racha floco p:gelo; nuvem; espalha floco n:18
 estalactite | gelo cristal | mira sombra:gelo; cai pico t:1.3; estrela; picos pico n:4 t:0.7; espalha cristal n:10
 gc030o003 | gelo pena | ceu floco em:eu; bando cisne n:1; corte ang:0; espalha floco n:14; espalha pena n:6
+gc041o003 | gelo floco | lamina dura:30; carga arma; rastro; anel frente; estrela t:1.1; picos pico n:5 t:0.8; espalha floco n:12; corte ang:78 t:1.3 depois:20; estouro depois:20 t:0.8; espalha cristal n:18 depois:20
 gc030o005 | gelo estrelinha | circulo; orbe peito cristal; ceu sol p:gelo; feixe jato peito dura:9; bando cisne n:1 t:1.3; picos pico n:8; coluna; espalha cristal n:20
 lasca_de_gelo | gelo cristal | atira cristal t:1.4 voo:4; estrela t:1.1; racha p:gelo; espalha cristal n:14
 sopro_polar | gelo floco | sopro fumaca; nuvem; espalha floco n:12; setas desce em:ele
@@ -200,6 +202,7 @@ bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; go
 carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
 gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
+gc041o005 | escuridao sombrinha | lamina p:gelo dura:16; aura fumaca; racha pedra em:arma antes:47 p:gelo t:0.8; anel chao em:arma antes:47 t:0.8; espalha cristal em:arma antes:47 p:gelo n:10; racha pedra em:arma antes:29 p:gelo; anel chao em:arma antes:29 t:1.1; espalha cristal em:arma antes:29 p:gelo n:14; estouro fumo:escuridao; racha pedra t:1.4 p:gelo; picos cristal n:9 p:gelo; coluna; anel chao t:1.7; espalha sombrinha n:16
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
 rasante_ressonante | escuridao risco | carga asas; rastro; aneis aro p:som; golpe asa desce; corte ang:-70; estrela p:som; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
@@ -277,6 +280,7 @@ cai_a_noite | escuridao sombrinha | ceu lua p:ouro t:1.2; arena sombrinha sobe; 
 fumaca_e_espelhos | escuridao sombrinha | orbe alto espelho p:sangue_frio; orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
 gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7; racha pedra p:terra; prende corrente n:2 p:cinza dura:26; selo tranca dura:20 p:ouro t:0.8
 gc031o003 | escuridao pena | bando corvo n:3; orbita corvo n:3 t:1.2; selo olho em:eu alto:1.4 t:0.7 laco:1; nuvem em:eu
+gc041o004 | escuridao sombrinha | lamina p:gelo dura:4; ceu lua p:gelo t:1.2; racha pedra em:arma antes:44 p:gelo t:0.7; espalha cristal em:arma antes:44 p:gelo n:8; suga sombrinha eu antes:30 n:14; anel chao em:eu t:1.8; ondula em:eu; coluna em:eu t:1.2; arena sombrinha sobe; orbita sombrinha n:8 em:eu dura:26; nuvem em:eu t:1.3; setas sobe
 ruido_branco | cinza sombrinha | aneis aro p:neutro; selo olho p:cinza dura:14; nuvem p:cinza; setas desce em:ele; ondula p:neutro
 truque_trocado | escuridao estrelinha | orbe alto carta; orbita carta n:4 gira:1; nuvem em:eu t:1.2; espalha estrelinha n:12 em:eu p:ouro
 # ------------------------------------------------------------------ SUPORTES de Fogo
@@ -436,6 +440,8 @@ passiva_kintsugema | porcelana caquinho | abre clarao p:ouro t:0.75; orbita caco
 passiva_cisnevao | gelo floco | picos pico n:6 t:0.65; nuvem t:0.7; prende floco n:1 dura:18; espalha floco n:10
 passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena n:22; orbita corvo n:3 dura:22; setas sobe
 passiva_alectarion | ouro estrelinha | palco p:cristal dura:22; escudo cristal p:cristal dura:24; banho; orbita cristal n:5 p:cristal dura:22; abre clarao t:0.7
+passiva_vesperon | escuridao sombrinha | orbita sombrinha n:7 dura:24; nuvem t:0.8; escudo pico p:gelo dura:20; anel chao p:gelo t:1.1
+arte_vesperon_bote_no_breu | escuridao sombrinha | lamina p:gelo dura:6; lamina asa_e t:1.5 dura:10; ondula em:eu antes:24 p:gelo; espalha floco em:eu antes:22 p:gelo n:12; nuvem em:eu antes:14 t:0.9; racha pedra t:1.1; estouro; garra ang:-80; nuvem t:1.2; prende sombrinha n:3 dura:18; espalha sombrinha n:14
 ambiente_ensolarado | ouro brasa | arena brasa sobe n:0.4 dura:18 leve:1
 ambiente_chuva | agua gota | arena gota cai n:2 dura:18 leve:1
 ambiente_ventania | ar risco | arena risco vento n:1 dura:18 leve:1
@@ -507,8 +513,8 @@ def sons(pal, gestos, vira):
     return s
 
 
-ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco"}
-LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas"}
+ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina"}
+LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "asa_d", "asa_e", "arma"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
                  "orbita", "armadilha", "arena", "banho", "acende", "abre"}

@@ -35,6 +35,8 @@ final class Cena {
 	int batidas;
 	/** O golpe chega por cima: pedra que cai, pisão, raio. */
 	boolean deCima;
+	/** Uma pancada no meio do golpe, longe de quem leva: tudo dela acontece neste ponto do chão, onde a lâmina bateu. */
+	@org.jspecify.annotations.Nullable Vec3 fixo;
 	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). */
 	final boolean golpe;
 	private boolean fim;
@@ -106,6 +108,15 @@ final class Cena {
 		return !eu.isAlive() && !ele.isAlive() || fim && tarefas.isEmpty() && parada > 40 || t > bate + 200;
 	}
 
+	/** Uma cena pequena, no chão, embaixo da ponta da arma de quem bate (ou nos pés, se ele não tiver arma). */
+	Cena ondeAArmaBateu() {
+		final Cena c = new Cena(mundo, receita, "fica", eu, eu, 0);
+		final Vec3 ponta = Pontas.onde(eu, "arma");
+		c.fixo = ponta == null ? eu.position() : new Vec3(ponta.x, eu.getY(), ponta.z);
+		c.fim = true;
+		return c;
+	}
+
 	// ------------------------------------------------------------------ os lugares
 
 	double altura(GaloEntity g) {
@@ -131,11 +142,11 @@ final class Cena {
 	}
 
 	Vec3 pes(GaloEntity g) {
-		return g.position().add(0, 0.04, 0);
+		return (fixo != null ? fixo : g.position()).add(0, 0.04, 0);
 	}
 
 	Vec3 meio(GaloEntity g) {
-		return g.position().add(0, g.getBbHeight() * 0.5, 0);
+		return (fixo != null ? fixo : g.position()).add(0, g.getBbHeight() * (fixo != null ? 0.18 : 0.5), 0);
 	}
 
 	Vec3 alto(GaloEntity g) {

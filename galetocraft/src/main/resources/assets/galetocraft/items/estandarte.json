@@ -712,6 +712,13 @@
 				}
 			},
 			{
+				"when": "galeto_vesperon",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_vesperon"
+				}
+			},
+			{
 				"when": "galeto_wukoco",
 				"model": {
 					"type": "minecraft:model",

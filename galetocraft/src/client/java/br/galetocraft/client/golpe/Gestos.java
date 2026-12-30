@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 final class Gestos {
 	/** O que acontece antes da batida: o preparo de quem bate e o caminho até quem leva. */
 	static final Set<String> ANTES = Set.of("carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas",
-			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco");
+			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina");
 	/** O que acontece na batida e depois dela. */
 	static final Set<String> DEPOIS = Set.of("estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos",
 			"gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura", "orbita", "armadilha", "arena", "banho", "acende", "abre");
@@ -36,7 +36,7 @@ final class Gestos {
 	/** Em quem este gesto acontece: "em:eu" ou "em:ele". */
 	private static GaloEntity em(Cena c, Gesto g, GaloEntity padrao) {
 		final String q = g.opcoes().get("em");
-		return q == null ? padrao : q.equals("eu") ? c.eu : c.ele;
+		return q == null ? padrao : q.equals("eu") || q.equals("arma") ? c.eu : c.ele;
 	}
 
 	/** Pedra, areia, barro e madeira têm a luz do lugar; o resto brilha. */
@@ -77,6 +77,13 @@ final class Gestos {
 		switch (g.nome()) {
 			// ---- preparo
 			case "palco" -> Palco.abre(c, p, (int) g.numero("dura", T - agora + 14)); // o mundo escurece em volta dos golpes grandes
+			case "lamina" -> { // o fio da arma (ou a ponta da asa) deixa a luz dele no ar do começo ao fim do golpe
+				final String qual = g.coisa(0, "arma");
+				final int ate = T + (int) g.numero("dura", 12);
+				risca(c, p, agora, ate, 0.085 * k, 0.17, qual);
+				if (qual.equals("arma"))
+					risca(c, p, agora, ate, 0.07 * k, 0.17, "arma_meio");
+			}
 			case "carga" -> { // o elemento se junta num ponto do corpo e vai atrás dele, no gesto do galeto
 				final String onde = g.coisa(0, "bico");
 				final int dura = Math.max(3, T - agora);

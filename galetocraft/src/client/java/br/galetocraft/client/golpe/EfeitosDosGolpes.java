@@ -152,12 +152,13 @@ public final class EfeitosDosGolpes {
 			Permanentes.receber(mc.level, de, em, e.qual().substring(5));
 			return;
 		}
-		final Efeitos.Receita r = Efeitos.get().de(e.qual());
+		// o mesmo golpe, nas asas de quem tem um jeito só dele de fazer, tem o efeito deste jeito
+		final Efeitos.Receita dele = Efeitos.get().de("sinal:arte_" + de.especie() + "_" + e.qual()), r = dele != null ? dele : Efeitos.get().de(e.qual());
 		if (r == null)
 			return;
 		Cena c = null;
 		for (Cena x : CENAS)
-			if (x.receita == r && x.eu == de && x.t - x.bate < 45) // a mesma ação ainda; na rodada que vem é outra cena
+			if (x.receita == r && x.eu == de && x.fixo == null && x.t - x.bate < 45) // a mesma ação ainda; na rodada que vem é outra cena
 				c = x;
 		switch (e.momento()) {
 			case COMECOU -> {
@@ -195,18 +196,48 @@ public final class EfeitosDosGolpes {
 		for (Gesto g : c.receita.gestos())
 			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (g.nome().equals("circulo") || g.nome().equals("ceu") || g.nome().equals("aura"))))
 				Gestos.comecar(c, g);
+		if (!outraVez)
+			antesDaHora(c);
 		if (c.golpe && !outraVez && c.bate - c.t > 5)
 			Corpo.junta(c.eu, Efeitos.get().paleta(c.receita.paleta())[3], Math.min(0.5, 0.3 * c.receita.forca()), c.bate - c.t);
 		final int voa = Math.max(c.t, c.bate - 7);
 		c.caminho(voa, voa + 1, i -> c.sons("voa", c.meio(c.eu)));
 	}
 
+	/** "antes:20" = vinte ticks antes da batida: as pancadas que um golpe comprido dá pelo caminho, cada uma na hora do corpo. */
+	private static void antesDaHora(Cena c) {
+		final java.util.Map<Integer, List<Gesto>> horas = new java.util.TreeMap<>();
+		for (Gesto g : c.receita.gestos())
+			if (Gestos.DEPOIS.contains(g.nome()) && g.opcoes().containsKey("antes"))
+				horas.computeIfAbsent(c.bate - (int) g.numero("antes", 0), q -> new java.util.ArrayList<>()).add(g);
+		horas.forEach((quando, juntos) -> {
+			if (quando > c.t)
+				c.caminho(quando, quando + 1, i -> pancada(c, juntos));
+		});
+	}
+
+	/** Uma pancada fora da batida principal; "em:arma" acontece no chão, onde a lâmina encostou. */
+	private static void pancada(Cena c, List<Gesto> juntos) {
+		final Cena la = juntos.stream().anyMatch(g -> "arma".equals(g.opcoes().get("em"))) ? c.ondeAArmaBateu() : null;
+		if (la != null)
+			CENAS.add(la);
+		for (Gesto g : juntos)
+			Gestos.bater(la != null && "arma".equals(g.opcoes().get("em")) ? la : c, g);
+		if (juntos.stream().anyMatch(g -> g.nome().equals("racha") || g.nome().equals("corte"))) {
+			c.sons("bate", la != null ? la.meio(c.eu) : c.meio(c.ele));
+			tremor = Math.max(tremor, 0.45f);
+		}
+	}
+
 	private static void bater(Cena c, int forca) {
 		c.bateu();
 		c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
 		for (Gesto g : c.receita.gestos())
-			if (Gestos.DEPOIS.contains(g.nome()))
-				Gestos.bater(c, g);
+			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes"))
+				if (g.opcoes().containsKey("depois"))
+					c.daqui((int) g.numero("depois", 1), () -> pancada(c, List.of(g)));
+				else
+					Gestos.bater(c, g);
 		c.sons("bate", c.meio(c.ele));
 		sentir(c, forca);
 		if (c.golpe)

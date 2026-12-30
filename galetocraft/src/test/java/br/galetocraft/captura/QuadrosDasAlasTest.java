@@ -34,7 +34,7 @@ class QuadrosDasAlasTest {
 			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
 			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
-			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao", "alectarion"),
+			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao", "alectarion", "vesperon"),
 			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco", "karakanto"),
 			"aligeros", Set.of("vagalo", "morcegalo", "libeloco", "mariposoco", "sirenoco"));
 

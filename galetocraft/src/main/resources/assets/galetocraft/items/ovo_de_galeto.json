@@ -238,6 +238,13 @@
 							}
 						},
 						{
+							"when": "vesperon",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/vesperon"
+							}
+						},
+						{
 							"when": "cinerim",
 							"model": {
 								"type": "minecraft:model",
@@ -528,6 +535,13 @@
 					"model": {
 						"type": "minecraft:model",
 						"model": "galetocraft:item/em_3d/ovo/alectarion"
+					}
+				},
+				{
+					"when": "vesperon",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/vesperon"
 					}
 				},
 				{

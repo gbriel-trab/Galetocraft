@@ -110,6 +110,9 @@
     "alectarion": {
       "trigger": "minecraft:impossible"
     },
+    "vesperon": {
+      "trigger": "minecraft:impossible"
+    },
     "cinerim": {
       "trigger": "minecraft:impossible"
     },

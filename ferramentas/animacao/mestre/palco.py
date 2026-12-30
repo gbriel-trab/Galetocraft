@@ -30,6 +30,17 @@ class Palco:
         for k in "de": c.solto[k] = np.maximum(c.solto[k], w); c.p[k]["y"] += pe * self.q * 4 * u * (1 - u); c.p[k]["pit"] += 24 * pulso(t, de + .05, .1)
         if gira: c.yaw += gira * K(t, [(0, 0), (de, 0), (ate, 360, "io")])
         return self
+    def cambalhota(self, de, ate, alto, pe=.25):
+        """Um salto com o corpo dando a volta inteira para a frente; sai enrolando, demora lá em cima e cai com pressa."""
+        self.pulo(de, ate, alto, pe); self.c.pit += K(self.t, [(0, 0), (de, 0), (de + .45 * (ate - de), 150, "lin"), (ate, 360, "suave")]); return self
+    def acorda(self, *chaves):
+        """A asa que não obedece volta a obedecer: 0 = peso morto, 1 = viva. Chaves (tempo, quanto[, jeito])."""
+        self.c.viva += K(self.t, [(0, 0), *chaves]); return self
+    def fumo(self, *chaves):
+        """A fumaça aprovada segue no tempo dela, crescendo e encolhendo. Chaves (tempo, tamanho[, jeito])."""
+        b = self.e.base["idle"]; am = [b.amostrar(h % b.duracao) for h in self.t]; g = K(self.t, [(0, 1), *chaves])
+        for i, n in enumerate(self.e.efeitos): v = g * (1 + .06 * np.sin(TAU * 2.3 * self.t + 2 * i) * (g > 1.01)); self.c.cru[n] = [np.array([q[n][0] for q in am], float), np.array([q[n][1] for q in am], float), np.stack([v, v ** 1.15, v], -1)]
+        return self
     def giro(self, de, ate, s=1, jeito="io"):
         """Uma volta inteira na ponta dos pés."""
         c, t = self.c, self.t; c.yaw += s * K(t, [(0, 0), (de, 0), (ate, 360, jeito)]); m = (t > de + .01) & (t < ate - .01); c.gira_pes[m] = 1; c.firme[(t > de - .05) & (t < ate + .05)] = 0
@@ -119,6 +130,12 @@ def _(a):   # sombra encapuzada: fecha a capa na frente do rosto, espia e abre a
 @de("alectarion", 3.8)
 def _(a):   # a Lenda: não faz força. Olha para um lado, para o outro, e o mundo se ajeita quando ele abre as asas
     a.p(.6, cyaw=40, yaw=10, pyaw=5, cpit=-5, ppit=-5, y=.02).p(.95, cyaw=40, yaw=10).p(1.5, cyaw=-40, yaw=-10, pyaw=-5, crol=-3).p(1.8, cyaw=-40, yaw=-10).p(2.2, cyaw=0, yaw=0, pyaw=0, crol=0, cpit=10, y=-.08, abre=4, olhos=1, est=.98).p(2.75, y=.06, pit=-6, ppit=-9, cpit=-10, abre=88, lequea=18, olhos=0, est=1.04, cauda=18, leque=14).p(3.2, abre=84, y=.05)
+@de("vesperon", 4.4)
+def _(a):   # o cavaleiro da véspera: a espada vem riscando o chão, sobe, crava na frente dele; ele se curva... e uiva
+    a.c.crava = {"d"}; a.p(.5, y=-.16, pit=8, ppit=4, cpit=14, yaw=-16, d_abre=20, d_frente=.02, est=.98).p(.95, yaw=10, d_abre=34, d_frente=.5, y=-.12, cpit=8, x=.04).p(1.45, yaw=0, y=.05, pit=-7, ppit=-6, cpit=-6, d_abre=6, d_frente=1.5, d_varre=24, est=1.03, cauda=8, x=0).p(1.72, y=.06, d_frente=1.55)
+    a.p(1.9, y=-.3, pit=15, ppit=8, cpit=14, d_frente=.88, d_varre=22, d_abre=0, est=.95, cauda=16, d_pz=.2, e_pz=-.22, jeito="tiro").treme(1.9, 2.2, 1.6, 17).p(2.55, y=-.33, cpit=22).p(2.62, y=-.33)
+    a.p(2.95, y=.02, pit=-6, ppit=-12, cpit=-36, cy=.06, d_frente=.84, d_varre=22, est=1.04, cauda=24, e_abre=34, jeito="volta").p(3.6, y=.02, cpit=-38, e_abre=42).canta(2.95, 3.6, 1.1).acorda((2.6, 0), (3.0, .8, "sai"), (3.6, .8), (3.9, 0)).fumo((1.9, 1), (2.95, 1.35), (3.6, 1.5), (4.2, 1))
+    a.p(3.95, y=-.08, pit=4, ppit=2, cpit=8, cy=0, d_frente=.3, d_varre=6, d_abre=14, e_abre=0, est=.99, cauda=4, d_pz=0, e_pz=0)
 # ---- comuns, raros e épicos ----------------------------------------------------------------------------------
 @de("taturico", 3.2)
 def _(a):   # vira bola de susto, rola no lugar e aparece rindo

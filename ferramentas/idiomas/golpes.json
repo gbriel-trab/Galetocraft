@@ -638,5 +638,11 @@
   "golpe.gc032o004": ["Véu de Penas", "Veil of Feathers"],
   "golpe.gc032o004.efeito": ["Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar.", "Adapts once to the foe's element, without having to take a hit."],
   "golpe.gc032o005": ["Oitava Volta", "Eighth Turn"],
-  "golpe.gc032o005.efeito": ["Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.", "Strikes with the element that hurts the foe most, among Earth and the elements it has already adapted to."]
+  "golpe.gc032o005.efeito": ["Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.", "Strikes with the element that hurts the foe most, among Earth and the elements it has already adapted to."],
+  "golpe.gc041o003": ["Estocada do Inverno", "Winter Thrust"],
+  "golpe.gc041o003.efeito": ["O adversário perde 25%% de Agilidade por 2 rodadas.", "The foe loses 25%% Agility for 2 rounds."],
+  "golpe.gc041o004": ["Uivo da Véspera", "Eve Howl"],
+  "golpe.gc041o004.efeito": ["O próximo ataque causa +50%% de dano. Invoca o Santuário das Sombras por 5 rodadas.", "The next attack deals +50%% damage. Calls the Sanctuary of Shadows for 5 rounds."],
+  "golpe.gc041o005": ["Três Quedas", "Three Falls"],
+  "golpe.gc041o005.efeito": ["+50%% de dano em quem está abaixo da metade do Vigor.", "+50%% damage to foes below half Vigor."]
 }

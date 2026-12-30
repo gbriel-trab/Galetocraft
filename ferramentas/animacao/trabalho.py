@@ -24,7 +24,7 @@ NOMES = ("obra", "lenha", "mina", "plantio", "rega", "fogo", "energia", "carga",
 RITMO = {"pirococo": 16, "cocorrego": 22, "esporoco": 18, "cocorak": 24, "cocorion": 16, "cocorvolt": 16, "taturico": 20, "axococo": 18,
          "vagalo": 16, "morcegalo": 16, "espinhoco": 18, "salambrasa": 18, "quartzalo": 22, "carangoco": 20, "faiscoco": 16, "libeloco": 16,
          "castoroco": 18, "mariposoco": 18, "renacoco": 20, "frankoco": 24, "cabacoco": 24, "sirenoco": 20, "quetzalcoco": 22, "wukoco": 18,
-         "garnaparte": 16, "karakanto": 20, "alvorante": 18, "esporacus": 18, "kintsugema": 22, "cisnevao": 22, "corveu": 20, "alectarion": 24,
+         "garnaparte": 16, "karakanto": 20, "alvorante": 18, "esporacus": 18, "kintsugema": 22, "cisnevao": 22, "corveu": 20, "alectarion": 24, "vesperon": 20,
          "cinerim": 16, "marulino": 18, "oleana": 18, "dunico": 20, "ventisco": 16, "trovim": 16, "cisneve": 18, "corvino": 18}
 DEVAGAR = {"bocejar": 44}                                                             # o que não é golpe leva o tempo que precisa
 SEM_PRESSA = {"plantio", "rega", "fogo", "energia", "carga", "pesca", "cuidado"}      # pedem um pouco mais de tempo que uma martelada

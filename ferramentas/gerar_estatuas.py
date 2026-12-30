@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 PASTA = RAIZ / "data/galetocraft/structure/planta/estatua"
 MODELOS, PELES = RAIZ / "assets/galetocraft/geckolib", RAIZ / "assets/galetocraft/textures/entity"
 ESPECIES = ("pirococo cocorrego esporoco cocorak cocorion cocorvolt taturico axococo vagalo morcegalo espinhoco salambrasa quartzalo carangoco "
-            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion").split()
+            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion vesperon").split()
 
 CORES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
 # a tinta: concreto e barro das dezesseis cores e mais uns poucos de cor lisa
@@ -42,7 +42,7 @@ GRUPOS = 10                                                                     
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
              quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
-             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24)
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=19)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
 LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="orange_concrete", r="red_wool", s="smooth_sandstone", a="light_blue_concrete", c="cyan_concrete",
@@ -100,6 +100,30 @@ def coroa_do_alectarion(c):
             c[8, y, z - 1] = c[8, y, z + 1] = "yellow_concrete"
         if (7, y, z) not in c and y > 5:
             c[7, y, z] = "smooth_quartz"
+
+
+def armadura_do_vesperon(c):
+    """Cada parte na cor dela: a crista roxa, a ombreira e as canelas de prata, o cachecol azul, a asa-espada com o fio de gelo e a asa caída."""
+    for (x, y, z), cor in list(c.items()):
+        if y >= 16 and z < 14:
+            nova = "purple_concrete"
+        elif z >= 15 and abs(x) <= 2 and y >= 6:                                                       # as três foices da cauda
+            nova = cor if cor.startswith("light_blue") else "blue_concrete"
+        elif x >= 8 and z >= 13 and y <= 10:                                                           # a lâmina
+            nova = "light_blue_concrete" if (y + z) % 3 == 0 else "white_concrete"
+        elif x >= 4 and y >= 10:                                                                       # a ombreira, de placa em placa
+            nova = "gray_concrete" if (y * 2 + z) % 5 == 0 else "smooth_stone"
+        elif x <= -4:                                                                                  # a asa que não obedece
+            nova = "magenta_concrete" if cor.startswith("magenta") or (x * 2 - y) % 9 == 0 else "blue_terracotta"
+        elif y in (11, 12):
+            nova = "blue_concrete"
+        elif y == 0:
+            nova = "orange_terracotta"
+        elif y < 6 and cor in ("light_blue_terracotta", "white_concrete", "terracotta"):
+            nova = "smooth_stone"
+        else:
+            nova = "black_concrete"
+        c[x, y, z] = nova
 
 
 # O acerto à mão. Lugares contados do meio: x para a esquerda de quem o olha de frente, y do chão, z da frente para trás.
@@ -161,6 +185,7 @@ FICHAS = {
     "alectarion": dict(troca=[(lambda x, y, z: y < 7, {"yellow_terracotta": "blue_terracotta", "smooth_red_sandstone": "yellow_concrete"})], mao=coroa_do_alectarion,
                        rosto=(16, ["..rrr..", ".wwrww.", ".wwYww.", "..wrw..", "kwwrwwk", "wkwwwkw", "wwkwkww", "wwwkwww", "yyyYyyy", "ddydydd", ".dydyd.", "..ddd.."],
                               dict(w="smooth_quartz", d="blue_terracotta"))),
+    "vesperon": dict(mao=armadura_do_vesperon, rosto=(15, ["..www..", ".wwkww.", ".kakak.", "..kSk..", ".zrrrz.", ".zzrzz.", "..wzw..", "..wkw..", "...w..."], dict(s="smooth_stone"))),
 }
 
 

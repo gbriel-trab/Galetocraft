@@ -70,6 +70,8 @@ def _(a): a.p(.2, rol=3, crol=8, y=-.04, jeito="tiro").treme(.18, .42, 1.2, 23).
 def _(a): a.p(.5, cyaw=62, cpit=24, crol=-8, d_abre=22, d_lequea=6).p(1.3, cyaw=64, cpit=28, d_abre=24).vaivem("cpit", .55, 1.4, 5, 4).p(1.8, cyaw=0, cpit=-6, d_abre=8, est=1.01)
 @mania("corveu", 1.7)              # a cabeça pula de um ângulo para outro
 def _(a): a.p(.1, crol=24, cyaw=14, jeito="tiro").p(.5, crol=24, cyaw=14).p(.6, crol=-20, cyaw=-22, jeito="tiro").p(1.0, crol=-20, cyaw=-22).p(1.1, crol=6, cyaw=30, jeito="tiro").p(1.35, cyaw=30)
+@mania("vesperon", 2.4)           # a asa caída se mexe sozinha; ele olha para ela até ela parar
+def _(a): a.p(.3, e_abre=16, e_frente=-.05, jeito="tiro").p(.42, cyaw=-6).p(.7, cyaw=-40, crol=-8, cpit=10, yaw=-4, y=-.03).p(1.5, cyaw=-40, crol=-8, cpit=13, e_abre=10).p(1.62, e_abre=0, jeito="tiro").vaivem("e_abre", .1, 1.5, 13, 7).acorda((.05, 0), (.15, 1), (1.45, .8), (1.65, 0))
 @mania("alectarion", 2.6)          # fecha os olhos. Só isso
 def _(a): a.p(.5, olhos=1, cpit=7, y=-.02).p(1.9, olhos=1, cpit=7, est=1.01)
 @mania("cinerim", 1.3)             # soluço de fumaça

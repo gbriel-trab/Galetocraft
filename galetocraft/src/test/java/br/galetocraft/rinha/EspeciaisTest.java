@@ -48,7 +48,7 @@ class EspeciaisTest {
 				java.util.Map.entry("garnaparte", List.of("poleiro")), java.util.Map.entry("karakanto", List.of("ferrao", "marionete")), java.util.Map.entry("alvorante", List.of("esgrima", "voo")),
 				java.util.Map.entry("esporacus", List.of("espora", "espeto")), java.util.Map.entry("kintsugema", List.of("guarda", "mare")),
 				java.util.Map.entry("cisnevao", List.of("aurora", "voo")), java.util.Map.entry("corveu", List.of("pressagio", "revoada", "voo")),
-				java.util.Map.entry("alectarion", List.of("adaptacao", "oitava_volta")), java.util.Map.entry("cinerim", List.of("primeira_chama")),
+				java.util.Map.entry("alectarion", List.of("adaptacao", "oitava_volta")), java.util.Map.entry("vesperon", List.of("ceifa", "estocada", "salto", "uivo")), java.util.Map.entry("cinerim", List.of("primeira_chama")),
 				java.util.Map.entry("marulino", List.of("onda")), java.util.Map.entry("oleana", List.of("polen")),
 				java.util.Map.entry("dunico", List.of("espiral_de_areia")), java.util.Map.entry("ventisco", List.of("corte_de_vento")), java.util.Map.entry("trovim", List.of("arco_eletrico")),
 				java.util.Map.entry("cisneve", List.of("cisne_de_gelo")), java.util.Map.entry("corvino", List.of("eclipse")));

@@ -1,7 +1,7 @@
-"""Coloca no mod os 40 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 41 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 40
+  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 41
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
@@ -51,6 +51,10 @@ NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto"
 PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2", "Iniciais"), (34, "marulino", "Marulino", "V2", "Iniciais"), (35, "oleana", "Oleana", "V2", "Iniciais"),
                     (36, "dunico", "Dunico", "V1", "Cinco_Iniciais"), (37, "ventisco", "Ventisco", "V1", "Cinco_Iniciais"), (38, "trovim", "Trovim", "V1", "Cinco_Iniciais"),
                     (39, "cisneve", "Cisneve", "V1", "Cinco_Iniciais"), (40, "corvino", "Corvino", "V1", "Cinco_Iniciais")]
+
+# Aprovados sem movimento nenhum além do efeito (a fumaça do Vésperon): corpo e textura vêm do pacote, conferidos pelo manifesto dele; todo
+# o resto nasce no esqueleto-mestre, a partir da pose em que ele foi modelado.
+SO_O_CORPO = [(41, "vesperon", "Vésperon", "V4_E3", "fumaca")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -404,7 +408,9 @@ def modelos():
     return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{sem_acento(nome)}_{v}.md",
                          "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS] + [
         {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{nome}_{v}_manifesto.json",
-         "zip": f"Galetocraft_{leva}_{v}_MC1.21.11.zip"} for n, id_, nome, v, leva in PRIMEIRAS_FORMAS]
+         "zip": f"Galetocraft_{leva}_{v}_MC1.21.11.zip"} for n, id_, nome, v, leva in PRIMEIRAS_FORMAS] + [
+        {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{sem_acento(nome)}_{v}_manifesto.json", "efeito": efeito,
+         "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v, efeito in SO_O_CORPO]
 
 # O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
 # as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a
@@ -470,6 +476,11 @@ def integrar(m, altura):
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
     rig = Rig(geo)
     anims = bedrock.carregar_animacoes(pasta / f"{id_}.animation.json")
+    if "efeito" in m:
+        cru = json.loads((pasta / f"{id_}.animation.json").read_text(encoding="utf-8"))["animations"][f"animation.{id_}.{m['efeito']}"]
+        (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps({"_aviso": "Ele parado na pose em que foi modelado, com o efeito aprovado; não tem pálpebra.", "animations": {
+            "idle": cru, "piscar": {"animation_length": .1667, "bones": {}}}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return fechar(m, pasta, geo, rig, "só o corpo: tudo nasce no esqueleto-mestre")
     gera = Gerador(rig, perfil(id_))
     gerador = {a.nome: a for a in gera.todas()}
     olho = palpebra_fechada(rig, anims, "idle")
@@ -510,12 +521,17 @@ def integrar(m, altura):
     sys.path.insert(0, str(AQUI / "animacao/mestre"))
     import base
     (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps(base.enxuta(pasta, ASSETS, id_), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return fechar(m, pasta, geo, rig, f"{len(anims)} clipes aprovados{'' if olho else '  SEM PISCAR'}")
+
+def fechar(m, pasta, geo, rig, recado):
+    """Apaga a pasta de trabalho, faz o ovo gerador e o nome de quem ainda não tinha, e devolve as cores das penas."""
+    id_ = m["id"]
     for f in pasta.iterdir(): f.unlink()
     pasta.rmdir()
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
         item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")
     idiomas(id_, m["nome"])
-    print(f"{m['numero']} {id_}: {len(anims)} clipes aprovados{'' if olho else '  SEM PISCAR'}")
+    print(f"{m['numero']} {id_}: {recado}")
     return {"penas": penas(geo, ASSETS / f"textures/entity/{id_}.png", rig)}
 
 if __name__ == "__main__":

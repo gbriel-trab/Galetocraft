@@ -36,7 +36,7 @@ public final class OficinaCena implements CenaNoJogo {
 			Map.entry("sirenoco", Talento.PESCA), Map.entry("renacoco", Talento.CUIDADO), Map.entry("pirococo", Talento.FOGO),
 			Map.entry("cocorrego", Talento.REGA), Map.entry("cocorak", Talento.MINA), Map.entry("frankoco", Talento.CARGA),
 			Map.entry("cabacoco", Talento.OBRA), Map.entry("wukoco", Talento.MINA), Map.entry("quetzalcoco", Talento.PLANTIO),
-			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA),
+			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA), Map.entry("vesperon", Talento.MINA),
 			Map.entry("garnaparte", Talento.OBRA), Map.entry("karakanto", Talento.LENHA), Map.entry("alvorante", Talento.CARGA),
 			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA),
 			Map.entry("cinerim", Talento.FOGO), Map.entry("marulino", Talento.REGA), Map.entry("oleana", Talento.PLANTIO),

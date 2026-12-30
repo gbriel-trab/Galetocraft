@@ -88,7 +88,7 @@ class EfeitosTest {
 	void tudoOQueAsReceitasPedemTemModelo3D() throws IOException {
 		final Map<String, Integer> m = modelos();
 		m.forEach((nome, cubinhos) -> assertTrue(cubinhos > 6, nome + " " + cubinhos));
-		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "ceu", "anel", "aro", "circulo");
+		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "ceu", "anel", "aro", "circulo", "arma", "asa_e", "asa_d");
 		todas().forEach(r -> {
 			assertTrue(m.containsKey(r.miudo()), r.miudo());
 			assertEquals(10, E.paleta(r.paleta()).length);

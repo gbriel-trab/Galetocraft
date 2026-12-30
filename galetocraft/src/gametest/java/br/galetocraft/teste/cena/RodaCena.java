@@ -174,7 +174,7 @@ public final class RodaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> solto().isEmpty()), "guardado");
 
 		// com um serviço na mira, o botão de ajudar diz qual é
-		palco.comando("setblock 0 -60 3 minecraft:oak_log");
+		palco.comando("setblock 0 -60 3 minecraft:coal_ore");
 		palco.comando("tp @p 0.5 -60 0.5 0 32");
 		palco.esperar(10);
 		palco.conferir(palco.noCliente(mc -> Ajuda.daqui(mc.player)) != null, "há serviço na mira");

@@ -1476,6 +1476,48 @@
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 41,
+   "id": "vesperon",
+   "nome": "Vésperon",
+   "raridade": "Mítico",
+   "elementos": [
+    "Escuridão",
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 130,
+    "ataque_magico": 60,
+    "defesa_fisica": 95,
+    "defesa_magica": 80,
+    "hp": 110,
+    "velocidade": 75
+   },
+   "peso_kg": 38.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
+    "regras": [
+     {
+      "se": {
+       "nao": {
+        "santuario": "santuario_sombras"
+       }
+      },
+      "golpes": [
+       "gc041o004"
+      ]
+     },
+     {
+      "usa": "mais_forte"
+     }
+    ]
+   }
   }
  ]
 }

@@ -591,6 +591,19 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "vesperon": {
+   "descricao": "O Cavaleiro da Véspera: arrasta a espada pela neve dos pinheirais quando o Sol se põe, e a asa caída vai atrás.",
+   "biomas": [
+    "minecraft:grove",
+    "minecraft:snowy_taiga"
+   ],
+   "peso": 1,
+   "chance": 0.35,
+   "horario": "noite",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

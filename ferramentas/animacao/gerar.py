@@ -51,6 +51,7 @@ PERFIS = {
     "cisnevao": dict(peso=0.65, energia=0.4, levanta="impulso"),      # guardião de armadura: calmo e imponente
     "corveu": dict(peso=0.5, energia=0.65, fisico="esporao", levanta="salto"),      # senhor dos corvos: manto pesado, bote rápido
     "alectarion": dict(peso=0.85, energia=0.3, fisico="esporao", levanta="balanco"),  # general de olhos cobertos: pesado e sem pressa
+    "vesperon": dict(peso=0.72, energia=0.45, fisico="esporao", levanta="impulso"),    # cavaleiro ferido: arrasta a espada e explode no golpe
     # as primeiras formas dos iniciais: o jeito da forma adulta, mais leves e mais agitadas
     "cinerim": dict(peso=0.25, energia=0.85, levanta="salto"),
     "marulino": dict(peso=0.35, energia=0.6, levanta="salto"),

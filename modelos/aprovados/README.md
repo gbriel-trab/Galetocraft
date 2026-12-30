@@ -66,6 +66,9 @@ Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, 
 | [Cisnevão](Cisnevao_V7_5.md) | Gelo · Inicial | 13 | [BBMODEL](Cisnevao_V7_5.bbmodel) · [GLB](Cisnevao_V7_5.glb) | [Claude](Galetocraft_Cisnevao_V7_5_Opus.zip) · [Minecraft](Galetocraft_Cisnevao_V7_5_MC1.21.11.zip) |
 | [Corvéu](Corveu_V7_5.md) | Escuridão · Inicial | 14 | [BBMODEL](Corveu_V7_5.bbmodel) · [GLB](Corveu_V7_5.glb) | [Claude](Galetocraft_Corveu_V7_5_Opus.zip) · [Minecraft](Galetocraft_Corveu_V7_5_MC1.21.11.zip) |
 | [Alectarion](Alectarion_V7_5.md) | Terra · Raridade em aberto | 14 | [BBMODEL](Alectarion_V7_5.bbmodel) · [GLB](Alectarion_V7_5.glb) | [Claude](Galetocraft_Alectarion_V7_5_Opus.zip) · [Minecraft](Galetocraft_Alectarion_V7_5_MC1.21.11.zip) |
+| [Vésperon](Vesperon_V4_E3.md) | Escuridão e Gelo · Mítico | 1 | [BBMODEL](Vesperon_V4_E3.bbmodel) · [GLB](Vesperon_V4_E3.glb) | [Minecraft](Galetocraft_Vesperon_V4_E3_MC1.21.11.zip) |
+
+O Vésperon V4 entrou no mod em 30/12/2026, sem nenhuma mudança na forma nem na pintura. A página dele diz "Escuridão e Terra"; no jogo valem os elementos que o dono pediu, **Escuridão e Gelo**. Ele veio só com o movimento da fumaça, e as outras animações foram feitas para o jogo (`ferramentas/animacao/mestre`). O pacote inteiro, com os vídeos e as comparações, está na ramificação `entrega/galetario-aprovados-001-024`.
 
 Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes oito modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
 

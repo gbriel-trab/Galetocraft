@@ -149,7 +149,7 @@ class VozesTest {
 		long total = 0;
 		int arquivos = 0;
 		for (Especie e : ESPECIES) {
-			if (Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino").contains(e.id())) { // a voz deles ainda vai ser feita e ouvida: até lá, o cacarejo
+			if (Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino", "vesperon").contains(e.id())) { // a voz deles ainda vai ser feita e ouvida: até lá, o cacarejo
 				assertFalse(Vozes.nova(e.id()), e.id());
 				continue;
 			}

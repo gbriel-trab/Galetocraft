@@ -113,7 +113,10 @@ public final class ModEntidades {
 	/** #040 Corvino, a primeira forma do Corvéu. */
 	public static final EntityType<GaloEntity> CORVINO = galo("corvino", 0.75f, 1.14f, false, 25, 0.29, 5);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #040). */
+	/** #041 Vésperon, o Cavaleiro da Véspera: 1,90 bloco até a crista, como foi aprovado. A ficha é provisória. */
+	public static final EntityType<GaloEntity> VESPERON = galo("vesperon", 0.95f, 1.9f, false, 54, 0.27, 9);
+
+	/** Todas as espécies, na ordem do Galetário (#001 a #041). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */
