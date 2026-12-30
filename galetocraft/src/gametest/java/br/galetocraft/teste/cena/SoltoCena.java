@@ -154,6 +154,7 @@ public final class SoltoCena implements CenaNoJogo {
 	private void semBando() {
 		palco.limpar();
 		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, new EquipeTreinador(List.of(), List.of(), true, true)));
+		palco.esperar(25); // quem passeava ao lado se recolhe no segundo em que o Bando deixa de ter ele
 		virar(0);
 		r();
 		palco.esperar(5);

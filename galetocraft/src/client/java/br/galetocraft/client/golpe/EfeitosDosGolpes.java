@@ -223,7 +223,7 @@ public final class EfeitosDosGolpes {
 			CENAS.add(la);
 		for (Gesto g : juntos)
 			Gestos.bater(la != null && "arma".equals(g.opcoes().get("em")) ? la : c, g);
-		if (juntos.stream().anyMatch(g -> g.nome().equals("racha") || g.nome().equals("corte"))) {
+		if (juntos.stream().anyMatch(g -> List.of("racha", "corte", "picos").contains(g.nome()))) {
 			c.sons("bate", la != null ? la.meio(c.eu) : c.meio(c.ele));
 			tremor = Math.max(tremor, 0.45f);
 		}

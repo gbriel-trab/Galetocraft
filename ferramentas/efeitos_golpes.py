@@ -202,7 +202,7 @@ bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; go
 carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
 gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
-gc041o005 | escuridao sombrinha | lamina p:gelo dura:16; aura fumaca; racha pedra em:arma antes:47 p:gelo t:0.8; anel chao em:arma antes:47 t:0.8; espalha cristal em:arma antes:47 p:gelo n:10; racha pedra em:arma antes:29 p:gelo; anel chao em:arma antes:29 t:1.1; espalha cristal em:arma antes:29 p:gelo n:14; estouro fumo:escuridao; racha pedra t:1.4 p:gelo; picos cristal n:9 p:gelo; coluna; anel chao t:1.7; espalha sombrinha n:16
+gc041o005 | escuridao sombrinha | lamina p:gelo dura:16; aura fumaca; picos cristal em:arma antes:47 p:gelo n:4 t:0.6 longe:0.7; anel chao em:arma antes:47 t:0.8; espalha cristal em:arma antes:47 p:gelo n:10; picos cristal em:arma antes:29 p:gelo n:6 t:0.85 longe:0.8; anel chao em:arma antes:29 t:1.1; espalha cristal em:arma antes:29 p:gelo n:14; estouro fumo:escuridao; racha pedra t:1.4 p:gelo; picos cristal n:9 p:gelo; coluna; anel chao t:1.7; espalha sombrinha n:16
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
 rasante_ressonante | escuridao risco | carga asas; rastro; aneis aro p:som; golpe asa desce; corte ang:-70; estrela p:som; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
@@ -280,7 +280,7 @@ cai_a_noite | escuridao sombrinha | ceu lua p:ouro t:1.2; arena sombrinha sobe; 
 fumaca_e_espelhos | escuridao sombrinha | orbe alto espelho p:sangue_frio; orbita espelho n:4 p:sangue_frio; nuvem em:eu t:1.3; nuvem
 gc021o004 | madeira sombrinha | circulo em:ele p:escuridao; picos tronco n:7; racha pedra p:terra; prende corrente n:2 p:cinza dura:26; selo tranca dura:20 p:ouro t:0.8
 gc031o003 | escuridao pena | bando corvo n:3; orbita corvo n:3 t:1.2; selo olho em:eu alto:1.4 t:0.7 laco:1; nuvem em:eu
-gc041o004 | escuridao sombrinha | lamina p:gelo dura:4; ceu lua p:gelo t:1.2; racha pedra em:arma antes:44 p:gelo t:0.7; espalha cristal em:arma antes:44 p:gelo n:8; suga sombrinha eu antes:30 n:14; anel chao em:eu t:1.8; ondula em:eu; coluna em:eu t:1.2; arena sombrinha sobe; orbita sombrinha n:8 em:eu dura:26; nuvem em:eu t:1.3; setas sobe
+gc041o004 | escuridao sombrinha | lamina p:gelo dura:4; ceu lua p:gelo t:1.2; picos cristal em:arma antes:44 p:gelo n:5 t:0.5 longe:0.8; espalha cristal em:arma antes:44 p:gelo n:8; suga sombrinha eu antes:30 n:14; anel chao em:eu t:1.8; ondula em:eu; coluna em:eu t:1.2; arena sombrinha sobe; orbita sombrinha n:8 em:eu dura:26; nuvem em:eu t:1.3; setas sobe
 ruido_branco | cinza sombrinha | aneis aro p:neutro; selo olho p:cinza dura:14; nuvem p:cinza; setas desce em:ele; ondula p:neutro
 truque_trocado | escuridao estrelinha | orbe alto carta; orbita carta n:4 gira:1; nuvem em:eu t:1.2; espalha estrelinha n:12 em:eu p:ouro
 # ------------------------------------------------------------------ SUPORTES de Fogo

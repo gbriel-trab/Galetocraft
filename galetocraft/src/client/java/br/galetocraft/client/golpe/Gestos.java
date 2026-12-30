@@ -510,13 +510,18 @@ final class Gestos {
 
 	/** O corpo do galeto deixa o elemento por onde passa depressa: a asa que varre, o pé que sobe, o bico que desce. */
 	static void risca(Cena c, String p, int de, int ate, double grosso, double depressa, String... pontas) {
-		c.caminho(de, de + 1, i -> {
+		final boolean[] achou = { false };
+		// no primeiro tick do golpe ainda não se sabe onde está a arma dele: ela só é medida quando o galeto é desenhado
+		c.caminho(de, Math.min(de + 5, ate), i -> {
+			if (achou[0])
+				return;
 			boolean arma = false;
 			for (String q : pontas) {
 				if (q.equals("asa_d") && arma || Pontas.onde(c.eu, q) == null)
 					continue;
+				achou[0] = true;
 				arma |= q.equals("arma");
-				EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, q), grosso * c.corpo(c.eu), ate - de, 9, depressa));
+				EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, q), grosso * c.corpo(c.eu), ate - de - i, 9, depressa));
 			}
 		});
 	}
