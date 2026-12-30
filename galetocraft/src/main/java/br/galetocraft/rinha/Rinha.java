@@ -3364,8 +3364,23 @@ final class Rinha {
 		if (e != null && e.isAlive()) {
 			e.desmaiar(true);
 			Vozes.cair(e);
+			exibirSe(e == ent(true) ? ent(false) : ent(true));
 		}
 		particulas(e, Miudos.NUVEM, 8);
+	}
+
+	/** Quanto quem ficou de pé olha o tombo antes de se exibir, em ticks. */
+	private static final int OLHA_O_TOMBO = 14;
+
+	/** O outro caiu: quem ficou de pé vê o tombo e estufa o peito. */
+	private void exibirSe(@Nullable GaloEntity quem) {
+		if (quem == null)
+			return;
+		gestoGuardado = () -> {
+			if (quem.isAlive() && !quem.isDesmaiado())
+				quem.tocar(GaloEntity.EXIBIR);
+		};
+		gestoEm = OLHA_O_TOMBO;
 	}
 
 	/** Entrada em cena: a apresentação da espécie, se ela tiver; senão, a exibição que todas têm. */
