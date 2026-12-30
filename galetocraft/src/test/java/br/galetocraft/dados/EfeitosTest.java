@@ -88,14 +88,14 @@ class EfeitosTest {
 	void tudoOQueAsReceitasPedemTemModelo3D() throws IOException {
 		final Map<String, Integer> m = modelos();
 		m.forEach((nome, cubinhos) -> assertTrue(cubinhos > 6, nome + " " + cubinhos));
-		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "anel", "aro", "circulo");
+		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "ceu", "anel", "aro", "circulo");
 		todas().forEach(r -> {
 			assertTrue(m.containsKey(r.miudo()), r.miudo());
-			assertEquals(5, E.paleta(r.paleta()).length);
+			assertEquals(10, E.paleta(r.paleta()).length);
 			r.gestos().forEach(g -> {
 				g.coisas().forEach(c -> assertTrue(m.containsKey(c) || lugares.contains(c), c));
 				if (g.opcoes().containsKey("p"))
-					assertEquals(5, E.paleta(g.opcoes().get("p")).length);
+					assertEquals(10, E.paleta(g.opcoes().get("p")).length);
 				if (g.opcoes().containsKey("m"))
 					assertTrue(m.containsKey(g.opcoes().get("m")), g.toString());
 			});

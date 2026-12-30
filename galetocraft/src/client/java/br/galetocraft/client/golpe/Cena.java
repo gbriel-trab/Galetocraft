@@ -35,6 +35,8 @@ final class Cena {
 	int batidas;
 	/** O golpe chega por cima: pedra que cai, pisão, raio. */
 	boolean deCima;
+	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). */
+	final boolean golpe;
 	private boolean fim;
 	private int parada;
 	private final List<Tarefa> tarefas = new ArrayList<>();
@@ -46,6 +48,7 @@ final class Cena {
 		this.ele = ele;
 		this.bate = ticks;
 		this.tamanho = receita.forca();
+		this.golpe = eu != ele && !qual.startsWith("sinal:") && !qual.startsWith("fica");
 		this.rnd = RandomSource.create(qual.hashCode() * 31L + eu.getId());
 	}
 

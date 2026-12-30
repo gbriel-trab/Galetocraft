@@ -20,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Os efeitos de todos os golpes, sem Rinha: seis (ou doze) pares de galetos por foto, em dois andares, cada par com um golpe, e quatro fotos por
- * leva (preparo, caminho, batida e o que fica). GALETO_GOLPES = "1/4" (a parte), ids separados por vírgula, ou "sinais"; GALETO_POR_FOTO = 6 ou 12.
+ * leva (preparo, caminho, batida e o que fica). GALETO_GOLPES = "1/4" (a parte), ids separados por vírgula, "sinais", "passivas" (o que fica em volta
+ * de cada espécie e, na hora da batida, o estouro da passiva dela) ou "auras" (os estados e as marcas); GALETO_POR_FOTO = 6 ou 12, ou 1 para ver de perto.
  */
 public final class GolpesCena implements CenaNoJogo {
 	private static final String QUAIS = System.getenv().getOrDefault("GALETO_GOLPES", "1/1");
@@ -29,7 +30,7 @@ public final class GolpesCena implements CenaNoJogo {
 	/** Com um só por foto, a câmera chega perto e olha de quina, como na luta. GALETO_HORA: noon, midnight… */
 	private static final boolean PERTO = POR_FOTO == 1;
 	private static final String HORA = System.getenv().getOrDefault("GALETO_HORA", "noon");
-	private static final double LONGE = Double.parseDouble(System.getenv().getOrDefault("GALETO_LONGE", "5.6"));
+	private static final double LONGE = Double.parseDouble(System.getenv().getOrDefault("GALETO_LONGE", "3.9"));
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
 	/** GALETO_ERRA=1: todos erram, para ver o golpe que passa do lado. */
@@ -39,7 +40,24 @@ public final class GolpesCena implements CenaNoJogo {
 	/** Em que ticks fotografar, contando da batida. */
 	private static final int[] FOTOS = java.util.Arrays.stream(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7").split(",")).mapToInt(Integer::parseInt).toArray();
 
+	/** O que cada passiva deixa à vista em quem a tem, no jeito mais cheio dela. */
+	private static final Map<String, String> AURA = Map.ofEntries(Map.entry("pirococo", "fenix=1"), Map.entry("cocorion", "danca=1"), Map.entry("axococo", "branquias=3"), Map.entry("vagalo", "luzes=3"),
+			Map.entry("castoroco", "barragem=1"), Map.entry("faiscoco", "carga=1"), Map.entry("wukoco", "bastao=2"), Map.entry("renacoco", "chamas=3"), Map.entry("quetzalcoco", "ventos=3"), Map.entry("alvorante", "ceu=3"),
+			Map.entry("kintsugema", "emendas=5"), Map.entry("esporacus", "elos=4"), Map.entry("alectarion", "coroa=5465"), Map.entry("frankoco", "remendo=1"), Map.entry("garnaparte", "imperador=2"), Map.entry("mariposoco", "escamas=1"),
+			Map.entry("cocorvolt", "tempestade=1"), Map.entry("esporoco", "simbiose=1"), Map.entry("salambrasa", "pele_de_brasa=1"), Map.entry("quartzalo", "quartzo=1"), Map.entry("espinhoco", "espinheiro=1"), Map.entry("corveu", "ilusao=1"),
+			Map.entry("sirenoco", "notas=27"));
+	/** E em quem a passiva pegou. */
+	private static final Map<String, String> NELE = Map.of("morcegalo", "presa=1", "cisnevao", "geada=1", "cabacoco", "selo=1", "karakanto", "laca=1", "carangoco", "pincas=5", "cocorvolt", "paralisia=1", "esporoco", "envenenamento=1", "salambrasa", "queimadura=1",
+			"mariposoco", "queimadura=1");
+	private static final List<String> AURAS = List.of("queimadura=1", "envenenamento=1", "afogamento=1", "tontura=1", "paralisia=1", "congelamento=1", "escudo=1", "preso=1", "marca_de_brasa=1", "eco=1", "ceu=1", "ceu=2", "melodia=1", "melodia=2", "elos=1",
+			"barragem=2", "brasas=1", "ilusao=1");
+
 	private record Par(GaloEntity eu, GaloEntity ele) {}
+
+	/** "vagalo" em "sinal:passiva_vagalo"; null nos golpes. */
+	private static String daPassiva(String qual) {
+		return qual.startsWith("sinal:passiva_") ? qual.substring(14) : null;
+	}
 
 	@Override
 	public void rodar(Palco palco) {
@@ -53,6 +71,10 @@ public final class GolpesCena implements CenaNoJogo {
 		final List<String> lista = new ArrayList<>();
 		if (QUAIS.equals("sinais"))
 			Efeitos.get().sinais().keySet().forEach(s -> lista.add("sinal:" + s));
+		else if (QUAIS.equals("passivas"))
+			Efeitos.get().sinais().keySet().stream().filter(s -> s.startsWith("passiva_")).forEach(s -> lista.add("sinal:" + s));
+		else if (QUAIS.equals("auras"))
+			AURAS.forEach(a -> lista.add("fica:" + a));
 		else if (QUAIS.contains("/")) {
 			final int parte = Integer.parseInt(QUAIS.split("/")[0]), de = Integer.parseInt(QUAIS.split("/")[1]);
 			final List<String> todos = new ArrayList<>(Efeitos.get().golpes().keySet());
@@ -91,9 +113,9 @@ public final class GolpesCena implements CenaNoJogo {
 				final List<Par> l = new ArrayList<>();
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
-					final String eu = DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
+					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
 					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
-					l.add(new Par(a, leva.get(k).startsWith("sinal:") ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
+					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
 				}
 				l.forEach(p -> {
 					j.level().addFreshEntity(p.eu());
@@ -132,7 +154,8 @@ public final class GolpesCena implements CenaNoJogo {
 				t = ate;
 				palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
 			}
-			mostrados += palco.noCliente(mc -> EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
+			final boolean soAuras = QUAIS.equals("auras");
+			mostrados += palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
 			palco.log("LEVA " + i / POR_FOTO + " " + String.join(",", leva));
 			final int faces = palco.noCliente(mc -> EfeitosDosGolpes.testeFaces()) / leva.size();
 			palco.log("FACES " + faces + " por golpe");
@@ -175,8 +198,18 @@ public final class GolpesCena implements CenaNoJogo {
 
 	private static void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
 		palco.fazerNoServidor(j -> {
-			for (int k = 0; k < golpes.size(); k++)
-				ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), pares.get(k).eu().getId(), pares.get(k).ele().getId(), quando, quando == Momento.COMECOU ? ATE_BATER : 0, 1));
+			for (int k = 0; k < golpes.size(); k++) {
+				final String passiva = daPassiva(golpes.get(k));
+				final int eu = pares.get(k).eu().getId(), ele = pares.get(k).ele().getId();
+				if (golpes.get(k).startsWith("fica:") || passiva != null && quando == Momento.COMECOU) { // o que fica em volta dos dois
+					if (quando == Momento.COMECOU) {
+						ServerPlayNetworking.send(j, new RedeRinha.Efeito(passiva == null ? golpes.get(k) : "fica:" + AURA.getOrDefault(passiva, ""), eu, ele, Momento.PASSOU, 0, 0));
+						if (passiva != null)
+							ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:" + NELE.getOrDefault(passiva, ""), ele, eu, Momento.PASSOU, 0, 0));
+					}
+				} else
+					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, passiva != null && !NELE.containsKey(passiva) && !passiva.equals("espinhoco") ? eu : ele, quando, quando == Momento.COMECOU ? ATE_BATER : 0, 1));
+			}
 		});
 	}
 }

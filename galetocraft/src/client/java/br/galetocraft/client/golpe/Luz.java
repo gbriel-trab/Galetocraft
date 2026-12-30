@@ -131,7 +131,7 @@ final class Luz extends Peca {
 			return;
 		if (perto > 0)
 			for (int k = 0; k < HALO.quantos(); k++)
-				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.032f + 0.014f * k)));
+				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (noChao ? 1 : 0.6f) * (0.032f + 0.014f * k)));
 		for (float[] c : celas)
 			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * 0.42f));
 	}

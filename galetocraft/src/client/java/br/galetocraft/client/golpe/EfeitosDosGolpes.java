@@ -62,7 +62,8 @@ public final class EfeitosDosGolpes {
 			CENAS.removeIf(c -> c.mundo != mc.level || c.acabou());
 			final int cabem = leves() ? POUCAS : MUITAS;
 			if (PECAS.size() > cabem)
-				PECAS.subList(0, PECAS.size() - cabem).clear();
+				soltarSobra(PECAS.size() - cabem);
+			Permanentes.tick(mc.level);
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
 			desenhar(ctx, Pincel3D.Passada.SOLIDO, RenderTypes.entityCutoutNoCull(BRANCO));
@@ -76,9 +77,20 @@ public final class EfeitosDosGolpes {
 		AoSair.registrar(() -> {
 			CENAS.clear();
 			PECAS.clear();
+			Permanentes.limpar();
 			cansou = false;
 			engasgo = 0;
 		});
+	}
+
+	/** Peças demais: as mais velhas dão lugar, menos as que ficam em volta dos galetos. */
+	private static void soltarSobra(int quantas) {
+		final java.util.Iterator<Peca> i = PECAS.iterator();
+		while (quantas > 0 && i.hasNext())
+			if (!i.next().fixa()) {
+				i.remove();
+				quantas--;
+			}
 	}
 
 	/** Os golpes vêm com poucas peças: a pessoa quis assim, ou o jogo dela engasgou no meio de um. */
@@ -99,7 +111,7 @@ public final class EfeitosDosGolpes {
 		for (Cena c : CENAS)
 			if (c.eu == g || c.ele == g)
 				return true;
-		return false;
+		return Permanentes.tem(g);
 	}
 
 	/** Ainda cabe mais uma luz acesa? */
@@ -135,6 +147,10 @@ public final class EfeitosDosGolpes {
 	public static void receber(Minecraft mc, RedeRinha.Efeito e) {
 		if (mc.level == null || !(mc.level.getEntity(e.de()) instanceof GaloEntity de) || !(mc.level.getEntity(e.em()) instanceof GaloEntity em))
 			return;
+		if (e.qual().startsWith("fica:")) {
+			Permanentes.receber(mc.level, de, em, e.qual().substring(5));
+			return;
+		}
 		final Efeitos.Receita r = Efeitos.get().de(e.qual());
 		if (r == null)
 			return;
@@ -156,8 +172,14 @@ public final class EfeitosDosGolpes {
 				if (c == null || c.batidas > 12) {
 					c = new Cena(mc.level, r, e.qual(), de, em, 0);
 					CENAS.add(c);
+					if (!c.golpe) // um sinal não tem preparo: o que ele põe no céu ou no chão vem junto
+						comecar(c, false);
 				}
-				bater(c, e.forca());
+				if (e.ticks() > 0) { // é um sinal que espera o golpe abrir
+					final Cena espera = c;
+					c.daqui(e.ticks(), () -> bater(espera, e.forca()));
+				} else
+					bater(c, e.forca());
 			}
 			case PASSOU -> {
 				if (c == null)
@@ -184,18 +206,18 @@ public final class EfeitosDosGolpes {
 				Gestos.bater(c, g);
 		c.sons("bate", c.meio(c.ele));
 		sentir(c, forca);
-		if (c.eu != c.ele)
+		if (c.golpe)
 			Corpo.tinge(c.ele, Efeitos.get().paleta(c.receita.paleta())[3], 0.6, forca == 2 ? 0.5 : 0.32, 10);
 		c.daqui(8, () -> c.sons("depois", c.meio(c.eu)));
-		if (forca == 2 && c.eu != c.ele)
+		if (forca == 2 && c.golpe)
 			Gestos.emCheio(c);
-		if (c.eu != c.ele && c.receita.forca() * (forca == 2 ? 1.25 : 1) > 1.08)
+		if (c.golpe && c.receita.forca() * (forca == 2 ? 1.25 : 1) > 1.08)
 			tremor = Math.max(tremor, forca == 2 ? 1 : 0.6f);
 	}
 
 	/** O instante da batida: quem acerta para no ponto do golpe, quem leva para também e treme. Quanto mais forte, mais tempo. */
 	private static void sentir(Cena c, int forca) {
-		if (c.eu == c.ele)
+		if (!c.golpe)
 			return;
 		final float parcial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), pesa = forca == 0 ? 1.4f : forca == 2 ? 3.6f : 2.2f;
 		Maciez.de(c.eu).segurar(c.eu.tickCount + parcial, pesa);
@@ -222,6 +244,16 @@ public final class EfeitosDosGolpes {
 		final int n = maisFaces;
 		maisFaces = 0;
 		return n;
+	}
+
+	/** Para as provas: em volta de quantos galetos há alguma coisa que fica. */
+	public static int testeAuras() {
+		return Permanentes.quantos();
+	}
+
+	/** Para as provas: o que está à vista em volta deste galeto. */
+	public static java.util.Map<String, Integer> testeAura(GaloEntity g) {
+		return Permanentes.teste(g);
 	}
 
 	/** Para as provas: quantas cenas estão no ar. */

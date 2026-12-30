@@ -45,7 +45,7 @@ final class Gestos {
 	}
 
 	/** Um miúdo do jeito que ele se move: pedra cai, folha balança, brasa sobe. */
-	private static Peca solto(Cena c, String qual, String paleta, Vec3 onde, Vec3 v, double tam) {
+	static Peca solto(Cena c, String qual, String paleta, Vec3 onde, Vec3 v, double tam) {
 		final Peca t = natural(c.pinta(qual, paleta, onde), paleta).anda(v);
 		final Vec3 gira = c.qualquer();
 		switch (qual) {

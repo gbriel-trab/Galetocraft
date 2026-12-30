@@ -125,9 +125,9 @@ final class Rinha {
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. {@code minimo}: o que a Rinha acelerada não atropela, em ticks. */
-	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida, int anuncio) {
+	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida, int anuncio, String auraMinha, String auraDele) {
 		Passo comEspera(int ticks) {
-			return new Passo(estado, efeito, ticks, minimo, batida, anuncio);
+			return new Passo(estado, efeito, ticks, minimo, batida, anuncio, auraMinha, auraDele);
 		}
 	}
 
@@ -493,22 +493,31 @@ final class Rinha {
 			while (log.size() > MAX_LOG)
 				log.removeFirst();
 		}
-		olharPassivas();
 		Runnable mostra = efeito;
+		for (Combatente c : olharPassivas()) {
+			final Runnable antes = mostra;
+			final int depois = aBatida ? DEPOIS_DA_BATIDA : 0;
+			mostra = () -> {
+				if (antes != null)
+					antes.run();
+				passivaNoMundo(c, depois);
+			};
+		}
 		if (suporteNoAr != null && espera > 0) {
+			final Runnable daqui = mostra;
 			final String golpe = suporteNoAr;
 			final boolean meu = suporteMeu;
 			suporteNoAr = null;
 			aBatida = true;
 			mostra = () -> {
 				bater(golpe, meu, 1);
-				if (efeito != null)
-					efeito.run();
+				if (daqui != null)
+					daqui.run();
 			};
 		}
 		if (aBatida && semBater == acao)
 			juntarAvisos();
-		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0, oAnuncio ? acao : 0));
+		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0, oAnuncio ? acao : 0, Auras.de(meu(), adv, campo), Auras.de(adv, meu(), campo)));
 		if (oAnuncio)
 			semBater = acao;
 		aBatida = oAnuncio = false;
@@ -535,11 +544,13 @@ final class Rinha {
 	}
 
 	/** Alguma passiva agiu desde o último passo? O nome dela vai para a tela, do lado de quem a tem. */
-	private void olharPassivas() {
+	private List<Combatente> olharPassivas() {
+		final List<Combatente> agiram = new ArrayList<>();
 		for (Combatente c : List.of(meu(), adv)) {
 			if (!c.passivaAgiu)
 				continue;
 			c.passivaAgiu = false;
+			agiram.add(c);
 			final JsonObject o = new JsonObject();
 			o.addProperty("id", ++passivaId);
 			o.addProperty("nome", c.especie.passiva(lingua));
@@ -548,13 +559,40 @@ final class Rinha {
 			else
 				passivaMinha = o;
 		}
+		return agiram;
+	}
+
+	/** Quando a passiva age na mesma hora da pancada, o desenho dela espera o estouro do golpe abrir. */
+	private static final int DEPOIS_DA_BATIDA = 6;
+
+	/** O estouro próprio da passiva, em quem a tem ou em quem ela pegou. */
+	private void passivaNoMundo(Combatente c, int depois) {
+		final boolean lado = meus.contains(c);
+		efeito("sinal:passiva_" + c.id(), ent(lado), Auras.noOutro(c) && ent(!lado) != null ? ent(!lado) : ent(lado), RedeRinha.Momento.BATEU, depois, 1);
+	}
+
+	/** O que cada lado está mostrando em volta do corpo agora, e em qual galeto. */
+	private final String[] auraDoLado = { "", "" };
+	private final @Nullable GaloEntity[] auraDeQuem = new GaloEntity[2];
+
+	/** Manda o que mudou em volta de cada galeto: a conta das luzes, o estado, a ilusão. */
+	private void mostrarAura(boolean lado, String aura, boolean deNovo) {
+		final int i = lado ? 0 : 1;
+		final GaloEntity e = ent(lado), antes = auraDeQuem[i];
+		if (e == antes && aura.equals(auraDoLado[i]) && !(deNovo && !aura.isEmpty()))
+			return;
+		if (antes != null && antes != e && antes.isAlive())
+			efeito("fica:", antes, antes, RedeRinha.Momento.PASSOU, 0, 0);
+		auraDeQuem[i] = e;
+		auraDoLado[i] = aura;
+		efeito("fica:" + aura, e, ent(!lado) == null ? e : ent(!lado), RedeRinha.Momento.PASSOU, 0, 0);
 	}
 
 	/** Último passo do turno: a tela volta a aceitar escolhas. */
 	private void passoFinal() {
 		if (ensaio())
 			return;
-		fila.addLast(new Passo(estado(false), null, 0, 0, 0, 0));
+		fila.addLast(new Passo(estado(false), null, 0, 0, 0, 0, Auras.de(meu(), adv, campo), Auras.de(adv, meu(), campo)));
 	}
 
 	/** Chamado a cada tick do servidor. */
@@ -586,6 +624,11 @@ final class Rinha {
 		passoAtual = p;
 		if (p.efeito() != null)
 			p.efeito().run();
+		if (!encerrada) { // no fim da rodada vai tudo de novo, para quem chegou agora na plateia
+			final boolean fim = p.efeito() == null && p.espera() == 0;
+			mostrarAura(true, p.auraMinha(), fim);
+			mostrarAura(false, p.auraDele(), fim);
+		}
 		numeroNoMundo(p.estado());
 		if (!encerrada && p.estado() != null)
 			plateiaMinha.arquibancada.ver(p.estado());
@@ -1284,6 +1327,7 @@ final class Rinha {
 		final MotorSuporte.Visual v = n.visual();
 		if (v == MotorSuporte.Visual.FALHA)
 			suporteNoAr = null;
+		final boolean daPassiva = meu().passivaAgiu || adv.passivaAgiu; // a passiva também tem o dela
 		final boolean doGolpe = suporteNoAr != null; // o golpe tem o efeito dele: o sinal de sempre só repetiria
 		final Runnable efeito = switch (v) {
 			case ARMADILHA -> () -> {
@@ -1295,7 +1339,7 @@ final class Rinha {
 				agradoAgiu++;
 				agir(ent(lado), ItemDeRinha.de(n.campo()));
 			};
-			default -> doGolpe ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
+			default -> doGolpe || daPassiva && v != MotorSuporte.Visual.CURA && v != MotorSuporte.Visual.FALHA ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
 		};
 		final int coroa = Novatos.coroa(lado ? meu() : adv);
 		passo(n.texto(), () -> {
@@ -3075,7 +3119,7 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
-		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0, 0));
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0, 0, "", ""));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
@@ -3089,6 +3133,8 @@ final class Rinha {
 	void encerrar(String mensagem, EventosRinha.Fim pedido) {
 		if (encerrada)
 			return;
+		mostrarAura(true, "", false);
+		mostrarAura(false, "", false);
 		encerrada = true;
 		final EventosRinha.Fim comoAcabou = pedido == EventosRinha.Fim.INTERROMPIDA && decidido != null ? decidido : pedido;
 		if (torcidaEmprestada > 0 && (comoAcabou == EventosRinha.Fim.FUGA || comoAcabou == EventosRinha.Fim.INTERROMPIDA)) {

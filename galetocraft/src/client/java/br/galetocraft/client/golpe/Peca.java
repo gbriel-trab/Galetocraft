@@ -45,6 +45,7 @@ class Peca {
 	/** Em quantos ticks ela se monta ao nascer e se desmancha no fim, cubinho por cubinho. */
 	private int monta, desmancha;
 	private final float[] forma = { 1, 1, 1 }, formaAntes = { 1, 1, 1 }, formaAgora = { 1, 1, 1 };
+	private boolean fixa;
 	private boolean solida, parou, morta;
 	boolean acesa = true;
 	private @Nullable Guia guia;
@@ -237,6 +238,33 @@ class Peca {
 	}
 
 	// ------------------------------------------------------------------ como ela vive
+
+	/** Some aos poucos, a partir de agora, cubinho por cubinho. */
+	void some(int ticks) {
+		if (idade <= 0) {
+			morta = true;
+			return;
+		}
+		vive = Math.min(vive, idade + ticks);
+		desmancha = Math.max(1, ticks);
+		some = 0;
+		fixa = false;
+	}
+
+	/** Fica até alguém mandar sumir: não perde o lugar para as peças novas. */
+	Peca fica() {
+		fixa = true;
+		return vive(100_000).beiras(0, 0).cubinhos(5, 0);
+	}
+
+	/** As cores dela, da sombra ao brilho. */
+	int[] tons() {
+		return paleta;
+	}
+
+	boolean fixa() {
+		return fixa;
+	}
 
 	/** Some agora. */
 	void acabar() {

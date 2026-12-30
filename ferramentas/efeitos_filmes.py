@@ -455,7 +455,7 @@ def eletrico_batida(k, t):
 @filme(14)
 def eletrico_coluna(k, t):
     """O raio desce: o fio, o clarão grosso, o eco que treme e some; no pé, ele se espalha pelo chão."""
-    g = Grade(40, 48, 40, True); f = k // 2; rd = np.random.default_rng(120 + f); L = []; e = (0.8, 2.3, 0.9, 1.9, 1.4, 1.0, 0.65)[f]; p = raio((rd.uniform(-5, 5), 48, rd.uniform(-5, 5)), (0, 0, 0), 11, 8.5, rd); L.append((p, e))
+    g = Grade(40, 48, 40, True); f = k // 2; rd = np.random.default_rng(120 + f); L = []; e = (0.75, 1.75, 0.8, 1.5, 1.1, 0.85, 0.6)[f]; p = raio((rd.uniform(-5, 5), 48, rd.uniform(-5, 5)), (0, 0, 0), 11, 6.2, rd); L.append((p, e))
     for q in p[2:10:2] if f not in (0, 2, 6) else []: a = rd.uniform(0, PI2); L.append((raio(q, q + np.array([math.cos(a) * 15, -9, math.sin(a) * 15]), 6, 4, rd), e * 0.5))
     if f > 0:
         n = 7 if f < 5 else 4

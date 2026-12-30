@@ -129,7 +129,7 @@ final class Chao {
 		void pinta(Pincel3D b, Vec3 p) {
 			if (b.passada != Pincel3D.Passada.SOLIDO)
 				return;
-			final double t = vida(b.parcial), r = raio * (1 - Math.pow(1 - t, 2.6)), largo = Math.max(cubo * 1.2, (0.16 + 0.1 * raio) * (1 - t * 0.75)), h = alto * Math.min(1, t * 5) * (1 - t * t);
+			final double t = vida(b.parcial), r = raio * (1 - Math.pow(1 - t, 2.6)), largo = Math.max(cubo * 1.2, (0.13 + 0.055 * raio) * (1 - t * 0.7)), h = alto * Math.min(1, t * 5) * (1 - t * t);
 			final int n = (int) Math.ceil((r + largo) / cubo), cx = Mth.floor(p.x / cubo), cz = Mth.floor(p.z / cubo), luz = brilho();
 			for (int i = -n; i <= n; i++)
 				for (int j = -n; j <= n; j++) {
@@ -319,24 +319,13 @@ final class Chao {
 		private static void cara(Pincel3D b, int face, float x, float y, float z, float c, float h, int cor, int luz) {
 			b.faces++;
 			final float qx = face == 0 ? x + c : x, qz = face == 4 ? z + c : z;
-			switch (face) {
-				case 2 -> {
-					b.ponto(x, y + h, z, cor, 0.5f, 0.5f, luz);
-					b.ponto(x, y + h, z + c, cor, 0.5f, 0.5f, luz);
-					b.ponto(x + c, y + h, z + c, cor, 0.5f, 0.5f, luz);
-					b.ponto(x + c, y + h, z, cor, 0.5f, 0.5f, luz);
-				}
-				case 0, 1 -> {
-					b.ponto(qx, y, z, cor, 0.5f, 0.5f, luz);
-					b.ponto(qx, y + h, z, cor, 0.5f, 0.5f, luz);
-					b.ponto(qx, y + h, z + c, cor, 0.5f, 0.5f, luz);
-					b.ponto(qx, y, z + c, cor, 0.5f, 0.5f, luz);
-				}
-				default -> {
-					b.ponto(x, y, qz, cor, 0.5f, 0.5f, luz);
-					b.ponto(x + c, y, qz, cor, 0.5f, 0.5f, luz);
-					b.ponto(x + c, y + h, qz, cor, 0.5f, 0.5f, luz);
-					b.ponto(x, y + h, qz, cor, 0.5f, 0.5f, luz);
+			for (int k = 0; k < 4; k++) { // os cantos giram para o lado de fora: uma face virada ao contrário sairia escura
+				final int n = face % 2 == 0 ? k : 3 - k;
+				final boolean a = n == 1 || n == 2, d = n >= 2;
+				switch (face) {
+					case 2 -> b.ponto(d ? x + c : x, y + h, a ? z + c : z, cor, 0.5f, 0.5f, luz);
+					case 0, 1 -> b.ponto(qx, a ? y + h : y, d ? z + c : z, cor, 0.5f, 0.5f, luz);
+					default -> b.ponto(a ? x + c : x, d ? y + h : y, qz, cor, 0.5f, 0.5f, luz);
 				}
 			}
 		}

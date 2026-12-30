@@ -138,24 +138,14 @@ final class Pincel3D {
 	void lado(int face, float x, float y, float z, float c, int argb, int brilho) {
 		faces++;
 		final float q = face % 2 == 0 ? c : 0;
-		switch (face / 2) {
-			case 0 -> {
-				ponto(x + q, y, z, argb, brilho);
-				ponto(x + q, y + c, z, argb, brilho);
-				ponto(x + q, y + c, z + c, argb, brilho);
-				ponto(x + q, y, z + c, argb, brilho);
-			}
-			case 1 -> {
-				ponto(x, y + q, z, argb, brilho);
-				ponto(x, y + q, z + c, argb, brilho);
-				ponto(x + c, y + q, z + c, argb, brilho);
-				ponto(x + c, y + q, z, argb, brilho);
-			}
-			default -> {
-				ponto(x, y, z + q, argb, brilho);
-				ponto(x + c, y, z + q, argb, brilho);
-				ponto(x + c, y + c, z + q, argb, brilho);
-				ponto(x, y + c, z + q, argb, brilho);
+		// os cantos giram para o lado de fora: uma face virada ao contrário sairia escura
+		for (int k = 0; k < 4; k++) {
+			final int n = face % 2 == 0 ? k : 3 - k;
+			final float a = n == 1 || n == 2 ? c : 0, d = n >= 2 ? c : 0;
+			switch (face / 2) {
+				case 0 -> ponto(x + q, y + a, z + d, argb, brilho);
+				case 1 -> ponto(x + d, y + q, z + a, argb, brilho);
+				default -> ponto(x + a, y + d, z + q, argb, brilho);
 			}
 		}
 	}
