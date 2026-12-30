@@ -145,7 +145,9 @@ final class Gestos {
 				final int sai = Math.max(agora, T - 9);
 				c.caminho(sai, sai + 1, i -> {
 					final Vec3 tras = c.rumo().scale(-1);
-					c.filme("neutro_onda", g.opcoes().containsKey("p") ? p : "neutro", c.pes(c.eu), 0.72 * meu).encara(tras).apagada();
+					final Peca po = c.filme("neutro_onda", g.opcoes().containsKey("p") ? p : "neutro", c.pes(c.eu), 0.72 * meu).encara(tras).apagada();
+					if (!g.opcoes().containsKey("p"))
+						Chao.daCorDoChao(po, c.mundo, c.pes(c.eu));
 					Chao.cacos(c, c.pes(c.eu), 8, 0.4 * meu, 0.9);
 					EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, "peito"), 0.17 * meu, T - sai + 2, 9, 0.12));
 				});
@@ -993,7 +995,7 @@ final class Gestos {
 	static void passar(Cena c) {
 		final double u = c.cabe(c.porte(), c.ele);
 		c.filme("ar_onda", "ar", c.pes(c.ele).add(0, 0.1, 0).subtract(c.rumo().scale(0.4 * u)), 0.95 * u).encara(c.rumo());
-		c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada();
+		Chao.daCorDoChao(c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada(), c.mundo, c.pes(c.ele));
 		Chao.cacos(c, c.pes(c.ele), 4, 0.4 * u, 0.7);
 	}
 
