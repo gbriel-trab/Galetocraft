@@ -268,15 +268,15 @@ final class Chao {
 						continue;
 					final double a = Math.atan2(dz, dx) + vira;
 					final float grosso = Modelo.acaso(Mth.floor(x / c / 3), semente, Mth.floor(z / c / 3)), fino = Modelo.acaso(Mth.floor(x / c), semente + 7, Mth.floor(z / c)), h = 0.6f * grosso + 0.4f * fino;
-					final float[] q = tom(jeito, r, a, h, fino);
+					final float[] q = tom(jeito, r, a, h, fino, raio > 2.5 ? 2.2 : 1);
 					if (q == null)
 						continue;
 					cubos.add(new float[] { (float) (x - meio.x), (float) (piso.alto - meio.y), (float) (z - meio.z), q[1], (float) (r * 0.12), q[2] * (0.72f + 0.28f * fino), q[0], c });
 				}
 		}
 
-		/** O que cresce neste ponto da mancha: tom, altura em cubinhos e até quando fica; null se nada. */
-		private static float @Nullable [] tom(String jeito, double r, double a, float h, float fino) {
+		/** O que cresce neste ponto da mancha: tom, altura em cubinhos e até quando fica; null se nada. {@code miudo}: numa mancha enorme, os traços continuam finos. */
+		private static float @Nullable [] tom(String jeito, double r, double a, float h, float fino, double miudo) {
 			final double raios = Math.cos(a * 7 + 3 * Math.sin(a * 3)) * 0.5 + 0.5;
 			return switch (jeito) {
 				case "fogo" -> h < 0.35 + 0.75 * r * r ? null : fino > 0.86 && r < 0.8 ? new float[] { 3, 0.3f, 0.45f } : fino > 0.72 && r < 0.75 ? new float[] { 2, 0.25f, 0.6f } : new float[] { r < 0.55 ? 0 : 5, 0.12f, 1 };
@@ -287,8 +287,11 @@ final class Chao {
 				case "eletrico" -> raios < 0.9 + 0.1 * r && r > 0.16 ? null : new float[] { fino > 0.6 ? 4 : fino > 0.3 ? 2 : 1, 0.16f, fino > 0.6 ? 0.35f : 0.75f };
 				case "escuridao" -> h < 0.1 + 0.95 * r * r - 0.3 * raios * r ? null : new float[] { fino > 0.95 ? 4 : fino > 0.88 ? 2 : fino > 0.6 ? 1 : 0, 0.14f, 1 };
 				case "veneno" -> h < 0.18 + 0.85 * r * r ? null : fino > 0.93 ? new float[] { 3, 1.1f, 0.7f } : new float[] { fino > 0.55 ? 2 : fino > 0.25 ? 1 : 0, 0.18f, 1 };
-				case "luz" -> raios < 0.72 && Math.abs(r - 0.62) > 0.05 || r > 0.94 ? null : new float[] { fino > 0.55 ? 4 : 3, 0.14f, 0.7f };
-				case "ar", "som" -> Math.cos(a * 2 + r * 9) < 0.72 ? null : new float[] { fino > 0.5 ? 4 : 3, 0.12f, 0.45f };
+				case "luz" -> { // um sol riscado no chão: raios que afinam para fora, dois aros e centelhas que apagam primeiro
+					final boolean raio = Math.cos(a * 12) > 1 - 0.02 * (1.15 - r) / (r * r * miudo + 0.04) && r > 0.3 && r < (Math.cos(a * 6) > 0 ? 0.94 : 0.76), aro = Math.abs(r - 0.62) < 0.035 / miudo || Math.abs(r - 0.26) < 0.045 / miudo;
+					yield !raio && !aro || fino < 0.16 + 0.3 * r ? null : new float[] { fino > 0.86 ? 4 : fino > 0.5 ? 3 : 2, 0.13f, fino > 0.86 ? 0.4f : 0.72f };
+				}
+				case "ar", "som" -> Math.cos(a * 3 + r * 9) < 0.8 + 0.055 * miudo || h < 0.25 + 0.4 * r || r < 0.12 ? null : new float[] { fino > 0.8 ? 3 : fino > 0.4 ? 2 : 1, 0.12f, fino > 0.8 ? 0.3f : 0.42f };
 				default -> h < 0.5 + 0.5 * r * r ? null : new float[] { fino > 0.5 ? 2 : 1, 0.16f, 0.7f };
 			};
 		}
