@@ -1,6 +1,6 @@
 # Ficha do Vésperon (#041)
 
-> **Ficha fechada com o dono em 30/12/2026. Ainda não entrou no jogo:** a versão 0.19.0 tem o modelo e as animações dele, com valores provisórios. O que falta está na seção 9.
+> **Ficha fechada com o dono em 30/12/2026. No jogo desde a versão 0.20.0.** O que entrou e a força medida estão na seção 9.
 >
 > **O dono decidiu ou aprovou tudo o que está aqui:** o nome, o modelo, os elementos, a ideia, a passiva, os atributos, os 30 golpes, o jeito de brigar e onde ele vive.
 
@@ -25,9 +25,9 @@ O Cavaleiro da Asa Caída: um galo cavaleiro de elmo e capa azul, com um lobo no
 
 ## 2. Atributos no nível 50
 
-> **Fechados pelo dono em 30/12/2026.** No jogo ainda estão os provisórios.
+> **Fechados pelo dono em 30/12/2026.**
 
-| Atributo | Vésperon | Provisório (no jogo) | Cocórak |
+| Atributo | Vésperon | Na 0.19.0 | Cocórak |
 |---|---|---|---|
 | Vigor | **130** | 110 | 140 |
 | Ataque Físico | **160** | 130 | 180 |
@@ -60,7 +60,7 @@ O efeito que já existe no corpo dele (sombras em volta e espinhos de gelo) e a 
 
 ## 5. Golpes só dele
 
-> **Fechados pelo dono em 30/12/2026.** Os nomes e as animações já existem no jogo. O efeito do Uivo da Véspera e o das Três Quedas são novos e ainda não entraram.
+> **Fechados pelo dono em 30/12/2026.** O efeito do Uivo da Véspera e o das Três Quedas são novos na 0.20.0.
 
 | Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
 |---|---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 
 
 ## 6. Golpes comuns
 
-> **Fechados pelo dono em 30/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto. No jogo ainda está a lista provisória.
+> **Fechados pelo dono em 30/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto.
 
 ### Por nível (15)
 
@@ -140,20 +140,25 @@ Nenhum outro galeto vive nesses dois biomas.
 
 Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
 
-## 9. O que falta para entrar no jogo
+## 9. No jogo
 
-**Muda em relação à 0.19.0:**
-- a passiva Asa Caída, que ainda não existe (hoje aparece "Passiva a escolher");
-- os atributos;
-- o efeito do Uivo da Véspera (hoje: +50% no próximo ataque e o Santuário) e o das Três Quedas (hoje: +50% em quem está abaixo da metade do Vigor);
-- a lista de golpes comuns, por nível e com os Mestres;
-- a segunda ala, Arcanos;
-- a frase do Galetário e o título, que hoje é "Cavaleiro da Véspera".
+**Entrou na 0.20.0:** a passiva, os atributos, o Uivo da Véspera e as Três Quedas, os golpes comuns, o hábito, a segunda ala (Arcanos) e a frase do Galetário. O modelo e a textura não mudaram.
 
-**Já está certo na 0.19.0:** modelo, animações, elementos, raridade, peso, altura, Estocada do Inverno, biomas, horário, spawn, trabalho, montaria e o que ele deixa.
+**O que a ficha não dizia e foi preciso escolher:**
 
-**Para quem for implementar:**
-- Os golpes dele em `ferramentas/revisao_golpes.py` estão marcados como provisórios.
-- `NovatosTest.todaPassivaAvisaQuandoAge` pula o Vésperon porque ele não tinha passiva; essa exceção sai.
-- `modelos/aprovados/Vesperon_V4_E3.md` ainda diz "Escuridão e Terra"; o certo é Escuridão e Gelo.
-- Depois de implementar, medir a força dele contra as outras espécies, como foi feito com o Alectarion. Os danos citados aqui são contas no papel, contra um galeto médio, e não testes.
+| O quê | Como ficou |
+|---|---|
+| O que conta como "golpe" para os joelhos | Só ataque do adversário. Veneno, armadilha e dano devolvido derrubam. |
+| Dois Vésperons lutando | A pancada da asa do outro conta como segunda: com ele já de joelhos, derruba. |
+| Movimento da asa e dos joelhos | Dois gestos novos, com as peças que o modelo já tem. |
+| Tom do canto | Desceu de 0,58 para 0,549, para não soar igual ao Karakanto, que agora é da mesma ala. |
+
+**Força medida** (simulador da Rinha, nível 50, todas as 33 adultas):
+
+| Como | Vésperon | Lugar entre os 33 | Para comparar |
+|---|---|---|---|
+| 1 contra 1, contra cada um dos outros | vence 78% | 3º | Wukocó 91%, Quetzalcocó 80%, Corvéu 74%, Alectarion 68%, Cocórak 61% |
+| 3 contra 3 | vence 62% | 7º | Wukocó 80%, Quetzalcocó 72%, Alectarion 54%, Cocórak 51% |
+| Indomado, contra o jogador | o jogador vence 37% | 9º mais difícil | Wukocó 18%, Alectarion 35%, Cocórak 48% |
+
+Perde quase sempre para Quetzalcocó, Cocórrego e Wukocó. Nenhum número foi mudado depois da medição: qualquer ajuste é do dono.

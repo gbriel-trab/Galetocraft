@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * As passivas numa Rinha de verdade, do jeito que quem joga vê. Duas partes: o renascer do Pirococó, em todos os jeitos de cair
  * ({@code renasce…}), e cada passiva uma vez ({@code taturico}, {@code vagalo}…): a conta muda como o texto promete, e a fita com o nome
- * dela desce do cartão de quem a tem. {@code coroa}: a do Alectarion, pedra por pedra. E {@code golpes}: os golpes que só uma espécie tem e que têm movimento próprio, um por um.
+ * dela desce do cartão de quem a tem. {@code coroa}: a do Alectarion, pedra por pedra. {@code asa}: a do Vésperon, da primeira ferida aos joelhos. E {@code golpes}: os golpes que só uma espécie tem e que têm movimento próprio, um por um.
  * GALETO_PASSIVA=renasce,taturico… roda só estas; GALETO_FOTO=sim fotografa a rodada inteira em que o Pirococó renasce.
  */
 public final class PassivasCena implements CenaNoJogo {
@@ -45,6 +45,8 @@ public final class PassivasCena implements CenaNoJogo {
 				p.rodar(palco);
 		if (querem("coroa"))
 			coroa(palco);
+		if (querem("asa"))
+			asaCaida(palco);
 		if (querem("golpes"))
 			golpes(palco);
 	}
@@ -297,6 +299,66 @@ public final class PassivasCena implements CenaNoJogo {
 		acabar(palco);
 	}
 
+	// ------------------------------------------------------------------ a asa do Vésperon
+
+	private static String fala(Palco palco, String chave, Object... com) {
+		return palco.noCliente(mc -> Textos.em(Textos.Lingua.daTela(), chave, com).trim());
+	}
+
+	/** Ferido, a asa acorda; com ela, a espada e as três quedas ganham mais uma pancada; o golpe que o derrubaria o deixa de joelhos, uma vez; sair a põe para dormir. */
+	private static void asaCaida(Palco palco) {
+		final String bateu = fala(palco, "rinha.asa_bateu"), joelhos = fala(palco, "rinha.de_joelhos", "");
+		if (lutar(palco, false, "cocorrego:50", PARADO, FISICO, "vesperon:50", "taturico:50")) {
+			for (int i = 0; i < 6 && !palco.noServidor(p -> AcessoRinha.lado(p, true)).asa(); i++) { // ele pode se esquivar
+				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 51, 100, null));
+				palco.esperar(4);
+				rodada(palco, "asa_acorda", FOTOS);
+				LutaDeTeste.suaVez(palco);
+			}
+			palco.conferir(palco.noServidor(p -> AcessoRinha.lado(p, true)).asa(), "abaixo da metade do Vigor, a asa acorda");
+			palco.esperar(10);
+			palco.foto("asa_acordada");
+			for (String golpe : List.of(FISICO, "gc041o003", "gc041o005", MAGICO)) {
+				palco.fazerNoServidor(p -> {
+					AcessoRinha.soCom(p, golpe);
+					AcessoRinha.eleUsa(p, PARADO);
+				});
+				boolean asa = false;
+				for (int i = 0; i < (golpe.equals(MAGICO) ? 1 : 5) && !asa; i++) {
+					palco.fazerNoServidor(p -> {
+						AcessoRinha.descansarTodos(p);
+						AcessoRinha.adversarioAguenta(p);
+					});
+					palco.esperar(4);
+					asa = rodada(palco, "asa_" + golpe, FOTOS).stream().anyMatch(x -> x.fala().contains(bateu));
+					LutaDeTeste.suaVez(palco);
+				}
+				palco.conferirIgual(!golpe.equals(MAGICO), asa, "a asa bate junto com " + golpe);
+			}
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 1));
+			palco.esperar(6);
+			LutaDeTeste.suaVez(palco);
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 0));
+			palco.esperar(6);
+			LutaDeTeste.suaVez(palco);
+			palco.conferir(palco.noServidor(p -> AcessoRinha.lado(p, true).id().equals("vesperon") && !AcessoRinha.lado(p, true).asa()), "ele sai, volta inteiro, e a asa dorme de novo");
+			acabar(palco);
+		}
+		if (lutar(palco, false, "cocorak:50", PARADO, "G047", "vesperon:15", "taturico:50")) {
+			boolean caiu = false;
+			for (int i = 0; i < 6 && !caiu; i++) {
+				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 60, 100, null));
+				palco.esperar(4);
+				caiu = rodada(palco, "joelhos", FOTOS).stream().anyMatch(x -> x.fala().contains(joelhos));
+				LutaDeTeste.suaVez(palco);
+			}
+			final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
+			palco.conferir(caiu && eu.asa() && eu.vigor() == 1, "o golpe que o derrubaria o deixa de joelhos, com 1 de Vigor e a asa acordada: " + eu);
+			acabar(palco);
+		}
+	}
+
 	// ------------------------------------------------------------------ os golpes de cada um
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
@@ -489,7 +551,8 @@ public final class PassivasCena implements CenaNoJogo {
 			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")),
 			new Prova("cisnevao", "", "cocorrego:30", MAGICO, PARADO, nada(), 4, "o golpe mágico deixa Geada: +25% de dano recebido", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
 			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()),
-			new Prova("alectarion", "", "taturico:30", PARADO, "G002", nada(), 6, "do terceiro golpe de Fogo em diante, chega só a metade", f -> f.disse("−50%")));
+			new Prova("alectarion", "", "taturico:30", PARADO, "G002", nada(), 6, "do terceiro golpe de Fogo em diante, chega só a metade", f -> f.disse("−50%")),
+			new Prova("vesperon", "", "cocorrego:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 51, 100, null), 6, "abaixo da metade, a asa acorda", f -> f.eu.asa() && f.eu.vigor() * 2 < f.eu.inteiro()));
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;

@@ -32,6 +32,23 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## A asa do Vésperon (30/12, versão 0.20.0, ficha fechada com o dono)
+
+O dono fechou a ficha do Vésperon (#041) parte por parte: "uma máquina de dano bruto", que fica mais forte com pouca vida. A ficha inteira está em [FICHA_VESPERON.md](FICHA_VESPERON.md).
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Passiva Asa Caída** | Abaixo da metade do Vigor a asa acorda: sai fumaça dela, e o gelo nasce nos pés dele. Todo ataque físico que acerta ganha mais uma pancada, a da asa, com metade do dano. Nenhuma cura funciona nele. Sair de campo põe a asa para dormir. | `rinha/{Novatos,Rinha}`, `client/golpe/Permanentes` | Passivas (`asa`) |
+| **De joelhos** | Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa com 1 de Vigor: ele crava a espada, cai de joelhos, e a asa explode em fumaça. Vale só para golpe: veneno, armadilha e dano devolvido derrubam. | `Rinha.aparar`, `Rinha.feriu` | Passivas (`asa`) |
+| **Uivo da Véspera** | Acorda a asa na hora, mesmo inteiro, e chama o Santuário das Sombras. | `Novatos.uivar` | Passivas (`golpes`) |
+| **Três Quedas** | São três pancadas de verdade, de 20, 40 e 70 de poder, cada uma na hora em que ele cai. A asa bate uma vez, com metade das três somadas. | regra `quedas` em `ataques.json`; `ClipesRinha.Clipe.outros` | Passivas (`golpes`) |
+| **Atributos, golpes comuns e hábito** | Os da ficha. O indomado uiva primeiro e depois vem com o golpe mais forte. | `ferramentas/{completar_dados,revisao_golpes}.py` | – |
+| **Segunda ala** | Arcanos: ele entrou no quadro da turma, na pedra ao lado do Corvéu. | `ferramentas/gerar_quadros.py` | – |
+
+- **Dois gestos novos**, sem mexer no modelo: a asa que passa por cima da cabeça e desaba no adversário, e ele de joelhos.
+- **O tom do canto** desceu um pouco (de 0,58 para 0,549), para não soar igual ao Karakanto, que agora é da mesma ala. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
+- **Força medida** (simulador, nível 50): 1 contra 1 ele vence 78% (3º dos 33, atrás de Wukocó e Quetzalcocó); em bando, 62% (7º); indomado, o jogador vence 37% (9º mais difícil).
+
 ## Mandar no galeto sem abrir nada, e o Vésperon (30/12, versão 0.19.0, pedido do dono)
 
 O dono pediu "menus simplificados e objetivos", trocar o galeto da barra da esquerda sem abrir a mochila, botões que digam o que cada coisa faz e um botão de voltar. O estudo, com as regras e a conta de cliques, está em [estudos/menus_simples/ESTUDO.md](estudos/menus_simples/ESTUDO.md).
@@ -49,9 +66,9 @@ O dono pediu "menus simplificados e objetivos", trocar o galeto da barra da esqu
 
 O Cavaleiro da Asa Caída: **Encantado** (Mítico), **Escuridão e Gelo**. O modelo é o aprovado V4, sem nenhuma mudança. Ele tem tudo o que os outros têm: animações, ovo, retrato, estátua, constelação, estandarte, quadro da ala, trabalho, habitat e despojos.
 
-- **A espada pesa.** A asa direita dele é uma lâmina, e a esquerda não obedece: arrasta, chega sempre atrasada e só acorda quando a escuridão manda. Isso vale em todos os 61 movimentos dele. Ele não tomba de lado como os outros: crava a espada, aguenta de joelhos e só então desaba.
+- **A espada pesa.** A asa direita dele é uma lâmina, e a esquerda não obedece: arrasta, chega sempre atrasada e só acorda quando a escuridão manda. Isso vale em todos os movimentos dele. Ele não tomba de lado como os outros: crava a espada, aguenta de joelhos e só então desaba.
 - **Quatro artes que só ele faz:** três cambalhotas com a espada, cada uma mais alta (**Três Quedas**); a estocada comprida com o rasgo para cima (**Estocada do Inverno**); duas voltas de lâmina e a asa caída que desaba no chão (**Bote no Breu**); e o uivo de joelhos (**Uivo da Véspera**). O efeito acompanha cada pancada, e não só a última.
-- **A ficha é provisória.** Atributos (soma 550), os três golpes próprios, os golpes que ele aprende, o habitat (bosque nevado e taiga nevada, de noite), o trabalho (mina 3, lenha 2) e os despojos foram postos só para ele funcionar no jogo. Ele ainda não tem passiva, e canta com uma voz que já existia. A ficha de verdade é do dono: a folha para preencher é [FICHA_VESPERON.md](FICHA_VESPERON.md).
+- **A ficha entrou na 0.20.0** (a seção de cima). Na 0.19.0 os números eram provisórios, e ele ainda não tinha passiva.
 
 ## Golpes de outro nível, e passivas que se veem (30/12, versão 0.18.0, pedido do dono)
 

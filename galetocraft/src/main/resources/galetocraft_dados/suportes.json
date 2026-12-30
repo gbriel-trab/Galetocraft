@@ -1927,14 +1927,11 @@
   },
   "gc041o004": {
    "nome": "Uivo da Véspera",
-   "texto": "O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas.",
+   "texto": "Acorda a asa caída na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "mod",
-     "alvo": "usuario",
-     "dano": 50,
-     "ataques": 1
+     "tipo": "acorda_asa"
     },
     {
      "tipo": "campo",

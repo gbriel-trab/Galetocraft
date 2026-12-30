@@ -27,9 +27,9 @@ import br.galetocraft.texto.Textos.Lingua;
 
 /** Os quadros das alas: quem é de cada turma, quando ela se completa e se cada quadro tem a pintura dele. */
 class QuadrosDasAlasTest {
-	/** O cartão que o dono aprovou, ala por ala, mais os de 27 e 28/12. */
+	/** O cartão que o dono aprovou, ala por ala, mais os de 27, 28 e 30/12. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
-			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu"),
+			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu", "vesperon"),
 			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco"),
 			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),

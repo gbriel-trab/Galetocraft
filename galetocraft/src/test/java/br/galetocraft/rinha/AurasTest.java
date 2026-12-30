@@ -69,6 +69,10 @@ class AurasTest {
 			e.eu().elos = partidos;
 			assertEquals(1 + Novatos.ELOS - partidos, auras(e, e.eu()).get("elos"), "entra com as três correntes e perde uma por elo partido");
 		}
+		final Cena asa = new Cena("vesperon", "taturico");
+		assertFalse(auras(asa, asa.eu()).containsKey("asa"), "a asa dormindo não solta fumaça");
+		asa.eu().asa = true;
+		assertEquals(1, auras(asa, asa.eu()).get("asa"));
 		final Cena s = new Cena("sirenoco", "taturico");
 		s.eu().partitura = "DRM";
 		assertEquals((1 * 4 + 2) * 4 + 3, auras(s, s.eu()).get("notas"), "as três notas, na ordem");

@@ -1487,27 +1487,25 @@
     "Gelo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 130,
-    "ataque_magico": 60,
+    "ataque_fisico": 160,
+    "ataque_magico": 25,
     "defesa_fisica": 95,
     "defesa_magica": 80,
-    "hp": 110,
-    "velocidade": 75
+    "hp": 130,
+    "velocidade": 60
    },
    "peso_kg": 38.0,
-   "passiva": "Passiva a escolher",
-   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "passiva": "Asa Caída",
+   "passiva_descricao": "Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir.",
    "ala_principal": "Couraçados",
-   "ala_secundaria": null,
+   "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5,
    "habito": {
-    "texto": "Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
+    "texto": "Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
     "regras": [
      {
       "se": {
-       "nao": {
-        "santuario": "santuario_sombras"
-       }
+       "usuario_asa": false
       },
       "golpes": [
        "gc041o004"

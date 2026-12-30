@@ -1468,14 +1468,11 @@
   },
   "gc041o005": {
    "nome": "Três Quedas",
-   "texto": "+50% de dano em quem está abaixo da metade do Vigor.",
-   "dano_extra": [
-    {
-     "se": {
-      "alvo_vigor_menor": 0.5
-     },
-     "pct": 50
-    }
+   "texto": "Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder.",
+   "quedas": [
+    20,
+    40,
+    70
    ]
   },
   "impacto_blindado": {

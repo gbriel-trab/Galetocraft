@@ -181,11 +181,11 @@ A("gc027o005", 80, atravessa("eclipse"), extra=10)
 A("carta_na_manga", 0, mais(50, "nao_acertou"))
 A("gc031o004", 40, primeiro())
 A("gc031o005", 80, acerta_2_se("ilusao"), extra=10)
-A("gc041o005", 80, mais(50, "ferido"), extra=10)  # provisório, até a ficha do dono (#041 Vésperon)
+A("gc041o005", 80, quedas(20, 40, 70))
 
 # ---------------------------------------------------------------- Gelo
 # o Gelo também castiga quem ficou lento com um básico sem fôlego (o Congelamento passa rápido demais para servir de alvo)
-A("gc041o003", 40, atrasa(25, 2))  # provisório (#041)
+A("gc041o003", 40, atrasa(25, 2))
 A("lasca_de_gelo", 0, mais(50, "lerdo"))
 A("sopro_polar", 20, atrasa(25, 2))
 A("estalactite", 30, chance("congelamento", 25, preco=20))
@@ -380,7 +380,7 @@ S("ruido_branco", 30, enfraquece(50))
 S("gc031o003", 40, ilusao(), nao_repete())
 S("fumaca_e_espelhos", 40, faz_errar(25, 3))
 S("cai_a_noite", 20, clima("sombras"))
-S("gc041o004", 40, ataques(50), clima("sombras"))  # provisório (#041)
+S("gc041o004", 40, acorda_asa(), clima("sombras"))
 S("truque_trocado", 40, troca("que entra com uma ilusão", ilusao_entrante=True), prioridade=True)
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
@@ -453,6 +453,9 @@ PASSIVAS = {
                             "desfaz, o próximo ataque dele causa +50% de dano."),
     32: ("Adaptação", "Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado "
                       "negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo."),
+    41: ("Asa Caída", "Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura "
+                      "funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de "
+                      "campo põe a asa para dormir."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
@@ -526,6 +529,8 @@ HABITOS = {
          [{"se": {"usuario_ilusao": False}, "golpes": ["gc031o003"]}, {"se": {"usuario_ilusao": True}, "usa": "mais_forte"}]),
     32: ("Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento.",
          [{"se": {"usuario_adaptado": False}, "golpes": ["gc032o004"]}, {"usa": "mais_caro"}]),
+    41: ("Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
+         [{"se": {"usuario_asa": False}, "golpes": ["gc041o004"]}, {"usa": "mais_forte"}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

@@ -1,6 +1,6 @@
 # Vésperon · O Cavaleiro da Asa Caída
 
-**V4 · Etapa 3 aprovada · Escuridão e Terra**
+**V4 · Etapa 3 aprovada · Escuridão e Gelo**
 
 [Blockbench](Vesperon_V4_E3.bbmodel) · [GLB em repouso](Vesperon_V4_E3.glb) · [GLB em pose](Vesperon_V4_E3_Pose.glb) · [Pacote para o Claude](Galetocraft_Vesperon_V4_E3_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Vesperon_V4_E3_MC1.21.11.zip)
 

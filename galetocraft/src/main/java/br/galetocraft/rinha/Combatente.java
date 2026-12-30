@@ -123,6 +123,8 @@ final class Combatente {
 	int eclipse;
 	/** Uma ilusão está no lugar dele: o próximo golpe acerta nela. O Corvéu só ganha a da passiva na primeira entrada. */
 	boolean ilusao, estreouIlusao;
+	/** Vésperon: a asa caída está acordada (até sair de campo), e se ele já aguentou de joelhos nesta Rinha. */
+	boolean asa, ajoelhou;
 	/** Kintsugema: emendas de ouro (0 a 5) e se a próxima vale por duas (Guarda de Porcelana). */
 	int emendas;
 	boolean emendaDupla;

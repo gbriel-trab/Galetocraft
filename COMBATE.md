@@ -177,7 +177,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
 | #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
 | #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #041 Vésperon | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| #041 Vésperon | Asa Caída | Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -282,7 +282,7 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #038 Trovim | à espera da ficha do dono |
 | #039 Cisneve | à espera da ficha do dono |
 | #040 Corvino | à espera da ficha do dono |
-| #041 Vésperon | Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
+| #041 Vésperon | Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -541,7 +541,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Voo Noturno | 40 | 80 físico | Age primeiro. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
 | Revoada do Eclipse | 80 | 130 físico | Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano). |
-| Três Quedas | 80 | 130 físico | +50% de dano em quem está abaixo da metade do Vigor. |
+| Três Quedas | 80 | 130 físico | Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder. |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
 | Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
 | Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
@@ -558,7 +558,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Truque Trocado | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
-| Uivo da Véspera | 40 | O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas. |
+| Uivo da Véspera | 40 | Acorda a asa caída na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas. |
 
 ### Fogo · ataques (31)
 

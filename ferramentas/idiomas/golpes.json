@@ -642,7 +642,7 @@
   "golpe.gc041o003": ["Estocada do Inverno", "Winter Thrust"],
   "golpe.gc041o003.efeito": ["O adversário perde 25%% de Agilidade por 2 rodadas.", "The foe loses 25%% Agility for 2 rounds."],
   "golpe.gc041o004": ["Uivo da Véspera", "Eve Howl"],
-  "golpe.gc041o004.efeito": ["O próximo ataque causa +50%% de dano. Invoca o Santuário das Sombras por 5 rodadas.", "The next attack deals +50%% damage. Calls the Sanctuary of Shadows for 5 rounds."],
+  "golpe.gc041o004.efeito": ["Acorda a asa caída na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas.", "Wakes the fallen wing at once, even at full Vigor. Summons the Sanctuary of Shadows for 5 rounds."],
   "golpe.gc041o005": ["Três Quedas", "Three Falls"],
-  "golpe.gc041o005.efeito": ["+50%% de dano em quem está abaixo da metade do Vigor.", "+50%% damage to foes below half Vigor."]
+  "golpe.gc041o005.efeito": ["Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder.", "Hits 3 times, each fall stronger: 20, 40 and 70 power."]
 }

@@ -593,7 +593,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "vesperon": {
-   "descricao": "O Cavaleiro da Véspera: arrasta a espada pela neve dos pinheirais quando o Sol se põe, e a asa caída vai atrás.",
+   "descricao": "O Cavaleiro da Asa Caída arrasta a espada pela neve quando o Sol se põe. Uma asa ainda obedece a ele. A outra só obedece à noite.",
    "biomas": [
     "minecraft:grove",
     "minecraft:snowy_taiga"

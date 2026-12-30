@@ -61,6 +61,7 @@ final class Auras {
 			case "kintsugema" -> por(s, "emendas", c.emendas);
 			case "esporacus" -> por(s, "elos", 1 + Novatos.ELOS - c.elos); // os que ainda o prendem, mais um: 1 é solto de todo
 			case "alectarion" -> por(s, "coroa", Novatos.coroa(c));
+			case "vesperon" -> por(s, "asa", c.asa ? 1 : 0);
 			case "frankoco" -> por(s, "remendo", c.hp < c.hpMax * 0.5 ? 1 : 0);
 			case "garnaparte" -> por(s, "imperador", outro == null ? 0 : Novatos.contraOPeso(c, outro) / 25);
 			case "mariposoco" -> por(s, "escamas", outro != null && ("Queimadura".equals(outro.estado) || "Envenenamento".equals(outro.estado)) ? 1 : 0);

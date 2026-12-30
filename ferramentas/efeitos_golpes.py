@@ -202,7 +202,7 @@ bote_no_breu | escuridao sombrinha | rastro; selo olho t:0.8 alto:1.2 laco:1; go
 carta_na_manga | escuridao sombrinha | atira carta gira:1 voo:5 t:1.4; corte ang:35 t:1.2; estrela p:ouro t:0.8; espalha estrelinha n:12 p:ouro
 gc031o004 | escuridao pena | rastro; bando corvo n:1; corte ang:0 t:1.2; espalha pena n:12
 gc031o005 | escuridao pena | ceu lua eclipse:sim; bando corvo n:7; corte n:3 ang:-30; espalha pena n:20; estouro; nuvem
-gc041o005 | escuridao sombrinha | lamina p:gelo dura:16; aura fumaca; picos cristal em:arma antes:47 p:gelo n:4 t:0.6 longe:0.7; anel chao em:arma antes:47 t:0.8; espalha cristal em:arma antes:47 p:gelo n:10; picos cristal em:arma antes:29 p:gelo n:6 t:0.85 longe:0.8; anel chao em:arma antes:29 t:1.1; espalha cristal em:arma antes:29 p:gelo n:14; estouro fumo:escuridao; racha pedra t:1.4 p:gelo; picos cristal n:9 p:gelo; coluna; anel chao t:1.7; espalha sombrinha n:16
+gc041o005 | escuridao sombrinha | lamina p:gelo dura:16; aura fumaca; picos cristal vez:1 p:gelo n:4 t:0.6; anel chao vez:1 t:0.8; espalha cristal vez:1 p:gelo n:10; racha pedra vez:2 t:0.9 p:gelo; picos cristal vez:2 p:gelo n:6 t:0.85; anel chao vez:2 t:1.1; espalha cristal vez:2 p:gelo n:14; estouro vez:3 fumo:escuridao; racha pedra vez:3 t:1.4 p:gelo; picos cristal vez:3 n:9 p:gelo; coluna vez:3; anel chao vez:3 t:1.7; espalha sombrinha vez:3 n:16
 luz_apagada | escuridao sombrinha | selo vela t:0.7 alto:1.3 p:madeira; golpe asa varre; corte ang:-20; nuvem t:1.2; nuvem em:eu t:0.8
 rasante_ressonante | escuridao risco | carga asas; rastro; aneis aro p:som; golpe asa desce; corte ang:-70; estrela p:som; anel frente p:som
 gc021o005 | escuridao sombrinha | circulo em:ele; golpe porta aperta p:madeira t:1.4; estrela; racha confete p:escuridao pedra:madeira; prende corrente n:3; nuvem
@@ -441,6 +441,7 @@ passiva_cisnevao | gelo floco | picos pico n:6 t:0.65; nuvem t:0.7; prende floco
 passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena n:22; orbita corvo n:3 dura:22; setas sobe
 passiva_alectarion | ouro estrelinha | palco p:cristal dura:22; escudo cristal p:cristal dura:24; banho; orbita cristal n:5 p:cristal dura:22; abre clarao t:0.7
 passiva_vesperon | escuridao sombrinha | orbita sombrinha n:7 dura:24; nuvem t:0.8; escudo pico p:gelo dura:20; anel chao p:gelo t:1.1
+asa_caida | escuridao sombrinha | lamina asa_e t:1.5 dura:10; garra ang:-80; estouro t:0.8 fumo:escuridao; racha pedra t:0.8 p:gelo; nuvem t:0.9; espalha sombrinha n:12; espalha floco n:6 p:gelo
 arte_vesperon_bote_no_breu | escuridao sombrinha | lamina p:gelo dura:6; lamina asa_e t:1.5 dura:10; ondula em:eu antes:24 p:gelo; espalha floco em:eu antes:22 p:gelo n:12; nuvem em:eu antes:14 t:0.9; racha pedra t:1.1; estouro; garra ang:-80; nuvem t:1.2; prende sombrinha n:3 dura:18; espalha sombrinha n:14
 ambiente_ensolarado | ouro brasa | arena brasa sobe n:0.4 dura:18 leve:1
 ambiente_chuva | agua gota | arena gota cai n:2 dura:18 leve:1

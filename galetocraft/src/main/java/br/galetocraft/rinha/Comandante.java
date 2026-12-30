@@ -61,6 +61,8 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			v *= 1 - Regras.QUEIMADURA_DANO;
 		if (atk.eclipse > 0)
 			v *= 2;
+		if (fisico && atk.asa)
+			v *= 1 + Novatos.ASA;
 		v *= Novatos.chega(g, def) * Especiais.desvio(def, eficacia, r.campo);
 		double acertos = 1;
 		if (regras != null && regras.has("sequencia")) {

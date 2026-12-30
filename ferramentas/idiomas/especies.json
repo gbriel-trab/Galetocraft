@@ -111,7 +111,7 @@
   "passiva.cisneve.texto": ["A passiva dele chega quando ele evolui, no nível 20.", "Its passive arrives when it evolves, at level 20."],
   "passiva.corvino": ["Ainda pequeno", "Still Little"],
   "passiva.corvino.texto": ["A passiva dele chega quando ele evolui, no nível 20.", "Its passive arrives when it evolves, at level 20."],
-  "passiva.vesperon": ["Passiva a escolher", "Passive to Be Chosen"],
-  "passiva.vesperon.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it will be chosen."],
-  "habito.vesperon": ["Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.", "A duelist: first it howls and calls the night, then comes with its strongest move. Strike while it howls."]
+  "passiva.vesperon": ["Asa Caída", "Fallen Wing"],
+  "passiva.vesperon.texto": ["Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir.", "Below half Vigor, the wing wakes up: every physical attack that lands gains a strike from it, with half the damage, and no healing works on it. Once per Rinha, the move that would knock it out with the wing asleep leaves it on its knees, with 1 Vigor. Leaving the field puts the wing back to sleep."],
+  "habito.vesperon": ["Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva.", "A duelist: first it howls and wakes the wing, then comes with its strongest move. Strike while it howls."]
 }

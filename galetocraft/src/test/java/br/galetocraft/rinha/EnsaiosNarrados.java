@@ -317,6 +317,13 @@ final class EnsaiosNarrados {
 		coroa.usa("G002").descansar().usa("G002").descansar().usa("G002", "garra_afiada").descansar().uso("gc032o004").uso("gc032o003").descansar();
 		coroa.r.meu().adaptado.put(br.galetocraft.dados.Elemento.AGUA, 1);
 		coroa.uso("gc032o005").descansar().usa("inverno_nos_ossos").rodada().usa("inverno_nos_ossos").rodada();
+		final Palco vespera = new Palco("vespera", "vesperon+cocorak", "taturico");
+		vespera.uso("gc041o005").descansar().uso("gc041o004").uso("gc041o004").uso("gc041o005").descansar().uso("gc041o003").uso("concentracao").usa("gc041o004"); // e quem não tem asa caída uiva à toa
+		final Palco joelhos = new Palco("joelhos", "vesperon", "cocorak");
+		joelhos.r.meu().hp = 5;
+		joelhos.usa("garra_afiada").uso("garra_afiada").usa("garra_afiada");
+		joelhos.r.meu().asa = false; // saiu, curou-se na reserva e voltou: o que ficou é a lembrança de que já aguentou
+		joelhos.descansar().rodada();
 		final Palco fios = new Palco("fios", "karakanto", "cocorrego");
 		fios.uso("gc026o004").uso("G040").descansar().uso("gc026o005").rodada();
 		final Palco correntes = new Palco("correntes", "esporacus", "taturico");

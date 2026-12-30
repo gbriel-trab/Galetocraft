@@ -376,6 +376,18 @@ final class Permanentes {
 							idade -> cabeca().add(lado().scale(Math.sin(a) * 0.55 * k)).add(0, Math.cos(a) * 0.55 * k + 0.02 * Math.sin(idade * 0.1 + e), 0)).laco(0).eixo(CIMA));
 				}
 			}
+			case "asa" -> { // a escuridão tomou a asa caída: ela clareia de roxo, e o gelo da véspera nasce em volta dos pés dele
+				l.add(luz("escuridao", 1.3 * k, 0.7, () -> c.ponto(g, "asa_e")));
+				for (int j = 0; j < 3; j++) {
+					final Peca p = gira("sombrinha", "escuridao", 0.12 * k, j * VOLTA / 3, 1.05, 0.3 + 0.2 * j, 0.11);
+					l.add(p);
+					l.add(risca(p, "escuridao", 0.045 * k, 9));
+				}
+				for (int j = 0; j < 5; j++) {
+					final double a = j * VOLTA / 5 + 0.3, tam = (j % 2 == 0 ? 0.17 : 0.12) * k;
+					l.add(parada("pico", "gelo", tam, idade -> c.pes(g).add(c.roda(a, raio() * 1.2, tam * 0.5))).laco(0).eixo(CIMA.add(c.roda(a, 0.45, 0))));
+				}
+			}
 			case "imperador" -> l.add(parada("estrelinha", "ouro", 0.17 * k, idade -> c.pes(g).add(lado().scale((i == 0 ? -1 : 1) * 0.55 * k)).add(0, 0.95 * c.altura(g) + 0.04 * Math.sin(idade * 0.1 + i), 0)).olha());
 			case "quartzo" -> {
 				for (int j = 0; j < 3; j++)
@@ -487,6 +499,11 @@ final class Permanentes {
 							x.vai(a.lerp(c.meio(g), f * f * (3 - 2 * f)).add(c.lado().scale(curva * Math.sin(f * Math.PI))).add(0, 0.6 * Math.sin(f * Math.PI), 0));
 						});
 					}
+				}
+				case "asa" -> { // a fumaça sai da asa, e não do corpo todo
+					if (t % 2 == 0)
+						Gestos.solto(c, "sombrinha", "escuridao", c.ponto(g, "asa_e").lerp(c.meio(g), c.sorte(0, 0.6)), new Vec3(0, 0.045, 0), 0.13);
+					solta(12, "floco", "gelo", 0.07);
 				}
 				case "ventos" -> solta(Math.max(4, 9 - 2 * n), "pluma", "ar", 0.07);
 				case "elos" -> { // sem corrente, ele ferve

@@ -17,9 +17,9 @@ import br.galetocraft.texto.Textos.Lingua;
 import org.jspecify.annotations.Nullable;
 
 /**
- * As passivas de #025 a #032 e a parte dos golpes exclusivos que mexe com elas: o peso que o Garnaparte olha, a laca do Karakanto, o
- * céu do Alvorante, os elos do Esporacus, as emendas do Kintsugema, a Geada do Cisnevão, a ilusão do Corvéu e a Adaptação do
- * Alectarion. Como {@link Especiais}, não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
+ * As passivas de #025 a #032 e do #041, e a parte dos golpes exclusivos que mexe com elas: o peso que o Garnaparte olha, a laca do
+ * Karakanto, o céu do Alvorante, os elos do Esporacus, as emendas do Kintsugema, a Geada do Cisnevão, a ilusão do Corvéu, a Adaptação do
+ * Alectarion e a asa do Vésperon. Como {@link Especiais}, não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
  */
 final class Novatos {
 	static final int ELOS = 3, EMENDAS_MAX = 5;
@@ -29,6 +29,8 @@ final class Novatos {
 	static final double LACA_CHANCE = 0.25, LACA_VELOCIDADE = 0.25;
 	/** Em %: o Eclipse Total, a Geada (nos dois sentidos) e o ataque que vem depois da ilusão. */
 	private static final int ECLIPSE = 100, GEADA = 25, DEPOIS_DA_ILUSAO = 50;
+	/** Asa Caída: a parte do que a espada tirou que a asa acordada tira de novo. */
+	static final double ASA = 0.5;
 	/** O fôlego que o Alvorante recupera quando o Sol e a Lua se encontram. */
 	private static final int FOLEGO_DO_ECLIPSE = 40;
 
@@ -45,8 +47,9 @@ final class Novatos {
 
 	// ------------------------------------------------------------------ entrar e sair
 
-	/** O Alvorante entra sempre com a Lua no céu; o Corvéu, só na primeira vez na Rinha, com uma ilusão no lugar dele. */
+	/** O Alvorante entra sempre com a Lua no céu; o Corvéu, só na primeira vez na Rinha, com uma ilusão no lugar dele; o Vésperon ferido, com a asa acordada. */
 	static void aoEntrar(Combatente c, MotorSuporte.Contexto ctx) {
+		olharAsa(c, ctx);
 		if (e(c, "alvorante") && c.vivo()) {
 			c.lua = c.passivaAgiu = true;
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.lua", ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
@@ -59,7 +62,7 @@ final class Novatos {
 
 	static void sairDeCampo(Combatente c) {
 		c.elos = c.emendas = c.eclipse = 0;
-		c.emendaDupla = c.sol = c.lua = c.eclipseDuplo = c.ilusao = c.sofreuEstado = false;
+		c.emendaDupla = c.sol = c.lua = c.eclipseDuplo = c.ilusao = c.sofreuEstado = c.asa = false;
 		c.adaptado.clear();
 		c.estadosVencidos.clear();
 	}
@@ -148,6 +151,32 @@ final class Novatos {
 		m.dano = DEPOIS_DA_ILUSAO;
 		m.ataques = 1;
 		MotorSuporte.darMod(c, m, ctx);
+	}
+
+	// ------------------------------------------------------------------ a asa do Vésperon
+
+	/** Abaixo da metade do Vigor a escuridão toma a asa. A Rinha pergunta toda vez que ele pode ter se ferido. */
+	static void olharAsa(Combatente c, MotorSuporte.Contexto ctx) {
+		if (e(c, "vesperon") && !c.asa && c.vivo() && 2 * c.hp < c.hpMax)
+			acordarAsa(c, ctx);
+	}
+
+	private static void acordarAsa(Combatente c, MotorSuporte.Contexto ctx) {
+		c.asa = c.passivaAgiu = true;
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.asa", ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
+	}
+
+	/** Uivo da Véspera: a asa acorda na hora, mesmo sem ele estar ferido. */
+	static void uivar(Combatente c, MotorSuporte.Contexto ctx) {
+		if (e(c, "vesperon") && !c.asa)
+			acordarAsa(c, ctx);
+		else
+			ctx.nota(new MotorSuporte.Nota(ctx.t(c.asa ? "motor.asa_ja_acordada" : "motor.sem_asa", ctx.nome(c)), c, MotorSuporte.Visual.FALHA));
+	}
+
+	/** O golpe que o derrubaria com a asa dormindo o deixa de joelhos: uma vez por Rinha. */
+	static boolean ajoelha(Combatente c) {
+		return e(c, "vesperon") && !c.asa && !c.ajoelhou;
 	}
 
 	// ------------------------------------------------------------------ a Adaptação do Alectarion
@@ -364,6 +393,10 @@ final class Novatos {
 			l.add(Textos.em(lingua, "motor.ativo.eclipse_duplo"));
 		if (c.ilusao)
 			l.add(Textos.em(lingua, "motor.ativo.ilusao"));
+		if (c.asa)
+			l.add(Textos.em(lingua, "motor.ativo.asa"));
+		else if (c.ajoelhou)
+			l.add(Textos.em(lingua, "motor.ativo.ja_ajoelhou"));
 		if (livre(c))
 			l.add(Textos.em(lingua, "motor.ativo.livre"));
 		else if (c.elos > 0)

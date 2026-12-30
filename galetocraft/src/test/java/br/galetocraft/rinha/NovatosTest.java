@@ -22,7 +22,7 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Suportes;
 
-/** As passivas e os golpes exclusivos de #025 a #031, o Congelamento na Rinha de ensaio; e, no fim, a fita com o nome da passiva em todas as espécies. */
+/** As passivas e os golpes exclusivos de #025 a #032 e do #041, o Congelamento na Rinha de ensaio; e, no fim, a fita com o nome da passiva em todas as espécies. */
 class NovatosTest {
 	private static final String BASICO = "garra_afiada", MAGICO = "G048"; // Garra Afiada e Grão de Pedra: 0 de fôlego
 	private static final String PRENDE = "G142";
@@ -638,6 +638,169 @@ class NovatosTest {
 			assertEquals(e == Elemento.NEUTRO ? 0 : 2, Novatos.coroa(c.eu()) >> 2 * e.ordinal() & 3, e.nome);
 	}
 
+	// ---------------------------------------------------------------- Vésperon
+
+	/** Um Vésperon no lugar em que o teste quer: com a asa acordada e o Vigor cheio dos dois lados. */
+	private static Cena comAsa(String meus, String deles) {
+		final Cena c = new Cena(meus, deles);
+		c.eu().asa = true;
+		return c;
+	}
+
+	@Test
+	void aAsaAcordaAbaixoDaMetade() {
+		final Cena c = new Cena("vesperon", "taturico");
+		assertFalse(c.eu().asa, "inteiro, ela dorme");
+		c.eu().hp = c.eu().hpMax - c.eu().hpMax / 2; // metade certinha (ou o meio ponto a mais)
+		c.uso("concentracao");
+		assertFalse(c.eu().asa, "na metade, ainda dorme");
+		c.usa(BASICO);
+		assertTrue(c.eu().asa);
+		assertTrue(c.narrou("A asa caída de"), "" + c.narracao);
+		c.descansar();
+		c.uso("concentracao");
+		assertTrue(c.eu().asa, "acordada, não volta a dormir em campo");
+	}
+
+	@Test
+	void aAsaBateUmaVezComMetadeDoDano() {
+		final Cena sem = new Cena("vesperon", "cocorak"), com = comAsa("vesperon", "cocorak");
+		sem.ele().hp = com.ele().hp = 900; // para nenhuma conta parar no fim do Vigor dele
+		final int espada = sem.uso(BASICO), juntos = com.uso(BASICO);
+		assertEquals(espada + (int) Math.ceil(espada * 0.5), juntos);
+		assertTrue(com.narrou("A asa caída bateu junto!"), "" + com.narracao);
+		assertFalse(sem.narrou("A asa caída bateu junto!"));
+		// golpe de três acertos: uma asa só, com metade da soma dos três
+		com.narracao.clear();
+		final int tres = sem.uso("gc041o005"), tresComAsa = com.uso("gc041o005");
+		assertEquals(tres + (int) Math.ceil(tres * 0.5), tresComAsa);
+		assertEquals(1, com.narracao.stream().filter(n -> n.contains("A asa caída bateu junto!")).count());
+		// o golpe mágico é só dele: a asa não vai junto
+		assertEquals(sem.uso(MAGICO), com.uso(MAGICO));
+	}
+
+	@Test
+	void aAsaNaoBateNoGolpeEsquivado() {
+		final Cena c = comAsa("vesperon", "cocorak");
+		c.dado.valor = Cena.SEMPRE; // todo mundo esquiva
+		assertEquals(0, c.uso(BASICO));
+		assertFalse(c.narrou("A asa caída bateu junto!"), "" + c.narracao);
+	}
+
+	@Test
+	void aAsaNaoBateEmQuemJaCaiu() {
+		final Cena c = comAsa("vesperon", "cocorak+taturico");
+		c.ele().hp = 1;
+		c.uso(BASICO);
+		assertFalse(c.narrou("A asa caída bateu junto!"), "" + c.narracao);
+	}
+
+	@Test
+	void comAAsaAcordadaNenhumaCuraFunciona() {
+		final Cena c = new Cena("vesperon", "taturico");
+		c.eu().hp = c.eu().hpMax * 6 / 10;
+		final int antes = c.eu().hp;
+		assertEquals(20, Especiais.curaRecebida(c.eu(), 20), "com a asa dormindo, cura como todo mundo");
+		c.eu().asa = true;
+		assertEquals(0, Especiais.curaRecebida(c.eu(), 20));
+		c.uso("gc019o003"); // Alvorada Purificadora
+		assertEquals(antes, c.eu().hp);
+	}
+
+	@Test
+	void eleAguentaDeJoelhosUmaVez() {
+		final Cena c = new Cena("vesperon", "cocorak");
+		c.eu().hp = 5;
+		c.usa("G047");
+		assertEquals(1, c.eu().hp, "o golpe que o derrubaria o deixa com 1");
+		assertTrue(c.eu().ajoelhou && c.eu().asa, "e a asa acorda na hora");
+		assertTrue(c.narrou("aguentou de joelhos"), "" + c.narracao);
+		c.usa(BASICO);
+		assertEquals(0, c.eu().hp, "com a asa acordada, cai como qualquer um");
+	}
+
+	@Test
+	void osJoelhosSaoUmaVezPorRinha() {
+		final Cena c = new Cena("vesperon+taturico", "cocorak");
+		c.eu().ajoelhou = true;
+		c.eu().hp = 1;
+		c.usa(BASICO);
+		assertFalse(c.meus.getFirst().vivo());
+	}
+
+	/** Golpe de vários acertos: o primeiro o põe de joelhos, o segundo derruba. */
+	@Test
+	void oSegundoAcertoDerruba() {
+		final Cena c = new Cena("vesperon", "cocorak");
+		c.eu().hp = 1;
+		c.usa("espora_de_granizo");
+		assertTrue(c.narrou("aguentou de joelhos"), "" + c.narracao);
+		assertEquals(0, c.eu().hp);
+	}
+
+	/** Veneno, queimadura e companhia não são golpe: derrubam. */
+	@Test
+	void oVenenoNaoODeixaDeJoelhos() {
+		final Cena c = new Cena("vesperon", "taturico");
+		c.eu().estado = "Envenenamento";
+		c.eu().hp = 1;
+		c.fimDaRodada();
+		assertFalse(c.eu().vivo());
+		assertFalse(c.eu().ajoelhou);
+		final Cena d = new Cena("vesperon", "taturico");
+		d.eu().estado = "Envenenamento";
+		d.eu().hp = d.eu().hpMax / 2 + 1;
+		d.fimDaRodada();
+		assertTrue(d.eu().asa, "mas acorda a asa se o levar abaixo da metade");
+	}
+
+	@Test
+	void oUivoAcordaAAsa() {
+		final Cena c = new Cena("vesperon", "taturico");
+		c.uso("gc041o004");
+		assertTrue(c.eu().asa);
+		assertEquals(c.eu().hpMax, c.eu().hp);
+		assertNotNull(c.rinha.campo.santuario, "e chama a noite");
+	}
+
+	/** 20, 40 e 70: cada queda mais forte que a de antes, e as três juntas valem o cartão. */
+	@Test
+	void asTresQuedasCrescem() {
+		final Cena c = new Cena("vesperon", "cocorak");
+		final int total = c.uso("gc041o005");
+		final List<Integer> tirou = c.narracao.stream().map(n -> java.util.regex.Pattern.compile("(\\d+) de Vigor").matcher(n)).filter(java.util.regex.Matcher::find)
+				.map(m -> Integer.parseInt(m.group(1))).toList();
+		assertEquals(3, tirou.size(), "" + c.narracao);
+		assertTrue(tirou.get(0) < tirou.get(1) && tirou.get(1) < tirou.get(2), "" + tirou);
+		assertEquals(total, tirou.stream().mapToInt(i -> i).sum());
+	}
+
+	@Test
+	void sairDeCampoPoeAAsaParaDormir() {
+		final Cena c = comAsa("vesperon+taturico", "cocorak");
+		final Combatente v = c.eu();
+		v.ajoelhou = true;
+		c.rinha.acao(new RedeRinha.Acao("troca", 1, 0, -1, -1));
+		assertEquals("taturico", c.eu().id());
+		assertFalse(v.asa);
+		assertTrue(v.ajoelhou, "os joelhos são uma vez por Rinha, com ou sem troca");
+	}
+
+	/** Dois Vésperons: a pancada da asa do outro também pode pôr de joelhos, ou derrubar quem já está. */
+	@Test
+	void aAsaDeUmBateNoOutro() {
+		final Cena c = new Cena("vesperon", "vesperon");
+		c.ele().asa = true;
+		final int espada = new Cena("vesperon", "vesperon").usa(BASICO);
+		c.eu().hp = espada + 1; // a espada deixa 1 e acorda a asa dele: a pancada da outra asa derruba
+		c.usa(BASICO);
+		assertFalse(c.eu().vivo(), "" + c.narracao);
+		c.eu().asa = c.eu().ajoelhou = false;
+		c.eu().hp = 1; // a espada o põe de joelhos: a outra asa é a segunda pancada
+		c.usa(BASICO);
+		assertTrue(c.eu().ajoelhou && !c.eu().vivo(), "" + c.narracao);
+	}
+
 	// ---------------------------------------------------------------- a fita com o nome da passiva
 
 	/** Como fazer cada passiva agir. Espécie nova sem linha aqui faz a prova falhar: a fita dela tem de aparecer. */
@@ -707,14 +870,18 @@ class NovatosTest {
 			Map.entry("corveu", c -> c.usa(BASICO)),
 			Map.entry("esporacus", c -> c.uso(BASICO)),
 			Map.entry("alectarion", c -> c.usa(FOGO)),
-			Map.entry("kintsugema", c -> c.usa(BASICO)));
+			Map.entry("kintsugema", c -> c.usa(BASICO)),
+			Map.entry("vesperon", c -> {
+				c.eu().hp = c.eu().hpMax / 2;
+				c.usa(BASICO);
+			}));
 
 	@Test
 	void todaPassivaAvisaQuandoAge() {
 		final Set<String> mudas = new HashSet<>();
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final String id = DadosGaletocraft.get().especie(n).id();
-			if (DadosGaletocraft.get().especie(n).primeiraForma() || "vesperon".equals(id)) // ficha provisória: ainda sem passiva
+			if (DadosGaletocraft.get().especie(n).primeiraForma())
 				continue;
 			assertTrue(AGE.containsKey(id), "falta dizer como a passiva de " + id + " age");
 			final Cena c = new Cena(id, "taturico".equals(id) ? "cocorak" : "taturico");
@@ -729,7 +896,7 @@ class NovatosTest {
 	/** Quem não fez nada não ganha fita: a guarda de um golpe que não machuca ninguém. */
 	@Test
 	void semMotivoAFitaNaoDesce() {
-		for (String id : List.of("pirococo", "esporoco", "quartzalo", "faiscoco", "garnaparte", "kintsugema", "esporacus", "karakanto", "cisnevao", "alvorante", "alectarion")) {
+		for (String id : List.of("pirococo", "esporoco", "quartzalo", "faiscoco", "garnaparte", "kintsugema", "esporacus", "karakanto", "cisnevao", "alvorante", "alectarion", "vesperon")) {
 			final Cena c = new Cena(id, "vagalo");
 			c.eu().passivaAgiu = false;
 			c.uso("concentracao");

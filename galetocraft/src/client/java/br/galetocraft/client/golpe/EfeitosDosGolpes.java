@@ -233,7 +233,8 @@ public final class EfeitosDosGolpes {
 		c.bateu();
 		c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
 		for (Gesto g : c.receita.gestos())
-			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes"))
+			// "vez:2" = só na segunda pancada: o golpe em que cada uma é mais forte que a de antes
+			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes") && (int) g.numero("vez", c.batidas) == c.batidas)
 				if (g.opcoes().containsKey("depois"))
 					c.daqui((int) g.numero("depois", 1), () -> pancada(c, List.of(g)));
 				else
