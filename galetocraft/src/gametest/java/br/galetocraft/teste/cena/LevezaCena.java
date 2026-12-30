@@ -38,10 +38,38 @@ public final class LevezaCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		if ("quadros".equals(System.getenv("GALETO_PARTE")))
 			quadros(palco);
+		else if ("brilho".equals(System.getenv("GALETO_PARTE")))
+			brilho(palco);
 		else {
 			ossos(palco);
 			clipes(palco);
 		}
+	}
+
+	/** De noite e com o tempo parado: o mesmo instante com as faces do brilho em ordem e sem ordem, para comparar ponto por ponto. */
+	private static void brilho(Palco palco) {
+		final String[][] grupos = { { "vagalo", "renacoco", "vesperon", "corveu", "cocorvolt" }, { "quartzalo", "mariposoco", "sirenoco", "quetzalcoco", "salambrasa" },
+				{ "alectarion", "kintsugema", "cabacoco", "cisnevao", "morcegalo" }, { "pirococo", "alvorante", "wukoco", "faiscoco", "trovim" } };
+		palco.comando("time set midnight");
+		palco.comando("effect clear @p");
+		for (int i = 0; i < grupos.length; i++) {
+			palco.limpar();
+			palco.comando("tp @p 0.5 -60 -6 0 4");
+			for (int j = 0; j < grupos[i].length; j++)
+				palco.comando(String.format(Locale.ROOT, "summon galetocraft:%s %.1f -60 1 {Rotation:[%df,0f],NoAI:1b}", grupos[i][j], 5.5 - 2.5 * j, 150 + 15 * j));
+			palco.esperar(40);
+			palco.comando("tick freeze");
+			palco.esperar(10);
+			palco.foto("brilho_" + i + "_novo");
+			palco.fazerNoCliente(mc -> br.galetocraft.client.BrilhoParcialGeoLayer.testeOrdenar(true));
+			palco.esperar(4);
+			palco.foto("brilho_" + i + "_ordem");
+			palco.fazerNoCliente(mc -> br.galetocraft.client.BrilhoParcialGeoLayer.testeOrdenar(false));
+			palco.esperar(4);
+			palco.foto("brilho_" + i + "_outra");
+			palco.comando("tick unfreeze");
+		}
+		palco.conferir(true, "fotos tiradas");
 	}
 
 	/** O que um osso manda para a placa de vídeo, canto por canto. */
