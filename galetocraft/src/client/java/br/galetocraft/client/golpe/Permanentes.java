@@ -379,13 +379,13 @@ final class Permanentes {
 			case "asa" -> { // a escuridão tomou a asa caída: ela clareia de roxo, e o gelo da véspera nasce em volta dos pés dele
 				l.add(luz("escuridao", 1.3 * k, 0.7, () -> c.ponto(g, "asa_e")));
 				for (int j = 0; j < 3; j++) {
-					final Peca p = gira("sombrinha", "escuridao", 0.12 * k, j * VOLTA / 3, 1.05, 0.3 + 0.2 * j, 0.11);
+					final Peca p = gira("sombrinha", "escuridao", 0.17 * k, j * VOLTA / 3, 1.12, 0.35 + 0.25 * j, 0.11);
 					l.add(p);
-					l.add(risca(p, "escuridao", 0.045 * k, 9));
+					l.add(risca(p, "escuridao", 0.08 * k, 12));
 				}
 				for (int j = 0; j < 5; j++) {
-					final double a = j * VOLTA / 5 + 0.3, tam = (j % 2 == 0 ? 0.17 : 0.12) * k;
-					l.add(parada("pico", "gelo", tam, idade -> c.pes(g).add(c.roda(a, raio() * 1.2, tam * 0.5))).laco(0).eixo(CIMA.add(c.roda(a, 0.45, 0))));
+					final double a = j * VOLTA / 5 + 0.3, tam = (j % 2 == 0 ? 0.28 : 0.19) * k;
+					l.add(parada("pico", "gelo", tam, idade -> c.pes(g).add(c.roda(a, raio() * 1.25, tam * 0.5))).laco(0).eixo(CIMA.add(c.roda(a, 0.45, 0))));
 				}
 			}
 			case "imperador" -> l.add(parada("estrelinha", "ouro", 0.17 * k, idade -> c.pes(g).add(lado().scale((i == 0 ? -1 : 1) * 0.55 * k)).add(0, 0.95 * c.altura(g) + 0.04 * Math.sin(idade * 0.1 + i), 0)).olha());
@@ -501,8 +501,7 @@ final class Permanentes {
 					}
 				}
 				case "asa" -> { // a fumaça sai da asa, e não do corpo todo
-					if (t % 2 == 0)
-						Gestos.solto(c, "sombrinha", "escuridao", c.ponto(g, "asa_e").lerp(c.meio(g), c.sorte(0, 0.6)), new Vec3(0, 0.045, 0), 0.13);
+					Gestos.solto(c, "sombrinha", "escuridao", c.ponto(g, "asa_e").lerp(c.meio(g).add(0, 0.35 * c.altura(g), 0), c.sorte(0, 0.7)), new Vec3(c.sorte(-0.02, 0.02), 0.08, c.sorte(-0.02, 0.02)), 0.2 * c.corpo(g));
 					solta(12, "floco", "gelo", 0.07);
 				}
 				case "ventos" -> solta(Math.max(4, 9 - 2 * n), "pluma", "ar", 0.07);

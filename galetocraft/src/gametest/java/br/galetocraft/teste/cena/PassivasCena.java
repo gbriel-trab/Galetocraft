@@ -330,7 +330,7 @@ public final class PassivasCena implements CenaNoJogo {
 						AcessoRinha.adversarioAguenta(p);
 					});
 					palco.esperar(4);
-					asa = rodada(palco, "asa_" + golpe, FOTOS).stream().anyMatch(x -> x.fala().contains(bateu));
+					asa = rodada(palco, "asa_" + golpe, FOTOS).stream().anyMatch(x -> x.tique() > 0 && x.fala().contains(bateu)); // no tique 0 ainda está a fala da rodada de antes
 					LutaDeTeste.suaVez(palco);
 				}
 				palco.conferirIgual(!golpe.equals(MAGICO), asa, "a asa bate junto com " + golpe);
@@ -350,7 +350,7 @@ public final class PassivasCena implements CenaNoJogo {
 			for (int i = 0; i < 6 && !caiu; i++) {
 				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 60, 100, null));
 				palco.esperar(4);
-				caiu = rodada(palco, "joelhos", FOTOS).stream().anyMatch(x -> x.fala().contains(joelhos));
+				caiu = rodada(palco, "joelhos", FOTOS).stream().anyMatch(x -> x.tique() > 0 && x.fala().contains(joelhos));
 				LutaDeTeste.suaVez(palco);
 			}
 			final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
