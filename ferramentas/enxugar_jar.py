@@ -7,7 +7,7 @@ O que ele faz: grava de novo, com um compressor mais caprichado, cada figura, ca
 cor nem ponto, nenhuma construção perde bloco: no fim ele abre os dois .jar e compara, arquivo por arquivo, o que se lê deles
 (a figura ponto a ponto, a construção já aberta, o resto byte a byte). Se algo for diferente, ele não grava nada.
 
-Os arquivos do repositório continuam como estão: isto roda só sobre o .jar. Precisa de `pip install pyoxipng deflate zopfli pillow`.
+Os arquivos do repositório continuam como estão: isto roda só sobre o .jar. Precisa de `pip install pyoxipng deflate pillow`.
 """
 import concurrent.futures
 import gzip
@@ -20,7 +20,6 @@ import zlib
 
 import deflate
 import oxipng
-import zopfli.zlib
 from PIL import Image
 
 DATA = (0, 0x5821)  # 1.º de janeiro de 2024: a mesma em todos, para o mesmo .jar sair igual toda vez
@@ -35,9 +34,6 @@ def comprimir(dados):
     if not dados:
         return 0, dados
     menor = deflate.deflate_compress(dados, 12)
-    if len(dados) < 60_000:  # o mais lento só onde ele é rápido
-        z = zopfli.zlib.compress(dados)[2:-4]
-        menor = min(menor, bytes(z), key=len)
     return (8, bytes(menor)) if len(menor) < len(dados) else (0, dados)
 
 
@@ -46,8 +42,6 @@ def construcao(dados):
     aberta = gzip.decompress(dados)
     cabeca, pe = b"\x1f\x8b\x08\0\0\0\0\0\0\xff", struct.pack("<II", zlib.crc32(aberta), len(aberta) & 0xFFFFFFFF)
     jeitos = [dados, cabeca + bytes(deflate.deflate_compress(aberta, 12)) + pe]
-    if len(aberta) < 200_000:
-        jeitos.append(cabeca + bytes(zopfli.zlib.compress(aberta)[2:-4]) + pe)
     for nivel, modo in ((6, zlib.Z_DEFAULT_STRATEGY), (1, zlib.Z_HUFFMAN_ONLY), (0, zlib.Z_DEFAULT_STRATEGY)):
         c = zlib.compressobj(nivel, zlib.DEFLATED, -15, 8, modo)
         jeitos.append(cabeca + c.compress(aberta) + c.flush() + pe)

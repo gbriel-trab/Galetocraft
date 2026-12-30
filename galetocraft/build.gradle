@@ -34,6 +34,15 @@ fabricApi {
 	}
 }
 
+// Prova com duas pessoas (cena Dois): dois Minecraft ao mesmo tempo, cada um com o seu nome, no mesmo servidor.
+if (System.getenv("GALETO_DOIS") != null) {
+	loom.runs.named("clientGameTest") {
+		programArgs "--username", System.getenv("GALETO_NOME") ?: "Bia"
+		// o teste do Fabric espera cada pacote chegar ao seu próprio cliente; os que vão para o outro computador nunca chegariam
+		vmArg "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()

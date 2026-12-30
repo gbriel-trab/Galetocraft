@@ -292,7 +292,7 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.esperar(35);
 		palco.foto("30_penas");
 		final String[] conta = { "" };
-		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> (conta[0] = mc.particleEngine.countParticles()).matches("[1-9]\\d*"))), "há penas no ar: " + conta[0]);
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> (conta[0] = "" + br.galetocraft.client.golpe.EfeitosDosGolpes.testePecas()).matches("[1-9]\\d*"))), "há penas no ar: " + conta[0]);
 		palco.fazerNoServidor(p -> Palco.galetos(p).forEach(GaloEntity::discard));
 		palco.esperar(40);
 

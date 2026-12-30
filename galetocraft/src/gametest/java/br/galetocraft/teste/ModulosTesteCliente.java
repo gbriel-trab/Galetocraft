@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import br.galetocraft.teste.cena.CenaNoJogo;
 import br.galetocraft.teste.cena.PalcoDeTeste;
+import br.galetocraft.teste.cena.SegundaPessoa;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
@@ -44,7 +45,9 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 			return;
 		TesteLeve.preparar(contexto, 854, 480);
 		final List<String> falhas = new ArrayList<>();
-		if (!pedido.isBlank())
+		if ("SegundaPessoa".equals(pedido))
+			falhas.addAll(SegundaPessoa.rodar(contexto));
+		else if (!pedido.isBlank())
 			try (TestSingleplayerContext mundo = contexto.worldBuilder().adjustSettings(ModulosTesteCliente::tipoDeMundo).create()) {
 				TesteLeve.esperarMundo(contexto, mundo);
 				rodar(contexto, mundo.getServer(), pedido, falhas);
