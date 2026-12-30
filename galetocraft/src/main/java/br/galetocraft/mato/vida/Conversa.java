@@ -57,9 +57,9 @@ public final class Conversa {
 		return g.getRandom().nextInt(CHANCE) == 0 && puxar(g);
 	}
 
-	/** Ele canta de verdade, e quem está por perto responde. Devolve se alguém vai responder. */
+	/** Ele para onde estiver e canta de verdade, e quem está por perto responde. Devolve se alguém vai responder. */
 	public static boolean puxar(GaloEntity g) {
-		if (!(g.level() instanceof ServerLevel mundo) || !Turma.livre(g) || g.brincadeira != null || !g.getNavigation().isDone() || !mundo.canSeeSky(g.blockPosition().above()))
+		if (!(g.level() instanceof ServerLevel mundo) || !Turma.livre(g) || g.brincadeira != null || !mundo.canSeeSky(g.blockPosition().above()))
 			return false;
 		final long agora = mundo.getGameTime();
 		final List<Map.Entry<Vec3, Long>> calados = CALADOS.computeIfAbsent(mundo, k -> new ArrayList<>());

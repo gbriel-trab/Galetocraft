@@ -377,7 +377,7 @@ final class CenaFinal {
 		return venceu ? vencedor : caido;
 	}
 
-	/** Um tick do pulo de volta. No meio do caminho o corpo se desfaz nas penas dele, que seguem até a mão: inteiro, taparia a vista. */
+	/** Um tick do pulo de volta. No meio do caminho o corpo se desfaz nas penas dele, que seguem quase até a mão: inteiro, taparia a vista. */
 	private boolean voltar() {
 		final GaloEntity meu = meu();
 		if (!meu.isAlive()) {
@@ -392,7 +392,7 @@ final class CenaFinal {
 		if (t < 1)
 			return true;
 		for (int i = 1; i < 9; i++)
-			pena(noPulo(mao, ATE + (0.92 - ATE) * i / 8.0).add(0, 0.3, 0), i);
+			pena(noPulo(mao, ATE + (0.8 - ATE) * i / 8.0).add(0, 0.3, 0), i);
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 0.8f, 1.25f);
 		encerrar();
 		return false;
