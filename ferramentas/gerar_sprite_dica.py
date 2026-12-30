@@ -52,10 +52,10 @@ def moldura():
         for (x, y) in ((i, 10), (i, 89), (10, i), (89, i)):
             if 11 <= i <= 88:
                 im.putpixel((x, y), FILETE + (255,))
-    # pregos dourados nos quatro cantos, por dentro do filete
-    for (x, y) in ((12, 12), (87, 12), (12, 87), (87, 87)):
+    # pregos dourados nos quatro cantos, em cima do filete: as letras começam no ponto 12, e nada do desenho pode encostar nelas
+    for (x, y, dentro_x, dentro_y) in ((10, 10, 1, 1), (89, 10, -1, 1), (10, 89, 1, -1), (89, 89, -1, -1)):
         im.putpixel((x, y), OURO + (255,))
-        im.putpixel((x + 1, y + 1) if x < 50 else (x - 1, y + 1), OURO_ESCURO + (255,))
+        im.putpixel((x + dentro_x, y + dentro_y), OURO_ESCURO + (255,))
     return im
 
 
