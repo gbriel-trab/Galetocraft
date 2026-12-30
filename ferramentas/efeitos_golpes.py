@@ -233,7 +233,7 @@ concentracao | ouro polen | carga corpo; banho desce; anel frente em:eu p:ouro
 coro_das_dunas | areia nota | notas; ceu sol p:areia; arena areia vento; setas sobe; orbita nota n:5
 elo_regenerativo | planta coracao | circulo; prende cipo n:2 em:eu dura:22; cura m:folha; orbita coracao n:4
 guarda_do_tatu | terra pedra | carga corpo; escudo placa n:7 t:1.2 p:cobre; racha em:eu p:terra; orbita pedra n:7 t:1.3; anel chao em:eu
-jardim_da_discordia | veneno petala | brota flor; arena petala sobe; abre flor; gruda polen dura:26; setas desce em:ele
+jardim_da_discordia | veneno petala | brota flor; arena petala sobe limpa:1; abre flor t:1.3 dura:20; gruda polen dura:26; setas desce em:ele
 polen_revigorante | ouro polen | carga alto; chove polen n:3 em:eu dura:18; cura m:polen
 revide_das_mares | agua gota | orbe peito concha; escudo concha n:5; gira em:eu dura:16; ondula em:eu
 # ------------------------------------------------------------------ SUPORTES de Ar
