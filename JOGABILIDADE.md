@@ -51,7 +51,7 @@ O Cavaleiro da Asa Caída: **Encantado** (Mítico), **Escuridão e Gelo**. O mod
 
 - **A espada pesa.** A asa direita dele é uma lâmina, e a esquerda não obedece: arrasta, chega sempre atrasada e só acorda quando a escuridão manda. Isso vale em todos os 61 movimentos dele. Ele não tomba de lado como os outros: crava a espada, aguenta de joelhos e só então desaba.
 - **Quatro artes que só ele faz:** três cambalhotas com a espada, cada uma mais alta (**Três Quedas**); a estocada comprida com o rasgo para cima (**Estocada do Inverno**); duas voltas de lâmina e a asa caída que desaba no chão (**Bote no Breu**); e o uivo de joelhos (**Uivo da Véspera**). O efeito acompanha cada pancada, e não só a última.
-- **A ficha é provisória.** Atributos (soma 550), os três golpes próprios, os golpes que ele aprende, o habitat (bosque nevado e taiga nevada, de noite), o trabalho (mina 3, lenha 2) e os despojos foram postos só para ele funcionar no jogo. Ele ainda não tem passiva, e canta com uma voz que já existia. A ficha de verdade é do dono.
+- **A ficha é provisória.** Atributos (soma 550), os três golpes próprios, os golpes que ele aprende, o habitat (bosque nevado e taiga nevada, de noite), o trabalho (mina 3, lenha 2) e os despojos foram postos só para ele funcionar no jogo. Ele ainda não tem passiva, e canta com uma voz que já existia. A ficha de verdade é do dono: a folha para preencher é [FICHA_VESPERON.md](FICHA_VESPERON.md).
 
 ## Golpes de outro nível, e passivas que se veem (30/12, versão 0.18.0, pedido do dono)
 
