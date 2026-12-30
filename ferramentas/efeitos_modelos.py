@@ -404,6 +404,12 @@ def jato():
     return q
 
 
+def coroa_de_chefe():
+    f = F(26, 26, 18, 26); r = np.hypot(f.x, f.z); a = np.arctan2(f.z, f.x); d = np.abs((a / (2 * np.pi / 5) + 0.5) % 1 - 0.5) * (2 * np.pi / 5) * r
+    faixa = (r < 11.6) & (r > 9.2) & (f.y > -8) & (f.y < -2.6); dentes = (r < 11.6) & (r > 9.4) & (f.y >= -2.6) & (f.y < 5) & (d < np.interp(f.y, [-2.6, 5], [6.6, 0.7])); f.poe(faixa | dentes, 3).poe(faixa & (f.y < -6.6) & (r > 10.4), 2).poe(faixa & (f.y > -3.8) & (r > 10.4), 4)
+    for i in range(5):
+        g = i * 2 * np.pi / 5; f.poe(f.ovo((10.4 * np.cos(g), 6.4, 10.4 * np.sin(g)), 1.9), 5); g += np.pi / 5; f.poe(f.ovo((11.2 * np.cos(g), -5.2, 11.2 * np.sin(g)), 1.7), 5)
+    return [f]
 def placa():
     f = F(16, 14, 16, 5); h = np.maximum(abs(f.y), abs(f.x) * 0.866 + abs(f.y) * 0.5); f.poe((h < 7.4) & (abs(f.z) < 1.2), 3).poe((h < 7.4) & (h > 5.6) & (abs(f.z) < 2.2), 5).poe((h < 2.8) & (abs(f.z) < 2.4), 4); return [f.pele(73, 0.06, False)]
 
@@ -513,7 +519,7 @@ def sombrinha(): return [mi(7, (lambda f: f.ovo((0, 0, 0), 3) & (bagunca(f, 1) <
 
 
 GRANDES = {f.__name__: f for f in (estrela, lasca, corte, racha, clarao, bico, espora, pata, asa, pluma, bola, cauda, punho, palma, pinca, mandibula, lanca, martelo, bastao, carta, vela, porta, olho, lua, sol, engrenagem, ima, tranca,
-                                   espelho, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio, cipo, corrente, fio, jato, placa, ninho, concha, caco, bolha, fumaca)}
+                                   espelho, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio, cipo, corrente, fio, jato, coroa_de_chefe, placa, ninho, concha, caco, bolha, fumaca)}
 MIUDOS = {f.__name__: f for f in (brasa, gota, folha, petala, espinho, polen, pedra, areia, cristal, risco, pena, faisca, floco, nota, estrelinha, coracao, seta, barro, rebite, confete, caquinho, sombrinha)}
 RODAS = ("anel", "aro", "circulo")  # estes o jogo monta pedra por pedra, em roda: crescem sem engrossar
 

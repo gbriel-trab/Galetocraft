@@ -298,6 +298,15 @@ final class Permanentes {
 				if (i == 0)
 					l.add(luz("eletrico", 1.2 * k, 0.4, () -> c.meio(g)));
 			}
+			case "chefao" -> { // a coroa por cima da crista, a roda no chão e umas estrelinhas
+				final String cor = n == 1 ? "cobre" : n == 2 ? "neutro" : "ouro";
+				final java.util.function.IntFunction<Vec3> alto = idade -> cabeca().add(0, (0.42 + 0.03 * Math.sin(idade * 0.08)) * k, 0);
+				l.add(parada("coroa_de_chefe", cor, 0.4 * k, alto).laco(0).eixo(CIMA).rolo(0, 0.025));
+				l.add(noChao("aro", cor, raio() * 1.3, 0.02));
+				for (int j = 0; j < 1 + n; j++)
+					l.add(gira("estrelinha", cor, 0.09 * k, j * VOLTA / (1 + n), 1.2, 0.35 + 0.3 * (j % 2), 0.03));
+				l.add(luz(cor, (0.8 + 0.2 * n) * k, 0.5, () -> alto.apply(0)));
+			}
 			// ---- o que é da passiva dele
 			case "fenix" -> {
 				for (int j = 0; j < 8; j++)

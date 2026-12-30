@@ -26,6 +26,11 @@ public final class Chefes {
 		return new Dono(nome, vigor);
 	}
 
+	/** Um chefão do mundo: só ele, grande e de coroa. Na metade do Vigor ele se zanga, e daí em diante bate mais forte. */
+	public static Chefe chefao(String nome, double vigor, float tamanho, int coroa) {
+		return new Chefao(nome, vigor, tamanho, coroa);
+	}
+
 	/** O dono de uma ruína: só tem mais Vigor que os outros moradores. */
 	public static Chefe daRuina(double vigor) {
 		return new Simples(null, vigor, 1);
@@ -61,6 +66,31 @@ public final class Chefes {
 			super(vigor);
 			this.nome = nome;
 			this.tamanho = tamanho;
+		}
+	}
+
+	private static final class Chefao extends Chefe {
+		/** Quanto por cento a mais ele bate zangado. */
+		private static final int ZANGA = 25;
+
+		Chefao(String nome, double vigor, float tamanho, int coroa) {
+			super(vigor, 0.5);
+			this.nome = nome;
+			this.tamanho = tamanho;
+			this.coroa = coroa;
+		}
+
+		@Override
+		void aoMudar(Rinha r, int parte) {
+			final Modificador zanga = new Modificador("chefao_zangado", r.t("chefe.chefao.zanga"));
+			zanga.dano = ZANGA;
+			quem.mods.add(zanga);
+			r.cantar(r.t("chefe.chefao.zanga"), r.t("chefe.chefao.zangou", r.nomeDele(), ZANGA));
+		}
+
+		@Override
+		Aviso aviso(Rinha r) {
+			return new Aviso(parte == 0 ? r.t("chefe.chefao.metade") : r.t("chefe.chefao.zangado", ZANGA), parte > 0);
 		}
 	}
 

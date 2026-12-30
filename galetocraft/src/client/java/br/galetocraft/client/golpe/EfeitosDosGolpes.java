@@ -63,6 +63,8 @@ public final class EfeitosDosGolpes {
 			final int cabem = leves() ? POUCAS : MUITAS;
 			if (PECAS.size() > cabem)
 				soltarSobra(PECAS.size() - cabem);
+			if (mc.level.getGameTime() % 10 == 0)
+				coroar(mc);
 			Permanentes.tick(mc.level);
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
@@ -82,6 +84,14 @@ public final class EfeitosDosGolpes {
 			cansou = false;
 			engasgo = 0;
 		});
+	}
+
+	/** Um chefão do mundo leva a coroa dele o tempo todo, e não só na Rinha. */
+	private static void coroar(Minecraft mc) {
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering())
+			if (e instanceof GaloEntity g && g.papel() == br.galetocraft.entidade.Papel.CHEFE && !Permanentes.tem(g)
+					&& br.galetocraft.chefe.ChefoesRegras.de(g.chefe()) instanceof br.galetocraft.chefe.ChefoesRegras.Chefao c)
+				Permanentes.receber(mc.level, g, g, "chefao=" + (c.grau() + 1));
 	}
 
 	/** Peças demais: as mais velhas dão lugar, menos as que ficam em volta dos galetos. */

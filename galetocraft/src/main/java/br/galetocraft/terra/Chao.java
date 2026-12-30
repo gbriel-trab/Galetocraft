@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import org.jspecify.annotations.Nullable;
 
 /** Dá para construir aqui? Pergunta ao gerador do mundo, antes de o terreno existir. */
-final class Chao {
+public final class Chao {
 	private Chao() {}
 
 	/**
@@ -21,7 +21,7 @@ final class Chao {
 	 * @param molhado  pode ter água
 	 * @return null se é água ou barranco
 	 */
-	static @Nullable BlockPos achar(ChunkGenerator ger, LevelHeightAccessor mundo, RandomState estado, int x, int z, int lado, int ladeira, boolean molhado) {
+	public static @Nullable BlockPos achar(ChunkGenerator ger, LevelHeightAccessor mundo, RandomState estado, int x, int z, int lado, int ladeira, boolean molhado) {
 		final int[] alturas = new int[5];
 		for (int i = 0; i < 5; i++) {
 			final int px = i == 4 ? x : x + (i % 2 == 0 ? -lado : lado), pz = i == 4 ? z : z + (i < 2 ? -lado : lado);

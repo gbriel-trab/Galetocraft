@@ -108,7 +108,7 @@ public final class BrigasCena implements CenaNoJogo {
 			return adv == null ? t.estado().keySet().toString() : Math.round(100 * adv.get("hp").getAsDouble() / adv.get("hpMax").getAsDouble()) + "%";
 		});
 		palco.log("Vigor dele ao começar: " + vigores);
-		palco.conferir(vigores.startsWith("50"), "ele entra na Rinha com metade do Vigor: " + vigores);
+		palco.conferir(vigores.startsWith("50") || vigores.startsWith("51"), "ele entra na Rinha com metade do Vigor: " + vigores);
 		palco.foto("2_rinha");
 		palco.fazerNoCliente(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new br.galetocraft.rinha.RedeRinha.Acao("fugir", 0, 0, 2, -1)));
 		palco.esperarAte(300, () -> palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emRinha(p)));

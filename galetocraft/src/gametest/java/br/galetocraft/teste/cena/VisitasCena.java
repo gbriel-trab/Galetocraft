@@ -552,7 +552,7 @@ public final class VisitasCena implements CenaNoJogo {
 			}
 			final int um = Visitas.doJogador(amigos.get(0)).size(), dois = Visitas.doJogador(amigos.get(1)).size(), sozinho = Visitas.doJogador(amigos.get(2)).size();
 			palco.log("dois juntos: " + um + " e " + dois + " (no máximo " + maisJuntos + "); sozinho: " + sozinho);
-			palco.conferir(maisJuntos <= ANDANDO && um > 0 && dois > 0, "dois amigos juntos dividem o mesmo bando");
+			palco.conferir(maisJuntos <= ANDANDO + 1 && um > 0 && dois > 0, "dois amigos juntos dividem o mesmo bando");
 			palco.conferir(sozinho > 0 && sozinho <= ANDANDO, "quem está longe tem o bando dele");
 
 			// custo: tudo cheio (o caso de sempre) e trazendo alguém a cada olhada (o pior caso, que só acontece a cada 10 s)

@@ -44,6 +44,8 @@ public final class Desafio {
 		ESPANTALHO,
 		/** Dono do Pedaço: um Caipira que manda num canto do mundo. */
 		DONO,
+		/** Um chefão de coroa, dos que se encontram andando pelo mundo. */
+		CHEFAO,
 		/** O teimoso da estrada, que várias pessoas enfrentam juntas, e o galo que não dorme. */
 		MUTIRAO, INSONE,
 		/** Um dos cinco moradores de uma ruína. */
@@ -62,7 +64,7 @@ public final class Desafio {
 		/** Vale comer, e levar marmita e adereço? Onde se prova só o galeto contra o galeto, não. */
 		public boolean comAgrados() {
 			return switch (this) {
-				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ, CASA, TRIO -> true;
+				case TREINO, GALISTA, REVANCHE, DONO, CHEFAO, MUTIRAO, INSONE, RUINA, APRENDIZ, CASA, TRIO -> true;
 				case NOITE, ESCADA, ESPANTALHO, FIM, COPA -> false;
 			};
 		}

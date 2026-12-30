@@ -68,6 +68,8 @@ public final class Visitas {
 
 	/** Cada ponto da regra do mundo vale tantos galetos em volta de cada jogador: com 10, o mato cheio. */
 	public static final int POR_PONTO = 3;
+	/** Com tantos em volta da pessoa, ninguém mais precisa aparecer diante dos olhos dela. */
+	private static final int POVOADO = 6;
 	/** De onde a onde aparece quem chega, em blocos: explorando e cantando. */
 	private static final double DAQUI = 24, ATE_LA = 64, CANTA_DE = 14, CANTA_ATE = 28;
 	/** Ninguém aparece a menos disto de outro galeto; no aperto da caverna, um pouco menos. */
@@ -344,12 +346,14 @@ public final class Visitas {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final boolean semDia = !temDia(mundo), subsolo = !semDia && Lugares.noSubsolo(p);
 		final Terreno terreno = semDia ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		// com o mato já povoado, só chega quem tem onde aparecer sem ser visto; os outros esperam a pessoa andar
+		final boolean soEscondido = !cantando && !subsolo && perto.size() >= POVOADO;
 		Escolhido quem = null;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
 			// caverna estreita não tem 24 blocos de vão: lá vale mais perto
 			final BlockPos pos = Lugares.ponto(p, terreno, subsolo ? Math.min(de, 12) : de, ate, rumo);
 			final boolean visto = pos != null && Lugares.visto(mundo, pos);
-			if (pos == null || visto && i < Lugares.ESCONDIDAS || VassouraBlock.espanta(mundo, pos) || !afastado(mundo, pos, subsolo ? NA_CAVERNA : AFASTADOS))
+			if (pos == null || visto && (soEscondido || i < Lugares.ESCONDIDAS) || VassouraBlock.espanta(mundo, pos) || !afastado(mundo, pos, subsolo ? NA_CAVERNA : AFASTADOS))
 				continue;
 			if (quem == null) {
 				quem = subsolo || semDia ? null : daTerra(mundo, pos, p.getRandom());
