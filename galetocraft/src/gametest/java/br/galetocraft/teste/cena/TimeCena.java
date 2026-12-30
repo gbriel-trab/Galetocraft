@@ -193,12 +193,12 @@ public final class TimeCena implements CenaNoJogo {
 		palco.contexto.getInput().releaseMouse(0);
 		palco.esperar(6);
 		palco.conferirIgual("axococo quetzalcoco cinerim taturico", ordem(), "solto lá embaixo, ele vai para o fim do time");
-		palco.contexto.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
-		palco.contexto.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_UP);
-		palco.contexto.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
+		// o teclado de mentira das provas não avisa a tela de que o Shift está apertado; o de verdade avisa assim
+		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_UP, 0, org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT)));
 		palco.esperar(6);
 		palco.conferirIgual("axococo quetzalcoco taturico cinerim", ordem(), "Shift e a seta levam o escolhido uma vaga para cima");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.fazerNoServidor(p -> Escolhido.escolher(p, EquipeTreinador.de(p).equipe().getFirst().id()));
 		palco.esperar(2);
 	}
 
