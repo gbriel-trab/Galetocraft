@@ -61,8 +61,8 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
 | Fichas, golpes, habitats, lista de clipes e os números de cada novidade | `src/main/resources/galetocraft_dados/` |
 | Modelo 3D aprovado (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
-| Animações aprovadas | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
-| Animações de complemento (dormir, piscar, corrida, desmaio…) | `…/animations/entity/<id>_vida.animation.json` |
+| Animações | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json`, feitas por `../ferramentas/animacao/mestre/gerar_galetos.py`: não edite o arquivo à mão, mude o gerador |
+| Que gesto do corpo cada golpe usa | `src/main/resources/galetocraft_dados/gestos.json`, feito por `../ferramentas/animacao/mestre/golpes.py` |
 | Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
 | Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json`. O português de golpes, passivas, hábitos, estados, climas e Mestres vem dos dados: mude lá e rode antes `python ferramentas/textos_dados.py` |
 
@@ -75,7 +75,8 @@ python modelos/aprovados/validar.py
 python ferramentas/integrar_aprovados.py
 ```
 
-O segundo comando copia tudo sem mudar nada nos aprovados e refaz só os complementos e a lista de clipes
+O segundo comando copia modelo, textura e brilho sem mudar nada neles. As animações vêm depois, em
+`ferramentas/animacao/mestre`: `python3 gerar_galetos.py <id>`, que também refaz a lista de clipes
 (`galetocraft_dados/animacoes.json`). O tamanho no jogo vem da altura registrada em `ModEntidades.java`: o modelo pode vir em
 qualquer escala.
 

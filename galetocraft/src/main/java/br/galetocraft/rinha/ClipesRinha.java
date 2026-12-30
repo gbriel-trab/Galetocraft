@@ -3,13 +3,14 @@ package br.galetocraft.rinha;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.dados.GestosDoCorpo;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 import br.galetocraft.entidade.GaloEntity;
 
 /**
  * As animações próprias de cada espécie na Rinha: que clipe cada golpe toca e em que tick o impacto dele cai (a barra de
- * vida desce nesse momento). Golpe sem clipe próprio usa a investida (ataque) ou a exibição (suporte), que todas têm.
+ * vida desce nesse momento). Golpe sem clipe próprio usa o gesto dele ({@link GestosDoCorpo}): a bicada, a esporada, o sopro...
  */
 final class ClipesRinha {
 	/** Um clipe do modelo, o tick do impacto e se o galeto avança no alvo enquanto ele toca (golpe de contato) ou fica no lugar. */
@@ -20,6 +21,15 @@ final class ClipesRinha {
 	}
 
 	private ClipesRinha() {}
+
+	/** O que ele faz neste golpe: o clipe só dele, se tiver um; senão, o gesto do golpe. */
+	static Clipe toca(String especie, Golpe g) {
+		final Clipe dele = de(especie, g);
+		if (dele != null)
+			return dele;
+		final String gesto = GestosDoCorpo.de(especie, g.id(), Rinha.ofensivo(g));
+		return new Clipe(gesto, GestosDoCorpo.bate(gesto), GestosDoCorpo.avanca(gesto));
+	}
 
 	/** O clipe próprio da espécie para este golpe, ou null. */
 	static Clipe de(String especie, Golpe g) {

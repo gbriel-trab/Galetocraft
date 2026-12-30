@@ -32,6 +32,22 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## A alma do galeto: todas as animações refeitas (30/12, versão 0.17.0, pedido do dono)
+
+O dono pediu: "quero cada movimento muito bem animado, nada feito às pressas". Todos os clipes dos 40 galetos foram refeitos; modelo e textura não mudaram. O estudo, com as regras e as medidas, está em [estudos/animacao_voxel/ESTUDO.md](estudos/animacao_voxel/ESTUDO.md).
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Andar, trotar, correr, virar** | O pé que pisa não escorrega, o corpo cede no passo, a cabeça fica parada no ar e salta para a frente. Entrou o passo do meio, o trote. Para virar, a cabeça vai antes e os pés marcam passo. | `entidade/GaloEntity`, `dados/Animacoes.passo` | Movimento |
+| **26 gestos de golpe** | Cada um dos 321 golpes tem um gesto de corpo: bicada, esporada, asada, sopro, pisão, guarda... Antes eram dois para todos. | `dados/GestosDoCorpo`, `gestos.json`, `rinha/ClipesRinha` | Golpes, Movimento |
+| **Golpes exclusivos** | 32 atuações que só um galeto faz. O efeito é o mesmo; o corpo agora atua junto. | `ferramentas/animacao/mestre/truques.py` | Golpes |
+| **A pancada pesa** | Na batida os dois param um instante e quem levou treme. Em cheio, sai do chão e cai cambaleando. | `client/golpe/EfeitosDosGolpes.sentir` | Movimento |
+| **Rabo, crista e panos soltos** | Balançam de verdade ao arrancar, frear, virar e cair. O corpo se inclina na curva. | `client/movimento/Maciez` | Movimento |
+| **Nada pula** | De um movimento para outro, a pose passa macia. | `client/movimento/Maciez` | Movimento |
+| **Cada um é cada um** | Peso, passo e jeito de correr próprios (o Taturico vira bola), e uma mania só dele quando está parado. | `mestre/{jeitos,manias}.py` | Movimento |
+
+De longe (28 a 48 blocos), o balanço e as passagens não são calculados. A duração da Rinha não mudou: a batida continua no mesmo instante.
+
 ## Tudo em 3D (29/12, versão 0.15.0, pedido do dono)
 
 O dono pediu uma revisão geral, com atenção aos efeitos dos golpes, e foi claro: figura (PNG) como animação num jogo 3D fica tosco. As animações dos galetos não mudaram, só os efeitos.
@@ -223,9 +239,9 @@ Entraram três modelos aprovados novos, sem nenhuma mudança neles: o **Cisnevã
 
 ## As 24 espécies no jogo (22/12)
 
-As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e captura e a que tinha as animações de vida no mundo. Os modelos, texturas e animações aprovados estão no jogo sem nenhuma mudança (`integrar_aprovados.py --conferir` prova); o que faltava foi gerado à parte.
+As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e captura e a que tinha as animações de vida no mundo. Os modelos e as texturas aprovados estão no jogo sem nenhuma mudança (`integrar_aprovados.py --conferir` prova). As animações foram refeitas na 0.17.0, a pedido do dono (ver "A alma do galeto", acima).
 
-**Animações.** Todo galeto anda, corre (quando leva um susto), pisca, dorme no horário dele, sente dor, desmaia, canta, cisca e se exibe. As animações próprias tocam assim:
+**Animações próprias**, e quando tocam:
 
 | Espécie | Animação | Quando toca |
 |---|---|---|
@@ -310,7 +326,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Galo do telhado | `mundo/GaloDoTelhado*`, `mundo/BuscaDeLugares`, `mundo/GiroDoGalo`; desenho em `ferramentas/arte_blocos.py` | `galo_do_telhado.json`, `idiomas/galo_do_telhado.json` | GaloDoTelhado; com `GALETO_MUNDO=normal`, GaloNoMundo |
 | Vozes | `entidade/Vozes` | `idiomas/base.json` (Opções do terreiro, página Sons) | Canto |
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
-| Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
+| Sacode a poeira | `rinha/CenaFinal`; clipe `levantar` | — | CenaFinal, Levantar |
 | XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
 | Níveis do mato | `spawn/NiveisDoMato`; o nível de quem está na mira em `client/NivelNaMira` e `client/GaloRenderer` | `niveis_do_mato.json`, `idiomas/niveis.json` | Niveis |
 | Bater fora da Rinha: ele só foge | `entidade/FugirGoal`, `GaloEntity.hurtServer` | — | SoFoge |
@@ -332,7 +348,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
 | Canto da manhã em fila | `spawn/FilaDeCantos` (o som em `entidade/Vozes.cantarPara`) | `canto_da_manha.json` | FilaDeCantos |
 | Saudade do dono: 1 dia longe, vem um; 3, três; 7, o poleiro inteiro. Quem está no alto do poleiro desce de um pulo; quem não acha caminho a tempo aparece no lugar, com penas | `casa/Saudade`, `casa/UltimaVez` | `saudade.json`, `idiomas/saudade.json` | Saudade |
-| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par` em `<id>_vida.animation.json`, feitos por `ferramentas/animacao/danca.py` (depois de mudar, `ferramentas/integrar_aprovados.py`) | distância, espera e folga no alto de `casa/Danca`; a festa da saudade passa na frente da dança | ArrastaPe, TerreiroJunto |
+| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par`, feitos por `ferramentas/animacao/mestre/servico.py` | distância, espera e folga no alto de `casa/Danca`; a festa da saudade passa na frente da dança | ArrastaPe, TerreiroJunto |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |
@@ -373,7 +389,9 @@ Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
 
 **O menu ITENS da Rinha.** Uma prateleira com quatro itens por página, em desenho grande: número da tecla, quantos há na mochila e o resultado embaixo ("40→90%"). No pergaminho ao lado, o que ele faz, a barra de antes e depois e se gasta a vez. O que não serve agora fica apagado, e o pergaminho diz por quê. Setas andam, Enter usa, os números (de cima ou do teclado numérico) usam direto (se o item está em outra página, o primeiro toque só mostra), e PgUp e PgDn trocam de página. A marmita ou o adereço de quem luta aparece numa medalha ao lado de "Seu galeto": ela salta quando age, conta os toques do Guizo e se apaga quando já fez a sua parte.
 
-**Outras teclas da Rinha.** E liga e desliga o Embalo. FUGIR pede dois toques: no primeiro o botão avisa "Aperte de novo para fugir" e espera 3 segundos. Segurar uma tecla vale por um toque só.
+**A câmera acompanha o golpe.** Na hora de escolher, você vê a luta de onde está. Quando os golpes acontecem, a câmera anda para a frente até os dois encherem a cena, vira um pouco para quem age e depois volta. Quem abriu a Rinha de longe também vê tudo de perto. Quem prefere outro ângulo aperta C ou arrasta o mouse, e ela obedece.
+
+**Outras teclas da Rinha.** E liga e desliga o Embalo. F1 tira a tela da frente enquanto os golpes acontecem, para assistir ou filmar; na hora de escolher, ela volta sozinha. FUGIR pede dois toques: no primeiro o botão avisa "Aperte de novo para fugir" e espera 3 segundos. Segurar uma tecla vale por um toque só.
 
 **Receitas**
 

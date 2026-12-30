@@ -99,6 +99,10 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	private int golpeTroca = -1;
 	private int regiaoSobMouse = -1;
 	private boolean aguardando;
+	/** F1, como no resto do jogo: some tudo da frente enquanto os golpes acontecem. Na hora de escolher, a tela volta sozinha. */
+	private static boolean soLuta;
+	/** Para os filmes: não volta nem na hora de escolher. */
+	public static boolean filmando;
 	private int golpeSobMouse = -1;
 	/** Para o teste automático: mostra os detalhes deste golpe como se o mouse estivesse em cima. */
 	private int golpeForcado = -1;
@@ -482,6 +486,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final boolean coberta = aba != null || boasVindas;
 		final int mx = coberta ? -999 : mouseX, my = coberta ? -999 : mouseY;
 		areas.clear();
+		if (filmando || soLuta && aguardando() && !boasVindas && aba == null)
+			return;
 		alvoGolpe = alvoItens = alvoPena = alvoTorcida = null;
 		golpeSobMouse = -1;
 		regiaoSobMouse = -1;
@@ -1815,6 +1821,10 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		if (daCamara(k)) {
 			dasCamara.add(k);
 			moverCamara();
+			return true;
+		}
+		if (k == 290) { // F1
+			soLuta = !soLuta;
 			return true;
 		}
 		if (k == 67) { // C

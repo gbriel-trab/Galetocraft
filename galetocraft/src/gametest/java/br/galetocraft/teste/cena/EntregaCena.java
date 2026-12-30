@@ -318,7 +318,7 @@ public final class EntregaCena implements CenaNoJogo {
 			final String quem = elas.get(i);
 			final UUID g = nasce(quem + ":12", x, z);
 			vista(meio.add(-1.1, 1, -2.1), meio.add(0, 0.65, 0), quem + "_parada");
-			for (String clipe : List.of(TRUQUES.get(FORMAS.indexOf(quem)), "voo", "vitoria", "ataque_investida", "dor", "dor_somado", "desmaio")) {
+			for (String clipe : List.of(TRUQUES.get(FORMAS.indexOf(quem)), "golpe_corpo", "golpe_bico", "esquiva", "vitoria", "dor", "dor_forte", "desmaio")) {
 				final int dura = Math.min(77, br.galetocraft.dados.Animacoes.de(quem).ticks(clipe));
 				palco.conferir(palco.noServidor(p -> {
 					final GaloEntity galo = RinhaNoPalco.achar(p, g);

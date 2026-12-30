@@ -71,6 +71,8 @@ final class Rinha {
 	 * a barra desce no impacto e há ~1,8 s antes do próximo golpe. O desmaio fica 2 s na tela (lá, 2,5 s).
 	 */
 	private static final int ANUNCIO_ATAQUE = 22, ANUNCIO_EFEITO = 16, PASSO_GUARDA = 10, POS_IMPACTO = 24, DESMAIO = 40;
+	/** O aviso contado enquanto o corpo arma o golpe, e o mínimo que o nome do golpe fica sozinho na tela. */
+	private static final int AVISO = 9, ANUNCIO_MINIMO = 6;
 	/** O jogador clicou para acelerar as mensagens deste turno. */
 	private boolean acelerado;
 	/** Opção do jogador: toda Rinha acelerada (guardada no computador dele e enviada ao abrir a tela). */
@@ -123,11 +125,19 @@ final class Rinha {
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. {@code minimo}: o que a Rinha acelerada não atropela, em ticks. */
-	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida) {}
+	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida, int anuncio) {
+		Passo comEspera(int ticks) {
+			return new Passo(estado, efeito, ticks, minimo, batida, anuncio);
+		}
+	}
 
 	/** O número da ação que está sendo contada (cada golpe usado é uma), e se o próximo passo é a hora em que ele bate. */
 	private int acao;
 	private boolean aBatida;
+	/** O próximo passo é o anúncio de um golpe: o corpo começa o gesto nele. */
+	private boolean oAnuncio;
+	/** A ação que já foi anunciada e ainda não bateu (0 = nenhuma). */
+	private int semBater;
 	/** O passo que está na tela agora. */
 	private @Nullable Passo passoAtual;
 	/** Golpe de suporte usado que ainda não mostrou o que faz: o primeiro passo dele leva o efeito. */
@@ -496,8 +506,32 @@ final class Rinha {
 					efeito.run();
 			};
 		}
-		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0));
-		aBatida = false;
+		if (aBatida && semBater == acao)
+			juntarAvisos();
+		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0, oAnuncio ? acao : 0));
+		if (oAnuncio)
+			semBater = acao;
+		aBatida = oAnuncio = false;
+	}
+
+	/**
+	 * Entre o anúncio e a pancada às vezes cabe um aviso (o preço do golpe, a Fúria, a Guarda furada). Ele é contado enquanto o corpo
+	 * arma, para a pancada continuar caindo na batida do gesto; o que não couber atrasa o gesto junto ({@link #comecarGesto}).
+	 */
+	private void juntarAvisos() {
+		semBater = 0;
+		final Deque<Passo> avisos = new ArrayDeque<>();
+		while (!fila.isEmpty() && fila.peekLast().anuncio() != acao)
+			avisos.addFirst(fila.pollLast());
+		final Passo anuncio = fila.pollLast();
+		int tempo = 0;
+		if (anuncio != null) {
+			for (Passo p : avisos)
+				tempo += Math.min(p.espera(), AVISO) + 1;
+			fila.addLast(tempo == 0 ? anuncio : anuncio.comEspera(Math.min(anuncio.espera(), Math.max(ANUNCIO_MINIMO, anuncio.espera() - tempo))));
+		}
+		for (Passo p : avisos)
+			fila.addLast(anuncio == null ? p : p.comEspera(Math.min(p.espera(), AVISO)));
 	}
 
 	/** Alguma passiva agiu desde o último passo? O nome dela vai para a tela, do lado de quem a tem. */
@@ -520,12 +554,18 @@ final class Rinha {
 	private void passoFinal() {
 		if (ensaio())
 			return;
-		fila.addLast(new Passo(estado(false), null, 0, 0, 0));
+		fila.addLast(new Passo(estado(false), null, 0, 0, 0, 0));
 	}
 
 	/** Chamado a cada tick do servidor. */
 	void tick() {
+		if (gestoGuardado != null && --gestoEm <= 0) {
+			final Runnable gesto = gestoGuardado;
+			gestoGuardado = null;
+			gesto.run();
+		}
 		animarInvestida();
+		repetirGesto();
 		animarChamas();
 		arena.tick();
 		plateiaMinha.tick();
@@ -1756,23 +1796,15 @@ final class Rinha {
 					Caderneta.marcar(jogador, Caderneta.Meta.EMBALO);
 			}, ANUNCIO_ATAQUE);
 		}
-		final ClipesRinha.Clipe clipe = ClipesRinha.de(atk.id(), g);
+		final ClipesRinha.Clipe clipe = ClipesRinha.toca(atk.id(), g);
 		final int estaAcao = ++acao;
+		oAnuncio = true;
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
 				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
-			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar, ou avançando se for de contato
-			if (clipe != null && ent(atkMeu) != null && ent(atkMeu).tocar(clipe.nome())) {
-				if (clipe.avanca())
-					investir(ent(atkMeu), ent(!atkMeu), clipe.impacto());
-			} else if (ofensivo) {
-				investir(ent(atkMeu), ent(!atkMeu), INV_PREPARA + INV_BOTE);
-				// a investida com golpe da espécie (Cocórion: corrida ninja e corte em X): o corte cai em 1,0 s, a chegada ao alvo
-				if (ent(atkMeu) != null)
-					ent(atkMeu).tocar(GaloEntity.ACAO_INVESTIDA);
-			}
-			else if (ent(atkMeu) != null)
-				ent(atkMeu).tocar(GaloEntity.EXIBIR);
+			// o corpo faz o gesto do golpe: no lugar, ou indo até o adversário se for de contato
+			gestoDaAcao = clipe;
+			comecarGesto(clipe, ent(atkMeu), ent(!atkMeu), ateABatida(estaAcao));
 			if (ent(atkMeu) != null)
 				Vozes.tocar(Vozes.Som.CHAMADO, mundo, ent(atkMeu), ent(atkMeu).especie(), 1);
 			final int falta = ateABatida(estaAcao);
@@ -1780,7 +1812,7 @@ final class Rinha {
 				efeito(g.id(), ent(atkMeu), ent(!atkMeu), RedeRinha.Momento.COMECOU, falta, 1);
 			if (quartoGolpe)
 				Caderneta.marcar(jogador, Caderneta.Meta.INEDITO);
-		}, clipe != null ? clipe.impacto() : ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
+		}, clipe.impacto());
 		// treino, golpe sem dano direto: basta o aprendiz em campo ver a execução
 		if (demonstracao(g, atkMeu) && !ofensivo && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
@@ -2042,7 +2074,7 @@ final class Rinha {
 		// Quebra-Forja: antes do dano, desfaz as proteções, o escudo e os bônus de defesa do alvo
 		final boolean quebrou = marca(regras, "quebra") && MotorSuporte.arrancarDefesas(def);
 		if (quebrou)
-			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> sinal("quebrou", !atkMeu));
+			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> sinal("quebrou", !atkMeu), 0); // quebra e bate de uma vez
 		// Lança de Obsidiana: proteções, escudo e bônus de defesa não contam
 		final boolean atravessa = marca(regras, "ignora_protecao") || MotorSuporte.valeSe(regras, "ignora_protecao_se", atk, def, campo);
 		// Ferrão de Laca, Fogo-Fátuo e Aurora de Diamante: o estado pega com certeza se a condição já valia no começo
@@ -2322,9 +2354,11 @@ final class Rinha {
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			final String perdeu = Textos.maiuscula(notas.isEmpty() ? t("rinha.perdeu", alvo, final_) : t("rinha.perdeu_com", alvo, final_, String.join(", ", notas)));
 			aBatida = true;
+			final boolean emCheio = mult >= 2 || final_ >= DOR_FORTE * def.vigorDeUm();
 			passo(eficacia != null ? eficacia + " " + perdeu : perdeu, () -> {
-						voltarInvestida();
-						doer(ent(!atkMeu));
+						if (!baterDeNovo(ent(atkMeu), ateABatida(estaAcao)))
+							voltarInvestida();
+						doer(ent(!atkMeu), emCheio);
 						bater(g.id(), atkMeu, mult >= 2 ? 2 : mult <= 0.5 ? 0 : 1);
 						comecarDeNovo(g.id(), atkMeu, estaAcao);
 						if (atkMeu && mult >= 2)
@@ -3041,7 +3075,7 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
-		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0));
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0, 0));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
@@ -3187,19 +3221,65 @@ final class Rinha {
 	}
 
 	/**
-	 * Investida em 3 atos (estudo 3 do Cobblemon, §4: preparação, bote, volta). O galeto recua um pouco
-	 * ({@link #INV_PREPARA} ticks), avança acelerando até o alvo ({@link #INV_BOTE} ticks, o pico cai no fim do anúncio
-	 * do golpe) e SEGURA lá até o impacto, a esquiva ou o erro pedirem a volta ({@link #voltarInvestida()}), que leva
-	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks. No golpe de contato com
-	 * animação própria, ele chega ao alvo junto com o corte dela: espera a parte em que o clipe só arma o golpe, ou recua menos.
+	 * Investida em 3 atos, no compasso do gesto do golpe: recua um pouco enquanto arma ({@link #INV_PREPARA} ticks), avança
+	 * acelerando ({@link #INV_BOTE} ticks, a chegada cai junto com a batida) e segura até a batida, a esquiva ou o erro pedirem a
+	 * volta ({@link #voltarInvestida()}): fica mais {@link #INV_FICA} ticks, para o golpe ter peso, e volta num pulinho de costas de
+	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks. Gesto mais comprido espera a
+	 * parte em que ele só arma o golpe; mais curto, recua menos.
 	 */
-	private static final int INV_PREPARA = 12, INV_BOTE = 8, INV_VOLTA = 10, INV_MAXIMO = 40;
+	private static final int INV_PREPARA = 14, INV_BOTE = 8, INV_FICA = 3, INV_VOLTA = 8, INV_MAXIMO = 40;
 	private static final double INV_RECUO = 0.15, INV_AVANCO = 0.9;
+	/** A partir de que parte do Vigor de quem apanha o tranco é o forte. */
+	private static final double DOR_FORTE = 0.25;
 	/** A volta da investida começou (tick da volta, deslocamento de onde voltou). */
 	private int tickVolta = -1;
 	private double deslocamento, deslocamentoNaVolta;
 	/** Ticks parado antes de recuar, e quantos o recuo leva desta vez. */
-	private int esperaInvestida, preparaInvestida = INV_PREPARA;
+	private int esperaInvestida, preparaInvestida = INV_PREPARA, maximoInvestida = INV_MAXIMO;
+	/** O gesto da ação de agora, e em quantos ticks ele recomeça (golpe de vários acertos); 0 = não recomeça. */
+	private ClipesRinha.@Nullable Clipe gestoDaAcao;
+	private @Nullable GaloEntity quemRepete;
+	private int repeteEm;
+	/** O gesto que ainda vai começar, e em quantos ticks: houve aviso demais antes da pancada. */
+	private @Nullable Runnable gestoGuardado;
+	private int gestoEm;
+
+	/** Golpe de vários acertos: ele fica onde está e faz o gesto outra vez, na conta de bater junto com o próximo acerto. */
+	private boolean baterDeNovo(@Nullable GaloEntity quem, int falta) {
+		if (quem == null || gestoDaAcao == null || falta <= 0)
+			return false;
+		quemRepete = quem;
+		repeteEm = Math.max(1, falta - gestoDaAcao.impacto());
+		if (investindo == quem && tickVolta < 0)
+			maximoInvestida = tickInvestida + falta + INV_MAXIMO;
+		return true;
+	}
+
+	/** O corpo começa o golpe na conta de a batida do gesto cair junto com a pancada, que vem daqui a {@code falta} ticks. */
+	private void comecarGesto(ClipesRinha.Clipe clipe, @Nullable GaloEntity quem, @Nullable GaloEntity alvo, int falta) {
+		if (quem == null)
+			return;
+		gestoGuardado = () -> {
+			if (!quem.isAlive() || quem.isDesmaiado())
+				return;
+			quem.tocar(clipe.nome());
+			if (clipe.avanca())
+				investir(quem, alvo, clipe.impacto());
+		};
+		gestoEm = falta - 1 - clipe.impacto();
+		if (gestoEm <= 0) {
+			gestoGuardado.run();
+			gestoGuardado = null;
+		}
+	}
+
+	private void repetirGesto() {
+		if (repeteEm <= 0 || --repeteEm > 0)
+			return;
+		if (quemRepete != null && quemRepete.isAlive() && gestoDaAcao != null && !quemRepete.isDesmaiado())
+			quemRepete.tocar(gestoDaAcao.nome());
+		quemRepete = null;
+	}
 
 	private void investir(@Nullable GaloEntity atk, @Nullable GaloEntity alvo, int impacto) {
 		if (atk == null || alvo == null)
@@ -3214,6 +3294,7 @@ final class Rinha {
 		deslocamento = 0;
 		esperaInvestida = Math.max(0, impacto - INV_PREPARA - INV_BOTE);
 		preparaInvestida = Math.clamp(impacto - INV_BOTE, 1, INV_PREPARA);
+		maximoInvestida = INV_MAXIMO;
 	}
 
 	/** O impacto (ou a esquiva, ou o erro) chegou: o atacante volta ao lugar. */
@@ -3235,15 +3316,15 @@ final class Rinha {
 			esperaInvestida--;
 			return;
 		}
-		if (tickVolta < 0 && tickInvestida >= INV_MAXIMO)
+		if (tickVolta < 0 && tickInvestida >= maximoInvestida)
 			voltarInvestida();
 		if (tickVolta >= 0) {
-			if (tickVolta >= INV_VOLTA) {
+			if (tickVolta >= INV_FICA + INV_VOLTA) {
 				restaurarPosicao(investindo);
 				return;
 			}
-			final double f = (double) ++tickVolta / INV_VOLTA;
-			deslocamento = deslocamentoNaVolta * (1 - Math.sin(f * Math.PI / 2));   // sai rápido e assenta devagar
+			final double f = Math.max(0, ++tickVolta - INV_FICA) / (double) INV_VOLTA;
+			deslocamento = deslocamentoNaVolta * (1 - f * f * (3 - 2 * f));             // o pulinho de costas: junto com os pés do gesto
 		} else if (tickInvestida < preparaInvestida) {
 			deslocamento = -INV_RECUO * Math.sin((double) tickInvestida / preparaInvestida * Math.PI / 2);
 		} else if (tickInvestida < preparaInvestida + INV_BOTE) {
@@ -3267,14 +3348,15 @@ final class Rinha {
 		}
 	}
 
-	/**
-	 * Quem apanha reage com o tranco de dor da espécie (animação "dor", 1,25 s: tranco para trás em 0,1 s, olhos
-	 * fechados, volta em 0,5 s), como o "recoil" do Cobblemon em todo dano (estudo 3, §4). Substitui o piscar vermelho
-	 * do Minecraft.
-	 */
-	private void sentirDor(GaloEntity e) {
-		if (e != null && e.isAlive())
-			e.triggerAnim(GaloEntity.CONTROLADOR_ACAO, GaloEntity.ACAO_DOR);
+	/** Quem apanha reage com o corpo: um tranco curto, ou, no golpe em cheio, é jogado para trás e quase cai. */
+	private void sentirDor(@Nullable GaloEntity e, boolean emCheio) {
+		if (e != null && e.isAlive() && !e.isDesmaiado())
+			e.tocar(emCheio ? GaloEntity.DOR_FORTE : GaloEntity.ACAO_DOR);
+	}
+
+	/** O corpo reclama do que não foi pancada: o veneno, o fogo, o próprio erro. */
+	private void sentirDor(@Nullable GaloEntity e) {
+		sentirDor(e, false);
 	}
 
 	/** Cai desmaiado e fica no chão até sair de cena. */
@@ -3282,8 +3364,23 @@ final class Rinha {
 		if (e != null && e.isAlive()) {
 			e.desmaiar(true);
 			Vozes.cair(e);
+			exibirSe(e == ent(true) ? ent(false) : ent(true));
 		}
 		particulas(e, Miudos.NUVEM, 8);
+	}
+
+	/** Quanto quem ficou de pé olha o tombo antes de se exibir, em ticks. */
+	private static final int OLHA_O_TOMBO = 14;
+
+	/** O outro caiu: quem ficou de pé vê o tombo e estufa o peito. */
+	private void exibirSe(@Nullable GaloEntity quem) {
+		if (quem == null)
+			return;
+		gestoGuardado = () -> {
+			if (quem.isAlive() && !quem.isDesmaiado())
+				quem.tocar(GaloEntity.EXIBIR);
+		};
+		gestoEm = OLHA_O_TOMBO;
 	}
 
 	/** Entrada em cena: a apresentação da espécie, se ela tiver; senão, a exibição que todas têm. */
@@ -3311,10 +3408,10 @@ final class Rinha {
 	}
 
 	/** Quem levou o golpe se encolhe e reclama. */
-	private void doer(GaloEntity alvo) {
+	private void doer(GaloEntity alvo, boolean emCheio) {
 		if (alvo == null)
 			return;
-		sentirDor(alvo);
+		sentirDor(alvo, emCheio);
 		mundo.playSound(null, alvo.blockPosition(), Vozes.som(alvo.especie(), Vozes.Som.DOR), SoundSource.NEUTRAL, 1.0f, Vozes.tom(alvo.especie(), Vozes.Som.DOR));
 	}
 

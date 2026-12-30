@@ -78,7 +78,7 @@ public class GalistaEntity extends GenteEntity {
 	/** O passo dele, em blocos por segundo: o do galeto mais lento, entre estes dois. */
 	private static final double PASSO_MIN = 1.3, PASSO_MAX = 1.9;
 	/** Quanto o andar e o correr de um galeto podem acelerar sem as pernas virarem um borrão (como no GaloEntity). */
-	private static final double ANDAR_MAX = 1.9, CORRER_MAX = 2.4;
+	private static final double ANDAR_MAX = 1.3, CORRER_MAX = 1.2;
 	private static final double ATRIBUTO_PASSO = 0.2;
 
 	private Momento momento = Momento.CHEGANDO;
@@ -509,7 +509,6 @@ public class GalistaEntity extends GenteEntity {
 			// quanto mais atrás, mais depressa; perto do lugar, devagar
 			final double velocidade = naEstrada || longe > 2.5 || andar <= 0 ? passo * Math.clamp(0.6 + longe * 0.5, 0.8, 1.5) : Math.min(passo, andar);
 			final boolean anda = longe > (naEstrada ? 0.1 : 0.35);
-			g.setAggressive(anda && andar > 0 && velocidade > andar * 1.05); // passo largo: a animação de corrida
 			if (!anda) {
 				g.getNavigation().stop();
 				if (p != null && distanceTo(p) < OUVE)

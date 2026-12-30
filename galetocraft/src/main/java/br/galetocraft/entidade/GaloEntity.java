@@ -4,6 +4,7 @@ import br.galetocraft.efeito.Miudos;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -92,18 +93,19 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
  *
  * <h2>Animação</h2>
- * Os clipes aprovados ficam intactos em geckolib/animations/entity/&lt;id&gt;.animation.json; os complementos (dormir,
- * piscar, desmaio, manias...) em &lt;id&gt;_vida.animation.json. Quatro controladores, na ordem em que o GeckoLib os aplica:
+ * Todos os clipes de um galeto ficam em geckolib/animations/entity/&lt;id&gt;.animation.json, feitos por
+ * ferramentas/animacao/mestre a partir do esqueleto dele. Quatro controladores, na ordem em que o GeckoLib os aplica:
  * <ol>
- *   <li><b>movimento</b>: a pose do momento, em laço: idle, walk, corrida, briga, dormir (ou repouso) e voo. O andar e o
+ *   <li><b>movimento</b>: a pose do momento, em laço: idle, virar, walk, trote, corrida, briga, dormir, voo, dança. O andar e o
  *       correr tocam na velocidade do chão, para o pé não patinar ({@link Animacoes.Ficha#andar}).</li>
  *   <li><b>piscar</b>: a cada 2 a 8 s, nunca dormindo nem desmaiado.</li>
- *   <li><b>acao</b>: os clipes aprovados que ocupam o corpo inteiro (dor, ataque, ataque_investida, apresentacao e os
- *       próprios da espécie: canto, cura, tempestade, bastao...). Substituem o movimento enquanto tocam.</li>
- *   <li><b>vida</b> (ADITIVO: soma por cima do que estiver tocando): canto curto, exibição, desmaio, levantar, manias e as
- *       versões somadas da dor e do ataque, para o galo continuar andando enquanto apanha ou bate.</li>
+ *   <li><b>acao</b>: um gesto de corpo inteiro, uma vez: os golpes, a dor, a esquiva, o desmaio, o trabalho, ciscar, a entrada
+ *       em cena e os que só uma espécie tem. Substitui o movimento enquanto toca.</li>
+ *   <li><b>vida</b> (ADITIVO: soma por cima do que estiver tocando): canto curto, bocejo, olhar em volta e as versões somadas da
+ *       dor e do ataque, para o galo continuar andando enquanto apanha ou bate.</li>
  * </ol>
- * O olhar (cabeça e pescoço seguindo o alvo) é somado depois de tudo, no desenho (GaloRenderer).
+ * No desenho (GaloRenderer), a passagem de um movimento para o outro é amaciada (client.movimento.Maciez) e o olhar (cabeça e
+ * pescoço seguindo o alvo) é somado depois de tudo.
  */
 public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUser {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -138,8 +140,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Quer briga com quem passar ({@link br.galetocraft.mato.Bravos}). Todos veem: a mira avisa e o corpo fica corado. */
 	private static final EntityDataAccessor<Boolean> BRAVO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final byte AJUDA = 1, COM_PRESSA = 2;
-	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
-	public static final int COMPASSO = 120, PASSAGEM = 6;
+	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem de um clipe para o outro dentro do GeckoLib, em ticks: nenhuma, porque quem emenda é o desenho (client.movimento.Maciez). */
+	public static final int COMPASSO = 120, PASSAGEM = 0;
 
 	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
 	public static final double MOD_PASSEIO = 0.8, MOD_PERSEGUIR = 1.2;
@@ -148,9 +150,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	 * (Mob.setSpeed também põe zza = s; o LivingEntity acelera s·zza·0,98 por tick com atrito 0,6·0,91.)
 	 */
 	public static final double K_VELOCIDADE = 20 * 0.98 / (1 - 0.6 * 0.91);
-	/** Quanto o andar e o correr podem acelerar além do ritmo do clipe: acima disso as pernas viram um borrão. */
-	public static final double ANDAR_MAX = 1.9;
-	private static final double CORRER_MAX = 2.4;
+	/** Em quantas vezes o ritmo do clipe ele passeia, e até quantas os passos aceleram: acima disso as pernas viram um borrão. */
+	private static final double PASSEIO = 1.2, PASSO_MAX = 1.9;
 	/** A queda do desmaio (2 s) precisa de tempo na tela: a morte dura 40 ticks em vez de 20. */
 	private static final int TICKS_DESMAIO = 40;
 	/** As estrelas aparecem quando a cabeça chega ao chão; as penas voam enquanto ele se sacode (ticks do desmaio e do levantar). */
@@ -302,7 +303,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** É hora de entrar na dança? A passagem da pose de parado termina bem no começo da volta. */
 	public static boolean viradaDoCompasso(long hora) {
-		return Math.floorMod(hora, COMPASSO) == COMPASSO - PASSAGEM;
+		return Math.floorMod(hora + PASSAGEM, COMPASSO) == 0;
 	}
 
 	/** Neste tick ele está no meio da voltinha (quem abre roda nas batidas 8 e 9; o par, nas 10 e 11)? Parar aí o faria desvirar. */
@@ -744,15 +745,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	/**
-	 * O passeio de cada espécie é calmo o bastante para as pernas acompanharem o chão: a velocidade em que o "walk"
-	 * precisa tocar no máximo a {@link #ANDAR_MAX}× (menos 10% de folga). Nunca passa de {@link #MOD_PASSEIO}.
+	 * O passeio de cada espécie é calmo, no ritmo das pernas dela: o "walk" toca a {@link #PASSEIO}×. Nunca passa de
+	 * {@link #MOD_PASSEIO}.
 	 */
 	public double modPasseio() {
 		final double natural = clipes().andar();
 		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (natural <= 0 || atributo <= 0)
 			return MOD_PASSEIO;
-		return Math.clamp(Math.sqrt(natural * ANDAR_MAX * 0.9 / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
+		return Math.clamp(Math.sqrt(natural * PASSEIO / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
 	}
 
 	/** Quantos ticks ele leva para andar um bloco no passeio dele: a perna curta anda bem mais devagar que a comprida. */
@@ -763,7 +764,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** O mais depressa que as pernas de uma espécie acompanham o chão, correndo, em blocos por segundo; 0 = ela vai pelo ar. */
 	public static double pernas(String especie) {
-		return Animacoes.de(especie).correr() * CORRER_MAX;
+		return Animacoes.de(especie).correr() * PASSEIO;
 	}
 
 	/** O modificador que o faz andar a esta velocidade, em blocos por segundo. */
@@ -802,33 +803,37 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- ações disparadas pelo servidor ----
 	/** Controlador dos clipes de corpo inteiro e controlador dos complementos aditivos. */
 	public static final String CONTROLADOR_ACAO = "acao", CONTROLADOR_VIDA = "vida";
-	/** Tranco de dor ao apanhar (1,25 s), golpe parado (1,25 s; o corte cai em ~0,55 s) e investida da Rinha (corte em 1,0 s). */
-	public static final String ACAO_DOR = "dor", ACAO_ATAQUE = "ataque", ACAO_INVESTIDA = "ataque_investida";
+	/** Tranco de dor ao apanhar (1 s), o do golpe em cheio (1,5 s: vai para trás e quase cai) e o ataque curto do mundo (1 s). */
+	public static final String ACAO_DOR = "dor", DOR_FORTE = "dor_forte", ACAO_ATAQUE = "ataque";
 	/** Entrada em cena e clipes próprios de algumas espécies (ver {@link Animacoes}). */
 	public static final String APRESENTACAO = "apresentacao", CANTO = "canto", CURA = "cura", TEMPESTADE = "tempestade",
 			BASTAO = "bastao", PROTECAO = "protecao", VITORIA = "vitoria", ESQUIVA = "esquiva";
-	/** Complementos aditivos, que toda espécie tem. */
-	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar", DOR_SOMADA = "dor_somado",
-			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina";
+	/** Os que somam por cima do que ele estiver fazendo, andando ou parado, e os de corpo inteiro, que toda espécie tem. */
+	public static final String CANTAR = "cantar", DOR_SOMADA = "dor_somado", ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina",
+			EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
-	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
-	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
-			PROTECAO, VITORIA, ESQUIVA, "costura_tectonica", "veredito_da_porta_fechada", "trovoada", "poleiro", "ferrao", "marionete",
-			"esgrima", "voo", "espora", "espeto", "guarda", "mare", "aurora", "pressagio", "revoada", "adaptacao", "oitava_volta",
-			"primeira_chama", "onda", "polen", "espiral_de_areia", "corte_de_vento", "arco_eletrico", "cisne_de_gelo", "eclipse"};
-	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
-			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
+	/** Clipes que somam por cima da pose de baixo; todos os outros que a espécie tem, fora os laços, são de corpo inteiro. */
+	private static final Set<String> SOMAM = Set.of(CANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "olhar");
+	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", "dancar", "dancar_par", "piscar");
+	/** Gestos de quem está à toa ou no serviço: se ele sai andando no meio, o gesto acaba ali, para os pés não escorregarem. */
+	private static final Set<String> LARGA_SE_ANDAR = Stream.concat(Stream.of("ciscar", "sacudir", EXIBIR, APRESENTACAO, VITORIA, CANTO, CURA, TEMPESTADE, BASTAO),
+			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
-	/** Só para as provas: os nomes que o controlador de ação sabe tocar. */
-	public static String[] testeClipesDeAcao() {
-		return CLIPES_ACAO.clone();
+	/** Em que controlador o clipe toca. */
+	private static String controlador(String clipe) {
+		return SOMAM.contains(clipe) ? CONTROLADOR_VIDA : CONTROLADOR_ACAO;
+	}
+
+	/** Toca por cima de tudo, de corpo inteiro: não é laço (o "voo" de quem vive no ar é um) nem soma. */
+	public static boolean deCorpoInteiro(Animacoes.Ficha ficha, String clipe) {
+		return !SOMAM.contains(clipe) && !LACOS.contains(clipe) && !(clipe.equals("voo") && ficha.voa());
 	}
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
 	public boolean tocar(String clipe) {
 		if (level().isClientSide() || !clipes().tem(clipe))
 			return false;
-		triggerAnim(Arrays.asList(CLIPES_ACAO).contains(clipe) ? CONTROLADOR_ACAO : CONTROLADOR_VIDA, clipe);
+		triggerAnim(controlador(clipe), clipe);
 		this.gesto = clipe;
 		this.gestoContaAte = level().getGameTime() + clipes().ticks(clipe) + DEPOIS_DO_GESTO;
 		return true;
@@ -844,7 +849,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return level().getGameTime() < this.gestoContaAte ? this.gesto : "";
 	}
 
-	/** O clipe do gesto de cada trabalho, em {@code <id>_vida.animation.json}: "trabalho_obra", "trabalho_mina"... */
+	/** O clipe do gesto de cada trabalho, em {@code <id>.animation.json}: "trabalho_obra", "trabalho_mina"... */
 	private static String gesto(Talento t) {
 		return "trabalho_" + t.id();
 	}
@@ -977,13 +982,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Rinha: cai desmaiado (fica no chão até sair de cena) ou se levanta. */
 	public void desmaiar(boolean caiu) {
 		if (caiu) {
-			stopTriggeredAnim(CONTROLADOR_ACAO, null);
 			situacao(DESMAIADO);
 			sentarFeitoCasa(FeitoCasa.NAO);
 			tocar(DESMAIO);
 		} else if (isDesmaiado()) {
 			situacao(NORMAL);
-			stopTriggeredAnim(CONTROLADOR_VIDA, DESMAIO);
+			stopTriggeredAnim(CONTROLADOR_ACAO, DESMAIO);
 		}
 	}
 
@@ -1097,6 +1101,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- montaria (ideia 9): as contas estão em casa/Montaria ----
 	/** Cliente: quanto o passo dele sobe e desce o assento agora, em blocos (medido pelo desenho). */
 	public float balanco;
+	/** Cliente: o que o desenho lembra deste corpo de um quadro para o outro (client.movimento.Maciez). */
+	public @Nullable Object noDesenho;
 	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
 	private float ritmo;
 	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca nem pousa a nuvem. */
@@ -1221,10 +1227,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (lacos.solo() != null)
 			return teste.setAndContinue(lacos.voando());
 		final ColoFichas.Sela sela = ColoFichas.sela(especie());
-		final boolean corre = this.ritmo > 3;
-		final double natural = corre ? ficha.correr() : ficha.andar();
-		teste.setControllerSpeed((float) Math.clamp(natural <= 0 ? 1 : this.ritmo / natural, 0.5, sela == null ? CORRER_MAX : sela.passo()));
-		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+		this.noPasso = ficha.passo(this.ritmo, this.noPasso);
+		final double natural = ficha.natural(this.noPasso);
+		teste.setControllerSpeed((float) Math.clamp(natural <= 0 ? 1 : this.ritmo / natural, 0.5, sela == null || this.noPasso < 2 ? PASSO_MAX : sela.passo()));
+		return teste.setAndContinue(lacos.passo(this.noPasso));
 	}
 
 	/** Quem assiste do feno, quem mora no poleiro, quem leva a carga do mascate, quem ajuda alguém e o chefe no lugar dele: não empurra nem é empurrado. */
@@ -1533,45 +1539,41 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
-	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
+	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation virando, RawAnimation andando, RawAnimation trotando, RawAnimation correndo, RawAnimation briga,
+			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {
+		RawAnimation passo(int qual) {
+			return qual == 0 ? andando : qual == 1 ? trotando : correndo;
+		}
+	}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final Animacoes.Ficha ficha = clipes();
-		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
-				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
+		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("virar"), laco("walk"), laco("trote"), laco("corrida"),
+				laco("briga"), laco("dormir"),
 				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
-		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
-		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));
+		// nenhum controlador faz a passagem de uma pose para a outra: quem amacia tudo, de uma vez, é o desenho (client.movimento.Maciez)
+		controladores.add(new AnimationController<GaloEntity>("movimento", 0, teste -> movimento(teste, ficha, lacos)));
 
 		if (ficha.tem("piscar"))
 			controladores.add(new AnimationController<GaloEntity>("piscar", 0, this::piscar)
 					.receiveTriggeredAnimations()
 					.triggerableAnim("piscar", umaVez("piscar")));
 
-		// transição 0 (05/12/2026): com transição > 0 o GeckoLib 5 põe, DEPOIS da ação, um trecho que leva os ossos dela
-		// de volta à pose de modelagem, por cima do movimento (no fim do golpe do Cocórvolt a asa fazia um V por cima do
-		// chapéu e o raio reaparecia apagado). Os clipes já começam e terminam na pose certa.
-		final AnimationController<GaloEntity> acao = new AnimationController<>(CONTROLADOR_ACAO, 0, teste -> PlayState.STOP);
-		for (String clipe : CLIPES_ACAO)
-			if (ficha.tem(clipe) && !(clipe.equals("voo") && ficha.voa())) // o voo em laço é do controlador de movimento
-				acao.triggerableAnim(clipe, umaVez(clipe));
-		controladores.add(acao);
-
-		final AnimationController<GaloEntity> vida = new AnimationController<GaloEntity>(CONTROLADOR_VIDA, 0, this::vida)
-				.additiveAnimations();
-		for (String clipe : CLIPES_VIDA)
-			if (ficha.tem(clipe))
+		final AnimationController<GaloEntity> acao = new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 0, this::acao),
+				vida = new AnimationController<GaloEntity>(CONTROLADOR_VIDA, 0, teste -> PlayState.STOP).additiveAnimations();
+		for (String clipe : ficha.clipes().keySet())
+			if (SOMAM.contains(clipe))
 				vida.triggerableAnim(clipe, umaVez(clipe));
-		if (ficha.tem(DESMAIO))
-			vida.triggerableAnim(DESMAIO, RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)));
+			else if (deCorpoInteiro(ficha, clipe))
+				acao.triggerableAnim(clipe, clipe.equals(DESMAIO) ? RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)) : umaVez(clipe));
+		controladores.add(acao);
 		controladores.add(vida);
 	}
 
 	/** Levantou-se do desmaio: solta a pose caída (o GeckoLib prende para sempre um clipe que termina parado no fim). */
-	private PlayState vida(AnimationTest<GaloEntity> teste) {
+	private PlayState acao(AnimationTest<GaloEntity> teste) {
 		if (!isDesmaiado() && !isDeadOrDying() && teste.controller().isTriggeredAnimation(DESMAIO))
 			teste.controller().reset();
 		return PlayState.STOP;
@@ -1593,7 +1595,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
 	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
 		teste.setControllerSpeed(1);
-		teste.controller().setTransitionTicks(PASSAGEM);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
 		if (feitoCasa() != FeitoCasa.NAO)
@@ -1614,6 +1615,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
 		if (passada < 0.05f) {
+			this.noPasso = 0;
+			// virou o corpo sem sair do lugar: marca passo, em vez de rodar como estátua no prato
+			if (ficha.andar() > 0 && Math.abs(Mth.wrapDegrees(this.yBodyRot - this.yBodyRotO)) > 1.5f && !teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO).isPlayingTriggeredAnimation())
+				this.viraAte = this.tickCount + 5;
+			if (this.tickCount < this.viraAte && !isPassenger())
+				return teste.setAndContinue(lacos.virando());
 			if (isAggressive())
 				return teste.setAndContinue(lacos.briga());
 			return teste.setAndContinue(parado(teste, lacos));
@@ -1622,13 +1629,36 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.proximaMania = -1;
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
-		// quem foi solto pelo dono vai embora andando; quem perdeu a Rinha, correndo
-		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0;
-		final double natural = corre ? ficha.correr() : ficha.andar();
+		if (velocidade > 0.8)
+			largarGesto(teste);
+		// o chão manda: anda, trota ou corre conforme a velocidade. Quem vai pelo ar se deita para a frente quando tem pressa
+		this.noPasso = ficha.andar() > 0 ? ficha.passo(velocidade, this.noPasso) : (isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0) ? 2 : 0;
+		final double natural = ficha.natural(this.noPasso);
 		if (natural > 0)
-			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
-		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, PASSO_MAX));
+		return teste.setAndContinue(lacos.passo(this.noPasso));
 	}
+
+	/** Cliente: andando (0), trotando (1) ou correndo (2), e até quando ele marca passo por ter virado o corpo parado. */
+	private int noPasso, viraAte;
+
+	/** Saiu andando no meio de um gesto de quem está parado: o gesto acaba ali. */
+	private static void largarGesto(AnimationTest<GaloEntity> teste) {
+		final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
+		if (acao != null && acao.isPlayingTriggeredAnimation() && LARGA_SE_ANDAR.contains(clipeDe(acao)))
+			teste.manager().stopTriggeredAnimation(CONTROLADOR_ACAO);
+	}
+
+	/** O nome curto do clipe que está neste controlador ("golpe_bico"); vazio = nenhum. */
+	private static String clipeDe(AnimationController<GaloEntity> controlador) {
+		if (controlador.getCurrentRawAnimation() == null)
+			return "";
+		final String nome = controlador.getCurrentRawAnimation().getAnimationStages().getFirst().animationName();
+		return nome.substring(nome.lastIndexOf('.') + 1);
+	}
+
+	/** Cliente: o clipe da dança acabou de entrar e ainda está no começo dele, não no ponto do relógio. */
+	private boolean entrouNaDanca;
 
 	/**
 	 * O arrasta-pé no compasso do mundo: o ponto da volta sai do relógio do jogo, igual para todos os galetos e para todos os
@@ -1638,17 +1668,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final AnimationController<GaloEntity> controlador = teste.controller();
 		final double volta = COMPASSO / 20.0, hora = (Math.floorMod(level().getGameTime(), COMPASSO) + teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) / 20;
 		if (!clipe.equals(controlador.getCurrentRawAnimation())) {
-			// quem só o viu agora, com a dança no meio, já o vê no passo certo
-			if (hora > 0.4 && hora < volta - 0.6)
-				controlador.setTransitionTicks(0);
+			this.entrouNaDanca = true;
 			return teste.setAndContinue(clipe);
 		}
 		if (!controlador.isTransitioning()) {
 			double falta = hora - controlador.getCurrentAnimationTime();
 			falta -= volta * Math.round(falta / volta);
-			if (Math.abs(falta) > 0.25)
+			if (this.entrouNaDanca || Math.abs(falta) > 0.25) {
+				// quem entra na roda já entra no passo dos outros; dali em diante a velocidade cuida do resto
+				this.entrouNaDanca = false;
 				controlador.setAnimationTime(Math.min(hora, volta - 0.01));
-			else
+			} else
 				teste.setControllerSpeed((float) Math.clamp(1 + falta * 2, 0.7, 1.3));
 		}
 		return PlayState.CONTINUE;
@@ -1664,9 +1694,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.paradoDesde = agora;
 			this.proximaMania = -1;
 			this.gestoAte = agora;
-			final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
-			if (acao != null && (acao.isTriggeredAnimation(APRESENTACAO) || acao.isTriggeredAnimation(BASTAO)))
-				teste.manager().stopTriggeredAnimation(CONTROLADOR_ACAO);
 		}
 		final boolean noChao = lacos.solo() != null && !this.soDesenho && agora - this.paradoDesde < 80 + (getId() % 5) * 20;
 		mania(teste, agora, noChao);
@@ -1682,15 +1709,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	private static boolean noGesto(AnimationTest<GaloEntity> teste) {
-		final AnimationController<GaloEntity> vida = teste.manager().getAnimationControllers().get(CONTROLADOR_VIDA);
-		if (vida == null || !vida.isPlayingTriggeredAnimation() || vida.getCurrentRawAnimation() == null)
-			return false;
-		return vida.getCurrentRawAnimation().getAnimationStages().getFirst().animationName().contains(".trabalho_");
+		final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
+		return acao != null && acao.isPlayingTriggeredAnimation() && clipeDe(acao).startsWith("trabalho_");
 	}
 
 	/**
 	 * Parado e à toa: de 8 a 30 s, uma mania (ciscar, sacudir as penas, olhar em volta), como os quirks do Cobblemon.
-	 * Quem tem a apresentação aprovada a mostra uma em cada cinco vezes; o Wukocó, ainda no chão, gira o bastão.
+	 * Uma em cada oito vezes é a apresentação dele; o Wukocó, ainda no chão, gira o bastão.
 	 */
 	private void mania(AnimationTest<GaloEntity> teste, double agora, boolean noChao) {
 		if (papel() == Papel.RIVAL_VENCIDO || this.preso)
@@ -1708,13 +1733,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		if (noChao && ficha.tem(BASTAO))
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, BASTAO);
-		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(5) == 0)
+		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(8) == 0)
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
 		else {
 			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];
 			if (!ficha.tem(mania) || this.soDesenho && mania.equals("ciscar"))
 				mania = "olhar"; // quem flutua ou é só um desenho não cisca
-			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, mania);
+			teste.manager().tryTriggerAnimation(controlador(mania), mania);
 		}
 		this.proximaMania = agora + 160 + getRandom().nextInt(440);
 	}

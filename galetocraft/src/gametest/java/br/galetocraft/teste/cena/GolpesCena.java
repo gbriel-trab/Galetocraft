@@ -92,15 +92,31 @@ public final class GolpesCena implements CenaNoJogo {
 			});
 			palco.esperar(6);
 			mandar(palco, leva, pares, Momento.COMECOU);
+			// o corpo faz o gesto junto; o apoio, que é mais curto, começa um pouco depois
+			for (int k = 0; k < leva.size(); k++) {
+				final var g = golpe(leva.get(k));
+				if (g == null)
+					continue;
+				final GaloEntity eu = pares.get(k).eu();
+				final var gesto = br.galetocraft.rinha.AcessoRinha.gesto(eu.especie(), g);
+				if (gesto.bate() > ATE_BATER)
+					palco.log("DEVAGAR " + eu.especie() + " " + gesto);
+				comeca.put(eu, new Object[] { gesto.nome(), Math.max(0, ATE_BATER - gesto.bate()) });
+			}
+			gestos(palco, 0);
 			int t = 0;
 			for (int f = 0; f < FOTOS.length; f++) {
 				final int ate = ATE_BATER + FOTOS[f];
 				if (t < ATE_BATER && ate >= ATE_BATER) {
-					palco.esperar(ATE_BATER - t);
+					andar(palco, t, ATE_BATER);
 					t = ATE_BATER;
 					mandar(palco, leva, pares, ERRA ? Momento.PASSOU : Momento.BATEU);
+					palco.fazerNoServidor(j -> pares.forEach(p -> {
+						if (p.ele() != p.eu())
+							p.ele().tocar(ERRA ? "esquiva" : "dor");
+					}));
 				}
-				palco.esperar(ate - t);
+				andar(palco, t, ate);
 				t = ate;
 				palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
 			}
@@ -120,6 +136,29 @@ public final class GolpesCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		Vitrines.montar(palco, null);
+	}
+
+	/** Quem ainda vai começar o gesto: o clipe e o tick. */
+	private final Map<GaloEntity, Object[]> comeca = new java.util.HashMap<>();
+
+	private static Golpe golpe(String id) {
+		return DadosGaletocraft.get().adultas().stream().flatMap(e -> DadosGaletocraft.get().golpes(e.numero()).stream()).filter(g -> g.id().equals(id)).findFirst().orElse(null);
+	}
+
+	private void andar(Palco palco, int de, int ate) {
+		for (int t = de + 1; t <= ate; t++) {
+			palco.esperar(1);
+			gestos(palco, t);
+		}
+	}
+
+	private void gestos(Palco palco, int agora) {
+		palco.fazerNoServidor(j -> comeca.entrySet().removeIf(e -> {
+			if ((int) e.getValue()[1] > agora)
+				return false;
+			e.getKey().tocar((String) e.getValue()[0]);
+			return true;
+		}));
 	}
 
 	private static void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {

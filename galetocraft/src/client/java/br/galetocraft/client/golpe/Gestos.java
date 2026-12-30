@@ -20,6 +20,8 @@ final class Gestos {
 			"gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura", "orbita", "armadilha", "arena", "banho", "acende", "abre");
 
 	private static final Vec3 CIMA = new Vec3(0, 1, 0);
+	/** Quantos ticks um escudo fica fechado em cima dele antes de descer e deixar o galeto aparecer. */
+	private static final int FECHADO = 10;
 
 	private Gestos() {}
 
@@ -667,7 +669,7 @@ final class Gestos {
 				}
 				c.daqui(16, () -> c.pinta("clarao", p, c.meio(para)).tam(0.2 * c.corpo(para), 0.7 * c.corpo(para)).vive(6).beiras(0, 4).tomba(c.qualquer(), 0, 0.1));
 			}
-			case "escudo" -> { // escamas de luz em volta
+			case "escudo" -> { // escamas em volta: fecham grandes, e logo descem e viram uma roda baixa, para ele aparecer inteiro
 				final GaloEntity quem = em(c, g, c.eu);
 				final int n = (int) g.numero("n", 6), dura = (int) g.numero("dura", 30);
 				final double r = Math.max(quem.getBbWidth() * 0.8, 0.55) * (0.6 + 0.4 * k);
@@ -675,10 +677,11 @@ final class Gestos {
 					for (int j = 0; j < n; j++) {
 						final double a0 = (j + fila * 0.5) * 6.283 / n, y = fila == 0 ? 0.32 : 0.72;
 						final int espera = j / 2 + fila * 2;
-						c.pinta(g.coisa(0, "placa"), p, c.meio(quem)).tam(0.2 * c.corpo(quem) * 1.35).vive(dura).espera(espera).beiras(2, 7).laco(3).guia((t, idade) -> {
-							final double a = a0 + idade * 0.035, f = 1 + 0.7 * Math.exp(-idade * 0.5);
-							t.encara(new Vec3(Math.cos(a), 0.15, Math.sin(a)));
-							t.vai(c.pes(quem).add(c.roda(a, r * f, y * c.altura(quem))));
+						c.pinta(g.coisa(0, "placa"), p, c.meio(quem)).tam(0.2 * c.corpo(quem) * 1.35).vive(dura).espera(espera).beiras(2, 7).assenta(0.45, FECHADO, 7).laco(3).guia((t, idade) -> {
+							final double s = Math.clamp((idade - FECHADO) / 7.0, 0, 1), desce = s * s * (3 - 2 * s);
+							final double a = a0 + idade * 0.035 + 0.05 * Math.max(0, idade - FECHADO), f = 1 + 0.7 * Math.exp(-idade * 0.5) + 0.3 * desce;
+							t.encara(new Vec3(Math.cos(a), 0.15 + 0.35 * desce, Math.sin(a)));
+							t.vai(c.pes(quem).add(c.roda(a, r * f, (y + (0.13 - y) * desce) * c.altura(quem))));
 						});
 					}
 				c.daqui(5, () -> c.pinta("aro", p, c.meio(quem)).tam(0.8 * r, 1.9 * r).vive(9).beiras(0, 4));

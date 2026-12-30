@@ -40,7 +40,8 @@ class Peca {
 	private Quaternionf pose = new Quaternionf();
 	private Vector3f tombo = new Vector3f(0, 1, 0);
 	private float de = 0.2f, ate = 0.2f, peso, atrito = 1, rolo, roloAntes, giro, opaco = 1;
-	private int idade, vive = 10, nasce = 2, some = 3, atraso, laco, quadroFixo = -1;
+	private int idade, vive = 10, nasce = 2, some = 3, atraso, laco, quadroFixo = -1, assentaDe, assentaEm;
+	private float resto = 1;
 	private boolean solida, parou, morta;
 	boolean acesa = true;
 	private @Nullable Guia guia;
@@ -96,6 +97,14 @@ class Peca {
 	Peca beiras(int nascendo, int sumindo) {
 		nasce = nascendo;
 		some = sumindo;
+		return this;
+	}
+
+	/** Do tick {@code de} em diante ela encolhe, em {@code em} ticks, até esta parte do tamanho: chega grande e depois sai da frente. */
+	Peca assenta(double parte, int de, int em) {
+		resto = (float) parte;
+		assentaDe = de;
+		assentaEm = em;
 		return this;
 	}
 
@@ -276,7 +285,8 @@ class Peca {
 
 	float tamanho(float parcial) {
 		final float t = idade + parcial, f = Mth.clamp(t / vive, 0, 1), fim = some <= 0 ? 1 : Mth.clamp((vive - t + 1) / (some + 1), 0, 1);
-		return Mth.lerp(1 - (1 - f) * (1 - f), de, ate) * (nasce <= 0 ? 1 : Math.min(1, 0.25f + 0.75f * t / nasce)) * (some <= 0 ? 1 : fim * (2 - fim));
+		final float cheia = resto == 1 ? 1 : (float) Mth.lerp(Mth.smoothstep(Mth.clamp((t - assentaDe) / assentaEm, 0, 1)), 1, resto);
+		return cheia * Mth.lerp(1 - (1 - f) * (1 - f), de, ate) * (nasce <= 0 ? 1 : Math.min(1, 0.25f + 0.75f * t / nasce)) * (some <= 0 ? 1 : fim * (2 - fim));
 	}
 
 	/** O maior tamanho que ela vai ter. */

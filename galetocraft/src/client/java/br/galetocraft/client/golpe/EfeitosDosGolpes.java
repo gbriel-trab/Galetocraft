@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.Opcoes;
+import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
 import br.galetocraft.entidade.GaloEntity;
@@ -156,11 +157,22 @@ public final class EfeitosDosGolpes {
 			if (Gestos.DEPOIS.contains(g.nome()))
 				Gestos.bater(c, g);
 		c.sons("bate", c.meio(c.ele));
+		sentir(c, forca);
 		c.daqui(8, () -> c.sons("depois", c.meio(c.eu)));
 		if (forca == 2 && c.eu != c.ele)
 			Gestos.emCheio(c);
 		if (c.eu != c.ele && c.receita.forca() * (forca == 2 ? 1.25 : 1) > 1.08)
 			tremor = Math.max(tremor, forca == 2 ? 1 : 0.6f);
+	}
+
+	/** O instante da batida: quem acerta para no ponto do golpe, quem leva para também e treme. Quanto mais forte, mais tempo. */
+	private static void sentir(Cena c, int forca) {
+		if (c.eu == c.ele)
+			return;
+		final float parcial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), pesa = forca == 0 ? 1.4f : forca == 2 ? 3.6f : 2.2f;
+		Maciez.de(c.eu).segurar(c.eu.tickCount + parcial, pesa);
+		Maciez.de(c.ele).segurar(c.ele.tickCount + parcial, pesa * 0.6f);
+		Maciez.de(c.ele).tremer(c.ele.tickCount + parcial, pesa * 1.6f, forca == 2 ? 0.05f : 0.03f);
 	}
 
 	/** O quanto a câmera da luta sai do lugar neste quadro. Some com o "Efeito de dano na tela" do Minecraft em zero. */
