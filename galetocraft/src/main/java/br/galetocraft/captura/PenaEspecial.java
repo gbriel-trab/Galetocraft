@@ -78,9 +78,9 @@ public enum PenaEspecial {
 			case VENTO -> esp.base(Atributo.VELOCIDADE) >= ContaDaPena.numero("especiais", "vento_agilidade");
 			case FIGURINHA -> Descobertas.de(jogador).conhecimento(esp.id()) == Descobertas.Conhecimento.CAPTURADA;
 			case PINTADA -> {
-				final EquipeTreinador eq = EquipeTreinador.de(jogador);
-				final Especie primeiro = eq.equipe().isEmpty() ? null : DadosGaletocraft.get().especie(eq.equipe().get(0).especie());
-				yield primeiro != null && !Collections.disjoint(primeiro.elementos(), esp.elementos());
+				final EquipeTreinador.Guardado ele = Escolhido.de(jogador);
+				final Especie dele = ele == null ? null : DadosGaletocraft.get().especie(ele.especie());
+				yield dele != null && !Collections.disjoint(dele.elementos(), esp.elementos());
 			}
 			case TEIMOSA -> Cisma.escapou(alvo, jogador);
 			case PRIMEIRA -> Cisma.erros(alvo, jogador) == 0;

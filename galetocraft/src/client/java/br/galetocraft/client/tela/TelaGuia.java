@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
  */
 public final class TelaGuia extends TelaBase {
-	private static final int LINHA = 13, LISTA = 142;
+	private static final int LINHA = 12, LISTA = 142;
 	/** Quem faz o papel do galeto do mato nas figuras: um Caipira, que qualquer um encontra. */
 	private static final String DO_MATO = "taturico";
 
@@ -73,13 +73,13 @@ public final class TelaGuia extends TelaBase {
 			if (aberta || acesa)
 				g.fill(x + 8, ly, x + 8 + LISTA, ly + LINHA - 1, aberta ? 0xB0FFC23D : 0x40FFE8C8);
 			// a caixinha do certo
-			g.fill(x + 11, ly + 1, x + 22, ly + 12, 0xFF24140A);
-			g.fill(x + 12, ly + 2, x + 21, ly + 11, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
+			g.fill(x + 11, ly, x + 22, ly + 11, 0xFF24140A);
+			g.fill(x + 12, ly + 1, x + 21, ly + 10, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
 			if (feito)
-				GuiaNaTela.certo(g, x + 13, ly + 4, 1, 0xFFB8F58A);
+				GuiaNaTela.certo(g, x + 13, ly + 3, 1, 0xFFB8F58A);
 			else if (p == daVez && eu.tickCount / 10 % 2 == 0)
-				g.fill(x + 15, ly + 5, x + 18, ly + 8, 0xFFC0392B);
-			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 3, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
+				g.fill(x + 15, ly + 4, x + 18, ly + 7, 0xFFC0392B);
+			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 2, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
 			ly += LINHA;
 		}
 		folha(g, eu, x + LISTA + 16, y + 12, w - LISTA - 26, Passo.values().length * LINHA - 1);
@@ -136,6 +136,7 @@ public final class TelaGuia extends TelaBase {
 		final String chave = "guia." + visto.id() + ".explica";
 		return switch (visto) {
 			case LUTAR, SOLTAR -> Textos.t(chave, Component.keybind("key.galetocraft.lancar"));
+			case TROCAR -> Textos.t(chave, Component.keybind("key.galetocraft.antes"), Component.keybind("key.galetocraft.depois"), Component.keybind("key.galetocraft.lancar"));
 			case AJUDAR -> Textos.t(chave, Component.keybind("key.galetocraft.ajuda"));
 			case MAPA -> Textos.t(chave, Component.keybind("key.galetocraft.mapa"));
 			case CRESCER -> Textos.t(chave, Evolucao.NIVEL);
@@ -201,6 +202,26 @@ public final class TelaGuia extends TelaBase {
 				g.pose().translate(x + 8, y + 8);
 				g.pose().scale(2);
 				AjudaNaTela.rato(g, 0, 0, true);
+				g.pose().popMatrix();
+			}
+			case TROCAR -> { // a barra do time em ponto grande: o dourado passa de um para o outro
+				final List<String> bando = EquipeTreinador.de(eu).equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
+				final int deles = Math.max(2, Math.min(3, bando.size())), vez = t / 16 % deles;
+				int ly = y + (h - 26 * deles + 4) / 2;
+				for (int i = 0; i < deles; i++, ly += 26) {
+					final boolean ouro = i == vez;
+					final int l = ouro ? 86 : 64;
+					AjudaNaTela.placa(g, meio - 22, ly, l, 22);
+					if (ouro)
+						g.renderOutline(meio - 22, ly, l, 22, Terreiro.DOURADO);
+					figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 19, ly + 1, 20, -1);
+					TelaBase.barra(g, meio + 6, ly + 9, l - 34, 4, 0.9 - i * 0.25, TimeNaTela.corDoVigor(90 - i * 25));
+				}
+				g.pose().pushMatrix();
+				g.pose().translate(meio - 66, y + h / 2f - 30);
+				g.pose().scale(2);
+				TimeNaTela.tecla(g, font, Escolhendo.ANTES, 0, 0);
+				TimeNaTela.tecla(g, font, Escolhendo.DEPOIS, 0, 16);
 				g.pose().popMatrix();
 			}
 			case CURAR -> receita(g, x, y, w, h, new ItemStack(CuradorBlock.CURADOR), ModItens.GRAOS, ModItens.GRAOS, ModItens.GRAOS, Items.OAK_PLANKS, Items.IRON_INGOT, Items.OAK_PLANKS, Items.OAK_PLANKS,

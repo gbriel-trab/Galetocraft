@@ -218,7 +218,7 @@ public class TelaMestre extends TelaBase {
 		int ax = x, ay = y + 11;
 		EquipeTreinador.Guardado sel = null;
 		if (aprendiz == null && !eq.equipe().isEmpty())
-			aprendiz = eq.equipe().get(0).id();
+			aprendiz = Escolhendo.de(minecraft.player).id();
 		for (EquipeTreinador.Guardado gd : eq.equipe()) {
 			final boolean e = gd.id().equals(aprendiz), s = toque.por("aprendiz." + gd.id(), ax, ay, 22, 22, mx, my, () -> {
 				aprendiz = gd.id();

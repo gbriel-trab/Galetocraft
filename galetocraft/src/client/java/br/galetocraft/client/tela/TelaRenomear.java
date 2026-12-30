@@ -114,8 +114,7 @@ public class TelaRenomear extends TelaBase {
 			});
 		else
 			g.drawString(font, Textos.s("renomear.letras", Renomear.TAMANHO), x + 86, y + 66, Terreiro.APAGADO, false);
-		botao(g, "pronto", x + 12, y + ALTURA - 30, 124, 20, Textos.s("nome.pronto"), true, mx, my, this::confirmar);
-		botao(g, "voltar", x + 142, y + ALTURA - 30, 82, 20, Textos.s("tela.voltar"), true, mx, my, this::onClose);
+		botao(g, "pronto", x + 12, y + ALTURA - 30, LARGURA - 24, 20, Textos.s("nome.pronto"), true, mx, my, this::confirmar);
 		toque.contorno(g);
 	}
 

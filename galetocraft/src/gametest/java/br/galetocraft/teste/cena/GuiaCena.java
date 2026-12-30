@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * O guia de quem chega: o cartão mostra uma coisa por vez, com a tecla e a seta; cumprir dá o presente uma vez só, em qualquer ordem;
- * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os catorze passos.
+ * pular não dá; o que já se sabia antes do guia não volta; esconder esconde; e a tela "Como se joga" explica os quinze passos.
  */
 public final class GuiaCena implements CenaNoJogo {
 	private Palco palco;
@@ -145,14 +145,14 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.conferir(!estado().fez(Passo.TRES), "não se pula o que ainda não é a vez");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Guia.Pedido("capturar", true)));
-		palco.conferir(palco.esperarAte(20, () -> daVez() == Passo.CURAR), "pular passa a vez");
+		palco.conferir(palco.esperarAte(20, () -> daVez() == Passo.TROCAR), "pular passa a vez");
 		palco.conferirIgual(antes, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum()), "e não dá presente");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Guia.Pedido("vila", false)));
 		palco.esperar(4);
 		palco.conferir(!estado().fez(Passo.VILA), "dizer que foi à vila não basta");
 
 		// os cartões que faltam ver
-		for (Passo passo : List.of(Passo.CURAR, Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.GUARDAR, Passo.POLEIRO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
+		for (Passo passo : List.of(Passo.TROCAR, Passo.CURAR, Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.GUARDAR, Passo.POLEIRO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
 			ate(passo);
 			palco.esperarAte(140, () -> palco.noCliente(mc -> GuiaNaTela.testeFesta() == null));
 			palco.esperar(12);

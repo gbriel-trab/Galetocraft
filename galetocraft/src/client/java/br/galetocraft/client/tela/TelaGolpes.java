@@ -12,6 +12,7 @@ import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.Vantagem;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.texto.Textos;
@@ -146,7 +147,6 @@ public class TelaGolpes extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11,
 				fatos(esp.nome(), Textos.s("tela.nivel", ind.nivel())));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("vagas.pe_aprendidos"));
-		LivroAntigo.fita(g, font, toque, "voltar", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERMELHA, Textos.s("tela.voltar"), false, mx, my, this::onClose);
 		toque.contorno(g);
 	}
 
@@ -198,6 +198,19 @@ public class TelaGolpes extends TelaBase {
 		final String sub = fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()), custo(i.energia(), Textos.s("tela.sem_custo")));
 		g.drawString(font, LivroAntigo.caber(font, sub, w), x, ly, TINTA_SUAVE, false);
 		ly += 11;
+		// contra quem este golpe bate mais forte, em desenho
+		final List<Elemento> fortes = i.poder() == null || i.poder() <= 0 ? List.of() : Vantagem.fortes(i.elemento());
+		if (!fortes.isEmpty()) {
+			final String bom = Textos.s("bando.bom");
+			g.drawString(font, bom, x, ly + 1, LivroAntigo.TINTA_VERDE, false);
+			int fx = x + font.width(bom) + 5;
+			for (Elemento e : fortes)
+				if (LivroAntigo.spriteElemento(e) != null) {
+					g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(e)), fx, ly - 1, 11, 11);
+					fx += 13;
+				}
+			ly += 12;
+		}
 		if (deCompadre(ind, i)) {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, ly - 1, 9, 9);
 			final String quem = Compadres.quemEnsinou(lingua, ind), cabe = LivroAntigo.caber(font, quem, w - 12);

@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.casa.Colo;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.client.GaletocraftClient;
@@ -57,12 +58,12 @@ public final class ColoCena implements CenaNoJogo {
 	}
 
 	private String primeiro() {
-		return palco.noServidor(p -> EquipeTreinador.de(p).equipe().getFirst().especie());
+		return palco.noServidor(p -> Escolhido.de(p).especie());
 	}
 
 	private void pegar(List<UUID> ids) {
 		tecla();
-		palco.conferirIgual("taturico", noBraco(), "a tecla pega o primeiro do Bando");
+		palco.conferirIgual("taturico", noBraco(), "a tecla pega o escolhido");
 		palco.conferir(noMundo().isEmpty(), "no braço ele não é uma criatura no mundo");
 		palco.conferir(palco.noServidor(p -> p.getAdvancements().getOrStartProgress(p.level().getServer().getAdvancements()
 				.get(GaletocraftMod.id("caderneta/" + Caderneta.Meta.COLO.id()))).isDone()), "a caderneta marca COLO");
@@ -71,11 +72,13 @@ public final class ColoCena implements CenaNoJogo {
 		palco.conferirIgual("", noBraco(), "a tecla de novo devolve ao Bando");
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
 		palco.esperar(3);
-		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeLevar(1)));
-		palco.conferirIgual("nenhuma", palco.tela(), "o botão do cartão fecha a tela");
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("galeto1")));
+		palco.esperar(2);
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("levar")));
+		palco.conferirIgual("nenhuma", palco.tela(), "o botão de levar fecha a tela");
 		palco.esperar(6);
 		palco.conferirIgual("axococo", noBraco(), "e pega aquele galeto do Bando");
-		palco.conferirIgual("axococo", primeiro(), "e ele passa para a frente do Bando");
+		palco.conferirIgual("axococo", primeiro(), "e ele é o escolhido");
 		for (UUID mentira : List.of(UUID.randomUUID(), ids.get(5))) {
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new ColoEMontaria.Pedido(Optional.of(mentira))));
 			palco.esperar(6);
@@ -212,9 +215,9 @@ public final class ColoCena implements CenaNoJogo {
 		palco.esperar(12);
 		palco.conferirIgual("axococo", noBraco(), "acabou a Rinha: voltou para o braço");
 		Relogio.semGaletos(palco);
-		// outro na frente do Bando: o do braço some e volta depois
-		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).porNaFrente(ids.get(3))));
-		palco.conferir(LutaDeTeste.contraIndomado(palco, "espinhoco:9"), "a Rinha abriu com outro na frente");
+		// outro é o escolhido: o do braço some e volta depois
+		palco.fazerNoServidor(p -> Escolhido.escolher(p, ids.get(3)));
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "espinhoco:9"), "a Rinha abriu com outro escolhido");
 		palco.conferirIgual("", noBraco(), "o do braço sumiu de vista");
 		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> g.papel() == Papel.EM_CAMPO && g.especie().equals("axococo"))), "e não foi ele que entrou");
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));

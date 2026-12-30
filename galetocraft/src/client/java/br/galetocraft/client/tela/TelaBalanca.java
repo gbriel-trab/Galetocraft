@@ -130,6 +130,11 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 			super.renderBackground(g, mx, my, tick);
 	}
 
+	@Override
+	boolean dentro() {
+		return lendo;
+	}
+
 	/** Esc fecha o livro primeiro. */
 	@Override
 	public void onClose() {

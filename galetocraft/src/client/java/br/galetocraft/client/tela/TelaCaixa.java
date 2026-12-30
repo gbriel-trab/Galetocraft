@@ -203,7 +203,7 @@ public class TelaCaixa extends TelaBase {
 			case "busca" -> new int[] { ninhosX + 40, linhaY() + LINHA_A / 2 };
 			case "limpar" -> new int[] { ninhosX + BUSCA_L - 8, linhaY() + LINHA_A / 2 };
 			case "placa" -> new int[] { ninhosX + 150, linhaY() + LINHA_A / 2 };
-			case "voltar" -> new int[] { x0 + 16, y0 + 1 };
+			case "voltar" -> new int[] { 13, 13 };
 			case "antes" -> new int[] { x0 + 11, ninhosY + LINHAS * CELULA / 2 };
 			case "depois" -> new int[] { x0 + largura - 11, ninhosY + LINHAS * CELULA / 2 };
 			case "quadro" -> new int[] { x0 + largura - 20, y0 + 1 };
@@ -349,7 +349,6 @@ public class TelaCaixa extends TelaBase {
 				ninho(g, lugares.get(EquipeTreinador.VAGAS_EQUIPE + i), i, mx, my, dica);
 		lado(g, -1, mx, my, dica);
 		lado(g, 1, mx, my, dica);
-		voltar(g, mx, my, dica);
 		todas(g, mx, my, dica);
 		pe(g);
 		if (procurando() ? aparecem.isEmpty() : total == 0 && !quadro)
@@ -487,17 +486,17 @@ public class TelaCaixa extends TelaBase {
 		g.fill(x + w - 4, y - 4, x + w - 3, y + 1, 0xFFB08A5A);
 		Terreiro.placa(g, x, y, w, 12, sob, true);
 		g.drawString(font, nv, x + (w - font.width(nv)) / 2 + (nv.length() == 1 ? 1 : 0), y + 2, Terreiro.TEXTO, true);
-		if (l.vaga() == 0) {
-			final String um = Textos.s("plantel.1");
-			g.drawString(font, um, l.x() + l.w() - font.width(um), l.y() + 1, Terreiro.DOURADO, true);
-		}
-		if (!voos.containsKey(quem.id())) // no canto de cima; no primeiro, embaixo do "1º"
-			Galinheiro.pena(g, quem, l.x() + l.w() - Galinheiro.PENA, l.y() + (l.vaga() == 0 ? 11 : 0));
+		final boolean escolhido = quem == Escolhendo.de(minecraft.player);
+		if (escolhido) // a setinha dourada em cima da cabeça dele
+			for (int i = 0; i < 5; i++)
+				g.fill(l.x() + l.w() / 2 - 4 + i, l.y() - 4 + i, l.x() + l.w() / 2 + 5 - i, l.y() - 3 + i, Terreiro.DOURADO);
+		if (!voos.containsKey(quem.id()))
+			Galinheiro.pena(g, quem, l.x() + l.w() - Galinheiro.PENA, l.y());
 		estrela(g, quem, "estrela." + nome, l.x() + 1, l.y(), sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
 			quemE(quem, dica);
-			if (l.vaga() == 0)
-				dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("plantel.primeiro")));
+			if (escolhido)
+				dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("plantel.escolhido")));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
 	}
@@ -617,15 +616,6 @@ public class TelaCaixa extends TelaBase {
 		g.drawString(font, Textos.s(avisando ? aviso : naMao == null ? "plantel.arraste" : "plantel.na_mao"), ninhosX, y, avisando || naMao != null ? Terreiro.DOURADO : Terreiro.SUAVE, true);
 		final String n = quadro ? "" : procurando() ? Textos.s("plantel.quantos", pagina + 1, paginas()) : visiveis().size() + "/" + Caixas.LUGARES;
 		g.drawString(font, n, ninhosX + COLUNAS * CELULA - font.width(n), y, Terreiro.TEXTO, true);
-	}
-
-	private void voltar(GuiGraphics g, int mx, int my, List<FormattedCharSequence> dica) {
-		final int x = x0 + 6, y = y0 - 5, w = 21, h = 13;
-		final boolean s = toque.por("voltar", x, y, w, h, mx, my, this::onClose);
-		Terreiro.placa(g, x, y, w, h, s, true);
-		Galinheiro.sprite(g, "voltar", x + 7, y + 3, 7, 7);
-		if (s)
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(pai == null ? "caixa.fechar" : "plantel.voltar")));
 	}
 
 	private void buscaEFiltros(GuiGraphics g, EquipeTreinador eq, int mx, int my, float tick, List<FormattedCharSequence> dica) {

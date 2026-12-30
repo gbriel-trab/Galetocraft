@@ -41,6 +41,18 @@ public final class Itens {
 		}
 	}
 
+	/** Cliente → servidor: o que está neste lugar da mochila vai para este galeto. É o que os botões das telas mandam: nada precisa ir à mão antes. */
+	public record DarDaMochila(UUID galeto, int lugar, int atributo) implements CustomPacketPayload {
+		public static final Type<DarDaMochila> TIPO = new Type<>(GaletocraftMod.id("agrado_dar_da_mochila"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DarDaMochila> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, DarDaMochila::galeto,
+				ByteBufCodecs.VAR_INT, DarDaMochila::lugar, ByteBufCodecs.VAR_INT, DarDaMochila::atributo, DarDaMochila::new);
+
+		@Override
+		public Type<DarDaMochila> type() {
+			return TIPO;
+		}
+	}
+
 	/** Cliente → servidor: tira deste galeto o que ele leva. */
 	public record Tirar(UUID galeto) implements CustomPacketPayload {
 		public static final Type<Tirar> TIPO = new Type<>(GaletocraftMod.id("agrado_tirar"));
@@ -56,6 +68,11 @@ public final class Itens {
 	public static void registrar() {
 		PayloadTypeRegistry.playC2S().register(Dar.TIPO, Dar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Tirar.TIPO, Tirar.CODEC);
+		PayloadTypeRegistry.playC2S().register(DarDaMochila.TIPO, DarDaMochila.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DarDaMochila.TIPO, (d, ctx) -> {
+			if (d.lugar() >= 0 && d.lugar() < ctx.player().getInventory().getContainerSize())
+				dar(ctx.player(), d.galeto(), ctx.player().getInventory().getItem(d.lugar()), d.atributo());
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Dar.TIPO, (d, ctx) -> dar(ctx.player(), d));
 		ServerPlayNetworking.registerGlobalReceiver(Tirar.TIPO, (t, ctx) -> tirar(ctx.player(), t.galeto()));
 	}
@@ -67,13 +84,17 @@ public final class Itens {
 
 	/** Dá o que está na mão a um galeto do Bando. O que ele levava volta para a mochila. Devolve false se não vale agora. */
 	public static boolean dar(ServerPlayer p, Dar d) {
+		return dar(p, d.galeto(), p.getItemInHand(d.outraMao() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND), d.atributo());
+	}
+
+	/** Igual, com a pilha que se quer dar. */
+	public static boolean dar(ServerPlayer p, UUID galeto, ItemStack pilha, int atributo) {
 		final EquipeTreinador eq = EquipeTreinador.de(p);
-		final Guardado g = eq.equipe().stream().filter(q -> q.id().equals(d.galeto())).findFirst().orElse(null);
-		final ItemStack pilha = p.getItemInHand(d.outraMao() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+		final Guardado g = eq.equipe().stream().filter(q -> q.id().equals(galeto)).findFirst().orElse(null);
 		if (g == null || !livre(p))
 			return false;
 		if (pilha.is(ModItens.RACAO_DE_TREINO))
-			return treinar(p, eq, g, pilha, d.atributo());
+			return treinar(p, eq, g, pilha, atributo);
 		final ItemDeRinha novo = ItemDeRinha.de(pilha), antes = g.leva();
 		if (novo == null || !novo.agrado() || novo == antes || !novo.serve(g))
 			return false;

@@ -12,7 +12,7 @@
   "item.galetocraft.pena_figurinha": ["Pena Figurinha", "Sticker Feather"],
   "item.galetocraft.pena_figurinha.dica": ["+30%% de chance em espécie que você já capturou.", "+30%% chance on species you already caught."],
   "item.galetocraft.pena_pintada": ["Pena Pintada", "Speckled Feather"],
-  "item.galetocraft.pena_pintada.dica": ["+30%% de chance no elemento do seu primeiro do Bando.", "+30%% chance on the element of the first in your Flock."],
+  "item.galetocraft.pena_pintada.dica": ["+30%% de chance no elemento do seu galeto escolhido.", "+30%% chance on the element of your chosen galeto."],
   "item.galetocraft.pena_teimosa": ["Pena Teimosa", "Stubborn Feather"],
   "item.galetocraft.pena_teimosa.dica": ["+30%% de chance em galeto que já escapou de você.", "+30%% chance on a galeto that already got away from you."],
   "item.galetocraft.pena_primeira": ["Pena de Primeira", "First-Try Feather"],
@@ -101,6 +101,6 @@
   "agrado.volta": ["%s volta para a mochila.", "Back to your bag: %s."],
   "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
   "agrado.so_caipira": ["Este é só para Caipiras.", "This one is only for Caipiras."],
-  "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],
+  "agrado.nada": ["Não leva nada. No Bando, o botão Dar item mostra o que serve para ele.", "Holds nothing. In the Flock, the Give item button shows what suits it."],
   "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]
 }

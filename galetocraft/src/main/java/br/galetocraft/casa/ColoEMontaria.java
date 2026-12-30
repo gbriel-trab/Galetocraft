@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -107,7 +108,7 @@ public final class ColoEMontaria {
 
 	private ColoEMontaria() {}
 
-	/** Cliente → servidor: pega, monta ou guarda este galeto do Bando (sem nenhum: a tecla, que vale para o que está fora ou para o primeiro). */
+	/** Cliente → servidor: pega, monta ou guarda este galeto do Bando (sem nenhum: a tecla, que vale para o escolhido ou, com a pessoa montada, para quem a leva). */
 	public record Pedido(Optional<UUID> galeto) implements CustomPacketPayload {
 		public static final Type<Pedido> TIPO = new Type<>(GaletocraftMod.id("levar"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Pedido> CODEC = StreamCodec.composite(ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Pedido::galeto, Pedido::new);
@@ -240,6 +241,9 @@ public final class ColoEMontaria {
 		final Fora f = FORA.get(jogador.getUUID());
 		if (f != null && f.esperando)
 			return;
+		final EquipeTreinador.Guardado ele = Escolhido.de(jogador);
+		if (qual == null && ele != null && !montado(jogador))
+			qual = ele.id();
 		if (f != null && (qual == null || qual.equals(f.galeto))) {
 			if (f.lugar == Lugar.CHAO || f.lugar == Lugar.AO_LADO)
 				levar(jogador, f.galeto, f.especie);
@@ -254,11 +258,9 @@ public final class ColoEMontaria {
 			avisar(jogador, "colo.vazio");
 			return;
 		}
-		final UUID id = qual == null ? equipe.equipe().get(0).id() : qual;
-		final EquipeTreinador.Guardado g = doBando(equipe, id);
-		if (g == null)
-			return;
-		levar(jogador, id, g.especie());
+		final EquipeTreinador.Guardado g = doBando(equipe, qual);
+		if (g != null)
+			levar(jogador, g.id(), g.especie());
 	}
 
 	/** Pequeno, debaixo do braço; grande, de montaria. */
@@ -298,8 +300,8 @@ public final class ColoEMontaria {
 	private static final double ARREMESSO = 9;
 
 	/**
-	 * A tecla de lançar, sem nenhum indomado na mira: o primeiro do Bando voa da mão para onde a pessoa olha e fica solto, andando
-	 * com ela. Quem já está solto volta para o Bando; quem vai no braço ou de montaria vai para o chão.
+	 * A tecla de lançar, sem nenhum indomado na mira: o escolhido voa da mão para onde a pessoa olha e fica solto, andando com ela. Se
+	 * é ele que já está solto, volta para o Bando; se é outro, os dois trocam de lugar. Com a pessoa montada, quem a leva vai para o chão.
 	 */
 	public static void lancar(ServerPlayer jogador) {
 		if (GerenciadorRinhas.emCena(jogador)) {
@@ -309,18 +311,18 @@ public final class ColoEMontaria {
 		final Fora f = FORA.get(jogador.getUUID());
 		if (f != null && f.esperando)
 			return;
-		if (f != null && (f.lugar == Lugar.AO_LADO || f.lugar == Lugar.CHAO)) {
+		final EquipeTreinador.Guardado g = f != null && montado(jogador) ? doBando(EquipeTreinador.de(jogador), f.galeto) : Escolhido.de(jogador);
+		if (g == null)
+			return;
+		final boolean ele = f != null && f.galeto.equals(g.id());
+		if (ele && (f.lugar == Lugar.AO_LADO || f.lugar == Lugar.CHAO)) {
 			jogador.displayClientMessage(Textos.t("solto.volta", nome(jogador, f.galeto)).withStyle(ChatFormatting.GRAY), true);
 			recolher(jogador);
 			return;
 		}
-		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
-		final EquipeTreinador.Guardado g = f == null ? equipe.equipe().getFirst() : doBando(equipe, f.galeto);
-		if (g == null)
-			return;
-		if (f != null && f.lugar == Lugar.MONTARIA)
+		if (ele && f.lugar == Lugar.MONTARIA)
 			jogador.stopRiding();
-		final Vec3 mao = f != null && f.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie())
+		final Vec3 mao = ele && f.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie())
 				: jogador.getEyePosition().add(Vec3.directionFromRotation(20, jogador.getYRot() + 40).scale(0.6));
 		porAoLado(jogador, g);
 		final GaloEntity corpo = corpo(jogador);
@@ -372,13 +374,6 @@ public final class ColoEMontaria {
 		return equipe.equipe().stream().filter(g -> g.id().equals(id)).findFirst().orElse(null);
 	}
 
-	/** Quem anda com o jogador é o primeiro do Bando: é ele que entra primeiro na Rinha. */
-	private static void porNaFrente(ServerPlayer jogador, UUID id) {
-		final EquipeTreinador depois = EquipeTreinador.de(jogador).porNaFrente(id);
-		if (depois != null)
-			EquipeTreinador.gravar(jogador, depois);
-	}
-
 	/** Outra parte do mod põe este galeto do Bando no braço (só os pequenos). */
 	public static void porNoBraco(ServerPlayer jogador, EquipeTreinador.Guardado g) {
 		pegar(jogador, g.id());
@@ -389,7 +384,7 @@ public final class ColoEMontaria {
 		if (g == null || ColoFichas.braco(g.especie()) == null)
 			return;
 		recolher(jogador);
-		porNaFrente(jogador, id);
+		Escolhido.escolher(jogador, id);
 		final Fora f = new Fora(g, Lugar.BRACO);
 		f.cantaEm = jogador.level().getServer().getTickCount() + CANTO_MIN;
 		FORA.put(jogador.getUUID(), f);
@@ -417,7 +412,7 @@ public final class ColoEMontaria {
 		final GaloEntity corpo = porCorpo(jogador, g, Papel.MONTARIA, onde, jogador.getYRot());
 		if (corpo == null)
 			return;
-		porNaFrente(jogador, id);
+		Escolhido.escolher(jogador, id);
 		final Fora f = new Fora(g, Lugar.MONTARIA);
 		f.corpo = corpo;
 		f.sobeEm = jogador.level().getServer().getTickCount() + SOBE;
@@ -438,7 +433,7 @@ public final class ColoEMontaria {
 		final GaloEntity corpo = porCorpo(jogador, g, Papel.MONTARIA, onde, giro);
 		if (corpo == null)
 			return false;
-		porNaFrente(jogador, g.id());
+		Escolhido.escolher(jogador, g.id());
 		final Fora f = new Fora(g, Lugar.MONTARIA);
 		f.corpo = corpo;
 		f.sobeEm = jogador.level().getServer().getTickCount() + 2;

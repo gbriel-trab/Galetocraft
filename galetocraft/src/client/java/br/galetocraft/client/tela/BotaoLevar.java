@@ -37,10 +37,12 @@ final class BotaoLevar {
 			return "guardar";
 		if (ColoFichas.sela(g.especie()) == null)
 			return "levar";
-		// quem está sendo montado é sempre o primeiro do Bando
-		final boolean nele = p.getVehicle() instanceof GaloEntity m && m.especie().equals(g.especie())
-				&& p.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().getFirst().id().equals(g.id());
-		return nele ? "guardar" : "montar";
+		return montado(p, g) ? "guardar" : "montar";
+	}
+
+	/** A pessoa está montada neste galeto? */
+	static boolean montado(LocalPlayer p, EquipeTreinador.Guardado g) {
+		return p.getVehicle() instanceof GaloEntity m && m.especie().equals(g.especie()) && Acoes.fora(p, g);
 	}
 
 	/** Largura da placa com o nome escrito (0 = este galeto não tem o botão). */

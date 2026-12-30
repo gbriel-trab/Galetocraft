@@ -45,6 +45,11 @@ public final class TelaAlbum extends TelaDoLivro {
 		super(Textos.t("album.titulo"), null);
 	}
 
+	@Override
+	boolean dentro() {
+		return aberta != null;
+	}
+
 	/** Esc fecha a foto primeiro. */
 	@Override
 	public void onClose() {

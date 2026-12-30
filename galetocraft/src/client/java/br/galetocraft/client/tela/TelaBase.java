@@ -22,6 +22,7 @@ import com.mojang.blaze3d.platform.Window;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -61,6 +62,10 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	/** O tamanho da janela, em pontos da interface, em que toda tela do mod cabe. */
 	private static final int CABE_L = 427, CABE_A = 240;
 
+	/** O nome, entre as coisas que se tocam, do botão de sair do canto; e a largura de janela em que ele traz o nome escrito. */
+	public static final String SAIR = "sair_da_pagina";
+	private static final int COM_NOME = 480;
+
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
 
@@ -75,17 +80,67 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 			new Atalho(GuiaNaTela.TECLA, t -> t instanceof TelaGuia, TelaGuia::new));
 
 	/** O que se clica e se alcança pelo teclado nesta tela (vazio nas telas que ainda cuidam disso sozinhas). */
-	final Areas toque = new Areas();
+	final Areas toque = new Areas(this::pagina);
 	/** A lista que rola nesta tela, se houver. */
 	final Rolagem rolagem = new Rolagem();
 
 	/** O atalho desta tela ou o da tela de onde ela saiu. Sem nenhum (uma conversa, a Rinha), as teclas não mexem nela. */
 	private final @Nullable Atalho atalho;
+	/** A página anterior: a tela em que se clicou para abrir esta. Null = ela abriu no mundo, e sair dela é voltar ao jogo. */
+	private final @Nullable Screen anterior;
+	/** Onde o mouse está neste desenho. */
+	private int ratoX, ratoY;
 
 	protected TelaBase(Component titulo) {
 		super(titulo);
 		atalho = ATALHOS.stream().filter(a -> a.dela.test(this)).findFirst()
 				.orElse(!(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde ? deOnde.atalho : null);
+		anterior = Areas.agindo() ? semRepetir(Minecraft.getInstance().screen) : null;
+	}
+
+	/** Se já se passou por uma página igual a esta para chegar aqui, volta-se à que veio antes dela: assim ninguém anda em círculos. */
+	private @Nullable Screen semRepetir(@Nullable Screen aberta) {
+		for (Screen s = aberta; s instanceof TelaBase t; s = t.anterior)
+			if (t.getClass() == getClass())
+				return t.anterior;
+		return aberta;
+	}
+
+	/** Sair daqui, com o Esc ou com o botão do canto, é voltar à página anterior; sem nenhuma, ao jogo. */
+	@Override
+	public void onClose() {
+		Minecraft.getInstance().setScreen(anterior);
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		ratoX = mouseX;
+		ratoY = mouseY;
+		super.render(g, mouseX, mouseY, tick);
+	}
+
+	/** Está aberta uma página de dentro desta tela? Então sair é voltar a ela, mesmo que a tela tenha aberto no mundo. */
+	boolean dentro() {
+		return false;
+	}
+
+	private void pagina(GuiGraphics g) {
+		if (shouldCloseOnEsc())
+			sair(g, font, toque, width, anterior != null || dentro(), toque.ponteiroX(ratoX), toque.ponteiroY(ratoY), this::onClose);
+	}
+
+	/** O botão de sair, sempre no mesmo canto da janela: a seta dourada leva à página anterior; o xis vermelho fecha. */
+	static void sair(GuiGraphics g, Font font, Areas toque, int janela, boolean volta, int mx, int my, Runnable acao) {
+		final String txt = Textos.s(volta ? "tela.pagina.voltar" : "tela.pagina.fechar");
+		final boolean escrito = janela >= COM_NOME;
+		final int w = escrito ? font.width(txt) + 26 : 20;
+		final boolean s = toque.por(SAIR, 3, 3, w, 20, mx, my, acao);
+		Terreiro.placa(g, 3, 3, w, 20, s, true);
+		Acoes.desenho(g, volta ? "voltar" : "fechar", 5, 5, -1);
+		if (escrito)
+			g.drawString(font, txt, 24, 9, s ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, true);
+		else if (s)
+			Terreiro.dica(g, font, List.of(Component.literal(txt).getVisualOrderText()), mx, my);
 	}
 
 	@Override
@@ -174,7 +229,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	private boolean atalho(Predicate<KeyMapping> apertada) {
 		final Atalho qual = atalho == null ? null : ATALHOS.stream().filter(a -> apertada.test(a.tecla)).findFirst().orElse(null);
 		if (qual != null)
-			Minecraft.getInstance().setScreen(qual == atalho ? null : qual.abre.get());
+			Areas.agir(() -> Minecraft.getInstance().setScreen(qual == atalho ? null : qual.abre.get()));
 		return qual != null;
 	}
 

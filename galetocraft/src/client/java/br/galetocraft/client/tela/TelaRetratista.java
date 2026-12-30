@@ -122,6 +122,11 @@ public final class TelaRetratista extends TelaBase implements MostraOMundo {
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {}
 
+	@Override
+	boolean dentro() {
+		return saiu != null;
+	}
+
 	/** Esc guarda a foto primeiro. */
 	@Override
 	public void onClose() {

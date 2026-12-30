@@ -127,7 +127,10 @@ public final class EvolucaoCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
 		palco.esperar(8);
 		palco.foto("4_bando");
-		palco.conferir(palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("evoluir0") != null && ((TelaEquipe) mc.screen).testeToque("golpes1") != null), "a placa de evoluir só no que está pronto");
+		palco.conferir(palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("evoluir") != null), "o botão de evoluir de quem está pronto");
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("galeto1")));
+		palco.esperar(3);
+		palco.conferir(palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("evoluir") == null && ((TelaEquipe) mc.screen).testeToque("golpes") != null), "e não no que ainda é pequeno");
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaleto(mc.screen, EquipeTreinador.de(mc.player).achar(id))));
 		palco.esperar(8);
 		palco.foto("4_pagina");

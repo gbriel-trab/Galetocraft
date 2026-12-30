@@ -11,6 +11,7 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.tela.AjudaNaTela;
+import br.galetocraft.client.tela.Escolhendo;
 import br.galetocraft.client.tela.TelaAlforje;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.Preferencias;
@@ -57,9 +58,9 @@ public final class Ajuda {
 	}
 
 	/** O que decide o serviço: se nada disto mudou, ele é o mesmo. */
-	private record Mira(List<BlockHitResult> alvos, int naMao, @Nullable Guardado fora, EquipeTreinador time) {
+	private record Mira(List<BlockHitResult> alvos, int naMao, @Nullable Guardado fora, List<Guardado> time) {
 		boolean igual(@Nullable Mira m) {
-			if (m == null || naMao != m.naMao || fora != m.fora || time != m.time || alvos.size() != m.alvos.size())
+			if (m == null || naMao != m.naMao || fora != m.fora || !time.equals(m.time) || alvos.size() != m.alvos.size())
 				return false;
 			for (int i = 0; i < alvos.size(); i++)
 				if (!alvos.get(i).getBlockPos().equals(m.alvos.get(i).getBlockPos()) || alvos.get(i).getDirection() != m.alvos.get(i).getDirection())
@@ -130,6 +131,17 @@ public final class Ajuda {
 		return agora;
 	}
 
+	/** O serviço que está na mira agora, mesmo com uma tela aberta, e quem do Bando iria fazê-lo (null = nenhum, ou ninguém sabe). */
+	public static @Nullable Servico daqui(LocalPlayer eu) {
+		final Servico s = servico(eu, olhar(eu));
+		return s == null || s.escolha.quem() == null ? null : s;
+	}
+
+	/** Manda fazer este serviço. */
+	public static void pedir(Servico s) {
+		ClientPlayNetworking.send(new Companheiro.Pedido(Optional.of(s.alvo), s.face, false));
+	}
+
 	/** O serviço na mira, se é hora de mostrar a dica: alguém do Bando dá conta, e ele já não está fazendo isto. */
 	public static @Nullable Servico dica(LocalPlayer eu) {
 		final Servico s = naMira;
@@ -153,14 +165,14 @@ public final class Ajuda {
 			l.add(h);
 		if (bloco instanceof BlockHitResult h && h.getType() == HitResult.Type.BLOCK && l.stream().noneMatch(o -> o.getBlockPos().equals(h.getBlockPos())))
 			l.add(h);
-		return new Mira(l, ItemStack.hashItemAndComponents(eu.getMainHandItem()), fora(eu), EquipeTreinador.de(eu));
+		return new Mira(l, ItemStack.hashItemAndComponents(eu.getMainHandItem()), fora(eu), Escolhendo.time(eu));
 	}
 
 	/** O primeiro que alguém do Bando sabe fazer; se ninguém sabe nenhum, o primeiro que é serviço para alguém. */
 	private static @Nullable Servico servico(LocalPlayer eu, Mira m) {
 		Servico semNinguem = null;
 		for (BlockHitResult h : m.alvos) {
-			final Ordens.Escolha e = Ordens.escolher(eu, h.getBlockPos(), h.getDirection(), eu.getMainHandItem(), m.fora, m.time.equipe());
+			final Ordens.Escolha e = Ordens.escolher(eu, h.getBlockPos(), h.getDirection(), eu.getMainHandItem(), m.fora, m.time);
 			if (e == null)
 				continue;
 			final Servico s = new Servico(h.getBlockPos(), h.getDirection(), e);

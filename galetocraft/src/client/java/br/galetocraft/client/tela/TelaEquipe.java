@@ -1,71 +1,106 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.cura.Saude;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Vantagem;
 import br.galetocraft.evolucao.Evolucao;
-import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
-import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.guia.Passo;
+import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.itens.Itens;
+import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 /**
- * O Bando (tecla G), no terreiro (pedido do dono, 21/11): uma tábua grande com a faixa de pano do título e um
- * cartão de pergaminho por galeto (até 5), com o modelo 3D, os elementos, nome, sexo, nível e a XP a tinta. Vagas
- * vazias ficam rebaixadas na madeira. Clicar num galeto abre a ficha ({@link TelaGaleto}); a placa "Golpes" do
- * cartão abre a escolha dos golpes. No pé, as placas do Galetário, do Plantel e a de dividir a XP da vitória. Menos texto: o
- * detalhe aparece ao passar o mouse.
+ * O Bando (tecla G), numa página só: à esquerda os cinco, e um clique escolhe; no meio o escolhido, de corpo inteiro; à direita o que
+ * importa saber dele, em desenho: contra quem vai bem, com quem tomar cuidado, como ele é e os golpes; embaixo, os botões do que se pode
+ * fazer com ele agora. "Dar item" abre ali mesmo o que há na mochila que serve para ele.
  */
 public class TelaEquipe extends TelaBase {
-	private static final int CARTAO_L = 66, CARTAO_A = 112, ESPACO = 6, MARGEM = 12;
-	/** "Quetzalcocó," tem de caber. */
-	private static final int NOME_L = CARTAO_L - 2;
-	private static final int LARGURA = MARGEM * 2 + CARTAO_L * EquipeTreinador.VAGAS_EQUIPE + ESPACO * (EquipeTreinador.VAGAS_EQUIPE - 1);
-	private static final int ALTURA = 166;
-
+	private static final int LARGURA = 400, ALTURA = 216, MARGEM = 9, TOPO = 13;
+	private static final int LISTA_L = 100, VAGA_A = 27, MEIO_L = 126, PAINEL_A = 142, ACAO_A = 33;
 	/** Um grão por vaga do bando, na placa de dividir a XP. */
 	private static final int GRAOS = EquipeTreinador.VAGAS_EQUIPE;
+	private static final int CASA = 20, COLUNAS = 6;
 
+	private final GiroModelo giro = new GiroModelo();
 	private int x0, y0;
-	/** Placa do pé com o mouse em cima: a dica dela sai em baixo, sem tapar o que ela mostra (null = ao lado do mouse). */
-	private int[] ancora;
+	/** Está aberto o quadro de dar um item? E, com a Ração de Treino escolhida, em que lugar da mochila ela está (-1 = nenhuma). */
+	private boolean dando;
+	private int racao = -1;
+	/** De quem é o que está à vista: trocando de galeto, o modelo volta a olhar de frente. */
+	private @Nullable UUID aVista;
+	/** Onde a dica sai, para não tapar o que ela explica (null = ao lado do mouse). */
+	private int @Nullable [] ancora;
 
 	public TelaEquipe() {
+		this(false);
+	}
+
+	/** @param dando já com o quadro de dar um item aberto */
+	public TelaEquipe(boolean dando) {
 		super(Textos.t("bando.titulo"));
+		this.dando = dando;
 	}
 
 	private EquipeTreinador equipe() {
-		return minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
-				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+		return minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA : EquipeTreinador.de(minecraft.player);
 	}
 
 	@Override
 	protected void init() {
 		x0 = (width - LARGURA) / 2;
-		y0 = (height - ALTURA) / 2 + 4;
+		y0 = (height - ALTURA) / 2 + 5;
 	}
 
-	private int cartaoX(int i) {
-		return x0 + MARGEM + i * (CARTAO_L + ESPACO);
+	private void abrir(Screen tela) {
+		if (minecraft != null)
+			minecraft.setScreen(tela);
 	}
 
-	private int cartaoY() {
-		return y0 + 18;
+	/** O quadro de dar item é uma página de dentro: Esc e Voltar o fecham primeiro. */
+	@Override
+	boolean dentro() {
+		return dando;
+	}
+
+	@Override
+	public void onClose() {
+		if (racao >= 0)
+			racao = -1;
+		else if (dando)
+			dando = false;
+		else
+			super.onClose();
 	}
 
 	@Override
@@ -75,54 +110,328 @@ public class TelaEquipe extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		ancora = null;
 		final EquipeTreinador eq = equipe();
-		final List<EquipeTreinador.Guardado> lista = eq.equipe();
-		Terreiro.tabua(g, x0, y0, LARGURA, ALTURA, false);
-		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7,
-				Textos.s("bando.titulo") + "  " + lista.size() + "/" + EquipeTreinador.VAGAS_EQUIPE, Terreiro.PANO_VERDE);
-
+		final LocalPlayer eu = minecraft.player;
+		if (eu == null)
+			return;
 		final List<FormattedCharSequence> dica = new ArrayList<>();
-		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
-			final int x = cartaoX(i), y = cartaoY();
-			if (i >= lista.size()) {
-				vaga(g, x, y);
-				continue;
+		Terreiro.tabua(g, x0, y0, LARGURA, ALTURA, false);
+		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 8, Textos.s("bando.titulo") + "  " + eq.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE, Terreiro.PANO_VERDE);
+		final Guardado ele = Escolhendo.de(eu);
+		lista(g, eu, eq.equipe(), ele, mx, my, dica);
+		if (ele == null)
+			vazio(g, eq, mx, my);
+		else {
+			if (!ele.id().equals(aVista)) {
+				aVista = ele.id();
+				giro.definir(-18, 0);
+				racao = -1;
 			}
-			cartao(g, lista.get(i), i, x, y, mx, my, dica);
-		}
-
-		// escolher o inicial: no meio, sem galetos; por cima dos cartões, para quem capturou um antes de escolher
-		if (!eq.escolheuInicial()) {
-			final String txt = Textos.s("bando.inicial");
-			final int bw = font.width(txt) + 24, bx = x0 + (LARGURA - bw) / 2, by = lista.isEmpty() ? cartaoY() + CARTAO_A / 2 - 10 : y0 - 32;
-			Terreiro.botao(g, font, bx, by, bw, 20, txt, toque.por("inicial", bx, by, bw, 20, mx, my, () -> abrir(new TelaInicial())), true);
+			final int px = x0 + MARGEM + LISTA_L + 6, py = y0 + TOPO, dx = px + MEIO_L + 5, dw = x0 + LARGURA - MARGEM - dx;
+			corpo(g, eu, ele, px, py, mx, my, dica);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), dx, py, dw, PAINEL_A);
+			if (dando)
+				daMochila(g, eu, ele, dx + 7, py + 6, dw - 14, mx, my, dica);
+			else
+				sobre(g, ele, dx + 7, py + 6, dw - 14, mx, my, dica);
+			acoes(g, eu, ele, px, py + PAINEL_A + 4, x0 + LARGURA - MARGEM - px, mx, my, dica);
 		}
 		pe(g, eq, mx, my, dica);
-		if (lista.isEmpty() && eq.escolheuInicial()) {
-			final String t = Textos.s("bando.capture");
-			g.drawString(font, t, x0 + (LARGURA - font.width(t)) / 2, cartaoY() + CARTAO_A / 2 - 4, Terreiro.SUAVE, true);
-		}
 		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, ancora == null ? mx : ancora[0], ancora == null ? my : ancora[1]);
 	}
 
-	/** Para o teste automático: o meio do botão de levar no braço (ou montar) deste cartão. */
-	public double[] testeLevar(int i) {
-		return new double[] { cartaoX(i) + CARTAO_L - 2 - BotaoLevar.LADO / 2.0, cartaoY() + 1 + BotaoLevar.LADO / 2.0 };
+	/** Os cinco lugares, em pé. Clicar escolhe. */
+	private void lista(GuiGraphics g, LocalPlayer eu, List<Guardado> bando, @Nullable Guardado ele, int mx, int my, List<FormattedCharSequence> dica) {
+		final int x = x0 + MARGEM;
+		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
+			final int y = y0 + TOPO + i * (VAGA_A + 2);
+			if (i >= bando.size()) {
+				g.fill(x, y, x + LISTA_L, y + VAGA_A, 0x60140A04);
+				g.renderOutline(x, y, LISTA_L, VAGA_A, 0x60000000);
+				g.drawCenteredString(font, Textos.s("bando.vaga"), x + LISTA_L / 2, y + 10, 0x80E0C8A0);
+				continue;
+			}
+			final Guardado q = bando.get(i);
+			final boolean s = toque.por("galeto" + i, x, y, LISTA_L, VAGA_A, mx, my, () -> Escolhendo.escolher(eu, q));
+			toque.som(null); // a troca tem o som dela
+			TimeNaTela.vaga(g, font, eu, q, x, y, LISTA_L, VAGA_A, q == ele, Acoes.fora(eu, q));
+			if (s)
+				g.renderOutline(x, y, LISTA_L, VAGA_A, 0xFFFFE8B0);
+			if (s && Saude.dorme(eu, q.id()))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("cura.dorme")));
+		}
 	}
 
-	private void abrir(Screen tela) {
-		if (minecraft != null)
-			minecraft.setScreen(tela);
+	private void vazio(GuiGraphics g, EquipeTreinador eq, int mx, int my) {
+		final int cx = x0 + MARGEM + LISTA_L + (LARGURA - MARGEM - LISTA_L) / 2, y = y0 + 80;
+		if (!eq.escolheuInicial()) {
+			final String txt = Textos.s("bando.inicial");
+			botao(g, "inicial", cx - font.width(txt) / 2 - 12, y, font.width(txt) + 24, 24, txt, true, mx, my, () -> abrir(new TelaInicial()));
+		} else
+			g.drawCenteredString(font, Textos.s("bando.capture"), cx, y + 6, Terreiro.SUAVE);
 	}
 
-	/** Placas do pé: o Galetário à esquerda, a XP dividida no meio e o Plantel à direita. */
+	/** O escolhido no pergaminho: nome, elementos, o corpo que gira, o item que leva, o Vigor e a XP. */
+	private void corpo(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		final Individuo ind = ele.individuo();
+		final Especie esp = DadosGaletocraft.get().especie(ele.especie());
+		final int w = MEIO_L, fim = y + PAINEL_A;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
+		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
+		// o nome, e o lápis que o muda
+		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
+		final int nl = font.width(nome), nx = x + (w - nl - 12) / 2;
+		final boolean lapis = toque.por("nome", nx - 3, y + 4, nl + 18, 12, mx, my, () -> abrir(new TelaRenomear(this, ele)));
+		g.drawString(font, nome, nx, y + 6, lapis ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA, false);
+		TelaGaleto.lapis(g, nx + nl + 4, y + 5, lapis ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE);
+		if (lapis)
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("renomear.dica")));
+		// sexo, nível e elementos numa linha
+		final String nv = Textos.s("bando.nivel", ind.nivel());
+		final List<Elemento> els = esp == null ? List.of() : esp.elementos().stream().filter(e -> LivroAntigo.spriteElemento(e) != null).toList();
+		final int sl = font.width(ind.sexo().simbolo), pena = ind.penaDourada() ? Galinheiro.PENA + 2 : 0;
+		int lx = x + (w - sl - 4 - font.width(nv) - 4 - els.size() * 14 - pena) / 2;
+		g.drawString(font, ind.sexo().simbolo, lx, y + 18, ind.sexo() == Individuo.Sexo.MACHO ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
+		g.drawString(font, nv, lx + sl + 4, y + 18, LivroAntigo.TINTA_SUAVE, false);
+		lx += sl + font.width(nv) + 8;
+		for (Elemento e : els) {
+			elemento(g, e, lx, y + 16);
+			if (toque.ler("elemento_" + e.name(), lx, y + 16, 12, 12, mx, my))
+				dica.addAll(Galinheiro.frase(font, e.cor, Component.literal(e.nome(Lingua.daTela()))));
+			lx += 14;
+		}
+		if (pena > 0) {
+			Galinheiro.pena(g, ele, lx, y + 16);
+			if (toque.ler("pena", lx, y + 16, Galinheiro.PENA, Galinheiro.PENA, mx, my))
+				dica.addAll(Galinheiro.dicaDaPena(font));
+		}
+		// a medalha do que ele leva: clicar nela é dar ou trocar
+		final int ml = Medalha.LADO, tx = x + 7, ty = y + 31;
+		final boolean medalha = toque.por("medalha", tx, ty, ml, ml, mx, my, () -> {
+			dando = !dando;
+			racao = -1;
+		});
+		Medalha.desenhar(g, ele.leva(), tx + ml / 2f, ty + ml / 2f, medalha ? 1.1f : 1, true);
+		if (ele.leva() == null)
+			g.drawCenteredString(font, "+", tx + ml / 2, ty + ml / 2 - 4, COR_BORDA);
+		if (medalha)
+			dica.addAll(ele.leva() == null ? Galinheiro.frase(font, 0xFFF4E0, Textos.t("acao.item.dica")) : dicaDoItem(new ItemStack(ele.leva().item())));
+		// Vigor e XP
+		final int vigor = Saude.agora(eu, ele.id()), bx = x + 9, bw = w - 18;
+		moldura(g, bx, fim - 21, bw, 6, vigor / 100.0, TimeNaTela.corDoVigor(vigor));
+		moldura(g, bx, fim - 12, bw, 4, TimeNaTela.xp(ele), 0xFFC27A12);
+		if (toque.ler("vigor", bx, fim - 22, bw, 8, mx, my))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Saude.dorme(eu, ele.id()) ? Textos.t("cura.dorme") : Textos.t("cura.vigor", vigor)));
+		if (toque.ler("xp", bx, fim - 13, bw, 6, mx, my))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.xp.dica")));
+	}
+
+	private static void moldura(GuiGraphics g, int x, int y, int w, int h, double cheia, int cor) {
+		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, LivroAntigo.TINTA);
+		barra(g, x, y, w, h, cheia, cor);
+		g.fill(x, y, x + (int) Math.round(w * Mth.clamp(cheia, 0, 1)), y + 1, 0x50FFFFFF);
+	}
+
+	private static void elemento(GuiGraphics g, Elemento e, int x, int y) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(e)), x, y, 12, 12);
+	}
+
+	/** O que importa saber dele, de cima para baixo: vantagens, o jeito, a passiva e os golpes que leva. */
+	private void sobre(GuiGraphics g, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final Especie esp = DadosGaletocraft.get().especie(ele.especie());
+		if (esp == null)
+			return;
+		contra(g, "bom", Vantagem.bomContra(esp), LivroAntigo.TINTA_VERDE, x, y, w, mx, my, dica);
+		contra(g, "cuidado", Vantagem.cuidadoCom(esp), LivroAntigo.TINTA_VERMELHA, x, y + 14, w, mx, my, dica);
+		LivroAntigo.ornamento(g, x + 10, y + 30, w - 20);
+		int ly = y + 34;
+		for (Simples.Jeito j : Simples.Jeito.values()) {
+			Simples.linha(g, font, j, j.estrelas(esp), x, ly, w);
+			ly += 10;
+		}
+		LivroAntigo.ornamento(g, x + 10, ly + 1, w - 20);
+		ly += 5;
+		final Lingua lingua = Lingua.daTela();
+		if (esp.passiva() != null) {
+			final boolean s = toque.ler("passiva", x - 1, ly - 1, w + 2, 10, mx, my);
+			g.drawString(font, LivroAntigo.caber(font, "◆ " + esp.passiva(lingua), w), x, ly, s ? LivroAntigo.TINTA : LivroAntigo.TINTA_VERMELHA, false);
+			if (s) {
+				dica.addAll(Galinheiro.frase(font, 0xFFC23D, Component.literal("◆ " + esp.passiva(lingua))));
+				dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), Galinheiro.DICA_L));
+			}
+		}
+		ly += 11;
+		final List<Golpe> golpes = Aprendizado.get().equipados(esp.numero(), ele.individuo());
+		for (int i = 0; i < golpes.size() && ly + 9 <= y + PAINEL_A - 9; i++, ly += 9) {
+			final Golpe gp = golpes.get(i);
+			final int tinta = LivroAntigo.tinta(gp.elemento());
+			final boolean s = toque.por("golpe" + i, x - 1, ly, w + 2, 9, mx, my, () -> abrir(new TelaGolpes(this, ele)));
+			if (s)
+				g.fill(x - 1, ly, x + w + 1, ly + 9, 0x30A0783C);
+			g.fill(x, ly + 1, x + 3, ly + 8, tinta);
+			final int gasta = Simples.larguraDoFolego(gp.energia() == null ? 0 : gp.energia());
+			g.drawString(font, LivroAntigo.caber(font, gp.nome(lingua), w - 9 - gasta), x + 6, ly + 1, tinta, false);
+			Simples.folego(g, x + w - gasta, ly + 1, gp.energia() == null ? 0 : gp.energia(), true);
+			if (s)
+				dica.addAll(dicaDoGolpe(gp, lingua));
+		}
+	}
+
+	private List<FormattedCharSequence> dicaDoGolpe(Golpe gp, Lingua lingua) {
+		final List<FormattedCharSequence> l = new ArrayList<>(Galinheiro.frase(font, gp.elemento() == null || gp.elemento() == Elemento.NEUTRO ? 0xFFF4E0 : gp.elemento().cor, Component.literal(gp.nome(lingua))));
+		final String fatos = fatos(gp.causaDano() ? poder(gp.poder()) : "", custo(gp.energia(), ""));
+		if (!fatos.isEmpty())
+			l.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Component.literal(fatos)));
+		if (!gp.descricao(lingua).isEmpty())
+			l.addAll(Galinheiro.frase(font, 0xFFF4E0, Component.literal(gp.descricao(lingua))));
+		return l;
+	}
+
+	/** "Bom contra" ou "Cuidado com": o rótulo e os elementos em desenho, encostados na direita. */
+	private void contra(GuiGraphics g, String qual, List<Elemento> els, int tinta, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		g.drawString(font, Textos.s("bando." + qual), x, y + 2, tinta, false);
+		if (els.isEmpty())
+			g.drawString(font, "—", x + w - 8, y + 2, LivroAntigo.SEPIA, false);
+		int ex = x + w - els.size() * 13 + 1;
+		for (Elemento e : els) {
+			if (LivroAntigo.spriteElemento(e) != null)
+				elemento(g, e, ex, y);
+			ex += 13;
+		}
+		if (toque.ler(qual, x - 1, y - 1, w + 2, 14, mx, my)) {
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando." + qual + ".dica")));
+			for (Elemento e : els)
+				dica.addAll(Galinheiro.frase(font, e.cor, Component.literal(e.nome(Lingua.daTela()))));
+		}
+	}
+
+	// ---------------------------------------------------------------- dar um item
+
+	/** O que há na mochila que serve para ele, uma casa por item; e, com a Ração de Treino, qual atributo treinar. */
+	private void daMochila(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final Inventory bolsa = eu.getInventory();
+		if (racao >= 0 && !bolsa.getItem(racao).is(ModItens.RACAO_DE_TREINO))
+			racao = -1;
+		g.drawString(font, Textos.s(racao >= 0 ? "agrado.titulo.atributo" : "bando.da_mochila"), x, y + 1, LivroAntigo.TINTA_VERMELHA, false);
+		LivroAntigo.ornamento(g, x + 10, y + 13, w - 20);
+		if (racao >= 0) {
+			atributos(g, ele, x, y + 20, w, mx, my, dica);
+			return;
+		}
+		int n = 0;
+		final List<ItemStack> vistos = new ArrayList<>();
+		for (int i = 0; i < bolsa.getContainerSize(); i++) {
+			final ItemStack pilha = bolsa.getItem(i);
+			final int lugar = i;
+			if (!serve(ele, pilha) || vistos.stream().anyMatch(v -> ItemStack.isSameItem(v, pilha)))
+				continue;
+			vistos.add(pilha);
+			if (n >= COLUNAS * 4)
+				break;
+			final int cx = x + (w - COLUNAS * CASA) / 2 + n % COLUNAS * CASA, cy = y + 19 + n / COLUNAS * CASA;
+			final boolean treino = pilha.is(ModItens.RACAO_DE_TREINO);
+			final boolean s = toque.por("item" + n, cx, cy, CASA - 2, CASA - 2, mx, my, () -> {
+				if (treino)
+					racao = lugar;
+				else
+					ClientPlayNetworking.send(new Itens.DarDaMochila(ele.id(), lugar, 0));
+			});
+			casa(g, pilha, cx, cy, s);
+			if (s)
+				dica.addAll(dicaDoItem(pilha));
+			n++;
+		}
+		if (n == 0)
+			for (FormattedCharSequence l : font.split(Textos.t("bando.sem_itens"), w)) {
+				g.drawString(font, l, x, y + 22 + n * 10, LivroAntigo.TINTA_SUAVE, false);
+				n++;
+			}
+		if (ele.leva() instanceof ItemDeRinha leva) {
+			final int ty = y + PAINEL_A - 32;
+			casa(g, new ItemStack(leva.item()), x, ty, false);
+			final String tirar = Textos.s("agrado.tirar");
+			if (botao(g, "tirar", x + CASA + 2, ty, Math.max(50, font.width(tirar) + 14), CASA - 2, tirar, true, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(ele.id()))))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("agrado.volta", leva.nome(Lingua.daTela()))));
+		}
+	}
+
+	/** Isto se dá a este galeto, e ele ainda não está com um igual? */
+	private static boolean serve(Guardado ele, ItemStack pilha) {
+		if (pilha.is(ModItens.RACAO_DE_TREINO))
+			return true;
+		final ItemDeRinha i = ItemDeRinha.de(pilha);
+		return i != null && i.agrado() && i != ele.leva() && i.serve(ele);
+	}
+
+	private void casa(GuiGraphics g, ItemStack pilha, int x, int y, boolean acesa) {
+		final int l = CASA - 2;
+		g.fill(x, y, x + l, y + l, acesa ? 0x70FFD98A : 0x30A0783C);
+		g.renderOutline(x, y, l, l, acesa ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA);
+		g.renderItem(pilha, x + 1, y + 1);
+		g.renderItemDecorations(font, pilha, x + 1, y + 1);
+	}
+
+	private List<FormattedCharSequence> dicaDoItem(ItemStack pilha) {
+		final List<FormattedCharSequence> l = new ArrayList<>(Galinheiro.frase(font, 0xFFC23D, pilha.getHoverName()));
+		l.addAll(Galinheiro.frase(font, 0xFFF4E0, Component.translatable(pilha.getItem().getDescriptionId() + ".dica")));
+		return l;
+	}
+
+	/** Um botão por atributo, com a barrinha de quanto dele já foi treinado. */
+	private void atributos(GuiGraphics g, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		int ly = y;
+		for (Atributo a : Atributo.values()) {
+			final int tem = ele.individuo().tempera(a);
+			final boolean pode = tem < Individuo.TEMPERA_MAXIMA;
+			botao(g, "treinar" + a.ordinal(), x, ly, w - 38, 16, a.nome(Lingua.daTela()), pode, mx, my, () -> {
+				if (racao >= 0)
+					ClientPlayNetworking.send(new Itens.DarDaMochila(ele.id(), racao, a.ordinal()));
+			});
+			moldura(g, x + w - 33, ly + 6, 32, 4, tem / (double) Individuo.TEMPERA_MAXIMA, 0xFF7BCB45);
+			ly += 18;
+		}
+	}
+
+	// ---------------------------------------------------------------- os botões
+
+	/** O que se pode fazer com ele agora: desenho em cima, nome embaixo. O que ele mais quer fazer sai em ouro. */
+	private void acoes(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final List<Acoes.Acao> l = new ArrayList<>(List.of(Acoes.lancar(eu, ele), Acoes.levar(eu, ele),
+				Acoes.de("item", null, () -> {
+					dando = !dando;
+					racao = -1;
+				}),
+				Acoes.de("golpes", null, () -> abrir(new TelaGolpes(this, ele))),
+				Acoes.de("ficha", null, () -> abrir(new TelaGaleto(this, ele)))));
+		if (Evolucao.pronto(ele))
+			l.addFirst(Acoes.de("evoluir", null, () -> abrir(new TelaEvolucao(this, ele))));
+		final int vao = 3, bw = (w - vao * (l.size() - 1)) / l.size();
+		for (int i = 0; i < l.size(); i++) {
+			final Acoes.Acao a = l.get(i);
+			final int bx = x + i * (bw + vao);
+			final boolean ouro = a.id().equals("evoluir") || a.id().equals("rinha"), s = toque.por(a.id(), bx, y, bw, ACAO_A, mx, my, a.faz()), aberto = dando && a.id().equals("item");
+			Terreiro.placa(g, bx, y, bw, ACAO_A, s || aberto, true);
+			if (ouro)
+				g.renderOutline(bx, y, bw, ACAO_A, 110 + (int) (70 * Math.sin(System.currentTimeMillis() % 6283 / 300.0)) << 24 | 0xFFC23D);
+			a.desenho(g, bx + (bw - Acoes.DESENHO) / 2, y + 4);
+			if (font.width(a.nome()) > bw - 4)
+				TESTE_APERTADOS.add(a.nome() + " (" + font.width(a.nome()) + " > " + bw + ")");
+			g.drawCenteredString(font, a.nome(), bx + bw / 2, y + 21, s ? Terreiro.TEXTO_SOBRE : ouro ? Terreiro.DOURADO : Terreiro.TEXTO);
+			if (a.tecla() != null && !a.tecla().isUnbound() && font.width(a.tecla().getTranslatedKeyMessage()) <= 8)
+				TimeNaTela.tecla(g, font, a.tecla(), bx + bw - 14, y + 2);
+			if (s)
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, a.dica()));
+		}
+	}
+
+	/** Placas do pé: o Galetário à esquerda, a XP dividida no meio e a Caixa à direita. */
 	private void pe(GuiGraphics g, EquipeTreinador eq, int mx, int my, List<FormattedCharSequence> dica) {
-		final int y = y0 + ALTURA - 24, h = 16;
+		final int y = y0 + ALTURA - 21, h = 15;
 		final String gal = Textos.s("bando.galetario");
-		final int gw = font.width(gal) + 27, gx = x0 + MARGEM;
+		final int gw = LISTA_L, gx = x0 + MARGEM;
 		final boolean sGal = placa(g, "galetario", gx, y, gw, h, gal, 19, mx, my, () -> abrir(new TelaGaletario()));
-		item(g, new ItemStack(Items.BOOK), gx + 4, y + 2);
+		item(g, new ItemStack(Items.BOOK), gx + 4, y + 1);
 		if (sGal)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.galetario.dica", GaletocraftClient.TECLA_GALETARIO.getTranslatedKeyMessage())));
 
@@ -133,7 +442,7 @@ public class TelaEquipe extends TelaBase {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.plantel.dica")));
 
 		// quem aprende na vitória: cinco grãos cheios (o bando inteiro) ou um só (quem lutou)
-		final boolean divide = minecraft != null && minecraft.player != null && Preferencias.de(minecraft.player, Preferencias.DIVIDIR_XP);
+		final boolean divide = minecraft.player != null && Preferencias.de(minecraft.player, Preferencias.DIVIDIR_XP);
 		final String dv = Textos.s("bando.dividir");
 		final int dw = font.width(dv) + 14 + GRAOS * 7, dx = gx + gw + (px - gx - gw - dw) / 2;
 		final boolean mostra = !Simples.ligado() || !divide; // quem já mudou precisa achar o botão para voltar atrás
@@ -145,9 +454,8 @@ public class TelaEquipe extends TelaBase {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(divide ? "bando.dividir.sim" : "bando.dividir.nao")));
 
 		// sem a Pena: como ela volta
-		if (eq.recebeuPena() && minecraft != null && minecraft.player != null
-				&& !minecraft.player.getInventory().contains((ItemStack i) -> i.is(ModItens.PENA_CAPTURA))) {
-			final int nx = x0 + LARGURA - 26, ny = y0 - 5;
+		if (eq.recebeuPena() && minecraft.player != null && !minecraft.player.getInventory().contains((ItemStack i) -> i.is(ModItens.PENA_CAPTURA))) {
+			final int nx = x0 + LARGURA - 24, ny = y0 - 9;
 			final boolean s = toque.ler("sem_pena", nx, ny, 18, 18, mx, my);
 			Terreiro.placa(g, nx, ny, 18, 18, s, false);
 			item(g, new ItemStack(ModItens.PENA_CAPTURA), nx + 3, ny + 3);
@@ -161,9 +469,7 @@ public class TelaEquipe extends TelaBase {
 	private boolean placa(GuiGraphics g, String nome, int x, int y, int w, int h, String txt, int recuo, int mx, int my, Runnable acao) {
 		final boolean s = toque.por(nome, x, y, w, h, mx, my, acao);
 		Terreiro.placa(g, x, y, w, h, s, true);
-		g.drawString(font, txt, x + recuo, y + (h - 8) / 2, s ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, true);
-		if (s)
-			ancora = new int[] { x - 8, y + h + 17 };
+		g.drawString(font, txt, x + recuo, y + (h - 8) / 2 + 1, s ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, true);
 		return s;
 	}
 
@@ -176,114 +482,39 @@ public class TelaEquipe extends TelaBase {
 		g.pose().popMatrix();
 	}
 
-	/** Vaga vazia: madeira rebaixada com a silhueta apagada de um galo. */
-	private void vaga(GuiGraphics g, int x, int y) {
-		g.fill(x, y, x + CARTAO_L, y + CARTAO_A, 0x60140A04);
-		g.renderOutline(x, y, CARTAO_L, CARTAO_A, 0x60000000);
-		g.fill(x + 1, y + CARTAO_A - 1, x + CARTAO_L - 1, y + CARTAO_A, 0x30FFE8C8);
-		final int lado = 30;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.sprite("corpo_contorno"), x + (CARTAO_L - lado) / 2, y + (CARTAO_A - lado) / 2 - 6, lado,
-				lado, 0x50FFE8C8);
-		final String t = Textos.s("bando.vaga");
-		g.drawString(font, t, x + (CARTAO_L - font.width(t)) / 2, y + CARTAO_A / 2 + 14, 0x80E0C8A0, false);
-	}
+	// ---------------------------------------------------------------- teclas
 
-	/** Cartão de pergaminho: elementos no canto, modelo 3D, nome a tinta, sexo e nível, XP e a placa de golpes. */
-	private void cartao(GuiGraphics g, EquipeTreinador.Guardado gd, int i, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
-		final Especie esp = DadosGaletocraft.get().especie(gd.especie());
-		final Individuo ind = gd.individuo();
-		final boolean s = toque.por("galeto" + i, x, y - 2, CARTAO_L, CARTAO_A + 2, mx, my, () -> abrir(new TelaGaleto(this, gd)));
-		final int yy = s ? y - 2 : y;
-		g.fill(x + 2, yy + 3, x + CARTAO_L + 2, yy + CARTAO_A + 3, 0x60000000);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, yy, CARTAO_L, CARTAO_A);
-		if (s) {
-			g.renderOutline(x - 1, yy - 1, CARTAO_L + 2, CARTAO_A + 2, Terreiro.DOURADO);
-		}
-		// com apelido o nome ocupa duas linhas, e o modelo cede uma
-		final List<String> nome = nome(gd, esp);
-		final int yNome = yy + CARTAO_A - 43 - (nome.size() - 1) * 10;
-		modelo(g, gd.especie(), x + 3, yy + 4, x + CARTAO_L - 3, yNome - 3, mx, my);
-		// elementos no canto de cima
-		if (esp != null) {
-			int ex = x + 4;
-			for (Elemento e : esp.elementos()) {
-				final String sp = LivroAntigo.spriteElemento(e);
-				if (sp == null)
-					continue;
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, yy + 4, 10, 10);
-				ex += 11;
+	/** De 1 a 5 e as setas da barra trocam o escolhido também aqui; as teclas de lançar e de levar fazem o que os botões delas dizem. */
+	@Override
+	public boolean keyPressed(KeyEvent evento) {
+		final LocalPlayer eu = minecraft.player;
+		final Guardado ele = eu == null ? null : Escolhendo.de(eu);
+		if (ele != null) {
+			final List<Guardado> bando = equipe().equipe();
+			final int n = TelaRinha.numero(evento.key());
+			if (n >= 0 && n < bando.size()) {
+				Escolhendo.escolher(eu, bando.get(n));
+				return true;
 			}
+			for (Acoes.Acao a : Arrays.asList(Acoes.lancar(eu, ele), Acoes.levar(eu, ele)))
+				if (a.tecla() != null && a.tecla().matches(evento)) {
+					a.faz().run();
+					return true;
+				}
 		}
-		// nome, sexo e nível a tinta
-		final int ultima = nome.size() - 1, daPena = ind.penaDourada() ? Galinheiro.PENA + 1 : 0;
-		// a peninha vai no fim do nome; num nome que enche o cartão, no fim da linha do nível
-		final boolean penaNoNome = daPena > 0 && font.width(nome.get(ultima)) + daPena <= NOME_L;
-		for (int l = 0; l < nome.size(); l++) {
-			final int larg = font.width(nome.get(l)), nx = x + (CARTAO_L - larg - (penaNoNome && l == ultima ? daPena : 0)) / 2;
-			g.drawString(font, nome.get(l), nx, yNome + l * 10, LivroAntigo.TINTA, false);
-			if (penaNoNome && l == ultima)
-				Galinheiro.pena(g, gd, nx + larg + 1, yNome + l * 10 - 2);
-		}
-		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
-		final String nv = Textos.s("bando.nivel", ind.nivel());
-		final int lw = font.width(ind.sexo().simbolo) + 4 + font.width(nv), lx = x + (CARTAO_L - lw - (penaNoNome ? 0 : daPena)) / 2;
-		if (!penaNoNome)
-			Galinheiro.pena(g, gd, lx + lw + 1, yy + CARTAO_A - 35);
-		g.drawString(font, ind.sexo().simbolo, lx, yy + CARTAO_A - 33, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
-		g.drawString(font, nv, lx + font.width(ind.sexo().simbolo) + 4, yy + CARTAO_A - 33, LivroAntigo.TINTA_SUAVE, false);
-		// XP: trilho fino a tinta
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		double fr = 1;
-		if (ind.nivel() < Regras.NIVEL_MAXIMO) {
-			final long ini = d.xpTotal(ind.nivel()), fim = d.xpTotal(ind.nivel() + 1);
-			fr = (ind.xp() - ini) / (double) Math.max(1, fim - ini);
-		}
-		final int bx = x + 6, bw = CARTAO_L - 12, by = yy + CARTAO_A - 22;
-		g.fill(bx, by, bx + bw, by + 3, 0x40A0783C);
-		g.fill(bx, by, bx + (int) (bw * Math.max(0, Math.min(1, fr))), by + 3, 0xFFC27A12);
-		// placa "Golpes"
-		final String gl = Textos.s("bando.golpes");
-		final int pw = CARTAO_L - 10, px = x + 5, py = yy + CARTAO_A - 16, ph = 12;
-		// quem está pronto para evoluir troca a placa: o que ele mais quer agora é isso (os golpes continuam na página dele)
-		final boolean pronto = Evolucao.pronto(gd);
-		final boolean sp = toque.por(pronto ? "evoluir" + i : "golpes" + i, px, py, pw, ph, mx, my, () -> abrir(pronto ? new TelaEvolucao(this, gd) : new TelaGolpes(this, gd)));
-		// levar no braço ou montar, no canto de cima
-		final int lx2 = x + CARTAO_L - BotaoLevar.LADO - 2, ly2 = yy + 3;
-		final List<FormattedCharSequence> dicaLevar = new ArrayList<>();
-		final boolean sl = BotaoLevar.desenhar(g, font, toque, "levar" + i, gd, lx2, ly2, BotaoLevar.LADO, mx, my, dicaLevar);
-		Terreiro.placa(g, px, py, pw, ph, sp, true);
-		if (pronto)
-			g.renderOutline(px, py, pw, ph, 90 + (int) (70 * Math.sin(System.currentTimeMillis() % 6283 / 300.0)) << 24 | 0xFFC23D);
-		g.drawCenteredString(font, pronto ? Textos.s("evolucao.botao") : gl, px + pw / 2, py + 2, sp ? Terreiro.TEXTO_SOBRE : pronto ? Terreiro.DOURADO : Terreiro.TEXTO);
-		if (i == 0) {
-			// a chapinha do primeiro, pregada na beira do cartão
-			final String um = Textos.s("plantel.1");
-			final int uw = font.width(um) + 7, ux = x + (CARTAO_L - uw) / 2;
-			Terreiro.placa(g, ux, yy - 7, uw, 13, s, true);
-			g.drawString(font, um, ux + 4, yy - 4, Terreiro.DOURADO, true);
-		}
-		if (i == 0 && s && my < yy + 6)
-			dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("bando.primeiro", GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage())));
-		else if (sl)
-			dica.addAll(dicaLevar);
-		else if (sp)
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(pronto ? "evolucao.dica" : "bando.golpes.dica")));
-		else if (s && my >= by - 2)
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.xp.dica")));
-		else if (s && (my >= yNome - 1 || toque.escolhida("galeto" + i)))
-			dica.addAll(Galinheiro.dicaComPena(font, gd));
+		return super.keyPressed(evento);
 	}
 
-	/** O nome dele e, se ele tem apelido, o resto do nome na linha de baixo: "Taturico," / "o Teimoso". Inteiro, só na dica. */
-	private List<String> nome(EquipeTreinador.Guardado gd, Especie esp) {
-		final String inteiro = Apelidos.nome(gd).getString();
-		final int corte = inteiro.indexOf(' ', Apelidos.chamado(gd).length());
-		if (corte < 0)
-			return List.of(LivroAntigo.caber(font, inteiro, NOME_L));
-		final List<String> l = List.of(inteiro.substring(0, corte), inteiro.substring(corte + 1));
-		if (l.stream().allMatch(s -> font.width(s) <= NOME_L))
-			return l;
-		final List<String> outras = LivroAntigo.emDuas(font, inteiro, NOME_L, NOME_L);
-		return outras != null ? outras : l.stream().map(s -> LivroAntigo.caber(font, s, NOME_L)).toList();
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (dy == 0 || minecraft.player == null || mx > x0 + MARGEM + LISTA_L)
+			return super.mouseScrolled(mx, my, dx, dy);
+		Escolhendo.passar(minecraft.player, -Mth.sign(dy));
+		return true;
+	}
+
+	/** Para o teste automático: está aberto o quadro de dar um item? */
+	public boolean testeDando() {
+		return dando;
 	}
 }

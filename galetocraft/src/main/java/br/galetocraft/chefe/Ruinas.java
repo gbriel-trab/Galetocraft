@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.chefe.RuinasRegras.Ruina;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.desafio.Roda;
@@ -430,7 +431,7 @@ public final class Ruinas implements ChefeNoMundo {
 	private static @Nullable GaloEntity nascer(ServerLevel mundo, Lugar l, Ruina r, BlockPos onde, int qual, List<String> moram) {
 		final String especie = qual == 0 ? r.dono() : moram.get(qual - 1);
 		final Player chega = mundo.getNearestPlayer(onde.getX(), onde.getY(), onde.getZ(), 96, false);
-		final int media = chega == null ? 1 : RuinasRegras.media(niveis(EquipeTreinador.de(chega).equipe().stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA).toList()));
+		final int media = chega == null ? 1 : RuinasRegras.media(niveis(Escolhido.time(chega).stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA).toList()));
 		final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), mundo.getRandom(), N.nivel(r, qual == 0 ? N.lutas() - 1 : 0, media));
 		// de costas para a construção: é para fora que eles olham
 		final BlockPos casa = l.caixa().getCenter();

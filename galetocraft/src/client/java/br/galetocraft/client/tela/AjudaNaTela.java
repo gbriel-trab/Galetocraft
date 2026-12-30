@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.GaletocraftClient;
@@ -18,6 +19,9 @@ import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.client.obra.Encaixar;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Vantagem;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.companheiro.Companheiro.Andamento;
@@ -31,6 +35,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -128,20 +133,38 @@ public final class AjudaNaTela {
 		final boolean pena = ehPena(mc.player.getMainHandItem()) || ehPena(mc.player.getOffhandItem());
 		final boolean luta = !GaletocraftClient.TECLA_LANCAR.isUnbound();
 		final String nome = GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage().getString(), rinha = Textos.s("mira.rinha"), captura = Textos.s("mira.pena");
-		final int tecla = mc.font.width(nome) + 5, w = 6 + Math.max(luta ? tecla + 4 + mc.font.width(rinha) : 0, pena ? 15 + mc.font.width(captura) : 0), h = (luta ? 18 : 2) + (pena ? 15 : 0);
+		final Especie dele = NivelNaMira.alvo() == null ? null : DadosGaletocraft.get().especie(NivelNaMira.alvo().especie());
+		final Guardado meu = Escolhendo.de(mc.player);
+		final int contra = meu == null ? 0 : Vantagem.contra(DadosGaletocraft.get().especie(meu.especie()), dele);
+		// de uma espécie que já se conhece, os elementos; e, de uma que já se tem, o certo ao lado de "Capturar"
+		final Descobertas.Conhecimento sei = dele == null ? null : Descobertas.de(mc.player).conhecimento(dele.id());
+		final List<Elemento> els = sei == null || sei == Descobertas.Conhecimento.DESCONHECIDA ? List.of() : dele.elementos().stream().filter(e -> LivroAntigo.spriteElemento(e) != null).toList();
+		final boolean tenho = sei == Descobertas.Conhecimento.CAPTURADA;
+		final int tecla = mc.font.width(nome) + 5, sinal = contra == 0 ? 0 : 11, w = 6 + Math.max(els.size() * 13, Math.max(luta ? tecla + 4 + mc.font.width(rinha) + sinal : 0, pena ? 15 + mc.font.width(captura) + (tenho ? 11 : 0) : 0)),
+				h = (luta ? 18 : 2) + (pena ? 15 : 0) + (els.isEmpty() ? 0 : 13);
 		if (!luta && !pena || FeixeDaPena.usando(mc.player.getId())) // no meio da captura, nada fica na frente dele
 			return;
 		final int x = g.guiWidth() / 2 + DA_MIRA;
 		int y = (g.guiHeight() - h) / 2;
 		placa(g, x, y, w, h);
+		int ex = x + 3;
+		for (Elemento e : els) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(e)), ex, y + 2, 12, 12);
+			ex += 13;
+		}
+		if (!els.isEmpty())
+			y += 13;
 		if (luta) {
 			tecla(g, mc.font, nome, x + 3, y + 2, tecla);
 			g.drawString(mc.font, rinha, x + 7 + tecla, y + 5, Terreiro.TEXTO, true);
+			TimeNaTela.seta(g, x + 10 + tecla + mc.font.width(rinha), y + 6, contra);
 			y += 16;
 		}
 		if (pena) {
 			rato(g, x + 4, y + 2, true);
 			g.drawString(mc.font, captura, x + 17, y + 4, Terreiro.TEXTO, true);
+			if (tenho)
+				GuiaNaTela.certo(g, x + 20 + mc.font.width(captura), y + 5, 1, 0xFFB8F58A);
 		}
 	}
 

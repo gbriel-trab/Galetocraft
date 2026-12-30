@@ -63,6 +63,13 @@ class OrdensTest {
 	}
 
 	@Test
+	void oEscolhidoVaiNaFrenteDeTodos() {
+		assertSame(COCORION, Ordens.quemFaz(new De(Talento.MINA), 1, COCORION, null, List.of(COCORION, TATURICO)).quem(), "o outro minera melhor, mas é este que a pessoa escolheu");
+		assertSame(COCORION, Ordens.quemFaz(new De(Talento.MINA), 1, COCORION, TATURICO, List.of(COCORION, TATURICO)).quem(), "mesmo com outro já fora");
+		assertSame(TATURICO, Ordens.quemFaz(new De(Talento.MINA), 2, COCORION, null, List.of(COCORION, TATURICO)).quem(), "sem nível para isto, vem quem tem");
+	}
+
+	@Test
 	void ninguemDaConta() {
 		assertNull(quem(Talento.PESCA, 1, CASTOROCO, CASTOROCO, COCORION));
 		assertNull(quem(Talento.MINA, 3, null, TATURICO, COCORION), "todos sabem, ninguém tem nível para o diamante");
@@ -74,11 +81,11 @@ class OrdensTest {
 		final var mina = Ordens.quemFaz(new De(Talento.MINA), 1, CASTOROCO, List.of(CASTOROCO, TATURICO));
 		final var pesca = Ordens.quemFaz(new De(Talento.PESCA), 1, CASTOROCO, List.of(CASTOROCO, TATURICO));
 		final var obra = Ordens.quemFaz(new De(Talento.OBRA), 1, CASTOROCO, List.of(CASTOROCO, TATURICO));
-		assertSame(obra, Ordens.melhor(List.of(pesca, mina, obra), CASTOROCO), "o que ele mesmo faz ganha");
-		assertSame(mina, Ordens.melhor(List.of(pesca, mina), CASTOROCO), "depois o que outro do Bando faz");
-		assertSame(pesca, Ordens.melhor(List.of(pesca), CASTOROCO), "e só então o aviso de que ninguém sabe");
-		assertNull(Ordens.melhor(List.of(), CASTOROCO));
-		assertSame(mina, Ordens.melhor(List.of(mina, Ordens.quemFaz(new De(Talento.LENHA), 1, null, List.of(COCORION))), null), "empate: a primeira da fila");
+		assertSame(obra, Ordens.melhor(List.of(pesca, mina, obra), null, CASTOROCO), "o que ele mesmo faz ganha");
+		assertSame(mina, Ordens.melhor(List.of(pesca, mina), null, CASTOROCO), "depois o que outro do Bando faz");
+		assertSame(pesca, Ordens.melhor(List.of(pesca), null, CASTOROCO), "e só então o aviso de que ninguém sabe");
+		assertNull(Ordens.melhor(List.of(), null, CASTOROCO));
+		assertSame(mina, Ordens.melhor(List.of(mina, Ordens.quemFaz(new De(Talento.LENHA), 1, null, List.of(COCORION))), null, null), "empate: a primeira da fila");
 	}
 
 	@Test

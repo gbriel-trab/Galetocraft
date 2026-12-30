@@ -41,11 +41,11 @@ public class GaletocraftClient implements ClientModInitializer {
 	public static final KeyMapping TECLA_GALETARIO = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.galetocraft.galetario", InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORIA));
 
-	/** Tecla R: arremessa o primeiro galeto da equipe no galeto selvagem da mira e abre a Rinha. */
+	/** Tecla R: num toque, solta ou guarda o escolhido, ou o lança na Rinha contra o indomado da mira; segurada, abre a roda de ações. Quem a lê é {@link br.galetocraft.client.tela.Escolhendo}. */
 	public static final KeyMapping TECLA_LANCAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R, CATEGORIA));
 
-	/** Tecla V: leva o primeiro do bando no braço, ou monta nele; de novo, ele volta para o bando. */
+	/** Tecla V: leva o escolhido no braço, ou monta nele; de novo, ele volta para o bando. */
 	public static final KeyMapping TECLA_LEVAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.galetocraft.levar", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORIA));
 
@@ -58,9 +58,6 @@ public class GaletocraftClient implements ClientModInitializer {
 			while (TECLA_GALETARIO.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					mc.setScreen(new br.galetocraft.client.tela.TelaGaletario());
-			while (TECLA_LANCAR.consumeClick())
-				if (mc.player != null && mc.screen == null)
-					ClientPlayNetworking.send(new RedeRinha.Lancar());
 			while (TECLA_LEVAR.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					ClientPlayNetworking.send(new br.galetocraft.casa.ColoEMontaria.Pedido(java.util.Optional.empty()));
@@ -256,6 +253,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.trabalho.Ajuda.registrar();
 		br.galetocraft.client.tela.GuiaNaTela.registrar();
 		br.galetocraft.client.tela.TimeNaTela.registrar();
+		br.galetocraft.client.tela.Escolhendo.registrar();
 
 		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

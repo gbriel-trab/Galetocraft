@@ -34,22 +34,31 @@ public final class Ordens {
 	 */
 	public record Escolha(Ordem ordem, @Nullable Guardado quem, int nivel) {}
 
-	/** O serviço deste alvo e quem vai fazê-lo, ou null se aqui não há serviço nenhum. */
-	public static @Nullable Escolha escolher(Player pessoa, BlockPos alvo, Direction face, ItemStack naMao, @Nullable Guardado fora, List<Guardado> bando) {
+	/**
+	 * O serviço deste alvo e quem vai fazê-lo, ou null se aqui não há serviço nenhum. {@code time} vem com o escolhido na frente: se ele
+	 * sabe, é ele que vai.
+	 */
+	public static @Nullable Escolha escolher(Player pessoa, BlockPos alvo, Direction face, ItemStack naMao, @Nullable Guardado fora, List<Guardado> time) {
+		final Guardado escolhido = time.isEmpty() ? null : time.getFirst();
 		final List<Escolha> servem = new ArrayList<>();
 		for (Registrada r : TODAS)
 			if (r.ordem.serve(pessoa, alvo, face, naMao))
-				servem.add(quemFaz(r.ordem, r.ordem.nivelPedido(pessoa, alvo, naMao), fora, bando));
-		return melhor(servem, fora);
+				servem.add(quemFaz(r.ordem, r.ordem.nivelPedido(pessoa, alvo, naMao), escolhido, fora, time));
+		return melhor(servem, escolhido, fora);
 	}
 
 	static Escolha quemFaz(Ordem o, int nivel, @Nullable Guardado fora, List<Guardado> bando) {
-		return new Escolha(o, fora != null && Talentos.nivel(fora, o.talento()) >= nivel ? fora
+		return quemFaz(o, nivel, null, fora, bando);
+	}
+
+	/** O escolhido, se dá conta; senão quem já está fora; e, se nem ele dá, o melhor do Bando. */
+	static Escolha quemFaz(Ordem o, int nivel, @Nullable Guardado escolhido, @Nullable Guardado fora, List<Guardado> bando) {
+		return new Escolha(o, escolhido != null && Talentos.nivel(escolhido, o.talento()) >= nivel ? escolhido : fora != null && Talentos.nivel(fora, o.talento()) >= nivel ? fora
 				: Talentos.melhor(bando.stream().filter(g -> Talentos.nivel(g, o.talento()) >= nivel).toList(), o.talento()), nivel);
 	}
 
-	/** Primeiro o que ele, que já está ali, sabe fazer; depois o que outro do Bando sabe; por fim, o que ninguém sabe. */
-	static @Nullable Escolha melhor(List<Escolha> servem, @Nullable Guardado fora) {
-		return servem.stream().min(Comparator.comparingInt(e -> e.quem == null ? 2 : e.quem == fora ? 0 : 1)).orElse(null);
+	/** Primeiro o que o escolhido sabe fazer; depois o que sabe quem já está ali; o que outro do Bando sabe; por fim, o que ninguém sabe. */
+	static @Nullable Escolha melhor(List<Escolha> servem, @Nullable Guardado escolhido, @Nullable Guardado fora) {
+		return servem.stream().min(Comparator.comparingInt(e -> e.quem == null ? 3 : e.quem == escolhido ? 0 : e.quem == fora ? 1 : 2)).orElse(null);
 	}
 }

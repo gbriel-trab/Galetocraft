@@ -275,7 +275,9 @@ public final class TelasCena implements CenaNoJogo {
 
 	private void doJogador() {
 		tela("inicial", TelaInicial::new, t -> ((TelaInicial) t).escolher("cocorrego"));
-		tela("bando", TelaEquipe::new);
+		tela("bando", () -> new TelaEquipe());
+		tela("bando_item", () -> new TelaEquipe(true));
+		tela("roda", () -> new br.galetocraft.client.tela.TelaRoda(false));
 		tela("plantel", () -> new TelaCaixa(null));
 		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
 		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));

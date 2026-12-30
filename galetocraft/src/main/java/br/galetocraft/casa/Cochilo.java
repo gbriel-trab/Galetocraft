@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mestre.AssentoEntity;
@@ -143,7 +144,7 @@ public final class Cochilo {
 		soltar(p.getUUID());
 		final Guardado fora = ColoEMontaria.guardadoFora(p);
 		final boolean eleMesmo = fora != null && pequeno(fora);
-		final Guardado g = eleMesmo ? fora : EquipeTreinador.de(p).equipe().stream().filter(Cochilo::pequeno).findFirst().orElse(null);
+		final Guardado g = eleMesmo ? fora : Escolhido.time(p).stream().filter(Cochilo::pequeno).findFirst().orElse(null);
 		if (g == null || GerenciadorRinhas.emCena(p))
 			return;
 		final boolean deitada = p.isSleeping();

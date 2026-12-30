@@ -311,8 +311,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		Ponteiro.mover(palco, 2, 2);
 		palco.esperar(8);
 		palco.foto("6_bando" + fim);
-		final double[] cartao = palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeLevar(1));
-		Ponteiro.mover(palco, cartao[0] - 20, cartao[1] + 65);
+		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("pena")));
 		palco.esperar(3);
 		palco.foto("6_bando_dica" + fim);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaixa(null)));

@@ -73,6 +73,11 @@ public class TelaAgrado extends TelaBase {
 		return s.is(item) ? s.getCount() : 0;
 	}
 
+	@Override
+	boolean dentro() {
+		return aluno != null;
+	}
+
 	/** Esc na segunda pergunta volta à primeira. */
 	@Override
 	public void onClose() {
