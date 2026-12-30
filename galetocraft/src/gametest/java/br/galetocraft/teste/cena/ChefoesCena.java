@@ -82,7 +82,13 @@ public final class ChefoesCena implements CenaNoJogo {
 		return -1;
 	}
 
+	/** Vai para a frente dele. A luta de antes pode ter rendido um nome, e a tábua que o oferece sai da frente. */
 	private void olhar(double longe) {
+		palco.fazerNoCliente(mc -> {
+			br.galetocraft.client.tela.TelaNome.ouvir(null);
+			if (mc.screen instanceof br.galetocraft.client.tela.TelaNome)
+				mc.setScreen(null);
+		});
 		palco.fazerNoServidor(p -> {
 			final GaloEntity g = Chefoes.testeCorpo(chave);
 			p.teleportTo(g.getX(), g.getY(), g.getZ() - longe);
