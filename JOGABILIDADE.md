@@ -389,6 +389,8 @@ Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
 
 **O menu ITENS da Rinha.** Uma prateleira com quatro itens por página, em desenho grande: número da tecla, quantos há na mochila e o resultado embaixo ("40→90%"). No pergaminho ao lado, o que ele faz, a barra de antes e depois e se gasta a vez. O que não serve agora fica apagado, e o pergaminho diz por quê. Setas andam, Enter usa, os números (de cima ou do teclado numérico) usam direto (se o item está em outra página, o primeiro toque só mostra), e PgUp e PgDn trocam de página. A marmita ou o adereço de quem luta aparece numa medalha ao lado de "Seu galeto": ela salta quando age, conta os toques do Guizo e se apaga quando já fez a sua parte.
 
+**A câmera acompanha o golpe.** Na hora de escolher, você vê a luta de onde está. Quando os golpes acontecem, a câmera anda para a frente até os dois encherem a cena, vira um pouco para quem age e depois volta. Quem abriu a Rinha de longe também vê tudo de perto. Quem prefere outro ângulo aperta C ou arrasta o mouse, e ela obedece.
+
 **Outras teclas da Rinha.** E liga e desliga o Embalo. F1 tira a tela da frente enquanto os golpes acontecem, para assistir ou filmar; na hora de escolher, ela volta sozinha. FUGIR pede dois toques: no primeiro o botão avisa "Aperte de novo para fugir" e espera 3 segundos. Segurar uma tecla vale por um toque só.
 
 **Receitas**

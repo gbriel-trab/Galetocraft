@@ -14,7 +14,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A câmera da Rinha: quem luta pode ver de onde quiser. No começo ela está nos olhos do treinador e chega mais perto de quem age;
+ * A câmera da Rinha: quem luta pode ver de onde quiser. No começo ela está nos olhos do treinador; quando os golpes acontecem, ela
+ * avança até os dois encherem a cena, virada um pouco para quem age, e depois volta;
  * arrastar o mouse (ou A e D) gira em volta da roda, a roda do mouse (ou W e S) aproxima, e a tecla C passa pelos ângulos prontos.
  * O treinador continua parado no lugar dele, e aparece na cena quando a câmera sai dos seus olhos.
  */
@@ -32,8 +33,8 @@ final class CamaraDaRinha {
 	private static Angulo preferido = Angulo.CINEMA;
 	private static final double PERTO = 2.2, LONGE = 16;
 	private static final float RASO = -12, FUNDO = 86;
-	/** Quanto ela chega para perto e quanto se vira para quem age, no cinema (0 a 1). */
-	private static final double CHEGA = 0.2, VIRA = 0.4;
+	/** No cinema: o mínimo que ela anda para a frente, quanto se vira para quem age (0 a 1) e quanto da largura da tela os dois ocupam. */
+	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.56;
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
@@ -144,11 +145,13 @@ final class CamaraDaRinha {
 		if (angulo == Angulo.CINEMA) {
 			acao += ((agindo ? 1 : 0) - acao) * (1 - Math.exp(-3 * dt));
 			final Entity quem = agindo ? quemAge(estado, meu, dele) : null;
-			final Vec3 alvo = quem == null ? meio.add(0, 1, 0) : quem.getBoundingBox().getCenter();
+			final Vec3 entre = entreOsDois(meio), alvo = quem == null ? entre : quem.getBoundingBox().getCenter();
 			ator = ator == null ? alvo : ator.lerp(alvo, 1 - Math.exp(-4 * dt));
-			quer = olho.lerp(ator, acao < 0.01 ? 0 : CHEGA * acao);
-			final Vec3 para = ator.subtract(quer);
-			final double f = acao < 0.01 ? 0 : VIRA * acao;
+			final Vec3 rumo = entre.lerp(ator, VIRA);
+			final double anda = Math.max(CHEGA, 1 - queCabe(mc, olho, entre) / Math.max(0.1, olho.distanceTo(entre)));
+			quer = olho.lerp(rumo, acao < 0.01 ? 0 : anda * acao);
+			final Vec3 para = rumo.subtract(quer);
+			final double f = acao < 0.01 ? 0 : acao;
 			giroQuer = Mth.rotLerp((float) f, eu.getViewYRot(tick), giroDe(para));
 			desceQuer = Mth.lerp((float) f, eu.getViewXRot(tick), desceDe(para));
 		} else {
@@ -170,6 +173,25 @@ final class CamaraDaRinha {
 			desce = Math.abs(desceQuer - desce) < 0.05f ? desceQuer : Mth.lerp((float) k, desce, desceQuer);
 		}
 		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 2.2 * 2.2);
+	}
+
+	/** O meio dos dois, na altura do peito do maior. */
+	private Vec3 entreOsDois(Vec3 meio) {
+		return lugarMeu == null || lugarDele == null ? meio.add(0, 1, 0) : lugarMeu.lerp(lugarDele, 0.5).add(0, 0.5 * Math.max(alturaMeu, alturaDele), 0);
+	}
+
+	/** De que distância os dois cabem na cena sem sobrar mundo em volta, visto daqui, com a tela e o campo de visão de quem joga. */
+	private double queCabe(Minecraft mc, Vec3 olho, Vec3 entre) {
+		final double alto = Math.max(alturaMeu, alturaDele), emPe = Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
+		final double deitado = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
+		double lado = 0, fundo = 0;
+		if (lugarMeu != null && lugarDele != null) {
+			final Vec3 v = lugarDele.subtract(lugarMeu).scale(0.5), r = entre.subtract(olho).multiply(1, 0, 1).normalize();
+			lado = Math.abs(v.x * r.z - v.z * r.x);
+			fundo = Math.abs(v.x * r.x + v.z * r.z);
+		}
+		// a cauda e as asas passam da caixa do corpo: uma altura inteira de folga de cada lado
+		return Math.max((lado + alto) / (ENCHE * deitado) * 0.8, 0.5 * alto / (0.42 * emPe)) + fundo;
 	}
 
 	/** Um palmo acima da cabeça de um dos dois, onde ele luta (e não onde o golpe o levou agora). */
