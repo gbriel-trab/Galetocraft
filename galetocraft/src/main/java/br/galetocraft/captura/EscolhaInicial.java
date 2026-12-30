@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -101,8 +100,6 @@ public final class EscolhaInicial {
 		if (noBando)
 			br.galetocraft.estreia.Estreia.comecar(jogador);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
-		jogador.displayClientMessage(Textos.t(noBando ? "inicial.chegou" : "inicial.no_plantel", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD)
-				.append(" ").append(Textos.t("inicial.teclas", Component.keybind("key.galetocraft.equipe"), Component.keybind("key.galetocraft.lancar"))
-						.withStyle(ChatFormatting.YELLOW)), false);
+		jogador.displayClientMessage(Textos.t(noBando ? "inicial.chegou" : "inicial.no_plantel", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD), false);
 	}
 }

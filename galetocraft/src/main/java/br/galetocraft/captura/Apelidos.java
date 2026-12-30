@@ -21,7 +21,42 @@ public final class Apelidos {
 	/** Tamanho máximo do apelido escrito à mão. */
 	public static final int TAMANHO = 20;
 
+	/** Os apelidos com a cara de cada espécie ({@code galetocraft_dados/apelidos.json}), em cada língua. */
+	private static final java.util.Map<String, java.util.Map<Textos.Lingua, java.util.List<String>>> DA_ESPECIE = lerDaEspecie();
+
 	private Apelidos() {}
+
+	private static java.util.Map<String, java.util.Map<Textos.Lingua, java.util.List<String>>> lerDaEspecie() {
+		try (java.io.InputStream in = Apelidos.class.getResourceAsStream("/galetocraft_dados/apelidos.json")) {
+			final com.google.gson.JsonObject o = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+			final java.util.Map<String, java.util.Map<Textos.Lingua, java.util.List<String>>> todos = new java.util.HashMap<>();
+			o.entrySet().forEach(e -> todos.put(e.getKey(), java.util.Map.of(Textos.Lingua.PT, nomes(e.getValue().getAsJsonObject(), "pt"), Textos.Lingua.EN, nomes(e.getValue().getAsJsonObject(), "en"))));
+			return java.util.Map.copyOf(todos);
+		} catch (Exception e) {
+			throw new IllegalStateException("Erro lendo apelidos.json", e);
+		}
+	}
+
+	private static java.util.List<String> nomes(com.google.gson.JsonObject o, String lingua) {
+		return o.getAsJsonArray(lingua).asList().stream().map(com.google.gson.JsonElement::getAsString).toList();
+	}
+
+	/** Os apelidos com a cara desta espécie, na língua pedida; vazio se ela não tem nenhum. */
+	public static java.util.List<String> daEspecie(Textos.Lingua l, String especie) {
+		final java.util.Map<Textos.Lingua, java.util.List<String>> dela = DA_ESPECIE.get(especie);
+		return dela == null ? java.util.List.of() : dela.get(l);
+	}
+
+	/** Um deles, sempre o mesmo para o mesmo número; o nome da espécie se ela não tem nenhum. */
+	public static String daEspecie(Textos.Lingua l, String especie, int qual) {
+		final java.util.List<String> todos = daEspecie(l, especie);
+		return todos.isEmpty() ? especie(especie) : todos.get(Math.floorMod(qual, todos.size()));
+	}
+
+	/** É mesmo um dos apelidos da espécie, em alguma língua? */
+	static boolean ehDaEspecie(String especie, String nome) {
+		return DA_ESPECIE.getOrDefault(especie, java.util.Map.of()).values().stream().anyMatch(l -> l.contains(nome));
+	}
 
 	/** O fim das chaves de texto que mudam com o sexo do galeto: "m" ou "f". */
 	public static String sexo(Individuo i) {

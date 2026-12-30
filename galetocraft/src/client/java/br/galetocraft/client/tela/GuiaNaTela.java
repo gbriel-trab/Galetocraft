@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * O {@link Guia} enquanto se joga: um cartão pequeno, embaixo do mapinha, com a coisa da vez, a tecla desenhada e a seta de para onde ir;
  * e, no mundo, uma seta dourada pulando em cima do que ele aponta. Quem cumpre vê o cartão ficar verde, com o presente. A tecla dele abre
- * a {@link TelaGuia}. Quem já aprendeu tudo só o vê por uns segundos, quando há uma coisa nova para fazer.
+ * {@link PaginaComeco "Como se joga"}. Quem já aprendeu tudo só o vê por uns segundos, quando há uma coisa nova para fazer.
  */
 public final class GuiaNaTela {
 	public static final KeyMapping TECLA = KeyBindingHelper.registerKeyBinding(
@@ -85,6 +85,11 @@ public final class GuiaNaTela {
 			return new Dica(null, false, texto);
 		}
 	}
+
+	/** O que o cartão diz, medido uma vez por tique: entre um tique e outro nada nele muda. */
+	private record Pronto(int quando, Passo passo, Dica dica, int antes, List<FormattedCharSequence> linhas, int @Nullable [] conta) {}
+
+	private static @Nullable Pronto pronto;
 
 	private static final Deque<Passo> FESTAS = new ArrayDeque<>();
 	private static @Nullable Passo festa;
@@ -121,7 +126,7 @@ public final class GuiaNaTela {
 	private static void tique(Minecraft mc) {
 		while (TECLA.consumeClick())
 			if (mc.player != null && mc.screen == null)
-				mc.setScreen(eAgora(mc.player) ? new TelaGaletario(0) : new TelaGuia());
+				mc.setScreen(new TelaGaletario(0));
 		final LocalPlayer eu = mc.player;
 		if (eu == null)
 			return;
@@ -148,7 +153,7 @@ public final class GuiaNaTela {
 		}
 	}
 
-	/** O recado "E agora?" está na tela? Então a tecla leva a ele: à página em que o galeto aponta o que fazer. */
+	/** O recado "E agora?" está na tela? */
 	private static boolean eAgora(LocalPlayer eu) {
 		return Opcoes.guia() && recado > 0 && depois != null && festa == null && Guia.de(eu).daVez() == null;
 	}
@@ -278,10 +283,15 @@ public final class GuiaNaTela {
 	}
 
 	private static void daVez(GuiGraphics g, Font font, LocalPlayer eu, Passo passo, int beirada, int y, float parte) {
-		final Dica d = dica(eu, passo);
-		final int antes = d.tecla != null ? font.width(d.tecla) + 9 : d.rato ? 13 : 0;
-		final List<FormattedCharSequence> linhas = font.split(d.texto, TEXTO - antes);
-		final int[] conta = conta(eu, passo);
+		if (pronto == null || pronto.quando != eu.tickCount || pronto.passo != passo) {
+			final Dica nova = dica(eu, passo);
+			final int recuo = nova.tecla != null ? font.width(nova.tecla) + 9 : nova.rato ? 13 : 0;
+			pronto = new Pronto(eu.tickCount, passo, nova, recuo, font.split(nova.texto, TEXTO - recuo), conta(eu, passo));
+		}
+		final Dica d = pronto.dica;
+		final int antes = pronto.antes;
+		final List<FormattedCharSequence> linhas = pronto.linhas;
+		final int[] conta = pronto.conta;
 		final double longe = alvo == null ? 0 : alvo.onde.multiply(1, 0, 1).distanceTo(eu.position().multiply(1, 0, 1));
 		final boolean seta = alvo != null && longe > CHEGOU;
 		final int larga = Math.max(font.width(titulo(passo)), Math.max(antes + linhas.stream().mapToInt(font::width).max().orElse(0), seta ? 70 : 0));

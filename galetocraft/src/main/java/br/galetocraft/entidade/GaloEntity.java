@@ -55,7 +55,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -140,6 +139,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Quer briga com quem passar ({@link br.galetocraft.mato.Bravos}). Todos veem: a mira avisa e o corpo fica corado. */
 	private static final EntityDataAccessor<Boolean> BRAVO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final byte AJUDA = 1, COM_PRESSA = 2;
+	/** O nome que ele ganhou no mato ({@link br.galetocraft.mato.Famosos}), guardado como em {@link br.galetocraft.captura.Apelidos}; vazio = nenhum. */
+	private static final EntityDataAccessor<String> APELIDO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.STRING);
+	/** Sincronizado: está numa briga com outro galeto ({@link #BRIGANDO}), ou acabou de sair de uma e ainda está {@link #CANSADO cansado}. */
+	private static final EntityDataAccessor<Byte> BRIGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final byte BRIGANDO = 1, CANSADO = 2;
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem de um clipe para o outro dentro do GeckoLib, em ticks: nenhuma, porque quem emenda é o desenho (client.movimento.Maciez). */
 	public static final int COMPASSO = 120, PASSAGEM = 0;
 
@@ -198,6 +202,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
 		dados.define(BRAVO, false);
+		dados.define(APELIDO, "");
+		dados.define(BRIGA, (byte) 0);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -624,6 +630,56 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 	}
 
+	/** O nome que ele ganhou no mato, ou "". */
+	public String apelidoDoMato() {
+		return entityData.get(APELIDO);
+	}
+
+	public void apelidarNoMato(String apelido) {
+		entityData.set(APELIDO, apelido);
+		br.galetocraft.mato.Famosos.lembrar(individuo(), apelido);
+	}
+
+	/** Está brigando com outro galeto agora. */
+	public boolean brigando() {
+		return (entityData.get(BRIGA) & BRIGANDO) != 0;
+	}
+
+	/** Entra na briga, ou sai dela. */
+	public void brigando(boolean sim) {
+		final byte b = entityData.get(BRIGA);
+		entityData.set(BRIGA, (byte) (sim ? b | BRIGANDO : b & ~BRIGANDO));
+		setAggressive(sim);
+	}
+
+	/** Acabou de brigar e ainda não descansou. */
+	public boolean cansado() {
+		return (entityData.get(BRIGA) & CANSADO) != 0;
+	}
+
+	/** Servidor: a partir de que tick ele aceita outra briga, com quanto Vigor entraria numa Rinha agora (%) e até quando isso vale. */
+	public int briguentoEm;
+	private int folego = 100, descansaEm;
+
+	/** Apanhou de outro galeto: por estes ticks, entra numa Rinha com este tanto de Vigor (%). */
+	public void cansar(int vigor, int ticks) {
+		this.folego = Math.min(this.folego, vigor);
+		this.descansaEm = this.tickCount + ticks;
+		entityData.set(BRIGA, (byte) (entityData.get(BRIGA) | CANSADO));
+	}
+
+	/** Com quanto Vigor ele entraria numa Rinha agora, em %. */
+	public int folego() {
+		return this.folego;
+	}
+
+	private void tomarFolego() {
+		if (this.folego >= 100 || this.tickCount < this.descansaEm)
+			return;
+		this.folego = 100;
+		entityData.set(BRIGA, (byte) (entityData.get(BRIGA) & ~CANSADO));
+	}
+
 	/** O grito de quem encara alguém. */
 	public void encarar() {
 		makeSound(getHurtSound(level().damageSources().generic()));
@@ -682,6 +738,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			saida.putBoolean("em_rinha", true);
 		if (bravo())
 			saida.putBoolean("bravo", true);
+		if (!apelidoDoMato().isEmpty())
+			saida.putString("apelido", apelidoDoMato());
 		if (this.turma != null && papel() == Papel.MATO)
 			saida.putString("turma", this.turma.toString());
 	}
@@ -700,6 +758,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				this.individuo.definirNivel(nivel);
 		}
 		entityData.set(BRAVO, entrada.getBooleanOr("bravo", false));
+		if (this.individuo != null)
+			apelidarNoMato(entrada.getStringOr("apelido", ""));
 		try {
 			this.turma = entrada.getString("turma").map(java.util.UUID::fromString).orElse(null);
 		} catch (IllegalArgumentException e) {
@@ -731,14 +791,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
-		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()) {
-			/** Passeando à toa, ninguém escolhe ir para o meio de uma Rinha. O chefe sem quintal nem sai do lugar. */
-			@Override
-			protected @Nullable Vec3 getPosition() {
-				final Vec3 para = papel() == Papel.CHEFE && getHomeRadius() <= 1 ? null : super.getPosition();
-				return para != null && level() instanceof ServerLevel mundo && Lugares.pertoDeRinha(mundo, para) ? null : para;
-			}
-		});
+		this.goalSelector.addGoal(4, new br.galetocraft.mato.vida.PassearGoal(this, modPasseio()));
 		br.galetocraft.mato.vida.Turma.ensinar(this, this.goalSelector);
 		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -1039,6 +1092,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				fumegar();
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
+			tomarFolego();
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
@@ -1322,6 +1376,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	@Override
 	public void playAmbientSound() {
 		if (this.preso)
+			return;
+		// no mato, às vezes ele puxa conversa com o vizinho
+		if (papel() == Papel.MATO && aToa() && br.galetocraft.mato.vida.Conversa.chamou(this))
 			return;
 		// metade das vezes ele canta de corpo inteiro (só parado, acordado e sossegado); nas outras, só chama
 		this.abreOBico = !level().isClientSide() && aToa() && getRandom().nextBoolean();

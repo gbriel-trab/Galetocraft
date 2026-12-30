@@ -1,7 +1,6 @@
 {
   "plantel.na_mao": ["Escolha o lugar novo", "Pick its new spot"],
-  "orelha.metas": ["Metas", "Goals"],
-  "metas.titulo": ["Metas", "Goals"],
+  "metas.fita": ["Metas %s/%s", "Goals %s/%s"],
   "orelha.voltar": ["Voltar", "Back"],
   "voltar.titulo": ["Voltar às Metas", "Back to Goals"],
   "orelha.recados": ["Recados", "Messages"],
@@ -45,8 +44,8 @@
 
   "inicial.tela": ["Escolha seu inicial", "Choose your starter"],
   "inicial.titulo": ["Escolha seu primeiro galeto!", "Choose your first galeto!"],
-  "inicial.papel.ataque_fisico": ["Ataque físico", "Physical attack"],
-  "inicial.papel.ataque_magico": ["Ataque mágico", "Magic attack"],
+  "inicial.papel.ataque_fisico": ["Muita força", "Very strong"],
+  "inicial.papel.ataque_magico": ["Muita magia", "Strong magic"],
   "inicial.papel.defesa": ["Resistente", "Tough"],
   "inicial.papel.agilidade": ["Veloz", "Fast"],
   "inicial.papel.vigor": ["Muita vida", "Lots of Vigor"],
@@ -56,7 +55,6 @@
   "inicial.em_breve.dica": ["Em breve: o modelo dele ainda está sendo feito.", "Coming soon: its model is still being made."],
   "inicial.chegou": ["%s %s entrou no seu bando!", "%s %s joined your Flock!"],
   "inicial.no_plantel": ["%s %s foi para a Caixa: o seu Bando está cheio!", "%s %s went to the Box: your Flock is full!"],
-  "inicial.teclas": ["%2$s solta o seu galeto. Mirando num selvagem, começa a Rinha! %1$s mostra o Bando.", "%2$s lets your galeto out. Aim at a wild one and the Rinha begins! %1$s shows your Flock."],
 
   "galolpeteca.titulo": ["Galolpeteca", "Galolpeteca"],
   "galolpeteca.vistos": ["%s/%s vistos", "%s/%s seen"],

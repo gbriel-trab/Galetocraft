@@ -121,7 +121,7 @@ public final class Radar {
 				}
 				v.aqui = true;
 				v.longe = longe;
-				v.destaque = acesos.containsKey(g.getId());
+				v.destaque = acesos.containsKey(g.getId()) || g.brigando();
 				v.conhecido = sabe.conhecimento(especie.id()) != Conhecimento.DESCONHECIDA;
 				v.marca = marca(g, especie);
 			}

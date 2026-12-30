@@ -42,8 +42,7 @@ final class LivroAntigo {
 
 		// título gravado na capa (relevo: sombra escura em cima e ouro)
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), x + 10, y + 5, 14, 14);
-		g.drawString(font, titulo, x + 28, y + 10, 0xFF2A140A, false);
-		g.drawString(font, titulo, x + 28, y + 9, 0xFFE8B850, false);
+		titulo(g, font, x, y, titulo, x + w);
 
 		// páginas de pergaminho e lombada
 		final int py = y + 24, ph = h - 31, meio = x + w / 2;
@@ -52,6 +51,19 @@ final class LivroAntigo {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("livro_pagina"), meio, py, pd - meio, ph);
 		lombada(g, meio, py, ph);
 		return new Paginas(x, y, w, h, pe, meio, pd, py, ph);
+	}
+
+	/** O título gravado na capa do livro que começa em (x, y); não aparece se não couber antes de {@code ate} (onde começam as fitas). */
+	static void titulo(GuiGraphics g, Font font, int x, int y, String titulo, int ate) {
+		if (x + 28 + font.width(titulo) > ate)
+			return;
+		g.drawString(font, titulo, x + 28, y + 10, 0xFF2A140A, false);
+		g.drawString(font, titulo, x + 28, y + 9, 0xFFE8B850, false);
+	}
+
+	/** A altura das fitas do topo, a mesma em toda página de livro. */
+	static int alturaDasFitas(int altura) {
+		return (altura - Math.min(altura - 12, 240)) / 2 + 2;
 	}
 
 	/** Sombra da dobra no meio do livro, mais escura no centro. */

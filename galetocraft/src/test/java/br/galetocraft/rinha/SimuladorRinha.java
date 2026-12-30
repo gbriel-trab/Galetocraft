@@ -357,6 +357,11 @@ final class SimuladorRinha {
 		for (DonosRegras.Dono d : DonosRegras.N.donos().values())
 			todos.add(new Medido("dono " + d.especie(), d.nivel(), rnd -> d.time(rnd).stream().map(g -> new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)).toList(),
 					d.mote(), () -> Chefes.dono(d.nome(), d.vigor()), IntStream.of(d.nivel() - 10, d.nivel(), d.nivel() + 10).filter(x -> x <= 100).toArray()));
+		for (br.galetocraft.chefe.ChefoesRegras.Grau g : br.galetocraft.chefe.ChefoesRegras.N.graus()) {
+			final List<Especie> podem = java.util.stream.StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).filter(e -> !e.primeiraForma() && g.raridades().contains(e.raridade())).toList();
+			todos.add(new Medido("chefao " + g.id(), g.nivel(), rnd -> List.of(galeto(podem.get(rnd.nextInt(podem.size())), g.nivel(), rnd, null)), null,
+					() -> Chefes.chefao("chefão", g.vigor(), g.naRinha(), 1), Math.max(5, g.nivel() - 5), g.nivel(), g.nivel() + 5));
+		}
 		System.out.println("chefe              nível dele e do bando | bando comum | escolhido | e com comida | rodadas");
 		todos.stream().filter(m -> so.isEmpty() || so.stream().anyMatch(m.nome()::startsWith)).forEach(m -> {
 			for (int nivel : m.meus()) {

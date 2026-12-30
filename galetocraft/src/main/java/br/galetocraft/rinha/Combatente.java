@@ -40,6 +40,8 @@ final class Combatente {
 	int risco;
 	/** Quantas vezes maior ele é desenhado, e o nome que ele tem no lugar do da espécie (null = o dela). */
 	float tamanho = 1;
+	/** A coroa de um chefão: 1 de bronze, 2 de prata, 3 de ouro (0 = nenhuma). */
+	int coroa;
 	@Nullable String nomeProprio;
 	int energia = Regras.ENERGIA_MAX;
 	/** Com quanto fôlego ele entra em campo (o mote Meio fôlego muda). */

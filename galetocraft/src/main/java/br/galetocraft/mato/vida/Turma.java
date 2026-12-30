@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * (foi capturado, foi embora), o primeiro dos que ficaram assume.
  * <p>Com ela, o mato tem o que ver: a turma passeia atrás do chefe ({@link SeguirChefeGoal}), brinca de pega-pega
  * ({@link PegaPegaGoal}), cisca e toma banho de poeira ({@link CiscarGoal}), bebe na beira da água ({@link BeberGoal}), chega perto
- * para olhar quem passa ({@link CuriosoGoal}), e dois chefes que se cruzam medem forças de mentirinha ({@link PeitadaGoal}).
+ * para olhar quem passa ({@link CuriosoGoal}), e dois vizinhos que se estranham brigam pelo pedaço ({@link BrigaGoal}).
  */
 public final class Turma {
 	/** Até onde a turma se enxerga, em blocos. */
@@ -29,7 +29,7 @@ public final class Turma {
 
 	/** Os hábitos de quem vive no mato, depois dos sustos, do sono e da chegada (as prioridades de {@code GaloEntity.registerGoals}). */
 	public static void ensinar(GaloEntity g, GoalSelector goals) {
-		goals.addGoal(4, new PeitadaGoal(g));
+		goals.addGoal(3, new BrigaGoal(g));
 		goals.addGoal(4, new PegaPegaGoal(g));
 		goals.addGoal(4, new CuriosoGoal(g));
 		goals.addGoal(4, new BeberGoal(g));

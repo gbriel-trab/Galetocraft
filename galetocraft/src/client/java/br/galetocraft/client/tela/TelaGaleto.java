@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * 21/11): à esquerda a prancha com o modelo 3D de frente, nome e nome de guerra, elementos, sexo, a história dele (de onde
  * veio, em que dia, quantas Rinhas), passiva, peso e ala; à direita,
  * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes que ele leva para a Rinha
- * (fita "Golpes" abre a escolha).
+ * (as fitas de {@link PaginaDoGaleto} levam às outras páginas dele).
  * Esc ou o botão do canto voltam para a tela de onde veio (Galetário ou Bando).
  */
 public class TelaGaleto extends TelaBase {
@@ -97,21 +97,17 @@ public class TelaGaleto extends TelaBase {
 		final EquipeTreinador.Guardado galeto = atual();
 		final Especie esp = d.especie(galeto.especie());
 		final Individuo ind = galeto.individuo();
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "");
 
-		// fitas no topo: escolher os golpes que ele leva para a Rinha, e as dos laços
-		final int gx = LivroAntigo.fita(g, font, toque, "golpes", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERDE, Textos.s("tela.golpes"), false, mx, my, this::abrirGolpes);
+		// fitas no topo: as páginas dele (a mesma fila em todas), evoluir e as dos laços
+		int lx = PaginaDoGaleto.FICHA.fitas(g, font, toque, pai, galeto, lv.pd() - 6, lv.y() + 2, mx, my);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
-		int lx = gx - 4;
-		if (atual().linhagem().doNinho())
-			lx = LivroAntigo.fita(g, font, toque, "linhagem", lx, lv.y() + 2, 12, 0xFF2E5C8A, Textos.s("linhagem.fita"), false, mx, my,
-					() -> minecraft.setScreen(new TelaLinhagem(this, atual()))) - 4;
 		if (toque.acesa("linhagem", mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
 		if (Evolucao.pronto(atual()))
 			lx = LivroAntigo.fita(g, font, toque, "evoluir", lx, lv.y() + 2, 12, LivroAntigo.FITA_DOURADA, Textos.s("evolucao.botao"), true, mx, my,
 					() -> minecraft.setScreen(new TelaEvolucao(this, atual()))) - 4;
-		fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica);
+		LivroAntigo.titulo(g, font, lv.x(), lv.y(), Textos.s("especie.livro"), fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica));
 
 		if (esp == null) {
 			g.drawString(font, Textos.s("ficha.desconhecida", galeto.especie()), lv.pe() + 8, lv.py() + 8, TINTA, false);
@@ -128,12 +124,12 @@ public class TelaGaleto extends TelaBase {
 			Terreiro.dica(g, font, dica, mx, my);
 	}
 
-	/** As fitas "Compadre" e "Soltar", da direita para a esquerda a partir de {@code fim}. */
-	private void fitasDosLacos(GuiGraphics g, int fim, int y, int mx, int my, List<FormattedCharSequence> dica) {
+	/** As fitas "Compadre" e "Soltar", da direita para a esquerda a partir de {@code fim}. Devolve onde a última começa. */
+	private int fitasDosLacos(GuiGraphics g, int fim, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final EquipeTreinador eq = minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
 				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 		if (eq.achar(galeto.id()) == null)
-			return;
+			return fim;
 		final boolean noBando = eq.equipe().stream().anyMatch(q -> q.id().equals(galeto.id()));
 		int x = fim;
 		for (String nome : new String[] { "compadres", "mato" }) {
@@ -152,6 +148,7 @@ public class TelaGaleto extends TelaBase {
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (pode ? "dica" : "fora"))));
 			x -= 4;
 		}
+		return x;
 	}
 
 	/** O meio da fita ("compadres" ou "mato"), ou null se ela não está acesa. */
@@ -554,7 +551,7 @@ public class TelaGaleto extends TelaBase {
 
 	/** Abre a escolha de golpes deste galeto (o teste também chama). */
 	public TelaGolpes abrirGolpes() {
-		final TelaGolpes t = new TelaGolpes(this, atual());
+		final TelaGolpes t = new TelaGolpes(pai, atual());
 		if (minecraft != null)
 			minecraft.setScreen(t);
 		return t;

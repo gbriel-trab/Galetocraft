@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
  * jogador precisa vê-lo antes de comprar a briga. O desenho é do {@link GaloRenderer}.
  */
 public final class NivelNaMira {
-	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B, COR_BRAVO = 0xFF5A48;
+	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B, COR_BRAVO = 0xFF5A48, COR_CANSADO = 0x9FD8FF;
 	private static GaloEntity alvo, antes;
 
 	private NivelNaMira() {}
@@ -62,7 +62,8 @@ public final class NivelNaMira {
 	/** Como ele se chama para quem joga: o chefe diz sempre o nome dele, e a espécie que ninguém encontrou ainda fica sem nome. */
 	public static Component nome(GaloEntity g) {
 		final Component chefe = ChefesNoMundo.nome(g);
-		return chefe != null ? chefe : g.hasCustomName() ? g.getCustomName() : nome(g.especie());
+		return chefe != null ? chefe : g.hasCustomName() ? g.getCustomName() : g.papel() == Papel.MATO && !g.apelidoDoMato().isEmpty()
+				? Component.literal(br.galetocraft.captura.Apelidos.chamado(g.especie(), g.apelidoDoMato())) : nome(g.especie());
 	}
 
 	/** O nome da espécie, se quem joga já a encontrou, como no Galetário. */
@@ -81,6 +82,7 @@ public final class NivelNaMira {
 		final boolean cismado = mc.player != null && g.papel() != Papel.RIVAL_VENCIDO && g.papel() != Papel.TONTO && Cisma.cismado(g, mc.player);
 		if (g.bravo())
 			return Textos.t("mato.bravo.nome", comNivel).withColor(COR_BRAVO);
-		return cismado ? Textos.t("mira.cismado", comNivel).withColor(COR_CISMA) : comNivel;
+		return cismado ? Textos.t("mira.cismado", comNivel).withColor(COR_CISMA) : g.brigando() ? Textos.t("mira.brigando", comNivel).withColor(COR_CISMA)
+				: g.cansado() ? Textos.t("mira.cansado", comNivel).withColor(COR_CANSADO) : comNivel;
 	}
 }

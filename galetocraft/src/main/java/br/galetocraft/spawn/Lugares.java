@@ -102,7 +102,8 @@ public final class Lugares {
 		if (terreno == Terreno.CAVERNA)
 			pos = naCaverna(mundo, p, de, ate, rnd);
 		else {
-			final double longe = de + rnd.nextDouble() * (ate - de);
+			// a mesma chance para cada palmo de chão: sorteando a distância, eles se juntariam em volta da pessoa
+			final double longe = Math.sqrt(de * de + rnd.nextDouble() * (ate * ate - de * de));
 			final double angulo = rumo == null ? rnd.nextDouble() * Math.PI * 2
 					: Math.atan2(rumo.z, rumo.x) + (rnd.nextDouble() * 2 - 1) * LEQUE;
 			final int x = Mth.floor(p.getX() + Math.cos(angulo) * longe), z = Mth.floor(p.getZ() + Math.sin(angulo) * longe);

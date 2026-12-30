@@ -245,7 +245,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 	private boolean aceitar() {
 		achar();
 		clicarNela();
-		palco.conferirIgual("TelaCeleiro", palco.tela(), "clicar nela abre a conversa do celeiro");
+		palco.conferirIgual("TelaConversa", palco.tela(), "clicar nela abre a conversa do celeiro");
 		botao("vou");
 		palco.conferirIgual(Vez.FOI, vez(), "vai atrás deles");
 		return vez() == Vez.FOI;
@@ -365,7 +365,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 		foto("1_chama");
 		achar();
 		clicarNela();
-		palco.conferirIgual("TelaCeleiro", palco.tela(), "clicar nela abre a conversa do celeiro");
+		palco.conferirIgual("TelaConversa", palco.tela(), "clicar nela abre a conversa do celeiro");
 		foto("1_tela");
 		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
@@ -385,7 +385,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 		palco.conferir(!outra, "e não chama mais hoje");
 		achar();
 		clicarNela();
-		palco.conferir(!palco.tela().equals("TelaCeleiro"), "nem pergunta de novo");
+		palco.conferir(!palco.tela().equals("TelaConversa"), "nem pergunta de novo");
 	}
 
 	// ---------------------------------------------------------------- o grão no chão
@@ -505,7 +505,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual(List.of("trio"), palco.noServidor(p -> List.copyOf(Trofeus.de(p))), "e o saco furado no estandarte");
 		palco.conferir(palco.noServidor(p -> Vilas.conhecida(p.level(), praca)) != null, "");
 		clicarNela();
-		palco.conferir(!palco.tela().equals("TelaCeleiro"), "depois disso, a conversa dela é a de todo dia");
+		palco.conferir(!palco.tela().equals("TelaConversa"), "depois disso, a conversa dela é a de todo dia");
 	}
 
 	private String nomeDaVila() {

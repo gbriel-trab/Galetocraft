@@ -273,7 +273,8 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo(Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
+			passo(!entAdv.apelidoDoMato().isEmpty() ? t("famoso.entra", adv.nome(), adv.especie.nome())
+					: Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
@@ -3149,8 +3150,6 @@ final class Rinha {
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(fim.toString()));
 		if (mensagem != null) {
 			final MutableComponent resumo = Component.literal(mensagem);
-			if (comoAcabou == EventosRinha.Fim.CAPTURA) // só o jogo de quem joga sabe qual é a tecla
-				resumo.append(mensagem.endsWith("!") ? " " : " · ").append(Textos.t("rinha.captura.tecla", Component.keybind("key.galetocraft.equipe")));
 			jogador.displayClientMessage(resumo.withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		}

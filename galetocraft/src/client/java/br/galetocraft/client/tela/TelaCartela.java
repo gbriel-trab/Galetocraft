@@ -29,7 +29,7 @@ public class TelaCartela extends TelaDoLivro {
 	private static final int CASA_PAPEL = 0xFFF3E4BE, CASA_SOBRE = 0xFFFFF6D8, OURO = 0xFFC98A1E;
 
 	public TelaCartela() {
-		super(Textos.t("cartela.titulo"), Marcadores.Orelha.METAS);
+		super(Textos.t("cartela.titulo"), null);
 	}
 
 	static Identifier sprite(String nome) {

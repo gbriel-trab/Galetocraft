@@ -68,6 +68,5 @@
   "rinha.captura.escapou.uma": ["%s escapou por uma pena! Ainda resta 1.", "The %s got away by a feather! 1 try left."],
   "rinha.captura.escapou.nenhuma": ["%s escapou por uma pena! Era a última.", "The %s got away by a feather! That was the last one."],
   "rinha.captura.pegou": ["Pegou! %s foi capturado!", "Gotcha! %s was captured!"],
-  "rinha.captura.resumo": ["%s capturado!", "%s captured!"],
-  "rinha.captura.tecla": ["Veja seu bando com a tecla %s.", "Press %s to see your Flock."]
+  "rinha.captura.resumo": ["%s capturado!", "%s captured!"]
 }

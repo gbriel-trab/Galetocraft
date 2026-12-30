@@ -22,6 +22,8 @@ public abstract class Chefe {
 	final double[] riscos;
 	/** Quantas vezes maior ele é desenhado. */
 	float tamanho = 1;
+	/** A coroa que se vê nele: 1 de bronze, 2 de prata, 3 de ouro (0 = nenhuma). */
+	int coroa;
 	/** Quanto por cento os golpes dele machucam a mais. */
 	int teimosia;
 	/** O nome dele, já na língua do jogador (null = o da espécie). */
@@ -104,6 +106,7 @@ public abstract class Chefe {
 		quem.comVigorDe(poco != null ? poco.inteiro() : vigor);
 		quem.nomeProprio = nome;
 		quem.tamanho = tamanho;
+		quem.coroa = coroa;
 		marcarRisco();
 		if (poco != null)
 			quem.hp = emPontos(poco.resta());

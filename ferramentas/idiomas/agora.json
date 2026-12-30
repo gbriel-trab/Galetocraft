@@ -3,7 +3,6 @@
   "agora.compadre": ["E agora, %s?", "What now, %s?"],
   "agora.compadre.sem_nome": ["E agora, compadre?", "What now, compadre?"],
   "agora.compadre.ninguem": ["E agora?", "What now?"],
-  "agora.compadre.esconder": ["Esconder. Para ele voltar, toque no alto desta página.", "Hide. To bring it back, click the top of this page."],
   "agora.vontade.lutar": ["Algo para lutar", "Something to fight"],
   "agora.vontade.passear": ["Um passeio", "A stroll"],
   "agora.vontade.cuidar": ["Algo para cuidar", "Something to look after"],
@@ -16,7 +15,6 @@
   "agora.lugar.dono": ["Terra de um Dono do Pedaço", "A Turf Boss's turf"],
   "agora.lugar.falta.o": ["Terra do %s", "%s country"],
   "agora.lugar.falta.a": ["Terra da %s", "%s country"],
-  "agora.depois_da_estreia": ["E agora? Aperte %s: o Galetário sempre mostra o seu próximo passo.", "What now? Press %s: the Galetário always shows your next step."],
 
   "agora.inicial": ["Escolha o seu primeiro galeto", "Choose your first galeto"],
   "agora.inicial.como": ["São oito, um de cada elemento. Toque para conhecer.", "There are eight, one for each element. Click to meet them."],

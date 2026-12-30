@@ -1,0 +1,36 @@
+{
+	"_leia": "Chefões: galetos enormes, de coroa, espalhados pelo mundo de cima. O mundo é dividido em quadrados, e em cada um cabe um. Escrito à mão; o dono pode mudar. Mudou nível ou Vigor? Meça de novo: ferramentas/simular_rinha.sh chefes 300 chefao.",
+	"_campos": {
+		"quadrado": "o lado de cada quadrado, em blocos",
+		"folga": "quanto da beira do quadrado fica vazio, para dois vizinhos não se encostarem",
+		"longe_do_comeco": "a que distância do começo do mundo pode estar o mais perto",
+		"conhece_a": "a que distância a pessoa fica sabendo dele, e ele entra no mapa",
+		"volta_em": "quantos dias depois de cair chega outro no lugar dele",
+		"divide_a": "quem está até esta distância da luta também ganha a recompensa",
+		"ate": "até esta distância do começo do mundo, as chances de cada grau, em cem (bronze, prata, ouro)",
+		"vigor": "quantas vezes o Vigor de um galeto daquele nível",
+		"tamanho": "o tamanho dele no mundo, a contar do tamanho da espécie",
+		"na_rinha": "o tamanho dele na Rinha",
+		"raridades": "de que raridades ele é, se alguém delas mora ali",
+		"itens": "o que salta do chão quando ele cai, além do raro da espécie"
+	},
+	"quadrado": 384,
+	"folga": 56,
+	"longe_do_comeco": 200,
+	"conhece_a": 192,
+	"volta_em": 3,
+	"divide_a": 48,
+	"ate": [
+		{"blocos": 700, "graus": [100, 0, 0]},
+		{"blocos": 1600, "graus": [50, 40, 10]},
+		{"blocos": 100000000, "graus": [25, 45, 30]}
+	],
+	"graus": {
+		"bronze": {"nivel": 15, "vigor": 3.0, "tamanho": 2, "na_rinha": 1.4, "raridades": ["Comum", "Raro"], "xp": 40,
+			"itens": ["30 galetocraft:graos", "3 galetocraft:pena_primeira", "8 minecraft:iron_ingot"]},
+		"prata": {"nivel": 30, "vigor": 3.0, "tamanho": 2.5, "na_rinha": 1.5, "raridades": ["Raro", "Épico"], "xp": 100,
+			"itens": ["60 galetocraft:graos", "5 galetocraft:pena_primeira", "10 minecraft:gold_ingot", "1 minecraft:diamond"]},
+		"ouro": {"nivel": 50, "vigor": 2.5, "tamanho": 3, "na_rinha": 1.6, "raridades": ["Épico", "Mítico"], "xp": 250,
+			"itens": ["64 galetocraft:graos", "56 galetocraft:graos", "8 galetocraft:pena_primeira", "4 minecraft:diamond", "1 minecraft:golden_apple"]}
+	}
+}

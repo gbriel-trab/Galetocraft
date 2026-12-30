@@ -65,6 +65,9 @@ public final class OrganizarBando {
 		final boolean mesmos = depois.equipe().stream().allMatch(g -> antes.equipe().stream().anyMatch(a -> a.id().equals(g.id()))) && depois.equipe().size() == antes.equipe().size();
 		if (!mesmos && !Caixas.pertoDela(jogador))
 			return;
+		// quem nunca escolheu está com o primeiro: mudar a ordem do time não muda quem é o escolhido
+		if ("trocar".equals(p.acao()) && Escolhido.de(jogador) instanceof EquipeTreinador.Guardado ele)
+			Escolhido.escolher(jogador, ele.id());
 		EquipeTreinador.gravar(jogador, depois);
 		if (!mesmos)
 			Saude.soOBando(jogador);

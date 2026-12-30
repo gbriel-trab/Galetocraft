@@ -5,6 +5,7 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"AdvancementWidgetMixin",
+		"AnimacoesLevesMixin",
 		"AvatarRendererMixin",
 		"CameraMixin",
 		"ClientAdvancementsAcesso",
@@ -14,6 +15,7 @@
 		"PlayerModelMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"OssoProntoMixin",
 		"SoundEngineMixin"
 	],
 	"injectors": {

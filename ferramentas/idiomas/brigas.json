@@ -1,0 +1,7 @@
+{
+  "briga.dica": ["Briga de galetos! Quem ganhar fica cansado: boa hora de desafiar", "Galeto fight! The winner ends up tired: a good time to challenge it"],
+  "mira.brigando": ["%s · brigando", "%s · fighting"],
+  "mira.cansado": ["%s · cansado", "%s · tired"],
+  "famoso.entra": ["%1$s, o famoso %2$s deste pedaço, aceitou a Rinha!", "%1$s, the famous %2$s of these parts, takes the challenge!"],
+  "famoso.venceu": ["Você venceu %1$s! +%2$s grãos e +%3$s penas", "%1$s lost! +%2$s grains, +%3$s feathers"]
+}

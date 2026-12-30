@@ -63,6 +63,8 @@ public final class EfeitosDosGolpes {
 			final int cabem = leves() ? POUCAS : MUITAS;
 			if (PECAS.size() > cabem)
 				soltarSobra(PECAS.size() - cabem);
+			if (mc.level.getGameTime() % 10 == 0)
+				coroar(mc);
 			Permanentes.tick(mc.level);
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
@@ -82,6 +84,14 @@ public final class EfeitosDosGolpes {
 			cansou = false;
 			engasgo = 0;
 		});
+	}
+
+	/** Um chefão do mundo leva a coroa dele o tempo todo, e não só na Rinha. */
+	private static void coroar(Minecraft mc) {
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering())
+			if (e instanceof GaloEntity g && g.papel() == br.galetocraft.entidade.Papel.CHEFE && !Permanentes.tem(g)
+					&& br.galetocraft.chefe.ChefoesRegras.de(g.chefe()) instanceof br.galetocraft.chefe.ChefoesRegras.Chefao c)
+				Permanentes.receber(mc.level, g, g, "chefao=" + (c.grau() + 1));
 	}
 
 	/** Peças demais: as mais velhas dão lugar, menos as que ficam em volta dos galetos. */
@@ -166,6 +176,8 @@ public final class EfeitosDosGolpes {
 					c = new Cena(mc.level, r, e.qual(), de, em, e.ticks());
 					CENAS.add(c);
 					c.sons("inicio", c.meio(de));
+					if (!leves() && (dele != null || soDele(e.qual())))
+						br.galetocraft.client.tela.TelaRinha.especial(e.qual(), de, em, e.ticks());
 				} else
 					c.deNovo(e.ticks());
 				comecar(c, c.batidas > 0);
@@ -190,6 +202,18 @@ public final class EfeitosDosGolpes {
 				Gestos.passar(c);
 			}
 		}
+	}
+
+	/** Este golpe é a assinatura de uma espécie? */
+	private static boolean soDele(String golpe) {
+		final var i = br.galetocraft.dados.Aprendizado.get().item(golpe);
+		return i != null && i.exclusivo();
+	}
+
+	/** O meio do corpo dele neste instante, já com o salto ou o voo da animação. */
+	public static Vec3 corpo(GaloEntity g) {
+		final Vec3 v = Pontas.onde(g, "corpo"), p = v != null ? v : Pontas.onde(g, "peito");
+		return p != null ? p : g.position().add(0, 0.5 * g.getBbHeight(), 0);
 	}
 
 	private static void comecar(Cena c, boolean outraVez) {

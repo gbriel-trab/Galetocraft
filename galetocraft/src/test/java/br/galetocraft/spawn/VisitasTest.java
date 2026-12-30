@@ -51,25 +51,24 @@ class VisitasTest {
 		assertFalse(Visitas.noite(6 * 24000));
 	}
 
-	/** O mato cheio (pedido da pessoa dona, 29/12/2026): 40 perto de cada jogador, e depressa enquanto está vazio. */
+	/** O mato cheio sem amontoar (pedidos da pessoa dona, 29 e 30/12/2026): 30 perto de cada jogador, um de cada vez, e depressa enquanto está vazio. */
 	@Test
 	void explorandoEncheOMato() {
-		assertEquals(32, Visitas.explorando(10 * Visitas.POR_PONTO));
+		assertEquals(24, Visitas.explorando(10 * Visitas.POR_PONTO));
 		assertEquals(0, Visitas.explorando(0));
 		assertTrue(Visitas.explorando(Visitas.POR_PONTO) > 0, "com a regra em 1 ainda chega alguém");
-		assertEquals(20, Visitas.espera(0, 32));
-		assertEquals(100, Visitas.espera(16, 32));
+		assertEquals(20, Visitas.espera(0, 24));
+		assertEquals(100, Visitas.espera(12, 24));
 	}
 
 	@Test
-	void osComunsVemEmBandoEOsRarosSozinhos() {
-		final net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(7);
-		for (int i = 0; i < 200; i++) {
-			final int c = Visitas.companheiros(DadosGaletocraft.get().especie("taturico"), rnd), r = Visitas.companheiros(DadosGaletocraft.get().especie("faiscoco"), rnd);
-			assertTrue(c >= 2 && c <= 4, "Caipira com " + c);
-			assertTrue(r >= 1 && r <= 2, "Raçudo com " + r);
-			assertEquals(0, Visitas.companheiros(DadosGaletocraft.get().especie("pirococo"), rnd));
-		}
+	void ninguemChegaColadoEmOutro() {
+		assertTrue(Visitas.AFASTADOS >= 12, "doze blocos entre um e outro");
+		assertTrue(Visitas.NA_CAVERNA >= 8);
+		// os iguais ficam ainda mais longe, e sem esvaziar o mundo: em volta da pessoa cabem vários da mesma espécie
+		for (Habitat h : HabitatGaletos.habitats().values())
+			if (!ENCONTROS.contains(h.id()))
+				assertTrue(h.distanciaMinima() >= 2 * Visitas.AFASTADOS, h.id() + " a " + h.distanciaMinima());
 	}
 
 	@Test

@@ -143,6 +143,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- chefes: os Donos do Pedaço ----
 		br.galetocraft.chefe.Donos.registrar();
+		br.galetocraft.chefe.Chefoes.registrar();
 		br.galetocraft.chefe.CasaDaMata.registrar();
 		br.galetocraft.registro.EnfeitesDoDia.registrar();
 		br.galetocraft.chefe.Ruinas.registrar();

@@ -10,7 +10,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.tela.GuiaNaTela;
-import br.galetocraft.client.tela.TelaGuia;
+import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaInicial;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -186,23 +186,21 @@ public final class GuiaCena implements CenaNoJogo {
 	/** "Como se joga": as catorze folhas, e a mesma tecla fecha. */
 	private void folhas() {
 		ate(Passo.TRES);
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGuia()));
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
 		palco.esperar(6);
 		for (Passo passo : Passo.values()) {
-			palco.fazerNoCliente(mc -> ((TelaGuia) mc.screen).testeVer(passo));
+			palco.fazerNoCliente(mc -> ((TelaGaletario) mc.screen).testeVer(passo));
 			palco.esperar(3);
 			palco.foto("7_folha_" + passo.ordinal() + "_" + passo.id());
-			palco.conferir(palco.noCliente(mc -> ((TelaGuia) mc.screen).testeFolga()) >= 0, "a explicação cabe na folha (" + passo.id() + "): " + palco.noCliente(mc -> ((TelaGuia) mc.screen).testeFolga()));
+			palco.conferir(palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeFolga()) >= 0, "a explicação cabe na folha (" + passo.id() + "): " + palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeFolga()));
 		}
-		palco.fazerNoCliente(mc -> ((TelaGuia) mc.screen).testeVer(Passo.LUTAR));
+		palco.fazerNoCliente(mc -> ((TelaGaletario) mc.screen).testeVer(Passo.LUTAR));
 		palco.esperar(3);
 		grande("7_folha_lutar");
 	}
 
 	private void esconder() {
-		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGuia) mc.screen).testeToque("esconder")));
-		palco.esperar(4);
-		palco.conferir(!palco.noCliente(mc -> Opcoes.guia()), "o botão esconde o guia");
+		palco.fazerNoCliente(mc -> Opcoes.guia(false)); // a escolha mora nos ajustes
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(6);
 		palco.conferir(cartao() == null, "escondido, o cartão não aparece");
@@ -211,7 +209,7 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.conferir(cartao() != null, "e volta quando a pessoa quer");
 	}
 
-	/** Aprendeu tudo: o cartão diz uma coisa para fazer agora, e a mesma tecla leva ao galeto que a aponta. Sem o cartão, "Como se joga" tem o botão. */
+	/** Aprendeu tudo: o cartão diz uma coisa para fazer agora, e a mesma tecla leva ao galeto que a aponta. A última linha da página é a roda dos elementos. */
 	private void depois() {
 		palco.fazerNoServidor(p -> Guia.testePassos(p, List.of(Passo.values())));
 		palco.conferir(palco.esperarAte(400, () -> daVez() == null && palco.noCliente(mc -> GuiaNaTela.testeEAgora(mc.player))), "aprendeu tudo: o cartão diz o que fazer agora");
@@ -220,12 +218,15 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.contexto.getInput().pressKey(GuiaNaTela.TECLA);
 		palco.esperar(8);
 		palco.conferirIgual("TelaGaletario", palco.tela(), "e a tecla dele abre a página do E agora");
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGuia()));
-		palco.esperar(6);
+		palco.conferir(palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeToque("caminho") != null || ((TelaGaletario) mc.screen).testeToque("quadrinho") != null), "com o galeto dela apontando");
 		palco.foto("8_como_se_joga_no_fim");
-		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGuia) mc.screen).testeToque("agora")));
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeToque("elementos")));
 		palco.esperar(4);
-		palco.conferirIgual("TelaGaletario", palco.tela(), "e o botão de Como se joga também");
+		palco.conferir(palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeToque("legenda0") != null), "a última linha abre a roda dos elementos");
+		palco.foto("8_elementos");
+		palco.contexto.getInput().pressKey(GuiaNaTela.TECLA);
+		palco.esperar(4);
+		palco.conferirIgual("nenhuma", palco.tela().isEmpty() ? "nenhuma" : palco.tela(), "e a mesma tecla fecha o livro");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 

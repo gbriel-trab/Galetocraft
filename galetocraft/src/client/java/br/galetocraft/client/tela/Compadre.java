@@ -7,7 +7,6 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.AoSair;
-import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.foto.Fotos;
 import br.galetocraft.client.foto.Revelar;
 import br.galetocraft.client.mapa.Rumo;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * nada disso vale prêmio, e dá para escondê-lo.
  */
 final class Compadre {
-	private static final int LARG = Revelar.LARG, TITULO = 13, CARIMBO = 20, VAO = 4, VANTAGENS = 32;
+	private static final int LARG = Revelar.LARG, TITULO = 13, CARIMBO = 20, VAO = 4;
 	/** A caixa em que ele se desenha: quanto dela ele ocupa em pé, e para que lado olha, em graus. */
 	private static final int CAIXA = 76, LADO = 88;
 	private static final float OCUPA = 0.8f, GIRO = -62;
@@ -94,14 +93,10 @@ final class Compadre {
 			apontava = qual;
 		}
 		final List<Guardado> bando = EquipeTreinador.de(eu).equipe();
-		final int px = x + (w - LARG) / 2, qy = y + TITULO, alto = Math.min(Revelar.ALT, h - TITULO - VAO - CARIMBO - VAO - VANTAGENS);
+		final int px = x + (w - LARG) / 2, qy = y + TITULO, alto = Math.min(Revelar.ALT, h - TITULO - VAO - CARIMBO - VAO);
 		List<FormattedCharSequence> dica = null;
 
-		g.drawString(font, titulo(font, bando, LARG - 12), px, y, LivroAntigo.TINTA_VERMELHA, false);
-		final boolean fechar = toque.por("compadre.esconder", px + LARG - 10, y - 1, 11, 11, mx, my, () -> Opcoes.compadre(false));
-		g.drawString(font, "×", px + LARG - 7, y, fechar ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA, false);
-		if (fechar)
-			dica = font.split(Textos.t("agora.compadre.esconder"), 210);
+		g.drawString(font, titulo(font, bando, LARG), px, y, LivroAntigo.TINTA_VERMELHA, false);
 
 		final Minecraft mc = Minecraft.getInstance();
 		final Runnable vai = ideia.caminho() != null ? () -> ir(eu, ideia.caminho()) : ideia.abre() != null ? () -> mc.setScreen(ideia.abre().get()) : null;
@@ -131,9 +126,6 @@ final class Compadre {
 		else if (ideia.procura())
 			tela.botao(g, "caminho", bx, cy, bw, CARIMBO, Textos.s("agora.caminho.procura"), false, mx, my, () -> {});
 
-		final List<FormattedCharSequence> v = vantagens(g, font, toque, x, y + h - 22, w, mx, my);
-		if (v != null)
-			dica = v;
 		if (dica != null)
 			Terreiro.dica(g, font, dica, mx, my);
 	}
@@ -237,37 +229,5 @@ final class Compadre {
 				.withStyle(ChatFormatting.GOLD), false);
 	}
 
-	// ---------------------------------------------------------------- as vantagens, numa linha só
 
-	/** O dobro com a seta, a metade contra ela e o normal; e, com o selo, o conselho de trocar. Devolve a dica do que está apontado. */
-	private static @Nullable List<FormattedCharSequence> vantagens(GuiGraphics g, Font font, Areas toque, int x, int y, int w, int mx, int my) {
-		LivroAntigo.ornamento(g, x, y - 6, w);
-		final String[] contas = { "→ 2×", "← " + Textos.s("galetario.metade"), "1×" }, dicas = { "na_seta", "contra_seta", "sem_seta" };
-		final int[] cores = { LivroAntigo.TINTA_VERDE, LivroAntigo.TINTA_VERMELHA, LivroAntigo.TINTA_SUAVE };
-		int soma = 22;
-		for (String s : contas)
-			soma += Math.round(font.width(s) * 1.5f);
-		final int vao = Math.max(6, (w - 4 - soma) / 3);
-		int cx = x + 2;
-		List<FormattedCharSequence> dica = null;
-		for (int i = 0; i < 3; i++) {
-			final int larg = Math.round(font.width(contas[i]) * 1.5f);
-			if (toque.ler("legenda" + i, cx - 3, y, larg + 6, 22, mx, my))
-				dica = font.split(Textos.t("galetario." + dicas[i] + ".dica"), 210);
-			g.pose().pushMatrix();
-			g.pose().translate(cx, y + 5);
-			g.pose().scale(1.5f, 1.5f);
-			g.drawString(font, contas[i], 0, 0, cores[i], false);
-			g.pose().popMatrix();
-			cx += larg + vao;
-		}
-		final boolean s = toque.ler("troque", x + w - 24, y, 22, 22, mx, my);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("selo"), x + w - 24, y, 22, 22);
-		g.drawString(font, "⇄", x + w - 17, y + 7, s ? 0xFFFFE08A : Terreiro.DOURADO, false);
-		if (s) {
-			dica = new ArrayList<>(font.split(Textos.t("galetario.troque").withStyle(ChatFormatting.GOLD), 210));
-			dica.addAll(font.split(Textos.t("galetario.troque.dica"), 210));
-		}
-		return dica;
-	}
 }

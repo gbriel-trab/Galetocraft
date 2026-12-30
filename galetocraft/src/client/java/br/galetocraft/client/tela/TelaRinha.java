@@ -502,11 +502,13 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		if (!comMira() && quantosNoCampo() > 0)
 			alto.add(caixaDoCampo(torcida));
 		alto.add(cantinho);
-		placas.desenhar(g, font, alto, pe, mx, my);
-		if (!comMira())
-			painelTorcida(g, torcida.x(), torcida.y(), torcida.w(), mx, my);
-		ferramentas(g, cantinho.x(), cantinho.y(), cantinho.w(), cantinho.h(), mx, my);
-		doLado(g, mx, my);
+		if (camara.corte() != 1) { // enquanto a câmera mostra só quem faz um golpe especial, as placas saem da frente dele
+			placas.desenhar(g, font, alto, pe, mx, my);
+			if (!comMira())
+				painelTorcida(g, torcida.x(), torcida.y(), torcida.w(), mx, my);
+			ferramentas(g, cantinho.x(), cantinho.y(), cantinho.w(), cantinho.h(), mx, my);
+			doLado(g, mx, my);
+		}
 		doCaderno(g, mx, my);
 		nomeDoAngulo(g);
 		carimboImpacto(g);
@@ -706,6 +708,18 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int w = font.width(txt) + 12, x = (width - w) / 2, y = height / 2 + 24;
 		AjudaNaTela.placa(g, x, y, w, 14);
 		g.drawString(font, txt, x + 6, y + 3, DESTAQUE, true);
+	}
+
+	/** Começou um golpe que só uma espécie sabe: se esta é a luta dele, a câmera chega perto. */
+	public static void especial(String qual, br.galetocraft.entidade.GaloEntity de, br.galetocraft.entidade.GaloEntity em, int ticks) {
+		if (net.minecraft.client.Minecraft.getInstance().screen instanceof TelaRinha t && t.estado.has("corpoMeu")
+				&& java.util.stream.Stream.of("corpoMeu", "corpoDele").anyMatch(k -> t.estado.get(k).getAsInt() == de.getId()))
+			t.camara.golpe(qual, de, em, ticks);
+	}
+
+	/** Em que corte de um golpe especial a câmera está: 0 = nenhum, 1 = quem faz, 2 = o impacto (para os testes). */
+	public int testeCorte() {
+		return camara.corte();
 	}
 
 	@Override

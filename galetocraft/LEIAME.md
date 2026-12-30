@@ -21,14 +21,17 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.10.1.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.20.0.jar`.
+
+Para entregar, vale apertar o arquivo sem mudar nada por dentro (uns 4 MB a menos): `pip install pyoxipng deflate pillow` e depois
+`python ../ferramentas/enxugar_jar.py ENTRADA.jar SAIDA.jar`. Ele só grava se cada arquivo abrir igualzinho ao de antes.
 
 Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.10.1.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
+   - `galetocraft-0.20.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
 3. No jogo, os ovos geradores de todas as espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
@@ -45,7 +48,8 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
 | Vilas, sítios e cidades: casas, moradores, rotina do dia, galetos que moram lá, quadro de pedidos | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` e os onze povos do mundo ficam em `galetocraft_dados/povos/` |
 | Galetos na base: talentos, companheiro, postos e Prancheta de Obra | `src/main/java/br/galetocraft/trabalho/`; quem sabe o quê fica em `galetocraft_dados/talentos.json` |
-| Chefes: Donos do Pedaço, casa que anda, ruínas, Mutirão, galo sem sono e velho do Fim | `src/main/java/br/galetocraft/chefe/` |
+| Chefes: chefões de coroa, Donos do Pedaço, casa que anda, ruínas, Mutirão, galo sem sono e velho do Fim | `src/main/java/br/galetocraft/chefe/`; os números dos chefões ficam em `galetocraft_dados/chefoes.json` |
+| Vida no mato (passeio, turmas, briga por território) e terras dominadas (chefe, invasor) | `src/main/java/br/galetocraft/mato/vida/` e `terra/` |
 | Revoada, Trio do Papo Furado e concurso de canto | `src/main/java/br/galetocraft/evento/` |
 | Fotógrafo, corrida montada, balança e mapa rasgado | `src/main/java/br/galetocraft/{foto,corrida,balanca,rasgado}/` |
 | Lojas, Grãos, falas, notícias e histórias | `src/main/java/br/galetocraft/comercio/`; os preços ficam em `galetocraft_dados/comercio.json` |

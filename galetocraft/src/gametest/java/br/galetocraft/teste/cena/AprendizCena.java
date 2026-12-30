@@ -11,7 +11,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.client.tela.TelaAprendiz;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.entidade.GaloEntity;
@@ -179,7 +179,7 @@ public final class AprendizCena implements CenaNoJogo {
 		noLargo();
 		perto(2.6);
 		conversar();
-		palco.conferirIgual("TelaAprendiz", palco.tela(), "clicar nele abre a conversa");
+		palco.conferirIgual("TelaConversa", palco.tela(), "clicar nele abre a conversa");
 		palco.foto("tela_1");
 		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
@@ -225,7 +225,7 @@ public final class AprendizCena implements CenaNoJogo {
 		perto(2.6);
 		palco.conferirIgual(0, roupa(), "com a mesma roupa até a próxima vez");
 		conversar();
-		palco.conferirIgual("TelaAprendiz", palco.tela(), "a conversa de quem está treinando");
+		palco.conferirIgual("TelaConversa", palco.tela(), "a conversa de quem está treinando");
 		palco.foto("tela_treinando");
 		mandar(ele.getId(), true); // o botão de aceitar nem existe: só um programa mexido mandaria isto
 		palco.conferir(palco.noServidor(p -> !GerenciadorRinhas.emRinha(p)), "antes do dia não há Rinha");
@@ -473,13 +473,13 @@ public final class AprendizCena implements CenaNoJogo {
 
 	/** Clica de verdade no botão da conversa. */
 	private void responder(boolean aceita) {
-		final double[] b = palco.noCliente(mc -> mc.screen instanceof TelaAprendiz t ? t.testeToque(aceita ? "aceitar" : "agora_nao") : new double[] { 1, 1 });
+		final double[] b = palco.noCliente(mc -> mc.screen instanceof TelaConversa t ? t.testeToque(aceita ? "aceitar" : "agora_nao") : new double[] { 1, 1 });
 		Ponteiro.clicar(palco, b);
 		palco.esperar(4);
 	}
 
 	private void aceitar() {
-		if (!palco.tela().equals("TelaAprendiz"))
+		if (!palco.tela().equals("TelaConversa"))
 			conversar();
 		responder(true);
 		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")), "aceitar abre a Rinha" + (palco.tela().equals("TelaRinha") ? "" : ": " + palco.tela() + "; " + fala()));

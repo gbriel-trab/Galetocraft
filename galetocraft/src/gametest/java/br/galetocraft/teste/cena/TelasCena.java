@@ -34,12 +34,11 @@ import br.galetocraft.chefe.AcessoVelho;
 import br.galetocraft.chefe.DeTodos;
 import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.VelhoDoFim;
-import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaAchado;
 import br.galetocraft.client.tela.TelaAlbum;
-import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.tela.TelaDaCasa;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaMesa;
@@ -288,10 +287,10 @@ public final class TelasCena implements CenaNoJogo {
 		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
 		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
 		tela("sons_mundo", () -> new TelaSons(null, TelaSons.Parte.MUNDO));
-		tela("guia", () -> new TelaGuia());
+		tela("guia", () -> new TelaGaletario(0));
 		tela("area", () -> new TelaArea(POSTOS.get("estaca")));
-		tela("guia_area", () -> new TelaGuia(Passo.AREA));
-		tela("guia_caixa", () -> new TelaGuia(br.galetocraft.guia.Passo.GUARDAR));
+		tela("guia_area", () -> TelaGaletario.noPasso(Passo.AREA));
+		tela("guia_caixa", () -> TelaGaletario.noPasso(Passo.GUARDAR));
 		tela("renomear", mc -> new br.galetocraft.client.tela.TelaRenomear(null, meu(mc, 0)));
 		tela("nome", mc -> new TelaNome(meu(mc, 3), Facanha.VOLTA_POR_CIMA, true));
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemDeRinha.GUIZO.item())));
@@ -309,10 +308,8 @@ public final class TelasCena implements CenaNoJogo {
 	private static final List<String> FOLHAS = List.of("retratos", "retratos2", "cenas", "rolo");
 
 	private void doLivro() {
-		tela("livro_comeco", () -> new TelaGaletario(0));
-		palco.fazerNoCliente(mc -> Opcoes.compadre(false));
-		tela("livro_sem_compadre", () -> new TelaGaletario(0));
-		palco.fazerNoCliente(mc -> Opcoes.compadre(true));
+		tela("livro_comeco", () -> new TelaGaletario(0), t -> ((TelaGaletario) t).testeVerAgora());
+		tela("livro_elementos", () -> new TelaGaletario(0), t -> ((TelaGaletario) t).testeVerElementos());
 		for (int i = 0; i < palco.noCliente(mc -> TelaGaletario.testeFolha()[1]); i++) {
 			final int folha = i;
 			tela("livro_especies" + (i == 0 ? "" : i + 1), () -> new TelaGaletario(1), t -> TelaGaletario.testeFolha(folha));
@@ -441,7 +438,7 @@ public final class TelasCena implements CenaNoJogo {
 				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
 		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false, true)));
 		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
-		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
+		tela("galista", () -> TelaConversa.galista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
 		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));
 		ninho();
 		tela("poleiro_visita", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, false, "Bia_do_Terreiro9", List.of(
@@ -470,11 +467,11 @@ public final class TelasCena implements CenaNoJogo {
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());
 		palco.esperar(5);
-		tela("aprendiz", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
-		tela("aprendiz_4", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
-		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
+		tela("aprendiz", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
+		tela("aprendiz_4", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
+		tela("aprendiz_treinando", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
 		for (String estilo : List.of("amanha", "fazenda")) // o que tem o nome mais comprido, e o de sempre
-			tela("celeiro_" + estilo, () -> new TelaCeleiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
+			tela("celeiro_" + estilo, () -> TelaConversa.celeiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
 		for (Plano plano : Plano.values())
 			tela("trio_" + plano.id(), () -> new TelaTrio(new Trio.Contar(BlockPos.ZERO, plano.id())));
@@ -1023,7 +1020,7 @@ public final class TelasCena implements CenaNoJogo {
 				mc.setScreen(new TelaRecados());
 			});
 			palco.esperar(6);
-			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.metas"));
+			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.mapa"));
 			palco.conferir(orelha[2] > 40 && !sai(orelha, janela), "o nome cabe escrito na orelha em " + janela[0] + "x" + janela[1] + " " + Arrays.toString(orelha));
 			Ponteiro.mover(palco, orelha[0] + 9, orelha[1] + 9);
 			palco.esperar(2);

@@ -203,7 +203,9 @@ public final class Rivais {
 
 	/** Como o rival é chamado ("#topetudo"), ou "" se este galeto não é rival de ninguém. */
 	public static String apelidoDe(GaloEntity galeto) {
-		final Rixa x = galeto == null || !galeto.papel().rival() ? null : galeto.getAttached(RIXA);
+		if (galeto != null && !galeto.papel().rival())
+			return galeto.apelidoDoMato();
+		final Rixa x = galeto == null ? null : galeto.getAttached(RIXA);
 		return x == null ? "" : x.apelido();
 	}
 
@@ -253,7 +255,7 @@ public final class Rivais {
 					Caderneta.marcar(jogador, Caderneta.Meta.REVANCHE);
 				return apelidoDe(v.galeto);
 			}
-		return "";
+		return br.galetocraft.mato.Famosos.nomeDe(ind);
 	}
 
 	// ------------------------------------------------------------------ a rixa

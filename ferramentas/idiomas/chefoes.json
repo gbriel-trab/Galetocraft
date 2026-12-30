@@ -1,0 +1,17 @@
+{
+  "chefao.nome": ["Chefão %s", "Big Boss %s"],
+  "chefao.lugar": ["Chefão %1$s, nível %2$s", "Big Boss %1$s, level %2$s"],
+  "chefao.perto.bronze": ["Um Chefão de coroa de bronze mora aqui perto: %1$s, nível %2$s. A coroa no mapa mostra onde.", "A Big Boss with a bronze crown lives nearby: %1$s, level %2$s. The crown on your map shows where."],
+  "chefao.perto.prata": ["Um Chefão de coroa de prata mora aqui perto: %1$s, nível %2$s. A coroa no mapa mostra onde.", "A Big Boss with a silver crown lives nearby: %1$s, level %2$s. The crown on your map shows where."],
+  "chefao.perto.ouro": ["Um Chefão de coroa de ouro mora aqui perto: %1$s, nível %2$s. A coroa no mapa mostra onde.", "A Big Boss with a golden crown lives nearby: %1$s, level %2$s. The crown on your map shows where."],
+  "chefao.toque": ["Aperte %s para desafiar o Chefão!", "Press %s to challenge the Big Boss!"],
+  "chefao.abertura": ["%s abre as asas: \"Quem se atreve?\"", "%s spreads its wings: \"Who dares?\""],
+  "chefao.fim.perdeu": ["%s ainda manda aqui. Volte mais forte!", "%s still rules here. Come back stronger!"],
+  "chefao.fim.deixou": ["%s espera você voltar.", "%s waits for you to come back."],
+  "chefao.fim.venceu": ["%s caiu! O tesouro é seu!", "%s is down! The treasure is yours!"],
+  "chefao.venceu": ["Chefão vencido: %s!", "Big Boss defeated: %s!"],
+  "chefe.chefao.metade": ["Se zanga na metade", "Gets angry at half"],
+  "chefe.chefao.zangado": ["Zangado: força +%s%%", "Angry: power +%s%%"],
+  "chefe.chefao.zanga": ["Zangado!", "Angry!"],
+  "chefe.chefao.zangou": ["%1$s se zangou! Agora bate %2$s%% mais forte.", "%1$s is angry! It now hits %2$s%% harder."]
+}

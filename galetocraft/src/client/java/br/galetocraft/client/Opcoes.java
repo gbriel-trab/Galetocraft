@@ -46,8 +46,6 @@ public final class Opcoes {
 	private boolean cantoRaro = true;
 	/** Ao lado da mira aparece o serviço que a tecla da ajuda pede ali. */
 	private boolean dicaDaMira = true;
-	/** Na primeira página do Galetário, o compadre aponta uma coisa para fazer. */
-	private boolean compadre = true;
 
 	/** As fichas mostram todos os números, em vez de estrelas e palavras. */
 	private boolean detalhes;
@@ -147,15 +145,6 @@ public final class Opcoes {
 
 	public static void dicaDaMira(boolean liga) {
 		de().dicaDaMira = liga;
-		salvar();
-	}
-
-	public static boolean compadre() {
-		return de().compadre;
-	}
-
-	public static void compadre(boolean aparece) {
-		de().compadre = aparece;
 		salvar();
 	}
 

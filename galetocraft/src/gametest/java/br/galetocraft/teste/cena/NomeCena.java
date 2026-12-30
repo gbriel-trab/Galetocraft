@@ -23,6 +23,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
  * em pacote mentiroso, a oferta não se perde, e o nome aparece na entrada da Rinha, no cartão e na ficha.
  */
 public final class NomeCena implements CenaNoJogo {
+	/** O lugar do botão "Escrever outro" na tábua. */
+	private static final int ESCREVER = 2;
+
 	private Palco palco;
 	private List<UUID> ids;
 
@@ -37,6 +40,7 @@ public final class NomeCena implements CenaNoJogo {
 		escrever();
 		recusarEPerder();
 		soProntos();
+		aCaraDele();
 		mentiras();
 		rinha();
 		ficha();
@@ -119,8 +123,8 @@ public final class NomeCena implements CenaNoJogo {
 		palco.conferir(abriu(30), "parado e sem tela, a tábua sobe");
 		palco.esperar(12);
 		palco.foto("1_teimoso");
-		palco.conferirIgual(3, palco.noCliente(mc -> ((TelaNome) mc.screen).quantosBotoes()), "aceitar, escrever outro, agora não");
-		for (int i = 0; i < 3; i++) {
+		palco.conferirIgual(4, palco.noCliente(mc -> ((TelaNome) mc.screen).quantosBotoes()), "o da Torcida, o que tem a cara dele, escrever outro, sem nome");
+		for (int i = 0; i < 4; i++) {
 			apontar(i);
 			palco.foto("1_dica_" + i);
 		}
@@ -142,7 +146,7 @@ public final class NomeCena implements CenaNoJogo {
 		palco.conferir(abriu(200), "o segundo galeto também ganha o dele");
 		palco.esperar(12);
 		palco.foto("2_engomadinha");
-		clicar(1);
+		clicar(ESCREVER);
 		palco.foto("2_caixa_vazia");
 		palco.contexto.getInput().pressKey(257);
 		palco.esperar(2);
@@ -151,11 +155,11 @@ public final class NomeCena implements CenaNoJogo {
 		palco.esperar(2);
 		palco.conferirIgual(Apelidos.TAMANHO, palco.noCliente(mc -> ((TelaNome) mc.screen).caixa().getValue().length()), "a caixa para em 20 letras");
 		palco.foto("2_caixa_cheia");
-		// Esc volta às três respostas; o que foi escrito fica
+		// Esc volta às respostas; o que foi escrito fica
 		palco.contexto.getInput().pressKey(256);
 		palco.esperar(2);
 		palco.conferirIgual("TelaNome", palco.tela(), "Esc na caixa volta às respostas");
-		clicar(1);
+		clicar(ESCREVER);
 		palco.fazerNoCliente(mc -> ((TelaNome) mc.screen).caixa().setValue(""));
 		palco.contexto.getInput().typeChars("a Rainha do Milho");
 		palco.esperar(3);
@@ -197,7 +201,7 @@ public final class NomeCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("nenhuma")), "fugiu");
 		palco.conferir(abriu(200), "a Torcida grita de novo depois da Rinha");
 		palco.esperar(8);
-		clicar(2);
+		clicar(3);
 		palco.conferir(memoria(2).nomeOferecido() && memoria(2).apelido().isEmpty(), "recusar deixa sem nome");
 		gritar(2, Facanha.SABONETE);
 		palco.conferirIgual(0, ofertas(), "e a Torcida não oferece outro");
@@ -210,7 +214,7 @@ public final class NomeCena implements CenaNoJogo {
 		palco.conferir(abriu(200), "num mundo só de nomes prontos, a Torcida também grita");
 		palco.esperar(12);
 		palco.foto("4_so_prontos");
-		palco.conferirIgual(2, palco.noCliente(mc -> ((TelaNome) mc.screen).quantosBotoes()), "sem o botão de escrever");
+		palco.conferirIgual(3, palco.noCliente(mc -> ((TelaNome) mc.screen).quantosBotoes()), "sem o botão de escrever");
 		responder(3, Escolha.ESCREVER.ordinal(), "Fulano");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(3);
@@ -221,6 +225,23 @@ public final class NomeCena implements CenaNoJogo {
 		clicar(0);
 		palco.conferirIgual("#pe_de_raio", memoria(3).apelido(), "o pronto vale");
 		palco.comando("gamerule galetocraft:so_nomes_prontos false");
+	}
+
+	/** O segundo botão: um apelido que combina com a espécie, em vez do que a Torcida gritou. */
+	private void aCaraDele() {
+		gritar(5, Facanha.SABONETE);
+		palco.conferir(abriu(200), "a Torcida grita para o Axococó");
+		palco.esperar(12);
+		palco.foto("4_a_cara_dele");
+		responder(5, Escolha.DA_ESPECIE.ordinal(), "Vulcão");
+		palco.conferir(memoria(5).apelido().isEmpty() && !memoria(5).nomeOferecido(), "Vulcão é do Pirococó: para o Axococó não vale");
+		palco.esperarAte(100, () -> palco.tela().equals("TelaNome"));
+		palco.esperar(8);
+		clicar(1);
+		final String ficou = memoria(5).apelido();
+		palco.conferir(Apelidos.daEspecie(br.galetocraft.texto.Textos.Lingua.PT, "axococo").contains(ficou), "ele ficou com um dos nomes do Axococó: " + ficou);
+		palco.conferirIgual(0, ofertas(), "e a Torcida já não pergunta");
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(ids.get(5), g -> g.comMemoria(Memoria.NOVA))));
 	}
 
 	private void responder(int i, int escolha, String texto) {

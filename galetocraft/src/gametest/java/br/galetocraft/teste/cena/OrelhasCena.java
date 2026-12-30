@@ -36,16 +36,16 @@ public final class OrelhasCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(1)));
 			palco.esperar(5);
 			palco.foto("livro_" + janela[0]);
-			abre(palco, 0, TelaCaderneta.class);
-			abre(palco, 1, TelaRecados.class);
+			metas(palco);
+			abre(palco, 0, TelaRecados.class);
 			for (Map.Entry<String, Class<? extends Screen>> pagina : List.<Map.Entry<String, Class<? extends Screen>>>of(Map.entry("cartelas", TelaCartela.class), Map.entry("alas", TelaAlas.class),
 					Map.entry("escada", TelaEstandarte.class))) { // as três moram dentro das metas
-				abre(palco, 0, TelaCaderneta.class);
+				metas(palco);
 				Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("grande_" + pagina.getKey())));
 				palco.conferir(palco.noCliente(mc -> pagina.getValue().isInstance(mc.screen)), "a meta " + pagina.getKey() + " abre a página dela");
 			}
 			palco.foto("pagina_" + janela[0]);
-			abre(palco, 2, TelaMapa.class);
+			abre(palco, 1, TelaMapa.class);
 			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			palco.esperar(2);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no mapa volta para a página do livro");
@@ -58,13 +58,21 @@ public final class OrelhasCena implements CenaNoJogo {
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no Livro de Plantas volta para a página do livro");
 			clicar(palco, livro(palco)[0] - 8, livro(palco)[1] + 24 + 8 + 10);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta), "a orelha Voltar leva da página do estandarte às metas");
-			// a fita das plumas é a última do alto
-			clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);
-			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 3), "a fita das plumas volta para o livro");
+			Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("grande_plumas")));
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 3), "as plumas também se abrem pelas metas");
+			metas(palco);
+			Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("fita1")));
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 1), "e a fita das espécies volta para o livro");
 		}
 		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	/** A fita das metas é a última do alto, em qualquer página do livro. */
+	private static void metas(Palco palco) {
+		clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);
+		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaCaderneta), "a fita das metas abre as metas, e abriu " + palco.tela());
 	}
 
 	/** O canto do livro (380×240, no meio da tela). */

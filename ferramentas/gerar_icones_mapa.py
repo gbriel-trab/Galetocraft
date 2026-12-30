@@ -284,7 +284,7 @@ def folha(d, ids):
 CORES = {"k": "24140A", "r": "D23A2E", "R": "96241C", "q": "F0745A", "o": "FFC23D", "O": "C98A1E", "y": "FFE58A", "w": "FFF8E6",
          "c": "F0DFB6", "s": "D2B47C", "t": "E8C468", "T": "B98A3A", "m": "7A4A22", "M": "583214", "n": "A86C34", "N": "CF9450",
          "g": "4F8F3A", "G": "34662A", "l": "84C94C", "b": "4F8FD6", "B": "2F5C9E", "z": "A9D6F2", "a": "B4B6BE", "A": "7C7F8A",
-         "d": "55565F", "f": "EE5A2A", "F": "FF9A2E", "p": "C46A3E", "e": "8A5A2C"}
+         "d": "55565F", "x": "F4F6FC", "f": "EE5A2A", "F": "FF9A2E", "p": "C46A3E", "e": "8A5A2C"}
 
 LUGARES = {
     # a largada de uma pista: o arco quadriculado, com a medalha do número
@@ -429,6 +429,18 @@ LUGARES = {
               "..rrryorR..",
               "...RroOR...",
               "....RRR...."],
+    # um chefão: só a coroa, do metal do grau dele
+    **{f"chefao_{n}": [linha.translate(str.maketrans("oyw", cores)) for linha in (
+        "o....w....o",
+        "oo..oyo..oo",
+        "oyo.oyo.oyo",
+        "oyyoyyyoyyo",
+        "oyyyyyyyyyo",
+        "oywyywyywyo",
+        "oyyyyyyyyyo",
+        ".ooooooooo.",
+        ".oyyyyyyyo.",
+        ".ooooooooo.")] for n, cores in (("bronze", "MpN"), ("prata", "dax"), ("ouro", "Oow"))},
     # o galo que não dorme: o topete, os parafusos e os olhos bem abertos
     "insone": ["....rrRr....",
                "...rrrRRR...",

@@ -1,5 +1,6 @@
 package br.galetocraft.client.tela;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,16 +18,19 @@ import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O nome do galeto: a cara dele, uma caixa para escrever, um dado para quem não sabe que nome dar e "Pronto". Abre já com o cursor na
- * caixa. Quem quer desistir do nome volta ao da espécie com um clique.
+ * O nome do galeto: a cara dele, uma caixa para escrever, dois apelidos com a cara da espécie para clicar, um dado que traz outros e
+ * "Pronto". Abre já com o cursor na caixa. Quem quer desistir do nome volta ao da espécie com um clique.
  */
 public class TelaRenomear extends TelaBase {
-	private static final int LARGURA = 236, ALTURA = 128, CARA = 64;
+	private static final int LARGURA = 236, ALTURA = 146, CARA = 64;
 
 	private final @Nullable Screen pai;
 	private final UUID quem;
 	private String nome;
 	private EditBox caixa;
+	/** Os dois apelidos à mostra. */
+	private List<String> ideias = List.of();
+	private final RandomSource sorte = RandomSource.create();
 
 	public TelaRenomear(@Nullable Screen pai, Guardado galeto) {
 		super(Textos.t("renomear.titulo"));
@@ -68,15 +72,27 @@ public class TelaRenomear extends TelaBase {
 		setInitialFocus(caixa);
 	}
 
-	/** Um nome dos prontos, outro que não o de agora. */
+	/** O dado: um apelido com a cara da espécie na caixa, e mais dois à mostra. Quem já viu todos os dela tira também dos gerais. */
 	private void sortear() {
-		final List<String> l = List.of(Textos.s("renomear.ideias").split(","));
-		final RandomSource rnd = RandomSource.create();
-		String novo;
-		do
-			novo = l.get(rnd.nextInt(l.size())).strip();
-		while (novo.equals(nome));
-		caixa.setValue(novo);
+		final Guardado q = galeto();
+		if (q == null)
+			return;
+		final List<String> l = new ArrayList<>(Apelidos.daEspecie(Textos.Lingua.daTela(), q.especie()));
+		if (l.size() < 4 || sorte.nextInt(4) == 0)
+			for (String s : Textos.s("renomear.ideias").split(","))
+				l.add(s.strip());
+		l.remove(nome);
+		l.removeAll(ideias);
+		caixa.setValue(l.remove(sorte.nextInt(l.size())));
+		mostrarIdeias(q);
+	}
+
+	private void mostrarIdeias(Guardado q) {
+		final List<String> l = new ArrayList<>(Apelidos.daEspecie(Textos.Lingua.daTela(), q.especie()));
+		l.remove(nome);
+		while (l.size() > 2)
+			l.remove(sorte.nextInt(l.size()));
+		ideias = List.copyOf(l);
 	}
 
 	@Override
@@ -88,6 +104,8 @@ public class TelaRenomear extends TelaBase {
 			onClose();
 			return;
 		}
+		if (ideias.isEmpty())
+			mostrarIdeias(q);
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_DOURADO);
@@ -106,14 +124,19 @@ public class TelaRenomear extends TelaBase {
 		dado(g, x + 207, y + 40);
 		if (sobreDado)
 			Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("renomear.sortear")), mx, my);
+		// um clique põe o apelido na caixa
+		for (int i = 0; i < ideias.size(); i++) {
+			final String ideia = ideias.get(i);
+			botao(g, "ideia" + i, x + 86 + 70 * i, y + 61, 68, 16, font.plainSubstrByWidth(ideia, 64), true, mx, my, () -> caixa.setValue(ideia));
+		}
 		final String proprio = q.memoria().nomeProprio();
 		if (!proprio.isEmpty())
-			botao(g, "tirar", x + 86, y + 64, 138, 18, Textos.s("renomear.tirar", Apelidos.chamado(q.especie(), "")), true, mx, my, () -> {
+			botao(g, "tirar", x + 86, y + 81, 138, 16, Textos.s("renomear.tirar", Apelidos.chamado(q.especie(), "")), true, mx, my, () -> {
 				nome = "";
 				confirmar();
 			});
 		else
-			g.drawString(font, Textos.s("renomear.letras", Renomear.TAMANHO), x + 86, y + 66, Terreiro.APAGADO, false);
+			g.drawString(font, Textos.s("renomear.letras", Renomear.TAMANHO), x + 86, y + 84, Terreiro.APAGADO, false);
 		botao(g, "pronto", x + 12, y + ALTURA - 30, LARGURA - 24, 20, Textos.s("nome.pronto"), true, mx, my, this::confirmar);
 		toque.contorno(g);
 	}

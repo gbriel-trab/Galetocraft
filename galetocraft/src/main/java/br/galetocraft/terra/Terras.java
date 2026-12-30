@@ -16,6 +16,8 @@ import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
+import br.galetocraft.mato.Famosos;
+import br.galetocraft.mato.vida.BrigaGoal;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
@@ -74,8 +76,12 @@ public final class Terras {
 	/** O chefe é deste tamanho perto dos outros. */
 	private static final double GRANDE = 1.6;
 	private static final String CHEFE = "galetocraft_chefe_da_terra";
-	/** Grãos da primeira vitória, das seguintes e do presente do dia. */
-	private static final int PRIMEIRA = 50, DEPOIS = 15, PRESENTE = 10;
+	/** Grãos da primeira vitória, das seguintes, do presente do dia e de quem expulsa um invasor. */
+	private static final int PRIMEIRA = 50, DEPOIS = 15, PRESENTE = 10, DEFENDEU = 30, PENAS = 5;
+	/** O invasor: um pouco menor que o chefe. Em um de cada tantos dias aparece um, e entre uma briga e outra eles tomam fôlego por tantos ticks. */
+	private static final double INVASOR_GRANDE = 1.4;
+	private static final String INVASOR = "galetocraft_invasor";
+	private static final int UM_DIA_EM = 4, RESPIRO = 300, RESPIRO_MAIS = 200;
 
 	/** @param pedaco o pedaço do mundo do meio dela, que serve de nome; {@code centro} o chão no meio */
 	public record Terra(ChunkPos pedaco, BlockPos centro, String especie) {
@@ -100,12 +106,17 @@ public final class Terras {
 
 	private static final Codec<Map<String, Minha>> CODEC = Codec.unboundedMap(Codec.STRING, Minha.CODEC);
 	private static final AttachmentType<Map<String, Minha>> MINHAS = AttachmentRegistry.create(GaletocraftMod.id("terras"), b -> b.persistent(CODEC).copyOnDeath());
-	/** No mundo de cima: o dia em que o chefe de cada terra caiu. Ele volta no dia seguinte. */
+	/** No mundo de cima: o dia em que o invasor de cada terra foi expulso, e o dia em que o chefe dela caiu. Ele volta no dia seguinte. */
+	private static final AttachmentType<Map<String, Long>> DEFENDIDA = AttachmentRegistry.create(GaletocraftMod.id("terras_defendidas"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 	private static final AttachmentType<Map<String, Long>> CAIU = AttachmentRegistry.create(GaletocraftMod.id("terras_chefes"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
 	// só com o mundo aberto
 	private static final Long2ObjectMap<Optional<Terra>> SABIDAS = new Long2ObjectOpenHashMap<>();
 	private static final Map<UUID, String> ONDE = new HashMap<>();
+	/** De que espécie é o invasor de cada terra. */
+	private static final Map<String, String> INVASORES = new HashMap<>();
+	/** Quando o chefe e o invasor de cada terra brigam de novo. */
+	private static final Map<String, Long> DE_NOVO = new HashMap<>();
 
 	private Terras() {}
 
@@ -119,6 +130,8 @@ public final class Terras {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			SABIDAS.clear();
 			ONDE.clear();
+			DE_NOVO.clear();
+			INVASORES.clear();
 		});
 		EventosRinha.TERMINOU.register(Terras::terminou);
 		Lugares.fonte((p, saida) -> p.getAttachedOrElse(MINHAS, Map.of()).values().forEach(m -> saida.accept(new Lugar("terra", Level.OVERWORLD, m.centro(),
@@ -216,8 +229,10 @@ public final class Terras {
 			return;
 		if (!t.chave().equals(antes) && !GerenciadorRinhas.emRinha(p))
 			entrou(p, t);
-		if (t.longe(p.blockPosition()) < DO_CHEFE)
+		if (t.longe(p.blockPosition()) < DO_CHEFE) {
 			chefe(mundo, t);
+			invasao(mundo, t);
+		}
 	}
 
 	private static void entrou(ServerPlayer p, Terra t) {
@@ -282,10 +297,110 @@ public final class Terras {
 			g.addTag(CHEFE);
 			g.setHomeTo(t.centro(), 22);
 			g.entrarNaTurma(g.getUUID());
-			if (mundo.addFreshEntity(g))
+			if (mundo.addFreshEntity(g)) {
+				Famosos.batizar(mundo, g);
 				Visitas.guarda(mundo, g, 3);
+			}
 			return;
 		}
+	}
+
+	// ---------------------------------------------------------------- a invasão
+
+	public static boolean ehInvasor(GaloEntity g) {
+		return g.getTags().contains(INVASOR);
+	}
+
+	private static @Nullable GaloEntity invasor(ServerLevel mundo, Terra t) {
+		return mundo.getEntitiesOfClass(GaloEntity.class, AABB.ofSize(t.centro().getCenter(), LONGE * 2, 256, LONGE * 2), g -> ehInvasor(g) && g.isAlive()).stream().findFirst().orElse(null);
+	}
+
+	/** Hoje alguém quer tomar esta terra? Todos os que passam por ela no mesmo dia veem o mesmo. */
+	private static boolean diaDeInvasao(ServerLevel mundo, Terra t) {
+		final long hoje = Dia.hoje(mundo);
+		return mundo.getServer().overworld().getAttachedOrElse(DEFENDIDA, Map.of()).getOrDefault(t.chave(), -1L) < hoje
+				&& RandomSource.create(mundo.getSeed() ^ Mth.getSeed(t.pedaco().x, (int) hoje, t.pedaco().z)).nextInt(UM_DIA_EM) == 0;
+	}
+
+	/** O chefe e o invasor brigam, param para respirar e brigam de novo, até alguém ajudar um dos lados ou o dia acabar. */
+	private static void invasao(ServerLevel mundo, Terra t) {
+		final GaloEntity chefe = achar(mundo, t);
+		GaloEntity i = invasor(mundo, t);
+		if (chefe == null || !diaDeInvasao(mundo, t)) {
+			if (i != null && !i.emRinha() && !i.preso()) { // o chefe caiu, ou o dia acabou: ele vira um galeto como os outros
+				i.removeTag(INVASOR);
+				i.clearHome();
+				i.addTag(Visitas.MARCA);
+			}
+			return;
+		}
+		if (i == null) {
+			if (!chefe.emRinha() && Visitas.podeChegar(mundo))
+				i = invadir(mundo, t, chefe);
+			if (i == null)
+				return;
+			for (ServerPlayer p : mundo.players())
+				if (t.longe(p.blockPosition()) < RAIO && !GerenciadorRinhas.emRinha(p))
+					Maravilhas.letreiro(p, Textos.t("terra.invasao").withStyle(ChatFormatting.RED), Textos.t("terra.invasao.quem", Famosos.nome(p, i)));
+		}
+		INVASORES.put(t.chave(), i.especie());
+		final long agora = mundo.getGameTime();
+		if (chefe.brincadeira != null || i.brincadeira != null || agora < DE_NOVO.getOrDefault(t.chave(), 0L))
+			return;
+		if (BrigaGoal.comecar(chefe, i, true))
+			DE_NOVO.put(t.chave(), agora + RESPIRO + mundo.getRandom().nextInt(RESPIRO_MAIS) + BrigaGoal.DURA);
+	}
+
+	/** Põe na terra alguém de outra espécie dali, quase tão grande e tão forte quanto o chefe. */
+	private static @Nullable GaloEntity invadir(ServerLevel mundo, Terra t, GaloEntity chefe) {
+		final RandomSource sorte = mundo.getRandom();
+		final List<String> podem = HabitatGaletos.quemMora(mundo.getBiome(t.centro().above())).stream().filter(id -> {
+			final Especie e = DadosGaletocraft.get().especie(id);
+			return e != null && !e.primeiraForma() && !id.equals(t.especie()) && !br.galetocraft.dados.Regras.lendario(e.raridade());
+		}).toList();
+		if (podem.isEmpty())
+			return null;
+		final String quem = podem.get(sorte.nextInt(podem.size()));
+		for (int k = 0; k < 24; k++) {
+			final double giro = sorte.nextDouble() * Math.PI * 2, longe = 9 + sorte.nextInt(6);
+			final int x = (int) Math.round(chefe.getX() + Math.cos(giro) * longe), z = (int) Math.round(chefe.getZ() + Math.sin(giro) * longe);
+			final BlockPos onde = new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (Math.abs(onde.getY() - chefe.getY()) > 4 || !mundo.getFluidState(onde).isEmpty()
+					|| !(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(quem)).create(mundo, EntitySpawnReason.EVENT) instanceof GaloEntity g))
+				continue;
+			g.getAttribute(Attributes.SCALE).setBaseValue(INVASOR_GRANDE);
+			g.snapTo(x + 0.5, onde.getY(), z + 0.5, sorte.nextFloat() * 360, 0);
+			g.refreshDimensions();
+			if (!mundo.noCollision(g))
+				continue;
+			g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(onde), EntitySpawnReason.EVENT, null);
+			g.individuo().definirNivel(chefe.individuo().nivel());
+			g.addTag(INVASOR);
+			g.setHomeTo(t.centro(), 22);
+			if (!mundo.addFreshEntity(g))
+				return null;
+			Famosos.batizar(mundo, g);
+			return g;
+		}
+		return null;
+	}
+
+	/** Expulsou o invasor: a terra agradece, e quem ainda não era amigo dela passa a ser. */
+	private static void defendeu(ServerLevel mundo, ServerPlayer p, Terra t) {
+		final long hoje = Dia.hoje(mundo);
+		final Map<String, Long> d = new HashMap<>(mundo.getServer().overworld().getAttachedOrElse(DEFENDIDA, Map.of()));
+		d.values().removeIf(v -> v < hoje);
+		d.put(t.chave(), hoje);
+		mundo.getServer().overworld().setAttached(DEFENDIDA, Map.copyOf(d));
+		final Map<String, Minha> minhas = new HashMap<>(p.getAttachedOrElse(MINHAS, Map.of()));
+		minhas.put(t.chave(), new Minha(t.especie(), t.centro(), hoje, hoje));
+		p.setAttached(MINHAS, Map.copyOf(minhas));
+		Maravilhas.dar(p, new ItemStack(ModItens.GRAOS, DEFENDEU));
+		Maravilhas.dar(p, new ItemStack(br.galetocraft.captura.PenaEspecial.PRIMEIRA.item(), PENAS));
+		Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("terra.defendeu", nome(t.especie())), ChatFormatting.GOLD, true, t.centro());
+		final GaloEntity chefe = achar(mundo, t);
+		if (chefe != null && chefe.brincadeira == null)
+			chefe.comemorarVitoria();
 	}
 
 	/** Um pouco mais forte que o mais forte dali. */
@@ -303,6 +418,13 @@ public final class Terras {
 		final Terra t = daqui(mundo, p.blockPosition());
 		if (t == null)
 			return;
+		final String outro = INVASORES.get(t.chave());
+		if (r.indomado() != null ? ehInvasor(r.indomado())
+				: outro != null && t.longe(p.blockPosition()) < DO_CHEFE && r.adversarios().stream().anyMatch(e -> e.id().equals(outro)) && invasor(mundo, t) == null) {
+			INVASORES.remove(t.chave());
+			defendeu(mundo, p, t);
+			return;
+		}
 		// quem foi capturado já não está no mundo: era o chefe se é da espécie, do tamanho dele e sumiu dali
 		final boolean era = r.indomado() != null ? ehChefe(r.indomado())
 				: t.longe(p.blockPosition()) < DO_CHEFE && r.adversarios().stream().anyMatch(e -> e.id().equals(t.especie())) && r.nivelAdv() == nivelDoChefe(mundo, t) && achar(mundo, t) == null;
@@ -360,5 +482,19 @@ public final class Terras {
 	static boolean amigo(ServerPlayer p, Terra t) {
 		final Minha m = p.getAttachedOrElse(MINHAS, Map.of()).get(t.chave());
 		return m != null && m.amiga();
+	}
+
+	/** Para as provas: hoje há invasão nesta terra. */
+	static boolean testeInvadir(ServerLevel mundo, Terra t) {
+		final GaloEntity chefe = achar(mundo, t);
+		if (chefe == null)
+			return false;
+		for (int d = 0; d < 40 && !diaDeInvasao(mundo, t); d++)
+			mundo.getServer().overworld().setDayTime(mundo.getServer().overworld().getDayTime() + 24000);
+		return diaDeInvasao(mundo, t);
+	}
+
+	static @Nullable GaloEntity invasorDaqui(ServerLevel mundo, Terra t) {
+		return invasor(mundo, t);
 	}
 }

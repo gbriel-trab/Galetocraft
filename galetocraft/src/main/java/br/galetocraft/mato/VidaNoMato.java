@@ -12,6 +12,8 @@ public final class VidaNoMato {
 		NinhoDoMatoBlock.registrar();
 		Despojos.registrar();
 		Bravos.registrar();
+		Famosos.registrar();
+		br.galetocraft.mato.vida.Conversa.registrar();
 		Achados.registrar();
 		Trilha.registrar();
 	}

@@ -8,6 +8,7 @@ import java.util.UUID;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.cura.Saude;
 import br.galetocraft.dados.Aprendizado;
@@ -30,6 +31,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -59,6 +61,14 @@ public class TelaEquipe extends TelaBase {
 	private int racao = -1;
 	/** De quem é o que está à vista: trocando de galeto, o modelo volta a olhar de frente. */
 	private @Nullable UUID aVista;
+	/** O lugar da lista em que o mouse apertou (-1 = nenhum), onde ele apertou, e se já andou o bastante para levar o galeto junto. */
+	private int pegou = -1;
+	private double pegouX, pegouY;
+	private boolean levando;
+	/** A troca que acabou de ser pedida: a lista já a mostra enquanto o servidor não responde. */
+	private OrganizarBando.@Nullable Pedido pedida;
+	private @Nullable EquipeTreinador daAntiga;
+	private int esperaAte;
 	/** Onde a dica sai, para não tapar o que ela explica (null = ao lado do mouse). */
 	private int @Nullable [] ancora;
 
@@ -117,7 +127,7 @@ public class TelaEquipe extends TelaBase {
 		Terreiro.tabua(g, x0, y0, LARGURA, ALTURA, false);
 		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 8, Textos.s("bando.titulo") + "  " + eq.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE, Terreiro.PANO_VERDE);
 		final Guardado ele = Escolhendo.de(eu);
-		lista(g, eu, eq.equipe(), ele, mx, my, dica);
+		lista(g, eu, naOrdem(eu, eq), ele, mx, my, dica);
 		if (ele == null)
 			vazio(g, eq, mx, my);
 		else {
@@ -137,11 +147,44 @@ public class TelaEquipe extends TelaBase {
 		}
 		pe(g, eq, mx, my, dica);
 		toque.contorno(g);
+		if (levando && pegou < eq.equipe().size()) {
+			dica.clear();
+			final Guardado q = eq.equipe().get(pegou);
+			g.nextStratum();
+			TimeNaTela.vaga(g, font, eu, q, x0 + MARGEM + (int) Mth.clamp(mouseX - pegouX, -8, 8), mouseY - VAGA_A / 2, LISTA_L, VAGA_A, q == ele, Acoes.fora(eu, q));
+		}
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, ancora == null ? mx : ancora[0], ancora == null ? my : ancora[1]);
 	}
 
-	/** Os cinco lugares, em pé. Clicar escolhe. */
+	/** O time na ordem em que ele vai ficar. */
+	private List<Guardado> naOrdem(LocalPlayer eu, EquipeTreinador eq) {
+		if (pedida != null && eu.tickCount < esperaAte && eu.getAttached(EquipeTreinador.TIPO) == daAntiga && OrganizarBando.aplicar(eq, pedida) instanceof EquipeTreinador depois)
+			return depois.equipe();
+		pedida = null;
+		return eq.equipe();
+	}
+
+	/** Os galetos destes dois lugares da lista trocam entre si. */
+	private void trocar(int a, int b) {
+		final LocalPlayer eu = minecraft.player;
+		final List<Guardado> bando = eu == null ? List.of() : equipe().equipe();
+		if (eu == null || pedida != null || a == b || Math.min(a, b) < 0 || Math.max(a, b) >= bando.size())
+			return;
+		final OrganizarBando.Pedido p = new OrganizarBando.Pedido("trocar", bando.get(a).id(), bando.get(b).id());
+		final EquipeTreinador antes = eu.getAttached(EquipeTreinador.TIPO);
+		ClientPlayNetworking.send(p);
+		pedida = p;
+		daAntiga = antes;
+		esperaAte = eu.tickCount + 20;
+	}
+
+	/** Em que lugar da lista está esta altura, contando só os que têm alguém. */
+	private int lugar(double my) {
+		return Mth.clamp((int) Math.floor((my - y0 - TOPO) / (VAGA_A + 2)), 0, Math.max(0, equipe().equipe().size() - 1));
+	}
+
+	/** Os cinco lugares, em pé. Clicar escolhe; arrastar troca dois de lugar. */
 	private void lista(GuiGraphics g, LocalPlayer eu, List<Guardado> bando, @Nullable Guardado ele, int mx, int my, List<FormattedCharSequence> dica) {
 		final int x = x0 + MARGEM;
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
@@ -153,13 +196,22 @@ public class TelaEquipe extends TelaBase {
 				continue;
 			}
 			final Guardado q = bando.get(i);
-			final boolean s = toque.por("galeto" + i, x, y, LISTA_L, VAGA_A, mx, my, () -> Escolhendo.escolher(eu, q));
+			final boolean s = toque.por("galeto" + i, x, y, LISTA_L, VAGA_A, mx, my, () -> Escolhendo.escolher(eu, q)) && !levando;
 			toque.som(null); // a troca tem o som dela
+			if (levando && i == pegou) { // o lugar dele fica vazio enquanto ele vai com o mouse
+				g.fill(x, y, x + LISTA_L, y + VAGA_A, 0x60140A04);
+				g.renderOutline(x, y, LISTA_L, VAGA_A, 0x90FFC23D);
+				continue;
+			}
 			TimeNaTela.vaga(g, font, eu, q, x, y, LISTA_L, VAGA_A, q == ele, Acoes.fora(eu, q));
 			if (s)
 				g.renderOutline(x, y, LISTA_L, VAGA_A, 0xFFFFE8B0);
 			if (s && Saude.dorme(eu, q.id()))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("cura.dorme")));
+			else if (s && bando.size() > 1)
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.arraste")));
+			if (levando && i == lugar(my))
+				g.renderOutline(x - 1, y - 1, LISTA_L + 2, VAGA_A + 2, 0xFFFFE8B0);
 		}
 	}
 
@@ -438,7 +490,7 @@ public class TelaEquipe extends TelaBase {
 		// quem está guardado: daqui só se vê quantos são. A placa mostra como se faz a Caixa, que é por onde se mexe neles
 		final String pl = Textos.s("bando.caixa", eq.reservas().size());
 		final int pw = font.width(pl) + 14, px = x0 + LARGURA - MARGEM - pw;
-		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(new TelaGuia(Passo.GUARDAR))))
+		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(TelaGaletario.noPasso(Passo.GUARDAR))))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.plantel.dica")));
 
 		// quem aprende na vitória: cinco grãos cheios (o bando inteiro) ou um só (quem lutou)
@@ -482,15 +534,45 @@ public class TelaEquipe extends TelaBase {
 		g.pose().popMatrix();
 	}
 
-	// ---------------------------------------------------------------- teclas
+	// ---------------------------------------------------------------- mouse e teclas
 
-	/** De 1 a 5 e as setas da barra trocam o escolhido também aqui; as teclas de lançar e de levar fazem o que os botões delas dizem. */
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		final double dy = evento.y() - y0 - TOPO;
+		pegou = evento.button() == 0 && evento.x() >= x0 + MARGEM && evento.x() < x0 + MARGEM + LISTA_L && dy >= 0 && dy < equipe().equipe().size() * (VAGA_A + 2) ? lugar(evento.y()) : -1;
+		pegouX = evento.x();
+		pegouY = evento.y();
+		return super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		if (pegou >= 0 && pedida == null && equipe().equipe().size() > 1 && Math.abs(evento.y() - pegouY) > 4)
+			levando = true;
+		return levando || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		if (levando)
+			trocar(pegou, lugar(evento.y()));
+		levando = false;
+		pegou = -1;
+		return super.mouseReleased(evento);
+	}
+
+	/** De 1 a 5 e as setas da barra trocam o escolhido também aqui; Shift com a seta o leva para cima ou para baixo; as de lançar e levar fazem o que os botões dizem. */
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
 		final LocalPlayer eu = minecraft.player;
 		final Guardado ele = eu == null ? null : Escolhendo.de(eu);
 		if (ele != null) {
 			final List<Guardado> bando = equipe().equipe();
+			if (evento.hasShiftDown() && (evento.isUp() || evento.isDown())) {
+				final int i = bando.indexOf(ele);
+				trocar(i, i + (evento.isUp() ? -1 : 1));
+				return true;
+			}
 			final int n = TelaRinha.numero(evento.key());
 			if (n >= 0 && n < bando.size()) {
 				Escolhendo.escolher(eu, bando.get(n));

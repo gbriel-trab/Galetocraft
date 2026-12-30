@@ -47,6 +47,7 @@ final class Auras {
 			por(s, "laca", 1);
 		por(s, "pincas", mod(c, "pincas_de_sedimento", true) / 10);
 		por(s, "luzes", Math.max(c.luzes, mod(c, "codigo_luminescente", false) / 25));
+		por(s, "chefao", c.coroa);
 		// o que é da passiva dele
 		switch (c.id()) {
 			case "pirococo" -> por(s, mod(c, "chama_reencarnada", false) > 0 ? "fenix" : c.renasceu ? "" : "brasas", 1);
