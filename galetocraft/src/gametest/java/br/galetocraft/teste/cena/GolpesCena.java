@@ -160,7 +160,8 @@ public final class GolpesCena implements CenaNoJogo {
 				comeca.put(eu, new Object[] { gesto.nome(), Math.max(0, ateBater - gesto.bate()) });
 			}
 			gestos(palco, 0);
-			int t = 0;
+			int t = 0, cenas = 0;
+			final boolean soAuras = QUAIS.equals("auras");
 			final int antes = FILMA ? ateBater - ATE_BATER : 0; // o preparo comprido entra inteiro no filme
 			for (int f = -antes; f < FOTOS.length; f++) {
 				final int ate = ateBater + FOTOS[0] + (f < 0 ? f : FOTOS[f] - FOTOS[0]);
@@ -175,13 +176,14 @@ public final class GolpesCena implements CenaNoJogo {
 				}
 				andar(palco, t, ate);
 				t = ate;
+				if (f == FOTOS.length - 1 || FILMA && t >= ateBater && cenas == 0) // no filme, a cena acaba antes do último quadro
+					cenas = Math.max(cenas, palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()));
 				if (FILMA)
 					quadro(palco, String.format("golpes_%03d_%d", i / POR_FOTO, f + antes));
 				else
 					palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
 			}
-			final boolean soAuras = QUAIS.equals("auras");
-			mostrados += palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
+			mostrados += cenas >= leva.size() ? leva.size() : 0;
 			palco.log("LEVA " + i / POR_FOTO + " " + String.join(",", leva));
 			final int faces = palco.noCliente(mc -> EfeitosDosGolpes.testeFaces()) / leva.size();
 			palco.log("FACES " + faces + " por golpe");

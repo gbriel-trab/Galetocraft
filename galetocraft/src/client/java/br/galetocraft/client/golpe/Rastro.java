@@ -25,7 +25,7 @@ final class Rastro extends Peca {
 	/** De que tick (dela) até que tick a ponta ainda pinta. */
 	private final int pinta;
 	private final Long2ObjectOpenHashMap<Cela> celas = new Long2ObjectOpenHashMap<>();
-	private @Nullable Vec3 antes;
+	private @Nullable Vec3 antes, maisAntes;
 	private float quando = -1;
 
 	/**
@@ -91,10 +91,16 @@ final class Rastro extends Peca {
 			if (p != null) {
 				if (antes != null) {
 					final double longe = p.distanceTo(antes), vel = longe / Math.max(0.05, agora - quando);
-					if (vel > minimo && longe < 4)
-						for (double s = 0; s <= longe; s += cubo * 0.9)
-							suja(antes.lerp(p, s / Math.max(longe, 1e-6)), quando + (float) (s / Math.max(longe, 1e-6)) * (agora - quando));
+					if (vel > minimo && longe < 4) {
+						final Vec3 sai = curva(maisAntes, antes, p);
+						final double passos = Math.max(longe, longe * 1.35 * (sai == null ? 0 : 1));
+						for (double s = 0; s <= passos; s += cubo * 0.9) {
+							final double f = s / Math.max(passos, 1e-6);
+							suja(sai == null ? antes.lerp(p, f) : arco(antes, sai, p, f), quando + (float) f * (agora - quando));
+						}
+					}
 				}
+				maisAntes = antes;
 				antes = p;
 			}
 			quando = agora;
@@ -121,6 +127,25 @@ final class Rastro extends Peca {
 			if (pz + cubo < 0 ? !celas.containsKey(chave(x, y, z + 1)) : !celas.containsKey(chave(x, y, z - 1)))
 				b.lado(pz + cubo < 0 ? 4 : 5, px, py, pz, cubo, Pincel3D.escurece(cor, 0.9f, 255), luz);
 		}
+	}
+
+	/** Para onde a ponta ia quando passou por {@code b}, vindo de {@code a} e indo para {@code c}; null = em linha reta. */
+	private static @Nullable Vec3 curva(@Nullable Vec3 a, Vec3 b, Vec3 c) {
+		if (a == null)
+			return null;
+		final Vec3 corda = c.subtract(b), rumo = c.subtract(a);
+		final double l = corda.length(), r = rumo.length();
+		if (l < 0.05 || r < 0.05)
+			return null;
+		final double abre = Math.acos(Mth.clamp(corda.dot(rumo) / (l * r), -1, 1));
+		return abre < 0.03 || abre > 1.3 ? null : rumo.scale(l / r * abre / Math.sin(abre)); // voltou de repente: é bico, e não curva
+	}
+
+	/** O arco de {@code a} a {@code b} que começa no rumo {@code sai}: a chegada é o espelho da saída. Assim o risco é redondo mesmo com poucos quadros por segundo. */
+	private static Vec3 arco(Vec3 a, Vec3 sai, Vec3 b, double f) {
+		final Vec3 corda = b.subtract(a), chega = corda.scale(2 * corda.dot(sai) / corda.lengthSqr()).subtract(sai);
+		final double f2 = f * f, f3 = f2 * f;
+		return a.scale(2 * f3 - 3 * f2 + 1).add(sai.scale(f3 - 2 * f2 + f)).add(b.scale(3 * f2 - 2 * f3)).add(chega.scale(f3 - f2));
 	}
 
 	/** De 0 (acabou de nascer) a 1 (sumiu). Os da beira e os sorteados vão antes. */
