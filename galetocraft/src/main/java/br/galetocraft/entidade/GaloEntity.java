@@ -1657,6 +1657,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return nome.substring(nome.lastIndexOf('.') + 1);
 	}
 
+	/** Cliente: o clipe da dança acabou de entrar e ainda está no começo dele, não no ponto do relógio. */
+	private boolean entrouNaDanca;
+
 	/**
 	 * O arrasta-pé no compasso do mundo: o ponto da volta sai do relógio do jogo, igual para todos os galetos e para todos os
 	 * jogadores. O clipe corre sozinho e a velocidade dele corrige aos poucos o que o relógio andou diferente.
@@ -1665,14 +1668,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final AnimationController<GaloEntity> controlador = teste.controller();
 		final double volta = COMPASSO / 20.0, hora = (Math.floorMod(level().getGameTime(), COMPASSO) + teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) / 20;
 		if (!clipe.equals(controlador.getCurrentRawAnimation())) {
+			this.entrouNaDanca = true;
 			return teste.setAndContinue(clipe);
 		}
 		if (!controlador.isTransitioning()) {
 			double falta = hora - controlador.getCurrentAnimationTime();
 			falta -= volta * Math.round(falta / volta);
-			if (Math.abs(falta) > 0.25)
+			if (this.entrouNaDanca || Math.abs(falta) > 0.25) {
+				// quem entra na roda já entra no passo dos outros; dali em diante a velocidade cuida do resto
+				this.entrouNaDanca = false;
 				controlador.setAnimationTime(Math.min(hora, volta - 0.01));
-			else
+			} else
 				teste.setControllerSpeed((float) Math.clamp(1 + falta * 2, 0.7, 1.3));
 		}
 		return PlayState.CONTINUE;

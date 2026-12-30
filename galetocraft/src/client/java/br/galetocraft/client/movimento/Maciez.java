@@ -215,7 +215,8 @@ public final class Maciez {
 			} else {
 				final double foi = this.tocavaEm[j], anda = p.animTime() - foi, volta = p.animation().length();
 				final boolean fechou = anda < 0 && anda + volta >= 0 && anda + volta < dt * 3 + 0.25;
-				if (!fechou && (anda < -0.05 || anda > dt * 3 + 0.25)) {
+				// logo depois de entrar, qualquer acerto do relógio (a dança) conta como pulo: a passagem recomeça dali
+				if (!fechou && (anda < -0.05 || anda > dt * 3 + (this.novo ? 0.04 : 0.25))) {
 					igual = false;
 					quem = p.animation().name();
 				}
