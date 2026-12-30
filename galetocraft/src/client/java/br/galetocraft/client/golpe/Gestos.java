@@ -656,7 +656,7 @@ final class Gestos {
 			case "gira" -> { // um redemoinho em volta
 				final GaloEntity quem = em(c, g, c.ele);
 				final int dura = (int) g.numero("dura", 16);
-				natural(familia(p).equals("ar") || familia(p).equals("neutro") ? c.filme("ar_coluna", p, c.pes(quem), Math.max(0.62 * c.altura(quem), u)).vive(dura + 6) : c.veste(quem, Cena.daMateria("aura", p), p, 11, 1.25 * k).vive(dura + 2).laco(1).cubinhos(4, 5), p)
+				natural(g.coisa(0, "").equals("vento") || familia(p).equals("ar") || familia(p).equals("neutro") ? c.filme("ar_coluna", p, c.pes(quem), Math.max(0.62 * c.altura(quem), u)).vive(dura + 6) : c.veste(quem, Cena.daMateria("aura", p), p, 11, 1.25 * k).vive(dura + 2).laco(1).cubinhos(4, 5), p)
 						.guia((t, idade) -> t.vai(c.pes(quem)));
 				if (acende(p))
 					Luz.acende(c, p, 2, c.meio(quem), 1.6 * u, 0.8, dura + 2).sobe(3).firme().segue(() -> c.meio(quem));
