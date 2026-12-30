@@ -11,7 +11,7 @@ import br.galetocraft.client.Balao;
 import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
-import br.galetocraft.client.tela.TelaGalista;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.galista.Aparencia;
 import br.galetocraft.galista.GalistaEntity;
@@ -135,7 +135,7 @@ public class GalistaRenderer extends GenteRenderer<GalistaEntity, GalistaRendere
 		e.gole = g.gole(tick);
 		e.gesto = g.gesto(tick);
 		// com a conversa aberta, o balão ficaria aparecendo por trás da tela
-		final Component fala = Minecraft.getInstance().screen instanceof TelaGalista ? null : g.fala();
+		final Component fala = Minecraft.getInstance().screen instanceof TelaConversa ? null : g.fala();
 		e.fala = fala == null ? null : getFont().split(fala, Balao.LARGURA);
 		e.nome = g.getCustomName();
 		e.longe = Math.sqrt(e.distanceToCameraSq);

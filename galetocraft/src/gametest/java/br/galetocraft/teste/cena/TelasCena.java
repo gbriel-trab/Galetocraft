@@ -38,7 +38,7 @@ import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaAchado;
 import br.galetocraft.client.tela.TelaAlbum;
-import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.tela.TelaDaCasa;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaMesa;
@@ -438,7 +438,7 @@ public final class TelasCena implements CenaNoJogo {
 				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
 		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false, true)));
 		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
-		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
+		tela("galista", () -> TelaConversa.galista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
 		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));
 		ninho();
 		tela("poleiro_visita", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, false, "Bia_do_Terreiro9", List.of(
@@ -467,11 +467,11 @@ public final class TelasCena implements CenaNoJogo {
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());
 		palco.esperar(5);
-		tela("aprendiz", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
-		tela("aprendiz_4", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
-		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
+		tela("aprendiz", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
+		tela("aprendiz_4", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
+		tela("aprendiz_treinando", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
 		for (String estilo : List.of("amanha", "fazenda")) // o que tem o nome mais comprido, e o de sempre
-			tela("celeiro_" + estilo, () -> new TelaCeleiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
+			tela("celeiro_" + estilo, () -> TelaConversa.celeiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
 		for (Plano plano : Plano.values())
 			tela("trio_" + plano.id(), () -> new TelaTrio(new Trio.Contar(BlockPos.ZERO, plano.id())));

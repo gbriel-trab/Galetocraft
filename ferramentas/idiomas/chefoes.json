@@ -10,8 +10,8 @@
   "chefao.fim.deixou": ["%s espera você voltar.", "%s waits for you to come back."],
   "chefao.fim.venceu": ["%s caiu! O tesouro é seu!", "%s is down! The treasure is yours!"],
   "chefao.venceu": ["Chefão vencido: %s!", "Big Boss defeated: %s!"],
-  "chefe.chefao.metade": ["Na metade do Vigor, ele se zanga", "At half Vigor, it gets angry"],
-  "chefe.chefao.zangado": ["Zangado: bate %s%% mais forte", "Angry: hits %s%% harder"],
+  "chefe.chefao.metade": ["Se zanga na metade", "Gets angry at half"],
+  "chefe.chefao.zangado": ["Zangado: força +%s%%", "Angry: power +%s%%"],
   "chefe.chefao.zanga": ["Zangado!", "Angry!"],
   "chefe.chefao.zangou": ["%1$s se zangou! Agora bate %2$s%% mais forte.", "%1$s is angry! It now hits %2$s%% harder."]
 }

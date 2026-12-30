@@ -143,7 +143,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		EntityRenderers.register(br.galetocraft.galista.Galistas.TIPO, br.galetocraft.client.galista.GalistaRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.galista.Galistas.Abrir.TIPO, (pacote, ctx) -> {
 			if (ctx.client().screen == null)
-				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGalista(pacote.entidade(), pacote.galetos()));
+				ctx.client().setScreen(br.galetocraft.client.tela.TelaConversa.galista(pacote.entidade(), pacote.galetos()));
 		});
 
 		// ---- chefes: a placa de um Dono do Pedaço ----

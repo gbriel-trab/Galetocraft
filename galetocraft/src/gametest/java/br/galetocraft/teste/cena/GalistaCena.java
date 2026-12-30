@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaGaletario;
-import br.galetocraft.client.tela.TelaGalista;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
@@ -268,7 +268,7 @@ public final class GalistaCena implements CenaNoJogo {
 		// a conversa
 		aoLado(2.4);
 		clicar();
-		palco.conferirIgual("TelaGalista", palco.tela(), "clicar nele abre a conversa");
+		palco.conferirIgual("TelaConversa", palco.tela(), "clicar nele abre a conversa");
 		palco.foto("tela");
 		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
@@ -564,7 +564,7 @@ public final class GalistaCena implements CenaNoJogo {
 			palco.conferir(palco.esperarAte(200, () -> chaveDaFala().startsWith("galista.desafio.")), nome + "depois o desafio: " + fala());
 			aoLado(2.4);
 			clicar();
-			palco.conferirIgual("TelaGalista", palco.tela(), nome + "clicar nele abre a conversa");
+			palco.conferirIgual("TelaConversa", palco.tela(), nome + "clicar nele abre a conversa");
 			palco.foto(nome + "tela");
 			clicarNoBotao(1);
 			palco.conferir(palco.esperarAte(100, () -> nele(GalistaEntity::bebendo)), nome + "ouviu o não e toma água");
@@ -683,7 +683,7 @@ public final class GalistaCena implements CenaNoJogo {
 	/** Leva o mouse ao botão da conversa e clica de verdade (0 = Aceitar a Rinha, 1 = Agora não). */
 	private void clicarNoBotao(int i) {
 		final double[] onde = palco.noCliente(mc -> {
-			final double[] b = ((TelaGalista) mc.screen).testeBotao(i);
+			final double[] b = ((TelaConversa) mc.screen).testeToque(i == 0 ? "aceitar" : "agora_nao");
 			return new double[] { b[0] / mc.getWindow().getGuiScaledWidth(), b[1] / mc.getWindow().getGuiScaledHeight() };
 		});
 		mouse(onde[0], onde[1]);

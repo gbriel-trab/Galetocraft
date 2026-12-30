@@ -5,7 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
-import br.galetocraft.client.tela.TelaCeleiro;
+import br.galetocraft.client.tela.TelaConversa;
 import br.galetocraft.client.tela.TelaTrio;
 import br.galetocraft.evento.Trio;
 import br.galetocraft.evento.TrioRegras;
@@ -87,7 +87,7 @@ public final class TrioNaTela {
 
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(Trio.Rastro.TIPO, (r, ctx) -> receber(r));
-		ClientPlayNetworking.registerGlobalReceiver(Trio.Pedido.TIPO, (p, ctx) -> ctx.client().setScreen(new TelaCeleiro(p)));
+		ClientPlayNetworking.registerGlobalReceiver(Trio.Pedido.TIPO, (p, ctx) -> ctx.client().setScreen(TelaConversa.celeiro(p)));
 		ClientPlayNetworking.registerGlobalReceiver(Trio.Contar.TIPO, (c, ctx) -> plano = c);
 		ClientTickEvents.END_CLIENT_TICK.register(TrioNaTela::tick);
 		WorldRenderEvents.BEFORE_ENTITIES.register(TrioNaTela::desenhar);
