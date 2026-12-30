@@ -203,7 +203,20 @@ final class Permanentes {
 		final List<Peca> l = new ArrayList<>();
 		switch (nome) {
 			// ---- o que fizeram com ele
-			case "queimadura" -> l.add(luz("fogo", 1.1 * k, 0.45, () -> c.meio(g)));
+			case "queimadura" -> l.add(luz("fogo", 1.5 * k, 0.8, () -> c.meio(g)));
+			case "paralisia" -> { // dois fiapos de raio que não largam dele
+				for (int j = 0; j < 2; j++) {
+					final Peca p = gira("faisca", "eletrico", 0.1 * k, j * Math.PI, 1.08, 0.3 + 0.35 * j, j == 0 ? 0.16 : -0.13);
+					l.add(p);
+					l.add(risca(p, "eletrico", 0.04 * k, 8));
+				}
+				l.add(luz("eletrico", 1.2 * k, 0.45, () -> c.meio(g)));
+			}
+			case "brasas" -> {
+				for (int j = 0; j < 4; j++)
+					l.add(gira("brasa", "fogo", 0.1 * k, j * VOLTA / 4, 1.1, 0.16 + 0.3 * (j % 2), 0.05));
+				l.add(luz("fogo", 1.1 * k, 0.5, () -> c.pes(g).add(0, 0.3, 0)));
+			}
 			case "tontura" -> {
 				for (int j = 0; j < 4; j++) {
 					final double a0 = j * VOLTA / 4;
@@ -254,17 +267,21 @@ final class Permanentes {
 			}
 			case "marca_de_brasa" -> {
 				for (int j = 0; j < 3; j++) {
-					final Peca p = gira("brasa", "fogo", 0.11 * k, j * VOLTA / 3, 1.05, 0.3, 0.07);
+					final Peca p = gira("brasa", "fogo", 0.12 * k, j * VOLTA / 3, 1.05, 0.3, 0.07);
 					l.add(p);
-					l.add(risca(p, "fogo", 0.045 * k, 9));
+					l.add(risca(p, "fogo", 0.05 * k, 11));
 				}
+				l.add(luz("fogo", 1.1 * k, 0.5, () -> c.meio(g)));
 			}
 			case "eco" -> {
 				l.add(noChao("aro", "agua", raio() * 1.15, 0.03));
 				l.add(gira("nota", "agua", 0.13 * k, 0, 1.15, 0.6, 0.05).olha());
 				l.add(gira("nota", "agua", 0.13 * k, Math.PI, 1.15, 0.6, 0.05).olha());
 			}
-			case "laca" -> l.add(noChao("anel", "veneno", raio() * 0.9, 0));
+			case "laca" -> {
+				l.add(noChao("aro", "veneno", raio() * 0.95, 0.02));
+				l.add(noChao("aro", "rosa", raio() * 1.15, -0.02));
+			}
 			case "pincas" -> {
 				final double a = i * VOLTA / 5 + 0.5;
 				l.add(parada("pinca", "areia", 0.2 * k, idade -> c.pes(g).add(c.roda(a, raio() * 1.15, 0.17 * k))).laco(0).eixo(CIMA.add(c.roda(a, -0.45, 0))));
@@ -332,8 +349,11 @@ final class Permanentes {
 			}
 			case "emendas" -> l.add(gira("caco", i % 2 == 0 ? "ouro" : "porcelana", 0.15 * k, i * VOLTA / 5, 1.15, 0.3 + 0.12 * i, 0.04));
 			case "elos" -> { // o primeiro lugar é ele sem corrente nenhuma
-				if (i == 0)
+				if (i == 0) {
+					if (n == 1) // solto de todo: o fogo que estava preso
+						l.add(luz("fogo", 1.4 * k, 0.7, () -> c.meio(g)));
 					break;
+				}
 				corrente(l, "corrente", "sangue_frio", 0.27 * i - 0.12, 1.2, i % 2 == 0 ? 0.02 : -0.02);
 			}
 			case "coroa" -> { // uma pedra de cada elemento que ele já aprendeu, em arco sobre a crista
@@ -370,7 +390,8 @@ final class Permanentes {
 				}
 			}
 			case "melodia" -> {
-				l.add(noChao("anel", n == 2 ? "ouro" : "som", raio() * 1.25, 0.05));
+				for (int j = 0; j < 3; j++) // uma pauta: três linhas em volta dele, e as notas correndo por cima
+					l.add(noChao("aro", n == 2 ? "ouro" : "som", raio() * (1.05 + 0.2 * j), j == 1 ? -0.03 : 0.03));
 				for (int j = 0; j < 2 + 2 * n; j++)
 					l.add(gira("nota", n == 2 ? "ouro" : "som", 0.12 * k, j * VOLTA / (2 + 2 * n), 1.2, 0.35 + 0.2 * (j % 2), 0.09).olha());
 				if (n == 2)
@@ -403,10 +424,8 @@ final class Permanentes {
 		nivel.forEach((nome, n) -> {
 			switch (nome) {
 				case "queimadura" -> {
-					if (t % 4 == 0) {
-						final Vec3 preso = c.roda(c.sorte(0, 6.3), 0.45 * Math.max(g.getBbWidth(), 0.5), c.sorte(0.1, 0.75) * c.altura(g));
-						c.filme("flama", "fogo", c.pes(g).add(preso), c.sorte(0.55, 0.85) * c.corpo(g)).rolo(c.sorte(0, 6), 0).guia((x, idade) -> x.vai(c.pes(g).add(preso)));
-					}
+					if (t % 3 == 0)
+						chama(0.75);
 					solta(5, "brasa", "fogo", 0.09);
 				}
 				case "envenenamento" -> {
@@ -417,7 +436,7 @@ final class Permanentes {
 					solta(4, "bolha", "agua", 0.1);
 					solta(6, "gota", "agua", 0.1);
 				}
-				case "paralisia" -> choque(26, 9);
+				case "paralisia" -> choque(16, 9);
 				case "congelamento" -> solta(6, "floco", "gelo", 0.08);
 				case "geada" -> solta(8, "floco", "gelo", 0.07);
 				case "ilusao" -> solta(7, "pena", "escuridao", 0.09);
@@ -463,8 +482,11 @@ final class Permanentes {
 				}
 				case "ventos" -> solta(Math.max(4, 9 - 2 * n), "pluma", "ar", 0.07);
 				case "elos" -> { // sem corrente, ele ferve
-					if (n == 1)
+					if (n == 1) {
+						if (t % 5 == 0)
+							chama(0.4);
 						solta(4, "brasa", "fogo", 0.09);
+					}
 				}
 				default -> {}
 			}
@@ -472,6 +494,12 @@ final class Permanentes {
 	}
 
 	private int pulo;
+
+	/** Uma chama nasce presa no corpo dele, dos pés até esta altura (0 a 1). */
+	private void chama(double ate) {
+		final Vec3 preso = c.roda(c.sorte(0, 6.3), 0.45 * Math.max(g.getBbWidth(), 0.5), c.sorte(0.05, ate) * c.altura(g));
+		c.filme("flama", "fogo", c.pes(g).add(preso), c.sorte(0.55, 0.85) * c.corpo(g)).rolo(c.sorte(0, 6), 0).guia((x, idade) -> x.vai(c.pes(g).add(preso)));
+	}
 
 	/** De tantos em tantos ticks, uma coisinha sai do corpo dele. */
 	private void solta(int cada, String qual, String paleta, double tam) {

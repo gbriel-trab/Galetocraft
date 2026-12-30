@@ -24,9 +24,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 RECURSOS = RAIZ / "galetocraft/src/main/resources"
 DADOS = RECURSOS / "galetocraft_dados"
 
-# Nestes o mundo em volta escurece por um instante: os de muito poder e os que são a marca de um galeto.
+# Nestes o mundo em volta escurece por um instante: os de muito poder e, de cada galeto, o golpe que é a marca dele.
 PALCO = 1.2
-COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal".split())
+COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -103,7 +103,7 @@ gc017o005 | terra pedra | brota raiz p:madeira; picos raiz n:7 p:madeira; racha 
 gc018o003 | cinza polen | carga bico; sopro fumaca p:ouro; nuvem; gruda labareda p:fogo dura:14
 gc021o003 | escuridao sombrinha | brota raiz p:madeira; selo porta t:1.2 p:madeira; estouro fumo:veneno; nuvem p:veneno; gruda sombrinha
 gc023o004 | planta petala | circulo em:ele; picos raiz n:8; abre flor t:1.4; arena petala sobe
-rajada_de_espinhos | planta espinho | rajada espinho n:9; estrela t:0.7; espalha espinho n:8
+rajada_de_espinhos | planta espinho | carga corpo; rajada espinho n:12; estrela; picos espinho n:6 t:0.8; espalha espinho n:14
 # ------------------------------------------------------------------ TERRA
 G043 | terra pedra | golpe pata varre; corte ang:10; estrela; estouro fumo:areia; espalha pedra n:18
 G044 | lodo barro | arma martelo; golpe martelo desce; espalha barro n:18; gruda barro; setas desce em:ele
@@ -215,7 +215,7 @@ G088 | neutro risco | golpe espora varre; corte n:3 ang:0 t:0.9; gira em:eu dura
 G089 | neutro estrelinha | rastro; carga peito; estrela t:1.3; anel frente t:1.3; anel chao; espalha estrelinha n:12
 G090 | terra pedra | rastro; aura fumaca p:areia; estrela t:1.3 p:neutro; estouro fumo:areia; racha pedra; espalha pedra n:14
 G091 | neutro caquinho | golpe punho sobe; estrela; selo placa dura:12; espalha caquinho n:12; setas desce em:ele
-garra_afiada | neutro risco | golpe pata desce t:0.9; garra; espalha risco n:6
+garra_afiada | neutro risco | carga pes; golpe pata desce; garra t:1.2; anel chao t:0.8; espalha risco n:10
 gc019a005 | rosa pena | golpe asa varre p:fogo; corte ang:-20 t:1.1 p:neutro; espalha pena n:8 p:fogo; escudo asa n:4 p:fogo
 gc019a007 | ouro brasa | golpe pata desce; garra p:ouro; corte ang:45 t:0.8; acende estrelinha p:ouro
 gc020a005 | cobre rebite | golpe asa varre p:cinza t:1.1; corte ang:-20 p:neutro; espalha rebite n:12; orbita engrenagem n:3 em:eu dura:12 gira:1

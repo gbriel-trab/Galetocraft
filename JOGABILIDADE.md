@@ -32,6 +32,23 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Golpes de outro nível, e passivas que se veem (30/12, versão 0.18.0, pedido do dono)
+
+O dono pediu: "melhore eles ao máximo, aproveite das animações dos galetos também [...] isso se inclui as passivas". Os efeitos dos 321 golpes foram refeitos ou revistos um a um; nenhum número do combate mudou. O estudo, com as regras, está em [estudos/efeitos_golpes/ESTUDO.md](estudos/efeitos_golpes/ESTUDO.md).
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Cada elemento com vida própria** | O fogo estoura, esfria e vira fuligem; a onda quebra; o gelo racha; o cipó cresce; o raio se abre em galhos. São 96 filmes de cubinhos no lugar de formas que só cresciam. | `ferramentas/efeitos_filmes.py`, `client/golpe/Modelo` | Golpes |
+| **Sai do corpo** | Bicada nasce no bico, asada na asa, pisão no pé, e o rastro segue o corpo. Quem prepara vai ficando aceso na cor do golpe. | `client/golpe/{Pontas,Rastro,Corpo}` | Golpes |
+| **O chão sente** | Os blocos pulam em onda, voam cacos do próprio chão e fica uma marca que some: queimado, geada, poça, musgo, sol riscado. | `client/golpe/Chao` | Golpes |
+| **Luz de verdade** | O golpe clareia o ar e o chão em volta. De dia quase não se nota; à noite e na caverna, manda. | `client/golpe/Luz` | Golpes (`GALETO_HORA=midnight`) |
+| **Palco** | Nos golpes grandes o mundo atrás da luta escurece devagar e volta. | `client/golpe/Palco` | Golpes |
+| **O galeto aparece** | Escudo, chama e "ficou mais forte" não cobrem mais o corpo: fecham e logo descem, ou são finos. | `client/golpe/Gestos` | Golpes |
+| **A passiva à vista** | O que está valendo fica em volta do galeto, com a conta certa: as luzes do Vagaló, as chamas do Renacocó, as emendas do Kintsugema, e também veneno, queimadura, tontura e barragem. | `rinha/Auras`, `client/golpe/Permanentes` | Golpes (`auras`), Passivas |
+| **A passiva que age** | Cada uma das 32 espécies adultas tem um estouro só dela na hora em que a passiva muda a luta. | sinais `passiva_<espécie>` | Golpes (`passivas`) |
+
+O jeito **Leves** (e o automático, quando o jogo engasga) mostra os mesmos golpes com menos cubinhos.
+
 ## A alma do galeto: todas as animações refeitas (30/12, versão 0.17.0, pedido do dono)
 
 O dono pediu: "quero cada movimento muito bem animado, nada feito às pressas". Todos os clipes dos 40 galetos foram refeitos; modelo e textura não mudaram. O estudo, com as regras e as medidas, está em [estudos/animacao_voxel/ESTUDO.md](estudos/animacao_voxel/ESTUDO.md).
