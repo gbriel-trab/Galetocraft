@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
 /** O mapinha redondo no canto da tela: o chão em volta, os galetos por perto e os lugares, numa peneira com o galo do telhado. */
 public final class Mapinha {
 	/** O diâmetro do medalhão dos galetos, a grossura da moldura e as folgas até a beira da tela, em pontos. */
-	private static final int MEDALHAO = 14, ARO = 6, FOLGA = 6, FOLGA_NORTE = 10;
+	/** O galeto é um desenho pequeno, para o chão aparecer entre um e outro; a seta de quem joga é maior. */
+	private static final int MEDALHAO = 10, SETA = 14, ARO = 6, FOLGA = 6, FOLGA_NORTE = 10;
 	/** Embaixo do canto da direita ficam os efeitos do Minecraft: duas fileiras de 25 pontos. */
 	private static final int EFEITOS = 52;
 	/** O galo passa isto do alto da moldura, e a plaquinha, do pé dela; e as legendas do Minecraft, sete de uma vez, chegam a esta altura do chão. */
@@ -233,7 +234,7 @@ public final class Mapinha {
 		final List<Alvo> desenhados = Icones.lugares(g, Mapa.marcos(), vista, escala, p -> aosPoucos(p, cheio, some));
 		desenhados.addAll(Icones.galetos(g, grupos, vista, MEDALHAO, escala, parte, p -> aosPoucos(p, cheio, some)));
 
-		final Figuras eu0 = new Figuras(g, MEDALHAO * escala);
+		final Figuras eu0 = new Figuras(g, SETA * escala);
 		eu0.marca(Marca.EU, 0, 0, 1, vista.giro() + rumo, -1);
 		eu0.desenhar(g);
 		final int l = lado * escala;

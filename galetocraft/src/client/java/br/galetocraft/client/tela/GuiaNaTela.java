@@ -123,6 +123,16 @@ public final class GuiaNaTela {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, GaletocraftMod.id("guia"), GuiaNaTela::cartao);
 	}
 
+	/** Ainda ensina a lutar e a capturar, ou festeja um dos dois: nenhum outro aviso do mod aparece por cima do cartão. */
+	public static boolean donoDoCanto() {
+		final LocalPlayer eu = Minecraft.getInstance().player;
+		if (eu == null || !Opcoes.guia())
+			return false;
+		final Guia.Estado dele = Guia.de(eu);
+		return !dele.fez(Passo.LUTAR) || !dele.fez(Passo.CAPTURAR) || festa == Passo.LUTAR || festa == Passo.CAPTURAR || FESTAS.contains(Passo.LUTAR)
+				|| FESTAS.contains(Passo.CAPTURAR);
+	}
+
 	private static void tique(Minecraft mc) {
 		while (TECLA.consumeClick())
 			if (mc.player != null && mc.screen == null)

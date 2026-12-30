@@ -6469,7 +6469,7 @@
   "gamerule.galetocraft.so_nomes_prontos": "Nome de guerra só dos prontos",
   "gamerule.galetocraft.so_nomes_prontos.description": "Ligada, ninguém escreve o apelido do galeto: só valem os que a Torcida grita.",
   "gamerule.galetocraft.visitas_por_jogador": "Galetos no mato (0 a 10)",
-  "gamerule.galetocraft.visitas_por_jogador.description": "Quão cheio de galetos é o mundo: 0 é vazio, 10 é cheio de turmas (até 40 perto de cada jogador).",
+  "gamerule.galetocraft.visitas_por_jogador.description": "Quão cheio de galetos é o mundo: 0 é vazio, 10 é cheio (até 20 perto de cada jogador).",
   "item.galetocraft.abara": "Abará",
   "item.galetocraft.abara.dica": "Comida de gente: enche 35%% da barra de fome.",
   "item.galetocraft.alectarion_spawn_egg": "Ovo Gerador de Alectarion",

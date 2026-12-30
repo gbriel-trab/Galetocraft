@@ -6469,7 +6469,7 @@
   "gamerule.galetocraft.so_nomes_prontos": "Ready-made battle names only",
   "gamerule.galetocraft.so_nomes_prontos.description": "When on, players can't type a galeto's battle name: only the ones the crowd shouts are allowed.",
   "gamerule.galetocraft.visitas_por_jogador": "Wild galetos (0 to 10)",
-  "gamerule.galetocraft.visitas_por_jogador.description": "How full of galetos the world is: 0 is empty, 10 is full of flocks (up to 40 near each player).",
+  "gamerule.galetocraft.visitas_por_jogador.description": "How full of galetos the world is: 0 is empty, 10 is full (up to 20 near each player).",
   "item.galetocraft.abara": "Abará",
   "item.galetocraft.abara.dica": "People food: fills 35%% of the hunger bar.",
   "item.galetocraft.alectarion_spawn_egg": "Alectarion Spawn Egg",

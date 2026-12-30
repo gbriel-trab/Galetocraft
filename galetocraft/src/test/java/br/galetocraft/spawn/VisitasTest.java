@@ -51,10 +51,10 @@ class VisitasTest {
 		assertFalse(Visitas.noite(6 * 24000));
 	}
 
-	/** O mato cheio sem amontoar (pedidos da pessoa dona, 29 e 30/12/2026): 30 perto de cada jogador, um de cada vez, e depressa enquanto está vazio. */
+	/** O mato cheio sem amontoar (pedidos da pessoa dona, 29 e 30/12/2026): 20 perto de cada jogador, um de cada vez, e depressa enquanto está vazio. */
 	@Test
 	void explorandoEncheOMato() {
-		assertEquals(24, Visitas.explorando(10 * Visitas.POR_PONTO));
+		assertEquals(16, Visitas.explorando(10 * Visitas.POR_PONTO));
 		assertEquals(0, Visitas.explorando(0));
 		assertTrue(Visitas.explorando(Visitas.POR_PONTO) > 0, "com a regra em 1 ainda chega alguém");
 		assertEquals(20, Visitas.espera(0, 24));
@@ -63,12 +63,12 @@ class VisitasTest {
 
 	@Test
 	void ninguemChegaColadoEmOutro() {
-		assertTrue(Visitas.AFASTADOS >= 12, "doze blocos entre um e outro");
+		assertTrue(Visitas.AFASTADOS >= 16, "um pedaço do mundo inteiro entre um e outro");
 		assertTrue(Visitas.NA_CAVERNA >= 8);
 		// os iguais ficam ainda mais longe, e sem esvaziar o mundo: em volta da pessoa cabem vários da mesma espécie
 		for (Habitat h : HabitatGaletos.habitats().values())
 			if (!ENCONTROS.contains(h.id()))
-				assertTrue(h.distanciaMinima() >= 2 * Visitas.AFASTADOS, h.id() + " a " + h.distanciaMinima());
+				assertTrue(h.distanciaMinima() >= 1.5 * Visitas.AFASTADOS, h.id() + " a " + h.distanciaMinima());
 	}
 
 	@Test

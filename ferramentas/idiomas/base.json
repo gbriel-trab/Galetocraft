@@ -110,7 +110,7 @@
   "classe_mestre.2.f": ["Mestra", "Master"],
   "raridade.lendario_original": ["Lenda Original", "Original Legend"],
   "gamerule.galetocraft.visitas_por_jogador": ["Galetos no mato (0 a 10)", "Wild galetos (0 to 10)"],
-  "gamerule.galetocraft.visitas_por_jogador.description": ["Quão cheio de galetos é o mundo: 0 é vazio, 10 é cheio de turmas (até 40 perto de cada jogador).", "How full of galetos the world is: 0 is empty, 10 is full of flocks (up to 40 near each player)."],
+  "gamerule.galetocraft.visitas_por_jogador.description": ["Quão cheio de galetos é o mundo: 0 é vazio, 10 é cheio (até 20 perto de cada jogador).", "How full of galetos the world is: 0 is empty, 10 is full (up to 20 near each player)."],
   "gamerule.galetocraft.rinhas_faceis": ["Rinhas fáceis", "Easy battles"],
   "gamerule.galetocraft.rinhas_faceis.description": ["O golpe do adversário vem 25%% mais fraco.", "The opponent's moves hit 25%% weaker."],
   "gamerule.galetocraft.experiencia": ["XP dos galetos (1 a 3)", "Galeto XP (1 to 3)"],

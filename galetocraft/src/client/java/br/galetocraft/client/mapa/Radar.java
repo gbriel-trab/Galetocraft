@@ -148,7 +148,8 @@ public final class Radar {
 	public record Grupo(Visto quem, int quantos) {}
 
 	/**
-	 * Junta quem ficaria um em cima do outro: os iguais que se encostam e os diferentes que se tapam.
+	 * Junta quem ficaria um em cima do outro: os iguais que se encostam (quem a pessoa não conhece é igual aos outros que ela não
+	 * conhece) e os diferentes que se tapam.
 	 *
 	 * @param vezes    pixels por bloco
 	 * @param diametro o do medalhão, em pixels
@@ -161,7 +162,8 @@ public final class Radar {
 			for (; i < quem.size(); i++) {
 				final Visto a = quem.get(i);
 				final double perto = Math.hypot(a.quem.getX() - v.quem.getX(), a.quem.getZ() - v.quem.getZ()) * vezes / diametro;
-				if (perto < (a.especie == v.especie && a.conhecido == v.conhecido && a.marca == v.marca ? 0.75 : 0.4))
+				final boolean iguais = a.conhecido == v.conhecido && a.marca == v.marca && (a.especie == v.especie || !a.conhecido);
+				if (perto < (iguais ? 1 : 0.7))
 					break;
 			}
 			if (i < quem.size())
