@@ -104,13 +104,32 @@ public final class TelaCopa extends TelaDeTrio {
 	public void tick() {
 		super.tick();
 		if (!perto(minecraft, a))
-			onClose();
+			fechar();
+	}
+
+	@Override
+	boolean dentro() {
+		return folha == Folha.TIME;
+	}
+
+	/** A escolha do time fica dentro da chave: sair dela é voltar à chave. */
+	@Override
+	public void onClose() {
+		if (dentro())
+			folha = Folha.CHAVE;
+		else
+			fechar();
+	}
+
+	/** Sai de tudo de uma vez: a luta vai começar, ou a pessoa foi para longe. */
+	private void fechar() {
+		super.onClose();
 	}
 
 	private void fazer(Acao acao, int qual) {
 		ClientPlayNetworking.send(new Copa.Fazer(a.onde(), acao, qual, acao == Acao.LUTAR ? vao().stream().map(Guardado::id).toList() : List.of()));
 		if (acao == Acao.LUTAR)
-			onClose();
+			fechar();
 	}
 
 	/** Para o teste automático. */
