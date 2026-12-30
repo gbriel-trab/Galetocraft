@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.client.tela.AjudaNaTela;
 import br.galetocraft.client.trabalho.AcessoAjuda;
@@ -193,7 +194,10 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> ColoEMontaria.porAoLado(p, EquipeTreinador.de(p).equipe().get(1)));
 		em(palco, 0.5, 0.5, new Vec3(0.5, -58.5, 4));
 		palco.esperar(6);
-		palco.conferirIgual("mina cocorion", dica(palco), "quem já está fora e dá conta continua, mesmo havendo um mineiro melhor");
+		palco.conferirIgual("mina taturico", dica(palco), "o escolhido na barra vai primeiro, se ele sabe, mesmo com outro já fora");
+		palco.conferir(palco.noServidor(p -> Escolhido.escolher(p, EquipeTreinador.de(p).equipe().get(3).id())), "a pessoa escolhe o Pirococó, que não minera");
+		palco.esperar(6);
+		palco.conferirIgual("mina cocorion", dica(palco), "se o escolhido não sabe, quem já está fora e dá conta continua, mesmo havendo um mineiro melhor");
 		vigiar(palco);
 		pedirE(palco, "cocorion", "mina");
 		palco.esperar(30);
