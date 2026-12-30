@@ -10,9 +10,9 @@ RAIZ = AQUI.parents[2]
 DADOS = RAIZ / 'galetocraft/src/main/resources/galetocraft_dados'
 filmes, saida, marcas, retratos = Path(sys.argv[1]), Path(sys.argv[2]), json.load(open(sys.argv[3])), Path(sys.argv[4])
 L = json.load(open(RAIZ / 'galetocraft/src/main/resources/assets/galetocraft/lang/pt_br.json'))
-ESTADOS = [('queimadura', 'Queimadura', 'Chamas que não apagam, nas costas e dos lados.'), ('envenenamento', 'Envenenamento', 'Bolhas roxas subindo do corpo.'),
+ESTADOS = [('queimadura', 'Chamusca', 'Chamas que não apagam, nas costas e dos lados.'), ('envenenamento', 'Veneno', 'Bolhas roxas subindo do corpo.'),
 	('afogamento', 'Afogamento', 'Uma bolha de água em volta da cabeça.'), ('tontura', 'Tontura', 'Estrelas rodando na crista.'),
-	('paralisia', 'Paralisia', 'Faíscas que não largam dele e um choque de tempos em tempos.'), ('congelamento', 'Congelamento', 'Cristais de gelo prendendo os pés.'),
+	('paralisia', 'Choque', 'Faíscas que não largam dele, com um estalo de tempos em tempos.'), ('congelamento', 'Congelamento', 'Cristais de gelo prendendo os pés.'),
 	('escudo', 'Escudo', 'Placas girando em volta.'), ('preso', 'Preso', 'Uma corrente na cintura: não dá para trocar.'),
 	('marca_de_brasa', 'Marca de brasa', 'Brasas rodando, prontas para estourar.'), ('eco', 'Eco', 'Um aro de som com notas.'),
 	('ilusao', 'Ilusão', 'Penas de sombra em pé, escondendo onde ele está.'), ('brasas', 'Chão de brasas', 'Brasas soltas perto dos pés.')]
