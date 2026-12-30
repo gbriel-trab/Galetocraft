@@ -27,8 +27,9 @@ def leva(origem, destino):
 	alvo = saida / destino
 	alvo.parent.mkdir(parents=True, exist_ok=True)
 	shutil.copy(origem, alvo.with_suffix('.mp4'))
-	meio = '1.5' if 'pares' in destino else '1.2'
-	subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', meio, '-i', str(origem), '-frames:v', '1', '-quality', '82', str(alvo.with_suffix('.webp'))], check=True)
+	dura = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(origem)], check=True, capture_output=True, text=True).stdout)
+	# todo filme acaba 1,3 a 1,6 segundo depois da batida: a capa é logo depois dela
+	subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{max(0, dura - 1.2):.2f}', '-i', str(origem), '-frames:v', '1', '-quality', '82', str(alvo.with_suffix('.webp'))], check=True)
 	return destino
 
 
