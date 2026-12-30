@@ -84,6 +84,11 @@ public final class Bandinha {
 		return regente != null;
 	}
 
+	/** A luta ainda corre? Na festa do fim a bandinha toca, mas a luta já acabou. */
+	public static boolean lutando() {
+		return regente != null && !fechando;
+	}
+
 	/** O que ela está tocando (null fora da Rinha). */
 	public static Regente regente() {
 		return regente;
