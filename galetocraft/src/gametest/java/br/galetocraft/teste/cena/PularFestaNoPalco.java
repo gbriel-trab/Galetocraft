@@ -76,7 +76,7 @@ final class PularFestaNoPalco {
 	private void pula(String quando) {
 		tecla();
 		int foi = 0;
-		while (foi < 40 && emCena()) {
+		while (foi < 40 && palco.noServidor(p -> GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))) {
 			palco.esperar(1);
 			foi++;
 		}
