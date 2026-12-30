@@ -197,8 +197,11 @@ public final class TerrasCena implements CenaNoJogo {
 		RinhaNoPalco.mirar(palco, chefe, 6);
 		palco.esperar(10);
 		palco.foto(nome + "_chefe");
-		if (!brigar)
+		if (!brigar) {
+			if (!invadida)
+				invasao(t, nome, chefe);
 			return;
+		}
 		palco.comando("gamemode survival @p");
 		palco.bando("wukoco:50");
 		final int graos = palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS));
@@ -213,5 +216,47 @@ public final class TerrasCena implements CenaNoJogo {
 			final GaloEntity g = AcessoTerras.chefe((ServerLevel) p.level(), t);
 			return g == null || g.getUUID().equals(chefe);
 		}), nome + ": outro chefe só amanhã");
+	}
+
+	private boolean invadida;
+
+	/** Um forasteiro chega para tomar a terra, briga com o chefe até alguém ajudar, e quem o expulsa vira amigo dela. */
+	private void invasao(Terras.Terra t, String nome, UUID chefe) {
+		invadida = true;
+		palco.conferir(palco.noServidor(p -> AcessoTerras.invadir((ServerLevel) p.level(), t)), nome + ": há um dia de invasão");
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t) != null)), nome + ": o invasor chega");
+		final UUID ele = palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t).getUUID());
+		palco.foto(nome + "_invasao");
+		palco.log(nome + ": " + palco.noServidor(p -> {
+			final GaloEntity g = RinhaNoPalco.achar(p, ele);
+			return "o invasor é " + g.especie() + " \"" + g.apelidoDoMato() + "\", nível " + g.individuo().nivel() + ", tamanho " + g.getScale();
+		}));
+		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> RinhaNoPalco.achar(p, ele).brigando() && RinhaNoPalco.achar(p, chefe).brigando())), nome + ": ele e o chefe trocam golpes");
+		palco.fazerNoServidor(p -> {
+			final GaloEntity a = RinhaNoPalco.achar(p, ele), b = RinhaNoPalco.achar(p, chefe);
+			final net.minecraft.world.phys.Vec3 meio = a.position().lerp(b.position(), 0.5), lado = b.position().subtract(a.position()).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2).scale(11);
+			p.teleportTo(meio.x + lado.x, meio.y + 2, meio.z + lado.z);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, meio.add(0, 1.6, 0));
+			p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
+		voar();
+		for (int i = 1; i <= 3; i++) {
+			palco.esperar(24);
+			palco.foto(nome + "_invasao_briga" + i);
+		}
+		palco.conferir(palco.esperarAte(700, () -> palco.noServidor(p -> !RinhaNoPalco.achar(p, ele).brigando())), nome + ": eles param para respirar");
+		palco.conferir(palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t) != null && AcessoTerras.chefe((ServerLevel) p.level(), t) != null), nome + ": e nenhum dos dois cede sozinho");
+		palco.comando("gamemode survival @p");
+		palco.bando("wukoco:50");
+		palco.conferir(!palco.noServidor(p -> AcessoTerras.amigo(p, t)), nome + ": ainda não é amiga");
+		final int graos = palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS));
+		RinhaNoPalco.mirar(palco, ele, 4);
+		palco.conferir(RinhaNoPalco.vencer(palco, ele), nome + ": expulsou o invasor");
+		palco.esperar(40);
+		palco.foto(nome + "_invasao_fim");
+		palco.conferir(palco.noServidor(p -> AcessoTerras.amigo(p, t)), nome + ": quem ajudou vira amigo da terra");
+		palco.conferir(palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS)) >= graos + 30, nome + ": e ganha o prêmio");
+		palco.esperar(200);
+		palco.conferir(palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t) == null && AcessoTerras.chefe((ServerLevel) p.level(), t) != null), nome + ": o chefe continua ali, e mais ninguém invade hoje");
 	}
 }

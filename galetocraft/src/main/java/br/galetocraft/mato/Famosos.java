@@ -8,11 +8,11 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.entidade.GaloEntity;
-import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.terra.Maravilhas;
+import br.galetocraft.terra.Terras;
 import br.galetocraft.texto.Textos;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -46,7 +46,7 @@ public final class Famosos {
 	static void registrar() {
 		EventosRinha.TERMINOU.register(r -> {
 			final GaloEntity g = r.indomado();
-			if (r.venceu() && g != null && g.papel() != Papel.RIVAL_VENCIDO && !g.apelidoDoMato().isEmpty())
+			if (r.venceu() && g != null && !Terras.ehChefe(g) && !Terras.ehInvasor(g) && !g.apelidoDoMato().isEmpty()) // os das terras já pagam o prêmio delas
 				premiar(r.jogador(), Apelidos.chamado(g.especie(), g.apelidoDoMato()));
 		});
 		EventosRinha.CAPTUROU.register((p, novo, especieNova, naRinha) -> {
@@ -76,6 +76,12 @@ public final class Famosos {
 	public static void batizar(ServerLevel mundo, GaloEntity g) {
 		if (g.apelidoDoMato().isEmpty())
 			g.apelidarNoMato("=" + Apelidos.daEspecie(Textos.Lingua.de(mundo.getNearestPlayer(g, 128) instanceof ServerPlayer p ? p : null), g.especie(), mundo.getRandom().nextInt()) + "=");
+	}
+
+	/** Como esta pessoa lê o nome dele. */
+	public static net.minecraft.network.chat.Component nome(ServerPlayer p, GaloEntity g) {
+		return g.apelidoDoMato().isEmpty() ? net.minecraft.network.chat.Component.translatable("entity.galetocraft." + g.especie())
+				: net.minecraft.network.chat.Component.literal(Apelidos.chamado(g.especie(), g.apelidoDoMato()));
 	}
 
 	/** Dois vão brigar: quem está perto e ainda não sabe como funciona lê uma frase. */

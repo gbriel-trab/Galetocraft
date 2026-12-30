@@ -20,7 +20,7 @@ final class RinhaNoPalco {
 		palco.comando("summon galetocraft:" + e[0] + " " + x + " -60 " + z + " {Rotation:[180f,0f]}");
 		palco.esperar(3);
 		return palco.noServidor(p -> {
-			final GaloEntity g = Palco.galetos(p).stream().filter(o -> !antes.contains(o.getUUID())).findFirst().orElseThrow();
+			final GaloEntity g = Palco.galetos(p).stream().filter(o -> !antes.contains(o.getUUID()) && o.papel() == br.galetocraft.entidade.Papel.MATO && o.especie().equals(e[0])).findFirst().orElseThrow();
 			g.individuo().definirNivel(Integer.parseInt(e[1]));
 			return g.getUUID();
 		});

@@ -22,4 +22,13 @@ public final class AcessoTerras {
 	public static boolean amigo(ServerPlayer p, Terras.Terra t) {
 		return Terras.amigo(p, t);
 	}
+
+	/** Passa os dias até um de invasão nesta terra. */
+	public static boolean invadir(ServerLevel mundo, Terras.Terra t) {
+		return Terras.testeInvadir(mundo, t);
+	}
+
+	public static GaloEntity invasor(ServerLevel mundo, Terras.Terra t) {
+		return Terras.invasorDaqui(mundo, t);
+	}
 }

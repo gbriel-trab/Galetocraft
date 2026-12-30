@@ -39,6 +39,9 @@ public final class BrigaGoal extends Goal {
 	/** O bote de quem vai até o outro: quantos ticks antes da batida ele sai, e quantos leva para voltar. */
 	private static final int BOTE = 7, FICA = 4;
 
+	/** Quanto dura uma briga inteira, mais ou menos, em ticks. */
+	public static final int DURA = 400;
+
 	private record Paz(Vec3 onde, long ate) {}
 
 	private static final Map<ServerLevel, List<Briga>> ACONTECE = new WeakHashMap<>();

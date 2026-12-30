@@ -1377,6 +1377,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public void playAmbientSound() {
 		if (this.preso)
 			return;
+		// no mato, às vezes ele puxa conversa com o vizinho
+		if (papel() == Papel.MATO && aToa() && br.galetocraft.mato.vida.Conversa.chamou(this))
+			return;
 		// metade das vezes ele canta de corpo inteiro (só parado, acordado e sossegado); nas outras, só chama
 		this.abreOBico = !level().isClientSide() && aToa() && getRandom().nextBoolean();
 		super.playAmbientSound();

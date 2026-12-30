@@ -29,7 +29,7 @@ public final class ChefoesCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		this.palco = palco;
 		palco.fazerNoServidor(Chefoes::testeEsquecer);
-		Relogio.comandos(palco, "gamerule spawn_mobs false", "time set 3000", "fill -24 -60 -24 24 -50 24 minecraft:air", "clear @p");
+		Relogio.comandos(palco, "time set 3000", "fill -24 -60 -24 24 -50 24 minecraft:air", "clear @p");
 		palco.limpar();
 		// cada um num quadrado do mundo
 		umGrau(0, 192, 192);

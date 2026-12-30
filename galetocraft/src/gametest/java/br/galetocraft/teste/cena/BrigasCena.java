@@ -31,7 +31,22 @@ public final class BrigasCena implements CenaNoJogo {
 		uma("taturico:15", "axococo:15", false);
 		oVencedorCansado();
 		sozinhos();
+		conversa();
 		palco.limpar();
+	}
+
+	/** Um canta, e o vizinho responde de onde está. */
+	private void conversa() {
+		palco.limpar();
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		palco.comando("gamemode creative @p");
+		final UUID a = RinhaNoPalco.indomado(palco, "garnaparte:9", -9.5, 14.5), b = RinhaNoPalco.indomado(palco, "castoroco:9", 12.5, 16.5);
+		palco.esperar(20);
+		palco.fazerNoServidor(p -> br.galetocraft.mato.vida.Conversa.testeSemSilencio());
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.puxar(achar(p, a)))), "um deles canta");
+		palco.conferir(palco.noServidor(p -> !achar(p, a).gesto().isEmpty() && achar(p, b).gesto().isEmpty()), "e o outro escuta");
+		palco.conferir(palco.esperarAte(70, () -> palco.noServidor(p -> achar(p, b).gesto().startsWith("canta") || achar(p, b).gesto().startsWith("canto"))), "depois responde");
+		palco.conferir(!palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.puxar(achar(p, a))), "e o lugar fica quieto por um tempo");
 	}
 
 	private GaloEntity achar(ServerPlayer p, UUID id) {
