@@ -604,7 +604,7 @@ final class Gestos {
 				natural(c.filme(Cena.daMateria("batida", p), p, onde, 1.45 * u), p).eixo(CIMA.add(c.qualquer().scale(0.35))).rolo(c.sorte(0, 6), 0);
 				final String cor = g.opcoes().getOrDefault("fumo", p);
 				if (g.opcoes().containsKey("fumo") || acende(p) && !Set.of("gelo", "agua", "luz").contains(familia(p)))
-					fumo(c, cor.equals(p) ? "cinza" : cor, onde.add(0, 0.25 * u, 0), 0.85 * u, 26, new Vec3(0, 0.03, 0));
+					fumo(c, cor.equals(p) ? "cinza" : cor, onde.add(0, 0.4 * u, 0), 0.7 * u, 22, new Vec3(0, 0.05, 0));
 				for (int j = c.quantos(8); j > 0; j--)
 					solto(c, m, p, onde, c.qualquer().add(0, 0.4, 0).scale(c.sorte(0.12, 0.26)), fino(c, c.ele) * c.sorte(1, 1.7));
 				Chao.cacos(c, c.pes(c.ele), 8, 0.6 * u, 1);
@@ -726,12 +726,15 @@ final class Gestos {
 					}
 				});
 			}
-			case "nuvem" -> { // fica no ar em volta
+			case "nuvem" -> { // rola baixo em volta dos pés, com um fiapo de cada lado: quem está dentro continua à vista
 				final GaloEntity quem = em(c, g, c.ele);
-				for (int j = 0; j < 3; j++) {
-					final Vec3 v = c.roda(j * 2.1 + c.sorte(0, 1), 0.55 * u, 0);
-					fumo(c, p, c.pes(quem).add(v).add(0, (0.12 + 0.22 * (j % 2)) * c.altura(quem), 0), (0.6 + 0.1 * j) * u, 30 + 4 * j, v.scale(0.03).add(0, 0.012, 0));
+				final double tam = Math.min(0.42 * u, 0.26 * c.altura(quem) * k), r = quem.getBbWidth() * 0.55 + 0.3 * tam, comeca = c.sorte(0, 6.3);
+				for (int j = 0; j < 5; j++) {
+					final Vec3 v = c.roda(comeca + j * 2 * Math.PI / 5, r, 0);
+					fumo(c, p, c.pes(quem).add(v).add(0, 0.5 * tam, 0), (0.85 + 0.12 * (j % 3)) * tam, 24 + 3 * (j % 3), v.normalize().scale(0.035));
 				}
+				for (int lado = -1; lado <= 1; lado += 2)
+					fumo(c, p, c.pes(quem).add(c.lado().scale(lado * 1.3 * r)).add(0, 0.5 * c.altura(quem), 0), 0.5 * tam, 26, c.lado().scale(lado * 0.01).add(0, 0.03, 0));
 			}
 			case "chove" -> {
 				final GaloEntity quem = em(c, g, c.ele);

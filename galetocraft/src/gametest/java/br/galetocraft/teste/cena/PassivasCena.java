@@ -311,11 +311,13 @@ public final class PassivasCena implements CenaNoJogo {
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {
-		for (String g : GOLPE)
+		final boolean soltos = GOLPE.stream().anyMatch(g -> g.contains(":")); // GALETO_GOLPE=especie:golpe,…: qualquer golpe, de quem for
+		final List<List<String>> todos = soltos ? GOLPE.stream().map(g -> List.of(g.split(":"))).toList() : GOLPES;
+		for (String g : soltos ? List.<String>of() : GOLPE)
 			palco.conferir(GOLPES.stream().anyMatch(l -> l.contains(g)), "a cena conhece o golpe " + g);
-		for (List<String> l : GOLPES)
+		for (List<String> l : todos)
 			for (String id : l.subList(1, l.size())) {
-				if (!GOLPE.isEmpty() && !GOLPE.contains(id))
+				if (!soltos && !GOLPE.isEmpty() && !GOLPE.contains(id))
 					continue;
 				if (!lutar(palco, false, "cocorrego:50", id, PARADO, l.getFirst() + ":50", "taturico:50"))
 					continue;
