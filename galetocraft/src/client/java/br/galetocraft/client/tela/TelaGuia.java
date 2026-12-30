@@ -136,7 +136,7 @@ public final class TelaGuia extends TelaBase {
 		final String chave = "guia." + visto.id() + ".explica";
 		return switch (visto) {
 			case LUTAR, SOLTAR -> Textos.t(chave, Component.keybind("key.galetocraft.lancar"));
-			case TROCAR -> Textos.t(chave, Component.keybind("key.galetocraft.antes"), Component.keybind("key.galetocraft.depois"), Component.keybind("key.galetocraft.lancar"));
+			case TROCAR -> Textos.t(chave, GuiaNaTela.tecla(Escolhendo.ANTES), GuiaNaTela.tecla(Escolhendo.DEPOIS), Component.keybind("key.galetocraft.lancar"));
 			case AJUDAR -> Textos.t(chave, Component.keybind("key.galetocraft.ajuda"));
 			case MAPA -> Textos.t(chave, Component.keybind("key.galetocraft.mapa"));
 			case CRESCER -> Textos.t(chave, Evolucao.NIVEL);

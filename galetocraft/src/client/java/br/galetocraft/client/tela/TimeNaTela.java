@@ -112,7 +112,7 @@ public final class TimeNaTela {
 		final String n = String.valueOf(quem.individuo().nivel());
 		final boolean nome = w > PEQUENO + 20;
 		if (nome) {
-			g.drawString(font, curto(font, Apelidos.chamado(quem), x + w - 5 - font.width(n) - tx), tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
+			g.drawString(font, curto(font, Apelidos.chamado(quem), x + w - 7 - font.width(n) - tx), tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
 			g.drawString(font, n, x + w - 3 - font.width(n), ty, Terreiro.SUAVE, true);
 		} else
 			g.drawString(font, n, tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);

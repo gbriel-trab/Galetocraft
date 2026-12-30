@@ -40,7 +40,7 @@
   "guia.capturar.sem": ["Perdeu a Pena? Durma, e ela volta", "Lost your Feather? Sleep, and it comes back"],
   "guia.capturar.explica": ["Use a Pena de Captura num galeto. No meio da Rinha, quando ele está cansado, é bem mais fácil. Ela nunca acaba!", "Use the Capture Feather on a galeto. It is much easier during a Rinha, once it is tired. It never runs out!"],
   "guia.trocar": ["Troque de galeto", "Switch galetos"],
-  "guia.trocar.faz": ["%s e %s: escolher na barra", "%s and %s: choose on the bar"],
+  "guia.trocar.faz": ["Escolha na barra", "Choose on the bar"],
   "guia.trocar.sem": ["Capture mais um galeto", "Catch one more galeto"],
   "guia.trocar.explica": ["Aperte %1$s ou %2$s: o dourado é quem sai. Segure %3$s para ver tudo o que ele sabe fazer.", "Press %1$s or %2$s: the golden one comes out. Hold %3$s to see everything it can do."],
   "guia.ajudar": ["Peça uma ajuda", "Ask for help"],

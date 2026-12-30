@@ -43,6 +43,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -195,8 +196,9 @@ public final class GuiaNaTela {
 		return Textos.t("guia." + p.id());
 	}
 
-	private static String tecla(KeyMapping k) {
-		return k.getTranslatedKeyMessage().getString();
+	/** O nome escrito na tecla; das setas do teclado, a setinha. */
+	static String tecla(KeyMapping k) {
+		return k.matches(new KeyEvent(InputConstants.KEY_UP, 0, 0)) ? "↑" : k.matches(new KeyEvent(InputConstants.KEY_DOWN, 0, 0)) ? "↓" : k.getTranslatedKeyMessage().getString();
 	}
 
 	static Dica dica(LocalPlayer eu, Passo p) {
@@ -206,7 +208,7 @@ public final class GuiaNaTela {
 			case LUTAR -> alvo == null && p == Guia.de(eu).daVez() ? Dica.so(Textos.t("guia.ande")) : new Dica(tecla(GaletocraftClient.TECLA_LANCAR), false, texto);
 			case SOLTAR -> new Dica(tecla(GaletocraftClient.TECLA_LANCAR), false, texto);
 			case CAPTURAR -> tem(eu, ModItens.PENA_CAPTURA) ? new Dica(null, true, texto) : Dica.so(Textos.t("guia.capturar.sem"));
-			case TROCAR -> bandoDeUm(eu) ? Dica.so(Textos.t("guia.trocar.sem")) : Dica.so(Textos.t("guia.trocar.faz", Component.keybind("key.galetocraft.antes"), Component.keybind("key.galetocraft.depois")));
+			case TROCAR -> bandoDeUm(eu) ? Dica.so(Textos.t("guia.trocar.sem")) : new Dica(tecla(Escolhendo.ANTES) + " " + tecla(Escolhendo.DEPOIS), false, texto);
 			case AJUDAR -> {
 				final Dupla.Convite c = Dupla.Convite.de(eu);
 				yield Dica.so(c == null ? Textos.t("guia.ajudar.faz", Component.keybind("key.galetocraft.ajuda")) : c.frase());

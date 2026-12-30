@@ -29,11 +29,13 @@ import org.jspecify.annotations.Nullable;
  * calma. Embaixo, os cinco do Bando: clique, número, seta ou roda do mouse trocam o escolhido sem sair daqui. O mundo continua à vista.
  */
 public class TelaRoda extends TelaBase {
-	private static final int BOTAO_L = 98, BOTAO_A = 22, RAIO = 44, MIOLO = 24, LONGE = 175, CARA = 28;
+	private static final int BOTAO_L = 98, BOTAO_A = 22, RAIO = 44, MIOLO = 30, CARA = 28;
 	/** Quantos milésimos a roda leva para abrir. */
 	private static final int ABRE = 140;
+	/** Os botões dos lados ficam mais afastados do que os de cima e de baixo: esticando a altura assim, os oito ficam a 45 graus um do outro. */
+	private static final double ESTICA = 2.9;
 	/** Os oito lugares, do alto e no sentido do relógio: onde fica o meio do botão, a partir do meio da roda. */
-	private static final int[][] LUGARES = { { 0, -76 }, { 104, -46 }, { 122, -10 }, { 104, 26 }, { 0, 62 }, { -104, 26 }, { -122, -10 }, { -104, -46 } };
+	private static final int[][] LUGARES = { { 0, -68 }, { 104, -36 }, { 122, 0 }, { 104, 36 }, { 0, 68 }, { -104, 36 }, { -122, 0 }, { -104, -36 } };
 
 	private final long nasceu = System.currentTimeMillis();
 	/** O serviço que estava na mira quando a roda abriu. */
@@ -41,12 +43,30 @@ public class TelaRoda extends TelaBase {
 	/** A tecla que abriu a roda ainda está apertada? Quando ela subir, vale o botão para onde o mouse foi levado. */
 	private boolean segura;
 	private double ratoX, ratoY;
+	/** Com a roda aberta, a barra do Minecraft e a mão saem da frente. */
+	private boolean semBarra, guardou;
 
 	public TelaRoda(boolean segura) {
 		super(Textos.t("roda.titulo"));
 		this.segura = segura;
 		final LocalPlayer eu = Minecraft.getInstance().player;
 		servico = eu == null ? null : Ajuda.daqui(eu);
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		if (!guardou)
+			semBarra = minecraft.options.hideGui;
+		guardou = true;
+		minecraft.options.hideGui = true;
+	}
+
+	@Override
+	public void removed() {
+		minecraft.options.hideGui = semBarra;
+		guardou = false;
+		super.removed();
 	}
 
 	/** O mundo não embaça: só o meio escurece um pouco, para o que está escrito se ler. */
@@ -65,7 +85,7 @@ public class TelaRoda extends TelaBase {
 	}
 
 	private int cy() {
-		return Math.min(height / 2 - 10, height - CARA - 104);
+		return Math.min(height / 2, height - CARA - 104);
 	}
 
 	/** As oito ações deste galeto, na ordem dos {@link #LUGARES}. */
@@ -112,20 +132,20 @@ public class TelaRoda extends TelaBase {
 		caras(g, eu, ele, cx, mx, my);
 		toque.contorno(g);
 		if (!dica.isEmpty())
-			Terreiro.dicaEm(g, font, dica, cx - 12 - dica.stream().mapToInt(font::width).max().orElse(0) / 2, height - CARA - 18);
+			Terreiro.dicaEm(g, font, dica, cx - 12 - dica.stream().mapToInt(font::width).max().orElse(0) / 2, height - CARA - 11);
 	}
 
 	/** O escolhido no meio, numa roda de madeira de beirada dourada, com o nome, o nível e o Vigor. */
 	private void meio(GuiGraphics g, LocalPlayer eu, Guardado ele, int cx, int cy, float abriu, int mx, int my) {
-		final int r = Math.round(RAIO * (0.6f + 0.4f * abriu)), y = cy - 10;
-		disco(g, cx, y, r + 3, 0xC0140A04);
-		disco(g, cx, y, r + 1, Terreiro.DOURADO);
-		disco(g, cx, y, r - 1, 0xFF4A2E1A);
-		disco(g, cx, y, r - 4, 0xFF6B4629);
-		modelo(g, ele.especie(), cx - r + 6, y - r + 4, cx + r - 6, y + r - 8, mx, my, 0.8f);
+		final int r = Math.round(RAIO * (0.6f + 0.4f * abriu));
+		disco(g, cx, cy, r + 3, 0xC0140A04);
+		disco(g, cx, cy, r + 1, Terreiro.DOURADO);
+		disco(g, cx, cy, r - 1, 0xFF4A2E1A);
+		disco(g, cx, cy, r - 4, 0xFF6B4629);
+		modelo(g, ele.especie(), cx - r + 6, cy - r + 4, cx + r - 6, cy + r - 8, mx, my, 0.8f);
 		final int vigor = Saude.agora(eu, ele.id());
 		final String nome = Apelidos.chamado(ele), nivel = String.valueOf(ele.individuo().nivel());
-		final int w = Math.max(76, font.width(nome) + font.width(nivel) + 16), x = cx - w / 2, ny = y + r - 11;
+		final int w = Math.max(76, font.width(nome) + font.width(nivel) + 16), x = cx - w / 2, ny = cy + r - 13;
 		Terreiro.placa(g, x, ny, w, 19, false, true);
 		g.drawString(font, nome, x + 5, ny + 3, Terreiro.DOURADO, true);
 		g.drawString(font, nivel, x + w - 5 - font.width(nivel), ny + 3, Terreiro.TEXTO, true);
@@ -142,7 +162,7 @@ public class TelaRoda extends TelaBase {
 	/** Um botão no lugar dele. Para o mouse, ele é toda a fatia da roda daquele lado: basta levar a mão para lá. */
 	private void botao(GuiGraphics g, Acoes.Acao a, int i, int cx, int cy, float abriu, int mx, int my, List<FormattedCharSequence> dica) {
 		final int x = cx + Math.round(LUGARES[i][0] * (0.7f + 0.3f * abriu)) - BOTAO_L / 2, y = cy + Math.round(LUGARES[i][1] * (0.7f + 0.3f * abriu)) - BOTAO_A / 2;
-		final boolean s = toque.por(a.id(), x, y, BOTAO_L, BOTAO_A, mx, my, (px, py) -> fatia(px - cx, py - cy) == i && py < height - CARA - 8 && (px > 26 || py > 26), () -> {
+		final boolean s = toque.por(a.id(), x, y, BOTAO_L, BOTAO_A, mx, my, (px, py) -> qual(px, py) == i, () -> {
 			if (a.pode())
 				a.faz().run();
 		});
@@ -158,13 +178,16 @@ public class TelaRoda extends TelaBase {
 		if (a.tecla() != null && !a.tecla().isUnbound())
 			TimeNaTela.tecla(g, font, a.tecla(), x + BOTAO_L - 5 - Math.max(13, font.width(a.tecla().getTranslatedKeyMessage()) + 5), y + 4);
 		if (s)
-			dica.addAll(Galinheiro.frase(font, a.pode() ? 0xFFF4E0 : 0xFFB59A, a.dica()));
+			dica.addAll(font.split(a.dica().copy().withColor(a.pode() ? 0xFFF4E0 : 0xFFB59A), width - 40));
 	}
 
-	/** Em qual das oito fatias está este ponto, contado do meio da roda; -1 = no meio ou longe demais. */
-	private static int fatia(double dx, double dy) {
-		final double longe = Math.hypot(dx, dy);
-		return longe < MIOLO || longe > LONGE ? -1 : Math.floorMod((int) Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)), 8);
+	/** O botão deste ponto: o que está embaixo dele ou, fora dos botões, o daquele lado da roda. -1 = no meio, nas caras ou no canto de voltar. */
+	private int qual(double mx, double my) {
+		final double dx = mx - cx(), dy = my - cy();
+		for (int i = 0; i < LUGARES.length; i++)
+			if (Math.abs(dx - LUGARES[i][0]) <= BOTAO_L / 2.0 && Math.abs(dy - LUGARES[i][1]) <= BOTAO_A / 2.0)
+				return i;
+		return Math.hypot(dx, dy) < MIOLO || my > height - CARA - 8 || mx < 26 && my < 26 ? -1 : Math.floorMod((int) Math.round(Math.atan2(dx, -dy * ESTICA) / (Math.PI / 4)), 8);
 	}
 
 	/** Os cinco embaixo: o escolhido em ouro e maior. */
@@ -192,8 +215,7 @@ public class TelaRoda extends TelaBase {
 	/** A tecla que segurava a roda subiu: vale o botão em que o mouse está; no meio, a roda fica aberta. */
 	private void soltou() {
 		segura = false;
-		final int i = fatia(ratoX - cx(), ratoY - cy());
-		if (i >= 0 && ratoY < height - CARA - 8)
+		if (qual(ratoX, ratoY) >= 0)
 			toque.clicar(ratoX, ratoY);
 	}
 

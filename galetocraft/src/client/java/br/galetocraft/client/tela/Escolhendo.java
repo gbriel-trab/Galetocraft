@@ -79,7 +79,7 @@ public final class Escolhendo {
 			toque = true;
 		final boolean embaixo = GaletocraftClient.TECLA_LANCAR.isDown();
 		if (!livre || presa) {
-			presa = embaixo;
+			presa = !livre || embaixo; // fechou a tela com a tecla ainda apertada: ela só volta a valer depois de subir
 			segurando = 0;
 			rolou = false;
 			return;
