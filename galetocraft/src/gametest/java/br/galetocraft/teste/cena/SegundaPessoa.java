@@ -10,6 +10,8 @@ import java.util.stream.StreamSupport;
 
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.tela.TelaInicial;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.tela.TelaTroca;
 import br.galetocraft.entidade.GaloEntity;
@@ -85,8 +87,13 @@ public final class SegundaPessoa {
 	private static void entrar(Palco palco) {
 		final String onde = "localhost:" + ler("porta");
 		palco.fazerNoCliente(mc -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(onde), new ServerData("dois", onde, ServerData.Type.OTHER), false, null));
-		palco.conferir(palco.esperarAte(2400, () -> palco.noCliente(mc -> mc.level != null && mc.player != null && mc.screen == null)), "entrou pela rede: " + palco.tela());
+		palco.conferir(palco.esperarAte(2400, () -> palco.noCliente(mc -> mc.level != null && mc.player != null && (mc.screen == null || mc.screen instanceof TelaInicial))), "entrou pela rede: " + palco.tela());
+		// quem chega sem galeto escolhe o primeiro; aqui o Bando vem pronto, então só se fecha a tela (mas não a de quem volta: essa é assunto da prova)
 		palco.esperar(40);
+		palco.fazerNoCliente(mc -> {
+			if (mc.screen instanceof TelaInicial)
+				mc.setScreen(null);
+		});
 	}
 
 	private static void sair(Palco palco) {
@@ -104,7 +111,10 @@ public final class SegundaPessoa {
 			case "tela" -> {
 				return palco.tela();
 			}
-			case "fechar" -> palco.fazerNoCliente(mc -> mc.setScreen(null));
+			case "fechar" -> palco.fazerNoCliente(mc -> {
+				TelaNome.ouvir(null);
+				mc.setScreen(null);
+			});
 			case "foto" -> palco.foto(o[1]);
 			case "esperar" -> palco.esperar(Integer.parseInt(o[1]));
 			case "ate_tela" -> {

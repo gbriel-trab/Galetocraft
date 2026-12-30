@@ -15,6 +15,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.chefe.Chefoes;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaTroca;
 import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.cura.Saude;
@@ -52,13 +53,13 @@ public final class DoisCena implements CenaNoJogo {
 		palco.comando("gamemode survival @a");
 		palco.log("aqui estão " + palco.noServidor(p -> p.getName().getString() + " e " + bia(p).getName().getString()));
 		try {
-			seVeem();
-			ladoALado();
-			oMesmoGaleto();
-			trocar();
-			casa();
-			chefao();
-			caiu();
+			for (Runnable parte : List.<Runnable>of(this::seVeem, this::ladoALado, this::oMesmoGaleto, this::trocar, this::casa, this::chefao, this::caiu))
+				try { // uma parte que pare no meio não esconde as outras
+					parte.run();
+				} catch (RuntimeException | AssertionError e) {
+					e.printStackTrace(System.out);
+					palco.conferir(false, "uma parte parou no meio: " + e);
+				}
 		} finally {
 			pedir("fim");
 			palco.esperarAte(200, () -> palco.noServidor(p -> p.level().getServer().getPlayerList().getPlayerCount()) == 1);
@@ -106,6 +107,17 @@ public final class DoisCena implements CenaNoJogo {
 		meus = bando(true, "taturico:24", "axococo:19", "vagalo:30");
 		dela = bando(false, "pirococo:26", "cocorrego:17", "morcegalo:22");
 		palco.esperar(5);
+	}
+
+	/** Depois de uma Rinha pode abrir a tábua do nome de guerra: cada uma fecha a sua. */
+	private void semTelas() {
+		palco.esperar(40);
+		pedir("fechar");
+		palco.fazerNoCliente(mc -> {
+			TelaNome.ouvir(null);
+			mc.setScreen(null);
+		});
+		palco.esperar(4);
 	}
 
 	private void inteiros(String quando) {
@@ -194,6 +206,7 @@ public final class DoisCena implements CenaNoJogo {
 
 	/** Duas Rinhas ao mesmo tempo, perto uma da outra: nenhuma mexe na outra. */
 	private void ladoALado() {
+		semTelas();
 		palco.semNinguem();
 		bandos();
 		final UUID meu = RinhaNoPalco.indomado(palco, "cocorion:12", 0.5, 12.5), dele = RinhaNoPalco.indomado(palco, "quetzalcoco:12", 14.5, 12.5);
@@ -232,6 +245,7 @@ public final class DoisCena implements CenaNoJogo {
 
 	/** As duas querem o mesmo galeto do mato: ele é de quem chegou primeiro, e a outra assiste. */
 	private void oMesmoGaleto() {
+		semTelas();
 		palco.semNinguem();
 		bandos();
 		final UUID ele = RinhaNoPalco.indomado(palco, "axococo:14", 0.5, 12.5);
@@ -266,6 +280,7 @@ public final class DoisCena implements CenaNoJogo {
 
 	/** Troca com as teclas e os cliques das duas. */
 	private void trocar() {
+		semTelas();
 		palco.semNinguem();
 		bandos();
 		palco.comando("clear @a");
@@ -392,6 +407,7 @@ public final class DoisCena implements CenaNoJogo {
 
 	/** Bia cai no meio de uma Rinha e volta: o bando dela está inteiro, e o mundo de Ana não ficou com nada dela. */
 	private void caiu() {
+		semTelas();
 		palco.semNinguem();
 		palco.comando("tp Ana 0.5 -60 0.5");
 		palco.comando("tp Bia 5.5 -60 0.5");

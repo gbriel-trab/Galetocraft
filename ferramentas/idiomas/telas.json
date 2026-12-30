@@ -44,8 +44,8 @@
 
   "inicial.tela": ["Escolha seu inicial", "Choose your starter"],
   "inicial.titulo": ["Escolha seu primeiro galeto!", "Choose your first galeto!"],
-  "inicial.papel.ataque_fisico": ["Ataque físico", "Physical attack"],
-  "inicial.papel.ataque_magico": ["Ataque mágico", "Magic attack"],
+  "inicial.papel.ataque_fisico": ["Muita força", "Very strong"],
+  "inicial.papel.ataque_magico": ["Muita magia", "Strong magic"],
   "inicial.papel.defesa": ["Resistente", "Tough"],
   "inicial.papel.agilidade": ["Veloz", "Fast"],
   "inicial.papel.vigor": ["Muita vida", "Lots of Vigor"],
