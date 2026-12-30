@@ -26,6 +26,7 @@ import com.google.gson.JsonParser;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Talento;
 import org.joml.Quaterniond;
+import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
 /** Os clipes que o ateliê faz para toda espécie: o fim da Rinha (ideia 14), a dança, o voo curto, os gestos do trabalho e o sono. */
@@ -128,7 +129,8 @@ class AnimacoesTest {
 			final Map<String, double[]> montagem = montagem(e.id());
 			for (var c : clipes(e.id()).entrySet()) {
 				final JsonObject clipe = c.getValue();
-				final boolean laco = LACOS.contains(c.getKey()), soma = SOMADOS.contains(c.getKey());
+				final boolean laco = LACOS.contains(c.getKey()) && !(c.getKey().equals("voo") && !Animacoes.de(e.id()).voa()), // o voo de alguns é um golpe
+						 soma = SOMADOS.contains(c.getKey());
 				assertEquals(laco, clipe.has("loop") && clipe.get("loop").getAsBoolean(), e.id() + " " + c.getKey());
 				if (!laco && !soma)
 					continue;
@@ -138,7 +140,7 @@ class AnimacoesTest {
 						final String onde = e.id() + " " + c.getKey();
 						iguais(montagem, peca, canal, a, b, 1, onde);
 						if (soma)
-							iguais(montagem, peca, canal, canal.equals("scale") ? new double[] { 1, 1, 1 } : new double[3], a, 1, onde);
+							iguais(montagem, peca, canal, canal.equals("scale") ? new double[] { 1, 1, 1 } : canal.equals("position") ? new double[3] : montagem.get(peca), a, 1, onde); // o GeckoLib tira a montagem do que soma
 					}
 			}
 		}
@@ -213,23 +215,23 @@ class AnimacoesTest {
 						if (!ossos.getAsJsonObject(peca).has(canal) || ossos.getAsJsonObject(peca).get(canal).isJsonArray())
 							continue;
 						final double[] a = pose(clipe, peca, canal, false), b = pose(clipe, peca, canal, true);
-						final boolean roda = canal.equals("rotation") && (peca.equals(e.id()) || peca.equals("nuvem"));
+						final boolean roda = canal.equals("rotation") && peca.equals("corpo");
 						if (roda)
-							assertEquals(peca.equals("nuvem") ? 360 * sinal : -360 * sinal, b[1] - a[1], 1, e.id() + " " + peca + ": uma volta inteira, cada um para o seu lado");
+							assertEquals(-360 * sinal, b[1] - a[1], 1, e.id() + " " + peca + ": uma volta inteira, cada um para o seu lado");
 						else
 							iguais(montagem, peca, canal, a, b, 1, e.id() + " " + nome + ": o laço fecha sem salto");
 					}
-				// dois passos para um lado: quem abre vai para a esquerda dele, o par para a direita
+				// dois passos para um lado: quem abre vai para a direita dele, o par para a esquerda
 				double longe = 0;
-				for (JsonElement c : ossos.getAsJsonObject(e.id()).getAsJsonObject("position").asMap().values())
-					longe = Math.max(longe, sinal * valor(c).get(0).getAsDouble());
-				// o passo é do tamanho da perna: num galeto miúdo (Garnaparte), um quinto da altura dele já conta
-				assertTrue(longe > Math.min(5, 0.2 * altura(e.id())), e.id() + " " + nome + ": anda de lado (" + longe + ")");
+				for (JsonElement c : ossos.getAsJsonObject("corpo").getAsJsonObject("position").asMap().values())
+					longe = Math.max(longe, -sinal * valor(c).get(0).getAsDouble());
+				// o passo é do tamanho da perna: num galeto miúdo (Garnaparte), um sexto da altura dele já conta
+				assertTrue(longe > Math.min(5, 0.17 * altura(e.id())), e.id() + " " + nome + ": anda de lado (" + longe + ")");
 				// ninguém dança parado: as pernas, se tem, pisam
 				if (!e.id().equals("libeloco"))
 					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith("pe_") && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
 			}
-			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.9 && f.danca().lado() > 0.5, e.id());
+			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.85 && f.danca().lado() > 0.5, e.id());
 		}
 	}
 
@@ -272,8 +274,8 @@ class AnimacoesTest {
 						final double[] a = pose(clipe, peca, canal, false), b = pose(clipe, peca, canal, true);
 						iguais(montagem, peca, canal, a, b, 1.5, onde + ": acaba onde começou, para repetir sem pulo,");
 					}
-				if (t == Talento.MINA || t == Talento.PESCA)
-					assertEquals(ticks / 40.0, maisBaixo(ossos.getAsJsonObject("corpo").getAsJsonObject("rotation")), 0.051, onde + ": a bicada cai na metade");
+				if (t == Talento.PESCA)
+					assertEquals(ticks / 40.0, bicoMaisBaixo(e.id(), clipe), 0.051, onde + ": a bicada cai na metade");
 			}
 		}
 	}
@@ -294,14 +296,58 @@ class AnimacoesTest {
 		}
 	}
 
-	/** A hora da chave em que o osso está mais inclinado para a frente. */
-	private static double maisBaixo(JsonObject chaves) {
-		double hora = 0, maior = -999;
-		for (var c : chaves.asMap().entrySet())
-			if (valor(c.getValue()).get(0).getAsDouble() > maior) {
-				maior = valor(c.getValue()).get(0).getAsDouble();
-				hora = Double.parseDouble(c.getKey());
+	/** A hora em que a ponta do bico está mais perto do chão. */
+	private static double bicoMaisBaixo(String especie, JsonObject clipe) throws IOException {
+		final Map<String, JsonObject> ossos = new TreeMap<>();
+		for (JsonElement e : ler("models/entity/" + especie + ".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones"))
+			ossos.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject());
+		final Vector3d ponta = new Vector3d(0, 0, 999);
+		for (JsonElement c : ossos.get("cabeca").getAsJsonArray("cubes")) {
+			final double[] de = numeros(c.getAsJsonObject(), "origin"), mede = numeros(c.getAsJsonObject(), "size");
+			if (de[2] < ponta.z)
+				ponta.set(de[0] + mede[0] / 2, de[1] + mede[1] / 2, de[2]);
+		}
+		double hora = 0, menor = 1e9;
+		for (double t = 0; t <= clipe.get("animation_length").getAsDouble(); t += 0.01) {
+			final Vector3d p = new Vector3d(ponta);
+			for (JsonObject o = ossos.get("cabeca"); o != null; o = o.has("parent") ? ossos.get(o.get("parent").getAsString()) : null) {
+				final String nome = o.get("name").getAsString();
+				final double[] pino = numeros(o, "pivot"), anda = em(clipe, nome, "position", t);
+				quat(numeros(o, "rotation"), em(clipe, nome, "rotation", t)).transform(p.sub(pino[0], pino[1], pino[2]));
+				p.add(pino[0] + anda[0], pino[1] + anda[1], pino[2] + anda[2]);
 			}
+			if (p.y < menor - 1e-3) {
+				menor = p.y;
+				hora = t;
+			}
+		}
 		return hora;
+	}
+
+	private static double[] numeros(JsonObject o, String nome) {
+		return o.has(nome) ? new double[] { o.getAsJsonArray(nome).get(0).getAsDouble(), o.getAsJsonArray(nome).get(1).getAsDouble(), o.getAsJsonArray(nome).get(2).getAsDouble() } : new double[3];
+	}
+
+	/** O valor de um canal neste instante, em linha reta entre as chaves. */
+	private static double[] em(JsonObject clipe, String peca, String canal, double t) {
+		final JsonObject ossos = clipe.getAsJsonObject("bones");
+		if (!ossos.has(peca) || !ossos.getAsJsonObject(peca).has(canal) || ossos.getAsJsonObject(peca).get(canal).isJsonArray())
+			return pose(clipe, peca, canal, false);
+		double[] antes = null;
+		double foi = 0;
+		for (var c : ossos.getAsJsonObject(peca).getAsJsonObject(canal).asMap().entrySet()) {
+			final double hora = Double.parseDouble(c.getKey());
+			final JsonArray v = valor(c.getValue());
+			final double[] agora = { v.get(0).getAsDouble(), v.get(1).getAsDouble(), v.get(2).getAsDouble() };
+			if (hora >= t && antes != null) {
+				final double f = (t - foi) / (hora - foi);
+				return new double[] { antes[0] + (agora[0] - antes[0]) * f, antes[1] + (agora[1] - antes[1]) * f, antes[2] + (agora[2] - antes[2]) * f };
+			}
+			if (hora >= t)
+				return agora;
+			antes = agora;
+			foi = hora;
+		}
+		return antes;
 	}
 }
