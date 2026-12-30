@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estudo das animações</title>
+<meta name="claude:search" content="Estúdio 3D dos 40 galetos: escolha um galeto e um movimento, gire com o dedo e compare a animação de antes com a de agora. Traz os 26 gestos de golpe, a mania de cada um, lutas filmadas no Minecraft e as regras de animação. Visor de animação voxel, antes e depois.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap"><style>
+:root{color-scheme:light dark;
+--ouro:light-dark(#f6b42a,#4d340b);--crista:light-dark(#c2301c,#5b160e);--madeira:light-dark(#3d2212,#2b180d);
+--noite:#20110a;--papel:light-dark(#fff9ea,#1f130c);--tinta:light-dark(#2a160b,#f7e8cb);--fita:#f6b42a;--claro:#fff3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--noite);color:var(--tinta);font:400 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,38px)}h3{font-size:19px}p,ul,ol,figure{margin:0}a{color:inherit;text-underline-offset:3px}
+button{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--fita);outline-offset:2px}
+.faixa{padding:clamp(32px,4.6vw,64px) max(4vw,16px)}.meio{max-width:1240px;margin:auto;display:grid;gap:18px}.meio>p{max-width:62ch}
+.ouro{background:var(--ouro)}.crista{background:var(--crista);color:var(--claro)}.madeira{background:var(--madeira);color:var(--claro)}.papel{background:var(--papel)}.noite{background:var(--noite);color:var(--claro)}
+
+/* o palco grande */
+#palco{position:relative;background:#ffe3b0;color:#2a160b}
+#palco canvas{display:block;width:100%;height:min(118vw,66vh);min-height:400px;touch-action:pan-y;cursor:grab}
+#palco canvas:active{cursor:grabbing}
+#palco h1{position:absolute;left:max(4vw,16px);top:16px;font-size:clamp(24px,4.4vw,44px);max-width:13em;pointer-events:none}
+#quem{position:absolute;left:max(4vw,16px);bottom:14px;pointer-events:none;display:grid;gap:2px}
+#quem b{font:400 clamp(26px,5vw,46px)/1 "Bowlby One",Impact,sans-serif}#quem span{font-size:17px;font-weight:500}
+#gira{position:absolute;right:max(4vw,16px);bottom:16px;font-weight:500;pointer-events:none}
+.et{position:absolute;top:auto;bottom:86px;background:var(--noite);color:var(--claro);font-weight:500;font-size:15px;line-height:1;padding:8px 11px;border-radius:8px;pointer-events:none}
+.et.um{left:max(4vw,16px)}.et.dois{left:calc(50% + 12px);background:var(--fita);color:#2a160b}[hidden]{display:none!important}
+#controles{background:var(--noite);color:var(--claro);padding:14px max(4vw,16px) clamp(28px,4vw,48px)}
+#controles .meio{gap:16px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+.botoes button{min-height:46px;padding:0 16px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 38%,transparent);background:none}
+.botoes button[aria-pressed=true]{background:var(--fita);border-color:var(--fita);color:#2a160b}
+#tempo{width:100%;height:44px;margin:0;accent-color:var(--fita);cursor:pointer}
+.fila{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:#8a6a45 transparent}
+.fila button{flex:none;width:84px;padding:0 0 6px;border:0;background:none;display:grid;gap:4px;justify-items:center;font-size:13px;scroll-snap-align:center}
+.cara{display:block;width:76px;height:76px;border-radius:14px;background-color:#e9c98d;background-repeat:no-repeat}
+.fila button[aria-pressed=true]{color:var(--fita)}.fila button[aria-pressed=true] .cara{box-shadow:0 0 0 4px var(--fita)}
+.abas{display:flex;gap:4px 18px;flex-wrap:wrap}.abas button{border:0;background:none;padding:0;min-height:44px;opacity:.75;border-bottom:3px solid transparent}.abas button[aria-selected=true]{opacity:1;border-color:var(--fita)}
+
+/* antes e agora */
+.par{position:relative;overflow:hidden;border-radius:14px;background:#ffe3b0}.par canvas{display:block;width:100%;height:clamp(250px,42vw,440px);touch-action:pan-y}
+.par .et{bottom:auto;top:12px}.par .et.um{left:12px}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;font-weight:500}.legenda i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle}
+
+/* as grades de poses */
+.grade{list-style:none;padding:0;display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr))}
+.grade li{display:grid}
+.grade button{width:100%;height:100%;border:0;background:none;padding:0;text-align:left;display:grid;gap:3px;align-content:start;font-weight:400;font-size:15px;line-height:1.35}
+.pose{display:block;width:100%;aspect-ratio:1;border-radius:14px;background-color:#e9c98d;margin-bottom:6px;transition:transform .16s ease-out}
+.grade button:hover .pose{transform:translateY(-3px)}@media(prefers-reduced-motion:reduce){.pose{transition:none}}
+@media(max-width:699px){.grade{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:41%;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:thin;scrollbar-color:#8a6a45 transparent}.grade li{scroll-snap-align:start}}
+.grade b{font:400 17px/1.1 "Bowlby One",Impact,sans-serif}
+
+/* filmes */
+.filmes{display:grid;gap:18px}.filmes video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}.filmes figcaption{margin-top:8px;font-weight:500}
+@media(min-width:860px){.filmes{grid-template-columns:repeat(2,minmax(0,1fr))}.filmes figure:first-child{grid-column:1/-1}}
+
+/* números */
+.barras{display:grid;gap:20px}.barras div{display:grid;gap:5px}.barras strong{font-weight:500}
+.barras span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
+.barras i{display:block;height:20px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--tinta) 34%,transparent)}.barras .hoje i{background:light-dark(#c2301c,#f6b42a)}
+.barras small{font-weight:400;font-size:14px}
+@media(min-width:860px){.barras{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px}}
+.regras{padding-left:1.5em;columns:2 320px;column-gap:48px}.regras li{break-inside:avoid;padding:5px 0}
+.fontes{columns:2 300px;column-gap:40px;padding-left:1.2em}.fontes li{break-inside:avoid;padding:3px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.aviso{padding:18px}
+</style></head><body>
+<main>
+<section id="palco" aria-label="Palco">
+<canvas id="tela" tabindex="0" aria-label="Galeto em 3D. Arraste, ou use as setas do teclado, para girar"></canvas>
+<h1>Como se anima um galeto</h1><span class="et um" id="etA" hidden>Antes</span><span class="et dois" id="etB" hidden>Agora</span>
+<div id="quem" aria-live="polite"><b id="nome">Wukocó</b><span id="oque">Carregando…</span></div><span id="gira">Arraste para girar</span></section>
+<section id="controles" aria-label="Escolha o galeto e o movimento"><div class="meio">
+<div class="botoes"><button type="button" id="antes" aria-pressed="false">Ver o antes ao lado</button><button type="button" id="lenta" aria-pressed="false">Câmera lenta</button><button type="button" id="pausa" aria-pressed="false">Pausar</button><button type="button" id="todos" aria-pressed="true">Passar todos</button></div>
+<input type="range" id="tempo" min="0" max="1000" value="0" aria-label="Ponto do movimento">
+<div class="fila" id="galetos" role="group" aria-label="Galetos"></div>
+<div class="abas" id="abas" role="tablist"></div><div class="botoes" id="clipes"></div>
+</div></section>
+
+<section class="faixa ouro"><div class="meio"><h2>Correr já não é andar depressa</h2><p>A passada cresceu, o corpo se inclina e os dois pés saem do chão. O pé que pisa não escorrega.</p>
+<figure class="par" data-id="cocorak" data-clipe="corrida" data-giro="78"><canvas role="img" aria-label="Cocórak correndo: antes à esquerda, agora à direita"></canvas><span class="et um">Antes</span><span class="et dois">Agora</span></figure></div></section>
+<section class="faixa madeira"><div class="meio"><h2>O golpe arma, bate, segura e volta</h2><p>Antes eram dois gestos para 321 golpes. Agora cada golpe tem o gesto dele.</p>
+<figure class="par" data-id="pirococo" data-clipe="golpe_espora" data-giro="62"><canvas role="img" aria-label="Pirococó num golpe de espora: antes à esquerda, agora à direita"></canvas><span class="et um">Antes</span><span class="et dois">Agora</span></figure>
+<div class="botoes"><button type="button" class="devagar" aria-pressed="false">Câmera lenta</button></div></div></section>
+<section class="faixa crista"><div class="meio"><h2>No golpe só dele, o corpo participa</h2><p>O efeito do Corvéu ficou como era. Antes ele só olhava; agora ele rege o bando.</p>
+<figure class="par" data-id="corveu" data-clipe="revoada" data-giro="28"><canvas role="img" aria-label="Corvéu na Revoada do Eclipse: antes à esquerda, agora à direita"></canvas><span class="et um">Antes</span><span class="et dois">Agora</span></figure>
+<div class="botoes"><button type="button" class="devagar" aria-pressed="false">Câmera lenta</button></div></div></section>
+<section class="faixa papel"><div class="meio"><h2>O raio-x do passo</h2><p>As linhas mostram por onde cada parte passa. A cabeça para no ar e salta para a frente, como a de uma ave de verdade. O pé gruda no chão enquanto pisa.</p>
+<figure class="par raiox" data-id="renacoco" data-clipe="walk" data-giro="90" data-raiox="1"><canvas role="img" aria-label="Renacocó andando com o caminho da cabeça, do pé e do rabo desenhado"></canvas></figure>
+<ul class="legenda"><li><i style="background:#d8261a"></i>cabeça</li><li><i style="background:#1a59d9"></i>pé</li><li><i style="background:#1a9933"></i>ponta do rabo</li></ul></div></section>
+
+<section class="faixa madeira"><div class="meio"><h2>Os 26 gestos de golpe</h2><p>Toque num deles para ver no palco, em 3D.</p><ul class="grade" id="gestos"></ul></div></section>
+<section class="faixa ouro"><div class="meio"><h2>Cada um tem a sua mania</h2><p>Um gesto pequeno que só ele faz quando está parado. É por ela que se reconhece quem é, de longe.</p><ul class="grade" id="manias"></ul></div></section>
+
+<section class="faixa noite"><div class="meio"><h2>Dentro do Minecraft</h2><div class="filmes" id="filmes"></div><p>Filmado a 20 quadros por segundo. No jogo aberto o movimento é mais liso, e o rabo, a crista e os panos ainda balançam com o caminho de cada um.</p></div></section>
+
+<section class="faixa papel"><div class="meio"><h2>Em números</h2><div class="barras" id="barras"></div></div></section>
+<section class="faixa crista"><div class="meio"><h2>As 21 regras</h2><ol class="regras"><li>Pé no chão não anda.</li><li>O joelho é consequência de onde o pé está.</li><li>O corpo cede logo depois que o pé chega.</li><li>Quatro andamentos: virar no lugar, andar, trotar e correr.</li><li>A cabeça fica parada no ar e depois vai.</li><li>Na virada, o olhar chega primeiro.</li><li>Parado, a cabeça muda aos trancos.</li><li>Golpe tem quatro tempos: armar, bater, segurar e voltar.</li><li>O gesto é o golpe: fogo sai do bico de quem soprou.</li><li>A pancada para o tempo.</li><li>Quem apanha responde ao tamanho do golpe.</li><li>O que é mole chega atrasado e passa do ponto.</li><li>Cada pedaço do rabo atrasa mais que o anterior.</li><li>Nada atravessa o chão.</li><li>O movimento novo começa inteiro e a diferença some aos poucos.</li><li>Todo laço acaba onde começa.</li><li>O mesmo movimento, feito por gente diferente.</li><li>Uma mania para cada um.</li><li>Golpe exclusivo tem corpo exclusivo.</li><li>Esticar pouco, depressa e o corpo inteiro.</li><li>Curva lisa, sem quadro travado.</li></ol></div></section>
+<section class="faixa noite"><div class="meio"><h2>O que ainda dá para fazer</h2><ul class="regras"><li>Câmera própria nos golpes exclusivos dos Míticos e da Lenda.</li><li>Os dois galetos se medirem em volta da roda enquanto você escolhe o golpe.</li><li>Um galeto canta no terreiro, o vizinho vira a cabeça e responde.</li></ul>
+<details><summary>De onde veio o estudo</summary><ul class="fontes" id="fontes"></ul></details></div></section>
+</main>
+<script src="estudio.js"></script><script src="pagina.js"></script></body></html>

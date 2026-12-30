@@ -233,13 +233,20 @@ void main(){ if(plano!=0 && gl_FrontFacing) discard; vec4 t=texture(tex,q); if(t
 const VC = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; uniform mat4 VP; out vec3 w; void main(){ w=p; gl_Position=VP*vec4(p,1.);} `;
 const FC = `#version 300 es
-precision highp float; in vec3 w; uniform vec3 chao, fundo; uniform float anda, raio; out vec4 c;
+precision highp float; in vec3 w; uniform vec3 chao, fundo, longe; uniform float anda, raio; uniform vec2 tela; out vec4 c;
 void main(){ vec2 g=vec2(w.x, w.z-anda); vec2 k=floor(g/16.); float x=mod(k.x+k.y,2.); vec2 f=abs(fract(g/4.-.5)-.5)/fwidth(g/4.); float l=1.-min(min(f.x,f.y),1.);
- vec3 a=mix(chao,chao*.93,x); a=mix(a,a*.9,l*.55); float d=length(w.xz)/raio; c=vec4(mix(a,fundo,smoothstep(.45,1.,d)),1.);} `;
+ vec3 a=mix(chao,chao*.93,x); a=mix(a,a*.9,l*.55); float d=length(w.xz)/raio;
+ vec3 f0=mix(fundo,longe,smoothstep(.4,1.,(gl_FragCoord.y-tela.x)/tela.y)); c=vec4(mix(a,f0,smoothstep(.45,1.,d)),1.);} `;
 const VL = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; uniform mat4 VP; void main(){ gl_Position=VP*vec4(p,1.); gl_PointSize=5.;} `;
 const FL = `#version 300 es
 precision highp float; uniform vec4 cor; out vec4 c; void main(){ c=cor; } `;
+
+/* O céu, quando tem: do chão para cima. */
+const VF = `#version 300 es
+precision highp float; layout(location=0) in vec3 p; out float y; void main(){ vec2 q=sign(p.xz); y=q.y*.5+.5; gl_Position=vec4(q,0.,1.);} `;
+const FF = `#version 300 es
+precision highp float; in float y; uniform vec3 ceu, fundo; out vec4 c; void main(){ c=vec4(mix(fundo,ceu,smoothstep(.4,1.,y)),1.);} `;
 
 function mult4(a, b) { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; }
 function perspectiva(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }
@@ -258,7 +265,7 @@ class Palco {
     if (!gl) throw new Error('sem WebGL2');
     this.tela = tela; this.fundo = opc.fundo || [0.93, 0.92, 0.89]; this.chao = opc.chao || [0.78, 0.82, 0.68];
     const prog = (a, b) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k.replace('[0]', '')] = gl.getUniformLocation(p, k); } return { p, u }; };
-    this.pM = prog(VS, FS); this.pC = prog(VC, FC); this.pL = prog(VL, FL);
+    this.pM = prog(VS, FS); this.pC = prog(VC, FC); this.pL = prog(VL, FL); this.pF = prog(VF, FF);
     this.vaoC = gl.createVertexArray(); gl.bindVertexArray(this.vaoC); const R = 400;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-R, 0, -R, R, 0, -R, R, 0, R, -R, 0, -R, R, 0, R, -R, 0, R]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
@@ -279,13 +286,17 @@ class Palco {
     return { modelo, vao, buf, tex: this.textura(img), brilho: brilho ? this.textura(brilho) : null, lugar: [0, 0, 0], giro: 0, tinta: [0, 0, 0, 0], escala: 1 };
   }
   soltar(a) { const gl = this.gl; gl.deleteVertexArray(a.vao); gl.deleteBuffer(a.buf); gl.deleteTexture(a.tex); if (a.brilho) gl.deleteTexture(a.brilho); }
-  comecar(anda, semChao) {
-    const gl = this.gl, c = this.camera, W = this.tela.width, H = this.tela.height; gl.viewport(0, 0, W, H);
-    gl.clearColor(...this.fundo, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  /** ret = [x, y, largura, altura]: desenha só num pedaço da tela (y a partir de baixo), para uma tela servir a vários quadros. */
+  comecar(anda, semChao, ret) {
+    const gl = this.gl, c = this.camera, [X, Y, W, H] = ret || [0, 0, this.tela.width, this.tela.height]; gl.viewport(X, Y, W, H);
+    if (ret) { gl.enable(gl.SCISSOR_TEST); gl.scissor(X, Y, W, H); } else gl.disable(gl.SCISSOR_TEST);
+    gl.clearColor(...this.fundo, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    if (this.ceu) { gl.useProgram(this.pF.p); gl.uniform3fv(this.pF.u.ceu, this.ceu); gl.uniform3fv(this.pF.u.fundo, this.fundo); gl.bindVertexArray(this.vaoC); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.clear(gl.DEPTH_BUFFER_BIT); }
+    gl.enable(gl.DEPTH_TEST);
     const g = c.giro * RAD, s = c.sobe * RAD;                       // giro 0 = de frente (a frente do bicho é -z)
     const e = [c.alvo[0] + Math.sin(g) * Math.cos(s) * c.dist, c.alvo[1] + Math.sin(s) * c.dist, c.alvo[2] - Math.cos(g) * Math.cos(s) * c.dist];
     this.VP = mult4(perspectiva(c.fov * RAD, W / H, 2, 1500), olharPara(e, c.alvo));
-    if (!semChao) { gl.useProgram(this.pC.p); gl.uniformMatrix4fv(this.pC.u.VP, false, this.VP); gl.uniform3fv(this.pC.u.chao, this.chao); gl.uniform3fv(this.pC.u.fundo, this.fundo); gl.uniform1f(this.pC.u.anda, anda || 0); gl.uniform1f(this.pC.u.raio, Math.max(60, c.dist * 1.1)); gl.bindVertexArray(this.vaoC); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    if (!semChao) { gl.useProgram(this.pC.p); gl.uniformMatrix4fv(this.pC.u.VP, false, this.VP); gl.uniform3fv(this.pC.u.chao, this.chao); gl.uniform3fv(this.pC.u.fundo, this.fundo); gl.uniform3fv(this.pC.u.longe, this.ceu || this.fundo); gl.uniform2f(this.pC.u.tela, Y, H); gl.uniform1f(this.pC.u.anda, anda || 0); gl.uniform1f(this.pC.u.raio, Math.max(60, c.dist * 1.1)); gl.bindVertexArray(this.vaoC); gl.drawArrays(gl.TRIANGLES, 0, 6); }
   }
   desenhar(ator, matrizes, opc) {
     opc = opc || {};
