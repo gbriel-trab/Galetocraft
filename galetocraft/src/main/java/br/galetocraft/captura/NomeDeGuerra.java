@@ -72,10 +72,10 @@ public final class NomeDeGuerra {
 		}
 	}
 
-	/** O que o jogador respondeu. {@code ADIAR}: fechou a tábua sem responder, e o nome volta depois. */
-	public enum Escolha { ACEITAR, ESCREVER, RECUSAR, ADIAR }
+	/** O que o jogador respondeu. {@code ADIAR}: fechou a tábua sem responder, e o nome volta depois. {@code DA_ESPECIE}: ficou com o apelido que tem a cara dele. */
+	public enum Escolha { ACEITAR, ESCREVER, RECUSAR, ADIAR, DA_ESPECIE }
 
-	/** Cliente → servidor: a resposta (o texto só conta em {@link Escolha#ESCREVER}). */
+	/** Cliente → servidor: a resposta (o texto só conta em {@link Escolha#ESCREVER} e em {@link Escolha#DA_ESPECIE}). */
 	public record Resposta(UUID galeto, int escolha, String texto) implements CustomPacketPayload {
 		public static final Type<Resposta> TIPO = new Type<>(GaletocraftMod.id("nome_resposta"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Resposta> CODEC = StreamCodec.composite(
@@ -214,6 +214,13 @@ public final class NomeDeGuerra {
 						return;
 					}
 					batizar(jogador, g, nome);
+				}
+				case DA_ESPECIE -> {
+					if (!Apelidos.ehDaEspecie(g.especie(), r.texto())) {
+						agendar(jogador, 1);
+						return;
+					}
+					batizar(jogador, g, r.texto());
 				}
 				case RECUSAR -> lembrar(jogador, g.id(), g.memoria().semApelido());
 				case ADIAR -> {

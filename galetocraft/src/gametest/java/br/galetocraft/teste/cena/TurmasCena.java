@@ -44,15 +44,16 @@ public final class TurmasCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5 0 8");
 		final int em30 = contar(600);
 		palco.log("em meio minuto: " + em30);
-		palco.conferir(em30 >= 16, "em meio minuto o mato em volta já tem gente: " + em30);
+		palco.conferir(em30 >= 10, "em meio minuto o mato em volta já tem gente: " + em30);
 		final int cheio = contar(1200);
-		palco.conferir(cheio >= 20 && cheio <= 40, "e em um minuto e meio continua cheio, sem passar do teto: " + cheio);
+		palco.conferir(cheio >= 16 && cheio <= 30, "e em um minuto e meio está cheio, sem passar do teto: " + cheio);
 		palco.fazerNoServidor(p -> {
 			final Map<UUID, List<GaloEntity>> turmas = mato(p).stream().filter(g -> g.turma() != null).collect(Collectors.groupingBy(GaloEntity::turma));
 			final Map<String, Integer> especies = new TreeMap<>();
 			mato(p).forEach(g -> especies.merge(g.especie(), 1, Integer::sum));
 			palco.log("espécies: " + especies + "; turmas: " + turmas.values().stream().map(List::size).toList());
-			palco.conferir(turmas.size() >= 4 && turmas.values().stream().allMatch(t -> t.size() <= 6), "várias turmas: " + turmas.size());
+			palco.conferir(turmas.values().stream().allMatch(t -> t.size() <= 2 && t.stream().anyMatch(g -> g.dadosEspecie().primeiraForma())), "ninguém anda em bando: só mãe e filhote (" + turmas.size() + " duplas)");
+			palco.conferir(especies.size() >= 4, "e há várias espécies em volta: " + especies);
 			palco.conferir(mato(p).stream().allMatch(g -> g.individuo().nivel() <= 20), "perto do começo do mundo ninguém é forte demais: "
 					+ mato(p).stream().map(g -> g.individuo().nivel()).sorted().toList());
 		});
@@ -85,7 +86,8 @@ public final class TurmasCena implements CenaNoJogo {
 		final Map<UUID, Vec3> antes = new HashMap<>();
 		palco.fazerNoServidor(p -> mato(p).forEach(g -> antes.put(g.getUUID(), g.position())));
 		double pior = 0;
-		int medidas = 0, juntos = 0;
+		int medidas = 0, colados = 0;
+		final List<Double> folgas = new java.util.ArrayList<>();
 		for (int i = 0; i < 240; i++) {
 			palco.esperar(10);
 			final List<String> agora = palco.noServidor(p -> mato(p).stream().flatMap(g -> g.objetivos().stream()).distinct().toList());
@@ -94,23 +96,20 @@ public final class TurmasCena implements CenaNoJogo {
 					palco.log("aos " + i / 2 + " s: " + s);
 					olharPara(s);
 				}
-			final int[] perto = palco.noServidor(p -> {
-				int sim = 0, todos = 0;
-				for (GaloEntity g : mato(p))
-					if (Turma.chefe(g) instanceof GaloEntity c && c != g) {
-						todos++;
-						if (c.distanceTo(g) < 14)
-							sim++;
-					}
-				return new int[] { sim, todos };
-			});
-			juntos += perto[0];
-			medidas += perto[1];
+			// a que distância está o vizinho mais perto de cada um, fora a família, quem brinca e quem briga
+			final List<Double> agoraMesmo = palco.noServidor(p -> mato(p).stream().filter(g -> g.brincadeira == null)
+					.map(g -> mato(p).stream().filter(o -> o != g && o.brincadeira == null && (g.turma() == null || !g.turma().equals(o.turma()))).mapToDouble(o -> o.distanceTo(g)).min().orElse(99)).toList());
+			medidas += agoraMesmo.size();
+			colados += (int) agoraMesmo.stream().filter(d -> d < 3).count();
+			folgas.addAll(agoraMesmo);
 			pior = Math.max(pior, palco.noServidor(p -> (double) p.level().getServer().getAverageTickTimeNanos() / 1e6));
 		}
-		for (String s : List.of("CiscarGoal", "PegaPegaGoal", "BeberGoal", "SeguirChefeGoal", "PeitadaGoal", "CuriosoGoal"))
+		for (String s : List.of("CiscarGoal", "PegaPegaGoal", "BeberGoal", "PassearGoal", "BrigaGoal", "CuriosoGoal"))
 			palco.conferir(visto.contains(s), "em dois minutos aconteceu sozinho: " + s);
-		palco.conferir(medidas > 100 && juntos > medidas * 0.8, "a turma anda junta: " + juntos + " de " + medidas + " vezes a menos de 14 blocos do chefe");
+		folgas.sort(null);
+		palco.log(String.format(java.util.Locale.ROOT, "o vizinho mais perto: metade a mais de %.1f blocos; um em cada dez a menos de %.1f", folgas.get(folgas.size() / 2), folgas.get(folgas.size() / 10)));
+		palco.conferir(medidas > 100 && colados < medidas * 0.05, "ninguém fica por cima de ninguém: " + colados + " de " + medidas + " vezes a menos de 3 blocos de outro");
+		palco.conferir(folgas.get(folgas.size() / 2) >= 8, "e metade deles está a oito blocos ou mais do vizinho mais perto");
 		final long andaram = palco.noServidor(p -> mato(p).stream().filter(g -> antes.containsKey(g.getUUID()) && antes.get(g.getUUID()).distanceTo(g.position()) > 3).count());
 		palco.conferir(andaram >= 5, "eles não ficam plantados: " + andaram + " saíram do lugar");
 		palco.conferir(pior < 25, String.format(java.util.Locale.ROOT, "e o jogo não pesa: %.1f ms por tick no pior momento (o limite do jogo é 50)", pior));
@@ -118,7 +117,7 @@ public final class TurmasCena implements CenaNoJogo {
 
 	/** Chega perto de quem está fazendo isto e tira fotos. */
 	private void olharPara(String oque) {
-		if (oque.equals("SeguirChefeGoal"))
+		if (oque.equals("SeguirChefeGoal") || oque.equals("PassearGoal"))
 			return;
 		final double[] onde = palco.noServidor(p -> mato(p).stream().filter(g -> g.objetivos().contains(oque)).findFirst().map(g -> new double[] { g.getX(), g.getY(), g.getZ() }).orElse(null));
 		if (onde == null || oque.equals("CuriosoGoal")) {
@@ -135,8 +134,8 @@ public final class TurmasCena implements CenaNoJogo {
 		}
 		palco.comando(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", onde[0] - 4.5, onde[1] + 2, onde[2] - 4.5, onde[0], onde[1] + 0.5, onde[2]));
 		palco.comando("gamemode spectator @p");
-		for (int i = 0; i < 4; i++) {
-			palco.esperar(oque.equals("PeitadaGoal") ? 26 : 9);
+		for (int i = 0; i < (oque.equals("BrigaGoal") ? 8 : 4); i++) {
+			palco.esperar(oque.equals("BrigaGoal") ? 40 : 9);
 			palco.foto("2_" + oque.replace("Goal", "").toLowerCase(java.util.Locale.ROOT) + "_" + i);
 		}
 		palco.comando("gamemode survival @p");

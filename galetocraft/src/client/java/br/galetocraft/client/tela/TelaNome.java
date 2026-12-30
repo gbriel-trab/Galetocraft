@@ -25,20 +25,27 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Torcida gritou um nome de guerra: uma tábua no pé da tela com o retrato do galeto, o nome, o que ele fez e as três
- * respostas (aceitar, escrever outro, agora não). O mundo continua à vista e nada para.
+ * A Torcida gritou um nome de guerra: uma tábua no pé da tela com o retrato do galeto, o nome, o que ele fez e as quatro
+ * respostas (o nome gritado, um apelido com a cara da espécie, escrever outro, sem nome). O mundo continua à vista e nada para.
  * <p>
  * Abre sozinha, então espera a hora ({@link Sossego}). Esc adia: o nome volta depois da próxima Rinha ou quando
  * o jogador entrar de novo (quem guarda isso é o servidor, {@link NomeDeGuerra}).
  */
 public class TelaNome extends TelaBase {
-	private static final int LARGURA = 270, ALTURA = 98, RETRATO = 60, BOTAO_A = 18, MARGEM = 8, LINHAS = 2;
+	private static final int LARGURA = 306, ALTURA = 98, RETRATO = 60, BOTAO_A = 18, MARGEM = 8, LINHAS = 2;
 
 	/** O nome que chegou do servidor e espera a hora de aparecer. */
 	private static NomeDeGuerra.Gritou gritado;
 
-	/** Uma placa do pé da tábua: a chave do texto, o que explica quando está acesa e o que faz (null = apagada). */
-	private record Placa(String chave, @Nullable Component dica, @Nullable Runnable acao) {}
+	/** Uma placa do pé da tábua: a chave dela, o que está escrito, o que explica quando está acesa e o que faz (null = apagada). */
+	private record Placa(String chave, String texto, @Nullable Component dica, @Nullable Runnable acao) {
+		Placa(String chave, @Nullable Component dica, @Nullable Runnable acao) {
+			this(chave, Textos.s(chave), dica, acao);
+		}
+	}
+
+	/** O apelido com a cara da espécie que esta tábua oferece: sempre o mesmo para o mesmo galeto. */
+	private final String daEspecie;
 
 	private final EquipeTreinador.Guardado galeto;
 	private final Facanha facanha;
@@ -56,6 +63,7 @@ public class TelaNome extends TelaBase {
 		this.galeto = galeto;
 		this.facanha = facanha;
 		this.podeEscrever = podeEscrever;
+		this.daEspecie = Apelidos.daEspecie(Textos.Lingua.daTela(), galeto.especie(), galeto.id().hashCode());
 	}
 
 	// ------------------------------------------------------------------ a hora de abrir
@@ -125,7 +133,7 @@ public class TelaNome extends TelaBase {
 		super.removed();
 	}
 
-	/** Troca entre as três respostas e a caixa de escrever. */
+	/** Troca entre as quatro respostas e a caixa de escrever. */
 	private void escrever(boolean sim) {
 		escrevendo = sim;
 		caixa.visible = sim;
@@ -179,7 +187,7 @@ public class TelaNome extends TelaBase {
 		g.pose().popMatrix();
 	}
 
-	/** "A Torcida gritou: Teimoso!", o que ele fez e as três respostas. Com uma delas acesa, o que ela faz entra no lugar da história. */
+	/** "A Torcida gritou: Teimoso!", o que ele fez e as quatro respostas. Com uma delas acesa, o que ela faz entra no lugar da história. */
 	private void grito(GuiGraphics g, int mx, int my, int tx, int y, int tl) {
 		g.drawString(font, title, tx, y + 10, Terreiro.SUAVE, true);
 		final String nome = Textos.s("nome.grito." + Apelidos.sexo(galeto.individuo()), Apelidos.apelido(galeto.individuo(), facanha.apelido()));
@@ -191,7 +199,8 @@ public class TelaNome extends TelaBase {
 		g.pose().popMatrix();
 		final Component inteiro = Apelidos.nome(galeto.especie(), galeto.individuo(), facanha.apelido());
 		final List<Placa> l = new ArrayList<>();
-		l.add(new Placa("nome.aceitar", Textos.t("nome.aceitar.dica", inteiro), () -> responder(Escolha.ACEITAR, "")));
+		l.add(new Placa("nome.aceitar", Apelidos.apelido(galeto.individuo(), facanha.apelido()).getString(), Textos.t("nome.aceitar.dica", inteiro), () -> responder(Escolha.ACEITAR, "")));
+		l.add(new Placa("nome.da_especie", daEspecie, Textos.t("nome.aceitar.dica", Apelidos.nome(galeto.especie(), galeto.individuo(), daEspecie)), () -> responder(Escolha.DA_ESPECIE, daEspecie)));
 		if (podeEscrever)
 			l.add(new Placa("nome.escrever", Textos.t("nome.escrever.dica", Apelidos.TAMANHO), () -> escrever(true)));
 		l.add(new Placa("nome.recusar", Textos.t("nome.recusar.dica"), () -> responder(Escolha.RECUSAR, "")));
@@ -225,13 +234,13 @@ public class TelaNome extends TelaBase {
 		placas = lista;
 		int sobra = LARGURA - 2 * MARGEM - 4 * (lista.size() - 1);
 		for (Placa p : lista)
-			sobra -= font.width(Textos.s(p.chave()));
+			sobra -= font.width(p.texto());
 		int x = x0() + MARGEM;
 		final int y = y0() + ALTURA - BOTAO_A - MARGEM + 1, fim = x0() + LARGURA - MARGEM;
 		Component dica = null;
 		for (int i = 0; i < lista.size(); i++) {
 			final Placa p = lista.get(i);
-			final String txt = Textos.s(p.chave());
+			final String txt = p.texto();
 			final int w = i == lista.size() - 1 ? fim - x : font.width(txt) + sobra / lista.size();
 			if (botao(g, p.chave(), x, y, w, BOTAO_A, txt, p.acao() != null, mx, my, p.acao()))
 				dica = p.dica();

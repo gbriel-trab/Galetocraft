@@ -133,7 +133,7 @@ public final class Maravilhas {
 	}
 
 	/** Para a mochila; se não cabe, aos pés dele. */
-	static void dar(ServerPlayer p, ItemStack pilha) {
+	public static void dar(ServerPlayer p, ItemStack pilha) {
 		if (p.getInventory().getFreeSlot() < 0 || !p.getInventory().add(pilha))
 			p.drop(pilha, false);
 	}

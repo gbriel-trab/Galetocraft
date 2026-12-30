@@ -12,6 +12,7 @@ public final class VidaNoMato {
 		NinhoDoMatoBlock.registrar();
 		Despojos.registrar();
 		Bravos.registrar();
+		Famosos.registrar();
 		Achados.registrar();
 		Trilha.registrar();
 	}

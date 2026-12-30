@@ -1,0 +1,166 @@
+{
+	"pirococo": {
+		"pt": ["Brasa", "Fogaréu", "Tição", "Labareda", "Carvão", "Lava", "Vulcão", "Pimenta"],
+		"en": ["Ember", "Blaze", "Charcoal", "Bonfire", "Lava", "Volcano", "Pepper", "Scorch"]
+	},
+	"cocorrego": {
+		"pt": ["Riacho", "Cascata", "Remanso", "Igarapé", "Correnteza", "Chuvarada", "Pororoca", "Nascente"],
+		"en": ["Brook", "Cascade", "Rapids", "Creek", "Current", "Downpour", "Tidewave", "Spring"]
+	},
+	"esporoco": {
+		"pt": ["Musgo", "Cogumelo", "Trevo", "Xaxim", "Bosque", "Samambaia", "Raiz-Forte", "Clareira"],
+		"en": ["Moss", "Mushroom", "Clover", "Fern", "Grove", "Thicket", "Taproot", "Glade"]
+	},
+	"cocorak": {
+		"pt": ["Canyon", "Granito", "Terremoto", "Colosso", "Penhasco", "Cascalho", "Monolito", "Barranco"],
+		"en": ["Canyon", "Granite", "Earthquake", "Colossus", "Cliff", "Gravel", "Monolith", "Boulder"]
+	},
+	"cocorion": {
+		"pt": ["Órion", "Minuano", "Zéfiro", "Rajada", "Assobio", "Ventania", "Horizonte", "Nuvem Alta"],
+		"en": ["Orion", "Zephyr", "Gale", "Whistle", "Tailwind", "Horizon", "Cloudtop", "Breeze"]
+	},
+	"cocorvolt": {
+		"pt": ["Trovoada", "Corisco", "Estalo", "Voltagem", "Clarão", "Para-raios", "Tempestade", "Alta-Tensão"],
+		"en": ["Thunderclap", "Bolt", "Crackle", "Voltage", "Flash", "Conductor", "Storm", "High Voltage"]
+	},
+	"taturico": {
+		"pt": ["Bolota", "Casco", "Tatu-Bola", "Escudinho", "Carapaça", "Cavouco", "Toquinha", "Rola-Rola"],
+		"en": ["Roly-Poly", "Shell", "Armadillo", "Buckler", "Carapace", "Digger", "Burrow", "Rollo"]
+	},
+	"axococo": {
+		"pt": ["Ajolote", "Chinampa", "Canoa", "Sorriso", "Vitória-Régia", "Lagoa", "Rosinha", "Guelra"],
+		"en": ["Axolotl", "Chinampa", "Canoe", "Smiley", "Lily Pad", "Lagoon", "Rosy", "Gills"]
+	},
+	"vagalo": {
+		"pt": ["Pisca-Pisca", "Lanterna", "Pirilampo", "Lume", "Luzeiro", "Estrelinha", "Farol", "Abajur"],
+		"en": ["Blinky", "Lantern", "Firefly", "Glimmer", "Beacon", "Little Star", "Lighthouse", "Nightlight"]
+	},
+	"morcegalo": {
+		"pt": ["Conde", "Eco", "Madrugada", "Capa Preta", "Radar", "Caverna", "Sussurro", "Vampirão"],
+		"en": ["Count", "Echo", "Midnight", "Black Cape", "Radar", "Cavern", "Whisper", "Big Vamp"]
+	},
+	"espinhoco": {
+		"pt": ["Mandacaru", "Alfinete", "Cacto", "Agulha", "Xiquexique", "Espeto", "Ouriço", "Palma"],
+		"en": ["Saguaro", "Pincushion", "Cactus", "Needle", "Prickle", "Skewer", "Hedgehog", "Thorny"]
+	},
+	"salambrasa": {
+		"pt": ["Fogueira", "Fornalha", "Caldeira", "Lagartixa", "Lareira", "Brasinha", "Chaminé", "Pimentinha"],
+		"en": ["Campfire", "Furnace", "Boiler", "Gecko", "Fireplace", "Cinder", "Hearth", "Chili"]
+	},
+	"quartzalo": {
+		"pt": ["Cristal", "Ametista", "Geodo", "Prisma", "Topázio", "Garimpo", "Citrino", "Lapidado"],
+		"en": ["Crystal", "Amethyst", "Geode", "Prism", "Topaz", "Prospector", "Citrine", "Facet"]
+	},
+	"carangoco": {
+		"pt": ["Pinça", "Mangue", "Siri", "Goiamum", "Manguebeat", "Casca-Dura", "Maré Baixa", "Beliscão"],
+		"en": ["Pincer", "Mangrove", "Crabby", "Claws", "Sidestep", "Hardshell", "Low Tide", "Nipper"]
+	},
+	"faiscoco": {
+		"pt": ["Pavio", "Rojão", "Estopim", "Fósforo", "Chispa", "Bombinha", "Foguete", "Curto-Circuito"],
+		"en": ["Fuse", "Firework", "Sparkler", "Matchstick", "Sizzle", "Firecracker", "Rocket", "Short Circuit"]
+	},
+	"libeloco": {
+		"pt": ["Libélula", "Zum-Zum", "Hélice", "Brejo", "Junco", "Asa de Vidro", "Planador", "Helicóptero"],
+		"en": ["Dragonfly", "Buzz", "Propeller", "Marsh", "Reed", "Glasswing", "Glider", "Chopper"]
+	},
+	"castoroco": {
+		"pt": ["Represa", "Serrote", "Tora", "Dentão", "Cavaco", "Carpinteiro", "Mestre de Obra", "Lenhador"],
+		"en": ["Dam", "Handsaw", "Timber", "Big Tooth", "Woodchip", "Carpenter", "Foreman", "Lumberjack"]
+	},
+	"mariposoco": {
+		"pt": ["Mariposa", "Casulo", "Veludo", "Seda", "Lampião", "Pó de Ouro", "Noitinha", "Candeeiro"],
+		"en": ["Luna Moth", "Cocoon", "Velvet", "Silk", "Oil Lamp", "Gold Dust", "Twilight", "Lamplight"]
+	},
+	"renacoco": {
+		"pt": ["Fênix", "Renascer", "Eterno", "Ressurge", "Chama Nova", "Sol Nascente", "Sete Vidas", "Aurora"],
+		"en": ["Phoenix", "Rebirth", "Eternal", "Comeback", "New Flame", "Sunrise", "Nine Lives", "Dawn"]
+	},
+	"frankoco": {
+		"pt": ["Remendo", "Parafuso", "Costura", "Retalho", "Igor", "Victor", "Colcha", "Ponto-Cruz"],
+		"en": ["Patches", "Bolts", "Stitches", "Ragtag", "Igor", "Victor", "Quilt", "Cross-Stitch"]
+	},
+	"cabacoco": {
+		"pt": ["Chaminé Torta", "Varanda", "Telhadinho", "Taramela", "Assoalho", "Cabana", "Porta Torta", "Izbá"],
+		"en": ["Crooked House", "Porch", "Shingles", "Door Latch", "Floorboard", "Cabin", "Creaky Door", "Izba"]
+	},
+	"sirenoco": {
+		"pt": ["Pérola", "Ondina", "Harpa", "Concha", "Parténope", "Coral", "Melodia", "Maré Cheia"],
+		"en": ["Pearl", "Undine", "Harp", "Seashell", "Parthenope", "Coral", "Melody", "High Tide"]
+	},
+	"quetzalcoco": {
+		"pt": ["Jade", "Obsidiana", "Penacho", "Cenote", "Esmeralda", "Turquesa", "Serpentina", "Teotihuacã"],
+		"en": ["Jade", "Obsidian", "Plume", "Cenote", "Emerald", "Turquoise", "Serpentine", "Teotihuacan"]
+	},
+	"wukoco": {
+		"pt": ["Cambalhota", "Bastão", "Pêssego", "Travessura", "Nuvem Dourada", "Rei do Monte", "Pirueta", "Jornada"],
+		"en": ["Somersault", "Staff", "Peach", "Mischief", "Golden Cloud", "Mountain King", "Cartwheel", "Journey"]
+	},
+	"garnaparte": {
+		"pt": ["Bonaparte", "Marechal", "Josefina", "Chapelão", "Austerlitz", "Waterloo", "General", "Imperador"],
+		"en": ["Bonaparte", "Marshal", "Josephine", "Big Hat", "Austerlitz", "Waterloo", "General", "Emperor"]
+	},
+	"karakanto": {
+		"pt": ["Marionete", "Bastidor", "Cortina", "Laca", "Títere", "Carretel", "Coxia", "Fio Solto"],
+		"en": ["Marionette", "Backstage", "Curtain", "Lacquer", "Puppet", "Spool", "Limelight", "Loose Thread"]
+	},
+	"alvorante": {
+		"pt": ["Eclipse", "Sol e Lua", "Florete", "Alvorada", "Crepúsculo", "Meio-Dia", "Lua Cheia", "Esgrimista"],
+		"en": ["Eclipse", "Sun and Moon", "Rapier", "Daybreak", "Dusk", "High Noon", "Full Moon", "Fencer"]
+	},
+	"esporacus": {
+		"pt": ["Gladiador", "Espártaco", "Coliseu", "Tridente", "Centurião", "Invicto", "Arena", "Escudo Alto"],
+		"en": ["Gladiator", "Spartacus", "Colosseum", "Trident", "Centurion", "Undefeated", "Arena", "High Shield"]
+	},
+	"kintsugema": {
+		"pt": ["Caquinho", "Porcelana", "Ouro Velho", "Emenda", "Wabi", "Sabi", "Oleiro", "Chaleira"],
+		"en": ["Shard", "Porcelain", "Old Gold", "Mend", "Wabi", "Sabi", "Potter", "Teapot"]
+	},
+	"cisnevao": {
+		"pt": ["Odette", "Bailarino", "Geada", "Lago Branco", "Diamante", "Cristalino", "Aurora Fria", "Inverno"],
+		"en": ["Odette", "Dancer", "Frost", "White Lake", "Diamond", "Crystalline", "Cold Aurora", "Winter"]
+	},
+	"corveu": {
+		"pt": ["Nanquim", "Presságio", "Nunca Mais", "Meia-Noite", "Edgar", "Véu Negro", "Miragem", "Tinteiro"],
+		"en": ["Inkwell", "Omen", "Nevermore", "Midnight", "Edgar", "Black Veil", "Mirage", "Shadowplay"]
+	},
+	"alectarion": {
+		"pt": ["General", "Coroa", "Oitavo", "Rei Galo", "Alectrião", "Selo de Ouro", "Estrategista", "Monarca"],
+		"en": ["General", "Crown", "The Eighth", "Rooster King", "Alectryon", "Gold Seal", "Strategist", "Monarch"]
+	},
+	"cinerim": {
+		"pt": ["Foguinho", "Fuligem", "Cinzinha", "Velinha", "Quentinho", "Fagulha", "Pipoca", "Isqueiro"],
+		"en": ["Little Flame", "Sooty", "Ashy", "Candle", "Toasty", "Spark", "Popcorn", "Lighter"]
+	},
+	"marulino": {
+		"pt": ["Marola", "Marujo", "Pocinha", "Bolha", "Pingo", "Conchinha", "Aquário", "Chuá-Chuá"],
+		"en": ["Ripple", "Sailor", "Puddle", "Bubble", "Droplet", "Shelly", "Splashy", "Paddle"]
+	},
+	"oleana": {
+		"pt": ["Florzinha", "Pétala", "Margarida", "Jasmim", "Orvalho", "Sementinha", "Canteiro", "Pólen"],
+		"en": ["Blossom", "Petal", "Daisy", "Jasmine", "Dewdrop", "Seedling", "Flowerbed", "Pollen"]
+	},
+	"dunico": {
+		"pt": ["Duna", "Oásis", "Miragem", "Areinha", "Saara", "Camelinho", "Castelinho", "Ampulheta"],
+		"en": ["Dune", "Oasis", "Mirage", "Sandy", "Sahara", "Little Camel", "Sandcastle", "Hourglass"]
+	},
+	"ventisco": {
+		"pt": ["Cata-Vento", "Pipa", "Aviãozinho", "Redemoinho", "Assopro", "Balãozinho", "Folha ao Vento", "Paraquedas"],
+		"en": ["Pinwheel", "Kite", "Paper Plane", "Whirlwind", "Puff", "Balloon", "Drifter", "Parachute"]
+	},
+	"trovim": {
+		"pt": ["Trovinho", "Choquinho", "Pilha", "Tomada", "Raiozinho", "Fusível", "Zás-Trás", "Lampadinha"],
+		"en": ["Thunderlet", "Zappy", "Battery", "Socket", "Little Bolt", "Fuse Box", "Zigzag", "Lightbulb"]
+	},
+	"cisneve": {
+		"pt": ["Floquinho", "Picolé", "Sorvete", "Cachecol", "Nevinha", "Patinador", "Geladinho", "Bola de Neve"],
+		"en": ["Snowflake", "Popsicle", "Ice Cream", "Scarf", "Flurry", "Skater", "Chilly", "Snowball"]
+	},
+	"corvino": {
+		"pt": ["Jabuticaba", "Peninha", "Cochicho", "Carvãozinho", "Soneca", "Sombrinha", "Vaga-Noite", "Esconde"],
+		"en": ["Blackberry", "Little Quill", "Hush", "Smudge", "Nap Time", "Little Shade", "Nightlight", "Peekaboo"]
+	},
+	"vesperon": {
+		"pt": ["Vésper", "Lua Nova", "Escarcha", "Vigília", "Sentinela", "Lâmina Fria", "Crepúsculo", "Noite Branca"],
+		"en": ["Vesper", "New Moon", "Hoarfrost", "Vigil", "Sentinel", "Cold Blade", "Gloaming", "White Night"]
+	}
+}

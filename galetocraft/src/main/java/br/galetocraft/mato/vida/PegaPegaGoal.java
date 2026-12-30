@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 /** Pega-pega: dois da mesma turma correm em roda, um atrás do outro. Quem é pego vira o pegador; no fim, os dois cantam. */
 final class PegaPegaGoal extends Goal {
 	private static final int CHANCE = 260, DURA = 170;
+	/** Até que distância está quem se chama para brincar, em blocos. */
+	private static final double PERTO = 14;
 	/** O tamanho da roda e quão perto é "peguei". */
 	private static final double RODA = 4.5;
 
@@ -57,9 +59,10 @@ final class PegaPegaGoal extends Goal {
 	public boolean canUse() {
 		if (pega() != null)
 			return !pega().acabou();
-		if (this.galo.turma() == null || this.galo.getRandom().nextInt(reducedTickDelay(CHANCE)) != 0 || !Turma.livre(this.galo) || !Turma.temPlateia(this.galo))
+		if (this.galo.getRandom().nextInt(reducedTickDelay(CHANCE)) != 0 || !Turma.livre(this.galo) || !Turma.temPlateia(this.galo))
 			return false;
-		final List<GaloEntity> amigos = Turma.companheiros(this.galo).stream().filter(o -> Turma.livre(o) && o.brincadeira == null && o.distanceTo(this.galo) < 8).toList();
+		final List<GaloEntity> amigos = this.galo.level().getEntitiesOfClass(GaloEntity.class, this.galo.getBoundingBox().inflate(PERTO, 4, PERTO),
+				o -> o != this.galo && o.brincadeira == null && Turma.livre(o) && o.getBbWidth() < 2 * this.galo.getBbWidth() && this.galo.getBbWidth() < 2 * o.getBbWidth());
 		if (amigos.isEmpty())
 			return false;
 		final GaloEntity amigo = amigos.get(this.galo.getRandom().nextInt(amigos.size()));

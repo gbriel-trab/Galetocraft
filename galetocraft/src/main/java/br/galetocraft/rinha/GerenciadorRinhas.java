@@ -547,6 +547,8 @@ public final class GerenciadorRinhas {
 		meus.forEach(c -> c.cansado(Saude.agora(jogador, c.guardado.id())));
 		alvo.pousar();
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
+		if (alvo.folego() < 100)
+			adv.cansado(alvo.folego()); // acabou de brigar com outro galeto
 		if (alvo.papel() == Papel.ESTREIA) {
 			adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor()); // veio de longe
 			adv.forca = Elenco.get().forca();

@@ -150,6 +150,21 @@ public final class Despojos {
 		largar(mundo, g, p, List.of(new ItemStack(Items.FEATHER)));
 	}
 
+	/** Perdeu uma briga para outro galeto: uma ou duas penas no chão e, uma vez em cada três, o que a espécie dele deixa. É de quem achar. */
+	static void daBriga(ServerLevel mundo, GaloEntity g) {
+		final RandomSource sorte = mundo.getRandom();
+		final List<ItemStack> l = new ArrayList<>();
+		l.add(new ItemStack(Items.FEATHER, 1 + sorte.nextInt(2)));
+		final Dela d = ESPECIES.get(g.especie());
+		if (d != null && sorte.nextInt(3) == 0)
+			l.add(d.deixa().pilha(sorte, 0));
+		for (ItemStack pilha : l) {
+			final ItemEntity e = new ItemEntity(mundo, g.getX(), g.getY(0.5), g.getZ(), pilha, (sorte.nextDouble() - 0.5) * 0.2, 0.22, (sorte.nextDouble() - 0.5) * 0.2);
+			e.setDefaultPickUpDelay();
+			mundo.addFreshEntity(e);
+		}
+	}
+
 	/** Tudo o que cai de quem perdeu a Rinha neste mundo. */
 	static Queda daRinha(Especie e, int nivel, boolean bravo, Identifier mundo, RandomSource sorte) {
 		final List<ItemStack> l = carneEPenas(e, sorte);

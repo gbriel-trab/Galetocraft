@@ -273,7 +273,8 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo(Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
+			passo(!entAdv.apelidoDoMato().isEmpty() ? t("famoso.entra", adv.nome(), adv.especie.nome())
+					: Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
