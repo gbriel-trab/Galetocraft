@@ -135,7 +135,8 @@ public final class GolpesCena implements CenaNoJogo {
 			});
 			if (FILMA) { // o miúdo de perto e o grandão de longe: os dois enchem o quadro
 				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().getBbHeight());
-				Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte), 24, 1.7);
+				final boolean soNele = nele(daPassiva(leva.getFirst())); // passiva que acontece no próprio galeto: ele no meio, e mais de perto
+				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : 0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
 			}
 			palco.esperar(6);
 			ateBater = ATE_BATER;
@@ -230,6 +231,11 @@ public final class GolpesCena implements CenaNoJogo {
 		}));
 	}
 
+	/** A passiva aparece no dono dela, e não no adversário? */
+	private static boolean nele(String passiva) {
+		return passiva != null && !NELE.containsKey(passiva) && !passiva.equals("espinhoco");
+	}
+
 	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
 		palco.fazerNoServidor(j -> {
 			for (int k = 0; k < golpes.size(); k++) {
@@ -242,7 +248,7 @@ public final class GolpesCena implements CenaNoJogo {
 							ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:" + NELE.getOrDefault(passiva, ""), ele, eu, Momento.PASSOU, 0, 0));
 					}
 				} else
-					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, passiva != null && !NELE.containsKey(passiva) && !passiva.equals("espinhoco") ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
+					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
 			}
 		});
 	}
