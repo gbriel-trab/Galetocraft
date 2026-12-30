@@ -34,7 +34,7 @@ final class CamaraDaRinha {
 	private static final double PERTO = 2.2, LONGE = 16;
 	private static final float RASO = -12, FUNDO = 86;
 	/** No cinema: o mínimo que ela anda para a frente, quanto se vira para quem age (0 a 1) e quanto da largura da tela os dois ocupam. */
-	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.56;
+	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.82;
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
@@ -191,7 +191,7 @@ final class CamaraDaRinha {
 			fundo = Math.abs(v.x * r.x + v.z * r.z);
 		}
 		// a cauda e as asas passam da caixa do corpo: uma altura inteira de folga de cada lado
-		return Math.max((lado + alto) / (ENCHE * deitado) * 0.8, 0.5 * alto / (0.42 * emPe)) + fundo;
+		return Math.max((lado + alto) / (ENCHE * deitado), alto / (0.98 * emPe)) + 0.85 * fundo;
 	}
 
 	/** Um palmo acima da cabeça de um dos dois, onde ele luta (e não onde o golpe o levou agora). */
