@@ -68,6 +68,7 @@ Valem para qualquer galeto, de hoje e que ainda vai entrar. São as que o gerado
 ### Voxel
 20. **Esticar pouco, depressa e o corpo inteiro.** Até uns 14%, por poucos quadros. Uma peça só esticada entorta o "pixel" e parece defeito.
 21. **Curva lisa.** Quadro "travado" de 12 por segundo fica bonito em jogo de luta desenhado para isso; ao lado dos bichos do Minecraft, parece jogo engasgando.
+22. **A câmera chega perto.** Animação bonita vista de longe é só um pontinho. Na hora do golpe a câmera da Rinha anda até os dois encherem a cena (medido: os corpos ficam de 1,6 a 2 vezes maiores do que na hora de escolher), vira um pouco para quem age e volta para os olhos de quem joga na hora de escolher.
 
 ## 3. O que mudou, em números
 
