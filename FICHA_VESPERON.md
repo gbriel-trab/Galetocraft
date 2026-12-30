@@ -2,7 +2,7 @@
 
 > **Ficha em andamento com o dono desde 30/12/2026.**
 >
-> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2) e a passiva (seção 3).
+> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2), a passiva (seção 3) e os três golpes só dele (seção 5).
 >
 > **O resto é provisório:** são os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. As animações já estão prontas. Nada do que foi decidido depois da 0.19.0 entrou no jogo ainda.
 
@@ -59,13 +59,17 @@ O efeito que já existe no corpo dele (sombras em volta e espinhos de gelo) e a 
 
 ## 5. Golpes só dele
 
-As animações destes três são próprias dele. Dá para trocar nome, poder, fôlego e efeito sem perder a animação.
+> **Fechados pelo dono em 30/12/2026.** Os nomes e as animações já existem no jogo. O efeito do Uivo da Véspera e o das Três Quedas são novos e ainda não entraram.
 
-| Nível | Golpe hoje | Elemento | Tipo | Poder | Fôlego | O que faz hoje | O seu |
-|---|---|---|---|---|---|---|---|
-| 17 | Estocada do Inverno | Gelo | físico | 80 | 40 | O adversário perde 25% de Agilidade por 2 rodadas. | |
-| 37 | Uivo da Véspera | Escuridão | suporte | - | 40 | O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas. | |
-| 50 | Três Quedas | Escuridão | físico | 130 | 80 | +50% de dano em quem está abaixo da metade do Vigor. | |
+| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|---|
+| 17 | Estocada do Inverno | Gelo | físico | 80 | 40 | O adversário perde 25% de Agilidade por 2 rodadas. |
+| 37 | Uivo da Véspera | Escuridão | suporte | – | 40 | Acorda a asa na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas. |
+| 50 | Três Quedas | Escuridão | físico | 130 | 80 | Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder. |
+
+- **Estocada do Inverno:** resolve o maior problema dele, que é ser lento.
+- **Uivo da Véspera:** ele acorda a asa cedo e paga por isso. Gasta a vez, não fica mais de joelhos e nenhuma cura funciona nele.
+- **Três Quedas:** a proteção do adversário vale para o golpe inteiro, e não só para a primeira queda. A asa bate uma vez, com metade do dano das três somadas.
 
 Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 10. Um golpe sem efeito tem poder = fôlego + 50; com efeito, um pouco menos.
 
