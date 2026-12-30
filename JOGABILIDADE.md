@@ -44,7 +44,7 @@ O dono pediu: "quero cada movimento muito bem animado, nada feito às pressas". 
 | **A pancada pesa** | Na batida os dois param um instante e quem levou treme. Em cheio, sai do chão e cai cambaleando. | `client/golpe/EfeitosDosGolpes.sentir` | Movimento |
 | **Rabo, crista e panos soltos** | Balançam de verdade ao arrancar, frear, virar e cair. O corpo se inclina na curva. | `client/movimento/Maciez` | Movimento |
 | **Nada pula** | De um movimento para outro, a pose passa macia. | `client/movimento/Maciez` | Movimento |
-| **Cada um é cada um** | Peso, passo e jeito de correr próprios (o Taturicó vira bola), e uma mania só dele quando está parado. | `mestre/{jeitos,manias}.py` | Movimento |
+| **Cada um é cada um** | Peso, passo e jeito de correr próprios (o Taturico vira bola), e uma mania só dele quando está parado. | `mestre/{jeitos,manias}.py` | Movimento |
 
 De longe (28 a 48 blocos), o balanço e as passagens não são calculados. A duração da Rinha não mudou: a batida continua no mesmo instante.
 
