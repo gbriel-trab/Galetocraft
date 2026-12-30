@@ -144,8 +144,9 @@ final class Chao {
 					final double y = piso(Mth.floor(x + cubo / 2), Mth.floor(z + cubo / 2), p.y);
 					if (Double.isNaN(y))
 						continue;
-					final float sobe = Math.max(cubo * 0.25f, Math.round((h * f * f * (0.55 + 0.75 * grosso) + (fino > 0.8 ? cubo : 0) * (s > -0.6 ? 1 : 0)) / cubo * 2) * cubo / 2);
+					float sobe = Math.max(cubo * 0.25f, Math.round((h * f * f * (0.55 + 0.75 * grosso) + (fino > 0.8 ? cubo : 0) * (s > -0.6 ? 1 : 0)) / cubo * 2) * cubo / 2);
 					final float ox = (float) (x - b.olho.x), oy = (float) (y - b.olho.y), oz = (float) (z - b.olho.z);
+					sobe = (float) (sobe * Mth.clamp((Math.hypot(ox, oz) - 1.2) / 3.2, 0.12, 1)); // aos pés de quem vê ela passa rasa
 					final int tampa = paleta[s > -0.35 + 0.5 * fino ? crista : s > -1.2 + 0.7 * fino ? crista - 1 : crista - 2], lado = paleta[s > -0.5 && fino > 0.4 ? corpo + 1 : corpo];
 					if (oy + sobe < 0)
 						Marca.cara(b, 2, ox, oy, oz, cubo, sobe, Pincel3D.escurece(tampa, 1, 255), luz);

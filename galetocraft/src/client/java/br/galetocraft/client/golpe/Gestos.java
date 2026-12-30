@@ -73,7 +73,7 @@ final class Gestos {
 	static void comecar(Cena c, Gesto g) {
 		final String p = tinta(c, g), m = miudo(c, g);
 		final int T = c.bate, agora = c.t;
-		final double k = g.numero("t", 1), u = c.porte() * k, meu = c.corpo(c.eu) * k;
+		final double k = g.numero("t", 1), u = c.cabe(c.porte() * k, c.ele), meu = c.cabe(c.corpo(c.eu) * k, c.eu);
 		switch (g.nome()) {
 			// ---- preparo
 			case "palco" -> Palco.abre(c, p, (int) g.numero("dura", T - agora + 14)); // o mundo escurece em volta dos golpes grandes
@@ -384,24 +384,25 @@ final class Gestos {
 					final double lado = n == 1 ? 0 : (j - (n - 1) / 2.0) * 0.8, alto = 0.3 + 0.35 * (j % 2);
 					final boolean primeira = j == 0;
 					c.caminho(T - leva + j % 3, T - leva + j % 3 + 1, i -> {
-						final Vec3 a = c.alto(c.eu).subtract(c.rumo().scale(1.2 * meu)).add(c.lado().scale(lado * 1.6 * u)).add(0, alto * u, 0);
-						final Vec3 b = c.meio(c.ele).add(c.lado().scale(lado * 0.25 * u)), d = b.subtract(a);
-						final Peca ave = c.pinta(coisa, p, a).tam((n == 1 ? 1.05 : 0.46) * u).vive(leva + 6).beiras(0, 0).cubinhos(3, 5).laco(2);
+						final double w = c.cabe(u, c.ele); // uma ave só nasce pequena em cima dele e abre as asas até o outro; o bando vem de trás
+						final Vec3 a = c.alto(c.eu).subtract(c.rumo().scale((n == 1 ? 0.2 : 1.2) * meu)).add(c.lado().scale(lado * 1.6 * w)).add(0, alto * w, 0);
+						final Vec3 b = c.meio(c.ele).add(c.lado().scale(lado * 0.25 * w)), d = b.subtract(a);
+						final Peca ave = c.pinta(coisa, p, a).tam((n == 1 ? 0.3 : 0.46) * w, (n == 1 ? 1.05 : 0.46) * w).vive(leva + 6).beiras(0, 0).cubinhos(3, 5).laco(2);
 						ave.guia((t, idade) -> {
-							final double f = (double) idade / leva, curva = -0.5 * u * Math.sin(Math.min(1, f) * Math.PI);
-							t.eixo(d.add(0, -1.5 * u * Math.cos(Math.min(1, f) * Math.PI), 0));
+							final double f = (double) idade / leva, curva = (n == 1 ? 0.55 : -0.5) * w * Math.sin(Math.min(1, f) * Math.PI);
+							t.eixo(d.add(0, (n == 1 ? 1.6 : -1.5) * w * Math.cos(Math.min(1, f) * Math.PI), 0));
 							t.vai(a.add(d.scale(f)).add(0, curva, 0));
 							if (idade > 0 && idade < leva && idade % 2 == 0)
 								solto(c, m, p, a.add(d.scale(f)), Vec3.ZERO, fino(c, c.ele));
 						});
 						if (n > 1)
-							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).subtract(c.rumo().scale(0.2 * u)), 0.07 * u, leva + 2, 6, 0.05));
-						for (int lado2 = -1; n == 1 && lado2 <= 1; lado2 += 2) { // cada ponta de asa risca o ar
-							final double abre = lado2 * 0.62 * u;
-							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).add(c.lado().scale(abre)).subtract(c.rumo().scale(0.25 * u)), 0.1 * u, leva + 3, 7, 0.05));
+							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).subtract(c.rumo().scale(0.2 * w)), 0.07 * w, leva + 2, 6, 0.05));
+						for (int ponta = -1; n == 1 && ponta <= 1; ponta += 2) { // cada ponta de asa risca o ar
+							final double qual = ponta * 0.6;
+							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).add(c.lado().scale(qual * ave.tamanho(parcial()))).subtract(c.rumo().scale(0.2 * w)), 0.09 * w, leva + 3, 7, 0.05));
 						}
 						if (n == 1 || primeira)
-							Luz.acende(c, p, 2, a, (n == 1 ? 1.4 : 0.8) * u, 1, leva + 4).firme().segue(() -> new Vec3(ave.x, ave.y, ave.z));
+							Luz.acende(c, p, 2, a, (n == 1 ? 1.4 : 0.8) * w, 1, leva + 4).firme().segue(() -> new Vec3(ave.x, ave.y, ave.z));
 					});
 				}
 			}
@@ -411,7 +412,7 @@ final class Gestos {
 
 	/** Uma coisa voando até o alvo, com o rastro do elemento atrás. {@code miudos}: o que ela vai soltando; null nas rajadas. */
 	private static void projetil(Cena c, Gesto g, String coisa, String p, String miudos, int voo, double arco, double abre, double tam) {
-		final double u = c.porte();
+		final double u = c.cabe(c.porte(), c.ele);
 		final String de = g.opcoes().getOrDefault("de", "bico");
 		final Vec3 a = c.ponto(c.eu, de).add(c.lado().scale(de.equals("bico") ? 0 : abre * 0.5 * u));
 		final boolean gira = g.opcoes().containsKey("gira"), forca = miudos != null && DE_FORCA.contains(coisa);
@@ -435,13 +436,14 @@ final class Gestos {
 	}
 
 	/** Um bico, uma garra ou um martelo de luz que bate no alvo, no caminho que o jeito manda. */
-	private static void arma(Cena c, Gesto g, String p, double u) {
+	private static void arma(Cena c, Gesto g, String p, double livre) {
 		final String coisa = g.coisa(0, "bico"), jeito = g.coisa(1, "estoca");
 		final int T = c.bate, leva = Math.max(2, Math.min(T - c.t, jeito.equals("pisa") ? 8 : 6)), sobra = 7;
-		final double tam = 0.78 * u, vira = g.numero("lado", 0);
+		final double vira = g.numero("lado", 0);
 		c.deCima |= jeito.equals("pisa");
 		risca(c, p, Math.max(c.t, T - 9), T + 4, 0.085, 0.13, membro(coisa));
 		c.caminho(T - leva, T - leva + 1, i -> {
+			final double u = c.cabe(livre, c.ele), tam = 0.78 * u; // só agora: a câmera da Rinha chega perto enquanto o golpe se prepara
 			final Vec3 d = c.rumo(), s = c.lado();
 			if (jeito.equals("aperta") && coisa.equals("mandibula")) {
 				for (int m : new int[] { -1, 1 })
@@ -567,7 +569,7 @@ final class Gestos {
 
 	static void bater(Cena c, Gesto g) {
 		final String p = tinta(c, g), m = miudo(c, g);
-		final double k = g.numero("t", 1), u = c.porte() * k;
+		final double k = g.numero("t", 1), u = c.cabe(c.porte() * k, c.ele);
 		final int agora = c.t;
 		switch (g.nome()) {
 			case "estrela" -> { // o estalo da pancada
@@ -975,7 +977,7 @@ final class Gestos {
 
 	/** Passou do lado: o vento do golpe segue e a poeira sobe. */
 	static void passar(Cena c) {
-		final double u = c.porte();
+		final double u = c.cabe(c.porte(), c.ele);
 		c.filme("ar_onda", "ar", c.pes(c.ele).add(0, 0.1, 0).subtract(c.rumo().scale(0.4 * u)), 0.95 * u).encara(c.rumo());
 		c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada();
 		Chao.cacos(c, c.pes(c.ele), 4, 0.4 * u, 0.7);
@@ -983,7 +985,7 @@ final class Gestos {
 
 	/** Machucou em dobro: uma estrela de ouro por cima e a onda no chão. */
 	static void emCheio(Cena c) {
-		final double u = c.porte();
+		final double u = c.cabe(c.porte(), c.ele);
 		c.filme("luz_batida", "ouro", c.encosta(), 1.5 * u);
 		lascas(c, "ouro", c.encosta(), 12, 1.35 * u);
 		Chao.onda(c, "ouro", c.pes(c.ele), 2.5 * u, 0.5 * Math.min(1.3, u), 14);

@@ -121,6 +121,15 @@ final class Cena {
 		return corpo(ele) * tamanho;
 	}
 
+	/**
+	 * Até onde um efeito em volta deste galeto cresce sem tapar a luta: menos de um terço da distância dos olhos de quem vê, e nunca menos
+	 * que o corpo dele. De longe não muda nada; na câmera da Rinha, que chega perto, o punho gigante fica do tamanho do outro, e não da tela.
+	 */
+	double cabe(double tam, GaloEntity g) {
+		final double longe = Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceTo(meio(g));
+		return Math.min(tam, Math.max(0.9 * corpo(g), 0.3 * longe));
+	}
+
 	Vec3 pes(GaloEntity g) {
 		return g.position().add(0, 0.04, 0);
 	}

@@ -390,6 +390,20 @@ class Peca {
 		return Mth.clamp((p.distanceTo(olho) - 0.6) / 2.4, 0.05, 1);
 	}
 
+	/**
+	 * O tamanho dela neste quadro, para quem está ali olhando: nenhuma peça passa de um pedaço da visão, por mais perto que passe da
+	 * câmera. O que mora no corpo do galeto (corrente, bastão, coroa) fica como é.
+	 */
+	private float naVista(Pincel3D b, Vec3 p) {
+		final float t = tamanho(b.parcial);
+		if (vive >= 100_000)
+			return t;
+		return Math.min(t * (guia == null && ate < 0.5f ? (float) rente(p, b.olho) : 1), (float) (NA_VISTA * p.distanceTo(b.olho)));
+	}
+
+	/** Metade do tamanho de uma peça, no máximo, por bloco de distância dos olhos. */
+	private static final double NA_VISTA = 0.36;
+
 	void pinta(Pincel3D b, Vec3 p) {
 		final int n = modelo.quantos();
 		if (b.passada == Pincel3D.Passada.BLOCO || b.passada == Pincel3D.Passada.LUZ)
@@ -400,7 +414,7 @@ class Peca {
 			return;
 		for (int i = 0; i < 3; i++)
 			formaAgora[i] = Mth.lerp(b.parcial, formaAntes[i], forma[i]);
-		b.modelo(modelo, modelo.quadro(q, gasto, grossa()), paleta, p, giro(b.parcial), tamanho(b.parcial) * (guia == null && ate < 0.5f ? (float) rente(p, b.olho) : 1), formaAgora, acesa, brilho(), opaco);
+		b.modelo(modelo, modelo.quadro(q, gasto, grossa()), paleta, p, giro(b.parcial), naVista(b, p), formaAgora, acesa, brilho(), opaco);
 	}
 
 	/** Um filme pequeno usa cubinhos com o dobro do tamanho: assim todos os cubinhos da luta são parecidos, e ele pesa menos. */
