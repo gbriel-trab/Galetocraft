@@ -71,6 +71,8 @@ final class Rinha {
 	 * a barra desce no impacto e há ~1,8 s antes do próximo golpe. O desmaio fica 2 s na tela (lá, 2,5 s).
 	 */
 	private static final int ANUNCIO_ATAQUE = 22, ANUNCIO_EFEITO = 16, PASSO_GUARDA = 10, POS_IMPACTO = 24, DESMAIO = 40;
+	/** O aviso contado enquanto o corpo arma o golpe, e o mínimo que o nome do golpe fica sozinho na tela. */
+	private static final int AVISO = 9, ANUNCIO_MINIMO = 6;
 	/** O jogador clicou para acelerar as mensagens deste turno. */
 	private boolean acelerado;
 	/** Opção do jogador: toda Rinha acelerada (guardada no computador dele e enviada ao abrir a tela). */
@@ -123,11 +125,19 @@ final class Rinha {
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. {@code minimo}: o que a Rinha acelerada não atropela, em ticks. */
-	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida) {}
+	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo, int batida, int anuncio) {
+		Passo comEspera(int ticks) {
+			return new Passo(estado, efeito, ticks, minimo, batida, anuncio);
+		}
+	}
 
 	/** O número da ação que está sendo contada (cada golpe usado é uma), e se o próximo passo é a hora em que ele bate. */
 	private int acao;
 	private boolean aBatida;
+	/** O próximo passo é o anúncio de um golpe: o corpo começa o gesto nele. */
+	private boolean oAnuncio;
+	/** A ação que já foi anunciada e ainda não bateu (0 = nenhuma). */
+	private int semBater;
 	/** O passo que está na tela agora. */
 	private @Nullable Passo passoAtual;
 	/** Golpe de suporte usado que ainda não mostrou o que faz: o primeiro passo dele leva o efeito. */
@@ -496,8 +506,32 @@ final class Rinha {
 					efeito.run();
 			};
 		}
-		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0));
-		aBatida = false;
+		if (aBatida && semBater == acao)
+			juntarAvisos();
+		fila.addLast(new Passo(estado(true), mostra, espera, minimo, aBatida ? acao : 0, oAnuncio ? acao : 0));
+		if (oAnuncio)
+			semBater = acao;
+		aBatida = oAnuncio = false;
+	}
+
+	/**
+	 * Entre o anúncio e a pancada às vezes cabe um aviso (o preço do golpe, a Fúria, a Guarda furada). Ele é contado enquanto o corpo
+	 * arma, para a pancada continuar caindo na batida do gesto; o que não couber atrasa o gesto junto ({@link #comecarGesto}).
+	 */
+	private void juntarAvisos() {
+		semBater = 0;
+		final Deque<Passo> avisos = new ArrayDeque<>();
+		while (!fila.isEmpty() && fila.peekLast().anuncio() != acao)
+			avisos.addFirst(fila.pollLast());
+		final Passo anuncio = fila.pollLast();
+		int tempo = 0;
+		if (anuncio != null) {
+			for (Passo p : avisos)
+				tempo += Math.min(p.espera(), AVISO) + 1;
+			fila.addLast(tempo == 0 ? anuncio : anuncio.comEspera(Math.min(anuncio.espera(), Math.max(ANUNCIO_MINIMO, anuncio.espera() - tempo))));
+		}
+		for (Passo p : avisos)
+			fila.addLast(anuncio == null ? p : p.comEspera(Math.min(p.espera(), AVISO)));
 	}
 
 	/** Alguma passiva agiu desde o último passo? O nome dela vai para a tela, do lado de quem a tem. */
@@ -520,11 +554,16 @@ final class Rinha {
 	private void passoFinal() {
 		if (ensaio())
 			return;
-		fila.addLast(new Passo(estado(false), null, 0, 0, 0));
+		fila.addLast(new Passo(estado(false), null, 0, 0, 0, 0));
 	}
 
 	/** Chamado a cada tick do servidor. */
 	void tick() {
+		if (gestoGuardado != null && --gestoEm <= 0) {
+			final Runnable gesto = gestoGuardado;
+			gestoGuardado = null;
+			gesto.run();
+		}
 		animarInvestida();
 		repetirGesto();
 		animarChamas();
@@ -1759,16 +1798,13 @@ final class Rinha {
 		}
 		final ClipesRinha.Clipe clipe = ClipesRinha.toca(atk.id(), g);
 		final int estaAcao = ++acao;
+		oAnuncio = true;
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
 				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
 			// o corpo faz o gesto do golpe: no lugar, ou indo até o adversário se for de contato
 			gestoDaAcao = clipe;
-			if (ent(atkMeu) != null) {
-				ent(atkMeu).tocar(clipe.nome());
-				if (clipe.avanca())
-					investir(ent(atkMeu), ent(!atkMeu), clipe.impacto());
-			}
+			comecarGesto(clipe, ent(atkMeu), ent(!atkMeu), ateABatida(estaAcao));
 			if (ent(atkMeu) != null)
 				Vozes.tocar(Vozes.Som.CHAMADO, mundo, ent(atkMeu), ent(atkMeu).especie(), 1);
 			final int falta = ateABatida(estaAcao);
@@ -2038,7 +2074,7 @@ final class Rinha {
 		// Quebra-Forja: antes do dano, desfaz as proteções, o escudo e os bônus de defesa do alvo
 		final boolean quebrou = marca(regras, "quebra") && MotorSuporte.arrancarDefesas(def);
 		if (quebrou)
-			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> sinal("quebrou", !atkMeu));
+			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> sinal("quebrou", !atkMeu), 0); // quebra e bate de uma vez
 		// Lança de Obsidiana: proteções, escudo e bônus de defesa não contam
 		final boolean atravessa = marca(regras, "ignora_protecao") || MotorSuporte.valeSe(regras, "ignora_protecao_se", atk, def, campo);
 		// Ferrão de Laca, Fogo-Fátuo e Aurora de Diamante: o estado pega com certeza se a condição já valia no começo
@@ -3039,7 +3075,7 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
-		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0));
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0, 0));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
@@ -3204,6 +3240,9 @@ final class Rinha {
 	private ClipesRinha.@Nullable Clipe gestoDaAcao;
 	private @Nullable GaloEntity quemRepete;
 	private int repeteEm;
+	/** O gesto que ainda vai começar, e em quantos ticks: houve aviso demais antes da pancada. */
+	private @Nullable Runnable gestoGuardado;
+	private int gestoEm;
 
 	/** Golpe de vários acertos: ele fica onde está e faz o gesto outra vez, na conta de bater junto com o próximo acerto. */
 	private boolean baterDeNovo(@Nullable GaloEntity quem, int falta) {
@@ -3214,6 +3253,24 @@ final class Rinha {
 		if (investindo == quem && tickVolta < 0)
 			maximoInvestida = tickInvestida + falta + INV_MAXIMO;
 		return true;
+	}
+
+	/** O corpo começa o golpe na conta de a batida do gesto cair junto com a pancada, que vem daqui a {@code falta} ticks. */
+	private void comecarGesto(ClipesRinha.Clipe clipe, @Nullable GaloEntity quem, @Nullable GaloEntity alvo, int falta) {
+		if (quem == null)
+			return;
+		gestoGuardado = () -> {
+			if (!quem.isAlive() || quem.isDesmaiado())
+				return;
+			quem.tocar(clipe.nome());
+			if (clipe.avanca())
+				investir(quem, alvo, clipe.impacto());
+		};
+		gestoEm = falta - 1 - clipe.impacto();
+		if (gestoEm <= 0) {
+			gestoGuardado.run();
+			gestoGuardado = null;
+		}
 	}
 
 	private void repetirGesto() {
