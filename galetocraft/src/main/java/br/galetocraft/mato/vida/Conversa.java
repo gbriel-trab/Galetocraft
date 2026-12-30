@@ -99,7 +99,9 @@ public final class Conversa {
 	/** Só para as provas: o que impede este de cantar agora. */
 	public static String testePorque(GaloEntity g) {
 		return "livre " + Turma.livre(g) + ", papel " + g.papel() + ", brinca " + (g.brincadeira != null) + ", parado " + g.getNavigation().isDone() + ", céu " + g.level().canSeeSky(g.blockPosition().above())
-				+ ", chegou " + g.chegou() + ", dorme " + g.isDormindo() + ", bravo " + g.bravo() + ", chão " + g.onGround();
+				+ ", chegou " + g.chegou() + ", dorme " + g.isDormindo() + ", bravo " + g.bravo() + ", chão " + g.onGround()
+				+ ", calados " + CALADOS.getOrDefault(g.level(), List.of()).stream().map(c -> (int) c.getKey().distanceTo(g.position()) + "@" + (c.getValue() - g.level().getGameTime())).toList()
+				+ ", vizinhos " + g.level().getEntitiesOfClass(GaloEntity.class, g.getBoundingBox().inflate(OUVE, 12, OUVE), o -> o != g && Turma.livre(o) && o.brincadeira == null).stream().map(o -> o.especie() + "@" + (int) o.distanceTo(g)).toList();
 	}
 
 	/** Só para as provas: ninguém falou há pouco. */
