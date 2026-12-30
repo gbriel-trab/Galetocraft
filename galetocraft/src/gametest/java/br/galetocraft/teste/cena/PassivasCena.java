@@ -416,7 +416,8 @@ public final class PassivasCena implements CenaNoJogo {
 			final String passiva = palco.noCliente(mc -> especie.passiva(Textos.Lingua.daTela()));
 			boolean fita = false, certo = false;
 			Fim f = null;
-			for (int i = 0; i < tentativas && !(fita && certo); i++) {
+			int escapou = 0; // golpe que o outro desviou não conta como tentativa: sem batida não há conta para conferir
+			for (int i = 0; i < tentativas + escapou && !(fita && certo); i++) {
 				palco.fazerNoServidor(p -> {
 					AcessoRinha.descansarTodos(p);
 					preparar.accept(p);
@@ -428,6 +429,8 @@ public final class PassivasCena implements CenaNoJogo {
 					break;
 				f = new Fim(palco.noServidor(p -> AcessoRinha.lado(p, true)), palco.noServidor(p -> AcessoRinha.lado(p, false)), eu, ele, v);
 				certo |= this.certo.test(f);
+				if (escapou < 3 && f.disse(palco.noCliente(mc -> Textos.em(Textos.Lingua.daTela(), "motor.esquivou", "").trim())))
+					escapou++;
 				fita |= v.stream().anyMatch(x -> x.fita().equals(passiva));
 				if (palco.noCliente(mc -> mc.screen instanceof TelaRinha r && r.fitaDaPassiva(false) != null))
 					palco.foto("fita_" + quem);
