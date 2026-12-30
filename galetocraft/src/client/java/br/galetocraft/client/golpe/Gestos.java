@@ -689,9 +689,10 @@ final class Gestos {
 				final int n = (int) g.numero("n", 1);
 				for (int j = 0; j < n; j++) {
 					final Vec3 desvio = n == 1 ? Vec3.ZERO : c.roda(j * 2.1, 0.8 * u, 0);
+					final boolean ecos = j > 0; // o primeiro raio é o golpe; os outros, menores, vêm atrás
 					c.daqui(j * 3, () -> {
 						final Vec3 onde = c.pes(c.ele).add(desvio);
-						c.filme("eletrico_coluna", p, onde, Math.max(1.9 * u, 0.9 * c.altura(c.ele) + 0.9)).rolo(c.sorte(0, 6), 0);
+						c.filme("eletrico_coluna", p, onde, Math.max(1.9 * u, 0.9 * c.altura(c.ele) + 0.9) * (ecos ? 0.74 : 1)).rolo(c.sorte(0, 6), 0);
 						Luz.acende(c, p, 3, onde.add(0, 0.6, 0), 2.2 * u, 1.3, 9).sobe(1);
 						Chao.pula(c, onde, 0.7 + 0.8 * u, 0.3);
 						Chao.cacos(c, onde, 7, 0.4 * u, 1.2);

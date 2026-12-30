@@ -436,10 +436,10 @@ def ar_corte(k, t):
 
 
 # ------------------------------------------------------------------ ELÉTRICO: nada fica parado; a cada dois quadros o raio é outro
-def _raios(g, lista, r):
+def _raios(g, lista, r, beira=3):
     T = np.zeros(g.d, np.uint8)
     for p, e in lista:
-        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.4, 5, np.where(d > 0.12, 4, 10 if e > 1.3 else 3))), T)
+        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.4, 5, np.where(d > 0.12, 4, beira if e > 1.3 else 3))), T)
     return T
 
 
@@ -460,7 +460,7 @@ def eletrico_coluna(k, t):
     if f > 0:
         n = 5 if f < 5 else 3
         for j in range(n): a = PI2 * j / n + rd.uniform(-0.3, 0.3); R = (9, 16, 15, 16, 14, 11, 8)[f]; L.append((raio((0, 1.2, 0), (math.cos(a) * R, 1.0 + rd.uniform(0, 3), math.sin(a) * R), 6, 3, rd), max(0.7, e * 0.45)))
-    T = _raios(g, L, rd); mi, _ = bolas(g, [(0, 1, 0)], [(2, 7, 4, 5.5, 4, 0, 0)[f]], [1], 0.8); n = nuvem(g, 0.4, k, 102); return g.pronto(np.where(mi > 0, np.where(n > 0.45, 5, 4), T))
+    T = _raios(g, L, rd, 10); mi, _ = bolas(g, [(0, 1, 0)], [(2, 7, 4, 5.5, 4, 0, 0)[f]], [1], 0.8); n = nuvem(g, 0.4, k, 102); return g.pronto(np.where(mi > 0, np.where(n > 0.45, 5, 4), T))
 
 
 @filme(8)
@@ -936,8 +936,8 @@ def forca(k, t):
         f = entre(t, 0.055 * j, 0.055 * j + 0.5)
         if not 0 < f < 1: continue
         az = np.mod(g.a / PI2 - 0.382 * j - 0.12 * f + 0.5, 1) - 0.5; dx = abs(az) * PI2 * 17; v = math.sin(math.pi * f) ** 0.6; y = 2 + 38 * sai(f, 1.7); b = g.y - y + dx
-        for desce, larga, tom in ((0, 5.2, 5), (4.2, 3.6, 4)):
-            T = np.where(casca & (T == 0) & (abs(b + desce) < 1.7 * v) & (dx < larga * v), tom, T)
+        for desce, larga in ((0, 5.2), (4.2, 3.6)):
+            T = np.where(casca & (T == 0) & (abs(b + desce) < 1.7 * v) & (dx < larga * v), np.where(b + desce > 0.75 * v, 5, 4 if desce == 0 else 3), T)
         T = np.where(casca & (T == 0) & (dx < 0.8) & (g.y < y - 7) & (g.y > y - 7 - 15 * v), np.where(g.y > y - 12, 4, 3), T)
     return g.pronto(T)
 

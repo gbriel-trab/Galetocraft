@@ -66,6 +66,7 @@ public final class EfeitosDosGolpes {
 			Permanentes.tick(mc.level);
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
+			Chao.novoQuadro();
 			desenhar(ctx, Pincel3D.Passada.SOLIDO, RenderTypes.entityCutoutNoCull(BRANCO));
 			desenhar(ctx, Pincel3D.Passada.BLOCO, RenderTypes.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
 		});

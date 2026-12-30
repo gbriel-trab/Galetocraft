@@ -35,6 +35,8 @@ final class Luz extends Peca {
 	private @Nullable Supplier<Vec3> segue;
 	/** As celas claras do chão: x, y, z e a força (0 a 1), em torno de onde a luz está. */
 	private List<float[]> celas = List.of();
+	/** De cada cela, o bloco em que ela está. */
+	private long[] blocos = {};
 	private @Nullable Vec3 medida;
 
 	private Luz(ClientLevel mundo, int rgb, Vec3 onde, double raio, double forca) {
@@ -96,6 +98,7 @@ final class Luz extends Peca {
 		if (!noChao)
 			return;
 		final List<float[]> c = new ArrayList<>();
+		final it.unimi.dsi.fastutil.longs.LongArrayList de = new it.unimi.dsi.fastutil.longs.LongArrayList();
 		final double r = raio * 1.25;
 		Chao.Piso p = null;
 		for (double i = Math.floor((x - r) / CELA) * CELA; i < x + r; i += CELA)
@@ -109,10 +112,13 @@ final class Luz extends Peca {
 					continue;
 				final double d = Math.sqrt(longe * longe + (y - p.alto()) * (y - p.alto()) * 0.6) / r;
 				final int degrau = (int) Math.ceil((1 - d) * 5); // em degraus, como tudo aqui
-				if (degrau > 0)
+				if (degrau > 0) {
 					c.add(new float[] { (float) i, (float) p.alto(), (float) j, degrau / 5f });
+					de.add(p.onde().asLong());
+				}
 			}
 		celas = c;
+		blocos = de.toLongArray();
 	}
 
 	private float brilha(float parcial) {
@@ -137,8 +143,10 @@ final class Luz extends Peca {
 		if (perto > 0)
 			for (int k = 0; k < HALO.quantos(); k++)
 				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.3f + 0.7f * escuro) * (0.032f + 0.014f * k)));
-		for (float[] c : celas)
-			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * (0.3f + 0.16f * escuro)));
+		for (int i = 0; i < blocos.length; i++) {
+			final float[] c = celas.get(i);
+			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f + Chao.erguido(blocos[i]), (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * (0.3f + 0.16f * escuro)));
+		}
 	}
 
 	private static int cor(int rgb, float quanto) {

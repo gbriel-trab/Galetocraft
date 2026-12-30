@@ -157,6 +157,17 @@ final class Chao {
 		}
 	}
 
+	/** Os blocos que estão no ar neste quadro, e quanto: a claridade no chão sobe junto com eles. */
+	private static final it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap ERGUIDO = new it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap();
+
+	static void novoQuadro() {
+		ERGUIDO.clear();
+	}
+
+	static float erguido(long bloco) {
+		return ERGUIDO.isEmpty() ? 0 : ERGUIDO.get(bloco);
+	}
+
 	/** Um bloco do chão que sobe um pouco, balança e volta para o lugar. */
 	private static final class Salto extends Peca {
 		private final List<BakedQuad> faces = new ArrayList<>();
@@ -191,6 +202,7 @@ final class Chao {
 			if (sobe < 0.015)
 				return;
 			final double tomba = torto * 0.16 * f;
+			ERGUIDO.put(piso.onde.asLong(), (float) sobe);
 			for (BakedQuad q : faces) {
 				final Direction d = q.direction();
 				final int cor = q.isTinted() ? Minecraft.getInstance().getBlockColors().getColor(piso.bloco, mundo, piso.onde, q.tintIndex()) : 0xFFFFFF;
