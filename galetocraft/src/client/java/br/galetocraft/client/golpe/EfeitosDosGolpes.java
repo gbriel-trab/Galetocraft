@@ -58,7 +58,7 @@ public final class EfeitosDosGolpes {
 			PECAS.removeIf(p -> p.mundo != mc.level);
 			new ArrayList<>(PECAS).forEach(Peca::tick);
 			PECAS.removeIf(Peca::morta);
-			CENAS.forEach(Cena::tick);
+			new ArrayList<>(CENAS).forEach(Cena::tick); // uma cena pode chamar outra (a arte de várias pancadas, o chamado do campo)
 			CENAS.removeIf(c -> c.mundo != mc.level || c.acabou());
 			final int cabem = leves() ? POUCAS : MUITAS;
 			if (PECAS.size() > cabem)
