@@ -1907,6 +1907,7 @@
   "galetocraft.especie.briga": "Briga: %s",
   "galetocraft.especie.briga.dica": "Jeito de brigar (indomado)",
   "galetocraft.especie.briga.oculta": "Encontre um para descobrir.",
+  "galetocraft.especie.faltam": "+%s por descobrir",
   "galetocraft.especie.ficha": "Ficha da espécie",
   "galetocraft.especie.ficha.dica": "Atributos-base da espécie no nível 50. Cada galeto ainda varia com o Sangue e a Têmpera.",
   "galetocraft.especie.ficha.nivel": "nível 50",

@@ -1907,6 +1907,7 @@
   "galetocraft.especie.briga": "Style: %s",
   "galetocraft.especie.briga.dica": "Fighting style (in the wild)",
   "galetocraft.especie.briga.oculta": "Meet one to find out.",
+  "galetocraft.especie.faltam": "+%s to discover",
   "galetocraft.especie.ficha": "Species stats",
   "galetocraft.especie.ficha.dica": "The species' base stats at level 50. Each galeto still varies with its Bloodline and Grit.",
   "galetocraft.especie.ficha.nivel": "level 50",
