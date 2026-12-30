@@ -196,6 +196,7 @@ public final class TerrasCena implements CenaNoJogo {
 		palco.comando("gamemode creative @p");
 		RinhaNoPalco.mirar(palco, chefe, 6);
 		palco.esperar(10);
+		semAmontoar(nome, chefe);
 		palco.foto(nome + "_chefe");
 		if (!brigar) {
 			if (!invadida)
@@ -258,5 +259,23 @@ public final class TerrasCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.getInventory().countItem(ModItens.GRAOS)) >= graos + 30, nome + ": e ganha o prêmio");
 		palco.esperar(200);
 		palco.conferir(palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t) == null && AcessoTerras.chefe((ServerLevel) p.level(), t) != null), nome + ": o chefe continua ali, e mais ninguém invade hoje");
+	}
+
+	/** O chefe tem a guarda dele em volta, e ninguém fica por cima de ninguém. */
+	private void semAmontoar(String nome, UUID chefe) {
+		int medidas = 0, colados = 0;
+		double soma = 0;
+		for (int i = 0; i < 20; i++) {
+			palco.esperar(20);
+			final List<Double> d = palco.noServidor(p -> {
+				final GaloEntity c = RinhaNoPalco.achar(p, chefe);
+				return c == null ? List.<Double>of() : p.level().getEntitiesOfClass(GaloEntity.class, c.getBoundingBox().inflate(24), g -> g != c && g.selvagem() && g.isAlive() && g.brincadeira == null)
+						.stream().map(g -> (double) c.distanceTo(g) - c.getBbWidth() / 2 - g.getBbWidth() / 2).toList();
+			});
+			medidas += d.size();
+			colados += (int) d.stream().filter(x -> x < 1.5).count();
+			soma += d.stream().mapToDouble(x -> x).sum();
+		}
+		palco.conferir(colados <= medidas * 0.1, String.format(java.util.Locale.ROOT, "%s: ninguém encostado no chefe: %d de %d vezes; em média a %.1f blocos", nome, colados, medidas, medidas == 0 ? 0 : soma / medidas));
 	}
 }

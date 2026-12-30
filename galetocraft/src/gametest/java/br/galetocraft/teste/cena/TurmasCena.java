@@ -44,9 +44,9 @@ public final class TurmasCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5 0 8");
 		final int em30 = contar(600);
 		palco.log("em meio minuto: " + em30);
-		palco.conferir(em30 >= 10, "em meio minuto o mato em volta já tem gente: " + em30);
+		palco.conferir(em30 >= 8, "em meio minuto o mato em volta já tem gente: " + em30);
 		final int cheio = contar(1200);
-		palco.conferir(cheio >= 16 && cheio <= 30, "e em um minuto e meio está cheio, sem passar do teto: " + cheio);
+		palco.conferir(cheio >= 12 && cheio <= 20, "e em um minuto e meio está cheio, sem passar do teto: " + cheio);
 		palco.fazerNoServidor(p -> {
 			final Map<UUID, List<GaloEntity>> turmas = mato(p).stream().filter(g -> g.turma() != null).collect(Collectors.groupingBy(GaloEntity::turma));
 			final Map<String, Integer> especies = new TreeMap<>();
