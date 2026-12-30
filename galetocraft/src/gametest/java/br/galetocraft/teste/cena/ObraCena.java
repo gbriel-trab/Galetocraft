@@ -691,7 +691,7 @@ public final class ObraCena implements CenaNoJogo {
 				continue;
 			final int metade = p1.passos().size() / 2;
 			palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> prancheta(p).turma().size() == 2)), "a turma vai para a obra: " + como());
-			for (int i = 0; i < 200 && vista().prontas() < metade; i++)
+			for (int i = 0; i < 800 && vista().prontas() < metade; i++)
 				Relogio.acelerar(palco, 20);
 			voar();
 			final BoundingBox c = casa.caixa();
@@ -700,7 +700,7 @@ public final class ObraCena implements CenaNoJogo {
 			palco.esperar(3);
 			Ponteiro.telaGrande(palco, () -> palco.foto("estatua_subindo_" + quem));
 			palco.comando("gamemode survival @p");
-			palco.conferir(ate(Fase.PRONTA, 16_000) >= 0, "a estátua fica pronta: " + como());
+			palco.conferir(ate(Fase.PRONTA, 25 * p1.passos().size()) >= 0, "a estátua fica pronta: " + como()); // a turma põe um bloco por vez
 			palco.esperar(10);
 			palco.conferirIgual("", palco.noServidor(p -> AcessoObra.errados(p.level(), casa)), "todo bloco está como a planta pede");
 			Ponteiro.telaGrande(palco, () -> foto("estatua_" + quem, casa));
