@@ -81,9 +81,9 @@ public final class AjudaNaTela {
 		HudElementRegistry.addLast(GaletocraftMod.id("aviso_do_companheiro"), AjudaNaTela::aviso);
 	}
 
-	/** Com F1, com uma tela aberta, de espectador ou na Rinha, nada disto aparece. */
+	/** Com F1, com uma tela aberta, de espectador, na Rinha ou na festa dela (ali a tecla é a de pular), nada disto aparece. */
 	private static boolean aparece(Minecraft mc) {
-		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !Visor.aberto();
+		return mc.player != null && !mc.options.hideGui && mc.screen == null && !mc.player.isSpectator() && !Bandinha.naRinha() && !PularFesta.agora() && !Visor.aberto();
 	}
 
 	/** Um pedaço de madeira escura, que deixa ver o mundo por trás. */

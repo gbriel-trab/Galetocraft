@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * para a pessoa. Quem decide é o servidor; aqui só se mostra a tecla enquanto ela vale.
  */
 public final class PularFesta {
-	private static final int ALTURA = 18, DO_CHAO = 96;
+	private static final int ALTURA = 18, DO_CHAO = 104;
 	private static Como como = Como.ACABOU;
 
 	private PularFesta() {}

@@ -203,7 +203,9 @@ final class CenaFinal {
 	boolean tick() {
 		if (acabou)
 			return false;
-		if (!jogador.isAlive() || jogador.level() != mundo || !saiu && !caido.isAlive() || tick >= limite) {
+		// quem sai andando também não quer esperar (com a última Pena na mochila, o vencido espera por ela)
+		if (!jogador.isAlive() || jogador.level() != mundo || !saiu && !caido.isAlive() || tick >= limite
+				|| tontoAte == 0 && volta == 0 && jogador.position().distanceToSqr(arena.centro()) > PERTO * PERTO) {
 			encerrar();
 			return false;
 		}

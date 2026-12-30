@@ -51,6 +51,8 @@ final class PularFestaNoPalco {
 		palco.limpar();
 		lenda();
 		palco.limpar();
+		saiAndando();
+		palco.limpar();
 		companheiro();
 	}
 
@@ -221,6 +223,23 @@ final class PularFestaNoPalco {
 		palco.foto("7_pular_lenda");
 		pula("Lenda, no segundo toque");
 		palco.conferir(palco.noServidor(p -> RinhaNoPalco.achar(p, g).papel()) == Papel.DESPEDIDA, "Lenda: aí ela vai");
+	}
+
+	/** Durante a festa a tecla é a de pular, mesmo com outro indomado na mira; e quem sai de perto encerra a festa. */
+	private void saiAndando() {
+		palco.comando("clear @p");
+		palco.bando("pirococo:20", "taturico:12");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "carangoco:12"), "sai andando: a Rinha abre");
+		LutaDeTeste.ateOFim(palco, true);
+		palco.conferir(emCena(), "sai andando: a festa corre");
+		palco.comando("tp @p 0.5 -60 -12 180 10");
+		palco.comando("summon galetocraft:axococo 0.5 -60 -18 {NoAI:1b}");
+		palco.esperar(100);
+		palco.conferir(emCena() && naTela() == Como.CORRE, "a poucos passos, a festa continua");
+		palco.foto("7_pular_outro_na_mira");
+		palco.comando("tp @p 0.5 -60 -40 180 10");
+		palco.conferir(palco.esperarAte(5, () -> !emCena()) && palco.esperarAte(5, () -> naTela() == Como.ACABOU), "longe dela, a festa se encerra sozinha");
+		CenaFinalCena.nadaSobrou(palco, "sai andando");
 	}
 
 	/** Quem passeava solto com a pessoa volta para o lado dela. */
