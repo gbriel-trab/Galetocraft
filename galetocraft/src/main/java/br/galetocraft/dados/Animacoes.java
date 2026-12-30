@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Os clipes de animação de cada espécie (resources/galetocraft_dados/animacoes.json, gerado por
- * ferramentas/integrar_aprovados.py a partir dos arquivos de animação): nome → duração em ticks, a velocidade de chão
- * em que o pé não patina no andar e no correr, e o que o fim da Rinha desenha em volta de quem caiu. O jogo só dispara um
+ * ferramentas/animacao/mestre/gerar_galetos.py junto com os clipes): nome → duração em ticks, a velocidade de chão
+ * em que o pé não patina no andar, no trotar e no correr, e o que o fim da Rinha desenha em volta de quem caiu. O jogo só dispara um
  * clipe que está aqui.
  */
 public final class Animacoes {

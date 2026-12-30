@@ -1,122 +1,223 @@
-# Estudo: como deixar as animações dos golpes muito melhores (29/12/2026)
+# Como se anima um galeto
 
-Pedido do dono, em 29/12/2026: "peço que estude animações em geral de modelos 3d voxel, pesquise afundo e veja como podemos melhorar ainda mais essa questão dentro do jogo, gostei das animações dos golpes mas acredito que ainda podem melhorar, não por agora mas com um bom estudo no futuro podemos deixar elas muito melhores".
+Estudo de animação do Galetocraft. Primeira versão em 29/12/2026; esta, bem maior, em 30/12/2026, junto com a 0.17.0.
 
-**É só estudo: nada aqui mudou o jogo.** As animações aprovadas dos galetos continuam como estão.
+Pedido do dono: "quero algo INCRÍVEL, leve a sério esse trabalho de animar pois é a alma do projeto [...] quero cada movimento muito bem animado, nada feito às pressas".
 
-**Limites da pesquisa:** a rede desta sessão não abre a maioria dos sites. As fontes foram lidas pelos resumos e trechos que a busca mostra, não pela página inteira. Onde uma fonte não confirmou, está escrito.
+O primeiro estudo dizia o que **dava** para melhorar. Este diz o que estava errado de verdade (olhando clipe por clipe), as regras que passaram a valer, o que foi feito nos 40 galetos e como conferir o próximo que entrar.
+
+**Limite da pesquisa:** a rede desta sessão não abre a maioria dos sites. As fontes do fim foram lidas pelos resumos e trechos que a busca mostra, não pela página inteira. Onde uma fonte não confirmou, está escrito.
 
 ## Em uma frase
 
-Os efeitos já são 3D e bonitos; o que falta é o **corpo** acompanhar: o galeto se preparar mais, a pancada "parar o tempo" por um instante, quem apanha sentir o peso, penas e crista continuarem balançando depois, e o golpe ser um gesto diferente quando o golpe é diferente.
+Um galeto parece vivo quando **o peso dele está em algum lugar**: o pé que pisa não escorrega, o corpo cede quando ele chega, a cabeça de ave fica parada no ar enquanto o corpo anda, e tudo que é mole chega atrasado.
 
-## O que o jogo faz hoje
+## 1. O que estava errado
 
-Medido em 29/12 por [`medir_clipes.py`](medir_clipes.py) e lido no código.
+Os 1.514 clipes da 0.16.0 foram abertos num estúdio próprio (`ferramentas/estudio/`), que desenha o modelo como o jogo desenha, e olhados quadro a quadro. O que apareceu:
 
-| O quê | Hoje |
+| O que se via | Por quê |
 |---|---|
-| Clipes | 1.514 clipes, 40 galetos (cerca de 38 cada um) |
-| De uma pose à outra | 97% em linha reta, com quadros bem juntinhos; 3% em curva |
-| Gestos de golpe | **dois por galeto** (`ataque` e `ataque_investida`) para os 321 golpes do jogo |
-| O bote | `ataque` dura 1,25 s e a parte mais rápida vem em 0,43 s; `ataque_investida`, 1,70 s e 0,63 s |
-| Levar pancada | um clipe só (`dor`); a parte mais rápida já vem em 0,05 s, o que é bom |
-| Na hora da batida | faíscas, anel, som e um tremor da câmera nos golpes fortes; **os corpos não param** |
-| Depois da batida | rabo, crista e barbela só fazem o que está no clipe; nada balança por conta própria |
-| Passo | a velocidade do clipe acompanha a velocidade real, o que evita pé escorregando |
-| Vida | pisca, olha, boceja, cisca, exibe: já é o ponto forte |
+| Correr era andar mais depressa | a pose da corrida quase não se afastava da pose do andar (2,2% da altura) |
+| Passinho miúdo, sem peso | passada de 21% da altura, corpo que não descia nem subia com o pé |
+| O pé patinava no passeio | o clipe tocava a uma velocidade e o corpo ia a outra; e faltava um passo entre andar e correr |
+| Dois gestos para 321 golpes | todo golpe usava `ataque` ou `ataque_investida` |
+| Golpe sem preparo e sem volta | metade do clipe quase parada; o bote saía do nada e acabava seco |
+| Golpe exclusivo com o corpo parado | o efeito era lindo e o galeto só olhava |
+| Todos se apresentavam igual | as 22 apresentações eram praticamente a mesma |
+| Dormiam em pé | vários só fechavam os olhos |
+| Rabo, crista e leque ao contrário | mexiam para o lado errado nos 40: o rabo descia quando devia subir |
+| Troca de movimento com corte seco | de um clipe para outro a pose pulava |
+| Virava num estalo | meia-volta em dois décimos de segundo, rodando como estátua no prato |
 
-## O que a pesquisa diz, e o que serve para nós
+## 2. As regras
 
-### 1. Preparar, bater, voltar
-O olho lê o golpe em três poses: preparo, batida e volta. Preparo maior faz a batida parecer mais forte, e o bote em si pode durar pouquíssimos quadros. A silhueta tem de ser clara em cada pose. ([12 princípios nos jogos](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games), [antecipação](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-2-anticipation), [ataque em Dark Souls 3](https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3), [silhueta](https://gamedeveloper.com/design/why-one-developer-says-fighting-game-devs-need-to-think-about-silhouettes))
+Valem para qualquer galeto, de hoje e que ainda vai entrar. São as que o gerador segue.
 
-**Para nós:** a Rinha é por turnos, então ninguém precisa reagir em tempo real. Dá para segurar o preparo um pouco mais nos golpes fortes, sem atrapalhar.
+### Pés e peso
+1. **Pé no chão não anda.** Enquanto pisa, ele vai para trás exatamente na velocidade em que o corpo vai para a frente. A ficha de cada galeto guarda a velocidade natural de cada passo, e o jogo toca o clipe na velocidade em que ele está indo.
+2. **O joelho é consequência.** Primeiro se decide onde o pé está; coxa e canela se dobram para chegar lá. É assim que perna curta e perna comprida andam bem com a mesma conta.
+3. **O corpo cede quando o pé chega.** O ponto mais baixo vem logo depois da pisada, não junto. Pesado desce mais e volta devagar; leve quase não desce e sobe com pressa.
+4. **Quatro andamentos, não dois:** virar no lugar (passinhos de marcar passo), andar, trotar e correr. O jogo escolhe pela velocidade, com uma folga para não ficar trocando.
 
-### 2. A congelada da batida
-Na pancada, os **dois** corpos param por um instante. Fraco: 2 ou 3 quadros. Forte: 60 a 120 milésimos de segundo já bastam; mais de um terço de segundo parece defeito. Sakurai (Smash Bros.) acrescenta: quem apanha treme mais do que quem bate; no chão treme para os lados, no ar para cima e para baixo; o tremor vai diminuindo. ([coluna do Sakurai](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/), [oito técnicas](https://www.gonintendo.com/contents/13581-sakurai-s-latest-game-dev-video-features-8-hit-stop-techniques), [ataques estalados](https://www.gonintendo.com/contents/13757-sakurai-details-the-process-of-making-snappy-attack-animations))
+### Cabeça de ave
+5. **A cabeça fica e vai.** Andando, ela para no ar enquanto o corpo passa por baixo e depois salta para a frente, uma vez por passo. É o que mais diz "isto é um galo". Os nobres e os pesados fazem pouco; o Frankocó, quase nada.
+6. **O olhar chega primeiro.** Na virada, a cabeça vai antes e o corpo vem atrás, com pressa e sem passar do ponto.
+7. **Parado, a cabeça muda aos trancos:** quieta, um salto curto, quieta. Quem é nobre vira devagar.
 
-**Para nós:** é a melhoria **mais barata e que mais aparece**. Não mexe em clipe nenhum: só segura o relógio dos dois por um instante.
+### Golpe
+8. **Quatro tempos que se leem de longe:** armar, bater, segurar, voltar. O armar é para o lado contrário e é devagar; o bater é curtíssimo; o segurar deixa a pose ser vista; o voltar passa um pouco do ponto.
+9. **O gesto é o golpe.** Fogo sai do bico de quem soprou; pedra sobe onde o pé bateu; lâmina de vento sai da asa. Quem é de contato vai até lá e encosta.
+10. **A pancada para o tempo.** Quem acerta para por um instante, quem leva para um pouco menos e treme. São 0,07 s no golpe fraco, 0,11 s no normal e 0,18 s em cheio.
+11. **Quem apanha responde ao tamanho.** Golpe comum: a cabeça chicoteia e um passo segura. Em cheio: sai do chão, cai cambaleando e sacode a cabeça.
 
-### 3. Esticar e achatar
-Corpo que estica no bote e achata na queda parece vivo, desde que o volume não mude e dure poucos quadros. Em Guilty Gear Xrd as partes do corpo mudam muito de tamanho entre uma pose-chave e outra. ([12 princípios para jogos](https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation), [movimento com sumo](https://developer.amazon.com/docs/gamemaker/juicing-your-movements.html), [palestra de Guilty Gear Xrd, PDF](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf))
+### O que é mole
+12. **Chega atrasado e passa do ponto.** Rabo, crista, barbela, panos e correntes são puxados pelo lugar em que o galeto está no mundo, não só pelo clipe. Ao arrancar ficam para trás; ao frear, passam para a frente.
+13. **Cada pedaço da corrente atrasa um pouco mais** que o anterior. Rabo que balança inteiro de uma vez é tábua.
+14. **Nada atravessa o chão.** Penas e panos compridos se deitam em vez de entrar na terra.
 
-**Para nós:** em voxel, esticar uma peça muito deixa o "pixel" torto. Então: pouco (até uns 15%), rápido, e no corpo inteiro, não numa peça só.
+### Passagens
+15. **O movimento novo começa inteiro**, e a diferença para a última pose vista some aos poucos, com o embalo que ela tinha. Não se mistura metade de um clipe com metade do outro: a mistura de dois pés no chão é um pé que escorrega.
+16. **Todo laço acaba onde começa**, e todo gesto começa e termina na guarda.
 
-### 4. O borrão do golpe rápido
-Desenho animado usa o "smear": a coisa se alonga, aparece repetida ou vira riscos no caminho. ([o que é smear](https://en.wikipedia.org/wiki/Smear_frame), [SMEAR, SIGGRAPH 2024](https://blog.siggraph.org/?p=18894))
+### Personagem
+17. **O mesmo movimento, feito por gente diferente.** Peso, tamanho da passada, ginga, nervo, nobreza e jeito de correr são números de cada galeto (`mestre/jeitos.py`).
+18. **Uma mania para cada um:** um gesto pequeno que só ele faz parado. É por ela que se reconhece quem é, de longe.
+19. **Golpe exclusivo tem corpo exclusivo.**
 
-**Para nós:** o risco no caminho nós já temos (as lâminas 3D). Falta a repetição: duas ou três cópias transparentes do galeto no caminho do bote. O jogo já desenha uma "sombra" de galeto nas corridas; é o mesmo caminho.
+### Voxel
+20. **Esticar pouco, depressa e o corpo inteiro.** Até uns 14%, por poucos quadros. Uma peça só esticada entorta o "pixel" e parece defeito.
+21. **Curva lisa.** Quadro "travado" de 12 por segundo fica bonito em jogo de luta desenhado para isso; ao lado dos bichos do Minecraft, parece jogo engasgando.
 
-### 5. O que balança sozinho
-Rabo, crista, barbela e penas do pescoço ganham peso quando seguem o corpo com atraso e passam um pouco do ponto, como uma mola. Três números bastam: rapidez, quanto demora a parar e quanto antecipa. ([notas do vídeo do t3ssel8r](https://www.patreon.com/posts/procedural-video-82487305), [exemplo de código](https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7))
+## 3. O que mudou, em números
 
-**Para nós:** vale para tudo, não só golpe: andar, frear, cair, virar. É feito na hora de desenhar, por cima do clipe aprovado, do mesmo jeito que o galeto já vira a cabeça para olhar a pessoa.
+Medido por [`medir_clipes.py`](medir_clipes.py) nas duas versões, no meio dos 40 galetos.
 
-### 6. Um gesto para cada tipo de golpe
-A maior reclamação sobre as batalhas de Pokémon é ver o mesmo gesto em golpes diferentes, golpe de contato que não encosta, e golpe exclusivo de lendário repetido em outro. Muita gente aceita gesto comum em golpe comum; em golpe exclusivo, não. ([contato que não encosta](https://www.gamesradar.com/fans-think-pokemon-scarlet-and-violets-battle-animations-are-a-downgrade-from-legends-arceus), [golpes exclusivos repetidos](https://jamtest.dexerto.com/pokemon/pokemon-scarlet-and-violet-players-react-to-apparent-re-use-of-moves-animations-2163693), [por que gesto comum é aceitável](https://https.www.smogon.com/forums/goto/post?id=8971174))
-
-**Para nós:** é a melhoria **mais trabalhosa e a que mais muda a cara do jogo**. Oito gestos cobrem quase tudo (ver a etapa 4).
-
-### 7. Como um galo briga e anda de verdade
-Antes da briga: pescoço esticado e penas do pescoço armadas, um de frente para o outro. No bote: pulo, os dois pés para a frente e as asas batendo para empurrar. Na corte, o galo baixa uma asa e anda de lado (a "valsa"). Andando, a cabeça fica parada no ar e depois salta para a frente, no tempo do passo. ([comportamentos medidos 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5737892/table/pone.0188931.t002), [2](https://pmc.ncbi.nlm.nih.gov/articles/PMC8839409/table/nutrients-14-00661-t001), [3](https://pmc.ncbi.nlm.nih.gov/articles/PMC6157887/table/pone.0204303.t001), [resumo popular da briga](https://scienceinsights.org/how-do-chickens-fight-weapons-warnings-pecking-order/), [a cabeça da codorna no passo](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125/))
-
-**Para nós:** é o que nenhum outro jogo de monstrinho tem. O pulo com as esporas para a frente devia ser **o** golpe físico da Rinha.
-
-### 8. Quadro a quadro ou esqueleto
-Fugl troca o modelo voxel inteiro a cada quadro (4 a 6 por volta): bonito, com cara de massinha, mas consome muito tempo. Esqueleto é mais leve e deixa misturar. ([Fugl](https://www.gamedeveloper.com/art/art-design-deep-dive-the-gorgeous-voxel-creatures-of-i-fugl-i-), [estilos de voxel](https://gamedeveloper.com/art/voxelart-styles-in-video-games), [stop motion](https://www.sketchfab.com/blogs/community/animating-voxels-sketchfab-stop-motion))
-
-**Para nós:** continuar com esqueleto. No filme do Minecraft também: os animadores ganharam esqueletos que deixam separar as peças quando duas se atravessam. ([Digital Domain](https://awn.com/vfxworld/digital-domain-gets-combat-ready-minecraft-movie))
-
-### 9. O efeito tem de ajudar a ler
-Guia de efeitos do League of Legends: primeiro a jogada, depois brilho, cor, forma e tempo; preparo, clímax e sumiço; sem poluir. ([guia da Riot](https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide/), [dez dicas](https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips))
-
-**Para nós:** os 321 efeitos já seguem isso. O ganho agora é **juntar** corpo e efeito: hoje a bola de fogo nasce no ar, na frente do galeto; devia sair do bico aberto.
-
-### 10. Vida nas horas paradas
-Fresh Animations, um pacote de animação do Minecraft, aposta em respiração, piscada e pequenos gestos, sem mudar o desenho do bicho. O Cobblemon tem "manias" com intervalo e um grito que toca por cima do parado. ([Fresh Animations](https://modrinth.com/resourcepack/fresh-animations), [Cobblemon: Poser](https://wiki.cobblemon.com/index.php/Poser))
-
-**Para nós:** já temos. Falta pouco: mais variedade dentro da Rinha enquanto a pessoa escolhe o golpe.
-
-## O plano, em etapas
-
-Cada etapa funciona sozinha e pode ser a última. As três primeiras **não tocam em nenhuma animação aprovada**.
-
-| Etapa | O que a pessoa vê | O que muda por dentro | Tamanho | Mexe em clipe aprovado? |
-|---|---|---|---|---|
-| **1. A pancada para o tempo** | na batida os dois congelam um instante; quem apanha treme e a câmera dá um tranco para o lado do golpe | o relógio da animação dos dois segura por 40, 80 ou 120 ms (fraco, forte, em cheio); a linha do tempo da Rinha espera junto | pequena | não |
-| **2. Rabo, crista e penas com peso** | tudo que é mole balança ao andar, frear, pular e apanhar | uma mola por peça mole, somada no desenho; some de longe e com "efeitos leves" | média | não |
-| **3. O bote com rastro** | duas ou três sombras do galeto no caminho; corpo estica no bote e achata na chegada | cópias transparentes e escala do corpo, por 3 a 5 quadros | pequena | não |
-| **4. Oito gestos de golpe** | bicada, esporada no ar, asa, rabada, sopro ou canto, pisão, guarda e concentração | clipes **novos**, feitos por cima dos aprovados, começando com três galetos | grande | não muda os que existem; **cada galeto novo passa por aprovação** |
-| **5. Assinaturas** | os golpes exclusivos dos Míticos e da Lenda têm gesto e câmera só deles | um clipe e um caminho de câmera por golpe | grande, dá para fazer um por vez | idem |
-| **6. A espera viva** | enquanto a pessoa escolhe, eles se medem: rodeiam, armam as penas, batem o pé | manias da Rinha, sorteadas | média | idem |
-
-**Recomendação:** começar pela etapa 1, depois a 3 e a 2. São de código, valem para os 40 galetos de uma vez e para os que ainda vierem. A 4 vem depois, com um **piloto de três galetos de corpos bem diferentes** (Pirococó, Wukocó e Cisnevão), para aprovar o jeito antes de fazer os outros.
-
-### Os oito gestos da etapa 4
-
-| Gesto | Para golpes de | A pose que se lê de longe |
+| | 0.16.0 | 0.17.0 |
 |---|---|---|
-| Bicada | bico, picada, raio reto | pescoço recolhido, depois esticado como lança |
-| Esporada | espora, garra, corte | pulo, dois pés à frente, asas abertas |
-| Asa | vento, lâmina, tapa | asa armada atrás, varrida para a frente |
-| Rabada | chicote, onda, varredura | corpo gira e o rabo passa na altura do outro |
-| Canto ou sopro | som, fogo, água, gelo | peito enche, cabeça para trás, bico aberto para a frente |
-| Pisão | terra, rocha, raízes | um pé alto, corpo achatado na batida |
-| Guarda | escudo, defesa | asas fechadas na frente, corpo baixo |
-| Concentração | cura, clima, força | penas do corpo armadas, olhos fechados, sobe na ponta dos pés |
+| Clipes | 1.514 | 2.249 |
+| Gestos de golpe por galeto | 2 | 16 (de 13 a 21) |
+| Quanto a corrida se afasta do andar | 2,2% da altura | 7,6% |
+| Passada andando | 21% da altura em 1,00 s | 28% em 0,88 s |
+| Passada correndo | 25% em 0,65 s | 45% em 0,48 s |
+| Golpe de corpo: a cabeça se arma | 6% da altura | 11% |
+| Golpe de corpo: a cabeça viaja até bater | 14% da altura | 27% |
+| Galetos com apresentação própria | 22, quase iguais | 40 |
+| Memória que as animações ocupam no jogo | cerca de 150 MB (conta) | 222 MB (medido) |
 
-## O que eu não faria
+Modelos e texturas não mudaram: os 120 arquivos continuam iguais aos aprovados, conferidos pelo `ferramentas/integrar_aprovados.py --conferir`.
 
-- **Animação "travadinha" de 12 ou 15 quadros por segundo.** Fica linda em jogo de luta desenhado para isso; ao lado dos bichos lisos do Minecraft, parece jogo travando. (Que Guilty Gear Xrd use 15 quadros não foi confirmado nas fontes lidas.)
-- **Um modelo por quadro.** São 40 galetos; o trabalho seria enorme, e o esqueleto já resolve.
-- **Boneco mole de física (ragdoll) no desmaio.** Nesses modelos as peças se atravessam, e a queda atual é aprovada.
-- **Refazer os clipes aprovados.** Tudo aqui soma por cima.
+## 4. Os 26 gestos de golpe
 
-## Como saber se melhorou
+Cada um dos 321 golpes aponta para um gesto (`galetocraft_dados/gestos.json`, feito por `mestre/golpes.py`).
 
-1. O mesmo golpe filmado antes e depois, lado a lado, para o dono escolher.
-2. **Teste da silhueta:** o quadro da batida pintado de preto; se não dá para dizer qual é o golpe, o gesto está fraco.
-3. Tempo da luta: uma Rinha não pode ficar mais do que 5% mais longa.
-4. Quadros por segundo com dez galetos na tela: não pode cair com as molas ligadas.
-5. Nada treme para quem desligou o "Efeito de dano na tela" do Minecraft.
+| Gesto | O que se vê | Golpes |
+|---|---|---|
+| Bicada | o pescoço arma como mola, o corpo inteiro vira uma linha e crava | 8 |
+| Esporada | a voadora do galo: agacha, sobe batendo asa, as duas esporas para a frente, uma depois da outra | 9 |
+| Asada | torce com a asa lá atrás e descarrega do pé até a ponta das penas | 17 |
+| Patada | num pé só, a garra corta o ar de baixo para cima e pisa | 7 |
+| Investida | risca o chão, baixa a cabeça e vira projétil; bate, achata e é jogado para trás | 14 |
+| Rabada | gira o corpo todo e a cauda chega como chicote | 3 |
+| Pisão | sobe com os joelhos no peito e cai com o peso inteiro | 3 |
+| Pancada de cima | ergue as duas asas, arqueia para trás e desaba | 9 |
+| Estocada | recolhe a asa como espada e se atira num passo enorme | 10 |
+| Pião | salta e dá duas voltas com tudo girando junto | 4 |
+| Queda do falcão | some para o alto, para um instante no céu e despenca | 3 |
+| Pinça | abre os braços ao máximo e fecha com estalo | 4 |
+| Sopro | enche o papo até quase cair para trás e despeja | 12 |
+| Arremesso | recolhe a força na asa, gira o quadril e solta | 26 |
+| Rajada | três batidas de asa, cada uma mais forte, o corpo recuando | 8 |
+| Descarga | fecha as asas em volta da força, treme com ela e abre o peito | 10 |
+| Chamado | as asas sobem devagar puxando o céu e descem de uma vez | 38 |
+| Do chão | bate tudo na terra e empurra a força por baixo | 24 |
+| Grito | o canto virado arma: estica o pescoço para o rival e sustenta | 11 |
+| Guarda | finca os pés, cruza as asas como escudo, afunda a cabeça | 34 |
+| Força | encolhe tremendo e estoura para cima | 13 |
+| Cura | abraça o próprio corpo, embala de olhos fechados e abre as asas | 20 |
+| Canto | três notas de lado a lado, a última para o céu | 14 |
+| Provocação | de lado, a asa arrastando, e um bote que não acerta ninguém | 3 |
+| Dança | uma volta inteira na ponta do pé e um pouso com floreio | 10 |
+| Foco | recolhe um pé, como garça, fecha os olhos e crava o pé de volta | 7 |
+
+Além deles, **32 atuações exclusivas** (`mestre/truques.py`): o Alectarion ergue a lâmina volta por volta e na oitava ela desce uma vez só; o Corvéu rege o bando e ergue o eclipse atrás de si; o Cabacocó levanta a casa nas pernas, range e senta em cima do assunto. O efeito aprovado ficou como era, no tempo dele; a atuação é nova.
+
+## 5. Quem é quem
+
+| Galeto | Como ele se move | A mania |
+|---|---|---|
+| Pirococó | peito aberto, passo gingado de lutador | estala os punhos |
+| Cocórrego | desliza, as mãos quase não balançam | recolhe as mãos nas mangas e respira |
+| Esporocó | leve e saltitante | deixa a flor dar uma volta |
+| Cocorak | pisa pesado, corre duro como pedra | bate o pé para acertar o chão |
+| Cocórion | baixo, asas para trás, corre como ninja | confere se tem alguém atrás |
+| Cocórvolt | desliza sob o chapéu, imóvel | leva um choquinho debaixo do chapéu |
+| Renacocó | passo alto de garça | uma prece curta |
+| Sirenocó | rebola devagar | ajeita o cabelo |
+| Quetzalcocó | passada longa de rei | uma onda corre do rabo à crista |
+| Wukocó | não para quieto | coça a cabeça |
+| Alvorante | ereto, de perfil, como esgrimista | testa o fio da lâmina no ar |
+| Cisnevão | desliza de cabeça alta | arruma uma pena da asa |
+| Corvéu | inclinado, espreitando | a cabeça pula de um ângulo para outro |
+| Alectarion | quase imóvel; o mundo é que anda | fecha os olhos. Só isso |
+| Taturicó | miudinho; correndo, vira bola | recolhe a cabeça no casco e espia |
+| Axococó | bamboleia feliz | sorri e abana o rabo |
+| Vagalo | elétrico de nervoso | dois sinais com o rabo aceso |
+| Morcegalo | curvado, asas para trás | se embrulha nas asas |
+| Espinhocó | passinho rápido, arisco | fareja |
+| Salambrasa | quatro patas, espinha de lagarto | chicoteia o rabo de fogo |
+| Quartzalo | peito na frente, passo de gorila | uma batida no peito |
+| Carangocó | de lado e gingando | estala as pinças |
+| Faíscocó | quica o tempo todo | não consegue ficar com os pés no chão |
+| Libelocó | não pisa: paira e se atira | troca de lugar num piscar e volta |
+| Castorocó | bamboleia, corre duro | tamborila o rabo |
+| Mariposocó | macio, na ponta do pé | abre e fecha as asas pintadas |
+| Frankocó | braços à frente, corpo travado | o pescoço dá um tranco e ele põe de volta |
+| Cabacocó | pernas de ave carregando uma casa | a casa range |
+| Garnaparte | marcha, o joelho alto | a asa dentro da farda e o queixo para o alto |
+| Karakanto | solto, puxado por fios | dedilha fios que ninguém vê |
+| Esporacus | passo de arena | estala o pescoço de um lado e do outro |
+| Kintsugema | medido, como quem carrega porcelana | um estalo, e ele se endireita como se nada |
+| Cinerim | marcha de miniatura | soluço de fumaça |
+| Marulino | balança como barquinho | se equilibra numa onda de mentira |
+| Oleana | rebola depressa | roda a saia de folhas |
+| Dunico | bamboleia de bebê gordinho | um passo de sumô |
+| Ventisco | corridinha inclinada | dois socos no vento |
+| Trovim | cuidadoso com o chapéu | o chapéu cai nos olhos e ele empurra de volta |
+| Cisneve | delicada | sobe na pontinha dos pés |
+| Corvino | encolhido, olhando por baixo | se esconde na capa e espia |
+
+## 6. O que o jogo faz na hora
+
+O clipe é metade do trabalho. A outra metade é feita ao desenhar, porque depende do que está acontecendo (`client/movimento/Maciez`):
+
+- **Passagem macia** entre qualquer clipe e outro (regra 15).
+- **Congelada e tremida** da batida (regra 10).
+- **Balanço** do rabo, da crista e dos panos (regra 12); corpo que se inclina até 14° na curva e amassa um pouco ao pousar.
+- **Virada com a cabeça na frente** (regra 6).
+- **Longe, nada disso é feito:** o balanço para a 28 blocos e o resto a 48.
+
+A Rinha não ficou mais longa: a batida do golpe continua no mesmo instante de antes, e o gesto foi feito para caber nele.
+
+## 7. Para animar o próximo galeto
+
+1. O modelo entra como sempre, no [contrato dos ossos](../../docs/animacao/CONTRATO_RIG.md).
+2. Uma linha em `mestre/jeitos.py`: peso, passada, nervo, nobreza, como corre, a guarda.
+3. Uma mania em `mestre/manias.py`. Se tem golpe só dele, uma atuação em `mestre/truques.py`.
+4. `python3 gerar_galetos.py nome` (em `ferramentas/animacao/mestre`) faz todos os clipes em poucos segundos.
+5. **Olhar**, no estúdio, cada clipe de lado e de frente. Número certo com pose feia é pose feia.
+6. As provas (`AnimacoesTest`) conferem o que o olho não pega: pé que patina, laço que não fecha, bicada que não chega ao chão.
+7. No Minecraft, a cena `Movimento` filma o galeto andando, virando, descendo degrau e lutando.
+
+## 8. O que eu não faria
+
+- **Um modelo por quadro.** Bonito, com cara de massinha, mas são 40 galetos; o esqueleto resolve.
+- **Boneco mole no desmaio.** As peças se atravessam. A queda animada diz mais sobre quem caiu.
+- **Sombras do galeto no caminho do bote.** O golpe já deixa riscos de vento; com sombras, sujava a leitura.
+- **Esticar muito.** Ver a regra 20.
+
+## 9. O que ainda dá para fazer
+
+- Câmera própria nos golpes exclusivos dos Míticos e da Lenda.
+- Os dois galetos se **olharem** e se medirem em volta da roda enquanto a pessoa escolhe o golpe.
+- Um galeto reagir ao outro no terreiro: um canta, o vizinho vira a cabeça e responde.
+
+## 10. De onde veio
+
+**Princípios nos jogos:** [os 12 princípios](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games) · [antecipação](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-2-anticipation) · [acompanhamento e atraso](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-5-follow-through-overlap) · [anatomia de um ataque em Dark Souls 3](https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3) · [silhueta](https://gamedeveloper.com/design/why-one-developer-says-fighting-game-devs-need-to-think-about-silhouettes) · [Guilty Gear Xrd, PDF](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)
+
+**A pancada:** [Sakurai sobre a parada da batida](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/) · [oito técnicas](https://www.gonintendo.com/contents/13581-sakurai-s-latest-game-dev-video-features-8-hit-stop-techniques) · [ataques estalados](https://www.gonintendo.com/contents/13757-sakurai-details-the-process-of-making-snappy-attack-animations)
+
+**Passagem macia (inercialização):** [palestra na GDC, Gears of War](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions) · [resumo no SIGGRAPH, PDF](https://history.siggraph.org/wp-content/uploads/2022/09/2017-Talks-Bollo_High-Performance-Animation-in-Gears-of-War-4.pdf) · [quanto custa uma passagem](https://theorangeduck.com/page/inertialization-transition-cost)
+
+**Molas:** [notas do vídeo do t3ssel8r](https://www.patreon.com/posts/procedural-video-82487305) · [exemplo de código](https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7)
+
+**A cabeça da ave:** [codorna andando](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125/) · [cabeça e passo](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12162510/) · [resumo na SICB](https://sicb.org/?p=25934) · [estabilizar o olhar, PDF](https://par.nsf.gov/servlets/purl/10072602) · [o pescoço das aves](https://pmc.ncbi.nlm.nih.gov/articles/PMC7617636)
+
+**Como galo briga e se mostra:** [comportamentos medidos 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5737892/table/pone.0188931.t002) · [2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6157887/table/pone.0204303.t001) · [3](https://pmc.ncbi.nlm.nih.gov/articles/PMC8997090/table/animals-12-00870-t003) · [4](https://pmc.ncbi.nlm.nih.gov/articles/PMC4460094/table/pone.0129040.t001) · [galinhas de raça antiga](https://heritagechickens.ualberta.ca/?p=3068). O canto do galo foi feito de observação geral: não achei fonte boa sobre a postura.
+
+**Batalhas repetidas em outros jogos:** [contato que não encosta](https://www.gamesradar.com/fans-think-pokemon-scarlet-and-violets-battle-animations-are-a-downgrade-from-legends-arceus) · [golpe exclusivo repetido](https://jamtest.dexerto.com/pokemon/pokemon-scarlet-and-violet-players-react-to-apparent-re-use-of-moves-animations-2163693)
+
+**Voxel e vida parada:** [Fugl](https://www.gamedeveloper.com/art/art-design-deep-dive-the-gorgeous-voxel-creatures-of-i-fugl-i-) · [estilos de voxel](https://gamedeveloper.com/art/voxelart-styles-in-video-games) · [Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) · [formato dos clipes no Cobblemon](https://wiki.cobblemon.com/index.php/Tutorials/Animation_Replacement)
+
+**Efeito que ajuda a ler:** [guia da Riot](https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide/)

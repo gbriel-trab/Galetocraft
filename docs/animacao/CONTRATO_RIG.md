@@ -133,9 +133,9 @@ Opcional, no mesmo esquema (escondidos 0,09 atrás e empurrados 0,1 por animaç�
 Nomes em inglês do Cobblemon (`body`, `neck`, `head`, `jaw`, `beak`, `tail`) também são reconhecidos, mas prefira
 os do contrato. Os nomes das primeiras entregas (#001 a #006) também valem: `coxa_e/d` (= `perna_`),
 `canela_e/d` (= `tarso_`), `maxila` ou `mandibula` (= `bico_inf`), `gola` (= `pescoco`) e um osso único
-`palpebras` para os dois olhos (o piscar copia o jeito que o `idle` da entrega fecha os olhos). Entregas que já
-trazem clipes próprios entram no jogo pelo `ferramentas/integrar_aprovados.py`, que copia os arquivos aprovados sem mudar
-nada neles e escreve só os clipes que faltam em `<id>_vida.animation.json`.
+`palpebras` para os dois olhos (o piscar copia o jeito que o `idle` da entrega fecha os olhos). Os clipes que
+vêm na entrega servem de referência e ficam guardados em `modelos/`; os do jogo são feitos por
+`ferramentas/animacao/mestre/gerar_galetos.py`, com as regras de `estudos/animacao_voxel/ESTUDO.md`.
 
 ---
 
