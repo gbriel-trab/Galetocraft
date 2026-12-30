@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -55,7 +57,7 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 		}
 
 		final boolean apagado = info.renderState().getOrDefaultGeckolibData(APAGADO, false);
-		final RenderType tipo = apagado ? RenderTypes.entityCutoutNoCull(this.renderer.getTextureLocation(info.renderState())) : getRenderType(info.renderState());
+		final RenderType tipo = apagado ? RenderTypes.entityCutoutNoCull(this.renderer.getTextureLocation(info.renderState())) : semOrdenar(info.renderState());
 
 		if (tipo == null)
 			return;
@@ -76,6 +78,19 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 			});
 			pilha.popPose();
 		});
+	}
+
+	/**
+	 * A mesma luz do GeckoLib, mas sem pôr as faces em ordem a cada galeto. A ordem só faria diferença entre duas faces transparentes à
+	 * vista no mesmo ponto; aqui o corpo já foi pintado, e só passa a face que está na frente dele.
+	 */
+	private static final Map<Identifier, RenderType> SEM_ORDENAR = new HashMap<>();
+
+	private RenderType semOrdenar(R estado) {
+		final RenderType tipo = getRenderType(estado);
+		if (tipo == null || estado instanceof EntityRenderState e && (e.isInvisible || e.appearsGlowing()) || shouldRespectWorldLighting(estado) || shouldAddZOffset(estado))
+			return tipo;
+		return SEM_ORDENAR.computeIfAbsent(getTextureResource(estado), textura -> RenderType.create("galetocraft_brilho", RenderSetup.builder(tipo.pipeline()).withTexture("Sampler0", textura).createRenderSetup()));
 	}
 
 	/** A textura _glowmask existe? (consultado uma vez por textura). */

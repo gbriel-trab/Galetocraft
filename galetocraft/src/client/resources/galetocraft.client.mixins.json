@@ -15,6 +15,7 @@
 		"PlayerModelMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"OssoProntoMixin",
 		"SoundEngineMixin"
 	],
 	"injectors": {

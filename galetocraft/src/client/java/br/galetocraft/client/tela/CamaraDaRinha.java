@@ -125,18 +125,22 @@ final class CamaraDaRinha {
 		final Vec3 de = br.galetocraft.client.golpe.EfeitosDosGolpes.corpo(e.de), em = e.em.position().add(0, 0.5 * e.em.getBbHeight(), 0);
 		final Vec3 eixo = em.subtract(e.de.position()).multiply(1, 0, 1), rumo = eixo.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : eixo.normalize();
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x).scale(e.lado);
+		final Minecraft mc = Minecraft.getInstance();
+		final double emPe = Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
 		final Vec3 foco, quer;
 		if (t < e.bate - ANTES && e.bate - e.comecou >= PREPARO) {
-			// de frente e de baixo, chegando devagar: ele fica grande
-			final double h = e.de.getBbHeight(), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 2.1, 1.7) * h + 1.5;
-			foco = de.add(0, 0.12 * h, 0);
-			quer = foco.add(rumo.scale(0.78 * longe)).add(lado.scale(0.62 * longe)).add(0, -0.28 * h, 0);
+			// de frente e de baixo, chegando devagar: ele enche a tela, e a câmera fica sempre entre ele e o outro, que assim não o tapa
+			final double h = Math.max(1, e.de.getBbHeight()), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 1.5, 1.15) * h / emPe + 0.5 * e.de.getBbWidth();
+			final double frente = Math.min(0.72 * longe, Math.max(0.1, em.subtract(de).dot(rumo) - 0.5 * e.em.getBbWidth() - 0.7));
+			foco = de.add(0, 0.1 * h, 0);
+			quer = foco.add(rumo.scale(frente)).add(lado.scale(Math.sqrt(longe * longe - frente * frente))).add(0, -0.3 * h, 0);
 			corte = 1;
 		} else {
-			// de lado, com os dois na cena, um pouco virada para quem leva
-			final double h = Math.max(e.de.getBbHeight(), e.em.getBbHeight()), entre = eixo.length();
-			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.62);
-			quer = foco.add(lado.scale(0.62 * entre + 1.7 * h + 1.6)).add(rumo.scale(-0.3 * entre)).add(0, 0.25 * h + 0.2, 0);
+			// de lado, com os dois na cena de ponta a ponta, um pouco virada para quem leva
+			final double h = Math.max(e.de.getBbHeight(), e.em.getBbHeight()), larga = 0.5 * (eixo.length() + 0.5 * e.de.getBbWidth() + 0.5 * e.em.getBbWidth());
+			final double deitada = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()), longe = Math.max(1.25 * larga / deitada, 0.85 * h / emPe) + 0.5 * e.em.getBbWidth();
+			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.55);
+			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale(-0.3 * longe)).add(0, 0.12 * h, 0);
 			corte = 2;
 		}
 		final HitResult bateu = eu.level().clip(new ClipContext(foco, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));

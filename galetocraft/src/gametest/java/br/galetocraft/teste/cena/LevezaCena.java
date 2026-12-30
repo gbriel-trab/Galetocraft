@@ -1,6 +1,8 @@
 package br.galetocraft.teste.cena;
 
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -8,8 +10,12 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AnimacoesLeves;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.object.EasingType;
 import software.bernie.geckolib.animation.state.EasingState;
 import software.bernie.geckolib.cache.GeckoLibResources;
@@ -17,6 +23,9 @@ import software.bernie.geckolib.cache.animation.Animation;
 import software.bernie.geckolib.cache.animation.BoneAnimation;
 import software.bernie.geckolib.cache.animation.Keyframe;
 import software.bernie.geckolib.cache.animation.KeyframeStack;
+import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 
 /** As animações guardadas em menos memória se mexem igual às do arquivo: todos os clipes, ossos e eixos, instante por instante. */
@@ -29,8 +38,120 @@ public final class LevezaCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		if ("quadros".equals(System.getenv("GALETO_PARTE")))
 			quadros(palco);
-		else
+		else {
+			ossos(palco);
 			clipes(palco);
+		}
+	}
+
+	/** O que um osso manda para a placa de vídeo, canto por canto. */
+	private static final class Caderno implements VertexConsumer {
+		final List<float[]> cantos = new ArrayList<>();
+
+		@Override
+		public void addVertex(float x, float y, float z, int cor, float u, float v, int overlay, int luz, float nx, float ny, float nz) {
+			cantos.add(new float[] { x, y, z, u, v, nx, ny, nz, cor, overlay, luz });
+		}
+
+		@Override
+		public VertexConsumer addVertex(float x, float y, float z) {
+			throw new IllegalStateException();
+		}
+
+		@Override
+		public VertexConsumer setColor(int r, int g, int b, int a) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setColor(int cor) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv(float u, float v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv1(int u, int v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv2(int u, int v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setNormal(float x, float y, float z) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setLineWidth(float largura) {
+			return this;
+		}
+
+		/** Sem as faces de tamanho zero, que não pintam nada. */
+		void limpar() {
+			final List<float[]> ficam = new ArrayList<>();
+			for (int i = 0; i < cantos.size(); i += 4) {
+				final Vector3f a = canto(i), b = canto(i + 1).sub(a), c = canto(i + 2).sub(a), d = canto(i + 3).sub(a);
+				if (b.cross(c, new Vector3f()).length() + c.cross(d, new Vector3f()).length() > 1e-6)
+					ficam.addAll(cantos.subList(i, i + 4));
+			}
+			cantos.clear();
+			cantos.addAll(ficam);
+		}
+
+		private Vector3f canto(int i) {
+			return new Vector3f(cantos.get(i)[0], cantos.get(i)[1], cantos.get(i)[2]);
+		}
+	}
+
+	/** Cada osso de cada modelo, desenhado do jeito do GeckoLib e do nosso, numa pose qualquer: os mesmos pontos, na mesma ordem. */
+	private void ossos(Palco palco) {
+		final double[] pior = new double[3]; // lugar, para onde olha, textura
+		final int[] conta = new int[4]; // modelos, ossos, faces antes, faces depois
+		palco.fazerNoCliente(mc -> GeckoLibResources.getBakedModels().cache().forEach((id, modelo) -> {
+			if (!id.getNamespace().equals(GaletocraftMod.MOD_ID))
+				return;
+			conta[0]++;
+			final List<GeoBone> todos = new ArrayList<>(List.of(modelo.topLevelBones()));
+			for (int i = 0; i < todos.size(); i++) {
+				final GeoBone osso = todos.get(i);
+				todos.addAll(List.of(osso.children()));
+				if (!(osso instanceof CuboidGeoBone cubos) || cubos.cubes.length == 0)
+					continue;
+				conta[1]++;
+				final PoseStack pilha = new PoseStack();
+				pilha.translate(3 + i % 7, -2, 5);
+				pilha.mulPose(new Quaternionf().rotationXYZ(0.3f + i, 1.1f * i, -0.7f));
+				pilha.scale(1.3f, 1.3f, 1.3f);
+				final Caderno deles = new Caderno(), nosso = new Caderno();
+				for (GeoCube cubo : cubos.cubes) {
+					pilha.pushPose();
+					cubo.render(pilha, deles, 0xF000F0, 7, 0xFF80C0FF);
+					pilha.popPose();
+				}
+				conta[2] += deles.cantos.size() / 4;
+				osso.render(null, pilha, nosso, 0xF000F0, 7, 0xFF80C0FF);
+				conta[3] += nosso.cantos.size() / 4;
+				deles.limpar();
+				nosso.limpar();
+				if (deles.cantos.size() != nosso.cantos.size())
+					throw new AssertionError(id + " " + osso.name() + ": " + deles.cantos.size() / 4 + " faces viraram " + nosso.cantos.size() / 4);
+				for (int c = 0; c < deles.cantos.size(); c++)
+					for (int k = 0; k < 11; k++) {
+						final int qual = k < 3 ? 0 : k < 5 || k > 7 ? 2 : 1;
+						pior[qual] = Math.max(pior[qual], Math.abs(deles.cantos.get(c)[k] - nosso.cantos.get(c)[k]));
+					}
+			}
+		}));
+		palco.log(String.format(Locale.ROOT, "%d modelos, %d ossos; %d faces viraram %d; pior: lugar %.7f bloco, direção %.7f, textura e cor %.7f", conta[0], conta[1], conta[2], conta[3], pior[0], pior[1], pior[2]));
+		palco.conferir(conta[0] >= 41 && conta[3] > 10_000, "todos os modelos foram conferidos: " + conta[0]);
+		palco.conferir(pior[0] < 1e-5 && pior[1] < 1e-5 && pior[2] == 0, "cada ponto de cada osso é pintado onde era");
 	}
 
 	/** Quarenta galetos diferentes na frente da pessoa, vivendo: em que a máquina gasta o tempo (gravação do Java, lida depois com "jfr view"). */

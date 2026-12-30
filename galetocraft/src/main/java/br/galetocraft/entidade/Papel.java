@@ -38,6 +38,7 @@ public enum Papel {
 	/** Cópia que só cruza o céu numa cena, como a Lenda na Noite dos sete: tem luz própria, para se ver no escuro ({@code mestre.Resposta}). */
 	NO_CEU(false, false);
 
+	private static final Papel[] TODOS = values(); // values() faz uma lista nova a cada vez, e o papel de cada galeto é perguntado o tempo todo
 	private final boolean desafiavel, capturavel;
 
 	Papel(boolean desafiavel, boolean capturavel) {
@@ -66,6 +67,6 @@ public enum Papel {
 	}
 
 	static Papel de(int i) {
-		return i >= 0 && i < values().length ? values()[i] : MATO;
+		return i >= 0 && i < TODOS.length ? TODOS[i] : MATO;
 	}
 }
