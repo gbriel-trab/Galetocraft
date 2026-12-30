@@ -628,8 +628,9 @@ final class Gestos {
 			case "picos" -> { // brotam em volta dele
 				final String coisa = g.coisa(0, "pico");
 				final int n = (int) g.numero("n", 6);
+				final double longe = g.numero("longe", 1); // em roda larga eles emolduram o que está no meio, em vez de cobrir
 				for (int j = 0; j < n; j++) {
-					final Vec3 onde = c.pes(c.ele).add(c.roda(j * 6.283 / n + 0.4, (j % 2 == 0 ? 0.75 : 1.05) * u, 0));
+					final Vec3 onde = c.pes(c.ele).add(c.roda(j * 6.283 / n + 0.4, (j % 2 == 0 ? 0.75 : 1.05) * longe * u, 0));
 					if (Set.of("pico", "raiz", "cristal", "labareda").contains(coisa))
 						broto(c, p, onde, (j % 2 == 0 ? 0.68 : 0.52) * u, j % 3);
 					else
@@ -898,7 +899,8 @@ final class Gestos {
 				{ // uma onda varre o terreiro inteiro e o chão muda de cara
 					Chao.onda(c, p, centro, 6.4, 0.55, 20);
 					Chao.pula(c, centro, 5.2, 0.24);
-					Chao.marca(c, familia(p), p, centro, 3.4, 70);
+					if (!g.opcoes().containsKey("limpa"))
+						Chao.marca(c, familia(p), p, centro, 3.4, 70);
 					Luz.acende(c, p, 2, centro.add(0, 0.6, 0), 4.6, 0.8, 34).sobe(7);
 				}
 				final String coisa = g.coisa(0, m);
