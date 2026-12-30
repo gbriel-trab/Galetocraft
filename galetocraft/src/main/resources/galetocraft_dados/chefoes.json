@@ -26,9 +26,9 @@
 		{"blocos": 100000000, "graus": [25, 45, 30]}
 	],
 	"graus": {
-		"bronze": {"nivel": 15, "vigor": 2.5, "tamanho": 2, "na_rinha": 1.4, "raridades": ["Comum", "Raro"], "xp": 40,
+		"bronze": {"nivel": 15, "vigor": 3.0, "tamanho": 2, "na_rinha": 1.4, "raridades": ["Comum", "Raro"], "xp": 40,
 			"itens": ["30 galetocraft:graos", "3 galetocraft:pena_primeira", "8 minecraft:iron_ingot"]},
-		"prata": {"nivel": 30, "vigor": 2.5, "tamanho": 2.5, "na_rinha": 1.5, "raridades": ["Raro", "Épico"], "xp": 100,
+		"prata": {"nivel": 30, "vigor": 3.0, "tamanho": 2.5, "na_rinha": 1.5, "raridades": ["Raro", "Épico"], "xp": 100,
 			"itens": ["60 galetocraft:graos", "5 galetocraft:pena_primeira", "10 minecraft:gold_ingot", "1 minecraft:diamond"]},
 		"ouro": {"nivel": 50, "vigor": 2.5, "tamanho": 3, "na_rinha": 1.6, "raridades": ["Épico", "Mítico"], "xp": 250,
 			"itens": ["64 galetocraft:graos", "56 galetocraft:graos", "8 galetocraft:pena_primeira", "4 minecraft:diamond", "1 minecraft:golden_apple"]}

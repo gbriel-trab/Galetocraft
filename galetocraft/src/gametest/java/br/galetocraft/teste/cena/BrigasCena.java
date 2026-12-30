@@ -27,6 +27,10 @@ public final class BrigasCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		this.palco = palco;
 		Relogio.comandos(palco, "gamerule spawn_mobs false", "fill -24 -60 -24 24 -50 24 minecraft:air", "time set 3000", "clear @p");
+		if ("conversa".equals(System.getenv("GALETO_PARTE"))) {
+			conversa();
+			return;
+		}
 		uma("cocorak:18", "esporacus:18", true);
 		uma("taturico:15", "axococo:15", false);
 		oVencedorCansado();
@@ -43,6 +47,7 @@ public final class BrigasCena implements CenaNoJogo {
 		final UUID a = RinhaNoPalco.indomado(palco, "garnaparte:9", -9.5, 14.5), b = RinhaNoPalco.indomado(palco, "castoroco:9", 12.5, 16.5);
 		palco.esperar(20);
 		palco.fazerNoServidor(p -> br.galetocraft.mato.vida.Conversa.testeSemSilencio());
+		palco.log(palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.testePorque(achar(p, a)) + " | " + br.galetocraft.mato.vida.Conversa.testePorque(achar(p, b))));
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.puxar(achar(p, a)))), "um deles canta");
 		palco.conferir(palco.noServidor(p -> !achar(p, a).gesto().isEmpty() && achar(p, b).gesto().isEmpty()), "e o outro escuta");
 		palco.conferir(palco.esperarAte(70, () -> palco.noServidor(p -> achar(p, b).gesto().startsWith("canta") || achar(p, b).gesto().startsWith("canto"))), "depois responde");
@@ -62,7 +67,8 @@ public final class BrigasCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -58.5 -0.5 0 10");
 		palco.comando("gamemode spectator @p");
 		palco.esperar(30);
-		palco.conferir(palco.noServidor(p -> BrigaGoal.comecar(achar(p, a), achar(p, b), false)), um + " e " + dois + " se estranham");
+		// podem já ter começado sozinhos
+		palco.conferir(palco.noServidor(p -> BrigaGoal.comecar(achar(p, a), achar(p, b), false) || !BrigaGoal.testeComoVai(achar(p, a)).isEmpty()), um + " e " + dois + " se estranham");
 		String antes = "";
 		int foto = 0, efeitos = 0, golpes = 0;
 		boolean brigando = false;

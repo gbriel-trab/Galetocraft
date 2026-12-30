@@ -5,6 +5,7 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"AdvancementWidgetMixin",
+		"AnimacoesLevesMixin",
 		"AvatarRendererMixin",
 		"CameraMixin",
 		"ClientAdvancementsAcesso",

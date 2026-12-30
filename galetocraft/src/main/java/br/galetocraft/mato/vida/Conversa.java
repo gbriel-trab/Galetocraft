@@ -96,6 +96,12 @@ public final class Conversa {
 		return quantas;
 	}
 
+	/** Só para as provas: o que impede este de cantar agora. */
+	public static String testePorque(GaloEntity g) {
+		return "livre " + Turma.livre(g) + ", papel " + g.papel() + ", brinca " + (g.brincadeira != null) + ", parado " + g.getNavigation().isDone() + ", céu " + g.level().canSeeSky(g.blockPosition().above())
+				+ ", chegou " + g.chegou() + ", dorme " + g.isDormindo() + ", bravo " + g.bravo() + ", chão " + g.onGround();
+	}
+
 	/** Só para as provas: ninguém falou há pouco. */
 	public static void testeSemSilencio() {
 		CALADOS.clear();
