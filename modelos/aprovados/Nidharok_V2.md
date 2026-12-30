@@ -2,7 +2,7 @@
 
 **V2 histórica · Lendário · Escuridão e Fogo**
 
-Para integração, use a [V3 aprovada](Nidharok_V3.md). Esta ficha documenta a versão anterior.
+Para integração, use a [V5 aprovada](Nidharok_V5.md). Esta ficha documenta a versão anterior.
 
 [Blockbench](Nidharok_V2.bbmodel) · [GLB](Nidharok_V2.glb) · [Pacote para o Claude](Galetocraft_Nidharok_V2_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Nidharok_V2_MC1.21.11.zip)
 

@@ -1,6 +1,8 @@
 # Nidhárok · O Devorador do Abismo
 
-**V3 aprovada · Lendário · Escuridão e Fogo**
+**V3 histórica · Lendário · Escuridão e Fogo**
+
+Para integração, use a [V5 aprovada](Nidharok_V5.md). Esta ficha documenta a versão anterior.
 
 [Blockbench](Nidharok_V3.bbmodel) · [GLB](Nidharok_V3.glb) · [Pacote para o Claude](Galetocraft_Nidharok_V3_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Nidharok_V3_MC1.21.11.zip)
 
@@ -16,7 +18,7 @@ A altura visual é de **6 blocos** na pose de referência, do chão à ponta da 
 
 A V3 traz pescoço mais longo e articulado, cabeça menor e nova pintura para a crina, as membranas das asas, a fenda de fogo e a cauda de cristal. [Compare os perfis na mesma escala](Nidharok_V3_Perfil.png).
 
-O modelo tem 49 ossos, 175 elementos da criatura e 38 dos efeitos. Para integrar, use a geometria, as animações e as texturas da V3 em conjunto. Preserve a articulação `arco_cervical` entre `pescoco` e `cabeca`. A [V2](Nidharok_V2.md) fica disponível para comparação.
+O modelo tem 49 ossos, 175 elementos da criatura e 38 dos efeitos. Esta versão usava a geometria, as animações e as texturas da V3 em conjunto. Preserve a articulação `arco_cervical` entre `pescoco` e `cabeca`. A [V2](Nidharok_V2.md) fica disponível para comparação.
 
 [Visualizador 3D](Galetario_Nidharok_V3.html) · [Giro de 360°](Nidharok_V3_360.mp4) · [14 animações](Nidharok_V3_Animacoes.mp4) · [Impacto da Ruína Abissal](Nidharok_V3_Ruina.png)
 
