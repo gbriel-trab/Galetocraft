@@ -39,8 +39,8 @@ import net.minecraft.util.Mth;
  * os nomes e as teclas; e com um indomado na mira cada um diz, com uma setinha, se leva vantagem.
  */
 public final class TimeNaTela {
-	/** Um lugar pequeno, um pequeno com o nome aberto e o do escolhido: larguras; e as alturas numa janela baixa e numa alta. */
-	private static final int PEQUENO = 42, ABERTO = 84, GRANDE = 98, JANELA_ALTA = 300;
+	/** Um lugar pequeno, um pequeno com o nome aberto, o do escolhido e até onde ele alarga por um nome comprido; e as alturas numa janela baixa e numa alta. */
+	private static final int PEQUENO = 42, ABERTO = 84, GRANDE = 98, LARGO = 128, JANELA_ALTA = 300;
 	private static final int[] BAIXA = { 15, 25 }, ALTA = { 18, 33 };
 	private static final int VERDE = 0xFF6FC24A, RUIM = 0xFFE0503A;
 
@@ -79,12 +79,13 @@ public final class TimeNaTela {
 		abriu += ((Escolhendo.mostrando() > 0 ? 1 : 0) - abriu) * passo;
 		final Especie alvo = NivelNaMira.alvo() == null ? null : DadosGaletocraft.get().especie(NivelNaMira.alvo().especie());
 		float y = onde[1];
+		final int daSeta = alvo == null ? 0 : 8, aberto = aberto(mc.font, time, alturas[0] + daSeta), grande = grande(mc.font, ele, alturas[1], daSeta);
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
 			final Guardado quem = i < time.size() ? time.get(i) : null;
 			CRESCEU[i] += ((quem == ele ? 1 : 0) - CRESCEU[i]) * passo;
 			final int de = Math.round(y);
 			y += Mth.lerp(CRESCEU[i], alturas[0], alturas[1]) + 1;
-			final int h = Math.round(y) - de - 1, w = Math.round(Mth.lerp(CRESCEU[i], Mth.lerp(abriu, PEQUENO, ABERTO), GRANDE));
+			final int h = Math.round(y) - de - 1, w = Math.round(Mth.lerp(CRESCEU[i], Mth.lerp(abriu, PEQUENO, aberto), grande));
 			if (quem == null) {
 				vazia(g, onde[0], de, h);
 				continue;
@@ -93,16 +94,32 @@ public final class TimeNaTela {
 			if (CRESCEU[i] > 0.5)
 				vaga(g, mc.font, eu, quem, onde[0], de, w, h, true, fora);
 			else
-				pequena(g, mc.font, eu, quem, onde[0], de, w, h, fora);
+				pequena(g, mc.font, eu, quem, onde[0], de, w, h, fora, daSeta);
 			seta(g, onde[0] + w - 9, de + 2, Vantagem.contra(DadosGaletocraft.get().especie(quem.especie()), alvo));
 			if (quem == ele && abriu > 0.6)
 				teclas(g, mc.font, eu, quem, onde[0] + w + 4, de + (h - 15) / 2, time.size() > 1);
 		}
-		lugar = new int[] { onde[0], onde[1], GRANDE, alto };
+		lugar = new int[] { onde[0], onde[1], grande, alto };
+	}
+
+	/** Todos abrem do mesmo tamanho: o que o nome mais comprido do time pede, além da cara e da setinha. */
+	private static int aberto(Font font, List<Guardado> time, int resto) {
+		int w = ABERTO;
+		for (Guardado g : time)
+			w = Math.max(w, resto + 11 + font.width(Apelidos.chamado(g)) + font.width(String.valueOf(g.individuo().nivel())));
+		return Math.min(w, LARGO);
+	}
+
+	private static int grande(Font font, @Nullable Guardado ele, int h, int daSeta) {
+		return ele == null ? GRANDE : Mth.clamp(cara(h) + 9 + daSeta + font.width(Apelidos.chamado(ele)), GRANDE, LARGO);
+	}
+
+	private static int cara(int h) {
+		return h >= 32 ? 28 : h >= 24 ? 22 : h >= 22 ? 20 : 16;
 	}
 
 	/** Um dos outros: a cara, o nível e o Vigor e, com a barra aberta, o nome. */
-	private static void pequena(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean fora) {
+	private static void pequena(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean fora, int daSeta) {
 		final int vigor = Saude.agora(eu, quem.id()), cara = h - 1;
 		final boolean dorme = Saude.dorme(eu, quem.id());
 		AjudaNaTela.placa(g, x, y, w, h);
@@ -112,8 +129,8 @@ public final class TimeNaTela {
 		final String n = String.valueOf(quem.individuo().nivel());
 		final boolean nome = w > PEQUENO + 20;
 		if (nome) {
-			g.drawString(font, curto(font, Apelidos.chamado(quem), x + w - 7 - font.width(n) - tx), tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
-			g.drawString(font, n, x + w - 3 - font.width(n), ty, Terreiro.SUAVE, true);
+			g.drawString(font, curto(font, Apelidos.chamado(quem), x + w - 7 - daSeta - font.width(n) - tx), tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
+			g.drawString(font, n, x + w - 3 - daSeta - font.width(n), ty, Terreiro.SUAVE, true);
 		} else
 			g.drawString(font, n, tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
 		TelaBase.barra(g, tx, ty + 9, x + w - 3 - tx, 2, vigor / 100.0, corDoVigor(vigor));
@@ -168,7 +185,7 @@ public final class TimeNaTela {
 		if (escolhido)
 			g.renderOutline(x, y, w, h, Terreiro.DOURADO);
 		g.fill(x, y, x + 2, y + h, fora ? VERDE : escolhido ? Terreiro.DOURADO : 0xFF7A4E2C);
-		final int cara = h >= 32 ? 28 : h >= 24 ? 22 : h >= 22 ? 20 : 16;
+		final int cara = cara(h);
 		TelaBase.figura(g, quem.especie(), x + 3, y + (h - cara) / 2, cara, dorme ? 0xFF6A5A50 : -1);
 		if (w < cara + 30) // só a cara cabe: a barrinha vai embaixo dela
 			TelaBase.barra(g, x + 3, y + h - 2, w - 4, 2, vigor / 100.0, corDoVigor(vigor));
