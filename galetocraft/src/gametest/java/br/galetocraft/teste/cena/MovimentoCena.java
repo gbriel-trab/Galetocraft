@@ -24,6 +24,8 @@ public final class MovimentoCena implements CenaNoJogo {
 	private static final List<String> FILMES = lista("GALETO_FILME", "passeio,luta"), QUEM = lista("GALETO_QUEM", "pirococo,cocorrego,sirenoco"), PARES = lista("GALETO_PARES", "pirococo:frankoco");
 	private static final int RODADAS = Integer.parseInt(System.getenv().getOrDefault("GALETO_RODADAS", "3"));
 	private static final boolean SEM_TELA = System.getenv("GALETO_SEM_TELA") != null;
+	/** GALETO_PERTO=0.6: a câmera do passeio fica mais perto que o normal (1). */
+	private static final double PERTO = Double.parseDouble(System.getenv().getOrDefault("GALETO_PERTO", "1"));
 
 	private Palco palco;
 	private Path pasta;
@@ -74,7 +76,7 @@ public final class MovimentoCena implements CenaNoJogo {
 	private void acompanhar(net.minecraft.client.Minecraft mc) {
 		if (this.ele == null || !(mc.level.getEntity(this.ele.getId()) instanceof GaloEntity g) || mc.player == null)
 			return;
-		final double longe = 2.4 + g.getBbHeight() * 2.6;
+		final double longe = (2.4 + g.getBbHeight() * 2.6) * PERTO;
 		mc.player.setDeltaMovement(Vec3.ZERO);
 		mc.player.setPos(g.getX(), g.getY() + g.getBbHeight() * 0.75 - mc.player.getEyeHeight(), g.getZ() - longe);
 		mc.player.setOldPosAndRot();
