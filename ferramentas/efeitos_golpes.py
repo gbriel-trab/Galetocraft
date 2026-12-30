@@ -407,7 +407,7 @@ campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha 
 passiva_pirococo | fogo brasa | palco dura:26; abre fenix dura:26; coluna t:1.1; anel chao t:1.5; espalha brasa n:22; acende labareda dura:24
 passiva_cocorrego | agua gota | gira t:0.9 dura:12; ondula; espalha gota n:8
 passiva_esporoco | veneno polen | suga polen eu n:12; ondula t:0.6
-passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; acende areia; orbita pedra n:5 dura:22; setas sobe p:fogo; espalha pedra n:14
+passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; acende areia; orbita pedra n:5 t:0.5 dura:22; setas sobe p:fogo; espalha pedra n:14
 passiva_cocorion | ar pena | gira t:1.1 dura:14; orbita pluma n:5 gira:sim dura:22; espalha pena n:9; anel chao t:1.1
 passiva_cocorvolt | eletrico faisca | raio n:2 t:0.9; arcos dura:20; anel chao; espalha faisca n:12
 passiva_taturico | terra pedra | escudo placa dura:22; espalha pedra n:8; anel chao t:0.7
