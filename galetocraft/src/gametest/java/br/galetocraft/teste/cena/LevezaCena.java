@@ -27,6 +27,46 @@ public final class LevezaCena implements CenaNoJogo {
 
 	@Override
 	public void rodar(Palco palco) {
+		if ("quadros".equals(System.getenv("GALETO_PARTE")))
+			quadros(palco);
+		else
+			clipes(palco);
+	}
+
+	/** Quarenta galetos diferentes na frente da pessoa, vivendo: em que a máquina gasta o tempo (gravação do Java, lida depois com "jfr view"). */
+	private void quadros(Palco palco) {
+		palco.limpar();
+		Relogio.comandos(palco, "gamemode creative @p", "tp @p 0.5 -58 0.5 0 14");
+		gravar(palco, "vazio");
+		final java.util.List<String> ids = java.util.stream.StreamSupport.stream(br.galetocraft.dados.DadosGaletocraft.get().especies().spliterator(), false).map(e -> e.id()).toList();
+		for (int i = 0; i < 40; i++)
+			palco.comando("summon galetocraft:" + ids.get(i % ids.size()) + " " + ((i % 8 - 3.5) * 3.2) + " -60 " + (6 + i / 8 * 4));
+		palco.esperar(40);
+		palco.foto("quarenta");
+		gravar(palco, "quarenta");
+		palco.limpar();
+	}
+
+	private void gravar(Palco palco, String nome) {
+		try (jdk.jfr.Recording r = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"))) {
+			r.enable("jdk.ExecutionSample").withPeriod(java.time.Duration.ofMillis(5));
+			r.enable("jdk.NativeMethodSample").withPeriod(java.time.Duration.ofMillis(10));
+			final int[] quadros = { 0 };
+			final long antes = System.nanoTime();
+			r.start();
+			for (int i = 0; i < 400; i++) {
+				palco.esperar(1);
+				quadros[0]++;
+			}
+			r.stop();
+			palco.log(String.format(Locale.ROOT, "%s: %d tiques em %.1f s, %d quadros por segundo", nome, quadros[0], (System.nanoTime() - antes) / 1e9, palco.noCliente(mc -> mc.getFps())));
+			r.dump(java.nio.file.Path.of(System.getenv().getOrDefault("GALETO_SAIDA", "."), "leveza_" + nome + ".jfr").toAbsolutePath());
+		} catch (java.io.IOException | java.text.ParseException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private void clipes(Palco palco) {
 		final long[] c = palco.noCliente(mc -> AnimacoesLeves.testeContas());
 		palco.log("ao abrir o jogo: " + c[0] + " quadros por eixo viraram " + c[1]);
 		palco.conferir(c[0] > 3_000_000 && c[1] < c[0] * 0.95, "o jogo já abre com as animações enxutas");
