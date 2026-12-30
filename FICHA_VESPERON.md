@@ -2,7 +2,7 @@
 
 > **Ficha em andamento com o dono desde 30/12/2026.**
 >
-> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2), a passiva (seção 3) e os três golpes só dele (seção 5).
+> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2), a passiva (seção 3) e os 30 golpes (seções 5 e 6).
 >
 > **O resto é provisório:** são os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. As animações já estão prontas. Nada do que foi decidido depois da 0.19.0 entrou no jogo ainda.
 
@@ -73,27 +73,52 @@ O efeito que já existe no corpo dele (sombras em volta e espinhos de gelo) e a 
 
 Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 10. Um golpe sem efeito tem poder = fôlego + 50; com efeito, um pouco menos.
 
-## 6. Golpes comuns, por nível
+## 6. Golpes comuns
 
-| Nível | Hoje | O seu |
-|---|---|---|
-| 1 | Garra Afiada e Concentração | |
-| 5 | Carta na Manga | |
-| 9 | Ruído Branco | |
-| 13 | Bote no Breu | |
-| 21 | Rasante Ressonante | |
-| 25 | Espelho de Gelo | |
-| 29 | Luz Apagada | |
-| 33 | Passo Firme | |
-| 41 | Espora de Granizo | |
-| 44 | Fumaça e Espelhos | |
-| 47 | Investida de Terreiro | |
+> **Fechados pelo dono em 30/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto. No jogo ainda está a lista provisória.
 
-**Com os Mestres (16), hoje:** Sopro Polar, Avalanche, Estalactite, Inverno nos Ossos, Primeira Neve, Cai a Noite, Vela Soprada, Vulto na Janela, Troco no Escuro, Truque Trocado, Guarda do Tatu, Quebra-Postura, Choque de Ombros, Cocoricó Desafiador, Instinto de Briga, Silêncio do Selo.
+### Por nível (15)
 
-**Com os Mestres, a sua:**
+| Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|---|
+| 1 | Garra Afiada | Neutro | físico | 50 | 0 | Golpe simples, sem efeito. Não gasta fôlego. |
+| 1 | Concentração | – | suporte | – | 0 | Recupera 40 de fôlego. 50% de chance de tirar o estado negativo. |
+| 5 | Carta na Manga | Escuridão | físico | 40 | 0 | +50% de dano se o último ataque do adversário não acertou o usuário. |
+| 9 | Corte do Manto | Neutro | físico | 60 | 20 | O próximo golpe recebido causa 25% menos dano. |
+| 13 | Bote no Breu | Escuridão | físico | 70 | 30 | +50% de dano em quem está com um estado negativo. |
+| 17 | ★ Estocada do Inverno | Gelo | físico | 80 | 40 | (seção 5) |
+| 21 | Ruído Branco | Escuridão | suporte | – | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| 25 | Choque de Ombros | Neutro | físico | 70 | 30 | +50% de dano na primeira ação depois de entrar em campo. |
+| 29 | Espora de Granizo | Gelo | físico | 30 | 40 | Acerta 3 vezes. |
+| 33 | Passo Firme | – | suporte | – | 30 | Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas. |
+| 37 | ★ Uivo da Véspera | Escuridão | suporte | – | 40 | (seção 5) |
+| 41 | Luz Apagada | Escuridão | físico | 80 | 50 | +50% de esquiva por 1 rodada. |
+| 44 | Fumaça e Espelhos | Escuridão | suporte | – | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
+| 47 | Investida de Terreiro | Neutro | físico | 120 | 50 | O usuário perde 25% do dano que causar. |
+| 50 | ★ Três Quedas | Escuridão | físico | 130 | 80 | (seção 5) |
 
-**Bote no Breu** também tem animação própria nele. A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
+### Com os Mestres (15)
+
+| Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
+|---|---|---|---|---|---|
+| Cai a Noite | Escuridão | suporte | – | 20 | Invoca o Santuário das Sombras por 5 rodadas. |
+| Truque Trocado | Escuridão | suporte | – | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
+| Primeira Neve | Gelo | suporte | – | 20 | Invoca a Nevasca por 5 rodadas. |
+| Espelho de Gelo | Gelo | suporte | – | 40 | No próximo golpe mágico recebido, 50% menos dano e metade do dano volta para quem bateu. |
+| Inverno nos Ossos | Gelo | suporte | – | 50 | Congelamento garantido no adversário. |
+| Bicada de Chamada | Neutro | físico | 40 | 0 | Age primeiro. |
+| Quebra-Postura | Neutro | físico | 60 | 30 | Os 2 próximos golpes no adversário causam +25% de dano. |
+| Giro de Esporas | Neutro | físico | 80 | 40 | Varre as armadilhas do seu lado. |
+| Impacto de Peito | Neutro | físico | 110 | 40 | O próximo golpe recebido causa +25% de dano. |
+| Troca Ensaiada | Neutro | suporte | – | 20 | Troca por um aliado da reserva. +25 na sua Torcida. |
+| Dissipação Absoluta | Neutro | suporte | – | 30 | Só funciona se o adversário tiver um bônus. Rouba todos os bônus do adversário. |
+| Silêncio do Selo | Neutro | suporte | – | 40 | O último golpe do adversário fica travado por 3 rodadas. |
+| Terreiro Purificado | – | suporte | – | 20 | Limpa o terreiro: tira clima, santuário e as armadilhas do seu lado. Se tirou algo, recupera 20 de fôlego. |
+| Cocoricó Desafiador | – | suporte | – | 30 | O adversário só pode atacar ou se concentrar por 3 rodadas. +25 na sua Torcida. |
+| Guarda do Tatu | – | suporte | – | 30 | Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu. |
+
+- **Ficaram de fora de propósito:** Rasante Ressonante e Instinto de Briga (+50% de dano cada um; com a asa acordada, as Três Quedas passariam de 114 para 171), os ataques mágicos, os golpes de cura e os golpes de outros elementos.
+- O **Bote no Breu** também tem animação própria nele.
 
 ## 7. Onde ele vive
 
