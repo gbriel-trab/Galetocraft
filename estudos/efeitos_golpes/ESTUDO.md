@@ -30,7 +30,7 @@ Um golpe convence quando **alguma coisa muda no mundo por causa dele**: a força
 ### Ler antes de brilhar
 1. **Uma forma manda.** Todo golpe tem uma forma grande que se entende em um olhar, e o resto é miúdo em volta dela.
 2. **Três tempos.** Junta pouco, estoura cedo (o pico vem no primeiro quarto), some depressa. O que fica muito tempo no ar vira sujeira.
-3. **O efeito sai da frente.** Escudo, chama e aura se fecham grandes e logo descem para os pés. O rosto do galeto deve ficar à vista: o que passa na frente dele é ralo ou dura pouco.
+3. **O efeito sai da frente.** Escudo, chama e aura se fecham grandes e logo descem para os pés. O rosto do galeto deve ficar à vista: o que passa na frente dele é ralo ou dura pouco. E nada tapa a tela: uma peça nunca passa de uma parte da visão de quem olha, mesmo quando a câmera da Rinha chega perto.
 4. **Força igual à força.** Golpe fraco faz pouco, golpe forte faz muito. O tamanho sai do poder do golpe e do corpo de quem usa.
 
 ### Matéria
