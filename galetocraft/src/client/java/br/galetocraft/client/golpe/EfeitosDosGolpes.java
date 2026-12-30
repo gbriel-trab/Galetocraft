@@ -194,6 +194,8 @@ public final class EfeitosDosGolpes {
 		for (Gesto g : c.receita.gestos())
 			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (g.nome().equals("circulo") || g.nome().equals("ceu") || g.nome().equals("aura"))))
 				Gestos.comecar(c, g);
+		if (c.golpe && !outraVez && c.bate - c.t > 5)
+			Corpo.junta(c.eu, Efeitos.get().paleta(c.receita.paleta())[3], Math.min(0.5, 0.3 * c.receita.forca()), c.bate - c.t);
 		final int voa = Math.max(c.t, c.bate - 7);
 		c.caminho(voa, voa + 1, i -> c.sons("voa", c.meio(c.eu)));
 	}

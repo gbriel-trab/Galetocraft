@@ -80,6 +80,7 @@ final class Gestos {
 				final String onde = g.coisa(0, "bico");
 				final int dura = Math.max(3, T - agora);
 				junta(c, p, onde, 0.62 * meu, dura);
+				risca(c, p, Math.max(agora, T - 13), T + 2, 0.06, 0.1, "asa_e", "asa_d");
 				final Peca nucleo = c.filme(Cena.daMateria("bola", p), p, c.ponto(c.eu, onde), 0.3 * meu).tam(0.05 * meu, 0.3 * meu).vive(dura).laco(1);
 				nucleo.eixo(CIMA).guia((t, idade) -> t.vai(c.ponto(c.eu, onde).add(0, -0.08 * meu, 0)));
 				c.caminho(Math.max(agora, T - 14), T - 3, i -> {
@@ -438,6 +439,7 @@ final class Gestos {
 		final int T = c.bate, leva = Math.max(2, Math.min(T - c.t, jeito.equals("pisa") ? 8 : 6)), sobra = 7;
 		final double tam = 0.78 * u, vira = g.numero("lado", 0);
 		c.deCima |= jeito.equals("pisa");
+		risca(c, p, Math.max(c.t, T - 9), T + 4, 0.085, 0.13, membro(coisa));
 		c.caminho(T - leva, T - leva + 1, i -> {
 			final Vec3 d = c.rumo(), s = c.lado();
 			if (jeito.equals("aperta") && coisa.equals("mandibula")) {
@@ -482,6 +484,30 @@ final class Gestos {
 					}
 				}
 			});
+		});
+	}
+
+	/** A parte do corpo que faz este gesto, para ela mesma riscar o ar. */
+	private static String[] membro(String coisa) {
+		return switch (coisa) {
+			case "asa", "palma", "punho", "pluma", "porta", "placa", "ima" -> new String[] { "asa_e", "asa_d" };
+			case "pata", "espora" -> new String[] { "pe_e", "pe_d" };
+			case "cauda", "tronco", "raiz" -> new String[] { "cauda" };
+			case "bico", "mandibula", "tesoura", "flor" -> new String[] { "bico" };
+			default -> new String[] { "arma", "asa_d" }; // quem não tem arma na mão bate com a asa
+		};
+	}
+
+	/** O corpo do galeto deixa o elemento por onde passa depressa: a asa que varre, o pé que sobe, o bico que desce. */
+	static void risca(Cena c, String p, int de, int ate, double grosso, double depressa, String... pontas) {
+		c.caminho(de, de + 1, i -> {
+			boolean arma = false;
+			for (String q : pontas) {
+				if (q.equals("asa_d") && arma || Pontas.onde(c.eu, q) == null)
+					continue;
+				arma |= q.equals("arma");
+				EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, q), grosso * c.corpo(c.eu), ate - de, 9, depressa));
+			}
 		});
 	}
 

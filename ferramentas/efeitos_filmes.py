@@ -439,7 +439,7 @@ def ar_corte(k, t):
 def _raios(g, lista, r):
     T = np.zeros(g.d, np.uint8)
     for p, e in lista:
-        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.4, 5, np.where(d > 0.16, 4, 10))), T)
+        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.4, 5, np.where(d > 0.12, 4, 10 if e > 1.3 else 3))), T)
     return T
 
 
