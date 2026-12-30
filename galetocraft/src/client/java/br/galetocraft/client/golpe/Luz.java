@@ -25,6 +25,8 @@ final class Luz extends Peca {
 	private static final float CHEIA = 11.8f / 24;
 	private static final float CELA = 0.25f;
 
+	private static final List<Luz> ACESAS = new ArrayList<>();
+
 	private final int rgb;
 	private final double raio;
 	private final float forca;
@@ -51,8 +53,26 @@ final class Luz extends Peca {
 		final double f = forca * BRILHO.getOrDefault(Efeitos.get().familia(paleta), 1.0);
 		final Luz l = new Luz(c.mundo, Efeitos.get().paleta(paleta)[tom], onde, raio, f > 0.05 && EfeitosDosGolpes.quantaLuz(CABEM) ? f : 0);
 		l.vive(dura);
+		if (l.forca > 0)
+			ACESAS.add(l);
 		EfeitosDosGolpes.solta(l);
 		return l;
+	}
+
+	/** A luz que chega neste corpo agora, de 0 a 1: o fogo de um clareia o rosto do outro. */
+	static float em(ClientLevel mundo, Vec3 meio, double corpo, float parcial) {
+		float f = 0;
+		for (int i = ACESAS.size() - 1; i >= 0; i--) {
+			final Luz l = ACESAS.get(i);
+			if (l.morta() || l.mundo != mundo) {
+				ACESAS.remove(i);
+				continue;
+			}
+			final double longe = Math.max(0, Math.sqrt(meio.distanceToSqr(l.x, l.y, l.z)) - corpo) / (l.raio * 1.7);
+			if (longe < 1)
+				f = Math.max(f, Math.min(1, l.brilha(parcial) * 1.15f) * (float) (1 - longe));
+		}
+		return f;
 	}
 
 	/** Vai junto com alguma coisa. */
@@ -145,7 +165,7 @@ final class Luz extends Peca {
 				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.3f + 0.7f * escuro) * (0.032f + 0.014f * k)));
 		for (int i = 0; i < blocos.length; i++) {
 			final float[] c = celas.get(i);
-			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f + Chao.erguido(blocos[i]), (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * (0.3f + 0.16f * escuro)));
+			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f + Chao.erguido(blocos[i], c[0] + CELA / 2, c[2] + CELA / 2), (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * (0.3f + 0.16f * escuro)));
 		}
 	}
 
