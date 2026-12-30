@@ -58,6 +58,7 @@ public final class MovimentoCena implements CenaNoJogo {
 	private void roda(int ticks) {
 		for (int i = 0; i < ticks; i++) {
 			this.palco.contexto.waitTick();
+			this.palco.fazerNoCliente(mc -> acompanhar(mc));
 			final Path arquivo = this.pasta.resolve(String.format(Locale.ROOT, "%04d.png", this.quadro++));
 			this.palco.fazerNoCliente(mc -> Screenshot.takeScreenshot(mc.getMainRenderTarget(), im -> {
 				try (im) {
@@ -69,6 +70,20 @@ public final class MovimentoCena implements CenaNoJogo {
 		}
 	}
 
+	/** A câmera anda de lado com ele: ele fica no meio do quadro e o chão é que passa. */
+	private void acompanhar(net.minecraft.client.Minecraft mc) {
+		if (this.ele == null || !(mc.level.getEntity(this.ele.getId()) instanceof GaloEntity g) || mc.player == null)
+			return;
+		final double longe = 2.4 + g.getBbHeight() * 2.6;
+		mc.player.setDeltaMovement(Vec3.ZERO);
+		mc.player.setPos(g.getX(), g.getY() + g.getBbHeight() * 0.75 - mc.player.getEyeHeight(), g.getZ() - longe);
+		mc.player.setOldPosAndRot();
+		mc.player.setYRot(0);
+		mc.player.setXRot(6);
+		mc.player.yRotO = 0;
+		mc.player.xRotO = 6;
+	}
+
 	// ------------------------------------------------------------------ no mundo
 	private GaloEntity ele;
 
@@ -77,7 +92,7 @@ public final class MovimentoCena implements CenaNoJogo {
 		final int visao = this.palco.noCliente(mc -> mc.options.fov().get());
 		this.palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = true;
-			mc.options.fov().set(30);
+			mc.options.fov().set(40);
 		});
 		Vitrines.montar(this.palco, new Vitrines.Cenario("4000", p -> {
 			p.caixa(-9, 0, 2, -4, 1, 6, "grass_block");
@@ -115,6 +130,7 @@ public final class MovimentoCena implements CenaNoJogo {
 		this.palco.conferir(maior[3] > Math.toRadians(2), especie + ": rabo e crista sentem o caminho dele");
 		this.palco.conferir(Math.toDegrees(maior[0]) < 15 && maior[2] < 0.25, especie + ": e o corpo não exagera");
 		this.palco.fazerNoServidor(j -> this.ele.discard());
+		this.ele = null;
 		this.palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = false;
 			mc.options.fov().set(visao);
@@ -137,7 +153,11 @@ public final class MovimentoCena implements CenaNoJogo {
 			final double[] agora = this.palco.noCliente(mc -> mc.level.getEntity(id) instanceof GaloEntity g ? Maciez.de(g).testeCaminho() : new double[5]);
 			for (int k = 0; k < maior.length; k++)
 				maior[k] = Math.max(maior[k], Math.abs(agora[k]));
-			if (this.palco.noServidor(j -> this.ele.getNavigation().isDone()))
+			if (this.palco.noServidor(j -> {
+				if (this.ele.position().distanceTo(onde) > 1 && this.ele.onGround() && this.ele.getNavigation().isDone())
+					this.ele.getNavigation().moveTo(onde.x, onde.y, onde.z, pressa); // na queda ele perde o caminho
+				return this.ele.onGround() && this.ele.getNavigation().isDone();
+			}))
 				return;
 		}
 	}
