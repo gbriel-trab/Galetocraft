@@ -52,7 +52,7 @@ public final class GolpesCena implements CenaNoJogo {
 	/** O que cada passiva deixa à vista em quem a tem, no jeito mais cheio dela. */
 	private static final Map<String, String> AURA = Map.ofEntries(Map.entry("pirococo", "fenix=1"), Map.entry("cocorion", "danca=1"), Map.entry("axococo", "branquias=3"), Map.entry("vagalo", "luzes=3"),
 			Map.entry("castoroco", "barragem=1"), Map.entry("faiscoco", "carga=1"), Map.entry("wukoco", "bastao=2"), Map.entry("renacoco", "chamas=3"), Map.entry("quetzalcoco", "ventos=3"), Map.entry("alvorante", "ceu=3"),
-			Map.entry("kintsugema", "emendas=5"), Map.entry("esporacus", "elos=4"), Map.entry("alectarion", "coroa=5465"), Map.entry("frankoco", "remendo=1"), Map.entry("garnaparte", "imperador=2"), Map.entry("mariposoco", "escamas=1"),
+			Map.entry("kintsugema", "emendas=5"), Map.entry("esporacus", "elos=2"), Map.entry("alectarion", "coroa=5465"), Map.entry("frankoco", "remendo=1"), Map.entry("garnaparte", "imperador=2"), Map.entry("mariposoco", "escamas=1"),
 			Map.entry("cocorvolt", "tempestade=1"), Map.entry("esporoco", "simbiose=1"), Map.entry("salambrasa", "pele_de_brasa=1"), Map.entry("quartzalo", "quartzo=1"), Map.entry("espinhoco", "espinheiro=1"), Map.entry("corveu", "ilusao=1"),
 			Map.entry("sirenoco", "notas=27"));
 	/** E em quem a passiva pegou. */
@@ -247,8 +247,11 @@ public final class GolpesCena implements CenaNoJogo {
 						if (passiva != null)
 							ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:" + NELE.getOrDefault(passiva, ""), ele, eu, Momento.PASSOU, 0, 0));
 					}
-				} else
+				} else {
 					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
+					if ("esporacus".equals(passiva)) // o último elo se parte na hora do estouro
+						ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:elos=1", eu, ele, Momento.PASSOU, 0, 0));
+				}
 			}
 		});
 	}

@@ -59,7 +59,7 @@ final class Auras {
 			case "quetzalcoco" -> por(s, "ventos", campo.ativo("ventania") ? 1 + c.ascensao : c.ascensao);
 			case "alvorante" -> por(s, "ceu", c.eclipse > 0 ? 3 : c.sol ? 2 : c.lua ? 1 : 0);
 			case "kintsugema" -> por(s, "emendas", c.emendas);
-			case "esporacus" -> por(s, "elos", 1 + c.elos);
+			case "esporacus" -> por(s, "elos", 1 + Novatos.ELOS - c.elos); // os que ainda o prendem, mais um: 1 é solto de todo
 			case "alectarion" -> por(s, "coroa", Novatos.coroa(c));
 			case "frankoco" -> por(s, "remendo", c.hp < c.hpMax * 0.5 ? 1 : 0);
 			case "garnaparte" -> por(s, "imperador", outro == null ? 0 : Novatos.contraOPeso(c, outro) / 25);

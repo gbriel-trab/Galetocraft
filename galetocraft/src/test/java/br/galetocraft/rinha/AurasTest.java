@@ -64,6 +64,11 @@ class AurasTest {
 		final Cena k = new Cena("kintsugema", "taturico");
 		k.eu().emendas = 5;
 		assertEquals(5, auras(k, k.eu()).get("emendas"));
+		final Cena e = new Cena("esporacus", "taturico");
+		for (int partidos = 0; partidos <= Novatos.ELOS; partidos++) {
+			e.eu().elos = partidos;
+			assertEquals(1 + Novatos.ELOS - partidos, auras(e, e.eu()).get("elos"), "entra com as três correntes e perde uma por elo partido");
+		}
 		final Cena s = new Cena("sirenoco", "taturico");
 		s.eu().partitura = "DRM";
 		assertEquals((1 * 4 + 2) * 4 + 3, auras(s, s.eu()).get("notas"), "as três notas, na ordem");

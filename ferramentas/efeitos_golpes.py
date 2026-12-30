@@ -411,7 +411,7 @@ passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; acende
 passiva_cocorion | ar pena | gira t:1.1 dura:14; orbita pluma n:5 gira:sim dura:22; espalha pena n:9; anel chao t:1.1
 passiva_cocorvolt | eletrico faisca | raio n:2 t:0.9; arcos dura:20; anel chao; espalha faisca n:12
 passiva_taturico | terra pedra | escudo placa dura:22; espalha pedra n:8; anel chao t:0.7
-passiva_axococo | rosa bolha | cura p:rosa; gira p:agua t:0.9 dura:14; espalha bolha n:8 p:agua
+passiva_axococo | rosa bolha | gira p:agua t:0.9 dura:14; ondula p:agua; orbita coracao n:3 p:rosa dura:24; espalha bolha n:8 p:agua
 passiva_vagalo | eletrico estrelinha | abre clarao t:0.75; orbita estrelinha n:6 dura:20; anel chao t:0.8
 passiva_morcegalo | som risco | anel frente t:1.1; ondula p:som; selo olho p:fogo dura:22 alto:1.5 t:0.6
 passiva_espinhoco | planta espinho | picos espinho n:9 t:1.4; estrela; espalha espinho n:16
@@ -431,7 +431,7 @@ passiva_wukoco | ouro estrelinha | orbita bastao n:2 gira:sim dura:20; setas sob
 passiva_garnaparte | ouro estrelinha | setas sobe; orbita estrelinha n:5 dura:22; abre clarao t:0.7; anel chao p:sangue_frio t:1.2
 passiva_karakanto | veneno gota | prende barro p:rosa t:0.9 dura:16; nuvem t:0.7; gruda gota dura:18; espalha gota n:12
 passiva_alvorante | ouro estrelinha | palco p:escuridao dura:24; ceu lua p:escuridao eclipse:sim; coluna t:1.1; anel chao t:1.8; abre clarao t:0.8; espalha sombrinha p:escuridao n:12
-passiva_esporacus | fogo rebite | espalha rebite n:16 p:sangue_frio; estouro t:0.8; anel chao t:1.1; setas sobe
+passiva_esporacus | fogo rebite | estrela t:1.1; racha t:0.7 pedra:terra; anel chao t:1.1; setas sobe; espalha rebite n:20 p:sangue_frio; espalha brasa n:8
 passiva_kintsugema | porcelana caquinho | abre clarao p:ouro t:0.75; orbita caco p:ouro n:5 dura:22; arcos p:ouro dura:12; espalha caquinho n:8
 passiva_cisnevao | gelo floco | picos pico n:6 t:0.65; nuvem t:0.7; prende floco n:1 dura:18; espalha floco n:10
 passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena n:22; orbita corvo n:3 dura:22; setas sobe
