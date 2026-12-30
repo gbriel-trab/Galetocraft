@@ -131,6 +131,10 @@ public final class GolpesCena implements CenaNoJogo {
 				});
 				return l;
 			});
+			if (FILMA) { // o miúdo de perto e o grandão de longe: os dois enchem o quadro
+				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().getBbHeight());
+				Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte), 24, 1.7);
+			}
 			palco.esperar(6);
 			mandar(palco, leva, pares, Momento.COMECOU);
 			// o corpo faz o gesto junto; o apoio, que é mais curto, começa um pouco depois
@@ -174,7 +178,7 @@ public final class GolpesCena implements CenaNoJogo {
 				p.eu().discard();
 				p.ele().discard();
 			}));
-			palco.esperar(14);
+			palco.esperar(FILMA ? 45 : 14); // no filme, o chão fica limpo antes do golpe seguinte
 		}
 		palco.conferirIgual(lista.size(), mostrados, "todos os efeitos pedidos apareceram");
 		palco.conferir(maisFaces < (LEVES ? 15_000 : 40_000), "nenhum golpe pesa demais: a leva mais cheia teve " + maisFaces + " faces por golpe no mesmo quadro");
