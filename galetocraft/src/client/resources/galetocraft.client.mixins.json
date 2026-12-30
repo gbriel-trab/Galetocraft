@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AbstractClientPlayerMixin",
+		"AdvancementToastAcesso",
 		"AdvancementWidgetMixin",
 		"AnimacoesLevesMixin",
 		"AvatarRendererMixin",
@@ -16,7 +17,8 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"OssoProntoMixin",
-		"SoundEngineMixin"
+		"SoundEngineMixin",
+		"ToastManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

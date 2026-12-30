@@ -26,6 +26,8 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public final class AvisoDaCartela implements Toast {
 	private static final long DURA = 5000;
+	/** Com quantos carimbos a cartela se apresenta a quem nunca fechou uma. */
+	private static final int PRIMEIROS = 3;
 	private static final int DESENHO = 24, MARGEM = 6, TEXTO = 150;
 	/** O que chegou e ainda não foi mostrado: na Rinha a tela dela é que manda, e o aviso espera. */
 	private static final List<MetaDaCartela> CHEGARAM = new ArrayList<>();
@@ -56,6 +58,9 @@ public final class AvisoDaCartela implements Toast {
 		if (CHEGARAM.isEmpty() || mc.player == null || mc.screen instanceof TelaRinha)
 			return;
 		final Cartela dele = Cartela.de(mc.player);
+		// a cartela se apresenta quando já há o que ver nela: os primeiros carimbos chegam juntos, num aviso só
+		if (dele.fechadas() == 0 && Integer.bitCount(dele.feitas()) < PRIMEIROS || GuiaNaTela.donoDoCanto())
+			return;
 		mc.getToastManager().addToast(new AvisoDaCartela(mc.font, List.copyOf(CHEGARAM), dele.fechadas() == 0 && Integer.bitCount(dele.feitas()) <= CHEGARAM.size()));
 		CHEGARAM.clear();
 	}
