@@ -37,8 +37,15 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final boolean ERRA = System.getenv("GALETO_ERRA") != null;
 	/** GALETO_LEVES=1: com os efeitos leves dos Ajustes. */
 	private static final boolean LEVES = System.getenv("GALETO_LEVES") != null;
+	/** GALETO_FILMA=1: em vez de fotos soltas, um quadro por tick, do primeiro ao último de GALETO_MOMENTOS (cada foto comum gasta um tick a mais). */
+	private static final boolean FILMA = System.getenv("GALETO_FILMA") != null;
 	/** Em que ticks fotografar, contando da batida. */
-	private static final int[] FOTOS = java.util.Arrays.stream(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7").split(",")).mapToInt(Integer::parseInt).toArray();
+	private static final int[] FOTOS = momentos(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7"));
+
+	private static int[] momentos(String quais) {
+		final int[] m = java.util.Arrays.stream(quais.split(",")).mapToInt(Integer::parseInt).toArray();
+		return FILMA ? java.util.stream.IntStream.rangeClosed(m[0], m[m.length - 1]).toArray() : m;
+	}
 
 	/** O que cada passiva deixa à vista em quem a tem, no jeito mais cheio dela. */
 	private static final Map<String, String> AURA = Map.ofEntries(Map.entry("pirococo", "fenix=1"), Map.entry("cocorion", "danca=1"), Map.entry("axococo", "branquias=3"), Map.entry("vagalo", "luzes=3"),
@@ -82,7 +89,7 @@ public final class GolpesCena implements CenaNoJogo {
 		} else
 			lista.addAll(List.of(QUAIS.split(",")));
 		palco.limpar();
-		palco.contexto.getInput().resizeWindow(1920, 1080);
+		palco.contexto.getInput().resizeWindow(FILMA ? 720 : 1920, FILMA ? 720 : 1080);
 		palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = true;
 			br.galetocraft.client.Opcoes.golpes(LEVES ? br.galetocraft.client.Opcoes.Golpes.LEVES : br.galetocraft.client.Opcoes.Golpes.CHEIOS);
@@ -152,7 +159,10 @@ public final class GolpesCena implements CenaNoJogo {
 				}
 				andar(palco, t, ate);
 				t = ate;
-				palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
+				if (FILMA)
+					quadro(palco, String.format("golpes_%03d_%d", i / POR_FOTO, f));
+				else
+					palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
 			}
 			final boolean soAuras = QUAIS.equals("auras");
 			mostrados += palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
@@ -178,6 +188,19 @@ public final class GolpesCena implements CenaNoJogo {
 
 	private static Golpe golpe(String id) {
 		return DadosGaletocraft.get().adultas().stream().flatMap(e -> DadosGaletocraft.get().golpes(e.numero()).stream()).filter(g -> g.id().equals(id)).findFirst().orElse(null);
+	}
+
+	/** O que está na tela agora, sem gastar tick nenhum. */
+	private static void quadro(Palco palco, String nome) {
+		final java.nio.file.Path arquivo = java.nio.file.Path.of("screenshots", nome + ".png");
+		palco.fazerNoCliente(mc -> net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), im -> {
+			try (im) {
+				java.nio.file.Files.createDirectories(arquivo.getParent());
+				im.writeToFile(arquivo);
+			} catch (java.io.IOException e) {
+				throw new IllegalStateException(e);
+			}
+		}));
 	}
 
 	private void andar(Palco palco, int de, int ate) {
