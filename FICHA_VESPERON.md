@@ -2,7 +2,7 @@
 
 > **Ficha em andamento com o dono desde 30/12/2026.**
 >
-> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele e a passiva (seção 3).
+> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2) e a passiva (seção 3).
 >
 > **O resto é provisório:** são os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. As animações já estão prontas. Nada do que foi decidido depois da 0.19.0 entrou no jogo ainda.
 
@@ -25,17 +25,19 @@ Quem põe a ficha no jogo usa `ferramentas/revisao_combate.py` e `ferramentas/re
 
 ## 2. Atributos no nível 50
 
-| Atributo | Hoje | O seu |
-|---|---|---|
-| Vigor | 110 | |
-| Ataque Físico | 130 | |
-| Ataque Mágico | 60 | |
-| Defesa Física | 95 | |
-| Defesa Mágica | 80 | |
-| Agilidade | 75 | |
-| **Soma** | **550** | |
+> **Fechados pelo dono em 30/12/2026.** No jogo ainda estão os provisórios.
 
-Soma das outras: Comum cerca de 370, Raro 430, Épico 500 a 510, Mítico 550, Lendário 700.
+| Atributo | Vésperon | Provisório (no jogo) | Cocórak |
+|---|---|---|---|
+| Vigor | **130** | 110 | 140 |
+| Ataque Físico | **160** | 130 | 180 |
+| Ataque Mágico | **25** | 60 | 25 |
+| Defesa Física | **95** | 95 | 80 |
+| Defesa Mágica | **80** | 80 | 70 |
+| Agilidade | **60** | 75 | 55 |
+| **Soma** | **550** | 550 | 550 |
+
+O Cocórak é mais forte desde o começo; o Vésperon, quando está ferido. Ele é lento de propósito: apanha primeiro, a asa acorda, e ele responde na mesma rodada.
 
 ## 3. Passiva
 
