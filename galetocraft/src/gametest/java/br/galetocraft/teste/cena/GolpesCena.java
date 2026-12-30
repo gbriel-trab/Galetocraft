@@ -35,6 +35,8 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final int ATE_BATER = 22;
 	/** Em quantos ticks esta leva bate: no filme, o tempo do gesto dele, como na Rinha. */
 	private int ateBater = ATE_BATER;
+	/** GALETO_ESPECIE=vesperon: todos os golpes na mão deste, com o gesto e a receita que só ele tem. */
+	private static final String QUEM = System.getenv("GALETO_ESPECIE");
 	/** GALETO_ERRA=1: todos erram, para ver o golpe que passa do lado. */
 	private static final boolean ERRA = System.getenv("GALETO_ERRA") != null;
 	/** GALETO_LEVES=1: com os efeitos leves dos Ajustes. */
@@ -122,7 +124,7 @@ public final class GolpesCena implements CenaNoJogo {
 				final List<Par> l = new ArrayList<>();
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
-					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
+					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
 					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
 					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
 				}

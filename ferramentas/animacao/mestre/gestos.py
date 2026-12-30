@@ -127,9 +127,42 @@ def _levantar_de_quatro(e, j):
     f, de = 5.0, 1.72; c.crol += 15 * treme(t, f, de, de + .7); c.cyaw += 9 * treme(t, f, de, de + .7, fase=.12); c.rol += 5 * treme(t, f, de + .14, de + .84); c.cauday += 30 * treme(t, f, de + .2, de + .96); c.caudar += 14 * treme(t, f, de + .2, de + .96, fase=.2)
     c.firme = K(t, [(0, .3), (1.0, .4), (1.6, .5), (D, .8)]); c.firme_y[:] = 0; return c
 
+# ------------------------------------------------------------------ quem tem uma espada cai em cima dela
+def _espada(e, poses_):
+    """d_frente aqui é uma fração: 1 = a espada reta para a frente."""
+    return [(p[0], {k: v * e.aponta("d") if k == "d_frente" else v for k, v in p[1].items()}, *p[2:]) for p in poses_]
+def _de_joelhos(e): return dict(y=-altura_da_barriga(e) * .72, pit=18, ppit=9, cpit=14, d_frente=.86, d_varre=22, d_abre=0, d_pz=.3, e_pz=-.34, est=.96)
+def _tombado(e):
+    """Vésperon apagado: de bruços, a espada largada na frente, a asa caída por cima do chão e o elmo na terra."""
+    return dict(y=-altura_da_barriga(e) * .98, z=.1, pit=13, rol=6, ppit=13, prol=3, cpit=15, crol=-19, cyaw=-16, cy=-.17, cz=.06, olhos=1, bico=8, cristaa=-12, cauda=-30, cauday=-16, leque=-6, d_frente=.79, d_varre=-26, d_abre=0, e_abre=16, e_frente=-.05,
+                d_pz=-.3, e_pz=-.46, d_ppe=30, e_ppe=44, est=.985)
+def _desmaio_do_cavaleiro(e, j):
+    """Não cai de uma vez: crava a espada, aguenta de joelhos tremendo, a lâmina escorrega e ele desaba de bruços."""
+    D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; c.crava = {"d"}; t = c.t; k = _tombado(e); a = _de_joelhos(e); fundo = k["y"]
+    poses(c, _espada(e, [(0, {}), (.14, dict(y=-.08, pit=-9, ppit=-4, cpit=-16, crol=-12, est=.96, olhos=.2, bico=14, d_frente=.6, d_varre=14, e_abre=10), "tiro"), (.26, dict(y=.02, pit=-3, cpit=-6, d_frente=1.4, d_varre=20, est=1.02, bico=4), "sai"),
+        (.4, a, "tiro"), (.72, a | dict(y=a["y"] * 1.12, pit=22, cpit=24, olhos=.6, e_abre=4)), (.96, a | dict(y=a["y"] * .94, pit=15, cpit=4, olhos=.35, crol=6)),                      # tenta mais uma vez
+        (1.08, a | dict(y=a["y"] * 1.05, pit=20, rol=-3, cpit=16, olhos=.9, d_frente=.83, d_varre=-4)), (1.3, k | dict(est=.95, cpit=9), "entra"), (1.4, k | dict(y=fundo + .07, est=1.01, cpit=2, crol=-10, cauda=-6, e_abre=34)),
+        (1.55, k | dict(est=.97)), (1.72, k), (D, k)]), passo=0)
+    c.rol += 1.3 * treme(t, 15, .44, 1.06); c.y += .015 * treme(t, 17, .5, 1.06); c.a["d"]["abre"] += 1.6 * treme(t, 16, .44, 1.06); c.crol += -4 * pulso(t, 1.7, .12); c.a["e"]["abre"] += 5 * pulso(t, 1.62, .12)
+    c.firme = K(t, [(0, .3), (.4, .7), (1.0, .7), (1.3, .2), (D, .2)]); c.firme_y[:] = 0; c.caiu = -1; c.obriga_final = True; return c
+def _levantar_do_cavaleiro(e, j):
+    """Uma pata mexe, o elmo ergue, a espada volta para a frente e crava: ele sobe apoiado nela, sacode as penas e assenta."""
+    D = 3.2; c = e.cena("levantar", D); c.crava = {"d"}; t = c.t; k = _tombado(e); a = _de_joelhos(e); f0 = k["y"]; pe = dict(d_ppe=0, e_ppe=0)
+    poses(c, _espada(e, [(0, k), (.2, k | dict(d_ppe=46)), (.42, k | dict(cpit=-6, crol=-8, cyaw=-6, cy=0, olhos=.5, bico=0)), (.64, k | dict(cpit=12, crol=-14, cy=-.1, olhos=.85)),
+        (.86, k | dict(y=f0 * .86, cpit=-8, crol=-4, cyaw=0, cy=0, olhos=.3, pit=0, d_frente=1.35, d_varre=4, d_abre=10)), (1.0, pe | a | dict(z=.06, rol=0, prol=0, cpit=12, crol=0, cyaw=0, cz=0, cauda=6, cauday=0, leque=0, cristaa=-4, olhos=.7, e_abre=8, e_frente=0), "tiro"),
+        (1.26, a | dict(y=a["y"] * 1.08, pit=22, cpit=18, olhos=.8)), (1.56, dict(y=-.12, z=0, pit=5, ppit=2, cpit=4, d_frente=.72, d_varre=16, d_pz=.1, e_pz=-.12, est=1.0, olhos=.6)),
+        (1.76, dict(y=-.08, pit=2, ppit=0, d_frente=.06, d_varre=0, d_abre=14, d_pz=0, e_pz=0, e_abre=8, est=.965, cristaa=9, cauda=8, leque=8, cpit=8, olhos=1)), (2.5, dict(y=-.05, d_frente=0, d_abre=16, e_abre=10, cristaa=11, cauda=9, leque=10, est=.985)),
+        (2.7, dict(y=.03, pit=-5, ppit=-6, est=1.03, d_abre=4, e_abre=2, cristaa=4, cauda=11, leque=2, cpit=-10, olhos=0), "sai"), (D, mais(j.pose, dict(y=0, z=0, pit=0, ppit=0, est=1, d_abre=0, e_abre=0, d_frente=0, d_varre=0, cristaa=0, cauda=0, leque=0, cpit=0)))]), passo=0)
+    f, de = 6.0 - 1.5 * j.peso, 1.72; c.crol += 16 * treme(t, f, de, de + .7); c.cyaw += 9 * treme(t, f, de, de + .7, fase=.12); c.prol += 6 * treme(t, f, de + .08, de + .78); c.rol += 4 * treme(t, f, de + .14, de + .84) + 1.2 * treme(t, 15, 1.0, 1.5)
+    c.cauday += 22 * treme(t, f, de + .2, de + .96); c.caudar += 12 * treme(t, f, de + .2, de + .96, fase=.2)
+    for q, z in (("d", 1), ("e", -1)): c.a[q]["abre"] += 8 * treme(t, f, de + .05, de + .8, fase=.1 * z)
+    c.firme = K(t, [(0, .2), (.86, .3), (1.0, .7), (1.6, .7), (D, .8)]); c.firme_y[:] = 0; return c
+CAVALEIRO = {"vesperon"}
+
 def desmaio(e, j):
     """Nocaute: fica bambo, dá dois passos de bêbado, apaga e tomba de lado; quica, a perna treme e a cabeça assenta (1,3 s)."""
     if e.quatro: return _desmaio_de_quatro(e, j)
+    if e.id in CAVALEIRO: return _desmaio_do_cavaleiro(e, j)
     D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; s = sorte(e, "queda").choice((-1, 1)); L, O = ("d_", "e_") if s > 0 else ("e_", "d_"); k = caido(e, j, s)
     zero = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0, solto=0)
     poses(c, [(0, zero), (.16, dict(y=-.12, pit=-8, cpit=-14, crol=-14 * s, est=.96, abre=16, olhos=.2, bico=16), "tiro"), (.42, dict(y=-.08, pit=4, rol=11 * s, crol=20 * s, cpit=6, est=1, abre=10, olhos=.6, bico=8, x=.1 * s) | {L + "px": .16}),
@@ -143,6 +176,7 @@ def desmaio(e, j):
 def levantar(e, j):
     """Volta a si: uma perna mexe, a cabeça ergue e tomba, empurra o chão com a asa, fica de pé bambo, sacode as penas (1,7 a 2,7 s) e assenta."""
     if e.quatro: return _levantar_de_quatro(e, j)
+    if e.id in CAVALEIRO: return _levantar_do_cavaleiro(e, j)
     D = 3.2; c = e.cena("levantar", D); t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = caido(e, j, s); L, O = ("d_", "e_") if s > 0 else ("e_", "d_")
     de_pe = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0)
     poses(c, [(0, k | dict(x=.36 * s)), (.2, k | dict(d_ppe=44)), (.4, k | dict(crol=-12 * s, cpit=-8, olhos=.5, bico=0)), (.62, k | dict(crol=6 * s, cpit=6, olhos=.8)), (.8, k | dict(crol=-24 * s, cpit=-6, olhos=.3, rol=70 * s) | {L + "abre": 30}),

@@ -12,7 +12,7 @@ class VantagemTest {
 	private final DadosGaletocraft d = DadosGaletocraft.get();
 
 	private Especie e(String id) {
-		return d.especie(id).orElseThrow();
+		return d.especie(id);
 	}
 
 	@Test

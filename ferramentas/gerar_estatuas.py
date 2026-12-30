@@ -42,7 +42,7 @@ GRUPOS = 10                                                                     
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
              quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
-             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=19)
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=18)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
 LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="orange_concrete", r="red_wool", s="smooth_sandstone", a="light_blue_concrete", c="cyan_concrete",
@@ -104,11 +104,11 @@ def coroa_do_alectarion(c):
 
 def armadura_do_vesperon(c):
     """Cada parte na cor dela: a crista roxa, a ombreira e as canelas de prata, o cachecol azul, a asa-espada com o fio de gelo e a asa caída."""
+    for q in [q for q in c if q[2] >= 15 and abs(q[0]) <= 3 and (q[1] >= 5 or q[2] >= 20)]:                              # a cauda encolhida vira uma placa só: refaz em três foices
+        del c[q]
     for (x, y, z), cor in list(c.items()):
         if y >= 16 and z < 14:
             nova = "purple_concrete"
-        elif z >= 15 and abs(x) <= 2 and y >= 6:                                                       # as três foices da cauda
-            nova = cor if cor.startswith("light_blue") else "blue_concrete"
         elif x >= 8 and z >= 13 and y <= 10:                                                           # a lâmina
             nova = "light_blue_concrete" if (y + z) % 3 == 0 else "white_concrete"
         elif x >= 4 and y >= 10:                                                                       # a ombreira, de placa em placa
@@ -124,6 +124,15 @@ def armadura_do_vesperon(c):
         else:
             nova = "black_concrete"
         c[x, y, z] = nova
+    # cada foice sai das costas, sobe, dobra e aponta para o chão; grossa na base, fina na ponta de gelo
+    for x0, curva in ((0, [(13, 11), (16, 16), (19.5, 18.4), (23.2, 17.4), (26, 12.5)]), (1, [(13, 10), (16, 13.6), (19.5, 14.8), (23, 13.2), (25, 9)]), (-1, [(13, 9), (16, 11), (19, 11.2), (21.6, 9), (22.8, 5.6)])):
+        n = 60
+        for i in range(n + 1):
+            u = i / n * (len(curva) - 1); k = min(int(u), len(curva) - 2); f = u - k
+            q = [curva[max(0, min(len(curva) - 1, k + d))] for d in (-1, 0, 1, 2)]                       # passa redonda por todos os pontos
+            z, y = (.5 * (2 * q[1][m] + (q[2][m] - q[0][m]) * f + (2 * q[0][m] - 5 * q[1][m] + 4 * q[2][m] - q[3][m]) * f * f + (3 * q[1][m] - q[0][m] - 3 * q[2][m] + q[3][m]) * f ** 3) for m in (0, 1))
+            for d in range(2 if i < .72 * n else 1):
+                c.setdefault((x0, round(y) - d, round(z)), "light_blue_concrete" if i > .74 * n else "blue_concrete" if d == 0 else "black_concrete")
 
 
 # O acerto à mão. Lugares contados do meio: x para a esquerda de quem o olha de frente, y do chão, z da frente para trás.

@@ -259,7 +259,10 @@ class AprendizesTest {
 			final List<Guardado> lutaram = eu.subList(0, Math.min(eu.size(), 1 + sorte.nextInt(3)));
 			final List<Especie> dele = todas.subList(8, 9 + sorte.nextInt(3)).stream().map(DadosGaletocraft.get()::especie).toList();
 			final Component dica = Aprendizes.dica(eu, lutaram, dele);
-			assertNotNull(dica, "sempre há o que dizer contra " + dele.stream().map(Especie::id).toList());
+			if (dica == null) { // contra quem nenhum elemento bate mais forte (Escuridão e Gelo juntos), ele não inventa
+				assertTrue(dele.stream().allMatch(e -> br.galetocraft.dados.Vantagem.cuidadoCom(e).isEmpty()), "sempre há o que dizer contra " + dele.stream().map(Especie::id).toList());
+				continue;
+			}
 			final var texto = (TranslatableContents) dica.getContents();
 			final String contra = (String) texto.getArgs()[1];
 			final Especie alvo = dele.stream().filter(e -> e.nome().equals(contra)).findFirst().orElseThrow();

@@ -184,7 +184,7 @@ class VozesTest {
 				}
 			}
 		}
-		assertEquals((ESPECIES.size() - 11) * 6, arquivos);
+		assertEquals((ESPECIES.size() - 12) * 6, arquivos);
 		assertTrue(total < 2_500_000, "as vozes pesam " + total + " bytes");
 	}
 

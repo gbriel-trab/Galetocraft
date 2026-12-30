@@ -145,7 +145,8 @@ public final class Revelar {
 		if (cena == Cena.SERENATA)
 			cobrir("frente/lua");
 		if (cena == Cena.REVOADA) { // os de trás vão ficando pequenos na fila
-			galeto(foto.especie(), "andando", 20, 95, 0.32f, false);
+			final Corte c = acervo.corte(foto.especie(), "andando");
+			galeto(foto.especie(), "andando", Math.max(20, c == null ? 0 : Math.round(c.meio * 0.32f) + 3), 95, 0.32f, false); // o rabo do último também cabe
 			galeto(foto.especie(), "andando", 38, 98, 0.42f, false);
 			galeto(foto.especie(), "andando", 62, 102, 0.56f, false);
 			galeto(foto.especie(), foto.pose().id(), 108, 112, 1, false);

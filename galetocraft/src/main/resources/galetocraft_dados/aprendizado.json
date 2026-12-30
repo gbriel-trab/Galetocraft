@@ -29086,6 +29086,29 @@
     "metodo": "mestre",
     "nivel": null,
     "balanceado": "revisao_22_12"
+   },
+   {
+    "id": "G136",
+    "nome": "Silêncio do Selo",
+    "elemento": "Neutro",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 40,
+    "descricao": "O último golpe do adversário fica travado por 3 rodadas.",
+    "efeito": "O último golpe do adversário fica travado por 3 rodadas.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": {
+     "poder": null,
+     "energia": 70,
+     "descricao": "Exige adversário com estado negativo: −25% de Defesa Mágica dele por 1 ação.",
+     "estado": null,
+     "chance_estado": null
+    },
+    "exclusivo": false,
+    "metodo": "mestre",
+    "balanceado": "revisao_22_12"
    }
   ]
  }

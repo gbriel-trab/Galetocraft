@@ -300,7 +300,7 @@ public class TelaEquipe extends TelaBase {
 			ex += 13;
 		}
 		if (toque.ler(qual, x - 1, y - 1, w + 2, 14, mx, my)) {
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando." + qual + ".dica")));
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando." + qual + (els.isEmpty() ? ".nenhum" : ".dica"))));
 			for (Elemento e : els)
 				dica.addAll(Galinheiro.frase(font, e.cor, Component.literal(e.nome(Lingua.daTela()))));
 		}

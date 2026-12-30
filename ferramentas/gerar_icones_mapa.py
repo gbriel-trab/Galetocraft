@@ -6,8 +6,8 @@ pela média da área, com contorno escuro e um pouco mais de cor. O medalhão cr
 
 Saída, em galetocraft/src/main/resources/assets/galetocraft/textures/gui/:
   mapa/galetos_<D>.png     uma folha por diâmetro do medalhão, em pixels da tela: 8 colunas, na ordem do número da espécie.
-                           Linhas 0 a 4: a figura (cabem 40 espécies); 5 a 9: a silhueta com "?" de quem nunca foi encontrado;
-                           10: anéis e setas; 11 e 12: os sinais ao lado do medalhão (mais acima, mais abaixo e quantos são).
+                           Linhas 0 a 6: a figura (cabem 56 espécies); 7 a 13: a silhueta com "?" de quem nunca foi encontrado;
+                           14: anéis e setas; 15 e 16: os sinais ao lado do medalhão (mais acima, mais abaixo e quantos são).
   sprites/mapa/*.png       em pontos da interface: peneira_<lado>, norte, lugar_<tipo>, nota_<0 a 7>, botao_<nome>, rosa, quadro
 Uso: python3 ferramentas/gerar_icones_mapa.py [--prova arquivo.png]
 """
@@ -29,7 +29,7 @@ FOLHAS, SPRITES = GUI / "mapa", GUI / "sprites/mapa"
 DIAMETROS = (14, 18, 28, 36, 42, 54, 56, 72, 84)
 COLUNAS = 8
 # as mesmas de client/mapa/Figuras.java: quantas linhas de galetos cabem na folha, e onde ficam as outras
-DE_GALETOS = 5
+DE_GALETOS = 7
 MARCAS, SINAIS, LINHAS = 2 * DE_GALETOS, 2 * DE_GALETOS + 1, 2 * DE_GALETOS + 3
 FOLGA, FOLGA_VULTO = 1.07, .98          # a figura passa um tiquinho da beira do medalhão; o vulto fica dentro
 ARO = 6               # a grossura da moldura do mapinha, em pontos
