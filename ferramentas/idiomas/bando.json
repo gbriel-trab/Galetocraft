@@ -5,7 +5,6 @@
   "bando.comando.ja_escolheu": ["Você já escolheu o seu inicial.", "You already chose your starter."],
   "bando.nivel": ["Nv. %s", "Lv. %s"],
 
-  "pena_item.recebeu": ["Você recebeu a Pena de Captura! Mire num galeto indomado e clique com o botão direito.", "You got the Capture Feather! Aim at a wild galeto and right-click."],
   "pena_volta.deixou": ["%s deixou outra Pena para você", "%s left you a new Feather"],
   "pena_volta.mochila": ["Uma Pena nova na sua mochila", "A new Feather in your bag"],
 

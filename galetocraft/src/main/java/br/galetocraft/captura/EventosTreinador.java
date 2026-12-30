@@ -48,7 +48,6 @@ public final class EventosTreinador {
 			if (!jogador.getInventory().add(pena))
 				jogador.drop(pena, false);
 			EquipeTreinador.gravar(jogador, equipe.comPenaRecebida());
-			jogador.displayClientMessage(Textos.t("pena_item.recebeu").withStyle(ChatFormatting.GOLD), false);
 		});
 
 		EventosRinha.CAPTUROU.register((jogador, novo, especieNova, naRinha) -> {

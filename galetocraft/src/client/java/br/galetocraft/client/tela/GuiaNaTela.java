@@ -86,6 +86,11 @@ public final class GuiaNaTela {
 		}
 	}
 
+	/** O que o cartão diz, medido uma vez por tique: entre um tique e outro nada nele muda. */
+	private record Pronto(int quando, Passo passo, Dica dica, int antes, List<FormattedCharSequence> linhas, int @Nullable [] conta) {}
+
+	private static @Nullable Pronto pronto;
+
 	private static final Deque<Passo> FESTAS = new ArrayDeque<>();
 	private static @Nullable Passo festa;
 	private static int resta, recado, seguido = -1;
@@ -278,10 +283,15 @@ public final class GuiaNaTela {
 	}
 
 	private static void daVez(GuiGraphics g, Font font, LocalPlayer eu, Passo passo, int beirada, int y, float parte) {
-		final Dica d = dica(eu, passo);
-		final int antes = d.tecla != null ? font.width(d.tecla) + 9 : d.rato ? 13 : 0;
-		final List<FormattedCharSequence> linhas = font.split(d.texto, TEXTO - antes);
-		final int[] conta = conta(eu, passo);
+		if (pronto == null || pronto.quando != eu.tickCount || pronto.passo != passo) {
+			final Dica nova = dica(eu, passo);
+			final int recuo = nova.tecla != null ? font.width(nova.tecla) + 9 : nova.rato ? 13 : 0;
+			pronto = new Pronto(eu.tickCount, passo, nova, recuo, font.split(nova.texto, TEXTO - recuo), conta(eu, passo));
+		}
+		final Dica d = pronto.dica;
+		final int antes = pronto.antes;
+		final List<FormattedCharSequence> linhas = pronto.linhas;
+		final int[] conta = pronto.conta;
 		final double longe = alvo == null ? 0 : alvo.onde.multiply(1, 0, 1).distanceTo(eu.position().multiply(1, 0, 1));
 		final boolean seta = alvo != null && longe > CHEGOU;
 		final int larga = Math.max(font.width(titulo(passo)), Math.max(antes + linhas.stream().mapToInt(font::width).max().orElse(0), seta ? 70 : 0));

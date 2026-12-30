@@ -15,17 +15,16 @@ import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.estreia.Estreia;
+import br.galetocraft.guia.Guia;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Options;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -412,11 +411,10 @@ public final class EstreiaCena implements CenaNoJogo {
 		PlumasCena.ouvir();
 		LutaDeTeste.ateOFim(palco, true);
 		palco.conferir(!pendente(), "vencer conta como feita");
-		final String eAgora = palco.noCliente(mc -> Textos.s("agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")));
-		palco.conferir(palco.noServidor(GerenciadorRinhas::emCena) && !PlumasCena.LEU.contains(eAgora), "na cena do fim, hora da última Pena, a conversa ainda não diz: " + eAgora);
+		palco.conferir(palco.noServidor(GerenciadorRinhas::emCena), "a cena do fim: é a hora da última Pena");
 		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "a cena acaba");
 		palco.esperar(3);
-		palco.conferirIgual(1L, PlumasCena.leu(palco, "agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")), "e diz depois dela");
+		palco.conferir(palco.noServidor(p -> Guia.de(p).daVez() != null), "e o cartão do guia diz o que vem depois, sem repetir na conversa");
 
 		// sem espaço nenhum: espera até haver
 		palco.comando("fill 90 -60 -10 110 -50 12 stone");
