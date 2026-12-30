@@ -22,6 +22,9 @@ public final class CamaraCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
+		especiais();
+		if ("especiais".equals(System.getenv("GALETO_PARTE")))
+			return;
 		abrir();
 		painel();
 		angulos();
@@ -348,5 +351,44 @@ public final class CamaraCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(300, () -> palco.tela().equals("nenhuma")), "a Rinha acaba");
 		palco.esperar(3);
 		palco.conferir(doOlho() < 0.1 && !palco.noCliente(mc -> mc.gameRenderer.getMainCamera().isDetached()), "e a câmera do jogo é a de sempre");
+	}
+
+	/** O golpe que só uma espécie sabe corta para quem o faz e depois para o impacto; na segunda vez, e com golpes leves, a câmera fica quieta. */
+	private void especiais() {
+		for (String g : System.getenv().getOrDefault("GALETO_GOLPE", "cocorion:punho_da_fortaleza,vesperon:gc041o005,wukoco:gc024o005,quetzalcoco:gc023o004").split(",")) {
+			final String[] e = g.split(":");
+			if (!PassivasCena.lutar(palco, false, "cocorrego:50", e[1], "concentracao", e[0] + ":50", "taturico:50"))
+				continue;
+			final String visto = usar(g.replace(':', '_'), true);
+			palco.conferir(visto.contains("12"), g + ": a câmera chega perto de quem faz e corta para o impacto (" + visto + ")");
+			palco.conferir(visto.endsWith("0"), g + ": e volta sozinha");
+			LutaDeTeste.suaVez(palco);
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			palco.esperar(4);
+			if (palco.noCliente(mc -> mc.screen instanceof TelaRinha)) {
+				final String outra = usar(g.replace(':', '_') + "_outra_vez", false);
+				palco.conferir(outra.replace("0", "").isEmpty(), g + ": na segunda vez ela não corta (" + outra + ")");
+			}
+			PassivasCena.acabar(palco);
+		}
+	}
+
+	/** Usa o golpe e diz por que cortes a câmera passou, sem repetir: "0120". */
+	private String usar(String nome, boolean fotos) {
+		LutaDeTeste.jogar(palco, true);
+		final StringBuilder visto = new StringBuilder("0");
+		for (int t = 0; t < 400; t++) {
+			final int c = palco.noCliente(mc -> mc.screen instanceof TelaRinha r ? r.testeCorte() : -1);
+			if (c < 0)
+				break;
+			if (visto.charAt(visto.length() - 1) != '0' + c)
+				visto.append(c);
+			if (fotos && c > 0 && t % 4 == 0)
+				palco.foto(String.format(Locale.ROOT, "especial_%s_%03d_%d", nome, t, c));
+			if (t > 3 && palco.noCliente(mc -> mc.screen instanceof TelaRinha r && !r.aguardando()))
+				break;
+			palco.esperar(1);
+		}
+		return visto.toString();
 	}
 }

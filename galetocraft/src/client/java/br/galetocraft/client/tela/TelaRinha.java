@@ -708,6 +708,18 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		g.drawString(font, txt, x + 6, y + 3, DESTAQUE, true);
 	}
 
+	/** Começou um golpe que só uma espécie sabe: se esta é a luta dele, a câmera chega perto. */
+	public static void especial(String qual, br.galetocraft.entidade.GaloEntity de, br.galetocraft.entidade.GaloEntity em, int ticks) {
+		if (net.minecraft.client.Minecraft.getInstance().screen instanceof TelaRinha t && t.estado.has("corpoMeu")
+				&& java.util.stream.Stream.of("corpoMeu", "corpoDele").anyMatch(k -> t.estado.get(k).getAsInt() == de.getId()))
+			t.camara.golpe(qual, de, em, ticks);
+	}
+
+	/** Em que corte de um golpe especial a câmera está: 0 = nenhum, 1 = quem faz, 2 = o impacto (para os testes). */
+	public int testeCorte() {
+		return camara.corte();
+	}
+
 	@Override
 	public Camara camara(float tick) {
 		final Camara c = camara.quadro(estado, tick);

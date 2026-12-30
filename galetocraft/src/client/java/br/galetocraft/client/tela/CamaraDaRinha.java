@@ -18,6 +18,9 @@ import org.jspecify.annotations.Nullable;
  * avança até os dois encherem a cena, virada um pouco para quem age, e depois volta;
  * arrastar o mouse (ou A e D) gira em volta da roda, a roda do mouse (ou W e S) aproxima, e a tecla C passa pelos ângulos prontos.
  * O treinador continua parado no lugar dele, e aparece na cena quando a câmera sai dos seus olhos.
+ * <p>
+ * O golpe que só uma espécie sabe tem câmera própria: um corte para perto de quem o faz, outro para onde ele bate, e volta. Acontece na
+ * primeira vez de cada golpe em cada Rinha; quem está mexendo na câmera, ou pediu golpes leves, não é interrompido.
  */
 final class CamaraDaRinha {
 	enum Angulo { CINEMA, DE_TRAS, DO_ALTO, DA_FRENTE, LIVRE }
@@ -38,6 +41,17 @@ final class CamaraDaRinha {
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
+
+	/** Os cortes de um golpe só dele. {@code bate}: o tique do mundo em que ele acerta. {@code lado}: de que lado da luta a câmera fica (1 ou −1). */
+	private record Especial(GaloEntity de, GaloEntity em, double comecou, double bate, int lado) {}
+
+	/** Tiques: quanto antes da batida vem o segundo corte, quanto ele fica depois dela, e o preparo mais curto que ganha o primeiro. */
+	private static final double ANTES = 6, FICA = 17, PREPARO = 14;
+
+	private @Nullable Especial especial;
+	/** Em que corte ela está: 0 = nenhum, 1 = quem faz, 2 = o impacto. */
+	private int corte;
+	private final java.util.Set<String> jaMostrou = new java.util.HashSet<>();
 
 	private Angulo angulo = preferido;
 	private @Nullable Orbita orbita;
@@ -79,6 +93,64 @@ final class CamaraDaRinha {
 
 	static void testeVoltar() {
 		preferido = Angulo.CINEMA;
+	}
+
+	/** Começou um golpe que só esta espécie sabe: bate daqui a tantos tiques. */
+	void golpe(String qual, GaloEntity de, GaloEntity em, int ticks) {
+		final Minecraft mc = Minecraft.getInstance();
+		if (angulo == Angulo.LIVRE || de == em || mc.player == null || !jaMostrou.add(qual + de.getId()))
+			return;
+		final Vec3 eixo = em.position().subtract(de.position()), ate = mc.player.position().subtract(de.position());
+		final double agora = de.level().getGameTime();
+		especial = new Especial(de, em, agora, agora + ticks, eixo.x * ate.z - eixo.z * ate.x >= 0 ? 1 : -1);
+	}
+
+	/** Em que corte de um golpe especial ela está: 0 = nenhum, 1 = quem faz, 2 = o impacto. */
+	int corte() {
+		return corte;
+	}
+
+	/** O corte deste instante, ou null se não há golpe especial acontecendo. */
+	private MostraOMundo.@Nullable Camara cortar(LocalPlayer eu, float tick) {
+		final Especial e = especial;
+		final double t = e == null ? 0 : e.de.level().getGameTime() + tick;
+		if (e == null || t > e.bate + FICA || e.de.isRemoved() || e.em.isRemoved() || angulo == Angulo.LIVRE) {
+			if (corte != 0) { // volta de uma vez, como veio
+				onde = null;
+				corte = 0;
+			}
+			especial = null;
+			return null;
+		}
+		final Vec3 de = br.galetocraft.client.golpe.EfeitosDosGolpes.corpo(e.de), em = e.em.position().add(0, 0.5 * e.em.getBbHeight(), 0);
+		final Vec3 eixo = em.subtract(e.de.position()).multiply(1, 0, 1), rumo = eixo.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : eixo.normalize();
+		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x).scale(e.lado);
+		final Vec3 foco, quer;
+		if (t < e.bate - ANTES && e.bate - e.comecou >= PREPARO) {
+			// de frente e de baixo, chegando devagar: ele fica grande
+			final double h = e.de.getBbHeight(), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 2.1, 1.7) * h + 1.5;
+			foco = de.add(0, 0.12 * h, 0);
+			quer = foco.add(rumo.scale(0.78 * longe)).add(lado.scale(0.62 * longe)).add(0, -0.28 * h, 0);
+			corte = 1;
+		} else {
+			// de lado, com os dois na cena, um pouco virada para quem leva
+			final double h = Math.max(e.de.getBbHeight(), e.em.getBbHeight()), entre = eixo.length();
+			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.62);
+			quer = foco.add(lado.scale(0.62 * entre + 1.7 * h + 1.6)).add(rumo.scale(-0.3 * entre)).add(0, 0.25 * h + 0.2, 0);
+			corte = 2;
+		}
+		final HitResult bateu = eu.level().clip(new ClipContext(foco, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
+		Vec3 p = bateu.getType() == HitResult.Type.MISS ? quer : foco.lerp(bateu.getLocation(), 0.92);
+		final double chao = Math.min(e.de.getY(), e.em.getY()) + 0.35;
+		if (p.y < chao)
+			p = new Vec3(p.x, chao, p.z);
+		if (p.distanceTo(foco) < 1.2) // uma parede colada: não há de onde ver
+			return null;
+		final Vec3 para = foco.subtract(p);
+		onde = p;
+		giro = giroDe(para);
+		desce = desceDe(para);
+		return new MostraOMundo.Camara(p, giro, desce, true);
 	}
 
 	void teclas(int girar, int inclinar, int chegar) {
@@ -140,6 +212,9 @@ final class CamaraDaRinha {
 						Mth.clamp(orbita.longe - chegando * ANDA * dt, PERTO, LONGE));
 		}
 
+		final MostraOMundo.Camara doGolpe = cortar(eu, tick);
+		if (doGolpe != null)
+			return doGolpe;
 		final Vec3 olho = eu.getEyePosition(tick), quer;
 		final float giroQuer, desceQuer;
 		if (angulo == Angulo.CINEMA) {
@@ -238,7 +313,7 @@ final class CamaraDaRinha {
 
 	/** Este está colado na câmera, tapando a luta? */
 	boolean tapa(Entity quem, JsonObject estado) {
-		if (angulo == Angulo.CINEMA || onde == null || !(quem instanceof GaloEntity) || quem.getId() == estado.get("corpoMeu").getAsInt() || quem.getId() == estado.get("corpoDele").getAsInt())
+		if (angulo == Angulo.CINEMA && corte == 0 || onde == null || !(quem instanceof GaloEntity) || quem.getId() == estado.get("corpoMeu").getAsInt() || quem.getId() == estado.get("corpoDele").getAsInt())
 			return false;
 		return quem.getBoundingBox().getCenter().distanceTo(onde) < 0.8 + quem.getBbWidth();
 	}

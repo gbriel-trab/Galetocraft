@@ -96,7 +96,7 @@ public final class PassivasCena implements CenaNoJogo {
 	}
 
 	/** Quem luta contra quem, cada um só com o golpe que a prova pede. */
-	private static boolean lutar(Palco palco, boolean acelerada, String contra, String meu, String dele, String... bando) {
+	static boolean lutar(Palco palco, boolean acelerada, String contra, String meu, String dele, String... bando) {
 		palco.bando(bando);
 		if (!LutaDeTeste.contraIndomado(palco, contra)) {
 			palco.conferir(false, bando[0] + " contra " + contra + ": a Rinha abre");
@@ -112,7 +112,7 @@ public final class PassivasCena implements CenaNoJogo {
 		return true;
 	}
 
-	private static void acabar(Palco palco) {
+	static void acabar(Palco palco) {
 		if (palco.tela().equals("TelaRinha")) {
 			LutaDeTeste.acelerar(palco, true);
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));

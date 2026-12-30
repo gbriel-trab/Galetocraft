@@ -176,6 +176,8 @@ public final class EfeitosDosGolpes {
 					c = new Cena(mc.level, r, e.qual(), de, em, e.ticks());
 					CENAS.add(c);
 					c.sons("inicio", c.meio(de));
+					if (!leves() && (dele != null || soDele(e.qual())))
+						br.galetocraft.client.tela.TelaRinha.especial(e.qual(), de, em, e.ticks());
 				} else
 					c.deNovo(e.ticks());
 				comecar(c, c.batidas > 0);
@@ -200,6 +202,18 @@ public final class EfeitosDosGolpes {
 				Gestos.passar(c);
 			}
 		}
+	}
+
+	/** Este golpe é a assinatura de uma espécie? */
+	private static boolean soDele(String golpe) {
+		final var i = br.galetocraft.dados.Aprendizado.get().item(golpe);
+		return i != null && i.exclusivo();
+	}
+
+	/** O meio do corpo dele neste instante, já com o salto ou o voo da animação. */
+	public static Vec3 corpo(GaloEntity g) {
+		final Vec3 v = Pontas.onde(g, "corpo"), p = v != null ? v : Pontas.onde(g, "peito");
+		return p != null ? p : g.position().add(0, 0.5 * g.getBbHeight(), 0);
 	}
 
 	private static void comecar(Cena c, boolean outraVez) {
