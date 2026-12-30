@@ -47,8 +47,8 @@ Valem para qualquer galeto, de hoje e que ainda vai entrar. São as que o gerado
 
 ### Golpe
 8. **Quatro tempos que se leem de longe:** armar, bater, segurar, voltar. O armar é para o lado contrário e é devagar; o bater é curtíssimo; o segurar deixa a pose ser vista; o voltar passa um pouco do ponto.
-9. **O gesto é o golpe.** Fogo sai do bico de quem soprou; pedra sobe onde o pé bateu; lâmina de vento sai da asa. Quem é de contato vai até lá e encosta.
-10. **A pancada para o tempo.** Quem acerta para por um instante, quem leva para um pouco menos e treme. São 0,07 s no golpe fraco, 0,11 s no normal e 0,18 s em cheio.
+9. **O gesto é o golpe.** Fogo sai do bico de quem soprou; pedra sobe onde o pé bateu; lâmina de vento sai da asa. Quem é de contato vai até lá e encosta. E o efeito **sai da frente**: escudo que fecha em volta dele desce logo, para o galeto aparecer.
+10. **A pancada para o tempo.** Quem acerta para por um instante, quem leva para um pouco menos e treme. São 0,07 s no golpe fraco, 0,11 s no normal e 0,18 s em cheio. E a pancada cai **na batida do gesto**: aviso de regra ("gastou 15 de Vigor", a Fúria) cabe enquanto ele arma, nunca entre o corpo e o dano.
 11. **Quem apanha responde ao tamanho.** Golpe comum: a cabeça chicoteia e um passo segura. Em cheio: sai do chão, cai cambaleando e sacode a cabeça.
 
 ### O que é mole
@@ -129,7 +129,7 @@ Além deles, **32 atuações exclusivas** (`mestre/truques.py`): o Alectarion er
 | Pirococó | peito aberto, passo gingado de lutador | estala os punhos |
 | Cocórrego | desliza, as mãos quase não balançam | recolhe as mãos nas mangas e respira |
 | Esporocó | leve e saltitante | deixa a flor dar uma volta |
-| Cocorak | pisa pesado, corre duro como pedra | bate o pé para acertar o chão |
+| Cocórak | pisa pesado, corre duro como pedra | bate o pé para acertar o chão |
 | Cocórion | baixo, asas para trás, corre como ninja | confere se tem alguém atrás |
 | Cocórvolt | desliza sob o chapéu, imóvel | leva um choquinho debaixo do chapéu |
 | Renacocó | passo alto de garça | uma prece curta |
@@ -140,13 +140,13 @@ Além deles, **32 atuações exclusivas** (`mestre/truques.py`): o Alectarion er
 | Cisnevão | desliza de cabeça alta | arruma uma pena da asa |
 | Corvéu | inclinado, espreitando | a cabeça pula de um ângulo para outro |
 | Alectarion | quase imóvel; o mundo é que anda | fecha os olhos. Só isso |
-| Taturicó | miudinho; correndo, vira bola | recolhe a cabeça no casco e espia |
+| Taturico | miudinho; correndo, vira bola | recolhe a cabeça no casco e espia |
 | Axococó | bamboleia feliz | sorri e abana o rabo |
-| Vagalo | elétrico de nervoso | dois sinais com o rabo aceso |
+| Vagaló | elétrico de nervoso | dois sinais com o rabo aceso |
 | Morcegalo | curvado, asas para trás | se embrulha nas asas |
 | Espinhocó | passinho rápido, arisco | fareja |
 | Salambrasa | quatro patas, espinha de lagarto | chicoteia o rabo de fogo |
-| Quartzalo | peito na frente, passo de gorila | uma batida no peito |
+| Quartzaló | peito na frente, passo de gorila | uma batida no peito |
 | Carangocó | de lado e gingando | estala as pinças |
 | Faíscocó | quica o tempo todo | não consegue ficar com os pés no chão |
 | Libelocó | não pisa: paira e se atira | troca de lugar num piscar e volta |
