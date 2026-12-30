@@ -249,6 +249,11 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
+		if (animavel instanceof GaloEntity galo && !galo.soDesenho && !galo.isVehicle() && !galo.isPassenger()) {
+			final float corpo = Maciez.de(galo).virar(estado.ageInTicks, estado.bodyRot);
+			estado.yRot = Maciez.volta(estado.yRot + estado.bodyRot - corpo);
+			estado.bodyRot = corpo;
+		}
 		estado.addGeckolibData(QUADRO, animavel instanceof GaloEntity galo ? new Maciez.Quadro(Maciez.de(galo), estado.ageInTicks, estado.x, estado.y, estado.z, estado.bodyRot,
 				galo.onGround(), galo.emRinha(), galo.soDesenho || galo.isDormindo() || galo.isDeitado() || galo.isPassenger(), this.escala * estado.scale) : null);
 		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);

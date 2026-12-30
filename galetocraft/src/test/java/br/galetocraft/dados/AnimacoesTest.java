@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 /** Os clipes que o ateliê faz para toda espécie: o fim da Rinha (ideia 14), a dança, o voo curto, os gestos do trabalho e o sono. */
 class AnimacoesTest {
 	/** Tocam sem parar, e por isso a volta fecha sem salto. */
-	private static final List<String> LACOS = List.of("idle", "solo", "walk", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par");
+	private static final List<String> LACOS = List.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par");
 	/** Somam por cima do que ele estiver fazendo: começam e acabam sem mexer em nada. */
 	private static final List<String> SOMADOS = List.of("cantar", "olhar", "bocejar", "nota", "desafina", "dor_somado", "ataque_somado");
 

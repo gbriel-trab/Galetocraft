@@ -104,6 +104,36 @@ public final class Maciez {
 		this.tremeForte = forca;
 	}
 
+	// ------------------------------------------------------------------ virar o corpo
+	private double giroHora = -1;
+	private float giroVisto, giroVel;
+
+	/**
+	 * Para onde o corpo dele está virado na tela. No jogo um bicho vira de costas em dois tiques; aqui o corpo vai atrás, sem estalo, e a
+	 * cabeça, que já olha para lá, chega primeiro.
+	 */
+	public float virar(double agora, float giro) {
+		final float dt = (float) ((agora - this.giroHora) / 20);
+		if (this.giroHora < 0 || dt < 0 || dt > 0.4f) {
+			this.giroVisto = giro;
+			this.giroVel = 0;
+		} else if (dt > 0) {
+			// mola que não passa do ponto, com um teto de pressa: meia-volta leva perto de um terço de segundo
+			final float falta = volta(this.giroVisto - giro), y = 2 * 0.6931472f / 0.055f, e = (float) Math.exp(-y * dt), j = this.giroVel + falta * y;
+			final float anda = Math.clamp(e * (falta + j * dt) - falta, -620 * dt, 620 * dt);
+			this.giroVel = Math.clamp(e * (this.giroVel - j * y * dt), -620, 620);
+			this.giroVisto = giro + volta(falta + anda);
+		}
+		this.giroHora = agora;
+		return this.giroVisto;
+	}
+
+	/** Este ângulo pelo caminho mais curto, de -180 a 180. */
+	public static float volta(float graus) {
+		final float g = graus % 360;
+		return g > 180 ? g - 360 : g < -180 ? g + 360 : g;
+	}
+
 	// ------------------------------------------------------------------ a pose deste quadro
 	/** Amacia a pose que os clipes deram. Chamar antes de somar qualquer outra coisa nos ossos. */
 	public void passar(BakedGeoModel m, Quadro q, double longe, ControllerState[] toca, BoneSnapshots fotos) {
@@ -375,18 +405,16 @@ public final class Maciez {
 			final float junto = 1 - (float) Math.exp(-dt / 0.07f);           // o jogo anda aos pulinhos de 1/20 s: a velocidade é a média deles
 			this.velFrente += (frente - this.velFrente) * junto;
 			this.velCima += (vy - this.velCima) * junto;
-			float dg = (q.giro() - this.ultimoGiro) % 360;
-			dg = dg > 180 ? dg - 360 : dg < -180 ? dg + 360 : dg;
-			this.velGiro += (dg * RAD / dt - this.velGiro) * junto;
+			this.velGiro += (volta(q.giro() - this.ultimoGiro) * RAD / dt - this.velGiro) * junto;
 			final float acelera = Math.clamp((this.velFrente - antesFrente) / dt, -30, 30);
 			// na curva, o corpo deita para dentro; na arrancada, para a frente; na freada, para trás. Na Rinha quem manda é o gesto
 			final float solto = q.lutando() ? 0 : 1;
 			final float querPende = solto * Math.clamp(-this.velGiro * Math.abs(this.velFrente) * 0.035f, -13 * RAD, 13 * RAD);
 			final float querTomba = solto * Math.clamp(-acelera * 0.011f, -8 * RAD, 7 * RAD);
 			this.pendeVel += (150 * (querPende - this.pende) - 19 * this.pendeVel) * dt;
-			this.pende += this.pendeVel * dt;
+			this.pende = Math.clamp(this.pende + this.pendeVel * dt, -14 * RAD, 14 * RAD);
 			this.tombaVel += (150 * (querTomba - this.tomba) - 19 * this.tombaVel) * dt;
-			this.tomba += this.tombaVel * dt;
+			this.tomba = Math.clamp(this.tomba + this.tombaVel * dt, -9 * RAD, 9 * RAD);
 			if (!q.noChao())
 				this.quedaMaior = Math.max(this.quedaMaior, -this.velCima);
 			else if (!this.estavaNoChao && this.quedaMaior > 3 && !q.lutando())

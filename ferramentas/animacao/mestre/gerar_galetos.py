@@ -17,14 +17,14 @@ ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAI
 
 SEM_CISCAR = {"libeloco", "wukoco"}                       # quem paira não cisca
 VOA = {"quetzalcoco", "sirenoco", "wukoco"}               # passeia pelo ar por conta própria: tem o laço "voo" no lugar do esvoaçar
-LACOS = {"idle", "solo", "walk", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par"}
+LACOS = {"idle", "solo", "walk", "virar", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par"}
 SOMADOS = {"cantar", "olhar", "bocejar", "nota", "desafina", "dor_somado", "ataque_somado"}
 
 def lista(id_, dos_golpes):
     """{clipe: função(e, jeito) -> Cena}, na ordem em que vão para o arquivo."""
     r = {"idle": viver.parado}
     if id_ == "wukoco": r["solo"] = lambda e, j: viver.parado(e, j, "solo")
-    r |= {"walk": viver.andar, "corrida": viver.correr, "briga": luta.briga, "dormir": viver.dormir, "deitado": viver.deitado}
+    r |= {"walk": viver.andar, "virar": viver.virar, "trote": viver.trotar, "corrida": viver.correr, "briga": luta.briga, "dormir": viver.dormir, "deitado": viver.deitado}
     if id_ in VOA: r["voo"] = viver.voo
     else: r["esvoacar"] = viver.esvoacar
     r |= {"dancar": servico.dancar, "dancar_par": servico.dancar_par}
@@ -93,7 +93,7 @@ def especie(a):
         d = c.assar(); clipes[n] = d; medidas[n] = c.dur
         if n not in SOMADOS and (f := na_terra(c))[0] > .07: medidas.setdefault("terra", []).append((n, *f))
         if n in LACOS: mexe |= set(d["bones"])
-        if n in ("walk", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if e.perna and j.anda != "paira" else 0
+        if n in ("walk", "trote", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if e.perna and j.anda != "paira" else 0
         if n == "desmaio": e.caido = c.ultima
         if n == "desmaio": medidas["estrelas"] = estrelas(c)
         if n in ("dancar", "dancar_par"): medidas[n + "_a"] = alcance(c, n == "dancar_par")
@@ -118,14 +118,14 @@ def main():
     with ProcessPoolExecutor(4) as p:
         for id_, m, q, b, s in p.map(especie, [(i, pede.get(num[i], pede.get(str(num[i]), set(golpes.DE_TODOS))), alt[i], so, saida) for i in ids]):
             terra = m.pop("terra", []); f = dados["especies"].setdefault(id_, {}); dur = {n: round(v * 20) for n, v in m.items() if not n.endswith(("_v", "_a")) and n != "estrelas"}; f["clipes"] = (f["clipes"] | dur) if so else dur
-            if "walk_v" in m:
-                for k, n in (("andar", "walk_v"), ("correr", "corrida_v")):
+            if m.keys() & {"walk_v", "trote_v", "corrida_v"}:
+                for k, n in (("andar", "walk_v"), ("trotar", "trote_v"), ("correr", "corrida_v")):
                     if m.get(n): f[k] = round(float(m[n]), 3)
                     elif n in m: f.pop(k, None)
             if "estrelas" in m: f["estrelas"] = m["estrelas"]
             if "dancar_a" in m: f["danca"] = [max(x) for x in zip(m["dancar_a"], m["dancar_par_a"])]
             for t in terra: print(f"    {id_} {t[0]}: {t[2]} entra {t[1]:.2f} no chão aos {t[3]:.2f} s")
-            Q += q; B += b; print(f"{id_:12} {len(f['clipes']):3} clipes {q:7} quadros {b / 1024:7.0f} KB  andar {f.get('andar')} correr {f.get('correr')}  ({s:.1f} s)", flush=True)
+            Q += q; B += b; print(f"{id_:12} {len(f['clipes']):3} clipes {q:7} quadros {b / 1024:7.0f} KB  andar {f.get('andar')} trotar {f.get('trotar')} correr {f.get('correr')}  ({s:.1f} s)", flush=True)
     if saida == str(ASSETS / "geckolib/animations/entity"): arq.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(ids)} galetos, {Q} quadros, {B / 1048576:.1f} MB em {time.time() - t0:.0f} s")
 

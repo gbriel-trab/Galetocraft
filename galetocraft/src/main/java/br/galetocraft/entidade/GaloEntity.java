@@ -96,7 +96,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Todos os clipes de um galeto ficam em geckolib/animations/entity/&lt;id&gt;.animation.json, feitos por
  * ferramentas/animacao/mestre a partir do esqueleto dele. Quatro controladores, na ordem em que o GeckoLib os aplica:
  * <ol>
- *   <li><b>movimento</b>: a pose do momento, em laço: idle, walk, corrida, briga, dormir, voo, dança. O andar e o
+ *   <li><b>movimento</b>: a pose do momento, em laço: idle, virar, walk, trote, corrida, briga, dormir, voo, dança. O andar e o
  *       correr tocam na velocidade do chão, para o pé não patinar ({@link Animacoes.Ficha#andar}).</li>
  *   <li><b>piscar</b>: a cada 2 a 8 s, nunca dormindo nem desmaiado.</li>
  *   <li><b>acao</b>: um gesto de corpo inteiro, uma vez: os golpes, a dor, a esquiva, o desmaio, o trabalho, ciscar, a entrada
@@ -140,7 +140,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Quer briga com quem passar ({@link br.galetocraft.mato.Bravos}). Todos veem: a mira avisa e o corpo fica corado. */
 	private static final EntityDataAccessor<Boolean> BRAVO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final byte AJUDA = 1, COM_PRESSA = 2;
-	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
+	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem de um clipe para o outro dentro do GeckoLib, em ticks: nenhuma, porque quem emenda é o desenho (client.movimento.Maciez). */
 	public static final int COMPASSO = 120, PASSAGEM = 0;
 
 	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
@@ -150,9 +150,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	 * (Mob.setSpeed também põe zza = s; o LivingEntity acelera s·zza·0,98 por tick com atrito 0,6·0,91.)
 	 */
 	public static final double K_VELOCIDADE = 20 * 0.98 / (1 - 0.6 * 0.91);
-	/** Quanto o andar e o correr podem acelerar além do ritmo do clipe: acima disso as pernas viram um borrão. */
-	public static final double ANDAR_MAX = 1.9;
-	private static final double CORRER_MAX = 2.4;
+	/** Em quantas vezes o ritmo do clipe ele passeia, e até quantas os passos aceleram: acima disso as pernas viram um borrão. */
+	private static final double PASSEIO = 1.2, PASSO_MAX = 1.9;
 	/** A queda do desmaio (2 s) precisa de tempo na tela: a morte dura 40 ticks em vez de 20. */
 	private static final int TICKS_DESMAIO = 40;
 	/** As estrelas aparecem quando a cabeça chega ao chão; as penas voam enquanto ele se sacode (ticks do desmaio e do levantar). */
@@ -746,15 +745,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	/**
-	 * O passeio de cada espécie é calmo o bastante para as pernas acompanharem o chão: a velocidade em que o "walk"
-	 * precisa tocar no máximo a {@link #ANDAR_MAX}× (menos 10% de folga). Nunca passa de {@link #MOD_PASSEIO}.
+	 * O passeio de cada espécie é calmo, no ritmo das pernas dela: o "walk" toca a {@link #PASSEIO}×. Nunca passa de
+	 * {@link #MOD_PASSEIO}.
 	 */
 	public double modPasseio() {
 		final double natural = clipes().andar();
 		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (natural <= 0 || atributo <= 0)
 			return MOD_PASSEIO;
-		return Math.clamp(Math.sqrt(natural * ANDAR_MAX * 0.9 / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
+		return Math.clamp(Math.sqrt(natural * PASSEIO / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
 	}
 
 	/** Quantos ticks ele leva para andar um bloco no passeio dele: a perna curta anda bem mais devagar que a comprida. */
@@ -765,7 +764,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** O mais depressa que as pernas de uma espécie acompanham o chão, correndo, em blocos por segundo; 0 = ela vai pelo ar. */
 	public static double pernas(String especie) {
-		return Animacoes.de(especie).correr() * CORRER_MAX;
+		return Animacoes.de(especie).correr() * PASSEIO;
 	}
 
 	/** O modificador que o faz andar a esta velocidade, em blocos por segundo. */
@@ -815,7 +814,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes que somam por cima da pose de baixo; todos os outros que a espécie tem, fora os laços, são de corpo inteiro. */
 	private static final Set<String> SOMAM = Set.of(CANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "olhar");
-	private static final Set<String> LACOS = Set.of("idle", "solo", "walk", "corrida", "briga", "dormir", "deitado", "esvoacar", "dancar", "dancar_par", "piscar");
+	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", "dancar", "dancar_par", "piscar");
 	/** Gestos de quem está à toa ou no serviço: se ele sai andando no meio, o gesto acaba ali, para os pés não escorregarem. */
 	private static final Set<String> LARGA_SE_ANDAR = Stream.concat(Stream.of("ciscar", "sacudir", EXIBIR, APRESENTACAO, VITORIA, CANTO, CURA, TEMPESTADE, BASTAO),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -1228,10 +1227,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (lacos.solo() != null)
 			return teste.setAndContinue(lacos.voando());
 		final ColoFichas.Sela sela = ColoFichas.sela(especie());
-		final boolean corre = this.ritmo > 3;
-		final double natural = corre ? ficha.correr() : ficha.andar();
-		teste.setControllerSpeed((float) Math.clamp(natural <= 0 ? 1 : this.ritmo / natural, 0.5, sela == null ? CORRER_MAX : sela.passo()));
-		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+		this.noPasso = ficha.passo(this.ritmo, this.noPasso);
+		final double natural = ficha.natural(this.noPasso);
+		teste.setControllerSpeed((float) Math.clamp(natural <= 0 ? 1 : this.ritmo / natural, 0.5, sela == null || this.noPasso < 2 ? PASSO_MAX : sela.passo()));
+		return teste.setAndContinue(lacos.passo(this.noPasso));
 	}
 
 	/** Quem assiste do feno, quem mora no poleiro, quem leva a carga do mascate, quem ajuda alguém e o chefe no lugar dele: não empurra nem é empurrado. */
@@ -1540,13 +1539,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
-	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
+	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation virando, RawAnimation andando, RawAnimation trotando, RawAnimation correndo, RawAnimation briga,
+			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {
+		RawAnimation passo(int qual) {
+			return qual == 0 ? andando : qual == 1 ? trotando : correndo;
+		}
+	}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final Animacoes.Ficha ficha = clipes();
-		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco("corrida"),
+		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("virar"), laco("walk"), laco("trote"), laco("corrida"),
 				laco("briga"), laco("dormir"),
 				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
@@ -1612,6 +1615,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
 		if (passada < 0.05f) {
+			this.noPasso = 0;
+			// virou o corpo sem sair do lugar: marca passo, em vez de rodar como estátua no prato
+			if (ficha.andar() > 0 && Math.abs(Mth.wrapDegrees(this.yBodyRot - this.yBodyRotO)) > 1.5f && !teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO).isPlayingTriggeredAnimation())
+				this.viraAte = this.tickCount + 5;
+			if (this.tickCount < this.viraAte && !isPassenger())
+				return teste.setAndContinue(lacos.virando());
 			if (isAggressive())
 				return teste.setAndContinue(lacos.briga());
 			return teste.setAndContinue(parado(teste, lacos));
@@ -1622,18 +1631,16 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final double velocidade = passada * 5.0;
 		if (velocidade > 0.8)
 			largarGesto(teste);
-		// ele corre quando a pressa pede mais do que a passada dele dá, e só volta ao passo quando ela sobra: no meio, fica como está
-		this.noTrote = ficha.andar() > 0 && velocidade > ficha.andar() * (this.noTrote ? TROTE_ATE : TROTE_DE)
-				|| ficha.andar() <= 0 && (isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0);
-		final double natural = this.noTrote ? ficha.correr() : ficha.andar();
+		// o chão manda: anda, trota ou corre conforme a velocidade. Quem vai pelo ar se deita para a frente quando tem pressa
+		this.noPasso = ficha.andar() > 0 ? ficha.passo(velocidade, this.noPasso) : (isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0) ? 2 : 0;
+		final double natural = ficha.natural(this.noPasso);
 		if (natural > 0)
-			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, this.noTrote ? 0.6 : 0.5, this.noTrote ? CORRER_MAX : ANDAR_MAX));
-		return teste.setAndContinue(this.noTrote ? lacos.correndo() : lacos.andando());
+			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, PASSO_MAX));
+		return teste.setAndContinue(lacos.passo(this.noPasso));
 	}
 
-	/** Cliente: está correndo (e a partir de quantas vezes a passada dele começa, e até quantas continua). */
-	private boolean noTrote;
-	private static final double TROTE_DE = 1.7, TROTE_ATE = 1.35;
+	/** Cliente: andando (0), trotando (1) ou correndo (2), e até quando ele marca passo por ter virado o corpo parado. */
+	private int noPasso, viraAte;
 
 	/** Saiu andando no meio de um gesto de quem está parado: o gesto acaba ali. */
 	private static void largarGesto(AnimationTest<GaloEntity> teste) {

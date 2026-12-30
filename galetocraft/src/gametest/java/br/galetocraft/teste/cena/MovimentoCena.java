@@ -87,7 +87,7 @@ public final class MovimentoCena implements CenaNoJogo {
 		Vitrines.olhar(this.palco, new Vec3(0, Vitrines.CHAO + 1.4, 3), 9.5, 0, 1.6);
 		this.ele = this.palco.noServidor(j -> {
 			final ServerLevel mundo = (ServerLevel) j.level();
-			final GaloEntity g = GaloEntity.porCopia(mundo, especie, Palco.galeto(especie + ":20", mundo.getRandom()).individuo(), Papel.COMPANHIA, new Vec3(-6.5, Vitrines.CHAO + 2, 4), -90);
+			final GaloEntity g = GaloEntity.porCopia(mundo, especie, Palco.galeto(especie + ":20", mundo.getRandom()).individuo(), Papel.COMPANHIA, new Vec3(-5.4, Vitrines.CHAO + 2, 4), -90);
 			g.setCustomNameVisible(false);
 			g.removeAllGoals(x -> true);
 			mundo.addFreshEntity(g);
@@ -96,13 +96,17 @@ public final class MovimentoCena implements CenaNoJogo {
 		this.palco.esperar(20);
 		filme("passeio_" + especie);
 		final double[] maior = new double[5];
-		roda(10);
-		ate(new Vec3(-1, Vitrines.CHAO, 4), 0.8, 60, maior);       // anda e cai do degrau
-		ate(new Vec3(4, Vitrines.CHAO, 5), 0.8, 60, maior);
+		roda(6);
+		final double passeio = this.palco.noServidor(j -> this.ele.modPasseio());
+		ate(new Vec3(-3, Vitrines.CHAO, 4), passeio, 80, maior);     // anda e cai do degrau
+		ate(new Vec3(0, Vitrines.CHAO, 4), passeio, 50, maior);
+		ate(new Vec3(4, Vitrines.CHAO, 5), 0.8, 60, maior);         // trota
 		ate(new Vec3(4.5, Vitrines.CHAO, 1.5), 0.8, 60, maior);    // a curva
 		ate(new Vec3(-3, Vitrines.CHAO, 1), 1.35, 70, maior);      // corre
 		ate(new Vec3(0, Vitrines.CHAO, 4), 1.35, 60, maior);
 		roda(30);                                                  // freia e fica
+		olha(new Vec3(0, Vitrines.CHAO + 1, -6), 30);              // vira no lugar para olhar a câmera
+		olha(new Vec3(-8, Vitrines.CHAO + 1, 4), 30);
 		this.palco.fazerNoServidor(j -> this.ele.tocar("exibir"));
 		roda(24);
 		this.palco.fazerNoServidor(j -> this.ele.getNavigation().moveTo(4, Vitrines.CHAO, 4, 0.8)); // sai andando no meio do gesto: o gesto acaba
@@ -115,6 +119,13 @@ public final class MovimentoCena implements CenaNoJogo {
 			mc.options.hideGui = false;
 			mc.options.fov().set(visao);
 		});
+	}
+
+	private void olha(Vec3 onde, int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			this.palco.fazerNoServidor(j -> this.ele.getLookControl().setLookAt(onde.x, onde.y, onde.z, 30, 30));
+			roda(1);
+		}
 	}
 
 	/** Vai até lá e filma o caminho. */

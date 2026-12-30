@@ -122,7 +122,7 @@ public final class Olhar {
 		if (passo < 0.25)
 			return Pose.OLHANDO;
 		final Animacoes.Ficha ficha = Animacoes.de(g.especie());
-		return ficha.andar() == 0 ? Pose.VOANDO : g.isAssustado() || passo > ficha.andar() * GaloEntity.ANDAR_MAX * 1.3 ? Pose.CORRENDO : Pose.ANDANDO;
+		return ficha.andar() == 0 ? Pose.VOANDO : g.isAssustado() || ficha.passo(passo, 0) > 0 ? Pose.CORRENDO : Pose.ANDANDO;
 	}
 
 	/**
