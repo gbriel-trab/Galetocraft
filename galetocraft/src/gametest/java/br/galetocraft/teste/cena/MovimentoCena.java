@@ -168,7 +168,7 @@ public final class MovimentoCena implements CenaNoJogo {
 		this.palco.bando(meu + ":30", "cocorrego:30");
 		this.palco.conferir(LutaDeTeste.contraIndomado(this.palco, outro + ":30") && LutaDeTeste.suaVez(this.palco), meu + " contra " + outro + ": a Rinha abriu");
 		if (SEM_TELA)
-			this.palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+			TelaRinha.filmando = true;
 		filme("luta_" + meu + "_" + outro);
 		roda(12);
 		for (int r = 0; r < RODADAS; r++) {
@@ -182,6 +182,6 @@ public final class MovimentoCena implements CenaNoJogo {
 				break;
 		}
 		roda(20);
-		this.palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		TelaRinha.filmando = false;
 	}
 }
