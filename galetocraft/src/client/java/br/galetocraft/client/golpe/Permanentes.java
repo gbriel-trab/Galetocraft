@@ -203,7 +203,12 @@ final class Permanentes {
 		final List<Peca> l = new ArrayList<>();
 		switch (nome) {
 			// ---- o que fizeram com ele
-			case "queimadura" -> l.add(luz("fogo", 1.5 * k, 0.8, () -> c.meio(g)));
+			case "queimadura" -> { // o fogo pegou nele: três línguas que não apagam, uma nas costas e uma de cada lado
+				l.add(luz("fogo", 1.5 * k, 0.8, () -> c.meio(g)));
+				acesa(l, 0.26 * k, Math.PI, 0.45, 0.86);
+				acesa(l, 0.2 * k, 1.35, 0.98, 0.34);
+				acesa(l, 0.2 * k, -1.35, 0.98, 0.34);
+			}
 			case "paralisia" -> { // dois fiapos de raio que não largam dele
 				for (int j = 0; j < 2; j++) {
 					final Peca p = gira("faisca", "eletrico", 0.1 * k, j * Math.PI, 1.08, 0.3 + 0.35 * j, j == 0 ? 0.16 : -0.13);
@@ -350,8 +355,11 @@ final class Permanentes {
 			case "emendas" -> l.add(gira("caco", i % 2 == 0 ? "ouro" : "porcelana", 0.15 * k, i * VOLTA / 5, 1.15, 0.3 + 0.12 * i, 0.04));
 			case "elos" -> { // o primeiro lugar é ele sem corrente nenhuma
 				if (i == 0) {
-					if (n == 1) // solto de todo: o fogo que estava preso
+					if (n == 1) { // solto de todo: o fogo que estava preso anda em volta dele
 						l.add(luz("fogo", 1.4 * k, 0.7, () -> c.meio(g)));
+						for (int j = 0; j < 6; j++)
+							acesa(l, (j % 2 == 0 ? 0.24 : 0.17) * k, j * VOLTA / 6 + 0.3, 1.02, j % 2 == 0 ? 0.08 : 0.2);
+					}
 					break;
 				}
 				corrente(l, "corrente", "sangue_frio", 0.27 * i - 0.12, 1.2, i % 2 == 0 ? 0.02 : -0.02);
@@ -495,9 +503,14 @@ final class Permanentes {
 
 	private int pulo;
 
+	/** Uma língua de fogo que não apaga, presa a este lado dele (0 = de frente, PI = nas costas). */
+	private void acesa(List<Peca> l, double tam, double lado, double longe, double alto) {
+		l.add(parada("labareda", "fogo", tam, idade -> c.pes(g).add(frente().yRot((float) lado).scale(raio() * longe)).add(0, alto * c.altura(g) + 0.02 * Math.sin(idade * 0.2 + lado * 3), 0)).laco(3).rolo(lado * 2, 0));
+	}
+
 	/** Uma chama nasce presa no corpo dele, dos pés até esta altura (0 a 1). */
 	private void chama(double ate) {
-		final Vec3 preso = c.roda(c.sorte(0, 6.3), 0.45 * Math.max(g.getBbWidth(), 0.5), c.sorte(0.05, ate) * c.altura(g));
+		final Vec3 preso = c.roda(c.sorte(0, 6.3), 0.9 * raio(), c.sorte(0.05, ate) * c.altura(g));
 		c.filme("flama", "fogo", c.pes(g).add(preso), c.sorte(0.55, 0.85) * c.corpo(g)).rolo(c.sorte(0, 6), 0).guia((x, idade) -> x.vai(c.pes(g).add(preso)));
 	}
 
