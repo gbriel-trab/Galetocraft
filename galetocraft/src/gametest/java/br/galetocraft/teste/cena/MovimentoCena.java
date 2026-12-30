@@ -74,13 +74,17 @@ public final class MovimentoCena implements CenaNoJogo {
 
 	private void passeio(String especie) {
 		this.palco.limpar();
-		this.palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		final int visao = this.palco.noCliente(mc -> mc.options.fov().get());
+		this.palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = true;
+			mc.options.fov().set(30);
+		});
 		Vitrines.montar(this.palco, new Vitrines.Cenario("4000", p -> {
 			p.caixa(-9, 0, 2, -4, 1, 6, "grass_block");
 			p.caixa(-9, 0, 9, 9, 0, 9, "oak_fence");
 		}));
 		this.palco.comando("gamemode spectator @p");
-		Vitrines.olhar(this.palco, new Vec3(0, Vitrines.CHAO + 1.3, 3), 8.5, 0, 1.6);
+		Vitrines.olhar(this.palco, new Vec3(0, Vitrines.CHAO + 1.4, 3), 9.5, 0, 1.6);
 		this.ele = this.palco.noServidor(j -> {
 			final ServerLevel mundo = (ServerLevel) j.level();
 			final GaloEntity g = GaloEntity.porCopia(mundo, especie, Palco.galeto(especie + ":20", mundo.getRandom()).individuo(), Papel.COMPANHIA, new Vec3(-6.5, Vitrines.CHAO + 2, 4), -90);
@@ -107,7 +111,10 @@ public final class MovimentoCena implements CenaNoJogo {
 		this.palco.conferir(maior[3] > Math.toRadians(2), especie + ": rabo e crista sentem o caminho dele");
 		this.palco.conferir(Math.toDegrees(maior[0]) < 15 && maior[2] < 0.25, especie + ": e o corpo não exagera");
 		this.palco.fazerNoServidor(j -> this.ele.discard());
-		this.palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		this.palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = false;
+			mc.options.fov().set(visao);
+		});
 	}
 
 	/** Vai até lá e filma o caminho. */
