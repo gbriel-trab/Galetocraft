@@ -237,6 +237,7 @@ final class PularFestaNoPalco {
 		palco.esperar(100);
 		palco.conferir(emCena() && naTela() == Como.CORRE, "a poucos passos, a festa continua");
 		palco.foto("7_pular_outro_na_mira");
+		palco.comando("kill @e[type=galetocraft:axococo]"); // este está parado de propósito
 		palco.comando("tp @p 0.5 -60 -40 180 10");
 		palco.conferir(palco.esperarAte(5, () -> !emCena()) && palco.esperarAte(5, () -> naTela() == Como.ACABOU), "longe dela, a festa se encerra sozinha");
 		CenaFinalCena.nadaSobrou(palco, "sai andando");
