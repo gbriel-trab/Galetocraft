@@ -326,7 +326,7 @@ public final class NinhoCena implements CenaNoJogo {
 		palco.esperar(Choca.ABRE - 16);
 		foto("11_rachando");
 		palco.conferir(palco.noServidor(p -> Choca.testeNascidos().isEmpty()), "ainda não saiu ninguém");
-		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Choca.testeNascidos().size()) == 2), "o filhote e o padrinho aparecem");
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Choca.testeNascidos().size()) >= 2), "o filhote (às vezes dois, da mesma casca) e o padrinho aparecem");
 		palco.esperar(16);
 		foto("12_nasceu");
 		palco.conferir(visto(NINHO).vazio(), "o ninho ficou vazio");
