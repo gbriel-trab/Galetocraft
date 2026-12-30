@@ -60,16 +60,12 @@ final class LutaDeTeste {
 	 */
 	static boolean lancar(Palco palco) {
 		for (int vez = 0; vez < 3; vez++) {
-			if (palco.noCliente(mc -> {
+			palco.fazerNoCliente(mc -> {
 				TelaNome.ouvir(null);
-				if (!(mc.screen instanceof TelaNome t))
-					return false;
-				t.onClose();
-				return true;
-			})) {
-				palco.log("a tábua do nome saiu da frente");
-				palco.esperar(2); // no tique em que uma tela fecha, a tecla de lançar ainda não vale
-			}
+				if (mc.screen instanceof TelaNome t)
+					t.onClose();
+			});
+			palco.esperar(2); // no tique em que uma tela fecha (esta ou a de evoluir), a tecla de lançar ainda não vale
 			palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 			if (!palco.esperarAte(60, () -> List.of("TelaRinha", "TelaNome").contains(palco.tela())))
 				break;
