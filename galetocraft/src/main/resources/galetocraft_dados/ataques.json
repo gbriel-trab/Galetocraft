@@ -1452,6 +1452,32 @@
    "texto": "Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.",
    "melhor_elemento": true
   },
+  "gc041o003": {
+   "nome": "Estocada do Inverno",
+   "texto": "O adversário perde 25% de Agilidade por 2 rodadas.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc041o005": {
+   "nome": "Três Quedas",
+   "texto": "+50% de dano em quem está abaixo da metade do Vigor.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_vigor_menor": 0.5
+     },
+     "pct": 50
+    }
+   ]
+  },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
    "texto": "Usa a Defesa Física no lugar do Ataque.",

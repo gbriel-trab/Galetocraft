@@ -16,6 +16,7 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.captura.Memoria;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.entidade.GaloEntity;
@@ -236,7 +237,7 @@ public final class Companheiro {
 		if (p.alvo().isPresent() && Preferencias.de(quem, AJUDA)) {
 			if (!alcanca(quem, p.alvo().get()) || OUTROS.stream().anyMatch(o -> o.test(quem, p.alvo().get())))
 				return;
-			final Ordens.Escolha e = Ordens.escolher(quem, p.alvo().get(), p.face(), quem.getMainHandItem(), fora, EquipeTreinador.de(quem).equipe());
+			final Ordens.Escolha e = Ordens.escolher(quem, p.alvo().get(), p.face(), quem.getMainHandItem(), fora, Escolhido.time(quem));
 			if (e != null) {
 				servir(quem, e, p.alvo().get(), p.face());
 				return;

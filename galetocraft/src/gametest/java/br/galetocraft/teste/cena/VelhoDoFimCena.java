@@ -384,6 +384,11 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.conferirIgual(q.id(), a.pedido(), q.id() + ": é o pedido da conversa");
 		botao("aceitar");
 		palco.esperarAte(20, () -> tem("voltar"));
+		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+		palco.esperar(2);
+		palco.conferirIgual("CONVERSA", palco.noCliente(mc -> mc.screen instanceof TelaVelho t ? t.testeFolha() : ""), q.id() + ": o Esc volta do pedido à conversa");
+		botao("aceitar");
+		palco.esperarAte(20, () -> tem("voltar"));
 		final List<UUID> vao = palco.noCliente(mc -> ((TelaVelho) mc.screen).testeVao());
 		palco.conferirIgual(q.empresta() || q.sorteia() ? 0 : q.seus(), vao.size(), q.id() + ": o time já vem pronto quando é a pessoa que escolhe");
 		final List<String> especies = palco.noServidor(p -> vao.stream().map(id -> EquipeTreinador.de(p).achar(id).especie()).toList());

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 final class Gestos {
 	/** O que acontece antes da batida: o preparo de quem bate e o caminho até quem leva. */
 	static final Set<String> ANTES = Set.of("carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas",
-			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco");
+			"atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina");
 	/** O que acontece na batida e depois dela. */
 	static final Set<String> DEPOIS = Set.of("estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos",
 			"gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura", "orbita", "armadilha", "arena", "banho", "acende", "abre");
@@ -36,7 +36,7 @@ final class Gestos {
 	/** Em quem este gesto acontece: "em:eu" ou "em:ele". */
 	private static GaloEntity em(Cena c, Gesto g, GaloEntity padrao) {
 		final String q = g.opcoes().get("em");
-		return q == null ? padrao : q.equals("eu") ? c.eu : c.ele;
+		return q == null ? padrao : q.equals("eu") || q.equals("arma") ? c.eu : c.ele;
 	}
 
 	/** Pedra, areia, barro e madeira têm a luz do lugar; o resto brilha. */
@@ -77,6 +77,13 @@ final class Gestos {
 		switch (g.nome()) {
 			// ---- preparo
 			case "palco" -> Palco.abre(c, p, (int) g.numero("dura", T - agora + 14)); // o mundo escurece em volta dos golpes grandes
+			case "lamina" -> { // o fio da arma (ou a ponta da asa) deixa a luz dele no ar do começo ao fim do golpe
+				final String qual = g.coisa(0, "arma");
+				final int ate = T + (int) g.numero("dura", 12);
+				risca(c, p, agora, ate, 0.085 * k, 0.17, qual);
+				if (qual.equals("arma"))
+					risca(c, p, agora, ate, 0.07 * k, 0.17, "arma_meio");
+			}
 			case "carga" -> { // o elemento se junta num ponto do corpo e vai atrás dele, no gesto do galeto
 				final String onde = g.coisa(0, "bico");
 				final int dura = Math.max(3, T - agora);
@@ -138,7 +145,9 @@ final class Gestos {
 				final int sai = Math.max(agora, T - 9);
 				c.caminho(sai, sai + 1, i -> {
 					final Vec3 tras = c.rumo().scale(-1);
-					c.filme("neutro_onda", g.opcoes().containsKey("p") ? p : "neutro", c.pes(c.eu), 0.72 * meu).encara(tras).apagada();
+					final Peca po = c.filme("neutro_onda", g.opcoes().containsKey("p") ? p : "neutro", c.pes(c.eu), 0.72 * meu).encara(tras).apagada();
+					if (!g.opcoes().containsKey("p"))
+						Chao.daCorDoChao(po, c.mundo, c.pes(c.eu));
 					Chao.cacos(c, c.pes(c.eu), 8, 0.4 * meu, 0.9);
 					EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, "peito"), 0.17 * meu, T - sai + 2, 9, 0.12));
 				});
@@ -503,13 +512,18 @@ final class Gestos {
 
 	/** O corpo do galeto deixa o elemento por onde passa depressa: a asa que varre, o pé que sobe, o bico que desce. */
 	static void risca(Cena c, String p, int de, int ate, double grosso, double depressa, String... pontas) {
-		c.caminho(de, de + 1, i -> {
+		final boolean[] achou = { false };
+		// no primeiro tick do golpe ainda não se sabe onde está a arma dele: ela só é medida quando o galeto é desenhado
+		c.caminho(de, Math.min(de + 5, ate), i -> {
+			if (achou[0])
+				return;
 			boolean arma = false;
 			for (String q : pontas) {
 				if (q.equals("asa_d") && arma || Pontas.onde(c.eu, q) == null)
 					continue;
+				achou[0] = true;
 				arma |= q.equals("arma");
-				EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, q), grosso * c.corpo(c.eu), ate - de, 9, depressa));
+				EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, q), grosso * c.corpo(c.eu), ate - de - i, 9, depressa));
 			}
 		});
 	}
@@ -981,7 +995,7 @@ final class Gestos {
 	static void passar(Cena c) {
 		final double u = c.cabe(c.porte(), c.ele);
 		c.filme("ar_onda", "ar", c.pes(c.ele).add(0, 0.1, 0).subtract(c.rumo().scale(0.4 * u)), 0.95 * u).encara(c.rumo());
-		c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada();
+		Chao.daCorDoChao(c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada(), c.mundo, c.pes(c.ele));
 		Chao.cacos(c, c.pes(c.ele), 4, 0.4 * u, 0.7);
 	}
 

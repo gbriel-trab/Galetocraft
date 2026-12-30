@@ -436,6 +436,22 @@ def alectarion(i):
     i.estampa("#51464F", lambda x, y: y > 26), i.estampa(OURO, lambda x, y: y in (27, 28, 29) and x in (13, 14, 17, 18))  # a saia escura e os dois pingentes
 
 
+def vesperon(i):
+    topete(i, "#4B2BB0", (((18, 8), (12, 3.4), (5.6, 5.2)), ((19, 8), (14.6, 1.8), (8.6, 1)), ((21, 8), (22.4, 4), (20.6, 1))), 2.2)  # a crista roxa, soprada para trás
+    i.casca("#26254A")
+    i.estampa("#38386C", lambda x, y: (x * 2 + y) % 7 < 2 and y > 21), i.estampa("#15142B", lambda x, y: y > 27 + (x % 3 == 0))
+    i.estampa("#6B3AD0", lambda x, y: x > 20 and (x + y) % 6 < 2 and y > 14)  # a asa caída, só de um lado
+    i.cara("#58DCFF", pele="#1C1B36", bico="#8E88A0", papada="#C2182C", brilha=True)
+    for x in range(8, 24):  # a viseira aberta do elmo
+        if (x, 9) in i.pele:
+            i.ponto(x, 9, "#EDE8F2"), i.ponto(x, 10, "#A79CB4")
+    i.estampa("#1E44D8", lambda x, y: y in (20, 21)), i.estampa("#4E86FF", lambda x, y: y == 20 and x % 4 < 2)  # o cachecol
+    for k in range(9):  # a asa-espada, com o fio de gelo no meio
+        for p, c in (((6 + k // 2, 30 - k), "#B9B4C8"), ((7 + k // 2, 30 - k), "#6FE3FF"), ((8 + k // 2, 30 - k), "#8E88A0")):
+            if p in i.pele:
+                i.ponto(*p, c)
+
+
 def cinerim(i):
     for x in (11.2, 20.8):  # a coroinha vermelha, com o buraco no meio
         i.bola(x, 6.6, 2.5, 3.6, "#E23A46")
@@ -521,7 +537,7 @@ def corvino(i):
 
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, vesperon, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
 
 
 def fazer(f):

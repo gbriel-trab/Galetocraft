@@ -47,6 +47,11 @@ public class TelaFilhote extends TelaBase {
 	}
 
 	@Override
+	boolean dentro() {
+		return escolhido != null;
+	}
+
+	@Override
 	public void onClose() {
 		if (escolhido != null)
 			escolhido = null;

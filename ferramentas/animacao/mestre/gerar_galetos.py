@@ -65,9 +65,9 @@ def alcance(c, par):
 
 def na_terra(c):
     """Quanto alguma parte (menos as pernas e os efeitos) entra no chão, em alturas do bicho, e qual."""
-    e = c.e; pior = (0.0, "", 0.0)
+    e = c.e; pior = (0.0, "", 0.0); cravadas = {n for k in c.crava for n in e.desc(e.asa[k])}
     for n in e.ordem:
-        if n in e.efeitos or n in e.escondidos or n == e.id or "_lod" in n or n.startswith(("pe_", "perna", "canela", "coxa")) or not len(q := e.cantos(n)): continue
+        if n in e.efeitos or n in e.escondidos or n in cravadas or n == e.id or "_lod" in n or n.startswith(("pe_", "pata", "perna", "canela", "coxa")) or not len(q := e.cantos(n)): continue
         w = (np.einsum("tij,pj->tpi", c.WR[n], (q - e.Nb[n]) @ e.NR[n]) + c.Wb[n][:, None])[..., 1].min(1) - e.chao; m = w.argmin(); f = -(w[m] - min(0, q[:, 1].min() - e.chao)) / e.H
         if f > pior[0]: pior = (float(f), n, float(c.t[m]))
     return pior

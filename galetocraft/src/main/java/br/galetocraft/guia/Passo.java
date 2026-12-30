@@ -20,6 +20,8 @@ public enum Passo {
 	SOLTAR,
 	/** Capturar um galeto com a Pena. */
 	CAPTURAR,
+	/** Trocar de galeto na barra do time. */
+	TROCAR,
 	/** Fazer um Curador e curar o time. */
 	CURAR,
 	/** Pedir ajuda ao galeto. */
@@ -46,7 +48,7 @@ public enum Passo {
 		return switch (this) {
 			case ESCOLHER -> List.of();
 			case LUTAR -> List.of(new ItemStack(ModItens.PAO_DE_QUEIJO, 5));
-			case SOLTAR, AREA, MAPA, GUARDAR -> List.of(new ItemStack(ModItens.GRAOS, 10));
+			case SOLTAR, TROCAR, AREA, MAPA, GUARDAR -> List.of(new ItemStack(ModItens.GRAOS, 10));
 			case AJUDAR -> List.of(new ItemStack(PostosDaBase.ESTACA));
 			case CURAR -> List.of(new ItemStack(Items.IRON_INGOT));
 			case CAPTURAR -> List.of(new ItemStack(PenaEspecial.PRIMEIRA.item(), 5), new ItemStack(Items.IRON_INGOT));

@@ -1925,6 +1925,23 @@
     }
    ]
   },
+  "gc041o004": {
+   "nome": "Uivo da Véspera",
+   "texto": "O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 50,
+     "ataques": 1
+    },
+    {
+     "tipo": "campo",
+     "campo": "santuario_sombras"
+    }
+   ]
+  },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
    "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",

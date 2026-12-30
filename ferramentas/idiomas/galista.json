@@ -85,6 +85,8 @@
   "pista.lugar.birch_forest": ["na floresta de bétulas", "in the birch forest"],
   "pista.lugar.old_growth_birch_forest": ["na floresta das bétulas altas", "in the tall birch forest"],
   "pista.lugar.taiga": ["na taiga", "in the taiga"],
+  "pista.lugar.snowy_taiga": ["na taiga nevada", "in the snowy taiga"],
+  "pista.lugar.grove": ["no bosque nevado", "in the snowy grove"],
   "pista.lugar.pale_garden": ["no jardim pálido", "in the pale garden"],
   "pista.lugar.cherry_grove": ["no cerejal", "in the cherry grove"],
   "pista.lugar.meadow": ["na pradaria", "in the meadow"],

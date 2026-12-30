@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3fc;
@@ -80,6 +81,16 @@ final class Chao {
 			EfeitosDosGolpes.solta(new Caco(c.mundo, p, new Vec3(meio.x + Math.cos(a) * r, p.alto + t, meio.z + Math.sin(a) * r), c.rnd)).tam(t, t * 0.9).vive(20 + c.rnd.nextInt(14)).beiras(0, 6)
 					.anda(new Vec3(Math.cos(a) * c.sorte(0.02, 0.12), c.sorte(0.16, 0.36), Math.sin(a) * c.sorte(0.02, 0.12)).scale(forca)).peso(1.5, 0.97).solida().tomba(c.qualquer(), c.sorte(0, 6), c.sorte(0.2, 0.6));
 		}
+	}
+
+	/** A poeira tem a cor do chão de onde sai: branca na neve, amarela na areia, cinza na pedra. No capim ela é terra, como já era. */
+	static void daCorDoChao(Peca poeira, ClientLevel mundo, Vec3 pes) {
+		final Piso p = piso(mundo, pes.x, pes.y, pes.z);
+		if (p == null)
+			return;
+		final MapColor cor = p.bloco.getMapColor(mundo, p.onde);
+		if (cor != MapColor.NONE && cor != MapColor.GRASS && cor != MapColor.PLANT && cor != MapColor.DIRT)
+			poeira.cores(Soltas.tons(cor.col));
 	}
 
 	/** A marca que o golpe deixa. {@code jeito}: a família do elemento. */

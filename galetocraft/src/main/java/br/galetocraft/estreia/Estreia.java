@@ -1,5 +1,6 @@
 package br.galetocraft.estreia;
 
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -414,7 +415,7 @@ public final class Estreia {
 		final Vec3 palco = acharPalco(p);
 		if (palco == null || rinhaPerto(p, palco))
 			return false;
-		final EquipeTreinador.Guardado meu = EquipeTreinador.de(p).equipe().get(0);
+		final EquipeTreinador.Guardado meu = Escolhido.de(p);
 		final List<GaloEntity> galetos = new ArrayList<>();
 		for (Especie e : Elenco.get().sortear(meu.especie(), p.getRandom())) {
 			final EntityType<?> tipo = BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(e.id()));

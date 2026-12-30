@@ -104,7 +104,26 @@ public class TelaVelho extends TelaBase {
 	@Override
 	public void tick() {
 		if (!perto(minecraft, a.entidade()))
-			onClose();
+			fechar();
+	}
+
+	@Override
+	boolean dentro() {
+		return folha != Folha.CONVERSA;
+	}
+
+	/** O pedido e os presentes ficam dentro da conversa: sair deles é voltar a ela. */
+	@Override
+	public void onClose() {
+		if (dentro())
+			folha = Folha.CONVERSA;
+		else
+			fechar();
+	}
+
+	/** Sai de tudo de uma vez: a luta vai começar, ou a pessoa foi para longe. */
+	private void fechar() {
+		super.onClose();
 	}
 
 	private VelhoRegras.Pedido pedido() {
@@ -122,7 +141,7 @@ public class TelaVelho extends TelaBase {
 	private void fazer(Acao acao, int qual, boolean fecha) {
 		ClientPlayNetworking.send(new VelhoDoFim.Fazer(a.entidade(), acao, qual, acao == Acao.PEDIDO ? List.copyOf(vao) : List.of()));
 		if (fecha)
-			onClose();
+			fechar();
 	}
 
 	/** Para o teste automático. */

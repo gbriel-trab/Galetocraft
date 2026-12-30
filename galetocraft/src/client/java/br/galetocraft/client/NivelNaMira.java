@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
  */
 public final class NivelNaMira {
 	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B, COR_BRAVO = 0xFF5A48;
-	private static GaloEntity alvo;
+	private static GaloEntity alvo, antes;
 
 	private NivelNaMira() {}
 
@@ -34,6 +34,8 @@ public final class NivelNaMira {
 	private static void olhar(Minecraft mc) {
 		alvo = mc.player == null || mc.level == null || mc.screen != null || Visor.aberto() ? null
 				: CapturaPena.alvoQuaseNaMira(mc.player, GerenciadorRinhas.ALCANCE_ARREMESSO, NivelNaMira::mostra);
+		if (mc.screen == null)
+			antes = alvo;
 	}
 
 	/** Solto no mundo, sem estar de partida nem numa Rinha. */
@@ -45,6 +47,11 @@ public final class NivelNaMira {
 	/** O galeto na mira do jogador agora, ou null. */
 	public static GaloEntity alvo() {
 		return alvo;
+	}
+
+	/** O indomado que estava na mira quando a tela de agora abriu, ou null. */
+	public static GaloEntity antesDaTela() {
+		return antes != null && mostra(antes) ? antes : null;
 	}
 
 	/** "Taturico · Nv. 12". */

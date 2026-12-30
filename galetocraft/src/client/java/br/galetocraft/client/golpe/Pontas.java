@@ -44,7 +44,7 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 	private static final Map<BakedGeoModel, List<Ponta>> MEDIDOS = new IdentityHashMap<>();
 	/** Passado este tempo sem ser desenhado (milésimos), o lugar já não vale. */
 	private static final long VELHA = 250;
-	private static final String[] ARMAS = { "bastao", "espada_d", "leque_d", "leque", "mao_d" };
+	private static final String[] ARMAS = { "bastao", "espada_d", "leque_d", "leque", "mao_d", "lamina" };
 
 	public Pontas(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
 		super(desenho);
@@ -96,6 +96,7 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 		for (String a : ARMAS)
 			if (modelo.getBone(a).isPresent()) {
 				longe(modelo.getBone(a).get(), "arma", p);
+				noMeio(modelo.getBone(a).get(), "arma_meio", p);
 				break;
 			}
 		return List.copyOf(p);
@@ -168,6 +169,14 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 		final double corta = maior * 0.9;
 		final float[] m = media(c.stream().filter(q -> dist(q, px, py, pz) >= corta).toList());
 		p.add(new Ponta(nome, osso, m[0], m[1], m[2]));
+	}
+
+	/** A meia altura da lâmina: com a ponta, dá para pintar o fio inteiro, e não só um risco. */
+	private static void noMeio(GeoBone osso, String nome, List<Ponta> p) {
+		if (p.isEmpty() || !p.getLast().nome.equals("arma"))
+			return;
+		final Ponta a = p.getLast();
+		p.add(new Ponta(nome, osso, a.x * 0.62f + osso.pivotX() / 16 * 0.38f, a.y * 0.62f + osso.pivotY() / 16 * 0.38f, a.z * 0.62f + osso.pivotZ() / 16 * 0.38f));
 	}
 
 	private static double dist(float[] q, float x, float y, float z) {

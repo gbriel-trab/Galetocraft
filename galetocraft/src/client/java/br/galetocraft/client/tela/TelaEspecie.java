@@ -95,20 +95,15 @@ public class TelaEspecie extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s(lista == 2 ? "reduto.fita" : lista == 3 ? "casais.fita" : "tela.golpes"));
 
-		// fitas no topo: voltar, as duas listas de golpes, os redutos e com quem ela faz ninho
-		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita"), Textos.s("casais.fita") };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526, 0xFF2E5C8A };
+		// fitas no topo: as duas listas de golpes, os redutos e com quem ela faz ninho
+		final String[] nomes = { Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita"), Textos.s("casais.fita") };
+		final int[] cores = { LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526, 0xFF2E5C8A };
 		int fx = lv.pd() - 6;
-		for (int i = 4; i >= 0; i--) {
+		for (int i = 3; i >= 0; i--) {
 			final int k = i;
-			if (i == 4 && !fazNinho || i == 3 && !temRedutos)
+			if (i == 3 && !fazNinho || i == 2 && !temRedutos)
 				continue;
-			fx = LivroAntigo.fita(g, font, toque, "fita" + i, fx, lv.y() + 2, 12, cores[i], nomes[i], i > 0 && i - 1 == lista, mx, my, () -> {
-				if (k == 0)
-					onClose();
-				else
-					abrirLista(k - 1);
-			}) - 4;
+			fx = LivroAntigo.fita(g, font, toque, "fita" + (i + 1), fx, lv.y() + 2, 12, cores[i], nomes[i], i == lista, mx, my, () -> abrirLista(k)) - 4;
 		}
 		toque.contorno(g);
 		if (!dica.isEmpty())

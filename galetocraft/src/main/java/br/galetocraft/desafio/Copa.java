@@ -1,5 +1,6 @@
 package br.galetocraft.desafio;
 
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -271,9 +272,9 @@ public final class Copa {
 
 	// ---------------------------------------------------------------- os Bandos deste mundo
 
-	/** Guarda os três primeiros do Bando desta pessoa, para lutarem por ela na Copa dos outros. */
+	/** Guarda o escolhido e mais dois do Bando desta pessoa, para lutarem por ela na Copa dos outros. */
 	private static void lembrar(ServerPlayer p) {
-		final List<Guardado> trio = Ficha.queExistem(EquipeTreinador.de(p).equipe()).stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
+		final List<Guardado> trio = Ficha.queExistem(Escolhido.time(p)).stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
 				.map(g -> new Guardado(g.id(), g.especie(), g.individuo().copia(), Memoria.NOVA.comApelido(g.memoria().apelido()))).toList();
 		if (trio.size() == GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
 			lembrar(p.level().getServer(), p.getUUID(), new Copia(p.getGameProfile().name(), trio, Dia.hoje(p.level())));

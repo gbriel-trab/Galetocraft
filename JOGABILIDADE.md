@@ -22,15 +22,36 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 32 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 33 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para a Caixa (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
-| 4a. Bando e Caixa | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
+| 4a. Bando e Caixa | Tecla **G** abre o Bando numa página só (refeito na 0.19.0): os cinco à esquerda, o escolhido no meio, o que importa dele à direita e os botões embaixo. A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** A aba das fotos chegou em 27/12 (ver "O fotógrafo da praça"). Falta Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Mandar no galeto sem abrir nada, e o Vésperon (30/12, versão 0.19.0, pedido do dono)
+
+O dono pediu "menus simplificados e objetivos", trocar o galeto da barra da esquerda sem abrir a mochila, botões que digam o que cada coisa faz e um botão de voltar. O estudo, com as regras e a conta de cliques, está em [estudos/menus_simples/ESTUDO.md](estudos/menus_simples/ESTUDO.md).
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Trocar o escolhido** | Seta para cima ou para baixo, ou **R** apertado e a roda do mouse. A barra abre por um instante com os nomes. É ele que sai, luta, ajuda e recebe item. | `captura/Escolhido`, `client/tela/Escolhendo` | Time |
+| **Roda de ações** | Segurando **R**, o escolhido aparece no meio e em volta dele oito botões: Soltar ou Guardar (ou Rinha!, com um indomado na mira), Montar ou Levar, Dar item, Golpes, Ficha, Nome, Ajudar e Bando. Cada um sempre no mesmo lugar. Levar o mouse para o lado e soltar a tecla já escolhe. | `client/tela/{TelaRoda,Acoes}` | Roda |
+| **Bando novo (G)** | Uma página só: os cinco à esquerda, o escolhido de corpo inteiro no meio, e à direita "Bom contra", "Cuidado com", o jeito dele e os golpes, em desenho. Embaixo, os botões. "Dar item" abre ali mesmo o que serve para ele. | `client/tela/TelaEquipe` | Time, Telas |
+| **Setinha de vantagem** | Com um indomado na mira, cada um da barra mostra se leva a melhor (verde) ou a pior (vermelha). Conta só os elementos. | `dados/Vantagem` | Time |
+| **Voltar** | Uma seta no canto de cima, à esquerda, em toda tela. Leva à página anterior; na primeira página, fecha. | `client/tela/TelaBase` | Telas |
+| **Guia** | Ganhou o passo de trocar de galeto. | `guia/Passo` | Guia |
+
+### O Vésperon (#041)
+
+O Cavaleiro da Asa Caída: **Encantado** (Mítico), **Escuridão e Gelo**. O modelo é o aprovado V4, sem nenhuma mudança. Ele tem tudo o que os outros têm: animações, ovo, retrato, estátua, constelação, estandarte, quadro da ala, trabalho, habitat e despojos.
+
+- **A espada pesa.** A asa direita dele é uma lâmina, e a esquerda não obedece: arrasta, chega sempre atrasada e só acorda quando a escuridão manda. Isso vale em todos os 61 movimentos dele. Ele não tomba de lado como os outros: crava a espada, aguenta de joelhos e só então desaba.
+- **Quatro artes que só ele faz:** três cambalhotas com a espada, cada uma mais alta (**Três Quedas**); a estocada comprida com o rasgo para cima (**Estocada do Inverno**); duas voltas de lâmina e a asa caída que desaba no chão (**Bote no Breu**); e o uivo de joelhos (**Uivo da Véspera**). O efeito acompanha cada pancada, e não só a última.
+- **A ficha é provisória.** Atributos (soma 550), os três golpes próprios, os golpes que ele aprende, o habitat (bosque nevado e taiga nevada, de noite), o trabalho (mina 3, lenha 2) e os despojos foram postos só para ele funcionar no jogo. Ele ainda não tem passiva, e canta com uma voz que já existia. A ficha de verdade é do dono: a folha para preencher é [FICHA_VESPERON.md](FICHA_VESPERON.md).
 
 ## Golpes de outro nível, e passivas que se veem (30/12, versão 0.18.0, pedido do dono)
 
@@ -51,7 +72,7 @@ O jeito **Leves** (e o automático, quando o jogo engasga) mostra os mesmos golp
 
 ## A alma do galeto: todas as animações refeitas (30/12, versão 0.17.0, pedido do dono)
 
-O dono pediu: "quero cada movimento muito bem animado, nada feito às pressas". Todos os clipes dos 40 galetos foram refeitos; modelo e textura não mudaram. O estudo, com as regras e as medidas, está em [estudos/animacao_voxel/ESTUDO.md](estudos/animacao_voxel/ESTUDO.md).
+O dono pediu: "quero cada movimento muito bem animado, nada feito às pressas". Todos os clipes dos 40 galetos daquela versão foram refeitos; modelo e textura não mudaram. O estudo, com as regras e as medidas, está em [estudos/animacao_voxel/ESTUDO.md](estudos/animacao_voxel/ESTUDO.md).
 
 | O que mudou | Como se vê | Código | Cena |
 |---|---|---|---|
@@ -106,12 +127,12 @@ O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que
 | **Começo e evolução** | Escolhe-se uma das oito primeiras formas. No nível 20 o jogo pergunta, a pessoa aceita, e a troca acontece na tela. Quem diz "agora não" é perguntado de novo no nível seguinte. Nível, Sangue, Têmpera, golpes, nome e história continuam. | `evolucao/`, `captura/EscolhaInicial` | Evolucao, Estreia |
 | **O guia** | Um cartão no lado direito diz uma coisa por vez, com a tecla desenhada e uma seta que aponta para onde ir. São 13 passos, cada um com um presente. A tecla **J** ("Como se joga") mostra os treze, com desenho; dá para pular um passo ou esconder o guia. | `guia/`, `client/tela/GuiaNaTela`, `client/tela/TelaGuia` | Guia, PrimeiraHora |
 | **O time na tela** | Os cinco do Bando, embaixo do mapinha: cara, nome, nível, Vigor e quanto falta para subir. Dourado é quem sai primeiro, verde é quem está solto, apagado é quem descansa. | `client/tela/TimeNaTela` | Time |
-| **O time na mochila (E)** | Os mesmos cinco ao lado da janela. Clicar abre a ficha dele, com tudo o que é dele; o botão direito o põe na frente. | `client/tela/TimeNaMochila` | Time |
+| **O time na mochila (E)** | Os mesmos cinco ao lado da janela. Clicar abre o Bando nele, com tudo o que é dele; o botão direito só o escolhe. | `client/tela/TimeNaMochila` | Time |
 | **Nome** | Na ficha, clicar no nome (ou no lápis). Até 14 letras, com um dado que sorteia ideias. Solto no mundo, ele anda com o nome em cima da cabeça. O nome de guerra continua existindo ao lado. A regra `galetocraft:so_nomes_prontos` desliga a escrita. | `captura/Renomear`, `client/tela/TelaRenomear` | Time |
 | **Vigor entre as lutas** | Depois de uma luta no mato, o Vigor fica como estava. Volta sozinho (do zero ao inteiro em 5 minutos), dormindo na cama ou no **Curador**. Com menos de 20% o galeto descansa e não entra na Rinha. Lutas de Mestre, escada, Copa e as outras com regra própria começam sempre inteiras. | `cura/Saude` | Time |
 | **Curador** | Bloco: três Grãos, um lingote de ferro e tábuas. Um clique cura os cinco, e os ovinhos acendem um por um. | `cura/CuradorBlock` | Time |
 | **Caixa de Galetos** | Bloco: tábuas, um baú e um lingote de ferro. É só por ela que se troca quem está guardado. São 50 caixas de 30 lugares (1.500), e aparece mais uma quando a última enche. | `registro/CaixaBlock`, `captura/Caixas`, `client/tela/TelaCaixa` | Plantel, Time |
-| **Soltar com o R** | Sem galeto na mira, o **R** solta o primeiro do Bando para passear junto, e o recolhe. Com um indomado na mira, começa a Rinha. | `rinha/GerenciadorRinhas`, `casa/ColoEMontaria` | Solto |
+| **Soltar com o R** | Sem galeto na mira, o **R** solta o escolhido do Bando para passear junto, e o recolhe. Com um indomado na mira, começa a Rinha. | `rinha/GerenciadorRinhas`, `casa/ColoEMontaria` | Solto |
 | **Rinha para assistir** | A câmera gira com o mouse em volta da luta e chega mais perto com a roda. As placas ficaram pequenas e nos cantos, cada golpe tem a sua cor e diz se é forte ou fraco, e a luta conta em frases curtas o que aconteceu. | `client/tela/CamaraDaRinha`, `client/tela/TelaRinha` | Camara, Narracao |
 | **Jeito simples** | O galeto é contado em quatro coisas com estrelas (Vida, Força, Defesa e Rapidez), e a força do golpe em palavras. O Embalo se usa sozinho. Quem gosta de números liga em **Z** → Opções → Fichas. | `client/tela/Simples`, `Opcoes.detalhes` | Simples |
 | **Mato cheio** | Os galetos chegam em turmas com um chefe: seguem, brincam de pega-pega, ciscam, bebem, medem forças, chegam perto de quem passa e debandam juntos. | `spawn/Visitas`, `mato/vida/` | Turmas |
@@ -188,7 +209,7 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 - **Dois Mestres novos:** Mestre Granizo, Escultor do Inverno Longo, e Mestra Penumbra, Titereira das Sombras. Eles moram nas casas deles e não acampam. Ficam **fora do estandarte e da Noite dos sete**, que continuam com os sete de antes: quem já completou não perde nada. Vencer um deles dá a Pena Mestra.
 - **É tudo proposta:** nomes, visual, números e golpes esperam a opinião do dono (`ferramentas/gelo_e_escuridao.py`).
 
-**Os itens são 3D.** As 45 comidas, bebidas, enfeites e ferramentas que eram um desenho chato, e os ovos das 40 espécies, agora são esculturas de cubinhos na mão, no chão, na estante e na cabeça do galeto que carrega. Na mochila e no quadro continua o desenho de sempre. Cada um tem uma receita em `ferramentas/itens3d_receitas.py`, e `ferramentas/itens3d.py --ver folha.png` mostra todos.
+**Os itens são 3D.** As 45 comidas, bebidas, enfeites e ferramentas que eram um desenho chato, e os ovos de todas as espécies, agora são esculturas de cubinhos na mão, no chão, na estante e na cabeça do galeto que carrega. Na mochila e no quadro continua o desenho de sempre. Cada um tem uma receita em `ferramentas/itens3d_receitas.py`, e `ferramentas/itens3d.py --ver folha.png` mostra todos.
 
 **Efeitos dos golpes:** na engrenagem do livro há três jeitos, **Cheios**, **Automáticos** e **Leves**. No automático, o jogo tira peças dos efeitos se o computador começar a engasgar, e devolve quando folga.
 
@@ -586,7 +607,7 @@ Toda tela do mod, menos a da Rinha, que tem as teclas dela, funciona também só
 | **Enter** ou **espaço** | Aciona. Nos botões de segurar, segure |
 | **Shift+Enter** | Faz o mesmo que o botão direito (abrir a ficha, ver um golpe) |
 | **Page Up** e **Page Down** | Andam uma página da lista, e viram a página da Galolpeteca |
-| **Esc** | Volta. Com um galeto na mão, na Caixa, só devolve ele |
+| **Esc** | Volta, igual à seta do canto de cima. Com um galeto na mão, na Caixa, só devolve ele |
 
 - Quem está escolhido pelo teclado ganha um contorno dourado. O mouse andou, quem manda é ele.
 - **Listas:** a roda do mouse, as setinhas ▲ ▼ que se clicam e a espiga de milho que se puxa.
@@ -1488,7 +1509,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Estado da Rinha (21/11)
 
 **Pronto e testado no jogo:**
-- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, e ele solta penas da cor dele pelo caminho. O seu galeto surge diante do outro e os dois se encaram.
+- **Início:** a tecla **R** arremessa o galeto escolhido (até 20 blocos) no indomado da mira, e ele solta penas da cor dele pelo caminho. O seu galeto surge diante do outro e os dois se encaram.
 - **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo. Quem lança no meio de um pulo termina de cair antes de travar.
 - **Sair no meio:** a Rinha é interrompida, sem prêmio e sem castigo. Se o último galeto de um dos lados já tinha caído, o resultado vale mesmo com a conexão caindo. Na Escada, sair no meio conta como perder: desce um degrau.
 - **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de Vigor, EN e EXP e os 3 ícones do bando. "ADVERSÁRIO" tem Vigor e bando.

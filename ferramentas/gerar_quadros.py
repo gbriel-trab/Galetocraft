@@ -702,6 +702,7 @@ def couracados(larg, alt):
     c.galeto("kintsugema", 0.98, 0.5, 1.5, giro=-8, clipe="exibir", t=0.3, tamanho=1.08)
     c.galeto("cisnevao", -0.92, 0.5, 2.0, giro=10, clipe="briga", t=0.3, tamanho=0.96)
     c.galeto("alectarion", 0.08, 0.22, 2.4, giro=-4, clipe="briga", t=0.3, tamanho=0.94)
+    c.galeto("vesperon", 3.1, 0.55, 2.1, giro=-18, clipe="briga", t=0.3, tamanho=0.96)
     pedra(c, -4.7, 1.2, 4.4, (1.7, 1.6, 1.5), "#c09a80", 3, lado=0.15, rugas=0.05)
     pedra(c, 4.5, 1.05, 4.6, (1.75, 1.35, 1.5), "#b8937a", 9, lado=0.15, rugas=0.05)
     pedra(c, 3.8, 2.75, 4.7, (0.95, 0.62, 0.9), "#caa58a", 12, lado=0.14, rugas=0.05)

@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.obra.Demarcar;
 import br.galetocraft.client.obra.Encaixar;
+import br.galetocraft.client.tela.Escolhendo;
 import net.minecraft.client.MouseHandler;
 
 /** Com uma casa por encaixar, a roda do mouse com Shift vira a casa em vez de trocar o item da mão; ao marcar uma área, ela muda o fundo ou a altura; com a máquina do fotógrafo no olho, ela aproxima. */
@@ -17,7 +18,7 @@ import net.minecraft.client.MouseHandler;
 abstract class MouseHandlerMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void galetocraft$roda(long janela, double lados, double alto, CallbackInfo ci) {
-		if (Encaixar.roda(alto != 0 ? alto : lados) || Demarcar.roda(alto != 0 ? alto : lados) || Visor.roda(alto != 0 ? alto : lados))
+		if (Encaixar.roda(alto != 0 ? alto : lados) || Demarcar.roda(alto != 0 ? alto : lados) || Visor.roda(alto != 0 ? alto : lados) || Escolhendo.roda(alto))
 			ci.cancel();
 	}
 

@@ -296,6 +296,10 @@ public final class CopaCena implements CenaNoJogo {
 		foto("2_time");
 		botao("voltar");
 		palco.conferirIgual("CHAVE", folha(), "e voltar à chave");
+		botao("time");
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		palco.esperar(2);
+		palco.conferirIgual("CHAVE", folha(), "o Esc também volta do time à chave");
 		Ponteiro.emIngles(palco, x -> {
 			foto("2_chave_ingles");
 			botao("time");

@@ -1,6 +1,6 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**: 32 espécies, do **Pirococó** (#001) ao **Alectarion** (#032), com captura,
+Galos lendários para o Minecraft **1.21.11**: 33 espécies adultas e oito primeiras formas, do **Pirococó** (#001) ao **Vésperon** (#041), com captura,
 Rinha por turnos, Mestres, Galetário, mapa e vilas com lojas.
 
 ## Versões
@@ -31,7 +31,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
    - `galetocraft-0.10.1.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
-3. No jogo, os ovos geradores das 32 espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
+3. No jogo, os ovos geradores de todas as espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
    raros: `/galetos encontro <especie>` (operador).
 
 ## Onde fica cada coisa

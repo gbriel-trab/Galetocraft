@@ -6,12 +6,10 @@ import java.util.List;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
-import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.client.mixin.JanelaAcesso;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.cura.Saude;
 import br.galetocraft.texto.Textos;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -29,8 +27,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O time na mochila (tecla E): os mesmos cinco, ao lado da janela. Clicar num deles abre a ficha, com tudo o que é dele: nome, golpes,
- * atributos, item e passeio. O botão direito o põe na frente. Com o livro de receitas aberto sobra pouco lugar, e ficam só as caras.
+ * O time na mochila (tecla E): os mesmos cinco, ao lado da janela. Clicar num deles o escolhe e abre o Bando nele, com tudo o que é dele;
+ * o botão direito só o escolhe. Com o livro de receitas aberto sobra pouco lugar, e ficam só as caras.
  */
 final class TimeNaMochila {
 	/** Largura cheia, largura só com a cara, altura de uma vaga e altura da placa com o título. */
@@ -103,7 +101,7 @@ final class TimeNaMochila {
 				return;
 			}
 			final Guardado fora = Ajuda.fora(mc.player);
-			TimeNaTela.vaga(g, mc.font, mc.player, quem, x, y, w, h, this.i == 0, fora != null && fora.id().equals(quem.id()));
+			TimeNaTela.vaga(g, mc.font, mc.player, quem, x, y, w, h, quem == Escolhendo.de(mc.player), fora != null && fora.id().equals(quem.id()));
 			if (!isHovered() && !isFocused())
 				return;
 			g.renderOutline(x, y, w, h, Terreiro.DOURADO);
@@ -112,7 +110,7 @@ final class TimeNaMochila {
 			final List<FormattedCharSequence> dica = new ArrayList<>(Galinheiro.dicaComPena(mc.font, quem));
 			final int vigor = Saude.agora(mc.player, quem.id());
 			dica.addAll(Galinheiro.frase(mc.font, TimeNaTela.corDoVigor(vigor) & 0xFFFFFF, Saude.dorme(mc.player, quem.id()) ? Textos.t("cura.dorme") : Textos.t("cura.vigor", vigor)));
-			dica.addAll(Galinheiro.frase(mc.font, Galinheiro.DICA_SUAVE, Textos.t(this.i == 0 ? "time.dica.primeiro" : "time.dica")));
+			dica.addAll(Galinheiro.frase(mc.font, Galinheiro.DICA_SUAVE, Textos.t(quem == Escolhendo.de(mc.player) ? "time.dica.escolhido" : "time.dica")));
 			g.setTooltipForNextFrame(mc.font, dica, mx, my);
 		}
 
@@ -126,10 +124,9 @@ final class TimeNaMochila {
 			final Guardado quem = quem();
 			if (quem == null)
 				return;
+			Escolhendo.escolher(Minecraft.getInstance().player, quem);
 			if (clique.button() == 0)
-				Minecraft.getInstance().setScreen(new TelaGaleto(this.tela, quem));
-			else if (this.i > 0)
-				ClientPlayNetworking.send(new OrganizarBando.Pedido("frente", quem.id(), quem.id()));
+				Areas.agir(() -> Minecraft.getInstance().setScreen(new TelaEquipe()));
 		}
 
 		@Override

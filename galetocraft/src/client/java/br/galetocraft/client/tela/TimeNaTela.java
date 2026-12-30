@@ -2,39 +2,53 @@ package br.galetocraft.client.tela;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.blaze3d.platform.InputConstants;
+
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
-import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.NivelNaMira;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.foto.Visor;
 import br.galetocraft.client.mapa.Mapinha;
-import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.cura.Saude;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Vantagem;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.util.Mth;
 
 /**
- * O time na tela do jogo: os cinco lugares do Bando, em pé, embaixo do mapinha. Cada um mostra a cara, o nome, o nível, o Vigor e quanto
- * falta para subir. O primeiro, que é quem sai com a tecla de lançar, tem a beirada dourada; quem está solto, a verde; e quem não aguenta
- * mais lutar fica apagado, dormindo.
+ * O time na tela do jogo: os cinco lugares do Bando, em pé, embaixo do mapinha. O escolhido, com quem todas as teclas falam, é o grande de
+ * beirada dourada, com o nome, o nível, o Vigor e quanto falta para subir; os outros mostram a cara, o nível e o Vigor. Quem está solto tem
+ * a beirada verde, e quem não aguenta mais lutar fica apagado, dormindo. Numa troca ({@link Escolhendo}) todos abrem por um instante, com
+ * os nomes e as teclas; e com um indomado na mira cada um diz, com uma setinha, se leva vantagem.
  */
 public final class TimeNaTela {
-	/** Largura de uma vaga e a altura dela numa janela baixa e numa alta. */
-	private static final int LARGURA = 84, BAIXA = 18, ALTA = 23, JANELA_ALTA = 300;
-	private static final int VERDE = 0xFF6FC24A;
+	/** Um lugar pequeno, um pequeno com o nome aberto, o do escolhido e até onde ele alarga por um nome comprido; e as alturas numa janela baixa e numa alta. */
+	private static final int PEQUENO = 42, ABERTO = 84, GRANDE = 98, LARGO = 128, JANELA_ALTA = 300;
+	private static final int[] BAIXA = { 15, 25 }, ALTA = { 18, 33 };
+	private static final int VERDE = 0xFF6FC24A, RUIM = 0xFFE0503A;
 
 	/** Onde o time está, {x, y, largura, altura}; null = fora da tela. */
 	private static int @Nullable [] lugar;
+	/** Quanto cada lugar já cresceu (1 = é o escolhido) e quanto os nomes já abriram, de 0 a 1. */
+	private static final float[] CRESCEU = new float[EquipeTreinador.VAGAS_EQUIPE];
+	private static float abriu;
 
 	private TimeNaTela() {}
 
@@ -53,45 +67,144 @@ public final class TimeNaTela {
 		lugar = null;
 		if (!aparece(mc))
 			return;
-		final List<Guardado> time = EquipeTreinador.de(mc.player).equipe();
+		final LocalPlayer eu = mc.player;
+		final List<Guardado> time = EquipeTreinador.de(eu).equipe();
 		if (time.isEmpty())
 			return;
-		final int passo = g.guiHeight() >= JANELA_ALTA ? ALTA : BAIXA;
-		final int[] onde = Mapinha.embaixo(mc.player, passo * EquipeTreinador.VAGAS_EQUIPE);
-		final Guardado fora = Ajuda.fora(mc.player);
+		final int[] alturas = g.guiHeight() >= JANELA_ALTA ? ALTA : BAIXA;
+		final int alto = (alturas[0] + 1) * (EquipeTreinador.VAGAS_EQUIPE - 1) + alturas[1] + 1;
+		final int[] onde = Mapinha.embaixo(eu, alto);
+		final Guardado ele = Escolhendo.de(eu);
+		final float passo = Math.min(1, tempo.getRealtimeDeltaTicks() * 0.45f);
+		abriu += ((Escolhendo.mostrando() > 0 ? 1 : 0) - abriu) * passo;
+		final Especie alvo = NivelNaMira.alvo() == null ? null : DadosGaletocraft.get().especie(NivelNaMira.alvo().especie());
+		float y = onde[1];
+		final int daSeta = alvo == null ? 0 : 8, aberto = aberto(mc.font, time, alturas[0] + daSeta), grande = grande(mc.font, ele, alturas[1], daSeta);
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
-			final int y = onde[1] + i * passo;
-			if (i < time.size())
-				vaga(g, mc.font, mc.player, time.get(i), onde[0], y, LARGURA, passo - 1, i == 0, fora != null && fora.id().equals(time.get(i).id()));
+			final Guardado quem = i < time.size() ? time.get(i) : null;
+			CRESCEU[i] += ((quem == ele ? 1 : 0) - CRESCEU[i]) * passo;
+			final int de = Math.round(y);
+			y += Mth.lerp(CRESCEU[i], alturas[0], alturas[1]) + 1;
+			final int h = Math.round(y) - de - 1, w = Math.round(Mth.lerp(CRESCEU[i], Mth.lerp(abriu, PEQUENO, aberto), grande));
+			if (quem == null) {
+				vazia(g, onde[0], de, h);
+				continue;
+			}
+			final boolean fora = Acoes.fora(eu, quem);
+			if (CRESCEU[i] > 0.5)
+				vaga(g, mc.font, eu, quem, onde[0], de, w, h, true, fora);
 			else
-				vazia(g, onde[0], y, passo - 1);
+				pequena(g, mc.font, eu, quem, onde[0], de, w, h, fora, daSeta);
+			seta(g, onde[0] + w - 9, de + 2, Vantagem.contra(DadosGaletocraft.get().especie(quem.especie()), alvo));
+			if (quem == ele && abriu > 0.6)
+				teclas(g, mc.font, eu, quem, onde[0] + w + 4, de + (h - 15) / 2, time.size() > 1);
 		}
-		lugar = new int[] { onde[0], onde[1], LARGURA, passo * EquipeTreinador.VAGAS_EQUIPE };
+		lugar = new int[] { onde[0], onde[1], grande, alto };
+	}
+
+	/** Todos abrem do mesmo tamanho: o que o nome mais comprido do time pede, além da cara e da setinha. */
+	private static int aberto(Font font, List<Guardado> time, int resto) {
+		int w = ABERTO;
+		for (Guardado g : time)
+			w = Math.max(w, resto + 11 + font.width(Apelidos.chamado(g)) + font.width(String.valueOf(g.individuo().nivel())));
+		return Math.min(w, LARGO);
+	}
+
+	private static int grande(Font font, @Nullable Guardado ele, int h, int daSeta) {
+		return ele == null ? GRANDE : Mth.clamp(cara(h) + 9 + daSeta + font.width(Apelidos.chamado(ele)), GRANDE, LARGO);
+	}
+
+	private static int cara(int h) {
+		return h >= 32 ? 28 : h >= 24 ? 22 : h >= 22 ? 20 : 16;
+	}
+
+	/** Um dos outros: a cara, o nível e o Vigor e, com a barra aberta, o nome. */
+	private static void pequena(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean fora, int daSeta) {
+		final int vigor = Saude.agora(eu, quem.id()), cara = h - 1;
+		final boolean dorme = Saude.dorme(eu, quem.id());
+		AjudaNaTela.placa(g, x, y, w, h);
+		g.fill(x, y, x + 2, y + h, fora ? VERDE : 0xFF7A4E2C);
+		TelaBase.figura(g, quem.especie(), x + 3, y + (h - cara) / 2, cara, dorme ? 0xFF6A5A50 : -1);
+		final int tx = x + cara + 5, ty = y + (h - 11) / 2 + 1;
+		final String n = String.valueOf(quem.individuo().nivel());
+		final boolean nome = w > PEQUENO + 20;
+		if (nome) {
+			g.drawString(font, curto(font, Apelidos.chamado(quem), x + w - 7 - daSeta - font.width(n) - tx), tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
+			g.drawString(font, n, x + w - 3 - daSeta - font.width(n), ty, Terreiro.SUAVE, true);
+		} else
+			g.drawString(font, n, tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
+		TelaBase.barra(g, tx, ty + 9, x + w - 3 - tx, 2, vigor / 100.0, corDoVigor(vigor));
+		if (dorme)
+			zzz(g, font, eu, x + 3 + cara, y);
+	}
+
+	/** As teclas da troca ao lado do escolhido: as de andar na barra e a que o solta ou o guarda. */
+	private static void teclas(GuiGraphics g, Font font, LocalPlayer eu, Guardado ele, int x, int y, boolean troca) {
+		int tx = x;
+		if (troca) {
+			tx += tecla(g, font, Escolhendo.ANTES, tx, y) + 1;
+			tx += tecla(g, font, Escolhendo.DEPOIS, tx, y) + 5;
+		}
+		tx += tecla(g, font, GaletocraftClient.TECLA_LANCAR, tx, y) + 2;
+		Acoes.desenho(g, NivelNaMira.alvo() != null ? "rinha" : Acoes.fora(eu, ele) ? "guardar" : "soltar", tx, y - 1, -1);
+	}
+
+	/** Uma tecla de 14 de altura; as setas do teclado saem desenhadas, que o nome delas é comprido. Devolve a largura (0 = sem tecla). */
+	static int tecla(GuiGraphics g, Font font, KeyMapping qual, int x, int y) {
+		if (qual.isUnbound())
+			return 0;
+		final int para = qual.matches(new KeyEvent(InputConstants.KEY_UP, 0, 0)) ? -1 : qual.matches(new KeyEvent(InputConstants.KEY_DOWN, 0, 0)) ? 1 : 0;
+		if (para == 0) {
+			final String nome = qual.getTranslatedKeyMessage().getString();
+			final int w = font.width(nome) + 5;
+			AjudaNaTela.tecla(g, font, nome, x, y, w);
+			return w;
+		}
+		AjudaNaTela.tecla(g, font, "", x, y, 13);
+		for (int i = 0; i < 4; i++)
+			g.fill(x + 6 - i, y + (para < 0 ? 3 + i : 8 - i), x + 7 + i, y + (para < 0 ? 4 + i : 9 - i), 0xFF3A2212);
+		return 13;
+	}
+
+	/** A setinha da vantagem: verde para cima, vermelha para baixo, ou nada. */
+	static void seta(GuiGraphics g, int x, int y, int contra) {
+		if (contra == 0)
+			return;
+		for (int borda = 1; borda >= 0; borda--)
+			for (int i = 0; i < 4; i++) {
+				final int ly = contra > 0 ? y + i : y + 3 - i;
+				g.fill(x + 3 - i - borda, ly - borda, x + 4 + i + borda, ly + 1 + borda, borda == 1 ? 0xFF24140A : contra > 0 ? 0xFF8BE05A : RUIM);
+			}
 	}
 
 	/** Um galeto do time num cartãozinho de {@code w × h} (de 17 pontos de altura para cima). */
-	static void vaga(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean primeiro, boolean fora) {
+	static void vaga(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean escolhido, boolean fora) {
 		final int vigor = Saude.agora(eu, quem.id());
 		final boolean dorme = Saude.dorme(eu, quem.id());
 		AjudaNaTela.placa(g, x, y, w, h);
-		g.fill(x, y, x + 2, y + h, fora ? VERDE : primeiro ? Terreiro.DOURADO : 0xFF7A4E2C);
-		final int cara = h >= 22 ? 20 : 16;
+		if (escolhido)
+			g.renderOutline(x, y, w, h, Terreiro.DOURADO);
+		g.fill(x, y, x + 2, y + h, fora ? VERDE : escolhido ? Terreiro.DOURADO : 0xFF7A4E2C);
+		final int cara = cara(h);
 		TelaBase.figura(g, quem.especie(), x + 3, y + (h - cara) / 2, cara, dorme ? 0xFF6A5A50 : -1);
 		if (w < cara + 30) // só a cara cabe: a barrinha vai embaixo dela
 			TelaBase.barra(g, x + 3, y + h - 2, w - 4, 2, vigor / 100.0, corDoVigor(vigor));
 		else {
-			final int tx = x + 3 + cara + 3, tw = x + w - 3 - tx, ty = y + (h - 17) / 2;
-			g.drawString(font, curto(font, Apelidos.chamado(quem), tw), tx, ty + 1, dorme ? Terreiro.SUAVE : primeiro ? Terreiro.DOURADO : Terreiro.TEXTO, true);
+			final int tx = x + 3 + cara + 3, tw = x + w - 3 - tx, ty = y + (h - 19) / 2;
+			g.drawString(font, curto(font, Apelidos.chamado(quem), tw), tx, ty + 1, dorme ? Terreiro.SUAVE : escolhido ? Terreiro.DOURADO : Terreiro.TEXTO, true);
 			final String n = String.valueOf(quem.individuo().nivel());
-			g.drawString(font, n, tx, ty + 9, Terreiro.TEXTO, true);
-			final int bx = tx + 20, bw = x + w - 3 - bx;
-			TelaBase.barra(g, bx, ty + 10, bw, 3, vigor / 100.0, corDoVigor(vigor));
-			TelaBase.barra(g, bx, ty + 14, bw, 1, xp(quem), 0xFF6FB8FF);
+			g.drawString(font, n, tx, ty + 11, Terreiro.TEXTO, true);
+			final int bx = tx + 20, bw = x + w - 4 - bx;
+			TelaBase.barra(g, bx, ty + 11, bw, 4, vigor / 100.0, corDoVigor(vigor));
+			TelaBase.barra(g, bx, ty + 16, bw, 2, xp(quem), 0xFF6FB8FF);
 		}
-		if (dorme) {
-			final String z = Textos.s("time.zzz");
-			g.drawString(font, z, x + 3 + cara - font.width(z) + 1, y + (eu.tickCount / 12 % 2 == 0 ? 0 : 1), 0xFFBFD8FF, true);
-		}
+		if (dorme)
+			zzz(g, font, eu, x + 3 + cara, y);
+	}
+
+	private static void zzz(GuiGraphics g, Font font, LocalPlayer eu, int direita, int y) {
+		final String z = Textos.s("time.zzz");
+		g.drawString(font, z, direita - font.width(z) + 1, y + (eu.tickCount / 12 % 2 == 0 ? 0 : 1), 0xFFBFD8FF, true);
 	}
 
 	/** Lugar sem ninguém: só a sombra, para se ver que ainda cabe gente. */

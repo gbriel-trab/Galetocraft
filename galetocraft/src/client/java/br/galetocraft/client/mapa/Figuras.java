@@ -31,7 +31,7 @@ public final class Figuras implements GuiElementRenderState {
 	/** O diâmetro do medalhão, em pixels, de cada folha que existe. */
 	private static final int[] FOLHAS = { 14, 18, 28, 36, 42, 54, 56, 72, 84 };
 	/** VULTOS é também quantas linhas de galetos cabem na folha: espécie que passar de CABEM pede mais uma, aqui e em quem a desenha. */
-	private static final int COLUNAS = 8, VULTOS = 5, MARCAS = 2 * VULTOS, SINAIS = MARCAS + 1, LINHAS = SINAIS + 2;
+	private static final int COLUNAS = 8, VULTOS = 7, MARCAS = 2 * VULTOS, SINAIS = MARCAS + 1, LINHAS = SINAIS + 2;
 	static final int CABEM = COLUNAS * VULTOS;
 
 	private final Matrix3x2f pose;

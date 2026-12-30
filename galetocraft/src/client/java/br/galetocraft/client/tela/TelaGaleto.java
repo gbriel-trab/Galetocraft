@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * veio, em que dia, quantas Rinhas), passiva, peso e ala; à direita,
  * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes que ele leva para a Rinha
  * (fita "Golpes" abre a escolha).
- * Esc ou a fita "Voltar" voltam para a tela de onde veio (Galetário ou Bando).
+ * Esc ou o botão do canto voltam para a tela de onde veio (Galetário ou Bando).
  */
 public class TelaGaleto extends TelaBase {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
@@ -99,9 +99,8 @@ public class TelaGaleto extends TelaBase {
 		final Individuo ind = galeto.individuo();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 
-		// fitas no topo: voltar, escolher os golpes que ele leva para a Rinha, e as dos laços
-		final int fx = LivroAntigo.fita(g, font, toque, "voltar", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERMELHA, Textos.s("tela.voltar"), false, mx, my, this::onClose);
-		final int gx = LivroAntigo.fita(g, font, toque, "golpes", fx - 4, lv.y() + 2, 12, LivroAntigo.FITA_VERDE, Textos.s("tela.golpes"), false, mx, my, this::abrirGolpes);
+		// fitas no topo: escolher os golpes que ele leva para a Rinha, e as dos laços
+		final int gx = LivroAntigo.fita(g, font, toque, "golpes", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERDE, Textos.s("tela.golpes"), false, mx, my, this::abrirGolpes);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		int lx = gx - 4;
 		if (atual().linhagem().doNinho())
@@ -163,7 +162,7 @@ public class TelaGaleto extends TelaBase {
 	/** O lado do lapisinho ao lado do nome. */
 	private static final int LAPIS = 9;
 
-	private static void lapis(GuiGraphics g, int x, int y, int cor) {
+	static void lapis(GuiGraphics g, int x, int y, int cor) {
 		for (int i = 0; i < 6; i++)
 			g.fill(x + 2 + i, y + 5 - i, x + 4 + i, y + 7 - i, cor);
 		g.fill(x + 1, y + 7, x + 2, y + 8, cor);

@@ -177,6 +177,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
 | #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
 | #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #041 Vésperon | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -281,6 +282,7 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #038 Trovim | à espera da ficha do dono |
 | #039 Cisneve | à espera da ficha do dono |
 | #040 Corvino | à espera da ficha do dono |
+| #041 Vésperon | Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -529,7 +531,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (11)
+### Escuridão · ataques (12)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -539,13 +541,14 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Voo Noturno | 40 | 80 físico | Age primeiro. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
 | Revoada do Eclipse | 80 | 130 físico | Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano). |
+| Três Quedas | 80 | 130 físico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
 | Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
 | Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | No Eclipse Total, atravessa proteções, escudos e bônus de defesa. |
 
-### Escuridão · suportes (6)
+### Escuridão · suportes (7)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -555,6 +558,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Truque Trocado | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
+| Uivo da Véspera | 40 | O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas. |
 
 ### Fogo · ataques (31)
 
@@ -621,11 +625,12 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
 | Juramento da Fênix | 70 | Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó. |
 
-### Gelo · ataques (7)
+### Gelo · ataques (8)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Espora de Granizo | 40 | 30 físico | Acerta 3 vezes. |
+| Estocada do Inverno | 40 | 80 físico | O adversário perde 25% de Agilidade por 2 rodadas. |
 | Lasca de Gelo | 0 | 40 mágico | +50% de dano em quem perdeu Agilidade. |
 | Sopro Polar | 20 | 60 mágico | O adversário perde 25% de Agilidade por 2 rodadas. |
 | Voo Glacial | 20 | 60 mágico | Age primeiro. |

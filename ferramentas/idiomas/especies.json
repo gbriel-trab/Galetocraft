@@ -110,5 +110,8 @@
   "passiva.cisneve": ["Ainda pequeno", "Still Little"],
   "passiva.cisneve.texto": ["A passiva dele chega quando ele evolui, no nível 20.", "Its passive arrives when it evolves, at level 20."],
   "passiva.corvino": ["Ainda pequeno", "Still Little"],
-  "passiva.corvino.texto": ["A passiva dele chega quando ele evolui, no nível 20.", "Its passive arrives when it evolves, at level 20."]
+  "passiva.corvino.texto": ["A passiva dele chega quando ele evolui, no nível 20.", "Its passive arrives when it evolves, at level 20."],
+  "passiva.vesperon": ["Passiva a escolher", "Passive to Be Chosen"],
+  "passiva.vesperon.texto": ["Este galeto ainda não tem passiva: ela vai ser escolhida.", "This galeto has no passive yet: it will be chosen."],
+  "habito.vesperon": ["Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.", "A duelist: first it howls and calls the night, then comes with its strongest move. Strike while it howls."]
 }

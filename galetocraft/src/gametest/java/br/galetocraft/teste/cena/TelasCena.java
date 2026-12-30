@@ -275,7 +275,9 @@ public final class TelasCena implements CenaNoJogo {
 
 	private void doJogador() {
 		tela("inicial", TelaInicial::new, t -> ((TelaInicial) t).escolher("cocorrego"));
-		tela("bando", TelaEquipe::new);
+		tela("bando", () -> new TelaEquipe());
+		tela("bando_item", () -> new TelaEquipe(true));
+		tela("roda", () -> new br.galetocraft.client.tela.TelaRoda(false));
 		tela("plantel", () -> new TelaCaixa(null));
 		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
 		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));
@@ -834,7 +836,7 @@ public final class TelasCena implements CenaNoJogo {
 		final int[] janela = Ponteiro.tela(palco);
 		final Set<String> todas = Set.copyOf(palco.noCliente(mc -> aberta(mc).testeToques().keySet()));
 		palco.conferir(!todas.isEmpty(), onde + ": há o que tocar");
-		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>(), tapadas = new LinkedHashSet<>();
+		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>(), tapadas = new LinkedHashSet<>(), alturas = new LinkedHashSet<>();
 		String maior = "";
 		int area = 0;
 		for (int i = 0; i < 150; i++) {
@@ -853,6 +855,8 @@ public final class TelasCena implements CenaNoJogo {
 				perdidas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
 			if (dica != null && dela != null && dela[2] > 2 * dela[3] && cruza(dica, dela))
 				tapadas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
+			if (dica != null && !aqui.equals("sair_da_pagina")) // o canto de fechar tem a dica dele ao lado
+				alturas.add(dica[1] + "+" + dica[3]);
 			if (dica != null && dica[2] * dica[3] > area) {
 				area = dica[2] * dica[3];
 				maior = aqui;
@@ -861,7 +865,10 @@ public final class TelasCena implements CenaNoJogo {
 				break;
 		}
 		palco.conferir(fora.isEmpty(), onde + ": nada sai da janela de " + janela[0] + "x" + janela[1] + " " + fora);
-		palco.conferirIgual(Set.of(), perdidas, onde + ": a dica fica junto do que o teclado escolheu");
+		if (nome.equals("roda")) // na roda, a dica tem lugar certo, entre os botões e as caras: longe do botão, mas nunca em cima de outro
+			palco.conferirIgual(1, alturas.size(), onde + ": a dica aparece sempre na mesma altura " + alturas);
+		else
+			palco.conferirIgual(Set.of(), perdidas, onde + ": a dica fica junto do que o teclado escolheu");
 		palco.conferirIgual(Set.of(), tapadas, onde + ": a dica de uma linha ou de um botão não tapa o que está escrito nele");
 		palco.conferirIgual(Set.of(), menos(todas, foi), onde + ": o Tab passa por tudo");
 		final Set<String> dasSetas = palco.noCliente(mc -> pelasSetas(aberta(mc)));

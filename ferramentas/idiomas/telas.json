@@ -8,6 +8,8 @@
   "orelha.mapa": ["Mapa", "Map"],
   "tela.voltar": ["‹ Voltar", "‹ Back"],
   "tela.fechar": ["Fechar ✕", "Close ✕"],
+  "tela.pagina.voltar": ["Voltar", "Back"],
+  "tela.pagina.fechar": ["Fechar", "Close"],
   "tela.golpes": ["Golpes", "Moves"],
   "tela.numero": ["Nº %s", "No. %s"],
   "tela.nivel": ["Nv %s", "Lv. %s"],

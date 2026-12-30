@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 /** O que o mapa desenha existe: a figurinha de cada galeto em todos os tamanhos e o desenho de cada tipo de lugar. */
 class DesenhosDoMapaTest {
 	private static final Path TEXTURAS = Path.of("src/main/resources/assets/galetocraft/textures/gui");
-	private static final int COLUNAS = 8, DE_GALETOS = 5, LINHAS = 2 * DE_GALETOS + 3, SINAIS = 11;
+	private static final int COLUNAS = 8, DE_GALETOS = 7, LINHAS = 2 * DE_GALETOS + 3, SINAIS = 11;
 
 	@Test
 	void cadaGaletoTemFigurinhaEVultoSoDele() throws IOException {
@@ -40,7 +40,7 @@ class DesenhosDoMapaTest {
 			final int lado = folha.getWidth() / COLUNAS, medalhao = Integer.parseInt(p.getFileName().toString().replaceAll("\\D", ""));
 			assertEquals(LINHAS * lado, folha.getHeight(), p.toString());
 			final Set<Integer> desenhos = new HashSet<>();
-			// as figurinhas ficam nas cinco primeiras linhas, e os vultos nas cinco seguintes
+			// as figurinhas ficam nas sete primeiras linhas, e os vultos nas sete seguintes
 			assertTrue(especies <= COLUNAS * DE_GALETOS, "não cabem na folha: a figura de um seria o vulto de outro");
 			for (int i = 0; i < 2 * especies; i++) {
 				final int linha = i % especies / COLUNAS + i / especies * DE_GALETOS;

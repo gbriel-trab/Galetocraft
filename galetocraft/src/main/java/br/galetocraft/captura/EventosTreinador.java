@@ -72,6 +72,7 @@ public final class EventosTreinador {
 		br.galetocraft.evolucao.Evolucao.registrar();
 		EquiparGolpes.registrar();
 		OrganizarBando.registrar();
+		Escolhido.registrar();
 		Caixas.registrar();
 	}
 

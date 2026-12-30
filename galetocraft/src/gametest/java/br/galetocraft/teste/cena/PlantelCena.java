@@ -449,14 +449,12 @@ public final class PlantelCena implements CenaNoJogo {
 		mouse(new int[] { 2, 2 });
 		palco.esperar(3);
 		palco.foto("bando");
-		final int[] meio = palco.noCliente(mc -> new int[] { mc.screen.width / 2, (mc.screen.height - 166) / 2 + 4 + 166 - 16 });
-		// no jeito simples o botão não aparece: clicar ali não faz nada
-		mouse(meio);
-		palco.esperar(3);
-		palco.contexto.getInput().pressMouse(0);
-		palco.esperar(6);
-		palco.conferir(palco.noServidor(p -> Preferencias.de(p, Preferencias.DIVIDIR_XP)), "no jeito simples a placa de dividir XP fica guardada");
+		// no jeito simples a placa nem aparece
+		palco.conferir(palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaBase) mc.screen).testeToque("dividir")) == null, "no jeito simples a placa de dividir XP fica guardada");
 		palco.fazerNoCliente(mc -> br.galetocraft.client.Opcoes.detalhes(true));
+		palco.esperar(3);
+		final double[] placa = palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaBase) mc.screen).testeToque("dividir"));
+		mouse(new int[] { (int) placa[0], (int) placa[1] });
 		palco.esperar(3);
 		palco.foto("dividir_ligado");
 		palco.contexto.getInput().pressMouse(0);

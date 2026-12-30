@@ -53,7 +53,7 @@ final class Areas {
 		boolean acionar(Runnable qual) {
 			if (som != null)
 				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(som, 1));
-			qual.run();
+			agir(qual);
 			return true;
 		}
 	}
@@ -68,6 +68,34 @@ final class Areas {
 	private @Nullable Area puxada;
 	/** O Enter está embaixo: enquanto ele não solta, as repetições dele não contam. */
 	private boolean enter;
+	/** O que toda tela tem, posto e desenhado depois do resto ({@link TelaBase} diz o quê). */
+	private final Moldura moldura;
+	/** Uma ação está rodando agora: a tela que nascer dela saiu desta página. */
+	private static boolean agindo;
+
+	interface Moldura {
+		void por(GuiGraphics g);
+	}
+
+	Areas(Moldura moldura) {
+		this.moldura = moldura;
+	}
+
+	/** Uma tela que nasce agora foi aberta por um clique ou por uma tecla da tela de antes? */
+	static boolean agindo() {
+		return agindo;
+	}
+
+	/** Roda isto como o clique de um botão desta página: a tela que nascer daí sabe voltar para cá. */
+	static void agir(Runnable qual) {
+		final boolean antes = agindo;
+		agindo = true;
+		try {
+			qual.run();
+		} finally {
+			agindo = antes;
+		}
+	}
 
 	/** No começo de cada desenho. */
 	void comecar() {
@@ -166,6 +194,7 @@ final class Areas {
 	 * lista rolou, a página virou), passa a ser a mais perto de onde ela estava.
 	 */
 	void contorno(GuiGraphics g) {
+		moldura.por(g);
 		final Area a = aqui();
 		if (a == null)
 			return;

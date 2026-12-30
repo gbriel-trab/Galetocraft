@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -530,15 +531,15 @@ public final class GerenciadorRinhas {
 		return jogador.level().clip(new ClipContext(deOnde, pes.add(0, 0.9, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, jogador)).getType() == HitResult.Type.MISS;
 	}
 
-	/** O primeiro do Bando voa da mão até ali e a Rinha contra este galeto começa. */
+	/** O escolhido voa da mão até ali e a Rinha contra este galeto começa. */
 	private static boolean desafiar(ServerPlayer jogador, GaloEntity alvo) {
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		final Especie espAlvo = alvo.dadosEspecie();
 		if (espAlvo == null)
 			return false;
 
-		// até 3 galetos da equipe, na ordem dela, com o Vigor que cada um trouxe da última luta; quem dorme de cansaço fica de fora
-		final List<Combatente> meus = combatentes(equipe.equipe().stream().filter(g -> !Saude.dorme(jogador, g.id())).toList(), 0, TAMANHO_EQUIPE_RINHA);
+		// até 3 galetos da equipe, o escolhido na frente, com o Vigor que cada um trouxe da última luta; quem dorme de cansaço fica de fora
+		final List<Combatente> meus = combatentes(Escolhido.time(jogador).stream().filter(g -> !Saude.dorme(jogador, g.id())).toList(), 0, TAMANHO_EQUIPE_RINHA);
 		if (meus.isEmpty()) {
 			jogador.displayClientMessage(Textos.t("cura.todos_dormem", Math.max(1, (Saude.acordaEm(jogador) + 19) / 20)).withStyle(ChatFormatting.YELLOW), true);
 			return false;
@@ -647,7 +648,7 @@ public final class GerenciadorRinhas {
 					vao.add(g);
 			}
 		if (escolhidos == null || desafio.ensina() && !vao.isEmpty())
-			for (EquipeTreinador.Guardado g : equipe.equipe())
+			for (EquipeTreinador.Guardado g : Escolhido.time(jogador))
 				if (vao.stream().noneMatch(v -> v.id().equals(g.id())))
 					vao.add(g);
 		vao.removeIf(g -> desafio.vigor.getOrDefault(g.id(), 1) <= 0); // já caiu numa luta de antes

@@ -166,7 +166,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(40, DadosGaletocraft.get().totalEspecies());
+		assertEquals(41, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final Map<String, JsonObject> clipes = clipes(e.id());
 			final JsonObject desmaio = clipes.get("desmaio"), levantar = clipes.get("levantar"), parado = clipes.get("idle");
@@ -227,9 +227,10 @@ class AnimacoesTest {
 					longe = Math.max(longe, -sinal * valor(c).get(0).getAsDouble());
 				// o passo é do tamanho da perna: num galeto miúdo (Garnaparte), um sexto da altura dele já conta
 				assertTrue(longe > Math.min(5, 0.17 * altura(e.id())), e.id() + " " + nome + ": anda de lado (" + longe + ")");
-				// ninguém dança parado: as pernas, se tem, pisam
+				// ninguém dança parado: as pernas, se tem, pisam (o pé do Vésperon é da mesma peça que a canela)
+				final String pe = e.id().equals("vesperon") ? "canela_" : "pe_";
 				if (!e.id().equals("libeloco"))
-					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith("pe_") && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
+					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith(pe) && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
 			}
 			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.85 && f.danca().lado() > 0.5, e.id());
 		}
@@ -251,7 +252,7 @@ class AnimacoesTest {
 			assertTrue(clipe.get("loop").getAsBoolean() && ossos.size() >= 5, e.id());
 			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= 14, e.id() + ": bate depressa");
 		}
-		assertEquals(37, novos);
+		assertEquals(38, novos);
 	}
 
 	@Test

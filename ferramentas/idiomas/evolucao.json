@@ -4,7 +4,6 @@
   "evolucao.sim": ["Evoluir!", "Evolve!"],
   "evolucao.depois": ["Agora não", "Not now"],
   "evolucao.botao": ["Evoluir!", "Evolve!"],
-  "evolucao.dica": ["Ele chegou ao nível 20: já pode virar adulto!", "It reached level 20: it can grow up now!"],
   "evolucao.no_nivel": ["Evolui no nível %s", "Evolves at level %s"],
   "evolucao.pronto": ["Pronto para evoluir!", "Ready to evolve!"],
   "evolucao.virou": ["%s evoluiu e virou %s!", "%s evolved into %s!"],

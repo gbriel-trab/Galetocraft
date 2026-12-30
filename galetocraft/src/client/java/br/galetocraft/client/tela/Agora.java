@@ -299,7 +299,7 @@ final class Agora {
 			return new Passo(Proximo.GALETARIO, Textos.conta("agora.galetario", faltam), como(Proximo.GALETARIO), aba(1));
 		final Resposta terra = terraDe(eu, e.id());
 		final Component como = porPerto(e.id()) != null ? Textos.t("agora.falta.perto") : terra != null && aqui(eu, terra) ? Textos.t("agora.falta.aqui")
-				: Descobertas.de(eu).pistas().containsKey(e.id()) ? Pistas.texto(e) : Textos.t("agora.falta.lembra", Apelidos.nome(EquipeTreinador.de(eu).equipe().getFirst()));
+				: Descobertas.de(eu).pistas().containsKey(e.id()) ? Pistas.texto(e) : Textos.t("agora.falta.lembra", Apelidos.nome(Escolhendo.de(eu)));
 		return new Passo(Proximo.GALETARIO, Textos.t("agora.falta." + artigo(e), e.nome()), como, () -> new TelaEspecie(Minecraft.getInstance().screen, e));
 	}
 

@@ -47,7 +47,8 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 	private static final int SERVE_X = 82, SERVE_Y = 18, POR_FILA = 4;
 	private static final int FUNDO = 0xFF1A0E08, SOMBRA = 0x70140A04;
 
-	private final Areas toque = new Areas();
+	private int ratoX, ratoY;
+	private final Areas toque = new Areas(this::sair);
 	private final List<FormattedCharSequence> dica = new ArrayList<>();
 
 	public TelaPosto(PostoMenu menu, Inventory bolsa, Component titulo) {
@@ -67,6 +68,8 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 	@Override
 	protected void renderBg(GuiGraphics g, float tick, int mouseX, int mouseY) {
 		toque.comecar();
+		ratoX = mouseX;
+		ratoY = mouseY;
 		dica.clear();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		Terreiro.tabua(g, leftPos, topPos, imageWidth, imageHeight, false);
@@ -88,6 +91,11 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 			cocho(g, c, mx, my);
 		}
 		toque.contorno(g);
+	}
+
+	/** O botão de fechar, no mesmo canto das outras telas. */
+	private void sair(GuiGraphics g) {
+		TelaBase.sair(g, font, toque, width, false, toque.ponteiroX(ratoX), toque.ponteiroY(ratoY), this::onClose);
 	}
 
 	@Override

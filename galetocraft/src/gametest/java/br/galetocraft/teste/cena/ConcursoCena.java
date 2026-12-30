@@ -416,14 +416,24 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		palco.conferir(g.distanceTo(meio().add(0, PalcoBlock.ALTO, 0)) < 0.15, "quem canta está em cima do caixote: " + g.subtract(meio()));
 	}
 
-	/** Entre quem julga e o caixote não fica ninguém da vila, nem colado em quem julga. */
+	/** Entre quem julga e o caixote não fica ninguém da vila, nem colado em quem julga. Quem já estava ali tem 3 segundos para sair andando. */
 	private void ninguemNaFrente() {
-		final Vec3 eu = palco.noServidor(Entity::position), ate = meio().subtract(eu);
-		final List<String> na = palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, largo(7)).stream().filter(e -> {
-			final double t = Math.clamp(e.position().subtract(eu).dot(ate) / ate.lengthSqr(), 0, 1);
-			return e.position().closerThan(eu.add(ate.scale(t)), 2.2);
-		}).map(e -> e.getName().getString()).toList());
-		palco.conferirIgual(List.of(), na, "ninguém tapa a vista de quem julga");
+		int demorou = 0;
+		while (!naFrente().isEmpty() && demorou < 60) {
+			palco.esperar(5);
+			demorou += 5;
+		}
+		palco.conferirIgual(List.of(), naFrente(), "ninguém tapa a vista de quem julga, depois de " + demorou + " tiques");
+	}
+
+	private List<String> naFrente() {
+		return palco.noServidor(p -> {
+			final Vec3 eu = p.position(), ate = meio().subtract(eu);
+			return p.level().getEntitiesOfClass(PovoEntity.class, largo(7)).stream().filter(e -> {
+				final double t = Math.clamp(e.position().subtract(eu).dot(ate) / ate.lengthSqr(), 0, 1);
+				return e.position().closerThan(eu.add(ate.scale(t)), 2.2);
+			}).map(e -> e.getName().getString()).toList();
+		});
 	}
 
 	/** O largo visto de trás de quem julga, sem a tela, enquanto a nota espera. */

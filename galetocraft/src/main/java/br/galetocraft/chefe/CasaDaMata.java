@@ -1,5 +1,6 @@
 package br.galetocraft.chefe;
 
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -360,7 +361,7 @@ public final class CasaDaMata implements ChefeNoMundo {
 	// ---------------------------------------------------------------- a luta
 
 	private static List<EquipeTreinador.Guardado> quemVai(ServerPlayer p) {
-		return EquipeTreinador.de(p).equipe().stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA).toList();
+		return Escolhido.time(p).stream().limit(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA).toList();
 	}
 
 	private static void lutar(ServerLevel mundo, ServerPlayer p, Cabana c, GaloEntity g) {

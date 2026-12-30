@@ -30,11 +30,15 @@ public final class GolpesCena implements CenaNoJogo {
 	/** Com um só por foto, a câmera chega perto e olha de quina, como na luta. GALETO_HORA: noon, midnight… */
 	private static final boolean PERTO = POR_FOTO == 1;
 	private static final String HORA = System.getenv().getOrDefault("GALETO_HORA", "noon");
+	/** De que bloco é o chão de perto (GALETO_CHAO=snow_block para o gelo e a noite). */
+	private static final String CHAO = System.getenv().getOrDefault("GALETO_CHAO", "grass_block");
 	private static final double LONGE = Double.parseDouble(System.getenv().getOrDefault("GALETO_LONGE", "3.9"));
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
 	/** Em quantos ticks esta leva bate: no filme, o tempo do gesto dele, como na Rinha. */
 	private int ateBater = ATE_BATER;
+	/** GALETO_ESPECIE=vesperon: todos os golpes na mão deste, com o gesto e a receita que só ele tem. */
+	private static final String QUEM = System.getenv("GALETO_ESPECIE");
 	/** GALETO_ERRA=1: todos erram, para ver o golpe que passa do lado. */
 	private static final boolean ERRA = System.getenv("GALETO_ERRA") != null;
 	/** GALETO_LEVES=1: com os efeitos leves dos Ajustes. */
@@ -101,7 +105,7 @@ public final class GolpesCena implements CenaNoJogo {
 		Vitrines.montar(palco, new Vitrines.Cenario(HORA, p -> {
 			if (PERTO) {
 				p.caixa(-14, -3, -12, 14, -2, 22, "dirt");
-				p.caixa(-14, -1, -12, 14, -1, 22, "grass_block");
+				p.caixa(-14, -1, -12, 14, -1, 22, CHAO);
 				return;
 			}
 			for (int a = 0; a < ANDARES; a++) {
@@ -122,7 +126,7 @@ public final class GolpesCena implements CenaNoJogo {
 				final List<Par> l = new ArrayList<>();
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
-					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
+					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
 					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
 					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
 				}
@@ -156,7 +160,8 @@ public final class GolpesCena implements CenaNoJogo {
 				comeca.put(eu, new Object[] { gesto.nome(), Math.max(0, ateBater - gesto.bate()) });
 			}
 			gestos(palco, 0);
-			int t = 0;
+			int t = 0, cenas = 0;
+			final boolean soAuras = QUAIS.equals("auras");
 			final int antes = FILMA ? ateBater - ATE_BATER : 0; // o preparo comprido entra inteiro no filme
 			for (int f = -antes; f < FOTOS.length; f++) {
 				final int ate = ateBater + FOTOS[0] + (f < 0 ? f : FOTOS[f] - FOTOS[0]);
@@ -171,13 +176,14 @@ public final class GolpesCena implements CenaNoJogo {
 				}
 				andar(palco, t, ate);
 				t = ate;
+				if (f == FOTOS.length - 1 || FILMA && t >= ateBater && cenas == 0) // no filme, a cena acaba antes do último quadro
+					cenas = Math.max(cenas, palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()));
 				if (FILMA)
 					quadro(palco, String.format("golpes_%03d_%d", i / POR_FOTO, f + antes));
 				else
 					palco.foto(String.format("%03d_%d", i / POR_FOTO, f));
 			}
-			final boolean soAuras = QUAIS.equals("auras");
-			mostrados += palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()) >= leva.size() ? leva.size() : 0;
+			mostrados += cenas >= leva.size() ? leva.size() : 0;
 			palco.log("LEVA " + i / POR_FOTO + " " + String.join(",", leva));
 			final int faces = palco.noCliente(mc -> EfeitosDosGolpes.testeFaces()) / leva.size();
 			palco.log("FACES " + faces + " por golpe");

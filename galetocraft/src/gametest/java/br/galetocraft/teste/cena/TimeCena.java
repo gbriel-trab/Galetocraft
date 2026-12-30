@@ -8,6 +8,7 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Caixas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.tela.TelaGaleto;
@@ -174,11 +175,13 @@ public final class TimeCena implements CenaNoJogo {
 		palco.foto("2_mochila_dica");
 		final UUID segundo = um(1).id();
 		palco.contexto.getInput().pressMouse(1);
-		palco.conferir(palco.esperarAte(40, () -> um(0).id().equals(segundo)), "o botão direito põe o segundo na frente");
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Escolhido.de(p).id()).equals(segundo)), "o botão direito escolhe o segundo");
+		palco.conferir(!um(0).id().equals(segundo), "e ninguém muda de lugar");
 		palco.conferirIgual("InventoryScreen", palco.tela(), "sem sair da mochila");
 		Ponteiro.clicar(palco, vaga(0));
 		palco.esperar(3);
-		palco.conferirIgual("TelaGaleto", palco.tela(), "clicar abre a ficha dele");
+		palco.conferirIgual("TelaEquipe", palco.tela(), "clicar abre o Bando");
+		palco.conferirIgual(um(0).id(), palco.noServidor(p -> Escolhido.de(p).id()), "já nele");
 		palco.foto("2_ficha");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.esperar(3);
@@ -285,7 +288,7 @@ public final class TimeCena implements CenaNoJogo {
 		palco.limpar();
 		final BlockPos onde = palco.noServidor(p -> p.blockPosition().south(2));
 		palco.fazerNoServidor(p -> {
-			Guia.testePassos(p, List.of(Passo.ESCOLHER, Passo.LUTAR, Passo.SOLTAR, Passo.CAPTURAR));
+			Guia.testePassos(p, List.of(Passo.ESCOLHER, Passo.LUTAR, Passo.SOLTAR, Passo.CAPTURAR, Passo.TROCAR));
 			p.getInventory().clearContent();
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CuradorBlock.CURADOR));
 			EquipeTreinador.de(p).equipe().forEach(g -> Saude.testeFerir(p, g.id(), 10));
