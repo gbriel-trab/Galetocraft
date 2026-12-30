@@ -9,7 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
-import br.galetocraft.client.Opcoes;
+
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Rumo;
 import br.galetocraft.client.tela.AcessoTelas;
@@ -21,6 +21,8 @@ import br.galetocraft.dados.Regras;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo.Sexo;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Plumas;
@@ -61,7 +63,6 @@ public final class CompadreCena implements CenaNoJogo {
 			parte("passos", this::passos);
 			parte("carimbos", this::carimbos);
 			parte("caminho", this::caminho);
-			parte("esconder", this::esconder);
 			parte("teclado", this::teclado);
 			parte("tamanhos", this::tamanhos);
 			parte("galetos", this::galetos);
@@ -80,10 +81,7 @@ public final class CompadreCena implements CenaNoJogo {
 	/** Como no primeiro dia: sem galeto, sem metas, sem plumas. */
 	private void limpo() {
 		DE_FORA.clear();
-		palco.fazerNoCliente(mc -> {
-			mc.setScreen(null);
-			Opcoes.compadre(true);
-		});
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> {
 			Palco.galetos(p).forEach(GaloEntity::discard);
 			EquipeTreinador.gravar(p, EquipeTreinador.VAZIA);
@@ -91,6 +89,7 @@ public final class CompadreCena implements CenaNoJogo {
 			p.removeAttached(Descobertas.TIPO);
 			p.removeAttached(Dupla.PEDIDOS);
 			Escada.testePor(p, 0, 0);
+			Guia.testePassos(p, List.of(Passo.values())); // o "E agora?" é de quem já aprendeu a jogar
 			AcessoVilas.achou(p, null);
 		});
 		palco.comando("advancement revoke @p everything");
@@ -335,33 +334,18 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 3), "\"Vamos lá!\" abre a página das plumas: " + palco.tela());
 	}
 
-	/** Um toque o esconde, e a página de antes volta com um jeito de chamá-lo. */
-	private void esconder() {
-		veterano();
-		abrir();
-		palco.esperar(3);
-		tocar("compadre.esconder");
-		palco.conferir(!tem("quadrinho") && !tem("caminho") && tem("compadre.mostrar"), "escondido");
-		palco.foto("40_escondido");
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		abrir();
-		palco.conferir(!tem("quadrinho"), "e continua escondido na próxima vez");
-		tocar("compadre.mostrar");
-		palco.conferir(tem("quadrinho") && !tem("compadre.mostrar"), "um toque no alto o traz de volta");
-	}
-
 	/** Sem o mouse: o Tab passa por tudo, e o Enter aciona. */
 	private void teclado() {
 		veterano();
 		abrir();
 		palco.conferir(palco.esperarAte(60, () -> aponta() == Proximo.GALETARIO && tem("caminho")), "o próximo passo: " + aponta());
 		final List<String> passou = new ArrayList<>();
-		for (int i = 0; i < 60 && !passou.contains("troque"); i++) {
+		for (int i = 0; i < 60 && !passou.contains("caminho"); i++) {
 			palco.contexto.getInput().pressKey(InputConstants.KEY_TAB);
 			palco.esperar(1);
 			passou.add(palco.noCliente(mc -> ((TelaBase) mc.screen).testeTeclado()));
 		}
-		palco.conferir(passou.containsAll(List.of("compadre.esconder", "quadrinho", "compadre", "carimbo_lutar", "carimbo_passear", "carimbo_cuidar", "caminho", "legenda0", "legenda1", "legenda2", "troque")),
+		palco.conferir(passou.containsAll(List.of("agora", "elementos", "quadrinho", "compadre", "carimbo_lutar", "carimbo_passear", "carimbo_cuidar", "caminho")),
 				"o Tab passa por tudo: " + passou);
 		for (String b : List.of("carimbo_cuidar", "caminho")) {
 			for (int i = 0; i < 60 && !palco.noCliente(mc -> ((TelaBase) mc.screen).testeTeclado()).equals(b); i++) {

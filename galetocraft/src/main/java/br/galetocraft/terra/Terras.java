@@ -341,7 +341,7 @@ public final class Terras {
 				return;
 			for (ServerPlayer p : mundo.players())
 				if (t.longe(p.blockPosition()) < RAIO && !GerenciadorRinhas.emRinha(p))
-					Maravilhas.letreiro(p, Textos.t("terra.invasao").withStyle(ChatFormatting.RED), Textos.t("terra.invasao.quem", Famosos.nome(p, i), nome(t.especie())));
+					Maravilhas.letreiro(p, Textos.t("terra.invasao").withStyle(ChatFormatting.RED), Textos.t("terra.invasao.quem", Famosos.nome(p, i)));
 		}
 		INVASORES.put(t.chave(), i.especie());
 		final long agora = mundo.getGameTime();

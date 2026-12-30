@@ -7,13 +7,13 @@ import br.galetocraft.texto.Textos;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Um par de páginas do Galetário que é uma tela à parte, aberta por uma orelha do livro: o mesmo livro, com as fitas de cima
+ * Um par de páginas do Galetário que é uma tela à parte, aberta por uma orelha ou pela fita das metas: o mesmo livro, com as fitas de cima
  * (que voltam para as abas do {@link TelaGaletario}) e as orelhas da beira. Quem herda só desenha o que vai no papel.
  */
 abstract class TelaDoLivro extends TelaBase {
 	private final Marcadores.@Nullable Orelha orelha;
 
-	/** @param orelha a da beira direita que abre esta página; null = é a do álbum, na esquerda */
+	/** @param orelha a da beira direita que abre esta página; null = é a do álbum, na esquerda, ou uma das metas */
 	TelaDoLivro(Component titulo, Marcadores.@Nullable Orelha orelha) {
 		super(titulo);
 		this.orelha = orelha;

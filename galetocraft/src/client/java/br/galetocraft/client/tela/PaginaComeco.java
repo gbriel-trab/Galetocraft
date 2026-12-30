@@ -5,11 +5,11 @@ import java.util.List;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.client.GaletocraftClient;
-import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.cura.CuradorBlock;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
@@ -20,6 +20,7 @@ import br.galetocraft.trabalho.base.PostosDaBase;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -31,108 +32,151 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * "Como se joga" (tecla do guia): à esquerda, o que se aprende no começo, com o que já foi feito marcado; à direita, uma figura grande e
- * uma ou duas frases sobre o passo tocado. Serve de lembrete para sempre: quem esqueceu uma tecla volta aqui.
+ * As duas primeiras páginas do Galetário (e a tecla do guia): "como se joga". À esquerda, o que se aprende no começo, com o que já foi
+ * feito marcado; à direita, uma figura grande e uma ou duas frases sobre o passo tocado. A última linha abre a roda dos elementos; e quem
+ * já aprendeu tudo ganha, no alto, a do "E agora?", em que o galeto dele aponta uma coisa para fazer.
  */
-public final class TelaGuia extends TelaBase {
-	private static final int LINHA = 12, LISTA = 142;
+final class PaginaComeco {
+	/** O que está na página da direita. */
+	private enum Folha {
+		AGORA, PASSO, ELEMENTOS
+	}
+
 	/** Quem faz o papel do galeto do mato nas figuras: um Caipira, que qualquer um encontra. */
 	private static final String DO_MATO = "taturico";
 
-	private Passo visto;
+	private final TelaBase tela;
+	private final Font font;
+	private final Areas toque;
+	private final RodaDosElementos roda;
+	/** A que a pessoa tocou; null = a da vez. */
+	private @Nullable Folha tocada;
+	private Passo visto = Passo.LUTAR;
 	/** Quantos pontos sobram entre a explicação e o presente. */
 	private int folga;
 
-	public TelaGuia() {
-		this(null);
+	PaginaComeco(TelaBase tela, Font font, Areas toque) {
+		this.tela = tela;
+		this.font = font;
+		this.toque = toque;
+		this.roda = new RodaDosElementos(font, toque);
 	}
 
-	public TelaGuia(@Nullable Passo abre) {
-		super(Textos.t("guia.titulo"));
+	/** Abre neste passo. */
+	void ver(Passo passo) {
+		tocada = Folha.PASSO;
+		visto = passo;
+	}
+
+	/** Abre na folha em que o galeto aponta o que fazer, mesmo antes da hora. */
+	void verAgora() {
+		tocada = Folha.AGORA;
+	}
+
+	void verElementos() {
+		tocada = Folha.ELEMENTOS;
+	}
+
+	void desenhar(GuiGraphics g, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		final LocalPlayer eu = Minecraft.getInstance().player;
-		final Passo daVez = eu == null ? null : Guia.de(eu).daVez();
-		this.visto = abre != null ? abre : daVez != null ? daVez : Passo.LUTAR;
-	}
-
-	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
-		super.render(g, mouseX, mouseY, tick);
-		toque.comecar();
-		final LocalPlayer eu = minecraft.player;
 		if (eu == null)
 			return;
-		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
-		final int w = Math.min(width - 16, 408), h = Passo.values().length * LINHA + 44, x = (width - w) / 2, y = Math.max(8, (height - h) / 2 + 3);
-		Terreiro.tabua(g, x, y, w, h, false);
-		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Textos.s("guia.titulo"), Terreiro.PANO_VERDE);
 		final Guia.Estado e = Guia.de(eu);
 		final Passo daVez = e.daVez();
-		int ly = y + 12;
-		for (Passo p : Passo.values()) {
-			final boolean acesa = toque.por(p.id(), x + 8, ly, LISTA, LINHA - 1, mx, my, () -> visto = p), aberta = p == visto, feito = e.fez(p);
-			if (aberta || acesa)
-				g.fill(x + 8, ly, x + 8 + LISTA, ly + LINHA - 1, aberta ? 0xB0FFC23D : 0x40FFE8C8);
-			// a caixinha do certo
-			g.fill(x + 11, ly, x + 22, ly + 11, 0xFF24140A);
-			g.fill(x + 12, ly + 1, x + 21, ly + 10, feito ? 0xFF2F6B3A : p == daVez ? 0xFFFFF0D8 : 0xFF5B3820);
-			if (feito)
-				GuiaNaTela.certo(g, x + 13, ly + 3, 1, 0xFFB8F58A);
-			else if (p == daVez && eu.tickCount / 10 % 2 == 0)
-				g.fill(x + 15, ly + 4, x + 18, ly + 7, 0xFFC0392B);
-			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), LISTA - 20), x + 26, ly + 2, aberta ? 0xFF24140A : feito ? Terreiro.SUAVE : Terreiro.TEXTO, !aberta);
-			ly += LINHA;
+		final Folha folha = tocada != null ? tocada : daVez == null ? Folha.AGORA : Folha.PASSO;
+		if (tocada == null && daVez != null)
+			visto = daVez;
+		lista(g, eu, e, folha, pe + 6, py + 5, meio - pe - 14, mx, my);
+		final int x = meio + 8, w = pd - meio - 16;
+		switch (folha) {
+			case AGORA -> Compadre.desenhar(tela, g, font, toque, eu, x, py + 9, w, ph - 22, mx, my);
+			case PASSO -> passo(g, eu, x, py + 5, w, ph - 18, visto == daVez && daVez != Passo.ESCOLHER, mx, my);
+			case ELEMENTOS -> roda.desenhar(g, x, py + 3, w, ph - 15, mx, my);
 		}
-		folha(g, eu, x + LISTA + 16, y + 12, w - LISTA - 26, Passo.values().length * LINHA - 1);
-
-		// embaixo: pular o passo, esconder o cartão e a roda dos elementos
-		final int by = y + h - 25;
-		int bx = x + 8;
-		if (daVez != null && daVez == visto && daVez != Passo.ESCOLHER)
-			bx += botao(g, "pular", bx, by, Textos.s("guia.pular"), mx, my, () -> ClientPlayNetworking.send(new Guia.Pedido(daVez.id(), true)));
-		if (daVez == null) // aprendeu tudo: quem diz o que fazer agora é o galeto dele
-			bx += botao(g, "agora", bx, by, Textos.s("guia.agora"), mx, my, () -> minecraft.setScreen(new TelaGaletario(0)));
-		bx += botao(g, "esconder", bx, by, Textos.s(Opcoes.guia() ? "guia.esconder" : "guia.mostrar"), mx, my, () -> Opcoes.guia(!Opcoes.guia()));
-		final String roda = Textos.s("guia.elementos");
-		botao(g, "elementos", x + w - 8 - font.width(roda) - 14, by, roda, mx, my, () -> minecraft.setScreen(new TelaGaletario(0)));
-		toque.contorno(g);
 	}
 
-	private int botao(GuiGraphics g, String nome, int x, int y, String texto, int mx, int my, Runnable acao) {
-		final int w = font.width(texto) + 14;
-		botao(g, nome, x, y, w, 18, texto, true, mx, my, acao);
-		return w + 5;
+	// ---------------------------------------------------------------- a lista
+
+	private void lista(GuiGraphics g, LocalPlayer eu, Guia.Estado e, Folha folha, int x, int y, int w, int mx, int my) {
+		final Passo daVez = e.daVez();
+		final int alto = daVez == null ? 10 : 11; // com o "E agora?" em cima, as linhas se apertam um pouco
+		if (daVez == null) {
+			if (linha(g, "agora", x, y, w, alto, folha == Folha.AGORA, mx, my, () -> tocada = Folha.AGORA))
+				toque.folha();
+			Terreiro.pena(g, x + 2, y + 4, 9, 1, 1, LivroAntigo.FITA_DOURADA, LivroAntigo.SEPIA);
+			g.drawString(font, Textos.s("guia.agora"), x + 15, y + 1, folha == Folha.AGORA ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA, false);
+			y += alto;
+		}
+		for (Passo p : Passo.values()) {
+			final boolean aberta = folha == Folha.PASSO && p == visto, feito = e.fez(p);
+			linha(g, p.id(), x, y, w, alto, aberta, mx, my, () -> ver(p));
+			// a caixinha do certo
+			g.fill(x + 2, y + 1, x + 11, y + 10, LivroAntigo.SEPIA);
+			g.fill(x + 3, y + 2, x + 10, y + 9, feito ? 0xFF2F6B3A : LivroAntigo.PERGAMINHO);
+			if (feito)
+				GuiaNaTela.certo(g, x + 3, y + 3, 1, 0xFFD8F5B0);
+			else if (p == daVez && eu.tickCount / 10 % 2 == 0)
+				g.fill(x + 5, y + 4, x + 8, y + 7, 0xFFC0392B);
+			g.drawString(font, LivroAntigo.caber(font, GuiaNaTela.titulo(p).getString(), w - 17), x + 15, y + 2, aberta ? LivroAntigo.TINTA_VERMELHA : feito ? LivroAntigo.TINTA_SUAVE : LivroAntigo.TINTA, false);
+			y += alto;
+		}
+		LivroAntigo.ornamento(g, x, y + 2, w);
+		y += 5;
+		linha(g, "elementos", x, y, w, 12, folha == Folha.ELEMENTOS, mx, my, () -> tocada = Folha.ELEMENTOS);
+		g.drawString(font, Textos.s("guia.elementos"), x + 15, y + 2, folha == Folha.ELEMENTOS ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA, false);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(Elemento.FOGO)), x + 1, y, 12, 12);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(Elemento.PLANTA)), x + w - 13, y, 12, 12);
 	}
 
-	/** A folha do passo: a figura, a explicação e o presente. */
-	private void folha(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int h) {
-		g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x60000000);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, h);
+	/** O chão de uma linha de tocar. */
+	private boolean linha(GuiGraphics g, String nome, int x, int y, int w, int h, boolean aberta, int mx, int my, Runnable acao) {
+		final boolean acesa = toque.por(nome, x, y, w, h, mx, my, acao);
+		if (aberta || acesa)
+			g.fill(x, y, x + w, y + h, aberta ? 0x50C98A2A : 0x30A0783C);
+		return acesa;
+	}
+
+	// ---------------------------------------------------------------- a folha do passo
+
+	/** A figura, a explicação e o presente. */
+	private void passo(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int h, boolean pula, int mx, int my) {
 		final Component nome = GuiaNaTela.titulo(visto);
-		g.drawString(font, nome, x + (w - font.width(nome)) / 2, y + 7, LivroAntigo.TINTA_VERMELHA, false);
-		final int qx = x + 10, qy = y + 20, qw = w - 20, qh = 78;
-		quadro(g, eu, qx, qy, qw, qh);
-		int ly = qy + qh + 8;
-		for (FormattedCharSequence l : font.split(explica(eu), w - 22)) {
-			g.drawString(font, l, x + 11, ly, LivroAntigo.TINTA, false);
+		g.drawString(font, nome, x + (w - font.width(nome)) / 2, y + 1, LivroAntigo.TINTA_VERMELHA, false);
+		final int qy = y + 14, qh = 78;
+		quadro(g, eu, x, qy, w, qh);
+		int ly = qy + qh + 7;
+		for (FormattedCharSequence l : font.split(explica(visto), w)) {
+			g.drawString(font, l, x, ly, LivroAntigo.TINTA, false);
 			ly += 10;
 		}
 		final List<ItemStack> premio = visto.premio();
-		folga = y + h - (premio.isEmpty() ? 6 : 24) - ly;
-		if (premio.isEmpty())
-			return;
-		final boolean ja = Guia.de(eu).fez(visto);
-		final String diz = Textos.s(ja ? "guia.ganhou" : "guia.ganha");
-		final int pw = font.width(diz) + 6 + premio.size() * 20, px = x + (w - pw) / 2, py = y + h - 23;
-		g.drawString(font, diz, px, py + 5, ja ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA_SUAVE, false);
-		int ix = px + font.width(diz) + 6;
-		for (ItemStack pilha : premio) {
-			g.renderItem(pilha, ix, py);
-			g.renderItemDecorations(font, pilha, ix, py);
-			ix += 20;
+		folga = y + h - (premio.isEmpty() && !pula ? 0 : 18) - ly;
+		final int py = y + h - 17;
+		if (!premio.isEmpty()) {
+			final boolean ja = Guia.de(eu).fez(visto);
+			final String diz = Textos.s(ja ? "guia.ganhou" : "guia.ganha");
+			g.drawString(font, diz, x, py + 5, ja ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA_SUAVE, false);
+			int ix = x + font.width(diz) + 4;
+			for (ItemStack pilha : premio) {
+				g.renderItem(pilha, ix, py);
+				g.renderItemDecorations(font, pilha, ix, py);
+				ix += 19;
+			}
 		}
+		if (!pula)
+			return;
+		final String diz = Textos.s("guia.pular");
+		final int lw = font.width(diz) + 9, lx = x + w - lw;
+		final boolean acesa = toque.por("pular", lx - 2, py + 2, lw + 4, 13, mx, my, () -> {
+			ClientPlayNetworking.send(new Guia.Pedido(visto.id(), true));
+			tocada = null;
+		});
+		g.drawString(font, diz, lx, py + 5, acesa ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE, false);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("seta"), lx + lw - 7 + (acesa ? 1 : 0), py + 5, 7, 7, acesa ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA);
 	}
 
-	private Component explica(LocalPlayer eu) {
+	/** Como se faz este passo, com as teclas de quem joga. */
+	static Component explica(Passo visto) {
 		final String chave = "guia." + visto.id() + ".explica";
 		return switch (visto) {
 			case LUTAR, SOLTAR -> Textos.t(chave, Component.keybind("key.galetocraft.lancar"));
@@ -181,23 +225,23 @@ public final class TelaGuia extends TelaBase {
 		final int pula = t / 6 % 2;
 		switch (visto) {
 			case ESCOLHER -> {
-				figura(g, "marulino", meio - 74, chao - 40, 46, -1);
-				figura(g, "cinerim", meio - 23, chao - 42 - pula, 46, -1);
-				figura(g, "oleana", meio + 28, chao - 40, 46, -1);
+				TelaBase.figura(g, "marulino", meio - 74, chao - 40, 46, -1);
+				TelaBase.figura(g, "cinerim", meio - 23, chao - 42 - pula, 46, -1);
+				TelaBase.figura(g, "oleana", meio + 28, chao - 40, 46, -1);
 			}
 			case LUTAR -> {
-				figura(g, meu, meio - 74 + pula * 3, chao - 46, 52, -1);
-				figura(g, DO_MATO, meio + 26 - pula * 3, chao - 40, 46, -1);
+				TelaBase.figura(g, meu, meio - 74 + pula * 3, chao - 46, 52, -1);
+				TelaBase.figura(g, DO_MATO, meio + 26 - pula * 3, chao - 40, 46, -1);
 				tecla(g, meio, y + 10, GaletocraftClient.TECLA_LANCAR);
 			}
 			case SOLTAR -> {
-				figura(g, meu, meio + 6, chao - 46 - pula, 52, -1);
+				TelaBase.figura(g, meu, meio + 6, chao - 46 - pula, 52, -1);
 				tecla(g, meio - 36, y + 26, GaletocraftClient.TECLA_LANCAR);
 			}
 			case CAPTURAR -> {
 				final int anda = t % 40 * 2;
 				coisa(g, new ItemStack(ModItens.PENA_CAPTURA), meio - 62 + Math.min(anda, 56), y + 24 - (int) (10 * Math.sin(Math.min(anda, 56) / 56.0 * Math.PI)), 2);
-				figura(g, DO_MATO, meio + 24, chao - 44, 50, -1);
+				TelaBase.figura(g, DO_MATO, meio + 24, chao - 44, 50, -1);
 				g.pose().pushMatrix();
 				g.pose().translate(x + 8, y + 8);
 				g.pose().scale(2);
@@ -214,7 +258,7 @@ public final class TelaGuia extends TelaBase {
 					AjudaNaTela.placa(g, meio - 22, ly, l, 22);
 					if (ouro)
 						g.renderOutline(meio - 22, ly, l, 22, Terreiro.DOURADO);
-					figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 19, ly + 1, 20, -1);
+					TelaBase.figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 19, ly + 1, 20, -1);
 					TelaBase.barra(g, meio + 6, ly + 9, l - 34, 4, 0.9 - i * 0.25, TimeNaTela.corDoVigor(90 - i * 25));
 				}
 				g.pose().pushMatrix();
@@ -229,7 +273,7 @@ public final class TelaGuia extends TelaBase {
 			case GUARDAR -> receita(g, x, y, w, h, new ItemStack(CaixaBlock.CAIXA), Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.CHEST, Items.OAK_PLANKS, Items.OAK_PLANKS,
 					Items.IRON_INGOT, Items.OAK_PLANKS);
 			case AJUDAR -> {
-				figura(g, meu, meio - 60 + pula * 4, chao - 46, 52, -1);
+				TelaBase.figura(g, meu, meio - 60 + pula * 4, chao - 46, 52, -1);
 				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 60, 2);
 				coisa(g, new ItemStack(Items.OAK_LOG), meio + 26, chao - 32, 2);
 				tecla(g, x + 22, y + 10, Ajuda.TECLA);
@@ -250,7 +294,7 @@ public final class TelaGuia extends TelaBase {
 				// o buraco que ele vai abrindo
 				g.fill(meio + 12, chao, meio + 66, chao + 9, 0xFF6B4A2E);
 				g.fill(meio + 12, chao, meio + 66, chao + 2, 0xFF4A2F1A);
-				figura(g, meu, meio - 32 + pula * 2, chao - 34, 42, -1);
+				TelaBase.figura(g, meu, meio - 32 + pula * 2, chao - 34, 42, -1);
 				coisa(g, new ItemStack(Items.COBBLESTONE), meio + 22, chao - 12 - t % 20 / 2, 1);
 				coisa(g, new ItemStack(Items.DIRT), meio + 42, chao - 8 - (t + 10) % 20 / 2, 1);
 			}
@@ -261,16 +305,16 @@ public final class TelaGuia extends TelaBase {
 			case TRES -> {
 				final List<String> bando = EquipeTreinador.de(eu).equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
 				for (int i = 0; i < 3; i++)
-					figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 74 + i * 51, chao - 42 - (i == t / 8 % 3 ? 2 : 0), 46, i < bando.size() ? -1 : 0xA0302010);
+					TelaBase.figura(g, i < bando.size() ? bando.get(i) : DO_MATO, meio - 74 + i * 51, chao - 42 - (i == t / 8 % 3 ? 2 : 0), 46, i < bando.size() ? -1 : 0xA0302010);
 			}
 			case POLEIRO -> {
 				coisa(g, new ItemStack(PoleiroBlock.POLEIRO), meio - 58, chao - 44, 3);
-				figura(g, meu, meio + 6, chao - 44, 50, -1);
+				TelaBase.figura(g, meu, meio + 6, chao - 44, 50, -1);
 			}
 			case TERRA -> {
 				final String dono = Guia.de(eu).dono().isEmpty() ? DO_MATO : Guia.de(eu).dono();
-				figura(g, dono, meio - 20, chao - 58, 72, -1);
-				figura(g, meu, meio - 66, chao - 22, 30, -1);
+				TelaBase.figura(g, dono, meio - 20, chao - 58, 72, -1);
+				TelaBase.figura(g, meu, meio - 66, chao - 22, 30, -1);
 			}
 			case VILA -> {
 				coisa(g, new ItemStack(Items.BELL), meio - 60, chao - 42, 3);
@@ -279,8 +323,8 @@ public final class TelaGuia extends TelaBase {
 			}
 			case CRESCER -> {
 				final var adulta = Evolucao.adulta(DadosGaletocraft.get().especie(meu));
-				figura(g, adulta == null ? "cinerim" : meu, meio - 70, chao - 36, 40, -1);
-				figura(g, adulta == null ? "pirococo" : adulta.id(), meio + 10, chao - 60, 66, -1);
+				TelaBase.figura(g, adulta == null ? "cinerim" : meu, meio - 70, chao - 36, 40, -1);
+				TelaBase.figura(g, adulta == null ? "pirococo" : adulta.id(), meio + 10, chao - 60, 66, -1);
 				final String n = String.valueOf(Evolucao.NIVEL);
 				g.fill(meio - 24, chao - 26, meio + 6, chao - 22, 0xFF24140A);
 				for (int i = 0; i < 6; i++)
@@ -311,18 +355,8 @@ public final class TelaGuia extends TelaBase {
 		g.pose().popMatrix();
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
-	}
-
 	/** Para as cenas: negativo quando a explicação passa por cima do presente. */
-	public int testeFolga() {
+	int testeFolga() {
 		return folga;
-	}
-
-	/** Para as cenas: abre este passo. */
-	public void testeVer(Passo passo) {
-		visto = passo;
 	}
 }

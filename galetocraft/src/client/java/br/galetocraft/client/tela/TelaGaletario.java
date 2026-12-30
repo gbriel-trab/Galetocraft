@@ -9,15 +9,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
-import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
@@ -25,25 +24,24 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Galetário (tecla H): o livro dos galetos, com estética de livro antigo (pedido do dono, 21/11): capa de couro
  * com cantoneiras douradas, duas páginas de pergaminho com lombada, fitas marcadoras como abas e texto em tinta.
  * <ul>
- * <li><b>Começo</b> (páginas 1–2, introdução): a roda dos elementos (setas = ×2, modelo do dono) e, na página da
- * direita, a legenda e a lição da Rinha: com vantagem de elemento um golpe forte decide a luta, então em
- * desvantagem se troca de galeto (decisão do dono, 21/11).</li>
+ * <li><b>Começo</b> (páginas 1–2): {@link PaginaComeco "como se joga"}, passo a passo, a roda dos elementos (setas = ×2, modelo do dono) e,
+ * para quem já aprendeu tudo, o "E agora?".</li>
  * <li><b>Espécies</b> (da página 3 em diante): as pranchas numeradas, 24 em cada folha. Só o que já foi capturado mostra o ícone e o
  * nome (status só depois de obter o galeto, pedido do dono); o resto é silhueta em sépia.</li>
  * <li><b>Galolpeteca</b>: os golpes.</li>
- * <li><b>Plumas</b>: o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa.</li>
+ * <li><b>Plumas</b>: o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa. Abre-se pelas metas ({@link TelaCaderneta}).</li>
  * </ul>
  * Pouco texto: o detalhe aparece ao passar o mouse.
  */
 public class TelaGaletario extends TelaBase {
-	private static final int PERGAMINHO = LivroAntigo.PERGAMINHO, TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE,
-			TINTA_VERMELHA = LivroAntigo.TINTA_VERMELHA, TINTA_VERDE = LivroAntigo.TINTA_VERDE, SEPIA = LivroAntigo.SEPIA,
-			SEPIA_CLARA = LivroAntigo.SEPIA_CLARA, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D, VERDE = 0xFF7BCB45;
+	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, TINTA_VERMELHA = LivroAntigo.TINTA_VERMELHA,
+			SEPIA = LivroAntigo.SEPIA, SEPIA_CLARA = LivroAntigo.SEPIA_CLARA;
 
 	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas. */
 	private static int abaLembrada = 0;
@@ -52,9 +50,18 @@ public class TelaGaletario extends TelaBase {
 	private static final int COLUNAS = 3, LINHAS = 4, POR_FOLHA = 2 * COLUNAS * LINHAS, SETA = 12;
 	private static int folhaLembrada;
 	private final Lingua lingua = Lingua.daTela();
+	/** O passo em que o Começo abre; null = o da vez. */
+	private @Nullable Passo abre;
 
 	public TelaGaletario() {
 		this(abaLembrada);
+	}
+
+	/** "Como se joga", aberto neste passo. */
+	public static TelaGaletario noPasso(Passo passo) {
+		final TelaGaletario t = new TelaGaletario(0);
+		t.abre = passo;
+		return t;
 	}
 
 	/** Abre numa aba específica (0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas). */
@@ -103,13 +110,9 @@ public class TelaGaletario extends TelaBase {
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		final int py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
 
-		if (aba == 0) {
-			comecoEsquerda(g, pe + 6, py + 4, meio - pe - 14, ph - 22, mx, my);
-			if (minecraft.player != null && Opcoes.compadre())
-				Compadre.desenhar(this, g, font, toque, minecraft.player, meio + 8, py + 5, pd - meio - 16, ph - 18, mx, my);
-			else
-				comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
-		} else if (aba == 1)
+		if (aba == 0)
+			comeco().desenhar(g, pe, meio, pd, py, ph, mx, my);
+		else if (aba == 1)
 			especies(g, pe, meio, pd, py, ph, mx, my);
 		else if (aba == 3)
 			plumas().desenhar(g, vencidos(), pe, meio, pd, py, ph, mx, my);
@@ -131,189 +134,6 @@ public class TelaGaletario extends TelaBase {
 	static void abrirNaAba(int aba) {
 		abaLembrada = aba;
 		Minecraft.getInstance().setScreen(new TelaGaletario(aba));
-	}
-
-	// ---------------------------------------------------------------- Começo (páginas 1 e 2)
-
-	/** Elementos que este ataca com ×2 (forte) ou que atacam este com ×2 (medo). */
-	private static List<Elemento> vence(Elemento e) {
-		final List<Elemento> l = new ArrayList<>();
-		for (Elemento o : Elemento.OITO)
-			if (DadosGaletocraft.get().multiplicador(e, o) >= 2)
-				l.add(o);
-		return l;
-	}
-
-	private static List<Elemento> teme(Elemento e) {
-		final List<Elemento> l = new ArrayList<>();
-		for (Elemento o : Elemento.OITO)
-			if (DadosGaletocraft.get().multiplicador(o, e) >= 2)
-				l.add(o);
-		return l;
-	}
-
-	private String lista(List<Elemento> l) {
-		final StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < l.size(); i++)
-			sb.append(i == 0 ? "" : i == l.size() - 1 ? Textos.s("galetario.e") : ", ").append(l.get(i).nome(lingua));
-		return sb.toString();
-	}
-
-	private static final Elemento[] RODA = Elemento.RODA.toArray(Elemento[]::new);
-
-	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
-	private static int tintaDe(Elemento e) {
-		return LivroAntigo.tinta(e);
-	}
-
-	private static int misturar(int a, int b, double t) {
-		return LivroAntigo.misturar(a, b, t);
-	}
-
-	/** Um traço reto (rotacionado) de espessura {@code esp}. */
-	private static void traco(GuiGraphics g, float x1, float y1, float x2, float y2, int cor, int esp) {
-		final float dx = x2 - x1, dy = y2 - y1;
-		final int len = (int) Math.ceil(Math.sqrt(dx * dx + dy * dy)) + 1;
-		g.pose().pushMatrix();
-		g.pose().translate(x1, y1);
-		g.pose().rotate((float) Math.atan2(dy, dx));
-		g.pose().translate(0, -esp / 2f);
-		g.fill(0, 0, len, esp, cor);
-		g.pose().popMatrix();
-	}
-
-	private static float dist(float x1, float y1, float x2, float y2) {
-		return (float) Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
-	}
-
-	/** Seta reta de um círculo a outro (de raio {@code r}). */
-	private static void seta(GuiGraphics g, float[] de, float[] para, int r, int cor, int esp) {
-		final float len = dist(de[0], de[1], para[0], para[1]), ux = (para[0] - de[0]) / len, uy = (para[1] - de[1]) / len;
-		final float px = para[0] - ux * (r + 4), py = para[1] - uy * (r + 4);
-		traco(g, de[0] + ux * (r + 1), de[1] + uy * (r + 1), px - ux * 3, py - uy * 3, cor, esp);
-		g.pose().pushMatrix();
-		g.pose().translate(px, py);
-		g.pose().rotate((float) Math.atan2(uy, ux));
-		g.pose().translate(-4.5f, -3.5f);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("seta"), 0, 0, 7, 7, cor);
-		g.pose().popMatrix();
-	}
-
-	/** Página 1: a roda dos elementos desenhada a tinta no pergaminho. */
-	private void comecoEsquerda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		// os círculos encolhem com a página, para sobrar seta entre um e outro
-		final int n = RODA.length, r = Math.min(18, Math.round(Math.min(w, h) * 0.108f));
-		final float R = Math.min(w, h) / 2f - r, cx = x + w / 2f, cy = y + h / 2f;
-		final float[][] pos = new float[n][2];
-		for (int i = 0; i < n; i++) {
-			final double ang = Math.toRadians(-90 + 360.0 / n * i);
-			pos[i][0] = cx + (float) (R * Math.cos(ang));
-			pos[i][1] = cy + (float) (R * Math.sin(ang));
-		}
-		int sob = -1;
-		for (int i = 0; i < n; i++)
-			if (toque.ler("elemento" + i, Math.round(pos[i][0]) - r, Math.round(pos[i][1]) - r, 2 * r, 2 * r + 1, mx, my))
-				sob = i;
-
-		// setas a tinta, as da volta mais fortes que as do meio; com o mouse num elemento, só as dele
-		for (int i = 0; i < n; i++)
-			for (Elemento alvo : vence(RODA[i])) {
-				final int j = List.of(RODA).indexOf(alvo), passo = Math.floorMod(j - i, n);
-				final boolean dele = sob == i || sob == j;
-				final int base = tintaDe(RODA[i]);
-				final int cor = sob < 0 ? misturar(PERGAMINHO, base, passo == 1 || passo == n - 1 ? 0.85 : 0.5) : dele ? base : misturar(PERGAMINHO, base, 0.15);
-				seta(g, pos[i], pos[j], r, cor, dele && sob >= 0 ? 2 : 1);
-			}
-
-		// centro: o galo num medalhão de pergaminho
-		final int mcx = Math.round(cx) - 18, mcy = Math.round(cy) - 18;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), mcx, mcy, 36, 36, 0xFFE6D0A0);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), mcx, mcy, 36, 36, TINTA_SUAVE);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), mcx + 8, mcy + 8, 20, 20);
-
-		// círculos dos elementos
-		for (int i = 0; i < n; i++) {
-			final Elemento e = RODA[i];
-			final int px = Math.round(pos[i][0]) - r, py = Math.round(pos[i][1]) - r, icone = 4 * r / 3;
-			final int cor = 0xFF000000 | e.cor;
-			final boolean apagado = sob >= 0 && sob != i && !vence(RODA[sob]).contains(e) && !teme(RODA[sob]).contains(e);
-			final int disco = misturar(TINTA, cor, 0.5);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), px, py, 2 * r, 2 * r, apagado ? misturar(PERGAMINHO, disco, 0.35) : disco);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), px, py, 2 * r, 2 * r,
-					sob == i ? 0xFFD49A1E : apagado ? misturar(PERGAMINHO, tintaDe(e), 0.35) : tintaDe(e));
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(LivroAntigo.spriteElemento(e)), px + r / 3, py + r / 6, icone, icone, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
-			// nome em faixa escura logo abaixo do ícone, em letra inteira
-			final int nw = font.width(e.nome(lingua)) + 6, nx = px + r - nw / 2, ny = py + 2 * r - 10;
-			g.fill(nx, ny, nx + nw, ny + 11, apagado ? 0xC0806040 : 0xF0241408);
-			g.drawString(font, e.nome(lingua), nx + 3, ny + 2, apagado ? 0xFFE8D8B8 : CREME, false);
-		}
-		if (sob >= 0) {
-			final Elemento e = RODA[sob];
-			final List<FormattedCharSequence> dica = new ArrayList<>();
-			dica.addAll(font.split(Component.literal(e.nome(lingua)).withColor(e.cor), 210));
-			dica.addAll(font.split(Textos.t("galetario.vence", e.nome(lingua), lista(vence(e))).withColor(VERDE & 0xFFFFFF), 210));
-			dica.addAll(font.split(Textos.t("galetario.teme", e.nome(lingua), lista(teme(e))).withColor(0xFF8A80), 210));
-			Terreiro.dica(g, font, dica, mx, my);
-		}
-	}
-
-	/** Página 2, com o compadre escondido: a legenda das setas e a lição (com selo de cera). Um toque no alto o traz de volta. */
-	private void comecoDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		List<FormattedCharSequence> dica = null;
-		final boolean volta = toque.por("compadre.mostrar", x, y - 2, w, 12, mx, my, () -> Opcoes.compadre(true));
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("seta"), x + (volta ? 1 : 0), y, 7, 7, volta ? TINTA_VERMELHA : SEPIA);
-		g.drawString(font, Textos.s("agora.compadre.sem_nome"), x + 11, y, volta ? TINTA_VERMELHA : TINTA_SUAVE, false);
-		int ly = y + 18;
-		g.drawString(font, Textos.s("galetario.vantagens"), x, ly, TINTA_VERMELHA, false);
-		ly += 11;
-		for (FormattedCharSequence l : font.split(Textos.t("galetario.siga"), w)) {
-			pequenoSeq(g, l, x, ly, TINTA_SUAVE);
-			ly += 10;
-		}
-		ly += 3;
-		ornamento(g, x, ly, w);
-		ly += 8;
-
-		final String[][] legenda = { { "2×", Textos.s("galetario.na_seta") }, { Textos.s("galetario.metade"), Textos.s("galetario.contra_seta") },
-				{ "1×", Textos.s("galetario.sem_seta") } };
-		final int[] cores = { TINTA_VERDE, TINTA_VERMELHA, TINTA_SUAVE };
-		final String[] dicas = { Textos.s("galetario.na_seta.dica"),
-				Textos.s("galetario.contra_seta.dica"),
-				Textos.s("galetario.sem_seta.dica") };
-		for (int i = 0; i < legenda.length; i++) {
-			final int top = ly;
-			g.pose().pushMatrix();
-			g.pose().translate(x, ly);
-			g.pose().scale(1.5f, 1.5f);
-			g.drawString(font, legenda[i][0], 0, 0, cores[i], false);
-			g.pose().popMatrix();
-			final int tx = x + 40;
-			int ty = ly + 2;
-			for (FormattedCharSequence l : font.split(Component.literal(legenda[i][1]), w - 40)) {
-				pequenoSeq(g, l, tx, ty, TINTA);
-				ty += 10;
-			}
-			ly = Math.max(ly + 18, ty + 5);
-			if (toque.ler("legenda" + i, x, top, w, ly - top, mx, my))
-				dica = font.split(Component.literal(dicas[i]), 210);
-		}
-
-		// a lição, com selo de cera
-		ornamento(g, x, ly + 1, w);
-		final int sy = Math.max(ly + 8, y + h - 26);
-		final boolean s = toque.ler("troque", x, sy - 2, w, 26, mx, my);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("selo"), x, sy, 22, 22);
-		g.drawString(font, "⇄", x + 7, sy + 7, s ? 0xFFFFE08A : DOURADO, false);
-		g.drawString(font, Textos.s("galetario.desvantagem"), x + 28, sy + 2, TINTA, false);
-		g.drawString(font, Textos.t("galetario.troque").withStyle(ChatFormatting.BOLD), x + 28, sy + 12, TINTA_VERMELHA, false);
-		if (s)
-			dica = font.split(Textos.t("galetario.troque.dica"), 210);
-		if (dica != null)
-			Terreiro.dica(g, font, dica, mx, my);
-	}
-
-	private static void ornamento(GuiGraphics g, int x, int y, int w) {
-		LivroAntigo.ornamento(g, x, y, w);
 	}
 
 	// ---------------------------------------------------------------- Espécies (da página 3 em diante)
@@ -422,6 +242,37 @@ public class TelaGaletario extends TelaBase {
 		g.drawString(font, s, x, y, cor, false);
 	}
 
+	private PaginaComeco comeco;
+
+	private PaginaComeco comeco() {
+		if (comeco == null) {
+			comeco = new PaginaComeco(this, font, toque);
+			if (abre != null)
+				comeco.ver(abre);
+		}
+		return comeco;
+	}
+
+	/** Para as cenas: abre este passo em "Como se joga". */
+	public void testeVer(Passo passo) {
+		comeco().ver(passo);
+	}
+
+	/** Para as cenas: abre o "E agora?", mesmo antes de aprender tudo. */
+	public void testeVerAgora() {
+		comeco().verAgora();
+	}
+
+	/** Para as cenas: abre a roda dos elementos. */
+	public void testeVerElementos() {
+		comeco().verElementos();
+	}
+
+	/** Para as cenas: negativo quando a explicação do passo passa por cima do presente. */
+	public int testeFolga() {
+		return comeco().testeFolga();
+	}
+
 	private Galolpeteca galolpeteca;
 
 	private Galolpeteca galolpeteca() {
@@ -487,6 +338,13 @@ public class TelaGaletario extends TelaBase {
 
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
+		if (GuiaNaTela.TECLA.matches(evento)) { // a tecla de "Como se joga" vira o livro para lá; de lá, ela o fecha
+			if (aba == 0)
+				Areas.agir(() -> minecraft.setScreen(null));
+			else
+				aba = 0;
+			return true;
+		}
 		if (aba != 1 && aba != 2 || evento.key() != InputConstants.KEY_PAGEUP && evento.key() != InputConstants.KEY_PAGEDOWN)
 			return super.keyPressed(evento);
 		folhear(evento.key() == InputConstants.KEY_PAGEDOWN ? 1 : -1);

@@ -13,7 +13,7 @@ import br.galetocraft.foto.Album;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
-import br.galetocraft.mestre.Plumas;
+import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -25,14 +25,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O que sai para fora do livro: as fitas do alto, que são as abas do {@link TelaGaletario} (e a dos sons), e as orelhas da
- * beira direita, que abrem as páginas que são telas à parte ({@link TelaDoLivro}). Na beira esquerda, a do Livro de Plantas e a do
- * {@link TelaAlbum álbum de fotos}. Tudo o que há para cumprir mora numa orelha só, a das metas; a cartela, os quadros e o
- * estandarte se abrem por ela, e têm a volta na beira esquerda.
+ * beira direita, os recados e o mapa. Na beira esquerda, a do Livro de Plantas e a do {@link TelaAlbum álbum de fotos}. Tudo o que há
+ * para cumprir mora numa fita só, a das metas; as plumas, a cartela, os quadros e o estandarte se abrem por ela, e têm a volta na beira
+ * esquerda.
  */
 final class Marcadores {
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16); o nome curto, {@code orelha.<nome>}; o da dica, {@code <nome>.titulo}. */
 	enum Orelha {
-		METAS(TelaCaderneta::new, p -> true), RECADOS(TelaRecados::new, p -> !Recados.de(p).isEmpty()), MAPA(TelaMapa::new, p -> true);
+		RECADOS(TelaRecados::new, p -> !Recados.de(p).isEmpty()), MAPA(TelaMapa::new, p -> true);
 
 		private final Supplier<Screen> abre;
 		/** O livro começa fino: a orelha só nasce quando há o que ver nela. */
@@ -53,25 +53,28 @@ final class Marcadores {
 	}
 
 	private static final int[] CORES = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA, 0xFF8A4A1E };
+	/** A fita que não é uma aba do Galetário: abre a {@link TelaCaderneta}. */
+	private static final int METAS = 3;
 	private static final int ORELHA_L = 21, ORELHA_A = 22;
 
 	private Marcadores() {}
 
 	/**
-	 * @param aba      a fita puxada (−1 = nenhuma: a página é de uma orelha)
+	 * @param aba      a aba do Galetário que está aberta (−1 = nenhuma: a página é uma tela à parte)
 	 * @param orelha   a orelha da página aberta (null = a página é de uma fita)
 	 * @param abrirAba o que fazer quando tocam numa fita
 	 */
 	static void desenhar(GuiGraphics g, Font font, Areas toque, LivroAntigo.Paginas lv, Screen tela, int aba, @Nullable Orelha orelha, IntConsumer abrirAba, int mx, int my) {
 		final Minecraft mc = Minecraft.getInstance();
 		final Descobertas sabe = mc.player == null ? Descobertas.VAZIA : Descobertas.de(mc.player);
-		final int plumas = mc.player == null ? 0 : Plumas.de(mc.player).size(), y = lv.y() + 2;
+		final int feitas = mc.player == null ? 0 : Agora.feitas(mc.player).size(), y = lv.y() + 2;
+		final boolean filha = filha(tela, aba);
 		final String[] nomes = { Textos.s("galetario.fita.comeco"), Textos.s("galetario.fita.especies", sabe.encontradas(), DadosGaletocraft.get().totalEspecies()),
-				Textos.s("galolpeteca.titulo"), Textos.s("plumas.fita", plumas, Plumas.MESTRES.size()) };
+				Textos.s("galolpeteca.titulo"), Textos.s("metas.fita", feitas, Meta.values().length) };
 		int ate = lv.pd() - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
 			final int k = i;
-			ate = LivroAntigo.fita(g, font, toque, "fita" + i, ate, y, 8, CORES[i], nomes[i], i == aba, mx, my, () -> abrirAba.accept(k)) - 3;
+			ate = LivroAntigo.fita(g, font, toque, "fita" + i, ate, y, 8, CORES[i], nomes[i], i == METAS ? filha || tela instanceof TelaCaderneta : i == aba, mx, my, k == METAS ? () -> mc.setScreen(new TelaCaderneta()) : () -> abrirAba.accept(k)) - 3;
 		}
 		// a fita da engrenagem abre os ajustes
 		final int engrenagem = LivroAntigo.fita(g, font, toque, "ajustes", ate, y, 17, Terreiro.PANO_MARROM, "", false, mx, my, () -> mc.setScreen(new TelaSons(tela)));
@@ -84,11 +87,11 @@ final class Marcadores {
 		final boolean escritas = beira + ORELHA_L + 6 + Arrays.stream(Orelha.values()).mapToInt(o -> font.width(o.curto())).max().orElse(0) + 4 <= g.guiWidth();
 		int vez = 0;
 		for (Orelha o : Orelha.values()) {
-			final boolean ativa = o == orelha, volta = ativa && filha(tela);
+			final boolean ativa = o == orelha;
 			if (!ativa && (mc.player == null || !o.ja.test(mc.player)))
 				continue;
 			final int oy = lv.py() + 8 + vez++ * (ORELHA_A + 4), ol = ORELHA_L + (escritas ? font.width(o.curto()) + 6 : 0);
-			final boolean acesa = ativa && !volta ? toque.ler("orelha." + o.nome(), beira, oy, ol, ORELHA_A, mx, my)
+			final boolean acesa = ativa ? toque.ler("orelha." + o.nome(), beira, oy, ol, ORELHA_A, mx, my)
 					: toque.por("orelha." + o.nome(), beira, oy, ol, ORELHA_A, mx, my, () -> mc.setScreen(o.abre.get()));
 			if (!ativa)
 				toque.folha();
@@ -103,7 +106,7 @@ final class Marcadores {
 		}
 		// do outro lado, os que são outros livros
 		vez = 0;
-		if (filha(tela))
+		if (filha)
 			esquerda(g, font, toque, lv, vez++, "voltar", escritas, false, mx, my, () -> mc.setScreen(new TelaCaderneta()));
 		if (mc.player != null && Guia.de(mc.player).fez(Passo.POLEIRO))
 			esquerda(g, font, toque, lv, vez++, "plantas", escritas, false, mx, my, () -> mc.setScreen(TelaPrancheta.livro()));
@@ -112,8 +115,8 @@ final class Marcadores {
 	}
 
 	/** As páginas que se abrem pelas metas. */
-	private static boolean filha(Screen tela) {
-		return tela instanceof TelaCartela || tela instanceof TelaAlas || tela instanceof TelaEstandarte;
+	private static boolean filha(Screen tela, int aba) {
+		return aba == METAS || tela instanceof TelaCartela || tela instanceof TelaAlas || tela instanceof TelaEstandarte;
 	}
 
 	/** Uma orelha da beira esquerda, a tantas do alto. */

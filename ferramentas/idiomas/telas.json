@@ -1,7 +1,6 @@
 {
   "plantel.na_mao": ["Escolha o lugar novo", "Pick its new spot"],
-  "orelha.metas": ["Metas", "Goals"],
-  "metas.titulo": ["Metas", "Goals"],
+  "metas.fita": ["Metas %s/%s", "Goals %s/%s"],
   "orelha.voltar": ["Voltar", "Back"],
   "voltar.titulo": ["Voltar às Metas", "Back to Goals"],
   "orelha.recados": ["Recados", "Messages"],

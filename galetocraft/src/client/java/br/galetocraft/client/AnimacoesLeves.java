@@ -79,7 +79,7 @@ public final class AnimacoesLeves {
 			if (reto(q, v, melhor))
 				for (int c = a + 2; c < q.length && reto(q, v, c) && naReta(q, v, a, c, folga); c++)
 					melhor = c;
-			fica.add(new Keyframe(q[melhor].startTime(), q[melhor].startTime() - q[a].startTime(), q[a].endValue(), q[melhor].endValue(), v[a] == v[melhor] ? EasingType.LINEAR : q[melhor].easingType(), NADA));
+			fica.add(new Keyframe(q[melhor].startTime(), q[melhor].startTime() - q[a].startTime(), q[a].endValue(), q[melhor].endValue(), melhor > a + 1 || v[a] == v[melhor] ? EasingType.LINEAR : q[melhor].easingType(), NADA));
 			a = melhor;
 		}
 		return fica.toArray(Keyframe[]::new);

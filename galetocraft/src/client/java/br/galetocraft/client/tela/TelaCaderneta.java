@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A orelha "Metas" do Galetário, com tudo o que há para fazer num lugar só: à esquerda, o bilhete "Agora", as cinco metas grandes (cada
+ * A fita "Metas" do Galetário, com tudo o que há para fazer num lugar só: à esquerda, o bilhete "Agora", as cinco metas grandes (cada
  * uma abre a sua página) e os pedidos das vilas; à direita, as vinte linhas da Caderneta do galista.
  */
 public class TelaCaderneta extends TelaDoLivro {
@@ -55,7 +55,7 @@ public class TelaCaderneta extends TelaDoLivro {
 	private int linha = LINHA;
 
 	public TelaCaderneta() {
-		super(Textos.t("caderneta.raiz.titulo"), Marcadores.Orelha.METAS);
+		super(Textos.t("caderneta.raiz.titulo"), null);
 	}
 
 	@Override
@@ -64,7 +64,7 @@ public class TelaCaderneta extends TelaDoLivro {
 		if (eu == null)
 			return;
 		final int x = lv.pe() + 8, w = lv.meio() - lv.pe() - 16, y = lv.py() + 7, ate = lv.py() + lv.ph() - 3;
-		final int bilhete = Agora.bilhete(g, font, toque, Agora.passo(eu), x, y, w, mx, my);
+		final int bilhete = Agora.bilhete(g, font, toque, Agora.doBilhete(eu), x, y, w, mx, my);
 		final List<Anotado> pedidos = Anotados.de(eu).lista();
 		linha = pedidos.isEmpty() ? LINHA : LINHA - 2;
 		sobra[0] = ate - (pedidos.isEmpty() ? 5 : 6) * linha - bilhete - 6;

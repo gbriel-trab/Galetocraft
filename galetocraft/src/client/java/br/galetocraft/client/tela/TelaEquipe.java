@@ -438,7 +438,7 @@ public class TelaEquipe extends TelaBase {
 		// quem está guardado: daqui só se vê quantos são. A placa mostra como se faz a Caixa, que é por onde se mexe neles
 		final String pl = Textos.s("bando.caixa", eq.reservas().size());
 		final int pw = font.width(pl) + 14, px = x0 + LARGURA - MARGEM - pw;
-		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(new TelaGuia(Passo.GUARDAR))))
+		if (placa(g, "plantel", px, y, pw, h, pl, 7, mx, my, () -> abrir(TelaGaletario.noPasso(Passo.GUARDAR))))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.plantel.dica")));
 
 		// quem aprende na vitória: cinco grãos cheios (o bando inteiro) ou um só (quem lutou)

@@ -292,7 +292,7 @@ public final class RodaCena implements CenaNoJogo {
 		clicar(TelaBase.SAIR);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "Voltar: o Bando");
 		clicar("plantel");
-		palco.conferirIgual("TelaGuia", palco.tela(), "do Bando a Como se joga");
+		palco.conferirIgual("TelaGaletario", palco.tela(), "do Bando a Como se joga");
 		clicar(TelaBase.SAIR);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "Voltar: o Bando");
 		clicar(TelaBase.SAIR);

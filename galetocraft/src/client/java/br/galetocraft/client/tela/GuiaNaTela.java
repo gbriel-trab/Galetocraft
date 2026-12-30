@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * O {@link Guia} enquanto se joga: um cartão pequeno, embaixo do mapinha, com a coisa da vez, a tecla desenhada e a seta de para onde ir;
  * e, no mundo, uma seta dourada pulando em cima do que ele aponta. Quem cumpre vê o cartão ficar verde, com o presente. A tecla dele abre
- * a {@link TelaGuia}. Quem já aprendeu tudo só o vê por uns segundos, quando há uma coisa nova para fazer.
+ * {@link PaginaComeco "Como se joga"}. Quem já aprendeu tudo só o vê por uns segundos, quando há uma coisa nova para fazer.
  */
 public final class GuiaNaTela {
 	public static final KeyMapping TECLA = KeyBindingHelper.registerKeyBinding(
@@ -121,7 +121,7 @@ public final class GuiaNaTela {
 	private static void tique(Minecraft mc) {
 		while (TECLA.consumeClick())
 			if (mc.player != null && mc.screen == null)
-				mc.setScreen(eAgora(mc.player) ? new TelaGaletario(0) : new TelaGuia());
+				mc.setScreen(new TelaGaletario(0));
 		final LocalPlayer eu = mc.player;
 		if (eu == null)
 			return;
@@ -148,7 +148,7 @@ public final class GuiaNaTela {
 		}
 	}
 
-	/** O recado "E agora?" está na tela? Então a tecla leva a ele: à página em que o galeto aponta o que fazer. */
+	/** O recado "E agora?" está na tela? */
 	private static boolean eAgora(LocalPlayer eu) {
 		return Opcoes.guia() && recado > 0 && depois != null && festa == null && Guia.de(eu).daVez() == null;
 	}

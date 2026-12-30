@@ -19,6 +19,7 @@ import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.chefe.Donos;
 import br.galetocraft.chefe.DonosRegras;
+import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Radar;
 import br.galetocraft.client.mixin.ClientAdvancementsAcesso;
@@ -30,6 +31,7 @@ import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Fita;
 import br.galetocraft.foto.Album;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.guia.Guia;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
@@ -183,6 +185,13 @@ final class Agora {
 		return passo(eu, c, Proximo.de(c));
 	}
 
+	/** O do bilhete das metas: enquanto se aprende a jogar, é o passo do guia, o mesmo que está no canto da tela. */
+	static Passo doBilhete(LocalPlayer eu) {
+		final Passo p = passo(eu);
+		final br.galetocraft.guia.Passo daVez = Opcoes.guia() ? Guia.de(eu).daVez() : null;
+		return daVez == null ? p : new Passo(p.qual, GuiaNaTela.titulo(daVez), PaginaComeco.explica(daVez), daVez == br.galetocraft.guia.Passo.ESCOLHER ? TelaInicial::new : aba(0));
+	}
+
 	static Passo passo(LocalPlayer eu, Proximo.Caminho c, Proximo qual) {
 		return switch (qual) {
 			case INICIAL -> passo(qual, TelaInicial::new);
@@ -221,7 +230,7 @@ final class Agora {
 	private static Passo bando(int pede, boolean noPlantel) {
 		final Component frase = frase(Proximo.BANDO, pede);
 		if (noPlantel)
-			return new Passo(Proximo.BANDO, frase, Textos.t("agora.bando.como.plantel"), () -> new TelaGuia(br.galetocraft.guia.Passo.GUARDAR));
+			return new Passo(Proximo.BANDO, frase, Textos.t("agora.bando.como.plantel"), () -> TelaGaletario.noPasso(br.galetocraft.guia.Passo.GUARDAR));
 		return new Passo(Proximo.BANDO, frase, pede == Proximo.BANDO_DO_MESTRE ? como(Proximo.BANDO, pede) : Textos.t("agora.bando.como.cheio"), aba(1));
 	}
 

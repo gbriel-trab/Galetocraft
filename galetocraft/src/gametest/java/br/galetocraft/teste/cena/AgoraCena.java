@@ -13,12 +13,13 @@ import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaInicial;
 import br.galetocraft.client.tela.TelaMapa;
-import br.galetocraft.client.tela.TelaGuia;
 import br.galetocraft.client.tela.TelaRecados;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.desafio.Escada;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.jogador.Recados.Assunto;
 import br.galetocraft.jogador.Recados.Recado;
@@ -82,6 +83,7 @@ public final class AgoraCena implements CenaNoJogo {
 			p.removeAttached(Descobertas.TIPO);
 			p.removeAttached(Dupla.PEDIDOS);
 			Escada.testePor(p, 0, 0);
+			Guia.testePassos(p, List.of(Passo.values())); // enquanto se aprende a jogar, o bilhete repete o guia
 			AcessoVilas.achou(p, null);
 		});
 		palco.comando("advancement revoke @p everything");
@@ -107,7 +109,7 @@ public final class AgoraCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, new EquipeTreinador(eq.equipe(), List.of(Palco.galeto("axococo:12", p.getRandom())), true, true));
 		});
 		palco.esperarAte(60, () -> palco.noCliente(mc -> !EquipeTreinador.de(mc.player).reservas().isEmpty()));
-		passo(lingua, "2_bando_no_plantel", Proximo.BANDO, tocar ? TelaGuia.class : null, -9);
+		passo(lingua, "2_bando_no_plantel", Proximo.BANDO, tocar ? TelaGaletario.class : null, 0);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
 		passo(lingua, "3_poleiro", Proximo.POLEIRO, null, -9);
 		lugar("poleiro", 24, -9); // montou e não escolheu ninguém: não é para montar outro

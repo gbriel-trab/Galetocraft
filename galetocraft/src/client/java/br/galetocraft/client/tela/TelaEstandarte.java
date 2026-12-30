@@ -55,7 +55,7 @@ public class TelaEstandarte extends TelaDoLivro {
 	private boolean espelhando;
 
 	public TelaEstandarte() {
-		super(Textos.t("estandarte.titulo"), Marcadores.Orelha.METAS);
+		super(Textos.t("estandarte.titulo"), null);
 		if (minecraft().player != null)
 			seu = mandado = Estandarte.de(minecraft().player);
 		final int trofeu = Trofeus.TODOS.indexOf(seu.desenho());
