@@ -11,12 +11,15 @@ import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.RedeRinha;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -61,8 +64,15 @@ public final class EfeitosDosGolpes {
 			if (PECAS.size() > cabem)
 				PECAS.subList(0, PECAS.size() - cabem).clear();
 		});
-		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> desenhar(ctx, false));
-		WorldRenderEvents.END_MAIN.register(ctx -> desenhar(ctx, true));
+		WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
+			desenhar(ctx, Pincel3D.Passada.SOLIDO, RenderTypes.entityCutoutNoCull(BRANCO));
+			desenhar(ctx, Pincel3D.Passada.BLOCO, RenderTypes.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+		});
+		WorldRenderEvents.END_MAIN.register(ctx -> {
+			desenhar(ctx, Pincel3D.Passada.VIDRO, RenderTypes.entityTranslucent(BRANCO));
+			desenhar(ctx, Pincel3D.Passada.LUZ, RenderTypes.dragonRays());
+		});
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Modelo.preparar());
 		AoSair.registrar(() -> {
 			CENAS.clear();
 			PECAS.clear();
@@ -84,6 +94,23 @@ public final class EfeitosDosGolpes {
 		cansou = engasgo >= ENGASGOU;
 	}
 
+	/** Se é preciso saber onde estão o bico, as garras e as asas deste galeto agora. */
+	static boolean interessa(GaloEntity g) {
+		for (Cena c : CENAS)
+			if (c.eu == g || c.ele == g)
+				return true;
+		return false;
+	}
+
+	/** Ainda cabe mais uma luz acesa? */
+	static boolean quantaLuz(int cabem) {
+		int n = 0;
+		for (Peca p : PECAS)
+			if (p instanceof Luz l && l.acesa())
+				n++;
+		return n < cabem;
+	}
+
 	static List<Peca> pecas() {
 		return PECAS;
 	}
@@ -93,16 +120,15 @@ public final class EfeitosDosGolpes {
 		return p;
 	}
 
-	private static void desenhar(WorldRenderContext ctx, boolean transparente) {
+	private static void desenhar(WorldRenderContext ctx, Pincel3D.Passada passada, RenderType tinta) {
 		final Minecraft mc = Minecraft.getInstance();
 		if (PECAS.isEmpty() || mc.level == null)
 			return;
-		final Pincel3D b = new Pincel3D(ctx.matrices().last(), ctx.consumers().getBuffer(transparente ? RenderTypes.entityTranslucent(BRANCO) : RenderTypes.entityCutoutNoCull(BRANCO)),
-				ctx.worldState().cameraRenderState.pos, transparente, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-		for (Peca p : PECAS)
-			p.desenha(b);
-		noQuadro = transparente ? noQuadro + b.faces : b.faces;
-		if (transparente)
+		final Pincel3D b = new Pincel3D(ctx.matrices().last(), ctx.consumers().getBuffer(tinta), ctx.worldState().cameraRenderState.pos, passada, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		for (int i = 0; i < PECAS.size(); i++)
+			PECAS.get(i).desenha(b);
+		noQuadro = passada == Pincel3D.Passada.SOLIDO ? b.faces : noQuadro + b.faces;
+		if (passada == Pincel3D.Passada.LUZ)
 			maisFaces = Math.max(maisFaces, noQuadro);
 	}
 

@@ -40,6 +40,8 @@ public final class Soltas {
 		Peca nasce(ClientLevel mundo, Vec3 onde, Vec3 anda, RandomSource s);
 	}
 
+	private static final float[] INTEIRA = { 1, 1, 1 };
+
 	private Soltas() {}
 
 	public static void registrar() {
@@ -243,7 +245,8 @@ public final class Soltas {
 	/** Uma pena 3D neste quadro, com a ponta para lá, nesta cor. */
 	public static void pena(PoseStack.Pose pose, VertexConsumer v, Vec3 olho, Vec3 onde, Vec3 ponta, double meia, int rgb) {
 		final Vec3 y = ponta.normalize(), lado = Math.abs(y.y) > 0.95 ? new Vec3(1, 0, 0) : y.cross(CIMA);
-		new Pincel3D(pose, v, olho, false, 0).modelo(Modelo.de("pena").quadro(0), tons(rgb & 0xFFFFFF), onde, Peca.base(y, lado, CIMA), (float) meia, true, LightTexture.FULL_BRIGHT, 1);
+		final Modelo m = Modelo.de("pena");
+		new Pincel3D(pose, v, olho, Pincel3D.Passada.SOLIDO, 0).modelo(m, m.quadro(0, 0, false), tons(rgb & 0xFFFFFF), onde, Peca.base(y, lado, CIMA), (float) meia, INTEIRA, true, LightTexture.FULL_BRIGHT, 1);
 	}
 
 	/** Para as provas: as penas douradas no ar e onde está cada uma. */

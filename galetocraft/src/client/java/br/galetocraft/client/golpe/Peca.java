@@ -42,6 +42,9 @@ class Peca {
 	private float de = 0.2f, ate = 0.2f, peso, atrito = 1, rolo, roloAntes, giro, opaco = 1;
 	private int idade, vive = 10, nasce = 2, some = 3, atraso, laco, quadroFixo = -1, assentaDe, assentaEm;
 	private float resto = 1;
+	/** Em quantos ticks ela se monta ao nascer e se desmancha no fim, cubinho por cubinho. */
+	private int monta, desmancha;
+	private final float[] forma = { 1, 1, 1 }, formaAntes = { 1, 1, 1 }, formaAgora = { 1, 1, 1 };
 	private boolean solida, parou, morta;
 	boolean acesa = true;
 	private @Nullable Guia guia;
@@ -105,6 +108,23 @@ class Peca {
 		resto = (float) parte;
 		assentaDe = de;
 		assentaEm = em;
+		return this;
+	}
+
+	/** Ao nascer, os cubinhos vão chegando; no fim, vão embora aos poucos, em vez de a peça encolher. */
+	Peca cubinhos(int montando, int desmanchando) {
+		monta = montando;
+		desmancha = desmanchando;
+		return this;
+	}
+
+	/** Estica ou achata em cada eixo dela: para vestir um corpo alto ou um corpo largo. */
+	Peca forma(double x, double y, double z) {
+		forma[0] = (float) x;
+		forma[1] = (float) y;
+		forma[2] = (float) z;
+		if (idade == 0)
+			System.arraycopy(forma, 0, formaAntes, 0, 3);
 		return this;
 	}
 
@@ -254,6 +274,7 @@ class Peca {
 		zo = z;
 		roloAntes = rolo;
 		eixoAntes = eixo;
+		System.arraycopy(forma, 0, formaAntes, 0, 3);
 		if (idade++ >= vive) {
 			morta = true;
 			return;
@@ -319,11 +340,16 @@ class Peca {
 		return opaco;
 	}
 
+	/** Se, colada nos olhos de quem vê, ela taparia a tela. */
+	boolean tapa() {
+		return true;
+	}
+
 	final void desenha(Pincel3D b) {
 		if (atraso > 0 || morta || idade == 0 && pedeLugar())
 			return;
 		final Vec3 p = onde(b.parcial);
-		if (p.distanceToSqr(b.olho) < 0.4 + ate * ate * 0.4) // colada nos olhos de quem vê, taparia tudo
+		if (tapa() && p.distanceToSqr(b.olho) < 0.4 + ate * ate * 0.4) // colada nos olhos de quem vê, taparia tudo
 			return;
 		pinta(b, p);
 	}
@@ -338,8 +364,31 @@ class Peca {
 
 	void pinta(Pincel3D b, Vec3 p) {
 		final int n = modelo.quantos();
+		if (b.passada == Pincel3D.Passada.BLOCO || b.passada == Pincel3D.Passada.LUZ)
+			return;
 		final int q = quadroFixo >= 0 ? quadroFixo : laco > 0 ? idade / laco % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
-		b.modelo(modelo.quadro(q), paleta, p, giro(b.parcial), tamanho(b.parcial) * (guia == null ? (float) rente(p, b.olho) : 1), acesa, brilho(), opaco);
+		final int gasto = gasto(b.parcial);
+		if (gasto >= Modelo.GASTOS)
+			return;
+		for (int i = 0; i < 3; i++)
+			formaAgora[i] = Mth.lerp(b.parcial, formaAntes[i], forma[i]);
+		b.modelo(modelo, modelo.quadro(q, gasto, grossa()), paleta, p, giro(b.parcial), tamanho(b.parcial) * (guia == null && ate < 0.5f ? (float) rente(p, b.olho) : 1), formaAgora, acesa, brilho(), opaco);
+	}
+
+	/** Um filme pequeno usa cubinhos com o dobro do tamanho: assim todos os cubinhos da luta são parecidos, e ele pesa menos. */
+	boolean grossa() {
+		return EfeitosDosGolpes.leves() || Math.max(de, ate) < 0.72f;
+	}
+
+	/** Quanto dela já se foi (ou ainda não chegou): 0 é inteira. */
+	private int gasto(float parcial) {
+		final float t = idade + parcial;
+		float g = 0;
+		if (monta > 0 && t < monta)
+			g = 1 - t / monta;
+		if (desmancha > 0 && t > vive - desmancha)
+			g = Math.max(g, (t - vive + desmancha) / desmancha);
+		return (int) (g * Modelo.GASTOS);
 	}
 
 	private Quaternionf giro(float parcial) {
@@ -352,6 +401,13 @@ class Peca {
 				yield new Quaternionf().rotationY((float) Math.toRadians(180 - c.yRot()) + 0.55f * Mth.sin((idade + parcial) * 0.16f + r));
 			}
 		};
+	}
+
+	/** Os três braços dela neste quadro, cada um com este comprimento: para quem se desenha sozinho. */
+	Vec3[] bracos(float parcial, float t) {
+		final Quaternionf g = giro(parcial);
+		final Vector3f x = new Vector3f(t, 0, 0).rotate(g), y = new Vector3f(0, t, 0).rotate(g), z = new Vector3f(0, 0, t).rotate(g);
+		return new Vec3[] { new Vec3(x.x, x.y, x.z), new Vec3(y.x, y.y, y.z), new Vec3(z.x, z.y, z.z) };
 	}
 
 	/** O giro em que +y do modelo aponta para lá e −x (o alto dele) fica o mais para cima que der. */

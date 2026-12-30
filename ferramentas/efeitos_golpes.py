@@ -4,6 +4,7 @@
 Saída (galetocraft/src/main/resources):
     galetocraft_dados/efeitos.json          as receitas, as paletas e onde fica o bico de cada espécie
     galetocraft_dados/efeitos_modelos.bin   os modelos 3D em cubinhos que elas usam
+    (os filmes de cubinhos, efeitos_filmes.bin, saem de efeitos_filmes.py --grava)
 
 A linha: id | paleta miúdo | gestos separados por ";". O vocabulário dos gestos está em client/golpe/Gestos.java; os modelos e as
 paletas, em ferramentas/efeitos_modelos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele dura:ticks ang:graus.
@@ -16,6 +17,7 @@ import re
 import sys
 from pathlib import Path
 
+from efeitos_filmes import FAMILIA, SEGUNDA
 from efeitos_modelos import GRANDES, MIUDOS, PALETAS, RODAS, grava
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -522,7 +524,7 @@ def main():
     def forca(g): return 1.0 if g["poder"] is None else round(min(1.32, 0.82 + g["poder"] * 0.0036), 2)
     def linha(o): return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
     def bloco(d): return "{\n" + ",\n".join(f'    "{k}": {linha(v)}' for k, v in d.items()) + "\n  }"
-    texto = ('{\n  "_aviso": "Gerado por ferramentas/efeitos_golpes.py. Mude a tabela de lá e rode de novo.",\n  "bicos": ' + bloco(bicos()) + ',\n  "paletas": ' + bloco(PALETAS)
+    texto = ('{\n  "_aviso": "Gerado por ferramentas/efeitos_golpes.py. Mude a tabela de lá e rode de novo.",\n  "bicos": ' + bloco(bicos()) + ',\n  "paletas": ' + bloco({p: cores + " " + PALETAS[SEGUNDA[p]] for p, cores in PALETAS.items()}) + ',\n  "familias": ' + bloco(FAMILIA)
              + ',\n  "golpes": ' + bloco({i: monta(i, receitas[i], forca(g)) for i, g in banco.items()}) + ',\n  "sinais": ' + bloco({i: monta(i, r, 1.0) for i, r in sinais.items()}) + "\n}\n")
     (DADOS / "efeitos.json").write_text(texto, encoding="utf-8")
     modelos = [*GRANDES, *MIUDOS]; peso = grava(DADOS / "efeitos_modelos.bin", modelos)

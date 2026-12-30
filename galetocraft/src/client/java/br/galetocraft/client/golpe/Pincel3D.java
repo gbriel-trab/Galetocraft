@@ -5,75 +5,118 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Uma passada de desenho dos efeitos: primeiro o que é sólido, depois o que é transparente. Sabe pôr no mundo um modelo de cubinhos ou uma caixa solta. */
+/**
+ * Uma passada de desenho dos efeitos: o que é sólido, o que é feito dos blocos do lugar, o que deixa ver atrás e a luz. Sabe pôr no mundo
+ * um desenho de cubinhos ou uma caixa solta, e não perde tempo com as faces que estão de costas para quem vê.
+ */
 final class Pincel3D {
-	/** Os tons 6 e 7 deixam ver o que está atrás. */
+	/** SOLIDO e VIDRO usam a tinta branca; BLOCO, a textura dos blocos; LUZ só soma claridade ao que já está desenhado. */
+	enum Passada { SOLIDO, BLOCO, VIDRO, LUZ }
+
+	/** O quanto se vê dos tons transparentes. */
 	private static final float VE_ATRAS = 0.42f;
 
-	private final PoseStack.Pose onde;
+	private final Matrix4f onde;
+	/** O desenho já sai no lugar certo e a matriz não faz nada: dá para pular a conta. */
+	private final boolean reto;
 	private final VertexConsumer tinta;
 	final Vec3 olho;
+	final Passada passada;
 	final boolean transparente;
 	final float parcial;
+	/** Quantas faces este pincel já desenhou. */
+	int faces;
 	private final Vector3f v = new Vector3f();
-	private final float[] luz = new float[6];
+	private final Vector3f[] eixos = { new Vector3f(), new Vector3f(), new Vector3f() };
+	private final int[] cores = new int[15];
 
-	Pincel3D(PoseStack.Pose onde, VertexConsumer tinta, Vec3 olho, boolean transparente, float parcial) {
-		this.onde = onde;
+	Pincel3D(PoseStack.Pose onde, VertexConsumer tinta, Vec3 olho, Passada passada, float parcial) {
+		this.onde = onde.pose();
+		this.reto = (this.onde.properties() & Matrix4fc.PROPERTY_IDENTITY) != 0;
 		this.tinta = tinta;
 		this.olho = olho;
-		this.transparente = transparente;
+		this.passada = passada;
+		this.transparente = passada == Passada.VIDRO;
 		this.parcial = parcial;
 	}
 
 	/** A sombra de uma face virada para lá, como nos blocos do jogo. O que brilha sozinho escurece menos. */
-	private static float sombra(float nx, float ny, float nz, boolean acesa) {
+	static float sombra(float nx, float ny, float nz, boolean acesa) {
 		final float s = nx * nx * 0.7f + nz * nz * 0.84f + ny * ny * (ny > 0 ? 1 : 0.55f);
 		return acesa ? 1 - (1 - s) * 0.6f : s;
 	}
 
-	private static int escurece(int rgb, float s, int alfa) {
+	static int escurece(int rgb, float s, int alfa) {
 		return alfa << 24 | Math.min(255, (int) ((rgb >> 16 & 255) * s)) << 16 | Math.min(255, (int) ((rgb >> 8 & 255) * s)) << 8 | Math.min(255, (int) ((rgb & 255) * s));
 	}
 
-	/** @param opaco menos de 1 desenha tudo na passada transparente */
-	/** Quantas faces este pincel já desenhou. */
-	int faces;
-
-	void modelo(Modelo.Quadro q, int[] paleta, Vec3 p, Quaternionf giro, float tam, boolean acesa, int brilho, float opaco) {
+	/** Um desenho de cubinhos com a cara, o giro e o tamanho que se quiser. Menos de 1 em {@code opaco}: tudo na passada transparente. */
+	void modelo(Modelo m, Modelo.Quadro q, int[] paleta, Vec3 p, Quaternionf giro, float tam, float[] forma, boolean acesa, int brilho, float opaco) {
 		final boolean todo = opaco < 0.99f;
-		final int de = transparente ? todo ? 0 : q.solidas() : 0, ate = transparente ? q.faces() : todo ? 0 : q.solidas();
-		if (de >= ate || tam < 0.002f)
+		if (passada == Passada.BLOCO || passada == Passada.LUZ || tam < 0.002f)
 			return;
-		faces += ate - de;
-		for (int f = 0; f < 6; f++) {
-			v.set(Modelo.FACES[f][0], Modelo.FACES[f][1], Modelo.FACES[f][2]).rotate(giro);
-			luz[f] = sombra(v.x, v.y, v.z, acesa);
-		}
-		final float x = (float) (p.x - olho.x), y = (float) (p.y - olho.y), z = (float) (p.z - olho.z);
-		final float[] c = q.cantos();
-		int antes = -1, tinge = 0;
-		for (int i = de; i < ate; i++) {
-			final int tom = q.tom()[i], chave = tom * 8 + q.face()[i];
-			if (chave != antes) {
-				antes = chave;
-				tinge = escurece(paleta[tom > 5 ? tom - 4 : tom - 1], luz[q.face()[i]], Mth.clamp((int) (255 * opaco * (tom > 5 ? VE_ATRAS : 1)), 0, 255));
+		final int primeiro = transparente ? todo ? 0 : 6 : 0, ultimo = transparente ? 12 : todo ? 0 : 6;
+		if (primeiro >= ultimo || q.de()[primeiro] == q.de()[ultimo])
+			return;
+		final float cubo = q.cubinho() * tam;
+		eixos[0].set(cubo * forma[0], 0, 0).rotate(giro);
+		eixos[1].set(0, cubo * forma[1], 0).rotate(giro);
+		eixos[2].set(0, 0, cubo * forma[2]).rotate(giro);
+		final int[] d = q.medidas();
+		final float mx = d[0] / 2f, my = m.chao ? 0 : d[1] / 2f, mz = d[2] / 2f;
+		final float ox = (float) (p.x - olho.x) - eixos[0].x * mx - eixos[1].x * my - eixos[2].x * mz;
+		final float oy = (float) (p.y - olho.y) - eixos[0].y * mx - eixos[1].y * my - eixos[2].y * mz;
+		final float oz = (float) (p.z - olho.z) - eixos[0].z * mx - eixos[1].z * my - eixos[2].z * mz;
+		for (int g = primeiro; g < ultimo; g++) {
+			final int face = g % 6, ini = q.de()[g], fim = q.de()[g + 1];
+			if (ini == fim)
+				continue;
+			final Vector3f a = eixos[face / 2], u = eixos[(face / 2 + 1) % 3], w = eixos[(face / 2 + 2) % 3];
+			final float sinal = face % 2 == 0 ? 1 : -1, longe = a.length();
+			if (longe < 1e-6f)
+				continue;
+			// a face está de frente quando quem vê fica do lado para onde ela olha
+			final float base = a.x * ox + a.y * oy + a.z * oz, passo = longe * longe;
+			final float luz = sombra(a.x * sinal / longe, a.y * sinal / longe, a.z * sinal / longe, acesa);
+			for (int t = 1; t < 15; t++)
+				cores[t] = escurece(cor(paleta, t), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
+			final byte[] f = q.faces();
+			for (int i = ini; i < fim; i += 6) {
+				final int k = f[i];
+				if ((base + k * passo) * sinal >= 0)
+					continue;
+				faces++;
+				final int du = f[i + 1], dv = f[i + 2], lu = f[i + 3], lv = f[i + 4], c = cores[f[i + 5]];
+				final float x = ox + a.x * k + u.x * du + w.x * dv, y = oy + a.y * k + u.y * du + w.y * dv, z = oz + a.z * k + u.z * du + w.z * dv;
+				final float ux = u.x * lu, uy = u.y * lu, uz = u.z * lu, wx = w.x * lv, wy = w.y * lv, wz = w.z * lv;
+				ponto(x, y, z, c, brilho);
+				if (sinal > 0)
+					ponto(x + ux, y + uy, z + uz, c, brilho);
+				else
+					ponto(x + wx, y + wy, z + wz, c, brilho);
+				ponto(x + ux + wx, y + uy + wy, z + uz + wz, c, brilho);
+				if (sinal > 0)
+					ponto(x + wx, y + wy, z + wz, c, brilho);
+				else
+					ponto(x + ux, y + uy, z + uz, c, brilho);
 			}
-			for (int k = i * 12; k < i * 12 + 12; k += 3) {
-				v.set(c[k] * tam, c[k + 1] * tam, c[k + 2] * tam).rotate(giro);
-				ponto(x + v.x, y + v.y, z + v.z, tinge, brilho);
-			}
 		}
+	}
+
+	private static int cor(int[] paleta, int tom) {
+		final int t = tom < 6 ? tom - 1 : tom < 8 ? tom - 4 : tom < 13 ? tom - 3 : tom - 6;
+		return paleta[t < paleta.length ? t : t - 5];
 	}
 
 	/** Uma caixa qualquer: o meio e os três braços (meia largura para cada lado). */
 	void caixa(Vec3 meio, Vec3 a, Vec3 b, Vec3 c, int rgb, boolean acesa, int brilho, float opaco) {
-		if (opaco < 0.99f != transparente)
+		if (passada == Passada.BLOCO || passada == Passada.LUZ || opaco < 0.99f != transparente)
 			return;
-		faces += 6;
 		final float x = (float) (meio.x - olho.x), y = (float) (meio.y - olho.y), z = (float) (meio.z - olho.z);
 		final Vec3[] e = { a, b, c };
 		for (int f = 0; f < 6; f++) {
@@ -81,6 +124,7 @@ final class Pincel3D {
 			final double longe = n.length();
 			if (longe < 1e-5)
 				continue;
+			faces++;
 			final int tinge = escurece(rgb, sombra((float) (n.x / longe), (float) (n.y / longe), (float) (n.z / longe), acesa), Mth.clamp((int) (255 * opaco), 0, 255));
 			for (int k = 0; k < 4; k++) {
 				final int q = f % 2 == 0 ? k : 3 - k;
@@ -90,7 +134,94 @@ final class Pincel3D {
 		}
 	}
 
+	/** Um lado de um cubinho alinhado com o mundo: {@code face} é a direção (+x, −x, +y, −y, +z, −z), {@code c} o tamanho dele. */
+	void lado(int face, float x, float y, float z, float c, int argb, int brilho) {
+		faces++;
+		final float q = face % 2 == 0 ? c : 0;
+		switch (face / 2) {
+			case 0 -> {
+				ponto(x + q, y, z, argb, brilho);
+				ponto(x + q, y + c, z, argb, brilho);
+				ponto(x + q, y + c, z + c, argb, brilho);
+				ponto(x + q, y, z + c, argb, brilho);
+			}
+			case 1 -> {
+				ponto(x, y + q, z, argb, brilho);
+				ponto(x, y + q, z + c, argb, brilho);
+				ponto(x + c, y + q, z + c, argb, brilho);
+				ponto(x + c, y + q, z, argb, brilho);
+			}
+			default -> {
+				ponto(x, y, z + q, argb, brilho);
+				ponto(x + c, y, z + q, argb, brilho);
+				ponto(x + c, y + c, z + q, argb, brilho);
+				ponto(x, y + c, z + q, argb, brilho);
+			}
+		}
+	}
+
+	/** Uma bola de cubinhos que só soma claridade. */
+	void claridade(Modelo m, Modelo.Quadro q, Vec3 p, float tam, int argb) {
+		final float c = q.cubinho() * tam;
+		final int[] d = q.medidas();
+		final float ox = (float) (p.x - olho.x) - c * d[0] / 2, oy = (float) (p.y - olho.y) - c * d[1] / 2, oz = (float) (p.z - olho.z) - c * d[2] / 2;
+		final byte[] f = q.faces();
+		for (int face = 0; face < 6; face++) {
+			final int a = face / 2;
+			final float o = a == 0 ? ox : a == 1 ? oy : oz, sinal = face % 2 == 0 ? 1 : -1;
+			for (int i = q.de()[face]; i < q.de()[face + 1]; i += 6) {
+				if ((o + f[i] * c) * sinal >= 0)
+					continue;
+				faces++;
+				final float k = o + f[i] * c, u0 = (a == 0 ? oy : a == 1 ? oz : ox) + f[i + 1] * c, v0 = (a == 0 ? oz : a == 1 ? ox : oy) + f[i + 2] * c, u1 = u0 + f[i + 3] * c, v1 = v0 + f[i + 4] * c;
+				canto(a, k, u0, v0, argb);
+				canto(a, k, sinal > 0 ? u1 : u0, sinal > 0 ? v0 : v1, argb);
+				canto(a, k, u1, v1, argb);
+				canto(a, k, u0, v0, argb);
+				canto(a, k, u1, v1, argb);
+				canto(a, k, sinal > 0 ? u0 : u1, sinal > 0 ? v1 : v0, argb);
+			}
+		}
+	}
+
+	private void canto(int eixo, float k, float u, float w, int argb) {
+		claro(eixo == 0 ? k : eixo == 1 ? w : u, eixo == 0 ? u : eixo == 1 ? k : w, eixo == 0 ? w : eixo == 1 ? u : k, argb);
+	}
+
+	/** Um quadrado de claridade deitado no chão. */
+	void poca(float x, float y, float z, float c, int argb) {
+		if (y >= 0)
+			return;
+		faces++;
+		claro(x, y, z, argb);
+		claro(x, y, z + c, argb);
+		claro(x + c, y, z + c, argb);
+		claro(x, y, z, argb);
+		claro(x + c, y, z + c, argb);
+		claro(x + c, y, z, argb);
+	}
+
 	private void ponto(float x, float y, float z, int argb, int brilho) {
-		tinta.addVertex(onde, x, y, z).setColor(argb).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(brilho).setNormal(onde, 0, 1, 0);
+		ponto(x, y, z, argb, 0.5f, 0.5f, brilho);
+	}
+
+	/** Um canto de uma face com textura. */
+	void ponto(float x, float y, float z, int argb, float tu, float tv, int brilho) {
+		if (reto)
+			tinta.addVertex(x, y, z, argb, tu, tv, OverlayTexture.NO_OVERLAY, brilho, 0, 1, 0);
+		else {
+			onde.transformPosition(v.set(x, y, z));
+			tinta.addVertex(v.x, v.y, v.z, argb, tu, tv, OverlayTexture.NO_OVERLAY, brilho, 0, 1, 0);
+		}
+	}
+
+	/** Um canto na passada da luz, que só tem lugar e cor (e três cantos por vez). */
+	void claro(float x, float y, float z, int argb) {
+		if (reto)
+			tinta.addVertex(x, y, z).setColor(argb);
+		else {
+			onde.transformPosition(v.set(x, y, z));
+			tinta.addVertex(v.x, v.y, v.z).setColor(argb);
+		}
 	}
 }

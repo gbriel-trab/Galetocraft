@@ -2,8 +2,10 @@ package br.galetocraft.client.golpe;
 
 import java.util.Set;
 
+import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
 import br.galetocraft.entidade.GaloEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,8 +22,6 @@ final class Gestos {
 			"gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura", "orbita", "armadilha", "arena", "banho", "acende", "abre");
 
 	private static final Vec3 CIMA = new Vec3(0, 1, 0);
-	/** Quantos ticks um escudo fica fechado em cima dele antes de descer e deixar o galeto aparecer. */
-	private static final int FECHADO = 10;
 
 	private Gestos() {}
 
@@ -76,94 +76,118 @@ final class Gestos {
 		final double k = g.numero("t", 1), u = c.porte() * k, meu = c.corpo(c.eu) * k;
 		switch (g.nome()) {
 			// ---- preparo
-			case "carga" -> { // o elemento se junta num ponto do corpo
+			case "carga" -> { // o elemento se junta num ponto do corpo e vai atrás dele, no gesto do galeto
 				final String onde = g.coisa(0, "bico");
-				c.caminho(Math.max(agora, T - 16), T - 3, i -> {
-					final Vec3 alvo = c.ponto(c.eu, onde);
-					for (int n = c.quantos(2); n > 0; n--) {
-						final Vec3 longe = c.qualquer().scale(0.75 * meu), daqui = alvo.add(longe);
-						final Vec3 giro = longe.cross(CIMA).scale(0.35);
-						c.pinta(m, p, daqui).tam(fino(c, c.eu) * 0.7, fino(c, c.eu)).vive(7).laco(3).beiras(2, 1).guia((t, idade) -> {
-							final double f = Math.min(1, idade / 7.0);
-							t.vai(c.ponto(c.eu, onde).add(longe.add(giro.scale(f)).scale(1 - f * f)));
+				final int dura = Math.max(3, T - agora);
+				junta(c, p, onde, 0.62 * meu, dura);
+				final Peca nucleo = c.filme(Cena.daMateria("bola", p), p, c.ponto(c.eu, onde), 0.3 * meu).tam(0.05 * meu, 0.3 * meu).vive(dura).laco(1);
+				nucleo.eixo(CIMA).guia((t, idade) -> t.vai(c.ponto(c.eu, onde).add(0, -0.08 * meu, 0)));
+				c.caminho(Math.max(agora, T - 14), T - 3, i -> {
+					for (int n = c.quantos(1); n > 0; n--) { // o que há em volta é puxado do chão
+						final Vec3 longe = c.roda(c.sorte(0, 6.3), c.sorte(0.7, 1.2) * meu, 0);
+						final double sobe = c.sorte(-0.1, 0.2) * meu;
+						c.pinta(m, p, c.pes(c.eu).add(longe)).tam(fino(c, c.eu), fino(c, c.eu) * 0.6).vive(8).laco(3).beiras(2, 1).guia((t, idade) -> {
+							final double f = Math.min(1, idade / 8.0), e = f * f;
+							final Vec3 a = c.pes(c.eu).add(longe.scale(1 - 0.3 * f)).add(0, sobe * f, 0);
+							t.vai(a.lerp(c.ponto(c.eu, onde), e));
 						});
 					}
 				});
-				if (T - agora >= 6)
-					c.pinta("clarao", p, c.ponto(c.eu, onde)).tam(0.05 * meu, 0.3 * meu).vive(Math.min(14, T - agora - 2)).espera(Math.max(0, T - agora - 16)).quadro(1).beiras(0, 2)
-							.guia((t, idade) -> t.vai(c.ponto(c.eu, onde))).tomba(c.qualquer(), 0, 0.25);
 			}
 			case "orbe" -> { // uma bola de força que cresce num ponto
 				final String onde = g.coisa(0, "alto"), coisa = g.coisa(1, "clarao");
-				final Peca t = c.pinta(coisa, p, c.ponto(c.eu, onde)).tam(0.1 * meu, 0.5 * meu).vive(Math.max(3, T - agora)).beiras(3, 1).rolo(0, RODAM.contains(coisa) ? 0.12 : 0)
-						.guia((x, idade) -> x.vai(c.ponto(c.eu, onde)));
+				final int dura = Math.max(3, T - agora);
+				junta(c, p, onde, 0.8 * meu, dura);
 				if (coisa.equals("clarao"))
-					t.quadro(0);
-				else
-					t.laco(4);
-				if (DE_CARA.contains(coisa))
-					t.olha();
+					c.filme(Cena.daMateria("bola", p), p, c.ponto(c.eu, onde), 0.6 * meu).tam(0.12 * meu, 0.62 * meu).vive(dura).laco(1).eixo(CIMA).guia((x, idade) -> x.vai(c.ponto(c.eu, onde)));
+				else {
+					final Peca t = c.pinta(coisa, p, c.ponto(c.eu, onde)).tam(0.12 * meu, 0.52 * meu).vive(dura).beiras(3, 1).cubinhos(5, 0).rolo(0, RODAM.contains(coisa) ? 0.12 : 0).laco(4)
+							.guia((x, idade) -> x.vai(c.ponto(c.eu, onde)));
+					if (DE_CARA.contains(coisa))
+						t.olha();
+				}
 			}
 			case "circulo" -> { // o círculo do terreiro no chão
 				final GaloEntity quem = em(c, g, c.eu);
 				final double r = Math.max(quem.getBbWidth(), 0.7) * 1.25 * k;
 				c.pinta("circulo", p, c.pes(quem)).tam(r * 0.3, r).vive(Math.max(8, T - agora) + 8).beiras(4, 6).laco(5).deitada(0, 0.05).guia((t, idade) -> t.vai(c.pes(quem)));
+				Luz.acende(c, cor(p, 2), c.pes(quem).add(0, 0.3, 0), r * 1.1, 0.9, Math.max(8, T - agora) + 8).sobe(5).firme().segue(() -> c.pes(quem).add(0, 0.3, 0));
 				c.caminho(agora + 2, T, i -> {
 					if (i % 2 == 0)
 						c.pinta(m, p, c.pes(quem).add(c.roda(c.sorte(0, 6.3), r, 0.05))).tam(fino(c, quem), 0.02).vive(12).anda(new Vec3(0, 0.05, 0)).laco(3);
 				});
 			}
-			case "aura" -> { // sobe em volta de quem bate
+			case "aura" -> { // a matéria do golpe sobe em volta de quem bate
 				final String coisa = g.coisa(0, m);
-				c.caminho(Math.max(agora, T - 16), T, i -> {
-					for (int n = c.quantos(1.6); n > 0; n--) {
-						final double r = c.eu.getBbWidth() * 0.62;
-						final Vec3 onde = c.pes(c.eu).add(c.roda(c.sorte(0, 6.3), r, c.sorte(0, 0.3)));
-						c.pinta(coisa, p, onde).tam((coisa.equals(m) ? 0.11 : 0.24) * meu, 0.04).vive(12).anda(new Vec3(0, 0.05 + 0.03 * meu, 0)).laco(3);
+				final int comeca = Math.max(agora, T - 17);
+				c.caminho(comeca, comeca + 1, i -> {
+					envolve(c, c.eu, p, T - comeca + 4, k);
+					Chao.cacos(c, c.pes(c.eu), 5, 0.6 * meu, 0.7);
+				});
+				if (!coisa.equals(m) && !coisa.equals("labareda") && !coisa.equals("fumaca"))
+					c.caminho(comeca, T, i -> {
+						for (int n = c.quantos(1); n > 0; n--)
+							c.pinta(coisa, p, c.pes(c.eu).add(c.roda(c.sorte(0, 6.3), c.eu.getBbWidth() * 0.7, c.sorte(0, 0.4)))).tam(0.2 * meu, 0.06).vive(13).anda(new Vec3(0, 0.05 + 0.03 * meu, 0)).laco(3).cubinhos(2, 5);
+					});
+				else if (coisa.equals("fumaca"))
+					c.caminho(comeca + 2, comeca + 3, i -> fumo(c, p, c.pes(c.eu).add(0, 0.2, 0), 0.7 * meu, 24, Vec3.ZERO));
+			}
+			case "rastro" -> { // a corrida: o arranque levanta o chão, e o corpo inteiro deixa o elemento por onde passa
+				final int sai = Math.max(agora, T - 9);
+				c.caminho(sai, sai + 1, i -> {
+					final Vec3 tras = c.rumo().scale(-1);
+					c.filme("neutro_onda", g.opcoes().containsKey("p") ? p : "neutro", c.pes(c.eu), 0.72 * meu).encara(tras).apagada();
+					Chao.cacos(c, c.pes(c.eu), 8, 0.4 * meu, 0.9);
+					EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> Pontas.onde(c.eu, "peito"), 0.17 * meu, T - sai + 2, 9, 0.12));
+				});
+				c.caminho(sai, T + 2, i -> {
+					final Vec3 tras = c.rumo().scale(-1);
+					for (int n = c.quantos(1.5); n > 0; n--) {
+						final Vec3 onde = c.meio(c.eu).add(c.lado().scale(c.sorte(-0.6, 0.6) * c.eu.getBbWidth())).add(0, c.sorte(-0.4, 0.45) * c.altura(c.eu), 0).add(tras.scale(0.3 * meu));
+						solto(c, m, p, onde, tras.scale(c.sorte(0.05, 0.16)), fino(c, c.eu));
+						c.pinta("risco", p, onde.add(tras.scale(0.3))).tam(0.2 * meu, 0.34 * meu).vive(6).eixo(tras).anda(tras.scale(0.12));
 					}
 				});
 			}
-			case "rastro" -> // a corrida deixa um rastro
-				c.caminho(Math.max(agora, T - 9), T + 2, i -> {
-					final Vec3 tras = c.rumo().scale(-1);
-					for (int n = c.quantos(2); n > 0; n--) {
-						final Vec3 onde = c.meio(c.eu).add(c.lado().scale(c.sorte(-0.4, 0.4) * c.eu.getBbWidth())).add(0, c.sorte(-0.4, 0.35) * c.altura(c.eu), 0).add(tras.scale(0.3 * meu));
-						solto(c, m, p, onde, tras.scale(c.sorte(0.05, 0.16)), fino(c, c.eu));
-						c.pinta("risco", p, onde.add(tras.scale(0.3))).tam(0.2 * meu, 0.32 * meu).vive(6).eixo(tras).anda(tras.scale(0.12));
-					}
-					if (i % 2 == 0)
-						c.pinta("fumaca", g.opcoes().containsKey("p") ? p : "cinza", c.pes(c.eu)).tam(0.12 * meu, 0.26 * meu).vive(10).anda(tras.scale(0.05)).beiras(1, 6).tomba(c.qualquer(), 0, 0.1).apagada();
-				});
 			case "arma" -> { // a coisa aparece por cima dele, cresce e some na hora de bater
 				final String coisa = g.coisa(0, "lanca");
-				c.pinta(coisa, p, c.ponto(c.eu, "alto")).tam(0.2 * meu, 0.62 * meu).vive(Math.max(3, T - 4 - agora)).beiras(3, 1).eixo(CIMA).rolo(0, 0.22)
+				c.pinta(coisa, p, c.ponto(c.eu, "alto")).tam(0.5 * meu, 0.66 * meu).vive(Math.max(3, T - 4 - agora)).beiras(0, 0).cubinhos(6, 3).eixo(CIMA).rolo(0, 0.22)
 						.guia((t, idade) -> t.vai(c.ponto(c.eu, "alto").add(0, 0.25 * meu + 0.05 * Math.sin(idade * 0.5), 0)));
+				junta(c, p, "alto", 0.7 * meu, Math.max(3, T - 5 - agora));
 				c.daqui(2, () -> brilhos(c, "estrelinha", p, c.ponto(c.eu, "alto").add(0, 0.25 * meu, 0), 5, 0.5 * meu));
 			}
 			case "mira" -> { // a sombra no chão avisa de onde vem
 				final double r = 0.95 * u;
-				c.pinta("aro", p, c.pes(c.ele)).tam(r * 1.7, r * 0.75).vive(Math.max(4, T - agora)).beiras(0, 1).deitada(0, 0.08).guia((t, idade) -> t.vai(c.pes(c.ele)));
-				c.pinta("aro", g.opcoes().getOrDefault("sombra", p), c.pes(c.ele)).tam(r * 0.9, r * 0.35).vive(Math.max(4, T - agora)).beiras(0, 1).deitada(0, -0.12).guia((t, idade) -> t.vai(c.pes(c.ele)));
+				final int dura = Math.max(4, T - agora);
+				c.pinta("aro", p, c.pes(c.ele)).tam(r * 1.9, r * 0.75).vive(dura).beiras(0, 1).deitada(0, 0.08).guia((t, idade) -> t.vai(c.pes(c.ele)));
+				c.pinta("aro", g.opcoes().getOrDefault("sombra", p), c.pes(c.ele)).tam(r * 0.9, r * 0.35).vive(dura).beiras(0, 1).deitada(0, -0.12).guia((t, idade) -> t.vai(c.pes(c.ele)));
+				Luz.acende(c, cor(p, 2), c.pes(c.ele).add(0, 0.1, 0), r, 0.9, dura).sobe(dura - 1).segue(() -> c.pes(c.ele).add(0, 0.1, 0));
+				c.caminho(Math.max(agora, T - 10), T, i -> { // o chão já treme antes de abrir
+					if (i % 3 == 0)
+						Chao.cacos(c, c.pes(c.ele), 3, r * 0.7, 0.5);
+				});
 			}
 			case "ceu" -> { // sol, lua ou nuvem por cima da luta
 				final GaloEntity quem = em(c, g, c.ele);
 				final double alto = c.altura(quem) + 1.6 * c.corpo(quem) + 0.4;
 				final String coisa = g.coisa(0, "sol");
-				if (coisa.equals("fumaca")) { // nuvem: vários tufos juntos
-					for (int j = 0; j < 7; j++) {
-						final Vec3 l = c.lado().scale((j - 3) * 0.3 * c.corpo(quem) * k).add(c.rumo().scale(c.sorte(-0.35, 0.35) * c.corpo(quem) * k));
-						final double y = c.sorte(-0.1, 0.12) * k;
-						c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).tam(0.2 * meu, (0.52 - 0.06 * Math.abs(j - 3)) * c.corpo(quem) * k).vive(Math.max(6, T - agora) + 14).beiras(6, 6).quadro(j % 3).tomba(CIMA, j, 0.03)
-								.guia((t, idade) -> t.vai(c.pes(quem).add(l).add(0, alto + y, 0)));
+				final int dura = Math.max(6, T - agora) + 14;
+				if (coisa.equals("fumaca")) { // nuvem: uns tufos grandes juntos, que rolam
+					for (int j = 0; j < 3; j++) {
+						final Vec3 l = c.lado().scale((j - 1) * 0.75 * c.corpo(quem) * k).add(c.rumo().scale((j % 2 - 0.5) * 0.4 * c.corpo(quem) * k));
+						final double y = (j % 2) * 0.22 * k;
+						c.filme("nuvem_solta", p, c.pes(quem).add(0, alto, 0), (0.95 - 0.12 * Math.abs(j - 1)) * c.corpo(quem) * k).vive(dura + 6).espera(j * 2).rolo(j * 2, 0.02).guia((t, idade) -> t.vai(c.pes(quem).add(l).add(0, alto + y, 0)));
 					}
 					return;
 				}
+				Luz.acende(c, cor(p, 3), c.pes(quem).add(0, alto, 0), 1.5 * c.corpo(quem) * k, 1.1, dura).sobe(8).firme().soNoAr().segue(() -> c.pes(quem).add(0, alto, 0));
+				Luz.acende(c, cor(p, 2), c.pes(quem).add(0, 0.2, 0), 1.6 * c.corpo(quem) * k, 0.9, dura).sobe(8).firme().segue(() -> c.pes(quem).add(0, 0.2, 0));
 				final Peca astro = (DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08));
 				if (coisa.equals("lua")) // a lua não pisca: ou é a crescente ou é o eclipse ("eclipse:sim")
 					astro.quadro(g.opcoes().containsKey("eclipse") ? 0 : 1);
 				else
 					astro.laco(5);
-				astro.tam(0.2 * meu, 0.95 * c.corpo(quem) * k).vive(Math.max(6, T - agora) + 14).beiras(6, 6)
+				astro.tam(0.2 * meu, 0.95 * c.corpo(quem) * k).vive(dura).beiras(6, 0).cubinhos(5, 7)
 						.guia((t, idade) -> t.vai(c.pes(quem).add(0, alto - 0.5 * Math.exp(-idade * 0.3), 0)));
 			}
 			case "notas" ->
@@ -193,73 +217,86 @@ final class Gestos {
 							projetil(c, g, coisa, p, null, voo, c.sorte(-0.15, 0.5), c.sorte(-0.8, 0.8), (FININHAS.contains(coisa) ? 0.3 : 0.24) * u);
 				});
 			}
-			case "sopro" -> { // um cone que sai do bico
+			case "sopro" -> { // o elemento sai do bico num cone e engole quem leva
 				final String coisa = g.coisa(0, "labareda");
-				c.caminho(Math.max(agora, T - 12), T + 3, i -> {
-					final Vec3 b = c.ponto(c.eu, "bico"), ate = c.meio(c.ele).subtract(b);
-					final int voo = 7;
-					for (int n = c.quantos(1.6); n > 0; n--) {
-						final Vec3 v = ate.scale(1.0 / voo).add(c.qualquer().scale(0.055 * u));
-						final Peca nova = c.pinta(coisa, p, b).tam(0.08 * u, 0.36 * u).vive(voo + 2).anda(v).laco(2).beiras(0, 3);
-						if (coisa.equals("redemoinho"))
-							nova.eixo(v).rolo(c.sorte(0, 6), 0.5);
-						else if (coisa.equals("labareda"))
-							nova.eixo(v.normalize().add(0, 0.7, 0)).rolo(c.sorte(0, 6), 0.1);
-						else
-							nova.tomba(c.qualquer(), c.sorte(0, 6), 0.12);
-					}
-					solto(c, m, p, b, ate.scale(0.16).add(c.qualquer().scale(0.07)), fino(c, c.eu));
+				final int sai = Math.max(agora, T - 8), dura = T - sai + 6;
+				final String materia = coisa.equals("redemoinho") ? "ar_sopro" : Cena.daMateria("sopro", p);
+				c.caminho(sai, sai + 1, i -> {
+					final double cubo = 0.052 * Math.max(0.75, u);
+					EfeitosDosGolpes.solta(new Peca(c.mundo, materia, p, c.ponto(c.eu, "bico"))).tam(cubo * 24).vive(dura).beiras(0, 0).laco(1).cubinhos(0, 5).guia((t, idade) -> {
+						final Vec3 b = c.ponto(c.eu, "bico"), d = c.meio(c.ele).subtract(b);
+						t.vai(b);
+						t.eixo(d);
+						t.forma(1, Math.min(1, (idade + 1) / 6.0) * (d.length() + 0.35 * u) / (56 * cubo), 1);
+					});
+					Luz.acende(c, cor(p, 2), c.ponto(c.eu, "bico"), 1.1 * u, 0.9, dura).firme().segue(() -> c.ponto(c.eu, "bico"));
+				});
+				c.caminho(sai + 5, T + 5, i -> {
+					final Vec3 b = c.ponto(c.eu, "bico"), v = c.meio(c.ele).subtract(b);
+					for (int n = c.quantos(1.4); n > 0; n--)
+						solto(c, m, p, b.add(v.scale(c.sorte(0.3, 1))).add(c.qualquer().scale(0.3 * u)), v.scale(0.06).add(c.qualquer().scale(0.06)), fino(c, c.ele));
 				});
 			}
 			case "feixe" -> { // uma linha acesa liga os dois
-				final String coisa = g.coisa(0, "jato");
-				final double grosso = 0.2 * u, torto = g.numero("torto", 0);
-				final String de = g.coisa(1, "bico");
-				c.caminho(T - 3, T + (int) g.numero("dura", 5), i -> {
-					if (i % 2 == 0)
-						corrente(c, coisa, p, c.ponto(c.eu, de), c.meio(c.ele), grosso, torto * u, Math.min(1, (i + 1) / 3.0), 3, i);
+				final String coisa = g.coisa(0, "jato"), de = g.coisa(1, "bico");
+				final int dura = 3 + (int) g.numero("dura", 5) + 4;
+				final double torto = g.numero("torto", 0);
+				final String filme = coisa.equals("raio") && torto > 0.03 ? "eletrico_feixe" : Cena.daMateria("feixe", p);
+				junta(c, p, de, 0.5 * meu, Math.max(2, T - 3 - agora));
+				c.caminho(T - 3, T - 2, i -> {
+					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).vive(dura).beiras(1, 0);
+					Luz.acende(c, cor(p, 3), c.ponto(c.eu, de), 0.8 * u, 1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, de));
+					Luz.acende(c, cor(p, 2), c.meio(c.ele), 1.5 * u, 1, dura).sobe(3).firme().segue(() -> c.meio(c.ele));
+				});
+				c.caminho(T, T + dura - 5, i -> {
+					for (int n = c.quantos(2); n > 0; n--)
+						solto(c, m, p, c.encosta(), c.qualquer().add(c.rumo().scale(-0.8)).scale(c.sorte(0.08, 0.2)), fino(c, c.ele));
 				});
 			}
-			case "chicote" -> { // a linha desce de cima e estala no alvo
-				final String coisa = g.coisa(0, "cipo");
-				final int n = 9;
-				c.caminho(T - 7, T + 3, i -> {
-					final double f = Math.min(1, (i + 1) / 7.0);
-					final Vec3 a = c.ponto(c.eu, g.coisa(1, "peito")), b = c.meio(c.ele), d = b.subtract(a);
-					final Vec3 ponta = a.add(d.scale(f)).add(0, (1 - f) * 1.5 * u + 0.2 * u * Math.sin(f * Math.PI), 0).add(c.lado().scale(Math.sin(f * Math.PI * 1.5) * 0.7 * u)), alca = a.add(d.scale(0.5 * f)).add(0, 0.7 * u, 0).subtract(c.lado().scale(0.4 * u * (1 - f)));
-					Vec3 antes = a;
-					for (int j = 1; j <= n; j++) {
-						final double s = (double) j / n;
-						final Vec3 q = a.scale((1 - s) * (1 - s)).add(alca.scale(2 * s * (1 - s))).add(ponta.scale(s * s));
-						c.pinta(coisa, p, antes.lerp(q, 0.5)).tam(Math.max(antes.distanceTo(q) * 0.62, 0.16 * u * (1.15 - 0.5 * s))).vive(2).beiras(0, 0).eixo(q.subtract(antes)).quadro(0);
-						antes = q;
-					}
-					if (i > 3)
-						solto(c, m, p, ponta, c.qualquer().scale(0.08), fino(c, c.ele));
+			case "chicote" -> { // a linha sai da cauda (ou do peito), sobe, desce e estala no alvo
+				final String de = g.coisa(1, "peito");
+				final double grosso = 0.085 * u;
+				final Cordao.Caminho linha = t -> {
+					final double f = Math.min(1, t / 7), solta = Math.max(0, t - 8) / 6;
+					final Vec3 a = c.ponto(c.eu, de), b = c.meio(c.ele), d = b.subtract(a), l = c.lado();
+					final Vec3 ponta = a.add(d.scale(f)).add(0, (1 - f) * 1.7 * u + 0.25 * u * Math.sin(f * Math.PI) - 0.9 * u * solta, 0).add(l.scale(Math.sin(f * Math.PI * 1.5) * 0.7 * u));
+					final Vec3 alca = a.add(d.scale(0.5 * f)).add(0, (0.9 - 1.1 * f * f) * u, 0).subtract(l.scale(0.45 * u * (1 - f) + 0.25 * u * Math.sin(t * 1.3)));
+					return s -> a.scale((1 - s) * (1 - s)).add(alca.scale(2 * s * (1 - s))).add(ponta.scale(s * s));
+				};
+				c.caminho(T - 7, T - 6, i -> {
+					EfeitosDosGolpes.solta(new Cordao(c.mundo, p, grosso, Set.of("cipo", "raiz").contains(g.coisa(0, "cipo")), linha)).tam(1).vive(14).beiras(2, 5);
+					final int nasceu = c.t;
+					EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> linha.agora(c.t - nasceu + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)).apply(1), 0.11 * u, 9, 8, 0.1));
 				});
 			}
-			case "corre" -> { // uma parede vem pelo chão
+			case "corre" -> { // uma parede vem pelo chão, cresce e quebra em cima dele
 				final String coisa = g.coisa(0, "onda");
-				final int largura = (int) g.numero("n", 3), leva = Math.max(3, Math.min(T - agora, 11));
-				final double alto = 0.55 * u;
-				for (int j = 0; j < largura; j++) {
-					final double lado = (j - (largura - 1) / 2.0) * alto * 1.5;
-					c.caminho(T - leva, T - leva + 1, i -> {
-						final Vec3 a = c.pes(c.eu).add(c.rumo().scale(0.4 * meu)), b = c.pes(c.ele).add(c.rumo().scale(0.5 * u)), l = c.lado().scale(lado);
-						(coisa.equals("onda") ? c.pinta(coisa, p, a).encara(c.rumo()) : c.pinta(coisa, p, a).eixo(CIMA).rolo(c.sorte(0, 6), coisa.equals("labareda") ? 0 : 0.1)).tam(alto * 0.4, alto).vive(leva + 5).beiras(2, 4).laco(2).guia((t, idade) -> {
-							final double f = Math.min(1.15, (double) idade / leva);
-							t.vai(a.lerp(b, f).add(l.scale(0.35 + 0.65 * Math.min(1, f))).add(0, t.tamanho(0) * 0.92, 0));
-						});
+				final double n = g.numero("n", 3), larga = (0.72 + 0.2 * n) * u;
+				final int leva = Math.max(3, Math.min(T - agora, 10));
+				c.caminho(T - leva, T - leva + 1, i -> {
+					final Vec3 a = c.pes(c.eu).add(c.rumo().scale(0.7 * meu)), b = c.pes(c.ele).subtract(c.rumo().scale(0.35 * larga));
+					final String filme = coisa.equals("redemoinho") ? "ar_coluna" : Cena.daMateria("onda", p);
+					natural(c.filme(filme, p, a, larga), p).vive(leva + 9).encara(c.rumo()).guia((t, idade) -> {
+						final double f = Math.min(1, (double) idade / leva);
+						t.vai(a.lerp(b, f * (0.4 + 0.6 * f)));
 					});
-				}
+					if (acende(p))
+						Luz.acende(c, cor(p, 2), a, 1.2 * larga, 0.9, leva + 8).firme().segue(() -> {
+							final double f = Mth.clamp((c.t - T + leva) / (double) leva, 0, 1);
+							return a.lerp(b, f * (0.4 + 0.6 * f)).add(0, 0.5 * u, 0);
+						});
+				});
 				c.caminho(T - leva, T + 1, i -> {
 					final double f = Math.min(1, (double) i / leva);
-					final Vec3 onde = c.pes(c.eu).lerp(c.pes(c.ele), f);
-					for (int n = c.quantos(3); n > 0; n--)
-						solto(c, m, p, onde.add(c.lado().scale(c.sorte(-0.9, 0.9) * u)), c.rumo().scale(0.05).add(0, c.sorte(0.05, 0.2), 0), fino(c, c.ele) * 1.1);
+					final Vec3 onde = c.pes(c.eu).lerp(c.pes(c.ele), 0.15 + 0.85 * f);
+					Chao.cacos(c, onde, 3, 0.7 * larga, 0.8);
+					for (int j = c.quantos(2.4); j > 0; j--)
+						solto(c, m, p, onde.add(c.lado().scale(c.sorte(-0.8, 0.8) * larga)), c.rumo().scale(0.05).add(0, c.sorte(0.08, 0.24), 0), fino(c, c.ele) * 1.1);
+					if (i % 4 == 2)
+						Chao.marca(c, familia(p), p, onde, 0.6 * larga, 34);
 				});
 			}
-			case "brota" -> { // vão brotando pelo chão até chegar
+			case "brota" -> { // vão brotando pelo chão, cada um maior, até chegar
 				final String coisa = g.coisa(0, "pico");
 				final int n = 5, leva = Math.max(3, Math.min(T - agora, 10));
 				for (int j = 0; j < n; j++) {
@@ -268,9 +305,16 @@ final class Gestos {
 					c.caminho(T - leva + (int) (f * leva), T - leva + (int) (f * leva) + 1, i -> {
 						final Vec3 onde = c.pes(c.eu).lerp(c.pes(c.ele), 0.15 + 0.75 * f).add(c.lado().scale(c.sorte(-0.2, 0.2) * u));
 						if (coisa.equals("racha"))
-							c.pinta(coisa, p, onde.add(0, 0.02 + 0.002 * andar, 0)).tam((0.4 + 0.3 * f) * u).vive(18).beiras(0, 7).deitada(andar * 1.7, 0).guia((t, idade) -> t.quadro(Math.min(2, idade)));
+							c.pinta(coisa, p, onde.add(0, 0.02 + 0.002 * andar, 0)).tam((0.4 + 0.3 * f) * u).vive(18).beiras(0, 0).cubinhos(0, 7).deitada(andar * 1.7, 0).guia((t, idade) -> t.quadro(Math.min(2, idade)));
+						else if (coisa.equals("flor"))
+							c.pinta(coisa, p, onde).tam((0.3 + 0.3 * f) * u).vive(18).beiras(1, 0).cubinhos(0, 6).eixo(CIMA).rolo(j(andar), 0.05).guia((t, idade) -> {
+								t.quadro(idade / 2);
+								t.vai(onde.add(0, 0.42 * t.tamanho(0), 0));
+							});
 						else
-							fincado(c, coisa, p, onde, (0.25 + 0.2 * f) * u, 14, 0);
+							broto(c, p, onde, (0.42 + 0.26 * f) * u, 0);
+						Chao.cacos(c, onde, 5, 0.3 * u, 0.9);
+						Chao.pula(c, onde, 0.8, 0.2);
 						solto(c, m, p, onde.add(0, 0.1, 0), new Vec3(0, 0.16, 0), fino(c, c.ele) * 1.2);
 					});
 				}
@@ -283,9 +327,9 @@ final class Gestos {
 					final int atraso = j * 2;
 					final Vec3 desvio = n == 1 ? Vec3.ZERO : c.roda(j * 2.4, 0.5 * u, 0);
 					c.caminho(T - leva + atraso, T - leva + atraso + 1, i -> {
-						final double cima = 4.2 * u + 1.5, t0 = (n == 1 ? 0.62 : 0.4) * u;
+						final double cima = 4.6 * u + 2, t0 = (n == 1 ? 0.66 : 0.42) * u;
 						final boolean gira = g.opcoes().containsKey("gira");
-						final Peca t = c.pinta(coisa, p, c.meio(c.ele)).tam(t0 * 0.8, t0).vive(leva + 6).beiras(0, 5).guia((x, idade) -> {
+						final Peca t = natural(c.pinta(coisa, p, c.meio(c.ele)), p).tam(t0).vive(leva + 5).beiras(0, 0).cubinhos(2, 4).guia((x, idade) -> {
 							final double f = Math.min(1, (double) idade / leva);
 							x.vai(c.pes(c.ele).add(desvio).add(0, c.altura(c.ele) * 0.85 + 0.4 * t0 + cima * (1 - f * f), 0));
 						});
@@ -293,34 +337,41 @@ final class Gestos {
 							t.tomba(c.qualquer(), 0, 0.35);
 						else
 							t.eixo(new Vec3(0, -1, 0));
-					});
-					c.caminho(T - leva + atraso, T + atraso, i -> {
-						final double f = Math.min(1, (double) i / leva);
-						c.pinta(m, p, c.pes(c.ele).add(desvio).add(c.sorte(-0.2, 0.2) * u, c.altura(c.ele) * 0.9 + (4.2 * u + 1.5) * (1 - f * f) + 0.4 * u, c.sorte(-0.2, 0.2) * u)).tam(fino(c, c.ele) * 1.2, 0.02).vive(9).laco(3);
+						EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()).add(0, 0.4 * t0, 0), 0.34 * t0, leva + 1, 9, 0.05));
+						if (acende(p))
+							Luz.acende(c, cor(p, 2), c.alto(c.ele), 1.2 * t0 + 0.5, 0.9, leva + 3).firme().segue(() -> new Vec3(t.x, t.y, t.z));
 					});
 				}
 			}
 			case "aneis" -> // o som vai em ondas
 				c.caminho(Math.max(agora, T - 10), T, i -> {
-					if (i % 3 != 0)
+					if (i % 4 != 0)
 						return;
-					final Vec3 a = c.ponto(c.eu, "bico");
 					final int leva = 7;
-					c.pinta(g.coisa(0, "aro"), p, a).tam(0.12 * u, 0.62 * u).vive(leva).beiras(0, 2).eixo(c.meio(c.ele).subtract(a).normalize().add(c.paraCamera(a).scale(0.55))).guia((t, idade) -> t.vai(a.lerp(c.meio(c.ele), (double) idade / leva)));
+					final Vec3 a = c.ponto(c.eu, "bico");
+					c.filme("som_bola", p, a, 0.72 * u).tam(0.3 * u, 0.85 * u).vive(leva + 1).laco(1).cubinhos(1, 3).guia((t, idade) -> {
+						t.eixo(c.meio(c.ele).subtract(a));
+						t.vai(a.lerp(c.encosta(), (double) idade / leva));
+					});
+					Luz.acende(c, cor(p, 3), a, 0.5 * u, 0.7, 6).soNoAr();
 				});
 			case "golpe" -> arma(c, g, p, u);
 			case "tornado" -> {
-				final int leva = Math.max(4, Math.min(T - agora, 12)), andares = 5;
-				for (int j = 0; j < andares; j++) {
-					final double f0 = (double) j / (andares - 1), r = (0.3 + 0.62 * f0) * u;
-					c.caminho(T - leva, T - leva + 1, i -> c.pinta("redemoinho", p, c.pes(c.eu)).tam(r * 0.4, r).vive(leva + 12).beiras(3, 5).laco(1).deitada(f0 * 2, -0.35).guia((t, idade) -> {
-						final double f = Math.min(1, (double) idade / leva), b = idade * 0.7 + f0 * 2;
-						t.vai(c.pes(c.eu).lerp(c.pes(c.ele), 0.15 + 0.85 * f).add(Math.cos(b) * 0.12 * u * f0, 0.08 + f0 * 1.7 * u, Math.sin(b) * 0.12 * u * f0));
-					}));
-				}
+				final int leva = Math.max(4, Math.min(T - agora, 12));
+				c.caminho(T - leva, T - leva + 1, i -> {
+					final Vec3 a = c.pes(c.eu).add(c.rumo().scale(0.5 * meu));
+					natural(c.filme("ar_coluna", p, a, Math.max(1.35 * u, 0.9 * c.altura(c.ele))), p).vive(leva + 13).guia((t, idade) -> {
+						final double f = Math.min(1, (double) idade / leva), b = idade * 0.6;
+						t.vai(a.lerp(c.pes(c.ele), f * (0.5 + 0.5 * f)).add(Math.cos(b) * 0.1 * u, 0, Math.sin(b) * 0.1 * u));
+					});
+					if (acende(p))
+						Luz.acende(c, cor(p, 2), a, 1.6 * u, 0.8, leva + 10).firme().segue(() -> a.lerp(c.pes(c.ele), Mth.clamp((c.t - T + leva) / (double) leva, 0, 1)).add(0, 0.6 * u, 0));
+				});
 				c.caminho(T - leva, T + 8, i -> {
 					final double f = Math.min(1, (double) i / leva), a = i * 1.1;
-					solto(c, m, p, c.pes(c.eu).lerp(c.pes(c.ele), 0.15 + 0.85 * f).add(c.roda(a, 0.55 * u, c.sorte(0.1, 1.5) * u)), new Vec3(-Math.sin(a), 0.4, Math.cos(a)).scale(0.14), fino(c, c.ele) * 1.2);
+					final Vec3 pe = c.pes(c.eu).lerp(c.pes(c.ele), 0.15 + 0.85 * f);
+					Chao.cacos(c, pe, 3, 0.6 * u, 1.2);
+					solto(c, m, p, pe.add(c.roda(a, 0.55 * u, c.sorte(0.1, 1.5) * u)), new Vec3(-Math.sin(a), 0.4, Math.cos(a)).scale(0.14), fino(c, c.ele) * 1.2);
 				});
 			}
 			case "bando" -> { // aves de luz passam por cima dele e atravessam o outro
@@ -328,16 +379,24 @@ final class Gestos {
 				final int n = (int) g.numero("n", 3), leva = Math.max(4, Math.min(T - agora, 9));
 				for (int j = 0; j < n; j++) {
 					final double lado = n == 1 ? 0 : (j - (n - 1) / 2.0) * 0.8, alto = 0.3 + 0.35 * (j % 2);
+					final boolean primeira = j == 0;
 					c.caminho(T - leva + j % 3, T - leva + j % 3 + 1, i -> {
 						final Vec3 a = c.alto(c.eu).subtract(c.rumo().scale(1.2 * meu)).add(c.lado().scale(lado * 1.6 * u)).add(0, alto * u, 0);
 						final Vec3 b = c.meio(c.ele).add(c.lado().scale(lado * 0.25 * u)), d = b.subtract(a);
-						c.pinta(coisa, p, a).tam((n == 1 ? 1.0 : 0.42) * u).vive(leva + 5).beiras(2, 4).laco(2).guia((t, idade) -> {
+						final Peca ave = c.pinta(coisa, p, a).tam((n == 1 ? 1.05 : 0.46) * u).vive(leva + 6).beiras(0, 0).cubinhos(3, 5).laco(2);
+						ave.guia((t, idade) -> {
 							final double f = (double) idade / leva, curva = -0.5 * u * Math.sin(Math.min(1, f) * Math.PI);
 							t.eixo(d.add(0, -1.5 * u * Math.cos(Math.min(1, f) * Math.PI), 0));
 							t.vai(a.add(d.scale(f)).add(0, curva, 0));
 							if (idade > 0 && idade < leva && idade % 2 == 0)
 								solto(c, m, p, a.add(d.scale(f)), Vec3.ZERO, fino(c, c.ele));
 						});
+						for (int lado2 = -1; lado2 <= 1; lado2 += 2) { // cada ponta de asa risca o ar
+							final double abre = lado2 * (n == 1 ? 0.62 : 0.28) * u;
+							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).add(c.lado().scale(abre)).subtract(c.rumo().scale(0.25 * u)), (n == 1 ? 0.12 : 0.06) * u, leva + 3, 9, 0.05));
+						}
+						if (n == 1 || primeira)
+							Luz.acende(c, cor(p, 2), a, (n == 1 ? 1.4 : 0.8) * u, 1, leva + 4).firme().segue(() -> new Vec3(ave.x, ave.y, ave.z));
 					});
 				}
 			}
@@ -345,28 +404,29 @@ final class Gestos {
 		}
 	}
 
-	/** Uma coisa voando até o alvo. Com {@code rastro}, vai soltando miúdos. */
-	private static void projetil(Cena c, Gesto g, String coisa, String p, String rastro, int voo, double arco, double abre, double tam) {
+	/** Uma coisa voando até o alvo, com o rastro do elemento atrás. {@code miudos}: o que ela vai soltando; null nas rajadas. */
+	private static void projetil(Cena c, Gesto g, String coisa, String p, String miudos, int voo, double arco, double abre, double tam) {
 		final double u = c.porte();
 		final String de = g.opcoes().getOrDefault("de", "bico");
 		final Vec3 a = c.ponto(c.eu, de).add(c.lado().scale(de.equals("bico") ? 0 : abre * 0.5 * u));
-		final boolean gira = g.opcoes().containsKey("gira"), mole = Set.of("clarao", "bolha", "brasa", "polen", "faisca", "floco", "flor", "bola").contains(coisa);
-		final Peca t = natural(c.pinta(coisa, p, a), p).tam(tam * 0.7, tam).vive(voo + 1).beiras(1, 1).laco(2);
-		if (gira || mole)
+		final boolean gira = g.opcoes().containsKey("gira"), forca = miudos != null && DE_FORCA.contains(coisa);
+		final Peca t = forca ? c.filme(Cena.daMateria("bola", p), p, a, 1.75 * tam).vive(voo + 1).laco(1) : natural(c.pinta(coisa, p, a), p).tam(tam * 0.7, tam).vive(voo + 1).beiras(1, 0).laco(2);
+		if (gira)
 			t.tomba(c.qualquer(), 0, 0.4);
-		if (coisa.equals("clarao"))
-			t.quadro(0);
 		t.guia((x, idade) -> {
 			final double f = Math.min(1, (double) idade / voo);
 			final Vec3 b = c.encosta().add(c.rumo().scale(0.2 * u)).add(c.lado().scale(abre * 0.35 * u));
 			final Vec3 onde = a.lerp(b, f).add(c.lado().scale(abre * u * Math.sin(f * Math.PI) * 0.8)).add(0, arco * u * 2 * Math.sin(f * Math.PI), 0);
-			if (!gira && !mole)
+			if (!gira)
 				x.eixo(b.subtract(a).add(c.lado().scale(abre * u * Math.cos(f * Math.PI) * 2.2)).add(0, arco * u * 6 * Math.cos(f * Math.PI), 0));
 			x.vai(onde);
-			if (rastro != null && idade > 0)
+			if (miudos != null && idade > 0)
 				for (int n = c.quantos(1.5); n > 0; n--)
-					solto(c, rastro, p, onde.add(c.qualquer().scale(0.08 * u)), c.qualquer().scale(0.02), fino(c, c.ele) * 0.9);
+					solto(c, miudos, p, onde.add(c.qualquer().scale(0.08 * u)), c.qualquer().scale(0.02), fino(c, c.ele) * 0.9);
 		});
+		EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()), miudos == null ? 0.05 + 0.03 * u : (forca ? 0.5 : 0.32) * tam, voo + 1, miudos == null ? 5 : 8, 0.05));
+		if (miudos != null && acende(p))
+			Luz.acende(c, cor(p, 2), a, 0.6 * u + tam, 0.9, voo + 2).firme().segue(() -> new Vec3(t.x, t.y, t.z));
 	}
 
 	/** Um bico, uma garra ou um martelo de luz que bate no alvo, no caminho que o jeito manda. */
@@ -379,13 +439,14 @@ final class Gestos {
 			final Vec3 d = c.rumo(), s = c.lado();
 			if (jeito.equals("aperta") && coisa.equals("mandibula")) {
 				for (int m : new int[] { -1, 1 })
-					c.pinta(coisa, p, c.meio(c.ele)).tam(tam * 1.05).vive(leva + sobra).beiras(2, 3).eixo(new Vec3(0, -m, 0)).guia((t, idade) -> {
+					natural(c.pinta(coisa, p, c.meio(c.ele)), p).tam(tam * 1.05).vive(leva + sobra).beiras(0, 0).cubinhos(3, 5).eixo(new Vec3(0, -m, 0)).guia((t, idade) -> {
 						final double f = Math.min(1, (double) idade / leva);
 						t.vai(c.meio(c.ele).subtract(d.scale(0.25 * u)).add(0, m * (0.5 + 1.3 * (1 - f * f * f)) * u, 0));
 					});
 				return;
 			}
-			final Peca t = c.pinta(coisa, p, c.meio(c.ele)).tam(tam).vive(leva + sobra).beiras(2, 3).costas(CIMA, d);
+			final Peca t = c.pinta(coisa, p, c.meio(c.ele)).tam(tam).vive(leva + sobra).beiras(0, 0).cubinhos(3, 5).costas(CIMA, d);
+			EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()).add(t.eixo(parcial()).scale(0.72 * tam)), 0.13 * u, leva + 1, 7, 0.08));
 			t.guia((x, idade) -> {
 				x.quadro(idade >= leva ? 9 : idade >= leva - 2 ? 1 : 0); // o bico, a pinça e a tesoura fecham na hora de bater
 				final double f = Math.min(1, (double) idade / leva), e = f * f * f, volta = Math.max(0, idade - leva) * 0.05;
@@ -421,32 +482,50 @@ final class Gestos {
 		});
 	}
 
-	/** Pedaços emendados entre dois pontos. {@code quanto}: até onde a linha já chegou (0 a 1). */
-	private static void corrente(Cena c, String coisa, String p, Vec3 a, Vec3 b, double grosso, double torto, double quanto, int vive, int vez) {
-		final Vec3 d = b.subtract(a).scale(quanto);
-		final double longe = d.length();
-		final int n = Math.max(1, (int) Math.round(longe / (grosso * 2)));
-		final Vec3 lado = d.lengthSqr() < 1e-6 ? CIMA : d.normalize().cross(CIMA).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize().cross(CIMA).normalize(), cima = lado.cross(d.normalize());
-		Vec3 antes = a;
-		for (int j = 1; j <= n; j++) {
-			final double f = (double) j / n;
-			Vec3 q = a.add(d.scale(f));
-			if (torto > 0 && j < n)
-				q = q.add(lado.scale(c.sorte(-1, 1) * torto)).add(cima.scale(c.sorte(-1, 1) * torto));
-			final Vec3 passo = q.subtract(antes);
-			c.pinta(coisa, p, antes.lerp(q, 0.5)).tam(Math.max(grosso, passo.length() * 0.52)).vive(vive).beiras(0, 0).eixo(passo).quadro((j + vez) % 4);
-			antes = q;
-		}
+	/** Uma coluna pequena do elemento, que sai do chão e se desfaz: pico de pedra, cristal, labareda, touceira. */
+	private static void broto(Cena c, String p, Vec3 onde, double tam, int atraso) {
+		natural(c.filme(Cena.daMateria("coluna", p), p, onde, tam), p).espera(atraso).eixo(CIMA.add(c.qualquer().scale(0.16))).rolo(c.sorte(0, 6), 0);
 	}
 
-	/** Uma coisa que sai do chão, espera e volta. */
-	private static void fincado(Cena c, String coisa, String p, Vec3 onde, double tam, int vive, int atraso) {
-		final Peca t = c.pinta(coisa, p, onde).tam(tam).vive(vive).espera(atraso).beiras(0, 2).eixo(CIMA.add(c.qualquer().scale(0.14))).rolo(c.sorte(0, 6), 0);
-		t.guia((x, idade) -> {
-			x.quadro(Math.min(2, idade));
-			final double some = Mth.clamp((idade - vive + 5) / 5.0, 0, 1);
-			x.vai(onde.add(0, tam * (0.96 - 1.6 * some), 0));
-		});
+	/** O elemento sobe em volta do corpo dele e clareia o chão. */
+	static Peca envolve(Cena c, GaloEntity g, String p, int dura, double k) {
+		if (acende(p))
+			Luz.acende(c, cor(p, 2), c.pes(g).add(0, 0.3, 0), 1.5 * c.corpo(g) * k, 0.8, dura).sobe(4).firme().segue(() -> c.pes(g).add(0, 0.3, 0));
+		return natural(c.veste(g, Cena.daMateria("aura", p), p, 13, k), p).vive(dura).laco(1).cubinhos(4, 5);
+	}
+
+	/** Riscos de força que correm em espiral para um ponto do corpo, e a luz que cresce ali. */
+	private static void junta(Cena c, String p, String onde, double raio, int dura) {
+		c.filme("junta", p, c.ponto(c.eu, onde), raio * 1.2).tam(raio * 1.35, raio * 0.85).vive(dura).laco(1).cubinhos(2, 2).tomba(CIMA, 0, 0.1).guia((t, idade) -> t.vai(c.ponto(c.eu, onde)));
+		if (dura >= 4)
+			Luz.acende(c, cor(p, 3), c.ponto(c.eu, onde), raio * 1.5, 1, dura + 1).sobe(dura).segue(() -> c.ponto(c.eu, onde));
+	}
+
+	/** Um tufo de fumaça que rola e se desfaz. */
+	private static void fumo(Cena c, String p, Vec3 onde, double tam, int dura, Vec3 anda) {
+		c.filme("nuvem_solta", p, onde, tam).vive(dura).anda(anda).peso(-0.03, 0.9).rolo(c.sorte(0, 6), 0.02);
+	}
+
+	private static double j(int andar) {
+		return andar * 1.7;
+	}
+
+	static float parcial() {
+		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+	}
+
+	/** Uma cor desta paleta, de 0 (sombra) a 4 (brilho). */
+	static int cor(String paleta, int tom) {
+		return Efeitos.get().paleta(paleta)[tom];
+	}
+
+	static String familia(String paleta) {
+		return Efeitos.get().familia(paleta);
+	}
+
+	/** Se isto dá luz: pedra, folha, barro e madeira não dão. */
+	static boolean acende(String paleta) {
+		return !Set.of("terra", "areia", "lodo", "madeira", "cinza", "porcelana", "planta").contains(paleta);
 	}
 
 	private static void brilhos(Cena c, String qual, String p, Vec3 onde, int n, double longe) {
@@ -469,16 +548,10 @@ final class Gestos {
 				final int n = (int) g.numero("n", 1);
 				final double ang = g.numero("ang", 25) + (c.batidas % 2 == 0 ? 180 : 0);
 				for (int j = 0; j < n; j++)
-					c.lamina(p, 0.98 * u, ang + (n == 2 ? j * 112 : j * 137), 0, 0.42).espera(j * 2);
+					c.fio(Cena.daMateria("corte", p), p, 1.28 * u, ang + (n == 2 ? j * 112 : j * 137)).espera(j * 2);
 			}
-			case "garra" -> { // três fios juntos
-				final double ang = g.numero("ang", -52) * (c.batidas % 2 == 0 ? -1 : 1), r = Math.toRadians(ang + 90);
-				for (int j = -1; j <= 1; j++) {
-					final Peca fio = c.lamina(p, 0.9 * u, ang, 0, 0.24).espera(Math.abs(j));
-					final Vec3 desvio = c.lado().scale(Math.cos(r)).add(0, Math.sin(r), 0).scale(0.3 * u * j);
-					fio.guia((t, idade) -> t.vai(c.meio(c.ele).add(desvio)));
-				}
-			}
+			case "garra" -> // três rasgos juntos
+				c.fio("garra", p, 1.2 * u, g.numero("ang", -52) * (c.batidas % 2 == 0 ? -1 : 1));
 			case "espalha" -> { // voa miúdo para todo lado
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, m);
@@ -490,27 +563,30 @@ final class Gestos {
 			}
 			case "anel" -> { // a onda de choque
 				final GaloEntity quem = em(c, g, c.ele);
-				if (g.coisa(0, "chao").equals("chao"))
-					c.pinta("anel", p, c.pes(quem).add(0, 0.03, 0)).tam(0.4 * u, 1.7 * u).vive(9).beiras(0, 2).deitada(0, 0);
-				else
-					c.pinta("anel", p, c.meio(quem)).tam(0.3 * u, 1.3 * u).vive(9).beiras(0, 3).eixo(c.paraCamera(c.meio(quem)).add(c.rumo().scale(-0.5)));
+				if (g.coisa(0, "chao").equals("chao")) {
+					natural(c.filme("anel", p, c.pes(quem).add(0, 0.02, 0), 1.75 * u), p);
+					Chao.pula(c, c.pes(quem), 1 + 1.3 * u, 0.26);
+				} else
+					c.filme("som_batida", p, c.meio(quem), 1.4 * u);
 			}
-			case "estouro" -> { // clarão, fumaça e pedaços
+			case "estouro" -> { // o elemento explode, com a fumaça dele
 				final Vec3 onde = c.meio(c.ele);
-				c.pinta("clarao", p, onde).tam(0.5 * u, 1.2 * u).vive(7).beiras(0, 3).tomba(c.qualquer(), 0, 0.1);
-				lascas(c, p, onde, 7, 1.1 * u);
-				final String nuvem = g.coisa(0, "fumaca"), cor = g.opcoes().getOrDefault("fumo", p);
-				for (int j = c.quantos(8); j > 0; j--) {
-					final Vec3 v = c.qualquer().scale(0.1 * u);
-					c.pinta(nuvem, cor, onde.add(v.scale(2))).tam(0.2 * u, 0.42 * u).vive(12 + c.rnd.nextInt(7)).espera(c.rnd.nextInt(3)).anda(v.scale(1.5)).peso(-0.05, 0.82).tomba(nuvem.equals("labareda") ? CIMA : c.qualquer(), c.sorte(0, 6), 0.1).beiras(0, 8).laco(3);
-				}
+				natural(c.filme(Cena.daMateria("batida", p), p, onde, 1.45 * u), p).eixo(CIMA.add(c.qualquer().scale(0.35))).rolo(c.sorte(0, 6), 0);
+				final String cor = g.opcoes().getOrDefault("fumo", p);
+				if (g.opcoes().containsKey("fumo") || acende(p) && !Set.of("gelo", "agua", "luz").contains(familia(p)))
+					fumo(c, cor.equals(p) ? "cinza" : cor, onde.add(0, 0.25 * u, 0), 0.85 * u, 26, new Vec3(0, 0.03, 0));
+				for (int j = c.quantos(8); j > 0; j--)
+					solto(c, m, p, onde, c.qualquer().add(0, 0.4, 0).scale(c.sorte(0.12, 0.26)), fino(c, c.ele) * c.sorte(1, 1.7));
+				Chao.cacos(c, c.pes(c.ele), 8, 0.6 * u, 1);
 			}
 			case "racha" -> { // o chão abre e as pedras pulam
 				final GaloEntity quem = em(c, g, c.ele);
-				c.pinta("racha", p, c.pes(quem).add(0, 0.02, 0)).tam(1.35 * u).vive(28).beiras(0, 0).deitada(c.sorte(0, 6), 0).guia((t, idade) -> {
+				c.pinta("racha", p, c.pes(quem).add(0, 0.02, 0)).tam(1.35 * u).vive(34).beiras(0, 0).cubinhos(0, 10).deitada(c.sorte(0, 6), 0).guia((t, idade) -> {
 					t.quadro(Math.min(2, idade));
-					t.vai(c.pes(quem).add(0, 0.09 * u - 0.022 * u * Math.max(0, idade - 16), 0)); // no fim, o chão assenta
+					t.vai(c.pes(quem).add(0, 0.09 * u - 0.022 * u * Math.max(0, idade - 20), 0)); // no fim, o chão assenta
 				});
+				Chao.pula(c, c.pes(quem), 1.2 + 1.5 * u, 0.42);
+				Chao.cacos(c, c.pes(quem), 18, 0.9 * u, 1.25);
 				for (int j = c.quantos(9); j > 0; j--) {
 					final double a = c.sorte(0, 6.3);
 					solto(c, g.coisa(0, "pedra"), g.opcoes().getOrDefault("pedra", p), c.pes(quem).add(c.roda(a, c.sorte(0.3, 1) * u, 0.05)), c.roda(a, 0.05, c.sorte(0.16, 0.34)), fino(c, quem) * c.sorte(0.9, 1.7));
@@ -519,31 +595,36 @@ final class Gestos {
 			case "picos" -> { // brotam em volta dele
 				final String coisa = g.coisa(0, "pico");
 				final int n = (int) g.numero("n", 6);
-				for (int j = 0; j < n; j++)
-					fincado(c, coisa, p, c.pes(c.ele).add(c.roda(j * 6.283 / n + 0.4, (j % 2 == 0 ? 0.62 : 0.9) * u, 0)), (j % 2 == 0 ? 0.46 : 0.34) * u, 18 + j % 3 * 2, j % 3);
+				for (int j = 0; j < n; j++) {
+					final Vec3 onde = c.pes(c.ele).add(c.roda(j * 6.283 / n + 0.4, (j % 2 == 0 ? 0.75 : 1.05) * u, 0));
+					if (Set.of("pico", "raiz", "cristal", "labareda").contains(coisa))
+						broto(c, p, onde, (j % 2 == 0 ? 0.68 : 0.52) * u, j % 3);
+					else
+						natural(c.pinta(coisa, p, onde), p).tam((j % 2 == 0 ? 0.46 : 0.36) * u).vive(20).espera(j % 3).beiras(2, 0).cubinhos(0, 6).eixo(CIMA.add(c.qualquer().scale(0.14))).guia((t, idade) -> t.vai(onde.add(0, t.tamanho(0) * 0.95, 0)));
+				}
+				Chao.pula(c, c.pes(c.ele), 0.9 + u, 0.3);
+				Chao.cacos(c, c.pes(c.ele), 14, u, 1.1);
 			}
 			case "coluna" -> { // sobe do chão até acima da cabeça
 				final GaloEntity quem = em(c, g, c.ele);
-				final String coisa = g.coisa(0, "coluna");
-				final double r = 0.46 * u;
-				final int n = Math.max(3, (int) Math.round((c.altura(quem) * 1.5 + 0.6 * u) / (2 * r)));
-				for (int j = 0; j < n; j++) {
-					final int andar = j;
-					c.pinta(coisa, p, c.pes(quem)).tam(r).vive(13 - j).espera(j).beiras(1, 4).laco(1).eixo(CIMA).rolo(j * 0.7, 0.25).guia((t, idade) -> t.vai(c.pes(quem).add(0, r * (2 * andar + 1) * 0.97, 0)));
-				}
-				for (int j = c.quantos(12); j > 0; j--) {
+				final double alta = Math.max(c.altura(quem) * 1.45 + 0.5 * u, 1.7 * u);
+				natural(c.filme(Cena.daMateria("coluna", p), p, c.pes(quem), alta / 2), p).rolo(c.sorte(0, 6), 0).guia((t, idade) -> t.vai(c.pes(quem)));
+				if (acende(p))
+					Luz.acende(c, cor(p, 2), c.meio(quem), 2 * u, 1.1, 16).sobe(3).segue(() -> c.meio(quem));
+				Chao.pula(c, c.pes(quem), 0.8 + u, 0.34);
+				Chao.cacos(c, c.pes(quem), 10, 0.6 * u, 1.2);
+				for (int j = c.quantos(9); j > 0; j--) {
 					final double a = c.sorte(0, 6.3);
-					solto(c, m, p, c.pes(quem).add(c.roda(a, 0.4 * u, 0.1)), c.roda(a, 0.05, c.sorte(0.2, 0.42)), fino(c, quem) * 1.2);
+					solto(c, m, p, c.pes(quem).add(c.roda(a, 0.4 * u, 0.1)), c.roda(a, 0.06, c.sorte(0.2, 0.44)), fino(c, quem) * 1.2);
 				}
 			}
 			case "gira" -> { // um redemoinho em volta
 				final GaloEntity quem = em(c, g, c.ele);
 				final int dura = (int) g.numero("dura", 16);
-				for (int j = 0; j < 3; j++) {
-					final double f0 = j / 2.0, r = (0.95 - 0.12 * j) * u;
-					c.pinta("redemoinho", p, c.pes(quem)).tam(r * 0.6, r).vive(dura + 2).espera(j).beiras(2, 5).laco(1).deitada(f0 * 2, -0.3)
-							.guia((t, idade) -> t.vai(c.pes(quem).add(0, 0.06 + (f0 * 0.75 + 0.02 * idade) * c.altura(quem), 0)));
-				}
+				natural(familia(p).equals("ar") || familia(p).equals("neutro") ? c.filme("ar_coluna", p, c.pes(quem), Math.max(0.62 * c.altura(quem), u)).vive(dura + 6) : c.veste(quem, Cena.daMateria("aura", p), p, 11, 1.25 * k).vive(dura + 2).laco(1).cubinhos(4, 5), p)
+						.guia((t, idade) -> t.vai(c.pes(quem)));
+				if (acende(p))
+					Luz.acende(c, cor(p, 2), c.meio(quem), 1.6 * u, 0.8, dura + 2).sobe(3).firme().segue(() -> c.meio(quem));
 				c.durante(agora, agora + dura - 3, i -> {
 					for (int j = c.quantos(1.6); j > 0; j--)
 						volta(c, quem, m, p, c.sorte(0, 6.3), 0.85 * u, c.sorte(0.05, 0.9), 10, 0.42);
@@ -553,6 +634,13 @@ final class Gestos {
 				final String coisa = g.coisa(0, "corrente");
 				final GaloEntity quem = em(c, g, c.ele);
 				final int laços = (int) g.numero("n", 2), dura = (int) g.numero("dura", 24), pedacos = 10;
+				if (!Set.of("corrente", "anel", "tranca").contains(coisa)) { // corda, cipó, água, luz: sobem rodando e apertam
+					final Peca t = natural(c.veste(quem, familia(p).equals("planta") ? "cipoal" : "laco", p, 13, 1.02), p).vive(dura + 2);
+					if (coisa.equals("labareda"))
+						envolve(c, quem, p, dura, 1);
+					t.quadro(-1);
+					return;
+				}
 				for (int l = 0; l < laços; l++) {
 					final double alto = (l + 1.0) / (laços + 1), r1 = Math.max(0.42 * u, quem.getBbWidth() * 0.62), sentido = l % 2 == 0 ? 1 : -1;
 					for (int j = 0; j < pedacos; j++) {
@@ -568,36 +656,38 @@ final class Gestos {
 			case "raio" -> { // desce do céu
 				final int n = (int) g.numero("n", 1);
 				for (int j = 0; j < n; j++) {
-					final Vec3 desvio = n == 1 ? Vec3.ZERO : c.roda(j * 2.1, 0.7 * u, 0);
-					final int atraso = j * 3;
-					c.durante(agora + atraso, agora + atraso + 6, i -> {
-						if (i % 2 == 0)
-							corrente(c, "raio", p, c.pes(c.ele).add(desvio).add(0, 5 * Math.max(1, u), 0), c.pes(c.ele).add(desvio), 0.3 * u, 0.16 * u, 1, 2, i);
+					final Vec3 desvio = n == 1 ? Vec3.ZERO : c.roda(j * 2.1, 0.8 * u, 0);
+					c.daqui(j * 3, () -> {
+						final Vec3 onde = c.pes(c.ele).add(desvio);
+						c.filme("eletrico_coluna", p, onde, Math.max(1.9 * u, 0.9 * c.altura(c.ele) + 0.9)).rolo(c.sorte(0, 6), 0);
+						Luz.acende(c, cor(p, 3), onde.add(0, 0.6, 0), 2.2 * u, 1.3, 9).sobe(1);
+						Chao.pula(c, onde, 0.7 + 0.8 * u, 0.3);
+						Chao.cacos(c, onde, 7, 0.4 * u, 1.2);
+						Chao.marca(c, "eletrico", p, onde, 0.9 * u, 40);
 					});
-					c.daqui(atraso, () -> c.pinta("anel", p, c.pes(c.ele).add(desvio).add(0, 0.03, 0)).tam(0.2 * u, 1.1 * u).vive(7).beiras(0, 2).deitada(0, 0));
 				}
 			}
 			case "arcos" -> { // faíscas correm pelo corpo
 				final GaloEntity quem = em(c, g, c.ele);
 				final int dura = (int) g.numero("dura", 14);
-				c.durante(agora, agora + dura, i -> {
-					if (i % 2 != 0)
-						return;
-					for (int j = c.quantos(1.4); j > 0; j--) {
-						final Vec3 a = c.meio(quem).add(c.qualquer().multiply(0.5 * u, 0.45 * c.altura(quem), 0.5 * u));
-						corrente(c, "raio", p, a, a.add(c.qualquer().scale(0.55 * u)), 0.12 * u, 0.06 * u, 1, 2, i);
-					}
-				});
+				c.veste(quem, "eletrico_aura", p, 13, 1.02).vive(dura + 3).laco(1).cubinhos(0, 3);
+				Luz.acende(c, cor(p, 2), c.meio(quem), 1.2 * u, 0.7, dura + 3).sobe(1).firme().segue(() -> c.meio(quem));
 			}
 			case "gruda" -> { // fica no corpo dele mais um pouco: queima, pinga, floresce
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, m);
 				final int dura = (int) g.numero("dura", 20);
+				if (coisa.equals("labareda"))
+					Luz.acende(c, cor(p, 2), c.meio(quem), 1.3 * u, 0.7, dura + 8).firme().segue(() -> c.meio(quem));
 				c.durante(agora, agora + dura, i -> {
 					for (int j = c.quantos(1); j > 0; j--) {
 						final Vec3 onde = c.pes(quem).add(c.roda(c.sorte(0, 6.3), 0.5 * Math.max(quem.getBbWidth(), 0.5), c.sorte(0.1, 0.9) * c.altura(quem)));
-						if (coisa.equals("labareda"))
-							c.pinta(coisa, p, onde).tam(0.34 * u, 0.16 * u).vive(9).laco(2).anda(new Vec3(0, 0.03, 0)).beiras(2, 3).eixo(CIMA).rolo(c.sorte(0, 6), 0);
+						if (coisa.equals("labareda")) {
+							if (i % 2 == 0) {
+								final Vec3 preso = onde.subtract(c.pes(quem));
+								c.filme("flama", p, onde, c.sorte(0.5, 0.8) * u).rolo(c.sorte(0, 6), 0).guia((t, idade) -> t.vai(c.pes(quem).add(preso)));
+							}
+						}
 						else
 							solto(c, coisa, p, onde, new Vec3(0, 0.01, 0), fino(c, quem) * 1.4);
 					}
@@ -605,9 +695,10 @@ final class Gestos {
 			}
 			case "nuvem" -> { // fica no ar em volta
 				final GaloEntity quem = em(c, g, c.ele);
-				for (int j = c.quantos(10); j > 0; j--)
-					c.pinta("fumaca", p, c.meio(quem).add(c.qualquer().multiply(0.8 * u, 0.4 * u, 0.8 * u))).tam(0.18 * u, 0.42 * u).vive(22 + c.rnd.nextInt(12)).espera(c.rnd.nextInt(6)).anda(c.qualquer().scale(0.012))
-							.tomba(c.qualquer(), c.sorte(0, 6), c.sorte(0.02, 0.07)).beiras(4, 12).quadro(c.rnd.nextInt(3));
+				for (int j = 0; j < 3; j++) {
+					final Vec3 v = c.roda(j * 2.1 + c.sorte(0, 1), 0.55 * u, 0);
+					fumo(c, p, c.pes(quem).add(v).add(0, (0.15 + 0.3 * (j % 2)) * c.altura(quem), 0), (0.8 + 0.12 * j) * u, 30 + 4 * j, v.scale(0.03).add(0, 0.012, 0));
+				}
 			}
 			case "chove" -> {
 				final GaloEntity quem = em(c, g, c.ele);
@@ -616,7 +707,12 @@ final class Gestos {
 				c.durante(agora, agora + (int) g.numero("dura", 14), i -> {
 					for (int j = c.quantos(g.numero("n", 1.6)); j > 0; j--) {
 						final Vec3 onde = c.pes(quem).add(c.roda(c.sorte(0, 6.3), Math.sqrt(c.rnd.nextDouble()) * 1.1 * u, c.altura(quem) + 1.8 * u));
-						natural(c.pinta(coisa, p, onde), p).tam(grande).vive(9).anda(new Vec3(0, -0.24 * (0.7 + 0.5 * u), 0)).peso(0.4, 1).eixo(new Vec3(0, -1, 0)).beiras(1, 2);
+						final Peca gota = natural(c.pinta(coisa, p, onde), p).tam(grande).vive(30).anda(new Vec3(0, -0.24 * (0.7 + 0.5 * u), 0)).peso(0.4, 1).eixo(new Vec3(0, -1, 0)).beiras(1, 0);
+						final int cai = Math.max(2, (int) ((c.altura(quem) + 1.8 * u) / (0.34 * (0.7 + 0.5 * u)))) - 1;
+						c.daqui(cai, () -> { // chega no chão e respinga
+							gota.acabar();
+							c.filme("pingo", p, new Vec3(gota.x, c.pes(quem).y, gota.z), Math.max(0.5, 2.6 * grande));
+						});
 					}
 				});
 			}
@@ -625,7 +721,8 @@ final class Gestos {
 				final double cima = g.numero("alto", 0.5);
 				final int dura = (int) g.numero("dura", 16);
 				final boolean incha = g.coisa(0, "pata").equals("bolha"); // a bolha enche; o carimbo chega grande e assenta
-				c.pinta(g.coisa(0, "pata"), p, c.meio(quem)).olha().tam((incha ? 0.15 : 1.35) * u, (incha ? 0.6 : 0.72) * u).vive(dura).beiras(0, 5).laco(g.opcoes().containsKey("laco") ? 4 : 0)
+				Luz.acende(c, cor(p, 3), c.meio(quem), 1.1 * u, 0.9, dura).segue(() -> c.meio(quem));
+				c.pinta(g.coisa(0, "pata"), p, c.meio(quem)).olha().tam((incha ? 0.15 : 1.35) * u, (incha ? 0.6 : 0.72) * u).vive(dura).beiras(0, 0).cubinhos(3, 6).laco(g.opcoes().containsKey("laco") ? 4 : 0)
 						.guia((t, idade) -> t.vai(quem.position().add(0, cima * c.altura(quem) + 0.012 * idade, 0).subtract(c.rumo().scale(0.15 * u))));
 			}
 			case "abre" -> // um desenho nasce no meio e cresce: flor, asa, olho
@@ -633,21 +730,22 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, "flor");
 				final int dura = (int) g.numero("dura", 14);
+				Luz.acende(c, cor(p, 3), c.meio(quem), 1.9 * u, 1, dura + 8).sobe(6).segue(() -> c.meio(quem));
 				if (coisa.equals("flor"))
-					c.pinta(coisa, p, c.pes(quem)).tam(0.5 * u, 1.5 * u).vive(dura + 8).beiras(0, 6).eixo(CIMA).rolo(0, g.numero("roda", 0.03)).guia((t, idade) -> {
+					c.pinta(coisa, p, c.pes(quem)).tam(0.5 * u, 1.5 * u).vive(dura + 8).beiras(0, 0).cubinhos(0, 8).eixo(CIMA).rolo(0, g.numero("roda", 0.03)).guia((t, idade) -> {
 						t.quadro(idade / 3);
 						t.vai(c.pes(quem).add(0, 0.42 * t.tamanho(0), 0));
 					});
 				else if (coisa.equals("clarao"))
-					c.pinta(coisa, p, c.meio(quem)).tam(0.25 * u, 1.05 * u).vive(dura).beiras(0, 4).tomba(c.qualquer(), 0, 0.1);
+					c.filme("luz_batida", p, c.meio(quem), 1.35 * u).vive(dura + 4);
 				else
-					c.pinta(coisa, p, c.meio(quem)).tam(0.4 * u, 1.2 * u).vive(dura + 6).beiras(2, 6).laco(2).eixo(CIMA).costas(CIMA, c.rumo().scale(-1))
+					c.pinta(coisa, p, c.meio(quem)).tam(0.4 * u, 1.2 * u).vive(dura + 6).beiras(0, 0).cubinhos(3, 8).laco(2).eixo(CIMA).costas(CIMA, c.rumo().scale(-1))
 							.guia((t, idade) -> t.vai(c.meio(quem).add(0, 0.09 * idade * u, 0)));
 			}
 			case "ondula" -> {
 				final GaloEntity quem = em(c, g, c.ele);
 				for (int j = 0; j < 3; j++)
-					c.pinta("aro", p, c.pes(quem).add(0, 0.02 + j * 0.01, 0)).tam(0.2 * u, 1.3 * u).vive(12).espera(j * 4).beiras(0, 5).deitada(0, 0);
+					c.filme("anel", p, c.pes(quem).add(0, 0.01 + j * 0.01, 0), (1 + 0.3 * j) * u).forma(1, 0.55, 1).espera(j * 4).rolo(j, 0);
 			}
 
 			// ---- o que fica para quem bateu
@@ -661,39 +759,43 @@ final class Gestos {
 					final int voo = 11 + c.rnd.nextInt(5), espera = 3 + j;
 					c.daqui(espera, () -> {
 						final Vec3 a = c.meio(de).add(c.qualquer().scale(0.3 * u));
-						c.pinta(coisa, p, a).tam(fino(c, c.eu) * 1.5, fino(c, c.eu) * 0.8).vive(voo).beiras(2, 1).laco(3).guia((t, idade) -> {
+						final Peca vem = c.pinta(coisa, p, a).tam(fino(c, c.eu) * 1.6, fino(c, c.eu) * 0.9).vive(voo).beiras(2, 1).laco(3).guia((t, idade) -> {
 							final double f = Math.min(1, (double) idade / voo), e = f * f * (3 - 2 * f);
 							t.vai(a.lerp(c.meio(para), e).add(c.lado().scale(curva * u * Math.sin(f * Math.PI))).add(0, sobe * u * Math.sin(f * Math.PI), 0));
 						});
+						EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> vem.morta() ? null : vem.onde(parcial()), 0.055 + 0.02 * u, voo, 6, 0.02));
 					});
 				}
-				c.daqui(16, () -> c.pinta("clarao", p, c.meio(para)).tam(0.2 * c.corpo(para), 0.7 * c.corpo(para)).vive(6).beiras(0, 4).tomba(c.qualquer(), 0, 0.1));
+				c.daqui(14, () -> {
+					c.veste(para, "cura", p, 14, 1.05).vive(14);
+					Luz.acende(c, cor(p, 3), c.meio(para), 1.4 * c.corpo(para), 0.9, 12).segue(() -> c.meio(para));
+				});
 			}
 			case "escudo" -> { // escamas em volta: fecham grandes, e logo descem e viram uma roda baixa, para ele aparecer inteiro
 				final GaloEntity quem = em(c, g, c.eu);
-				final int n = (int) g.numero("n", 6), dura = (int) g.numero("dura", 30);
+				final int dura = (int) g.numero("dura", 30);
 				final double r = Math.max(quem.getBbWidth() * 0.8, 0.55) * (0.6 + 0.4 * k);
-				for (int fila = 0; fila < 2; fila++)
-					for (int j = 0; j < n; j++) {
-						final double a0 = (j + fila * 0.5) * 6.283 / n, y = fila == 0 ? 0.32 : 0.72;
-						final int espera = j / 2 + fila * 2;
-						c.pinta(g.coisa(0, "placa"), p, c.meio(quem)).tam(0.2 * c.corpo(quem) * 1.35).vive(dura).espera(espera).beiras(2, 7).assenta(0.45, FECHADO, 7).laco(3).guia((t, idade) -> {
-							final double s = Math.clamp((idade - FECHADO) / 7.0, 0, 1), desce = s * s * (3 - 2 * s);
-							final double a = a0 + idade * 0.035 + 0.05 * Math.max(0, idade - FECHADO), f = 1 + 0.7 * Math.exp(-idade * 0.5) + 0.3 * desce;
-							t.encara(new Vec3(Math.cos(a), 0.15 + 0.35 * desce, Math.sin(a)));
-							t.vai(c.pes(quem).add(c.roda(a, r * f, (y + (0.13 - y) * desce) * c.altura(quem))));
+				// a redoma: placas que fecham de baixo para cima, o brilho que corre por elas e o fim em cacos
+				c.veste(quem, "escudo", p, 17.5, 1.18 * (0.7 + 0.3 * k)).vive(Math.max(20, dura));
+				Luz.acende(c, cor(p, 3), c.meio(quem), 1.5 * c.corpo(quem), 0.9, 16).sobe(6).segue(() -> c.meio(quem));
+				final String coisa = g.coisa(0, "placa");
+				if (!coisa.equals("placa")) // a coisa da receita (concha, espelho, vela) dá uma volta baixa em torno dele
+					for (int j = 0; j < 4; j++) {
+						final double a0 = j * 6.283 / 4;
+						natural(c.pinta(coisa, p, c.meio(quem)), p).tam(0.24 * c.corpo(quem)).vive(dura).espera(4 + j).beiras(0, 0).cubinhos(4, 6).laco(3).guia((t, idade) -> {
+							final double a = a0 + idade * 0.09;
+							t.encara(new Vec3(Math.cos(a), 0.15, Math.sin(a)));
+							t.vai(c.pes(quem).add(c.roda(a, 1.35 * r, 0.22 * c.altura(quem))));
 						});
 					}
-				c.daqui(5, () -> c.pinta("aro", p, c.meio(quem)).tam(0.8 * r, 1.9 * r).vive(9).beiras(0, 4));
 			}
 			case "setas" -> { // sobe ou desce: ficou mais forte, ficou mais fraco
 				final GaloEntity quem = em(c, g, c.eu);
 				final boolean sobe = !g.coisa(0, "sobe").equals("desce");
-				for (int j = c.quantos(7); j > 0; j--) {
-					final double y = sobe ? c.sorte(0, 0.35) : c.sorte(0.75, 1.2);
-					c.pinta("seta", p, c.pes(quem).add(c.roda(j * 0.9 + c.sorte(0, 0.4), quem.getBbWidth() * 0.62 + 0.12, y * c.altura(quem)))).tam(0.09 + 0.05 * c.corpo(quem)).vive(15).espera(j * 2).beiras(2, 5)
-							.eixo(sobe ? CIMA : CIMA.scale(-1)).rolo(j, 0.18).anda(new Vec3(0, (sobe ? 0.055 : -0.045) * (0.6 + 0.4 * c.altura(quem)), 0));
-				}
+				final Peca t = c.veste(quem, "forca", p, 14, 1.12).vive(20);
+				if (!sobe) // de cabeça para baixo, do alto para o chão
+					t.eixo(new Vec3(0, -1, 0)).guia((x, idade) -> x.vai(c.pes(quem).add(0, 1.15 * Math.max(0.75, c.altura(quem)), 0)));
+				Luz.acende(c, cor(p, sobe ? 3 : 2), c.pes(quem).add(0, 0.4, 0), 1.3 * c.corpo(quem), sobe ? 0.9 : 0.5, 18).sobe(4).segue(() -> c.pes(quem).add(0, 0.4, 0));
 			}
 			case "cura" -> { // corações e brilhos subindo
 				final GaloEntity quem = em(c, g, c.eu);
@@ -702,7 +804,9 @@ final class Gestos {
 						c.pinta(i % 4 == 0 ? "coracao" : m, p, c.pes(quem).add(c.roda(i * 0.8, quem.getBbWidth() * 0.6 + 0.1, 0.08 + c.sorte(0, 0.5) * c.altura(quem)))).tam(0.08 + 0.05 * c.corpo(quem), 0.05).vive(16).beiras(2, 5)
 								.laco(4).olha().anda(new Vec3(0, 0.05, 0));
 				});
-				c.pinta("aro", p, c.pes(quem).add(0, 0.03, 0)).tam(0.3, 1.1 * c.corpo(quem)).vive(10).beiras(0, 4).deitada(0, 0);
+				c.veste(quem, "cura", p, 14, 1.1).vive(24);
+				Luz.acende(c, cor(p, 3), c.pes(quem).add(0, 0.4, 0), 1.6 * c.corpo(quem), 0.9, 24).sobe(6).segue(() -> c.pes(quem).add(0, 0.4, 0));
+				Chao.marca(c, "planta", p, c.pes(quem), 0.9 * c.corpo(quem), 44);
 			}
 			case "orbita" -> { // coisas que dão voltas em torno dele
 				final GaloEntity quem = em(c, g, c.eu);
@@ -711,7 +815,7 @@ final class Gestos {
 				final double tam = (MIUDOS.contains(coisa) ? 0.14 : 0.27) * c.corpo(quem) * k, r = quem.getBbWidth() * 0.75 + 0.25;
 				for (int j = 0; j < n; j++) {
 					final double a0 = j * 6.283 / n;
-					final Peca t = natural(c.pinta(coisa, p, c.meio(quem)), p).tam(tam * 0.5, tam).vive(dura).beiras(3, 5).laco(4);
+					final Peca t = natural(c.pinta(coisa, p, c.meio(quem)), p).tam(tam * 0.6, tam).vive(dura).beiras(2, 0).cubinhos(2, 6).laco(4);
 					if (g.opcoes().containsKey("gira"))
 						t.tomba(c.qualquer(), a0, 0.3);
 					else
@@ -729,7 +833,8 @@ final class Gestos {
 					final Vec3 b = c.pes(onde).add(c.roda(j * 6.283 / n + 0.3, 0.95 * c.corpo(onde) + 0.2, 0));
 					final int voo = 10;
 					final boolean chata = Set.of("redemoinho", "racha").contains(coisa); // estas ficam deitadas no chão
-					final Peca nova = natural(c.pinta(coisa, p, a), p).tam(tam * 0.7, chata ? tam * 1.5 : tam).vive(voo + 26).espera(j).beiras(1, 8).laco(coisa.equals("racha") ? 14 : 3);
+					final Peca nova = natural(c.pinta(coisa, p, a), p).tam(tam * 0.7, chata ? tam * 1.5 : tam).vive(voo + 30).espera(j).beiras(1, 0).cubinhos(0, 9).laco(coisa.equals("racha") ? 14 : 3);
+					EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> nova.morta() ? null : nova.onde(parcial()), 0.07 * c.corpo(onde), voo + 1 + j, 7, 0.05));
 					if (chata)
 						nova.deitada(j, coisa.equals("racha") ? 0 : -0.3);
 					else
@@ -738,7 +843,9 @@ final class Gestos {
 						final double f = Math.min(1, (double) idade / voo);
 						t.vai(a.lerp(b, f).add(0, 1.3 * Math.sin(f * Math.PI) + (chata ? 0.03 : tam * 0.8 * f), 0));
 						if (idade == voo) {
-							c.pinta("anel", p, b.add(0, 0.02, 0)).tam(0.1, tam * 2.2).vive(7).beiras(0, 3).deitada(0, 0);
+							c.filme("anel", p, b.add(0, 0.02, 0), tam * 2.2);
+							Chao.cacos(c, b, 4, 0.2, 0.8);
+							Chao.marca(c, familia(p), p, b, tam * 1.7, 50);
 							solto(c, m, p, b.add(0, 0.1, 0), new Vec3(0, 0.12, 0), 0.09);
 						}
 					});
@@ -747,7 +854,12 @@ final class Gestos {
 			case "arena" -> { // o clima ou o santuário toma o terreiro inteiro
 				final Vec3 centro = c.pes(c.eu).lerp(c.pes(c.ele), c.eu == c.ele ? 0 : 0.5);
 				if (!g.opcoes().containsKey("leve"))
-					c.pinta("anel", p, centro.add(0, 0.05, 0)).tam(0.6, 6.5).vive(16).beiras(0, 6).deitada(0, 0);
+				{ // uma onda varre o terreiro inteiro e o chão muda de cara
+					c.filme("anel", p, centro.add(0, 0.02, 0), 5.6).vive(18);
+					Chao.pula(c, centro, 5.2, 0.24);
+					Chao.marca(c, familia(p), p, centro, 3.4, 70);
+					Luz.acende(c, cor(p, 2), centro.add(0, 0.6, 0), 4.6, 0.8, 34).sobe(7);
+				}
 				final String coisa = g.coisa(0, m);
 				final String jeito = g.coisa(1, "cai");
 				c.durante(agora, agora + (int) g.numero("dura", 34), i -> {
@@ -766,6 +878,8 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.eu);
 				final boolean desce = g.coisa(0, "sobe").equals("desce");
 				final double r = quem.getBbWidth() * 0.8 + 0.15;
+				c.veste(quem, "luz_aura", p, 13, 1.05).vive(24).laco(1).cubinhos(3, 6);
+				Luz.acende(c, cor(p, 3), c.meio(quem), 1.4 * c.corpo(quem), 0.9, 22).sobe(5).segue(() -> c.meio(quem));
 				for (int j = 0; j < 2; j++)
 					c.pinta("aro", p, c.pes(quem)).tam(r).vive(16).espera(j * 5).beiras(2, 4).deitada(0, 0.1).guia((t, idade) -> {
 						final double f = idade / 16.0;
@@ -776,10 +890,11 @@ final class Gestos {
 			}
 			case "acende" -> { // ele brilha
 				final GaloEntity quem = em(c, g, c.eu);
-				final String coisa = g.coisa(0, "labareda");
-				c.durante(agora, agora + (int) g.numero("dura", 18), i -> {
-					for (int j = c.quantos(1.2); j > 0; j--)
-						c.pinta(coisa, p, c.pes(quem).add(c.roda(c.sorte(0, 6.3), quem.getBbWidth() * 0.6, c.sorte(0.05, 0.4) * c.altura(quem)))).tam(0.26 * c.corpo(quem) * k, 0.08).vive(11).beiras(2, 3).laco(2).rolo(c.sorte(0, 6), 0.05).anda(new Vec3(0, 0.06, 0));
+				final int dura = (int) g.numero("dura", 18);
+				envolve(c, quem, p, dura + 6, k);
+				c.durante(agora, agora + dura, i -> {
+					for (int j = c.quantos(0.8); j > 0; j--)
+						solto(c, m, p, c.pes(quem).add(c.roda(c.sorte(0, 6.3), quem.getBbWidth() * 0.6, c.sorte(0.05, 0.5) * c.altura(quem))), new Vec3(0, 0.07, 0), fino(c, quem) * 1.2);
 				});
 			}
 			default -> {}
@@ -791,6 +906,8 @@ final class Gestos {
 	private static final Set<String> DE_CARA = Set.of("olho", "galo", "coracao", "espelho", "lua", "sol", "carta", "vela", "sino", "tranca", "porta", "punho", "concha", "engrenagem", "ima", "nota");
 	/** Coisas compridas e finas: voando, precisam de mais tamanho para se ver. */
 	private static final Set<String> FININHAS = Set.of("pluma", "pena", "petala", "folha", "espinho", "risco", "faisca", "gota", "polen", "nota", "floco", "areia", "corte", "espora", "bico", "lanca");
+	/** O que é só força, sem forma própria: voa como a bola do elemento. */
+	private static final Set<String> DE_FORCA = Set.of("clarao", "bola", "brasa", "faisca", "gota", "bolha", "polen", "sombrinha", "floco", "estrelinha", "labareda", "raio", "jato");
 	private static final Set<String> RODAM = Set.of("clarao", "bola", "engrenagem", "circulo", "aro", "redemoinho", "estrelinha");
 	private static final Set<String> MIUDOS = Set.of("brasa", "gota", "folha", "petala", "espinho", "polen", "pedra", "areia", "cristal", "risco", "pena", "faisca", "floco", "nota", "estrelinha",
 			"coracao", "seta", "barro", "rebite", "confete", "caquinho", "sombrinha"), MIUDO_GRANDE = Set.of("lanca", "pico", "pedra_grande", "bolha", "corvo", "carta", "pata", "espora");
@@ -801,10 +918,11 @@ final class Gestos {
 				.guia((t, idade) -> t.vai(c.pes(quem).add(c.roda(a0 + idade * passo, raio, y * c.altura(quem) + 0.03 * idade))));
 	}
 
-	/** O estalo da pancada: um ouriço de luz que estoura e lascas que voam para todo lado. */
+	/** O estalo da pancada: a estrela do elemento e as lascas que voam para todo lado. */
 	private static void estalo(Cena c, String p, Vec3 onde, double u) {
-		c.pinta("estrela", p, onde).tam(0.5 * u, 1.05 * u).vive(8).beiras(0, 5).quadro(0).tomba(c.qualquer(), c.sorte(0, 6), 0.08);
-		c.pinta("estrela", p, onde).tam(0.7 * u, 1.55 * u).vive(6).beiras(0, 3).quadro(1).tomba(c.qualquer(), c.sorte(0, 6), 0.05);
+		final boolean tem = c.receita.gestos().stream().anyMatch(g -> g.nome().equals("estouro") || g.nome().equals("coluna"));
+		final Vec3 d = c.eu == c.ele ? CIMA : c.rumo().scale(-1).add(0, 0.35, 0);
+		natural(c.filme(tem ? "neutro_batida" : Cena.daMateria("batida", p), p, onde, (tem ? 0.95 : 1.15) * u), p).eixo(d.add(c.qualquer().scale(0.25))).rolo(c.sorte(0, 6), 0);
 		lascas(c, p, onde, 9, 1.15 * u);
 	}
 
@@ -819,18 +937,18 @@ final class Gestos {
 	/** Passou do lado: o vento do golpe segue e a poeira sobe. */
 	static void passar(Cena c) {
 		final double u = c.porte();
-		for (int j = c.quantos(6); j > 0; j--)
-			c.pinta("risco", "ar", c.meio(c.ele).add(c.lado().scale(c.sorte(-0.5, 0.5) * u)).add(0, c.sorte(-0.4, 0.4) * u, 0)).tam(0.25 * u, 0.4 * u).vive(8).eixo(c.rumo()).anda(c.rumo().scale(0.2)).beiras(1, 4);
-		for (int j = c.quantos(5); j > 0; j--)
-			c.pinta("fumaca", "neutro", c.pes(c.ele).add(c.roda(j * 1.3, 0.4 * u, 0.08))).tam(0.1 * u, 0.22 * u).vive(12).anda(c.roda(j * 1.3, 0.04, 0.01)).beiras(1, 8).quadro(j % 3).tomba(CIMA, j, 0.1);
+		c.filme("ar_onda", "ar", c.pes(c.ele).add(0, 0.1, 0).subtract(c.rumo().scale(0.4 * u)), 0.95 * u).encara(c.rumo());
+		c.filme("neutro_onda", "neutro", c.pes(c.ele), 0.7 * u).encara(c.rumo()).apagada();
+		Chao.cacos(c, c.pes(c.ele), 4, 0.4 * u, 0.7);
 	}
 
 	/** Machucou em dobro: uma estrela de ouro por cima e a onda no chão. */
 	static void emCheio(Cena c) {
 		final double u = c.porte();
-		c.pinta("estrela", "ouro", c.encosta()).tam(0.5 * u, 1.35 * u).vive(10).beiras(0, 5).tomba(c.qualquer(), 0, 0.06);
+		c.filme("luz_batida", "ouro", c.encosta(), 1.5 * u);
 		lascas(c, "ouro", c.encosta(), 12, 1.35 * u);
-		c.pinta("anel", "ouro", c.pes(c.ele).add(0, 0.04, 0)).tam(0.4 * u, 2.1 * u).vive(11).beiras(0, 3).deitada(0, 0);
+		c.filme("anel", "ouro", c.pes(c.ele).add(0, 0.04, 0), 2.1 * u);
+		Chao.pula(c, c.pes(c.ele), 1.4 + 1.6 * u, 0.36);
 		for (int j = c.quantos(8); j > 0; j--)
 			solto(c, "estrelinha", "ouro", c.meio(c.ele), c.qualquer().add(0, 0.5, 0).scale(0.16), 0.1 + 0.04 * u);
 	}

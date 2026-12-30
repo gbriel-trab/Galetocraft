@@ -1,0 +1,137 @@
+package br.galetocraft.client.golpe;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A claridade de um golpe: um halo em degraus, feito de bolas de cubinhos que só somam luz, e o clarão que ele joga no chão em volta.
+ * Acende depressa, tem o pico cedo e apaga devagar, como luz de verdade; nunca pisca.
+ */
+final class Luz extends Peca {
+	/** Só cabem tantas ao mesmo tempo: luz demais lava a tela. */
+	private static final int CABEM = 14;
+	private static final Modelo HALO = Modelo.de("halo");
+	/** Quanto do tamanho do desenho a bola grande ocupa. */
+	private static final float CHEIA = 11.8f / 24;
+	private static final float CELA = 0.25f;
+
+	private final int rgb;
+	private final double raio;
+	private final float forca;
+	private boolean noChao = true, laco;
+	private int sobe = 2;
+	private @Nullable Supplier<Vec3> segue;
+	/** As celas claras do chão: x, y, z e a força (0 a 1), em torno de onde a luz está. */
+	private List<float[]> celas = List.of();
+	private @Nullable Vec3 medida;
+
+	private Luz(ClientLevel mundo, int rgb, Vec3 onde, double raio, double forca) {
+		super(mundo, null, "neutro", onde);
+		this.rgb = rgb;
+		this.raio = raio;
+		this.forca = (float) forca;
+	}
+
+	/** @param raio até onde o clarão alcança, em blocos @param forca 1 = o de uma pancada boa */
+	static Luz acende(Cena c, int rgb, Vec3 onde, double raio, double forca, int dura) {
+		final Luz l = new Luz(c.mundo, rgb, onde, raio, EfeitosDosGolpes.quantaLuz(CABEM) ? forca : 0);
+		l.vive(dura);
+		EfeitosDosGolpes.solta(l);
+		return l;
+	}
+
+	/** Vai junto com alguma coisa. */
+	Luz segue(Supplier<Vec3> onde) {
+		segue = onde;
+		return this;
+	}
+
+	/** Em quantos ticks chega ao pico. */
+	Luz sobe(int ticks) {
+		sobe = Math.max(1, ticks);
+		return this;
+	}
+
+	/** Fica acesa por igual até perto do fim. */
+	Luz firme() {
+		laco = true;
+		return this;
+	}
+
+	/** Só o halo, sem clarear o chão. */
+	Luz soNoAr() {
+		noChao = false;
+		return this;
+	}
+
+	boolean acesa() {
+		return forca > 0;
+	}
+
+	@Override
+	void tick() {
+		super.tick();
+		if (segue != null)
+			vai(segue.get());
+		if (noChao && forca > 0 && (medida == null || medida.distanceToSqr(x, y, z) > 0.09))
+			medir();
+	}
+
+	private void medir() {
+		medida = new Vec3(x, y, z);
+		final List<float[]> c = new ArrayList<>();
+		final double r = raio * 1.25;
+		Chao.Piso p = null;
+		for (double i = Math.floor((x - r) / CELA) * CELA; i < x + r; i += CELA)
+			for (double j = Math.floor((z - r) / CELA) * CELA; j < z + r; j += CELA) {
+				final double mx = i + CELA / 2, mz = j + CELA / 2, longe = Math.hypot(mx - x, mz - z);
+				if (longe > r)
+					continue;
+				if (p == null || p.onde().getX() != Mth.floor(mx) || p.onde().getZ() != Mth.floor(mz))
+					p = Chao.piso(mundo, mx, y - 0.2, mz);
+				if (p == null)
+					continue;
+				final double d = Math.sqrt(longe * longe + (y - p.alto()) * (y - p.alto()) * 0.6) / r;
+				final int degrau = (int) Math.ceil((1 - d) * 5); // em degraus, como tudo aqui
+				if (degrau > 0)
+					c.add(new float[] { (float) i, (float) p.alto(), (float) j, degrau / 5f });
+			}
+		celas = c;
+	}
+
+	private float brilha(float parcial) {
+		final float t = vida(parcial) * vive();
+		final float acende = Math.min(1, t / sobe), apaga = laco ? Math.min(1, (vive() - t) / 5) : 1 - Math.max(0, t - sobe) / Math.max(1, vive() - sobe);
+		return forca * acende * (laco ? apaga : apaga * apaga);
+	}
+
+	@Override
+	boolean tapa() {
+		return false;
+	}
+
+	@Override
+	void pinta(Pincel3D b, Vec3 p) {
+		if (b.passada != Pincel3D.Passada.LUZ || forca <= 0)
+			return;
+		final Vec3 onde = segue == null ? p : segue.get();
+		final float f = brilha(b.parcial), perto = (float) Mth.clamp((onde.distanceTo(b.olho) - raio * 0.55) / 1.5, 0, 1);
+		if (f < 0.02f)
+			return;
+		if (perto > 0)
+			for (int k = 0; k < 3; k++)
+				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.10f + 0.045f * k)));
+		for (float[] c : celas)
+			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * 0.42f));
+	}
+
+	private static int cor(int rgb, float quanto) {
+		return Mth.clamp((int) (255 * quanto), 0, 255) << 24 | rgb & 0xFFFFFF;
+	}
+}

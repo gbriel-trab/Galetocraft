@@ -20,13 +20,13 @@ PI2 = 2 * math.pi
 
 class Quadro:
     """Um instante do filme: os tons de cada cubinho e quantos cabem no tamanho inteiro."""
-    def __init__(s, t, n): s.t, s.n = t.astype(np.uint8), n
+    def __init__(s, t, n, chao=False): s.t, s.n, s.chao = t.astype(np.uint8), n, chao
 
 
 class Grade:
     """O espaço vazio, com o zero no meio do chão (y = 0 embaixo) ou no centro."""
     def __init__(s, nx, ny, nz, chao=False):
-        s.d = (nx, ny, nz); s.n = max(s.d)
+        s.d = (nx, ny, nz); s.n = max(s.d); s.chao = chao
         s.x, s.y, s.z = np.mgrid[0:nx, 0:ny, 0:nz].astype(np.float32) + 0.5
         s.x -= nx / 2; s.z -= nz / 2
         if not chao: s.y -= ny / 2
@@ -34,7 +34,7 @@ class Grade:
         s.q = np.sqrt(s.x ** 2 + s.y ** 2 + s.z ** 2)
 
     def vazio(s, v=0.0): return np.full(s.d, v, np.float32)
-    def pronto(s, t): return Quadro(t, s.n)
+    def pronto(s, t): return Quadro(t, s.n, s.chao)
 
 
 # ------------------------------------------------------------------ ferramentas
@@ -765,6 +765,239 @@ def som_bola(k, t):
     return g.pronto(T)
 
 
+# ------------------------------------------------------------------ SOPROS: um cone que sai do bico (y = 0) e vai até quem leva (y = 56). Laço de 8 quadros
+def _cone(t, f, R0=1.4, R1=11.5, passo=16, semente=130, torce=0.0):
+    """Densidade de um jorro que anda para +y; o ruído se repete a cada `passo` cubinhos, então o laço não tem emenda."""
+    g = Grade(28, 56, 28, True); y = g.y; u = y / 56; a = g.a + torce * y; R = (R0 + (R1 - R0) * u ** 0.85) * f; X, Z = np.cos(a) * g.r, np.sin(a) * g.r; yy = np.mod(y - t * passo, passo * 2); w = np.clip(yy / (passo * 2), 0, 1)
+    def n(e, k): A = ruido(X * e, yy * e, Z * e, semente + k); B = ruido(X * e, (yy - passo * 2) * e, Z * e, semente + k); return A * (1 - w) + B * w
+    m = 0.62 * n(0.2, 0) + 0.38 * n(0.42, 1); R = R * (1 + 0.22 * np.sin((y - t * passo) * PI2 / passo)) * np.clip((1.12 - u) / 0.3, 0.25, 1) ** 0.5; m = np.where(u > 0.8, m + 0.5 * (u - 0.8), m); return g, u, R, m
+
+
+def _meio_passo(t): return t * 2
+
+
+@filme(8)
+def fogo_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 1.0); d = 1 - g.r / R; v = d > 0.12 + 2.6 * (n - 0.45) * (0.25 + u); c = 1.18 - 1.15 * u + 1.1 * (0.5 - n) + 0.35 * np.clip(d, 0, 1); return g.pronto(np.where(v & (d > 0), np.where(c > 1.16, 5, np.where(c > 0.86, 4, np.where(c > 0.52, 3, np.where(c > 0.28, 2, np.where(n > 0.46, 9, 0))))), 0))
+
+
+@filme(8)
+def agua_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 0.62, 2.2, 9, torce=0.05); d = 1 - g.r / R; v = d > 0.1 + 1.25 * (n - 0.5) * u * 1.4; c = n + 0.35 * d - 0.15 * u; T = np.where(v & (d > 0), np.where(c > 0.74, 5, np.where(c > 0.6, 4, np.where(c > 0.42, 3, 2))), 0); esp = (d > -0.7) & (d <= 0.05) & (n > 0.66) & (u > 0.3); return g.pronto(np.where((T == 0) & esp, 5, T))
+
+
+@filme(8)
+def ar_sopro(k, t):
+    g, u, R, n = _cone(0, 1.05); h = np.cos(2 * g.a + g.y * 0.34 - t * PI2 * 2); casca = abs(g.r - R * 0.86) < 1.25 + 0.5 * u; m = casca & (h > 0.15 + 0.25 * u); mi = (g.r < R * 0.42) & (np.cos(3 * g.a - g.y * 0.5 + t * PI2 * 2) > 0.55) & (g.r > R * 0.25); return g.pronto(np.where(m, np.where(h > 0.85, 5, np.where(h > 0.5, 4, 6)), np.where(mi, 4, 0)))
+
+
+@filme(8)
+def terra_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 1.0); d = 1 - g.r / R; P = np.where((d > 0) & (n > 0.53 + 0.06 * u), np.where(n > 0.68, 5, np.where(n > 0.58, 4, 3)), 0); m = 22; rd = np.random.default_rng(131); f = (rd.random(m) + t) % 1; a = rd.uniform(0, PI2, m); q = rd.uniform(0.4, 1.1, m); R1 = (1.4 + 10 * f) * q; p = np.stack([np.cos(a) * R1, 56 * f, np.sin(a) * R1], 1); B = pedras(g, p, rd.uniform(1.6, 3.2, m) * np.minimum(1, f * 6), a + t * PI2, rd.normal(0, 1, (m, 3))); return g.pronto(np.where(B > 0, B, P))
+
+
+@filme(8)
+def eletrico_sopro(k, t):
+    g = Grade(28, 56, 28, True); rd = np.random.default_rng(180 + k); L = []
+    for j in range(4): a = rd.uniform(0, PI2); q = rd.uniform(1, 8); fim = np.array([math.cos(a) * q, 55, math.sin(a) * q]); p = raio((0, 0, 0), fim, 9, 5.5, rd); L.append((p, 1.7 if j < 2 else 1.0)); q = p[rd.integers(3, 7)]; L.append((raio(q, q + np.array([rd.uniform(-8, 8), 14, rd.uniform(-8, 8)]), 4, 3, rd), 0.8))
+    return g.pronto(_raios(g, L, rd))
+
+
+@filme(8)
+def gelo_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 1.0); d = 1 - g.r / R; P = np.where((d > 0) & (n > 0.6), np.where(n > 0.68, 12, 11), 0); T = np.zeros(g.d, np.uint8); rd = np.random.default_rng(132); m = 13
+    for j in range(m):
+        f = (j / m + t) % 1; a = j * 2.4; q = rd.uniform(0.15, 0.8); R1 = (1.2 + 10 * f) * q; v = np.array([math.cos(a) * 0.2 * q, 1, math.sin(a) * 0.2 * q]); C = cristal(g, (math.cos(a) * R1, 56 * f - 4, math.sin(a) * R1), v, 9 * min(1, f * 5 + 0.3), 1.9, 0.6); T = np.where(C > 0, C, T)
+    return g.pronto(np.where(T > 0, T, P))
+
+
+@filme(8)
+def escuridao_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 1.0, torce=0.06); d = 1 - g.r / R; v = d > 0.1 + 1.5 * (n - 0.45) * (0.5 + u); T = np.where(v & (d > 0), np.where(n > 0.6, 4, np.where(n > 0.53, 3, 1 + (n > 0.4))), 0); return g.pronto(np.where((T > 0) & (n > 0.66), 5, T))
+
+
+@filme(8)
+def veneno_sopro(k, t):
+    g, u, R, n = _cone(_meio_passo(t), 1.0); d = 1 - g.r / R; T = np.where((d > 0) & (n > 0.46 + 0.05 * u), np.where(n > 0.66, 4, np.where(n > 0.55, 3, 2)), 0); rd = np.random.default_rng(133); m = 18; f = (rd.random(m) + t) % 1; a = rd.uniform(0, PI2, m); b, _ = bolas(g, np.stack([np.cos(a) * (1 + 10 * f), 56 * f, np.sin(a) * (1 + 10 * f)], 1), 3 * np.sin(math.pi * np.clip(f, 0, 0.9)) + 0.3, f); return g.pronto(np.where(b > 0, np.where(b > 0.6, 5, 4), T))
+
+
+@filme(8)
+def planta_sopro(k, t):
+    """Folhas e pólen num rodopio."""
+    g = Grade(28, 56, 28, True); rd = np.random.default_rng(134); T = np.zeros(g.d, np.uint8); m = 26
+    for j in range(m):
+        f = (j / m + t) % 1; a = j * 2.4 + 5 * f; R1 = 1.5 + 9.5 * f * rd.uniform(0.4, 1); p = np.array([[math.cos(a) * R1, 56 * f, math.sin(a) * R1]]); v = np.array([[-math.sin(a) * 0.8, 0.7, math.cos(a) * 0.8]]); F = folhas(g, p, v, 7.5 * min(1, f * 5 + 0.2)); T = np.where(F > 0, F, T)
+    return g.pronto(T)
+
+
+@filme(8)
+def luz_sopro(k, t):
+    g = Grade(28, 56, 28, True); u = g.y / 56; R = 1.4 + 8 * u ** 0.8; fio = np.cos(5 * g.a + t * PI2) ; m = (abs(g.r - R) < 1.0) & (fio > 0.35); n = np.cos((g.y - t * 28) * PI2 / 28); mi = g.r < 1.6 + 1.4 * u; T = np.where(mi, 5, np.where(m, np.where(n > 0, 5, 4), 0)); an = (abs(np.mod(g.y - t * 28, 28) - 14) < 1.2) & (abs(g.r - R - 1.5) < 1.2); return g.pronto(np.where(an & (T == 0), 3, T))
+
+
+# ------------------------------------------------------------------ FEIXES: um gomo de 24 cubinhos que emenda no próximo; o desenho repete quantos couberem
+def _gomo(t, voltas, n_fios, larg, R, sentido=1):
+    g = Grade(17, 24, 17, True); q = g.y * PI2 / 24; h = np.cos(n_fios * g.a - voltas * q * sentido + t * PI2); return g, h, abs(g.r - R) < larg
+
+
+@filme(6)
+def fogo_feixe(k, t):
+    g, h, casca = _gomo(t, 1, 2, 1.3, 5.6); n = nuvem(g, 0.0001, 0, 135); pul = 3.6 + 0.8 * np.cos(g.y * PI2 / 12 - t * PI2); T = np.where(g.r < pul * 0.62, 5, np.where(g.r < pul, 4, 0)); return g.pronto(np.where(casca & (h > 0.35), np.where(h > 0.75, 3, 2), T))
+
+
+@filme(6)
+def agua_feixe(k, t):
+    g, h, casca = _gomo(t, 1, 3, 1.4, 4.6); T = np.where(g.r < 3.4, np.where(np.cos(3 * g.a - g.y * PI2 / 24 + t * PI2) > 0.3, 4, 3), 0); T = np.where(casca & (h > 0.1), np.where(h > 0.7, 5, 2 + (h > 0.4)), T); return g.pronto(T)
+
+
+@filme(6)
+def luz_feixe(k, t):
+    g, h, casca = _gomo(t, 1, 2, 1.1, 6.3); T = np.where(g.r < 2.6, 5, np.where(g.r < 3.7, 4, 0)); an = (abs(g.y - 24 * t - 0) < 1.4) & (abs(g.r - 5.2) < 1.2); return g.pronto(np.where(an, 5, np.where(casca & (h > 0.5), 3, T)))
+
+
+@filme(6)
+def eletrico_feixe(k, t):
+    g = Grade(17, 24, 17, True); rd = np.random.default_rng(190 + k); L = []
+    for j in range(3): m = raio((0, -0.5, 0), (0, 24.5, 0), 6, 5.0, rd); L.append((m, 1.9 if j == 0 else 1.0))
+    return g.pronto(_raios(g, L, rd))
+
+
+@filme(6)
+def gelo_feixe(k, t):
+    g, h, casca = _gomo(t, 1, 2, 1.2, 5.6); f = np.maximum(abs(g.x), 0.5 * abs(g.x) + 0.866 * abs(g.z)); T = np.where(f < 3.4, np.where(g.x > 1, 5, np.where(g.x < -1, 3, 4)), 0); return g.pronto(np.where(casca & (h > 0.6) & (np.sin(g.y * PI2 / 6) > -0.2), 12, T))
+
+
+@filme(6)
+def escuridao_feixe(k, t):
+    g, h, casca = _gomo(t, 1, 3, 1.5, 4.9); T = np.where(g.r < 3.6, 1, 0); T = np.where((g.r < 3.6) & (np.cos(2 * g.a + 2 * g.y * PI2 / 24 - t * PI2) > 0.72), 4, T); return g.pronto(np.where(casca & (h > 0.35), np.where(h > 0.85, 5, 3 - (h < 0.6)), T))
+
+
+@filme(6)
+def planta_feixe(k, t):
+    """Cipó trançado, com espinho."""
+    g, h, casca = _gomo(0, 1, 3, 1.9, 3.0); q = g.y * PI2 / 24; T = np.where(casca & (h > -0.15), np.where(h > 0.72, 4, np.where(h > 0.2, 3, 2)), 0); e = (g.r > 4.6) & (g.r < 8) & (np.mod(g.y, 8) < 2.6 - 0.36 * (g.r - 4.6)) & (np.cos(g.a - np.floor(g.y / 8) * 2.1) > 0.94); return g.pronto(np.where(e & (T == 0), 5, T))
+
+
+# ------------------------------------------------------------------ os que valem para qualquer elemento
+@filme(12)
+def anel(k, t):
+    """A onda de choque no chão: um aro que levanta, corre para fora e se parte."""
+    g = Grade(56, 9, 56, True); s = sai(t * 1.05, 1.9); R = 5 + 21.5 * s; n = nuvem(g, 0.24, 0, 140); H = (7.5 * (1 - s) + 1.4) * (0.5 + n); d = abs(g.r - R + 1.5 * (n - 0.5)); larg = 2.6 * (1 - 0.55 * s); T = np.where((d < larg) & (g.y < H * (1 - (d / np.maximum(0.2, larg)) ** 2) + 0.6), np.where(g.y > H * 0.6, 5, np.where(g.r > R, 4, 3)), 0); return g.pronto(np.where(rala(g, entre(t, 0.35, 1), 0.3), T, 0))
+
+
+@filme(22)
+def nuvem_solta(k, t):
+    """Um tufo de fumaça que cresce, rola e se desmancha em fiapos."""
+    g = Grade(44, 38, 44); m = 15; v = lados(m, 141, -0.4); rd = np.random.default_rng(142); f = rd.uniform(0.55, 1, m); R = 4 + 11 * sai(t * 1.3, 2); P = v * (R * f)[:, None]; P[:, 1] = P[:, 1] * 0.6 + 7 * t; tam = (4.2 + 5.5 * sai(t * 1.6)) * f * (1 - 0.45 * entre(t, 0.5, 1)); n = nuvem(g, 0.27, t * 5, 143); d, _ = bolas(g, P, tam, np.ones(m)); some = entre(t, 0.42, 1); T = np.where((d > 0.02 + 0.3 * n) & (n > 0.15 + 0.75 * some), np.where(g.y - 7 * t > 5 + 8 * (n - 0.5), 5, np.where(n > 0.52, 4, np.where(g.y - 7 * t < -5, 2, 3))), 0); return g.pronto(T)
+
+
+@filme(20)
+def escudo(k, t):
+    """Placas de seis lados fecham uma redoma, de baixo para cima; um brilho corre por elas e a redoma se abre em cacos."""
+    g = Grade(46, 44, 46, True); q = np.sqrt(g.x ** 2 + (g.y * 1.02) ** 2 + g.z ** 2); casca = abs(q - 20.5) < 1.05; el = np.arcsin(np.clip(g.y / np.maximum(1, q), 0, 1)); fila = np.floor(el / 0.33); larg = np.array([10, 9, 7, 5, 1])[np.clip(fila, 0, 4).astype(int)]; az = np.mod(g.a / PI2 + 0.5 * (fila % 2) / larg, 1) * larg; dx = abs(az % 1 - 0.5) * 2 * (PI2 / larg / 2) * 20.5 * np.cos(el); dy = abs((el / 0.33) % 1 - 0.5) * 0.33 * 20.5
+    beira = np.minimum(3.38 - dy, np.maximum(0, (PI2 / larg / 2) * 20.5 * np.cos(el) - dx)); chega = 0.05 * fila + 0.02 * np.floor(az) % 0.1; s = np.clip((t - chega) / 0.1, 0, 1); lugar = (beira > 0.55 + 3 * (1 - s)) & (s > 0); luz = np.exp(-((g.y - 48 * (t - 0.28) * 2.6 + 4) / 4.2) ** 2); borda = beira < 1.75; some = entre(t, 0.7, 1); T = np.where(casca & lugar, np.where(borda, np.where(luz > 0.3, 5, 4), np.where(luz > 0.42, 5, 6)), 0); h = np.modf(abs(np.sin(fila * 12.9 + np.floor(az) * 78.2) * 43758.5))[0]; return g.pronto(np.where(h > some * 1.05 - 0.02, T, 0))
+
+
+@filme(16)
+def laco(k, t):
+    """Três voltas de corda sobem do chão rodando e apertam."""
+    g = Grade(42, 40, 42, True); T = np.zeros(g.d, np.uint8); s = sai(t * 2.6, 2); some = entre(t, 0.8, 1); m = 34; q = np.linspace(0, 1, m) * s
+    for l in range(2): a = q * PI2 * 2.1 + l * math.pi + 3 * (1 - s); R = 18.5 - 6 * entre(t, 0.2, 0.5) * np.ones(m) + 0.8 * np.sin(a * 3 + t * 20) * (1 - s); p = np.stack([np.cos(a) * R, 3 + 29 * q, np.sin(a) * R], 1); d, h = tubo(g, p, np.full(m, 2.1)); T = np.where(d > 0, np.where(np.sin(h * 110) > 0.55, 5, np.where(d > 0.4, 4, 3)), T)
+    return g.pronto(np.where(rala(g, some, 0.4), T, 0))
+
+
+@filme(16)
+def cipoal(k, t):
+    """O mesmo, com cipó de verdade: folha e espinho."""
+    g = Grade(44, 42, 44, True); T = np.zeros(g.d, np.uint8); s = sai(t * 2.6, 2); some = entre(t, 0.8, 1); m = 30; q = np.linspace(0, 1, m) * s
+    for l in range(3):
+        a = q * PI2 * 1.5 + l * PI2 / 3 + 2 * (1 - s); R = 17.5 - 5.5 * entre(t, 0.2, 0.5) + 1.5 * np.sin(q * 11 + l); p = np.stack([np.cos(a) * R, 31 * q ** 0.9, np.sin(a) * R], 1); z = cipo_(g, p, np.linspace(2.5, 1.1, m), 3.2, l); T = np.where(z > 0, z, T); j = np.arange(4 + l, m, 7); v = np.stack([np.cos(a[j]), np.full(len(j), 0.5), np.sin(a[j])], 1); F = folhas(g, p[j], v, 8 * np.clip(s * 2 - q[j] * 1.2, 0, 1)); T = np.where((T == 0) & (F > 0), F, T)
+    return g.pronto(np.where(rala(g, some, 0.4), T, 0))
+
+
+@filme(18)
+def cura(k, t):
+    """Duas fitas de luz sobem trançando em volta do corpo, com cruzes de brilho."""
+    g = Grade(38, 44, 38, True); T = np.zeros(g.d, np.uint8); s = sai(t * 1.5, 1.7); com = entra(entre(t, 0.35, 1), 1.3); m = 30; q = np.linspace(com, max(com + 0.02, s), m)
+    if s - com > 0.04:
+        for l in range(2): a = q * PI2 * 1.6 + l * math.pi; R = 15.5 - 5 * q; w = 2.0 * np.sin(math.pi * np.linspace(0.08, 0.92, m)); d, h = tubo(g, np.stack([np.cos(a) * R, 41 * q, np.sin(a) * R], 1), w); T = np.where(d > 0, np.where(d > 0.4, 5, np.where(h > 0.5, 4, 3)), T)
+    for j in range(12):
+        f = entre(t, 0.05 * j, 0.05 * j + 0.42); L = 3.3 * math.sin(math.pi * f)
+        if L < 0.6: continue
+        a = j * 2.4; X, Y, Z = abs(g.x - math.cos(a) * (12 + j % 3 * 2)), abs(g.y - 4 - 2.6 * j - 8 * f), abs(g.z - math.sin(a) * (12 + j % 3 * 2)); T = np.where(((X < 0.8) & (Z < 0.8) & (Y < L)) | ((Y < 0.8) & (Z < 0.8) & (X < L)) | ((Y < 0.8) & (X < 0.8) & (Z < L)), 5, T)
+    return g.pronto(T)
+
+
+@filme(16)
+def forca(k, t):
+    """Divisas que sobem em volta dele, uma fila atrás da outra. Para fraqueza, o mesmo de cabeça para baixo."""
+    g = Grade(38, 44, 38, True); T = np.zeros(g.d, np.uint8); az = np.mod(g.a / PI2 * 6, 1) - 0.5; dx = abs(az) * PI2 / 6 * 15.5; casca = abs(g.r - 15.5) < 1.15
+    for l in range(3):
+        f = entre(t, 0.12 * l, 0.62 + 0.12 * l)
+        if not 0 < f < 1: continue
+        y = 1 + 36 * sai(f, 1.6); w = 2.5 * math.sin(math.pi * f) ** 0.5; b = g.y - y + dx * 1.05; m = casca & (abs(b) < w) & (dx < 6.2); T = np.where(m, np.where(b > w * 0.2, 5, np.where(b > -w * 0.5, 4, 3)), T)
+        r_ = casca & (dx < 1.1) & (g.y < y - 3) & (g.y > y - 3 - 13 * math.sin(math.pi * f)); T = np.where(r_ & (T == 0), 3, T)
+    return g.pronto(T)
+
+
+@filme(10)
+def junta(k, t):
+    """A força se juntando: riscos em espiral que correm para o meio. Laço."""
+    g = Grade(40, 40, 40); T = np.zeros(g.d, np.uint8)
+    for j, v in enumerate(lados(16, 144)):
+        f = (j * 0.618 + t) % 1; w = np.cross(v, (0.2, 1, 0.1)); w /= np.linalg.norm(w); q = np.linspace(f, min(1, f + 0.2), 5); R = 19.5 * (1 - q) ** 0.8; b = 2.2 * q; p = (v[None] * np.cos(b)[:, None] + w[None] * np.sin(b)[:, None]) * R[:, None]; d, h = tubo(g, p, np.linspace(0.4, 1.3, 5) * math.sin(math.pi * min(1, f * 1.1 + 0.08)) + 0.05); T = np.where(d > 0, np.where(h > 0.6, 5, np.where(h > 0.3, 4, 3)), T)
+    return g.pronto(T)
+
+
+@filme(7)
+def pingo(k, t):
+    """O respingo de uma gota: coroa de um instante."""
+    g = Grade(16, 9, 16, True); T = np.zeros(g.d, np.uint8); R = 1.5 + 5.5 * sai(t * 1.2); m = (np.hypot(g.r - R, g.y) < 1.2 * (1 - 0.6 * t)); T = np.where(m & (np.sin(g.a * 5) > -0.6 + t), 4, T); a = np.arange(5) * PI2 / 5; d, _ = bolas(g, np.stack([np.cos(a) * R, 1 + 6 * math.sin(math.pi * min(1, t * 1.1)) * np.ones(5), np.sin(a) * R], 1), np.full(5, 1.1 * (1 - 0.5 * t)), np.ones(5)); return g.pronto(np.where(d > 0, 5, T))
+
+
+@filme(14)
+def flama(k, t):
+    """Uma língua de fogo sozinha, que lambe e apaga no fim: a que fica presa em quem queima."""
+    g = Grade(14, 24, 14, True); u = g.y / 23; n = nuvem(g, 0.34, 0, 145); n = 0.6 * ruido(g.x * 0.36, g.y * 0.3 - t * 14, g.z * 0.36, 146) + 0.4 * n; tam = min(1, t * 6 + 0.3) * (1 - 0.55 * entre(t, 0.6, 1)); R = 5.4 * tam * (1 - u / tam) ** 0.7 * (0.7 + 0.6 * n) if False else 5.4 * tam * np.clip(1 - u / max(0.1, tam), 0, 1) ** 0.7 * (0.65 + 0.7 * n); cx = 1.6 * np.sin(g.y * 0.35 - t * 12) * u; d = np.where(R > 0.4, 1 - np.hypot(g.x - cx, g.z) / np.maximum(R, 0.4), 0); c = 1.05 - u * 1.1 + 0.4 * (n - 0.5); return g.pronto(np.where(d > 0, np.where(c > 0.92, 5, np.where(c > 0.68, 4, np.where(c > 0.36, 3, 2))), 0))
+
+
+@filme(11)
+def garra(k, t):
+    """Três rasgos lado a lado, um atrás do outro, finos nas pontas."""
+    g = Grade(46, 34, 30); T = np.zeros(g.d, np.uint8); a = np.arctan2(g.x, g.y + 9)
+    for l in range(3):
+        tt = min(1, max(0, t * 1.15 - 0.045 * l)); vai, volta = -1.35 + 2.7 * sai(tt * 2.2, 2), -1.35 + 2.7 * entra(entre(tt, 0.35, 1), 1.5); R = 20 - 1.2 * abs(l - 1); u = np.clip((a - volta) / max(0.05, vai - volta), 0, 1); w = 2.6 * np.sin(math.pi * np.clip(0.06 + 0.94 * u, 0, 1)) ** 0.8; m = (a > volta) & (a < vai) & (np.hypot(np.hypot(g.x, g.y + 9) - R, g.z - (l - 1) * 9.5) < w); f = np.hypot(np.hypot(g.x, g.y + 9) - R, g.z - (l - 1) * 9.5) / np.maximum(w, 0.3); T = np.where(m, np.where((f < 0.62) & (u > 0.3), 5, np.where(u > 0.45, 4, np.where(u > 0.18, 3, 2))), T)
+    return g.pronto(T)
+
+
+@filme(3)
+def halo(k, t):
+    """Três bolas, da grande à pequena: uma dentro da outra, somando claridade, fazem o brilho em degraus."""
+    g = Grade(24, 24, 24); return g.pronto(np.where(g.q < (11.8, 8.2, 4.8)[k], 5, 0))
+
+
+# ------------------------------------------------------------------ para o jogo
+#: a que família de filmes cada paleta pertence
+FAMILIA = {"fogo": "fogo", "magma": "fogo", "agua": "agua", "sangue_frio": "agua", "planta": "planta", "rosa": "planta", "madeira": "planta", "terra": "terra", "areia": "terra", "lodo": "veneno", "veneno": "veneno", "ar": "ar", "som": "som",
+           "eletrico": "eletrico", "cobre": "eletrico", "gelo": "gelo", "cristal": "gelo", "porcelana": "gelo", "escuridao": "escuridao", "neutro": "neutro", "cinza": "neutro", "ouro": "luz"}
+
+
+def _um(nome):
+    import struct
+    import zlib
+    q = FILMES[nome](); n = nome.encode(); z = zlib.compress(np.stack([f.t for f in q]).tobytes(), 9)
+    return struct.pack(">B", len(n)) + n + struct.pack(">BBBBBI", len(q), q[0].chao, *q[0].t.shape, len(z)) + z
+
+
+def grava_filmes(arquivo, nomes=None):
+    """Um filme atrás do outro: nome, quadros, medidas e os tons comprimidos à parte, para o jogo abrir só o que precisar."""
+    import multiprocessing
+    import struct
+    nomes = nomes or list(FILMES)
+    with multiprocessing.Pool(4) as varios: partes = varios.map(_um, nomes)
+    dados = struct.pack(">H", len(nomes)) + b"".join(partes); arquivo.write_bytes(dados); return len(dados)
+
+
 # ------------------------------------------------------------------ ver sem abrir o jogo
 def retrato(t, cores, lado=170, giro=32, desce=22, escala=None, aceso=True):
     """O instante visto de três quartos, com a mesma sombra que o jogo dá a cada face."""
@@ -807,4 +1040,8 @@ def folha(arquivo, nomes, colunas=8, lado=190):
     im.save(arquivo); print(arquivo, im.size)
 
 
-if __name__ == "__main__": folha(sys.argv[1], sys.argv[2:] or list(FILMES))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--grava"]:
+        from pathlib import Path
+        print(len(FILMES), "filmes,", grava_filmes(Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados/efeitos_filmes.bin") // 1024, "KB")
+    else: folha(sys.argv[1], sys.argv[2:] or list(FILMES))

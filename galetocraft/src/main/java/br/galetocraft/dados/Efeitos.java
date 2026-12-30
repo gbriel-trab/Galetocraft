@@ -56,6 +56,7 @@ public final class Efeitos {
 	private static final Efeitos TODOS = new Efeitos();
 	private final Map<String, Receita> golpes = new LinkedHashMap<>(), sinais = new LinkedHashMap<>();
 	private final Map<String, int[]> paletas = new LinkedHashMap<>();
+	private final Map<String, String> familias = new LinkedHashMap<>();
 	private final Map<String, double[]> bicos = new LinkedHashMap<>();
 
 	public static Efeitos get() {
@@ -68,6 +69,7 @@ public final class Efeitos {
 				throw new IllegalStateException("efeitos.json ausente");
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			o.getAsJsonObject("paletas").entrySet().forEach(e -> paletas.put(e.getKey(), java.util.Arrays.stream(e.getValue().getAsString().split(" ")).mapToInt(c -> Integer.parseInt(c.substring(1), 16)).toArray()));
+			o.getAsJsonObject("familias").entrySet().forEach(e -> familias.put(e.getKey(), e.getValue().getAsString()));
 			o.getAsJsonObject("bicos").entrySet().forEach(e -> bicos.put(e.getKey(),
 					new double[] { e.getValue().getAsJsonArray().get(0).getAsDouble(), e.getValue().getAsJsonArray().get(1).getAsDouble() }));
 			ler(o.getAsJsonObject("golpes"), golpes);
@@ -104,12 +106,17 @@ public final class Efeitos {
 		return sinais;
 	}
 
-	/** As cinco cores desta paleta, do escuro ao brilho. */
+	/** As cinco cores desta paleta, do escuro ao brilho, e as cinco da que anda com ela (a fumaça do fogo, a terra da raiz). */
 	public int[] paleta(String nome) {
 		final int[] p = paletas.get(nome);
 		if (p == null)
 			throw new IllegalArgumentException("paleta que não existe: " + nome);
 		return p;
+	}
+
+	/** De que matéria esta paleta é feita: fogo, agua, planta, terra, ar, som, eletrico, gelo, escuridao, veneno, neutro ou luz. */
+	public String familia(String paleta) {
+		return familias.getOrDefault(paleta, "neutro");
 	}
 
 	public Map<String, int[]> paletas() {
