@@ -53,7 +53,7 @@ public final class DoisCena implements CenaNoJogo {
 		palco.comando("gamemode survival @a");
 		palco.log("aqui estão " + palco.noServidor(p -> p.getName().getString() + " e " + bia(p).getName().getString()));
 		try {
-			for (Runnable parte : List.<Runnable>of(this::seVeem, this::ladoALado, this::oMesmoGaleto, this::trocar, this::casa, this::chefao, this::caiu))
+			for (Runnable parte : "chefao".equals(System.getenv("GALETO_PARTE")) ? List.<Runnable>of(this::chefao) : List.<Runnable>of(this::seVeem, this::ladoALado, this::oMesmoGaleto, this::trocar, this::casa, this::chefao, this::caiu))
 				try { // uma parte que pare no meio não esconde as outras
 					parte.run();
 				} catch (RuntimeException | AssertionError e) {
@@ -367,8 +367,16 @@ public final class DoisCena implements CenaNoJogo {
 		final int longe = 1200;
 		palco.comando("tp Ana " + longe + ".5 -60 0.5");
 		palco.comando("tp Bia " + (longe + 3) + ".5 -60 0.5");
+		palco.comando("gamerule spawn_mobs true");
+		palco.comando("gamerule galetocraft:visitas_por_jogador 1");
 		palco.esperar(60);
 		final String chave = palco.noServidor(p -> Chefoes.testeMorar((ServerLevel) p.level(), p.blockPosition().south(14)));
+		// anda-se de sorteio em sorteio até sair um chefão de bronze, que os bandos das duas aguentam
+		for (int i = 0; i < 60 && palco.noServidor(p -> {
+			final String quem = Chefoes.testeQuem((ServerLevel) p.level(), chave);
+			return quem == null || br.galetocraft.chefe.ChefoesRegras.de(quem).grau() != 0;
+		}); i++)
+			palco.fazerNoServidor(p -> Chefoes.testeCair((ServerLevel) p.level(), chave));
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> Chefoes.testeCorpo(chave) != null)), "um chefão mora aqui");
 		if (palco.noServidor(p -> Chefoes.testeCorpo(chave) == null))
 			return;
@@ -403,6 +411,9 @@ public final class DoisCena implements CenaNoJogo {
 				.map(i -> i.getItem().getCount() + " " + i.getItem().getHoverName().getString()).toList()));
 		palco.foto("6_tesouro_ana");
 		pedir("foto", "6_tesouro_bia");
+		palco.conferir(!minha.isEmpty() && !dele.isEmpty(), "e quem estava junto também ganha: as duas têm o que guardar");
+		palco.comando("gamerule spawn_mobs false");
+		palco.semNinguem();
 	}
 
 	/** Bia cai no meio de uma Rinha e volta: o bando dela está inteiro, e o mundo de Ana não ficou com nada dela. */
