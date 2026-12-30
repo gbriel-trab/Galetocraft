@@ -391,7 +391,7 @@ quebrou | sangue_frio caquinho | estrela; selo placa dura:10; espalha caquinho n
 ilusao | escuridao sombrinha | estouro; espalha sombrinha n:16; selo espelho dura:12 p:sangue_frio
 embalo | ouro confete | coluna t:0.8; espalha confete n:22; espalha estrelinha n:10; anel chao t:1.5; setas sobe
 treino | cristal estrelinha | banho; orbita estrelinha n:6
-furia | areia areia | acende areia; espalha areia n:12; setas sobe
+furia | areia areia | gira p:areia t:0.8 dura:14; espalha areia n:12; setas sobe
 cinzas | cinza brasa | nuvem t:1.1; gruda brasa p:fogo dura:24
 selo | escuridao sombrinha | selo porta p:madeira t:0.8 dura:14; gruda sombrinha dura:16
 dreno | planta folha | prende cipo n:1 dura:14; gruda folha dura:14
@@ -407,7 +407,7 @@ campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha 
 passiva_pirococo | fogo brasa | palco dura:26; abre fenix dura:26; coluna t:1.1; anel chao t:1.5; espalha brasa n:22; acende labareda dura:24
 passiva_cocorrego | agua gota | gira t:0.9 dura:12; ondula; espalha gota n:8
 passiva_esporoco | veneno polen | suga polen eu n:12; ondula t:0.6
-passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; acende areia; orbita pedra n:5 t:0.5 dura:22; setas sobe p:fogo; espalha pedra n:14
+passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; gira p:areia t:0.85 dura:16; orbita pedra n:5 t:0.5 dura:22; setas sobe p:fogo; espalha pedra n:14
 passiva_cocorion | ar pena | gira t:1.1 dura:14; orbita pluma n:5 gira:sim dura:22; espalha pena n:9; anel chao t:1.1
 passiva_cocorvolt | eletrico faisca | raio n:2 t:0.9; arcos dura:20; anel chao; espalha faisca n:12
 passiva_taturico | terra pedra | escudo placa dura:22; espalha pedra n:8; anel chao t:0.7
