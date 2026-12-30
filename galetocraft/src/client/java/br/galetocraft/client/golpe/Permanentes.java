@@ -207,13 +207,13 @@ final class Permanentes {
 			case "tontura" -> {
 				for (int j = 0; j < 4; j++) {
 					final double a0 = j * VOLTA / 4;
-					l.add(parada("estrelinha", "ouro", 0.11 * k, idade -> cabeca().add(c.roda(a0 + idade * 0.17, 0.34 * k, 0.3 * k + 0.05 * Math.sin(idade * 0.2 + a0)))));
+					l.add(parada("estrelinha", "ouro", 0.16 * k, idade -> cabeca().add(c.roda(a0 + idade * 0.17, 0.4 * k, 0.36 * k + 0.05 * Math.sin(idade * 0.2 + a0)))));
 				}
 			}
-			case "afogamento" -> l.add(parada("bolha", "agua", 0.4 * k, idade -> cabeca().add(0, 0.03 * Math.sin(idade * 0.12), 0)).opaco(0.55));
+			case "afogamento" -> l.add(parada("bolha", "agua", 0.46 * k, idade -> cabeca().add(0, 0.03 * Math.sin(idade * 0.12), 0)).opaco(0.55));
 			case "congelamento" -> {
 				for (int j = 0; j < 6; j++) {
-					final double a = j * VOLTA / 6 + 0.4, tam = (j % 2 == 0 ? 0.2 : 0.14) * k;
+					final double a = j * VOLTA / 6 + 0.4, tam = (j % 2 == 0 ? 0.3 : 0.2) * k;
 					l.add(parada("cristal", "gelo", tam, idade -> c.pes(g).add(c.roda(a, raio() * 0.95, tam * 0.7))).laco(0).eixo(CIMA.add(c.roda(a, 0.5, 0))));
 				}
 			}
@@ -292,7 +292,7 @@ final class Permanentes {
 			case "branquias" -> l.add(gira("gota", i % 2 == 0 ? "rosa" : "agua", 0.13 * k, i * VOLTA / 3, 1.05, 0.72, 0.045));
 			case "barragem" -> { // a barragem na frente dele: de tora para a pancada, de cristal para a magia
 				for (int j = 0; j < 5; j++) {
-					final double abre = (j - 2) * 0.42, tam = (0.21 - 0.02 * Math.abs(j - 2)) * k;
+					final double abre = (j - 2) * 0.36, tam = (0.32 - 0.035 * Math.abs(j - 2)) * k;
 					l.add(parada(n == 1 ? "tronco" : "cristal", n == 1 ? "madeira" : "cristal", tam, idade -> c.pes(g).add(frente().scale(Math.cos(abre) * raio() * 1.35)).add(lado().scale(Math.sin(abre) * raio() * 1.5)).add(0, tam * 0.85, 0)).laco(0).eixo(CIMA));
 				}
 			}
@@ -334,7 +334,7 @@ final class Permanentes {
 			case "elos" -> { // o primeiro lugar é ele sem corrente nenhuma
 				if (i == 0)
 					break;
-				corrente(l, "corrente", "sangue_frio", 0.05 + 0.24 * i, 1.08, i % 2 == 0 ? 0.02 : -0.02);
+				corrente(l, "corrente", "sangue_frio", 0.27 * i - 0.12, 1.2, i % 2 == 0 ? 0.02 : -0.02);
 			}
 			case "coroa" -> { // uma pedra de cada elemento que ele já aprendeu, em arco sobre a crista
 				final List<Integer> quais = new ArrayList<>();
@@ -383,10 +383,10 @@ final class Permanentes {
 
 	/** Uma volta de elos em torno dele, nesta altura (0 a 1). */
 	private void corrente(List<Peca> l, String coisa, String paleta, double alto, double longe, double pressa) {
-		final int n = 9;
+		final int n = 13;
 		for (int j = 0; j < n; j++) {
 			final double a0 = j * VOLTA / n;
-			l.add(c.pinta(coisa, paleta, c.meio(g)).tam(raio() * longe * 0.36).fica().guia((x, idade) -> {
+			l.add(c.pinta(coisa, paleta, c.meio(g)).tam(raio() * longe * 3.2 / n).fica().guia((x, idade) -> {
 				final double a = a0 + idade * pressa;
 				x.eixo(new Vec3(-Math.sin(a), 0, Math.cos(a)));
 				x.vai(c.pes(g).add(c.roda(a, raio() * longe, alto * c.altura(g))));
@@ -403,19 +403,19 @@ final class Permanentes {
 		nivel.forEach((nome, n) -> {
 			switch (nome) {
 				case "queimadura" -> {
-					if (t % 5 == 0) {
+					if (t % 4 == 0) {
 						final Vec3 preso = c.roda(c.sorte(0, 6.3), 0.45 * Math.max(g.getBbWidth(), 0.5), c.sorte(0.1, 0.75) * c.altura(g));
-						c.filme("flama", "fogo", c.pes(g).add(preso), c.sorte(0.3, 0.5) * c.corpo(g)).rolo(c.sorte(0, 6), 0).guia((x, idade) -> x.vai(c.pes(g).add(preso)));
+						c.filme("flama", "fogo", c.pes(g).add(preso), c.sorte(0.55, 0.85) * c.corpo(g)).rolo(c.sorte(0, 6), 0).guia((x, idade) -> x.vai(c.pes(g).add(preso)));
 					}
-					solta(7, "brasa", "fogo", 0.07);
+					solta(5, "brasa", "fogo", 0.09);
 				}
 				case "envenenamento" -> {
-					solta(5, "bolha", "veneno", 0.1);
-					solta(9, "gota", "veneno", 0.08);
+					solta(3, "bolha", "veneno", 0.13);
+					solta(5, "gota", "veneno", 0.11);
 				}
 				case "afogamento" -> {
-					solta(6, "bolha", "agua", 0.08);
-					solta(8, "gota", "agua", 0.08);
+					solta(4, "bolha", "agua", 0.1);
+					solta(6, "gota", "agua", 0.1);
 				}
 				case "paralisia" -> choque(26, 9);
 				case "congelamento" -> solta(6, "floco", "gelo", 0.08);
@@ -432,7 +432,7 @@ final class Permanentes {
 						Gestos.solto(c, "brasa", "fogo", c.ponto(g, t % 8 == 0 ? "asa_e" : "asa_d"), new Vec3(0, 0.05, 0), 0.1);
 					solta(5, "brasa", "fogo", 0.09);
 				}
-				case "brasas" -> solta(9, "brasa", "fogo", 0.06);
+				case "brasas" -> solta(6, "brasa", "fogo", 0.08);
 				case "pele_de_brasa" -> {
 					solta(8, "brasa", "fogo", 0.07);
 					if (t % 60 == 1)

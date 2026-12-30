@@ -576,7 +576,7 @@ def _garras(g, n, com, vai, R, grosso, torce, sobe, rd):
 def escuridao_batida(k, t):
     """Tudo é sugado para um ponto, o ponto vira um olho de breu, e dele estouram garras."""
     g = Grade(46, 40, 46); rd = np.random.default_rng(36)
-    if t < 0.2: s = 1 - t / 0.2; d = np.maximum(0, 1 - abs(g.q - (4 + 15 * s)) / 1.7) * ((np.sin(g.a * 5 + 7 * s) + 0.7 * np.sin(g.y * 0.6)) > -0.2); mi, _ = bolas(g, [(0, 0, 0)], [4 + 7 * t], [1]); return g.pronto(np.where(mi > 0, np.where(mi < 0.22, 5, 1), np.where(d > 0, 4 - (d < 0.4), 0)))
+    if t < 0.2: s = 1 - t / 0.2; d = np.maximum(0, 1 - abs(g.q - (4 + 13 * s)) / 1.5) * ((np.sin(g.a * 4 + 9 * s + g.y * 0.35) + 0.5 * np.sin(g.y * 0.7 + g.a * 2)) > 0.85); mi, _ = bolas(g, [(0, 0, 0)], [4 + 7 * t], [1]); return g.pronto(np.where(mi > 0, np.where(mi < 0.22, 5, 1), np.where(d > 0, 4 - (d < 0.4), 0)))
     s = entre(t, 0.2, 1); R = 11.5 * (pula(s * 3) if s < 0.33 else 1) * (1 - entra(entre(s, 0.35, 0.95), 1.6)); n = nuvem(g, 0.24, -t * 6, 112); b = np.maximum(0, 1 - g.q / np.maximum(0.6, R * (0.72 + 0.6 * n))); f = _garras(g, 9, 0.25 + 0.6 * entra(s, 1.3), 0.25 + 0.8 * sai(s * 1.6), 21, 3.1 * (1 - 0.55 * s), 1.9 + 1.5 * s, 9, rd); T = _breu(b, g, t, 0.42); return g.pronto(np.where(rala(g, entre(s, 0.5, 1), 0.32, -t * 3), np.where(T > 0, T, _breu(f, g, t, 0.8)), 0))
 
 

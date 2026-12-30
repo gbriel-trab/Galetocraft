@@ -129,26 +129,30 @@ final class Chao {
 		void pinta(Pincel3D b, Vec3 p) {
 			if (b.passada != Pincel3D.Passada.SOLIDO)
 				return;
-			final double t = vida(b.parcial), r = raio * (1 - Math.pow(1 - t, 2.6)), largo = Math.max(cubo * 1.2, (0.13 + 0.055 * raio) * (1 - t * 0.7)), h = alto * Math.min(1, t * 5) * (1 - t * t);
+			// de frente ela é alta e clara; atrás desce em rampa, escurece e se desmancha
+			final double t = vida(b.parcial), r = raio * (1 - Math.pow(1 - t, 2.6)), largo = Math.max(cubo * 1.2, (0.12 + 0.05 * raio) * (1 - t * 0.6)), h = alto * Math.min(1, t * 5) * (1 - t * t);
 			final int n = (int) Math.ceil((r + largo) / cubo), cx = Mth.floor(p.x / cubo), cz = Mth.floor(p.z / cubo), luz = brilho();
 			for (int i = -n; i <= n; i++)
 				for (int j = -n; j <= n; j++) {
-					final double x = (cx + i) * (double) cubo, z = (cz + j) * (double) cubo, longe = Math.hypot(x + cubo / 2 - p.x, z + cubo / 2 - p.z), f = 1 - Math.abs(longe - r) / largo;
-					if (f <= 0)
+					final double x = (cx + i) * (double) cubo, z = (cz + j) * (double) cubo, longe = Math.hypot(x + cubo / 2 - p.x, z + cubo / 2 - p.z), s = (longe - r) / largo;
+					if (s >= 1 || s <= -2.4)
 						continue;
-					final float grosso = Modelo.acaso(Math.floorDiv(cx + i, 3), semente, Math.floorDiv(cz + j, 3)), fino = Modelo.acaso(cx + i, semente, cz + j), some = 0.55f * grosso + 0.45f * fino;
-					if (some < t * t * 1.15)
+					final float grosso = Modelo.acaso(Math.floorDiv(cx + i, 4), semente, Math.floorDiv(cz + j, 4)), fino = Modelo.acaso(cx + i, semente, cz + j);
+					final double f = s > 0 ? 1 - s : 1 + s / 2.4, some = 0.4 * grosso + 0.6 * fino;
+					if (some < t * t * 1.15 + (s < 0 ? -s * 0.24 : 0))
 						continue;
 					final double y = piso(Mth.floor(x + cubo / 2), Mth.floor(z + cubo / 2), p.y);
 					if (Double.isNaN(y))
 						continue;
-					final float sobe = Math.max(cubo * 0.3f, Math.round(h * Math.sqrt(f) * (0.45 + 1.1 * grosso) / cubo) * cubo);
+					final float sobe = Math.max(cubo * 0.25f, Math.round((h * f * f * (0.55 + 0.75 * grosso) + (fino > 0.8 ? cubo : 0) * (s > -0.6 ? 1 : 0)) / cubo * 2) * cubo / 2);
 					final float ox = (float) (x - b.olho.x), oy = (float) (y - b.olho.y), oz = (float) (z - b.olho.z);
-					final int tampa = paleta[fino > 0.45f ? crista : crista - 1], lado = paleta[grosso > 0.5f ? corpo + 1 : corpo];
+					final int tampa = paleta[s > -0.35 + 0.5 * fino ? crista : s > -1.2 + 0.7 * fino ? crista - 1 : crista - 2], lado = paleta[s > -0.5 && fino > 0.4 ? corpo + 1 : corpo];
 					if (oy + sobe < 0)
 						Marca.cara(b, 2, ox, oy, oz, cubo, sobe, Pincel3D.escurece(tampa, 1, 255), luz);
-					Marca.cara(b, ox + cubo < 0 ? 0 : 1, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.82f, 255), luz);
-					Marca.cara(b, oz + cubo < 0 ? 4 : 5, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.92f, 255), luz);
+					if (sobe < cubo * 0.4f)
+						continue;
+					Marca.cara(b, ox + cubo < 0 ? 0 : 1, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.86f, 255), luz);
+					Marca.cara(b, oz + cubo < 0 ? 4 : 5, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.95f, 255), luz);
 				}
 		}
 	}

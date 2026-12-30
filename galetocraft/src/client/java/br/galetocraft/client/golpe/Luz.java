@@ -30,6 +30,8 @@ final class Luz extends Peca {
 	private final float forca;
 	private boolean noChao = true, laco;
 	private int sobe = 2;
+	/** De dia a luz de um golpe quase não se vê; de noite e na caverna ela manda. */
+	private float escuro = 1;
 	private @Nullable Supplier<Vec3> segue;
 	/** As celas claras do chão: x, y, z e a força (0 a 1), em torno de onde a luz está. */
 	private List<float[]> celas = List.of();
@@ -84,12 +86,15 @@ final class Luz extends Peca {
 		super.tick();
 		if (segue != null)
 			vai(segue.get());
-		if (noChao && forca > 0 && (medida == null || medida.distanceToSqr(x, y, z) > 0.09))
+		if (forca > 0 && (medida == null || medida.distanceToSqr(x, y, z) > 0.09))
 			medir();
 	}
 
 	private void medir() {
+		escuro = 1 - mundo.getMaxLocalRawBrightness(net.minecraft.core.BlockPos.containing(x, y + 0.5, z)) / 15f;
 		medida = new Vec3(x, y, z);
+		if (!noChao)
+			return;
 		final List<float[]> c = new ArrayList<>();
 		final double r = raio * 1.25;
 		Chao.Piso p = null;
@@ -131,9 +136,9 @@ final class Luz extends Peca {
 			return;
 		if (perto > 0)
 			for (int k = 0; k < HALO.quantos(); k++)
-				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (noChao ? 1 : 0.6f) * (0.032f + 0.014f * k)));
+				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.3f + 0.7f * escuro) * (0.032f + 0.014f * k)));
 		for (float[] c : celas)
-			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * 0.42f));
+			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * (0.3f + 0.16f * escuro)));
 	}
 
 	private static int cor(int rgb, float quanto) {
