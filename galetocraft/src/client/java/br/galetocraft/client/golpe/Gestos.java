@@ -986,7 +986,7 @@ final class Gestos {
 	/** Machucou em dobro: uma estrela de ouro por cima e a onda no chão. */
 	static void emCheio(Cena c) {
 		final double u = c.cabe(c.porte(), c.ele);
-		c.filme("luz_batida", "ouro", c.encosta(), 1.5 * u);
+		c.filme("luz_batida", "ouro", c.encosta(), 1.05 * u); // ela marca a pancada; a cor que fica é a do golpe
 		lascas(c, "ouro", c.encosta(), 12, 1.35 * u);
 		Chao.onda(c, "ouro", c.pes(c.ele), 2.5 * u, 0.5 * Math.min(1.3, u), 14);
 		Chao.pula(c, c.pes(c.ele), 1.4 + 1.6 * u, 0.36);
