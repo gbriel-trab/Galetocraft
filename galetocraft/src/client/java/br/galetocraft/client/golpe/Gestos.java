@@ -111,7 +111,7 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.eu);
 				final double r = Math.max(quem.getBbWidth(), 0.7) * 1.25 * k;
 				c.pinta("circulo", p, c.pes(quem)).tam(r * 0.3, r).vive(Math.max(8, T - agora) + 8).beiras(4, 6).laco(5).deitada(0, 0.05).guia((t, idade) -> t.vai(c.pes(quem)));
-				Luz.acende(c, cor(p, 2), c.pes(quem).add(0, 0.3, 0), r * 1.1, 0.9, Math.max(8, T - agora) + 8).sobe(5).firme().segue(() -> c.pes(quem).add(0, 0.3, 0));
+				Luz.acende(c, p, 2, c.pes(quem).add(0, 0.3, 0), r * 1.1, 0.9, Math.max(8, T - agora) + 8).sobe(5).firme().segue(() -> c.pes(quem).add(0, 0.3, 0));
 				c.caminho(agora + 2, T, i -> {
 					if (i % 2 == 0)
 						c.pinta(m, p, c.pes(quem).add(c.roda(c.sorte(0, 6.3), r, 0.05))).tam(fino(c, quem), 0.02).vive(12).anda(new Vec3(0, 0.05, 0)).laco(3);
@@ -145,7 +145,7 @@ final class Gestos {
 					for (int n = c.quantos(1.5); n > 0; n--) {
 						final Vec3 onde = c.meio(c.eu).add(c.lado().scale(c.sorte(-0.6, 0.6) * c.eu.getBbWidth())).add(0, c.sorte(-0.4, 0.45) * c.altura(c.eu), 0).add(tras.scale(0.3 * meu));
 						solto(c, m, p, onde, tras.scale(c.sorte(0.05, 0.16)), fino(c, c.eu));
-						c.pinta("risco", p, onde.add(tras.scale(0.3))).tam(0.2 * meu, 0.34 * meu).vive(6).eixo(tras).anda(tras.scale(0.12));
+						c.pinta("risco", p, onde.add(tras.scale(0.3))).tam(0.2 * meu, 0.34 * meu).forma(0.5, 1.15, 0.5).vive(6).eixo(tras).anda(tras.scale(0.12));
 					}
 				});
 			}
@@ -161,7 +161,7 @@ final class Gestos {
 				final int dura = Math.max(4, T - agora);
 				c.pinta("aro", p, c.pes(c.ele)).tam(r * 1.9, r * 0.75).vive(dura).beiras(0, 1).deitada(0, 0.08).guia((t, idade) -> t.vai(c.pes(c.ele)));
 				c.pinta("aro", g.opcoes().getOrDefault("sombra", p), c.pes(c.ele)).tam(r * 0.9, r * 0.35).vive(dura).beiras(0, 1).deitada(0, -0.12).guia((t, idade) -> t.vai(c.pes(c.ele)));
-				Luz.acende(c, cor(p, 2), c.pes(c.ele).add(0, 0.1, 0), r, 0.9, dura).sobe(dura - 1).segue(() -> c.pes(c.ele).add(0, 0.1, 0));
+				Luz.acende(c, p, 2, c.pes(c.ele).add(0, 0.1, 0), r, 0.9, dura).sobe(dura - 1).segue(() -> c.pes(c.ele).add(0, 0.1, 0));
 				c.caminho(Math.max(agora, T - 10), T, i -> { // o chão já treme antes de abrir
 					if (i % 3 == 0)
 						Chao.cacos(c, c.pes(c.ele), 3, r * 0.7, 0.5);
@@ -172,6 +172,7 @@ final class Gestos {
 				final double alto = c.altura(quem) + 1.6 * c.corpo(quem) + 0.4;
 				final String coisa = g.coisa(0, "sol");
 				final int dura = Math.max(6, T - agora) + 14;
+				c.noCeu = () -> c.pes(quem).add(0, alto, 0);
 				if (coisa.equals("fumaca")) { // nuvem: uns tufos grandes juntos, que rolam
 					for (int j = 0; j < 3; j++) {
 						final Vec3 l = c.lado().scale((j - 1) * 0.75 * c.corpo(quem) * k).add(c.rumo().scale((j % 2 - 0.5) * 0.4 * c.corpo(quem) * k));
@@ -180,8 +181,8 @@ final class Gestos {
 					}
 					return;
 				}
-				Luz.acende(c, cor(p, 3), c.pes(quem).add(0, alto, 0), 1.5 * c.corpo(quem) * k, 1.1, dura).sobe(8).firme().soNoAr().segue(() -> c.pes(quem).add(0, alto, 0));
-				Luz.acende(c, cor(p, 2), c.pes(quem).add(0, 0.2, 0), 1.6 * c.corpo(quem) * k, 0.9, dura).sobe(8).firme().segue(() -> c.pes(quem).add(0, 0.2, 0));
+				Luz.acende(c, p, 3, c.pes(quem).add(0, alto, 0), 1.5 * c.corpo(quem) * k, 1.1, dura).sobe(8).firme().soNoAr().segue(() -> c.pes(quem).add(0, alto, 0));
+				Luz.acende(c, p, 2, c.pes(quem).add(0, 0.2, 0), 1.6 * c.corpo(quem) * k, 0.9, dura).sobe(8).firme().segue(() -> c.pes(quem).add(0, 0.2, 0));
 				final Peca astro = (DE_CARA.contains(coisa) ? c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).olha() : c.pinta(coisa, p, c.pes(quem).add(0, alto, 0)).rolo(0, 0.08));
 				if (coisa.equals("lua")) // a lua não pisca: ou é a crescente ou é o eclipse ("eclipse:sim")
 					astro.quadro(g.opcoes().containsKey("eclipse") ? 0 : 1);
@@ -229,7 +230,7 @@ final class Gestos {
 						t.eixo(d);
 						t.forma(1, Math.min(1, (idade + 1) / 6.0) * (d.length() + 0.35 * u) / (56 * cubo), 1);
 					});
-					Luz.acende(c, cor(p, 2), c.ponto(c.eu, "bico"), 1.1 * u, 0.9, dura).firme().segue(() -> c.ponto(c.eu, "bico"));
+					Luz.acende(c, p, 2, c.ponto(c.eu, "bico"), 1.1 * u, 0.9, dura).firme().segue(() -> c.ponto(c.eu, "bico"));
 				});
 				c.caminho(sai + 5, T + 5, i -> {
 					final Vec3 b = c.ponto(c.eu, "bico"), v = c.meio(c.ele).subtract(b);
@@ -245,8 +246,8 @@ final class Gestos {
 				junta(c, p, de, 0.5 * meu, Math.max(2, T - 3 - agora));
 				c.caminho(T - 3, T - 2, i -> {
 					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).vive(dura).beiras(1, 0);
-					Luz.acende(c, cor(p, 3), c.ponto(c.eu, de), 0.8 * u, 1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, de));
-					Luz.acende(c, cor(p, 2), c.meio(c.ele), 1.5 * u, 1, dura).sobe(3).firme().segue(() -> c.meio(c.ele));
+					Luz.acende(c, p, 3, c.ponto(c.eu, de), 0.8 * u, 1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, de));
+					Luz.acende(c, p, 2, c.meio(c.ele), 1.5 * u, 1, dura).sobe(3).firme().segue(() -> c.meio(c.ele));
 				});
 				c.caminho(T, T + dura - 5, i -> {
 					for (int n = c.quantos(2); n > 0; n--)
@@ -281,7 +282,7 @@ final class Gestos {
 						t.vai(a.lerp(b, f * (0.4 + 0.6 * f)));
 					});
 					if (acende(p))
-						Luz.acende(c, cor(p, 2), a, 1.2 * larga, 0.9, leva + 8).firme().segue(() -> {
+						Luz.acende(c, p, 2, a, 1.2 * larga, 0.9, leva + 8).firme().segue(() -> {
 							final double f = Mth.clamp((c.t - T + leva) / (double) leva, 0, 1);
 							return a.lerp(b, f * (0.4 + 0.6 * f)).add(0, 0.5 * u, 0);
 						});
@@ -337,9 +338,9 @@ final class Gestos {
 							t.tomba(c.qualquer(), 0, 0.35);
 						else
 							t.eixo(new Vec3(0, -1, 0));
-						EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()).add(0, 0.4 * t0, 0), 0.34 * t0, leva + 1, 9, 0.05));
+						EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()).add(0, 0.4 * t0, 0), 0.3 * t0, leva + 1, 6, 0.05));
 						if (acende(p))
-							Luz.acende(c, cor(p, 2), c.alto(c.ele), 1.2 * t0 + 0.5, 0.9, leva + 3).firme().segue(() -> new Vec3(t.x, t.y, t.z));
+							Luz.acende(c, p, 2, c.alto(c.ele), 1.2 * t0 + 0.5, 0.9, leva + 3).firme().segue(() -> new Vec3(t.x, t.y, t.z));
 					});
 				}
 			}
@@ -349,11 +350,11 @@ final class Gestos {
 						return;
 					final int leva = 7;
 					final Vec3 a = c.ponto(c.eu, "bico");
-					c.filme("som_bola", p, a, 0.72 * u).tam(0.3 * u, 0.85 * u).vive(leva + 1).laco(1).cubinhos(1, 3).guia((t, idade) -> {
+					c.filme("som_bola", p, a, 0.72 * u).tam(0.3 * u, 1.1 * u).vive(leva + 1).laco(1).cubinhos(1, 3).guia((t, idade) -> {
 						t.eixo(c.meio(c.ele).subtract(a));
 						t.vai(a.lerp(c.encosta(), (double) idade / leva));
 					});
-					Luz.acende(c, cor(p, 3), a, 0.5 * u, 0.7, 6).soNoAr();
+					Luz.acende(c, p, 3, a, 0.5 * u, 0.7, 6).soNoAr();
 				});
 			case "golpe" -> arma(c, g, p, u);
 			case "tornado" -> {
@@ -365,7 +366,7 @@ final class Gestos {
 						t.vai(a.lerp(c.pes(c.ele), f * (0.5 + 0.5 * f)).add(Math.cos(b) * 0.1 * u, 0, Math.sin(b) * 0.1 * u));
 					});
 					if (acende(p))
-						Luz.acende(c, cor(p, 2), a, 1.6 * u, 0.8, leva + 10).firme().segue(() -> a.lerp(c.pes(c.ele), Mth.clamp((c.t - T + leva) / (double) leva, 0, 1)).add(0, 0.6 * u, 0));
+						Luz.acende(c, p, 2, a, 1.6 * u, 0.8, leva + 10).firme().segue(() -> a.lerp(c.pes(c.ele), Mth.clamp((c.t - T + leva) / (double) leva, 0, 1)).add(0, 0.6 * u, 0));
 				});
 				c.caminho(T - leva, T + 8, i -> {
 					final double f = Math.min(1, (double) i / leva), a = i * 1.1;
@@ -391,12 +392,14 @@ final class Gestos {
 							if (idade > 0 && idade < leva && idade % 2 == 0)
 								solto(c, m, p, a.add(d.scale(f)), Vec3.ZERO, fino(c, c.ele));
 						});
-						for (int lado2 = -1; lado2 <= 1; lado2 += 2) { // cada ponta de asa risca o ar
-							final double abre = lado2 * (n == 1 ? 0.62 : 0.28) * u;
-							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).add(c.lado().scale(abre)).subtract(c.rumo().scale(0.25 * u)), (n == 1 ? 0.12 : 0.06) * u, leva + 3, 9, 0.05));
+						if (n > 1)
+							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).subtract(c.rumo().scale(0.2 * u)), 0.07 * u, leva + 2, 6, 0.05));
+						for (int lado2 = -1; n == 1 && lado2 <= 1; lado2 += 2) { // cada ponta de asa risca o ar
+							final double abre = lado2 * 0.62 * u;
+							EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> ave.morta() ? null : ave.onde(parcial()).add(c.lado().scale(abre)).subtract(c.rumo().scale(0.25 * u)), 0.1 * u, leva + 3, 7, 0.05));
 						}
 						if (n == 1 || primeira)
-							Luz.acende(c, cor(p, 2), a, (n == 1 ? 1.4 : 0.8) * u, 1, leva + 4).firme().segue(() -> new Vec3(ave.x, ave.y, ave.z));
+							Luz.acende(c, p, 2, a, (n == 1 ? 1.4 : 0.8) * u, 1, leva + 4).firme().segue(() -> new Vec3(ave.x, ave.y, ave.z));
 					});
 				}
 			}
@@ -426,7 +429,7 @@ final class Gestos {
 		});
 		EfeitosDosGolpes.solta(new Rastro(c.mundo, p, () -> t.morta() ? null : t.onde(parcial()), miudos == null ? 0.05 + 0.03 * u : (forca ? 0.5 : 0.32) * tam, voo + 1, miudos == null ? 5 : 8, 0.05));
 		if (miudos != null && acende(p))
-			Luz.acende(c, cor(p, 2), a, 0.6 * u + tam, 0.9, voo + 2).firme().segue(() -> new Vec3(t.x, t.y, t.z));
+			Luz.acende(c, p, 2, a, 0.6 * u + tam, 0.9, voo + 2).firme().segue(() -> new Vec3(t.x, t.y, t.z));
 	}
 
 	/** Um bico, uma garra ou um martelo de luz que bate no alvo, no caminho que o jeito manda. */
@@ -490,7 +493,7 @@ final class Gestos {
 	/** O elemento sobe em volta do corpo dele e clareia o chão. */
 	static Peca envolve(Cena c, GaloEntity g, String p, int dura, double k) {
 		if (acende(p))
-			Luz.acende(c, cor(p, 2), c.pes(g).add(0, 0.3, 0), 1.5 * c.corpo(g) * k, 0.8, dura).sobe(4).firme().segue(() -> c.pes(g).add(0, 0.3, 0));
+			Luz.acende(c, p, 2, c.pes(g).add(0, 0.3, 0), 1.5 * c.corpo(g) * k, 0.8, dura).sobe(4).firme().segue(() -> c.pes(g).add(0, 0.3, 0));
 		return natural(c.veste(g, Cena.daMateria("aura", p), p, 13, k), p).vive(dura).laco(1).cubinhos(4, 5);
 	}
 
@@ -498,7 +501,7 @@ final class Gestos {
 	private static void junta(Cena c, String p, String onde, double raio, int dura) {
 		c.filme("junta", p, c.ponto(c.eu, onde), raio * 1.2).tam(raio * 1.35, raio * 0.85).vive(dura).laco(1).cubinhos(2, 2).tomba(CIMA, 0, 0.1).guia((t, idade) -> t.vai(c.ponto(c.eu, onde)));
 		if (dura >= 4)
-			Luz.acende(c, cor(p, 3), c.ponto(c.eu, onde), raio * 1.5, 1, dura + 1).sobe(dura).segue(() -> c.ponto(c.eu, onde));
+			Luz.acende(c, p, 3, c.ponto(c.eu, onde), raio * 1.5, 1, dura + 1).sobe(dura).segue(() -> c.ponto(c.eu, onde));
 	}
 
 	/** Um tufo de fumaça que rola e se desfaz. */
@@ -564,10 +567,10 @@ final class Gestos {
 			case "anel" -> { // a onda de choque
 				final GaloEntity quem = em(c, g, c.ele);
 				if (g.coisa(0, "chao").equals("chao")) {
-					natural(c.filme("anel", p, c.pes(quem).add(0, 0.02, 0), 1.75 * u), p);
+					Chao.onda(c, p, c.pes(quem), 2 * u, 0.5 * Math.min(1.3, u), 13);
 					Chao.pula(c, c.pes(quem), 1 + 1.3 * u, 0.26);
 				} else
-					c.filme("som_batida", p, c.meio(quem), 1.4 * u);
+					c.filme("som_batida", p, c.meio(quem), 1.1 * u);
 			}
 			case "estouro" -> { // o elemento explode, com a fumaça dele
 				final Vec3 onde = c.meio(c.ele);
@@ -578,6 +581,7 @@ final class Gestos {
 				for (int j = c.quantos(8); j > 0; j--)
 					solto(c, m, p, onde, c.qualquer().add(0, 0.4, 0).scale(c.sorte(0.12, 0.26)), fino(c, c.ele) * c.sorte(1, 1.7));
 				Chao.cacos(c, c.pes(c.ele), 8, 0.6 * u, 1);
+				Chao.marca(c, familia(p), p, c.pes(c.ele), 1.1 * u, 70);
 			}
 			case "racha" -> { // o chão abre e as pedras pulam
 				final GaloEntity quem = em(c, g, c.ele);
@@ -610,8 +614,9 @@ final class Gestos {
 				final double alta = Math.max(c.altura(quem) * 1.45 + 0.5 * u, 1.7 * u);
 				natural(c.filme(Cena.daMateria("coluna", p), p, c.pes(quem), alta / 2), p).rolo(c.sorte(0, 6), 0).guia((t, idade) -> t.vai(c.pes(quem)));
 				if (acende(p))
-					Luz.acende(c, cor(p, 2), c.meio(quem), 2 * u, 1.1, 16).sobe(3).segue(() -> c.meio(quem));
+					Luz.acende(c, p, 2, c.meio(quem), 2 * u, 1.1, 16).sobe(3).segue(() -> c.meio(quem));
 				Chao.pula(c, c.pes(quem), 0.8 + u, 0.34);
+				Chao.marca(c, familia(p), p, c.pes(quem), 1.2 * u, 70);
 				Chao.cacos(c, c.pes(quem), 10, 0.6 * u, 1.2);
 				for (int j = c.quantos(9); j > 0; j--) {
 					final double a = c.sorte(0, 6.3);
@@ -624,7 +629,7 @@ final class Gestos {
 				natural(familia(p).equals("ar") || familia(p).equals("neutro") ? c.filme("ar_coluna", p, c.pes(quem), Math.max(0.62 * c.altura(quem), u)).vive(dura + 6) : c.veste(quem, Cena.daMateria("aura", p), p, 11, 1.25 * k).vive(dura + 2).laco(1).cubinhos(4, 5), p)
 						.guia((t, idade) -> t.vai(c.pes(quem)));
 				if (acende(p))
-					Luz.acende(c, cor(p, 2), c.meio(quem), 1.6 * u, 0.8, dura + 2).sobe(3).firme().segue(() -> c.meio(quem));
+					Luz.acende(c, p, 2, c.meio(quem), 1.6 * u, 0.8, dura + 2).sobe(3).firme().segue(() -> c.meio(quem));
 				c.durante(agora, agora + dura - 3, i -> {
 					for (int j = c.quantos(1.6); j > 0; j--)
 						volta(c, quem, m, p, c.sorte(0, 6.3), 0.85 * u, c.sorte(0.05, 0.9), 10, 0.42);
@@ -660,7 +665,7 @@ final class Gestos {
 					c.daqui(j * 3, () -> {
 						final Vec3 onde = c.pes(c.ele).add(desvio);
 						c.filme("eletrico_coluna", p, onde, Math.max(1.9 * u, 0.9 * c.altura(c.ele) + 0.9)).rolo(c.sorte(0, 6), 0);
-						Luz.acende(c, cor(p, 3), onde.add(0, 0.6, 0), 2.2 * u, 1.3, 9).sobe(1);
+						Luz.acende(c, p, 3, onde.add(0, 0.6, 0), 2.2 * u, 1.3, 9).sobe(1);
 						Chao.pula(c, onde, 0.7 + 0.8 * u, 0.3);
 						Chao.cacos(c, onde, 7, 0.4 * u, 1.2);
 						Chao.marca(c, "eletrico", p, onde, 0.9 * u, 40);
@@ -671,14 +676,14 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.ele);
 				final int dura = (int) g.numero("dura", 14);
 				c.veste(quem, "eletrico_aura", p, 13, 1.02).vive(dura + 3).laco(1).cubinhos(0, 3);
-				Luz.acende(c, cor(p, 2), c.meio(quem), 1.2 * u, 0.7, dura + 3).sobe(1).firme().segue(() -> c.meio(quem));
+				Luz.acende(c, p, 2, c.meio(quem), 1.2 * u, 0.7, dura + 3).sobe(1).firme().segue(() -> c.meio(quem));
 			}
 			case "gruda" -> { // fica no corpo dele mais um pouco: queima, pinga, floresce
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, m);
 				final int dura = (int) g.numero("dura", 20);
 				if (coisa.equals("labareda"))
-					Luz.acende(c, cor(p, 2), c.meio(quem), 1.3 * u, 0.7, dura + 8).firme().segue(() -> c.meio(quem));
+					Luz.acende(c, p, 2, c.meio(quem), 1.3 * u, 0.7, dura + 8).firme().segue(() -> c.meio(quem));
 				c.durante(agora, agora + dura, i -> {
 					for (int j = c.quantos(1); j > 0; j--) {
 						final Vec3 onde = c.pes(quem).add(c.roda(c.sorte(0, 6.3), 0.5 * Math.max(quem.getBbWidth(), 0.5), c.sorte(0.1, 0.9) * c.altura(quem)));
@@ -721,7 +726,7 @@ final class Gestos {
 				final double cima = g.numero("alto", 0.5);
 				final int dura = (int) g.numero("dura", 16);
 				final boolean incha = g.coisa(0, "pata").equals("bolha"); // a bolha enche; o carimbo chega grande e assenta
-				Luz.acende(c, cor(p, 3), c.meio(quem), 1.1 * u, 0.9, dura).segue(() -> c.meio(quem));
+				Luz.acende(c, p, 3, c.meio(quem), 1.1 * u, 0.9, dura).segue(() -> c.meio(quem));
 				c.pinta(g.coisa(0, "pata"), p, c.meio(quem)).olha().tam((incha ? 0.15 : 1.35) * u, (incha ? 0.6 : 0.72) * u).vive(dura).beiras(0, 0).cubinhos(3, 6).laco(g.opcoes().containsKey("laco") ? 4 : 0)
 						.guia((t, idade) -> t.vai(quem.position().add(0, cima * c.altura(quem) + 0.012 * idade, 0).subtract(c.rumo().scale(0.15 * u))));
 			}
@@ -730,7 +735,7 @@ final class Gestos {
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, "flor");
 				final int dura = (int) g.numero("dura", 14);
-				Luz.acende(c, cor(p, 3), c.meio(quem), 1.9 * u, 1, dura + 8).sobe(6).segue(() -> c.meio(quem));
+				Luz.acende(c, p, 3, c.meio(quem), 1.9 * u, 1, dura + 8).sobe(6).segue(() -> c.meio(quem));
 				if (coisa.equals("flor"))
 					c.pinta(coisa, p, c.pes(quem)).tam(0.5 * u, 1.5 * u).vive(dura + 8).beiras(0, 0).cubinhos(0, 8).eixo(CIMA).rolo(0, g.numero("roda", 0.03)).guia((t, idade) -> {
 						t.quadro(idade / 3);
@@ -745,7 +750,10 @@ final class Gestos {
 			case "ondula" -> {
 				final GaloEntity quem = em(c, g, c.ele);
 				for (int j = 0; j < 3; j++)
-					c.filme("anel", p, c.pes(quem).add(0, 0.01 + j * 0.01, 0), (1 + 0.3 * j) * u).forma(1, 0.55, 1).espera(j * 4).rolo(j, 0);
+					{
+						final double raio = (1.1 + 0.35 * j) * u;
+						c.daqui(j * 4, () -> Chao.onda(c, p, c.pes(quem), raio, 0.24, 14));
+					}
 			}
 
 			// ---- o que fica para quem bateu
@@ -768,7 +776,7 @@ final class Gestos {
 				}
 				c.daqui(14, () -> {
 					c.veste(para, "cura", p, 14, 1.05).vive(14);
-					Luz.acende(c, cor(p, 3), c.meio(para), 1.4 * c.corpo(para), 0.9, 12).segue(() -> c.meio(para));
+					Luz.acende(c, p, 3, c.meio(para), 1.4 * c.corpo(para), 0.9, 12).segue(() -> c.meio(para));
 				});
 			}
 			case "escudo" -> { // escamas em volta: fecham grandes, e logo descem e viram uma roda baixa, para ele aparecer inteiro
@@ -777,7 +785,7 @@ final class Gestos {
 				final double r = Math.max(quem.getBbWidth() * 0.8, 0.55) * (0.6 + 0.4 * k);
 				// a redoma: placas que fecham de baixo para cima, o brilho que corre por elas e o fim em cacos
 				c.veste(quem, "escudo", p, 17.5, 1.18 * (0.7 + 0.3 * k)).vive(Math.max(20, dura));
-				Luz.acende(c, cor(p, 3), c.meio(quem), 1.5 * c.corpo(quem), 0.9, 16).sobe(6).segue(() -> c.meio(quem));
+				Luz.acende(c, p, 3, c.meio(quem), 1.5 * c.corpo(quem), 0.9, 16).sobe(6).segue(() -> c.meio(quem));
 				final String coisa = g.coisa(0, "placa");
 				if (!coisa.equals("placa")) // a coisa da receita (concha, espelho, vela) dá uma volta baixa em torno dele
 					for (int j = 0; j < 4; j++) {
@@ -795,7 +803,7 @@ final class Gestos {
 				final Peca t = c.veste(quem, "forca", p, 14, 1.12).vive(20);
 				if (!sobe) // de cabeça para baixo, do alto para o chão
 					t.eixo(new Vec3(0, -1, 0)).guia((x, idade) -> x.vai(c.pes(quem).add(0, 1.15 * Math.max(0.75, c.altura(quem)), 0)));
-				Luz.acende(c, cor(p, sobe ? 3 : 2), c.pes(quem).add(0, 0.4, 0), 1.3 * c.corpo(quem), sobe ? 0.9 : 0.5, 18).sobe(4).segue(() -> c.pes(quem).add(0, 0.4, 0));
+				Luz.acende(c, p, sobe ? 3 : 2, c.pes(quem).add(0, 0.4, 0), 1.3 * c.corpo(quem), sobe ? 0.9 : 0.5, 18).sobe(4).segue(() -> c.pes(quem).add(0, 0.4, 0));
 			}
 			case "cura" -> { // corações e brilhos subindo
 				final GaloEntity quem = em(c, g, c.eu);
@@ -805,7 +813,7 @@ final class Gestos {
 								.laco(4).olha().anda(new Vec3(0, 0.05, 0));
 				});
 				c.veste(quem, "cura", p, 14, 1.1).vive(24);
-				Luz.acende(c, cor(p, 3), c.pes(quem).add(0, 0.4, 0), 1.6 * c.corpo(quem), 0.9, 24).sobe(6).segue(() -> c.pes(quem).add(0, 0.4, 0));
+				Luz.acende(c, p, 3, c.pes(quem).add(0, 0.4, 0), 1.6 * c.corpo(quem), 0.9, 24).sobe(6).segue(() -> c.pes(quem).add(0, 0.4, 0));
 				Chao.marca(c, "planta", p, c.pes(quem), 0.9 * c.corpo(quem), 44);
 			}
 			case "orbita" -> { // coisas que dão voltas em torno dele
@@ -843,7 +851,7 @@ final class Gestos {
 						final double f = Math.min(1, (double) idade / voo);
 						t.vai(a.lerp(b, f).add(0, 1.3 * Math.sin(f * Math.PI) + (chata ? 0.03 : tam * 0.8 * f), 0));
 						if (idade == voo) {
-							c.filme("anel", p, b.add(0, 0.02, 0), tam * 2.2);
+							Chao.onda(c, p, b, tam * 2.4, 0.22, 9);
 							Chao.cacos(c, b, 4, 0.2, 0.8);
 							Chao.marca(c, familia(p), p, b, tam * 1.7, 50);
 							solto(c, m, p, b.add(0, 0.1, 0), new Vec3(0, 0.12, 0), 0.09);
@@ -855,10 +863,10 @@ final class Gestos {
 				final Vec3 centro = c.pes(c.eu).lerp(c.pes(c.ele), c.eu == c.ele ? 0 : 0.5);
 				if (!g.opcoes().containsKey("leve"))
 				{ // uma onda varre o terreiro inteiro e o chão muda de cara
-					c.filme("anel", p, centro.add(0, 0.02, 0), 5.6).vive(18);
+					Chao.onda(c, p, centro, 6.4, 0.55, 20);
 					Chao.pula(c, centro, 5.2, 0.24);
 					Chao.marca(c, familia(p), p, centro, 3.4, 70);
-					Luz.acende(c, cor(p, 2), centro.add(0, 0.6, 0), 4.6, 0.8, 34).sobe(7);
+					Luz.acende(c, p, 2, centro.add(0, 0.6, 0), 4.6, 0.8, 34).sobe(7);
 				}
 				final String coisa = g.coisa(0, m);
 				final String jeito = g.coisa(1, "cai");
@@ -879,7 +887,7 @@ final class Gestos {
 				final boolean desce = g.coisa(0, "sobe").equals("desce");
 				final double r = quem.getBbWidth() * 0.8 + 0.15;
 				c.veste(quem, "luz_aura", p, 13, 1.05).vive(24).laco(1).cubinhos(3, 6);
-				Luz.acende(c, cor(p, 3), c.meio(quem), 1.4 * c.corpo(quem), 0.9, 22).sobe(5).segue(() -> c.meio(quem));
+				Luz.acende(c, p, 3, c.meio(quem), 1.4 * c.corpo(quem), 0.9, 22).sobe(5).segue(() -> c.meio(quem));
 				for (int j = 0; j < 2; j++)
 					c.pinta("aro", p, c.pes(quem)).tam(r).vive(16).espera(j * 5).beiras(2, 4).deitada(0, 0.1).guia((t, idade) -> {
 						final double f = idade / 16.0;
@@ -947,7 +955,7 @@ final class Gestos {
 		final double u = c.porte();
 		c.filme("luz_batida", "ouro", c.encosta(), 1.5 * u);
 		lascas(c, "ouro", c.encosta(), 12, 1.35 * u);
-		c.filme("anel", "ouro", c.pes(c.ele).add(0, 0.04, 0), 2.1 * u);
+		Chao.onda(c, "ouro", c.pes(c.ele), 2.5 * u, 0.5 * Math.min(1.3, u), 14);
 		Chao.pula(c, c.pes(c.ele), 1.4 + 1.6 * u, 0.36);
 		for (int j = c.quantos(8); j > 0; j--)
 			solto(c, "estrelinha", "ouro", c.meio(c.ele), c.qualquer().add(0, 0.5, 0).scale(0.16), 0.1 + 0.04 * u);

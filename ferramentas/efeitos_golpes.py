@@ -156,7 +156,7 @@ G062 | ar risco | sopro redemoinho t:1.5; estrela t:0.8; gira dura:10; anel fren
 G063 | som nota | notas; aneis aro p:ar; estrela t:0.6; espalha risco n:8 p:ar
 G064 | ar risco | carga bico; atira espinho t:1.4 voo:4; anel frente; anel frente t:0.6; espalha risco n:8
 G065 | escuridao risco | sopro aro p:ar; orbe alto clarao; suga risco p:ar n:12; estouro p:ar; anel frente t:1.4
-G066 | ouro estrelinha | ceu sol; feixe jato alto dura:8; coluna p:ouro; espalha estrelinha n:18; banho m:estrelinha
+G066 | ouro estrelinha | ceu sol; feixe jato ceu dura:8; coluna p:ouro; espalha estrelinha n:18; banho m:estrelinha
 N017 | ar pena | atira pluma n:3 passo:1; corte ang:30 t:0.8; nuvem; espalha pena n:6
 N019 | som pena | atira pluma t:1.4; anel frente; ondula; orbita nota n:3 em:ele dura:22
 ORIG_CONTRAPONTO | som nota | notas; aneis aro p:ar; atira nota n:3 t:1.3; gira p:ar; prende aro n:2 dura:18; setas desce em:ele
@@ -318,7 +318,7 @@ gc020a016 | cobre rebite | orbe alto engrenagem; orbita engrenagem n:5 gira:1 t:
 # ------------------------------------------------------------------ SUPORTES de Planta
 G039 | planta folha | notas; circulo t:1.3; picos raiz n:7 em:eu; arena folha sobe
 G040 | veneno polen | carga peito; armadilha flor n:4; nuvem t:0.8
-G041 | planta folha | ceu sol p:ouro em:eu; feixe jato alto dura:4 em:eu; cura m:folha; orbita folha n:6
+G041 | planta folha | ceu sol p:ouro em:eu; feixe jato ceu dura:4 em:eu; cura m:folha; orbita folha n:6
 G042 | madeira folha | carga peito; escudo tronco n:6; orbita folha n:7 p:planta; anel chao em:eu p:planta
 G109 | planta gota | aura gota p:ouro; prende cipo n:3 em:eu; escudo placa n:5 p:cinza; setas sobe
 G113 | rosa petala | notas; orbita petala n:10; abre flor em:eu t:0.8; setas sobe; cura
@@ -473,7 +473,7 @@ def sons(pal, gestos, vira):
 
 
 ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando"}
-LUGARES = {"bico", "peito", "pes", "cauda", "alto", "corpo", "asas"}
+LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
                  "orbita", "armadilha", "arena", "banho", "acende", "abre"}

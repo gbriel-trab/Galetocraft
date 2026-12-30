@@ -3,6 +3,7 @@ package br.galetocraft.client.golpe;
 import java.util.ArrayList;
 import java.util.List;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -86,7 +87,71 @@ final class Chao {
 		EfeitosDosGolpes.solta(new Marca(c.mundo, jeito, paleta, meio, raio, c.rnd)).vive(dura);
 	}
 
+	/** Uma onda de choque: um anel baixo do elemento que abre pelo chão, com cubinhos sempre do mesmo tamanho. */
+	static void onda(Cena c, String paleta, Vec3 meio, double raio, double alto, int dura) {
+		EfeitosDosGolpes.solta(new Onda(c.mundo, paleta, meio, raio, alto, c.rnd)).vive(dura);
+	}
+
 	// ------------------------------------------------------------------ as peças
+
+	private static final class Onda extends Peca {
+		private final double raio, alto;
+		private final float cubo;
+		private final int semente;
+		private final int crista, corpo;
+		private final Long2ObjectOpenHashMap<Double> pisos = new Long2ObjectOpenHashMap<>();
+
+		Onda(ClientLevel mundo, String paleta, Vec3 meio, double raio, double alto, RandomSource s) {
+			super(mundo, null, paleta, meio);
+			this.raio = raio;
+			this.alto = alto;
+			this.cubo = (raio > 4 ? 0.14f : 0.1f) * (EfeitosDosGolpes.leves() ? 1.8f : 1);
+			this.semente = s.nextInt(1000);
+			final String familia = br.galetocraft.dados.Efeitos.get().familia(paleta);
+			final boolean escura = familia.equals("escuridao") || familia.equals("veneno");
+			this.crista = escura ? 2 : 4;
+			this.corpo = escura ? 0 : 2;
+		}
+
+		@Override
+		boolean tapa() {
+			return false;
+		}
+
+		private double piso(int bx, int bz, double y) {
+			return pisos.computeIfAbsent((long) bx << 32 | bz & 0xFFFFFFFFL, k -> {
+				final Piso p = Chao.piso(mundo, bx + 0.5, y, bz + 0.5);
+				return p == null ? Double.NaN : p.alto;
+			});
+		}
+
+		@Override
+		void pinta(Pincel3D b, Vec3 p) {
+			if (b.passada != Pincel3D.Passada.SOLIDO)
+				return;
+			final double t = vida(b.parcial), r = raio * (1 - Math.pow(1 - t, 2.6)), largo = Math.max(cubo * 1.2, (0.16 + 0.1 * raio) * (1 - t * 0.75)), h = alto * Math.min(1, t * 5) * (1 - t * t);
+			final int n = (int) Math.ceil((r + largo) / cubo), cx = Mth.floor(p.x / cubo), cz = Mth.floor(p.z / cubo), luz = brilho();
+			for (int i = -n; i <= n; i++)
+				for (int j = -n; j <= n; j++) {
+					final double x = (cx + i) * (double) cubo, z = (cz + j) * (double) cubo, longe = Math.hypot(x + cubo / 2 - p.x, z + cubo / 2 - p.z), f = 1 - Math.abs(longe - r) / largo;
+					if (f <= 0)
+						continue;
+					final float grosso = Modelo.acaso(Math.floorDiv(cx + i, 3), semente, Math.floorDiv(cz + j, 3)), fino = Modelo.acaso(cx + i, semente, cz + j), some = 0.55f * grosso + 0.45f * fino;
+					if (some < t * t * 1.15)
+						continue;
+					final double y = piso(Mth.floor(x + cubo / 2), Mth.floor(z + cubo / 2), p.y);
+					if (Double.isNaN(y))
+						continue;
+					final float sobe = Math.max(cubo * 0.3f, Math.round(h * Math.sqrt(f) * (0.45 + 1.1 * grosso) / cubo) * cubo);
+					final float ox = (float) (x - b.olho.x), oy = (float) (y - b.olho.y), oz = (float) (z - b.olho.z);
+					final int tampa = paleta[fino > 0.45f ? crista : crista - 1], lado = paleta[grosso > 0.5f ? corpo + 1 : corpo];
+					if (oy + sobe < 0)
+						Marca.cara(b, 2, ox, oy, oz, cubo, sobe, Pincel3D.escurece(tampa, 1, 255), luz);
+					Marca.cara(b, ox + cubo < 0 ? 0 : 1, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.82f, 255), luz);
+					Marca.cara(b, oz + cubo < 0 ? 4 : 5, ox, oy, oz, cubo, sobe, Pincel3D.escurece(lado, 0.92f, 255), luz);
+				}
+		}
+	}
 
 	/** Um bloco do chão que sobe um pouco, balança e volta para o lugar. */
 	private static final class Salto extends Peca {

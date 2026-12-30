@@ -2,8 +2,10 @@ package br.galetocraft.client.golpe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
+import br.galetocraft.dados.Efeitos;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +19,8 @@ final class Luz extends Peca {
 	/** Só cabem tantas ao mesmo tempo: luz demais lava a tela. */
 	private static final int CABEM = 14;
 	private static final Modelo HALO = Modelo.de("halo");
+	/** O quanto cada matéria brilha: fogo, raio e ouro são luz de verdade; água e gelo só refletem; terra e folha, nada. */
+	private static final Map<String, Double> BRILHO = Map.of("agua", 0.5, "gelo", 0.65, "ar", 0.3, "som", 0.55, "neutro", 0.4, "escuridao", 0.7, "veneno", 0.6, "terra", 0.0, "planta", 0.35);
 	/** Quanto do tamanho do desenho a bola grande ocupa. */
 	private static final float CHEIA = 11.8f / 24;
 	private static final float CELA = 0.25f;
@@ -39,8 +43,9 @@ final class Luz extends Peca {
 	}
 
 	/** @param raio até onde o clarão alcança, em blocos @param forca 1 = o de uma pancada boa */
-	static Luz acende(Cena c, int rgb, Vec3 onde, double raio, double forca, int dura) {
-		final Luz l = new Luz(c.mundo, rgb, onde, raio, EfeitosDosGolpes.quantaLuz(CABEM) ? forca : 0);
+	static Luz acende(Cena c, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {
+		final double f = forca * BRILHO.getOrDefault(Efeitos.get().familia(paleta), 1.0);
+		final Luz l = new Luz(c.mundo, Efeitos.get().paleta(paleta)[tom], onde, raio, f > 0.05 && EfeitosDosGolpes.quantaLuz(CABEM) ? f : 0);
 		l.vive(dura);
 		EfeitosDosGolpes.solta(l);
 		return l;
@@ -125,8 +130,8 @@ final class Luz extends Peca {
 		if (f < 0.02f)
 			return;
 		if (perto > 0)
-			for (int k = 0; k < 3; k++)
-				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.10f + 0.045f * k)));
+			for (int k = 0; k < HALO.quantos(); k++)
+				b.claridade(HALO, HALO.quadro(k, 0, false), onde, (float) (raio * 0.52 / CHEIA * (0.85 + 0.15 * f)), cor(rgb, f * perto * (0.032f + 0.014f * k)));
 		for (float[] c : celas)
 			b.poca((float) (c[0] - b.olho.x), (float) (c[1] - b.olho.y) + 0.011f, (float) (c[2] - b.olho.z), CELA, cor(rgb, f * c[3] * c[3] * 0.42f));
 	}

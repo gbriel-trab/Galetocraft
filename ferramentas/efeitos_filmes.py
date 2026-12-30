@@ -439,7 +439,7 @@ def ar_corte(k, t):
 def _raios(g, lista, r):
     T = np.zeros(g.d, np.uint8)
     for p, e in lista:
-        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.42, 5, np.where(d > 0.16, 4, 3))), T)
+        d, u = tubo(g, p, np.linspace(e, e * 0.45, len(p))); T = np.where(d > 0, np.maximum(T, np.where(d > 0.34, 5, np.where(d > 0.12, 4, 3))), T)
     return T
 
 
@@ -455,8 +455,8 @@ def eletrico_batida(k, t):
 @filme(14)
 def eletrico_coluna(k, t):
     """O raio desce: o fio, o clarão grosso, o eco que treme e some; no pé, ele se espalha pelo chão."""
-    g = Grade(40, 48, 40, True); f = k // 2; rd = np.random.default_rng(120 + f); L = []; e = (0.8, 3.7, 1.0, 3.0, 2.0, 1.2, 0.7)[f]; p = raio((rd.uniform(-5, 5), 48, rd.uniform(-5, 5)), (0, 0, 0), 9, 7.5, rd); L.append((p, e)); pedaco = max(1, 9 if f else 5)
-    for q in p[2:8:2] if f not in (0, 2, 6) else []: a = rd.uniform(0, PI2); L.append((raio(q, q + np.array([math.cos(a) * 14, -9, math.sin(a) * 14]), 5, 3.4, rd), e * 0.42))
+    g = Grade(40, 48, 40, True); f = k // 2; rd = np.random.default_rng(120 + f); L = []; e = (0.8, 2.3, 0.9, 1.9, 1.4, 1.0, 0.65)[f]; p = raio((rd.uniform(-5, 5), 48, rd.uniform(-5, 5)), (0, 0, 0), 11, 8.5, rd); L.append((p, e))
+    for q in p[2:10:2] if f not in (0, 2, 6) else []: a = rd.uniform(0, PI2); L.append((raio(q, q + np.array([math.cos(a) * 15, -9, math.sin(a) * 15]), 6, 4, rd), e * 0.5))
     if f > 0:
         n = 7 if f < 5 else 4
         for j in range(n): a = PI2 * j / n + rd.uniform(-0.3, 0.3); R = (10, 19, 18, 19, 17, 13, 9)[f]; L.append((raio((0, 1.2, 0), (math.cos(a) * R, 1.0 + rd.uniform(0, 3), math.sin(a) * R), 6, 3, rd), max(0.7, e * 0.45)))
@@ -970,10 +970,10 @@ def garra(k, t):
     return g.pronto(T)
 
 
-@filme(3)
+@filme(6)
 def halo(k, t):
-    """Três bolas, da grande à pequena: uma dentro da outra, somando claridade, fazem o brilho em degraus."""
-    g = Grade(24, 24, 24); return g.pronto(np.where(g.q < (11.8, 8.2, 4.8)[k], 5, 0))
+    """Seis bolas, da grande à pequena: uma dentro da outra, somando claridade, fazem o brilho em degraus."""
+    g = Grade(24, 24, 24); return g.pronto(np.where(g.q < (11.8, 9.9, 8.1, 6.4, 4.8, 3.3)[k], 5, 0))
 
 
 # ------------------------------------------------------------------ para o jogo

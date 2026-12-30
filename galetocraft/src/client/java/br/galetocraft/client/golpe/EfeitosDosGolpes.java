@@ -184,6 +184,8 @@ public final class EfeitosDosGolpes {
 				Gestos.bater(c, g);
 		c.sons("bate", c.meio(c.ele));
 		sentir(c, forca);
+		if (c.eu != c.ele)
+			Corpo.tinge(c.ele, Efeitos.get().paleta(c.receita.paleta())[3], 0.6, forca == 2 ? 0.5 : 0.32, 10);
 		c.daqui(8, () -> c.sons("depois", c.meio(c.eu)));
 		if (forca == 2 && c.eu != c.ele)
 			Gestos.emCheio(c);

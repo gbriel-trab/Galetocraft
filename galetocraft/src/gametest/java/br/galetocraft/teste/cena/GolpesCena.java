@@ -25,7 +25,11 @@ import net.minecraft.world.phys.Vec3;
 public final class GolpesCena implements CenaNoJogo {
 	private static final String QUAIS = System.getenv().getOrDefault("GALETO_GOLPES", "1/1");
 	private static final int POR_FOTO = Integer.parseInt(System.getenv().getOrDefault("GALETO_POR_FOTO", "6"));
-	private static final int LARGO = POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 7, ALTO = 5;
+	private static final int LARGO = POR_FOTO == 1 ? 1 : POR_FOTO > 6 ? 4 : 3, ANDARES = Math.max(1, POR_FOTO / LARGO), CASA = 7, ALTO = 5;
+	/** Com um só por foto, a câmera chega perto e olha de quina, como na luta. GALETO_HORA: noon, midnight… */
+	private static final boolean PERTO = POR_FOTO == 1;
+	private static final String HORA = System.getenv().getOrDefault("GALETO_HORA", "noon");
+	private static final double LONGE = Double.parseDouble(System.getenv().getOrDefault("GALETO_LONGE", "5.6"));
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
 	/** GALETO_ERRA=1: todos erram, para ver o golpe que passa do lado. */
@@ -63,7 +67,12 @@ public final class GolpesCena implements CenaNoJogo {
 		});
 		final double largura = LARGO * CASA / 2.0;
 		final int borda = (int) largura + 2;
-		Vitrines.montar(palco, new Vitrines.Cenario("noon", p -> {
+		Vitrines.montar(palco, new Vitrines.Cenario(HORA, p -> {
+			if (PERTO) {
+				p.caixa(-14, -3, -12, 14, -2, 22, "dirt");
+				p.caixa(-14, -1, -12, 14, -1, 22, "grass_block");
+				return;
+			}
 			for (int a = 0; a < ANDARES; a++) {
 				p.caixa(-borda, a * ALTO - 1, -2, borda, a * ALTO - 1, 3, "grass_block");
 				p.caixa(-borda, a * ALTO, 4, borda, a * ALTO + ALTO - 1, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
@@ -71,7 +80,10 @@ public final class GolpesCena implements CenaNoJogo {
 		}));
 		palco.comando("gamemode spectator @p");
 		final double alto = ANDARES * ALTO, longe = Math.max(alto / 2 / Math.tan(Math.toRadians(35)), largura / Math.tan(Math.toRadians(35)) / 16 * 9) + 1.2;
-		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + alto / 2 - 0.5, 0), longe, 0, 0.4);
+		if (PERTO)
+			Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 1, 0), LONGE, 24, 1.7);
+		else
+			Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + alto / 2 - 0.5, 0), longe, 0, 0.4);
 		int mostrados = 0, maisFaces = 0;
 		for (int i = 0; i < lista.size(); i += POR_FOTO) {
 			final List<String> leva = lista.subList(i, Math.min(lista.size(), i + POR_FOTO));

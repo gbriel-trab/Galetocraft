@@ -109,8 +109,8 @@ final class Rastro extends Peca {
 		for (var e : celas.long2ObjectEntrySet()) {
 			final long k = e.getLongKey();
 			final int x = solta(k, 42), y = solta(k, 21), z = solta(k, 0);
-			final float v = idade(e.getValue(), k, agora), quente = 1.15f - v * 1.05f - 0.25f * (1 - e.getValue().forca);
-			final int cor = paleta[quente > 0.86f ? 4 : quente > 0.62f ? 3 : quente > 0.34f ? 2 : quente > 0.12f ? 1 : 0];
+			final float v = idade(e.getValue(), k, agora), quente = 1.1f - v * 0.9f - 0.35f * (1 - e.getValue().forca);
+			final int cor = paleta[quente > 0.78f ? 4 : quente > 0.45f ? 3 : 2];
 			final float px = (float) (x * (double) cubo - b.olho.x), py = (float) (y * (double) cubo - b.olho.y), pz = (float) (z * (double) cubo - b.olho.z);
 			if (px * px + py * py + pz * pz < 0.5f)
 				continue;
@@ -126,6 +126,6 @@ final class Rastro extends Peca {
 	/** De 0 (acabou de nascer) a 1 (sumiu). Os da beira e os sorteados vão antes. */
 	private float idade(Cela c, long chave, float agora) {
 		final float acaso = Modelo.acaso((int) (chave >> 42), (int) (chave >> 21), (int) chave);
-		return (agora - c.nasceu) / (dura * (0.3f + 0.45f * c.forca + 0.25f * acaso));
+		return (agora - c.nasceu) / (dura * (0.12f + 0.55f * c.forca + 0.33f * acaso));
 	}
 }

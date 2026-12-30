@@ -152,10 +152,14 @@ final class Cena {
 		};
 	}
 
+	/** Onde está o astro ou a nuvem que este golpe pôs no céu: o raio pode sair dela. */
+	java.util.function.Supplier<Vec3> noCeu;
+
 	/** Um ponto do corpo do jeito que ele está agora, com a animação; se não der para saber, o lugar de sempre. */
 	Vec3 ponto(GaloEntity g, String qual) {
 		final Vec3 v = switch (qual) {
 			case "pes" -> pe(g);
+			case "ceu" -> noCeu == null ? null : noCeu.get();
 			case "asas" -> asa(g);
 			default -> Pontas.onde(g, qual);
 		};
