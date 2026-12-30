@@ -190,7 +190,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.conferir(todos(c -> raridade(c.galo()).equals("Comum") && (c.dePassagem() || c.galo().especie().equals("garnaparte"))), "são Caipiras de passagem, e o Garnaparte, que mora ali");
 		palco.conferir(todos(c -> !naFrente(c) || c.longe() >= 23 && c.longe() <= 65), "aparecem a 24–64 blocos");
 		palco.conferir(todos(c -> naFrente(c) || CHEGADAS.stream().anyMatch(o -> o.galo().getUUID().equals(c.galo().turma()) && o.tick() == c.tick())), "e o filhote chega junto com quem ele segue");
-		palco.conferir(maisApertado() >= Visitas.AFASTADOS - 1, String.format(java.util.Locale.ROOT, "um de cada vez, e nenhum a menos de doze blocos de outro: %.1f", maisApertado()));
+		palco.conferir(maisApertado() >= Visitas.AFASTADOS - 1, String.format(java.util.Locale.ROOT, "um de cada vez, e nenhum a menos de dezesseis blocos de outro: %.1f", maisApertado()));
 		palco.conferir(CHEGADAS.stream().filter(c -> !naFrente(c)).allMatch(c -> c.galo().dadosEspecie().primeiraForma()), "só o filhote vem com alguém");
 		palco.conferir(todos(c -> !c.visto()), "chegam fora do campo de visão");
 		palco.conferir(todos(c -> !c.cantando()), "de dia, explorando, ninguém canta");

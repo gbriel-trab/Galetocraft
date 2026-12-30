@@ -67,13 +67,13 @@ public final class Visitas {
 	public static final int CANTORES = 3, DE_PASSAGEM_MAX = 20;
 
 	/** Cada ponto da regra do mundo vale tantos galetos em volta de cada jogador: com 10, o mato cheio. */
-	public static final int POR_PONTO = 3;
+	public static final int POR_PONTO = 2;
 	/** Com tantos em volta da pessoa, ninguém mais precisa aparecer diante dos olhos dela. */
 	private static final int POVOADO = 6;
 	/** De onde a onde aparece quem chega, em blocos: explorando e cantando. */
 	private static final double DAQUI = 24, ATE_LA = 64, CANTA_DE = 14, CANTA_ATE = 28;
 	/** Ninguém aparece a menos disto de outro galeto; no aperto da caverna, um pouco menos. */
-	public static final int AFASTADOS = 12, NA_CAVERNA = 8;
+	public static final int AFASTADOS = 16, NA_CAVERNA = 8;
 	/** Conta para o jogador quem está até aqui dele. */
 	public static final double PERTO = 72;
 	/** Amigos até esta distância um do outro dividem o mesmo bando em volta, em vez de dobrar. */
