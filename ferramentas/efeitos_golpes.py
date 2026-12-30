@@ -102,7 +102,7 @@ esporos_venenosos | veneno polen | sopro fumaca; nuvem t:1.3; gruda polen dura:2
 gc017o005 | terra pedra | brota raiz p:madeira; picos raiz n:7 p:madeira; racha pedra; estouro fumo:areia
 gc018o003 | cinza polen | carga bico; sopro fumaca p:ouro; nuvem; gruda labareda p:fogo dura:14
 gc021o003 | escuridao sombrinha | brota raiz p:madeira; selo porta t:1.2 p:madeira; estouro fumo:veneno; nuvem p:veneno; gruda sombrinha
-gc023o004 | planta petala | circulo em:ele; abre flor t:1.4; picos raiz n:10 t:0.55 longe:4.2; arena petala sobe limpa:1; espalha petala n:18
+gc023o004 | planta petala | circulo em:ele; abre flor t:1.4 dura:24; picos raiz n:10 t:0.55 longe:4.2; arena petala sobe limpa:1; espalha petala n:18
 rajada_de_espinhos | planta espinho | carga corpo; rajada espinho n:12; estrela; picos espinho n:6 t:0.8; espalha espinho n:14
 # ------------------------------------------------------------------ TERRA
 G043 | terra pedra | golpe pata varre; corte ang:10; estrela; estouro fumo:areia; espalha pedra n:18
