@@ -30,6 +30,8 @@ public final class GolpesCena implements CenaNoJogo {
 	/** Com um só por foto, a câmera chega perto e olha de quina, como na luta. GALETO_HORA: noon, midnight… */
 	private static final boolean PERTO = POR_FOTO == 1;
 	private static final String HORA = System.getenv().getOrDefault("GALETO_HORA", "noon");
+	/** De que bloco é o chão de perto (GALETO_CHAO=snow_block para o gelo e a noite). */
+	private static final String CHAO = System.getenv().getOrDefault("GALETO_CHAO", "grass_block");
 	private static final double LONGE = Double.parseDouble(System.getenv().getOrDefault("GALETO_LONGE", "3.9"));
 	/** Quantos ticks o golpe leva para bater, e em quais (contados da batida) sai uma foto. */
 	private static final int ATE_BATER = 22;
@@ -103,7 +105,7 @@ public final class GolpesCena implements CenaNoJogo {
 		Vitrines.montar(palco, new Vitrines.Cenario(HORA, p -> {
 			if (PERTO) {
 				p.caixa(-14, -3, -12, 14, -2, 22, "dirt");
-				p.caixa(-14, -1, -12, 14, -1, 22, "grass_block");
+				p.caixa(-14, -1, -12, 14, -1, 22, CHAO);
 				return;
 			}
 			for (int a = 0; a < ANDARES; a++) {
