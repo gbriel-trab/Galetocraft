@@ -1,27 +1,27 @@
 # Ficha do Vésperon (#041)
 
-> **Ficha em andamento com o dono desde 30/12/2026.**
+> **Ficha fechada com o dono em 30/12/2026. Ainda não entrou no jogo:** a versão 0.19.0 tem o modelo e as animações dele, com valores provisórios. O que falta está na seção 9.
 >
-> **O dono já decidiu:** o nome, o modelo, a raridade Mítico, os elementos Escuridão e Gelo, a ideia dele, os atributos (seção 2), a passiva (seção 3) e os 30 golpes (seções 5 e 6).
->
-> **O resto é provisório:** são os valores que estão no jogo na versão 0.19.0 só para dar para usar o galeto. As animações já estão prontas. Nada do que foi decidido depois da 0.19.0 entrou no jogo ainda.
+> **O dono decidiu ou aprovou tudo o que está aqui:** o nome, o modelo, os elementos, a ideia, a passiva, os atributos, os 30 golpes, o jeito de brigar e onde ele vive.
 
 **A ideia em uma frase:** uma máquina de dano bruto, que bate muito forte e fica ainda mais forte com pouca vida.
 
-**Esta ficha é do dono do jogo.** Troque só o que quiser na coluna "O seu"; o que ficar em branco continua como está. Dá para editar aqui no GitHub (abrir o arquivo, tocar no lápis, salvar) ou copiar, mudar e mandar no chat.
-
-Quem põe a ficha no jogo usa `ferramentas/revisao_combate.py` e `ferramentas/revisao_golpes.py`.
-
 ## 1. Quem ele é
 
-| Campo | Hoje | O seu |
-|---|---|---|
-| Raridade | Mítico, que no jogo se chama Encantado (decidido pelo dono) | |
-| Elementos | Escuridão e Gelo (decidido pelo dono) | |
-| Peso | 38 kg | |
-| Ala da Galeria | Couraçados | |
+O Cavaleiro da Asa Caída: um galo cavaleiro de elmo e capa azul, com um lobo no peito. A asa direita é uma espada. A esquerda não obedece: arrasta no chão, solta fumaça roxa e só acorda quando a escuridão manda.
 
-**Para saber:** na roda de elementos de hoje, Escuridão e Gelo se cobrem. O que é forte contra um é fraco contra o outro, e no fim **ele não tem nenhuma fraqueza e nenhuma resistência**. Se quiser que ele tenha um ponto fraco, a passiva é um bom lugar para isso.
+| Campo | |
+|---|---|
+| Número | 041 |
+| Raridade | Mítico (Encantado) |
+| Elementos | Escuridão e Gelo |
+| Papel | atacante físico, lento e pesado |
+| Peso | 38 kg |
+| Altura | 1,90 bloco até a crista, como no modelo aprovado |
+| Ala da Galeria | Couraçados; a segunda, Arcanos |
+
+- **Defesa:** Escuridão e Gelo se anulam. Ele não tem nenhuma fraqueza e nenhuma resistência.
+- **Ataque:** com o golpe certo, bate em dobro em Água, Planta e Ar (Gelo) e em Fogo, Terra e Elétrico (Escuridão). Contra Gelo e Escuridão, não tem vantagem.
 
 ## 2. Atributos no nível 50
 
@@ -41,7 +41,7 @@ O Cocórak é mais forte desde o começo; o Vésperon, quando está ferido. Ele 
 
 ## 3. Passiva
 
-> **Fechada pelo dono em 30/12/2026.** No jogo ainda aparece "Passiva a escolher".
+> **Fechada pelo dono em 30/12/2026.**
 
 **Asa Caída.** Acima da metade do Vigor, a asa só arrasta, e ele luta apenas com a espada. Abaixo da metade, a escuridão toma a asa: todo ataque físico que acerta ganha um segundo golpe dela, com metade do dano. Uma vez por Rinha, se um golpe fosse derrubá-lo com a asa ainda dormindo, ele crava a espada no chão, fica de joelhos com 1 de Vigor, e a asa acorda. Com a asa acordada, nenhuma cura funciona nele.
 
@@ -54,8 +54,9 @@ O efeito que já existe no corpo dele (sombras em volta e espinhos de gelo) e a 
 
 ## 4. Jeito de brigar quando é indomado
 
-- **Hoje:** Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.
-- **O seu:**
+**Duelista.** Primeiro uiva e acorda a asa, depois vem com o golpe mais forte.
+
+**Como vencer:** bata nele enquanto uiva. Ele gasta a vez, não fica mais de joelhos e nenhuma cura funciona nele.
 
 ## 5. Golpes só dele
 
@@ -122,14 +123,37 @@ Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 
 
 ## 7. Onde ele vive
 
-| Campo | Hoje | O seu |
-|---|---|---|
-| Lugares | bosque nevado e taiga nevada | |
-| Horário | noite | |
-| Frase do Galetário | O Cavaleiro da Véspera: arrasta a espada pela neve dos pinheirais quando o Sol se põe, e a asa caída vai atrás. | |
-| Trabalho na base | cavar 3 e lenha 2 | |
-| Montaria | sim | |
+| Campo | |
+|---|---|
+| Biomas | bosque nevado (`minecraft:grove`) e taiga nevada (`minecraft:snowy_taiga`) |
+| Spawn | normal de um Encantado, igual ao do Alectarion e ao do Cocórak: peso 1, chance 0,35, 128 blocos de distância de outro Vésperon |
+| Horário e clima | só à noite, a céu aberto, com qualquer clima |
+| Captura | normal, com a Pena |
+| Trabalho | mina 3 e lenha 2, de dia e de noite |
+| Montaria | leva uma pessoa |
+| O que deixa | 2 ou 3 barras de ferro; raro, o molde de armadura das cidades ancestrais (`ward_armor_trim_smithing_template`) |
+| Frase do Galetário | O Cavaleiro da Asa Caída arrasta a espada pela neve quando o Sol se põe. Uma asa ainda obedece a ele. A outra só obedece à noite. |
+
+Nenhum outro galeto vive nesses dois biomas.
 
 ## 8. Voz
 
-- **Hoje:** usa os sons que já estão no jogo, num tom bem grave. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
+Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
+
+## 9. O que falta para entrar no jogo
+
+**Muda em relação à 0.19.0:**
+- a passiva Asa Caída, que ainda não existe (hoje aparece "Passiva a escolher");
+- os atributos;
+- o efeito do Uivo da Véspera (hoje: +50% no próximo ataque e o Santuário) e o das Três Quedas (hoje: +50% em quem está abaixo da metade do Vigor);
+- a lista de golpes comuns, por nível e com os Mestres;
+- a segunda ala, Arcanos;
+- a frase do Galetário e o título, que hoje é "Cavaleiro da Véspera".
+
+**Já está certo na 0.19.0:** modelo, animações, elementos, raridade, peso, altura, Estocada do Inverno, biomas, horário, spawn, trabalho, montaria e o que ele deixa.
+
+**Para quem for implementar:**
+- Os golpes dele em `ferramentas/revisao_golpes.py` estão marcados como provisórios.
+- `NovatosTest.todaPassivaAvisaQuandoAge` pula o Vésperon porque ele não tinha passiva; essa exceção sai.
+- `modelos/aprovados/Vesperon_V4_E3.md` ainda diz "Escuridão e Terra"; o certo é Escuridão e Gelo.
+- Depois de implementar, medir a força dele contra as outras espécies, como foi feito com o Alectarion. Os danos citados aqui são contas no papel, contra um galeto médio, e não testes.
