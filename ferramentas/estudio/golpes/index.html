@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Golpes e passivas</title>
+<meta name="claude:search" content="Filmes dos efeitos dos golpes e das passivas dos 32 galetos adultos, gravados no Minecraft. Escolha um galeto e veja o golpe-marca e a passiva dele; compare dez golpes antes e agora; veja como cada estado aparece no corpo. Versão 0.18.0.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ouro:light-dark(#f6b42a,#4d340b);--crista:light-dark(#c2301c,#5b160e);--noite:#20110a;--papel:light-dark(#fff9ea,#1f130c);--tinta:light-dark(#2a160b,#f7e8cb);--fita:#f6b42a;--claro:#fff3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--noite);color:var(--tinta);font:400 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,38px)}p,ul,ol,figure{margin:0}a{color:inherit;text-underline-offset:3px}
+button{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--fita);outline-offset:2px}
+.faixa{padding:clamp(32px,4.6vw,64px) max(4vw,16px)}.meio{max-width:1120px;margin:auto;display:grid;gap:18px}.meio>p{max-width:62ch}
+.ouro{background:var(--ouro)}.crista{background:var(--crista);color:var(--claro)}.papel{background:var(--papel)}.noite{background:var(--noite);color:var(--claro)}
+video{display:block;width:100%;background:#7d9a5b;border-radius:14px}
+
+#palco{background:var(--noite);color:var(--claro);padding:18px max(4vw,16px) clamp(28px,4vw,48px)}
+#palco h1{font-size:clamp(26px,4.4vw,44px)}
+.cena{display:grid;gap:18px}#filme{aspect-ratio:1;max-height:70vh;object-fit:cover}
+.fala{display:grid;gap:12px;align-content:start}.fala b{font:400 clamp(28px,5vw,46px)/1.05 "Bowlby One",Impact,sans-serif}
+#golpe{font-weight:700;font-size:20px;color:var(--fita)}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+.botoes button{min-height:46px;padding:0 16px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 38%,transparent);background:none}
+.botoes button[aria-pressed=true]{background:var(--fita);border-color:var(--fita);color:#2a160b}
+.crista .botoes button[aria-pressed=true]{background:var(--claro);border-color:var(--claro)}
+.fila{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:#8a6a45 transparent}
+.fila button{flex:none;width:84px;padding:0 0 6px;border:0;background:none;display:grid;gap:4px;justify-items:center;font-size:13px}
+.cara{display:block;width:76px;height:76px;border-radius:14px;background:#e9c98d url(retratos.webp) no-repeat;background-size:800% 500%}
+.fila button[aria-pressed=true]{color:var(--fita)}.fila button[aria-pressed=true] .cara{box-shadow:0 0 0 4px var(--fita)}
+@media(min-width:860px){.cena{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+#par{aspect-ratio:1080/612}
+.estados{list-style:none;padding:0;display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr))}
+.estados img{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#7d9a5b}.estados b{display:block;margin-top:8px;font:400 17px/1.15 "Bowlby One",Impact,sans-serif}.estados span{font-size:15px;line-height:1.35}
+.regras{padding-left:1.5em;columns:2 320px;column-gap:48px}.regras li{break-inside:avoid;padding:5px 0}
+.fontes{padding-left:1.2em;columns:2 300px;column-gap:40px}.fontes li{break-inside:avoid;padding:3px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+</style></head><body><main>
+<section id="palco"><div class="meio"><h1>Golpes e passivas</h1>
+<div class="cena"><video id="filme" muted loop playsinline preload="metadata" aria-label="Filme do golpe ou da passiva escolhida"></video>
+<div class="fala" aria-live="polite"><b id="nome"></b><p id="golpe"></p><p id="texto"></p>
+<div class="botoes" role="group" aria-label="O que ver"><button type="button" id="vGolpe" aria-pressed="true">Golpe-marca</button><button type="button" id="vPassiva" aria-pressed="false">Passiva</button></div>
+<div class="botoes"><button type="button" id="lenta" aria-pressed="false">Câmera lenta</button><button type="button" id="pausa" aria-pressed="false">Pausar</button></div></div></div>
+<div class="fila" id="galetos" role="group" aria-label="Galetos"></div></div></section>
+
+<section class="faixa crista"><div class="meio"><h2>Antes e agora</h2><p>O mesmo golpe, a mesma câmera: a versão 0.17.0 à esquerda e a 0.18.0 à direita.</p>
+<video id="par" muted loop playsinline preload="none" aria-label="Comparação do golpe antes e agora"></video><div class="botoes" id="pares" role="group" aria-label="Golpes para comparar"></div></div></section>
+
+<section class="faixa papel"><div class="meio"><h2>O que está valendo fica à vista</h2><p>Enquanto o estado dura, ele aparece no corpo do galeto. Não precisa ler nada para saber.</p><ul class="estados" id="estados"></ul></div></section>
+
+<section class="faixa ouro"><div class="meio"><h2>O que deixou os golpes melhores</h2><ol class="regras" id="regras"></ol></div></section>
+<section class="faixa noite"><div class="meio"><h2>De onde veio o estudo</h2><details><summary>Ver as fontes</summary><ul class="fontes" id="fontes"></ul></details><p>Filmado a 20 quadros por segundo; no jogo aberto o movimento é mais liso.</p></div></section>
+</main><script src="dados.js"></script><script src="pagina.js"></script></body></html>
