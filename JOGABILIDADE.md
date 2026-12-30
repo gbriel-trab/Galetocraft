@@ -32,6 +32,37 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Terra de verdade: brigas, chefões e um mundo espalhado (30/12, versão 0.20.0, pedido do dono)
+
+O dono pediu briga territorial, apelidos com a cara de cada galeto, chefões pelo mapa com recompensa, o mod mais leve **sem perder animação**, e que os galetos parassem de aparecer uns por cima dos outros ("igual ao Cobblemon, que é mais simples").
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Um de cada vez, espalhados** | Os galetos do mato chegam sozinhos, de 24 a 64 blocos da pessoa, e nenhum aparece a menos de 12 blocos de outro (8 na caverna). Ninguém mais nasce em bolo nem vem andando atrás de quem joga: cada um passeia em volta do seu lugar. | `spawn/{Visitas,Lugares}`, `mato/vida/PassearGoal` | Visitas |
+| **Briga por território** | Um canta, o vizinho responde, os dois se encaram e trocam golpes de verdade, com os gestos e os efeitos da Rinha. Quem perde larga penas e foge. Quem ganha canta, vira o dono do pedaço e fica cansado por um minuto: quem o desafiar nessa hora o encontra com metade do Vigor. | `mato/vida/{BrigaGoal,Conversa}`, `mato/Famosos`, `rinha/GolpeSolto` | Brigas |
+| **Invasão** | De vez em quando, um galeto de fora entra numa terra dominada e briga com o chefe dela, na frente de todos, até alguém ajudar um dos lados. Expulsar o invasor rende grãos e a amizade daquela terra. | `terra/Terras` | Terras |
+| **Chefões** | Galetos enormes, de coroa, espalhados pelo mundo. A coroa diz a força (tabela abaixo) e aparece no mapa. Na metade da Vida ele se zanga e bate mais forte. | `chefe/Chefoes`, `dados/chefoes.json` | Chefoes |
+| **Apelidos com a cara de cada um** | Ao dar nome a um galeto, o dado sugere nomes da espécie dele: o Pirococó pode ser Brasa ou Vulcão; o Cocórrego, Cascata ou Pororoca. São oito por espécie em português e oito em inglês. | `captura/Apelidos`, `dados/apelidos.json` | Nome |
+| **Câmera dos golpes especiais** | Nos golpes que só uma espécie sabe, a câmera corta para perto de quem ataca e as placas saem da frente; na batida, corta para quem leva, e volta. Só na primeira vez de cada golpe em cada Rinha. Quem mexe na câmera, ou pediu golpes leves em Ajustes, não é interrompido. | `client/tela/CamaraDaRinha` | Camara |
+| **Arrastar no Bando** | Segure um galeto e solte-o em outro lugar para mudar a ordem do time (ou Shift com as setas). O escolhido continua o mesmo. | `client/tela/TelaEquipe`, `captura/OrganizarBando` | Time |
+| **Menos telas** | Ficha, Golpes e Linhagem viraram três páginas com as mesmas fitas. Quem quer conversar (galista, aprendiz, celeiro) usa uma tela só. Começo e metas cabem numa página cada. | `client/tela/{PaginaDoGaleto,TelaConversa,PaginaComeco}` | Telas, Galista, Aprendiz |
+| **Começo que fala menos** | Quatro avisos do começo repetiam na conversa o que o cartão do guia já mostra. Saíram. | `guia/Guia` | Estreia, PrimeiraHora |
+| **Mais leve** | As mesmas animações, os mesmos desenhos, com menos trabalho: ossos prontos uma vez só, animações guardadas em menos memória, brilho desenhado só onde há brilho, e um `.jar` mais apertado. A cena `Leveza` confere que nenhum movimento mudou. | `client/{OssoPronto,AnimacoesLeves,BrilhoParcialGeoLayer}`, `ferramentas/enxugar_jar.py` | Leveza |
+
+### Os chefões
+
+O mundo de cima é dividido em quadrados de 384 blocos, e em cada um cabe um chefão, nunca a menos de 200 blocos do começo do mundo. Quem chega a 192 blocos fica sabendo dele, e o ícone entra no mapa. Três dias depois de cair, outro toma o lugar.
+
+| Coroa | Nível | Quem é | O que deixa |
+|---|---|---|---|
+| Bronze | 15 | Caipira ou Raçudo dali | 30 grãos, 3 Penas de Primeira, 8 ferros |
+| Prata | 30 | Raçudo ou Campeão dali | 60 grãos, 5 Penas de Primeira, 10 ouros, 1 diamante |
+| Ouro | 50 | Campeão ou Encantado dali | 120 grãos, 8 Penas de Primeira, 4 diamantes, 1 maçã dourada |
+
+Todos deixam também o item raro da espécie e experiência do Minecraft (as bolinhas verdes). Perto do começo só há bronze; quanto mais longe, mais prata e ouro. Os números estão em `dados/chefoes.json`; mudou nível ou Vigor, meça de novo com `ferramentas/simular_rinha.sh chefes 300 chefao`.
+
+**Com amigos:** cada chefão luta com uma pessoa por vez, e quem está a até 48 blocos também ganha a recompensa.
+
 ## Mandar no galeto sem abrir nada, e o Vésperon (30/12, versão 0.19.0, pedido do dono)
 
 O dono pediu "menus simplificados e objetivos", trocar o galeto da barra da esquerda sem abrir a mochila, botões que digam o que cada coisa faz e um botão de voltar. O estudo, com as regras e a conta de cliques, está em [estudos/menus_simples/ESTUDO.md](estudos/menus_simples/ESTUDO.md).
