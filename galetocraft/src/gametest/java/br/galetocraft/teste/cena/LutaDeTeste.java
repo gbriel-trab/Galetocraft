@@ -59,6 +59,7 @@ final class LutaDeTeste {
 	 * vezes bem na hora da tecla. Aí ela sai da frente, como quem responde depois, e a tecla vai de novo.
 	 */
 	static boolean lancar(Palco palco) {
+		pularFesta(palco);
 		for (int vez = 0; vez < 3; vez++) {
 			palco.fazerNoCliente(mc -> {
 				TelaNome.ouvir(null);
@@ -76,6 +77,21 @@ final class LutaDeTeste {
 		}
 		palco.log("a Rinha não abriu: na tela, " + palco.tela() + "; indomados " + palco.noServidor(p -> indomados(p).stream().map(GaloEntity::especie).toList()));
 		return false;
+	}
+
+	/** Se a festa de uma Rinha ainda corre, a tecla R a pula (com uma Lenda tonta e uma Pena na mochila, é preciso repetir). Devolve se acabou. */
+	static boolean pularFesta(Palco palco) {
+		for (int vez = 0; vez < 4 && palco.noServidor(GerenciadorRinhas::emCena); vez++) {
+			palco.fazerNoCliente(mc -> {
+				TelaNome.ouvir(null);
+				if (mc.screen instanceof TelaNome t)
+					t.onClose();
+			});
+			palco.esperar(2);
+			palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
+			palco.esperarAte(14, () -> !palco.noServidor(GerenciadorRinhas::emCena));
+		}
+		return !palco.noServidor(GerenciadorRinhas::emCena);
 	}
 
 	static List<GaloEntity> indomados(ServerPlayer p) {

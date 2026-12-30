@@ -361,6 +361,11 @@ public final class BrigaGoal extends Goal {
 		return g.brincadeira instanceof Briga b ? b.fase + " " + b.golpes + " " + (int) b.vigorUm + "x" + (int) b.vigorDois : "";
 	}
 
+	/** Só para as provas: este não quer briga com ninguém tão cedo. */
+	public static void testeSossegar(GaloEntity g) {
+		g.briguentoEm = g.tickCount + TREGUA;
+	}
+
 	/** Só para as provas: o lugar deixa de estar em paz. */
 	public static void testeSemPaz(ServerLevel mundo) {
 		EM_PAZ.remove(mundo);

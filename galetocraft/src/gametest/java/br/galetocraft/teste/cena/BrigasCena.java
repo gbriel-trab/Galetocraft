@@ -48,7 +48,12 @@ public final class BrigasCena implements CenaNoJogo {
 		palco.esperar(20);
 		palco.fazerNoServidor(p -> br.galetocraft.mato.vida.Conversa.testeSemSilencio());
 		palco.log(palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.testePorque(achar(p, a)) + " | " + br.galetocraft.mato.vida.Conversa.testePorque(achar(p, b))));
-		final boolean cantou = palco.esperarAte(200, () -> palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.puxar(achar(p, a))));
+		// dois vizinhos soltos também conversam e brigam sozinhos: aqui a briga espera, e a conversa é a que a prova puxa
+		palco.fazerNoServidor(p -> List.of(a, b).forEach(id -> BrigaGoal.testeSossegar(achar(p, id))));
+		final boolean cantou = palco.esperarAte(200, () -> palco.noServidor(p -> {
+			br.galetocraft.mato.vida.Conversa.testeSemSilencio();
+			return achar(p, b).gesto().isEmpty() && br.galetocraft.mato.vida.Conversa.puxar(achar(p, a));
+		}));
 		if (!cantou)
 			palco.log("por que não: " + palco.noServidor(p -> br.galetocraft.mato.vida.Conversa.testePorque(achar(p, a)) + " | " + BrigaGoal.testeComoVai(achar(p, a))));
 		palco.conferir(cantou, "um deles canta");

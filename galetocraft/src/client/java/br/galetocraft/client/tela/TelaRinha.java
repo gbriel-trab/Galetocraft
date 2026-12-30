@@ -512,6 +512,11 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		doCaderno(g, mx, my);
 		nomeDoAngulo(g);
 		carimboImpacto(g);
+		if (estado.has("pular") && aba == null) { // o último já caiu: quem não quer ler o resto sai daqui
+			final int y = height - 26, meio = caderno.x() + caderno.w() + 6 + 40 > width / 2 ? caderno.x() + caderno.w() + 46 : width / 2;
+			final int[] c = PularFesta.desenhar(g, font, meio, y, false, my >= y && my < y + 18 && Math.abs(mx - meio) < 40);
+			areas.add(new Area(c[0], c[1], c[2], c[3], TelaRinha::pular));
+		}
 		if (registro.aberto())
 			registro.pergaminho(g, font, width, height, !aguardando() ? lista.x() - 8 : width);
 		if (aba != null)
@@ -1780,6 +1785,11 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	}
 
 	/** W, A, S e D (e as setas, fora da prateleira) são da câmera. */
+	/** Acabou a luta: as mensagens que faltam, a festa e a espera da Pena não se esperam. */
+	private static void pular() {
+		ClientPlayNetworking.send(new RedeRinha.Lancar());
+	}
+
 	private boolean daCamara(int k) {
 		return k == 87 || k == 65 || k == 83 || k == 68 || k >= 262 && k <= 265 && !"itens".equals(menu);
 	}
@@ -1832,6 +1842,10 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		}
 		if (aba != null)
 			return true;
+		if (estado.has("pular") && br.galetocraft.client.GaletocraftClient.TECLA_LANCAR.matches(evento)) {
+			pular();
+			return true;
+		}
 		if (daCamara(k)) {
 			dasCamara.add(k);
 			moverCamara();

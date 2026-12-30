@@ -633,6 +633,8 @@ final class Rinha {
 		numeroNoMundo(p.estado());
 		if (!encerrada && p.estado() != null)
 			plateiaMinha.arquibancada.ver(p.estado());
+		if (podePular && p.estado() != null)
+			p.estado().addProperty("pular", true);
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
 		esperaAtual = espera(p);
@@ -1037,7 +1039,7 @@ final class Rinha {
 			passo(t("rinha.escolha_o_proximo"), null);
 			passoFinal();
 		} else {
-			passo(t("rinha.todos_cairam"), null);
+			passo(t("rinha.todos_cairam"), () -> podePular = true);
 			finalizar(desafio == null ? t("rinha.fim.perdeu_no_mato", adv.nome())
 					: desafio.frasePerdeu != null ? desafio.frasePerdeu : t("rinha.fim.perdeu", desafio.nome), EventosRinha.Fim.DERROTA);
 		}
@@ -2956,6 +2958,7 @@ final class Rinha {
 					novo.id(), resumo);
 			gravarEquipe();
 			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
+			podePular = true;
 		}, FESTA_DA_PENA);
 		return true;
 	}
@@ -2981,7 +2984,10 @@ final class Rinha {
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
 		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
-				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", Textos.noMeio(desafio.nome)), () -> cair(ent(false)), DESMAIO);
+				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", Textos.noMeio(desafio.nome)), () -> {
+					cair(ent(false));
+					podePular = true;
+				}, DESMAIO);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
 		if (desafio == null || desafio.daXp)
@@ -3120,11 +3126,23 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
+		resumoDoFim = mensagem;
 		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0, 0, 0, "", ""));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
 	private EventosRinha.Fim decidido;
+	private String resumoDoFim;
+	/** O último já caiu à vista de todos: daqui em diante só há mensagens, e a pessoa pode pular o que falta. */
+	private boolean podePular;
+
+	/** A tecla R depois do último nocaute: o que se ganhou já está guardado, e as mensagens que faltam não se esperam. Devolve se acabou agora. */
+	boolean pular() {
+		if (!podePular || decidido == null || encerrada)
+			return false;
+		encerrar(resumoDoFim, decidido);
+		return true;
+	}
 
 	/**
 	 * Fecha a Rinha agora (também usado quando o jogador sai ou algo some do mundo: INTERROMPIDA) e solta o jogador. Com

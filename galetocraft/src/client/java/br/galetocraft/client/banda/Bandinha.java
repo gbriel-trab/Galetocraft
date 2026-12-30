@@ -79,6 +79,12 @@ public final class Bandinha {
 		});
 	}
 
+	/** A pessoa pulou a festa: o fecho não toca até o fim. Se outra Rinha já começou, é dela que a bandinha cuida. */
+	public static void calar() {
+		if (fechando)
+			regente = null;
+	}
+
 	/** Há Rinha com bandinha agora? A música do Minecraft se cala. */
 	public static boolean naRinha() {
 		return regente != null;

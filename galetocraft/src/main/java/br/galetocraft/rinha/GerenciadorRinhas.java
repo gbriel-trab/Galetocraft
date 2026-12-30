@@ -285,7 +285,18 @@ public final class GerenciadorRinhas {
 	}
 
 	static void lancar(ServerPlayer jogador) {
-		if (emRinha(jogador) || jogador.isSpectator() || !jogador.isAlive()) // a tecla também chega de quem só espia
+		if (jogador.isSpectator() || !jogador.isAlive()) // a tecla também chega de quem só espia
+			return;
+		final Rinha luta = RINHAS.get(jogador.getUUID());
+		if (luta != null && !luta.pular())
+			return;
+		if (CENAS.get(jogador.getUUID()) instanceof CenaFinal c) {
+			// quem pulou as mensagens ainda não viu que o vencido ficou tonto: a última Pena é escolha dele, com outro toque
+			if (luta == null || !c.temChance())
+				c.pular();
+			return;
+		}
+		if (luta != null)
 			return;
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		if (equipe.equipe().isEmpty()) {

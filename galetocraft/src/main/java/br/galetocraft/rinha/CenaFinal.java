@@ -11,7 +11,9 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,6 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * tem uma última tentativa. Pegou, a cena festeja e acaba; escapou, ou o tempo passou, ele levanta e vai embora
  * ({@link Papel#DESPEDIDA}: não luta nem é capturado). O rival é a exceção: levanta e fica.
  * <p>
+ * <b>Pular:</b> a tecla R acaba com a festa e com a espera da Pena ({@link #pular}): o galeto da pessoa volta para ela num pulo, e a
+ * arena se desmonta na hora.
+ * <p>
  * Só existe depois de vitória e de derrota. O indomado que venceu está livre no mundo desde o começo. Quem guarda as cenas e
  * as faz andar é o {@link GerenciadorRinhas}; {@link #encerrar} acaba com uma a qualquer momento, sem deixar nada para trás.
  */
@@ -41,6 +46,11 @@ final class CenaFinal {
 	private static final int DESPEDIDA = 28, LIMITE = 240;
 	/** Pego pela última Pena: a festa dura mais isto. E de quanto em quanto tempo a dica dela volta à tela. */
 	private static final int FESTA = 44, DICA = 50;
+	/** A festa pulada: em quantos ticks ele volta, até onde do caminho o corpo vai (o resto são as penas dele) e a altura do pulo. */
+	private static final int VOLTA = 7;
+	private static final double ATE = 0.55, ALTO = 1.1;
+	/** Pular deixaria ir embora quem a Pena pega com certeza: por tanto tempo, a segunda vez vale. E o mínimo entre as duas. */
+	private static final int AVISO = 100, DUAS_VEZES = 6;
 	/** A que distância do dono o galeto do adversário já chegou, e a que distância outra arena não cabe com esta. */
 	private static final double PERTO_DO_DONO = 1.4, PERTO = 24;
 
@@ -66,8 +76,14 @@ final class CenaFinal {
 	private int levantouEm, dePe;
 	/** Quem caiu já saiu de cena; o do adversário ainda anda até o dono. */
 	private boolean saiu, voltando;
-	private boolean acabou;
+	private boolean acabou, desmontada;
 	private final int limite;
+	/** Quantos ticks do pulo de volta já se foram (0 = ninguém pulou a festa) e de onde ele saiu. */
+	private int volta;
+	private Vec3 deOnde;
+	/** Pediu para pular com a Pena já no galeto: assim que ela decidir, acaba. E o tick do aviso de que ele iria embora. */
+	private boolean pressa;
+	private int avisou = -2 * AVISO;
 
 	/** @param r a Rinha que acabou agora, com os dois galetos ainda em campo */
 	CenaFinal(Rinha r, boolean venceu, ArenaTerreiro arena, Plateia minha, Plateia dele) {
@@ -99,6 +115,12 @@ final class CenaFinal {
 			vencedor.definirEmRinha(false);
 		else
 			vencedor.descansar();
+		avisar(tontoAte > 0 ? RedeRinha.Como.COM_PENA : RedeRinha.Como.CORRE);
+	}
+
+	private void avisar(RedeRinha.Como como) {
+		if (jogador.connection != null && ServerPlayNetworking.canSend(jogador, RedeRinha.Festa.TIPO))
+			ServerPlayNetworking.send(jogador, new RedeRinha.Festa(como));
 	}
 
 	private static boolean encantado(String raridade) {
@@ -125,6 +147,11 @@ final class CenaFinal {
 		return g == caido && tontoAte > 0;
 	}
 
+	/** O vencido está tonto, e ainda dá para tentar a última Pena? */
+	boolean temChance() {
+		return tontoAte > 0;
+	}
+
 	boolean penaCerta() {
 		return penaCerta;
 	}
@@ -132,9 +159,14 @@ final class CenaFinal {
 	/** A última Pena o pegou (e ele já saiu do mundo): a arquibancada festeja e a cena acaba. Escapou: ele levanta e vai embora. */
 	void fimDaUltimaPena(boolean pegou) {
 		naoEsperaMais();
+		if (pegou)
+			saiu = true;
+		if (pressa) {
+			pular();
+			return;
+		}
 		if (!pegou)
 			return;
-		saiu = true;
 		levantouEm = tick;
 		dePe = tick + FESTA - DESPEDIDA;
 		vencedor.comemorarVitoria();
@@ -149,6 +181,8 @@ final class CenaFinal {
 		if (caido.papel() == Papel.TONTO)
 			caido.definirPapel(Papel.DESPEDIDA);
 		Tentativas.mostrar(Momento.TONTO, jogador, caido, 0, 0);
+		if (!desmontada)
+			avisar(RedeRinha.Como.CORRE);
 	}
 
 	/** Quem a venceu está saindo do mundo com a Lenda tonta à espera da última Pena, que é certa: se ele tem uma, ela vai com ele. */
@@ -173,6 +207,8 @@ final class CenaFinal {
 			encerrar();
 			return false;
 		}
+		if (volta > 0)
+			return voltar();
 		arena.tick();
 		minha.tick();
 		if (dele != null)
@@ -245,7 +281,7 @@ final class CenaFinal {
 			naoEsperaMais();
 			return false;
 		}
-		if (tick % DICA == 2)
+		if (tick % DICA == 2 && tick - avisou > AVISO)
 			jogador.displayClientMessage(Textos.t("captura.ultima_pena").withStyle(ChatFormatting.GOLD), true);
 		return true;
 	}
@@ -302,19 +338,99 @@ final class CenaFinal {
 		copia.discard();
 	}
 
+	/**
+	 * A pessoa não quer esperar (tecla R): a arena se desmonta, quem é do mato vai embora e o galeto dela volta para ela. Se a última Pena
+	 * já segura o vencido, ela decide primeiro; e, se ela o pegaria com certeza, a primeira vez só avisa que ele vai embora.
+	 */
+	void pular() {
+		if (acabou || volta > 0)
+			return;
+		if (tontoAte > 0 && caido.preso()) {
+			pressa = true;
+			return;
+		}
+		if (tontoAte > 0 && penaCerta && CapturaPena.temPena(jogador)) {
+			final int desde = tick - avisou;
+			if (desde < DUAS_VEZES)
+				return;
+			if (desde > AVISO) {
+				avisou = tick;
+				jogador.displayClientMessage(Textos.t("captura.pular_certa", Component.keybind("key.galetocraft.lancar")).withStyle(ChatFormatting.GOLD), true);
+				return;
+			}
+		}
+		desmontar();
+		avisar(RedeRinha.Como.PULOU);
+		final GaloEntity meu = meu();
+		if (!meu.isAlive()) {
+			encerrar();
+			return;
+		}
+		meu.desmaiar(false);
+		meu.setNoAi(true);
+		deOnde = meu.position();
+		volta = 1;
+	}
+
+	/** O galeto de quem jogou. */
+	private GaloEntity meu() {
+		return venceu ? vencedor : caido;
+	}
+
+	/** Um tick do pulo de volta. No meio do caminho o corpo se desfaz nas penas dele, que seguem até a mão: inteiro, taparia a vista. */
+	private boolean voltar() {
+		final GaloEntity meu = meu();
+		if (!meu.isAlive()) {
+			encerrar();
+			return false;
+		}
+		final Vec3 mao = jogador.position().add(0, jogador.getBbHeight() * 0.6, 0);
+		final double t = Math.min(1, volta++ / (double) VOLTA);
+		final Vec3 agora = noPulo(mao, t * ATE);
+		meu.setPos(agora);
+		pena(agora.add(0, meu.getBbHeight() * 0.5, 0), volta);
+		if (t < 1)
+			return true;
+		for (int i = 1; i < 9; i++)
+			pena(noPulo(mao, ATE + (0.92 - ATE) * i / 8.0).add(0, 0.3, 0), i);
+		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 0.8f, 1.25f);
+		encerrar();
+		return false;
+	}
+
+	private Vec3 noPulo(Vec3 mao, double t) {
+		return deOnde.lerp(mao, t).add(0, 4 * ALTO * t * (1 - t), 0);
+	}
+
+	private void pena(Vec3 onde, int qual) {
+		final java.util.List<Integer> cores = meu().clipes().penas();
+		mundo.sendParticles(ParticulasRinha.pena(cores.get(qual % cores.size())), onde.x, onde.y, onde.z, 2, 0.15, 0.15, 0.15, 0.02);
+	}
+
 	/** Acaba agora, no ponto em que estiver: ninguém fica caído, parado ou invulnerável, e nada da arena sobra. */
 	void encerrar() {
 		if (acabou)
 			return;
 		acabou = true;
+		desmontar();
+		if (!indomado(meu()))
+			recolher(meu());
+		if (volta == 0)
+			avisar(RedeRinha.Como.ACABOU);
+	}
+
+	/** A arena e a torcida se vão, e cada um que não é da pessoa vai para o lugar dele. */
+	private void desmontar() {
+		if (desmontada)
+			return;
+		desmontada = true;
 		naoEsperaMais();
-		if (indomado(caido)) {
-			if (!saiu)
-				soltar(caido);
-		} else
-			recolher(caido);
-		if (!indomado(vencedor))
-			recolher(vencedor);
+		final GaloEntity outro = venceu ? caido : vencedor;
+		if (!indomado(outro))
+			recolher(outro);
+		else if (outro == caido && !saiu)
+			soltar(caido);
+		saiu = true;
 		arena.remover();
 		minha.remover();
 		if (dele != null)

@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public final class RedeRinha {
 	private RedeRinha() {}
 
-	/** Cliente → servidor: arremessar o galeto da equipe no selvagem que está na mira (tecla R). */
+	/** Cliente → servidor: arremessar o galeto da equipe no selvagem que está na mira (tecla R). Acabada a luta, pula a festa. */
 	public record Lancar() implements CustomPacketPayload {
 		public static final Type<Lancar> TIPO = new Type<>(GaletocraftMod.id("rinha_lancar"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Lancar> CODEC = StreamCodec.unit(new Lancar());
@@ -80,10 +80,26 @@ public final class RedeRinha {
 		}
 	}
 
+	/** A festa do fim: acabou, corre, corre com o vencido tonto à espera da última Pena, ou a pessoa a pulou. */
+	public enum Como { ACABOU, CORRE, COM_PENA, PULOU }
+
+	/** Servidor → cliente: em que pé está a cena do fim, para a tela oferecer a tecla que a pula. */
+	public record Festa(Como como) implements CustomPacketPayload {
+		public static final Type<Festa> TIPO = new Type<>(GaletocraftMod.id("rinha_festa"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Festa> CODEC = StreamCodec.composite(
+				ByteBufCodecs.idMapper(i -> Como.values()[Math.clamp(i, 0, Como.values().length - 1)], Como::ordinal), Festa::como, Festa::new);
+
+		@Override
+		public Type<Festa> type() {
+			return TIPO;
+		}
+	}
+
 	public static void registrar() {
 		PayloadTypeRegistry.playC2S().register(Lancar.TIPO, Lancar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Acao.TIPO, Acao.CODEC);
 		PayloadTypeRegistry.playS2C().register(Estado.TIPO, Estado.CODEC);
 		PayloadTypeRegistry.playS2C().register(Efeito.TIPO, Efeito.CODEC);
+		PayloadTypeRegistry.playS2C().register(Festa.TIPO, Festa.CODEC);
 	}
 }

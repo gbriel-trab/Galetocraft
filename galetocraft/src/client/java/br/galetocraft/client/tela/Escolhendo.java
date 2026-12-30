@@ -63,7 +63,7 @@ public final class Escolhendo {
 		if (eu != null && (esperando == 0 || previsto != null && previsto.equals(Escolhido.qual(eu))))
 			previsto = null;
 		final boolean livre = eu != null && mc.screen == null && !eu.isSpectator() && !Bandinha.lutando() && !Visor.aberto();
-		final boolean festa = Bandinha.naRinha(); // a barra do time ainda não voltou à tela: só o toque vale, para emendar outra Rinha
+		final boolean festa = Bandinha.naRinha() || PularFesta.agora(); // a barra do time ainda não voltou à tela: só o toque vale, para pular a festa
 		int passos = 0;
 		while (ANTES.consumeClick())
 			passos--;
@@ -99,7 +99,7 @@ public final class Escolhendo {
 	/** A roda do mouse. Devolve true se ela trocou de galeto, e não o item da mão. */
 	public static boolean roda(double alto) {
 		final Minecraft mc = Minecraft.getInstance();
-		if (alto == 0 || mc.player == null || mc.screen != null || mc.player.isSpectator() || presa || Bandinha.naRinha() || !GaletocraftClient.TECLA_LANCAR.isDown() || EquipeTreinador.de(mc.player).equipe().size() < 2)
+		if (alto == 0 || mc.player == null || mc.screen != null || mc.player.isSpectator() || presa || Bandinha.naRinha() || PularFesta.agora() || !GaletocraftClient.TECLA_LANCAR.isDown() || EquipeTreinador.de(mc.player).equipe().size() < 2)
 			return false;
 		rolou = true;
 		passar(mc.player, alto > 0 ? -1 : 1);

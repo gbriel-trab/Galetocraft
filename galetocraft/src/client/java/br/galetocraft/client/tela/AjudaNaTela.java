@@ -128,9 +128,14 @@ public final class AjudaNaTela {
 		return pilha.getItem() instanceof PenaCapturaItem || pilha.getItem() instanceof PenaEspecialItem;
 	}
 
+	/** Tem uma Pena na mão? */
+	static boolean comPena(net.minecraft.world.entity.player.Player p) {
+		return ehPena(p.getMainHandItem()) || ehPena(p.getOffhandItem());
+	}
+
 	/** Um indomado na mira: a tecla que o chama para a Rinha e, com uma Pena na mão, o botão do mouse que a usa. */
 	private static void doIndomado(GuiGraphics g, Minecraft mc) {
-		final boolean pena = ehPena(mc.player.getMainHandItem()) || ehPena(mc.player.getOffhandItem());
+		final boolean pena = comPena(mc.player);
 		final boolean luta = !GaletocraftClient.TECLA_LANCAR.isUnbound();
 		final String nome = GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage().getString(), rinha = Textos.s("mira.rinha"), captura = Textos.s("mira.pena");
 		final Especie dele = NivelNaMira.alvo() == null ? null : DadosGaletocraft.get().especie(NivelNaMira.alvo().especie());

@@ -24,6 +24,7 @@
   "captura.escapou.uma": ["Escapou por uma pena! Ainda resta 1.", "Got away by a feather! 1 try left."],
   "captura.escapou.tonto": ["Escapou por uma pena! Ele vai embora.", "Got away by a feather! It's leaving."],
   "captura.cismou": ["Ele cismou! Só amanhã, ou com Quirera. A Rinha ainda vale.", "Now it's stubborn! Try tomorrow, or with Cracked Corn. A Rinha still works."],
+  "captura.pular_certa": ["Sem a Pena, ele vai embora! %s de novo para pular.", "Without a Feather, it leaves! Press %s again to skip."],
   "captura.ultima_pena": ["Última pena! Ele está tonto.", "Last Feather! It's seeing stars."],
   "captura.marca_ultima": ["Última pena!", "Last Feather!"],
   "captura.bando": ["%1$s %2$s Nv. %3$s capturado! (bando %4$s/%5$s)", "%1$s %2$s Lv. %3$s captured! (Flock %4$s/%5$s)"],

@@ -49,6 +49,7 @@ final class RinhaNoPalco {
 			if (mc.screen instanceof TelaNome)
 				mc.setScreen(null);
 		});
+		LutaDeTeste.pularFesta(palco);
 		mirar(palco, alvo, 5);
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		final boolean abriu = palco.esperarAte(20, () -> palco.tela().equals("TelaRinha"));
