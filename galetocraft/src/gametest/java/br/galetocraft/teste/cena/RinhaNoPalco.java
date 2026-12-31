@@ -34,12 +34,33 @@ final class RinhaNoPalco {
 	static void mirar(Palco palco, UUID id, double distancia) {
 		palco.fazerNoServidor(p -> {
 			final GaloEntity g = achar(p, id);
-			if (distancia > 0)
-				p.teleportTo(g.getX(), g.getY(), g.getZ() - distancia);
+			if (distancia > 0) {
+				final net.minecraft.world.phys.Vec3 v = deOndeSeVe(p, g, distancia);
+				p.teleportTo(v.x, v.y, v.z);
+			}
 			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, g.getBoundingBox().getCenter());
 			p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
 		});
 		palco.esperar(2);
+	}
+
+	/** Um lugar a esta distância do galeto, sem nada no meio: ao norte dele, ou, se há um poste ou uma parede ali, no primeiro lado livre e com chão. */
+	private static net.minecraft.world.phys.Vec3 deOndeSeVe(net.minecraft.server.level.ServerPlayer p, GaloEntity g, double distancia) {
+		final net.minecraft.world.phys.Vec3 norte = g.position().add(0, 0, -distancia);
+		for (int i = 0; i < 8; i++) {
+			final net.minecraft.world.phys.Vec3 v = i == 0 ? norte : g.position().add(new net.minecraft.world.phys.Vec3(0, 0, -distancia).yRot((float) Math.PI / 4 * i));
+			final net.minecraft.world.phys.AABB corpo = p.getDimensions(p.getPose()).makeBoundingBox(v);
+			if (tapa(p, v.add(0, p.getEyeHeight(), 0), g) == null && p.level().noCollision(p, corpo.deflate(0.01)) && (i == 0 || !p.level().noCollision(p, corpo.move(0, -1, 0))))
+				return v;
+		}
+		return norte;
+	}
+
+	/** O que está entre estes olhos e o meio do galeto, ou null. */
+	private static net.minecraft.core.BlockPos tapa(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.phys.Vec3 olhos, GaloEntity g) {
+		final net.minecraft.world.phys.BlockHitResult b = p.level().clip(new net.minecraft.world.level.ClipContext(olhos, g.getBoundingBox().getCenter(),
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+		return b.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : b.getBlockPos();
 	}
 
 	/** Mira e aperta a tecla de lançar. Devolve se a Rinha abriu. */
@@ -111,7 +132,8 @@ final class RinhaNoPalco {
 	static boolean vencer(Palco palco, UUID alvo) {
 		if (!lancar(palco, alvo)) {
 			palco.log("a Rinha não abriu: tela " + palco.tela() + ", " + palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.situacao(p) + ", na mira "
-					+ br.galetocraft.captura.CapturaPena.alvoNaMira(p, 16, br.galetocraft.rival.Rivais::naMira) + ", ele " + achar(p, alvo) + ", jogador em " + p.position()));
+					+ br.galetocraft.captura.CapturaPena.alvoNaMira(p, 16, br.galetocraft.rival.Rivais::naMira) + ", ele " + achar(p, alvo) + ", jogador em " + p.position()
+					+ (achar(p, alvo) == null || tapa(p, p.getEyePosition(), achar(p, alvo)) == null ? ", vista livre" : ", no meio há " + p.level().getBlockState(tapa(p, p.getEyePosition(), achar(p, alvo))))));
 			return false;
 		}
 		for (int rodada = 0; rodada < 30 && vez(palco); rodada++) {
