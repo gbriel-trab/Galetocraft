@@ -32,9 +32,24 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Trinta itens de combate, o tesouro de cada vila e baús que valem abrir (31/12, versão 0.22.0, pedido do dono)
+
+O dono respondeu à lista da 0.21.0: aprovou os 30 itens de combate e as duas recompensas que dependiam deles.
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **23 itens para carregar** | Um por galeto, pela ficha dele ou clicando com o item na mão. Cada um faz uma coisa que nenhum outro faz, e aparece no corpo do galeto. | `itens/ItemDeRinha`, `rinha/Agrados`, `client/itens/ItemNoCorpo` | Vestidos, ItensDeCombate |
+| **7 itens para usar na Rinha** | Botão ITENS, duas coisas por Rinha. Os que ajudam um galeto do banco abrem a escolha de quem recebe. | `rinha/Rinha`, `client/tela/RinhaItens` | ItensDeCombate |
+| **O tesouro de cada vila** | Vencer o rival de uma vila pela primeira vez dá o item que só aquele povo tem. São 11 vilas e 11 itens. Quem já tinha vencido antes ganha na próxima vitória. | `vila/Aprendizes`, `povos/*.json` (`guarda`) | Aprendiz |
+| **Baús que valem abrir** | Cada tipo de baú do Minecraft pode trazer Espigas e um item de combate só dele. O mesmo vale para os ninhos do mato, e a pescaria às vezes traz Tinta de Lula. | `dados/achados.json` | Sobrevivencia |
+| **Chefões** | Bronze, prata e ouro têm cada um a sua lista de itens de combate, sem repetir. | `dados/chefoes.json` | Chefoes, Premios |
+| **O item aparece quando age** | A figura 3D salta do galeto com um gesto próprio (gira, sacode, bate, entorna, vai e volta), som e brilho. | `client/golpe/ItemNoAr` | ItensDeCombate |
+
+A tabela com os 30, o efeito de cada um e de onde vem está no [COMBATE.md](COMBATE.md#os-30-itens-de-combate-3112-versão-0220).
+
 ## Itens de verdade, prêmios de galeto e os Encantados como evento (31/12, versão 0.21.0, pedido do dono)
 
-O dono pediu itens novos, prêmios que envolvam os galetos ("invés de derrotar um boss e ganhar diamante"), XP mais fácil, cada Mítico como um evento especial do mapa, a evolução no jeito do Cobblemon e os itens mais bonitos e organizados. Ele aprovou um a um os 13 itens úteis e as 8 recompensas; os 30 itens de combate da mesma lista ainda esperam a resposta dele.
+O dono pediu itens novos, prêmios que envolvam os galetos ("invés de derrotar um boss e ganhar diamante"), XP mais fácil, cada Mítico como um evento especial do mapa, a evolução no jeito do Cobblemon e os itens mais bonitos e organizados. Ele aprovou um a um os 13 itens úteis e as 8 recompensas; os 30 itens de combate da mesma lista ele aprovou depois, e entraram na 0.22.0 (acima).
 
 | O que mudou | Como se joga | Código | Cena |
 |---|---|---|---|

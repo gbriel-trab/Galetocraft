@@ -33,6 +33,10 @@ Treze espécies não aparecem à toa. Um ninho em brasa, conchas que a maré tro
 
 Chefões de coroa deixam um baú com três prêmios, e você escolhe um: Espigas que dão experiência, Milho Dourado que sobe um nível, ovos, plumas que chamam um Encantado. Cada cinco espécies novas no Galetário também rendem um presente.
 
+## Trinta itens de combate, cada um com um truque só dele
+
+Um tambor que faz o terceiro golpe trovejar, um bumerangue que volta e bate de novo, uma fieira de bombinhas que estoura em quem derrubou o seu galeto. Eles aparecem no corpo de quem carrega e saltam na hora de agir. Cada vila do mundo guarda um que só ela dá, e cada tipo de baú do Minecraft pode esconder outro.
+
 ## Rinha por turnos
 
 Três contra três, com fôlego, elementos, clima e uma torcida que empurra quem luta bem. São 321 golpes, cada um com o seu efeito em 3D.
@@ -111,6 +115,10 @@ Thirteen species never just wander by. A nest of embers, shells left by the tide
 ## Rewards made for your galetos
 
 Crowned Big Bosses leave a chest with three prizes, and you pick one: Corncobs that give experience, Golden Corn that raises a level, eggs, plumes that call an Enchanted. Every five new species in the Galetary earn a present too.
+
+## Thirty battle items, each with a trick of its own
+
+A drum that makes the third hit thunder, a boomerang that comes back for a second strike, a string of firecrackers that pops on whoever knocked your galeto out. They show up on the galeto's body and leap into view when they act. Every village in the world keeps one that only it can give, and each kind of Minecraft chest may hide another.
 
 ## Turn-based Rinha
 

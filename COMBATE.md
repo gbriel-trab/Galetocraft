@@ -206,7 +206,62 @@ O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os nú
 | Caneleira de Chumbo | adereço | ganha o dobro de XP e fica com 25% menos Agilidade |
 | Cofrinho de Barro | adereço | dobra os Grãos da vitória; não muda nada na luta |
 
-**Detalhes que decidem:**
+### Os 30 itens de combate (31/12, versão 0.22.0)
+
+O dono pediu pelo menos 20 itens de combate, "cada um com efeitos únicos e exclusivos", e aprovou os 30 da lista um a um. Os números estão em `galetocraft_dados/itens.json`; de onde cada um vem, em `povos/*.json` (campo `guarda`), `chefoes.json`, `achados.json`, `premios.json` e `comercio.json`. A regra `DeOndeVemTest` confere que nenhum item fica sem caminho e que o texto dele diz o lugar certo.
+
+**Para carregar** (23 adereços: um por galeto, ficam com ele até você tirar):
+
+| Item | O que faz | De onde vem |
+|---|---|---|
+| Cantil de Couro | Com menos de 25% do Vigor, ele bebe sozinho e recupera 25%. Uma vez por Rinha. | Vença o rival da vila do Nilo para ganhar. |
+| Tambor Taiko | Tum, tum, TUM! De cada 3 ataques dele, o terceiro causa +50% de dano. | Vença o rival da vila do Japão Antigo para ganhar. |
+| Espelho de Obsidiana | O estado negativo que pegar nele pega também em quem o causou. | Vença o rival da vila do Yucatán para ganhar. |
+| Chifre de Banquete | Cada adversário que ele derruba devolve 25% do Vigor dele. | Vença o rival da vila do Fiorde para ganhar. |
+| Antolhos de Couro | +50% de dano, mas ele só usa o primeiro golpe que escolheu até sair de campo. | Vença o rival da vila da Estepe para ganhar. |
+| Poncho de Lhama | Todo golpe dói 25% menos, mas ele não usa golpes de suporte. | Vença o rival da vila dos Andes para ganhar. |
+| Ampulheta | O clima que ele chama dura o dobro: 10 rodadas em vez de 5. | Vença o rival da vila da Pérsia para ganhar. |
+| Sombrinha de Papel | Chuva, areia, nevasca e ventania não machucam nem enfraquecem ele. | Vença o rival da vila do Vietnã para ganhar. |
+| Luneta de Capitão | Mostra o golpe que o adversário vai usar nesta rodada. | Vença o rival da vila de Samoa para ganhar. |
+| Óculos de Aviador | Ninguém esquiva dos golpes dele. | Vença o rival da Vila do Amanhã para ganhar. |
+| Dominó de Osso | Se ele derruba com sobra, o resto do dano cai no próximo que entrar. | Vem dos chefões de ouro e dos tesouros enterrados. |
+| Bumerangue | O primeiro ataque depois de entrar em campo bate de novo, com metade da força. | Vem dos chefões de prata e dos portais em ruínas. |
+| Máscara de Baile | O primeiro golpe forte contra o elemento dele bate como um golpe comum. | Vem dos chefões de ouro e das mansões da floresta. |
+| Caixinha de Música | Se ele cair, o próximo galeto já entra no EMBALO. | Vem dos chefões de ouro e das bibliotecas das fortalezas. |
+| Fieira de Bombinhas | Se ele cair, as bombinhas tiram 25% do Vigor de quem o derrubou. | Vem dos chefões de prata e dos postos de saqueadores. |
+| Gongo de Bronze | Quando ele entra em campo, o susto tira 20 de Fôlego do adversário. | Vem dos chefões de prata e das cidades ancestrais. |
+| Cata-vento | Uma vez por Rinha, trocar para ele não gasta a sua vez. | Vem dos chefões de bronze e das Câmaras do Desafio. |
+| Âncora de Bolso | Quando ele bate por último na rodada, causa +25% de dano. | Vem dos chefões de bronze e dos navios naufragados. |
+| Cuia de Mate | Quando ele usa Concentração, também recupera 10% do Vigor. | Vem dos chefões de bronze e dos iglus. |
+| Trevo de Quatro Folhas | Dobra a sorte dos golpes dele: chance de 25% vira 50%. | Vem dos chefões de bronze e dos templos da selva. |
+| Pedra de Amolar | Golpe fraco contra o elemento do adversário bate com a força inteira. | Vem dos chefões de prata e das minas abandonadas. |
+| Moeda de Duas Caras | Os golpes dele usam sempre a maior força que ele tem: a física ou a mágica. | Vem dos chefões de prata e dos bastiões do Nether. |
+| Pipa de Combate | Com o Fôlego cheio, o golpe dele causa +25% de dano. | Vem dos chefões de prata e das cidades do End. |
+
+**Para usar no meio da Rinha** (7, pelo botão ITENS; duas coisas por Rinha, nunca duas iguais):
+
+| Item | O que faz | De onde vem |
+|---|---|---|
+| Sais de Cheiro | Acorda um galeto que caiu, com metade do Vigor. | Vem dos chefões de ouro e das terras com dono. |
+| Sopa de Pedra | Devolve 50% do Vigor de um galeto que está no banco. | Ponha uma pedra para assar na fogueira! |
+| Disco Riscado | Obriga o adversário a repetir o último golpe. Não gasta a vez. | Vem das ruínas e das masmorras. |
+| Limão em Conserva | No adversário, o que tinha subido desce, e o que tinha descido sobe. | Feito com garrafa, 2 bagas brilhantes e alga seca; também nas pirâmides do deserto e em ninhos do seco. |
+| Quebra-queixo | Gruda no bico do adversário, que fica 3 rodadas sem golpe de suporte. | Não gasta a vez. |
+| Tinta de Lula | O próximo ataque do adversário tem 50% de chance de errar. | Não gasta a vez. Vem da pescaria. |
+| Gengibre Cristalizado | O próximo golpe dele não gasta Fôlego. Não gasta a vez. | À venda nos botequins das vilas e em ninhos da mata. |
+
+**Detalhes que decidem nos 30:**
+- **Gastam a vez:** Sais de Cheiro, Sopa de Pedra e Limão em Conserva. **Não gastam:** Disco Riscado, Quebra-queixo, Tinta de Lula e Gengibre.
+- **Sais e Sopa** pedem para escolher um galeto do banco: a tela mostra só quem pode receber.
+- **Bombinhas** podem derrubar quem derrubou: aí caem os dois, e os dois lados mandam outro.
+- **Cantil** bebe depois do golpe, e só se o galeto ficou de pé.
+- **Dominó** passa a sobra para o próximo que entrar, seja qual for.
+- **Antolhos** trava no primeiro golpe escolhido, ataque ou suporte; a Concentração continua liberada. Trocar de galeto solta.
+- **Moeda** compara a força física com a mágica do galeto e usa a maior; a defesa do outro lado continua sendo a do tipo do golpe.
+- **Luneta** mostra o golpe numa plaquinha em cima do Vigor do adversário, antes de você escolher.
+- Todo item que age aparece: a figura 3D dele salta de quem o carrega, com som e brilho próprios (`client/golpe/ItemNoAr`).
+
+**Detalhes que decidem nos itens de antes:**
 - **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos sete é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.
 - O adversário nunca usa item.
 - Quem come fica exposto: ele come antes e o outro lado golpeia depois. O Caldo é a exceção: bebeu, continua na vez.

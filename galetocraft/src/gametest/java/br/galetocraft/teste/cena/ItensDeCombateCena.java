@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ItensDeCombateCena implements CenaNoJogo {
 	private static final int I = 73, G = 71, DIREITA = 262, ENTER = 257, ESC = 256;
-	private static final int POR_FOTO = 8, LARGO = 4;
+	private static final int POR_FOTO = 8, LARGO = 4, ANDAR = 6;
 	private static final double CASA = 5.2, ALTO = 3.6;
 
 	private Palco palco;
@@ -58,12 +58,12 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 		final int borda = (int) largura + 2, andares = POR_FOTO / LARGO;
 		Vitrines.montar(palco, new Vitrines.Cenario("6000", p -> {
 			for (int a = 0; a < andares; a++) {
-				p.caixa(-borda, (int) (a * 4) - 1, -2, borda, (int) (a * 4) - 1, 3, "grass_block");
-				p.caixa(-borda, a * 4, 4, borda, a * 4 + 3, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
+				p.caixa(-borda, a * ANDAR - 1, -2, borda, a * ANDAR - 1, 3, "grass_block");
+				p.caixa(-borda, a * ANDAR, 4, borda, a * ANDAR + 3, 4, "spruce_planks", "stripped_spruce_wood", "spruce_planks");
 			}
 		}));
 		palco.comando("gamemode spectator @p");
-		final double alto = andares * 4, longe = largura / Math.tan(Math.toRadians(35)) / 16 * 9 + 1.4;
+		final double alto = andares * ANDAR, longe = largura / Math.tan(Math.toRadians(35)) / 16 * 9 + 1.4;
 		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + alto / 2 - 0.5, 0), longe, 0, 0.4);
 		final List<ItemDeRinha> todos = List.of(ItemDeRinha.values());
 		final int antes = palco.noCliente(mc -> ItemNoAr.testeMostrou());
@@ -72,7 +72,7 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 			final List<GaloEntity[]> pares = palco.noServidor(j -> {
 				final List<GaloEntity[]> l = new ArrayList<>();
 				for (int k = 0; k < leva.size(); k++) {
-					final double x = largura - CASA / 2 - k % LARGO * CASA, y = Vitrines.CHAO + (andares - 1 - k / LARGO) * 4;
+					final double x = largura - CASA / 2 - k % LARGO * CASA, y = Vitrines.CHAO + (andares - 1 - k / LARGO) * ANDAR;
 					l.add(new GaloEntity[] { Vitrines.galeto((ServerLevel) j.level(), "cocorrego", new Vec3(x + 1.3, y, 0), 90, 1),
 							Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.3, y, 0), -90, 1) });
 				}
