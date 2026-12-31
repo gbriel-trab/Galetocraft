@@ -287,6 +287,11 @@ public final class AcessoRinha {
 		return r == null ? null : new GaloEntity[] { r.entMeu, r.entAdv };
 	}
 
+	/** O último golpe que o adversário usou. */
+	public static String ultimoDele(ServerPlayer p) {
+		return rinha(p).adv.ultimoGolpe;
+	}
+
 	/** Em que turno a Rinha está. */
 	public static int turno(ServerPlayer p) {
 		return rinha(p).turno();

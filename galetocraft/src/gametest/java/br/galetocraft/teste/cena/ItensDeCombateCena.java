@@ -133,11 +133,9 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 			final JsonObject antes = palco.noCliente(mc -> adv().getAsJsonObject("vaiUsar"));
 			if (antes == null)
 				break;
-			final int desde = palco.noCliente(mc -> rinha().estado().getAsJsonArray("log").size());
-			LutaDeTeste.jogar(palco, true);
+			LutaDeTeste.jogar(palco, false); // só a Concentração: um golpe meu podia deixá-lo sem agir
 			LutaDeTeste.suaVez(palco);
-			final String nome = antes.get("nome").getAsString();
-			palco.conferir(palco.noCliente(mc -> rinha().estado().getAsJsonArray("log").asList().stream().anyMatch(l -> l.getAsString().contains(nome))), "e ele usa mesmo " + nome + " (" + desde + ")");
+			palco.conferirIgual(antes.get("id").getAsString(), palco.noServidor(AcessoRinha::ultimoDele), "e ele usa mesmo " + antes.get("nome").getAsString());
 		}
 
 		// o Cata-vento: trocar para ele não gasta a vez
@@ -185,16 +183,16 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			AcessoRinha.adversarioAguenta(p);
 			AcessoRinha.vigorDe(p, 1, 0);
-			AcessoRinha.vigorDe(p, 2, 9);
+			AcessoRinha.vigorDe(p, 2, 0);
 		});
 		palco.esperar(45);
 		abrirItens();
-		palco.conferir(item("sais_de_cheiro").get("pode").getAsBoolean() && item("sopa_de_pedra").get("pode").getAsBoolean(), "há quem acordar e quem curar");
+		palco.conferir(item("sais_de_cheiro").get("pode").getAsBoolean() && !item("sopa_de_pedra").get("pode").getAsBoolean(), "há quem acordar, e a Sopa não serve para quem caiu");
 		escolher("sais_de_cheiro");
 		tecla(ENTER);
 		palco.foto("sais_quem");
 		palco.conferirIgual("galetos", palco.noCliente(mc -> rinha().testeMenu()), "os Sais perguntam quem do banco recebe");
-		tecla(49 + 2);
+		tecla(49);
 		palco.esperar(4);
 		palco.conferirIgual(1, tem(ItemDeRinha.SAIS_DE_CHEIRO), "quem está de pé não recebe os Sais");
 		if (!"galetos".equals(palco.noCliente(mc -> rinha().testeMenu()))) {
@@ -207,8 +205,13 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 		palco.foto("sais");
 		LutaDeTeste.suaVez(palco);
 		palco.conferir(tem(ItemDeRinha.SAIS_DE_CHEIRO) == 0 && palco.noServidor(p -> AcessoRinha.vigorDoMeu(p, ids.get(1))) > 1, "o que tinha caído acordou");
-		palco.fazerNoServidor(AcessoRinha::adversarioAguenta);
+		palco.fazerNoServidor(p -> {
+			AcessoRinha.adversarioAguenta(p);
+			AcessoRinha.vigorDe(p, 2, 9);
+		});
+		palco.esperar(4);
 		abrirItens();
+		palco.conferir(item("sopa_de_pedra").get("pode").getAsBoolean(), "agora há quem tomar a Sopa: " + item("sopa_de_pedra"));
 		escolher("sopa_de_pedra");
 		tecla(ENTER);
 		palco.foto("sopa_quem");

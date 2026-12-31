@@ -685,7 +685,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	/** Na vez da pessoa, em cima da lista: uma linha curta com o que fazer. */
 	private void chamada(GuiGraphics g) {
 		final boolean cai = estado.get("trocaObrigatoria").getAsBoolean(), embalo = penaModo == 1;
-		final String txt = Textos.s(cai ? "rinha.chamada.quem_entra" : "galetos".equals(menu) ? "rinha.chamada.trocar" : embalo ? "rinha.chamada.embalo" : "rinha.chamada.golpe");
+		final String txt = Textos.s(cai ? "rinha.chamada.quem_entra" : "galetos".equals(menu) ? itemDoBanco != null ? "rinha.chamada.quem_recebe" : "rinha.chamada.trocar" : embalo ? "rinha.chamada.embalo" : "rinha.chamada.golpe");
 		final int w = font.width(txt) + 10;
 		flamula(g, width - BORDA - w, lista.y() - 14, w, 12, cai ? 0xFF9E2A22 : embalo ? 0xFF8A5A14 : 0xFF2F6B3A, txt);
 	}
@@ -999,14 +999,14 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int sobra = (botoes.w() - soma) / 3;
 		final int w0 = 21 + font.width(Textos.s(nomes[0])) + sobra, w1 = 21 + font.width(Textos.s(nomes[1])) + sobra, x1 = x + w0 + VAO, x2 = x1 + w1 + VAO, w2 = x + botoes.w() - x2;
 		alvoItens = new Licoes.Alvo(x1, y, w1, h);
-		botaoLado(g, x, y, w0, h, nomes[0], "galo", AMARELO, "G", estado.getAsJsonArray("equipe").size() > 1 && !estado.get("trocaObrigatoria").getAsBoolean(), "galetos".equals(menu), mx, my,
+		botaoLado(g, x, y, w0, h, nomes[0], "galo", AMARELO, "G", estado.getAsJsonArray("equipe").size() > 1 && !estado.get("trocaObrigatoria").getAsBoolean(), "galetos".equals(menu) && itemDoBanco == null, mx, my,
 				"rinha.tela.galetos.dica", () -> {
 					if ("galetos".equals(menu))
 						menu = "principal";
 					else
 						abrirGaletos();
 				});
-		botaoLado(g, x1, y, w1, h, nomes[1], "bolsa", ROXO, "I", !itens.vazio() && !estado.get("trocaObrigatoria").getAsBoolean(), "itens".equals(menu), mx, my,
+		botaoLado(g, x1, y, w1, h, nomes[1], "bolsa", ROXO, "I", !itens.vazio() && !estado.get("trocaObrigatoria").getAsBoolean(), "itens".equals(menu) || itemDoBanco != null, mx, my,
 				itens.vazio() ? "rinha.item.nao.aqui" : "rinha.tela.itens.dica", () -> abrirMenu("itens".equals(menu) ? "principal" : "itens"));
 		if (fugindo()) {
 			final double resta = 1 - (System.currentTimeMillis() - fugirDesde) / (double) FUGIR_ESPERA;

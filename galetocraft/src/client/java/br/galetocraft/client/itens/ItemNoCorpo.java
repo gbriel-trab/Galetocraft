@@ -169,8 +169,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			}
 			case CARA -> {
 				final float[] c = l.cabeca;
-				t = (c[1] - c[0]) * 1.28f;
-				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.62f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
+				t = (c[1] - c[0]) * 1.18f;
+				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.72f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
 			}
 			case PESCOCO -> {
 				final boolean queixo = l.peito < 0.22f * l.lado;
