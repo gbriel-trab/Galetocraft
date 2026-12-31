@@ -156,6 +156,11 @@ public final class Premios {
 	/** O próximo prêmio da coleção de quem tem tantas espécies, e quantas ainda faltam para ele. */
 	public record Proximo(ItemStack pilha, int faltam) {}
 
+	/** De quantas em quantas espécies vem um prêmio. */
+	public static int cada() {
+		return L.cada();
+	}
+
 	public static Proximo proximo(int especies) {
 		return new Proximo(daVez(especies / L.cada()), L.cada() - especies % L.cada());
 	}
