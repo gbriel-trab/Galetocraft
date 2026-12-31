@@ -192,7 +192,7 @@ public final class TelaConversa extends TelaBase {
 		ItemGirando.desenhar(g, premio, x + 2, y + 2, x + PREMIO - 2, y + PREMIO - 2);
 		final String txt = Textos.s("aprendiz.tela.premio");
 		final int w = font.width(txt) + 10;
-		Terreiro.flamula(g, font, x + PREMIO / 2 - w / 2, y - 11, w, 12, 0xFF2F6B3A, txt);
+		Terreiro.flamula(g, font, x + PREMIO - w, y - 11, w, 12, 0xFF2F6B3A, txt); // para a esquerda: do outro lado estão os galetos
 		if (mx >= x && mx < x + PREMIO && my >= y && my < y + PREMIO)
 			g.setTooltipForNextFrame(font, premio, mx, my);
 	}
