@@ -374,13 +374,33 @@ public final class Terras {
 		DE_NOVO.put(t.chave(), agora + RESPIRO + mundo.getRandom().nextInt(RESPIRO_MAIS) + BrigaGoal.DURA);
 	}
 
-	/** Põe na terra alguém de outra espécie dali, quase tão grande e tão forte quanto o chefe. */
-	private static @Nullable GaloEntity invadir(ServerLevel mundo, Terra t, GaloEntity chefe) {
-		final RandomSource sorte = mundo.getRandom();
-		final List<String> podem = HabitatGaletos.quemMora(mundo.getBiome(t.centro().above())).stream().filter(id -> {
+	/** Destas espécies, as que podem querer a terra: adultas, de outra espécie, e nenhum Encantado. */
+	private static List<String> forasteiros(Terra t, java.util.Collection<String> quais) {
+		return quais.stream().distinct().filter(id -> {
 			final Especie e = DadosGaletocraft.get().especie(id);
 			return e != null && !e.primeiraForma() && !id.equals(t.especie()) && !br.galetocraft.dados.Regras.lendario(e.raridade());
 		}).toList();
+	}
+
+	/** Quem pode vir tomar esta terra: um vizinho do mesmo bioma; se ali só mora o dono dela, alguém dos biomas em volta; se nem assim, de qualquer lugar. */
+	private static List<String> quemInvade(ServerLevel mundo, Terra t) {
+		List<String> podem = forasteiros(t, HabitatGaletos.quemMora(mundo.getBiome(t.centro().above())));
+		for (int longe = 192; podem.isEmpty() && longe <= 768; longe *= 2) {
+			final List<String> dali = new ArrayList<>();
+			for (int i = 0; i < 8; i++) {
+				final double giro = Math.PI / 4 * i;
+				dali.addAll(HabitatGaletos.quemMora(mundo.getUncachedNoiseBiome(QuartPos.fromBlock(t.centro().getX() + (int) (Math.cos(giro) * longe)), QuartPos.fromBlock(mundo.getMaxY()),
+						QuartPos.fromBlock(t.centro().getZ() + (int) (Math.sin(giro) * longe)))));
+			}
+			podem = forasteiros(t, dali);
+		}
+		return podem.isEmpty() ? forasteiros(t, HabitatGaletos.todosQueMoram()) : podem;
+	}
+
+	/** Põe na terra alguém de outra espécie, quase tão grande e tão forte quanto o chefe. */
+	private static @Nullable GaloEntity invadir(ServerLevel mundo, Terra t, GaloEntity chefe) {
+		final RandomSource sorte = mundo.getRandom();
+		final List<String> podem = quemInvade(mundo, t);
 		if (podem.isEmpty())
 			return null;
 		final String quem = podem.get(sorte.nextInt(podem.size()));

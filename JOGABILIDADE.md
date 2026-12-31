@@ -46,6 +46,13 @@ O dono respondeu à lista da 0.21.0: aprovou os 30 itens de combate e as duas re
 | **Mochila com muitos itens** | Em "Dar item", passando de 24 itens a lista ganha folhas: setas no canto ou a roda do mouse. | `client/tela/TelaEquipe` | Roda |
 | **O item aparece quando age** | A figura 3D salta do galeto com um gesto próprio (gira, sacode, bate, entorna, vai e volta), som e brilho. | `client/golpe/ItemNoAr` | ItensDeCombate |
 
+Consertado de passagem, achado nas provas:
+
+- **Invasão de terra**: em muitas terras o invasor nunca chegava, porque ali só morava o dono (desde que os Encantados passaram a vir só nos eventos). Agora vem um forasteiro do bioma vizinho. O invasor e o chefe não dormem mais no meio da disputa, e o invasor só chega onde o chefe o alcança.
+- **Briga e pega-pega no mato**: quando um dos dois não chegava a começar, o outro ficava preso para sempre na brincadeira que não houve.
+- **Vésperon**: a sela e os itens das costas e do pescoço não apareciam nele.
+- **Item para quem está no banco**: aceso é quem pode receber.
+
 A tabela com os 30, o efeito de cada um e de onde vem está no [COMBATE.md](COMBATE.md#os-30-itens-de-combate-3112-versão-0220).
 
 ## Itens de verdade, prêmios de galeto e os Encantados como evento (31/12, versão 0.21.0, pedido do dono)

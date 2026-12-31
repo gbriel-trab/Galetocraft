@@ -115,6 +115,11 @@ public final class HabitatGaletos {
 		return MORADORES.stream().map(Morador::habitat).filter(h -> combina(bioma, h.biomas())).map(Habitat::id).toList();
 	}
 
+	/** Todas as espécies que chegam de visita em algum bioma. */
+	public static List<String> todosQueMoram() {
+		return MORADORES.stream().map(m -> m.habitat().id()).toList();
+	}
+
 	/** Quem pode ser um chefão neste bioma: os que moram nele, e também os Encantados. */
 	public static List<String> quemReina(Holder<Biome> bioma) {
 		return Stream.concat(MORADORES.stream(), ENCANTADOS.stream()).map(Morador::habitat).filter(h -> combina(bioma, h.biomas())).map(Habitat::id).toList();
