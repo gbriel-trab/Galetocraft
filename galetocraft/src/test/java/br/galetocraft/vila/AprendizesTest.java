@@ -159,6 +159,18 @@ class AprendizesTest {
 		assertTrue(r.ehGalista());
 	}
 
+	/** O tesouro da vila sai uma vez só, na primeira vitória; quem já tinha vencido antes da 0.22 ganha na próxima. */
+	@Test
+	void oTesouroDaVilaSaiUmaVezSo() {
+		Rivalidade r = nova(1).mais(false, 3);
+		assertFalse(r.deu(), "perdeu: ainda não");
+		r = r.mais(true, 6);
+		assertTrue(r.deu() && r.mais(false, 9).deu() && r.vestida().deu());
+		final var json = Rivalidade.CODEC.encodeStart(JsonOps.INSTANCE, r).getOrThrow().getAsJsonObject();
+		json.remove("deu");
+		assertFalse(Rivalidade.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().deu(), "história de antes: ainda tem o que receber");
+	}
+
 	/** A roupa da próxima vez: a de sempre, duas vezes; a do lenço, mais duas; e a de festa no quinto encontro. */
 	@Test
 	void aRoupaMudaDuasVezes() {

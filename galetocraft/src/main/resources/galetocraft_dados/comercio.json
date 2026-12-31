@@ -181,7 +181,7 @@
 		"botequim": {
 			"abre": 12000,
 			"fecha": 20000,
-			"sempre": { "1 galetocraft:cafe_coado": 50, "1 galetocraft:caldo_de_cana": 20, "1 galetocraft:pao_de_queijo": 10, "1 galetocraft:pena_sereno": 50 },
+			"sempre": { "1 galetocraft:cafe_coado": 50, "1 galetocraft:caldo_de_cana": 20, "1 galetocraft:pao_de_queijo": 10, "1 galetocraft:gengibre": 50, "1 galetocraft:pena_sereno": 50 },
 			"giram": { "1 galetocraft:broa_de_fuba": 20, "1 galetocraft:cha_de_boldo": 20, "1 galetocraft:cuscuz": 10, "1 galetocraft:tapioca": 10, "1 galetocraft:cocada": 10 },
 			"compra": { "8 cod": 20, "8 salmon": 20, "8 brown_mushroom": 10 }
 		},

@@ -53,13 +53,15 @@ public class TelaEquipe extends TelaBase {
 	private static final int LISTA_L = 100, VAGA_A = 27, MEIO_L = 126, PAINEL_A = 142, ACAO_A = 33;
 	/** Um grão por vaga do bando, na placa de dividir a XP. */
 	private static final int GRAOS = EquipeTreinador.VAGAS_EQUIPE;
-	private static final int CASA = 20, COLUNAS = 6;
+	private static final int CASA = 20, COLUNAS = 6, POR_FOLHA = COLUNAS * 4;
 
 	private final GiroModelo giro = new GiroModelo();
 	private int x0, y0;
 	/** Está aberto o quadro de dar um item? E, com a Ração de Treino escolhida, em que lugar da mochila ela está (-1 = nenhuma). */
 	private boolean dando;
 	private int racao = -1;
+	/** A folha à vista dos itens da mochila, e quantas são. */
+	private int folha, folhas = 1;
 	/** De quem é o que está à vista: trocando de galeto, o modelo volta a olhar de frente. */
 	private @Nullable UUID aVista;
 	/** O lugar da lista em que o mouse apertou (-1 = nenhum), onde ele apertou, e se já andou o bastante para levar o galeto junto. */
@@ -397,11 +399,11 @@ public class TelaEquipe extends TelaBase {
 			if (!serve(ele, pilha) || vistos.stream().anyMatch(v -> ItemStack.isSameItem(v, pilha)))
 				continue;
 			vistos.add(pilha);
-			if (n >= COLUNAS * 4)
-				break;
-			final int cx = x + (w - COLUNAS * CASA) / 2 + n % COLUNAS * CASA, cy = y + 19 + n / COLUNAS * CASA;
+			if (n++ / POR_FOLHA != folha)
+				continue;
+			final int c = (n - 1) % POR_FOLHA, cx = x + (w - COLUNAS * CASA) / 2 + c % COLUNAS * CASA, cy = y + 19 + c / COLUNAS * CASA;
 			final boolean treino = Trato.de(pilha) instanceof Trato t && t.escolheAtributo();
-			final boolean s = toque.por("item" + n, cx, cy, CASA - 2, CASA - 2, mx, my, () -> {
+			final boolean s = toque.por("item" + (n - 1), cx, cy, CASA - 2, CASA - 2, mx, my, () -> {
 				if (treino)
 					racao = lugar;
 				else
@@ -410,7 +412,12 @@ public class TelaEquipe extends TelaBase {
 			casa(g, pilha, cx, cy, s);
 			if (s)
 				dica.addAll(dicaDoItem(pilha));
-			n++;
+		}
+		folhas = Math.max(1, (n + POR_FOLHA - 1) / POR_FOLHA);
+		folha = Math.min(folha, folhas - 1);
+		if (folhas > 1) {
+			LivroAntigo.seta(g, toque, "itens_antes", x + w - 27, y - 2, 12, -1, mx, my, () -> folhear(-1));
+			LivroAntigo.seta(g, toque, "itens_depois", x + w - 13, y - 2, 12, 1, mx, my, () -> folhear(1));
 		}
 		if (n == 0)
 			for (FormattedCharSequence l : font.split(Textos.t("bando.sem_itens"), w)) {
@@ -424,6 +431,10 @@ public class TelaEquipe extends TelaBase {
 			if (botao(g, "tirar", x + CASA + 2, ty, Math.max(50, font.width(tirar) + 14), CASA - 2, tirar, true, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(ele.id()))))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("agrado.volta", leva.nome(Lingua.daTela()))));
 		}
+	}
+
+	private void folhear(int para) {
+		folha = Math.floorMod(folha + para, folhas);
 	}
 
 	/** Isto se dá a este galeto, e ele ainda não está com um igual? */
@@ -607,6 +618,10 @@ public class TelaEquipe extends TelaBase {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (dando && folhas > 1 && dy != 0 && mx > x0 + MARGEM + LISTA_L + MEIO_L) {
+			folhear(-Mth.sign(dy));
+			return true;
+		}
 		if (dy == 0 || minecraft.player == null || mx > x0 + MARGEM + LISTA_L)
 			return super.mouseScrolled(mx, my, dx, dy);
 		Escolhendo.passar(minecraft.player, -Mth.sign(dy));

@@ -38,7 +38,7 @@ public final class AcessoMato {
 	}
 
 	public static List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>> baus() {
-		return Leitura.ler("achados.json").getAsJsonObject("baus").keySet().stream()
+		return Leitura.ler("achados.json").getAsJsonObject("baus").keySet().stream().filter(k -> k.contains("chests/"))
 				.map(k -> net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, net.minecraft.resources.Identifier.parse(k))).toList();
 	}
 }

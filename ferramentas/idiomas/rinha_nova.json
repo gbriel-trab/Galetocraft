@@ -6,6 +6,7 @@
   "rinha.chamada.golpe": ["Sua vez! Escolha um golpe", "Your turn! Pick a move"],
   "rinha.chamada.embalo": ["Embalo ligado! Escolha o golpe", "Embalo is on! Pick the move"],
   "rinha.chamada.trocar": ["Quem você quer pôr em campo?", "Who do you want to send in?"],
+  "rinha.chamada.quem_recebe": ["Quem vai receber?", "Who should get it?"],
   "rinha.chamada.quem_entra": ["Ele cansou! Quem entra agora?", "It's worn out! Who's next?"],
   "rinha.painel.trocar": ["Trocar", "Switch"],
   "rinha.painel.itens": ["Itens", "Items"],

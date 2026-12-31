@@ -22,6 +22,7 @@ public final class PovosDeMentira {
 			{
 				"galetos": ["castoroco", "morcegalo", "faiscoco"],
 				"da_terra": ["galetocraft:prato_de_mentira", "minecraft:white_wool"],
+				"guarda": "galetocraft:cofrinho",
 				"areia": false,
 				"gente": [
 					{"corpo": "%1$s_0", "mulher": true, "idade": "moca"},

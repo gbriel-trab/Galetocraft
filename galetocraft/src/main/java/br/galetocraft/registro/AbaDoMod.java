@@ -44,8 +44,12 @@ public enum AbaDoMod {
 			"pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "bussola", "corneta", "pluma_viva", "rede_de_descanso", "paraquedas", "ima", "sela",
 			"bau_de_bronze", "bau_de_prata", "bau_de_ouro", "vassoura", "galo_do_telhado", "maquina_emprestada", "pedaco_de_mapa", "bau_do_galeto", "ninho_do_mato", "graos"),
 	/** O que o galeto leva, o que ele come antes e durante a luta, e o treino. */
-	RINHA("guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina", "matraca", "laco_do_ninho", "caneleira", "cofrinho", "angu_reforcado", "pimenta_malagueta", "rapadura", "broa_de_fuba", "caldo_de_cana",
-			"cha_de_boldo", "milho_dourado", "espiga_grande", "espiga_media", "espiga_pequena", "racao_de_treino", "banho_de_folhas", "escada_galinheiro", "espantalho", "porteira_de_corrida", "balanca"),
+	RINHA("guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina", "matraca", "laco_do_ninho", "caneleira", "cofrinho",
+			// um de cada vila, os dos baús de bronze, de prata e de ouro
+			"cantil", "taiko", "espelho_de_obsidiana", "chifre_de_banquete", "antolhos", "poncho", "ampulheta", "sombrinha", "luneta", "oculos_de_aviador",
+			"catavento", "ancora", "cuia", "trevo", "bumerangue", "bombinhas", "gongo", "pedra_de_amolar", "moeda_de_duas_caras", "pipa", "domino", "mascara_de_baile", "caixinha_de_musica",
+			"angu_reforcado", "pimenta_malagueta", "rapadura", "broa_de_fuba", "caldo_de_cana", "cha_de_boldo",
+			"sopa_de_pedra", "sais_de_cheiro", "disco_riscado", "limao_em_conserva", "quebra_queixo", "tinta_de_lula", "gengibre", "milho_dourado", "espiga_grande", "espiga_media", "espiga_pequena", "racao_de_treino", "banho_de_folhas", "escada_galinheiro", "espantalho", "porteira_de_corrida", "balanca"),
 	/** Os móveis da base e os postos de trabalho. */
 	CASA("caixa", "curador", "poleiro", "ninho_de_choco", "bolsa_quente", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "rede", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro"),
 	/** Tudo o que gente come. */

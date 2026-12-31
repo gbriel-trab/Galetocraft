@@ -31,6 +31,9 @@ RECEITAS = {
     "quirera_de_milho": (G + "quirera", 4, [G + "milho"] * 2, G + "milho"),
     "cuscuz": (G + "cuscuz", 1, [G + "milho"] * 3, G + "milho"),
     "banho_de_folhas": (G + "banho_de_folhas", 1, [M + "bowl"] + ["#" + M + "leaves"] * 3 + ["#" + M + "small_flowers"] * 2, M + "bowl"),
+    "quebra_queixo": (G + "quebra_queixo", 1, [M + "sugar"] * 4 + [M + "sweet_berries"], M + "sugar"),
+    # no Minecraft não há limão nem sal: a baga amarela das cavernas e a alga seca do mar fazem as vezes
+    "limao_em_conserva": (G + "limao_em_conserva", 1, [M + "glass_bottle"] + [M + "glow_berries"] * 2 + [M + "dried_kelp"], M + "glow_berries"),
     "caneleira": (G + "caneleira", 1, [M + "iron_ingot"] * 4 + [M + "leather", M + "string"], M + "iron_ingot"),
     "paraquedas": (G + "paraquedas", 1, [M + "feather"] * 5 + [M + "string"] * 3 + ["#" + M + "wool"], M + "feather"),
     "ima": (G + "ima", 1, [M + "iron_ingot"] * 5 + [M + "redstone"] * 2, M + "redstone"),
@@ -109,6 +112,9 @@ def receitas():
     for jeito, (nome, ticks) in FOGO.items():
         gravar(f"recipe/{nome}", {"type": M + jeito, "category": "food", "ingredient": G + "milho", "result": {"id": G + "milho_assado"}, "experience": 0.35, "cookingtime": ticks})
         ensina(nome, G + "milho")
+    # a história da sopa de pedra: tudo começa com uma pedra no fogo
+    gravar("recipe/sopa_de_pedra", {"type": M + "campfire_cooking", "category": "food", "ingredient": M + "stone", "result": {"id": G + "sopa_de_pedra"}, "experience": 0.35, "cookingtime": 600})
+    ensina("sopa_de_pedra", M + "stone")
     for nome in COM_MILHO:
         arq = DADOS / f"recipe/{nome}.json"
         r = json.loads(arq.read_text(encoding="utf-8"))
@@ -139,4 +145,4 @@ def trilha():
 if __name__ == "__main__":
     receitas()
     trilha()
-    print(len(RECEITAS) + len(FOGO), "receitas e", len(METAS), "metas")
+    print(len(RECEITAS) + len(FOGO) + 1, "receitas e", len(METAS), "metas")

@@ -24,7 +24,7 @@
   "bando.cuidado.nenhum": ["Nenhum elemento bate mais forte nele.", "No element hits it harder."],
   "bando.bom.nenhum": ["Os golpes dele batem igual em todos.", "Its moves hit everyone the same."],
   "bando.da_mochila": ["O que ele leva?", "What will it hold?"],
-  "bando.sem_itens": ["Nada na mochila serve para ele agora. Marmitas e adereços se compram nas vilas ou se fazem na mesa de trabalho.", "Nothing in your bag suits it right now. Lunchboxes and trinkets are sold in villages or made at a crafting table."],
+  "bando.sem_itens": ["Nada na mochila serve para ele agora. Procure nas vilas, nos baús e com os chefões, ou faça na mesa de trabalho.", "Nothing in your bag suits it right now. Look in villages, in chests and with Big Bosses, or craft one at a crafting table."],
   "bando.dividir": ["Dividir XP", "Share XP"],
   "bando.dividir.sim": ["Ligado: quem ficou de fora também ganha XP na vitória.", "On: galetos that sat out also gain XP from a win."],
   "bando.dividir.nao": ["Desligado: só quem lutou ganha XP.", "Off: only galetos that fought gain XP."],

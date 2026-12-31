@@ -10,10 +10,10 @@
 	"outros": {
 		"mestre": ["1 milho_dourado"],
 		"mestre_de_novo": ["1 espiga_grande"],
-		"ruina": ["1 espiga_grande"],
-		"ruina_de_novo": ["1 espiga_media"],
-		"dono": ["2 espiga_grande"],
-		"dono_de_novo": ["1 espiga_media"],
+		"ruina": ["1 espiga_grande", "2 disco_riscado"],
+		"ruina_de_novo": ["1 espiga_media", "1 disco_riscado"],
+		"dono": ["2 espiga_grande", "1 sais_de_cheiro"],
+		"dono_de_novo": ["1 espiga_media", "1 sais_de_cheiro"],
 		"casa_da_mata": ["2 espiga_grande"],
 		"concurso": ["1 purpurina"],
 		"corrida": ["1 sela"]

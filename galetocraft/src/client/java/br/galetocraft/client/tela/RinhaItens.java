@@ -72,7 +72,12 @@ final class RinhaItens {
 
 	private void usar(int i) {
 		aceso = i;
-		if (pode(item(i)))
+		final JsonArray banco = item(i).has("banco") ? item(i).getAsJsonArray("banco") : new JsonArray();
+		if (pode(item(i)) && banco.size() > 1)
+			tela.escolherNoBanco(item(i));
+		else if (pode(item(i)) && !banco.isEmpty())
+			tela.usarNoBanco(item(i).get("indice").getAsInt(), banco.get(0).getAsInt());
+		else if (pode(item(i)))
 			tela.enviar(item(i).get("acao").getAsString(), item(i).get("indice").getAsInt());
 		else {
 			negou = System.currentTimeMillis();
@@ -286,7 +291,11 @@ final class RinhaItens {
 		agiuAntes = agiu;
 		final float t = Math.min(1, (agora - saltou) / 800f);
 		Medalha.clarao(g, cx, cy, t);
-		Medalha.desenhar(g, i, cx, cy, 1 + 0.5f * (float) Math.sin(t * Math.PI), resta > 0 || t < 1);
+		// o próximo ataque sai com ele: a medalha bate como um coração
+		final boolean armado = lado.has("agradoArmado");
+		if (armado)
+			Medalha.clarao(g, cx, cy, (agora % 1000) / 1000f);
+		Medalha.desenhar(g, i, cx, cy, 1 + 0.5f * (float) Math.sin(t * Math.PI) + (armado ? 0.08f * (float) Math.sin(agora / 160.0) : 0), resta > 0 || t < 1);
 		if (resta > 1) {
 			final int nx = x + l - font.width(String.valueOf(resta)), ny = y + l - 7;
 			g.fill(nx - 2, ny - 2, nx + font.width(String.valueOf(resta)) + 1, ny + 8, 0xFF1A0E07);
@@ -326,16 +335,23 @@ final class RinhaItens {
 			case BROA_DE_FUBA -> VERDE;
 			case CALDO_DE_CANA -> MILHO;
 			case CHA_DE_BOLDO -> FOLHA;
+			case SOPA_DE_PEDRA -> 0xFFE08A3C;
+			case SAIS_DE_CHEIRO -> 0xFFB58CFF;
+			case DISCO_RISCADO -> 0xFFE8503C;
+			case LIMAO_EM_CONSERVA -> 0xFFF2D94A;
+			case QUEBRA_QUEIXO -> 0xFFD98A3A;
+			case TINTA_DE_LULA -> 0xFF6A7CFF;
+			case GENGIBRE -> 0xFFFFB05A;
 			case null, default -> RUBI;
 		};
 	}
 
-	/** O resultado em poucas letras: "40→90%" de Vigor, "35→100" de Fôlego (já cheio ou já usado, isso). Das penas, o que elas fazem. */
+	/** O resultado em poucas letras: "40→90%" de Vigor, "35→100" de Fôlego (já cheio ou já usado, isso). Das penas e dos outros, o que fazem. */
 	private static String curto(JsonObject j) {
-		if (!j.has("vigor") && !j.has("folego"))
-			return Textos.s("rinha.tela.capturar");
 		if (j.has("ja"))
 			return Textos.s("rinha.tela.usado");
+		if (!j.has("vigor") && !j.has("folego"))
+			return Textos.s("item".equals(j.get("acao").getAsString()) ? "rinha.tela.curto." + j.get("id").getAsString() : "rinha.tela.capturar");
 		final JsonArray deAte = j.getAsJsonArray(j.has("vigor") ? "vigor" : "folego");
 		if (deAte.get(0).getAsInt() >= 100)
 			return Textos.s(pode(j) ? "rinha.tela.protege" : "rinha.tela.cheio");

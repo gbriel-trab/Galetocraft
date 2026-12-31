@@ -80,6 +80,16 @@ public final class ModItens {
 	public static final Item CANELEIRA = novo("caneleira", AgradoItem::new, new Item.Properties().stacksTo(1));
 	public static final Item COFRINHO = novo("cofrinho", AgradoItem::new, new Item.Properties().stacksTo(1));
 
+	static {
+		// os que só se conseguem num lugar do mundo: 23 de carregar e 7 de usar na Rinha ({@link br.galetocraft.itens.ItemDeRinha#exclusivo})
+		for (String id : List.of("cantil", "taiko", "espelho_de_obsidiana", "chifre_de_banquete", "antolhos", "poncho", "ampulheta", "sombrinha", "luneta", "oculos_de_aviador",
+				"domino", "bumerangue", "mascara_de_baile", "caixinha_de_musica", "bombinhas", "gongo", "catavento", "ancora", "cuia", "trevo", "pedra_de_amolar",
+				"moeda_de_duas_caras", "pipa"))
+			novo(id, AgradoItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+		for (String id : List.of("sais_de_cheiro", "sopa_de_pedra", "disco_riscado", "limao_em_conserva", "quebra_queixo", "tinta_de_lula", "gengibre"))
+			novo(id, ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	}
+
 	// o que se dá ao galeto e age na hora ({@link br.galetocraft.itens.Trato})
 	public static final Item MILHO_DOURADO = novo("milho_dourado", AgradoItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 	public static final Item ESPIGA_GRANDE = novo("espiga_grande", AgradoItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));

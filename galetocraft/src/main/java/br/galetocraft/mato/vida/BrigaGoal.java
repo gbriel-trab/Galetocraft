@@ -56,6 +56,7 @@ public final class BrigaGoal extends Goal {
 		final boolean semFim;
 		final Vec3 meio;
 		private Fase fase = Fase.CHAMA;
+		private boolean enfrentaram;
 		private int desde;
 		private double vigorUm = 100, vigorDois = 100;
 		private int golpes;
@@ -87,7 +88,12 @@ public final class BrigaGoal extends Goal {
 			return this.um.tickCount - this.desde;
 		}
 
-		boolean acabou() {
+		/** Chegaram a ficar cara a cara? Não: um dos dois não achou o caminho até o outro. */
+		public boolean seEnfrentaram() {
+			return this.enfrentaram;
+		}
+
+		public boolean acabou() {
 			return this.fase == Fase.FIM || !pode(this.um) || !pode(this.dois) || this.fase == Fase.VEM && ha() > VEM_MAX;
 		}
 	}
@@ -126,8 +132,12 @@ public final class BrigaGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (briga() != null)
-			return !briga().acabou();
+		if (briga() != null) {
+			if (!briga().acabou())
+				return true;
+			this.galo.brincadeira = null; // acabou antes de ele entrar: fica livre para a próxima
+			return false;
+		}
 		if (this.galo.getRandom().nextInt(reducedTickDelay(CHANCE)) != 0 || !(this.galo.level() instanceof ServerLevel mundo) || !deBriga(this.galo) || !Turma.temPlateia(this.galo)
 				|| emPaz(mundo, this.galo.position()))
 			return false;
@@ -145,16 +155,23 @@ public final class BrigaGoal extends Goal {
 
 	/** Estes dois começam a brigar. Devolve se dá: num lugar com Rinha perto, não. */
 	public static boolean comecar(GaloEntity um, GaloEntity dois, boolean semFim) {
+		return travar(um, dois, semFim) != null;
+	}
+
+	/** O mesmo que {@link #comecar}, para quem quer saber depois como foi. */
+	public static @Nullable Briga travar(GaloEntity um, GaloEntity dois, boolean semFim) {
 		if (!(um.level() instanceof ServerLevel mundo) || um.brincadeira != null || dois.brincadeira != null || GolpeSolto.de(um).isEmpty() || GolpeSolto.de(dois).isEmpty())
-			return false;
+			return null;
 		final Briga b = new Briga(um, dois, semFim);
 		if (Lugares.pertoDeRinha(mundo, b.meio))
-			return false;
+			return null;
+		um.setDormindo(false);
+		dois.setDormindo(false);
 		um.brincadeira = dois.brincadeira = b;
 		final List<Briga> l = ACONTECE.computeIfAbsent(mundo, m -> new ArrayList<>());
 		l.removeIf(Briga::acabou);
 		l.add(b);
-		return true;
+		return b;
 	}
 
 	@Override
@@ -237,6 +254,7 @@ public final class BrigaGoal extends Goal {
 			case VEM -> {
 				if (b.um.distanceTo(b.dois) <= cara(b) && Math.abs(b.um.getY() - b.dois.getY()) < 1.6) {
 					b.passar(Fase.MEDE);
+					b.enfrentaram = true;
 					Famosos.avisarBriga(mundo, b.um, b.dois);
 				}
 			}

@@ -39,6 +39,8 @@ final class EnsaiosNarrados {
 	private static final List<String> REGIOES = List.of("CABECA", "ASAS", "TRONCO", "PERNAS");
 	private static final int[] NIVEIS = { 10, 30, 50 };
 
+	private static final List<ItemDeRinha> LEVAR = java.util.Arrays.stream(ItemDeRinha.values()).filter(i -> i.exclusivo() && i.agrado()).toList();
+
 	private final Lingua lingua;
 	/** Recebe o nome do ensaio e o texto. */
 	private final BiConsumer<String, String> saida;
@@ -57,6 +59,7 @@ final class EnsaiosNarrados {
 		trocas();
 		motor();
 		agrados();
+		domino();
 		fixos();
 	}
 
@@ -86,6 +89,9 @@ final class EnsaiosNarrados {
 				meus.add(sorteado(i == 0 ? frente : 1 + rnd.nextInt(especies()), nivel, rnd));
 			for (int i = 0; i < (treino ? 3 : 1); i++)
 				deles.add(sorteado(1 + rnd.nextInt(especies()), nivel, rnd));
+			if (n % 4 == 3) // cada um com um dos itens que se acham pelo mundo
+				for (int i = 0; i < 3; i++)
+					meus.get(i).agrado = LEVAR.get((n / 4 * 3 + i) % LEVAR.size());
 			final Rinha r = new Rinha(meus, deles, rnd, n % 4 == 1 ? 90 : 0, treino, lingua);
 			r.narracao = new ArrayList<>();
 			lutar("luta " + n, r, rnd);
@@ -470,14 +476,45 @@ final class EnsaiosNarrados {
 				Agrados.comer(eu, t);
 				if (Agrados.guizo(eu))
 					Agrados.tocou(eu, t);
-				Agrados.atacou(eu, ele, true, t);
-				Agrados.atacou(ele, eu, true, t);
+				eu.arremesso = true;
+				Agrados.atacou(eu, ele, true, false, t);
+				Agrados.atacou(ele, eu, true, i == ItemDeRinha.MASCARA_DE_BAILE, t);
 				Agrados.lenco(eu, "rinha.protegeu.queimadura", t);
 				Agrados.pulaArmadilha(eu, "Armadilha", t);
 				Agrados.naoPrende(eu, t);
 				Agrados.matraca(eu, t.meus, 0, t);
+				eu.hp = 1;
+				Agrados.cantil(eu, t);
+				Agrados.derrubou(eu, t);
+				Agrados.cuia(eu, t);
+				Agrados.espelho(eu, ele, t);
+				Agrados.rodadasDoClima(eu, "chuva", t);
+				Agrados.gongo(eu, ele, t);
+				Agrados.usou(eu, Cena.golpe("G085"), t);
+				if (Agrados.naoDeixa(lingua, eu, Cena.golpe("G011")) != null)
+					linha("agrado motivo", Agrados.naoDeixa(lingua, eu, Cena.golpe("G011")));
+				if (Agrados.trocaLivre(eu))
+					Agrados.girou(eu, t);
+				eu.agradoUsos = 0;
+				for (ItemDeRinha queda : List.of(ItemDeRinha.BOMBINHAS, ItemDeRinha.CAIXINHA_DE_MUSICA))
+					Agrados.aoCair(eu, queda, t);
+				Agrados.domino(eu, t);
+				eu.musica = eu.gengibre = eu.disco = true;
+				eu.efeitosAtivos(lingua).forEach(e -> linha("agrado ativo", e));
 				notas("agrado " + i.id, t);
 			}
+	}
+
+	/** O golpe que passa do Vigor do primeiro e cai no segundo. */
+	private void domino() {
+		final Combatente eu = Cena.galeto("taturico"), primeiro = Cena.galeto("axococo");
+		eu.agrado = ItemDeRinha.DOMINO;
+		primeiro.hp = 1;
+		final Rinha r = new Rinha(new ArrayList<>(List.of(eu)), new ArrayList<>(List.of(primeiro, Cena.galeto("axococo"))), RandomSource.create(5), 0, true, lingua);
+		r.narracao = new ArrayList<>();
+		r.executar(eu, primeiro, Cena.golpe("G085"), false, true, 0);
+		r.fimDaRodada();
+		r.narracao.forEach(n -> linha("domino", n));
 	}
 
 	/** Todos os motivos para um golpe não poder ser usado. */

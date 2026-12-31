@@ -45,7 +45,7 @@ class NarracaoEmInglesTest {
 			" XP"); // é igual nas duas línguas
 	/** Palavras que são as mesmas nas duas línguas. */
 	private static final Set<String> NAS_DUAS = Set.of("eclipse", "total", "rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture",
-			"kg", "nether", "angu", "malagueta", "rapadura");
+			"kg", "nether", "angu", "malagueta", "rapadura", "gong", "mate");
 	/** O galeto de um Mestre só aparece em Rinha marcada, que o ensaio não tem: fica com {@link #osNomesDoAdversario}. */
 	private static final String DO_MESTRE = "motor.nome.de";
 

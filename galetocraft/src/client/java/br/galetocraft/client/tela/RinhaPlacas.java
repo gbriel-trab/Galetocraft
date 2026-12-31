@@ -34,7 +34,7 @@ final class RinhaPlacas {
 		}
 	}
 
-	private static final int CARA = 21, MENOR = 92, MAIOR = 146, BORDA = 4, SINAIS = 15, AVISO = 17;
+	private static final int CARA = 21, MENOR = 92, MAIOR = 146, BORDA = 4, SINAIS = 15, AVISO = 17, VAI_USAR = 18;
 	private static final int FITA_DESCE_MS = 170, FITA_A = 14;
 
 	/** Uma plaquinha: o tamanho dela neste quadro e onde está. */
@@ -125,7 +125,8 @@ final class RinhaPlacas {
 		p.largura = Math.clamp(CARA + 13 + font.width(l.get("nome").getAsString()) + 4 + font.width(nv), MENOR, MAIOR);
 		p.altura = adversario ? 27 : 32;
 		p.emCima = titulo(font, adversario, MAIOR).isEmpty() ? 0 : 10;
-		p.embaixo = (temSinais(adversario) ? SINAIS : 2) + (adversario && tela.estado.has("treino") ? 14 : 0) + (l.has("chefe") && l.getAsJsonObject("chefe").has("aviso") ? AVISO : 0);
+		p.embaixo = (temSinais(adversario) ? SINAIS : 2) + (adversario && tela.estado.has("treino") ? 14 : 0) + (l.has("chefe") && l.getAsJsonObject("chefe").has("aviso") ? AVISO : 0)
+				+ (l.has("vaiUsar") ? VAI_USAR : 0);
 	}
 
 	private boolean temSinais(boolean adversario) {
@@ -302,6 +303,8 @@ final class RinhaPlacas {
 			tela.dica(g, mx, my, tx, cy, tw, 5, Textos.s("rinha.tela.folego") + " " + lado.get("energia").getAsInt(), Textos.s("rinha.tela.folego.dica", Regras.ENERGIA_CONCENTRACAO));
 		}
 		sinais(g, font, lado, bando(adversario), adversario, x, y + h + 2, w, mx, my);
+		if (lado.has("vaiUsar"))
+			vaiUsar(g, font, lado.getAsJsonObject("vaiUsar"), x, y + h + p.embaixo - VAI_USAR, w, mx, my);
 		fitaDaPassiva(g, font, adversario, x, y + h, w);
 	}
 
@@ -360,6 +363,39 @@ final class RinhaPlacas {
 					Textos.s("rinha.tela.treino." + (treino.get("ofensivo").getAsBoolean() ? ok ? "ja.levou" : "precisa.levar" : ok ? "ja.viu" : "precisa.ver"),
 							treino.get("aprendiz").getAsString()));
 		}
+	}
+
+	/** O que ele vai fazer nesta rodada, pendurado na plaquinha dele: a lente da Luneta (ou o Disco Riscado), o elemento e o nome do golpe. */
+	private void vaiUsar(GuiGraphics g, Font font, JsonObject j, int x, int y, int w, int mx, int my) {
+		final boolean golpe = j.has("id"), forte = golpe && j.get("vantagem").getAsInt() > 0;
+		final String txt = LivroAntigo.caber(font, golpe ? j.get("nome").getAsString() : Textos.s(j.has("troca") ? "rinha.tela.vai_usar.troca" : "rinha.tela.vai_usar.quieto"), MAIOR);
+		final Elemento e = golpe ? TelaRinha.elemento(j.get("elemento").getAsString()) : null;
+		final String sp = e == null ? null : LivroAntigo.spriteElemento(e);
+		final int icone = sp == null ? 0 : 12, pw = 18 + icone + font.width(txt) + (forte ? 11 : 0) + 5, px = Math.clamp(x + w - pw, 2, Math.max(2, tela.width - 2 - pw)), a = 14;
+		g.fill(px + 5, y + 1, px + pw + 1, y + a + 2, 0xFF1A0E07);
+		g.fill(px + 6, y + 2, px + pw, y + a + 1, forte ? 0xFF7E2018 : 0xFF3A2A1C);
+		g.fill(px + 6, y + 2, px + pw, y + 3, 0x40FFFFFF);
+		// a lente: aro de latão, vidro azul e um brilho que passa
+		final int cx = px + 8, cy = y + 8;
+		for (int i = -8; i < 8; i++) {
+			final int fora = (int) Math.round(Math.sqrt(64 - (i + 0.5) * (i + 0.5))), meio = Math.abs(i + 0.5) < 6 ? (int) Math.round(Math.sqrt(36 - (i + 0.5) * (i + 0.5))) : 0;
+			g.fill(cx - fora, cy + i, cx + fora, cy + i + 1, 0xFF1A0E07);
+			g.fill(cx - fora + 1, cy + i, cx + fora - 1, cy + i + 1, i < 0 ? 0xFFE8B84A : 0xFFB9852A);
+			if (meio > 0)
+				g.fill(cx - meio, cy + i, cx + meio, cy + i + 1, 0xFF24465A);
+		}
+		final int brilho = (int) (System.currentTimeMillis() / 90 % 26) - 6;
+		for (int i = -4; i < 4; i++)
+			if (Math.abs(brilho - i) < 5)
+				g.fill(cx + brilho - i - 1, cy + i, cx + brilho - i + 1, cy + i + 1, 0x90DDF4FF);
+		g.fill(cx - 3, cy - 4, cx - 1, cy - 2, 0xFFDDF4FF);
+		if (sp != null)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), px + 18, y + 3, 10, 10);
+		g.drawString(font, txt, px + 18 + icone, y + 4, forte ? 0xFFFFD8C8 : 0xFFFFF0D8, true);
+		if (forte)
+			TelaRinha.seta(g, px + pw - 11, y + 5, true, 0xFFFF9A7A);
+		tela.lugar("vai_usar", px, y, pw, a + 2);
+		tela.dica(g, mx, my, px, y, pw, a + 2, Textos.s("rinha.tela.vai_usar", txt), golpe ? j.get("descricao").getAsString() : "");
 	}
 
 	/** A barra de vida, com o rastro claro do que acabou de sair. Devolve onde ela começa e quanto mede. */

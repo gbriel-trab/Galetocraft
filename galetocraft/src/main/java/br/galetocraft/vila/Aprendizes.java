@@ -130,13 +130,14 @@ public final class Aprendizes {
 	/**
 	 * Servidor → cliente: a conversa com ele.
 	 *
-	 * @param falta quantos dias faltam para a próxima Rinha (0 = pode ser agora; aí, e só aí, vêm os galetos)
+	 * @param falta  quantos dias faltam para a próxima Rinha (0 = pode ser agora; aí, e só aí, vêm os galetos)
+	 * @param premio o tesouro da vila, enquanto a pessoa não o ganhou (vazio = já é dela)
 	 */
-	public record Abrir(int entidade, Component fala, List<Galistas.Galeto> galetos, int encontros, int vitorias, int falta) implements CustomPacketPayload {
+	public record Abrir(int entidade, Component fala, List<Galistas.Galeto> galetos, int encontros, int vitorias, int falta, ItemStack premio) implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("aprendiz_abrir"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Abrir> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Abrir::entidade, ComponentSerialization.STREAM_CODEC, Abrir::fala,
 				Galistas.Galeto.CODEC.apply(ByteBufCodecs.list(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)), Abrir::galetos, ByteBufCodecs.VAR_INT, Abrir::encontros, ByteBufCodecs.VAR_INT, Abrir::vitorias,
-				ByteBufCodecs.VAR_INT, Abrir::falta, Abrir::new);
+				ByteBufCodecs.VAR_INT, Abrir::falta, ItemStack.OPTIONAL_STREAM_CODEC, Abrir::premio, Abrir::new);
 
 		@Override
 		public Type<Abrir> type() {
@@ -316,7 +317,14 @@ public final class Aprendizes {
 		final int falta = r.faltam(Dia.hoje(p.level()));
 		final List<Guardado> time = falta > 0 ? List.of() : time(p, a, r);
 		ServerPlayNetworking.send(p, new Abrir(a.eu.getId(), falta > 0 ? Textos.t(falta == 1 ? "aprendiz.volte.amanha" : "aprendiz.volte.dias", falta) : fala(r, time, maisUsada(p.getAttachedOrElse(USADOS, List.of()))),
-				time.stream().map(g -> new Galistas.Galeto(g.especie(), g.individuo().nivel())).toList(), r.encontros(), r.vitorias(), falta));
+				time.stream().map(g -> new Galistas.Galeto(g.especie(), g.individuo().nivel())).toList(), r.encontros(), r.vitorias(), falta,
+				tesouro(p, r)));
+	}
+
+	/** O que só o povo dele tem, para quem ainda não o venceu; vazio para quem já ganhou. */
+	private static ItemStack tesouro(ServerPlayer p, Rivalidade r) {
+		final PovoDoMundo povo = r.deu() ? null : Povos.de(Pessoa.povo(r.cara()));
+		return povo == null ? ItemStack.EMPTY : povo.guarda().pilha(p.registryAccess());
 	}
 
 	/** Cada encontro tem a fala dele; a que fala do time só vale se o time é aquele. */
@@ -367,7 +375,7 @@ public final class Aprendizes {
 			return;
 		}
 		final ServerPlayer p = r.jogador();
-		final Rivalidade agora = de(p, vila).mais(r.venceu(), Dia.hoje(p.level()));
+		final Rivalidade antes = de(p, vila), agora = antes.mais(r.venceu(), Dia.hoje(p.level()));
 		p.setAttached(HISTORIAS, com(todas(p), agora));
 		final List<Component> falas = new ArrayList<>();
 		if (r.venceu())
@@ -382,7 +390,7 @@ public final class Aprendizes {
 		}
 		a.terminou(falas);
 		if (r.venceu())
-			premiar(p, agora);
+			premiar(p, agora, !antes.deu());
 		if (agora.encontros() == ENCONTROS)
 			Recados.avisar(p, Recados.Assunto.GALISTA, Textos.t("aprendiz.virou_galista", agora.quem(), vila.nome()), ChatFormatting.GOLD, false, vila.praca());
 	}
@@ -392,15 +400,22 @@ public final class Aprendizes {
 		return "povo_" + povo;
 	}
 
-	private static void premiar(ServerPlayer p, Rivalidade r) {
+	/** @param primeira ele ainda não tinha perdido para esta pessoa: entrega também o que só o povo dele tem */
+	private static void premiar(ServerPlayer p, Rivalidade r, boolean primeira) {
+		final PovoDoMundo povo = Povos.de(Pessoa.povo(r.cara()));
+		if (primeira && povo != null)
+			entregar(p, "aprendiz.guarda", r, povo.guarda());
 		final String fita = fita(Pessoa.povo(r.cara()));
 		if (r.vitorias() == ENCONTROS && Trofeus.TODOS.contains(fita) && Trofeus.ganhar(p, fita))
 			return;
-		for (Lote l : PREMIOS.getOrDefault(r.vitorias(), List.of())) {
-			final ItemStack pilha = l.pilha(p.registryAccess());
-			GerenciadorRinhas.dizer(p, Textos.t("aprendiz.deu", r.quem(), pilha.getCount(), pilha.getHoverName()).withStyle(ChatFormatting.GOLD));
-			p.getInventory().placeItemBackInInventory(pilha);
-		}
+		for (Lote l : PREMIOS.getOrDefault(r.vitorias(), List.of()))
+			entregar(p, "aprendiz.deu", r, l);
+	}
+
+	private static void entregar(ServerPlayer p, String frase, Rivalidade r, Lote l) {
+		final ItemStack pilha = l.pilha(p.registryAccess());
+		GerenciadorRinhas.dizer(p, Textos.t(frase, r.quem(), pilha.getCount(), pilha.getHoverName()).withStyle(ChatFormatting.GOLD));
+		p.getInventory().placeItemBackInInventory(pilha);
 	}
 
 	/**

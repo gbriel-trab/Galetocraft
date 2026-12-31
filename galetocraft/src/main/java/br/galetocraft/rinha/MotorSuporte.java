@@ -31,9 +31,9 @@ final class MotorSuporte {
 	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima, do santuário ou do agrado). A linha começa com
 	 * maiúscula mesmo quando o nome não começa: em inglês o indomado é "the wild Cocórak".
 	 */
-	record Nota(String texto, Combatente quem, Visual visual, String campo) {
+	record Nota(@org.jspecify.annotations.Nullable String texto, Combatente quem, Visual visual, String campo) {
 		Nota {
-			texto = Textos.maiuscula(texto);
+			texto = texto == null ? null : Textos.maiuscula(texto);
 		}
 
 		Nota(String texto, Combatente quem, Visual visual) {
@@ -222,9 +222,11 @@ final class MotorSuporte {
 			case "limpar_armadilhas" -> ctx.limparArmadilhas(usuario, e);
 			case "dispara_armadilhas" -> ctx.dispararArmadilhas(alvo);
 			case "estado" -> {
-				if ("usuario".equals(texto(e, "alvo", "alvo")))
+				if ("usuario".equals(texto(e, "alvo", "alvo"))) {
+					usuario.porContaPropria = true;
 					ctx.darEstado(usuario, e.get("estado").getAsString());
-				else if (pega(usuario, alvo, ctx, esq))
+					usuario.porContaPropria = false;
+				} else if (pega(usuario, alvo, ctx, esq))
 					ctx.darEstado(alvo, e.get("estado").getAsString());
 			}
 			case "cura_estado_bando" -> {
@@ -422,7 +424,7 @@ final class MotorSuporte {
 				ctx.nota(new Nota(ctx.t("mote.chuva.nao_passa"), usuario, Visual.FALHA));
 			return;
 		}
-		final String antes = ctx.campo().invocar(id);
+		final String antes = ctx.campo().invocar(id, Agrados.rodadasDoClima(usuario, id, ctx));
 		final int r = ctx.campo().rodadas(id);
 		final String texto = id.equals(antes) ? Campo.renovacao(ctx.lingua(), id) : Campo.anuncio(ctx.lingua(), id);
 		ctx.nota(new Nota(r >= Campo.SEM_FIM ? texto : ctx.t("motor.campo.por_rodadas", texto, r), usuario, Visual.CAMPO, id));
@@ -533,7 +535,7 @@ final class MotorSuporte {
 		}
 	}
 
-	private static void curar(Combatente quem, double fracao, Contexto ctx) {
+	static void curar(Combatente quem, double fracao, Contexto ctx) {
 		if (!quem.vivo())
 			return;
 		final boolean cheio = quem.hp >= quem.hpMax;

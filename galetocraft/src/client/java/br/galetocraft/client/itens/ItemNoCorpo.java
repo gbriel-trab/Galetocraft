@@ -36,8 +36,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * vestir, ele cresce no lugar; quando acaba o que tinha para fazer, cai. Quem não leva nada não custa nada.
  */
 public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
-	/** Onde o item fica. */
-	private enum Onde { CABECA, PESCOCO, COSTAS, PES }
+	/** Onde o item fica: em volta da testa, na cara, em cima da cabeça, no pescoço, nas costas e nos pés. */
+	private enum Onde { TESTA, CARA, CABECA, PESCOCO, COSTAS, PES }
 
 	/** @param ha há quantos ticks vestiu (ou deixou cair) */
 	private record Veste(ItemStackRenderState item, ItemDeRinha qual, float ha, boolean caindo, float balanca) {}
@@ -45,11 +45,13 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/**
 	 * No modelo inteiro, em blocos e sem a escala do desenho.
 	 * @param lado a largura da cabeça, a medida de tudo
+	 * @param cabeca a caixa da cabeça, sem crista nem bico
 	 * @param peito quanto há de peito embaixo da cabeça; quem anda de cabeça baixa não tem nenhum, e aí o item fica no queixo
+	 * @param costas onde o corpo acaba, saindo do meio dele para trás: a altura, o fundo, o ângulo do corpo (90 em pé, 0 deitado) e a largura
 	 * @param peD a caixa do pé, que pode não existir
 	 */
-	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
-			float @Nullable [] peD, float @Nullable [] peE) {}
+	private record Lugares(float lado, float[] cabeca, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
+			float[] costas, float @Nullable [] peD, float @Nullable [] peE) {}
 
 	private static final DataTicket<ItemStackRenderState> SELA = DataTicket.create("galetocraft_sela", ItemStackRenderState.class);
 	private static final DataTicket<Veste> VESTE = DataTicket.create("galetocraft_veste", Veste.class);
@@ -66,21 +68,52 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	private static Onde onde(ItemDeRinha i) {
 		return switch (i) {
-			case CHAPEU_DE_PALHA -> Onde.CABECA;
+			case CHAPEU_DE_PALHA, SOMBRINHA -> Onde.CABECA;
+			case OCULOS_DE_AVIADOR, ANTOLHOS -> Onde.TESTA;
+			case MASCARA_DE_BAILE -> Onde.CARA;
 			case BOTINA, CANELEIRA -> Onde.PES;
-			case MATRACA -> Onde.COSTAS;
+			case MATRACA, TAIKO, PONCHO, GONGO, CATAVENTO, PIPA, BUMERANGUE, LUNETA, PEDRA_DE_AMOLAR, CAIXINHA_DE_MUSICA -> Onde.COSTAS;
 			default -> i.uso == ItemDeRinha.Uso.MARMITA ? Onde.COSTAS : Onde.PESCOCO;
 		};
 	}
 
-	/** De que tamanho ele é, em larguras de cabeça. */
+	/** Fica nas costas: é de trás que se vê. */
+	public static boolean atras(ItemDeRinha i) {
+		return onde(i) == Onde.COSTAS;
+	}
+
+	/** Chato, ele se deita nas costas, seja qual for o jeito do corpo; o que tem pé ou tampa fica sempre em pé. */
+	private static boolean deitado(ItemDeRinha i) {
+		return i == ItemDeRinha.PONCHO || i == ItemDeRinha.PIPA || i == ItemDeRinha.BUMERANGUE || i == ItemDeRinha.LUNETA;
+	}
+
+	/** Meia altura e meio fundo da escultura, para ele encostar nas costas sem entrar nelas. */
+	private static float[] meio(ItemDeRinha i) {
+		return switch (i) {
+			case TAIKO, PEDRA_DE_AMOLAR -> new float[] { 0.42f, 0.36f };
+			case CAIXINHA_DE_MUSICA -> new float[] { 0.38f, 0.31f };
+			case GONGO -> new float[] { 0.48f, 0.22f };
+			case PIPA, BUMERANGUE -> new float[] { 0.45f, 0.04f };
+			case CATAVENTO -> new float[] { 0.48f, 0.12f };
+			case PONCHO -> new float[] { 0.44f, 0.12f };
+			case LUNETA -> new float[] { 0.45f, 0.22f };
+			case MATRACA -> new float[] { 0.45f, 0.18f };
+			default -> new float[] { 0.26f, 0.33f };
+		};
+	}
+
+	/** De que tamanho ele é, em larguras de cabeça; o que vai nas costas, em larguras delas. */
 	private static float tamanho(ItemDeRinha i) {
 		return switch (i) {
 			case CHAPEU_DE_PALHA -> 1.5f;
 			case LENCO_NO_PESCOCO -> 1.15f;
 			case LACO_DO_NINHO -> 0.9f;
 			case GUIZO, COFRINHO -> 0.72f;
-			case MATRACA -> 0.95f;
+			case CHIFRE_DE_BANQUETE, GONGO, LUNETA -> 0.95f;
+			case CATAVENTO, BUMERANGUE -> 1.15f;
+			case SOMBRINHA -> 1.7f;
+			case PONCHO -> 1.15f;
+			case PIPA -> 1.3f;
 			default -> 0.8f;
 		};
 	}
@@ -127,13 +160,33 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		float t = l.lado * tamanho(v.qual);
 		final Onde onde = onde(v.qual) == Onde.PES && (l.peD == null || l.peE == null) ? Onde.PESCOCO : onde(v.qual);
 		switch (onde) {
-			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo - 0.06f * t, l.cabecaZ, t, t, t, 0, 0);
+			// a Sombrinha tem cabo: ele é que encosta na cabeça
+			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo + (v.qual == ItemDeRinha.SOMBRINHA ? 0.36f : -0.06f) * t, l.cabecaZ, t, t, t, 0,
+					v.qual == ItemDeRinha.SOMBRINHA ? v.balanca * 0.6f : 0);
+			case TESTA -> { // a tira de couro dá a volta na cabeça, do tamanho dela
+				final float[] c = l.cabeca;
+				final boolean oculos = v.qual == ItemDeRinha.OCULOS_DE_AVIADOR;
+				final float volta = oculos ? 1.42f : 1.62f, tx = (c[1] - c[0]) * volta, tz = (c[5] - c[4]) * volta, ty = Math.min(tx, tz) * (oculos ? 0.85f : 0.7f);
+				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + (oculos ? 0.8f : 0.55f) * (c[3] - c[2]), l.cabecaZ - (oculos ? 0.09f : 0.06f) * tz, tx, ty, tz, 180, 0);
+			}
+			case CARA -> {
+				final float[] c = l.cabeca;
+				t = (c[1] - c[0]) * 1.18f;
+				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.72f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
+			}
 			case PESCOCO -> {
 				final boolean queixo = l.peito < 0.22f * l.lado;
 				t *= queixo ? 0.6f : Math.clamp(1.5f * l.peito / t, 0.62f, 1);
 				por(info, desenha, queixo ? "cabeca" : "peito", v, queixo ? l.cabecaX : 0, l.peitoY + Math.max(-0.3f * t, 0.5f * t - l.peito), l.peitoZ - 0.26f * t, t, t, t, 180, v.balanca);
 			}
-			case COSTAS -> por(info, desenha, "peito", v, 0, l.costasY + 0.44f * t, l.costasZ, t, t, t, 0, v.balanca * 0.3f);
+			case COSTAS -> {
+				final float[] c = l.costas, m = meio(v.qual);
+				t = c[3] * tamanho(v.qual);
+				final float cos = Mth.cos(c[2] * Mth.DEG_TO_RAD), sen = Mth.sin(c[2] * Mth.DEG_TO_RAD);
+				final boolean deitado = deitado(v.qual);
+				final float sai = 0.85f * t * (deitado ? m[1] : m[0] * cos + m[1] * sen);
+				por(info, desenha, "peito", v, 0, c[0] + sai * cos, c[1] + sai * sen, t, t, t, 0, v.balanca * 0.3f, deitado ? c[2] - 90 : 0);
+			}
 			case PES -> {
 				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
 				calcar(info, desenha, "pe_d", v, l.peD);
@@ -150,7 +203,13 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** Põe o item com o meio neste ponto do modelo inteiro, preso a este osso. @param vira graus em volta dele mesmo */
 	private static void por(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float x, float y, float z,
 			float tx, float ty, float tz, float vira, float balanca) {
-		info.model().getBone(osso).ifPresent(b -> desenha.accept(b, (passe, este, fila) -> {
+		por(info, desenha, osso, v, x, y, z, tx, ty, tz, vira, balanca, 0);
+	}
+
+	/** @param deita graus para a frente ou para trás: com menos de zero, a face de trás dele olha para cima */
+	private static void por(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float x, float y, float z,
+			float tx, float ty, float tz, float vira, float balanca, float deita) {
+		info.model().getBone(osso(info.model(), osso)).ifPresent(b -> desenha.accept(b, (passe, este, fila) -> {
 			final PoseStack pose = passe.poseStack();
 			final float f = v.caindo ? Math.min(1, v.ha / CAI) : Math.min(1, v.ha / CRESCE);
 			final float cresce = v.caindo ? 1 - 0.5f * f * f : f >= 1 ? 1 : Mth.sin(f * Mth.PI * 0.62f) / Mth.sin(Mth.PI * 0.62f);
@@ -161,12 +220,18 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			pose.translate(x, y, z);
 			if (v.caindo)
 				pose.mulPose(Axis.XP.rotationDegrees(-200 * f));
+			pose.mulPose(Axis.XP.rotationDegrees(deita));
 			pose.mulPose(Axis.ZP.rotationDegrees(balanca));
 			pose.mulPose(Axis.YP.rotationDegrees(vira));
 			pose.scale(tx * cresce, ty * cresce, tz * cresce);
 			v.item.submit(pose, fila, passe.packedLight(), OverlayTexture.NO_OVERLAY, passe.renderState().outlineColor);
 			pose.popPose();
 		}));
+	}
+
+	/** Nem todo corpo tem o peito separado: aí vale o corpo inteiro. */
+	private static String osso(BakedGeoModel modelo, String qual) {
+		return qual.equals("peito") && modelo.getBone(qual).isEmpty() ? "corpo" : qual;
 	}
 
 	// ---------------------------------------------------------------- medir
@@ -194,8 +259,38 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		final float costasZ = tronco[4] + 0.62f * fundo;
 		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado);
 		final boolean queixo = peito < 0.22f * lado;
-		return new Lugares(lado, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
-				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+		return new Lugares(lado, cabeca, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
+				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, costas(raiz, tronco, cabeca, lado), pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+	}
+
+	/**
+	 * As costas de verdade: do meio do corpo, um pouco para o lado da cabeça, anda-se para trás até o corpo acabar. "Para trás" é de atravessado na
+	 * linha que vai do corpo à cabeça: quem anda em pé tem as costas atrás, e quem anda deitado, em cima.
+	 */
+	private static float[] costas(GeoBone raiz, float[] tronco, float[] cabeca, float lado) {
+		final float cy = (tronco[2] + tronco[3]) / 2, cz = (tronco[4] + tronco[5]) / 2, alto = tronco[3] - tronco[2];
+		final float angulo = Math.clamp((float) Mth.atan2((cabeca[2] + cabeca[3]) / 2 - cy, cz - (cabeca[4] + cabeca[5]) / 2) * Mth.RAD_TO_DEG, 15, 80);
+		final float cos = Mth.cos(angulo * Mth.DEG_TO_RAD), sen = Mth.sin(angulo * Mth.DEG_TO_RAD);
+		final float y = cy + 0.18f * alto * sen, z = cz - 0.18f * alto * cos;
+		final List<float[]> cubos = new ArrayList<>();
+		semMembros(raiz, cubos);
+		float sai = 0;
+		for (float s = 0; s - sai < 0.35f; s += 0.02f) {
+			final float py = y + s * cos, pz = z + s * sen;
+			if (cubos.stream().anyMatch(c -> c[0] < 0.1f && c[1] > -0.1f && c[2] <= py && c[3] >= py && c[4] <= pz && c[5] >= pz))
+				sai = s;
+		}
+		return new float[] { y + sai * cos, z + sai * sen, angulo, Math.max(0.75f * lado, Math.min(tronco[1] - tronco[0], 0.8f * alto)) };
+	}
+
+	/** O corpo com a capa, sem cabeça, asas, cauda e pernas. */
+	private static void semMembros(GeoBone osso, List<float[]> cubos) {
+		if (osso instanceof CuboidGeoBone dele)
+			for (GeoCube cubo : dele.cubes)
+				cubos.add(caixa(cubo));
+		for (GeoBone filho : osso.children())
+			if (!solto(filho.name()) || filho.name().startsWith("capa") || filho.name().startsWith("manto"))
+				semMembros(filho, cubos);
 	}
 
 	/** Quanto do penteado passa desta altura, em volta da cabeça (o que cai para trás não conta). */

@@ -98,6 +98,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	private int golpeEscolhido = -1;
 	/** Golpe de troca (Maré de Retirada...) esperando a escolha de quem entra. */
 	private int golpeTroca = -1;
+	/** O item que vai para alguém do banco (Sais de Cheiro, Sopa de Pedra), enquanto se escolhe quem; null = nenhum. */
+	private JsonObject itemDoBanco;
 	private int regiaoSobMouse = -1;
 	private boolean aguardando;
 	/** F1, como no resto do jogo: some tudo da frente enquanto os golpes acontecem. Na hora de escolher, a tela volta sozinha. */
@@ -292,8 +294,38 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		menu = "principal";
 		golpeEscolhido = -1;
 		golpeTroca = -1;
+		itemDoBanco = null;
 		penaModo = 0;
 		fugirDesde = 0;
+	}
+
+	/** Um item para quem está no banco: abre o bando, e só quem pode receber fica aceso. */
+	void escolherNoBanco(JsonObject item) {
+		itemDoBanco = item;
+		golpeTroca = -1;
+		menu = "galetos";
+	}
+
+	/** O galeto {@code k} foi escolhido no bando: recebe o item, entra com o golpe de troca ou só entra. */
+	private void escolherGaleto(int k) {
+		if (itemDoBanco != null) {
+			usarNoBanco(itemDoBanco.get("indice").getAsInt(), k);
+		} else if (golpeTroca >= 0 && !estado.get("trocaObrigatoria").getAsBoolean())
+			enviarGolpeTroca(golpeTroca, k);
+		else
+			enviar("troca", k);
+	}
+
+	/** Manda o item e, no campo da região, o galeto do banco que recebe (também usado pelo teste). */
+	public void usarNoBanco(int item, int quem) {
+		if (aguardando())
+			return;
+		aguardando = true;
+		licoes.agiu("item");
+		ClientPlayNetworking.send(new RedeRinha.Acao("item", item, 0, quem, guarda));
+		menu = "principal";
+		itemDoBanco = null;
+		penaModo = 0;
 	}
 
 	/** Para o teste automático: abre a escolha de quem entra com um golpe de troca. */
@@ -653,7 +685,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	/** Na vez da pessoa, em cima da lista: uma linha curta com o que fazer. */
 	private void chamada(GuiGraphics g) {
 		final boolean cai = estado.get("trocaObrigatoria").getAsBoolean(), embalo = penaModo == 1;
-		final String txt = Textos.s(cai ? "rinha.chamada.quem_entra" : "galetos".equals(menu) ? "rinha.chamada.trocar" : embalo ? "rinha.chamada.embalo" : "rinha.chamada.golpe");
+		final String txt = Textos.s(cai ? "rinha.chamada.quem_entra" : "galetos".equals(menu) ? itemDoBanco != null ? "rinha.chamada.quem_recebe" : "rinha.chamada.trocar" : embalo ? "rinha.chamada.embalo" : "rinha.chamada.golpe");
 		final int w = font.width(txt) + 10;
 		flamula(g, width - BORDA - w, lista.y() - 14, w, 12, cai ? 0xFF9E2A22 : embalo ? 0xFF8A5A14 : 0xFF2F6B3A, txt);
 	}
@@ -967,14 +999,14 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int sobra = (botoes.w() - soma) / 3;
 		final int w0 = 21 + font.width(Textos.s(nomes[0])) + sobra, w1 = 21 + font.width(Textos.s(nomes[1])) + sobra, x1 = x + w0 + VAO, x2 = x1 + w1 + VAO, w2 = x + botoes.w() - x2;
 		alvoItens = new Licoes.Alvo(x1, y, w1, h);
-		botaoLado(g, x, y, w0, h, nomes[0], "galo", AMARELO, "G", estado.getAsJsonArray("equipe").size() > 1 && !estado.get("trocaObrigatoria").getAsBoolean(), "galetos".equals(menu), mx, my,
+		botaoLado(g, x, y, w0, h, nomes[0], "galo", AMARELO, "G", estado.getAsJsonArray("equipe").size() > 1 && !estado.get("trocaObrigatoria").getAsBoolean(), "galetos".equals(menu) && itemDoBanco == null, mx, my,
 				"rinha.tela.galetos.dica", () -> {
 					if ("galetos".equals(menu))
 						menu = "principal";
 					else
 						abrirGaletos();
 				});
-		botaoLado(g, x1, y, w1, h, nomes[1], "bolsa", ROXO, "I", !itens.vazio() && !estado.get("trocaObrigatoria").getAsBoolean(), "itens".equals(menu), mx, my,
+		botaoLado(g, x1, y, w1, h, nomes[1], "bolsa", ROXO, "I", !itens.vazio() && !estado.get("trocaObrigatoria").getAsBoolean(), "itens".equals(menu) || itemDoBanco != null, mx, my,
 				itens.vazio() ? "rinha.item.nao.aqui" : "rinha.tela.itens.dica", () -> abrirMenu("itens".equals(menu) ? "principal" : "itens"));
 		if (fugindo()) {
 			final double resta = 1 - (System.currentTimeMillis() - fugirDesde) / (double) FUGIR_ESPERA;
@@ -990,6 +1022,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 
 	private void abrirGaletos() {
 		golpeTroca = -1;
+		itemDoBanco = null;
 		menu = "galetos";
 	}
 
@@ -1387,7 +1420,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	}
 
 	/** Uma setinha de 7 por 6: para cima, forte; para baixo, fraco. */
-	private static void seta(GuiGraphics g, int x, int y, boolean cima, int cor) {
+	static void seta(GuiGraphics g, int x, int y, boolean cima, int cor) {
 		for (int i = 0; i < 4; i++) {
 			final int yl = cima ? y + i : y + 5 - i;
 			g.fill(x + 3 - i, yl, x + 4 + i, yl + 1, cor);
@@ -1411,6 +1444,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final JsonArray equipe = estado.getAsJsonArray("equipe");
 		if (i >= equipe.size())
 			return false;
+		if (itemDoBanco != null)
+			return itemDoBanco.getAsJsonArray("banco").contains(new com.google.gson.JsonPrimitive(i));
 		final JsonObject m = equipe.get(i).getAsJsonObject();
 		return m.get("hp").getAsInt() > 0 && !m.get("ativo").getAsBoolean()
 				&& (estado.get("trocaObrigatoria").getAsBoolean() || !estado.has("trocaBloqueada"));
@@ -1422,13 +1457,14 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final boolean obrigatoria = estado.get("trocaObrigatoria").getAsBoolean();
 		// golpe de troca: aqui se escolhe quem entra; Preso: troca voluntária bloqueada
 		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
-		final boolean cercado = !obrigatoria && estado.has("trocaBloqueada");
+		final boolean cercado = !obrigatoria && itemDoBanco == null && estado.has("trocaBloqueada");
 		final String motivoBloqueio = cercado ? estado.get("trocaBloqueada").getAsString() : "";
 		final int bx = x, bw = w, bh = BANDO_A;
 		if (!obrigatoria)
 			botaoSimples(g, x, y + equipe.size() * (BANDO_A + VAO), w, 14, Textos.s("rinha.tela.voltar"), true, mx, my, () -> {
-				menu = "principal";
+				menu = itemDoBanco == null ? "principal" : "itens";
 				golpeTroca = -1;
+				itemDoBanco = null;
 			});
 		for (int i = 0; i < equipe.size(); i++) {
 			final int by = y + i * (BANDO_A + VAO);
@@ -1436,20 +1472,22 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final JsonObject m = equipe.get(i).getAsJsonObject();
 			final boolean vivo = m.get("hp").getAsInt() > 0, ativo = m.get("ativo").getAsBoolean();
 			final boolean pode = podeEntrar(i);
+			// com um item na mão, aceso é quem pode receber, mesmo caído; sem item, quem está de pé
+			final boolean comItem = itemDoBanco != null, aceso = comItem ? pode : vivo;
 			final boolean s = pode && sobre(mx, my, bx, by, bw, bh);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, !vivo ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
-			if (ativo)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, !aceso ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			if (comItem ? pode : ativo)
 				g.renderOutline(bx, by, bw, bh, 0x90FFC23D);
 			final String espM = m.get("especie").getAsString();
 			final int li = bh - 5;
-			figura(g, espM, bx + 3, by + (bh - li) / 2, li, vivo ? 0xFFFFFFFF : 0xFF7A6A5C);
+			figura(g, espM, bx + 3, by + (bh - li) / 2, li, aceso ? 0xFFFFFFFF : 0xFF7A6A5C);
 			RinhaItens.medalhinha(g, m, bx + 6, by + bh - 7);
 			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
-			final String status = ativo ? "✔" : !vivo ? "✕" : "";
+			final String status = comItem ? "" : ativo ? "✔" : !vivo ? "✕" : "";
 			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;
 			if (!status.isEmpty())
 				g.drawString(font, status, bx + bw - sw, by + 3, ativo ? DESTAQUE : VERMELHO, true);
-			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - sw), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
+			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - (comItem && pode ? 16 : sw)), bx + 23, by + 3, aceso ? TEXTO : APAGADO, true);
 			final String nvM = Textos.s("tela.nivel", m.get("nivel").getAsInt());
 			final int nvW = font.width(nvM);
 			g.drawString(font, nvM, bx + bw - nvW - 4, by + bh - 10, SUAVE, true);
@@ -1457,20 +1495,18 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final double fr = m.get("hp").getAsInt() / (double) Math.max(1, m.get("hpMax").getAsInt());
 			g.fill(bx + 23, by + bh - 7, bx + 23 + hb, by + bh - 3, 0xFF1A0E07);
 			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
+			final boolean livre = m.has("trocaLivre") && !viaGolpe && !obrigatoria;
+			if (comItem && pode) // quem pode receber, com o item na mão
+				icone(g, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(itemDoBanco.get("id").getAsString()))), bx + bw - 14, by - 1, 14);
 			final String nomeGolpe = viaGolpe && golpeTroca < estado.getAsJsonArray("golpes").size()
 					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
 			dica(g, mx, my, bx, by, bw, bh, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
-					ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
+					comItem ? Textos.s(pode ? "rinha.tela.recebe" : "rinha.tela.nao_recebe") : ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
 							: cercado ? Textos.s("rinha.tela.nao_troca", motivoBloqueio)
-							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
+							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : livre ? "troca_livre" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
 			final int k = i;
 			if (pode)
-				areas.add(new Area(bx, by, bw, bh, () -> {
-					if (viaGolpe)
-						enviarGolpeTroca(golpeTroca, k);
-					else
-						enviar("troca", k);
-				}));
+				areas.add(new Area(bx, by, bw, bh, () -> escolherGaleto(k)));
 		}
 	}
 
@@ -1936,12 +1972,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 					}
 				}
 				case "galetos" -> {
-					if (!podeEntrar(n))
-						return true;
-					if (golpeTroca >= 0)
-						enviarGolpeTroca(golpeTroca, n);
-					else
-						enviar("troca", n);
+					if (podeEntrar(n))
+						escolherGaleto(n);
 				}
 				default -> {
 				}

@@ -514,3 +514,11 @@ Ficha provisória: 60% dos atributos da adulta e os golpes dela, menos os três 
 
 - **Servem para começar, não para ficar:** todas ficam bem abaixo da adulta delas no mesmo nível. O Ventisco é o que mais vence, por ser o mais rápido.
 - **As tabelas de cima continuam só com as 32 adultas.** O simulador deixa as primeiras formas de fora, a não ser que se peça: elas subiriam a média de todo mundo.
+
+## Os 30 itens de combate (31/12/2026, versão 0.22.0)
+
+A tabela com quanto cada um pesa, nos níveis 12, 25 e 50, está no [COMBATE.md](COMBATE.md#comida-marmita-e-adereço). O que ficou decidido:
+
+- **Os números são os que o dono aprovou na lista.** Antolhos (+50% de dano num golpe só), Bombinhas (25% do Vigor de quem derrubou) e Poncho (25% menos dano, sem suporte) passam do teto de 8 pontos de vitória que a casa usa para adereço. Ficaram assim de propósito e podem baixar numa linha de `itens.json`.
+- **O Quebra-queixo não gasta a vez.** Gastando, quem usava perdia 7 pontos de vitória; sem gastar, fica perto de zero e vale contra quem depende de suporte.
+- **De onde vêm:** os onze das vilas só saem na primeira vitória sobre o rival; os outros doze de carregar se repartem entre as três coroas dos chefões, sem repetir, e entre os baús do Minecraft, um por tipo. Ninguém os vende.

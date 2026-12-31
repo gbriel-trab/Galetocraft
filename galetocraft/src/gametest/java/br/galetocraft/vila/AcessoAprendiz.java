@@ -58,7 +58,7 @@ public final class AcessoAprendiz {
 		if (encontros == 0)
 			return;
 		final Rivalidade r = Aprendizes.de(p, v);
-		p.setAttached(Aprendizes.HISTORIAS, Aprendizes.com(l, new Rivalidade(r.vila(), encontros, vitorias, -10, 0, r.quem(), r.cara())));
+		p.setAttached(Aprendizes.HISTORIAS, Aprendizes.com(l, new Rivalidade(r.vila(), encontros, vitorias, -10, 0, r.quem(), r.cara(), false)));
 	}
 
 	/** As espécies que o jogador mais usa passam a ser estas. */

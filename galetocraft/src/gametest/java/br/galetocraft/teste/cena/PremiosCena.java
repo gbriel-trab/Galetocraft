@@ -35,6 +35,8 @@ public final class PremiosCena implements CenaNoJogo {
 		for (String parte : partes.split(","))
 			switch (parte) {
 				case "baus" -> {
+					cabem("pt_br");
+					cabem("en_us");
 					bau(0, 1);
 					bau(1, 2);
 					bau(2, 0);
@@ -43,6 +45,23 @@ public final class PremiosCena implements CenaNoJogo {
 				case "rinha" -> rinha();
 				default -> throw new IllegalArgumentException(parte);
 			}
+	}
+
+	/** Tudo o que pode sair dos três baús cabe no cartão, com a frase inteira. */
+	private void cabem(String lingua) {
+		final String antes = palco.lingua(lingua);
+		final List<ItemStack> tudo = palco.noServidor(p -> {
+			final java.util.Map<Item, ItemStack> m = new java.util.LinkedHashMap<>();
+			for (int grau = 0; grau < 3; grau++)
+				for (int i = 0; i < 400; i++)
+					BauDoChefe.dentro(BauDoChefe.com(grau, "cocorrego", RandomSource.create(i * 7_919_113L))).forEach(x -> m.putIfAbsent(x.getItem(), x));
+			for (ItemDeRinha i : ItemDeRinha.values())
+				m.putIfAbsent(i.item(), new ItemStack(i.item()));
+			return List.copyOf(m.values());
+		});
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> tudo.stream().filter(x -> !TelaBau.testeCabe(mc.font, x)).map(x -> x.getHoverName().getString()).toList()),
+				"a frase inteira de cada prêmio cabe no cartão (" + tudo.size() + ", " + lingua + ")");
+		palco.lingua(antes);
 	}
 
 	private void bau(int grau, int qual) {

@@ -265,6 +265,9 @@ public final class RodaCena implements CenaNoJogo {
 		clicar("treinar5");
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Escolhido.de(p).individuo().tempera(br.galetocraft.dados.Atributo.values()[5])) > 0), "a ração treina o atributo clicado");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		palco.esperar(2);
+		palco.conferir(palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeDando()), "o Esc volta da ração para a mochila");
+		mochilaCheia();
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.esperar(2);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "o Esc fecha primeiro o que está aberto dentro");
@@ -272,6 +275,42 @@ public final class RodaCena implements CenaNoJogo {
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.esperar(2);
 		palco.conferirIgual("nenhuma", palco.tela(), "e depois a tela");
+	}
+
+	/** Um de cada item que ele pode levar: o que não cabe na primeira folha está na outra, e nenhum some. */
+	private void mochilaCheia() {
+		final int levou = palco.noServidor(p -> {
+			p.getInventory().clearContent();
+			int n = 0;
+			for (ItemDeRinha i : ItemDeRinha.values())
+				if (i.agrado() && i.serve(Escolhido.de(p)) && p.getInventory().add(new ItemStack(i.item())))
+					n++;
+			return n;
+		});
+		palco.conferir(levou > 24, "a mochila tem mais itens do que cabem numa folha: " + levou);
+		palco.esperar(6);
+		palco.foto("4_mochila_cheia");
+		int vistos = contarItens();
+		palco.conferirIgual(24, vistos, "a primeira folha mostra 24");
+		clicar("itens_depois");
+		palco.esperar(3);
+		palco.foto("4_mochila_cheia_2");
+		vistos += contarItens();
+		palco.conferirIgual(levou, vistos, "as duas folhas juntas mostram todos");
+		clicar("item" + (levou - 1));
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Escolhido.de(p).leva()) != null), "e o último da segunda folha também se dá com um clique");
+		palco.fazerNoServidor(p -> p.getInventory().clearContent());
+		palco.esperar(6);
+	}
+
+	private int contarItens() {
+		return palco.noCliente(mc -> {
+			int n = 0;
+			for (int i = 0; i < 100; i++)
+				if (((TelaBase) mc.screen).testeToque("item" + i) != null)
+					n++;
+			return n;
+		});
 	}
 
 	// ---------------------------------------------------------------- voltar

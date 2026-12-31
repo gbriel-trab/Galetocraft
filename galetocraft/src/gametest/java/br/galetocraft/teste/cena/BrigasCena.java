@@ -144,6 +144,18 @@ public final class BrigasCena implements CenaNoJogo {
 		palco.esperar(30);
 	}
 
+	/** A que distância estão as duas brigas mais próximas uma da outra (enorme: há uma só, ou nenhuma). */
+	private static double entreBrigas(ServerPlayer p) {
+		final java.util.Map<Object, java.util.List<net.minecraft.world.phys.Vec3>> quais = new java.util.IdentityHashMap<>();
+		Visitas.doJogador(p).stream().filter(g -> g.brigando() && g.brincadeira != null).forEach(g -> quais.computeIfAbsent(g.brincadeira, b -> new java.util.ArrayList<>()).add(g.position()));
+		final List<net.minecraft.world.phys.Vec3> meios = quais.values().stream().map(l -> l.getFirst().lerp(l.getLast(), 0.5)).toList();
+		double perto = 1e6;
+		for (int i = 0; i < meios.size(); i++)
+			for (int j = i + 1; j < meios.size(); j++)
+				perto = Math.min(perto, meios.get(i).distanceTo(meios.get(j)));
+		return perto;
+	}
+
 	/** O mato cheio: em alguns minutos uma briga acontece sozinha, e nunca duas ao mesmo tempo no mesmo lugar. */
 	private void sozinhos() {
 		palco.limpar();
@@ -152,19 +164,22 @@ public final class BrigasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> BrigaGoal.testeSemPaz((ServerLevel) p.level()));
 		int maisDeUma = 0, primeira = -1;
 		boolean noMapa = false;
+		double maisPerto = Double.MAX_VALUE;
 		for (int i = 0; i < 200 && (primeira < 0 || i < primeira + 14); i++) {
 			palco.esperar(20);
 			final int brigam = palco.noServidor(p -> (int) Visitas.doJogador(p).stream().filter(GaloEntity::brigando).count());
 			maisDeUma = Math.max(maisDeUma, brigam);
+			maisPerto = Math.min(maisPerto, palco.noServidor(BrigasCena::entreBrigas));
 			if (brigam > 0 && primeira < 0) {
 				primeira = i;
 				palco.foto("3_no_mapa");
 			}
 			noMapa |= brigam > 0;
 		}
-		palco.log("a primeira briga veio aos " + primeira + " s; no máximo " + maisDeUma + " brigando");
+		palco.log("a primeira briga veio aos " + primeira + " s; no máximo " + maisDeUma + " brigando" + (maisPerto < 1000 ? String.format(Locale.ROOT, ", uma briga a %.0f blocos da outra", maisPerto) : ""));
 		palco.conferir(noMapa, "o mato briga sozinho, em pouco tempo: " + primeira + " s");
-		palco.conferir(maisDeUma <= 2, "uma briga por vez: " + maisDeUma);
+		// a regra é uma por lugar: 72 blocos entre os meios, e cada um anda uns passos até o outro
+		palco.conferir(maisDeUma <= 2 || maisPerto >= 56, "uma briga por vez em cada lugar: " + maisDeUma);
 		final List<String> nomes = palco.noServidor(p -> Visitas.doJogador(p).stream().filter(g -> g.papel() == Papel.MATO && !g.apelidoDoMato().isEmpty()).map(GaloEntity::apelidoDoMato).toList());
 		palco.log("famosos em volta: " + nomes);
 		Relogio.comandos(palco, "gamerule spawn_mobs false");

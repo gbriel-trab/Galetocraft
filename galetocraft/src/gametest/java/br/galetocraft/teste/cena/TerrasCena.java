@@ -49,6 +49,60 @@ public final class TerrasCena implements CenaNoJogo {
 			maravilhas();
 		if (partes.contains("terras"))
 			terras();
+		if (partes.contains("invasoes"))
+			invasoes();
+	}
+
+	/** Muitas invasões, em três terras, de dia e de noite, com um deles dormindo ou não: o chefe e o invasor sempre se acham e brigam. */
+	private void invasoes() {
+		final List<Terras.Terra> perto = new ArrayList<>(palco.noServidor(p -> AcessoTerras.emVolta((ServerLevel) p.level(), BlockPos.ZERO, 8)).stream().filter(Objects::nonNull).toList());
+		perto.sort(java.util.Comparator.comparingDouble(t -> t.centro().distSqr(BlockPos.ZERO)));
+		final Set<String> vistas = new HashSet<>();
+		for (Terras.Terra t : perto) {
+			if (vistas.size() >= 3 || !vistas.add(t.especie()))
+				continue;
+			final BlockPos c = t.centro();
+			Relogio.comandos(palco, "gamerule spawn_mobs true", "gamemode creative @p", "time set 3000");
+			ir(c, 5, 60);
+			palco.comando("tp @p " + (c.getX() + 0.5) + " " + (c.getY() + 14) + " " + (c.getZ() - 24));
+			voar();
+			final String nome = "invasoes_" + t.especie();
+			palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> AcessoTerras.chefe((ServerLevel) p.level(), t) != null)), nome + ": o chefe chegou");
+			int brigaram = 0;
+			final int vezes = 6;
+			for (int i = 0; i < vezes; i++) {
+				if (i == vezes / 2)
+					palco.comando("time set 18000");
+				final boolean dorme = i % 2 == 0;
+				palco.conferir(palco.noServidor(p -> AcessoTerras.invadir((ServerLevel) p.level(), t)), nome + " " + i + ": há invasão");
+				if (!palco.esperarAte(200, () -> palco.noServidor(p -> AcessoTerras.invasor((ServerLevel) p.level(), t) != null))) {
+					palco.conferir(false, nome + " " + i + ": o invasor chega");
+					continue;
+				}
+				palco.fazerNoServidor(p -> {
+					final GaloEntity ele = AcessoTerras.invasor((ServerLevel) p.level(), t);
+					if (dorme)
+						ele.setDormindo(true);
+				});
+				final boolean sim = palco.esperarAte(900, () -> palco.noServidor(p -> {
+					final GaloEntity ele = AcessoTerras.invasor((ServerLevel) p.level(), t), chefe = AcessoTerras.chefe((ServerLevel) p.level(), t);
+					return ele != null && chefe != null && br.galetocraft.mato.vida.BrigaGoal.testeComoVai(ele).startsWith("LUTA") && ele.brigando() && chefe.brigando();
+				}));
+				palco.log(nome + " " + i + ": " + (sim ? "brigam" : "NÃO BRIGAM") + ", " + palco.noServidor(p -> {
+					final GaloEntity ele = AcessoTerras.invasor((ServerLevel) p.level(), t), chefe = AcessoTerras.chefe((ServerLevel) p.level(), t);
+					return ele == null || chefe == null ? "falta um deles" : ele.especie() + " em " + ele.blockPosition().toShortString() + (ele.isDormindo() ? " dormindo" : "") + (ele.isInWater() ? " na água" : "") + (ele.isAssustado() ? " assustado" : "")
+							+ ", chefe em " + chefe.blockPosition().toShortString() + (chefe.isDormindo() ? " dormindo" : "") + ", " + br.galetocraft.mato.vida.BrigaGoal.testeComoVai(ele);
+				}));
+				if (sim)
+					brigaram++;
+				if (i == 0)
+					palco.foto(nome);
+				palco.fazerNoServidor(p -> AcessoTerras.outraInvasao((ServerLevel) p.level(), t));
+				palco.esperar(30);
+			}
+			palco.conferirIgual(vezes, brigaram, nome + ": o chefe e o invasor sempre se acham");
+		}
+		palco.conferirIgual(3, vistas.size(), "três terras diferentes");
 	}
 
 	private void voar() {

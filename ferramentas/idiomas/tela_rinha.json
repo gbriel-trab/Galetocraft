@@ -71,7 +71,7 @@
   "rinha.tela.gasta_rodada": ["Vigor %1$s / %2$s. Trocar gasta a rodada.", "Vigor %1$s / %2$s. Switching uses up the round."],
   "rinha.tela.itens.dica": ["Penas e comida", "Feathers and snacks"],
   "rinha.tela.fugir.de_novo": ["Aperte de novo para fugir", "Press again to run away"],
-  "rinha.tela.comidas": ["Comida: %1$s de %2$s", "Snacks: %1$s of %2$s"],
+  "rinha.tela.comidas": ["Itens: %1$s de %2$s", "Items: %1$s of %2$s"],
   "rinha.tela.capturar": ["Capturar", "Catch"],
   "rinha.tela.protege": ["Protege", "Protects"],
   "rinha.tela.cheio": ["Cheio", "Full"],
@@ -112,5 +112,18 @@
   "rinha.tela.ajuda_tecla": ["Ajuda: tecla Z", "Help: Z key"],
   "rinha.tela.vamos_la": ["Vamos lá!", "Let's go!"],
   "rinha.tela.torcida.titulo": ["TORCIDA", "CROWD"],
-  "rinha.tela.ensina": ["Ensina: %s", "Teaches: %s"]
+  "rinha.tela.ensina": ["Ensina: %s", "Teaches: %s"],
+  "rinha.tela.troca_livre": ["Vigor %1$s / %2$s. Com o Cata-vento, não gasta a vez!", "Vigor %1$s / %2$s. With the Pinwheel, it's free!"],
+  "rinha.tela.recebe": ["Clique para dar a ele.", "Click to give it."],
+  "rinha.tela.nao_recebe": ["Agora não serve para este.", "No use to this one right now."],
+  "rinha.tela.vai_usar": ["Ele vai usar: %s", "It will use: %s"],
+  "rinha.tela.vai_usar.troca": ["Vai trocar", "Will switch"],
+  "rinha.tela.vai_usar.quieto": ["Vai ficar quieto", "Will stay put"],
+  "rinha.tela.curto.sais_de_cheiro": ["Acordar", "Wake up"],
+  "rinha.tela.curto.sopa_de_pedra": ["Curar banco", "Heal bench"],
+  "rinha.tela.curto.disco_riscado": ["Repetir", "Repeat"],
+  "rinha.tela.curto.limao_em_conserva": ["Virar", "Flip"],
+  "rinha.tela.curto.quebra_queixo": ["Grudar", "Stick"],
+  "rinha.tela.curto.tinta_de_lula": ["Sujar", "Splash"],
+  "rinha.tela.curto.gengibre": ["De graça", "Free move"]
 }

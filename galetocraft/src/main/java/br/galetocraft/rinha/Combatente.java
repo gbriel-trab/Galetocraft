@@ -65,8 +65,21 @@ final class Combatente {
 	/** A marmita já foi comida? Quantas vezes o agrado já agiu nesta Rinha. */
 	boolean comeu;
 	int agradoUsos;
-	/** Vigor que veio da comida da mochila: não conta para virada nem para vencer com folga. */
+	/** Vigor que veio de um item: não conta para virada nem para vencer com folga. */
 	int vigorDeComida;
+	/** Taiko: quantos ataques ele já fez nesta Rinha. Antolhos: o único golpe que ele usa até sair de campo (null = ainda não escolheu). */
+	int batidas;
+	@Nullable String soEste;
+	/** Bumerangue: o próximo ataque vai e volta. Caixinha de Música: alguém caiu tocando, e o próximo ataque dele sai no Embalo. */
+	boolean arremesso, musica;
+	/** Gengibre: o próximo golpe sai de graça. Disco Riscado: ele vai repetir o último golpe. */
+	boolean gengibre, disco;
+	/** O que ele leva mexeu neste ataque (a figura salta quando o golpe bate); o Fôlego estava cheio antes de pagar o golpe. */
+	boolean agradoBateu, folegoCheio;
+	/** O estado ruim de agora é culpa dele mesmo: o Espelho de Obsidiana não tem a quem devolver. */
+	boolean porContaPropria;
+	/** A queda dele já foi contada (volta atrás se os Sais de Cheiro o acordam). */
+	boolean caiu;
 
 	// ---- golpes de suporte e campo ----
 	/** O clima e o santuário da Rinha (o mesmo objeto para todos os combatentes; null fora de uma Rinha). */
@@ -268,6 +281,8 @@ final class Combatente {
 		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
 		seguidos = acoesEmCampo = 0;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = jaAgiu = escapou = false;
+		soEste = null;
+		arremesso = agrado == ItemDeRinha.BUMERANGUE;
 	}
 
 	/** O estado negativo passa. Quem estava congelado não congela de novo por 3 rodadas (a de agora não conta). */
@@ -435,7 +450,8 @@ final class Combatente {
 		Passivas.sairDeCampo(this);
 		Novatos.sairDeCampo(this);
 		bonusDanca = passivaAgiu = false;
-		embalado = false;
+		embalado = arremesso = musica = gengibre = disco = false;
+		soEste = null;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
@@ -457,8 +473,13 @@ final class Combatente {
 		return custo(g) <= energia;
 	}
 
-	/** Fôlego que o golpe gasta agora. */
+	/** Fôlego que o golpe gasta agora: nada, com o Gengibre na boca. */
 	int custo(Golpe g) {
+		return gengibre ? 0 : preco(g);
+	}
+
+	/** O preço do golpe, mesmo quando ele sai de graça (o Estouro de Magma ainda bate com tudo). */
+	int preco(Golpe g) {
 		int c = g.energia() == null ? 0 : g.energia();
 		if (!Rinha.ofensivo(g)) {
 			c = Passivas.custoSuporte(this, c);
@@ -525,6 +546,7 @@ final class Combatente {
 		Especiais.efeitosAtivos(lingua, this, l);
 		Passivas.efeitosAtivos(lingua, this, l);
 		Novatos.efeitosAtivos(lingua, this, l);
+		Agrados.efeitosAtivos(lingua, this, l);
 		if (bonusLeitura)
 			l.add(Textos.em(lingua, "motor.ativo.leitura"));
 		return l;

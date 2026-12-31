@@ -129,7 +129,7 @@ final class SimuladorRinha {
 		}
 		final ItemDeRinha come = r.despensa.isEmpty() ? null : comeAgora(r);
 		if (come != null)
-			r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, 0, -1));
+			r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, come.noBanco() ? quemRecebe(r, come) : 0, -1));
 		return come != null;
 	}
 
@@ -152,10 +152,40 @@ final class SimuladorRinha {
 					m.energia = antes;
 					yield cheio >= agora * 1.1;
 				}
+				case GENGIBRE -> {
+					m.gengibre = true;
+					final double deGraca = Comandante.dano(r, m, r.adv, melhor(r, m, r.adv));
+					m.gengibre = false;
+					yield deGraca >= agora * 1.1;
+				}
+				case SAIS_DE_CHEIRO -> true;
+				case SOPA_DE_PEDRA -> {
+					final Combatente ferido = r.meus.get(quemRecebe(r, c));
+					yield ferido.hp * 2 <= ferido.hpMax;
+				}
+				// depois de um golpe de suporte, ou de um ataque bem mais fraco do que ele poderia dar
+				case DISCO_RISCADO -> r.adv.golpes.stream().filter(g -> g.id().equals(r.adv.ultimoGolpe)).findFirst()
+						.map(g -> Comandante.dano(r, r.adv, m, g) < 0.5 * Comandante.dano(r, r.adv, m, melhor(r, r.adv, m))).orElse(false);
+				case LIMAO_EM_CONSERVA -> r.adv.mods.stream().mapToInt(x -> x.dano - x.recebido + x.esquiva + x.precisao + x.pct.values().stream().mapToInt(Integer::intValue).sum()).sum() > 0;
+				case QUEBRA_QUEIXO -> r.adv.golpes.stream().anyMatch(g -> !Rinha.ofensivo(g) && !Combatente.concentracao(g) && g.id().equals(r.adv.ultimoGolpe));
+				case TINTA_DE_LULA -> Comandante.dano(r, r.adv, m, melhor(r, r.adv, m)) >= 0.3 * m.hpMax;
 				default -> m.estado != null;
 			})
 				return c;
 		return null;
+	}
+
+	/** Dos que caíram, o de Vigor maior; dos feridos do banco, o que mais precisa. */
+	private static int quemRecebe(Rinha r, ItemDeRinha item) {
+		int quem = -1;
+		for (int i = 0; i < r.meus.size(); i++) {
+			final Combatente c = r.meus.get(i);
+			if (c == r.meu() || c.vivo() == (item == ItemDeRinha.SAIS_DE_CHEIRO))
+				continue;
+			if (quem < 0 || (c.vivo() ? c.hpMax - c.hp > r.meus.get(quem).hpMax - r.meus.get(quem).hp : c.hpMax > r.meus.get(quem).hpMax))
+				quem = i;
+		}
+		return Math.max(0, quem);
 	}
 
 	private static int reserva(Rinha r) {

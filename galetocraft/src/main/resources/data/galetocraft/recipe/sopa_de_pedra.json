@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "minecraft:stone",
+  "result": {
+    "id": "galetocraft:sopa_de_pedra"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

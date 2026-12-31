@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:glow_berries",
+    "minecraft:glow_berries",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "galetocraft:limao_em_conserva",
+    "count": 1
+  }
+}

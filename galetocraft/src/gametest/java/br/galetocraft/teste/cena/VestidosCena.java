@@ -52,6 +52,11 @@ public final class VestidosCena implements CenaNoJogo {
 	private void passarela(ItemDeRinha item) {
 		final List<Especie> todas = new ArrayList<>();
 		DadosGaletocraft.get().especies().forEach(todas::add);
+		// GALETO_PASSO=8: um a cada oito, para olhar muitos itens de uma vez
+		final int passoDaLista = Integer.parseInt(System.getenv().getOrDefault("GALETO_PASSO", "1"));
+		for (int i = todas.size() - 1; i >= 0; i--)
+			if (i % passoDaLista != 0)
+				todas.remove(i);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (int f = 0; f * POR_FOTO < todas.size(); f++) {
 			final List<Especie> estas = todas.subList(f * POR_FOTO, Math.min(todas.size(), (f + 1) * POR_FOTO));
@@ -66,7 +71,7 @@ public final class VestidosCena implements CenaNoJogo {
 				passo[0] = alto[0] * 0.95 + 0.4;
 				for (int i = 0; i < l.size(); i++) {
 					final GaloEntity g = l.get(i);
-					final boolean atras = item == ItemDeRinha.MATRACA || item.uso == ItemDeRinha.Uso.MARMITA;
+					final boolean atras = br.galetocraft.client.itens.ItemNoCorpo.atras(item);
 					final float giro = atras ? (i % 2 == 0 ? 30 : 95) : i % 2 == 0 ? 180 : 180 + 55; // o que vai nas costas se vê de trás
 					g.setNoAi(true);
 					g.snapTo(LA.x + (l.size() - 1) / 2.0 * passo[0] - i * passo[0], LA.y, LA.z, giro, 0);

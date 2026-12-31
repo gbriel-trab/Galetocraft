@@ -10,6 +10,7 @@ import java.util.Set;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.NomesDeGente;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,7 @@ import net.minecraft.resources.Identifier;
  *
  * @param galetos    quem mora no poleiro das vilas dele
  * @param daTerra    o que se faz ali, e por isso sai mais barato nas lojas dele
+ * @param guarda     o item de Rinha que só ele dá, a quem vence o rival de uma vila dele
  * @param areia      as vilas dele nascem na areia
  * @param gente      os corpos, na ordem do desenho
  * @param tratamento idade → como se chama com respeito alguém dela ("%s-san"). Quase nenhum povo tem
@@ -27,7 +29,7 @@ import net.minecraft.resources.Identifier;
  * @param lanterna   o bloco que a gente dele leva aceso na mão nas noites de lua cheia
  * @param bancas     o que a banca de cada ofício tem sempre nas vilas dele, no lugar do que tem nas outras
  */
-public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra, boolean areia, List<Corpo> gente, List<String> mulheres, List<String> homens,
+public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra, Lote guarda, boolean areia, List<Corpo> gente, List<String> mulheres, List<String> homens,
 		Map<String, String> tratamento, Prato prato, String lanterna, Map<Oficio, List<JsonElement>> bancas) {
 	/**
 	 * Um desenho de gente.
@@ -55,6 +57,8 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 		final Map<String, String> tratamento = new HashMap<>();
 		if (o.has("tratamento"))
 			o.getAsJsonObject("tratamento").entrySet().forEach(e -> tratamento.put(e.getKey(), e.getValue().getAsString()));
+		if (!o.has("guarda"))
+			throw new IllegalArgumentException("falta \"guarda\": o item que só este povo dá");
 		final JsonObject p = o.getAsJsonObject("prato");
 		final Map<Oficio, List<JsonElement>> bancas = new EnumMap<>(Oficio.class);
 		if (o.has("bancas"))
@@ -64,7 +68,7 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 					throw new IllegalArgumentException("não existe a banca \"" + e.getKey() + "\"");
 				bancas.put(oficio, List.copyOf(e.getValue().getAsJsonArray().asList()));
 			});
-		return new PovoDoMundo(id, lista(o, "galetos"), lista(o, "da_terra"), o.get("areia").getAsBoolean(), gente, lista(o, "mulheres"), lista(o, "homens"),
+		return new PovoDoMundo(id, lista(o, "galetos"), lista(o, "da_terra"), Lote.ler("1 " + o.get("guarda").getAsString()), o.get("areia").getAsBoolean(), gente, lista(o, "mulheres"), lista(o, "homens"),
 				Map.copyOf(tratamento), new Prato(p.get("id").getAsString(), p.get("fome").getAsInt(), p.get("sustento").getAsFloat(),
 						Identifier.parse(p.get("efeito").getAsString()), p.get("segundos").getAsInt()), o.get("lanterna").getAsString(), bancas);
 	}
