@@ -712,6 +712,33 @@ def fileira(id_, quantos=4, passo=8, n=14):
     return contornar(im, rgba("FFF0D8"))
 
 
+def encantados():
+    """Os Encantados, que só aparecem no evento deles (src/main/java/.../evento/encantado)."""
+    dados = json.loads((RECURSOS / "galetocraft_dados/encantados.json").read_text(encoding="utf-8"))["eventos"]
+    return [e["especie"] for e in dados]
+
+
+def estrela(n, raio, pontas=8):
+    """Uma estrela dourada de {pontas} pontas, clara no meio."""
+    y, x = np.mgrid[0:n, 0:n] + .5 - n / 2
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    beira = raio * (.80 + .20 * np.cos(a * pontas) ** 3)
+    im = np.zeros((n, n, 4), np.uint8)
+    im[r <= beira] = rgba("F0B428")
+    im[r <= beira * .84] = rgba("FFE27A")
+    im[r <= beira * .66] = rgba("FFF6CC")
+    return Image.fromarray(im, "RGBA")
+
+
+def evento(id_, n=30):
+    """O evento de um Encantado: a cara dele por cima de uma estrela dourada."""
+    im = estrela(n, n / 2 - 1)
+    if id_:
+        fig, _ = figura(id_, n, 21, FOLGA)
+        im.alpha_composite(Image.fromarray(np.clip(np.round(fig), 0, 255).astype(np.uint8), "RGBA"))
+    return contornar(im.crop(im.getbbox()), rgba("5A2E0A"))
+
+
 def peneira(lado):
     """O aro de madeira da peneira, com a palha trançada por dentro e oito amarrilhos."""
     c = (lado - 1) / 2
@@ -825,6 +852,8 @@ def sprites():
     # o reduto já tem o seu desenho na lista de redutos
     prontos["lugar_reduto"] = contornar(Image.open(GUI / "sprites/lacos/reduto.png").convert("RGBA"), rgba("FFF0D8"))
     prontos |= {f"lugar_revoada_{e}": fileira(e) for e in caipiras()}
+    prontos["lugar_encantado"] = evento(None, 18)
+    prontos |= {f"lugar_encantado_{e}": evento(e) for e in encantados()}
     prontos |= {f"nota_{i}": lugar(letras(d)) for i, d in enumerate(NOTAS)}
     prontos |= {f"botao_{n}": letras(d) for n, d in BOTOES.items()}
     prontos["rosa"] = rosa()

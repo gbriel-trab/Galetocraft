@@ -12,6 +12,8 @@ import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.client.tela.TelaSons;
 import br.galetocraft.entidade.AcessoGaleto;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.evento.encantado.AcessoEncantados;
+import br.galetocraft.evento.encantado.EncantadosRegras;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mundo.CantoRaro;
 import br.galetocraft.mundo.PenaDourada;
@@ -75,7 +77,7 @@ public final class CantoCena implements CenaNoJogo {
 	/** Chama o encontro até ele achar lugar. */
 	private static GaloEntity encontro(Palco palco, String especie) {
 		for (int i = 0; i < 20; i++) {
-			final GaloEntity g = palco.noServidor(p -> AcessoVisitas.encontro(p, especie));
+			final GaloEntity g = palco.noServidor(p -> EncantadosRegras.soNoEvento(especie) ? AcessoEncantados.chegaCantando(p, especie) : AcessoVisitas.encontro(p, especie));
 			if (g != null)
 				return g;
 			palco.esperar(1);

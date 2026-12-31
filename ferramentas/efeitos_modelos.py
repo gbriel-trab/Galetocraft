@@ -518,8 +518,71 @@ def caquinho(): return [mi(8, (lambda f: f.prisma([(-3.4, -3), (0, 3.6), (3.4, -
 def sombrinha(): return [mi(7, (lambda f: f.ovo((0, 0, 0), 3) & (bagunca(f, 1) < 0.9), 2), (lambda f: f.caixa((0, 0, 0), (3, 3, 3)), 1), (lambda f: (f.t > 0) & (f.y > 1.6), 3))]
 
 
+# ------------------------------------------------------------------ as coisas dos eventos dos Encantados (evento/encantado)
+def graveto():
+    """Um feixe de gravetos amarrado, deitado: o que alimenta o ninho em brasa."""
+    f = F(22, 12, 22, 12); r = np.random.default_rng(3)
+    for k, (x, z) in enumerate(((-2.4, -1.4), (0, -2.4), (2.4, -1.2), (-1.4, 1.2), (1.4, 1.4), (0, 0))):
+        d = r.random(4) * 1.6 - 0.8; f.poe(f.seg((x + d[0], -8.6 + (k % 3), z + d[1]), (x + d[2], 8.4 - (k % 2) * 1.6, z + d[3]), 1.3, 0.9), 2 + k % 3)
+    f.poe(f.seg((2.4, 2, -1.2), (5, 5.4, -2), 0.8, 0.5), 3).poe(f.seg((-2.2, -2, 1), (-4.8, 1, 2.6), 0.8, 0.5), 3)
+    return [f.poe((np.hypot(f.x, f.z) < 4.3) & (abs(f.y) < 1.3) & (np.hypot(f.x, f.z) > 1.2), 5).pele(81, 0.18)]
+
+
+def cogumelo():
+    """Gordo e de chapéu pintado; no segundo quadro, amassado por quem pulou nele."""
+    q = []
+    for achata in (1.0, 0.5):
+        f = F(26); chao = -12; topo = chao + 19 * achata; largo = 10.6 if achata == 1 else 12.6
+        f.poe((np.hypot(f.x, f.z) <= np.interp(f.y, [chao, chao + 3, topo - 5], [4.6, 3.6, 3.2]) * (1.35 if achata < 1 else 1)) & (f.y > chao) & (f.y < topo - 3), 5)
+        h = 9.5 * (0.55 + 0.45 * achata); cap = ((f.x / largo) ** 2 + (f.z / largo) ** 2 + ((f.y - topo + h) / h) ** 2 <= 1) & (f.y >= topo - h); f.poe(cap, 3).poe(cap & (f.y < topo - h + 1.2), 2)
+        for a, y, t in ((0.3, 0.45, 2.5), (1.9, 0.3, 2.2), (3.3, 0.55, 2.7), (4.6, 0.3, 2.3), (5.6, 0.62, 1.9), (0, 0.98, 2.9)):
+            R = largo * math.sqrt(1 - y * y); f.poe(cap & f.ovo((R * math.cos(a), topo - h + h * y, R * math.sin(a)), t), 5)
+        q.append(f.pele(82, 0.1, False))
+    return q
+
+
+def monte():
+    """Alguma coisa anda por baixo da areia: a corcova, com as rachas em volta."""
+    f = F(30, 30, 16, 30); r = np.hypot(f.x, f.z); a = np.arctan2(f.z, f.x)
+    m = f.y + 7.5 < 11 * np.exp(-(r / 7.4) ** 2) + 1.1 * np.sin(a * 5) * np.exp(-((r - 8) / 3) ** 2) + 0.4; m &= (r < 14.2) & (f.y > -7.6)
+    f.poe(m, 3).poe(m & (np.sin(r * 1.5 + np.sin(a * 3)) > 0.55), 4).poe(m & (r < 11) & (r > 2.5) & (abs(np.sin(a * 2.5 + r * 0.12)) < 0.13), 1)
+    return [f.pele(83, 0.2)]
+
+
+def haste():
+    """Uma haste de cobre fincada numa pedra; no segundo quadro, carregada."""
+    q = []
+    for acesa in (False, True):
+        f = F(30, 14, 30, 14); r = np.hypot(f.x, f.z); f.poe(f.caixa((0, -13, 0), (11, 4, 11)) | f.caixa((0, -10, 0), (7, 3, 7)), 1).poe(r < np.interp(f.y, [-9, 9], [1.7, 1.2]) * ((f.y > -9) & (f.y < 9)), 3)
+        for y in (-5, -1, 3): f.poe(f.toro((0, y, 0), 2.6, 0.9), 4 if not acesa else 5)
+        f.poe(f.ovo((0, 10.6, 0), 3.4 if not acesa else 4.1), 4 if not acesa else 5)
+        if acesa: f.poe((f.t > 0) & (r < 2) & (f.y > -8), 5)
+        q.append(f.pele(84, 0.1))
+    return q
+
+
+def braseiro():
+    """Uma bacia de ferro com três pés; no segundo quadro, com a brasa viva por dentro."""
+    q = []
+    for aceso in (False, True):
+        f = F(24, 20, 20, 20); r = np.hypot(f.x, f.z); casca = np.interp(f.y, [-2, 1, 6], [3.6, 7.6, 8.8])
+        for x, _, z in roda(3, 6.2): f.poe(f.seg((x * 1.18, -9.4, z * 1.18), (x * 0.8, 0, z * 0.8), 1.2), 1)
+        f.poe((r <= casca) & (f.y > -3) & (f.y < 6), 2).poe((r <= casca - 1.7) & (f.y > 0.5), 0).poe((r <= casca - 1.7) & (f.y > 0.5) & (f.y < 3.4 + 0.8 * bagunca(f, 1.1)), 4 if aceso else 1)
+        f.poe(f.toro((0, 5.8, 0), 8.3, 1.1), 3); q.append(f.pele(85, 0.14))
+    return q
+
+
+def argola():
+    """Uma argola de vento em pé, de braços torcidos: passa-se por dentro dela, no rumo de z."""
+    f = F(34, 34, 34, 8); r = np.hypot(f.x, f.y); a = np.arctan2(f.y, f.x); m = np.zeros(f.t.shape, bool)
+    for k in range(3):
+        g = a * 3 + k * 2 * math.pi / 3; m |= (r - 13.4 - 1.5 * np.cos(g)) ** 2 + (f.z - 1.6 * np.sin(g)) ** 2 < 2.1; f.poe((r - 13.4 - 1.5 * np.cos(g)) ** 2 + (f.z - 1.6 * np.sin(g)) ** 2 < 2.1, 3 + k)
+    return [f]
+
+
 GRANDES = {f.__name__: f for f in (estrela, lasca, corte, racha, clarao, bico, espora, pata, asa, pluma, bola, cauda, punho, palma, pinca, mandibula, lanca, martelo, bastao, carta, vela, porta, olho, lua, sol, engrenagem, ima, tranca,
-                                   espelho, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio, cipo, corrente, fio, jato, coroa_de_chefe, placa, ninho, concha, caco, bolha, fumaca)}
+                                   espelho, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio, cipo, corrente, fio, jato, coroa_de_chefe, placa, ninho, concha, caco, bolha, fumaca, graveto, cogumelo, monte, haste,
+                                   braseiro, argola)}
 MIUDOS = {f.__name__: f for f in (brasa, gota, folha, petala, espinho, polen, pedra, areia, cristal, risco, pena, faisca, floco, nota, estrelinha, coracao, seta, barro, rebite, confete, caquinho, sombrinha)}
 RODAS = ("anel", "aro", "circulo")  # estes o jogo monta pedra por pedra, em roda: crescem sem engrossar
 

@@ -12,7 +12,7 @@
   "agua": "se existir (true), pode chegar com os pés na água rasa; não anda de passagem por outros biomas",
   "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora um tempo depois); exige_elementos (quantos dos 6 no bando); exige_nivel (o maior do bando). Com clima fim_da_tempestade, o sorteio é um só, quando a tempestade termina (chance_por_tempestade)"
  },
- "_andarilhos": "Quem anda por onde quase ninguém mora: o fundo da terra (o que os moradores da caverna não ocupam), o Nether e o Fim. O número é o mesmo peso × chance das visitas: Caipira 10, Raçudo 4, Encantado 0,35. Não muda a casa de ninguém: é outro lugar para encontrar, com despojos próprios de lá (despojos.json).",
+ "_andarilhos": "Quem anda por onde quase ninguém mora: o fundo da terra (o que os moradores da caverna não ocupam), o Nether e o Fim. O número é o mesmo peso × chance das visitas: Caipira 10, Raçudo 4. Não muda a casa de ninguém: é outro lugar para encontrar, com despojos próprios de lá (despojos.json).",
  "andarilhos": {
   "fundo": {
    "morcegalo": 10,
@@ -25,15 +25,13 @@
    "salambrasa": 10,
    "quartzalo": 10,
    "faiscoco": 4,
-   "esporacus": 4,
-   "pirococo": 0.35
+   "esporacus": 4
   },
   "minecraft:the_end": {
    "vagalo": 10,
    "morcegalo": 10,
    "libeloco": 10,
-   "mariposoco": 4,
-   "corveu": 0.35
+   "mariposoco": 4
   }
  },
  "especies": {
@@ -279,7 +277,7 @@
    "distancia_minima_mesma_especie": 24
   },
   "renacoco": {
-   "descricao": "Ave das três chamas: vive no Nether, entre almas e basalto. Encontro raro.",
+   "descricao": "Ave das três chamas: vive no Nether, entre almas e basalto.",
    "biomas": [
     "minecraft:soul_sand_valley",
     "minecraft:basalt_deltas"
@@ -289,10 +287,7 @@
    "horario": "qualquer",
    "ceu_aberto": false,
    "perto_de_agua": 0,
-   "distancia_minima_mesma_especie": 160,
-   "encontro": {
-    "chance_por_minuto": 0.06
-   }
+   "distancia_minima_mesma_especie": 160
   },
   "frankoco": {
    "descricao": "Remendado por um raio: aparece em montanhas e planaltos, só durante tempestades.",
@@ -325,7 +320,7 @@
    "distancia_minima_mesma_especie": 96
   },
   "sirenoco": {
-   "descricao": "Cantora das marés: ouvida no oceano, à noite e com chuva. Encontro raro.",
+   "descricao": "Cantora das marés: ouvida no oceano, à noite e com chuva.",
    "biomas": [
     "#minecraft:is_ocean",
     "#minecraft:is_beach"
@@ -335,12 +330,7 @@
    "horario": "noite",
    "ceu_aberto": true,
    "perto_de_agua": 12,
-   "distancia_minima_mesma_especie": 160,
-   "encontro": {
-    "chance_por_minuto": 0.15,
-    "clima": "chuva",
-    "na_agua": true
-   }
+   "distancia_minima_mesma_especie": 160
   },
   "quetzalcoco": {
    "descricao": "Aparição raríssima: desce sobre selvas e montanhas na tempestade, para quem já tem galetos dos 6 elementos. Só aceita a Pena depois de vencido.",
@@ -407,7 +397,7 @@
    "distancia_minima_mesma_especie": 96
   },
   "alvorante": {
-   "descricao": "O Galo do Eclipse: campos de girassóis e prados altos, em dia de céu limpo. Encontro raro.",
+   "descricao": "O Galo do Eclipse: campos de girassóis e prados altos, em dia de céu limpo.",
    "biomas": [
     "minecraft:sunflower_plains",
     "minecraft:meadow"
@@ -417,11 +407,7 @@
    "horario": "dia",
    "ceu_aberto": true,
    "perto_de_agua": 0,
-   "distancia_minima_mesma_especie": 160,
-   "encontro": {
-    "chance_por_minuto": 0.06,
-    "clima": "limpo"
-   }
+   "distancia_minima_mesma_especie": 160
   },
   "esporacus": {
    "descricao": "O Rebelde da Rinha: matas de ladeira e selvas ralas, longe de qualquer arena.",

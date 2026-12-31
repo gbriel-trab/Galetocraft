@@ -1,0 +1,42 @@
+{
+  "_leia": "Os eventos dos Encantados (0.21.0, pedido do dono): cada um só aparece no mundo no evento dele, com uma marca no mapa e uma tarefa curta que é a cara dele; ou como chefe. Escrito à mão; o dono pode mudar.",
+  "_campos": {
+    "primeiro": "em quantos ticks de um mundo novo vem o primeiro (20 ticks = 1 segundo)",
+    "entre": "quantos ticks entre o fim de um e o começo do outro: um por vez no mundo inteiro",
+    "dura": "quantos ticks o lugar espera por alguém",
+    "fica": "quantos ticks o Encantado fica por ali depois de aparecer",
+    "de": "a que distância de uma pessoa ele cai, no mínimo e no máximo, em blocos; no Nether, a metade",
+    "ve_a": "até onde o cenário é desenhado, em blocos",
+    "monta_a": "a que distância de alguém o cenário se monta",
+    "comeca_a": "a que distância do meio a tarefa começa",
+    "conta_a": "até onde quem está ali conta para a tarefa",
+    "nao_repete": "quantos dos últimos não voltam",
+    "eventos": "de quem é, qual é a tarefa (evento/encantado/Provas), quando pode ser (dia, noite, qualquer) e quantos passos ela tem. O bioma é o da casa dele, em habitats.json"
+  },
+  "primeiro": 24000,
+  "entre": 30000,
+  "dura": 14400,
+  "fica": 12000,
+  "de": 140,
+  "ate": 520,
+  "ve_a": 96,
+  "monta_a": 72,
+  "comeca_a": 14,
+  "conta_a": 24,
+  "nao_repete": 4,
+  "eventos": [
+    {"especie": "pirococo", "prova": "ninho", "hora": "dia", "passos": 5},
+    {"especie": "cocorrego", "prova": "conchas", "hora": "qualquer", "passos": 6},
+    {"especie": "esporoco", "prova": "cogumelos", "hora": "qualquer", "passos": 6},
+    {"especie": "cocorak", "prova": "monte", "hora": "qualquer", "passos": 4},
+    {"especie": "cocorion", "prova": "argolas", "hora": "qualquer", "passos": 5},
+    {"especie": "cocorvolt", "prova": "hastes", "hora": "qualquer", "passos": 4},
+    {"especie": "renacoco", "prova": "chamas", "hora": "qualquer", "passos": 7},
+    {"especie": "sirenoco", "prova": "musica", "hora": "noite", "passos": 6},
+    {"especie": "alvorante", "prova": "eclipse", "hora": "dia", "passos": 3},
+    {"especie": "cisnevao", "prova": "luz", "hora": "qualquer", "passos": 10},
+    {"especie": "corveu", "prova": "corvos", "hora": "noite", "passos": 3},
+    {"especie": "alectarion", "prova": "passos", "hora": "qualquer", "passos": 3},
+    {"especie": "vesperon", "prova": "velas", "hora": "noite", "passos": 8}
+  ]
+}

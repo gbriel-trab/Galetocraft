@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 /**
- * Café Coado: por 10 minutos, os Encantados chegam em dobro para quem tomou. O tempo é um efeito do Minecraft: aparece na tela,
+ * Café Coado: por 10 minutos, os Raçudos e os Campeões chegam em dobro para quem tomou. O tempo é um efeito do Minecraft: aparece na tela,
  * só corre com a pessoa no mundo e é salvo com ela.
  */
 public final class CafeCoado extends ItemDoTerreiro {
@@ -33,7 +33,7 @@ public final class CafeCoado extends ItemDoTerreiro {
 				.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(EFEITO, DURA, 0, false, false, true))).build()));
 	}
 
-	/** Quantas vezes mais Encantados chegam para este jogador agora. */
+	/** Quantas vezes mais Raçudos e Campeões chegam para este jogador agora. */
 	public static int vezes(Player jogador) {
 		return jogador.hasEffect(EFEITO) ? VEZES : 1;
 	}

@@ -71,23 +71,23 @@ public final class ContaDaPena {
 	}
 
 	/**
-	 * As frequências de um sorteio com os Encantados valendo {@code vezes} mais (o Café Coado). O dobro é o dobro em qualquer
+	 * As frequências de um sorteio com os especiais (Raçudos e Campeões) valendo {@code vezes} mais (o Café Coado). O dobro é o dobro em qualquer
 	 * lugar: onde os moradores já enchem o sorteio, os outros é que cedem o lugar.
 	 *
 	 * @param cheio quanto vale um sorteio cheio
 	 */
-	public static double[] comMaisEncantados(double[] frequencias, boolean[] encantado, double cheio, int vezes) {
+	public static double[] comMaisEspeciais(double[] frequencias, boolean[] especial, double cheio, int vezes) {
 		double total = 0, deles = 0;
 		for (int i = 0; i < frequencias.length; i++) {
 			total += frequencias[i];
-			deles += encantado[i] ? frequencias[i] : 0;
+			deles += especial[i] ? frequencias[i] : 0;
 		}
 		if (vezes == 1 || deles == 0)
 			return frequencias;
 		final double inteiro = Math.max(total, cheio), outros = total - deles, sobra = Math.max(0, inteiro - vezes * deles);
 		final double[] novas = new double[frequencias.length];
 		for (int i = 0; i < novas.length; i++)
-			novas[i] = frequencias[i] * (encantado[i] ? vezes : outros == 0 ? 1 : Math.min(1, sobra / outros));
+			novas[i] = frequencias[i] * (especial[i] ? vezes : outros == 0 ? 1 : Math.min(1, sobra / outros));
 		return novas;
 	}
 

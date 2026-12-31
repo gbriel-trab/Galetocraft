@@ -14,7 +14,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -213,9 +212,9 @@ public final class Encontros {
 		return onde != null && Visitas.abrirVaga(p) ? por(p, r, onde) : null;
 	}
 
-	/** Com Café Coado, os Encantados vêm em dobro também nos encontros; na lua cheia, os da noite. */
+	/** Na lua cheia, os da noite vêm em dobro. */
 	static double chance(Regra r, ServerPlayer p) {
-		return r.chance() * (Visitas.encantado(r.habitat().id()) ? CafeCoado.vezes(p) : 1) * LuaCheia.vezes((ServerLevel) p.level(), r.habitat().id());
+		return r.chance() * LuaCheia.vezes((ServerLevel) p.level(), r.habitat().id());
 	}
 
 	/** O último encontro ainda está por aí. O que virou rival ou ganhou etiqueta de nome já é outra história: não segura os próximos. */

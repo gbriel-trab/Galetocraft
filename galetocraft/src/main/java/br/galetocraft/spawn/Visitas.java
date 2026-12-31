@@ -370,7 +370,7 @@ public final class Visitas {
 				return Chegada.SEM_LUGAR;
 			Bravos.sortear(mundo, g, subsolo, cantando);
 			if (!g.bravo())
-				filhote(mundo, quem, g, terreno);
+				filhote(mundo, quem.dePassagem(), g, terreno);
 			return Chegada.CHEGOU;
 		}
 		return Chegada.SEM_LUGAR;
@@ -386,21 +386,21 @@ public final class Visitas {
 	/**
 	 * Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém.
 	 *
-	 * @param encantados quantas vezes os Encantados valem agora ({@link CafeCoado})
+	 * @param especiais quantas vezes os Raçudos e os Campeões valem agora ({@link CafeCoado})
 	 */
-	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, int encantados, RandomSource rnd) {
+	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, int especiais, RandomSource rnd) {
 		final boolean agua = Lugares.naAguaRasa(mundo, pos);
 		final List<Morador> casa = new ArrayList<>(), passando = new ArrayList<>();
 		for (Morador m : HabitatGaletos.moradores())
 			if ((!subsolo || m.habitat().caverna()) && (!agua || m.habitat().agua()) && HabitatGaletos.mora(m.habitat(), m.tipo(), mundo, pos))
 				casa.add(m);
 		final double[] frequencias = new double[casa.size()];
-		final boolean[] encantado = new boolean[casa.size()];
+		final boolean[] especial = new boolean[casa.size()];
 		for (int m = 0; m < frequencias.length; m++) {
 			frequencias[m] = casa.get(m).habitat().frequencia() * LuaCheia.vezes(mundo, casa.get(m).habitat().id());
-			encantado[m] = encantado(casa.get(m).habitat().id());
+			especial[m] = especial(casa.get(m).habitat().id());
 		}
-		final int i = sortear(ContaDaPena.comMaisEncantados(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
+		final int i = sortear(ContaDaPena.comMaisEspeciais(frequencias, especial, SORTEIO_CHEIO, especiais), dado);
 		if (i >= 0)
 			return new Escolhido(casa.get(i), false, false);
 		if (subsolo || HabitatGaletos.terraDeAndarilhos(mundo))
@@ -453,10 +453,10 @@ public final class Visitas {
 		return null;
 	}
 
-	/** Esta espécie é dos Encantados. */
-	static boolean encantado(String especie) {
+	/** Esta espécie é das que o Café Coado chama: Raçudo ou Campeão. */
+	static boolean especial(String especie) {
 		final Especie e = DadosGaletocraft.get().especie(especie);
-		return e != null && "Mítico".equals(e.raridade());
+		return e != null && ("Raro".equals(e.raridade()) || "Épico".equals(e.raridade()));
 	}
 
 	/** Este Caipira pode passar por aqui agora. */
@@ -585,12 +585,17 @@ public final class Visitas {
 	/** Em quantas das chegadas de um adulto que tem primeira forma vem um pequeno atrás dele, em cada dez. */
 	private static final int COM_PEQUENO = 5;
 
+	/** O mesmo, para quem chega num evento. */
+	public static void comPequeno(ServerLevel mundo, GaloEntity mae) {
+		filhote(mundo, false, mae, mundo.dimensionType().hasCeiling() ? Terreno.NIVEL : Terreno.SUPERFICIE);
+	}
+
 	/** Às vezes, a primeira forma de quem acabou de chegar vem correndo atrás dele. É a única dupla que o mato traz. */
-	private static void filhote(ServerLevel mundo, Escolhido e, GaloEntity mae, Terreno terreno) {
+	private static void filhote(ServerLevel mundo, boolean dePassagem, GaloEntity mae, Terreno terreno) {
 		final Especie especie = mae.dadosEspecie();
 		final Especie pequeno = especie == null ? null : DadosGaletocraft.get().primeiraFormaDe(especie);
 		if (pequeno != null && pequeno != especie && mundo.getRandom().nextInt(10) < COM_PEQUENO)
-			acompanhar(mundo, mae, BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(pequeno.id())), terreno, e.dePassagem(), 2, 4);
+			acompanhar(mundo, mae, BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(pequeno.id())), terreno, dePassagem, 2, 4);
 	}
 
 	/** Põe mais um na turma deste, entre {@code de} e {@code ate} blocos dele. */

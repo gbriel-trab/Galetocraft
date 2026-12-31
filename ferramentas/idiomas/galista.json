@@ -47,6 +47,7 @@
   "pista.virgula": ["%1$s, %2$s", "%1$s, %2$s"],
   "pista.e": ["%1$s e %2$s", "%1$s and %2$s"],
   "pista.no_nether": ["%s, lá no Nether", "%s, down in the Nether"],
+  "pista.encantado": ["Só vem num evento: o mapa avisa.", "It only comes in an event: the map will tell you."],
   "pista.elementos": ["E só para quem tem galetos de %s elementos.", "And only for those with galetos of %s elements."],
   "pista.nivel": ["E só para quem tem um galeto de nível %s.", "And only for those with a level %s galeto."],
 

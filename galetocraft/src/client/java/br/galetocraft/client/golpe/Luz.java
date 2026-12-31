@@ -50,8 +50,12 @@ final class Luz extends Peca {
 
 	/** @param raio até onde o clarão alcança, em blocos @param forca 1 = o de uma pancada boa */
 	static Luz acende(Cena c, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {
+		return acende(c.mundo, paleta, tom, onde, raio, forca, dura);
+	}
+
+	static Luz acende(ClientLevel mundo, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {
 		final double f = forca * BRILHO.getOrDefault(Efeitos.get().familia(paleta), 1.0);
-		final Luz l = new Luz(c.mundo, Efeitos.get().paleta(paleta)[tom], onde, raio, f > 0.05 && EfeitosDosGolpes.quantaLuz(CABEM) ? f : 0);
+		final Luz l = new Luz(mundo, Efeitos.get().paleta(paleta)[tom], onde, raio, f > 0.05 && EfeitosDosGolpes.quantaLuz(CABEM) ? f : 0);
 		l.vive(dura);
 		if (l.forca > 0)
 			ACESAS.add(l);

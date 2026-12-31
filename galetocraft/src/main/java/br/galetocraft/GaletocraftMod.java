@@ -80,6 +80,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
+		br.galetocraft.evento.encantado.Encantados.registrar();
 		br.galetocraft.terra.Terras.registrar();
 		br.galetocraft.terra.Maravilhas.registrar();
 		br.galetocraft.terra.CasasDosMestres.registrar();

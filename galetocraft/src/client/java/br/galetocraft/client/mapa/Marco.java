@@ -1,6 +1,7 @@
 package br.galetocraft.client.mapa;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.evento.encantado.Encantados;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mapa.Notas.Nota;
 import br.galetocraft.texto.Textos;
@@ -50,7 +51,12 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 
 	/** A vez dele na beira dos mapas, quando está longe: 0 é o primeiro da fila, e {@link #NAO_ESPERA} nem entra nela. */
 	int vez() {
-		return Rumo.ehEste(this) ? 0 : tipo.equals("mestre") ? 1 : vila() ? 2 : nota != null ? 3 : NAO_ESPERA;
+		return Rumo.ehEste(this) || encantado() ? 0 : tipo.equals("mestre") ? 1 : vila() ? 2 : nota != null ? 3 : NAO_ESPERA;
+	}
+
+	/** O evento de um Encantado: some logo, e por isso passa na frente. */
+	boolean encantado() {
+		return tipo.startsWith(Encantados.TIPO);
 	}
 
 	boolean vila() {

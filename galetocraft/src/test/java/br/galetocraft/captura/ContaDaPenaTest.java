@@ -90,12 +90,12 @@ class ContaDaPenaTest {
 		// a casa enche o sorteio: 1 em 10 vira 1 em 5, e o lugar sai dos outros moradores
 		umCafe(new double[] { 3, 20, 7 }, 10, 0.1);
 		// mais da metade já é dele: não passa de tudo
-		assertEquals(1, fatia(ContaDaPena.comMaisEncantados(new double[] { 8, 2 }, new boolean[] { true, false }, 10, 2), 10));
-		assertEquals(1, fatia(ContaDaPena.comMaisEncantados(new double[] { 12, 0 }, new boolean[] { true, false }, 10, 2), 10));
+		assertEquals(1, fatia(ContaDaPena.comMaisEspeciais(new double[] { 8, 2 }, new boolean[] { true, false }, 10, 2), 10));
+		assertEquals(1, fatia(ContaDaPena.comMaisEspeciais(new double[] { 12, 0 }, new boolean[] { true, false }, 10, 2), 10));
 		// sem café, ou sem Encantado ali, nada muda
 		final double[] iguais = { 1, 2 };
-		assertEquals(iguais, ContaDaPena.comMaisEncantados(iguais, new boolean[] { true, false }, 30, 1));
-		assertEquals(iguais, ContaDaPena.comMaisEncantados(iguais, new boolean[2], 30, 2));
+		assertEquals(iguais, ContaDaPena.comMaisEspeciais(iguais, new boolean[] { true, false }, 30, 1));
+		assertEquals(iguais, ContaDaPena.comMaisEspeciais(iguais, new boolean[2], 30, 2));
 	}
 
 	/** O primeiro é o Encantado, e era esta a parte dele no sorteio. */
@@ -103,7 +103,7 @@ class ContaDaPenaTest {
 		final boolean[] encantado = new boolean[frequencias.length];
 		encantado[0] = true;
 		assertEquals(antes, fatia(frequencias, cheio), 1e-9);
-		final double[] depois = ContaDaPena.comMaisEncantados(frequencias, encantado, cheio, 2);
+		final double[] depois = ContaDaPena.comMaisEspeciais(frequencias, encantado, cheio, 2);
 		assertEquals(2 * antes, fatia(depois, cheio), 1e-9);
 		assertEquals(Math.max(cheio, DoubleStream.of(frequencias).sum()), Math.max(cheio, DoubleStream.of(depois).sum()), 1e-9, "o sorteio continua do mesmo tamanho");
 	}

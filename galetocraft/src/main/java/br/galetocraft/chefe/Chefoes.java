@@ -169,7 +169,7 @@ public final class Chefoes implements ChefeNoMundo {
 		final var fonte = mundo.getChunkSource();
 		final Holder<Biome> bioma = fonte.getGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(centro.getX()), QuartPos.fromBlock(mundo.getMaxY()), QuartPos.fromBlock(centro.getZ()),
 				fonte.randomState().sampler());
-		final Chefao c = N.quem(HabitatGaletos.quemMora(bioma), doComeco(mundo, centro.getX(), centro.getZ()), ChefoesRegras.sorte(mundo.getSeed(), cx, cz, vez + 1));
+		final Chefao c = N.quem(HabitatGaletos.quemReina(bioma), doComeco(mundo, centro.getX(), centro.getZ()), ChefoesRegras.sorte(mundo.getSeed(), cx, cz, vez + 1));
 		return c == null ? null : new Lugar(cx, cz, centro, vez, c);
 	}
 
