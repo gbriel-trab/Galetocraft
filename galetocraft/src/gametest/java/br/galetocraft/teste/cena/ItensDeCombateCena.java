@@ -183,9 +183,10 @@ public final class ItensDeCombateCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			AcessoRinha.adversarioAguenta(p);
 			AcessoRinha.vigorDe(p, 1, 0);
-			AcessoRinha.vigorDe(p, 2, 0);
 		});
 		palco.esperar(45);
+		palco.fazerNoServidor(p -> AcessoRinha.vigorDe(p, 2, 0)); // um de cada vez: a tela só recebe a conta do primeiro de cada tique
+		palco.esperar(20);
 		abrirItens();
 		palco.conferir(item("sais_de_cheiro").get("pode").getAsBoolean() && !item("sopa_de_pedra").get("pode").getAsBoolean(), "há quem acordar, e a Sopa não serve para quem caiu");
 		escolher("sais_de_cheiro");

@@ -72,8 +72,11 @@ final class RinhaItens {
 
 	private void usar(int i) {
 		aceso = i;
-		if (pode(item(i)) && item(i).has("banco") && item(i).getAsJsonArray("banco").size() > 1)
+		final JsonArray banco = item(i).has("banco") ? item(i).getAsJsonArray("banco") : new JsonArray();
+		if (pode(item(i)) && banco.size() > 1)
 			tela.escolherNoBanco(item(i));
+		else if (pode(item(i)) && !banco.isEmpty())
+			tela.usarNoBanco(item(i).get("indice").getAsInt(), banco.get(0).getAsInt());
 		else if (pode(item(i)))
 			tela.enviar(item(i).get("acao").getAsString(), item(i).get("indice").getAsInt());
 		else {
