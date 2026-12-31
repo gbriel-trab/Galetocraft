@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
@@ -22,7 +21,6 @@ import br.galetocraft.desafio.CopaRegras;
 import br.galetocraft.desafio.TacaBlock;
 import br.galetocraft.desafio.TacaBlock.Gravado;
 import br.galetocraft.desafio.TacaMemoria;
-import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.EventosRinha.Fim;
@@ -420,11 +418,12 @@ public final class CopaCena implements CenaNoJogo {
 			return;
 		palco.conferirIgual("PREMIO", folha(), "o vice tem um prêmio a escolher");
 		final Copa.Abrir b = copa();
-		palco.conferirIgual(List.of("2 galetocraft:pena_cafune", "2 galetocraft:pena_vento"), b.escolha().stream().map(i -> i.getCount() + " " + BuiltInRegistries.ITEM.getKey(i.getItem())).toList(), "duas Penas");
+		palco.conferirIgual(List.of("2 galetocraft:espiga_media", "1 galetocraft:purpurina", "2 galetocraft:pena_cafune"), b.escolha().stream().map(i -> i.getCount() + " " + BuiltInRegistries.ITEM.getKey(i.getItem())).toList(), "Espigas, Purpurina ou Penas");
 		palco.conferirIgual(Copa.SEMIFINAL | Copa.VICE, b.levou(), "saíram os dois prêmios");
 		final Set<String> pratos = new HashSet<>();
 		Povos.todos().forEach(p -> pratos.add(p.prato().id()));
-		palco.conferirIgual(5, pratos.stream().mapToInt(this::quantos).sum(), "dois pratos da semifinal e três do vice");
+		palco.conferirIgual(3, pratos.stream().mapToInt(this::quantos).sum(), "um prato da semifinal e dois do vice");
+		palco.conferirIgual(List.of(2, 1), List.of(quantos("espiga_pequena"), quantos("espiga_media")), "e as Espigas dos dois prêmios");
 		foto("4_premio_do_vice");
 		// enquanto há um prêmio esperando, não se começa outra
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Copa.Fazer(a.onde(), Copa.Acao.NOVA, 0, List.of())));
@@ -438,7 +437,7 @@ public final class CopaCena implements CenaNoJogo {
 		palco.conferirIgual("PREMIO", folha(), "aberta de novo, ele ainda está lá");
 		botao("levar1");
 		palco.conferir(palco.esperarAte(40, () -> tem("nova")), "escolhido, a chave volta");
-		palco.conferirIgual(List.of(0, 2), List.of(quantos("pena_cafune"), quantos("pena_vento")), "e ela leva só o que escolheu");
+		palco.conferirIgual(List.of(1, 1, 0), List.of(quantos("espiga_media"), quantos("purpurina"), quantos("pena_cafune")), "e ela leva só o que escolheu");
 		foto("4_vice");
 	}
 
@@ -480,7 +479,7 @@ public final class CopaCena implements CenaNoJogo {
 		palco.conferir(recados().contains(Plantas.nome(Plantas.estatua(ultimo)).getString()), "o recado conta tudo: " + recados());
 		botao("levar0");
 		palco.conferir(palco.esperarAte(40, () -> tem("nova")), "escolhido, a chave volta");
-		palco.conferirIgual(CopaRegras.N.premios().get("escolha_do_campeao").get("pena_primeira"), quantos("pena_primeira"), "com o que ela escolheu");
+		palco.conferirIgual(CopaRegras.N.premios().get("escolha_do_campeao").get("milho_dourado"), quantos("milho_dourado"), "com o que ela escolheu");
 		foto("5_campea");
 		fechar();
 		Ponteiro.telaGrande(palco, () -> VilaCena.foto(palco, daFrente(2.2, 0, 1.6), daFrente(0, 0, 0.9), "5_nome_no_espantalho"));
@@ -502,7 +501,7 @@ public final class CopaCena implements CenaNoJogo {
 			passarUmDia();
 		}
 		palco.comando("time set 3000");
-		// com a estátua de todo o time já no livro, vêm marmitas no lugar dela
+		// com a estátua de todo o time já no livro, vêm Espigas no lugar dela
 		palco.fazerNoServidor(p -> EquipeTreinador.de(p).equipe().forEach(g -> Livro.ganharEstatua(p, g.especie())));
 		palco.comando("clear @p");
 		if (!abrir())
@@ -514,7 +513,7 @@ public final class CopaCena implements CenaNoJogo {
 			return;
 		palco.conferirIgual("PREMIO", folha(), "outro prêmio a escolher");
 		palco.conferirIgual(1, quantos("taca_da_copa"), "outra taça");
-		palco.conferirIgual(CopaRegras.N.premios().get("sem_estatua").get("marmita"), Stream.of(ItemDeRinha.values()).filter(i -> i.uso == ItemDeRinha.Uso.MARMITA).mapToInt(i -> quantos(i.id)).sum(), "e marmitas no lugar da estátua");
+		palco.conferirIgual(CopaRegras.N.premios().get("sem_estatua").get("espiga_grande"), quantos("espiga_grande"), "e Espigas Grandes no lugar da estátua");
 	}
 
 	/** A primeira taça da mochila. */
