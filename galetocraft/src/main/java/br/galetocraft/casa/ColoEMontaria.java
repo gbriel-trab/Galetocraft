@@ -260,7 +260,7 @@ public final class ColoEMontaria {
 			return;
 		}
 		final EquipeTreinador.Guardado g = doBando(equipe, qual);
-		if (g != null && !Evolucao.evoluindo(jogador, g.id()))
+		if (g != null)
 			levar(jogador, g.id(), g.especie());
 	}
 
@@ -279,7 +279,7 @@ public final class ColoEMontaria {
 	public static void porAoLado(ServerPlayer jogador, EquipeTreinador.Guardado g) {
 		final Fora antes = FORA.get(jogador.getUUID());
 		final boolean ele = antes != null && antes.galeto.equals(g.id());
-		if (ele && (antes.lugar == Lugar.AO_LADO || montado(jogador)))
+		if (ele && (antes.lugar == Lugar.AO_LADO || montado(jogador)) || Evolucao.evoluindo(jogador, g.id()))
 			return;
 		final Vec3 doBraco = ele && antes.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie()) : null;
 		final Fora f = new Fora(g, Lugar.AO_LADO);
@@ -392,7 +392,7 @@ public final class ColoEMontaria {
 
 	private static void pegar(ServerPlayer jogador, UUID id) {
 		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
-		if (g == null || ColoFichas.braco(g.especie()) == null)
+		if (g == null || ColoFichas.braco(g.especie()) == null || Evolucao.evoluindo(jogador, id))
 			return;
 		recolher(jogador);
 		Escolhido.escolher(jogador, id);
@@ -407,7 +407,7 @@ public final class ColoEMontaria {
 
 	private static void montar(ServerPlayer jogador, UUID id) {
 		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
-		if (g == null || ColoFichas.sela(g.especie()) == null)
+		if (g == null || ColoFichas.sela(g.especie()) == null || Evolucao.evoluindo(jogador, id))
 			return;
 		final Fora antes = FORA.get(jogador.getUUID());
 		if (jogador.isPassenger() && (antes == null || jogador.getVehicle() != antes.corpo)) {

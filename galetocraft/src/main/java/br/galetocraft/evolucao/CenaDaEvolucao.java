@@ -91,9 +91,9 @@ final class CenaDaEvolucao {
 		final UUID fora = ColoEMontaria.quemEstaFora(p);
 		final GaloEntity solto = g.id().equals(fora) ? ColoEMontaria.corpo(p) : null;
 		final Vec3 de = solto != null ? solto.position() : p.getEyePosition().add(Vec3.directionFromRotation(20, p.getYRot() + 40).scale(0.6));
-		Vec3 onde = lugar(p, depois);
+		Vec3 onde = lugar(p, depois, depois.height());
 		if (onde == null)
-			onde = lugar(p, agora);
+			onde = lugar(p, agora, depois.height());
 		if (onde == null)
 			onde = p.position();
 		if (g.id().equals(fora))
@@ -120,11 +120,11 @@ final class CenaDaEvolucao {
 		corpo.getNavigation().stop();
 	}
 
-	/** Um chão na frente da pessoa em que este tamanho cabe, de preferência bem no meio da vista dela. */
-	private static @Nullable Vec3 lugar(ServerPlayer p, EntityDimensions tamanho) {
+	/** Um chão na frente da pessoa em que este tamanho cabe, de preferência no meio da vista dela e longe o bastante para o adulto ({@code alto}) aparecer inteiro. */
+	private static @Nullable Vec3 lugar(ServerPlayer p, EntityDimensions tamanho, float alto) {
 		final ServerLevel mundo = p.level();
-		final double perto = 2.2 + tamanho.width() * 0.8;
-		for (double longe : new double[] { perto, perto + 1.2, perto - 0.7 })
+		final double perto = 2.2 + alto * 0.95;
+		for (double longe : new double[] { perto, perto + 1, perto * 0.75, perto * 0.5 })
 			for (int lado : new int[] { 0, 20, -20, 45, -45, 80, -80, 180 })
 				for (int dy : new int[] { 0, 1, -1, 2, -2, -3 }) {
 					final Vec3 q = p.position().add(Vec3.directionFromRotation(0, p.getYRot() + lado).scale(longe));

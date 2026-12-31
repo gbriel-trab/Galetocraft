@@ -39,13 +39,13 @@ LUTAS_POR_CARTELA = 3
 def vitoria(nivel_indomado, maior, fator=1.0):
     """Regras.xpRinha: floor((25 + 15·o maior dos dois níveis) · raridade · C), com C entre 0,5 e 1,5 conforme a diferença de nível."""
     c = max(0.5, min(1.5, 1 + 0.03 * (nivel_indomado - maior)))
-    return math.floor((25 + 15 * max(nivel_indomado, maior)) * fator * c + 1e-9)
+    return parte(math.floor((25 + 15 * max(nivel_indomado, maior)) * fator * c + 1e-9), PARTES["vitoria"])
 
 
 def repetida(nivel_indomado, maior):
     """XpBando.captura de espécie repetida: uma parte da conta que só olha o nível dele (Regras.xpCapturaRepetida, C a partir de 0,25)."""
     c = max(0.25, min(1.5, 1 + 0.03 * (nivel_indomado - maior)))
-    return parte(math.floor((25 + 15 * nivel_indomado) * c + 1e-9), PARTES["captura_repetida"])
+    return parte(math.floor((25 + 15 * nivel_indomado) * c + 1e-9), PARTES["vitoria"], PARTES["captura_repetida"])
 
 
 def parte(xp, *fracoes):
@@ -165,16 +165,20 @@ def secao():
     faixas = [(n, n + 5) for n in range(5, 50, 5)] + [(n, n + 10) for n in range(50, 100, 10)] + [(5, 50), (5, 100)]
 
     linhas = [
-        "## XP do Bando (23/12/2026)",
+        "## XP do Bando (31/12/2026)",
         "",
         "Conta do cartão 15, *De grão em grão* (`estudos/feedback_jogadores/ESTUDO.md`): quantas vitórias e capturas leva cada nível, antes e depois. "
         "Esta seção está em vigor e é gerada por `ferramentas/conta_xp.py --gravar`; os números que se podem mudar estão em "
         "`galetocraft_dados/xp_bando.json`.",
         "",
+        f"**Subir de nível ficou {num(PARTES['vitoria'])} vezes mais fácil (31/12/2026, 0.21.0, pedido do dono: \"o xp está muito difícil de ganhar\").** Toda vitória, captura e cartela paga "
+        f"{num(PARTES['vitoria'])} vezes o que pagava. A curva dos níveis é a mesma, e nenhum galeto que já existe muda de nível. Captura repetida passou de 25% para {pct(PARTES['captura_repetida'])}, "
+        f"e trabalhar também ensina: cada serviço, na base ou ao lado da pessoa, vale {pct(PARTES['servico'])} da vitória contra um Caipira do nível dele. Cem blocos, uma vitória.",
+        "",
         "**Pagar melhor no mato (24/12/2026, resposta do dono).** A vitória vale pelo nível do seu galeto, e não mais pelo de quem ele venceu: contra alguém do "
         f"mesmo nível nada mudou; contra alguém bem mais fraco ela paga a metade disso, em vez de quase nada. Um nível 100 que vence um Caipira do {TETO} ganha "
-        f"{num(vitoria(TETO, 100))} de XP (ganhava {num(math.floor((25 + 15 * TETO) * 0.25))}). E um trio paga os três: cada galeto que o Mestre, o galista ou o espantalho traz conta "
-        "como uma vitória, como a Têmpera já contava. A conta: `(25 + 15 × o maior dos dois níveis) × raridade × ajuste`, com o ajuste de 0,5 (17 níveis ou mais abaixo) a 1,5 "
+        f"{num(vitoria(TETO, 100))} de XP. E um trio paga os três: cada galeto que o Mestre, o galista ou o espantalho traz conta "
+        "como uma vitória, como a Têmpera já contava. A conta: `(25 + 15 × o maior dos dois níveis) × raridade × ajuste × " + num(PARTES["vitoria"]) + "`, com o ajuste de 0,5 (17 níveis ou mais abaixo) a 1,5 "
         "(17 ou mais acima).",
         "",
         "| Quem | Antes | Agora |",
@@ -183,6 +187,7 @@ def secao():
         f"| Ficou de fora, no Bando | nada | {pct(assistiu)} (o jogador pode desligar) |",
         f"| Captura de espécie nova no Galetário | nada | {pct(nova)} de uma vitória contra aquele galeto |",
         f"| Captura de espécie repetida | nada | {pct(repete)} de uma conta menor, que só olha o nível dele |",
+        f"| Um serviço, na base ou ao lado da pessoa | nada | {pct(PARTES['servico'])} da vitória contra um Caipira do nível dele |",
         "",
         f"Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Bando {pct(assistiu)} dele. Fora da Rinha, o primeiro do Bando conta "
         f"como quem lutou. O recém-capturado e quem está na Caixa não ganham. O amigo na arquibancada leva {pct(amigo)} da vitória, até o que ganharia vencendo um "
@@ -227,7 +232,7 @@ def secao():
         f"A exceção do mato é a Lenda, sempre no {MATO['lenda']}: vencê-la vale {num(vitoria(MATO['lenda'], TETO, RARIDADE['Lendário']))} "
         f"de XP para quem está no {TETO}, contra {num(vitoria(TETO, TETO))} de um Caipira do {TETO}.",
         "",
-        "### Decisão: ficam os valores do cartão",
+        "### Por que esses valores",
         "",
         f"- **Quem luta leva a vitória inteira.** O {pct(lutou)} não mudou; o que mudou é que ninguém do Bando fica parado.",
         f"- **Somando o Bando inteiro, cada vitória rende no máximo {num(float(um))} vezes o que rendia,** e só quando um galeto luta sozinho. "

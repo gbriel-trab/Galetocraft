@@ -326,7 +326,7 @@ class CartelaTest {
 	void oPremioEAXpDeVencerUmCaipiraDoMesmoNivel() {
 		for (int n : new int[] { 1, 10, 50, 100 })
 			assertEquals(XpBando.vitoria(D.especie("taturico"), n, n), XpBando.daCartela(n));
-		assertEquals(175, XpBando.daCartela(10));
+		assertEquals(525, XpBando.daCartela(10));
 	}
 
 	@Test

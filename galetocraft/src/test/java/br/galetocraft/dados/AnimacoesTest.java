@@ -51,6 +51,20 @@ class AnimacoesTest {
 		return r;
 	}
 
+	/** Todo galeto pisca de verdade: o clipe mexe numa pálpebra que existe. Só o Alectarion não, que tem um véu de penas no lugar dos olhos. */
+	@Test
+	void todosPiscam() throws IOException {
+		final Set<String> parados = new TreeSet<>();
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final Set<String> mexe = clipes(e.id()).get("piscar").getAsJsonObject("bones").keySet(), ossos = new TreeSet<>();
+			ler("models/entity/" + e.id() + ".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones").forEach(o -> ossos.add(o.getAsJsonObject().get("name").getAsString()));
+			assertTrue(ossos.containsAll(mexe), e.id() + ": " + mexe);
+			if (mexe.isEmpty())
+				parados.add(e.id());
+		}
+		assertEquals(Set.of("alectarion"), parados);
+	}
+
 	/** A altura do modelo, na mesma medida das posições dos clipes. */
 	private static double altura(String especie) throws IOException {
 		double alto = 0;

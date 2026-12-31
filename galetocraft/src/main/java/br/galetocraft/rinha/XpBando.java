@@ -3,6 +3,7 @@ package br.galetocraft.rinha;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import br.galetocraft.captura.Apelidos;
@@ -49,9 +50,14 @@ public final class XpBando {
 
 	// ---------------------------------------------------------------- contas
 
+	/** Uma conta da progressão, quantas vezes o jogo e este mundo mandam pagar. */
+	private static long vale(long conta) {
+		return PartilhaXp.parte(AjustesDoMundo.vezes() * conta, PartilhaXp.get().vitoria());
+	}
+
 	/** A XP inteira de uma vitória contra um galeto desta espécie e nível, para um lado cujo mais forte tem {@code maiorNivel}. */
 	public static long vitoria(Especie especie, int nivel, int maiorNivel) {
-		return AjustesDoMundo.vezes() * Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
+		return vale(Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem"));
 	}
 
 	/**
@@ -60,12 +66,12 @@ public final class XpBando {
 	 */
 	public static long captura(Especie especie, int nivel, int maiorNivel, boolean especieNova) {
 		return PartilhaXp.get().captura(especieNova ? vitoria(especie, nivel, maiorNivel)
-				: AjustesDoMundo.vezes() * Regras.xpCapturaRepetida(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel), especieNova);
+				: vale(Regras.xpCapturaRepetida(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel)), especieNova);
 	}
 
 	/** A XP que cada um do Bando ganha por uma linha da cartela: a de vencer um Caipira do nível do mais forte. */
 	public static long daCartela(int maiorNivel) {
-		return AjustesDoMundo.vezes() * Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem");
+		return vale(Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem"));
 	}
 
 	private static int maiorNivel(List<EquipeTreinador.Guardado> galetos) {
@@ -181,12 +187,30 @@ public final class XpBando {
 		avisos.gravar(jogador);
 	}
 
+	/** A XP de tantos serviços para um galeto deste nível: trabalhar também é treino. */
+	public static long doServico(int nivel, int quantos) {
+		return PartilhaXp.parte(daCartela(nivel) * quantos, PartilhaXp.get().servico());
+	}
+
+	/** Quem trabalhou, na base ou ao lado, aprende com o que fez. Só quem sobe de nível vira notícia: o resto entra calado, para não encher a conversa. */
+	public static void trabalhou(ServerPlayer jogador, Map<UUID, Integer> servicos) {
+		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
+		final Avisos avisos = new Avisos();
+		servicos.forEach((id, quantos) -> {
+			final EquipeTreinador.Guardado g = equipe.achar(id);
+			if (g != null && quantos > 0 && sobe(g.individuo()))
+				avisos.somar(g, doServico(g.individuo().nivel(), quantos));
+		});
+		avisos.gravar(jogador);
+	}
+
 	/** O que contar ao jogador depois de repartir: quanto cada grupo ganhou, quem subiu e o que aprendeu. */
 	private static final class Avisos {
 		private record Subiu(Component nome, int nivel) {}
 
 		private final List<Component> ganhos = new ArrayList<>(), aprenderam = new ArrayList<>();
 		private final List<Subiu> subiram = new ArrayList<>();
+		private boolean calado;
 
 		void repartir(Component linha, List<EquipeTreinador.Guardado> quem, long xp) {
 			if (quem.isEmpty() || xp <= 0)
@@ -203,8 +227,18 @@ public final class XpBando {
 			}
 		}
 
+		/** O mesmo, sem uma linha para a XP. */
+		void somar(EquipeTreinador.Guardado g, long xp) {
+			calado = true;
+			final Ganho ganho = ganhar(g, xp);
+			if (!ganho.subiu())
+				return;
+			subiram.add(new Subiu(Apelidos.nome(g), ganho.subiuPara()));
+			ganho.golpes().forEach(n -> aprenderam.add(Textos.t("xp.aprendeu", Apelidos.nome(g), n.nome())));
+		}
+
 		void gravar(ServerPlayer jogador) {
-			if (ganhos.isEmpty())
+			if (ganhos.isEmpty() && !calado)
 				return;
 			EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).copia());
 			// subir de nível revela no Galetário os golpes que a espécie aprende até lá

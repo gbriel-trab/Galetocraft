@@ -163,7 +163,8 @@ public final class Evoluindo {
 	private Peca pena(int qual, int quantas) {
 		final var mundo = (net.minecraft.client.multiplayer.ClientLevel) quem.level();
 		final int[] tons = Efeitos.get().paleta(elemento);
-		final double alto = 1 - 2 * (qual + 0.5) / quantas, comeca = qual * 2.39996, jeito = 0.92 + 0.16 * mundo.random.nextDouble();
+		final int vaga = qual * 23 % quantas; // salteado: a casca fecha por igual, e não de cima para baixo
+		final double alto = 1 - 2 * (vaga + 0.5) / quantas, comeca = vaga * 2.39996, jeito = 0.92 + 0.16 * mundo.random.nextDouble();
 		final int nasceu = (int) idade(0);
 		final double tam = 0.2 + 0.11 * quem.getBbHeight() * cresce * 0.5;
 		final Peca p = new Peca(mundo, "pluma", elemento, onde(comeca, alto, jeito, 0, 0));

@@ -208,7 +208,7 @@ public final class TimeNaTela {
 			TelaBase.barra(g, bx, ty + 16, bw, 2, xp(quem), 0xFF6FB8FF);
 		}
 		if (pronto)
-			EvolucaoNaTela.sinal(g, x + 3 + cara - 9, y + h - Acoes.DESENHO + 1);
+			EvolucaoNaTela.sinal(g, x - 4, y + h - Acoes.DESENHO + 3); // no canto de baixo da cara, sem tapar o nível
 		if (dorme)
 			zzz(g, font, eu, x + 3 + cara, y);
 	}

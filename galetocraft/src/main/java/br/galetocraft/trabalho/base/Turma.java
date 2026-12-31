@@ -26,6 +26,7 @@ import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.rinha.XpBando;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Talento;
@@ -482,8 +483,11 @@ public final class Turma {
 					avisos.add(() -> Recados.avisar(dono, Recados.Assunto.BASE, Textos.t("base.aprendeu", Apelidos.nome(agora), t.getKey().nome(),
 							Talentos.nivel(agora, t.getKey())), ChatFormatting.GOLD, false, casa.getBlockPos()));
 			}
+		final Map<UUID, Integer> servicos = new HashMap<>();
+		feitos.forEach((quem, fez) -> servicos.put(quem, fez.values().stream().mapToInt(Integer::intValue).sum()));
 		feitos.clear();
 		EquipeTreinador.gravar(dono, equipe);
+		XpBando.trabalhou(dono, servicos);
 		avisos.forEach(Runnable::run);
 	}
 

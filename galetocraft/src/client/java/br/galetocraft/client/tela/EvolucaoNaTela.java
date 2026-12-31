@@ -88,6 +88,11 @@ public final class EvolucaoNaTela {
 		Acoes.desenho(g, "evoluir", x, y + pulo, -1);
 	}
 
+	/** A faixa está no alto da tela? Os outros avisos do mod esperam. */
+	static boolean mostrando() {
+		return faixa != null;
+	}
+
 	/** Para as provas: o que a faixa diz agora (null = não está na tela). */
 	public static Evolucao.@Nullable Virou testeFaixa() {
 		return faixa;

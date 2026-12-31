@@ -192,6 +192,11 @@ public final class Evolucao {
 		CenaDaEvolucao.apressar(p);
 	}
 
+	/** Há um galeto desta pessoa evoluindo agora? */
+	public static boolean corre(ServerPlayer p) {
+		return CenaDaEvolucao.corre(p);
+	}
+
 	/** Este galeto está evoluindo agora, na frente da pessoa? */
 	public static boolean evoluindo(ServerPlayer p, UUID galeto) {
 		return CenaDaEvolucao.evoluindo(p, galeto);
