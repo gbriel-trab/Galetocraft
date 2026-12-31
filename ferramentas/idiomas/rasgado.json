@@ -5,6 +5,7 @@
 
   "block.galetocraft.bau_do_galeto": ["Baú do galeto", "Galeto's chest"],
   "block.galetocraft.bau_do_galeto.dica": ["Um galeto o enterrou no X de um mapa rasgado.", "A galeto buried it at the X of a torn map."],
+  "block.galetocraft.bau_do_galeto.como": ["Cave no X e abra: tem prêmio dentro.", "Dig at the X and open it: there's a prize inside."],
   "block.galetocraft.cata_vento": ["Cata-vento de papel", "Paper pinwheel"],
   "block.galetocraft.cata_vento.dica": ["Do Japão. Gira com o vento, e mais depressa na chuva.", "From Japan. It turns with the wind, and faster in the rain."],
   "block.galetocraft.cata_vento.como": ["Clique para soprar.", "Click to blow on it."],

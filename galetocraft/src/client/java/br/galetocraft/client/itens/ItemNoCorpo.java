@@ -1,5 +1,7 @@
 package br.galetocraft.client.itens;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -40,8 +42,14 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** @param ha há quantos ticks vestiu (ou deixou cair) */
 	private record Veste(ItemStackRenderState item, ItemDeRinha qual, float ha, boolean caindo, float balanca) {}
 
-	/** No modelo inteiro, em blocos e sem a escala do desenho. @param lado a largura da cabeça, a medida de tudo; os pés podem não existir */
-	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peitoY, float peitoZ, float costasY, float costasZ, float @Nullable [] peD, float @Nullable [] peE) {}
+	/**
+	 * No modelo inteiro, em blocos e sem a escala do desenho.
+	 * @param lado a largura da cabeça, a medida de tudo
+	 * @param peito quanto há de peito embaixo da cabeça; quem anda de cabeça baixa não tem nenhum, e aí o item fica no queixo
+	 * @param peD a caixa do pé, que pode não existir
+	 */
+	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
+			float @Nullable [] peD, float @Nullable [] peE) {}
 
 	private static final DataTicket<Veste> VESTE = DataTicket.create("galetocraft_veste", Veste.class);
 	private static final float CRESCE = 7, CAI = 9;
@@ -105,11 +113,15 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		final Lugares l = this.lugares;
 		if (l == null)
 			return;
-		final float t = l.lado * tamanho(v.qual);
+		float t = l.lado * tamanho(v.qual);
 		final Onde onde = onde(v.qual) == Onde.PES && (l.peD == null || l.peE == null) ? Onde.PESCOCO : onde(v.qual);
 		switch (onde) {
 			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo - 0.06f * t, l.cabecaZ, t, t, t, 0, 0);
-			case PESCOCO -> por(info, desenha, "peito", v, 0, l.peitoY - 0.32f * t, l.peitoZ - 0.12f * t, t, t, t, 180, v.balanca);
+			case PESCOCO -> {
+				final boolean queixo = l.peito < 0.22f * l.lado;
+				t *= queixo ? 0.6f : Math.clamp(1.5f * l.peito / t, 0.62f, 1);
+				por(info, desenha, queixo ? "cabeca" : "peito", v, queixo ? l.cabecaX : 0, l.peitoY + Math.max(-0.3f * t, 0.5f * t - l.peito), l.peitoZ - 0.12f * t, t, t, t, 180, v.balanca);
+			}
 			case COSTAS -> por(info, desenha, "peito", v, 0, l.costasY + 0.2f * t, l.costasZ, t, t, t, 0, v.balanca * 0.3f);
 			case PES -> {
 				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
@@ -158,16 +170,41 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			return null;
 		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])), alto = cabeca[3] - cabeca[2];
 		final float cx = (cabeca[0] + cabeca[1]) / 2, cz = (cabeca[4] + cabeca[5]) / 2;
-		// a crista fura o chapéu e fica bem assim; uma cartola ou uma folhagem, não: o chapéu vai em cima dela
-		final float topo = coluna(modelo.getBone("cabeca").orElseThrow(), cx, cz, 0.12f * lado, true);
-		final float peitoY = cabeca[2] - 0.12f * alto, fundo = tronco[5] - tronco[4];
+		// uma crista fina fura o chapéu e fica bem assim; topete cheio, folhagem ou outro chapéu, não: ele sobe até quase tudo ficar embaixo
+		final List<float[]> penteado = new ArrayList<>();
+		modelo.getBone("cabeca").ifPresent(b -> tudo(b, penteado));
+		float topo = cabeca[3];
+		while (topo < cabeca[3] + 2 * alto && emCima(penteado, topo, cx, cz, lado) > 0.05f * lado * lado * lado)
+			topo += 0.05f * alto;
+		final float fundo = tronco[5] - tronco[4], peito = cabeca[2] - tronco[2];
 		final GeoBone raiz = modelo.getBone("corpo").orElseThrow();
 		final float[] frente = { Float.MAX_VALUE };
-		naFrente(raiz, peitoY - 0.25f * lado, peitoY, 0.22f * lado, frente);
+		naFrente(raiz, cabeca[2] - 0.4f * lado, cabeca[2], 0.22f * lado, frente);
 		final float costasZ = tronco[4] + 0.62f * fundo;
-		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado, false);
-		return new Lugares(lado, cx, topo - cabeca[3] > 0.45f * alto ? topo : cabeca[3], cz, peitoY, frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
+		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado);
+		final boolean queixo = peito < 0.22f * lado;
+		return new Lugares(lado, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
 				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+	}
+
+	/** Quanto do penteado passa desta altura, em volta da cabeça (o que cai para trás não conta). */
+	private static float emCima(List<float[]> cubos, float y, float x, float z, float lado) {
+		float quanto = 0;
+		for (float[] c : cubos)
+			if (c[3] > y) {
+				final float largo = Math.min(c[1], x + 0.6f * lado) - Math.max(c[0], x - 0.6f * lado), fundo = Math.min(c[5], z + 0.5f * lado) - Math.max(c[4], z - 0.6f * lado);
+				if (largo > 0 && fundo > 0)
+					quanto += largo * fundo * (c[3] - Math.max(y, c[2]));
+			}
+		return quanto;
+	}
+
+	private static void tudo(GeoBone osso, List<float[]> cubos) {
+		if (osso instanceof CuboidGeoBone dele)
+			for (GeoCube cubo : dele.cubes)
+				cubos.add(caixa(cubo));
+		for (GeoBone filho : osso.children())
+			tudo(filho, cubos);
 	}
 
 	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
@@ -196,7 +233,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	}
 
 	/** O ponto mais alto deste osso (e dos filhos) em cima deste lugar. */
-	private static float coluna(GeoBone osso, float x, float z, float perto, boolean tudo) {
+	private static float coluna(GeoBone osso, float x, float z, float perto) {
 		float alto = -Float.MAX_VALUE;
 		if (osso instanceof CuboidGeoBone cubos)
 			for (GeoCube cubo : cubos.cubes) {
@@ -205,8 +242,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 					alto = Math.max(alto, c[3]);
 			}
 		for (GeoBone filho : osso.children())
-			if (tudo || !solto(filho.name()))
-				alto = Math.max(alto, coluna(filho, x, z, perto, tudo));
+			if (!solto(filho.name()))
+				alto = Math.max(alto, coluna(filho, x, z, perto));
 		return alto;
 	}
 

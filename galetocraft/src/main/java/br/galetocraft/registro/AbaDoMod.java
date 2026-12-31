@@ -50,7 +50,10 @@ public enum AbaDoMod {
 	COMIDA("milho", "milho_assado", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"),
 	/** Enfeites, troféus e o que se acha nas vilas. */
 	VILA("cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
-			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "barro_pintado", "pano_pintado", "ladrilho", "roda_riscada"),
+			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "cadeira_braseiro", "cadeira_mare", "cadeira_verdejar", "cadeira_cascalho", "cadeira_ventania", "cadeira_faisca", "cadeira_terreiro",
+			"boneco_braseiro", "boneco_mare", "boneco_verdejar", "boneco_cascalho",
+			"boneco_ventania", "boneco_faisca", "boneco_terreiro", "maquina_de_retrato", "pano_pintado", "palco", "banca", "quadro_de_pedidos", "placa_da_vila", "coisa_da_vila", "capacho",
+			"ladrilho", "roda_riscada", "barro_pintado"),
 	/** Os ovos: o que choca e o que faz aparecer cada galeto. */
 	GALETOS("ovo_de_galeto");
 
@@ -67,8 +70,8 @@ public enum AbaDoMod {
 	}
 
 	static void registrar() {
-		for (AbaDoMod a : values())
-			ABAS.put(a, Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id(a == CAPTURA ? "galetocraft" : a.id), FabricItemGroup.builder()
+		for (AbaDoMod a : values()) // o número no nome é a ordem: o criativo põe as abas dos mods em ordem alfabética
+			ABAS.put(a, Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("aba_" + a.ordinal() + "_" + a.id), FabricItemGroup.builder()
 					.title(Textos.t("aba." + a.id).withColor(0xFFE8B8)).backgroundTexture(GaletocraftMod.id("textures/gui/aba_do_criativo.png"))
 					.icon(() -> new ItemStack(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(a == GALETOS ? "pirococo_spawn_egg" : a.ordem.getFirst()))))
 					.displayItems((com, saida) -> por(com.holders()).get(a).forEach(saida::accept)).build()));

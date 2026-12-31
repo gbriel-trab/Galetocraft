@@ -1,0 +1,218 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui",
+					"fixed"
+				],
+				"model": {
+					"type": "minecraft:select",
+					"property": "minecraft:custom_model_data",
+					"index": 0,
+					"fallback": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/pluma_viva/alectarion"
+					},
+					"cases": [
+						{
+							"when": "alectarion",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/alectarion"
+							}
+						},
+						{
+							"when": "alvorante",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/alvorante"
+							}
+						},
+						{
+							"when": "cisnevao",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/cisnevao"
+							}
+						},
+						{
+							"when": "cocorak",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/cocorak"
+							}
+						},
+						{
+							"when": "cocorion",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/cocorion"
+							}
+						},
+						{
+							"when": "cocorrego",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/cocorrego"
+							}
+						},
+						{
+							"when": "cocorvolt",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/cocorvolt"
+							}
+						},
+						{
+							"when": "corveu",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/corveu"
+							}
+						},
+						{
+							"when": "esporoco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/esporoco"
+							}
+						},
+						{
+							"when": "pirococo",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/pirococo"
+							}
+						},
+						{
+							"when": "renacoco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/renacoco"
+							}
+						},
+						{
+							"when": "sirenoco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/sirenoco"
+							}
+						},
+						{
+							"when": "vesperon",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/vesperon"
+							}
+						}
+					]
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:select",
+			"property": "minecraft:custom_model_data",
+			"index": 0,
+			"fallback": {
+				"type": "minecraft:model",
+				"model": "galetocraft:item/em_3d/pluma_viva/alectarion"
+			},
+			"cases": [
+				{
+					"when": "alectarion",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/alectarion"
+					}
+				},
+				{
+					"when": "alvorante",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/alvorante"
+					}
+				},
+				{
+					"when": "cisnevao",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/cisnevao"
+					}
+				},
+				{
+					"when": "cocorak",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/cocorak"
+					}
+				},
+				{
+					"when": "cocorion",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/cocorion"
+					}
+				},
+				{
+					"when": "cocorrego",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/cocorrego"
+					}
+				},
+				{
+					"when": "cocorvolt",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/cocorvolt"
+					}
+				},
+				{
+					"when": "corveu",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/corveu"
+					}
+				},
+				{
+					"when": "esporoco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/esporoco"
+					}
+				},
+				{
+					"when": "pirococo",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/pirococo"
+					}
+				},
+				{
+					"when": "renacoco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/renacoco"
+					}
+				},
+				{
+					"when": "sirenoco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/sirenoco"
+					}
+				},
+				{
+					"when": "vesperon",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/vesperon"
+					}
+				}
+			]
+		}
+	}
+}

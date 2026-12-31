@@ -50,7 +50,7 @@ public final class FichasCena implements CenaNoJogo {
 						l.add(nome + ": texto que falta " + dica);
 					if (a != AbaDoMod.GALETOS && AbaDoMod.de(i.getItem()) != null && dica.stream().filter(x -> !x.isBlank()).count() < 2)
 						l.add(nome + ": não diz para que serve");
-					if (dica.stream().mapToInt(mc.font::width).max().orElse(0) > 400)
+					if (dica.stream().mapToInt(mc.font::width).max().orElse(0) > 200)
 						l.add(nome + ": linha comprida demais");
 				}
 				return l;

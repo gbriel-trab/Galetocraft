@@ -66,7 +66,8 @@ public final class VestidosCena implements CenaNoJogo {
 				passo[0] = alto[0] * 0.95 + 0.4;
 				for (int i = 0; i < l.size(); i++) {
 					final GaloEntity g = l.get(i);
-					final float giro = i % 2 == 0 ? 180 : 180 + 55;
+					final boolean atras = item == ItemDeRinha.MATRACA || item.uso == ItemDeRinha.Uso.MARMITA;
+					final float giro = atras ? (i % 2 == 0 ? 30 : 95) : i % 2 == 0 ? 180 : 180 + 55; // o que vai nas costas se vê de trás
 					g.setNoAi(true);
 					g.snapTo(LA.x + (l.size() - 1) / 2.0 * passo[0] - i * passo[0], LA.y, LA.z, giro, 0);
 					g.setYHeadRot(giro);
@@ -76,7 +77,7 @@ public final class VestidosCena implements CenaNoJogo {
 				}
 				return l;
 			});
-			final double longe = passo[0] * estas.size() * 0.5 / Math.tan(Math.toRadians(70) / 2 * 1.05) / 1.35;
+			final double longe = Math.max(alto[0] * 0.9, passo[0] * estas.size() * 0.5 / Math.tan(Math.toRadians(70) / 2 * 1.05) / 1.6);
 			olhando(LA.add(0, alto[0] * 0.75 - 1.0, -longe - 0.6), LA.add(0, alto[0] * 0.5, 0));
 			palco.esperar(14);
 			palco.foto(item.id + "_" + f);
