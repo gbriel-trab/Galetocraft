@@ -265,8 +265,9 @@ public final class RodaCena implements CenaNoJogo {
 		clicar("treinar5");
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Escolhido.de(p).individuo().tempera(br.galetocraft.dados.Atributo.values()[5])) > 0), "a ração treina o atributo clicado");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		palco.esperar(2);
+		palco.conferir(palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeDando()), "o Esc volta da ração para a mochila");
 		mochilaCheia();
-		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.esperar(2);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "o Esc fecha primeiro o que está aberto dentro");
