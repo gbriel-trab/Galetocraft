@@ -177,7 +177,8 @@ public final class UteisCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> p.onGround())), "chega ao chão");
 		palco.esperar(3);
 		palco.conferirIgual(20f, palco.noServidor(p -> p.getHealth()), "sem se machucar");
-		palco.conferir(palco.esperarAte(10, () -> palco.noCliente(mc -> !ParaquedasAberto.testeAberto(mc.player.getId()))), "e ele fecha");
+		palco.conferir(palco.esperarAte(10, () -> palco.noCliente(mc -> !ParaquedasAberto.testeAberto(mc.player.getId()))), "e ele fecha (" + palco.noCliente(mc -> "chão " + mc.player.onGround() + ", altura " + mc.player.getY()
+				+ " antes " + mc.player.yOld + ", velocidade " + mc.player.getDeltaMovement() + ", pessoas " + mc.level.players().size()) + ")");
 		// um pulinho não abre
 		palco.contexto.getInput().pressKey((Options o) -> o.keyJump);
 		boolean abriu = false;
