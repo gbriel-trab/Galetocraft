@@ -132,6 +132,8 @@ public class TelaEquipe extends TelaBase {
 		if (ele == null)
 			vazio(g, eq, mx, my);
 		else {
+			if (!eq.escolheuInicial())
+				faltaInicial(g, mx, my);
 			if (!ele.id().equals(aVista)) {
 				aVista = ele.id();
 				giro.definir(-18, 0);
@@ -223,6 +225,17 @@ public class TelaEquipe extends TelaBase {
 			botao(g, "inicial", cx - font.width(txt) / 2 - 12, y, font.width(txt) + 24, 24, txt, true, mx, my, () -> abrir(new TelaInicial()));
 		} else
 			g.drawCenteredString(font, Textos.s("bando.capture"), cx, y + 6, Terreiro.SUAVE);
+	}
+
+	/** Quem capturou um do mato antes de escolher o inicial ainda pode escolhê-lo: o botão fica embaixo da lista. */
+	private void faltaInicial(GuiGraphics g, int mx, int my) {
+		final int x = x0 + MARGEM, y = y0 + TOPO + PAINEL_A + 4;
+		final boolean s = toque.por("inicial", x, y, LISTA_L, ACAO_A, mx, my, () -> abrir(new TelaInicial()));
+		Terreiro.placa(g, x, y, LISTA_L, ACAO_A, s, true);
+		g.renderOutline(x, y, LISTA_L, ACAO_A, 110 + (int) (70 * Math.sin(System.currentTimeMillis() % 6283 / 300.0)) << 24 | 0xFFC23D);
+		final List<FormattedCharSequence> linhas = font.split(Textos.t("bando.inicial"), LISTA_L - 12);
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawCenteredString(font, linhas.get(i), x + LISTA_L / 2, y + (ACAO_A - linhas.size() * 10) / 2 + 1 + i * 10, 0xFFFFE8B0);
 	}
 
 	/** O escolhido no pergaminho: nome, elementos, o corpo que gira, o item que leva, o Vigor e a XP. */
