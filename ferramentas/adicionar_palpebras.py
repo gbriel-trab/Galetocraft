@@ -31,6 +31,14 @@ ESPECIES = {
     "pirococo": dict(z_cara=-5.5, x=(1, 4), y=37, w=3, h=2, pivo=[0, 38, -5.5],
                      linhas=[[(28, 18, 16)] * 3, [(242, 202, 160)] * 3]),
 }
+# quem tem o olho pintado em placas inclinadas, e não na frente da cabeça: a pálpebra é outra placa igual, com a mesma face da textura
+# transparente menos no olho. {placas}: quais cubos da cabeça; {olho}: em cada linha da face, a coluna de início e as cores.
+PLACAS = {
+    # Vésperon V4: a fenda azul (linhas 4 a 7 da face 9 × 12) apaga e fica a pele azul-noite, com a dobra lilás embaixo
+    "vesperon": dict(placas=(1, 3), abre=0.30, sai=0.08,
+                     olho={4: (1, [(34, 31, 64)]), 5: (1, [(34, 31, 64)] * 3), 6: (1, [(77, 66, 88), (34, 31, 64), (34, 31, 64), (34, 31, 64), (34, 31, 64)]),
+                           7: (3, [(77, 66, 88), (77, 66, 88), (77, 66, 88), (77, 66, 88)])}),
+}
 ESCONDE = 0.4      # quanto a placa fica atrás da cara com o olho aberto (a animação traz 0,6 para a frente)
 
 
@@ -62,9 +70,54 @@ def lugar_livre(tex, usados, w, h, ja):
     raise SystemExit("sem espaço livre na textura")
 
 
+def gira(graus):
+    """A matriz de giro de um cubo nas medidas do arquivo, em que o x é espelhado (ver animacao/bedrock.py)."""
+    x, y, z = np.radians(np.array(graus) * [-1, 1, -1])
+    rx = np.array([[1, 0, 0], [0, np.cos(x), -np.sin(x)], [0, np.sin(x), np.cos(x)]])
+    ry = np.array([[np.cos(y), 0, np.sin(y)], [0, 1, 0], [-np.sin(y), 0, np.cos(y)]])
+    rz = np.array([[np.cos(z), -np.sin(z), 0], [np.sin(z), np.cos(z), 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+def em_placas(id_, salvar):
+    cfg = PLACAS[id_]
+    gp, tp = MOD / f"geckolib/models/entity/{id_}.geo.json", MOD / f"textures/entity/{id_}.png"
+    geo = json.load(open(gp, encoding="utf-8")); g = geo["minecraft:geometry"][0]
+    if any(b["name"] == "palpebras" for b in g["bones"]):
+        raise SystemExit(f"{id_} já tem pálpebras")
+    i = next(k for k, b in enumerate(g["bones"]) if b["name"] == "cabeca"); cabeca = g["bones"][i]
+    tex = np.array(Image.open(tp).convert("RGBA"))
+    w, h = map(abs, cabeca["cubes"][cfg["placas"][0]]["uv"]["north"]["uv_size"])
+    u, v = lugar_livre(tex, retangulos_usados(g), w, h, [])
+    for j, (de, cores) in cfg["olho"].items():
+        for k, cor in enumerate(cores):
+            tex[v + j, u + de + k] = (*cor, 255)
+    cubos = []
+    for n in cfg["placas"]:
+        c = json.loads(json.dumps(cabeca["cubes"][n])); r = gira(c["rotation"])
+        # fechada, ela fica {sai} para fora da placa, seja qual for o lado que a placa mostra; aberta, volta {abre} para dentro da cabeça
+        normal = r @ np.array([0, 0, 1.0]); normal *= np.sign(normal[2] or 1)
+        anda = r.T @ (-normal * cfg["sai"] + np.array([0, 0, cfg["abre"]]))
+        c["origin"] = [round(float(a + b), 6) for a, b in zip(c["origin"], anda)]
+        for f in c["uv"].values():
+            x, l = f["uv"][0], f["uv_size"][0]
+            f["uv"] = [u if l > 0 else u + w, v]
+        cubos.append(c)
+        print("placa", n, "anda", anda.round(3), "normal", normal.round(3), c["origin"])
+    g["bones"].insert(i + 1, {"name": "palpebras", "pivot": cabeca["pivot"], "parent": "cabeca", "cubes": cubos})
+    print(f"textura em ({u}, {v}), {w} × {h}; na animação: palpebras z {-cfg['abre']}")
+    if not salvar:
+        print("(nada gravado: use --salvar)")
+        return
+    gp.write_text(json.dumps(geo, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    Image.fromarray(tex).save(tp)
+
+
 def main():
     id_ = sys.argv[1]
     salvar = "--salvar" in sys.argv
+    if id_ in PLACAS:
+        return em_placas(id_, salvar)
     cfg = ESPECIES[id_]
     gp, tp = MOD / f"geckolib/models/entity/{id_}.geo.json", MOD / f"textures/entity/{id_}.png"
     geo = json.load(open(gp, encoding="utf-8-sig"))

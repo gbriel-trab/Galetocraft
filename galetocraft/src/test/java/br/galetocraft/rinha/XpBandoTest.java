@@ -48,22 +48,39 @@ class XpBandoTest {
 
 	@Test
 	void capturaNovaERepetida() {
-		final PartilhaXp cartao = new PartilhaXp(1, 0.5, 1, 0.25, 0.5);
+		final PartilhaXp cartao = new PartilhaXp(1, 1, 0.5, 1, 0.25, 0.5, 0.01);
 		final long vitoria = XpBando.vitoria(CAIPIRA, 10, 10);
-		assertEquals(175, vitoria);
+		assertEquals(525, vitoria, "três vezes a conta da progressão, que dá 175");
 		assertEquals(vitoria, cartao.captura(vitoria, true), "espécie nova vale uma vitória inteira");
-		assertEquals(43, cartao.captura(vitoria, false), "repetida vale 25% dela");
-		assertEquals(21, PartilhaXp.parte(cartao.captura(vitoria, false), cartao.assistiu()), "e o resto do Bando leva a metade disso");
+		assertEquals(131, cartao.captura(vitoria, false), "uma parte de 25% dela");
+		assertEquals(65, PartilhaXp.parte(cartao.captura(vitoria, false), cartao.assistiu()), "e o resto do Bando leva a metade disso");
 	}
 
-	/** Um quarto da conta antiga, e não da vitória: sem isso, passar a Pena em galeto fraco renderia mais do que lutar. */
+	/** Metade da conta antiga, e não da vitória: sem isso, passar a Pena em galeto fraco renderia mais do que lutar. */
 	@Test
 	void capturaRepetidaValePeloNivelDele() {
 		assertEquals(XpBando.vitoria(CAIPIRA, 10, 100), XpBando.captura(CAIPIRA, 10, 100, true), "espécie nova: a vitória inteira");
-		assertEquals(10, XpBando.captura(CAIPIRA, 10, 100, false));
-		assertEquals(43, XpBando.captura(CAIPIRA, 10, 10, false));
+		assertEquals(64, XpBando.captura(CAIPIRA, 10, 100, false));
+		assertEquals(262, XpBando.captura(CAIPIRA, 10, 10, false));
 		assertEquals(PartilhaXp.parte(XpBando.vitoria(CAIPIRA, 50, 50), PartilhaXp.get().capturaRepetida()), XpBando.captura(CAIPIRA, 50, 50, false),
 				"do mesmo nível, as duas contas são uma só");
+	}
+
+	/** Pedido da 0.21.0: subir de nível estava difícil. Contra alguém do nível dele, o galeto sobe um nível a cada uma ou duas vitórias até evoluir, e nunca espera mais de sete. */
+	@Test
+	void subirDeNivelNaoCansa() {
+		for (int n = 1; n < Regras.NIVEL_MAXIMO; n++) {
+			final double vitorias = (D.xpTotal(n + 1) - D.xpTotal(n)) / (double) XpBando.vitoria(CAIPIRA, n, n);
+			assertTrue(vitorias <= (n < 20 ? 1.6 : n < 50 ? 3.7 : 7), n + ": " + vitorias);
+		}
+	}
+
+	/** Cem serviços são uma vitória, em qualquer nível: ajuda quem trabalha, e a Rinha continua o melhor treino. */
+	@Test
+	void trabalharTambemEnsina() {
+		for (int n : new int[] { 1, 10, 20, 50, 99 })
+			assertEquals(XpBando.vitoria(CAIPIRA, n, n), XpBando.doServico(n, 100), "nível " + n);
+		assertEquals(5, XpBando.doServico(10, 1));
 	}
 
 	// ---------------------------------------------------------------- quem ganha

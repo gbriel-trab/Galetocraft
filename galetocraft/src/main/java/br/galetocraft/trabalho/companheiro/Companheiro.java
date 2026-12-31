@@ -20,11 +20,13 @@ import br.galetocraft.captura.Escolhido;
 import br.galetocraft.captura.Memoria;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.mato.Achados;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.rinha.XpBando;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
@@ -223,7 +225,8 @@ public final class Companheiro {
 	// ---------------------------------------------------------------- a tecla
 
 	private static boolean podeAgora(ServerPlayer quem) {
-		return quem.isAlive() && !quem.isSpectator() && !quem.isSleeping() && !GerenciadorRinhas.emRinha(quem) && !GerenciadorRinhas.emCena(quem);
+		return quem.isAlive() && !quem.isSpectator() && !quem.isSleeping() && !GerenciadorRinhas.emRinha(quem) && !GerenciadorRinhas.emCena(quem)
+				&& !Evolucao.corre(quem);
 	}
 
 	public static void pedir(ServerPlayer quem, Pedido p) {
@@ -635,6 +638,7 @@ public final class Companheiro {
 			for (Talento t : l.feitos.keySet())
 				if (!Talentos.aprendeu(antes, t) && Talentos.aprendeu(depois, t))
 					ServerPlayNetworking.send(quem, new Aviso(Assunto.APRENDEU, t, depois.especie(), Talentos.nivel(depois, t), false));
+			XpBando.trabalhou(quem, Map.of(l.galeto, l.feitos.values().stream().mapToInt(Integer::intValue).sum()));
 		}
 		l.feitos.clear();
 	}

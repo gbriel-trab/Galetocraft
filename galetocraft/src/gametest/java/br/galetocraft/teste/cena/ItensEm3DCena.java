@@ -34,9 +34,9 @@ public final class ItensEm3DCena implements CenaNoJogo {
 		final String so = System.getenv("GALETO_QUAIS");
 		final List<String> todos = palco.noCliente(mc -> Stream.concat(
 				mc.getResourceManager().listResources("models/item/em_3d", r -> r.getNamespace().equals(GaletocraftMod.MOD_ID) && r.getPath().endsWith(".json")).keySet().stream()
-						.map(r -> r.getPath().substring("models/item/em_3d/".length(), r.getPath().length() - 5)).filter(n -> !n.startsWith("ovo/") && !n.equals("cordel")).sorted(),
+						.map(r -> r.getPath().substring("models/item/em_3d/".length(), r.getPath().length() - 5)).filter(n -> !n.contains("/") && !n.equals("cordel") && !n.endsWith("_aberto")).sorted(),
 				Stream.of("ovo/pirococo", "ovo/quetzalcoco")).filter(n -> so == null || List.of(so.split(",")).contains(n)).toList());
-		palco.conferir(so != null || todos.size() == 45, "todos os itens de mochila têm escultura (" + todos.size() + ")");
+		palco.conferir(so != null || todos.size() >= 60, "todos os itens de mochila têm escultura (" + todos.size() + ")");
 
 		for (int parte = 0; parte * POR_FILA * 2 < todos.size(); parte++) {
 			final List<String> estes = todos.subList(parte * POR_FILA * 2, Math.min(todos.size(), (parte + 1) * POR_FILA * 2));

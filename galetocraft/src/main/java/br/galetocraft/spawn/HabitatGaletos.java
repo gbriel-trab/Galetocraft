@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -18,6 +19,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.evento.encantado.EncantadosRegras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,6 +68,8 @@ public final class HabitatGaletos {
 
 	private static final Map<String, Habitat> HABITATS = lerHabitats();
 	private static final List<Morador> MORADORES = new ArrayList<>();
+	/** Os Encantados: têm casa, mas só aparecem nela no evento deles ({@link br.galetocraft.evento.encantado.Encantados}) ou como chefe. */
+	private static final List<Morador> ENCANTADOS = new ArrayList<>();
 	/** Um andarilho e o quanto ele vale no sorteio do lugar. */
 	record Andarilho(Morador quem, double frequencia) {}
 
@@ -111,6 +115,11 @@ public final class HabitatGaletos {
 		return MORADORES.stream().map(Morador::habitat).filter(h -> combina(bioma, h.biomas())).map(Habitat::id).toList();
 	}
 
+	/** Quem pode ser um chefão neste bioma: os que moram nele, e também os Encantados. */
+	public static List<String> quemReina(Holder<Biome> bioma) {
+		return Stream.concat(MORADORES.stream(), ENCANTADOS.stream()).map(Morador::habitat).filter(h -> combina(bioma, h.biomas())).map(Habitat::id).toList();
+	}
+
 	/** A espécie vive neste bioma (também as de encontro raro). Vale nos dois lados: servidor e telas. */
 	public static boolean vive(String especie, Holder<Biome> bioma) {
 		final Habitat h = HABITATS.get(especie);
@@ -124,7 +133,7 @@ public final class HabitatGaletos {
 	public static Map<String, Double> doLugar(Level mundo, BlockPos pos, boolean subsolo) {
 		final Map<String, Double> l = new LinkedHashMap<>(ANDARILHOS.getOrDefault(subsolo ? FUNDO : mundo.dimension().identifier().toString(), Map.of()));
 		final Holder<Biome> bioma = mundo.getBiome(pos);
-		HABITATS.values().stream().filter(h -> combina(bioma, h.biomas())).forEach(h -> l.merge(h.id(), h.frequencia(), Math::max));
+		HABITATS.values().stream().filter(h -> !EncantadosRegras.soNoEvento(h.id()) && combina(bioma, h.biomas())).forEach(h -> l.merge(h.id(), h.frequencia(), Math::max));
 		return l;
 	}
 
@@ -138,6 +147,10 @@ public final class HabitatGaletos {
 				GaletocraftMod.LOGGER.warn("Galetocraft: {} está no jogo sem habitat em habitats.json; não surge sozinho", id);
 				continue;
 			}
+			if (EncantadosRegras.soNoEvento(id)) {
+				ENCANTADOS.add(new Morador(tipo, h, false));
+				continue;
+			}
 			final JsonObject o = especies.getAsJsonObject(id);
 			if (o.has("encontro")) {
 				Encontros.adicionar(tipo, h, o.getAsJsonObject("encontro"));
@@ -146,8 +159,8 @@ public final class HabitatGaletos {
 			final Especie e = DadosGaletocraft.get().especie(id);
 			MORADORES.add(new Morador(tipo, h, e != null && CAIPIRA.equals(e.raridade())));
 		}
-		GaletocraftMod.LOGGER.info("Galetocraft: {} espécies chegam de visita e {} em encontros raros", MORADORES.size(),
-				Encontros.regras().size());
+		GaletocraftMod.LOGGER.info("Galetocraft: {} espécies chegam de visita, {} em encontros raros e {} só no evento delas", MORADORES.size(),
+				Encontros.regras().size(), ENCANTADOS.size());
 	}
 
 	/** O lugar e a hora servem para esta espécie: bioma dela, horário, céu, água e nenhum igual por perto. */

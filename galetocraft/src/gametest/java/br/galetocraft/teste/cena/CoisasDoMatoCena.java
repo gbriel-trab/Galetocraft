@@ -159,7 +159,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.conferirIgual(1, quantos(), "um copo por vez");
 		final int falta = palco.noServidor(p -> p.getEffect(CafeCoado.EFEITO).getDuration());
 		palco.conferir(falta > 11900 && falta <= 12000, "dura 10 minutos: " + falta);
-		palco.conferirIgual(2, palco.noServidor(CafeCoado::vezes), "Encantados em dobro");
+		palco.conferirIgual(2, palco.noServidor(CafeCoado::vezes), "Raçudos e Campeões em dobro");
 		palco.foto("2_cafe");
 		Ponteiro.emIngles(palco, x -> palco.foto("2_cafe_en"));
 		palco.fazerNoCliente(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
@@ -167,11 +167,11 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.foto("2_cafe_na_mochila");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 
-		// no deserto, onde o Cocórak mora: de 1 em 30 para 1 em 15, contado em todos os pontos do sorteio
-		Relogio.bioma(palco, "desert", 40);
-		final double sem = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "cocorak", 1));
-		final double com = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "cocorak", 2));
-		palco.conferir(sem > 0 && Math.abs(com / sem - 2) < 0.05, "no lugar dele, o Encantado vem em dobro: " + sem + " e " + com);
+		// na savana ventosa, onde o Faiscocó mora, contado em todos os pontos do sorteio
+		Relogio.bioma(palco, "windswept_savanna", 40);
+		final double sem = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "faiscoco", 1));
+		final double com = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "faiscoco", 2));
+		palco.conferir(sem > 0 && Math.abs(com / sem - 2) < 0.05, "no lugar dele, o Raçudo vem em dobro: " + sem + " e " + com);
 		Relogio.bioma(palco, "plains", 40);
 		palco.fazerNoServidor(ServerPlayer::removeAllEffects);
 	}
@@ -224,7 +224,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		// sem vassoura, alguns pontos do sorteio de lugar não servem: tenta de novo, como o jogo faria no minuto seguinte
 		final boolean veio = palco.noServidor(p -> {
 			for (int i = 0; i < 20; i++)
-				if (AcessoVisitas.sorteado(p, "renacoco") != null)
+				if (AcessoVisitas.sorteado(p, "frankoco") != null)
 					return true;
 			return false;
 		});

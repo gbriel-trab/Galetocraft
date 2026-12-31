@@ -22,18 +22,18 @@
 	"escolha": 3,
 	"riscada": 10,
 	"lugar": [50, 40, 28],
-	"penas": {"pena_mestra": 1, "pena_primeira": 2, "pena_cafune": 3, "pena_teimosa": 3},
+	"penas": {"milho_dourado": 2, "pena_mestra": 1, "corneta": 1, "espiga_grande": 3},
 	"comida": 4,
 	"marmitas": 3,
 	"desafios": [
-		{"id": "caipiras", "mote": "caipira", "seus": 3, "dele": 3, "nivel": 1, "premio": {"pena_cafune": 2}},
+		{"id": "caipiras", "mote": "caipira", "seus": 3, "dele": 3, "nivel": 1, "premio": {"espiga_media": 2}},
 		{"id": "sozinho", "seus": 1, "dele": 3, "nivel": 0.55, "premio": {"pena_primeira": 1}},
-		{"id": "doze", "seus": 3, "dele": 2, "nivel": 0.9, "rodadas": 12, "premio": {"pena_vento": 3}},
+		{"id": "doze", "seus": 3, "dele": 2, "nivel": 0.9, "rodadas": 12, "premio": {"espiga_grande": 1}},
 		{"id": "mesa_vazia", "seus": 3, "dele": 3, "nivel": 1, "sem_agrado": true, "premio": {"prato": 3}},
-		{"id": "emprestados", "seus": 3, "dele": 3, "nivel": 1, "empresta": true, "premio": {"pena_pintada": 2}},
-		{"id": "mesmo_elemento", "seus": 3, "dele": 3, "nivel": 0.9, "mesmo_elemento": true, "premio": {"pena_sereno": 2}},
-		{"id": "sem_troca", "mote": "sem_troca", "seus": 3, "dele": 3, "nivel": 1, "premio": {"pena_chumbo": 2}},
-		{"id": "em_pe", "seus": 3, "dele": 2, "nivel": 0.7, "em_pe": true, "premio": {"pena_toca": 2}},
+		{"id": "emprestados", "seus": 3, "dele": 3, "nivel": 1, "empresta": true, "premio": {"espiga_media": 2}},
+		{"id": "mesmo_elemento", "seus": 3, "dele": 3, "nivel": 0.9, "mesmo_elemento": true, "premio": {"espiga_media": 2}},
+		{"id": "sem_troca", "mote": "sem_troca", "seus": 3, "dele": 3, "nivel": 1, "premio": {"espiga_grande": 1}},
+		{"id": "em_pe", "seus": 3, "dele": 2, "nivel": 0.7, "em_pe": true, "premio": {"purpurina": 1}},
 		{"id": "sorteio", "seus": 3, "dele": 3, "nivel": 0.9, "sorteia": true, "premio": {"rapadura": 2, "angu_reforcado": 2}}
 	]
 }

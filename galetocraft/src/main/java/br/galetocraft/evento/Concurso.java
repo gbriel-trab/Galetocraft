@@ -19,6 +19,7 @@ import br.galetocraft.evento.Canto.Decisao;
 import br.galetocraft.evento.Canto.Fase;
 import br.galetocraft.evento.CantoRegras.Pedido;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.Trofeus;
@@ -490,8 +491,10 @@ public final class Concurso {
 		}
 		mundo.sendParticles(Miudos.NUVEM, meio.x, meio.y + 0.3, meio.z, 10, 0.3, 0.2, 0.3, 0.02);
 		caixote.discard();
-		if (acabou && venceram.contains(QUEM_JULGA))
+		if (acabou && venceram.contains(QUEM_JULGA)) {
 			Trofeus.ganhar(juiz, Canto.TROFEU);
+			Premios.dar(juiz, "concurso");
+		}
 	}
 
 	// ---- os corpos

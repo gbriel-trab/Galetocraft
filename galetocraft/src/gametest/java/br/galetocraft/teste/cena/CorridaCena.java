@@ -462,6 +462,8 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		final Corrida.Acabou d2 = resultado();
 		palco.conferir(d2.antes() == d1.tempo() && d2.sombra() == d1.tempo() && d2.tempo() < d1.tempo() && d2.venceuASombra() && d2.lugar() == 1, "bateu a própria: " + d2);
 		palco.conferirIgual(List.of("corrida"), palco.noServidor(p -> List.copyOf(Trofeus.de(p))), "e ganha a fita");
+		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(br.galetocraft.registro.ModItens.SELA)), "e a Sela de Corrida");
+		palco.comando("clear @p galetocraft:sela"); // com ela, a volta atrasada ainda ganharia
 		palco.conferir(palco.esperarAte(40, () -> sombra() == null), "a sombra se desfaz");
 		inglesTambem("corrida_quadro_melhor");
 

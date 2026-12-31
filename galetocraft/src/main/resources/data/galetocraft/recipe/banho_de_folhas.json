@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "#minecraft:leaves",
+    "#minecraft:leaves",
+    "#minecraft:leaves",
+    "#minecraft:small_flowers",
+    "#minecraft:small_flowers"
+  ],
+  "result": {
+    "id": "galetocraft:banho_de_folhas",
+    "count": 1
+  }
+}

@@ -408,10 +408,7 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
 		palco.esperar(8);
 		palco.foto("5_bando_sem_inicial");
-		final double[] onde = palco.noCliente(mc -> new double[] { mc.screen.width / 2.0 * mc.getWindow().getGuiScale(), ((mc.screen.height - 166) / 2 + 4 - 22) * (double) mc.getWindow().getGuiScale() });
-		palco.contexto.getInput().setCursorPos(onde[0], onde[1]);
-		palco.esperar(2);
-		palco.contexto.getInput().pressMouse(0);
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeToque("inicial")));
 		palco.esperar(6);
 		palco.conferirIgual("TelaInicial", palco.tela(), "o botão abre a escolha");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));

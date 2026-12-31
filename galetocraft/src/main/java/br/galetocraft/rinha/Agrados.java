@@ -30,6 +30,11 @@ final class Agrados {
 		};
 	}
 
+	/** O que ainda se vê nele: a marmita some quando é comida, e o adereço cai quando já fez a sua parte. */
+	static @Nullable ItemDeRinha aVista(Combatente c) {
+		return c.agrado == null || c.comeu || restam(c) <= 0 ? null : c.agrado;
+	}
+
 	private static boolean pronto(Combatente c, ItemDeRinha i) {
 		return c.agrado == i && restam(c) > 0;
 	}
@@ -111,10 +116,11 @@ final class Agrados {
 		return true;
 	}
 
-	/** % a mais num atributo: Agilidade com a Botina, ataque e defesa com o Laço do Ninho. */
+	/** % a mais (ou a menos) num atributo: Agilidade com a Botina e com a Caneleira, ataque e defesa com o Laço do Ninho. */
 	static int bonus(Combatente c, Atributo a) {
 		return switch (c.agrado) {
 			case BOTINA -> a == Atributo.VELOCIDADE ? Numeros.BOTINA_AGILIDADE : 0;
+			case CANELEIRA -> a == Atributo.VELOCIDADE ? Numeros.CANELEIRA_AGILIDADE : 0;
 			case LACO_DO_NINHO -> a != Atributo.VELOCIDADE && a != Atributo.HP && Regras.caipira(c.especie.raridade()) ? Numeros.LACO_FORCA : 0;
 			case null, default -> 0;
 		};

@@ -1332,6 +1332,7 @@ final class Rinha {
 			suporteNoAr = null;
 		final boolean daPassiva = meu().passivaAgiu || adv.passivaAgiu; // a passiva também tem o dela
 		final boolean doGolpe = suporteNoAr != null; // o golpe tem o efeito dele: o sinal de sempre só repetiria
+		final ItemDeRinha aVista = v == MotorSuporte.Visual.AGRADO ? Agrados.aVista(lado ? meu() : adv) : null;
 		final Runnable efeito = switch (v) {
 			case ARMADILHA -> () -> {
 				sinal("armadilha", lado);
@@ -1341,6 +1342,7 @@ final class Rinha {
 			case AGRADO -> () -> {
 				agradoAgiu++;
 				agir(ent(lado), ItemDeRinha.de(n.campo()));
+				ent(lado).vestir(aVista);
 			};
 			default -> doGolpe || daPassiva && v != MotorSuporte.Visual.CURA && v != MotorSuporte.Visual.FALHA ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
 		};
@@ -3049,7 +3051,7 @@ final class Rinha {
 	private final List<String> aprendidosAssistindo = new ArrayList<>();
 
 	private void subir(Combatente c, long xp, StringBuilder resumo) {
-		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, xp);
+		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, c.agrado, xp);
 		if (ganho.aMais() > 0)
 			passo(t("xp.depressa", c.nome(), ganho.aMais()), null);
 		if (!ganho.subiu())

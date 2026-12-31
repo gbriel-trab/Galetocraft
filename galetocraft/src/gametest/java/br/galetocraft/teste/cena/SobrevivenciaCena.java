@@ -422,19 +422,26 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> ((FabricCreativeInventoryScreen) mc.screen).getSelectedItemGroup() == AbaDoMod.aba()), "um clique abre a aba do mod");
 		Ponteiro.mover(palco, 2, 2);
 		foto("5_aba");
-		final int quantos = palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.size());
-		palco.log("a aba tem " + quantos + " coisas");
-		palco.conferir(quantos > 150, "a aba tem tudo: " + quantos);
-		palco.conferirIgual(List.of(), palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.stream().filter(i -> {
-			final var modelo = i.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
-			return modelo == null || mc.getModelManager().getItemModel(modelo) instanceof net.minecraft.client.renderer.item.MissingItemModel;
-		}).map(i -> BuiltInRegistries.ITEM.getKey(i.getItem()).getPath()).toList()), "ninguém na aba é um quadrado roxo");
-		for (int i = 1; i <= 4; i++) {
-			final float ate = i / 4f;
-			palco.fazerNoCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().scrollTo(ate));
-			palco.esperar(2);
-			foto("5_aba_" + i);
+		// uma aba para cada assunto, cada uma com as coisas dela
+		int quantos = 0;
+		for (AbaDoMod a : AbaDoMod.values()) {
+			palco.conferir(palco.noCliente(mc -> {
+				final var tela = (FabricCreativeInventoryScreen) mc.screen;
+				tela.setSelectedItemGroup(a.dela());
+				return tela.getSelectedItemGroup() == a.dela();
+			}), "a aba " + a.id + " abre");
+			palco.esperar(3);
+			foto("5_aba_" + a.id);
+			final int nela = palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.size());
+			palco.conferir(nela >= 8, "a aba " + a.id + " não está vazia: " + nela);
+			quantos += nela;
+			palco.conferirIgual(List.of(), palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.stream().filter(i -> {
+				final var modelo = i.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+				return modelo == null || mc.getModelManager().getItemModel(modelo) instanceof net.minecraft.client.renderer.item.MissingItemModel;
+			}).map(i -> BuiltInRegistries.ITEM.getKey(i.getItem()).getPath()).toList()), "ninguém na aba " + a.id + " é um quadrado roxo");
 		}
+		palco.log("as abas têm " + quantos + " coisas");
+		palco.conferir(quantos > 150, "as abas têm tudo: " + quantos);
 		palco.conferirIgual(List.of(), AcessoAba.quemSumiu(), "a ordem da aba só fala de quem existe");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("gamemode survival @p");

@@ -95,11 +95,15 @@ public final class AjudaNaTela {
 
 	/** O medalhão do mapa: a cara dele, nítida em qualquer tamanho de interface. */
 	private static void cara(GuiGraphics g, String especie, int cx, int cy, int cor) {
+		cara(g, especie, cx, cy, CARA, cor);
+	}
+
+	static void cara(GuiGraphics g, String especie, int cx, int cy, int tamanho, int cor) {
 		final int escala = Minecraft.getInstance().getWindow().getGuiScale();
 		g.pose().pushMatrix();
 		g.pose().translate(cx, cy);
 		g.pose().scale(1f / escala);
-		final Figuras f = new Figuras(g, CARA * escala);
+		final Figuras f = new Figuras(g, tamanho * escala);
 		f.galeto(DadosGaletocraft.get().especie(especie).numero(), true, 0, 0, cor);
 		f.desenhar(g);
 		g.pose().popMatrix();

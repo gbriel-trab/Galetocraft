@@ -283,7 +283,64 @@ def grava(massa, jeito, chato=None):
 def item(nome, chato):
     """Na mochila e no quadro, o desenho; no resto, a escultura."""
     m = lambda q: dict(type="minecraft:model", model="galetocraft:item/" + q)
+    if nome.endswith("_aberto"):  # só aparece no mundo ou numa tela: não tem desenho de mochila
+        return m("em_3d/" + nome)
     return dict(type="minecraft:select", property="minecraft:display_context", cases=[dict(when=["gui", "fixed"], model=m(chato))], fallback=m("em_3d/" + nome))
+
+
+def icone(massa, lado=32, giro=28, alto=24):
+    """O desenho da mochila tirado da escultura: fotografada grande, encolhida para 32 pontos, com o contorno escuro dos outros desenhos."""
+    k = 12
+    cor, a, b = massa.tons(), math.radians(giro), math.radians(alto)
+    ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
+    c, luz, fs = np.pad(massa.cheio, 1), dict(up=1.12, south=0.96, east=0.74), []
+    for nome, eixo in (("up", 1), ("south", 2), ("east", 0)):
+        livre = ~np.roll(c, -1, axis=eixo)[1:-1, 1:-1, 1:-1]
+        i, j = [t for t in range(3) if t != eixo]
+        for q in np.argwhere(massa.cheio & livre):
+            pts, fundo = [], 0
+            for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                p = q.astype(float)
+                p[eixo] += 1
+                p[i] += u
+                p[j] += v
+                x, y, z = p - 16
+                x, z = x * ca - z * sa, x * sa + z * ca
+                pts.append((x, z * sb - y * cb))
+                fundo += z * cb + y * sb
+            fs.append((fundo, pts, tuple(min(255, int(t * luz[nome])) for t in cor[tuple(q)])))
+    xs, ys = [p[0] for f in fs for p in f[1]], [p[1] for f in fs for p in f[1]]
+    L = lado * k
+    e = (lado - 3) * k / max(max(xs) - min(xs), max(ys) - min(ys))
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    im = Image.new("RGBA", (L, L))
+    d = ImageDraw.Draw(im)
+    for _, pts, q in sorted(fs, key=lambda f: f[0]):
+        d.polygon([(L / 2 + (x - mx) * e, L / 2 + (y - my) * e) for x, y in pts], fill=q + (255,), outline=q + (255,))
+    p = np.asarray(im).astype(float).reshape(lado, k, lado, k, 4).transpose(0, 2, 1, 3, 4).reshape(lado, lado, k * k, 4)
+    cheio = p[..., 3].sum(2) / 255
+    dentro = cheio > k * k * 0.42
+    media = (p[..., :3] * p[..., 3:]).sum(2) / np.maximum(p[..., 3:].sum(2), 1)
+    cinza = media.mean(2, keepdims=True)
+    media = (cinza + (media - cinza) * 1.18 - 118) * 1.12 + 122 # cores um pouco mais vivas: o encolhido fica apagado
+    sai = np.zeros((lado, lado, 4), np.uint8)
+    q = np.pad(dentro, 1)
+    beira = ~dentro & (q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:])
+    soma = sum(np.pad(np.where(dentro[..., None], media, 0), ((1, 1), (1, 1), (0, 0)))[f] for f in (np.s_[:-2, 1:-1], np.s_[2:, 1:-1], np.s_[1:-1, :-2], np.s_[1:-1, 2:]))
+    viz = sum(q[f].astype(int) for f in (np.s_[:-2, 1:-1], np.s_[2:, 1:-1], np.s_[1:-1, :-2], np.s_[1:-1, 2:]))
+    sai[dentro] = np.concatenate([media[dentro].clip(0, 255), np.full((dentro.sum(), 1), 255)], 1)
+    sai[beira] = np.concatenate([(soma[beira] / viz[beira][:, None] * 0.3 + (14, 8, 6)).clip(0, 255), np.full((beira.sum(), 1), 255)], 1)
+    return Image.fromarray(sai)
+
+
+def grava_icone(massa):
+    p = ASSETS / "textures/item" / (massa.nome + ".png")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    de_cima = dict(giro=0, alto=62) if massa.nome.startswith("bussola/") else {} # a pluma dela aponta: para cima no desenho é para a frente
+    icone(massa.centra(), **de_cima).save(p, optimize=True)
+    p = ASSETS / "models/item" / (massa.nome + ".json")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(dict(parent="minecraft:item/generated", textures=dict(layer0="galetocraft:item/" + massa.nome)), indent=2) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- folha de conferência
@@ -329,21 +386,41 @@ def folha(massas, saida, colunas=8):
     f.save(saida)
 
 
+def escolhas(todos):
+    """Itens de muitas caras: a bússola gira com o rumo, a Pluma Viva tem as cores da espécie."""
+    m = lambda q: dict(type="minecraft:model", model="galetocraft:item/" + q)
+    def grava_item(nome, f):
+        (ASSETS / "items" / (nome + ".json")).write_text(json.dumps(dict(model=dict(type="minecraft:select", property="minecraft:display_context",
+            cases=[dict(when=["gui", "fixed"], model=f(""))], fallback=f("em_3d/"))), indent="\t") + "\n", encoding="utf-8")
+    rumos = [n for n in todos if n.startswith("bussola/")]
+    grava_item("bussola", lambda q: dict(type="minecraft:range_dispatch", property="galetocraft:rumo", scale=16, fallback=m(q + rumos[0]),
+        entries=[dict(threshold=i - 0.5, model=m(q + rumos[i % 16])) for i in range(17)]))
+    plumas = [n.split("/")[1] for n in todos if n.startswith("pluma_viva/")]
+    grava_item("pluma_viva", lambda q: dict(type="minecraft:select", property="minecraft:custom_model_data", index=0, fallback=m(q + "pluma_viva/" + plumas[0]),
+        cases=[dict(when=e, model=m(q + "pluma_viva/" + e)) for e in plumas]))
+
+
 def main():
     import itens3d_receitas as r
     args = sys.argv[1:]
     if "--ver" in args:
         i = args.index("--ver")
         nomes = args[i + 2:]
-        folha([f() for n, (f, _) in r.TODOS.items() if not nomes or n in nomes], args[i + 1])
+        folha([f() for n, (f, *_) in r.TODOS.items() if not nomes or n in nomes], args[i + 1])
         return
     soma = 0
-    for n, (f, jeito) in r.TODOS.items():
+    so = args # python itens3d.py [nomes]: só estes
+    for n, (f, jeito, desenha) in r.TODOS.items():
+        if so and n not in so:
+            continue
+        if desenha:
+            grava_icone(f())
         q = grava(f(), jeito)
         soma += q
-        if not n.startswith("ovo/"):
+        if "/" not in n:
             (ASSETS / "items" / (n + ".json")).write_text(json.dumps(dict(model=item(n, n)), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("%-24s %4d retângulos" % (n, q))
+    escolhas(r.TODOS)
     # o ovo é um item só com a cara de cada espécie: a escolha de sempre na mochila, a mesma escolha em 3D no resto
     p = ASSETS / "items/ovo_de_galeto.json"
     m = json.loads(p.read_text(encoding="utf-8"))["model"]

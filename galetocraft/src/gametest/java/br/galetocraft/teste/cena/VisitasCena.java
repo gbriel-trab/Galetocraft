@@ -503,7 +503,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.esperar(40);
 	}
 
-	/** Quem chegaria em cada bioma, em 4 mil sorteios: o Encantado continua raro. */
+	/** Quem chegaria em cada bioma, em 4 mil sorteios: nenhum Encantado, que só vem no evento dele. */
 	private static void raridades(Palco palco) {
 		final BlockPos pos = new BlockPos(20, -60, 20);
 		for (String hora : List.of("noon", "midnight")) {
@@ -513,9 +513,8 @@ public final class VisitasCena implements CenaNoJogo {
 				Relogio.bioma(palco, bioma, 32);
 				final Map<String, Integer> quem = palco.noServidor(p -> AcessoVisitas.quemViria((ServerLevel) p.level(), pos, false, 4000));
 				palco.log(hora + " " + bioma + ": " + quem.entrySet().stream().map(e -> e.getKey() + " " + String.format(java.util.Locale.ROOT, "%.1f%%", e.getValue() / 40.0)).collect(Collectors.joining(", ")));
-				for (String raro : List.of("pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt"))
-					if (quem.getOrDefault(raro, 0) > 200)
-						palco.conferir(false, raro + " é comum demais em " + bioma + ": " + quem);
+				if (quem.keySet().stream().anyMatch(id -> br.galetocraft.evento.encantado.EncantadosRegras.soNoEvento(id)))
+					palco.conferir(false, "um Encantado solto em " + bioma + ": " + quem);
 				palco.conferir(!quem.containsKey("ninguém"), "em " + bioma + " (" + hora + ") sempre há quem venha");
 			}
 		}

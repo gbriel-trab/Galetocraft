@@ -15,10 +15,13 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.itens.Premios;
+import br.galetocraft.itens.Uteis;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Trofeus;
@@ -541,6 +544,9 @@ public final class Corrida {
 			mundo.playSound(null, la.x, la.y + 1, la.z, ModSons.PALMAS, SoundSource.PLAYERS, 1, 1);
 			mundo.sendParticles(Miudos.ESTRELINHA, la.x, la.y + 5, la.z, 40, 1.6, 0.6, 1.6, 0.12);
 		}
+		// a Sela de Corrida é de quem vence: a própria melhor volta ou uma sombra. Quem já tem uma no bolso não junta outra
+		if ((antes != null && tempo < antes.tempo() || v.fim.venceuASombra()) && !Uteis.noBolso(p, ModItens.SELA))
+			Premios.dar(p, "corrida");
 		// as fitas: vencer a própria melhor volta, e a sombra de outra pessoa
 		if (antes != null && tempo < antes.tempo())
 			Trofeus.ganhar(p, "corrida");

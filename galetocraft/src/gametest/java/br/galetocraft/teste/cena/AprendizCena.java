@@ -253,7 +253,7 @@ public final class AprendizCena implements CenaNoJogo {
 		palco.esperar(6);
 		palco.foto("dica");
 		palco.conferirIgual(new Historia(2, 1, 0, 2), historia(), "conta o encontro, não a vitória");
-		palco.conferirIgual(0, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().mapToInt(i -> i.getCount()).sum()), "sem prêmio");
+		palco.conferirIgual(0, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.is(br.galetocraft.registro.ModItens.ESPIGA_PEQUENA)).mapToInt(i -> i.getCount()).sum()), "sem prêmio");
 	}
 
 	// ---------------------------------------------------------------- a roupa

@@ -13,13 +13,15 @@ import com.google.gson.JsonParser;
  * que é escrito à mão para o dono ajustar. 1,0 = a vitória inteira. Quantas vitórias e capturas isso dá por nível está no
  * BALANCEAMENTO.md (ferramentas/conta_xp.py).
  *
+ * @param vitoria         quantas vezes a conta da progressão uma vitória paga
  * @param lutou           quem entrou em campo
  * @param assistiu        o resto do Bando
  * @param capturaNova     capturar uma espécie que ainda não estava no Galetário
  * @param capturaRepetida capturar uma espécie que o jogador já tem
  * @param amigo           o amigo que assiste à Rinha na arquibancada
+ * @param servico         cada serviço de quem trabalha, na base ou ao lado da pessoa
  */
-public record PartilhaXp(double lutou, double assistiu, double capturaNova, double capturaRepetida, double amigo) {
+public record PartilhaXp(double vitoria, double lutou, double assistiu, double capturaNova, double capturaRepetida, double amigo, double servico) {
 	private static final PartilhaXp VALORES = ler();
 
 	public static PartilhaXp get() {
@@ -41,8 +43,8 @@ public record PartilhaXp(double lutou, double assistiu, double capturaNova, doub
 			if (in == null)
 				throw new IllegalStateException("xp_bando.json ausente");
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-			return new PartilhaXp(fracao(o, "lutou"), fracao(o, "assistiu"), fracao(o, "captura_nova"), fracao(o, "captura_repetida"),
-					fracao(o, "amigo"));
+			return new PartilhaXp(fracao(o, "vitoria"), fracao(o, "lutou"), fracao(o, "assistiu"), fracao(o, "captura_nova"), fracao(o, "captura_repetida"),
+					fracao(o, "amigo"), fracao(o, "servico"));
 		} catch (IOException e) {
 			throw new IllegalStateException("Erro lendo xp_bando.json", e);
 		}

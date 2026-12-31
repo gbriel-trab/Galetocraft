@@ -12,10 +12,10 @@ As fotos vão à parte, num pacote com o mesmo número de cada marca **[foto 1]*
 
 **[foto 1]**
 
-Quarenta galos-monstro para capturar, treinar e criar, num mundo com vilas de muitos povos.
+Quarenta e um galos-monstro para capturar, treinar e criar, num mundo com vilas de muitos povos.
 
 - **Fácil de começar.** Escolha um filhote entre oito. Um guia mostra uma coisa por vez e dá um presente em cada passo.
-- **Ele cresce.** No nível 20, o filhote evolui.
+- **Ele cresce.** No nível 20, o filhote pode evoluir. Você escolhe a hora.
 
 **[foto 2]**
 
@@ -24,6 +24,14 @@ Quarenta galos-monstro para capturar, treinar e criar, num mundo com vilas de mu
 Turmas de galetos passeiam, brincam e bebem água pelo mapa. Filhotes andam atrás da mãe. Há terras em que uma espécie manda, com uma estátua gigante no meio.
 
 **[foto 3]**
+
+## Os Encantados vêm quando algo acontece
+
+Treze espécies não aparecem à toa. Um ninho em brasa, conchas que a maré trouxe, uma tempestade presa em quatro hastes: cada uma tem o seu evento no mapa e a sua tarefa. Fez, ela vem.
+
+## Prêmio que serve para os seus galetos
+
+Chefões de coroa deixam um baú com três prêmios, e você escolhe um: Espigas que dão experiência, Milho Dourado que sobe um nível, ovos, plumas que chamam um Encantado. Cada cinco espécies novas no Galetário também rendem um presente.
 
 ## Rinha por turnos
 
@@ -83,10 +91,10 @@ A estepe da Mongólia, o Nilo antigo, o Japão de Edo, os Kassena de Burkina Fas
 
 **[foto 1]**
 
-Forty monster roosters to capture, train and raise, in a world of villages from many cultures.
+Forty-one monster roosters to capture, train and raise, in a world of villages from many cultures.
 
 - **Easy to pick up.** Choose one of eight little ones. A guide teaches one thing at a time, with a present for every step.
-- **It grows up.** At level 20, your little one evolves.
+- **It grows up.** At level 20, your little one can evolve. You pick the moment.
 
 **[foto 2]**
 
@@ -95,6 +103,14 @@ Forty monster roosters to capture, train and raise, in a world of villages from 
 Flocks of galetos stroll, play and drink all over the map. Little ones trail behind their mothers. Some lands are ruled by one species, with a giant statue in the middle.
 
 **[foto 3]**
+
+## Enchanted galetos arrive when something happens
+
+Thirteen species never just wander by. A nest of embers, shells left by the tide, a storm caught between four rods: each one has its own event on the map and its own task. Finish it, and they come.
+
+## Rewards made for your galetos
+
+Crowned Big Bosses leave a chest with three prizes, and you pick one: Corncobs that give experience, Golden Corn that raises a level, eggs, plumes that call an Enchanted. Every five new species in the Galetary earn a present too.
 
 ## Turn-based Rinha
 

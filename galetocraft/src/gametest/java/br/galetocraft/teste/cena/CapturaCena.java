@@ -508,7 +508,7 @@ public final class CapturaCena implements CenaNoJogo {
 
 		// trinta níveis acima do Bando: nem tonto ele vem, e não adianta mandar cansar quem já caiu
 		palco.semNinguem();
-		final UUID forte = aparece("renacoco:70");
+		final UUID forte = aparece("renacoco:100"); // a própria vitória faz o Bando subir vários níveis: a distância tem de sobrar
 		palco.conferir(RinhaNoPalco.vencer(palco, forte), "venceu um Encantado bem mais forte");
 		palco.esperarAte(100, () -> mostra(forte) == Momento.TONTO);
 		RinhaNoPalco.mirar(palco, forte, 3);

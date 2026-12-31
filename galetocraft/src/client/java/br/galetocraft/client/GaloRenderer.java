@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
 import br.galetocraft.client.golpe.Corpo;
+import br.galetocraft.client.golpe.Evoluindo;
 import br.galetocraft.client.corrida.Sombra;
 import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.client.tela.MostraOMundo;
@@ -87,6 +88,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
 	/** O feixe de uma Pena o segura. */
 	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
+	/** Está evoluindo: de quantas vezes é o tamanho dele neste quadro. */
+	private static final DataTicket<Float> EVOLUI = DataTicket.create("galetocraft_evolui", Float.class);
 	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	/** Onde ele está neste quadro, para o corpo sentir o caminho ({@link Maciez}). */
@@ -121,6 +124,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
+		withRenderLayer(br.galetocraft.client.itens.ItemNoCorpo::new);
 		withRenderLayer(CoroaAcesa::new);
 		withRenderLayer(br.galetocraft.client.golpe.Pontas::new);
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
@@ -179,8 +183,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float largura, float altura) {
 		medir(info.model());
 		final FeixeDaPena.Preso preso = info.getOrDefaultGeckolibData(PRESO, (FeixeDaPena.Preso) null);
-		final float estica = preso == null ? 1 : preso.estica();
-		super.scaleModelForRender(info, largura * this.escala * (2 - estica), altura * this.escala * estica);
+		final float estica = preso == null ? 1 : preso.estica(), cresce = this.escala * info.getOrDefaultGeckolibData(EVOLUI, 1f);
+		super.scaleModelForRender(info, largura * cresce * (2 - estica), altura * cresce * estica);
 	}
 
 	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa, quanto ele se abre para os lados e o rosto. */
@@ -268,8 +272,9 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
 			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));
 		if (animavel instanceof GaloEntity galo) { // a luz da pancada bate nele
-			final float clareia = Corpo.clareia(galo, partialTick);
-			final int luz = Corpo.luz(galo, partialTick);
+			final float evolui = Evoluindo.claro(galo, partialTick), clareia = Math.max(evolui, Corpo.clareia(galo, partialTick));
+			final int luz = Math.max(Math.round(15 * evolui), Corpo.luz(galo, partialTick));
+			estado.addGeckolibData(EVOLUI, Evoluindo.tamanho(galo, partialTick));
 			if (luz > 0)
 				estado.lightCoords = LightTexture.pack(Math.max(LightTexture.block(estado.lightCoords), luz), LightTexture.sky(estado.lightCoords));
 			if (clareia > 0)

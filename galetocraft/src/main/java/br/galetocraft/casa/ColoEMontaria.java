@@ -15,6 +15,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.PenaDourada;
@@ -278,7 +279,7 @@ public final class ColoEMontaria {
 	public static void porAoLado(ServerPlayer jogador, EquipeTreinador.Guardado g) {
 		final Fora antes = FORA.get(jogador.getUUID());
 		final boolean ele = antes != null && antes.galeto.equals(g.id());
-		if (ele && (antes.lugar == Lugar.AO_LADO || montado(jogador)))
+		if (ele && (antes.lugar == Lugar.AO_LADO || montado(jogador)) || Evolucao.evoluindo(jogador, g.id()))
 			return;
 		final Vec3 doBraco = ele && antes.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie()) : null;
 		final Fora f = new Fora(g, Lugar.AO_LADO);
@@ -294,6 +295,16 @@ public final class ColoEMontaria {
 		if (f.corpo == null)
 			f.corpo = f.passos.aparecer(jogador, g);
 		pularParaArena(f.corpo, doBraco);
+	}
+
+	/** Este corpo, que já está no mundo, passa a andar ao lado do jogador: quem acabou de evoluir. */
+	public static void assumirAoLado(ServerPlayer jogador, EquipeTreinador.Guardado g, GaloEntity corpo) {
+		recolher(jogador);
+		final Fora f = new Fora(g, Lugar.AO_LADO);
+		f.corpo = corpo;
+		f.passos.assumir(corpo);
+		FORA.put(jogador.getUUID(), f);
+		jogador.setAttached(Dupla.TIPO, new Dupla(f.galeto, f.especie));
 	}
 
 	/** Até onde o galeto lançado voa da mão, em blocos. */
@@ -312,7 +323,7 @@ public final class ColoEMontaria {
 		if (f != null && f.esperando)
 			return;
 		final EquipeTreinador.Guardado g = f != null && montado(jogador) ? doBando(EquipeTreinador.de(jogador), f.galeto) : Escolhido.de(jogador);
-		if (g == null)
+		if (g == null || Evolucao.evoluindo(jogador, g.id())) // evoluindo, ele já está ali na frente
 			return;
 		final boolean ele = f != null && f.galeto.equals(g.id());
 		if (ele && (f.lugar == Lugar.AO_LADO || f.lugar == Lugar.CHAO)) {
@@ -381,7 +392,7 @@ public final class ColoEMontaria {
 
 	private static void pegar(ServerPlayer jogador, UUID id) {
 		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
-		if (g == null || ColoFichas.braco(g.especie()) == null)
+		if (g == null || ColoFichas.braco(g.especie()) == null || Evolucao.evoluindo(jogador, id))
 			return;
 		recolher(jogador);
 		Escolhido.escolher(jogador, id);
@@ -396,7 +407,7 @@ public final class ColoEMontaria {
 
 	private static void montar(ServerPlayer jogador, UUID id) {
 		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
-		if (g == null || ColoFichas.sela(g.especie()) == null)
+		if (g == null || ColoFichas.sela(g.especie()) == null || Evolucao.evoluindo(jogador, id))
 			return;
 		final Fora antes = FORA.get(jogador.getUUID());
 		if (jogador.isPassenger() && (antes == null || jogador.getVehicle() != antes.corpo)) {
@@ -456,19 +467,22 @@ public final class ColoEMontaria {
 		return corpo;
 	}
 
-	/** Quem ganhou nome da pessoa o mostra em cima da cabeça enquanto anda pelo mundo com ela. */
+	/** Quem ganhou nome da pessoa o mostra em cima da cabeça enquanto anda pelo mundo com ela; e o que ele leva aparece nele. */
 	public static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
+		corpo.vestir(g.leva());
 		final String nome = g.memoria().nomeProprio();
 		corpo.setCustomName(nome.isEmpty() ? null : net.minecraft.network.chat.Component.literal(nome));
 		corpo.setCustomNameVisible(!nome.isEmpty());
 	}
 
-	/** Mudou de nome: se ele está solto no mundo agora, a plaquinha muda junto. */
-	public static void mudouDeNome(ServerPlayer jogador, UUID galeto) {
+	/** Mudou de nome, ou do que leva: se ele está solto no mundo agora, isso se vê na hora. */
+	public static void mudou(ServerPlayer jogador, UUID galeto) {
 		final EquipeTreinador.Guardado g = guardadoFora(jogador);
 		final GaloEntity corpo = corpo(jogador);
-		if (g != null && corpo != null && g.id().equals(galeto))
+		if (g != null && corpo != null && g.id().equals(galeto)) {
 			comNome(corpo, g);
+			corpo.definirIndividuo(g.individuo());
+		}
 	}
 
 	/** Mão livre num bloco que não faz nada com o clique: se ele é o chão, quem está no braço desce ali. */

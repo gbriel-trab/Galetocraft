@@ -129,7 +129,7 @@ final class Presentes {
 	}
 
 	private static List<String> daRinha(ItemDeRinha.Uso uso) {
-		return Arrays.stream(ItemDeRinha.values()).filter(i -> i.uso == uso).map(i -> i.id).toList();
+		return Arrays.stream(ItemDeRinha.values()).filter(i -> i.uso == uso && i.deLuta()).map(i -> i.id).toList();
 	}
 
 	private static <T> T algum(List<T> l, RandomSource rnd) {

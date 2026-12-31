@@ -32,7 +32,11 @@ public enum ItemDeRinha {
 	BOTINA(Uso.ADERECO),
 	MATRACA(Uso.ADERECO),
 	/** Só um Caipira leva. */
-	LACO_DO_NINHO(Uso.ADERECO);
+	LACO_DO_NINHO(Uso.ADERECO),
+	/** Pesa nas pernas: mais XP, menos Agilidade. */
+	CANELEIRA(Uso.ADERECO),
+	/** Mais Grãos quando ele vence. */
+	COFRINHO(Uso.ADERECO);
 
 	public enum Uso { COMIDA, MARMITA, ADERECO }
 
@@ -47,6 +51,11 @@ public enum ItemDeRinha {
 	/** Vai com o galeto (marmita ou adereço)? */
 	public boolean agrado() {
 		return uso != Uso.COMIDA;
+	}
+
+	/** Muda alguma coisa na luta? A Caneleira e o Cofrinho são de outro ofício: quem dá presente de Rinha não os sorteia. */
+	public boolean deLuta() {
+		return this != CANELEIRA && this != COFRINHO;
 	}
 
 	/** Este galeto pode levar? O Laço do Ninho é só dos Caipiras. */

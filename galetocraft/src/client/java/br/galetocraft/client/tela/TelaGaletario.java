@@ -13,6 +13,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.guia.Passo;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.texto.Textos;
@@ -219,12 +220,37 @@ public class TelaGaletario extends TelaBase {
 				dica.addAll(DicaPista.linhas(font, desc, e));
 			}
 		}
+		final List<FormattedCharSequence> doPremio = proximoPremio(g, desc.capturadas(), pe + 14 + SETA, py + ph - 15, mx, my);
+		if (doPremio != null)
+			dica = doPremio;
 		if (folha > 0)
 			LivroAntigo.seta(g, toque, "antes", pe + 8, py + ph - 13, SETA, -1, mx, my, () -> virar(-1));
 		if (folha < folhas() - 1)
 			LivroAntigo.seta(g, toque, "depois", pd - 8 - SETA, py + ph - 13, SETA, 1, mx, my, () -> virar(1));
 		if (dica != null)
 			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	/** No pé da página, o próximo prêmio da coleção: um grão por espécie, e o que vem quando a fileira se encher. */
+	private @Nullable List<FormattedCharSequence> proximoPremio(GuiGraphics g, int tem, int x, int y, int mx, int my) {
+		final Premios.Proximo p = Premios.proximo(tem);
+		final int cada = Premios.cada(), w = cada * 6 + 14;
+		final boolean s = toque.ler("premio", x - 2, y - 1, w + 4, 14, mx, my);
+		if (s)
+			g.fill(x - 2, y - 1, x + w + 2, y + 13, 0x30A0783C);
+		for (int i = 0; i < cada; i++) {
+			g.fill(x + i * 6, y + 4, x + i * 6 + 5, y + 9, TINTA_SUAVE);
+			g.fill(x + i * 6 + 1, y + 5, x + i * 6 + 4, y + 8, i < cada - p.faltam() ? LivroAntigo.TINTA_VERDE : LivroAntigo.PERGAMINHO);
+		}
+		g.pose().pushMatrix();
+		g.pose().translate(x + cada * 6 + 1, y).scale(0.75f, 0.75f);
+		g.renderItem(p.pilha(), 0, 0);
+		g.pose().popMatrix();
+		if (!s)
+			return null;
+		final List<FormattedCharSequence> dica = new ArrayList<>(font.split(p.pilha().getHoverName().copy().append(p.pilha().getCount() > 1 ? " ×" + p.pilha().getCount() : "").withColor(0xFFC23D), 200));
+		dica.addAll(font.split(p.faltam() == 1 ? Textos.t("premio.colecao.falta") : Textos.t("premio.colecao.faltam", p.faltam()), 200));
+		return dica;
 	}
 
 	// ---------------------------------------------------------------- texto

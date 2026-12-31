@@ -30,6 +30,10 @@ RECEITAS = {
     "racao_de_treino": (G + "racao_de_treino", 1, [G + "quirera", M + "iron_ingot", M + "copper_ingot", M + "redstone", M + "lapis_lazuli"], G + "quirera"),
     "quirera_de_milho": (G + "quirera", 4, [G + "milho"] * 2, G + "milho"),
     "cuscuz": (G + "cuscuz", 1, [G + "milho"] * 3, G + "milho"),
+    "banho_de_folhas": (G + "banho_de_folhas", 1, [M + "bowl"] + ["#" + M + "leaves"] * 3 + ["#" + M + "small_flowers"] * 2, M + "bowl"),
+    "caneleira": (G + "caneleira", 1, [M + "iron_ingot"] * 4 + [M + "leather", M + "string"], M + "iron_ingot"),
+    "paraquedas": (G + "paraquedas", 1, [M + "feather"] * 5 + [M + "string"] * 3 + ["#" + M + "wool"], M + "feather"),
+    "ima": (G + "ima", 1, [M + "iron_ingot"] * 5 + [M + "redstone"] * 2, M + "redstone"),
     "ninho_de_choco": (G + "ninho_de_choco", 1, [M + "wheat"] * 3 + [M + "feather"] * 2 + [M + "stick"] * 4, M + "feather"),
 }
 # quatro lingotes em roda: id do metal
@@ -86,13 +90,21 @@ def ensina(receita, item):
         "requirements": [["tem_a_receita", "tem_o_que_precisa"]], "rewards": {"recipes": [G + receita]}})
 
 
+def grupo(nome):
+    """No livro de receitas, as parecidas ficam num quadrinho só."""
+    for comeco, qual in (("pena_", "penas"), ("anilha_", "anilhas"), ("quirera", "quirera")):
+        if nome.startswith(comeco):
+            return {"group": G + qual}
+    return {}
+
+
 def receitas():
     gravar("tags/item/grao_de_fuba", {"values": [M + "wheat", G + "milho"]})
     for nome, (faz, quantos, pede, ensino) in RECEITAS.items():
-        gravar(f"recipe/{nome}", {"type": M + "crafting_shapeless", "category": "misc", "ingredients": pede, "result": {"id": faz, "count": quantos}})
+        gravar(f"recipe/{nome}", {"type": M + "crafting_shapeless", "category": "misc", **grupo(nome), "ingredients": pede, "result": {"id": faz, "count": quantos}})
         ensina(nome, ensino)
     for nome, metal in ANILHAS.items():
-        gravar(f"recipe/{nome}", {"type": M + "crafting_shaped", "category": "misc", "pattern": [" # ", "# #", " # "], "key": {"#": metal}, "result": {"id": G + nome, "count": 1}})
+        gravar(f"recipe/{nome}", {"type": M + "crafting_shaped", "category": "misc", **grupo(nome), "pattern": [" # ", "# #", " # "], "key": {"#": metal}, "result": {"id": G + nome, "count": 1}})
         ensina(nome, metal)
     for jeito, (nome, ticks) in FOGO.items():
         gravar(f"recipe/{nome}", {"type": M + jeito, "category": "food", "ingredient": G + "milho", "result": {"id": G + "milho_assado"}, "experience": 0.35, "cookingtime": ticks})

@@ -1,0 +1,23 @@
+{
+	"_leia": "Os prêmios que acompanham o jogo: os da coleção, os de quem vence cada coisa e os dos pedidos das vilas. Quantos e qual item do mod. Escrito à mão; o dono pode mudar.",
+	"_campos": {
+		"cada": "de quantas em quantas espécies novas no Galetário vem um prêmio da coleção",
+		"outros": "o que se ganha ao vencer: na primeira vez e, com _de_novo, nas outras (uma vez por dia)",
+		"pedido": "além dos Grãos, cada pedido das vilas dá um destes, sorteado",
+		"colecao": "um prêmio por vez, na ordem; acabou a lista, vale o último"
+	},
+	"cada": 5,
+	"outros": {
+		"mestre": ["1 milho_dourado"],
+		"mestre_de_novo": ["1 espiga_grande"],
+		"ruina": ["1 espiga_grande"],
+		"ruina_de_novo": ["1 espiga_media"],
+		"dono": ["2 espiga_grande"],
+		"dono_de_novo": ["1 espiga_media"],
+		"casa_da_mata": ["2 espiga_grande"],
+		"concurso": ["1 purpurina"],
+		"corrida": ["1 sela"]
+	},
+	"pedido": ["1 bolsa_quente", "1 espiga_pequena", "1 espiga_pequena", "1 espiga_pequena"],
+	"colecao": ["1 bussola", "1 rede_de_descanso", "1 milho_dourado", "1 corneta", "2 milho_dourado", "3 espiga_grande", "3 milho_dourado", "1 corneta"]
+}

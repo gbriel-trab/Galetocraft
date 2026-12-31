@@ -150,7 +150,7 @@ public final class PenaQueVolta {
 		if (onde == null)
 			return false;
 		final float giro = (float) Math.toDegrees(Mth.atan2(onde.x - j.getX(), j.getZ() - onde.z));
-		v.galo = GaloEntity.porCopia(v.mundo, v.guardado.especie(), v.guardado.individuo(), Papel.COMPANHIA, onde, giro);
+		v.galo = GaloEntity.porCopia(v.mundo, v.guardado, Papel.COMPANHIA, onde, giro);
 		if (v.galo == null)
 			return false;
 		// veio só deixar a Pena: não passeia, não dorme, não briga

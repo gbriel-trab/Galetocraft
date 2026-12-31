@@ -1,0 +1,274 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui",
+					"fixed"
+				],
+				"model": {
+					"type": "minecraft:range_dispatch",
+					"property": "galetocraft:rumo",
+					"scale": 16,
+					"fallback": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/bussola/00"
+					},
+					"entries": [
+						{
+							"threshold": -0.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/00"
+							}
+						},
+						{
+							"threshold": 0.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/01"
+							}
+						},
+						{
+							"threshold": 1.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/02"
+							}
+						},
+						{
+							"threshold": 2.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/03"
+							}
+						},
+						{
+							"threshold": 3.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/04"
+							}
+						},
+						{
+							"threshold": 4.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/05"
+							}
+						},
+						{
+							"threshold": 5.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/06"
+							}
+						},
+						{
+							"threshold": 6.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/07"
+							}
+						},
+						{
+							"threshold": 7.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/08"
+							}
+						},
+						{
+							"threshold": 8.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/09"
+							}
+						},
+						{
+							"threshold": 9.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/10"
+							}
+						},
+						{
+							"threshold": 10.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/11"
+							}
+						},
+						{
+							"threshold": 11.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/12"
+							}
+						},
+						{
+							"threshold": 12.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/13"
+							}
+						},
+						{
+							"threshold": 13.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/14"
+							}
+						},
+						{
+							"threshold": 14.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/15"
+							}
+						},
+						{
+							"threshold": 15.5,
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/bussola/00"
+							}
+						}
+					]
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:range_dispatch",
+			"property": "galetocraft:rumo",
+			"scale": 16,
+			"fallback": {
+				"type": "minecraft:model",
+				"model": "galetocraft:item/em_3d/bussola/00"
+			},
+			"entries": [
+				{
+					"threshold": -0.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/00"
+					}
+				},
+				{
+					"threshold": 0.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/01"
+					}
+				},
+				{
+					"threshold": 1.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/02"
+					}
+				},
+				{
+					"threshold": 2.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/03"
+					}
+				},
+				{
+					"threshold": 3.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/04"
+					}
+				},
+				{
+					"threshold": 4.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/05"
+					}
+				},
+				{
+					"threshold": 5.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/06"
+					}
+				},
+				{
+					"threshold": 6.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/07"
+					}
+				},
+				{
+					"threshold": 7.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/08"
+					}
+				},
+				{
+					"threshold": 8.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/09"
+					}
+				},
+				{
+					"threshold": 9.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/10"
+					}
+				},
+				{
+					"threshold": 10.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/11"
+					}
+				},
+				{
+					"threshold": 11.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/12"
+					}
+				},
+				{
+					"threshold": 12.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/13"
+					}
+				},
+				{
+					"threshold": 13.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/14"
+					}
+				},
+				{
+					"threshold": 14.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/15"
+					}
+				},
+				{
+					"threshold": 15.5,
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/bussola/00"
+					}
+				}
+			]
+		}
+	}
+}

@@ -22,6 +22,7 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.evento.encantado.EncantadosRegras;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -122,7 +123,7 @@ public final class Pistas {
 		final Morada m = MORADAS.get(e.id());
 		// a espécie que só tem fêmea é "a": a Esporocó, a Sirenocó
 		final MutableComponent t = Textos.t(e.probabilidadeMacho() > 0 ? "pista.mora.o" : "pista.mora.a", e.nome(), lugares(m.biomas()))
-				.append(" ").append(Textos.t("pista.quando." + m.horario() + "." + m.clima()));
+				.append(" ").append(Textos.t(EncantadosRegras.soNoEvento(e.id()) ? "pista.encantado" : "pista.quando." + m.horario() + "." + m.clima()));
 		if (m.exigeElementos() > 0)
 			t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos()));
 		return m.exigeNivel() > 0 ? t.append(" ").append(Textos.t("pista.nivel", m.exigeNivel())) : t;

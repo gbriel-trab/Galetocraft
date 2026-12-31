@@ -9,6 +9,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.lacos.Troca;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.rinha.XpBando;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -22,14 +23,16 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/** Fora da Rinha: dar a marmita ou o adereço a um galeto do Bando, tirar dele, e a Ração de Treino. */
+/** Fora da Rinha: dar a marmita ou o adereço a um galeto do Bando, tirar dele, e os tratos que agem na hora ({@link Trato}). */
 public final class Itens {
 	private Itens() {}
 
-	/** Cliente → servidor: o que está nesta mão vai para este galeto. {@code atributo} só serve à Ração de Treino. */
+	/** Cliente → servidor: o que está nesta mão vai para este galeto. {@code atributo} só serve à Ração de Treino e ao Banho de Folhas. */
 	public record Dar(UUID galeto, boolean outraMao, int atributo) implements CustomPacketPayload {
 		public static final Type<Dar> TIPO = new Type<>(GaletocraftMod.id("agrado_dar"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Dar> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Dar::galeto,
@@ -93,29 +96,52 @@ public final class Itens {
 		final Guardado g = eq.equipe().stream().filter(q -> q.id().equals(galeto)).findFirst().orElse(null);
 		if (g == null || !livre(p))
 			return false;
-		if (pilha.is(ModItens.RACAO_DE_TREINO))
-			return treinar(p, eq, g, pilha, atributo);
+		final Trato trato = Trato.de(pilha);
+		if (trato != null)
+			return tratar(p, eq, g, pilha, trato, atributo);
 		final ItemDeRinha novo = ItemDeRinha.de(pilha), antes = g.leva();
 		if (novo == null || !novo.agrado() || novo == antes || !novo.serve(g))
 			return false;
 		EquipeTreinador.gravar(p, eq.mudar(g.id(), q -> q.comAgrado(novo)));
+		br.galetocraft.casa.ColoEMontaria.mudou(p, g.id());
 		pilha.consume(1, p);
 		devolver(p, antes);
 		som(p, novo.uso == ItemDeRinha.Uso.MARMITA ? SoundEvents.BUNDLE_INSERT : SoundEvents.ARMOR_EQUIP_LEATHER.value());
 		return true;
 	}
 
-	/** Uma Ração: mais Têmpera no atributo escolhido, até o teto dele. No teto, ela não se gasta. */
-	private static boolean treinar(ServerPlayer p, EquipeTreinador eq, Guardado g, ItemStack racao, int atributo) {
-		if (atributo < 0 || atributo >= Atributo.values().length)
+	/** Um trato que age na hora. O que não faria nada neste galeto não se gasta. */
+	private static boolean tratar(ServerPlayer p, EquipeTreinador eq, Guardado g, ItemStack pilha, Trato t, int qual) {
+		if (t.escolheAtributo() && (qual < 0 || qual >= Atributo.values().length || !t.serve(g, Atributo.values()[qual])) || !t.serve(g))
 			return false;
-		final Individuo ind = g.individuo().copia();
-		if (ind.ganharTempera(Atributo.values()[atributo], Numeros.RACAO_TEMPERA) == 0)
-			return false;
+		if (t.cresce()) {
+			pilha.consume(1, p);
+			som(p, SoundEvents.GENERIC_EAT.value());
+			XpBando.comeu(p, g, t);
+			return true;
+		}
+		final Individuo ind = t.aplicado(g);
+		if (t == Trato.RACAO_DE_TREINO)
+			ind.ganharTempera(Atributo.values()[qual], Numeros.RACAO_TEMPERA);
+		final int saiu = t == Trato.BANHO_DE_FOLHAS ? ind.tirarTempera(Atributo.values()[qual]) : 0;
 		EquipeTreinador.gravar(p, eq.mudar(g.id(), q -> q.comIndividuo(ind)));
-		racao.consume(1, p);
-		som(p, SoundEvents.GENERIC_EAT.value());
+		pilha.consume(1, p);
+		if (saiu > 0) // o resto que não dá uma ração inteira também volta: ninguém perde treino
+			p.getInventory().placeItemBackInInventory(new ItemStack(ModItens.RACAO_DE_TREINO, Math.ceilDiv(saiu, Numeros.RACAO_TEMPERA)));
+		if (t == Trato.PURPURINA)
+			br.galetocraft.casa.ColoEMontaria.mudou(p, g.id());
+		som(p, switch (t) {
+			case BANHO_DE_FOLHAS -> SoundEvents.PLAYER_SPLASH;
+			case PURPURINA -> SoundEvents.AMETHYST_BLOCK_CHIME;
+			default -> SoundEvents.GENERIC_EAT.value();
+		});
 		return true;
+	}
+
+	/** O nome deste item no mod ("guizo"), ou "" se ele é de outro lugar. */
+	public static String id(ItemStack pilha) {
+		final Identifier quem = BuiltInRegistries.ITEM.getKey(pilha.getItem());
+		return pilha.isEmpty() || !quem.getNamespace().equals(GaletocraftMod.MOD_ID) ? "" : quem.getPath();
 	}
 
 	/** Tira o que ele leva e põe na mochila. Devolve false se não levava nada, ou se não vale agora. */
@@ -125,6 +151,7 @@ public final class Itens {
 		if (g == null || g.leva() == null || !livre(p))
 			return false;
 		EquipeTreinador.gravar(p, eq.mudar(id, q -> q.comAgrado(null)));
+		br.galetocraft.casa.ColoEMontaria.mudou(p, id);
 		devolver(p, g.leva());
 		som(p, SoundEvents.BUNDLE_REMOVE_ONE);
 		return true;

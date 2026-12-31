@@ -30,13 +30,9 @@ final class LutaDeTeste {
 		return lancar(palco);
 	}
 
-	/** O Bando inteiro (o Vigor fica de uma luta do mato para a outra) e sem o convite de evoluir na frente da tela. */
+	/** O Bando inteiro: o Vigor fica de uma luta do mato para a outra. */
 	private static void descansados(Palco palco) {
 		palco.fazerNoServidor(br.galetocraft.cura.Saude::curar);
-		palco.fazerNoCliente(mc -> {
-			if (mc.screen instanceof br.galetocraft.client.tela.TelaEvolucao)
-				mc.setScreen(null);
-		});
 	}
 
 	/** Põe o indomado na mira de quem já está no lugar (montado, por exemplo) e lança, sem mover o jogador. */
@@ -66,7 +62,7 @@ final class LutaDeTeste {
 				if (mc.screen instanceof TelaNome t)
 					t.onClose();
 			});
-			palco.esperar(2); // no tique em que uma tela fecha (esta ou a de evoluir), a tecla de lançar ainda não vale
+			palco.esperar(2); // no tique em que uma tela fecha (a de escolher o nome), a tecla de lançar ainda não vale
 			palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 			if (!palco.esperarAte(60, () -> List.of("TelaRinha", "TelaNome").contains(palco.tela())))
 				break;

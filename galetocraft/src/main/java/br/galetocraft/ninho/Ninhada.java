@@ -431,6 +431,25 @@ public final class Ninhada {
 		return true;
 	}
 
+	/** Clicou no ninho com a Bolsa de Água Quente: o ovo dali choca na metade do tempo que falta. Uma por ovo. False = nada feito. */
+	static boolean esquentar(ServerPlayer p, NinhoMemoria ninho, ItemStack bolsa) {
+		final Ovo ovo = pode(p) && ninho.ehDe(p) && !Choca.abrindo(ninho) ? em(p, ninho.lugar()) : null;
+		final long agora = agora(p.level());
+		if (ovo == null || ovo.temBolsa() || ovo.pronto(agora)) {
+			p.displayClientMessage(Textos.t(ovo == null ? "bolsa.sem_ovo" : ovo.pronto(agora) ? "bolsa.pronto" : "bolsa.ja_tem").withStyle(ChatFormatting.GOLD), true);
+			return false;
+		}
+		mudar(p, ovo.id(), o -> o.comBolsa(agora));
+		ninho.mostrar(retrato(achar(p, ovo.id())));
+		bolsa.consume(1, p);
+		final BlockPos onde = ninho.getBlockPos();
+		p.level().sendParticles(Miudos.NUVEM, onde.getX() + 0.5, onde.getY() + 0.7, onde.getZ() + 0.5, 12, 0.25, 0.1, 0.25, 0.01);
+		p.level().sendParticles(Miudos.CORACAO, onde.getX() + 0.5, onde.getY() + 0.9, onde.getZ() + 0.5, 5, 0.25, 0.15, 0.25, 0);
+		p.level().playSound(null, onde, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.7f, 1.2f);
+		p.displayClientMessage(Textos.t("bolsa.esquentou", Math.ceilDiv(achar(p, ovo.id()).pronto() - agora, 1200L)).withStyle(ChatFormatting.GOLD), true);
+		return true;
+	}
+
 	/** Tira o ovo do ninho e o põe na mão da pessoa. Devolve false se o pedido não vale agora. */
 	public static boolean levar(ServerPlayer p, Levar pedido) {
 		final Ovo ovo = pode(p) ? achar(p, pedido.ovo()) : null;

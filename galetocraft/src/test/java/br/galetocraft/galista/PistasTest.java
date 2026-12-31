@@ -133,8 +133,8 @@ class PistasTest {
 	void asFrasesDoCartao() {
 		assertEquals("O Axococó mora no brejo, no manguezal e na beira do rio. Qualquer hora serve.", pt("axococo"));
 		assertEquals("Axococó lives in the swamp, in the mangrove swamp and by the river. Any time will do.", en("axococo"));
-		assertEquals("A Sirenocó mora no mar e na praia. Só aparece de noite, com chuva.", pt("sirenoco"));
-		assertEquals("O Cocórak mora no deserto. Qualquer hora serve.", pt("cocorak"));
+		assertEquals("A Sirenocó mora no mar e na praia. Só vem num evento: o mapa avisa.", pt("sirenoco"));
+		assertEquals("O Cocórak mora no deserto. Só vem num evento: o mapa avisa.", pt("cocorak"));
 		assertTrue(pt("renacoco").contains(", lá no Nether."), pt("renacoco"));
 		assertTrue(en("renacoco").contains(", down in the Nether."), en("renacoco"));
 		assertTrue(pt("quetzalcoco").endsWith("Só aparece na tempestade. E só para quem tem galetos de 6 elementos."), pt("quetzalcoco"));

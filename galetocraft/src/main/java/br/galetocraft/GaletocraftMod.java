@@ -64,6 +64,8 @@ public class GaletocraftMod implements ModInitializer {
 		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
 		GerenciadorRinhas.registrar();
 		br.galetocraft.itens.Itens.registrar();
+		br.galetocraft.itens.Uteis.registrar();
+		br.galetocraft.itens.Premios.registrar();
 		// Mestres Elementais: surgem pelo habitat e ensinam golpes em treino
 		Mestres.registrar();
 		// só galetos: nenhum bicho do próprio Minecraft
@@ -80,6 +82,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
+		br.galetocraft.evento.encantado.Encantados.registrar();
 		br.galetocraft.terra.Terras.registrar();
 		br.galetocraft.terra.Maravilhas.registrar();
 		br.galetocraft.terra.CasasDosMestres.registrar();

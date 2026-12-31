@@ -40,14 +40,16 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 	 * @param pronto  em que tick do mundo ele fica pronto, no ritmo de agora
 	 * @param quente  há fogo perto do ninho
 	 * @param avisado a pessoa já sabe que ele está pronto
+	 * @param bolsa   já ganhou uma Bolsa de Água Quente: só cabe uma em cada ovo
 	 */
-	public record Tempo(Optional<GlobalPos> onde, long falta, long pronto, boolean quente, boolean avisado) {
+	public record Tempo(Optional<GlobalPos> onde, long falta, long pronto, boolean quente, boolean avisado, boolean bolsa) {
 		static final MapCodec<Tempo> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				GlobalPos.CODEC.optionalFieldOf("onde").forGetter(Tempo::onde),
 				Codec.LONG.optionalFieldOf("falta", 0L).forGetter(Tempo::falta),
 				Codec.LONG.optionalFieldOf("pronto", 0L).forGetter(Tempo::pronto),
 				Codec.BOOL.optionalFieldOf("quente", false).forGetter(Tempo::quente),
-				Codec.BOOL.optionalFieldOf("avisado", false).forGetter(Tempo::avisado))
+				Codec.BOOL.optionalFieldOf("avisado", false).forGetter(Tempo::avisado),
+				Codec.BOOL.optionalFieldOf("bolsa", false).forGetter(Tempo::bolsa))
 				.apply(i, Tempo::new));
 	}
 
@@ -110,7 +112,7 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 	}
 
 	private static Ovo novo(Especie especie, Optional<Guardado> mae, Optional<Guardado> pai, Anilha.Posta anilha, String origem) {
-		return new Ovo(UUID.randomUUID(), especie.id(), mae, pai, guardado(NinhoRegras.demora(especie), false), Escolha.NENHUMA, anilha, origem, "");
+		return new Ovo(UUID.randomUUID(), especie.id(), mae, pai, guardado(NinhoRegras.demora(especie), false, false), Escolha.NENHUMA, anilha, origem, "");
 	}
 
 	private static Guardado retrato(Guardado g) {
@@ -144,7 +146,7 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 
 	/** Tirado do ninho para levar: o tempo para, e o que se tinha escolhido fica para quem o puser noutro. */
 	Ovo naMao(long agora) {
-		return new Ovo(id, especie, mae, pai, guardado(falta(agora), tempo.avisado), Escolha.NENHUMA, anilha, origem, presente);
+		return new Ovo(id, especie, mae, pai, guardado(falta(agora), tempo.avisado, tempo.bolsa), Escolha.NENHUMA, anilha, origem, presente);
 	}
 
 	/** Um igual, com outra identidade. */
@@ -159,38 +161,47 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 
 	// ---------------------------------------------------------------- o tempo
 
-	private static Tempo guardado(long falta, boolean avisado) {
-		return new Tempo(Optional.empty(), falta, 0, false, avisado);
+	private static Tempo guardado(long falta, boolean avisado, boolean bolsa) {
+		return new Tempo(Optional.empty(), falta, 0, false, avisado, bolsa);
 	}
 
 	/** O mesmo, a que faltam estes ticks. */
 	Ovo faltando(long ticks) {
-		return com(guardado(ticks, tempo.avisado));
+		return com(guardado(ticks, tempo.avisado, tempo.bolsa));
 	}
 
 	/** Posto neste ninho agora. */
 	Ovo noNinho(GlobalPos ninho, long agora, boolean calor) {
-		return com(new Tempo(Optional.of(ninho), tempo.falta, agora + NinhoRegras.comCalor(tempo.falta, calor), calor, tempo.avisado));
+		return com(new Tempo(Optional.of(ninho), tempo.falta, agora + NinhoRegras.comCalor(tempo.falta, calor), calor, tempo.avisado, tempo.bolsa));
 	}
 
 	/** O ninho sumiu: guardado, com o tempo parado. */
 	Ovo semNinho(long agora) {
-		return com(guardado(falta(agora), tempo.avisado));
+		return com(guardado(falta(agora), tempo.avisado, tempo.bolsa));
 	}
 
 	/** Acenderam ou apagaram o fogo ao lado do ninho: o que falta passa a correr noutro ritmo. */
 	Ovo comCalor(long agora, boolean calor) {
 		return calor == quente() || pronto(agora) ? this
-				: com(new Tempo(tempo.onde, tempo.falta, agora + NinhoRegras.comCalor(falta(agora), calor), calor, tempo.avisado));
+				: com(new Tempo(tempo.onde, tempo.falta, agora + NinhoRegras.comCalor(falta(agora), calor), calor, tempo.avisado, tempo.bolsa));
 	}
 
 	Ovo comAviso() {
-		return com(new Tempo(tempo.onde, tempo.falta, tempo.pronto, tempo.quente, true));
+		return com(new Tempo(tempo.onde, tempo.falta, tempo.pronto, tempo.quente, true, tempo.bolsa));
+	}
+
+	/** Ganhou uma Bolsa de Água Quente: o que falta cai pela metade. */
+	Ovo comBolsa(long agora) {
+		return com(new Tempo(tempo.onde, tempo.falta, agora + Math.ceilDiv(tempo.pronto - agora, 2L), tempo.quente, tempo.avisado, true));
+	}
+
+	boolean temBolsa() {
+		return tempo.bolsa;
 	}
 
 	/** Para as cenas de teste: fica pronto daqui a estes ticks. */
 	public Ovo prontoEm(long tick) {
-		return com(new Tempo(tempo.onde, tempo.falta, tick, tempo.quente, tempo.avisado));
+		return com(new Tempo(tempo.onde, tempo.falta, tick, tempo.quente, tempo.avisado, tempo.bolsa));
 	}
 
 	/** Quantos ticks faltam com o ninho frio. */

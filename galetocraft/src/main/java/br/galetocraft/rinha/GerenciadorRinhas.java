@@ -544,6 +544,7 @@ public final class GerenciadorRinhas {
 
 	/** O escolhido voa da mão até ali e a Rinha contra este galeto começa. */
 	private static boolean desafiar(ServerPlayer jogador, GaloEntity alvo) {
+		br.galetocraft.evolucao.Evolucao.apressar(jogador);
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		final Especie espAlvo = alvo.dadosEspecie();
 		if (espAlvo == null)
@@ -652,6 +653,7 @@ public final class GerenciadorRinhas {
 	public static boolean iniciar(ServerPlayer jogador, Desafio desafio, List<UUID> escolhidos) {
 		if (emRinha(jogador) || desafio.galetos.isEmpty() || desafio.lugar == null)
 			return false;
+		br.galetocraft.evolucao.Evolucao.apressar(jogador);
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		final List<EquipeTreinador.Guardado> vao = new ArrayList<>();
 		if (escolhidos != null)
@@ -798,6 +800,7 @@ public final class GerenciadorRinhas {
 		if (!(e instanceof GaloEntity g))
 			return null;
 		g.tornarDoTreinador(c.individuo);
+		g.vestir(Agrados.aVista(c));
 		if (c.tamanho != 1 && g.getAttribute(Attributes.SCALE) instanceof AttributeInstance escala)
 			escala.setBaseValue(c.tamanho);
 		g.snapTo(pos.x, pos.y, pos.z, 0, 0);

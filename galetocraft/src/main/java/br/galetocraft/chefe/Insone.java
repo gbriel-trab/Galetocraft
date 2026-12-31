@@ -713,7 +713,7 @@ public final class Insone extends DeTodos {
 				return;
 			// quem ainda está na roda ganha a XP na Rinha dele, que acaba agora
 			final boolean pelaRinha = quem.equals(p.getUUID()) || naRoda(quem);
-			Prendas.dar(m, quem, new Prendas.Prenda("insone.premio", vila.nome(), InsoneRegras.TROFEU, List.of(InsoneRegras.REDE),
+			Prendas.dar(m, quem, new Prendas.Prenda("insone.premio", vila.nome(), InsoneRegras.TROFEU, List.of(InsoneRegras.REDE, "milho_dourado"),
 					pelaRinha ? Optional.empty() : Optional.of(new Prendas.Luta(N.especie(), a.nivel(), a.lutaram()))));
 			Vilas.agradecer(m, vila, a.nome());
 		});

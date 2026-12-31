@@ -21,8 +21,16 @@ import br.galetocraft.spawn.HabitatGaletos.Habitat;
 
 /** As contas das visitas: hora, vagas e sorteio (quem chega em cada bioma e com que raridade). */
 class VisitasTest {
-	/** As espécies de encontro raro, que não chegam de visita. */
-	private static final Set<String> ENCONTROS = Set.of("renacoco", "frankoco", "sirenoco", "quetzalcoco", "wukoco", "alvorante");
+	/** As espécies que não chegam de visita: as de encontro raro e os Encantados, que têm evento. */
+	private static final Set<String> ENCONTROS = encontros();
+
+	private static Set<String> encontros() {
+		final Set<String> s = new TreeSet<>(Set.of("frankoco", "quetzalcoco", "wukoco"));
+		for (Especie e : DadosGaletocraft.get().especies())
+			if (e.raridade().equals("Mítico"))
+				s.add(e.id());
+		return s;
+	}
 
 	private static String raridade(String id) {
 		return DadosGaletocraft.get().especie(id).raridade();
@@ -106,15 +114,14 @@ class VisitasTest {
 	}
 
 	@Test
-	void encantadoERaroEmQualquerBioma() {
+	void nenhumEncantadoAndaSoltoPeloMato() {
+		for (Habitat h : HabitatGaletos.habitats().values())
+			if (raridade(h.id()).equals("Mítico")) {
+				assertFalse(Encontros.regras().stream().anyMatch(r -> r.habitat().id().equals(h.id())), h.id() + " não é mais encontro");
+				assertTrue(HabitatGaletos.andaPor(h.id()).isEmpty(), h.id() + " não passeia por outros mundos");
+			}
 		for (boolean noite : List.of(false, true))
-			biomas(noite).forEach((bioma, moram) -> {
-				final double total = Math.max(Visitas.SORTEIO_CHEIO, moram.values().stream().mapToDouble(f -> f).sum());
-				moram.forEach((id, f) -> {
-					if (raridade(id).equals("Mítico"))
-						assertTrue(f / total <= 0.036, id + " em " + bioma + ": " + f / total);
-				});
-			});
+			biomas(noite).forEach((bioma, moram) -> assertTrue(moram.keySet().stream().noneMatch(id -> raridade(id).equals("Mítico")), bioma + ": " + moram));
 	}
 
 	@Test

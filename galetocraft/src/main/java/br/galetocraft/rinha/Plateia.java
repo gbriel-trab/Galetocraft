@@ -81,7 +81,7 @@ final class Plateia {
 		for (int i = 0; i < galetos.size(); i++) {
 			final Vec3 v = lugaresDeles.get(i);
 			final EquipeTreinador.Guardado g = galetos.get(i);
-			final GaloEntity e = v == null ? null : GaloEntity.porCopia(mundo, g.especie(), g.individuo(), Papel.PLATEIA, v, giroPara(v));
+			final GaloEntity e = v == null ? null : GaloEntity.porCopia(mundo, g, Papel.PLATEIA, v, giroPara(v));
 			if (e == null)
 				continue;
 			e.setNoAi(true);

@@ -106,7 +106,7 @@ public class TelaGaleto extends TelaBase {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
 		if (Evolucao.pronto(atual()))
 			lx = LivroAntigo.fita(g, font, toque, "evoluir", lx, lv.y() + 2, 12, LivroAntigo.FITA_DOURADA, Textos.s("evolucao.botao"), true, mx, my,
-					() -> minecraft.setScreen(new TelaEvolucao(this, atual()))) - 4;
+					() -> EvolucaoNaTela.evoluir(atual())) - 4;
 		LivroAntigo.titulo(g, font, lv.x(), lv.y(), Textos.s("especie.livro"), fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica));
 
 		if (esp == null) {
@@ -298,6 +298,7 @@ public class TelaGaleto extends TelaBase {
 		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
 		final int levarL = BotaoLevar.largura(font, atual());
 		placaLevar = levarL == 0 ? Integer.MAX_VALUE : y2 - BotaoLevar.LADO;
+		vestindo(galeto.leva());
 		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		if (levarL > 0)
 			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, placaLevar, levarL, mx, my, dica);

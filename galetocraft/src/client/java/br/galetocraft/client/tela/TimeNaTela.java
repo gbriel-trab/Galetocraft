@@ -22,6 +22,7 @@ import br.galetocraft.cura.Saude;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Vantagem;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -137,6 +138,8 @@ public final class TimeNaTela {
 		} else
 			g.drawString(font, n, tx, ty, dorme ? Terreiro.SUAVE : Terreiro.TEXTO, true);
 		TelaBase.barra(g, tx, ty + 9, x + w - 3 - tx, 2, vigor / 100.0, corDoVigor(vigor));
+		if (Evolucao.pronto(quem))
+			EvolucaoNaTela.sinal(g, x + w - 6, y + (h - Acoes.DESENHO) / 2);
 		if (dorme)
 			zzz(g, font, eu, x + 3 + cara, y);
 	}
@@ -185,6 +188,9 @@ public final class TimeNaTela {
 		final int vigor = Saude.agora(eu, quem.id());
 		final boolean dorme = Saude.dorme(eu, quem.id());
 		AjudaNaTela.placa(g, x, y, w, h);
+		final boolean pronto = Evolucao.pronto(quem);
+		if (pronto) // a beirada pulsa: ele quer evoluir
+			g.renderOutline(x - 1, y - 1, w + 2, h + 2, 90 + (int) (80 * Mth.sin(System.currentTimeMillis() % 6283 / 300f)) << 24 | 0xFFE27A);
 		if (escolhido)
 			g.renderOutline(x, y, w, h, Terreiro.DOURADO);
 		g.fill(x, y, x + 2, y + h, fora ? VERDE : escolhido ? Terreiro.DOURADO : 0xFF7A4E2C);
@@ -201,6 +207,8 @@ public final class TimeNaTela {
 			TelaBase.barra(g, bx, ty + 11, bw, 4, vigor / 100.0, corDoVigor(vigor));
 			TelaBase.barra(g, bx, ty + 16, bw, 2, xp(quem), 0xFF6FB8FF);
 		}
+		if (pronto)
+			EvolucaoNaTela.sinal(g, x - 4, y + h - Acoes.DESENHO + 3); // no canto de baixo da cara, sem tapar o nível
 		if (dorme)
 			zzz(g, font, eu, x + 3 + cara, y);
 	}

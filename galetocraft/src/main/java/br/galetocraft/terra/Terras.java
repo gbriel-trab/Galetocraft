@@ -248,6 +248,7 @@ public final class Terras {
 		} else if (presente) {
 			minhas.put(t.chave(), new Minha(antes.especie(), antes.centro(), antes.venceu(), hoje));
 			Maravilhas.dar(p, new ItemStack(ModItens.GRAOS, PRESENTE));
+			Maravilhas.dar(p, new ItemStack(ModItens.ESPIGA_MEDIA));
 		} else
 			return;
 		p.setAttached(MINHAS, Map.copyOf(minhas));
@@ -447,6 +448,9 @@ public final class Terras {
 		Maravilhas.dar(p, new ItemStack(ModItens.GRAOS, primeira ? PRIMEIRA : DEPOIS));
 		if (primeira) {
 			Maravilhas.dar(p, new ItemStack(br.galetocraft.captura.PenaEspecial.PRIMEIRA.item(), 5));
+			final Especie dela = DadosGaletocraft.get().especie(t.especie());
+			Maravilhas.dar(p, br.galetocraft.ninho.NinhoRegras.fazNinho(dela) ? br.galetocraft.ninho.OvoItem.com(br.galetocraft.ninho.Ovo.achado(dela, "minecraft:plains"), null)
+					: new ItemStack(ModItens.ESPIGA_GRANDE));
 			Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("terra.venceu", nome(t.especie())), ChatFormatting.GOLD, true, t.centro());
 		} else
 			Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("terra.venceu.outra"), ChatFormatting.GOLD, false, null);

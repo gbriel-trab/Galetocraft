@@ -19,6 +19,7 @@ import br.galetocraft.comercio.Comercio;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.evento.Vespera;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Dia;
@@ -265,6 +266,7 @@ public final class Quadro {
 		p.setAttached(Anotados.TIPO, Anotados.de(p).em(Dia.hoje(p.level())).sem(a, true));
 		final int graos = a.bilhete().paga();
 		Papo.guardar(p, graos);
+		Premios.doPedido(p);
 		PenaDourada.soltar(p.level(), onde.add(0, 1, 0), 8);
 		p.level().playSound(null, p.blockPosition(), Comercio.NO_PAPO, SoundSource.PLAYERS, 0.8f, 1);
 		avisar(p, Textos.t("pedido.pago", graos), ChatFormatting.GOLD);

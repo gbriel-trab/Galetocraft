@@ -22,8 +22,20 @@ public final class Numeros {
 			MATRACA_TORCIDA = n("matraca_torcida");
 	/** Laço do Ninho: % de ataque e defesa, dos dois tipos. */
 	public static final int LACO_FORCA = n("laco_forca");
+	/** Caneleira: quantas vezes a XP, e % de Agilidade. Cofrinho: quantas vezes os Grãos da vitória. */
+	public static final int CANELEIRA_XP = n("caneleira_xp"), CANELEIRA_AGILIDADE = n("caneleira_agilidade"), COFRINHO_GRAOS = n("cofrinho_graos");
 	/** Ração de Treino: Têmpera no atributo escolhido. */
 	public static final int RACAO_TEMPERA = n("racao_tempera");
+	/** Espigas: a XP de cada tamanho. */
+	public static final int ESPIGA_PEQUENA = n("espiga_pequena"), ESPIGA_MEDIA = n("espiga_media"), ESPIGA_GRANDE = n("espiga_grande");
+	/** Toda Rinha vencida: a chance em cem de uma Espiga Pequena, e os Grãos: tantos, e mais um a cada tantos níveis de quem perdeu. */
+	public static final int VITORIA_ESPIGA = n("vitoria_espiga_em_cem"), VITORIA_GRAOS = n("vitoria_graos"), VITORIA_GRAOS_NIVEL = n("vitoria_graos_um_a_cada");
+	/** Ímã: até que distância ele puxa. Sela: % a mais na corrida. Bússola: até onde ela sente. */
+	public static final int IMA_BLOCOS = n("ima_blocos"), SELA_CORRIDA = n("sela_corrida"), BUSSOLA_BLOCOS = n("bussola_blocos");
+	/** Paraquedas: a descida, em blocos por segundo. */
+	public static final int PARAQUEDAS_DESCE = n("paraquedas_desce");
+	/** Pluma Viva: quantas iguais chamam o evento. */
+	public static final int PLUMAS_CHAMAM = n("plumas_chamam");
 
 	private Numeros() {}
 

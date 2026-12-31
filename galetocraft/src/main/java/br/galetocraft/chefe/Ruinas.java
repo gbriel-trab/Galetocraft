@@ -21,6 +21,7 @@ import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Dia;
@@ -608,8 +609,10 @@ public final class Ruinas implements ChefeNoMundo {
 			final Component nome = enfeite.getHoverName();
 			p.getInventory().placeItemBackInInventory(enfeite);
 			Trofeus.ganhar(p, r.trofeu());
+			Premios.dar(p, "ruina");
 			Recados.avisar(p, Recados.Assunto.CHEFE, Textos.t("ruina.premio", nome), ChatFormatting.GOLD, false, l.aqui());
 		} else if (primeira) {
+			Premios.dar(p, "ruina_de_novo");
 			final List<PovoDoMundo> povos = new ArrayList<>(Povos.todos());
 			if (povos.isEmpty())
 				return;

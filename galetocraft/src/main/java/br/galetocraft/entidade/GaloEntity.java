@@ -130,6 +130,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** A anilha que ele tem no pé: 0 = nenhuma; senão, o lugar dela em {@link Anilha} mais um. */
 	private static final EntityDataAccessor<Byte> ANILHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
+	private static final EntityDataAccessor<Byte> VESTE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	/** O que o enfeita e não é da Rinha, somado: a purpurina e a sela. */
+	private static final EntityDataAccessor<Byte> ENFEITES = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final int COM_PURPURINA = 1, COM_SELA = 2;
 	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
@@ -198,6 +202,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(CASA, (byte) 0);
 		dados.define(NIVEL, 0);
 		dados.define(ANILHA, (byte) 0);
+		dados.define(VESTE, (byte) 0);
+		dados.define(ENFEITES, (byte) 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
@@ -446,6 +452,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.cargaVista = levando();
 			this.cargaDesde = this.tickCount > 0 ? this.tickCount : -100; // quem já chega carregado não faz a cena
 		}
+		if (VESTE.equals(dado) && level().isClientSide()) {
+			this.vestiaAntes = this.vestia;
+			this.vestia = vestindo();
+			this.vestiuDesde = this.tickCount > 0 ? this.tickCount : -100;
+		}
 		if (AO_LADO.equals(dado))
 			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
 	}
@@ -518,6 +529,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		g.setYHeadRot(giro);
 		g.setYBodyRot(giro);
 		return mundo.addFreshEntity(g) ? g : null;
+	}
+
+	/** A cópia de um galeto da equipe de alguém, com o que ele leva à vista. */
+	public static GaloEntity porCopia(ServerLevel mundo, br.galetocraft.captura.EquipeTreinador.Guardado quem, Papel papel, Vec3 onde, float giro) {
+		final GaloEntity g = porCopia(mundo, quem.especie(), quem.individuo(), papel, onde, giro);
+		if (g != null)
+			g.vestir(quem.leva());
+		return g;
 	}
 
 	/** Uma cópia ainda fora do mundo: para quem precisa achar um lugar para ela antes (null se a espécie não existe). */
@@ -913,6 +932,29 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			tocar("ciscar");
 	}
 
+	/** Mostra no corpo o que ele leva para a Rinha (null = nada). É só o desenho: quem sabe o que ele leva é a equipe. */
+	public void vestir(br.galetocraft.itens.@Nullable ItemDeRinha oque) {
+		entityData.set(VESTE, (byte) (oque == null ? 0 : oque.ordinal() + 1));
+	}
+
+	/** O que se vê no corpo dele, ou null. */
+	public br.galetocraft.itens.@Nullable ItemDeRinha vestindo() {
+		final int qual = entityData.get(VESTE) - 1;
+		return qual < 0 || qual >= br.galetocraft.itens.ItemDeRinha.values().length ? null : br.galetocraft.itens.ItemDeRinha.values()[qual];
+	}
+
+	/** Cliente: o que ele vestia antes da última troca, e quando ela foi. */
+	private br.galetocraft.itens.@Nullable ItemDeRinha vestiaAntes, vestia;
+	private int vestiuDesde = -100;
+
+	public br.galetocraft.itens.@Nullable ItemDeRinha vestiaAntes() {
+		return this.vestiaAntes;
+	}
+
+	public float vestiuHa(float parcial) {
+		return this.tickCount + parcial - this.vestiuDesde;
+	}
+
 	/** Leva isto em cima da cabeça, à vista de todos (vazio = nada). É só o desenho: quem mandou é que guarda o item. */
 	public void levar(ItemStack oque) {
 		entityData.set(CARGA, oque.isEmpty() ? ItemStack.EMPTY : oque.copyWithCount(1));
@@ -1088,6 +1130,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		super.tick();
 		if (level().isClientSide()) {
 			efeitosDaQueda();
+			if (comPurpurina())
+				brilhar();
 			if (feitoCasa() == FeitoCasa.ACESA && getRandom().nextInt(14) == 0)
 				fumegar();
 		} else {
@@ -1095,6 +1139,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			tomarFolego();
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
+			entityData.set(ENFEITES, (byte) ((individuo().purpurina() ? COM_PURPURINA : 0) | (montaria() && getControllingPassenger() instanceof Player p && br.galetocraft.itens.Uteis.temSela(p) ? COM_SELA : 0)));
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
@@ -1125,6 +1170,29 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
 		if (rumo != null && !emRinha() && !isPassenger())
 			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
+	}
+
+	/** Tomou banho de Purpurina? */
+	public boolean comPurpurina() {
+		return (entityData.get(ENFEITES) & COM_PURPURINA) != 0;
+	}
+
+	/** Leva alguém que tem a Sela de Corrida? */
+	public boolean selado() {
+		return (entityData.get(ENFEITES) & COM_SELA) != 0;
+	}
+
+	/** Cliente: cubinhos da cor de um dos elementos dele, por onde ele anda; parado, só um de vez em quando. */
+	private void brilhar() {
+		final double andou = position().distanceTo(new Vec3(xOld, yOld, zOld));
+		if (this.soDesenho || isInvisible())
+			return;
+		final var els = dadosEspecie().elementos();
+		final double l = getBbWidth() * 0.6;
+		for (double quantos = 0.05 + Math.min(andou, 0.6) * 9; quantos > getRandom().nextDouble(); quantos--) {
+			final int qual = els.isEmpty() ? 8 : els.get(getRandom().nextInt(els.size())).ordinal();
+			level().addParticle(Miudos.PURPURINA, getX() + (getRandom().nextDouble() * 2 - 1) * l, getY(0.1 + 0.7 * getRandom().nextDouble()), getZ() + (getRandom().nextDouble() * 2 - 1) * l, qual, 0, 0);
+		}
 	}
 
 	/** Cliente: a fumaça da chaminé da casa que anda, que se vê de longe. A chaminé fica atrás, à direita dela. */
@@ -1207,7 +1275,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	protected float getRiddenSpeed(Player jogador) {
-		return Montaria.velocidade(especie());
+		return Montaria.velocidade(especie()) * (br.galetocraft.itens.Uteis.temSela(jogador) ? 1 + br.galetocraft.itens.Numeros.SELA_CORRIDA / 100f : 1);
 	}
 
 	@Override

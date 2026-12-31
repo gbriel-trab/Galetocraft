@@ -58,7 +58,7 @@ public final class Renomear {
 		if (nome.equals(g.memoria().nomeProprio()))
 			return false;
 		EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(galeto, x -> x.comMemoria(x.memoria().comNome(nome))));
-		ColoEMontaria.mudouDeNome(p, galeto);
+		ColoEMontaria.mudou(p, galeto);
 		return true;
 	}
 }

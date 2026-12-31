@@ -23,6 +23,7 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.guia.Passo;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
+import br.galetocraft.itens.Trato;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
@@ -131,6 +132,8 @@ public class TelaEquipe extends TelaBase {
 		if (ele == null)
 			vazio(g, eq, mx, my);
 		else {
+			if (!eq.escolheuInicial())
+				faltaInicial(g, mx, my);
 			if (!ele.id().equals(aVista)) {
 				aVista = ele.id();
 				giro.definir(-18, 0);
@@ -224,12 +227,24 @@ public class TelaEquipe extends TelaBase {
 			g.drawCenteredString(font, Textos.s("bando.capture"), cx, y + 6, Terreiro.SUAVE);
 	}
 
+	/** Quem capturou um do mato antes de escolher o inicial ainda pode escolhê-lo: o botão fica embaixo da lista. */
+	private void faltaInicial(GuiGraphics g, int mx, int my) {
+		final int x = x0 + MARGEM, y = y0 + TOPO + PAINEL_A + 4;
+		final boolean s = toque.por("inicial", x, y, LISTA_L, ACAO_A, mx, my, () -> abrir(new TelaInicial()));
+		Terreiro.placa(g, x, y, LISTA_L, ACAO_A, s, true);
+		g.renderOutline(x, y, LISTA_L, ACAO_A, 110 + (int) (70 * Math.sin(System.currentTimeMillis() % 6283 / 300.0)) << 24 | 0xFFC23D);
+		final List<FormattedCharSequence> linhas = font.split(Textos.t("bando.inicial"), LISTA_L - 12);
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawCenteredString(font, linhas.get(i), x + LISTA_L / 2, y + (ACAO_A - linhas.size() * 10) / 2 + 1 + i * 10, 0xFFFFE8B0);
+	}
+
 	/** O escolhido no pergaminho: nome, elementos, o corpo que gira, o item que leva, o Vigor e a XP. */
 	private void corpo(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final Individuo ind = ele.individuo();
 		final Especie esp = DadosGaletocraft.get().especie(ele.especie());
 		final int w = MEIO_L, fim = y + PAINEL_A;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
+		vestindo(ele.leva());
 		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
@@ -360,15 +375,18 @@ public class TelaEquipe extends TelaBase {
 
 	// ---------------------------------------------------------------- dar um item
 
-	/** O que há na mochila que serve para ele, uma casa por item; e, com a Ração de Treino, qual atributo treinar. */
+	/** O que há na mochila que serve para ele, uma casa por item; e, com a Ração de Treino ou o Banho de Folhas, em qual atributo. */
 	private void daMochila(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
 		final Inventory bolsa = eu.getInventory();
-		if (racao >= 0 && !bolsa.getItem(racao).is(ModItens.RACAO_DE_TREINO))
+		Trato trato = racao < 0 ? null : Trato.de(bolsa.getItem(racao));
+		if (trato == null || !trato.escolheAtributo() || !trato.serve(ele)) {
+			trato = null;
 			racao = -1;
-		g.drawString(font, Textos.s(racao >= 0 ? "agrado.titulo.atributo" : "bando.da_mochila"), x, y + 1, LivroAntigo.TINTA_VERMELHA, false);
+		}
+		g.drawString(font, Textos.s(trato == null ? "bando.da_mochila" : trato == Trato.BANHO_DE_FOLHAS ? "agrado.titulo.tirar" : "agrado.titulo.atributo"), x, y + 1, LivroAntigo.TINTA_VERMELHA, false);
 		LivroAntigo.ornamento(g, x + 10, y + 13, w - 20);
-		if (racao >= 0) {
-			atributos(g, ele, x, y + 20, w, mx, my, dica);
+		if (trato != null) {
+			atributos(g, trato, ele, x, y + 20, w, mx, my, dica);
 			return;
 		}
 		int n = 0;
@@ -382,7 +400,7 @@ public class TelaEquipe extends TelaBase {
 			if (n >= COLUNAS * 4)
 				break;
 			final int cx = x + (w - COLUNAS * CASA) / 2 + n % COLUNAS * CASA, cy = y + 19 + n / COLUNAS * CASA;
-			final boolean treino = pilha.is(ModItens.RACAO_DE_TREINO);
+			final boolean treino = Trato.de(pilha) instanceof Trato t && t.escolheAtributo();
 			final boolean s = toque.por("item" + n, cx, cy, CASA - 2, CASA - 2, mx, my, () -> {
 				if (treino)
 					racao = lugar;
@@ -410,8 +428,8 @@ public class TelaEquipe extends TelaBase {
 
 	/** Isto se dá a este galeto, e ele ainda não está com um igual? */
 	private static boolean serve(Guardado ele, ItemStack pilha) {
-		if (pilha.is(ModItens.RACAO_DE_TREINO))
-			return true;
+		if (Trato.de(pilha) instanceof Trato t)
+			return t.serve(ele);
 		final ItemDeRinha i = ItemDeRinha.de(pilha);
 		return i != null && i.agrado() && i != ele.leva() && i.serve(ele);
 	}
@@ -431,11 +449,11 @@ public class TelaEquipe extends TelaBase {
 	}
 
 	/** Um botão por atributo, com a barrinha de quanto dele já foi treinado. */
-	private void atributos(GuiGraphics g, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+	private void atributos(GuiGraphics g, Trato trato, Guardado ele, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
 		int ly = y;
 		for (Atributo a : Atributo.values()) {
 			final int tem = ele.individuo().tempera(a);
-			final boolean pode = tem < Individuo.TEMPERA_MAXIMA;
+			final boolean pode = trato.serve(ele, a);
 			botao(g, "treinar" + a.ordinal(), x, ly, w - 38, 16, a.nome(Lingua.daTela()), pode, mx, my, () -> {
 				if (racao >= 0)
 					ClientPlayNetworking.send(new Itens.DarDaMochila(ele.id(), racao, a.ordinal()));
@@ -457,7 +475,7 @@ public class TelaEquipe extends TelaBase {
 				Acoes.de("golpes", null, () -> abrir(new TelaGolpes(this, ele))),
 				Acoes.de("ficha", null, () -> abrir(new TelaGaleto(this, ele)))));
 		if (Evolucao.pronto(ele))
-			l.addFirst(Acoes.de("evoluir", null, () -> abrir(new TelaEvolucao(this, ele))));
+			l.addFirst(Acoes.de("evoluir", null, () -> EvolucaoNaTela.evoluir(ele)));
 		final int vao = 3, bw = (w - vao * (l.size() - 1)) / l.size();
 		for (int i = 0; i < l.size(); i++) {
 			final Acoes.Acao a = l.get(i);
