@@ -425,7 +425,11 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 		// uma aba para cada assunto, cada uma com as coisas dela
 		int quantos = 0;
 		for (AbaDoMod a : AbaDoMod.values()) {
-			palco.conferir(palco.noCliente(mc -> ((FabricCreativeInventoryScreen) mc.screen).setSelectedItemGroup(a.dela())), "a aba " + a.id + " abre");
+			palco.conferir(palco.noCliente(mc -> {
+				final var tela = (FabricCreativeInventoryScreen) mc.screen;
+				tela.setSelectedItemGroup(a.dela());
+				return tela.getSelectedItemGroup() == a.dela();
+			}), "a aba " + a.id + " abre");
 			palco.esperar(3);
 			foto("5_aba_" + a.id);
 			final int nela = palco.noCliente(mc -> ((CreativeModeInventoryScreen) mc.screen).getMenu().items.size());
