@@ -721,10 +721,14 @@ public final class Insone extends DeTodos {
 			GerenciadorRinhas.dizer(outro, Textos.t("insone.dormiu", nome(quem()), vila.nome(), nomes).withStyle(ChatFormatting.GOLD));
 	}
 
-	/** Um canto do largo, fora da roda em que se luta e longe de quem está ali; se a vila está longe, ou o largo não está carregado, aqui mesmo. */
+	/** Um canto do largo, fora da roda em que se luta e longe de quem está ali; se a vila está longe, aqui mesmo. */
 	private static BlockPos cama(ServerLevel m, BlockPos praca, BlockPos aqui) {
-		if (Viagem.longe(praca, aqui) > PERTO_DO_LARGO || !m.hasChunksAt(praca.offset(-14, 0, -14), praca.offset(14, 0, 14))) // o mais longe que se olha: 12, e um para cada lado
+		if (Viagem.longe(praca, aqui) > PERTO_DO_LARGO)
 			return aqui;
+		// quem joga com pouca distância de visão pode não ter o largo carregado: são poucos pedaços, uma vez só
+		for (int x = praca.getX() - 14 >> 4; x <= praca.getX() + 14 >> 4; x++) // o mais longe que se olha: 12, e um para cada lado
+			for (int z = praca.getZ() - 14 >> 4; z <= praca.getZ() + 14 >> 4; z++)
+				m.getChunk(x, z);
 		BlockPos melhor = aqui;
 		double menor = Double.MAX_VALUE;
 		for (int longe : new int[] { 11, 12, 10 })

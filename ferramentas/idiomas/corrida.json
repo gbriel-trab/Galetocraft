@@ -7,6 +7,7 @@
   "corrida.mais": ["+%s,%s", "+%s.%s"],
   "corrida.menos": ["−%s,%s", "−%s.%s"],
 
+  "corrida.premio": ["Você ganhou: %s!", "You got: %s!"],
   "corrida.sua_pista": ["Sua pista de corrida", "Your race track"],
   "corrida.pista_de": ["Pista de %s", "%s's track"],
   "corrida.pista": ["Pista de corrida", "Race track"],

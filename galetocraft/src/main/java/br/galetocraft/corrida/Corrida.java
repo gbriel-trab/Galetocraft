@@ -546,7 +546,7 @@ public final class Corrida {
 		}
 		// a Sela de Corrida é de quem vence: a própria melhor volta ou uma sombra. Quem já tem uma no bolso não junta outra
 		if ((antes != null && tempo < antes.tempo() || v.fim.venceuASombra()) && !Uteis.noBolso(p, ModItens.SELA))
-			Premios.dar(p, "corrida");
+			Premios.darNaMao(p, "corrida", "corrida.premio");
 		// as fitas: vencer a própria melhor volta, e a sombra de outra pessoa
 		if (antes != null && tempo < antes.tempo())
 			Trofeus.ganhar(p, "corrida");

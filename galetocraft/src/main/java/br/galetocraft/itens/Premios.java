@@ -101,6 +101,15 @@ public final class Premios {
 		saltar(p, L.outros().get(qual).stream().map(Premios::pilha).toList());
 	}
 
+	/** O prêmio de quem ganha em movimento, montado: não salta no chão, que ficaria para trás. Vai direto para a mochila, e um aviso diz o nome dele. */
+	public static void darNaMao(ServerPlayer p, String qual, String aviso) {
+		for (String texto : L.outros().get(qual)) {
+			final ItemStack pilha = pilha(texto);
+			Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t(aviso, pilha.getHoverName()), ChatFormatting.GOLD, false, null);
+			p.getInventory().placeItemBackInInventory(pilha);
+		}
+	}
+
 	/** Além dos Grãos, cada pedido das vilas traz uma coisa. */
 	public static void doPedido(ServerPlayer p) {
 		saltar(p, List.of(pilha(L.pedido().get(p.getRandom().nextInt(L.pedido().size())))));

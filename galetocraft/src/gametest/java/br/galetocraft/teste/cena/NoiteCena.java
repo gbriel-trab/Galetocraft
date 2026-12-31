@@ -391,6 +391,12 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.conferirIgual(NoiteDosSete.Situacao.LIVRE, palco.noCliente(mc -> NoiteDosSete.situacao(mc.player)), "no outro dia dá para chamar outra vez");
 	}
 
+	/** Quantos bonecos do Mestre Terreiro há com a pessoa e no chão em volta dela. */
+	private static int doTerreiro(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(8),
+				i -> i.getItem().getHoverName().getString().contains("Terreiro")).size() + quantos(p, "boneco_terreiro");
+	}
+
 	/** Os sete bonecos de barro em cima de uma prateleira, de dia e de perto. */
 	private static void estante(Palco palco) {
 		palco.comando("time set noon");
@@ -413,10 +419,10 @@ public final class NoiteCena implements CenaNoJogo {
 		olharDe(palco, 0.5, -60, 11.1, 0, 12);
 		palco.foto("bonecos_4_todos");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		final int tinha = palco.noServidor(NoiteCena::doTerreiro); // o presente da Noite pode ter sido este mesmo boneco
 		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(0, -59, 14)));
 		palco.esperar(5);
-		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(8),
-				i -> i.getItem().getHoverName().getString().contains("Terreiro")).size() + quantos(p, "boneco_terreiro")), "quebrado, o boneco volta para o dono");
+		palco.conferirIgual(tinha + 1, palco.noServidor(NoiteCena::doTerreiro), "quebrado, o boneco volta para o dono");
 		palco.comando("fill -4 -60 13 4 -57 16 minecraft:air");
 		palco.comando("kill @e[type=item]");
 	}
