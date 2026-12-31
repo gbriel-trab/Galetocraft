@@ -134,6 +134,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 		br.galetocraft.client.tela.EvolucaoNaTela.registrar();
 		br.galetocraft.client.tela.EncantadoNaTela.registrar();
+		br.galetocraft.client.tela.FichaNaTela.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.mestre.MestreEntity.fumaca = br.galetocraft.client.mestre.Fumaca::soltar;

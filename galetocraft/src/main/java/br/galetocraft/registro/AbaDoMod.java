@@ -15,6 +15,7 @@ import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.registro.ModBlocos.ComDesenhos;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.HolderLookup;
@@ -34,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * As abas do mod no modo criativo, uma para cada assunto: capturar, lutar, a casa, a comida, as vilas e os galetos. Dentro de cada uma, do que
  * se usa primeiro ao que se usa menos. O que não está em nenhuma lista entra sozinho no fim da aba que combina com ele: item novo nunca fica de
- * fora. O assunto de cada item também dá a cor da dica dele (client/tela/DicaDosItens).
+ * fora. O assunto de cada item também dá a cor da dica dele ({@link br.galetocraft.itens.FichaDoItem}).
  */
 public enum AbaDoMod {
 	/** Penas, o que chama galetos e o que ajuda a achar as coisas. */
@@ -71,6 +72,8 @@ public enum AbaDoMod {
 					.title(Textos.t("aba." + a.id).withColor(0xFFE8B8)).backgroundTexture(GaletocraftMod.id("textures/gui/aba_do_criativo.png"))
 					.icon(() -> new ItemStack(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(a == GALETOS ? "pirococo_spawn_egg" : a.ordem.getFirst()))))
 					.displayItems((com, saida) -> por(com.holders()).get(a).forEach(saida::accept)).build()));
+		// a moldura da dica tem a cor do assunto
+		DefaultItemComponentEvents.MODIFY.register(c -> c.modify(i -> de(i) != null, (b, i) -> b.set(DataComponents.TOOLTIP_STYLE, GaletocraftMod.id(de(i).id))));
 		// e onde o Minecraft guarda coisas parecidas, para quem procura lá
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
 			e.accept(ModItens.PENA_CAPTURA);
@@ -88,6 +91,10 @@ public enum AbaDoMod {
 
 	public CreativeModeTab dela() {
 		return ABAS.get(this);
+	}
+
+	public static boolean ehDoMod(CreativeModeTab aba) {
+		return ABAS.containsValue(aba);
 	}
 
 	/** O assunto deste item; null = não é do mod. */
