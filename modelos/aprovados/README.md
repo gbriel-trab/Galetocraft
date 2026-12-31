@@ -14,6 +14,22 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Tartugalo, Martélion e Morsgard · Marinhos V1
+
+Os três modelos têm 13 animações cada, incluindo uma ação própria de Rinha. As fichas mostram quatro vistas e abrem em formato vertical para celular.
+
+| Espécie | Raridade | Elementos | Movimento | Arquivos |
+|---|---|---|---|---|
+| Tartugalo · O Navegante | Comum | Água e Terra | Giro do casco | [BBMODEL](Tartugalo_V1.bbmodel) · [GLB](Tartugalo_V1.glb) · [Textura](Tartugalo_V1.png) · [Ficha](Tartugalo_V1_Celular.jpg) |
+| Martélion · O Gladiador Oceânico | Raro | Água e Terra | Golpe de martelo | [BBMODEL](Martelion_V1.bbmodel) · [GLB](Martelion_V1.glb) · [Textura](Martelion_V1.png) · [Ficha](Martelion_V1_Celular.jpg) |
+| Morsgard · O Guardião dos Fiordes | Raro | Água e Gelo | Impacto glacial | [BBMODEL](Morsgard_V1.bbmodel) · [GLB](Morsgard_V1.glb) · [Textura](Morsgard_V1.png) · [Ficha](Morsgard_V1_Celular.jpg) |
+
+[Comparação com o Renacocó V7.1](Tartugalo_Martelion_Morsgard_V1_Comparacao.jpg) · [Animações](Tartugalo_Martelion_Morsgard_V1_Movimentos.mp4) · [Vídeo para celular](Tartugalo_Martelion_Morsgard_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Tartugalo_Martelion_Morsgard_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Tartugalo_Martelion_Morsgard_V1_MC1.21.11.zip)
+
+O pacote para o Claude inclui as vistas em PNG transparente, os arquivos de edição e os recursos GeckoLib. Após extrair o ZIP, execute `python3 Tartugalo/validar.py`, `python3 Martelion/validar.py` e `python3 Morsgard/validar.py`. A aprovação é visual. O teste no Minecraft segue pendente.
+
 ## Polvocó e Baiacó · Marinhos V1
 
 Dois Cocorídeos comuns de Água, com 13 animações cada e sem número de catálogo definido.
