@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -56,10 +58,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -83,6 +88,8 @@ public final class Encantados {
 	private static final int FAROL = 256;
 	/** Quantos pontos do mundo se olham de cada vez, e quantos deles podem pedir a altura do chão (que é a conta cara). */
 	private static final int PONTOS = 220, ALTURAS = 14;
+	/** Com quantos lugares bons a procura para. */
+	private static final int BASTAM = 3;
 
 	/**
 	 * O evento aberto.
@@ -146,6 +153,7 @@ public final class Encantados {
 		ServerTickEvents.END_SERVER_TICK.register(Encantados::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			cenario = null;
+			busca = null;
 			VEEM.clear();
 			CARREGADOS.clear();
 		});
@@ -198,7 +206,7 @@ public final class Encantados {
 			grava(s, a);
 		if (a.aberto().isEmpty()) {
 			limpar(null);
-			if (agora >= a.proximo() && !procurar(s))
+			if (busca != null ? busca.isDone() && !abrirOAchado(s) : agora >= a.proximo() && !procurar(s))
 				grava(s, a.depois(agora + OUTRA_VEZ));
 			return;
 		}
@@ -261,55 +269,93 @@ public final class Encantados {
 
 	// ---------------------------------------------------------------- abrir e fechar
 
-	/** Escolhe uma pessoa, um Encantado que more por perto dela e o lugar. */
+	/** A procura que está sendo feita ao lado do jogo; null = nenhuma. */
+	private static @Nullable CompletableFuture<List<Achado>> busca;
+	private static @Nullable ResourceKey<Level> ondeBusca;
+
+	/** Escolhe uma pessoa e manda procurar um Encantado que more por perto dela, sem parar o jogo; false = ninguém para receber agora. */
 	private static boolean procurar(MinecraftServer s) {
 		final List<ServerPlayer> gente = s.getPlayerList().getPlayers().stream().filter(p -> Visitas.recebe(p) && (p.level().dimension() == Level.OVERWORLD || p.level().dimension() == Level.NETHER)).toList();
 		if (gente.isEmpty() || !Calendario.ligado(s.overworld()))
 			return false;
 		final RandomSource sorte = s.overworld().getRandom();
 		final ServerPlayer p = gente.get(sorte.nextInt(gente.size()));
-		final Achado l = achar(p, agenda(s).ultimos(), sorte);
-		if (l == null)
-			return false;
-		abrir(p.level(), l.evento(), l.onde());
+		final Pergunta q = pergunta(p, agenda(s).ultimos(), sorte.nextLong());
+		ondeBusca = p.level().dimension();
+		busca = CompletableFuture.supplyAsync(q::lugares, Util.backgroundExecutor()).exceptionally(erro -> {
+			GaletocraftMod.LOGGER.warn("A procura de um lugar para o Encantado falhou", erro);
+			return List.of();
+		});
 		return true;
+	}
+
+	/** A procura acabou: abre no primeiro lugar que servir. */
+	private static boolean abrirOAchado(MinecraftServer s) {
+		final List<Achado> achados = busca.join();
+		final ServerLevel mundo = s.getLevel(ondeBusca);
+		busca = null;
+		final Achado l = mundo == null ? null : livre(mundo, achados);
+		if (l != null)
+			abrir(mundo, l.evento(), l.onde());
+		return l != null;
 	}
 
 	record Achado(Evento evento, BlockPos onde) {}
 
-	/** Um Encantado para esta pessoa, com o lugar dele numa distância boa; null = nada que sirva por aqui agora. */
-	static @Nullable Achado achar(ServerPlayer p, List<String> ultimos, RandomSource sorte) {
-		final ServerLevel mundo = p.level();
-		final boolean nether = mundo.dimensionType().hasCeiling(), noite = mundo.isDarkOutside();
-		final int de = nether ? N.de() / 2 : N.de(), ate = nether ? N.ate() / 2 : N.ate();
-		final var fonte = mundo.getChunkSource();
-		final List<Evento> hora = new ArrayList<>(N.eventos().stream().filter(e -> e.serve(noite)).toList());
-		final Map<Evento, List<BlockPos>> pontos = new HashMap<>();
-		for (int i = 0; i < PONTOS; i++) {
-			final double a = sorte.nextDouble() * Math.PI * 2, r = de + sorte.nextDouble() * (ate - de);
-			final int x = (int) (p.getX() + Math.cos(a) * r), z = (int) (p.getZ() + Math.sin(a) * r), y = nether ? p.getBlockY() : mundo.getMaxY();
-			final Holder<Biome> bioma = fonte.getGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), fonte.randomState().sampler());
-			for (Evento e : hora)
-				if (HabitatGaletos.vive(e.especie(), bioma))
-					pontos.computeIfAbsent(e, k -> new ArrayList<>()).add(new BlockPos(x, p.getBlockY(), z));
-		}
-		final Descobertas conhece = Descobertas.de(p);
-		int alturas = ALTURAS;
-		while (!pontos.isEmpty() && alturas > 0) {
-			final Evento e = N.daVez(hora.stream().filter(pontos::containsKey).toList(), ultimos, id -> conhece.conhecimento(id) == Conhecimento.CAPTURADA, sorte);
-			if (e == null)
-				return null;
-			for (BlockPos b : pontos.remove(e)) {
-				if (nether) // lá embaixo a altura só se sabe com o terreno à vista: o lugar certo é escolhido na chegada
-					return new Achado(e, b);
-				if (alturas-- <= 0)
-					break;
-				final BlockPos chao = Chao.achar(fonte.getGenerator(), mundo, fonte.randomState(), b.getX(), b.getZ(), 10, 7, false);
-				if (chao != null && Terras.daqui(mundo, chao) == null)
-					return new Achado(e, chao);
+	/** Tudo o que a procura precisa saber, tirado do jogo antes de ela começar: dali em diante ela só fala com o gerador do mundo. */
+	private record Pergunta(ServerLevel mundo, ChunkGenerator gerador, RandomState estado, BlockPos daqui, boolean nether, List<Evento> hora, List<String> ultimos, Set<String> tem, long sorte) {
+		/** Os lugares que servem, do preferido em diante. */
+		List<Achado> lugares() {
+			final RandomSource sorteio = RandomSource.create(sorte);
+			final int de = nether ? N.de() / 2 : N.de(), ate = nether ? N.ate() / 2 : N.ate();
+			final Map<Evento, List<BlockPos>> pontos = new HashMap<>();
+			for (int i = 0; i < PONTOS; i++) {
+				final double a = sorteio.nextDouble() * Math.PI * 2, r = de + sorteio.nextDouble() * (ate - de);
+				final int x = (int) (daqui.getX() + Math.cos(a) * r), z = (int) (daqui.getZ() + Math.sin(a) * r), y = nether ? daqui.getY() : mundo.getMaxY();
+				final Holder<Biome> bioma = gerador.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), estado.sampler());
+				for (Evento e : hora)
+					if (HabitatGaletos.vive(e.especie(), bioma))
+						pontos.computeIfAbsent(e, k -> new ArrayList<>()).add(new BlockPos(x, daqui.getY(), z));
 			}
+			final List<Achado> servem = new ArrayList<>();
+			int alturas = ALTURAS;
+			while (!pontos.isEmpty() && alturas > 0 && servem.size() < BASTAM) {
+				final Evento e = N.daVez(hora.stream().filter(pontos::containsKey).toList(), ultimos, tem::contains, sorteio);
+				if (e == null)
+					break;
+				for (BlockPos b : pontos.remove(e)) {
+					// lá embaixo a altura só se sabe com o terreno à vista: o lugar certo é escolhido na chegada
+					if (!nether && alturas-- <= 0)
+						break;
+					final BlockPos chao = nether ? b : Chao.achar(gerador, mundo, estado, b.getX(), b.getZ(), 10, 7, false);
+					if (chao != null) {
+						servem.add(new Achado(e, chao));
+						if (servem.size() >= BASTAM)
+							break;
+					}
+				}
+			}
+			return servem;
 		}
-		return null;
+	}
+
+	private static Pergunta pergunta(ServerPlayer p, List<String> ultimos, long sorte) {
+		final ServerLevel mundo = p.level();
+		final Descobertas conhece = Descobertas.de(p);
+		final boolean noite = mundo.isDarkOutside();
+		final List<Evento> hora = N.eventos().stream().filter(e -> e.serve(noite)).toList();
+		return new Pergunta(mundo, mundo.getChunkSource().getGenerator(), mundo.getChunkSource().randomState(), p.blockPosition(), mundo.dimensionType().hasCeiling(), hora, List.copyOf(ultimos),
+				hora.stream().map(Evento::especie).filter(id -> conhece.conhecimento(id) == Conhecimento.CAPTURADA).collect(Collectors.toUnmodifiableSet()), sorte);
+	}
+
+	/** O primeiro que não cai na terra de um chefe. */
+	private static @Nullable Achado livre(ServerLevel mundo, List<Achado> achados) {
+		return achados.stream().filter(a -> Terras.daqui(mundo, a.onde()) == null).findFirst().orElse(null);
+	}
+
+	/** A procura inteira de uma vez, para as provas. */
+	static @Nullable Achado achar(ServerPlayer p, List<String> ultimos, long sorte) {
+		return livre(p.level(), pergunta(p, ultimos, sorte).lugares());
 	}
 
 	static void abrir(ServerLevel mundo, Evento e, BlockPos onde) {

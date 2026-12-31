@@ -432,6 +432,7 @@ public final class EncantadosCena implements CenaNoJogo {
 		// três de verdade: o relógio abre, a pessoa vai até lá e o cenário se monta em chão bom
 		palco.comando("gamemode creative @p");
 		palco.comando("time set noon");
+		palco.comando("gamerule spawn_mobs true"); // o mundo das provas nasce sem bichos, e sem bichos não há evento
 		int montou = 0;
 		for (int i = 0; i < 3; i++) {
 			final int x = new int[] { 0, 1800, -2200 }[i], z = new int[] { 0, 400, 900 }[i];
@@ -466,6 +467,7 @@ public final class EncantadosCena implements CenaNoJogo {
 			palco.conferir(folga <= 4.01, "tudo em chão que se alcança a pé (" + folga + ")");
 		}
 		palco.conferir(montou >= 1, "o relógio abre, e o cenário se monta: " + montou + " de 3");
+		palco.comando("gamerule spawn_mobs false");
 		palco.comando("gamemode survival @p");
 	}
 }

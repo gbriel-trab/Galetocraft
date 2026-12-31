@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import org.jspecify.annotations.Nullable;
 
@@ -53,7 +52,7 @@ public final class AcessoEncantados {
 
 	/** Quem o jogo escolheria para esta pessoa agora, e onde: "especie x y z"; vazio = ninguém por perto. */
 	public static String achar(ServerPlayer p, List<String> ultimos, long sorte) {
-		final Encantados.Achado a = Encantados.achar(p, ultimos, RandomSource.create(sorte));
+		final Encantados.Achado a = Encantados.achar(p, ultimos, sorte);
 		return a == null ? "" : a.evento().especie() + " " + a.onde().toShortString().replace(",", "");
 	}
 
