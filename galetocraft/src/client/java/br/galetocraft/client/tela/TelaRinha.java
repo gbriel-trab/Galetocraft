@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 import static br.galetocraft.client.tela.RinhaSilhueta.*;
 
@@ -502,6 +503,9 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		if (!comMira() && quantosNoCampo() > 0)
 			alto.add(caixaDoCampo(torcida));
 		alto.add(cantinho);
+		final RinhaPlacas.Caixa ganhos = comMira() ? null : caixaDosGanhos();
+		if (ganhos != null)
+			alto.add(ganhos);
 		if (camara.corte() != 1) { // enquanto a câmera mostra só quem faz um golpe especial, as placas saem da frente dele
 			placas.desenhar(g, font, alto, pe, mx, my);
 			if (!comMira())
@@ -1116,6 +1120,18 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			g.drawString(font, txt, x - 6 - font.width(txt) - (int) (6 * Math.max(0, 1 - 6 * k)), y + 4 + linha * 11, comAlfa(fl.cor(), alfa), true);
 			linha++;
 		}
+	}
+
+	/** Onde os ganhos da Torcida estão escritos agora, para a plaquinha de ninguém ficar embaixo deles; null = nenhum. */
+	private RinhaPlacas.@Nullable Caixa caixaDosGanhos() {
+		final long agora = System.currentTimeMillis();
+		int largura = 0, linhas = 0;
+		for (FlutTorcida fl : flutTorcida)
+			if (agora >= fl.inicio() && agora - fl.inicio() < 1500) {
+				largura = Math.max(largura, Math.min(font.width(fl.texto()), torcida.x() - BORDA - 6));
+				linhas++;
+			}
+		return linhas == 0 ? null : new RinhaPlacas.Caixa(torcida.x() - 8 - largura, 4, largura + 8, 4 + linhas * 11);
 	}
 
 	/** Rodapé antigo, com a Mira ligada: Guarda e Pena de Ritmo. */

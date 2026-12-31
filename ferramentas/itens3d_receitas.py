@@ -196,14 +196,22 @@ def racao_de_treino():
     return m
 
 
-@receita()
+@receita(desenha=True)
 def tapioca():
+    """Dobrada ao meio, em pé: a goma branca pintadinha da chapa, com queijo e coco transbordando em cima."""
     m = Massa("tapioca")
-    m.poe(m.ovo((16, 3, 16), (12.5, 1.8, 9.5)), "#FBF6EA", 0.05)
-    m.poe(m.ovo((16, 5.4, 16.6), (11.6, 2.2, 9)), "#E8A23A", 0.12)
-    m.pingos(m.ovo((16, 5.4, 16.6), (13, 2.4, 10)), ["#FFF6DC", "#F6D27A"], 0.25)
-    m.poe(m.ovo((16, 8, 15), (12.5, 2.6, 9.2)), "#FFFBF0", 0.05)
-    return m.pingos(m.pele(m.y > 8), ["#EAD9B4", "#DCC090"], 0.10)
+    alto = 17 - .022 * (m.x - 16) ** 2
+    r = np.hypot((m.x - 16) / 15, (m.y - 17) / 16.4)
+    for z, s in ((12.6, -1), (19.4, 1)):
+        folha = (r < 1) & (m.y < alto) & (abs(m.z - z - s * (m.y - 8) * .14) < 1.5)
+        m.poe(folha, "#FBF7EC", .05)
+        m.pingos(folha & (m.y > 3), ["#E6CB98", "#D9B276"], .10)
+        m.pinta(folha & (m.y > alto - 1.4), "#E9D6A8", .04)
+    m.poe((r < .92) & (abs(m.z - 16) < 3) & (m.y < alto), "#F2A938", .1)
+    for i, x in enumerate(range(4, 30, 4)):
+        m.poe(m.ovo((x, 17.4 - .022 * (x - 16) ** 2 + (i % 2) * 1.3, 15 + (i % 3)), (3.2, 2.9, 3.2)), ("#FFC23A", "#FFFDF6", "#E9912C")[i % 3], .06)
+    m.pingos(m.pele(m.y > alto + 1), ["#FFFFFF", "#FFF3D0"], .16)
+    return m
 
 
 @receita()
@@ -471,21 +479,55 @@ def botina():
     return m
 
 
-def anilha(nome, cor, claro):
-    m = Massa(nome)
-    m.poe(m.torno([(0, 10.6), (0.8, 11.4), (7.2, 11.4), (8, 10.6)]), cor, 0.03)
-    m.tira(m.torno([(-1, 8.8), (9, 8.8)]))
-    m.pinta(m.torno([(0, 30), (1, 30)]) | m.torno([(7, 30), (8, 30)]), claro, 0.02)
-    m.poe(m.caixa((16, 4, 27), (11, 8, 2.4)), claro, 0.03)
-    for i, lin in enumerate(("x.x.x", ".xxx.", "..x..", "..x..")):
-        for j, c in enumerate(lin):
-            if c == "x":
-                m.pinta(m.caixa((14 + j, 5.5 - i, 28), (1, 1, 2)), cor, 0.0)
+def _argola(m, cor, claro, alto=8, fora=11.4, dentro=8.8):
+    m.poe(m.torno([(0, fora - .8), (.8, fora), (alto - .8, fora), (alto, fora - .8)]), cor, .03)
+    m.tira(m.torno([(-1, dentro), (alto + 1, dentro)]))
+    return m.pinta(m.torno([(0, 30), (1.1, 30)]) | m.torno([(alto - 1.1, 30), (alto, 30)]), claro, .02)
+
+
+@receita(desenha=True)
+def anilha_de_cobre():
+    """Um cordão de cobre torcido, com uma folhinha verde de cobre velho pendurada."""
+    m = Massa("anilha_de_cobre")
+    a, d = np.degrees(np.arctan2(m.z - 16, m.x - 16)), np.hypot(m.x - 16, m.z - 16)
+    m.poe(np.hypot(d - 10.4, m.y - 6) < 2.9, "#C4683C", .05)
+    m.pinta(((a + (m.y - 6) * 9) % 30 < 11), "#8E4322", .04)
+    m.pinta(((a + (m.y - 6) * 9 + 14) % 30 < 7) & (m.y > 6), "#F0A070", .02)
+    folha = (np.hypot((m.x - 16) / 5.2, (m.y - 5) / 6.4) < 1) & (abs(m.z - 27.6) < 1.5) & (m.y > -1)
+    m.poe(folha, "#4FA88C", .06)
+    m.pinta(folha & ((abs(m.x - 16) < .8) | (abs(abs(m.x - 16) - (m.y - 2) * .6) < .6) & (m.y > 2)), "#A6E4CC", .02)
     return m
 
 
-for _n, _c, _k in (("anilha_de_cobre", "#B85E36", "#E8966A"), ("anilha_de_ferro", "#9AA2AC", "#DCE2E8"), ("anilha_de_ouro", "#DE9E22", "#FFDC6A")):
-    TODOS[_n] = (lambda n=_n, c=_c, k=_k: anilha(n, c, k), "peca", False)
+@receita(desenha=True)
+def anilha_de_ferro():
+    """Uma argola grossa de ferro com rebites e um escudo de estrela na frente."""
+    m = Massa("anilha_de_ferro")
+    _argola(m, "#8F98A4", "#C6CED8", 9)
+    for g in range(0, 360, 45):
+        if g != 90:
+            m.poe(m.ovo((16 + 11.6 * _c(g), 4.5, 16 + 11.6 * _s(g)), 1.5), "#E4E9EF", .02)
+    escudo = (abs(m.x - 16) < 5.6 - ((4.4 - m.y) * 1.1).clip(0, 9)) & (m.y < 12.4) & (abs(m.z - 27.4) < 1.6)
+    m.poe(escudo, "#3E6FA8", .05)
+    m.pinta(escudo & ((abs(m.x - 16) > 4.4 - ((4.4 - m.y) * 1.1).clip(0, 9)) | (m.y > 11.2)), "#DCE3EA", .02)
+    m.pinta(escudo & ((abs(m.x - 16) + abs(m.y - 7)) < 2.9), "#FFFFFF", .0)
+    return m
+
+
+@receita(desenha=True)
+def anilha_de_ouro():
+    """Uma coroazinha de ouro para o pé, com um rubi na frente."""
+    m = Massa("anilha_de_ouro")
+    _argola(m, "#E2A326", "#FFE07A", 7)
+    for g in range(0, 360, 45):
+        x, z = 16 + 10.6 * _c(g), 16 + 10.6 * _s(g)
+        alto = 14.5 if g == 90 else 12
+        m.poe(m.tubo([(x, 6, z), (x, alto, z)], lambda q: 2.5 * (1 - q * .7)), "#E2A326", .03)
+        m.poe(m.ovo((x, alto + .6, z), 1.3), "#FFF0A8", .02, True)
+    m.poe(m.ovo((16, 5, 27.6), (4.2, 4.2, 1.8)), "#FFE07A", .02)
+    m.poe(m.ovo((16, 5, 28.8), (2.9, 2.9, 1.8)), "#D8283E", .05)
+    m.pinta(m.ovo((15, 6.2, 30), (1.1, 1.1, 1.8)), "#FFB4BE", .0, True)
+    return m
 
 
 @receita()
@@ -535,17 +577,21 @@ def apito_de_taquara():
     return m
 
 
-@receita("cabinho")
+@receita("cabinho", desenha=True)
 def matraca():
+    """Duas tábuas presas por um cordão vermelho na frente e atrás de uma maior, de cabo: balançou, elas batem."""
     m = Massa("matraca")
-    m.poe(m.tubo([(3, 3, 16), (12, 12, 16)], 1.6), "#6E4224", 0.07)
-    m.poe(m.caixa((19, 19, 16), (18, 13, 3), (0, 0, 45)), MADEIRA, 0.10)
-    m.pinta(m.caixa((19, 19, 18), (18, 1, 3), (0, 0, 45)), "#7A4A28", 0.05)
-    for z in (13.2, 18.8):
-        p = lambda a, b: (19 + (a - b) * 0.707, 19 + (a + b) * 0.707, z)
-        m.poe(m.tubo([p(-4, -4.4), p(4.4, -4.4), p(4.4, 4.4), p(-4, 4.4)], 1.1), FERRO, 0.04)
-        for b in (-4.4, 4.4):
-            m.poe(m.ovo(p(-4.4, b), 1.8), "#5E6874", 0.04)
+    m.poe(m.tubo([(3, 3, 16), (11, 11, 16)], 1.8), "#6E4224", .07)
+    m.pinta(m.tubo([(4, 4, 16), (6.4, 6.4, 16)], 2.4), RUBRO, .05)
+    q = lambda c, l: m.caixa(c, l, (0, 0, 45))
+    m.poe(q((19, 19, 16), (20, 14, 2.6)), "#A86A34", .08)
+    m.pinta(q((19, 19, 16), (20, 14, 3)) & ~q((19, 19, 16), (17, 11, 9)), "#6E3E1E", .05)
+    for z, g in ((12, -1), (20, 1)):
+        m.poe(q((20, 20, z), (13, 8.4, 2)), "#E8B468", .08)
+        m.pinta(q((20, 20, z + g), (13, 1.2, 3)), "#C98E42", .05)
+        for a in (-2.6, 2.6):
+            c = (14.6 - a * .707, 14.6 + a * .707)
+            m.poe(m.tubo([(c[0], c[1], 16), (c[0] + 1.6, c[1] + 1.6, z + g * 1.4)], .95), RUBRO, .04)
     return m
 
 

@@ -299,6 +299,15 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.RACAO_DE_TREINO, 3)));
 		palco.esperar(3);
 		tela("racao", mc -> new TelaAgrado(InteractionHand.MAIN_HAND, mc.player.getMainHandItem()));
+		for (var item : List.of(ModItens.ESPIGA_GRANDE, ModItens.BANHO_DE_FOLHAS, ModItens.PURPURINA)) {
+			palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 2)));
+			palco.esperar(3);
+			tela(br.galetocraft.itens.Itens.id(new ItemStack(item)), mc -> new TelaAgrado(InteractionHand.MAIN_HAND, mc.player.getMainHandItem()));
+		}
+		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, br.galetocraft.chefe.BauDoChefe.com(2, "cocorvolt", net.minecraft.util.RandomSource.create(1))));
+		palco.esperar(3);
+		tela("bau", mc -> new br.galetocraft.client.tela.TelaBau(InteractionHand.MAIN_HAND, mc.player.getMainHandItem()),
+				t -> palco.esperarAte(60, () -> palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaBau) t).testePronta())));
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 		tela("mapa", TelaMapa::new);
 		tela("nota", () -> new TelaNota(null, new Notas.Nota(Level.OVERWORLD, new BlockPos(10, -60, 10), "Pântano", 2), true));

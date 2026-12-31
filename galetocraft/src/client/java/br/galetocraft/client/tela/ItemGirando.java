@@ -75,7 +75,7 @@ public record ItemGirando(ItemStackRenderState item, Medida medida, float giro, 
 			MEDIDAS.clear();
 		}
 		final Medida m = MEDIDAS.computeIfAbsent(java.util.List.of(pilha.getItem(), pilha.getComponentsPatch()), k -> Medida.de(item));
-		final float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, giro = deFrente ? 24 * Mth.sin(t * 1.1f) : m.chapado ? 34 * Mth.sin(t * 1.5f) : t * 42 % 360;
+		final float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, giro = deFrente ? 180 + 24 * Mth.sin(t * 1.1f) : m.chapado ? 34 * Mth.sin(t * 1.5f) : t * 42 % 360;
 		final float seno = Mth.sin(INCLINA * Mth.DEG_TO_RAD), alto = m.alto * Mth.cos(INCLINA * Mth.DEG_TO_RAD) + 2 * m.raio * seno;
 		g.guiRenderState.submitPicturesInPictureState(new ItemGirando(item, m, giro, x0, y0, x1, y1, Math.min((x1 - x0 - 2) / (2 * m.raio), (y1 - y0 - 2) / alto)));
 	}
