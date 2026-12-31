@@ -32,6 +32,79 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Itens de verdade, prêmios de galeto e os Encantados como evento (31/12, versão 0.21.0, pedido do dono)
+
+O dono pediu itens novos, prêmios que envolvam os galetos ("invés de derrotar um boss e ganhar diamante"), XP mais fácil, cada Mítico como um evento especial do mapa, a evolução no jeito do Cobblemon e os itens mais bonitos e organizados. Ele aprovou um a um os 13 itens úteis e as 8 recompensas; os 30 itens de combate da mesma lista ainda esperam a resposta dele.
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **Espigas e Milho Dourado** | Clique com o item na mão e escolha quem come. As Espigas dão 500, 2.500 ou 10.000 de XP; o Milho Dourado sobe 1 nível, em qualquer nível. A tela mostra antes o nível em que ele vai ficar. | `itens/Trato`, `client/tela/TelaAgrado` | Uteis |
+| **Itens de ajudar** | Bússola de Pluma, Rede de Descanso, Corneta do Céu, Paraquedas, Ímã, Sela, Bolsa de Água Quente, Banho de Folhas e Purpurina (tabela abaixo). | `itens/Uteis`, `itens/{RedeDeDescanso,CornetaItem,PlumaViva}`, `client/itens/` | Uteis |
+| **Baú do chefão** | Todo chefão deixa um baú da cor da coroa. Aberto, três prêmios sobem de dentro dele e a pessoa leva um. Fechar sem escolher não gasta nada. | `chefe/BauDoChefe`, `client/tela/TelaBau` | Premios, Chefoes |
+| **Prêmio em tudo** | Mestres, ruínas, Donos, terras, vilas, Copa, corridas, ninhos e baús do Minecraft dão coisas de galeto. A cada 5 espécies novas, o Galetário dá um prêmio, e o próximo aparece no pé da página. | `itens/Premios`, `dados/{premios,achados,chefoes,copa}.json` | Premios |
+| **Encantados só como evento** | Nenhum Mítico aparece mais à toa. De tempos em tempos um evento com o tema dele se arma no mundo, com aviso, desenho no mapa e uma tarefa; quem a cumpre faz o Encantado chegar (ver "Os eventos dos Encantados"). Fora disso, só como chefão. | `evento/encantado/`, `dados/encantados.json` | Encantados |
+| **Evolução no jeito do Cobblemon** | Chegou ao nível, ele fica pronto: um sinal aparece na cara dele, na barra da esquerda, e a pessoa evolui quando quiser, na barra ou na ficha. A troca acontece no mundo, sem tela nenhuma na frente, com a luz do elemento dele. | `evolucao/`, `client/golpe/Evoluindo`, `client/tela/EvolucaoNaTela` | Evolucao |
+| **XP mais fácil** | Vencer dá o triplo de antes. Capturar de novo uma espécie já conhecida e trabalhar na base também dão XP. Do 5 ao 20 são 16 vitórias, contra 48 antes (contas no `BALANCEAMENTO.md`). | `rinha/XpBando`, `dados/xp_bando.json` | Xp |
+| **Itens no corpo e em ordem** | O que o galeto leva aparece nele: chapéu na cabeça, guizo no pescoço, botina no pé. No criativo, os itens ficam em seis abas por assunto; parar o mouse num item mostra uma ficha com ele em 3D e o que ele faz, em uma linha. | `client/itens/ItemNoCorpo`, `client/tela/FichaNaTela`, `registro/AbaDoMod` | Vestidos, Fichas |
+
+### Os itens úteis
+
+| Item | O que faz | De onde vem |
+|---|---|---|
+| Milho Dourado | sobe 1 nível | 1ª vitória sobre cada Mestre, chefão de ouro, Galetário, baús raros |
+| Espiga Pequena, Média, Grande | 500, 2.500 e 10.000 de XP | quase toda recompensa; 25% de chance de uma Pequena em qualquer Rinha vencida |
+| Banho de Folhas | zera a Têmpera de um atributo e devolve tudo em Ração | feito com tigela, folhas e flores |
+| Rede de Descanso | cura o Bando inteiro, em qualquer lugar, uma vez por dia | Galetário (10 espécies) |
+| Bússola de Pluma | a pluma aponta para o galeto mais perto que a pessoa ainda não tem, até 128 blocos | Galetário (5 espécies) |
+| Corneta do Céu | começa na hora o evento de um Encantado | chefão de ouro, Galetário |
+| Pluma Viva | cinco da mesma espécie chamam o evento daquele Encantado | cada evento, chefão Encantado de ouro |
+| Bolsa de Água Quente | o ovo do ninho choca na metade do tempo; uma por ovo | pedidos das vilas, chefão de prata |
+| Caneleira de Chumbo | adereço: dobro de XP, 25% mais lento na Rinha | feita com ferro, couro e linha |
+| Cofrinho de Barro | adereço: dobro dos Grãos da vitória | vilas de Kassena |
+| Sela de Corrida | montado, 25% mais rápido | corridas: bater a própria marca ou uma sombra |
+| Paraquedas de Plumas | na mão, cai devagar e não se machuca | feito com penas, linha e lã |
+| Ímã de Ferradura | puxa o que está caído a até 6 blocos; agachado, para | feito com ferro e redstone |
+| Purpurina | ele anda soltando brilhos da cor do elemento; outra tira | Copa, concurso de canto, chefão de prata |
+
+Para o Cofrinho ter o que dobrar, vencer uma Rinha passou a dar Grãos: 2, mais 1 a cada 10 níveis do adversário. A Espiga Grande da revanche sai uma vez por dia com cada Mestre.
+
+### Os prêmios, lugar por lugar
+
+| Onde | O que se ganha além do que já havia |
+|---|---|
+| Mestre | Milho Dourado na primeira vitória; Espiga Grande na revanche |
+| Dono | 2 Espigas Grandes na primeira vez; 1 Média nas outras |
+| Terra dominada | um ovo da espécie que manda ali; depois, 1 Espiga por dia |
+| Ruína | Espiga Grande na primeira vez; Média nas outras |
+| Mutirão, galo sem sono, trio | Espiga Grande, Milho Dourado, Espiga Média |
+| Velho do Fim | Milho Dourado, Corneta e Espigas entre os presentes de escolher |
+| Copa dos Espantalhos | Espigas pelo caminho; Milho Dourado ou Purpurina para quem ganha |
+| Pedido das vilas | Bolsa de Água Quente ou Espiga Pequena |
+| Baús do Minecraft | Espigas em todos; Milho Dourado nos mais raros (mansão, bastião, cidade antiga, cidade do Fim, câmaras) |
+| Ninhos do mato | Espigas no lugar de diamante, ouro e esmeralda |
+
+### Os eventos dos Encantados
+
+O primeiro vem no segundo dia, e os outros a cada dia e meio, mais ou menos. Cada um dura até 12 minutos, fica de 140 a 520 blocos da pessoa, e o mapa mostra onde. Quem chega vê o cenário se montar, e a tarefa aparece escrita em uma linha.
+
+| Encantado | O evento | A tarefa |
+|---|---|---|
+| Pirococó | ninho em brasa | levar os gravetos para o ninho |
+| Cocórrego | conchas da maré | pegar as conchas antes da onda |
+| Esporocó | jardim de cogumelos | pular em cima dos cogumelos |
+| Cocórak | areia que anda | alcançar o monte que corre |
+| Cocórion | argolas de vento | passar por dentro da argola acesa |
+| Cocórvolt | hastes da tempestade | acender as quatro hastes juntas |
+| Renacocó | as três chamas (no Nether) | repetir a ordem das chamas |
+| Sirenocó | música da maré | siga a música, de nota em nota |
+| Alvorante | eclipse | pule quando o Sol e a Lua se juntarem |
+| Cisnevão | luz da aurora | ande junto com a luz |
+| Corvéu | roda de corvos | encoste no que olha para você |
+| Alectarion | o general de olhos cobertos | chegue perto dele agachado, sem barulho |
+| Vésperon | velas da véspera | acenda as velas que se apagarem |
+
+Todos os números estão em `dados/encantados.json`. Para testar: `/galetos encantado <espécie>`.
+
 ## Terra de verdade: brigas, chefões e um mundo espalhado (30/12, versão 0.20.0, pedido do dono)
 
 O dono pediu briga territorial, apelidos com a cara de cada galeto, chefões pelo mapa com recompensa, o mod mais leve **sem perder animação**, e que os galetos parassem de aparecer uns por cima dos outros ("igual ao Cobblemon, que é mais simples").
@@ -56,11 +129,11 @@ O mundo de cima é dividido em quadrados de 384 blocos, e em cada um cabe um che
 
 | Coroa | Nível | Quem é | O que deixa |
 |---|---|---|---|
-| Bronze | 15 | Caipira ou Raçudo dali | 30 grãos, 3 Penas de Primeira, 8 ferros |
-| Prata | 30 | Raçudo ou Campeão dali | 60 grãos, 5 Penas de Primeira, 10 ouros, 1 diamante |
-| Ouro | 50 | Campeão ou Encantado dali | 120 grãos, 8 Penas de Primeira, 4 diamantes, 1 maçã dourada |
+| Bronze | 15 | Caipira ou Raçudo dali | 30 grãos, 3 Penas de Primeira e o Baú de Bronze: Espigas ou itens simples |
+| Prata | 30 | Raçudo ou Campeão dali | 60 grãos, 5 Penas de Primeira e o Baú de Prata: Espigas Médias, um item útil ou um adereço |
+| Ouro | 50 | Campeão ou Encantado dali | 120 grãos, 8 Penas de Primeira e o Baú de Ouro: 2 Milhos Dourados, um ovo da espécie dele, ou a Corneta / 3 Plumas Vivas |
 
-Todos deixam também o item raro da espécie e experiência do Minecraft (as bolinhas verdes). Perto do começo só há bronze; quanto mais longe, mais prata e ouro. Os números estão em `dados/chefoes.json`; mudou nível ou Vigor, meça de novo com `ferramentas/simular_rinha.sh chefes 300 chefao`.
+No baú, a pessoa escolhe 1 de 3 (0.21.0). Todos deixam também o item raro da espécie e experiência do Minecraft (as bolinhas verdes). Perto do começo só há bronze; quanto mais longe, mais prata e ouro. Os números estão em `dados/chefoes.json`; mudou nível ou Vigor, meça de novo com `ferramentas/simular_rinha.sh chefes 300 chefao`.
 
 **Com amigos:** cada chefão luta com uma pessoa por vez, e quem está a até 48 blocos também ganha a recompensa.
 
@@ -156,7 +229,7 @@ O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que
 
 | O que mudou | Como se joga | Código | Cena |
 |---|---|---|---|
-| **Começo e evolução** | Escolhe-se uma das oito primeiras formas. No nível 20 o jogo pergunta, a pessoa aceita, e a troca acontece na tela. Quem diz "agora não" é perguntado de novo no nível seguinte. Nível, Sangue, Têmpera, golpes, nome e história continuam. | `evolucao/`, `captura/EscolhaInicial` | Evolucao, Estreia |
+| **Começo e evolução** | Escolhe-se uma das oito primeiras formas. No nível 20 ele fica pronto, e a pessoa evolui quando quiser (jeito novo na 0.21.0, ver acima; antes o jogo perguntava numa tela). Nível, Sangue, Têmpera, golpes, nome e história continuam. | `evolucao/`, `captura/EscolhaInicial` | Evolucao, Estreia |
 | **O guia** | Um cartão no lado direito diz uma coisa por vez, com a tecla desenhada e uma seta que aponta para onde ir. São 13 passos, cada um com um presente. A tecla **J** ("Como se joga") mostra os treze, com desenho; dá para pular um passo ou esconder o guia. | `guia/`, `client/tela/GuiaNaTela`, `client/tela/TelaGuia` | Guia, PrimeiraHora |
 | **O time na tela** | Os cinco do Bando, embaixo do mapinha: cara, nome, nível, Vigor e quanto falta para subir. Dourado é quem sai primeiro, verde é quem está solto, apagado é quem descansa. | `client/tela/TimeNaTela` | Time |
 | **O time na mochila (E)** | Os mesmos cinco ao lado da janela. Clicar abre o Bando nele, com tudo o que é dele; o botão direito só o escolhe. | `client/tela/TimeNaMochila` | Time |
@@ -595,7 +668,7 @@ A **Pena Mestra** vem uma na primeira vitória sobre cada Mestre. Quem já tinha
 **Coisas do mato**
 
 - **Quirera:** jogada no chão, chama o galeto do mato mais perto (até 16 blocos). Ele come por 10 segundos, esquece a cisma e a Pena volta a ter três tentativas. Cada galeto come uma vez por dia. Sem ninguém para comer, ela não se gasta.
-- **Café Coado:** 10 minutos de jogo com Encantados em dobro para quem bebeu, nas visitas e nos encontros raros. O tempo aparece na tela e continua de onde parou quando o jogador sai e volta.
+- **Café Coado:** 10 minutos de jogo com Raçudos e Campeões em dobro para quem bebeu, nas visitas e nos encontros raros. O tempo aparece na tela e continua de onde parou quando o jogador sai e volta.
 - **Vassoura Atrás da Porta:** bloco de parede, feito com 3 trigos e 2 gravetos. Enquanto está pendurada, nenhuma visita do mato chega a 32 blocos dela, nem os encontros raros. Quem já está por perto fica.
 - **Apito de Taquara:** penas douradas voam para o lado do galeto do mato mais perto, até 64 blocos, e o mapa o destaca por um minuto. Não se gasta, e descansa um minuto.
 
@@ -1467,7 +1540,7 @@ O dono já decidiu quatro pontos (28/12):
 
 - **O que faz evoluir:** nível e façanha, **os dois juntos**, com a ficha sempre mostrando o que falta. (Para os oito iniciais o dono simplificou em 29/12: só o nível 20.)
 - **Onde aparece a primeira forma:** no ninho **e** no mato, mais rara no mato.
-- **Segurar a evolução:** o jogo **pergunta** antes. Quem diz não pode mudar de ideia depois, na ficha.
+- **Segurar a evolução:** desde a 0.21.0 nada acontece sozinho: ele fica pronto e espera o quanto a pessoa quiser.
 - **O tempo do ovo** fica como está.
 
 As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 elas evoluem, e o ovo dá a primeira forma da família. **Um lugar só decide quem nasce:** `NinhoRegras.nasce(mae, pai)`. Tudo o mais (tela, cor do ovo, tempo, ficha) já lê a resposta dele.
@@ -1503,7 +1576,7 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 el
   - Esporocó: floresta escura e pântano.
   - Cocórion (23/11): colinas varridas pelo vento e picos de pedra, a céu aberto.
   - Cocórak (29/11): deserto, a céu aberto ("o Colosso das Dunas" da ficha). Ficou sem habitat de 22/11 a 29/11 e por isso não surgia sozinho.
-  - Todos são Encantados: aparecem sozinhos, valem peso 1 × 35% no sorteio de 10 das visitas (3 a 4 em cada 100) e não surgem a menos de 128 blocos de outro da mesma espécie.
+  - Todos são Encantados: desde a 0.21.0 não entram no sorteio das visitas. O habitat diz que evento combina com o lugar.
 - **Como o jogador ganha a Pena:** o banco não diz. Ela é entregue na primeira entrada no mundo e, se for perdida, o primeiro galeto do Bando deixa outra no chão quando o jogador acorda (23/12). Também está na aba de ferramentas do criativo.
 - **Avisos na tela:** cada tentativa diz o resultado, quantas ainda restam e, quando a Pena não pode ser usada, o motivo.
 - **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11, e ela não voltou. O que há desde 24/12 é o próprio suspense de 1,5 segundo e um segundo de fôlego depois dele.

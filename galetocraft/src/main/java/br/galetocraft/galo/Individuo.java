@@ -274,8 +274,9 @@ public final class Individuo {
 		return purpurina;
 	}
 
+	/** Uma Purpurina liga o brilho; outra desliga. */
 	public void porPurpurina() {
-		this.purpurina = true;
+		this.purpurina = !purpurina;
 	}
 
 	/** O anel que ele tem no pé, ou "". */

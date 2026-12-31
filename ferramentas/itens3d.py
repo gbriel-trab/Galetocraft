@@ -283,6 +283,8 @@ def grava(massa, jeito, chato=None):
 def item(nome, chato):
     """Na mochila e no quadro, o desenho; no resto, a escultura."""
     m = lambda q: dict(type="minecraft:model", model="galetocraft:item/" + q)
+    if nome.endswith("_aberto"):  # só aparece no mundo ou numa tela: não tem desenho de mochila
+        return m("em_3d/" + nome)
     return dict(type="minecraft:select", property="minecraft:display_context", cases=[dict(when=["gui", "fixed"], model=m(chato))], fallback=m("em_3d/" + nome))
 
 

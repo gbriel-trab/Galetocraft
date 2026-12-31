@@ -1185,12 +1185,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Cliente: cubinhos da cor de um dos elementos dele, por onde ele anda; parado, só um de vez em quando. */
 	private void brilhar() {
 		final double andou = position().distanceTo(new Vec3(xOld, yOld, zOld));
-		if (this.soDesenho || isInvisible() || getRandom().nextDouble() > 0.03 + andou * 2.6)
+		if (this.soDesenho || isInvisible())
 			return;
 		final var els = dadosEspecie().elementos();
-		final int qual = els.isEmpty() ? 8 : els.get(getRandom().nextInt(els.size())).ordinal();
-		final double l = getBbWidth() * 0.45;
-		level().addParticle(Miudos.PURPURINA, getX() + (getRandom().nextDouble() * 2 - 1) * l, getY(0.1 + 0.55 * getRandom().nextDouble()), getZ() + (getRandom().nextDouble() * 2 - 1) * l, qual, 0, 0);
+		final double l = getBbWidth() * 0.6;
+		for (double quantos = 0.05 + Math.min(andou, 0.6) * 9; quantos > getRandom().nextDouble(); quantos--) {
+			final int qual = els.isEmpty() ? 8 : els.get(getRandom().nextInt(els.size())).ordinal();
+			level().addParticle(Miudos.PURPURINA, getX() + (getRandom().nextDouble() * 2 - 1) * l, getY(0.1 + 0.7 * getRandom().nextDouble()), getZ() + (getRandom().nextDouble() * 2 - 1) * l, qual, 0, 0);
+		}
 	}
 
 	/** Cliente: a fumaça da chaminé da casa que anda, que se vê de longe. A chaminé fica atrás, à direita dela. */

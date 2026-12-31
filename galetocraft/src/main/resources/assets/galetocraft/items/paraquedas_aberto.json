@@ -1,22 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": [
-          "gui",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:model",
-          "model": "galetocraft:item/paraquedas_aberto"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "galetocraft:item/em_3d/paraquedas_aberto"
-    }
+    "type": "minecraft:model",
+    "model": "galetocraft:item/em_3d/paraquedas_aberto"
   }
 }

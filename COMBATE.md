@@ -169,14 +169,14 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
 | #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
 | #032 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
-| #033 Cinerim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #034 Marulino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #035 Oleana | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #036 Dunico | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #037 Ventisco | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
-| #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui, no nível 20. |
+| #033 Cinerim | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #034 Marulino | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #035 Oleana | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #036 Dunico | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #037 Ventisco | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui. |
 | #041 Vésperon | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
@@ -203,6 +203,8 @@ O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os nú
 | Lenço no Pescoço | adereço | barra o primeiro estado negativo |
 | Botina | adereço | +20% de Agilidade; nenhuma armadilha pega nele e ele nunca fica Preso |
 | Matraca | adereço | +50 de Torcida quando ele entra |
+| Caneleira de Chumbo | adereço | ganha o dobro de XP e fica com 25% menos Agilidade |
+| Cofrinho de Barro | adereço | dobra os Grãos da vitória; não muda nada na luta |
 
 **Detalhes que decidem:**
 - **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos sete é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.

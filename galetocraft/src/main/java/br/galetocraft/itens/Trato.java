@@ -51,7 +51,7 @@ public enum Trato {
 	/** Neste galeto ele faz alguma coisa? */
 	public boolean serve(Guardado g) {
 		return escolheAtributo() ? Arrays.stream(Atributo.values()).anyMatch(a -> serve(g, a))
-				: this == PURPURINA ? !g.individuo().purpurina() : g.individuo().nivel() < Regras.NIVEL_MAXIMO;
+				: this == PURPURINA || g.individuo().nivel() < Regras.NIVEL_MAXIMO;
 	}
 
 	/** E neste atributo dele? */

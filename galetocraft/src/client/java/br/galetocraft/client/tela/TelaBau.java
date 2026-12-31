@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -27,7 +29,7 @@ public final class TelaBau extends TelaBase {
 	private static final int[] CORES = { 0xFFC8763A, 0xFFB9C4D2, 0xFFFFC23D };
 
 	private final InteractionHand mao;
-	private final ItemStack bau;
+	private final ItemStack bau, bauAberto;
 	private final int cor;
 	private List<ItemStack> premios = List.of();
 	private int agora, abriu = -1, escolhido = -1, escolheu;
@@ -36,6 +38,8 @@ public final class TelaBau extends TelaBase {
 		super(Textos.t("bau.titulo"));
 		this.mao = mao;
 		this.bau = bau.copy();
+		this.bauAberto = bau.copy();
+		this.bauAberto.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(bau.getItem()).withSuffix("_aberto"));
 		this.cor = CORES[Math.clamp(bau.getItem() instanceof BauDoChefe b ? b.grau : 0, 0, 2)];
 	}
 
@@ -88,7 +92,7 @@ public final class TelaBau extends TelaBase {
 		raios(g, cx, boca, t, aberto * (escolhido < 0 ? 1 : Math.max(0, 1 - (t - escolheu) / FIM)));
 		// o baú treme antes de abrir
 		final int treme = abriu < 0 || t - abriu < 4 ? Math.round(2 * Mth.sin(t * 2.6f)) : 0;
-		ItemGirando.desenhar(g, bau, cx - BAU_L / 2 + treme, y + CARTAO_A + 8, cx + BAU_L / 2 + treme, y + CARTAO_A + 8 + BAU_A);
+		ItemGirando.desenhar(g, abriu < 0 || t - abriu < 4 ? bau : bauAberto, cx - BAU_L / 2 + treme, y + CARTAO_A + 8, cx + BAU_L / 2 + treme, y + CARTAO_A + 8 + BAU_A, true);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		final int largura = premios.size() * (CARTAO_L + VAO) - VAO;
 		for (int i = 0; i < premios.size(); i++)

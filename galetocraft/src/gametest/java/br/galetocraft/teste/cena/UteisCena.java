@@ -123,7 +123,10 @@ public final class UteisCena implements CenaNoJogo {
 			g.getNavigation().moveTo(4.5, -60, 5, 1);
 		});
 		for (int i = 0; i < 3; i++) {
-			palco.esperar(9);
+			palco.comando("tp @p " + (i % 2 == 0 ? "7 -60 -4 0 14" : "-7 -60 -4 0 14"));
+			palco.esperar(16);
+			palco.comando("tp @p 0.5 -60 -5.5 0 12");
+			palco.esperar(3);
 			palco.foto("purpurina_" + i);
 		}
 		palco.conferir(dar(ele, ModItens.PURPURINA, 0) && palco.noServidor(p -> !guardado(p, ele).individuo().purpurina()), "outra Purpurina tira o brilho");
@@ -310,7 +313,7 @@ public final class UteisCena implements CenaNoJogo {
 			Ninhada.testePor(p, ninho, b.get(0), b.get(1));
 		});
 		naMao(ModItens.BOLSA_QUENTE, 2);
-		palco.comando("tp @p 0.5 -60 0.5 0 40");
+		palco.comando("tp @p 0.5 -60 0.5 0 27");
 		palco.esperar(6);
 		final long falta = palco.noServidor(p -> Ninhada.de(p).getFirst().pronto() - Ninhada.agora(p.level()));
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
@@ -361,6 +364,7 @@ public final class UteisCena implements CenaNoJogo {
 		palco.foto("pluma_na_mao");
 		usar();
 		palco.conferir(aberto().isEmpty() && palco.noServidor(p -> p.getMainHandItem().getCount() == 4), "com 4 Plumas ainda não chama");
+		palco.esperar(20);
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, PlumaViva.com("esporoco", Numeros.PLUMAS_CHAMAM + 1)));
 		palco.esperar(3);
 		usar();

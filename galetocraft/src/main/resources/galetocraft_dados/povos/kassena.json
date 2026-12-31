@@ -39,7 +39,7 @@
 		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:pumpkin_seeds", "galetocraft:broa_de_fuba"],
 		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb"],
 		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", {"8 minecraft:blue_wool": 20}],
-		"olaria": ["galetocraft:cofrinho", "minecraft:flower_pot", "minecraft:decorated_pot", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"olaria": [{"1 galetocraft:cofrinho": 100}, "minecraft:flower_pot", "minecraft:decorated_pot", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
 		"garimpo": ["galetocraft:pena_toca", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:red_dye": 20}, {"16 minecraft:white_dye": 20}, "minecraft:black_dye"],
 		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"2 minecraft:note_block": 20}],
 		"botequim": ["galetocraft:caldo_de_cana", "galetocraft:to_com_quiabo", "galetocraft:cha_de_boldo", "galetocraft:pena_sereno"]

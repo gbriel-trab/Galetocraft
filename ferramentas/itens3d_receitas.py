@@ -863,14 +863,57 @@ def bau_de_bronze():
     return _bau("bau_de_bronze", "#B4703C", "#DE9A5C", ("#59AE4C",) * 3)
 
 
+@receita()
+def bau_de_bronze_aberto():
+    return _bau_aberto("bau_de_bronze_aberto", "#B4703C", "#DE9A5C", ("#59AE4C",) * 3)
+
+
 @receita(desenha=True)
 def bau_de_prata():
     return _bau("bau_de_prata", "#A9B4C2", "#E3EAF2", ("#3D9AD6",) * 3)
 
 
+@receita()
+def bau_de_prata_aberto():
+    return _bau_aberto("bau_de_prata_aberto", "#A9B4C2", "#E3EAF2", ("#3D9AD6",) * 3)
+
+
 @receita(desenha=True)
 def bau_de_ouro():
     return _bau("bau_de_ouro", "#E9B544", "#FFD452", ("#E4453A", "#A65AD0", "#E4453A"))
+
+
+@receita()
+def bau_de_ouro_aberto():
+    return _bau_aberto("bau_de_ouro_aberto", "#E9B544", "#FFD452", ("#E4453A", "#A65AD0", "#E4453A"))
+
+
+def _bau_aberto(nome, metal, claro, pedras):
+    """O mesmo baú com a tampa para trás e a luz saindo de dentro: é o da tela de escolher o prêmio."""
+    m = Massa(nome)
+    m.poe(m.caixa((16, 7, 21), (26, 13, 17)), "#8A5228", .08)
+    m.pinta((m.y % 4 < .8), "#6A3C1C", .05)
+    for x in (5, 27):
+        m.pinta(abs(m.x - x) < 1.6, metal, .04)
+    m.pinta(abs(m.y - 12.6) < 1.2, metal, .04)
+    m.tira(m.caixa((16, 12, 21), (21, 6, 12.4)))
+    m.poe(m.ovo((16, 8.6, 21), (10.4, 3.4, 6.2)), "#FFE27A", .1, True)
+    for i, (x, z) in enumerate(((9.5, 22), (13, 18.5), (16.4, 22.6), (20, 19), (23, 22.4))):
+        m.poe(m.ovo((x, 11.4, z), 1.5), pedras[i % len(pedras)], .03, True)
+    m.poe(m.caixa((16, 10.6, 30), (6, 5, 2)), claro, .04)
+    g = math.radians(68)
+    y, z = m.y - 13.4, m.z - 12.4
+    b, f = y * math.cos(g) - z * -math.sin(g), z * math.cos(g) - y * math.sin(g)
+    b, f = y * math.cos(g) - z * math.sin(g), y * math.sin(g) + z * math.cos(g)
+    casca = np.hypot(b, f - 8.5)
+    tampa = (abs(m.x - 16) < 13) & (casca < 8.6) & (b > 0)
+    m.poe(tampa, "#A4642F", .08)
+    for x in (5, 27):
+        m.pinta(tampa & (abs(m.x - x) < 1.6), metal, .04)
+    m.pinta(tampa & (b < 1.5), metal, .04)
+    m.tira((abs(m.x - 16) < 10.6) & (casca < 6.4) & (b > -1) & (b < 6.4))
+    m.pinta((abs(m.x - 16) < 10.8) & (casca < 7.2) & (b > 0), "#6A3C1C", .06)
+    return m
 
 
 def cores_das_penas(especie):

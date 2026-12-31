@@ -90,7 +90,8 @@ public final class Uteis {
 
 	/** A velocidade de quem desce de paraquedas: freia macio e nunca passa da descida certa. */
 	public static Vec3 descendo(Vec3 anda) {
-		final double certa = -Numeros.PARAQUEDAS_DESCE / 20.0;
-		return anda.y >= certa ? anda : new Vec3(anda.x, anda.y + (certa - anda.y) * 0.45, anda.z);
+		// depois disto o Minecraft ainda puxa 0,08 para baixo e segura 2% no ar: a conta já desconta os dois
+		final double freio = 0.45, sobra = (1 - freio) * 0.98, certa = (0.0784 - Numeros.PARAQUEDAS_DESCE / 20.0 * (1 - sobra)) / (freio * 0.98);
+		return anda.y >= certa ? anda : new Vec3(anda.x, anda.y + (certa - anda.y) * freio, anda.z);
 	}
 }

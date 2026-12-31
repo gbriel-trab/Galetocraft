@@ -82,8 +82,8 @@ public final class Soltas {
 				.beiras(2, 6).tomba(eixo(s), s.nextDouble() * 6, 0.1).quadro(s.nextInt(3)));
 		miudo(Miudos.PURPURINA, (m, p, v, s) -> {
 			final String cor = s.nextInt(5) == 0 ? "ouro" : DO_ELEMENTO[Mth.clamp((int) v.x, 0, DO_ELEMENTO.length - 1)];
-			return new Peca(m, s.nextInt(3) == 0 ? "estrelinha" : "areia", cor, p).tam(0.045 + s.nextDouble() * 0.035, 0.02).vive(26 + s.nextInt(22))
-					.anda(new Vec3((s.nextDouble() - 0.5) * 0.02, 0.02 + s.nextDouble() * 0.02, (s.nextDouble() - 0.5) * 0.02)).peso(0.045, 0.95).beiras(3, 12).tomba(eixo(s), s.nextDouble() * 6, 0.16).solida();
+			return new Peca(m, s.nextInt(3) == 0 ? "estrelinha" : "areia", cor, p).tam(0.06 + s.nextDouble() * 0.05, 0.02).vive(34 + s.nextInt(26))
+					.anda(new Vec3((s.nextDouble() - 0.5) * 0.02, 0.02 + s.nextDouble() * 0.02, (s.nextDouble() - 0.5) * 0.02)).peso(0.025, 0.95).beiras(3, 12).tomba(eixo(s), s.nextDouble() * 6, 0.16).solida();
 		});
 		final ParticleFactoryRegistry fabricas = ParticleFactoryRegistry.getInstance();
 		fabricas.register(ParticulasRinha.tipoPena(), (tipo, mundo, x, y, z, vx, vy, vz, s) -> {
