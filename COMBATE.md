@@ -290,6 +290,45 @@ O dono pediu pelo menos 20 itens de combate, "cada um com efeitos únicos e excl
 | Matraca | +1,7 | +2,4 | +2,9 | +0,6 | +1,8 | +1,8 |
 | Angu, Broa e Chá juntos | +13,5 | +9,2 | +8,0 | +9,8 | +11,7 | +9,3 |
 
+**Quanto pesam os 30 da 0.22.0** (`ferramentas/simular_rinha.sh itens 200`; no treino com Mestre, os três do bando levam o mesmo item, o que exagera o efeito):
+
+| Item | Mato 12 | Mato 25 | Mato 50 | Mestre 12 | Mestre 25 | Mestre 50 |
+|---|---|---|---|---|---|---|
+| Cantil de Couro | +7,8 | +3,8 | +1,7 | +6,8 | +4,7 | +3,1 |
+| Tambor Taiko | +5,3 | +3,6 | +2,4 | +4,5 | +5,1 | +3,4 |
+| Espelho de Obsidiana | +1,6 | +2,3 | +0,8 | +1,1 | +3,1 | +2,8 |
+| Chifre de Banquete | 0 | 0 | 0 | +6,1 | +4,8 | +3,9 |
+| Antolhos de Couro | +15,0 | +10,3 | +8,1 | +9,1 | +10,2 | +7,3 |
+| Poncho de Lhama | +10,0 | +7,0 | +5,9 | +8,4 | +9,0 | +9,3 |
+| Ampulheta | 0 | 0 | 0 | 0 | 0 | 0 |
+| Sombrinha de Papel | +0,3 | +0,3 | +0,4 | +0,5 | +0,6 | +0,6 |
+| Luneta de Capitão | 0 | 0 | 0 | 0 | 0 | 0 |
+| Óculos de Aviador | +3,8 | +2,1 | +2,3 | +4,7 | +5,2 | +4,9 |
+| Dominó de Osso | 0 | 0 | 0 | +2,0 | +3,2 | +6,4 |
+| Bumerangue | +3,4 | +3,8 | +4,9 | +3,6 | +6,3 | +6,7 |
+| Máscara de Baile | +2,2 | +2,7 | +3,6 | +3,4 | +5,8 | +5,9 |
+| Caixinha de Música | 0 | 0 | 0 | +3,9 | +6,0 | +6,9 |
+| Fieira de Bombinhas | +12,2 | +8,2 | +7,8 | +9,7 | +11,6 | +11,6 |
+| Gongo de Bronze | 0 | +0,4 | +2,3 | 0 | +0,9 | +1,0 |
+| Cata-vento | 0 | 0 | 0 | 0 | 0 | 0 |
+| Âncora de Bolso | +4,5 | +2,7 | +2,2 | +4,0 | +3,4 | +3,3 |
+| Cuia de Mate | 0 | +0,1 | +0,9 | 0 | +0,3 | +2,0 |
+| Trevo de Quatro Folhas | +0,3 | +0,3 | +0,7 | +0,3 | +0,9 | +1,1 |
+| Pedra de Amolar | +0,3 | +4,2 | +2,7 | +1,1 | +7,5 | +6,6 |
+| Moeda de Duas Caras | 0 | +0,1 | +0,3 | +0,1 | +0,1 | 0 |
+| Pipa de Combate | +9,5 | +3,5 | +3,4 | +8,1 | +5,9 | +5,3 |
+| Sais de Cheiro | 0 | 0 | 0 | +5,5 | +6,6 | +7,4 |
+| Sopa de Pedra | 0 | 0 | 0 | 0 | 0 | 0 |
+| Disco Riscado | +1,2 | +1,3 | +4,1 | +1,3 | +2,0 | +2,3 |
+| Limão em Conserva | −0,5 | −0,3 | +0,2 | −0,4 | −0,7 | −0,3 |
+| Quebra-queixo | 0 | +0,2 | 0 | −0,3 | 0 | +0,1 |
+| Tinta de Lula | +1,2 | +3,3 | +5,4 | +1,5 | +1,5 | +2,9 |
+| Gengibre Cristalizado | 0 | +0,2 | +3,7 | 0 | +1,0 | +3,6 |
+
+- **Os três mais fortes** são os Antolhos, as Bombinhas e o Poncho, acima do teto de 8 pontos combinado para adereço. Os números deles são os que o dono aprovou na lista, e por isso ficaram; baixar é mudar uma linha em `itens.json`.
+- **Zero não quer dizer inútil.** O simulador não troca de galeto por conta própria, não usa a informação da Luneta e não monta time em volta de um clima: Cata-vento, Luneta, Ampulheta e Sopa de Pedra só mostram o que valem na mão de gente.
+- **O Quebra-queixo** ia gastar a vez e tirava 7 pontos de quem o usava. Agora não gasta.
+
 O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas não ganha luta sozinho. Caldo e Rapadura crescem com o nível, porque dependem de golpe caro: até o 35 mudam pouco; no 40 já dão perto de +1 no mato e de +2 contra Mestre.
 
 ## Como o adversário joga
