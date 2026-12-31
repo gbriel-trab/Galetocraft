@@ -16,8 +16,11 @@ public final class PiscaCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		palco.comando("time set noon");
 		palco.comando("gamemode creative @p");
-		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
-		for (String id : System.getenv().getOrDefault("GALETO_ESPECIE", "vesperon,corveu,cisnevao").split(",")) {
+		palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = true;
+			mc.options.fov().set(30); // de perto sem ninguém se encostar
+		});
+		for (String id : System.getenv().getOrDefault("GALETO_ESPECIE", "vesperon,corveu").split(",")) {
 			final Especie e = DadosGaletocraft.get().especie(id);
 			final GaloEntity g = palco.noServidor(p -> {
 				final GaloEntity x = GaloEntity.criarCopia(p.level(), e.id(), Individuo.novo(e, RandomSource.create(5), 20), Papel.PLATEIA);
@@ -36,17 +39,20 @@ public final class PiscaCena implements CenaNoJogo {
 				p.setDeltaMovement(Vec3.ZERO);
 			});
 			palco.esperar(30);
-			palco.foto(id + "_aberto");
-			for (int vez = 0; vez < 3; vez++) {
+			for (int vez = 0; vez < 4; vez++) {
+				palco.foto(id + "_" + vez + "_aberto");
 				palco.fazerNoServidor(p -> g.triggerAnim("piscar", "piscar"));
-				palco.esperar(1 + vez);
-				palco.foto(id + "_piscando_" + vez);
-				palco.esperar(12);
+				palco.esperar(2);
+				palco.foto(id + "_" + vez + "_piscando");
+				palco.esperar(17);
 			}
 			palco.fazerNoServidor(p -> g.discard());
 			palco.esperar(3);
 		}
-		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = false;
+			mc.options.fov().set(70);
+		});
 		palco.conferir(true, "as fotos do piscar saíram");
 	}
 }
