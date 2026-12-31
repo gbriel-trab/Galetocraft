@@ -35,6 +35,9 @@ public final class Soltas {
 	private static final double VOANDO = 0.12;
 	private static final String[] CORES_DA_NOTA = { "ouro", "planta", "agua", "cristal", "rosa" };
 
+	/** A paleta de cada elemento, na ordem de {@code Elemento}. */
+	private static final String[] DO_ELEMENTO = { "fogo", "agua", "planta", "terra", "ar", "eletrico", "gelo", "escuridao", "neutro" };
+
 	@FunctionalInterface
 	private interface Nasce {
 		Peca nasce(ClientLevel mundo, Vec3 onde, Vec3 anda, RandomSource s);
@@ -77,6 +80,11 @@ public final class Soltas {
 				.anda(new Vec3((s.nextDouble() - 0.5) * 0.16, 0.16 + s.nextDouble() * 0.2, (s.nextDouble() - 0.5) * 0.16)).peso(0.7, 0.98).beiras(1, 8).tomba(eixo(s), s.nextDouble() * 6, 0.25).solida());
 		miudo(Miudos.RAIVA, (m, p, v, s) -> new Peca(m, "fumaca", "fogo", p).tam(0.09, 0.17).vive(14 + s.nextInt(6)).anda(v.add((s.nextDouble() - 0.5) * 0.03, 0.05, (s.nextDouble() - 0.5) * 0.03)).peso(0, 0.92)
 				.beiras(2, 6).tomba(eixo(s), s.nextDouble() * 6, 0.1).quadro(s.nextInt(3)));
+		miudo(Miudos.PURPURINA, (m, p, v, s) -> {
+			final String cor = s.nextInt(5) == 0 ? "ouro" : DO_ELEMENTO[Mth.clamp((int) v.x, 0, DO_ELEMENTO.length - 1)];
+			return new Peca(m, s.nextInt(3) == 0 ? "estrelinha" : "areia", cor, p).tam(0.045 + s.nextDouble() * 0.035, 0.02).vive(26 + s.nextInt(22))
+					.anda(new Vec3((s.nextDouble() - 0.5) * 0.02, 0.02 + s.nextDouble() * 0.02, (s.nextDouble() - 0.5) * 0.02)).peso(0.045, 0.95).beiras(3, 12).tomba(eixo(s), s.nextDouble() * 6, 0.16).solida();
+		});
 		final ParticleFactoryRegistry fabricas = ParticleFactoryRegistry.getInstance();
 		fabricas.register(ParticulasRinha.tipoPena(), (tipo, mundo, x, y, z, vx, vy, vz, s) -> {
 			final int rgb = ARGB.colorFromFloat(1, tipo.getRed(), tipo.getGreen(), tipo.getBlue()) & 0xFFFFFF;

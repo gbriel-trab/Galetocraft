@@ -13,5 +13,19 @@
   "botina_agilidade": 20,
   "matraca_torcida": 50,
   "laco_forca": 30,
-  "racao_tempera": 10
+  "racao_tempera": 10,
+  "caneleira_xp": 2,
+  "caneleira_agilidade": -25,
+  "cofrinho_graos": 2,
+  "espiga_pequena": 500,
+  "espiga_media": 2500,
+  "espiga_grande": 10000,
+  "vitoria_espiga_em_cem": 25,
+  "vitoria_graos": 2,
+  "vitoria_graos_um_a_cada": 10,
+  "ima_blocos": 6,
+  "sela_corrida": 25,
+  "bussola_blocos": 128,
+  "paraquedas_desce": 4,
+  "plumas_chamam": 5
 }

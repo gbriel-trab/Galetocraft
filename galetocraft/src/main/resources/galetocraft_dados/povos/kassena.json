@@ -12,7 +12,7 @@
 		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
 	},
 	"galetos": ["espinhoco", "taturico", "castoroco", "libeloco", "faiscoco"],
-	"da_terra": ["galetocraft:to_com_quiabo", "galetocraft:quirera", "galetocraft:abara", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:barro_pintado", "minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:terracotta", "minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:white_wool", "minecraft:blue_wool", "minecraft:string", "minecraft:honeycomb", "minecraft:pumpkin_seeds"],
+	"da_terra": ["galetocraft:cofrinho", "galetocraft:to_com_quiabo", "galetocraft:quirera", "galetocraft:abara", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:barro_pintado", "minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:terracotta", "minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:white_wool", "minecraft:blue_wool", "minecraft:string", "minecraft:honeycomb", "minecraft:pumpkin_seeds"],
 	"areia": false,
 	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
 	"gente": [
@@ -39,7 +39,7 @@
 		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:pumpkin_seeds", "galetocraft:broa_de_fuba"],
 		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb"],
 		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", {"8 minecraft:blue_wool": 20}],
-		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"olaria": ["galetocraft:cofrinho", "minecraft:flower_pot", "minecraft:decorated_pot", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
 		"garimpo": ["galetocraft:pena_toca", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:red_dye": 20}, {"16 minecraft:white_dye": 20}, "minecraft:black_dye"],
 		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"2 minecraft:note_block": 20}],
 		"botequim": ["galetocraft:caldo_de_cana", "galetocraft:to_com_quiabo", "galetocraft:cha_de_boldo", "galetocraft:pena_sereno"]

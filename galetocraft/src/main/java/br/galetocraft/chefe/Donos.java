@@ -18,6 +18,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.chefe.DonosRegras.Dono;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.BuscaDeLugares;
@@ -386,7 +387,9 @@ public final class Donos implements ChefeNoMundo {
 			return;
 		final ServerPlayer p = r.jogador();
 		final Map<String, Long> dias = new TreeMap<>(p.getAttachedOrElse(VENCEU, Map.of()));
-		dias.put(d.especie(), Dia.hoje(p.level()));
+		final Long antes = dias.put(d.especie(), Dia.hoje(p.level()));
+		if (antes == null || antes != Dia.hoje(p.level()))
+			Premios.dar(p, antes == null ? "dono" : "dono_de_novo");
 		p.setAttached(VENCEU, Map.copyOf(dias));
 		VIU.computeIfAbsent(d.especie(), k -> new HashSet<>()).remove(p.getUUID()); // quando ele voltar, já acena
 		Trofeus.ganhar(p, d.trofeu());

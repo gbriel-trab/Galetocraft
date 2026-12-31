@@ -51,6 +51,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
 			float @Nullable [] peD, float @Nullable [] peE) {}
 
+	private static final DataTicket<ItemStackRenderState> SELA = DataTicket.create("galetocraft_sela", ItemStackRenderState.class);
 	private static final DataTicket<Veste> VESTE = DataTicket.create("galetocraft_veste", Veste.class);
 	private static final float CRESCE = 7, CAI = 9;
 	/** Além daqui, em blocos, ele seria um ponto na tela. */
@@ -66,7 +67,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	private static Onde onde(ItemDeRinha i) {
 		return switch (i) {
 			case CHAPEU_DE_PALHA -> Onde.CABECA;
-			case BOTINA -> Onde.PES;
+			case BOTINA, CANELEIRA -> Onde.PES;
 			case MATRACA -> Onde.COSTAS;
 			default -> i.uso == ItemDeRinha.Uso.MARMITA ? Onde.COSTAS : Onde.PESCOCO;
 		};
@@ -78,7 +79,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			case CHAPEU_DE_PALHA -> 1.5f;
 			case LENCO_NO_PESCOCO -> 1.15f;
 			case LACO_DO_NINHO -> 0.9f;
-			case GUIZO -> 0.72f;
+			case GUIZO, COFRINHO -> 0.72f;
 			case MATRACA -> 0.95f;
 			default -> 0.8f;
 		};
@@ -88,6 +89,11 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	public void addRenderData(T animavel, @Nullable Void nada, LivingEntityRenderState estado, float parcial) {
 		if (!(animavel instanceof GaloEntity galo))
 			return;
+		if (galo.selado()) {
+			final ItemStackRenderState sela = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(sela, new ItemStack(br.galetocraft.registro.ModItens.SELA), ItemDisplayContext.NONE, galo.level(), null, 0);
+			estado.addGeckolibData(SELA, sela);
+		}
 		final boolean noMundo = galo.level().getEntity(galo.getId()) == galo; // o boneco das telas não faz a cena de vestir
 		final ItemDeRinha veste = galo.vestindo();
 		final float ha = noMundo ? galo.vestiuHa(parcial) : 1000;
@@ -104,7 +110,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	@Override
 	public void addPerBoneRender(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
 		final Veste v = info.willRender() ? info.getOrDefaultGeckolibData(VESTE, (Veste) null) : null;
-		if (v == null)
+		final ItemStackRenderState sela = info.willRender() ? info.getOrDefaultGeckolibData(SELA, (ItemStackRenderState) null) : null;
+		if (v == null && sela == null)
 			return;
 		if (info.model() != this.medido) {
 			this.medido = info.model();
@@ -113,6 +120,10 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		final Lugares l = this.lugares;
 		if (l == null)
 			return;
+		if (sela != null) // debaixo de quem monta: comprida para trás, do tamanho da cabeça dele
+			por(info, desenha, "peito", new Veste(sela, ItemDeRinha.MATRACA, 1000, false, 0), 0, l.costasY + 0.12f * l.lado, l.costasZ, 1.25f * l.lado, 1.05f * l.lado, 1.25f * l.lado, 90, 0);
+		if (v == null)
+			return;
 		float t = l.lado * tamanho(v.qual);
 		final Onde onde = onde(v.qual) == Onde.PES && (l.peD == null || l.peE == null) ? Onde.PESCOCO : onde(v.qual);
 		switch (onde) {
@@ -120,9 +131,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			case PESCOCO -> {
 				final boolean queixo = l.peito < 0.22f * l.lado;
 				t *= queixo ? 0.6f : Math.clamp(1.5f * l.peito / t, 0.62f, 1);
-				por(info, desenha, queixo ? "cabeca" : "peito", v, queixo ? l.cabecaX : 0, l.peitoY + Math.max(-0.3f * t, 0.5f * t - l.peito), l.peitoZ - 0.12f * t, t, t, t, 180, v.balanca);
+				por(info, desenha, queixo ? "cabeca" : "peito", v, queixo ? l.cabecaX : 0, l.peitoY + Math.max(-0.3f * t, 0.5f * t - l.peito), l.peitoZ - 0.26f * t, t, t, t, 180, v.balanca);
 			}
-			case COSTAS -> por(info, desenha, "peito", v, 0, l.costasY + 0.2f * t, l.costasZ, t, t, t, 0, v.balanca * 0.3f);
+			case COSTAS -> por(info, desenha, "peito", v, 0, l.costasY + 0.44f * t, l.costasZ, t, t, t, 0, v.balanca * 0.3f);
 			case PES -> {
 				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
 				calcar(info, desenha, "pe_d", v, l.peD);

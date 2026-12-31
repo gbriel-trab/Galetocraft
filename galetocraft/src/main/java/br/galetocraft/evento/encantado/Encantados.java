@@ -9,6 +9,8 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.evento.encantado.EncantadosRegras.Evento;
+import br.galetocraft.itens.PlumaViva;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Calendario;
@@ -389,6 +391,63 @@ public final class Encantados {
 		grava(s, a.depois(s.overworld().getGameTime() + N.entre()));
 	}
 
+	/**
+	 * Alguém chamou, com a Corneta do Céu ou com Plumas Vivas: o evento começa ali perto, na hora.
+	 *
+	 * @param especie null = o de quem mora por ali, ou outro da hora
+	 * @return começou mesmo; false = nada se gasta, e a pessoa fica sabendo por quê
+	 */
+	public static boolean chamar(ServerPlayer p, @Nullable String especie) {
+		final ServerLevel mundo = p.level();
+		final MinecraftServer s = mundo.getServer();
+		final Aberto ja = agenda(s).aberto().orElse(null);
+		final String nao;
+		if (mundo.dimension() != Level.OVERWORLD && mundo.dimension() != Level.NETHER || especie != null && N.de(especie) == null)
+			nao = "encantado.chamar.aqui_nao";
+		else if (ja != null && (cenario != null || ja.veio() || s.getPlayerList().getPlayers().stream()
+				.anyMatch(q -> q.level().dimension() == ja.mundo() && (q == p ? N.montaA() * 2 : FAROL * 2) > q.position().distanceTo(Vec3.atCenterOf(ja.onde())))))
+			nao = "encantado.chamar.ja_tem";
+		else {
+			final BlockPos onde = aliPerto(p);
+			if (onde != null) {
+				final Evento e = especie != null ? N.de(especie) : daqui(p, onde);
+				if (ja != null) // o que esperava longe, sem ninguém a caminho, dá a vez
+					fechar(s);
+				abrir(mundo, e, onde);
+				return true;
+			}
+			nao = "encantado.chamar.sem_lugar";
+		}
+		p.displayClientMessage(Textos.t(nao).withStyle(ChatFormatting.GOLD), true);
+		return false;
+	}
+
+	/** Um chão bom à vista da pessoa, de preferência para onde ela olha. */
+	private static @Nullable BlockPos aliPerto(ServerPlayer p) {
+		final ServerLevel mundo = p.level();
+		final boolean teto = mundo.dimensionType().hasCeiling();
+		for (int longe : teto ? new int[] { 24, 40 } : new int[] { 42, 60, 30 })
+			for (int i = 0; i < 8; i++) {
+				final Vec3 rumo = Vec3.directionFromRotation(0, p.getYRot() + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 45);
+				final BlockPos centro = BlockPos.containing(p.getX() + rumo.x * longe, p.getY(), p.getZ() + rumo.z * longe);
+				if (!Clareira.chegou(mundo, centro, 20))
+					continue;
+				final BlockPos melhor = teto ? noTeto(mundo, centro) : Clareira.escolher(mundo, centro, 20, List.of(), false);
+				if (melhor != null && Terras.daqui(mundo, melhor) == null)
+					return melhor;
+			}
+		return null;
+	}
+
+	/** O evento de quem mora neste lugar a esta hora; se não mora nenhum, o de outro qualquer da hora. */
+	private static Evento daqui(ServerPlayer p, BlockPos onde) {
+		final ServerLevel mundo = p.level();
+		final Descobertas conhece = Descobertas.de(p);
+		final List<Evento> hora = N.eventos().stream().filter(e -> e.serve(mundo.isDarkOutside())).toList(),
+				moram = hora.stream().filter(e -> HabitatGaletos.vive(e.especie(), mundo.getBiome(onde))).toList();
+		return N.daVez(moram.isEmpty() ? hora : moram, agenda(mundo.getServer()).ultimos(), id -> conhece.conhecimento(id) == Conhecimento.CAPTURADA, mundo.getRandom());
+	}
+
 	// ---------------------------------------------------------------- no lugar
 
 	/** Alguém está chegando: com o terreno à vista, o melhor canto dali vira o meio do cenário. */
@@ -469,6 +528,8 @@ public final class Encantados {
 				Visitas.comPequeno(c.mundo, g);
 			}
 		}
+		for (ServerPlayer p : ali) // uma Pluma Viva para cada um que ajudou
+			Premios.saltar(c.mundo, c.meio, p, List.of(PlumaViva.com(a.especie(), 1)));
 		grava(s, agenda(s).com(a.chegou(corpos, s.overworld().getGameTime() + N.fica())));
 	}
 

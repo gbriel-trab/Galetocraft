@@ -19,6 +19,7 @@ import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.GaloEntity.FeitoCasa;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.Chefes;
@@ -394,7 +395,8 @@ public final class CasaDaMata implements ChefeNoMundo {
 			return;
 		c.responde = p.getUUID();
 		p.setAttached(HISTORIA, new Historia(historia(p).ultima(), Optional.of(c.ela.copia())));
-		Trofeus.ganhar(p, TROFEU);
+		if (Trofeus.ganhar(p, TROFEU))
+			Premios.dar(p, "casa_da_mata");
 	}
 
 	// ---------------------------------------------------------------- a escolha

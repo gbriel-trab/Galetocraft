@@ -1,5 +1,6 @@
 package br.galetocraft.itens;
 
+import br.galetocraft.chefe.BauDoChefe;
 import br.galetocraft.registro.AbaDoMod;
 import br.galetocraft.registro.ModItens;
 import java.util.Locale;
@@ -23,6 +24,8 @@ public record FichaDoItem(ItemStack pilha, Tipo tipo) implements TooltipComponen
 		CASA(0xE29658),
 		COMIDA(0x92CC5C),
 		ENFEITE(0x68BED0),
+		/** Ganha-se de chefão e de Encantado, e dele sai outra coisa. */
+		PREMIO(0xFFD54A),
 		OVO(0xF0E2C0),
 		GALETO(0xCE9CEC);
 
@@ -45,7 +48,7 @@ public record FichaDoItem(ItemStack pilha, Tipo tipo) implements TooltipComponen
 			case MARMITA -> Tipo.MARMITA;
 			case COMIDA -> Tipo.COMIDA_DE_RINHA;
 		} : switch (aba) {
-			case CAPTURA -> pilha.is(ModItens.PENA_CAPTURA) || ModItens.PENAS_ESPECIAIS.containsValue(pilha.getItem()) ? Tipo.CAPTURA : Tipo.EXPLORAR;
+			case CAPTURA -> pilha.getItem() instanceof BauDoChefe || pilha.is(ModItens.PLUMA_VIVA) ? Tipo.PREMIO : pilha.is(ModItens.PENA_CAPTURA) || ModItens.PENAS_ESPECIAIS.containsValue(pilha.getItem()) ? Tipo.CAPTURA : Tipo.EXPLORAR;
 			case RINHA -> Tipo.TREINO;
 			case CASA -> Tipo.CASA;
 			case COMIDA -> Tipo.COMIDA;

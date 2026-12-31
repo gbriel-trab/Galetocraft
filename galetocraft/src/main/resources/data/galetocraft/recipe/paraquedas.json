@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:feather",
+    "minecraft:feather",
+    "minecraft:feather",
+    "minecraft:feather",
+    "minecraft:feather",
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:string",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "galetocraft:paraquedas",
+    "count": 1
+  }
+}

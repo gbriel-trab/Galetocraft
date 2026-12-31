@@ -64,16 +64,18 @@ public final class Individuo {
 			Codec.STRING.optionalFieldOf("compadre_de", "").forGetter(Individuo::quemEnsinou),
 			Codec.BOOL.optionalFieldOf("pena_dourada", false).forGetter(Individuo::penaDourada),
 			Codec.STRING.optionalFieldOf("anilha", "").forGetter(Individuo::anilha),
-			Codec.INT.optionalFieldOf("pressa", 0).forGetter(Individuo::pressa))
+			Codec.INT.optionalFieldOf("pressa", 0).forGetter(Individuo::pressa),
+			Codec.BOOL.optionalFieldOf("purpurina", false).forGetter(Individuo::purpurina))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
 			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre, String compadreDe,
-			boolean penaDourada, String anilha, int pressa) {
+			boolean penaDourada, String anilha, int pressa, boolean purpurina) {
 		final Individuo ind = new Individuo();
 		ind.penaDourada = penaDourada;
 		ind.anilha = anilha;
 		ind.pressa = pressa;
+		ind.purpurina = purpurina;
 		ind.compadre = compadre;
 		ind.compadreDe = compadreDe;
 		ind.escolherGolpes(golpes);
@@ -114,6 +116,8 @@ public final class Individuo {
 	private String anilha = "";
 	/** Até que nível ele ganha XP em dobro, por ter nascido no ninho (0 = nunca). */
 	private int pressa;
+	/** Tomou banho de Purpurina: deixa cubinhos da cor do elemento por onde anda. Também é só bonito. */
+	private boolean purpurina;
 
 	private Individuo() {}
 
@@ -132,6 +136,7 @@ public final class Individuo {
 		c.penaDourada = penaDourada;
 		c.anilha = anilha;
 		c.pressa = pressa;
+		c.purpurina = purpurina;
 		return c;
 	}
 
@@ -264,6 +269,15 @@ public final class Individuo {
 		penaDourada = valor;
 	}
 
+	/** Deixa cubinhos coloridos por onde anda? */
+	public boolean purpurina() {
+		return purpurina;
+	}
+
+	public void porPurpurina() {
+		this.purpurina = true;
+	}
+
 	/** O anel que ele tem no pé, ou "". */
 	public String anilha() {
 		return anilha;
@@ -292,6 +306,13 @@ public final class Individuo {
 	public void definirNivel(int novoNivel) {
 		this.nivel = Regras.limitarNivel(novoNivel);
 		this.xp = DadosGaletocraft.get().xpTotal(this.nivel);
+	}
+
+	/** Tira toda a Têmpera de um atributo. Devolve quanto havia. */
+	public int tirarTempera(Atributo a) {
+		final int havia = tempera[a.ordinal()];
+		tempera[a.ordinal()] = 0;
+		return havia;
 	}
 
 	/** Quanto a mais ele leva desta XP por aprender depressa: o dobro, até chegar ao nível da {@link #pressa()}. */
@@ -338,6 +359,8 @@ public final class Individuo {
 			saida.putString("anilha", anilha);
 		if (pressa > 0)
 			saida.putInt("pressa", pressa);
+		if (purpurina)
+			saida.putBoolean("purpurina", true);
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -368,6 +391,7 @@ public final class Individuo {
 		ind.penaDourada = entrada.getBooleanOr("pena_dourada", false);
 		ind.anilha = entrada.getStringOr("anilha", "");
 		ind.pressa = entrada.getIntOr("pressa", 0);
+		ind.purpurina = entrada.getBooleanOr("purpurina", false);
 		return ind;
 	}
 }

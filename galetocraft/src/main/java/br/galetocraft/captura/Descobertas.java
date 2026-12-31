@@ -199,6 +199,7 @@ public record Descobertas(Map<String, Registro> especies, Map<String, String> pi
 		if (capturada && !base.capturada()) {
 			QuadrosDasAlas.aoCapturar(jogador);
 			br.galetocraft.jogador.PenaDoJogador.acompanhar(jogador);
+			br.galetocraft.itens.Premios.daColecao(jogador);
 		}
 	}
 

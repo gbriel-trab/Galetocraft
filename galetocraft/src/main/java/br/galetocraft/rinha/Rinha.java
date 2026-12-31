@@ -3051,7 +3051,7 @@ final class Rinha {
 	private final List<String> aprendidosAssistindo = new ArrayList<>();
 
 	private void subir(Combatente c, long xp, StringBuilder resumo) {
-		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, xp);
+		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, c.agrado, xp);
 		if (ganho.aMais() > 0)
 			passo(t("xp.depressa", c.nome(), ganho.aMais()), null);
 		if (!ganho.subiu())

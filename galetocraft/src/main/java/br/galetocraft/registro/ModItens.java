@@ -7,7 +7,11 @@ import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.captura.QuireraItem;
+import br.galetocraft.chefe.BauDoChefe;
 import br.galetocraft.itens.AgradoItem;
+import br.galetocraft.itens.CornetaItem;
+import br.galetocraft.itens.PlumaViva;
+import br.galetocraft.itens.RedeDeDescanso;
 import br.galetocraft.comercio.GraosItem;
 import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
@@ -73,12 +77,37 @@ public final class ModItens {
 	public static final Item BOTINA = novo("botina", AgradoItem::new, new Item.Properties().stacksTo(1));
 	public static final Item MATRACA = novo("matraca", AgradoItem::new, new Item.Properties().stacksTo(1));
 	public static final Item LACO_DO_NINHO = novo("laco_do_ninho", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item CANELEIRA = novo("caneleira", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item COFRINHO = novo("cofrinho", AgradoItem::new, new Item.Properties().stacksTo(1));
+
+	// o que se dá ao galeto e age na hora ({@link br.galetocraft.itens.Trato})
+	public static final Item MILHO_DOURADO = novo("milho_dourado", AgradoItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+	public static final Item ESPIGA_GRANDE = novo("espiga_grande", AgradoItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	public static final Item ESPIGA_MEDIA = novo("espiga_media", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item ESPIGA_PEQUENA = novo("espiga_pequena", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item BANHO_DE_FOLHAS = novo("banho_de_folhas", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item PURPURINA = novo("purpurina", AgradoItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
 	// treino e mato
 	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", AgradoItem::new, new Item.Properties().stacksTo(16));
 	public static final Item QUIRERA = novo("quirera", QuireraItem::new, new Item.Properties().stacksTo(16));
 	public static final Item CAFE_COADO = novo("cafe_coado", CafeCoado::new, new Item.Properties().stacksTo(16));
 	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ApitoItem::new, new Item.Properties().stacksTo(1));
+
+	// o que ajuda a pessoa ({@link br.galetocraft.itens.Uteis})
+	public static final Item BUSSOLA = novo("bussola", ItemDoTerreiro::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Item CORNETA = novo("corneta", CornetaItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+	/** A de cada Encantado: a espécie vai na pilha. */
+	public static final Item PLUMA_VIVA = novo("pluma_viva", PlumaViva::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final Item REDE_DE_DESCANSO = novo("rede_de_descanso", RedeDeDescanso::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Item PARAQUEDAS = novo("paraquedas", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item IMA = novo("ima", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item SELA = novo("sela", ItemDoTerreiro::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Item BOLSA_QUENTE = novo("bolsa_quente", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	/** Os baús dos chefões. */
+	public static final Item BAU_DE_BRONZE = novo("bau_de_bronze", p -> new BauDoChefe(0, p), new Item.Properties().stacksTo(1).fireResistant());
+	public static final Item BAU_DE_PRATA = novo("bau_de_prata", p -> new BauDoChefe(1, p), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
+	public static final Item BAU_DE_OURO = novo("bau_de_ouro", p -> new BauDoChefe(2, p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
 
 	/** Um quarto de um mapa rasgado, para juntar na mesa. */
 	public static final Item PEDACO_DE_MAPA = novo("pedaco_de_mapa", br.galetocraft.rasgado.PedacoDeMapa::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));

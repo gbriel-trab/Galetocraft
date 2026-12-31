@@ -752,6 +752,23 @@ def paraquedas():
     return m.pinta(m.caixa((16, 3, 16), (7, 1.6, 6)), "#D8432E", .04)
 
 
+@receita()
+def paraquedas_aberto():
+    """O mesmo do ícone, armado em cima de quem cai: a copa bojuda de gomos, as penas na beira e os cordões que descem até os ombros."""
+    m = Massa("paraquedas_aberto")
+    d = np.hypot(m.x - 16, m.z - 16)
+    a = np.degrees(np.arctan2(m.z - 16, m.x - 16)) % 60
+    gomo = 1 - .5 * np.abs(np.sin(np.radians(3 * a)))
+    copa = m.ovo((16, 18, 16), (15.4, 12.4, 15.4)) & (m.y > 18) & ~m.ovo((16, 17, 16), (14, 11, 14))
+    m.poe(copa, "#FFF6E4", .05)
+    m.pinta(copa & (a < 30), "#3D9AD6", .06)
+    m.poe((d > 13.6 - gomo) & (d < 15.6) & (m.y > 15.4 + gomo * 1.6) & (m.y <= 19), "#F3B53A", .05)
+    m.poe(m.ovo((16, 30.6, 16), (2.4, 1.6, 2.4)), "#D8432E", .04)
+    for g in range(0, 360, 45):
+        m.poe(m.tubo([(16 + 14.2 * _c(g), 17, 16 + 14.2 * _s(g)), (16 + (4.6 if _c(g) > 0 else -4.6), 0, 16)], .5), "#E6CB98", .03)
+    return m
+
+
 @receita(desenha=True)
 def ima():
     m = Massa("ima")

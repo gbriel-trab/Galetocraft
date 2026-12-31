@@ -51,7 +51,7 @@ public record FichaNaTela(FichaDoItem ficha, Component tipo) implements ClientTo
 		if (linhas.size() == 1 && Language.getInstance().has(dica))
 			linhas.add(Component.translatable(dica).withStyle(ChatFormatting.GOLD));
 		final Font font = Minecraft.getInstance().font;
-		for (int i = linhas.size() - 1; i > 0; i--)
+		for (int i = linhas.size() - 1; i >= 0; i--)
 			if (font.width(linhas.get(i)) > LINHA) {
 				final List<Component> partes = new ArrayList<>();
 				for (FormattedText parte : font.getSplitter().splitLines(linhas.get(i), LINHA, Style.EMPTY)) {

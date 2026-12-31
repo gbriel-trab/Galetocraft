@@ -18,6 +18,8 @@ import br.galetocraft.chefe.ChefoesRegras.Grau;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.efeito.Miudos;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.Premios;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mato.Despojos;
@@ -51,9 +53,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -110,6 +110,7 @@ public final class Chefoes implements ChefeNoMundo {
 	private Chefoes() {}
 
 	public static void registrar() {
+		BauDoChefe.registrar();
 		ChefesNoMundo.registrar(TIPO, new Chefoes());
 		ServerTickEvents.END_SERVER_TICK.register(Chefoes::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
@@ -359,26 +360,21 @@ public final class Chefoes implements ChefeNoMundo {
 		mundo.sendParticles(Miudos.ESTRELINHA, onde.x, onde.y + 1.2, onde.z, 40, 1, 0.8, 1, 0.12);
 		for (ServerPlayer p : List.copyOf(mundo.players()))
 			if (p == quemVenceu || p.isAlive() && !p.isSpectator() && p.position().distanceTo(onde) <= N.divideA())
-				premiar(mundo, p, a.quem(), onde);
+				premiar(mundo, p, a.quem(), onde, p == quemVenceu ? Premios.vezesNosGraos(r) : 1);
 	}
 
 	/** O tesouro salta do chão, onde ele estava. Só esta pessoa pega o que é dela. */
-	private static void premiar(ServerLevel mundo, ServerPlayer p, Chefao c, Vec3 onde) {
+	private static void premiar(ServerLevel mundo, ServerPlayer p, Chefao c, Vec3 onde, int vezesNosGraos) {
 		final Grau grau = N.graus().get(c.grau());
-		final List<ItemStack> l = new ArrayList<>(grau.pilhas());
+		final List<ItemStack> l = new ArrayList<>();
+		for (ItemStack pilha : grau.pilhas())
+			for (int i = 0; i < (pilha.is(ModItens.GRAOS) ? vezesNosGraos : 1); i++)
+				l.add(pilha.copy());
+		l.add(BauDoChefe.com(c.grau(), c.especie(), mundo.getRandom()));
 		final Despojos.DaEspecie dela = Despojos.de(c.especie());
 		if (dela != null && !dela.raro().isEmpty())
 			l.add(dela.raro().copy());
-		final RandomSource sorte = mundo.getRandom();
-		// o caminho mais curto até a pessoa: o tesouro cai entre os dois, e não atrás dele
-		final Vec3 ate = p.position().subtract(onde).multiply(1, 0, 1), rumo = ate.lengthSqr() < 1 ? Vec3.ZERO : ate.normalize().scale(0.09);
-		for (ItemStack pilha : l) {
-			final double giro = sorte.nextDouble() * Math.PI * 2, forca = 0.05 + sorte.nextDouble() * 0.09;
-			final ItemEntity e = new ItemEntity(mundo, onde.x, onde.y + 0.6, onde.z, pilha, rumo.x + Math.cos(giro) * forca, 0.38 + sorte.nextDouble() * 0.14, rumo.z + Math.sin(giro) * forca);
-			e.setTarget(p.getUUID());
-			e.setPickUpDelay(30);
-			mundo.addFreshEntity(e);
-		}
+		Premios.saltar(mundo, onde, p, l);
 		ExperienceOrb.award(mundo, onde.add(0, 0.5, 0), grau.xp());
 		Recados.avisar(p, Recados.Assunto.TROFEU, Textos.t("chefao.venceu", apelido(p, c)), ChatFormatting.GOLD, true, null);
 	}

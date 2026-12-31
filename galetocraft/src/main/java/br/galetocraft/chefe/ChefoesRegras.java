@@ -10,11 +10,10 @@ import java.util.List;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.itens.Premios;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -27,14 +26,14 @@ public record ChefoesRegras(int quadrado, int folga, int longeDoComeco, int conh
 	/** Até tantos blocos do começo do mundo, as chances de cada grau, em cem. */
 	record Faixa(int blocos, int[] chances) {}
 
-	/** @param itens "30 galetocraft:graos" */
-	public record Grau(String id, int nivel, double vigor, float tamanho, float naRinha, List<String> raridades, int xp, List<String> itens) {
+	/**
+	 * @param itens o que salta do chão: "30 graos"
+	 * @param bau   o baú dele: de cada lista sai um prêmio, e a pessoa escolhe um deles. "ovo" = da espécie dele; "3 pluma" = a Pluma Viva dela
+	 */
+	public record Grau(String id, int nivel, double vigor, float tamanho, float naRinha, List<String> raridades, int xp, List<String> itens, List<List<String>> bau) {
 		/** O que salta do chão quando ele cai, em pilhas. */
 		public List<ItemStack> pilhas() {
-			return this.itens.stream().map(i -> {
-				final int espaco = i.indexOf(' ');
-				return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(i.substring(espaco + 1))), Integer.parseInt(i.substring(0, espaco)));
-			}).toList();
+			return this.itens.stream().map(Premios::pilha).toList();
 		}
 	}
 
@@ -51,7 +50,8 @@ public record ChefoesRegras(int quadrado, int folga, int longeDoComeco, int conh
 			o.getAsJsonObject("graus").entrySet().forEach(e -> {
 				final JsonObject g = e.getValue().getAsJsonObject();
 				graus.add(new Grau(e.getKey(), g.get("nivel").getAsInt(), g.get("vigor").getAsDouble(), g.get("tamanho").getAsFloat(), g.get("na_rinha").getAsFloat(), textos(g, "raridades"),
-						g.get("xp").getAsInt(), textos(g, "itens")));
+						g.get("xp").getAsInt(), textos(g, "itens"),
+						g.getAsJsonArray("bau").asList().stream().map(l -> l.getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList()).toList()));
 			});
 			return new ChefoesRegras(o.get("quadrado").getAsInt(), o.get("folga").getAsInt(), o.get("longe_do_comeco").getAsInt(), o.get("conhece_a").getAsInt(), o.get("volta_em").getAsInt(),
 					o.get("divide_a").getAsInt(), List.copyOf(ate), List.copyOf(graus));

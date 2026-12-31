@@ -35,6 +35,8 @@ public final class Miudos {
 	public static final SimpleParticleType BRASA = nova();
 	/** A fumacinha vermelha de quem está bravo. */
 	public static final SimpleParticleType RAIVA = nova();
+	/** Purpurina: um cubinho que brilha e cai devagar. A velocidade em x é o elemento que lhe dá a cor ({@code Elemento#ordinal}). */
+	public static final SimpleParticleType PURPURINA = nova();
 
 	private Miudos() {}
 
@@ -55,6 +57,7 @@ public final class Miudos {
 		registrar("PINGO", PINGO);
 		registrar("BRASA", BRASA);
 		registrar("RAIVA", RAIVA);
+		registrar("PURPURINA", PURPURINA);
 	}
 
 	private static void registrar(String nome, SimpleParticleType tipo) {

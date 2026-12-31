@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.QuadrosDasAlas;
+import br.galetocraft.itens.PlumaViva;
 import br.galetocraft.ninho.OvoItem;
 import br.galetocraft.registro.ModBlocos.ComDesenhos;
 import br.galetocraft.texto.Textos;
@@ -40,16 +41,17 @@ import org.jspecify.annotations.Nullable;
 public enum AbaDoMod {
 	/** Penas, o que chama galetos e o que ajuda a achar as coisas. */
 	CAPTURA("pena_captura", "pena_sereno", "pena_toca", "pena_molhada", "pena_chumbo", "pena_vento", "pena_pintada", "pena_figurinha", "pena_primeira", "pena_cafune",
-			"pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "vassoura", "galo_do_telhado", "maquina_emprestada", "pedaco_de_mapa", "bau_do_galeto", "ninho_do_mato", "graos"),
+			"pena_teimosa", "pena_mestra", "quirera", "cafe_coado", "apito_de_taquara", "bussola", "corneta", "pluma_viva", "rede_de_descanso", "paraquedas", "ima", "sela",
+			"bau_de_bronze", "bau_de_prata", "bau_de_ouro", "vassoura", "galo_do_telhado", "maquina_emprestada", "pedaco_de_mapa", "bau_do_galeto", "ninho_do_mato", "graos"),
 	/** O que o galeto leva, o que ele come antes e durante a luta, e o treino. */
-	RINHA("guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina", "matraca", "laco_do_ninho", "angu_reforcado", "pimenta_malagueta", "rapadura", "broa_de_fuba", "caldo_de_cana",
-			"cha_de_boldo", "racao_de_treino", "escada_galinheiro", "espantalho", "porteira_de_corrida", "balanca"),
+	RINHA("guizo", "chapeu_de_palha", "lenco_no_pescoco", "botina", "matraca", "laco_do_ninho", "caneleira", "cofrinho", "angu_reforcado", "pimenta_malagueta", "rapadura", "broa_de_fuba", "caldo_de_cana",
+			"cha_de_boldo", "milho_dourado", "espiga_grande", "espiga_media", "espiga_pequena", "racao_de_treino", "banho_de_folhas", "escada_galinheiro", "espantalho", "porteira_de_corrida", "balanca"),
 	/** Os móveis da base e os postos de trabalho. */
-	CASA("caixa", "curador", "poleiro", "ninho_de_choco", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "rede", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro"),
+	CASA("caixa", "curador", "poleiro", "ninho_de_choco", "bolsa_quente", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "rede", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro"),
 	/** Tudo o que gente come. */
 	COMIDA("milho", "milho_assado", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"),
 	/** Enfeites, troféus e o que se acha nas vilas. */
-	VILA("cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
+	VILA("purpurina", "cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
 			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "cadeira_braseiro", "cadeira_mare", "cadeira_verdejar", "cadeira_cascalho", "cadeira_ventania", "cadeira_faisca", "cadeira_terreiro",
 			"boneco_braseiro", "boneco_mare", "boneco_verdejar", "boneco_cascalho",
 			"boneco_ventania", "boneco_faisca", "boneco_terreiro", "maquina_de_retrato", "pano_pintado", "palco", "banca", "quadro_de_pedidos", "placa_da_vila", "coisa_da_vila", "capacho",
@@ -73,7 +75,7 @@ public enum AbaDoMod {
 		for (AbaDoMod a : values()) // o número no nome é a ordem: o criativo põe as abas dos mods em ordem alfabética
 			ABAS.put(a, Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("aba_" + a.ordinal() + "_" + a.id), FabricItemGroup.builder()
 					.title(Textos.t("aba." + a.id).withColor(0xFFE8B8)).backgroundTexture(GaletocraftMod.id("textures/gui/aba_do_criativo.png"))
-					.icon(() -> new ItemStack(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(a == GALETOS ? "pirococo_spawn_egg" : a.ordem.getFirst()))))
+					.icon(() -> new ItemStack(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(a == GALETOS ? "pirococo_spawn_egg" : a == VILA ? "cata_vento" : a.ordem.getFirst()))))
 					.displayItems((com, saida) -> por(com.holders()).get(a).forEach(saida::accept)).build()));
 		// a moldura da dica tem a cor do assunto
 		DefaultItemComponentEvents.MODIFY.register(c -> c.modify(i -> de(i) != null, (b, i) -> b.set(DataComponents.TOOLTIP_STYLE, GaletocraftMod.id(de(i).id))));
@@ -116,6 +118,7 @@ public enum AbaDoMod {
 		final Map<Item, List<ItemStack>> resto = new LinkedHashMap<>();
 		ModItens.todos().forEach(i -> resto.put(i, List.of(new ItemStack(i))));
 		resto.put(OvoItem.ITEM, OvoItem.exemplos()); // um de cada galeto que faz ninho
+		resto.put(ModItens.PLUMA_VIVA, PlumaViva.exemplos());
 		for (Block b : ModBlocos.todos()) {
 			final Item dele = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(b));
 			resto.put(dele, b instanceof ComDesenhos varios ? varios.desenhos() : List.of(new ItemStack(dele)));

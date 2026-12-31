@@ -2,6 +2,7 @@ package br.galetocraft.ninho;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.registro.ModItens;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -98,6 +99,10 @@ public final class NinhoDeChocoBlock extends Block implements EntityBlock {
 		if (quem instanceof ServerPlayer jogador && mundo.getBlockEntity(onde) instanceof NinhoMemoria ninho) {
 			if (pilha.is(OvoItem.ITEM)) {
 				Ninhada.porDaMao(jogador, ninho, pilha);
+				return InteractionResult.SUCCESS;
+			}
+			if (pilha.is(ModItens.BOLSA_QUENTE)) {
+				Ninhada.esquentar(jogador, ninho, pilha);
 				return InteractionResult.SUCCESS;
 			}
 			if (pilha.is(CONTRALUZ) && Ninhada.contraluz(jogador, ninho))

@@ -1,4 +1,7 @@
 {
+  "encantado.chamar.aqui_nao": ["Aqui não dá: vá para o mundo lá fora, num lugar aberto.", "Not here: go outside, to an open place."],
+  "encantado.chamar.ja_tem": ["Já tem um evento acontecendo perto de você.", "There is already an event going on near you."],
+  "encantado.chamar.sem_lugar": ["Não há lugar para o evento aqui. Ande um pouco e tente de novo.", "There is no room for the event here. Walk a bit and try again."],
   "encantado.lugar.pirococo": ["Ninho em brasa", "Ember nest"],
   "encantado.aviso.pirococo": ["Um ninho em brasa apareceu: um Pirococó vai renascer das cinzas!", "An ember nest has appeared: a Pirococó is about to rise from the ashes!"],
   "encantado.tarefa.pirococo": ["Leve os gravetos para o ninho", "Carry the twigs to the nest"],

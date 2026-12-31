@@ -32,7 +32,11 @@ public enum ItemDeRinha {
 	BOTINA(Uso.ADERECO),
 	MATRACA(Uso.ADERECO),
 	/** Só um Caipira leva. */
-	LACO_DO_NINHO(Uso.ADERECO);
+	LACO_DO_NINHO(Uso.ADERECO),
+	/** Pesa nas pernas: mais XP, menos Agilidade. */
+	CANELEIRA(Uso.ADERECO),
+	/** Mais Grãos quando ele vence. */
+	COFRINHO(Uso.ADERECO);
 
 	public enum Uso { COMIDA, MARMITA, ADERECO }
 

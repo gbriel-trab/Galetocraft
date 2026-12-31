@@ -131,6 +131,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private static final EntityDataAccessor<Byte> ANILHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
 	private static final EntityDataAccessor<Byte> VESTE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	/** O que o enfeita e não é da Rinha, somado: a purpurina e a sela. */
+	private static final EntityDataAccessor<Byte> ENFEITES = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final int COM_PURPURINA = 1, COM_SELA = 2;
 	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
@@ -200,6 +203,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(NIVEL, 0);
 		dados.define(ANILHA, (byte) 0);
 		dados.define(VESTE, (byte) 0);
+		dados.define(ENFEITES, (byte) 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
@@ -1126,6 +1130,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		super.tick();
 		if (level().isClientSide()) {
 			efeitosDaQueda();
+			if (comPurpurina())
+				brilhar();
 			if (feitoCasa() == FeitoCasa.ACESA && getRandom().nextInt(14) == 0)
 				fumegar();
 		} else {
@@ -1133,6 +1139,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			tomarFolego();
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
+			entityData.set(ENFEITES, (byte) ((individuo().purpurina() ? COM_PURPURINA : 0) | (montaria() && getControllingPassenger() instanceof Player p && br.galetocraft.itens.Uteis.temSela(p) ? COM_SELA : 0)));
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
@@ -1163,6 +1170,27 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
 		if (rumo != null && !emRinha() && !isPassenger())
 			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
+	}
+
+	/** Tomou banho de Purpurina? */
+	public boolean comPurpurina() {
+		return (entityData.get(ENFEITES) & COM_PURPURINA) != 0;
+	}
+
+	/** Leva alguém que tem a Sela de Corrida? */
+	public boolean selado() {
+		return (entityData.get(ENFEITES) & COM_SELA) != 0;
+	}
+
+	/** Cliente: cubinhos da cor de um dos elementos dele, por onde ele anda; parado, só um de vez em quando. */
+	private void brilhar() {
+		final double andou = position().distanceTo(new Vec3(xOld, yOld, zOld));
+		if (this.soDesenho || isInvisible() || getRandom().nextDouble() > 0.03 + andou * 2.6)
+			return;
+		final var els = dadosEspecie().elementos();
+		final int qual = els.isEmpty() ? 8 : els.get(getRandom().nextInt(els.size())).ordinal();
+		final double l = getBbWidth() * 0.45;
+		level().addParticle(Miudos.PURPURINA, getX() + (getRandom().nextDouble() * 2 - 1) * l, getY(0.1 + 0.55 * getRandom().nextDouble()), getZ() + (getRandom().nextDouble() * 2 - 1) * l, qual, 0, 0);
 	}
 
 	/** Cliente: a fumaça da chaminé da casa que anda, que se vê de longe. A chaminé fica atrás, à direita dela. */
@@ -1245,7 +1273,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	protected float getRiddenSpeed(Player jogador) {
-		return Montaria.velocidade(especie());
+		return Montaria.velocidade(especie()) * (br.galetocraft.itens.Uteis.temSela(jogador) ? 1 + br.galetocraft.itens.Numeros.SELA_CORRIDA / 100f : 1);
 	}
 
 	@Override

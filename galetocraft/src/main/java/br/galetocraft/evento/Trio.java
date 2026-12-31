@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
@@ -437,7 +438,7 @@ public final class Trio {
 		final boolean venceu = vez == Vez.VENCEU;
 		final Vila vila = Vilas.conhecida(mundo, c.praca());
 		return new Prendas.Prenda(venceu ? "trio.premio" : "trio.consolo", vila == null ? Textos.t("trio.uma_vila") : vila.nome(), venceu ? TROFEU : "",
-				Collections.nCopies(TrioRegras.N.pratos()[venceu ? 0 : 1], TrioRegras.N.prato(c.estilo())), Optional.empty());
+				Stream.concat(Collections.nCopies(TrioRegras.N.pratos()[venceu ? 0 : 1], TrioRegras.N.prato(c.estilo())).stream(), Stream.of(venceu ? "espiga_media" : "espiga_pequena")).toList(), Optional.empty());
 	}
 
 	// ---------------------------------------------------------------- a luta

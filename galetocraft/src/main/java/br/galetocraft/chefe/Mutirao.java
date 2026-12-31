@@ -449,7 +449,7 @@ public final class Mutirao extends DeTodos {
 			// quem ainda está na roda ganha a XP na Rinha dele, que acaba agora
 			final boolean pelaRinha = quem.equals(p.getUUID()) || naRoda(quem);
 			// (e o prêmio também: ele espera a Rinha dele acabar)
-			Prendas.dar(mundo, quem, new Prendas.Prenda("mutirao.premio", onde, trofeu(v.especie()), prato.isEmpty() ? List.of() : List.of(prato),
+			Prendas.dar(mundo, quem, new Prendas.Prenda("mutirao.premio", onde, trofeu(v.especie()), prato.isEmpty() ? List.of("espiga_grande") : List.of(prato, "espiga_grande"),
 					pelaRinha ? Optional.empty() : Optional.of(new Prendas.Luta(v.especie(), a.nivel(), a.lutaram()))));
 			if (vila != null)
 				Vilas.agradecer(mundo, vila, a.nome());

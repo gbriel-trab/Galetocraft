@@ -479,8 +479,10 @@ public final class ColoEMontaria {
 	public static void mudou(ServerPlayer jogador, UUID galeto) {
 		final EquipeTreinador.Guardado g = guardadoFora(jogador);
 		final GaloEntity corpo = corpo(jogador);
-		if (g != null && corpo != null && g.id().equals(galeto))
+		if (g != null && corpo != null && g.id().equals(galeto)) {
 			comNome(corpo, g);
+			corpo.definirIndividuo(g.individuo());
+		}
 	}
 
 	/** Mão livre num bloco que não faz nada com o clique: se ele é o chão, quem está no braço desce ali. */
