@@ -102,7 +102,7 @@ public record ItemGirando(ItemStackRenderState item, Medida medida, float giro, 
 
 		@Override
 		protected String getTextureLabel() {
-			return "galetocraft item";
+			return "galetocraft_item";
 		}
 
 		@Override
