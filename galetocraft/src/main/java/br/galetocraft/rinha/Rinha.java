@@ -749,13 +749,23 @@ final class Rinha {
 			return;
 		}
 		if (comida != null && !comida.gastaVez()) { // bebeu e continua na vez, antes de o outro lado decidir qualquer coisa
-			comer(comida);
+			comer(comida, a.regiao());
 			passoFinal();
 			return;
 		}
-		final boolean quieto = chefe != null && chefe.quieto(this) || vaiSeGabar();
-		final int trocaAdv = escolhaAdv != null || quieto ? -1 : trocaDoMestre();
-		final Golpe golpeAdv = quieto ? null : escolhaAdv != null ? escolhaAdv.apply(this) : escolherGolpeIA();
+		if ("troca".equals(a.tipo()) && trocaValida(a.indice()) && trocaBloqueada(true) == null && Agrados.trocaLivre(meus.get(a.indice()))) {
+			trocar(a.indice(), false);
+			Agrados.girou(meu(), ctx);
+			if (meu().vivo())
+				passoFinal();
+			else // caiu numa armadilha ao entrar: a rodada acaba aqui
+				fimDaRodada();
+			return;
+		}
+		final boolean quieto = quieto();
+		final Escolha dele = escolhaDele();
+		final int trocaAdv = dele.troca();
+		final Golpe golpeAdv = dele.golpe();
 		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
 		guardaJogador = Regiao.de(a.guarda()) == null || !Regras.MIRA_ATIVA ? -1 : a.guarda();
 		guardaAdv = Regras.MIRA_ATIVA ? guardaIA() : -1;
@@ -791,7 +801,7 @@ final class Rinha {
 				vezDele(golpeAdv, miraAdv);
 			}
 			case "item" -> {
-				comer(comida);
+				comer(comida, a.regiao());
 				if (trocaAdv >= 0)
 					trocarMestre(trocaAdv);
 				else
@@ -839,7 +849,7 @@ final class Rinha {
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				// quem "age primeiro" ou "por último" vem antes da Agilidade; o golpe embalado também age primeiro (o Mestre
 				// usa o Embalo assim que a torcida dele enche)
-				final int pm = prioridade(meuGolpe, m) + (embaloPedido && ofensivo(meuGolpe) ? 1 : 0);
+				final int pm = prioridade(meuGolpe, m) + ((embaloPedido || m.musica) && ofensivo(meuGolpe) ? 1 : 0);
 				final int pa = prioridade(golpeAdv, adv) + (torcidaAdv != null && torcidaAdv.acesa() && ofensivo(golpeAdv) ? 1 : 0);
 				final boolean euPrimeiro = pm != pa ? pm > pa : maisRapido(vm, va);
 				// o Guizo já está na prioridade: ele só toca quando foi por causa dele
@@ -862,6 +872,34 @@ final class Rinha {
 			}
 		}
 		fimDaRodada();
+	}
+
+	/** O que o adversário vai fazer nesta rodada: trocar para o de índice {@code troca} (−1 = não troca) ou usar {@code golpe} (null = está quieto). */
+	record Escolha(int rodada, Combatente quem, int troca, @Nullable Golpe golpe) {}
+
+	/** A escolha já feita para esta rodada: quem leva a Luneta vê antes, e ver não muda nada. */
+	private @Nullable Escolha escolhida;
+
+	/** Nesta rodada ele não age? */
+	private boolean quieto() {
+		return chefe != null && chefe.quieto(this) || vaiSeGabar();
+	}
+
+	Escolha escolhaDele() {
+		if (quieto())
+			return new Escolha(turno, adv, -1, null);
+		final Golpe outraVez = adv.disco ? adv.golpes.stream().filter(g -> g.id().equals(adv.ultimoGolpe)).findFirst().orElse(null) : null;
+		if (outraVez != null) // o Disco Riscado passa por cima de tudo: até do "não repete" do golpe
+			return new Escolha(turno, adv, -1, outraVez);
+		if (escolhaAdv != null)
+			return new Escolha(turno, adv, -1, escolhaAdv.apply(this));
+		if (escolhida == null || escolhida.rodada != turno || escolhida.quem != adv || !aindaDa(escolhida))
+			escolhida = new Escolha(turno, adv, trocaDoMestre(), escolherGolpeIA());
+		return escolhida;
+	}
+
+	private boolean aindaDa(Escolha e) {
+		return e.troca >= 0 ? advs.get(e.troca).vivo() : Combatente.concentracao(e.golpe) || adv.podeUsar(e.golpe) && motivo(e.golpe, adv) == null;
 	}
 
 	/** A vez do outro lado: o golpe que ele escolheu ou, se o chefe está quieto, por que ele não age. */
@@ -900,6 +938,8 @@ final class Rinha {
 	 */
 	private void continuarRodada() {
 		while (true) {
+			Agrados.cantil(meu(), ctx);
+			estourarBombinhas();
 			while (!adv.vivo()) // quem entra já ferido pode cair ali mesmo, numa armadilha
 				if (!proximoAdv()) {
 					vitoria();
@@ -1005,6 +1045,7 @@ final class Rinha {
 		final Combatente caido = adv;
 		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
 		passo(t("rinha.caiu", nomeLado(caido, false)), () -> cair(ent(false)), DESMAIO);
+		Agrados.derrubou(meu(), ctx);
 		caido.sairDeCampo();
 		animar(false, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
@@ -1021,20 +1062,74 @@ final class Rinha {
 		Especiais.aoEntrar(entra, ctx);
 		Passivas.aoEntrar(entra, true, ctx);
 		Novatos.aoEntrar(entra, ctx);
+		cairNoProximo(entra);
 		return true;
+	}
+
+	/** Dominó de Osso: o dano que sobrou ao derrubar cai em quem entrou. Se ele também cai, o que ainda sobra vai para o seguinte. */
+	private void cairNoProximo(Combatente entra) {
+		final int perda = entra.vivo() ? entra.aguenta(sobra) : 0;
+		if (perda <= 0)
+			return;
+		sobra -= perda;
+		entra.hp -= perda;
+		Agrados.domino(meu(), ctx);
+		evento(false, perda, "dano");
+		passo(t("agrado.domino.bateu", nomeLado(entra, false), perda), () -> {
+			sinal("tranco", false);
+			sentirDor(ent(false));
+		});
+		if (entra.vivo())
+			sobra = 0;
+		else
+			chamaReencarnada(entra, false);
+	}
+
+	/** O dano que passou do Vigor de quem o Dominó derrubou, à espera do próximo. */
+	private int sobra;
+	/** Quem caiu levava a Caixinha de Música: o próximo dos meus entra no Embalo. */
+	private boolean tocando;
+
+	/** O meu caiu com as Bombinhas no pescoço: elas estouram em quem está do outro lado, antes de qualquer outra conta. */
+	private void estourarBombinhas() {
+		final Combatente c = meu();
+		if (c.vivo() || !adv.vivo() || !Agrados.vaiEstourar(c))
+			return;
+		contarQueda(c);
+		Agrados.aoCair(c, ItemDeRinha.BOMBINHAS, ctx);
+		final int perda = adv.aguenta((int) Math.ceil(adv.vigorDeUm() * Numeros.BOMBINHAS_VIGOR / 100.0 - 1e-9));
+		adv.hp -= perda;
+		evento(false, perda, "dano");
+		passo(t("agrado.bombinhas.bateu", nomeLado(adv, false), perda), () -> {
+			sinal("tranco", false);
+			sentirDor(ent(false));
+		});
+		if (adv.vivo())
+			return;
+		chamaReencarnada(adv, false);
+		if (!adv.vivo())
+			animar(true, Torcida.NOCAUTE, t("rinha.torcida.nocaute"));
+	}
+
+	/** Um dos meus caiu: conta uma vez só. */
+	private void contarQueda(Combatente caido) {
+		if (caido.caiu)
+			return;
+		caido.caiu = true;
+		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
+		passo(t("rinha.caiu", caido.nome()), () -> cair(ent(true)), DESMAIO);
+		if (desafio != null && desafio.pedido != null && desafio.pedido.emPe() && meus.stream().filter(c -> !c.vivo()).count() == 1)
+			passo(t("pedido.caiu"), null);
 	}
 
 	/** Se o meu ativo caiu: troca obrigatória (se houver outro) ou derrota. Devolve false se a Rinha parou aqui. */
 	private boolean verificarDerrotaMinha() {
 		if (meu().vivo())
 			return true;
-		final Combatente caido = meu();
-		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
-		passo(t("rinha.caiu", caido.nome()), () -> cair(ent(true)), DESMAIO);
-		if (desafio != null && desafio.pedido != null && desafio.pedido.emPe() && meus.stream().filter(c -> !c.vivo()).count() == 1)
-			passo(t("pedido.caiu"), null);
+		contarQueda(meu());
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
+			tocando |= Agrados.aoCair(meu(), ItemDeRinha.CAIXINHA_DE_MUSICA, ctx);
 			animar(true, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão
 			passo(t("rinha.escolha_o_proximo"), null);
 			passoFinal();
@@ -1120,6 +1215,8 @@ final class Rinha {
 		ativo = i;
 		final Combatente entra = meu();
 		entra.entrar(); // todo galeto entra em campo com 100/100 de fôlego
+		entra.musica = tocando;
+		tocando = false;
 		entra.chegouAgora = obrigatoria;
 		if (!obrigatoria)
 			passo(t("rinha.volte", sai.nome()), null);
@@ -1274,8 +1371,9 @@ final class Rinha {
 			if (m.soAtaca && !ofensivo(g))
 				return t("rinha.motivo.so_ataca", m.nome);
 		}
-		if (ofensivo(g))
-			return null;
+		final String doItem = Agrados.naoDeixa(lingua, usuario, g);
+		if (doItem != null || ofensivo(g))
+			return doItem;
 		if (mote == Mote.SEM_SUPORTE)
 			return t("mote.sem_suporte.nao");
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
@@ -1341,7 +1439,7 @@ final class Rinha {
 			case CAMPO -> doGolpe ? null : () -> sinal("campo_" + n.campo(), lado);
 			case AGRADO -> () -> {
 				agradoAgiu++;
-				agir(ent(lado), ItemDeRinha.de(n.campo()));
+				agir(ItemDeRinha.de(n.campo()), lado, n.texto() != null);
 				ent(lado).vestir(aVista);
 			};
 			default -> doGolpe || daPassiva && v != MotorSuporte.Visual.CURA && v != MotorSuporte.Visual.FALHA ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
@@ -1352,7 +1450,7 @@ final class Rinha {
 				efeito.run();
 			if (ent(lado) != null)
 				ent(lado).acenderCoroa(coroa);
-		}, v == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
+		}, v == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : n.texto() == null ? 0 : RITMO);
 	}
 
 	/** Um pouco do clima e do santuário em cada rodada (estilo "A discreto" do banco). */
@@ -1767,6 +1865,7 @@ final class Rinha {
 		if (!atk.vivo() || !def.vivo())
 			return;
 		final Golpe g = Novatos.comoSai(cartao, atk, def);
+		atk.disco = false;
 		feitos.vaiAgir(def);
 		atk.ultimaCategoria = null; // só conta o golpe que foi executado de verdade
 		atk.comecarAcao();
@@ -1792,8 +1891,10 @@ final class Rinha {
 					() -> sinal("paralisia", atkMeu));
 			return;
 		}
-		atk.folegoGasto = atk.custo(g);
-		atk.energia -= atk.folegoGasto;
+		atk.folegoCheio = atk.energia >= Regras.ENERGIA_MAX;
+		atk.folegoGasto = atk.preco(g);
+		atk.energia -= atk.custo(g);
+		atk.gengibre &= Combatente.concentracao(g);
 		if ("Tontura".equals(atk.estado) && !Combatente.concentracao(g) && rnd.nextDouble() < Regras.TONTURA_CHANCE) {
 			int autodano = 0;
 			if (g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()))) {
@@ -1827,8 +1928,11 @@ final class Rinha {
 		// Torcida: o valor vale nesta ação (Cabeçada de Basalto); o Embalo sai se o jogador pediu (o Mestre usa já)
 		final Torcida tor = torcida(atkMeu);
 		atk.torcida = tor == null ? -1 : tor.valor();
-		if (ofensivo && tor != null && tor.acesa() && (!atkMeu || embaloPedido)) {
-			tor.usar();
+		final boolean musica = ofensivo && atk.musica; // a Caixinha de Música embala de graça
+		if (musica || ofensivo && tor != null && tor.acesa() && (!atkMeu || embaloPedido)) {
+			atk.musica = false;
+			if (!musica)
+				tor.usar();
 			if (atkMeu) {
 				embaloPedido = false;
 				salvarTorcida();
@@ -1885,6 +1989,7 @@ final class Rinha {
 				}
 				aBatida = true;
 				passo(t(folego, nomeLado(atk, atkMeu)), () -> bater(g.id(), atkMeu, 1));
+				Agrados.cuia(atk, ctx);
 				if (atkMeu && !penaRitmo && Regras.MIRA_ATIVA) {
 					penaRitmo = true;
 					penaValidade = 2;
@@ -1925,6 +2030,11 @@ final class Rinha {
 			atk.folegoGasto = 0;
 			feitos.agiu(atk, def, g, meus);
 			atk.embalado = false;
+			if (atk.vivo() && ctx.emCampo(atk))
+				Agrados.usou(atk, g, ctx);
+			for (Combatente c : List.of(atk, def))
+				if (ctx.emCampo(c))
+					Agrados.cantil(c, ctx);
 		}
 	}
 
@@ -2026,7 +2136,7 @@ final class Rinha {
 	}
 
 	private boolean esquivou(Combatente atk, Combatente def) {
-		if (def.semEsquiva() || rnd.nextDouble() * 100 >= chanceEsquiva(atk, def))
+		if (Agrados.naoErra(atk) || def.semEsquiva() || rnd.nextDouble() * 100 >= chanceEsquiva(atk, def))
 			return false;
 		aoEsquivar(def);
 		return true;
@@ -2108,7 +2218,8 @@ final class Rinha {
 		final String alvo = nomeLado(def, !atkMeu);
 		// os efeitos que contam ataques (de quem bate) e golpes recebidos (de quem leva): valem na ação inteira e só estes gastam
 		final List<Modificador> contamAtaque = atk.contamAtaque(fisico), contamRecebido = def.contamRecebido(fisico);
-		final int ataque = atk.atrEfetivo(atributoDoGolpe(regras, fisico));
+		final Atributo doGolpe = atributoDoGolpe(regras, fisico), forca = Agrados.forca(atk, doGolpe);
+		final int ataque = atk.atrEfetivo(forca);
 		// tudo o que depende de condição é decidido no começo da ação
 		final int pctExtra = MotorSuporte.danoExtra(g, atk, def, campo) + Novatos.extra(g, atk, time(atk));
 		final JsonObject gasta = regras != null && regras.has("gasta")
@@ -2141,7 +2252,9 @@ final class Rinha {
 		}
 		final int defesa = (int) Math.max(1, Math.round((marca(regras, "defesa_fraca") ? Math.min(df, dm) : fisico ? df : dm) * (1 - ignora)));
 		final int va = atk.atrEfetivo(Atributo.VELOCIDADE), vd = def.atrEfetivo(Atributo.VELOCIDADE);
-		final double mult = Regras.multiplicadorElemental(d, g.elemento(), def.especie);
+		final double doElemento = Regras.multiplicadorElemental(d, g.elemento(), def.especie), mult = Agrados.elemento(doElemento, atk, def);
+		// a Moeda ou a Pedra de Amolar mudou este golpe? A Máscara de Baile disfarçou quem levou?
+		final boolean mudou = forca != doGolpe || mult > doElemento, disfarce = mult < doElemento;
 
 		// ---- quantos acertos e com que fração do poder cada um ----
 		// normal: 1, ou 2 pela Agilidade/chance própria (o 2º com metade do dano);
@@ -2154,7 +2267,7 @@ final class Rinha {
 			final var seq = regras.getAsJsonArray("sequencia");
 			chances = new double[seq.size()];
 			for (int i = 0; i < chances.length; i++)
-				chances[i] = seq.get(i).getAsDouble();
+				chances[i] = Agrados.sorte(atk, seq.get(i).getAsDouble());
 			fracao = new double[chances.length];
 			java.util.Arrays.fill(fracao, 1.0);
 			multiplo = true;
@@ -2173,7 +2286,7 @@ final class Rinha {
 			boolean segundo = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd);
 			// Lâminas de Vento: chance própria de segundo golpe, verificada à parte da Agilidade (máximo 2)
 			if (!segundo && regras != null && regras.has("chance_segundo"))
-				segundo = rnd.nextDouble() < regras.get("chance_segundo").getAsDouble();
+				segundo = rnd.nextDouble() < Agrados.sorte(atk, regras.get("chance_segundo").getAsDouble());
 			// Revoada do Eclipse: a ilusão ataca junto
 			segundo |= MotorSuporte.valeSe(regras, "segundo_se", atk, def, campo);
 			chances = new double[segundo ? 2 : 1];
@@ -2181,7 +2294,7 @@ final class Rinha {
 			fracao = segundo ? new double[] { 1.0, Regras.FRACAO_SEGUNDO_GOLPE } : new double[] { 1.0 };
 		}
 		// Descarga Sináptica: mais um acerto, com metade do dano
-		if (contamAtaque.stream().anyMatch(m -> m.duplica)) {
+		for (int maisUm = (atk.arremesso ? 1 : 0) + (contamAtaque.stream().anyMatch(m -> m.duplica) ? 1 : 0); maisUm > 0; maisUm--) { // e o Bumerangue
 			chances = java.util.Arrays.copyOf(chances, chances.length + 1);
 			chances[chances.length - 1] = 1.0;
 			fracao = java.util.Arrays.copyOf(fracao, chances.length);
@@ -2221,7 +2334,7 @@ final class Rinha {
 		final double bonusRegiao = numero(regras, "bonus_regiao", 0);
 
 		boolean acertou = false;
-		int ganhoNaAcao = 0, total = 0, acertosComDano = 0;
+		int ganhoNaAcao = 0, total = 0, acertosComDano = 0, passou = 0;
 		final boolean comecouSemCarga = !atk.cargaTermo;
 		// a melhor proteção do alvo contra este golpe (vale na ação inteira) e a que só segura um nocaute
 		final Protecao protecao = atravessa ? null : def.protecaoPara(fisico), salva = atravessa ? null : def.salvaVidas(fisico);
@@ -2230,7 +2343,7 @@ final class Rinha {
 		final double teto = atravessa ? 0 : def.tetoDano();
 		int resta = teto > 0 ? (int) Math.ceil(def.vigorDeUm() * teto - 1e-9) : Integer.MAX_VALUE;
 		// golpe embalado (Torcida), Pluma de Corte e alvo Preso ou marcado: sem esquiva
-		final boolean inesquivavel = atk.embalado || noEclipse || marca(regras, "sem_esquiva") || MotorSuporte.valeSe(regras, "sem_esquiva_se", atk, def, campo) || def.semEsquiva() || protecao != null && protecao.semEsquiva;
+		final boolean inesquivavel = atk.embalado || noEclipse || Agrados.naoErra(atk) || marca(regras, "sem_esquiva") || MotorSuporte.valeSe(regras, "sem_esquiva_se", atk, def, campo) || def.semEsquiva() || protecao != null && protecao.semEsquiva;
 
 		for (int h = 0; h < chances.length && def.vivo(); h++) {
 			// golpe em sequência: cada acerto seguinte tem a sua chance
@@ -2277,7 +2390,11 @@ final class Rinha {
 			// clima e santuário: bônus pelo elemento do golpe, depois do multiplicador elemental
 			for (String id : campo.ativos()) {
 				final double b = Especiais.bonusCampo(atk, g, id, br.galetocraft.dados.Campos.get().def(id).dano().getOrDefault(g.elemento(), 0.0));
-				if (b != 0) {
+				if (b != 0 && Agrados.abrigado(atk, def, id, b)) {
+					final Combatente dela = b > 0 ? def : atk;
+					dela.agradoBateu = true;
+					notas.add(dela.agrado.nome(lingua));
+				} else if (b != 0) {
 					dano *= 1 + b;
 					notas.add(Campo.nome(lingua, id) + " " + (b > 0 ? "+" : "−") + Math.round(Math.abs(b) * 100) + "%");
 				}
@@ -2310,6 +2427,10 @@ final class Rinha {
 			if (guardaDoLado != null)
 				dano *= Passivas.bonus(guardaDoLado.nome(), guardaDoLado.efeito().get("recebido").getAsInt(), notas);
 			dano *= Agrados.fatorDano(lingua, atk, def, notas);
+			if (mudou) {
+				atk.agradoBateu = true;
+				notas.add(atk.agrado.nome(lingua));
+			}
 			if (protecao != null && protecao.reducao(fisico) > 0)
 				dano *= Passivas.bonus(protecao.nome, -protecao.reducao(fisico), notas);
 			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
@@ -2358,6 +2479,7 @@ final class Rinha {
 				salvou = true;
 			}
 			final int final_ = calculado;
+			passou = bruto - noEscudo - calculado;
 			// a guarda aparece ANTES do impacto (com a vida ainda cheia): a barra só desce no passo do impacto
 			if (h == 0 && guardaCerta)
 				passo(t("rinha.guarda.certa", alvo, reg.curto(lingua)), null, PASSO_GUARDA);
@@ -2424,7 +2546,7 @@ final class Rinha {
 		atk.gastar(contamAtaque);
 		if (acertou)
 			def.gastar(contamRecebido);
-		Agrados.atacou(atk, def, acertou, ctx);
+		Agrados.atacou(atk, def, acertou, disfarce, ctx);
 		if (salvou) {
 			def.protecoes.remove(salva);
 			passo(t("rinha.aguentou", salva.nome, alvo), () -> sinal("protecao", !atkMeu));
@@ -2550,7 +2672,7 @@ final class Rinha {
 			}
 			if (acertosComDano > 0)
 				Passivas.aposAtacar(g, atk, def, acertosComDano, ctx);
-			tentarEstado(g, def, !atkMeu, marca(regras, "estado_por_acerto") ? acertosComDano : 1, garantido);
+			tentarEstado(g, atk, def, !atkMeu, marca(regras, "estado_por_acerto") ? acertosComDano : 1, garantido);
 			Especiais.aoSobreviver(def, ctx);
 			if (acertosComDano > 0) {
 				Passivas.aposReceber(g, atk, def, total, ctx);
@@ -2560,6 +2682,7 @@ final class Rinha {
 			chamaReencarnada(def, !atkMeu);
 			if (!def.vivo())
 				animar(atkMeu, Torcida.NOCAUTE, t("rinha.torcida.nocaute"));
+			sobra = !def.vivo() && Agrados.empurra(atk) ? passou : 0;
 		}
 		if (!atk.vivo())
 			chamaReencarnada(atk, atkMeu);
@@ -2629,10 +2752,10 @@ final class Rinha {
 	}
 
 	/** O estado do golpe, pela chance do cartão (ou {@code garantido}), uma vez por tentativa. "Garantido" avisa quando não pega. */
-	private void tentarEstado(Golpe g, Combatente alvo, boolean alvoMeu, int tentativas, boolean garantido) {
+	private void tentarEstado(Golpe g, Combatente atk, Combatente alvo, boolean alvoMeu, int tentativas, boolean garantido) {
 		if (g.estado() == null || g.chanceEstado() == null)
 			return;
-		final double chance = garantido ? 1 : g.chanceEstado();
+		final double chance = garantido ? 1 : Agrados.sorte(atk, g.chanceEstado());
 		for (int i = 0; i < tentativas && alvo.vivo() && (alvo.estado == null || chance >= 1); i++)
 			if (rnd.nextDouble() < chance) {
 				aplicarEstado(alvo, alvoMeu, g.estado(), chance >= 1);
@@ -2685,6 +2808,9 @@ final class Rinha {
 		alvo.ocorrenciasVeneno = 0;
 		passo(t(doEstado("rinha.recebeu.", estado), nomeLado(alvo, alvoMeu)), () -> sinal(estado.toLowerCase(java.util.Locale.ROOT), alvoMeu));
 		animar(!alvoMeu, Torcida.ESTADO, t("rinha.torcida.estado"));
+		final Combatente outro = ctx.adversario(alvo);
+		if (Agrados.espelho(alvo, outro, ctx) && aplicarEstado(outro, !alvoMeu, estado, true) && alvoMeu)
+			feitos.deixouEstado();
 		return true;
 	}
 
@@ -2765,6 +2891,7 @@ final class Rinha {
 		final int chama = Agrados.matraca(c, meus, torcidaMinha.valor(), ctx);
 		if (chama > 0)
 			animarEmprestado(chama, ItemDeRinha.MATRACA.nome(lingua));
+		Agrados.gongo(c, adv, ctx);
 	}
 
 	/** A Torcida do jogador sobe por uma coisa que só vale nesta Rinha: quem corre dela não a leva para casa. */
@@ -2774,10 +2901,35 @@ final class Rinha {
 		torcidaEmprestada += torcidaMinha.valor() - antes;
 	}
 
-	/** O item agindo no mundo: migalhas dele em volta do galeto e o som que ele faz. */
-	private void agir(GaloEntity quem, ItemDeRinha item) {
-		particulas(quem, new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(item.item())), 24);
+	/** O item agindo no mundo: a figura dele salta de quem o usa e o som que ele faz. {@code inteiro}: a festa toda, e não só um lembrete no meio do golpe. */
+	private void agir(ItemDeRinha item, boolean meuLado, boolean inteiro) {
+		// o que se joga no adversário sai do outro lado e cai neste
+		final GaloEntity quem = ent(meuLado != item.noAdversario()), outro = ent(meuLado == item.noAdversario());
+		efeito("sinal:" + (inteiro ? "item_" : "item_leve_") + item.id, quem, outro, RedeRinha.Momento.BATEU, 0, 1);
+		if (!inteiro)
+			return;
 		switch (item) {
+			case ESPELHO_DE_OBSIDIANA, MASCARA_DE_BAILE -> som(quem, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f);
+			case TAIKO -> som(quem, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.7f);
+			case GONGO -> som(quem, SoundEvents.BELL_BLOCK, 0.6f);
+			case CHIFRE_DE_BANQUETE -> som(quem, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1.2f);
+			case CAIXINHA_DE_MUSICA -> som(quem, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.4f);
+			case AMPULHETA -> som(quem, SoundEvents.SAND_BREAK, 1.4f);
+			case SOMBRINHA, PONCHO, PIPA -> som(quem, SoundEvents.WOOL_PLACE, 1.1f);
+			case LUNETA, OCULOS_DE_AVIADOR -> som(quem, SoundEvents.SPYGLASS_USE, 1);
+			case ANTOLHOS -> som(quem, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.9f);
+			case DOMINO -> som(quem, SoundEvents.BONE_BLOCK_PLACE, 1.5f);
+			case BUMERANGUE, CATAVENTO -> som(quem, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f);
+			case BOMBINHAS -> som(quem, SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.2f);
+			case ANCORA -> som(quem, SoundEvents.CHAIN_PLACE, 0.6f);
+			case TREVO -> som(quem, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5f);
+			case PEDRA_DE_AMOLAR -> som(quem, SoundEvents.GRINDSTONE_USE, 1.3f);
+			case MOEDA_DE_DUAS_CARAS -> som(quem, SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE.value(), 1.8f);
+			case CUIA, CANTIL -> som(quem, SoundEvents.GENERIC_DRINK.value(), 1);
+			case SAIS_DE_CHEIRO -> som(quem, SoundEvents.BOTTLE_EMPTY, 1.3f);
+			case DISCO_RISCADO -> som(quem, SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f);
+			case LIMAO_EM_CONSERVA, TINTA_DE_LULA -> som(quem, SoundEvents.SPLASH_POTION_THROW, 0.9f);
+			case QUEBRA_QUEIXO -> som(quem, SoundEvents.HONEY_BLOCK_PLACE, 0.8f);
 			case GUIZO -> som(quem, SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f);
 			case MATRACA -> som(quem, SoundEvents.NOTE_BLOCK_SNARE.value(), 1.3f);
 			case CALDO_DE_CANA, CHA_DE_BOLDO -> som(quem, SoundEvents.GENERIC_DRINK.value(), 1.2f);
@@ -2809,8 +2961,20 @@ final class Rinha {
 		return switch (comida) {
 			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.mods.stream().anyMatch(m -> m.semCura) ? "rinha.item.nao.cura" : null;
 			case CALDO_DE_CANA -> c.energia >= Regras.ENERGIA_MAX ? "rinha.item.nao.folego" : null;
+			case SAIS_DE_CHEIRO -> desafio != null && desafio.pedido != null && desafio.pedido.emPe() ? "rinha.item.nao.pedido" : noBanco(comida).isEmpty() ? "rinha.item.nao.ninguem_caiu" : null;
+			case SOPA_DE_PEDRA -> noBanco(comida).isEmpty() ? "rinha.item.nao.banco" : null;
+			case DISCO_RISCADO -> adv.ultimoGolpe == null ? "rinha.item.nao.sem_golpe" : null;
+			case LIMAO_EM_CONSERVA -> adv.mods.stream().noneMatch(Modificador::viravel) ? "rinha.item.nao.sem_mudanca" : null;
+			case QUEBRA_QUEIXO, TINTA_DE_LULA -> adv.mods.stream().anyMatch(m -> m.imuneReducao) ? "rinha.item.nao.ele_protegido" : null;
+			case GENGIBRE -> null;
 			default -> c.estado == null && c.hp >= c.hpMax && c.imuneA("*") != null ? "rinha.item.nao.protegido" : null;
 		};
+	}
+
+	/** Quem do banco pode receber isto: os que caíram (Sais de Cheiro) ou os feridos (Sopa de Pedra), pelo lugar no time. */
+	private List<Integer> noBanco(ItemDeRinha item) {
+		return java.util.stream.IntStream.range(0, meus.size()).filter(i -> i != ativo && (item == ItemDeRinha.SAIS_DE_CHEIRO ? !meus.get(i).vivo()
+				: item == ItemDeRinha.SOPA_DE_PEDRA && meus.get(i).vivo() && meus.get(i).hp < meus.get(i).hpMax)).boxed().toList();
 	}
 
 	/** % do Vigor que a comida devolve (0 = nenhum). */
@@ -2835,12 +2999,15 @@ final class Rinha {
 		for (CapturaPena.Opcao p : penas())
 			(p.indice() == 0 ? l : penas).add(itemJson("captura", p.indice(), BuiltInRegistries.ITEM.getKey(p.item()).getPath(), p.quantos(),
 						p.pode() ? null : p.porque(), t("rinha.item.efeito.pena")));
-		if (Agrados.valem(desafio))
-			for (ItemDeRinha c : ItemDeRinha.values())
-				if (c.uso == ItemDeRinha.Uso.COMIDA)
-					l.add(comidaJson(c));
+		noMenu().forEach(c -> l.add(comidaJson(c)));
 		l.addAll(penas);
 		return l;
+	}
+
+	/** Os itens da mochila que aparecem no menu: as três comidas de sempre e, dos que se acham pelo mundo, só o que ele tem ou acabou de usar. */
+	List<ItemDeRinha> noMenu() {
+		return !Agrados.valem(desafio) ? List.of() : java.util.Arrays.stream(ItemDeRinha.values())
+				.filter(c -> c.uso == ItemDeRinha.Uso.COMIDA && (!c.exclusivo() || comidas.contains(c) || quantas(c) > 0)).toList();
 	}
 
 	/** Uma comida com o que ela faria agora: em palavras ("Vigor 40% → 90%") e em números, para a tela desenhar a barra. */
@@ -2854,13 +3021,21 @@ final class Rinha {
 			barra.add(porcento(c.hp, c.hpMax));
 			barra.add(porcento(Math.min(c.hpMax, c.hp + Especiais.curaRecebida(c, parte(c, vigorDa(comida)))), c.hpMax));
 			faz.add(t("rinha.item.efeito.vigor", barra.get(0).getAsLong(), barra.get(1).getAsLong()));
-		} else {
+		} else if (comida != ItemDeRinha.CALDO_DE_CANA)
+			faz.add(t("rinha.item.efeito." + comida.id));
+		else {
 			barra.add(c.energia);
 			barra.add(Math.min(Regras.ENERGIA_MAX, c.energia + Numeros.CALDO_FOLEGO));
 			faz.add(t("rinha.item.efeito.folego", barra.get(0).getAsInt(), barra.get(1).getAsInt()));
 		}
 		final JsonObject j = itemJson("item", comida.ordinal(), comida.id, quantas(comida), comidaBloqueada(comida), String.join(" · ", faz));
-		j.add(vigorDa(comida) > 0 ? "vigor" : "folego", barra);
+		if (!barra.isEmpty())
+			j.add(vigorDa(comida) > 0 ? "vigor" : "folego", barra);
+		if (comida.noBanco()) {
+			final JsonArray quem = new JsonArray();
+			noBanco(comida).forEach(quem::add);
+			j.add("banco", quem);
+		}
 		j.addProperty("livre", !comida.gastaVez());
 		if (comidas.contains(comida))
 			j.addProperty("ja", true);
@@ -2879,15 +3054,19 @@ final class Rinha {
 		return j;
 	}
 
-	/** Dá a comida a quem está em campo: sai da mochila e faz efeito na hora. */
-	private void comer(ItemDeRinha comida) {
+	/** Usa um item da mochila: em quem está em campo, no adversário ou em {@code banco}, o lugar de um companheiro no time. */
+	private void comer(ItemDeRinha comida, int banco) {
 		final Combatente c = meu();
 		comidas.add(comida);
 		if (ensaio())
 			despensa.merge(comida, -1, Integer::sum);
 		else if (!jogador.hasInfiniteMaterials())
 			jogador.getInventory().clearOrCountMatchingItems(p -> p.is(comida.item()), 1, jogador.inventoryMenu.getCraftSlots());
-		passo(t("rinha.item.deu", c.nome(), comida.nome(lingua)), () -> agir(entMeu, comida), ANUNCIO_EFEITO);
+		if (comida.exclusivo()) {
+			usar(comida, banco);
+			return;
+		}
+		passo(t("rinha.item.deu", c.nome(), comida.nome(lingua)), () -> agir(comida, true, true), ANUNCIO_EFEITO);
 		if (comida == ItemDeRinha.CALDO_DE_CANA)
 			MotorSuporte.ganhar(c, Numeros.CALDO_FOLEGO, ctx);
 		if (comida == ItemDeRinha.CHA_DE_BOLDO)
@@ -2904,6 +3083,56 @@ final class Rinha {
 			m.rodadas = Numeros.CHA_RODADAS;
 			m.recemCriado = true;
 			MotorSuporte.darMod(c, m, ctx);
+		}
+	}
+
+	/** Os sete que só se acham pelo mundo ({@link ItemDeRinha#exclusivo}), cada um com o seu jeito. */
+	private void usar(ItemDeRinha item, int banco) {
+		final Combatente c = meu();
+		final String nome = item.nome(lingua);
+		passo(t(item.noAdversario() ? "rinha.item.usou_em" : "rinha.item.usou", nome, nomeLado(adv, false)), () -> agir(item, !item.noAdversario(), true), ANUNCIO_EFEITO);
+		switch (item) {
+			case SAIS_DE_CHEIRO, SOPA_DE_PEDRA -> {
+				final List<Integer> podem = noBanco(item);
+				final Combatente alvo = meus.get(podem.contains(banco) ? banco : podem.getFirst());
+				final int antes = alvo.hp;
+				if (item == ItemDeRinha.SAIS_DE_CHEIRO) {
+					alvo.hp = parte(alvo, Numeros.SAIS_VIGOR);
+					alvo.estado = null;
+					alvo.ocorrenciasVeneno = 0;
+					alvo.caiu = false;
+				} else
+					alvo.curar(parte(alvo, Numeros.SOPA_VIGOR));
+				alvo.vigorDeComida += alvo.hp - antes;
+				passo(t("rinha.item." + item.id, alvo.nome(), alvo.hp - antes), () -> sinal("cura", true));
+			}
+			case DISCO_RISCADO -> {
+				adv.disco = true;
+				final Golpe g = escolhaDele().golpe();
+				passo(t("rinha.item.disco_riscado", nomeLado(adv, false), g == null ? "" : g.nome(lingua)), () -> sinal("debuff", false));
+			}
+			case LIMAO_EM_CONSERVA -> {
+				adv.mods.forEach(Modificador::virar);
+				passo(t("rinha.item.limao_em_conserva", nomeLado(adv, false)), () -> sinal("debuff", false));
+			}
+			case QUEBRA_QUEIXO -> {
+				final Modificador m = new Modificador(item.id, nome);
+				m.soAtaca = true;
+				m.rodadas = Numeros.QUEIXO_RODADAS;
+				m.recemCriado = false; // a rodada de agora já conta: ele ainda vai agir nela
+				MotorSuporte.darMod(adv, m, ctx);
+			}
+			case TINTA_DE_LULA -> {
+				final Modificador m = new Modificador(item.id, nome);
+				m.precisao = -Numeros.TINTA_ERRA;
+				m.ataques = 1;
+				MotorSuporte.darMod(adv, m, ctx);
+			}
+			case GENGIBRE -> {
+				c.gengibre = true;
+				passo(t("rinha.item.gengibre", c.nome()), () -> sinal("energia", true));
+			}
+			default -> throw new IllegalStateException(item.id);
 		}
 	}
 
@@ -2990,6 +3219,7 @@ final class Rinha {
 					cair(ent(false));
 					podePular = true;
 				}, DESMAIO);
+		Agrados.derrubou(meu(), ctx);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
 		if (desafio == null || desafio.daXp)
@@ -3603,6 +3833,8 @@ final class Rinha {
 		ja.addProperty("totalGolpes", adv.golpes.size());
 		if (ultimoGolpeAdv != null && ultimoGolpeDe == adv)
 			ja.add("ultimoGolpe", golpeJson(ultimoGolpeAdv, adv));
+		if (!reproduzindo && !trocaObrigatoria && !encerrada && !finalizando && adv.vivo() && meu().vivo() && (Agrados.espia(meu()) || adv.disco))
+			ja.add("vaiUsar", vaiUsar());
 		if (chefe != null)
 			ja.add("chefe", chefe.json(this));
 		o.add("adv", ja);
@@ -3619,6 +3851,8 @@ final class Rinha {
 			e.addProperty("ativo", i == ativo);
 			e.addProperty("estado", c.estado == null ? "" : c.estado);
 			agradoJson(e, c);
+			if (Agrados.trocaLivre(c))
+				e.addProperty("trocaLivre", true);
 			equipe.add(e);
 		}
 		o.add("equipe", equipe);
@@ -3644,9 +3878,9 @@ final class Rinha {
 			j.addProperty("categoria", g.categoria() == null ? "suporte" : g.categoria());
 			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao(lingua));
 			j.addProperty("estado", g.estado() == null ? "" : g.estado());
-			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
+			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : Agrados.sorte(m, g.chanceEstado()));
 			j.addProperty("id", g.id());
-			j.addProperty("vantagem", vantagem(g, adv));
+			j.addProperty("vantagem", vantagem(g, m, adv));
 			final String motivo = motivo(g, m);
 			j.addProperty("pode", m.podeUsar(g) && motivo == null);
 			if (motivo != null)
@@ -3691,10 +3925,10 @@ final class Rinha {
 	}
 
 	/** O elemento deste golpe contra quem está do outro lado: 1 = forte, −1 = fraco, 0 = tanto faz (ou nem é de ataque). */
-	private static int vantagem(Golpe g, Combatente alvo) {
+	private static int vantagem(Golpe g, Combatente atk, Combatente alvo) {
 		if (g.poder() == null || g.poder() <= 0 || !"fisico".equals(g.categoria()) && !"magico".equals(g.categoria()))
 			return 0;
-		final double m = Regras.multiplicadorElemental(DadosGaletocraft.get(), g.elemento(), alvo.especie);
+		final double m = Agrados.elemento(Regras.multiplicadorElemental(DadosGaletocraft.get(), g.elemento(), alvo.especie), atk, null);
 		return m > 1.01 ? 1 : m < 0.99 ? -1 : 0;
 	}
 
@@ -3705,6 +3939,19 @@ final class Rinha {
 		lado.addProperty("nomeCompleto", c.nomeCompleto(lingua));
 		if (!Apelidos.guerra(c.apelido).isEmpty())
 			lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
+	}
+
+	/** O que ele vai fazer nesta rodada: o golpe (com tudo do cartão), "troca" ou "quieto". */
+	private JsonObject vaiUsar() {
+		final Escolha e = escolhaDele();
+		final JsonObject j = e.golpe() == null || e.troca() >= 0 ? new JsonObject() : golpeJson(e.golpe(), adv);
+		if (e.troca() >= 0)
+			j.addProperty("troca", true);
+		else if (e.golpe() == null)
+			j.addProperty("quieto", true);
+		else
+			j.addProperty("vantagem", vantagem(Novatos.comoSai(e.golpe(), adv, meu()), adv, meu()));
+		return j;
 	}
 
 	/** O que este galeto do outro lado já mostrou: nada dos companheiros dele. */
@@ -3768,5 +4015,7 @@ final class Rinha {
 			return;
 		j.addProperty("agrado", c.agrado.id);
 		j.addProperty("agradoResta", Agrados.restam(c));
+		if (Agrados.armado(c))
+			j.addProperty("agradoArmado", true);
 	}
 }

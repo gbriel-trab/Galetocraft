@@ -134,6 +134,20 @@ final class Modificador {
 				|| pct.getOrDefault(Atributo.DEFESA_MAGICA, 0) > 0;
 	}
 
+	/** Tem alguma coisa que subiu ou desceu (atributo, dano, esquiva, mira)? */
+	boolean viravel() {
+		return dano != 0 || recebido != 0 || esquiva != 0 || precisao != 0 || pct.values().stream().anyMatch(v -> v != 0);
+	}
+
+	/** Limão em Conserva: o que tinha subido desce, e o que tinha descido sobe. */
+	void virar() {
+		dano = -dano;
+		recebido = -recebido;
+		esquiva = -esquiva;
+		precisao = -precisao;
+		pct.replaceAll((a, v) -> -v);
+	}
+
 	private static String sinal(int v) {
 		return (v > 0 ? "+" : "−") + Math.abs(v);
 	}
@@ -204,6 +218,8 @@ final class Modificador {
 			l.add(Textos.em(lingua, "motor.parte.vai_perder", danoAtrasado));
 		if (precisao < 0)
 			l.add(Textos.em(lingua, "motor.parte.erra", -precisao));
+		if (precisao > 0)
+			l.add(Textos.em(lingua, "motor.parte.mira_certeira"));
 		if (semGuarda)
 			l.add(Textos.em(lingua, "motor.parte.sem_guarda"));
 		if (focoPrecisao)

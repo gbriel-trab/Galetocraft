@@ -40,7 +40,8 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 		final int gastoAntes = atk.folegoGasto;
 		atk.folegoGasto = atk.custo(g);
 		atk.energia -= atk.folegoGasto;
-		final int a = atk.atrEfetivo(Rinha.atributoDoGolpe(regras, fisico));
+		atk.folegoCheio = atk.energia + atk.folegoGasto >= Regras.ENERGIA_MAX;
+		final int a = atk.atrEfetivo(Agrados.forca(atk, Rinha.atributoDoGolpe(regras, fisico)));
 		final int df = def.atrEfetivo(Atributo.DEFESA_FISICA, atravessa), dm = def.atrEfetivo(Atributo.DEFESA_MAGICA, atravessa);
 		double d = regras != null && regras.has("defesa_fraca") ? Math.min(df, dm) : fisico ? df : dm;
 		if (regras != null && regras.has("ignora_defesa_se")) {
@@ -49,7 +50,7 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 				d *= 1 - i.get("fracao").getAsDouble();
 		}
 		final DadosGaletocraft dados = DadosGaletocraft.get();
-		final double eficacia = Regras.multiplicadorElemental(dados, g.elemento(), def.especie);
+		final double eficacia = Agrados.elemento(Regras.multiplicadorElemental(dados, g.elemento(), def.especie), atk, def);
 		double v = Regras.danoElemental(Regras.danoBasico(MotorSuporte.poder(g, atk), a, (int) d,
 				Regras.fatorNivel(dados, atk.individuo.nivel())), eficacia);
 		v *= 1 + r.campo.bonusDano(g.elemento());
@@ -61,13 +62,13 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 			v *= 1 - Regras.QUEIMADURA_DANO;
 		if (atk.eclipse > 0)
 			v *= 2;
-		v *= Novatos.chega(g, def) * Especiais.desvio(def, eficacia, r.campo);
+		v *= Novatos.chega(g, def) * Especiais.desvio(def, eficacia, r.campo) * Agrados.espera(atk, def);
 		double acertos = 1;
 		if (regras != null && regras.has("sequencia")) {
 			acertos = 0;
 			double p = 1;
 			for (JsonElement s : regras.getAsJsonArray("sequencia"))
-				acertos += p *= s.getAsDouble();
+				acertos += p *= Agrados.sorte(atk, s.getAsDouble());
 		} else if (regras != null && regras.has("acertos"))
 			acertos = 1 + (regras.get("acertos").getAsInt() - 1) * (regras.has("fracao_segundo") ? regras.get("fracao_segundo").getAsDouble() : 1);
 		else if (regras != null && regras.has("acertos_se")

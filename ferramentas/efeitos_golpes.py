@@ -408,6 +408,50 @@ campo_santuario_raizes | planta folha | picos raiz n:6; arena folha sobe
 campo_santuario_raios | eletrico faisca | raio n:3; arena faisca sobe
 campo_nevasca | gelo floco | ceu fumaca p:gelo; arena floco cai n:9; anel chao t:1.3
 campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha sobe
+item_broa_de_fuba | areia caquinho | cura p:areia; espalha caquinho n:10
+item_caldo_de_cana | planta gota | banho m:gota; espalha gota n:8
+item_cha_de_boldo | planta folha | nuvem p:neutro t:0.6; orbita folha n:4 dura:18
+item_angu_reforcado | ouro caquinho | setas sobe; espalha caquinho n:9
+item_pimenta_malagueta | fogo labareda | acende dura:16; espalha brasa n:12; setas sobe
+item_rapadura | madeira caquinho | banho p:ouro m:caquinho; espalha caquinho n:10
+item_guizo | ouro nota | ondula p:som; espalha nota n:5; espalha estrelinha n:5
+item_chapeu_de_palha | areia folha | escudo pluma p:areia n:4 dura:14; espalha folha n:6
+item_lenco_no_pescoco | fogo petala | anel frente t:0.7; espalha petala n:9
+item_botina | terra caquinho | anel chao t:0.9; espalha pedra n:8
+item_matraca | madeira confete | ondula p:madeira; espalha confete n:16; anel frente p:ouro t:0.8
+item_laco_do_ninho | rosa coracao | orbita coracao n:4 dura:22; setas sobe p:rosa
+item_caneleira | cobre estrelinha | anel chao p:cobre t:0.7; orbita estrelinha n:3 dura:18
+item_cofrinho | ouro estrelinha | espalha estrelinha n:16; orbita estrelinha n:4 dura:18
+item_cantil | areia gota | banho p:agua m:gota; espalha gota n:12 p:agua; ondula p:agua
+item_taiko | som nota | anel chao p:fogo t:1.5; ondula p:fogo; espalha nota n:8; setas sobe p:fogo
+item_espelho_de_obsidiana | escuridao caco | selo espelho dura:16 p:cristal; espalha caquinho n:12 p:cristal; anel frente p:escuridao
+item_chifre_de_banquete | ouro confete | banho p:ouro; cura p:ouro; espalha confete n:14
+item_antolhos | cobre risco | anel frente p:cobre t:1.1; arena risco vento n:5 dura:12
+item_poncho | rosa confete | escudo pluma p:rosa n:6 dura:22; espalha confete n:12
+item_ampulheta | areia areia | gira vento p:areia t:0.8 dura:18; orbita polen n:7 p:ouro dura:22; anel chao p:ouro t:1.3
+item_sombrinha | fogo petala | escudo sol p:fogo n:3 dura:18; espalha petala n:10; espalha gota n:8 p:agua
+item_luneta | cobre estrelinha | selo olho dura:16 p:ouro; anel frente p:ouro t:0.6
+item_oculos_de_aviador | sangue_frio risco | anel frente t:0.9; orbita estrelinha n:4 p:sangue_frio dura:18; setas sobe p:sangue_frio
+item_domino | porcelana caquinho | estrela p:porcelana; espalha caquinho n:18; racha t:0.6 p:porcelana
+item_bumerangue | cobre risco | corte ang:20 p:cobre; estrela t:0.8 p:ouro; espalha risco n:9
+item_mascara_de_baile | cristal confete | anel frente p:cristal t:0.9; orbita pluma n:5 p:rosa dura:20; espalha confete n:12
+item_caixinha_de_musica | rosa nota | orbita nota n:7 p:rosa dura:26; banho p:ouro; espalha nota n:7 p:cristal
+item_bombinhas | fogo confete | estouro t:0.8; estrela p:ouro t:1.1; espalha faisca n:22 p:eletrico; espalha confete n:16
+item_gongo | ouro nota | ondula p:ouro; anel chao p:ouro t:1.9; anel frente p:ouro t:1.4; espalha nota n:4
+item_catavento | ar pena | gira vento t:0.9 dura:16; espalha pena n:8; orbita confete n:6 p:rosa dura:16
+item_ancora | sangue_frio gota | racha t:0.7 pedra:sangue_frio; anel chao p:agua t:1.2; espalha gota n:12 p:agua
+item_cuia | planta folha | nuvem p:planta t:0.5; cura p:planta m:folha
+item_trevo | planta estrelinha | orbita folha n:4 dura:24; espalha estrelinha n:12 p:ouro; espalha folha n:6
+item_pedra_de_amolar | cinza faisca | espalha faisca n:20 p:fogo; anel frente p:cinza t:0.7; setas sobe p:cinza
+item_moeda_de_duas_caras | ouro estrelinha | anel chao p:ouro t:0.8; abre clarao t:0.6; espalha estrelinha n:9
+item_pipa | ar petala | gira vento t:0.7 dura:14; orbita petala n:6 p:fogo dura:20; setas sobe p:ar
+item_sais_de_cheiro | cristal coracao | nuvem p:cristal t:0.7; cura p:rosa; coluna p:cristal t:0.7
+item_sopa_de_pedra | cobre folha | nuvem p:neutro t:0.6; cura p:fogo m:folha; espalha folha n:7 p:planta
+item_disco_riscado | som nota | selo aro dura:20 p:som; ondula; orbita nota n:5 dura:24; arcos p:eletrico dura:8
+item_limao_em_conserva | eletrico gota | espalha gota n:18 p:eletrico; setas desce p:planta; setas sobe p:rosa; anel frente p:planta
+item_quebra_queixo | cobre barro | gruda barro p:cobre dura:26; prende fio n:2 p:cobre dura:20; espalha caquinho n:8
+item_tinta_de_lula | escuridao barro | estouro fumo:escuridao; nuvem p:escuridao t:0.9; gruda barro p:escuridao dura:24
+item_gengibre | ouro folha | banho p:ouro m:folha; anel frente p:areia t:0.6; espalha faisca n:8 p:ouro
 passiva_pirococo | fogo brasa | palco dura:26; abre fenix dura:26; coluna t:1.1; anel chao t:1.5; espalha brasa n:22; acende labareda dura:24
 passiva_cocorrego | agua gota | gira t:0.9 dura:12; ondula; espalha gota n:8
 passiva_esporoco | veneno polen | suga polen eu n:12; ondula t:0.6

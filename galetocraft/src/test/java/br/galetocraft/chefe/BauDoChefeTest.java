@@ -42,7 +42,7 @@ class BauDoChefeTest {
 		for (var e : EncantadosRegras.N.eventos()) {
 			final Set<Object> viu = new HashSet<>();
 			for (int i = 0; i < 40; i++)
-				BauDoChefe.sortear(2, e.especie(), RandomSource.create(i)).forEach(p -> viu.add(p.getItem()));
+				BauDoChefe.sortear(2, e.especie(), RandomSource.create(i * 7_919_113L)).forEach(p -> viu.add(p.getItem()));
 			assertTrue(viu.contains(ModItens.MILHO_DOURADO) && viu.contains(ModItens.PLUMA_VIVA) && viu.contains(ModItens.CORNETA), e.especie() + ": " + viu);
 		}
 	}

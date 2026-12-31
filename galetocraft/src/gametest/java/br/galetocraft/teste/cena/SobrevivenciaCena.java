@@ -383,6 +383,12 @@ public final class SobrevivenciaCena implements CenaNoJogo {
 				palco.log(bau.identifier() + ": " + penas + " coisas do mod em " + VEZES + " baús");
 				palco.conferir(penas > 0, "o baú " + bau.identifier() + " tem coisa do mod");
 			}
+			int tinta = 0;
+			final var vara = mundo.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
+			for (int i = 0; i < 1000; i++)
+				tinta += contar(vara.getRandomItems(new LootParams.Builder(mundo).withParameter(LootContextParams.ORIGIN, p.position())
+						.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD)).create(LootContextParamSets.FISHING)), br.galetocraft.itens.ItemDeRinha.TINTA_DE_LULA.item());
+			palco.conferir(tinta >= 60 && tinta <= 145, "a vara traz Tinta de Lula em 10 de cada 100: " + tinta + " em 1000");
 			int milho = 0, comTesoura = 0;
 			final BlockPos capim = new BlockPos(0, -60, 4);
 			for (int i = 0; i < 2000; i++) {

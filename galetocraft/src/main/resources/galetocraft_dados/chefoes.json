@@ -13,7 +13,7 @@
 		"na_rinha": "o tamanho dele na Rinha",
 		"raridades": "de que raridades ele é, se alguém delas mora ali",
 		"itens": "o que salta do chão quando ele cai, além do raro da espécie e do baú",
-		"bau": "o baú que ele deixa: de cada lista sai um prêmio, e a pessoa escolhe um dos três. ovo = da espécie dele; pluma = a Pluma Viva dela (se é Encantado)"
+		"bau": "o baú que ele deixa: de cada lista sai um prêmio, e a pessoa escolhe um dos três. A última lista é a dos itens de Rinha que só aquele grau tem. ovo = da espécie dele; pluma = a Pluma Viva dela (se é Encantado)"
 	},
 	"quadrado": 384,
 	"folga": 56,
@@ -29,12 +29,12 @@
 	"graus": {
 		"bronze": {"nivel": 15, "vigor": 3.0, "tamanho": 2, "na_rinha": 1.4, "raridades": ["Comum", "Raro"], "xp": 40,
 			"itens": ["30 graos", "3 pena_primeira"],
-			"bau": [["3 espiga_pequena"], ["3 racao_de_treino", "2 banho_de_folhas", "5 pena_primeira"], ["2 angu_reforcado", "2 pimenta_malagueta", "2 rapadura", "2 caldo_de_cana"]]},
+			"bau": [["3 espiga_pequena"], ["3 racao_de_treino", "2 banho_de_folhas", "5 pena_primeira", "2 angu_reforcado", "2 pimenta_malagueta", "2 rapadura", "2 caldo_de_cana"], ["1 catavento", "1 ancora", "1 cuia", "1 trevo"]]},
 		"prata": {"nivel": 30, "vigor": 3.0, "tamanho": 2.5, "na_rinha": 1.5, "raridades": ["Raro", "Épico"], "xp": 100,
 			"itens": ["60 graos", "5 pena_primeira"],
-			"bau": [["3 espiga_media"], ["2 bolsa_quente", "1 purpurina", "3 pena_cafune"], ["1 guizo", "1 chapeu_de_palha", "1 lenco_no_pescoco", "1 botina", "1 matraca"]]},
+			"bau": [["3 espiga_media"], ["2 bolsa_quente", "1 purpurina", "3 pena_cafune", "1 guizo", "1 chapeu_de_palha", "1 lenco_no_pescoco", "1 botina", "1 matraca"], ["1 bumerangue", "1 bombinhas", "1 gongo", "1 pedra_de_amolar", "1 moeda_de_duas_caras", "1 pipa"]]},
 		"ouro": {"nivel": 50, "vigor": 2.5, "tamanho": 3, "na_rinha": 1.6, "raridades": ["Épico", "Mítico"], "xp": 250,
 			"itens": ["64 graos", "56 graos", "8 pena_primeira"],
-			"bau": [["2 milho_dourado"], ["ovo"], ["1 corneta", "3 pluma"]]}
+			"bau": [["2 milho_dourado", "2 sais_de_cheiro"], ["ovo", "ovo", "1 corneta", "3 pluma"], ["1 domino", "1 mascara_de_baile", "1 caixinha_de_musica"]]}
 	}
 }

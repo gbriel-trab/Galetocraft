@@ -37,7 +37,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  */
 public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
 	/** Onde o item fica. */
-	private enum Onde { CABECA, PESCOCO, COSTAS, PES }
+	/** Em volta da testa, na cara, em cima da cabeça, no pescoço, nas costas e nos pés. */
+	private enum Onde { TESTA, CARA, CABECA, PESCOCO, COSTAS, PES }
 
 	/** @param ha há quantos ticks vestiu (ou deixou cair) */
 	private record Veste(ItemStackRenderState item, ItemDeRinha qual, float ha, boolean caindo, float balanca) {}
@@ -45,10 +46,11 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/**
 	 * No modelo inteiro, em blocos e sem a escala do desenho.
 	 * @param lado a largura da cabeça, a medida de tudo
+	 * @param cabeca a caixa da cabeça, sem crista nem bico
 	 * @param peito quanto há de peito embaixo da cabeça; quem anda de cabeça baixa não tem nenhum, e aí o item fica no queixo
 	 * @param peD a caixa do pé, que pode não existir
 	 */
-	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
+	private record Lugares(float lado, float[] cabeca, float cabecaX, float cabecaTopo, float cabecaZ, float peito, float peitoY, float peitoZ, float costasY, float costasZ,
 			float @Nullable [] peD, float @Nullable [] peE) {}
 
 	private static final DataTicket<ItemStackRenderState> SELA = DataTicket.create("galetocraft_sela", ItemStackRenderState.class);
@@ -66,11 +68,18 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	private static Onde onde(ItemDeRinha i) {
 		return switch (i) {
-			case CHAPEU_DE_PALHA -> Onde.CABECA;
+			case CHAPEU_DE_PALHA, SOMBRINHA -> Onde.CABECA;
+			case OCULOS_DE_AVIADOR, ANTOLHOS -> Onde.TESTA;
+			case MASCARA_DE_BAILE -> Onde.CARA;
 			case BOTINA, CANELEIRA -> Onde.PES;
-			case MATRACA -> Onde.COSTAS;
+			case MATRACA, TAIKO, PONCHO, GONGO, CATAVENTO, PIPA, BUMERANGUE, LUNETA, PEDRA_DE_AMOLAR, CAIXINHA_DE_MUSICA -> Onde.COSTAS;
 			default -> i.uso == ItemDeRinha.Uso.MARMITA ? Onde.COSTAS : Onde.PESCOCO;
 		};
+	}
+
+	/** Fica nas costas: é de trás que se vê. */
+	public static boolean atras(ItemDeRinha i) {
+		return onde(i) == Onde.COSTAS;
 	}
 
 	/** De que tamanho ele é, em larguras de cabeça. */
@@ -80,7 +89,10 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			case LENCO_NO_PESCOCO -> 1.15f;
 			case LACO_DO_NINHO -> 0.9f;
 			case GUIZO, COFRINHO -> 0.72f;
-			case MATRACA -> 0.95f;
+			case MATRACA, CHIFRE_DE_BANQUETE -> 0.95f;
+			case SOMBRINHA, PONCHO -> 1.7f;
+			case PIPA -> 1.5f;
+			case TAIKO, GONGO, CATAVENTO, BUMERANGUE, LUNETA -> 1.2f;
 			default -> 0.8f;
 		};
 	}
@@ -127,7 +139,20 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		float t = l.lado * tamanho(v.qual);
 		final Onde onde = onde(v.qual) == Onde.PES && (l.peD == null || l.peE == null) ? Onde.PESCOCO : onde(v.qual);
 		switch (onde) {
-			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo - 0.06f * t, l.cabecaZ, t, t, t, 0, 0);
+			// a Sombrinha tem cabo: ele é que encosta na cabeça
+			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo + (v.qual == ItemDeRinha.SOMBRINHA ? 0.36f : -0.06f) * t, l.cabecaZ, t, t, t, 0,
+					v.qual == ItemDeRinha.SOMBRINHA ? v.balanca * 0.6f : 0);
+			case TESTA -> { // a tira de couro dá a volta na cabeça, do tamanho dela
+				final float[] c = l.cabeca;
+				final boolean oculos = v.qual == ItemDeRinha.OCULOS_DE_AVIADOR;
+				final float volta = oculos ? 1.42f : 1.62f, tx = (c[1] - c[0]) * volta, tz = (c[5] - c[4]) * volta, ty = Math.min(tx, tz) * (oculos ? 0.85f : 0.7f);
+				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + (oculos ? 0.8f : 0.55f) * (c[3] - c[2]), l.cabecaZ - (oculos ? 0.09f : 0.06f) * tz, tx, ty, tz, 180, 0);
+			}
+			case CARA -> {
+				final float[] c = l.cabeca;
+				t = (c[1] - c[0]) * 1.28f;
+				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.62f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
+			}
 			case PESCOCO -> {
 				final boolean queixo = l.peito < 0.22f * l.lado;
 				t *= queixo ? 0.6f : Math.clamp(1.5f * l.peito / t, 0.62f, 1);
@@ -194,7 +219,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		final float costasZ = tronco[4] + 0.62f * fundo;
 		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado);
 		final boolean queixo = peito < 0.22f * lado;
-		return new Lugares(lado, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
+		return new Lugares(lado, cabeca, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
 				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, pe(modelo, "pe_d"), pe(modelo, "pe_e"));
 	}
 

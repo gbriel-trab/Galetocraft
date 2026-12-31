@@ -884,6 +884,441 @@ def _bussola(i):
 for _i in range(16):
     TODOS["bussola/%02d" % _i] = (lambda i=_i: _bussola(i), "peca", True)
 
+# ---------------------------------------------------------------- os trinta itens de combate que se acham pelo mundo
+
+
+def _deitado(m, perfil, c=(16, 16)):
+    """Torno com o eixo na direção de quem olha (z)."""
+    h, q = zip(*perfil)
+    return (np.hypot(m.x - c[0], m.y - c[1]) <= np.interp(m.z, h, q)) & (m.z >= h[0]) & (m.z <= h[-1])
+
+
+def _ang(m, c=(16, 16)):
+    return np.degrees(np.arctan2(m.y - c[1], m.x - c[0])) % 360
+
+
+@receita(desenha=True)
+def cantil():
+    m = Massa("cantil")
+    m.poe(m.ovo((16, 12, 16), (10, 11, 6)), "#9A5F34", .08)
+    m.pinta(m.ovo((16, 12, 21), (6, 7, 3)), "#C58A4E", .06)
+    m.pinta((abs(m.x - 16) < 1.1) & (m.z > 18), "#6E3F20", .04)
+    m.pinta((abs(m.y - 12) < 1.1) & (m.z > 18), "#6E3F20", .04)
+    m.poe(m.torno([(21, 3), (26, 2.4)]), "#8A5230", .05)
+    m.poe(m.torno([(26, 3), (29, 3)]), "#D9A441", .04)
+    return m.poe(m.tubo([(7, 14, 16), (4, 24, 16), (10, 31, 16), (22, 31, 16), (28, 24, 16), (25, 14, 16)], .9), "#5C3219", .06)
+
+
+@receita(desenha=True)
+def taiko():
+    m = Massa("taiko")
+    m.poe(_deitado(m, [(5, 10), (10, 12.4), (22, 12.4), (27, 10)], (16, 15)), "#B02A24", .06)
+    m.poe(_deitado(m, [(26, 10.6), (28, 10.4)], (16, 15)), "#F6E8C6", .03)
+    m.pinta(_deitado(m, [(24.5, 40), (26.4, 40)], (16, 15)) & ~_deitado(m, [(24, 9), (27, 9)], (16, 15)), "#E9B544", .04)
+    p = np.hypot(m.x - 16, m.y - 15)
+    m.pinta((m.z > 27) & (abs(p - 7.6) < 1), "#C23A2E", .03)
+    m.pinta((m.z > 27) & (p < 3.6), "#2B211C", .03)
+    for g in range(0, 360, 30):
+        m.poe(m.ovo((16 + 11.4 * _c(g), 15 + 11.4 * _s(g), 24), 1.2), "#F2C860", .03)
+    for x in (7, 25):
+        m.poe(m.caixa((x, 2.6, 16), (4, 6, 18)), "#6B3E20", .07)
+    return m
+
+
+@receita(desenha=True)
+def espelho_de_obsidiana():
+    m = Massa("espelho_de_obsidiana")
+    m.poe(_deitado(m, [(13, 12.6), (18, 12.6)], (16, 19)), "#C9A24A", .06)
+    m.pinta((abs(_ang(m, (16, 19)) % 30 - 15) < 5) & (m.z > 17), "#2E9C8C", .05)
+    m.tira(_deitado(m, [(17, 9.6), (19, 9.6)], (16, 19)))
+    m.pinta(_deitado(m, [(15, 9.6), (17, 9.6)], (16, 19)), "#1B1826", .06)
+    m.pinta(m.caixa((13, 22, 16.6), (3, 9, 2), (0, 0, -38)), "#6B5E96", .03, True)
+    m.pinta(m.caixa((17.6, 19, 16.6), (1.4, 8, 2), (0, 0, -38)), "#4B4170", .03, True)
+    m.poe(m.caixa((16, 4, 15.5), (5, 9, 4)), "#C9A24A", .06)
+    return m.pinta(m.caixa((16, 4, 18), (2, 5, 2)), "#C2402E", .04)
+
+
+@receita(desenha=True)
+def chifre_de_banquete():
+    m = Massa("chifre_de_banquete")
+    pts = [(27, 27, 16), (25, 17, 16), (19, 9, 16), (11, 5.4, 16), (3, 6, 16)]
+    raio = lambda t: 5.2 * max(0, 1 - t) ** .8 + .7
+    m.poe(m.tubo(pts, raio), "#D9C08C", .08)
+    m.pinta(m.tubo(pts, lambda t: raio(t) + .4) & (m.x < 15), "#8E6A3E", .08)
+    m.pinta(m.tubo(pts, lambda t: raio(t) + .4) & (m.x < 9), "#4A3422", .07)
+    m.tira(m.caixa((27, 30, 16), (20, 8, 20), (0, 0, 10)))
+    m.poe(m.torno([(23.4, 5.8), (26, 6)], (26.6, 16)), "#E9B544", .04)
+    m.tira(m.torno([(24.4, 4.2), (27, 4.4)], (26.6, 16)))
+    m.poe(m.torno([(22.4, 4), (24.6, 4.2)], (26.6, 16)), "#8E3A2A", .05)
+    m.poe(m.torno([(13, 5.6), (15.4, 5.6)], (23, 16)), "#E9B544", .04)
+    m.poe(m.ovo((3, 6, 16), (1.8, 2, 2)), "#E9B544", .03)
+    return m.poe(m.tubo([(6, 7, 18), (12, 15, 19), (20, 16, 20)], .8), "#B23A2C", .05)
+
+
+@receita(desenha=True)
+def antolhos():
+    m = Massa("antolhos")
+    for x, g in ((6, 24), (26, -24)):
+        m.poe(m.caixa((x, 14, 18), (3, 14, 14), (0, g, 0)), "#7A4624", .08)
+        m.pinta(m.caixa((x, 14, 18), (4, 10, 10), (0, g, 0)), "#9C6236", .06)
+        m.poe(m.ovo((x + (-1.6 if x < 16 else 1.6), 14, 19), 2.6), "#E0AC46", .03)
+    m.poe(m.aro((16, 21, 14), 11, (1, 1.6)), "#4E2A16", .06)
+    m.poe(m.aro((16, 7, 14), 11, (1, 1.4)), "#4E2A16", .06)
+    return m.poe(m.caixa((16, 21, 25), (4, 5, 2)), "#E0AC46", .04)
+
+
+@receita(desenha=True)
+def poncho():
+    m = Massa("poncho")
+    meia = 5 + (30 - m.y) * .36
+    corpo = (m.y > 3) & (m.y < 28) & (abs(m.x - 16) < meia) & (abs(m.z - 16) < 2.4 + (28 - m.y) * .10)
+    m.poe(corpo, "#C0392E", .06)
+    faixas = [(6, 8, "#F2B63C"), (8, 9.4, "#2E8F86"), (11, 14, "#F4E8CC"), (16, 17.6, "#2E8F86"), (17.6, 19, "#F2B63C"), (22, 23.4, "#7A2E86")]
+    for u, v, c in faixas:
+        m.pinta(corpo & (m.y > u) & (m.y < v), c, .05)
+    m.pinta(corpo & (m.y > 11) & (m.y < 14) & (abs(m.y - 11 - abs((m.x % 6) - 3)) < .8), "#7A2E86", .04)
+    m.tira(m.ovo((16, 29, 17), (4, 4, 6)))
+    for x in range(4, 30, 3):
+        m.poe(m.tubo([(x, 3.4, 18), (x, .6, 18)], .8) & (abs(m.x - 16) < 15), "#F4E8CC", .05)
+    return m
+
+
+@receita(desenha=True)
+def ampulheta():
+    m = Massa("ampulheta")
+    for y in (0, 27):
+        m.poe(m.torno([(y, 9.6), (y + 3, 9.6)]), "#8C5A30", .08)
+    vid = m.torno([(3, 7), (8, 7.4), (14, 2), (16, 2), (22, 7.4), (27, 7)])
+    m.poe(vid, "#D8EEF2", .03)
+    m.pinta(m.torno([(3, 20), (9.5, 20)]) & vid, "#F0B63A", .10)
+    m.pinta(m.torno([(17, 20), (20.6, 20)]) & vid, "#F0B63A", .10)
+    m.pinta(m.torno([(9, 2), (17, 2)]), "#F0B63A", .06)
+    for a in (45, 135, 225, 315):
+        m.poe(m.tubo([(16 + 8.4 * _c(a), 2, 16 + 8.4 * _s(a)), (16 + 8.4 * _c(a), 28, 16 + 8.4 * _s(a))], 1), "#D9A441", .05)
+    return m
+
+
+@receita(desenha=True)
+def sombrinha():
+    m = Massa("sombrinha")
+    d = np.hypot(m.x - 16, m.z - 16)
+    copa = (d <= 14.6) & (m.y <= 27 - d * .55) & (m.y >= 24.6 - d * .55)
+    m.poe(m.tubo([(16, 1, 16), (16, 29, 16)], 1), "#B98548", .05)
+    m.poe(copa, "#E4573D", .05)
+    a = np.degrees(np.arctan2(m.z - 16, m.x - 16)) % 45
+    m.pinta(copa & (abs(a - 22) < 3.4) & (d > 3), "#F7D9A0", .04)
+    m.pinta(copa & (d > 12.4), "#F6E9C8", .04)
+    m.pinta(copa & (abs(d - 8) < 1.1), "#F2B63C", .04)
+    return m.poe(m.ovo((16, 28.6, 16), 2), "#F2B63C", .04)
+
+
+@receita(desenha=True)
+def luneta():
+    m = Massa("luneta")
+    a, b = np.array((4, 6, 20)), np.array((28, 26, 12))
+    p = lambda t: tuple(a + (b - a) * t)
+    m.poe(m.tubo([p(0), p(.34)], 2.9), "#7A3E22", .07)
+    m.poe(m.tubo([p(.3), p(.66)], 3.8), "#8E4A28", .07)
+    m.poe(m.tubo([p(.62), p(.95)], 4.8), "#A4592E", .07)
+    for t, q in ((.02, 3.6), (.33, 4.4), (.64, 5.3), (.97, 5.6)):
+        m.poe(m.tubo([p(t), p(t + .04)], q) & ~m.tubo([p(-.3), p(1.3)], q - 2.2) | m.tubo([p(t), p(t + .02)], q - .3), "#E9B544", .04)
+    return m
+
+
+@receita(desenha=True)
+def oculos_de_aviador():
+    m = Massa("oculos_de_aviador")
+    m.poe(m.aro((16, 15, 13), 12.4, (1.1, 3)), "#5E3A20", .07)
+    for x in (9.4, 22.6):
+        m.poe(_deitado(m, [(18, 7), (25, 6.4)], (x, 15)), "#C98F3E", .05)
+        m.tira(_deitado(m, [(23, 4.8), (26, 4.8)], (x, 15)))
+        m.pinta(_deitado(m, [(21, 4.8), (23, 4.8)], (x, 15)), "#4FB3D9", .03, True)
+        m.pinta(m.caixa((x - 1, 16.6, 22.6), (1.6, 6, 2), (0, 0, -40)), "#D6F2FA", .02, True)
+    return m.poe(m.caixa((16, 15, 22), (4, 2.4, 2.4)), "#8A5A2A", .04)
+
+
+@receita(desenha=True)
+def domino():
+    m = Massa("domino")
+    for (x, y, z), pontos in (((8.5, 12, 12), ((0, 5.4), (-2.6, -2.6), (2.6, -8), (0, -5.3))), ((22.5, 12, 19), ((-2.6, 8), (2.6, 8), (-2.6, 2.8), (2.6, 2.8), (-2.6, -2.8), (2.6, -8)))):
+        m.poe(m.caixa((x, y, z), (12, 23, 5)), "#F7EFD9", .02)
+        m.pinta(m.caixa((x, y, z), (12, 23, 5)) & (m.z < z - .4), "#8E5A30", .05)
+        f = (m.z > z + 1.4) & (abs(m.x - x) < 6) & (abs(m.y - y) < 11)
+        m.pinta(f & (abs(m.y - y) < .6) & (abs(m.x - x) < 5), "#B0935E", .0)
+        for a, b in pontos:
+            m.pinta(f & (abs(m.x - x - a) < 1.6) & (abs(m.y - y - b) < 1.6), "#C2302A" if (a, b) == (0, 5.4) else "#2B211C", .0)
+    return m
+
+
+@receita(desenha=True)
+def bumerangue():
+    m = Massa("bumerangue")
+    m.poe(m.tubo([(5, 5, 16), (12, 21, 16), (17, 26, 16), (23, 22, 16), (29, 8, 16)], 3.3) & (abs(m.z - 16) < 1.5), "#A9602C", .08)
+    m.pinta(((m.y < 9) & (m.y > 6)) | ((m.y > 13) & (m.y < 14.4)), "#F6EAD0", .03)
+    m.pinta((m.y > 9) & (m.y < 11), "#2B211C", .03)
+    for x, y in ((14.5, 23.4), (17, 25.6), (20, 24)):
+        m.pinta(m.ovo((x, y, 17.4), (1, 1, 1)), "#FFF3D8", .02)
+    return m.pinta((m.y > 16) & (m.y < 18), "#D8432E", .04)
+
+
+@receita(desenha=True)
+def mascara_de_baile():
+    m = Massa("mascara_de_baile")
+    e = lambda x: ((m.x - x) / 6.4) ** 2 + ((m.y - 15) / 5.6) ** 2 <= 1
+    corpo = (e(10) | e(22) | ((abs(m.x - 16) < 6) & (abs(m.y - 15.6) < 4))) & (abs(m.z - 18 + (m.x - 16) ** 2 * .022) < 1.8)
+    m.poe(corpo, "#F4EFE4", .03)
+    m.pinta(corpo & (m.x > 16), "#7A2E86", .05)
+    m.pinta(corpo & ~(((m.x - 10) / 5.4) ** 2 + ((m.y - 15) / 4.6) ** 2 <= 1) & ~(((m.x - 22) / 5.4) ** 2 + ((m.y - 15) / 4.6) ** 2 <= 1), "#E9B544", .04)
+    for x in (10.4, 21.6):
+        m.tira(((m.x - x) / 3.2) ** 2 + ((m.y - 15) / 2) ** 2 <= 1)
+    for i, c in enumerate(("#2FA79B", "#E9B544", "#C2305C")):
+        m.poe(m.tubo([(20 + i * 2, 19, 17), (23 + i * 2.6, 26 - i, 16), (22 + i * 3.4, 31 - i * 2.4, 15)], lambda t: 1.9 * (1 - t * .6)), c, .06)
+    return m.poe(m.tubo([(4, 14, 14), (3, 6, 13), (6, 1, 13)], .9), "#C2305C", .05)
+
+
+@receita(desenha=True)
+def caixinha_de_musica():
+    m = Massa("caixinha_de_musica")
+    m.poe(m.caixa((16, 6, 17), (22, 12, 15)), "#8E4A2E", .07)
+    m.tira(m.caixa((16, 11, 17), (18, 6, 11)))
+    m.pinta(m.caixa((16, 7.6, 17), (18, 1.4, 11)), "#C2305C", .05)
+    m.pinta(m.caixa((16, 6, 24.4), (14, 6, 1.6)), "#E9B544", .04)
+    m.pinta(m.caixa((16, 6, 24.6), (11, 3.6, 1.6)), "#6E3420", .05)
+    m.poe(m.caixa((16, 18, 8), (22, 14, 2.6), (14, 0, 0)), "#A65A36", .07)
+    m.pinta(m.caixa((16, 18, 9.4), (17, 10, 1.6), (14, 0, 0)), "#F3D7DE", .03)
+    m.poe(m.tubo([(16, 8, 17), (16, 13, 17)], .8), "#E9B544", .02)
+    m.poe(m.ovo((16, 15.6, 17), (4, 3, 2.6)), "#FFF6E4", .03)
+    m.poe(m.tubo([(19, 16, 17), (20.4, 19, 17)], 1.6), "#FFF6E4", .03)
+    m.poe(m.ovo((20.4, 21, 17), (1, 1.4, .9)), "#D8322C", .03)
+    m.poe(m.ovo((22.4, 19, 17), (1.2, .8, .8)), "#F2A93A", .02)
+    return m.poe(m.tubo([(27, 6, 17), (30, 6, 17), (30, 10, 17)], 1), "#E9B544", .03)
+
+
+@receita(desenha=True)
+def bombinhas():
+    m = Massa("bombinhas")
+    m.poe(m.tubo([(16, 31, 16), (16, 4, 16)], .8), "#E9D9B0", .04)
+    for i in range(5):
+        for s in (-1, 1):
+            y = 25 - i * 5
+            a, b = (16 + s * 2, y, 16 + (i % 2) * 2), (16 + s * 9, y - 4.6, 18 + (i % 2) * 2)
+            m.poe(m.tubo([a, b], 2.3), "#D42C2A", .05)
+            m.pinta(m.ovo(b, 2.8), "#F2BE4A", .04)
+            m.pinta(m.ovo(a, 2.2), "#F2BE4A", .04)
+    m.poe(m.tubo([(16, 28, 16), (18, 31, 16)], 1.1), "#FFB43A", .03, True)
+    return m.poe(m.ovo((18.6, 31, 16), 1.6), "#FFF0A0", .02, True)
+
+
+@receita(desenha=True)
+def gongo():
+    m = Massa("gongo")
+    for x in (3, 29):
+        m.poe(m.caixa((x, 15, 16), (3, 30, 3)), "#8E2A22", .07)
+        m.poe(m.caixa((x, 1.4, 16), (4.4, 2.6, 13)), "#6E1E18", .06)
+    m.poe(m.caixa((16, 29, 16), (31, 3, 3.6)), "#A8342A", .06)
+    for x in (10, 22):
+        m.poe(m.tubo([(x, 28, 16), (x, 23, 16)], .7), "#F0E2BC", .04)
+    m.poe(_deitado(m, [(14.4, 10.4), (17.6, 10.4)], (16, 15)), "#D79A35", .06)
+    p = np.hypot(m.x - 16, m.y - 15)
+    m.pinta((m.z > 16.6) & (abs(p - 7.4) < .9), "#8C5A1C", .04)
+    m.pinta((m.z > 16.6) & (p > 9.2), "#F0C25A", .04)
+    return m.poe(m.ovo((16, 15, 17.6), (3.8, 3.8, 2.6)), "#F6D27A", .04)
+
+
+@receita(desenha=True)
+def catavento():
+    m = Massa("catavento")
+    m.poe(m.tubo([(16, 0, 15), (16, 20, 15)], 1), "#F1E3C2", .05)
+    p, a = np.hypot(m.x - 16, m.y - 20), _ang(m, (16, 20))
+    for i, c in enumerate(("#E4453A", "#F3B53A", "#3D9AD6", "#59AE4C")):
+        q = (a - i * 90) % 360
+        pa = (q < 90) & (p < 11.5 * (1 - q / 125)) & (p > .5)
+        m.poe(pa & (abs(m.z - 18.4) < 1.1 + p * .06), c, .05)
+        m.pinta(pa & (q > 52), "#FFF4DA" if i % 2 else "#FBE0B0", .04)
+    return m.poe(m.ovo((16, 20, 20), 2.2), "#5C3A20", .04)
+
+
+@receita(desenha=True)
+def ancora():
+    m = Massa("ancora")
+    m.poe(m.tubo([(16, 4, 16), (16, 24, 16)], 1.9), "#5E7488", .06)
+    m.poe(m.tubo([(4, 12, 16), (7, 6, 16), (16, 3, 16), (25, 6, 16), (28, 12, 16)], 1.9), "#5E7488", .06)
+    for s, x in ((1, 4), (-1, 28)):
+        m.poe(m.tubo([(x - s * 1.6, 9.4, 16), (x, 14.6, 16), (x + s * 5, 10.8, 16)], 1.5), "#7E95A8", .05)
+    m.poe(m.tubo([(8, 21, 16), (24, 21, 16)], 1.7), "#9A6238", .06)
+    m.poe(m.aro((16, 27, 16), 3.2, 1.2, (90, 0, 0)), "#7E95A8", .05)
+    return m.poe(m.tubo([(18, 28, 17), (23, 25, 19), (19, 17, 19), (12, 14, 18.4), (12, 7, 19)], 1.2), "#E6CB98", .07)
+
+
+@receita(desenha=True)
+def cuia():
+    m = Massa("cuia")
+    m.poe(m.torno([(1, 6), (3, 9), (9, 10.4), (15, 8.6), (19, 7), (22, 8.4)]), "#7E4422", .08)
+    m.pinta(m.torno([(19, 20), (22, 20)]), "#DADFE4", .04)
+    m.tira(m.torno([(19, 5.6), (23, 7)]))
+    m.poe(m.torno([(17, 5.8), (20.6, 6.4)]), "#8FB23C", .13)
+    m.pinta(m.torno([(7, 20), (9, 20)]) & ((m.x + m.z) % 4 < 2), "#E8C27A", .04)
+    m.poe(m.tubo([(18, 16, 16), (24, 30, 14)], 1.1), "#D8DDE2", .04)
+    m.poe(m.tubo([(24, 30, 14), (27, 31, 13)], 1.2), "#E8B84A", .03)
+    for a in (0, 120, 240):
+        m.poe(m.tubo([(16 + 6 * _c(a), 3, 16 + 6 * _s(a)), (16 + 8.5 * _c(a), .5, 16 + 8.5 * _s(a))], 1.1), "#C9CFD6", .04)
+    return fumegar(m, [(12, 21, 17)])
+
+
+@receita(desenha=True)
+def trevo():
+    m = Massa("trevo")
+    m.poe(m.tubo([(16, 16, 16), (18, 8, 16), (23, 1, 16)], 1.1), "#3F8A35", .06)
+    for g in (45, 135, 225, 315):
+        cx, cy = 16 + 7 * _c(g), 19 + 7 * _s(g)
+        for s in (-1, 1):
+            m.poe(m.ovo((cx + 2.6 * _c(g + 90 * s) + 1.2 * _c(g), cy + 2.6 * _s(g + 90 * s) + 1.2 * _s(g), 16), (4.2, 4.2, 1.7)), "#58B04A", .07)
+        m.poe(m.tubo([(16, 19, 16), (cx, cy, 16)], lambda t: 1.2 + 2.6 * t), "#58B04A", .07)
+        m.pinta(m.tubo([(16 + 3 * _c(g), 19 + 3 * _s(g), 17.4), (16 + 10 * _c(g), 19 + 10 * _s(g), 17.4)], .8), "#B8E59A", .03)
+    return m
+
+
+@receita(desenha=True)
+def pedra_de_amolar():
+    m = Massa("pedra_de_amolar")
+    for x in (5, 27):
+        m.poe(m.tubo([(x, 0, 8), (x, 15, 16)], 1.5), "#8A5630", .07)
+        m.poe(m.tubo([(x, 0, 24), (x, 15, 16)], 1.5), "#8A5630", .07)
+    p = np.hypot(m.y - 16, m.z - 16)
+    m.poe((p < 11.6) & (abs(m.x - 16) < 4.6), "#A7ADB4", .08)
+    m.pinta((p > 10.6) & (abs(m.x - 16) < 4.6), "#C9CED3", .09)
+    m.poe((p < 2) & (m.x > 2) & (m.x < 30), "#5B4330", .05)
+    m.poe(m.tubo([(30, 16, 16), (30, 10, 19)], 1.2), "#C98F3E", .04)
+    m.pingos(m.pele(m.y > 22), ["#FFD76A", "#FF9A3C"], .13)
+    return m
+
+
+@receita(desenha=True)
+def moeda_de_duas_caras():
+    m = Massa("moeda_de_duas_caras")
+    for x, y, z, g, luz, som in ((12, 18, 12, -16, "#D9DEE6", "#8E98A8"), (20, 13, 18, 18, "#F4C64A", "#B57A1C")):
+        u = m._de((x, y, z), (0, g, 0))
+        p = np.hypot(u[0], u[1])
+        m.poe((p <= 11) & (abs(u[2]) <= 1.6), luz, .04)
+        m.pinta((abs(p - 9.4) < .8) & (abs(u[2]) <= 1.7), som, .03)
+        cara = ((u[0] / 4.4) ** 2 + ((u[1] - 1) / 5) ** 2 <= 1) | ((abs(u[0]) < 3) & (u[1] < -2) & (u[1] > -6.4)) | ((abs(u[1] - .4) < 1.2) & (u[0] > 3) & (u[0] < 6))
+        m.pinta(cara & (abs(u[2]) <= 1.7), som, .03)
+        m.pinta((np.hypot(u[0] - 1.4, u[1] - 2) < 1) & (abs(u[2]) <= 1.7), luz, .02)
+    return m
+
+
+@receita(desenha=True)
+def pipa():
+    m = Massa("pipa")
+    u, v = m.x - 17, m.y - 19
+    los = (abs(u) / 11 + abs(v) / 12) <= 1
+    p = los & (abs(m.z - 16) < .9)
+    m.poe(p, "#F3B53A", .04)
+    m.pinta(p & (u * v > 0), "#D8432E", .04)
+    m.pinta(p & ((abs(u) / 11 + abs(v) / 12) <= .42), "#FFF3D8", .03)
+    m.pinta(p & (np.hypot(u, v) < 2.6), "#2F7FB8", .03)
+    m.poe(m.tubo([(17, 7.4, 17), (17, 31, 17)], .7), "#8A5630", .04)
+    m.poe(m.tubo([(6, 19, 17), (28, 19, 17)], .7), "#8A5630", .04)
+    pts = [(17, 7, 16), (13, 4.6, 16), (10, 6, 16), (6, 3, 16), (2, 4, 16)]
+    m.poe(m.tubo(pts, .7), "#F1E3C2", .03)
+    for (x, y, z), c in zip(pts[1:4], ("#D8432E", "#2F7FB8", "#59AE4C")):
+        m.poe(m.caixa((x, y, z), (4, 2.6, 2), (0, 0, 30)), c, .04)
+    return m
+
+
+@receita(desenha=True)
+def sais_de_cheiro():
+    m = Massa("sais_de_cheiro")
+    m.poe(m.torno([(0, 7), (2, 8.4), (14, 8.4), (18, 3.4), (21, 3)]), "#BFE3EA", .03)
+    m.pinta(m.torno([(2, 20), (10, 20)]) & ~m.torno([(0, 6), (12, 6)]), "#F6F2EA", .09)
+    m.poe(m.caixa((16, 8, 24.4), (9, 7, 1.4)), "#FFF6DE", .03)
+    m.pinta(m.tubo([(13.4, 6, 25), (18.6, 10, 25)], 1.3), "#C2305C", .03)
+    m.poe(m.torno([(20, 3.8), (22, 3.8)]), "#C2305C", .05)
+    m.poe(m.ovo((16, 25.6, 16), (4, 4, 4)), "#D8F2F6", .03)
+    m.pinta(m.ovo((14.6, 27, 18), (1.6, 1.6, 2)), "#FFFFFF", .01, True)
+    return m
+
+
+@receita(desenha=True)
+def sopa_de_pedra():
+    m = tigela(Massa("sopa_de_pedra"), "#6A3A22", 13, 11, 7, caldo="#D9973A")
+    m.pinta(m.torno([(8, 20), (9.6, 20)]) & ~m.torno([(7, 11), (10, 11)]), "#F0C77E", .05)
+    m.poe(m.ovo((15, 11.6, 15), (6, 5, 5), (0, 20, 0)), "#9AA0A6", .10)
+    m.pinta(m.ovo((13, 15, 16), (3, 2, 3)), "#C3C8CC", .06)
+    for x, z in ((23, 18), (9, 21), (20, 22)):
+        m.poe(m.ovo((x, 10.4, z), (2.2, 1.4, 2.2)), "#E8662E", .06)
+    m.pingos(m.pele(m.y > 8), ["#5E9E3A", "#8AC25A"], .09)
+    return fumegar(m, [(21, 15, 13), (8, 13, 14)])
+
+
+@receita(desenha=True)
+def disco_riscado():
+    m = Massa("disco_riscado")
+    u = m._de((16, 16, 16), (0, 0, 0))
+    p = np.hypot(u[0], u[1])
+    m.poe((p < 14.4) & (abs(u[2]) < 1.2), "#23232C", .05)
+    m.pinta((p % 2.4 < .7) & (p > 5), "#3B3B48", .03)
+    m.pinta((p < 5) & (abs(u[2]) < 1.3), "#D8432E", .04)
+    m.pinta((p < 5) & (p > 4), "#F2B63C", .03)
+    m.pinta((abs(_ang(m) - 58) < 9) & (p > 5.4), "#5C5C70", .03)
+    m.tira(p < 1)
+    for x0, y0, x1, y1 in ((8, 24, 11, 20), (11, 20, 8.6, 17), (8.6, 17, 11.4, 13)):
+        m.pinta(m.tubo([(x0, y0, 17), (x1, y1, 17)], .8), "#F6F0DC", .02)
+    return m
+
+
+@receita(desenha=True)
+def limao_em_conserva():
+    m = Massa("limao_em_conserva")
+    m.poe(m.torno([(0, 9), (1, 10), (18, 10), (21, 8)]), "#D4ECE4", .03)
+    for x, y, z in ((11, 6, 21), (21, 6, 20), (16, 13, 22), (9, 14, 19), (23, 14, 18)):
+        m.pinta(m.ovo((x, y, z), (4.4, 3.8, 6)), "#F2D03A", .06)
+        m.pinta(m.ovo((x + 1, y + 1, z + 3), (1.6, 1.4, 3)), "#FFF0A0", .03)
+    m.pinta(m.tubo([(17, 2, 25), (14, 9, 25.6), (18, 17, 25)], .8), "#5E9E3A", .04)
+    m.poe(m.torno([(21, 8.8), (25, 8.8)]), "#2F7FB8", .05)
+    m.pinta(m.torno([(21, 20), (25, 20)]) & (np.degrees(np.arctan2(m.z - 16, m.x - 16)) % 30 < 15), "#F6EBD0", .03)
+    m.poe(m.torno([(25, 7.6), (26, 7)]), "#3E93CE", .04)
+    return m
+
+
+@receita(desenha=True)
+def quebra_queixo():
+    m = Massa("quebra_queixo")
+    m.poe(m.caixa((16, 5, 16), (24, 10, 15)), "#C97A2E", .10)
+    m.pingos(m.y > 0, ["#FBF1DC", "#F2D9A6", "#8E4A1A"], .26)
+    m.poe(m.caixa((16, 9.6, 16), (24, 1.6, 15)), "#E39A44", .10)
+    m.pingos(m.pele(m.y > 8), ["#FFF6E4"], .24)
+    m.poe(m.caixa((13, 13, 16), (13, 6, 11), (0, 16, 0)), "#D48634", .10)
+    m.pingos(m.y > 10, ["#FBF1DC", "#8E4A1A"], .20)
+    for x in (22, 25):
+        m.poe(m.tubo([(x, 9, 23), (x + .6, 4, 24.4), (x + .2, 1.6, 24.6)], lambda t: 1.3 - .4 * t), "#E9A648", .03, True)
+    return m
+
+
+@receita(desenha=True)
+def tinta_de_lula():
+    m = Massa("tinta_de_lula")
+    m.poe(m.torno([(0, 9), (2, 10.4), (11, 10.4), (15, 5), (18, 5)]), "#3A4C78", .04)
+    m.pinta(m.torno([(0, 20), (10, 20)]), "#1A1C2E", .06)
+    m.poe(m.torno([(18, 6), (20.4, 6)]), "#C9A24A", .05)
+    m.tira(m.torno([(17, 3.4), (21, 3.4)]))
+    m.poe(m.torno([(15, 3.6), (19, 3.6)]), "#12121E", .04)
+    m.pinta(m.caixa((16, 7, 26), (9, 7, 2.4)) & (m.z > 24.4), "#F6E8C6", .03)
+    lula = ((m.x - 16) ** 2 / 5 + (m.y - 8.6) ** 2 / 4 <= 1) | ((abs(m.y - 5.4) < 1.6) & (abs(m.x - 16) < 2.4) & ((m.x % 2) < 1.1))
+    m.pinta(lula & (m.z > 24.6), "#7A2E86", .03)
+    return m.poe(m.tubo([(18, 17, 17), (26, 31, 13)], lambda t: .8 + 1.6 * math.sin(math.pi * min(1, max(0, t * 1.25 - .25)))), "#F2F4F6", .05)
+
+
+@receita(desenha=True)
+def gengibre():
+    m = Massa("gengibre")
+    for x, y, z, rr in ((11, 5, 15, (8, 4.6, 5)), (21, 6, 14, (6, 5, 5)), (15, 11, 15, (5, 4, 4.4)), (24, 11, 16, (3.4, 4.4, 3.4)), (6, 8.6, 18, (3.4, 4, 3.4)), (17, 5, 21, (5, 4, 4))):
+        m.poe(m.ovo((x, y, z), rr), "#E2AE5C", .07)
+    m.pinta((m.x * 1.1 + m.y * .6) % 5 < 1, "#C0863A", .06)
+    m.pingos(m.pele(m.y > 2), ["#FFFFFF", "#FFF6DE", "#FDEBC0"], .55)
+    m.pingos(m.y > 0, ["#FFFFFF"], .10)
+    return m
+
 
 def _bau(nome, metal, claro, pedras):
     m = Massa(nome)

@@ -24,6 +24,16 @@ public final class Numeros {
 	public static final int LACO_FORCA = n("laco_forca");
 	/** Caneleira: quantas vezes a XP, e % de Agilidade. Cofrinho: quantas vezes os Grãos da vitória. */
 	public static final int CANELEIRA_XP = n("caneleira_xp"), CANELEIRA_AGILIDADE = n("caneleira_agilidade"), COFRINHO_GRAOS = n("cofrinho_graos");
+	/** Cantil: abaixo de tantos % do Vigor ele bebe, e recupera tantos %. Chifre de Banquete e Cuia: % do Vigor que volta. */
+	public static final int CANTIL_ABAIXO = n("cantil_abaixo_de"), CANTIL_VIGOR = n("cantil_vigor"), CHIFRE_VIGOR = n("chifre_vigor"), CUIA_VIGOR = n("cuia_vigor");
+	/** Taiko: de cada tantos ataques, o último causa tantos % a mais. */
+	public static final int TAIKO_CADA = n("taiko_de_cada"), TAIKO_DANO = n("taiko_dano");
+	/** % no dano que causa (Antolhos, Âncora, Pipa) ou que leva (Poncho). */
+	public static final int ANTOLHOS_DANO = n("antolhos_dano"), ANCORA_DANO = n("ancora_dano"), PIPA_DANO = n("pipa_dano"), PONCHO_DANO = n("poncho_dano");
+	/** Ampulheta: rodadas do clima. Trevo: quantas vezes a chance. Bombinhas: % do Vigor de quem o derrubou. Gongo: Fôlego do adversário. */
+	public static final int AMPULHETA_RODADAS = n("ampulheta_rodadas"), TREVO_VEZES = n("trevo_vezes"), BOMBINHAS_VIGOR = n("bombinhas_vigor"), GONGO_FOLEGO = n("gongo_folego");
+	/** Sais e Sopa: % do Vigor de quem está no banco. Quebra-queixo: rodadas grudado. Tinta: % de chance de errar. */
+	public static final int SAIS_VIGOR = n("sais_vigor"), SOPA_VIGOR = n("sopa_vigor"), QUEIXO_RODADAS = n("quebra_queixo_rodadas"), TINTA_ERRA = n("tinta_erra");
 	/** Ração de Treino: Têmpera no atributo escolhido. */
 	public static final int RACAO_TEMPERA = n("racao_tempera");
 	/** Espigas: a XP de cada tamanho. */

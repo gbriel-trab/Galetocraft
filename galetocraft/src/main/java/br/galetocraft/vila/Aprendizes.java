@@ -367,7 +367,7 @@ public final class Aprendizes {
 			return;
 		}
 		final ServerPlayer p = r.jogador();
-		final Rivalidade agora = de(p, vila).mais(r.venceu(), Dia.hoje(p.level()));
+		final Rivalidade antes = de(p, vila), agora = antes.mais(r.venceu(), Dia.hoje(p.level()));
 		p.setAttached(HISTORIAS, com(todas(p), agora));
 		final List<Component> falas = new ArrayList<>();
 		if (r.venceu())
@@ -382,7 +382,7 @@ public final class Aprendizes {
 		}
 		a.terminou(falas);
 		if (r.venceu())
-			premiar(p, agora);
+			premiar(p, agora, !antes.deu());
 		if (agora.encontros() == ENCONTROS)
 			Recados.avisar(p, Recados.Assunto.GALISTA, Textos.t("aprendiz.virou_galista", agora.quem(), vila.nome()), ChatFormatting.GOLD, false, vila.praca());
 	}
@@ -392,15 +392,22 @@ public final class Aprendizes {
 		return "povo_" + povo;
 	}
 
-	private static void premiar(ServerPlayer p, Rivalidade r) {
+	/** @param primeira ele ainda não tinha perdido para esta pessoa: entrega também o que só o povo dele tem */
+	private static void premiar(ServerPlayer p, Rivalidade r, boolean primeira) {
+		final PovoDoMundo povo = Povos.de(Pessoa.povo(r.cara()));
+		if (primeira && povo != null)
+			entregar(p, "aprendiz.guarda", r, povo.guarda());
 		final String fita = fita(Pessoa.povo(r.cara()));
 		if (r.vitorias() == ENCONTROS && Trofeus.TODOS.contains(fita) && Trofeus.ganhar(p, fita))
 			return;
-		for (Lote l : PREMIOS.getOrDefault(r.vitorias(), List.of())) {
-			final ItemStack pilha = l.pilha(p.registryAccess());
-			GerenciadorRinhas.dizer(p, Textos.t("aprendiz.deu", r.quem(), pilha.getCount(), pilha.getHoverName()).withStyle(ChatFormatting.GOLD));
-			p.getInventory().placeItemBackInInventory(pilha);
-		}
+		for (Lote l : PREMIOS.getOrDefault(r.vitorias(), List.of()))
+			entregar(p, "aprendiz.deu", r, l);
+	}
+
+	private static void entregar(ServerPlayer p, String frase, Rivalidade r, Lote l) {
+		final ItemStack pilha = l.pilha(p.registryAccess());
+		GerenciadorRinhas.dizer(p, Textos.t(frase, r.quem(), pilha.getCount(), pilha.getHoverName()).withStyle(ChatFormatting.GOLD));
+		p.getInventory().placeItemBackInInventory(pilha);
 	}
 
 	/**

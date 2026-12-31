@@ -504,7 +504,7 @@ public final class Copa {
 	}
 
 	private static String sorteado(ServerPlayer p, ItemDeRinha.Uso uso) {
-		final List<ItemDeRinha> l = Stream.of(ItemDeRinha.values()).filter(i -> i.uso == uso && i.deLuta()).toList();
+		final List<ItemDeRinha> l = Stream.of(ItemDeRinha.values()).filter(i -> i.uso == uso && i.deLuta() && !i.exclusivo()).toList();
 		return l.get(p.getRandom().nextInt(l.size())).id;
 	}
 

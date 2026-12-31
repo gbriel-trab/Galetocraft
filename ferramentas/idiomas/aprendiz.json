@@ -34,6 +34,7 @@
   "aprendiz.dica.mande": ["Ainda bem que %1$s ficou no feno: meu %2$s não ia aguentar!", "Good thing %1$s stayed on the hay: my %2$s couldn't take it!"],
   "aprendiz.dica.elemento": ["Uma dica: alguém de %1$s daria trabalho pro meu %2$s.", "A tip: a %1$s galeto would be trouble for my %2$s."],
 
+  "aprendiz.guarda": ["%1$s deu a você o tesouro da vila: %2$s× %3$s!", "%1$s gave you the treasure of the village: %2$s× %3$s!"],
   "aprendiz.deu": ["%1$s deu a você: %2$s× %3$s", "%1$s gave you: %2$s× %3$s"],
   "aprendiz.virou_galista": ["%1$s, de %2$s, agora é Galista. Uma vez por dia dá para pedir revanche, e a estrada também é lugar de encontro!", "%1$s, from %2$s, is a Galista now. You can ask for a rematch once a day, and you may meet on the road!"],
   "aprendiz.estrada": ["Olha quem eu achei na estrada! A gente treinou no largo, lembra?", "Look who I found on the road! We trained in the square, remember?"],

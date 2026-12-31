@@ -10,6 +10,7 @@ import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.dados.Efeitos;
 import br.galetocraft.dados.Efeitos.Gesto;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.rinha.RedeRinha;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -162,6 +164,10 @@ public final class EfeitosDosGolpes {
 			Permanentes.receber(mc.level, de, em, e.qual().substring(5));
 			return;
 		}
+		if (e.qual().startsWith("sinal:item_")) {
+			item(mc.level, e.qual().substring(11), de, em);
+			return;
+		}
 		// o mesmo golpe, nas asas de quem tem um jeito só dele de fazer, tem o efeito deste jeito
 		final Efeitos.Receita dele = Efeitos.get().de("sinal:arte_" + de.especie() + "_" + e.qual()), r = dele != null ? dele : Efeitos.get().de(e.qual());
 		if (r == null)
@@ -202,6 +208,26 @@ public final class EfeitosDosGolpes {
 				Gestos.passar(c);
 			}
 		}
+	}
+
+	/** Um item agindo: "leve_" na frente é só o lembrete no meio de um golpe, sem os cubinhos em volta. */
+	private static void item(ClientLevel mundo, String qual, GaloEntity de, GaloEntity em) {
+		final boolean leve = qual.startsWith("leve_");
+		final ItemDeRinha item = ItemDeRinha.de(leve ? qual.substring(5) : qual);
+		if (item == null)
+			return;
+		ItemNoAr.mostrar(item, item.noAdversario() && leve ? em : de, em, leve);
+		final Efeitos.Receita r = leve ? null : Efeitos.get().de("sinal:item_" + item.id);
+		if (r == null)
+			return;
+		final int chega = ItemNoAr.chega(item, false);
+		final Cena c = new Cena(mundo, r, "sinal:item_" + item.id, de, chega > 0 ? em : de, 0);
+		CENAS.add(c);
+		comecar(c, false);
+		if (chega > 0)
+			c.daqui(chega, () -> bater(c, 1));
+		else
+			bater(c, 1);
 	}
 
 	/** Este golpe é a assinatura de uma espécie? */

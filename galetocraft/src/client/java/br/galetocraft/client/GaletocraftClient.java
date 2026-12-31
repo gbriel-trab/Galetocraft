@@ -123,6 +123,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		br.galetocraft.client.golpe.Soltas.registrar();
 		br.galetocraft.client.golpe.EfeitosDosGolpes.registrar();
+		br.galetocraft.client.golpe.ItemNoAr.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.Sossego::tique);

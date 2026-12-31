@@ -3,6 +3,7 @@
 	"_campos": {
 		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
 		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"guarda": "o item de Rinha que só este povo dá: o rival de cada vila dele o entrega a quem o vence pela primeira vez",
 		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
 		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
 		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
@@ -13,6 +14,7 @@
 	},
 	"galetos": ["taturico", "axococo", "salambrasa", "libeloco", "cocorak"],
 	"da_terra": ["galetocraft:bolo_de_junca", "galetocraft:quirera", "galetocraft:caldo_de_cana", "galetocraft:lenco_no_pescoco", "minecraft:light_blue_glazed_terracotta", "minecraft:paper", "minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:flower_pot", "minecraft:white_wool", "minecraft:light_blue_wool", "minecraft:honey_bottle", "minecraft:cooked_cod"],
+	"guarda": "galetocraft:cantil",
 	"areia": true,
 	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
 	"gente": [
