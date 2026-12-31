@@ -43,6 +43,7 @@ O dono respondeu à lista da 0.21.0: aprovou os 30 itens de combate e as duas re
 | **O tesouro de cada vila** | Vencer o rival de uma vila pela primeira vez dá o item que só aquele povo tem. São 11 vilas e 11 itens. Quem já tinha vencido antes ganha na próxima vitória. Até ganhar, o item gira na conversa com o rival, com a plaquinha "Vença e leve!". | `vila/Aprendizes`, `povos/*.json` (`guarda`), `client/tela/TelaConversa` | Aprendiz, Telas |
 | **Baús que valem abrir** | Cada tipo de baú do Minecraft pode trazer Espigas e um item de combate só dele. O mesmo vale para os ninhos do mato, e a pescaria às vezes traz Tinta de Lula. | `dados/achados.json` | Sobrevivencia |
 | **Chefões** | Bronze, prata e ouro têm cada um a sua lista de itens de combate, sem repetir. | `dados/chefoes.json` | Chefoes, Premios |
+| **Mochila com muitos itens** | Em "Dar item", passando de 24 itens a lista ganha folhas: setas no canto ou a roda do mouse. | `client/tela/TelaEquipe` | Roda |
 | **O item aparece quando age** | A figura 3D salta do galeto com um gesto próprio (gira, sacode, bate, entorna, vai e volta), som e brilho. | `client/golpe/ItemNoAr` | ItensDeCombate |
 
 A tabela com os 30, o efeito de cada um e de onde vem está no [COMBATE.md](COMBATE.md#os-30-itens-de-combate-3112-versão-0220).
