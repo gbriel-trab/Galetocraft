@@ -480,12 +480,17 @@ public final class RuinaCena implements CenaNoJogo {
 				.flatMap(id -> java.util.Collections.nCopies(p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", id))), id).stream()).toList());
 	}
 
+	/** Quanto há de cada coisa, menos Espigas Pequenas: qualquer Rinha vencida pode deixar uma. */
+	private List<Integer> mochila() {
+		return palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.is(br.galetocraft.registro.ModItens.ESPIGA_PEQUENA)).map(ItemStack::getCount).filter(n -> n > 0).toList());
+	}
+
 	private void premio() {
 		por("mansao");
 		if (!vencerTudo())
 			return;
 		palco.conferirIgual(1, quantos("vitral_de_cogumelos"), "o vitral da primeira vez");
-		final List<Integer> antes = palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().map(ItemStack::getCount).toList());
+		final List<Integer> antes = mochila();
 		final long xp = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum());
 		TelaRuina t = bater(0, false);
 		if (t == null)
@@ -496,7 +501,7 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		if (!vencerTudo())
 			return;
-		palco.conferirIgual(antes, palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().map(ItemStack::getCount).toList()), "vencer de novo no mesmo dia não dá nada");
+		palco.conferirIgual(antes, mochila(), "vencer de novo no mesmo dia não dá nada");
 		palco.conferirIgual(xp, palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum()), "nem XP");
 		passarDias(1);
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "um dia depois eles estão lá");
