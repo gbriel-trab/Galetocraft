@@ -109,9 +109,11 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			case LENCO_NO_PESCOCO -> 1.15f;
 			case LACO_DO_NINHO -> 0.9f;
 			case GUIZO, COFRINHO -> 0.72f;
-			case CHIFRE_DE_BANQUETE, GONGO, CATAVENTO, LUNETA, BUMERANGUE -> 0.95f;
+			case CHIFRE_DE_BANQUETE, GONGO, LUNETA -> 0.95f;
+			case CATAVENTO, BUMERANGUE -> 1.15f;
 			case SOMBRINHA -> 1.7f;
-			case PONCHO, PIPA -> 1.15f;
+			case PONCHO -> 1.15f;
+			case PIPA -> 1.3f;
 			default -> 0.8f;
 		};
 	}

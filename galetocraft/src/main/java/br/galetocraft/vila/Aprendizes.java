@@ -130,13 +130,14 @@ public final class Aprendizes {
 	/**
 	 * Servidor → cliente: a conversa com ele.
 	 *
-	 * @param falta quantos dias faltam para a próxima Rinha (0 = pode ser agora; aí, e só aí, vêm os galetos)
+	 * @param falta  quantos dias faltam para a próxima Rinha (0 = pode ser agora; aí, e só aí, vêm os galetos)
+	 * @param premio o tesouro da vila, enquanto a pessoa não o ganhou (vazio = já é dela)
 	 */
-	public record Abrir(int entidade, Component fala, List<Galistas.Galeto> galetos, int encontros, int vitorias, int falta) implements CustomPacketPayload {
+	public record Abrir(int entidade, Component fala, List<Galistas.Galeto> galetos, int encontros, int vitorias, int falta, ItemStack premio) implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("aprendiz_abrir"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Abrir> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Abrir::entidade, ComponentSerialization.STREAM_CODEC, Abrir::fala,
 				Galistas.Galeto.CODEC.apply(ByteBufCodecs.list(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)), Abrir::galetos, ByteBufCodecs.VAR_INT, Abrir::encontros, ByteBufCodecs.VAR_INT, Abrir::vitorias,
-				ByteBufCodecs.VAR_INT, Abrir::falta, Abrir::new);
+				ByteBufCodecs.VAR_INT, Abrir::falta, ItemStack.OPTIONAL_STREAM_CODEC, Abrir::premio, Abrir::new);
 
 		@Override
 		public Type<Abrir> type() {
@@ -316,7 +317,14 @@ public final class Aprendizes {
 		final int falta = r.faltam(Dia.hoje(p.level()));
 		final List<Guardado> time = falta > 0 ? List.of() : time(p, a, r);
 		ServerPlayNetworking.send(p, new Abrir(a.eu.getId(), falta > 0 ? Textos.t(falta == 1 ? "aprendiz.volte.amanha" : "aprendiz.volte.dias", falta) : fala(r, time, maisUsada(p.getAttachedOrElse(USADOS, List.of()))),
-				time.stream().map(g -> new Galistas.Galeto(g.especie(), g.individuo().nivel())).toList(), r.encontros(), r.vitorias(), falta));
+				time.stream().map(g -> new Galistas.Galeto(g.especie(), g.individuo().nivel())).toList(), r.encontros(), r.vitorias(), falta,
+				tesouro(p, r)));
+	}
+
+	/** O que só o povo dele tem, para quem ainda não o venceu; vazio para quem já ganhou. */
+	private static ItemStack tesouro(ServerPlayer p, Rivalidade r) {
+		final PovoDoMundo povo = r.deu() ? null : Povos.de(Pessoa.povo(r.cara()));
+		return povo == null ? ItemStack.EMPTY : povo.guarda().pilha(p.registryAccess());
 	}
 
 	/** Cada encontro tem a fala dele; a que fala do time só vale se o time é aquele. */

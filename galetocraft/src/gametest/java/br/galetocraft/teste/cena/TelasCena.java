@@ -476,9 +476,9 @@ public final class TelasCena implements CenaNoJogo {
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());
 		palco.esperar(5);
-		tela("aprendiz", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
-		tela("aprendiz_4", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
-		tela("aprendiz_treinando", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
+		tela("aprendiz", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0, new ItemStack(ItemDeRinha.PONCHO.item()))));
+		tela("aprendiz_4", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0, ItemStack.EMPTY)));
+		tela("aprendiz_treinando", () -> TelaConversa.aprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 0, 2, new ItemStack(ItemDeRinha.OCULOS_DE_AVIADOR.item()))));
 		for (String estilo : List.of("amanha", "fazenda")) // o que tem o nome mais comprido, e o de sempre
 			tela("celeiro_" + estilo, () -> TelaConversa.celeiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());

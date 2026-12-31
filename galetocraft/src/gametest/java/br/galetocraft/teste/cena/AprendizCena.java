@@ -181,6 +181,8 @@ public final class AprendizCena implements CenaNoJogo {
 		conversar();
 		palco.conferirIgual("TelaConversa", palco.tela(), "clicar nele abre a conversa");
 		palco.foto("tela_1");
+		final String tesouro = palco.noCliente(mc -> mc.screen instanceof TelaConversa t ? t.testePremio() : "");
+		palco.conferir(!tesouro.isEmpty() && tem(tesouro) == 0, "a conversa mostra o tesouro da vila: " + tesouro);
 		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
 		palco.conferirIgual("nenhuma", palco.tela(), "Esc fecha");
@@ -216,6 +218,7 @@ public final class AprendizCena implements CenaNoJogo {
 		palco.foto("perdeu");
 		palco.conferirIgual(new Historia(1, 1, 0, 2), historia(), "um encontro, uma vitória, dois dias de treino");
 		palco.conferirIgual(2, tem("pena_cafune"), "a primeira vitória dá duas Penas do Cafuné");
+		palco.conferirIgual(1, tem(tesouro), "e o tesouro da vila: " + tesouro);
 		palco.conferirIgual(List.of("castoroco"), palco.noServidor(p -> AcessoAprendiz.usados(p).stream().distinct().toList()), "o jogo lembra quem lutou");
 		palco.conferir(palco.esperarAte(600, () -> nele(e -> !AcessoAprendiz.lutando(e))), "e volta para o dia dele");
 		palco.conferir(palco.esperarAte(600, () -> nele(e -> AcessoAprendiz.galeto(e) != null)), "com o galeto do lado");
@@ -227,6 +230,7 @@ public final class AprendizCena implements CenaNoJogo {
 		conversar();
 		palco.conferirIgual("TelaConversa", palco.tela(), "a conversa de quem está treinando");
 		palco.foto("tela_treinando");
+		palco.conferirIgual("", palco.noCliente(mc -> mc.screen instanceof TelaConversa t ? t.testePremio() : "?"), "o tesouro já é dela: não aparece mais");
 		mandar(ele.getId(), true); // o botão de aceitar nem existe: só um programa mexido mandaria isto
 		palco.conferir(palco.noServidor(p -> !GerenciadorRinhas.emRinha(p)), "antes do dia não há Rinha");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));

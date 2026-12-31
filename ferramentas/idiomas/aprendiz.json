@@ -39,5 +39,6 @@
   "aprendiz.virou_galista": ["%1$s, de %2$s, agora é Galista. Uma vez por dia dá para pedir revanche, e a estrada também é lugar de encontro!", "%1$s, from %2$s, is a Galista now. You can ask for a rematch once a day, and you may meet on the road!"],
   "aprendiz.estrada": ["Olha quem eu achei na estrada! A gente treinou no largo, lembra?", "Look who I found on the road! We trained in the square, remember?"],
 
-  "aprendiz.tela.ate_logo": ["Até logo", "See you"]
+  "aprendiz.tela.ate_logo": ["Até logo", "See you"],
+  "aprendiz.tela.premio": ["Vença e leve!", "Win it!"]
 }

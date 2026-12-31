@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -32,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * um não.
  */
 public final class TelaConversa extends TelaBase {
-	private static final int LARGURA = 268, RETRATO_L = 88, RETRATO_A = 112, LADO = 108, LADO_L = 148, BALAO_A = 46, FICHA_A = 26, BOTAO_A = 18, LUA = 27, MEIO = 48, SACO = 48;
+	private static final int LARGURA = 268, RETRATO_L = 88, RETRATO_A = 112, LADO = 108, LADO_L = 148, BALAO_A = 46, FICHA_A = 26, BOTAO_A = 18, LUA = 27, MEIO = 48, SACO = 48, PREMIO = 40;
 	private static final int PLUMA_L = 11, PLUMA_A = 18, PLUMA_PASSO = 16;
 	/** Pixels por bloco no retrato. */
 	private static final float ESCALA = 64;
@@ -58,6 +59,8 @@ public final class TelaConversa extends TelaBase {
 	private final List<Resposta> respostas;
 	/** Quantas Rinhas já se fez com esta pessoa e quantas o jogador venceu; −1 = isto não se conta com ela. */
 	private final int encontros, vitorias;
+	/** O que se ganha vencendo, girando no canto do retrato; vazio = nada de especial. */
+	private ItemStack premio = ItemStack.EMPTY;
 
 	private TelaConversa(int entidade, double longe, int pano, Component fala, List<Galistas.Galeto> galetos, @Nullable Desenho desenho, List<Resposta> respostas, int encontros, int vitorias) {
 		super(nome(entidade));
@@ -81,10 +84,12 @@ public final class TelaConversa extends TelaBase {
 	/** O aprendiz de uma vila: cada Rinha é uma pluma embaixo dele. Enquanto ele treina, uma lua para cada noite que falta. */
 	public static TelaConversa aprendiz(Aprendizes.Abrir a) {
 		final boolean treina = a.falta() > 0;
-		return new TelaConversa(a.entidade(), 11, DE_FORA, a.fala(), treina ? List.of() : a.galetos(), !treina ? null : (g, x, y) -> {
+		final TelaConversa t = new TelaConversa(a.entidade(), 11, DE_FORA, a.fala(), treina ? List.of() : a.galetos(), !treina ? null : (g, x, y) -> {
 			for (int i = 0; i < a.falta(); i++)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, NOITE, x + LADO_L / 2 - (a.falta() * (LUA + 8) - 8) / 2 + i * (LUA + 8), y + (MEIO - LUA) / 2, LUA, LUA);
 		}, treina ? List.of(new Resposta("ate_logo", "aprendiz.tela.ate_logo", null)) : rinha(new Aprendizes.Responder(a.entidade(), true), new Aprendizes.Responder(a.entidade(), false)), a.encontros(), a.vitorias());
+		t.premio = a.premio();
+		return t;
 	}
 
 	/** Quem cuida do celeiro: o que sumiu e o saco furado, com o rastro que ele deixou. */
@@ -136,6 +141,8 @@ public final class TelaConversa extends TelaBase {
 		else if (quem instanceof PovoEntity povo)
 			gente(g, povo, x + 12, y + 16, RETRATO_L, RETRATO_A, ESCALA, mx, my, tick);
 		g.renderOutline(x + 11, y + 15, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
+		if (!premio.isEmpty())
+			premio(g, x + 12 + RETRATO_L - PREMIO + 6, y + 16 + RETRATO_A - PREMIO - 2, mouseX, mouseY);
 		if (encontros >= 0)
 			plumas(g, x + 12 + (RETRATO_L - (Aprendizes.ENCONTROS - 1) * PLUMA_PASSO - PLUMA_L) / 2, y + 16 + RETRATO_A + 6);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
@@ -175,6 +182,24 @@ public final class TelaConversa extends TelaBase {
 		final var especie = DadosGaletocraft.get().especie(gd.especie());
 		g.drawString(font, especie == null ? gd.especie() : especie.nome(), x + FICHA_A + 4, y + 4, Terreiro.TEXTO, true);
 		g.drawString(font, Textos.t("galista.tela.nivel", gd.nivel()), x + FICHA_A + 4, y + 14, Terreiro.SUAVE, true);
+	}
+
+	/** O tesouro da vila: ele gira numa plaquinha, e o mouse em cima mostra o que ele faz. */
+	private void premio(GuiGraphics g, int x, int y, int mx, int my) {
+		g.fill(x, y, x + PREMIO, y + PREMIO, 0xE62A160A);
+		g.renderOutline(x, y, PREMIO, PREMIO, 0xFFE3B23C);
+		g.renderOutline(x - 1, y - 1, PREMIO + 2, PREMIO + 2, 0xFF4A2A16);
+		ItemGirando.desenhar(g, premio, x + 2, y + 2, x + PREMIO - 2, y + PREMIO - 2);
+		final String txt = Textos.s("aprendiz.tela.premio");
+		final int w = font.width(txt) + 10;
+		Terreiro.flamula(g, font, x + PREMIO / 2 - w / 2, y - 11, w, 12, 0xFF2F6B3A, txt);
+		if (mx >= x && mx < x + PREMIO && my >= y && my < y + PREMIO)
+			g.setTooltipForNextFrame(font, premio, mx, my);
+	}
+
+	/** Para o teste automático: o tesouro que está à mostra ("" = nenhum). */
+	public String testePremio() {
+		return premio.isEmpty() ? "" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(premio.getItem()).getPath();
 	}
 
 	/** Uma pluma por Rinha: dourada se o jogador venceu, escura se perdeu, e só a sombra das que ainda vêm. */
