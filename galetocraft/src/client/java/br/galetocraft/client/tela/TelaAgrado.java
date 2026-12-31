@@ -258,6 +258,7 @@ public class TelaAgrado extends TelaBase {
 		nicho(g, esp, x + 3, y + 3, CARTAO_L - 6, NICHO);
 		final float t = recebeu != null && recebeu.equals(q.id()) ? agora + tick - chegou - VOO : -1;
 		final int pulo = t > 0 && t < PULO ? Math.round(7 * Mth.sin(t / PULO * Mth.PI)) : 0;
+		vestindo(aceso && serve && agrado != null ? agrado : q.leva()); // com o mouse em cima, ele já prova o item
 		modelo(g, q.especie(), x + 4, y + 7 - pulo, x + CARTAO_L - 4, y + 2 + NICHO - pulo, mx, my, 0.86f);
 		if (!serve)
 			g.fill(x + 3, y + 3, x + CARTAO_L - 3, y + 3 + NICHO, 0x80281A10);
@@ -300,6 +301,7 @@ public class TelaAgrado extends TelaBase {
 		nicho(g, esp, x, y, lado, 79);
 		final float t = agora + tick - chegou;
 		final boolean comeu = q.id().equals(recebeu) && t < PULO;
+		vestindo(q.leva());
 		modelo(g, q.especie(), x + 3, y + 6 - (comeu ? Math.round(7 * Mth.sin(t / PULO * Mth.PI)) : 0), x + lado - 3, y + 76, mx, my, 0.86f);
 		g.drawCenteredString(font, LivroAntigo.caber(font, Apelidos.nome(q).getString(), lado + 6), x + lado / 2, y + 82, Terreiro.TEXTO);
 		for (Atributo a : Atributo.values()) {

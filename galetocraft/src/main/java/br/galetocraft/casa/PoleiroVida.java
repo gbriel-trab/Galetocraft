@@ -404,7 +404,7 @@ public final class PoleiroVida {
 				: lugarNoChao(mundo, centro(), 1.2 + tipo.getWidth() / 2, aVista ? 4 : 8, tipo.getWidth(), tipo.getHeight(), mundo.getRandom().nextInt(360), m);
 		if (onde == null)
 			return; // sem lugar agora: tenta de novo daqui a pouco
-		final GaloEntity c = GaloEntity.porCopia(mundo, g.especie(), g.individuo(), Papel.MORADOR, onde, giroDaFrente());
+		final GaloEntity c = GaloEntity.porCopia(mundo, g, Papel.MORADOR, onde, giroDaFrente());
 		if (c == null)
 			return;
 		c.setInvulnerable(true);

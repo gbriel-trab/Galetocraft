@@ -1,0 +1,244 @@
+package br.galetocraft.client.itens;
+
+import java.util.function.BiConsumer;
+
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.ItemDeRinha;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.GeoQuad;
+import software.bernie.geckolib.cache.model.GeoVertex;
+import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
+import software.bernie.geckolib.renderer.base.PerBoneRender;
+import software.bernie.geckolib.renderer.base.RenderPassInfo;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+
+/**
+ * O que o galeto leva para a Rinha aparece nele: o chapéu na cabeça, o guizo no peito, as botinas nos pés, a marmita nas costas. É a mesma
+ * escultura do item, medida em cada modelo (o tamanho da cabeça manda no tamanho do item) e presa ao osso, para ir junto com o movimento. Ao
+ * vestir, ele cresce no lugar; quando acaba o que tinha para fazer, cai. Quem não leva nada não custa nada.
+ */
+public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
+	/** Onde o item fica. */
+	private enum Onde { CABECA, PESCOCO, COSTAS, PES }
+
+	/** @param ha há quantos ticks vestiu (ou deixou cair) */
+	private record Veste(ItemStackRenderState item, ItemDeRinha qual, float ha, boolean caindo, float balanca) {}
+
+	/** No modelo inteiro, em blocos e sem a escala do desenho. @param lado a largura da cabeça, a medida de tudo; os pés podem não existir */
+	private record Lugares(float lado, float cabecaX, float cabecaTopo, float cabecaZ, float peitoY, float peitoZ, float costasY, float costasZ, float @Nullable [] peD, float @Nullable [] peE) {}
+
+	private static final DataTicket<Veste> VESTE = DataTicket.create("galetocraft_veste", Veste.class);
+	private static final float CRESCE = 7, CAI = 9;
+	/** Além daqui, em blocos, ele seria um ponto na tela. */
+	private static final double LONGE = 48;
+
+	private @Nullable BakedGeoModel medido;
+	private @Nullable Lugares lugares;
+
+	public ItemNoCorpo(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
+		super(desenho);
+	}
+
+	private static Onde onde(ItemDeRinha i) {
+		return switch (i) {
+			case CHAPEU_DE_PALHA -> Onde.CABECA;
+			case BOTINA -> Onde.PES;
+			case MATRACA -> Onde.COSTAS;
+			default -> i.uso == ItemDeRinha.Uso.MARMITA ? Onde.COSTAS : Onde.PESCOCO;
+		};
+	}
+
+	/** De que tamanho ele é, em larguras de cabeça. */
+	private static float tamanho(ItemDeRinha i) {
+		return switch (i) {
+			case CHAPEU_DE_PALHA -> 1.5f;
+			case LENCO_NO_PESCOCO -> 1.15f;
+			case LACO_DO_NINHO -> 0.9f;
+			case GUIZO -> 0.72f;
+			case MATRACA -> 0.95f;
+			default -> 0.8f;
+		};
+	}
+
+	@Override
+	public void addRenderData(T animavel, @Nullable Void nada, LivingEntityRenderState estado, float parcial) {
+		if (!(animavel instanceof GaloEntity galo))
+			return;
+		final boolean noMundo = galo.level().getEntity(galo.getId()) == galo; // o boneco das telas não faz a cena de vestir
+		final ItemDeRinha veste = galo.vestindo();
+		final float ha = noMundo ? galo.vestiuHa(parcial) : 1000;
+		final boolean caindo = veste == null && ha < CAI && galo.vestiaAntes() != null;
+		if (veste == null && !caindo || estado.distanceToCameraSq > LONGE * LONGE)
+			return;
+		final ItemDeRinha qual = caindo ? galo.vestiaAntes() : veste;
+		final ItemStackRenderState item = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, new ItemStack(qual.item()), ItemDisplayContext.NONE, galo.level(), galo, galo.getId());
+		final float anda = Math.min(1, estado.walkAnimationSpeed);
+		estado.addGeckolibData(VESTE, new Veste(item, qual, ha, caindo, (2 + 7 * anda) * Mth.sin(estado.ageInTicks * (0.12f + 0.25f * anda))));
+	}
+
+	@Override
+	public void addPerBoneRender(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
+		final Veste v = info.willRender() ? info.getOrDefaultGeckolibData(VESTE, (Veste) null) : null;
+		if (v == null)
+			return;
+		if (info.model() != this.medido) {
+			this.medido = info.model();
+			this.lugares = medir(info.model());
+		}
+		final Lugares l = this.lugares;
+		if (l == null)
+			return;
+		final float t = l.lado * tamanho(v.qual);
+		final Onde onde = onde(v.qual) == Onde.PES && (l.peD == null || l.peE == null) ? Onde.PESCOCO : onde(v.qual);
+		switch (onde) {
+			case CABECA -> por(info, desenha, "cabeca", v, l.cabecaX, l.cabecaTopo - 0.06f * t, l.cabecaZ, t, t, t, 0, 0);
+			case PESCOCO -> por(info, desenha, "peito", v, 0, l.peitoY - 0.32f * t, l.peitoZ - 0.12f * t, t, t, t, 180, v.balanca);
+			case COSTAS -> por(info, desenha, "peito", v, 0, l.costasY + 0.2f * t, l.costasZ, t, t, t, 0, v.balanca * 0.3f);
+			case PES -> {
+				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
+				calcar(info, desenha, "pe_d", v, l.peD);
+				calcar(info, desenha, "pe_e", v, l.peE);
+			}
+		}
+	}
+
+	private void calcar(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float[] pe) {
+		final float comprido = Math.max(pe[5] - pe[4], 0.7f * (pe[1] - pe[0])) * 1.05f * 16 / 13, largo = (pe[1] - pe[0]) * 1.12f * 16 / 6;
+		por(info, desenha, osso, v, (pe[0] + pe[1]) / 2, pe[2] + 0.35f * comprido, (pe[4] + pe[5]) / 2, comprido, comprido * 0.9f, largo, 90, 0);
+	}
+
+	/** Põe o item com o meio neste ponto do modelo inteiro, preso a este osso. @param vira graus em volta dele mesmo */
+	private static void por(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float x, float y, float z,
+			float tx, float ty, float tz, float vira, float balanca) {
+		info.model().getBone(osso).ifPresent(b -> desenha.accept(b, (passe, este, fila) -> {
+			final PoseStack pose = passe.poseStack();
+			final float f = v.caindo ? Math.min(1, v.ha / CAI) : Math.min(1, v.ha / CRESCE);
+			final float cresce = v.caindo ? 1 - 0.5f * f * f : f >= 1 ? 1 : Mth.sin(f * Mth.PI * 0.62f) / Mth.sin(Mth.PI * 0.62f);
+			pose.pushPose();
+			este.translateAwayFromPivotPoint(pose); // daqui em diante, as medidas do modelo inteiro
+			if (v.caindo)
+				pose.translate(0, (0.5f * Mth.sin(f * Mth.PI) - 1.6f * f * f) * tx, -0.9f * f * tx);
+			pose.translate(x, y, z);
+			if (v.caindo)
+				pose.mulPose(Axis.XP.rotationDegrees(-200 * f));
+			pose.mulPose(Axis.ZP.rotationDegrees(balanca));
+			pose.mulPose(Axis.YP.rotationDegrees(vira));
+			pose.scale(tx * cresce, ty * cresce, tz * cresce);
+			v.item.submit(pose, fila, passe.packedLight(), OverlayTexture.NO_OVERLAY, passe.renderState().outlineColor);
+			pose.popPose();
+		}));
+	}
+
+	// ---------------------------------------------------------------- medir
+
+	/** Uma vez por modelo: a cabeça, a frente do peito logo abaixo dela, o alto das costas e os pés. */
+	private static @Nullable Lugares medir(BakedGeoModel modelo) {
+		final float[] cabeca = vazia(), tronco = vazia();
+		modelo.getBone("cabeca").ifPresent(b -> so(b, cabeca));
+		for (String n : new String[] { "corpo", "peito", "peitoral" })
+			modelo.getBone(n).ifPresent(b -> so(b, tronco));
+		if (cabeca[0] > cabeca[1] || tronco[0] > tronco[1])
+			return null;
+		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])), alto = cabeca[3] - cabeca[2];
+		final float cx = (cabeca[0] + cabeca[1]) / 2, cz = (cabeca[4] + cabeca[5]) / 2;
+		// a crista fura o chapéu e fica bem assim; uma cartola ou uma folhagem, não: o chapéu vai em cima dela
+		final float topo = coluna(modelo.getBone("cabeca").orElseThrow(), cx, cz, 0.12f * lado, true);
+		final float peitoY = cabeca[2] - 0.12f * alto, fundo = tronco[5] - tronco[4];
+		final GeoBone raiz = modelo.getBone("corpo").orElseThrow();
+		final float[] frente = { Float.MAX_VALUE };
+		naFrente(raiz, peitoY - 0.25f * lado, peitoY, 0.22f * lado, frente);
+		final float costasZ = tronco[4] + 0.62f * fundo;
+		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado, false);
+		return new Lugares(lado, cx, topo - cabeca[3] > 0.45f * alto ? topo : cabeca[3], cz, peitoY, frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
+				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+	}
+
+	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
+		final float[] c = vazia();
+		modelo.getBone(osso).ifPresent(b -> so(b, c));
+		return c[0] > c[1] ? null : c;
+	}
+
+	/** Asas, cauda, pernas e cabeça não são tronco: mexem-se por conta própria. */
+	private static boolean solto(String osso) {
+		return osso.startsWith("cabeca") || osso.startsWith("asa") || osso.startsWith("cauda") || osso.startsWith("rabo") || osso.startsWith("perna") || osso.startsWith("coxa")
+				|| osso.startsWith("pe_") || osso.startsWith("canela") || osso.startsWith("pata") || osso.startsWith("capa") || osso.startsWith("manto");
+	}
+
+	/** A face mais à frente do tronco nesta faixa de altura, bem no meio. */
+	private static void naFrente(GeoBone osso, float de, float ate, float perto, float[] z) {
+		if (osso instanceof CuboidGeoBone cubos)
+			for (GeoCube cubo : cubos.cubes) {
+				final float[] c = caixa(cubo);
+				if (c[0] <= perto && c[1] >= -perto && c[2] <= ate && c[3] >= de)
+					z[0] = Math.min(z[0], c[4]);
+			}
+		for (GeoBone filho : osso.children())
+			if (!solto(filho.name()))
+				naFrente(filho, de, ate, perto, z);
+	}
+
+	/** O ponto mais alto deste osso (e dos filhos) em cima deste lugar. */
+	private static float coluna(GeoBone osso, float x, float z, float perto, boolean tudo) {
+		float alto = -Float.MAX_VALUE;
+		if (osso instanceof CuboidGeoBone cubos)
+			for (GeoCube cubo : cubos.cubes) {
+				final float[] c = caixa(cubo);
+				if (c[0] <= x + perto && c[1] >= x - perto && c[4] <= z + perto && c[5] >= z - perto)
+					alto = Math.max(alto, c[3]);
+			}
+		for (GeoBone filho : osso.children())
+			if (tudo || !solto(filho.name()))
+				alto = Math.max(alto, coluna(filho, x, z, perto, tudo));
+		return alto;
+	}
+
+	private static void so(GeoBone osso, float[] junta) {
+		if (osso instanceof CuboidGeoBone cubos)
+			for (GeoCube cubo : cubos.cubes) {
+				final float[] c = caixa(cubo);
+				for (int i = 0; i < 6; i += 2) {
+					junta[i] = Math.min(junta[i], c[i]);
+					junta[i + 1] = Math.max(junta[i + 1], c[i + 1]);
+				}
+			}
+	}
+
+	private static float[] vazia() {
+		return new float[] { Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE };
+	}
+
+	/** x, y e z, o menor e o maior de cada um. */
+	private static float[] caixa(GeoCube cubo) {
+		final float[] c = vazia();
+		if (cubo.quads() != null)
+			for (GeoQuad face : cubo.quads())
+				if (face != null)
+					for (GeoVertex v : face.vertices()) {
+						c[0] = Math.min(c[0], v.posX());
+						c[1] = Math.max(c[1], v.posX());
+						c[2] = Math.min(c[2], v.posY());
+						c[3] = Math.max(c[3], v.posY());
+						c[4] = Math.min(c[4], v.posZ());
+						c[5] = Math.max(c[5], v.posZ());
+					}
+		return c;
+	}
+}

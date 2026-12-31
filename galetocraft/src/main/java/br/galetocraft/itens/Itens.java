@@ -99,6 +99,7 @@ public final class Itens {
 		if (novo == null || !novo.agrado() || novo == antes || !novo.serve(g))
 			return false;
 		EquipeTreinador.gravar(p, eq.mudar(g.id(), q -> q.comAgrado(novo)));
+		br.galetocraft.casa.ColoEMontaria.mudou(p, g.id());
 		pilha.consume(1, p);
 		devolver(p, antes);
 		som(p, novo.uso == ItemDeRinha.Uso.MARMITA ? SoundEvents.BUNDLE_INSERT : SoundEvents.ARMOR_EQUIP_LEATHER.value());
@@ -125,6 +126,7 @@ public final class Itens {
 		if (g == null || g.leva() == null || !livre(p))
 			return false;
 		EquipeTreinador.gravar(p, eq.mudar(id, q -> q.comAgrado(null)));
+		br.galetocraft.casa.ColoEMontaria.mudou(p, id);
 		devolver(p, g.leva());
 		som(p, SoundEvents.BUNDLE_REMOVE_ONE);
 		return true;

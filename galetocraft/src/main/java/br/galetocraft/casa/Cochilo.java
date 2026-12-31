@@ -148,7 +148,7 @@ public final class Cochilo {
 		if (g == null || GerenciadorRinhas.emCena(p))
 			return;
 		final boolean deitada = p.isSleeping();
-		final GaloEntity c = GaloEntity.porCopia(mundo, g.especie(), g.individuo(), Papel.COMPANHIA, ponto(meio, deitada ? NO_COLO : AO_LADO, cabeceira),
+		final GaloEntity c = GaloEntity.porCopia(mundo, g, Papel.COMPANHIA, ponto(meio, deitada ? NO_COLO : AO_LADO, cabeceira),
 				deitada ? cabeceira.toYRot() : p.getYRot());
 		if (c == null)
 			return;

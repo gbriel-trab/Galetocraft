@@ -800,6 +800,7 @@ public final class GerenciadorRinhas {
 		if (!(e instanceof GaloEntity g))
 			return null;
 		g.tornarDoTreinador(c.individuo);
+		g.vestir(Agrados.aVista(c));
 		if (c.tamanho != 1 && g.getAttribute(Attributes.SCALE) instanceof AttributeInstance escala)
 			escala.setBaseValue(c.tamanho);
 		g.snapTo(pos.x, pos.y, pos.z, 0, 0);

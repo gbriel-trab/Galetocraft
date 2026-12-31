@@ -130,6 +130,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** A anilha que ele tem no pé: 0 = nenhuma; senão, o lugar dela em {@link Anilha} mais um. */
 	private static final EntityDataAccessor<Byte> ANILHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
+	private static final EntityDataAccessor<Byte> VESTE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
@@ -198,6 +199,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(CASA, (byte) 0);
 		dados.define(NIVEL, 0);
 		dados.define(ANILHA, (byte) 0);
+		dados.define(VESTE, (byte) 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
 		dados.define(AO_LADO, (byte) 0);
@@ -446,6 +448,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.cargaVista = levando();
 			this.cargaDesde = this.tickCount > 0 ? this.tickCount : -100; // quem já chega carregado não faz a cena
 		}
+		if (VESTE.equals(dado) && level().isClientSide()) {
+			this.vestiaAntes = this.vestia;
+			this.vestia = vestindo();
+			this.vestiuDesde = this.tickCount > 0 ? this.tickCount : -100;
+		}
 		if (AO_LADO.equals(dado))
 			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
 	}
@@ -518,6 +525,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		g.setYHeadRot(giro);
 		g.setYBodyRot(giro);
 		return mundo.addFreshEntity(g) ? g : null;
+	}
+
+	/** A cópia de um galeto da equipe de alguém, com o que ele leva à vista. */
+	public static GaloEntity porCopia(ServerLevel mundo, br.galetocraft.captura.EquipeTreinador.Guardado quem, Papel papel, Vec3 onde, float giro) {
+		final GaloEntity g = porCopia(mundo, quem.especie(), quem.individuo(), papel, onde, giro);
+		if (g != null)
+			g.vestir(quem.leva());
+		return g;
 	}
 
 	/** Uma cópia ainda fora do mundo: para quem precisa achar um lugar para ela antes (null se a espécie não existe). */
@@ -911,6 +926,29 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public void trabalhar(Talento t) {
 		if (!tocar(gesto(t)))
 			tocar("ciscar");
+	}
+
+	/** Mostra no corpo o que ele leva para a Rinha (null = nada). É só o desenho: quem sabe o que ele leva é a equipe. */
+	public void vestir(br.galetocraft.itens.@Nullable ItemDeRinha oque) {
+		entityData.set(VESTE, (byte) (oque == null ? 0 : oque.ordinal() + 1));
+	}
+
+	/** O que se vê no corpo dele, ou null. */
+	public br.galetocraft.itens.@Nullable ItemDeRinha vestindo() {
+		final int qual = entityData.get(VESTE) - 1;
+		return qual < 0 || qual >= br.galetocraft.itens.ItemDeRinha.values().length ? null : br.galetocraft.itens.ItemDeRinha.values()[qual];
+	}
+
+	/** Cliente: o que ele vestia antes da última troca, e quando ela foi. */
+	private br.galetocraft.itens.@Nullable ItemDeRinha vestiaAntes, vestia;
+	private int vestiuDesde = -100;
+
+	public br.galetocraft.itens.@Nullable ItemDeRinha vestiaAntes() {
+		return this.vestiaAntes;
+	}
+
+	public float vestiuHa(float parcial) {
+		return this.tickCount + parcial - this.vestiuDesde;
 	}
 
 	/** Leva isto em cima da cabeça, à vista de todos (vazio = nada). É só o desenho: quem mandou é que guarda o item. */

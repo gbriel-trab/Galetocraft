@@ -142,6 +142,7 @@ public class TelaRoda extends TelaBase {
 		disco(g, cx, cy, r + 1, Terreiro.DOURADO);
 		disco(g, cx, cy, r - 1, 0xFF4A2E1A);
 		disco(g, cx, cy, r - 4, 0xFF6B4629);
+		vestindo(ele.leva());
 		modelo(g, ele.especie(), cx - r + 6, cy - r + 4, cx + r - 6, cy + r - 8, mx, my, 0.8f);
 		final int vigor = Saude.agora(eu, ele.id());
 		final String nome = Apelidos.chamado(ele), nivel = String.valueOf(ele.individuo().nivel());

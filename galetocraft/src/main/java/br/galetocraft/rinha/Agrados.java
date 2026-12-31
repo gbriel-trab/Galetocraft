@@ -30,6 +30,11 @@ final class Agrados {
 		};
 	}
 
+	/** O que ainda se vê nele: a marmita some quando é comida, e o adereço cai quando já fez a sua parte. */
+	static @Nullable ItemDeRinha aVista(Combatente c) {
+		return c.agrado == null || c.comeu || restam(c) <= 0 ? null : c.agrado;
+	}
+
 	private static boolean pronto(Combatente c, ItemDeRinha i) {
 		return c.agrado == i && restam(c) > 0;
 	}

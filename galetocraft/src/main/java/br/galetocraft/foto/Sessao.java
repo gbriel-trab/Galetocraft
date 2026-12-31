@@ -99,7 +99,7 @@ public final class Sessao {
 		final Vec3 de = meio.relative(lado, AO_LADO).relative(frente, 0.6);
 		if (galeto.id().equals(ColoEMontaria.quemEstaFora(quem)))
 			ColoEMontaria.recolher(quem);
-		final GaloEntity corpo = GaloEntity.porCopia(quem.level(), galeto.especie(), galeto.individuo(), Papel.PLATEIA, de, Estrada.giro(de, meio));
+		final GaloEntity corpo = GaloEntity.porCopia(quem.level(), galeto, Papel.PLATEIA, de, Estrada.giro(de, meio));
 		if (corpo == null)
 			return null;
 		corpo.setNoAi(true);

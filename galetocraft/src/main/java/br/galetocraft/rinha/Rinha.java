@@ -1332,6 +1332,7 @@ final class Rinha {
 			suporteNoAr = null;
 		final boolean daPassiva = meu().passivaAgiu || adv.passivaAgiu; // a passiva também tem o dela
 		final boolean doGolpe = suporteNoAr != null; // o golpe tem o efeito dele: o sinal de sempre só repetiria
+		final ItemDeRinha aVista = v == MotorSuporte.Visual.AGRADO ? Agrados.aVista(lado ? meu() : adv) : null;
 		final Runnable efeito = switch (v) {
 			case ARMADILHA -> () -> {
 				sinal("armadilha", lado);
@@ -1341,6 +1342,7 @@ final class Rinha {
 			case AGRADO -> () -> {
 				agradoAgiu++;
 				agir(ent(lado), ItemDeRinha.de(n.campo()));
+				ent(lado).vestir(aVista);
 			};
 			default -> doGolpe || daPassiva && v != MotorSuporte.Visual.CURA && v != MotorSuporte.Visual.FALHA ? null : () -> sinal(v.name().toLowerCase(java.util.Locale.ROOT), lado);
 		};

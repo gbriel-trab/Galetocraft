@@ -467,15 +467,16 @@ public final class ColoEMontaria {
 		return corpo;
 	}
 
-	/** Quem ganhou nome da pessoa o mostra em cima da cabeça enquanto anda pelo mundo com ela. */
+	/** Quem ganhou nome da pessoa o mostra em cima da cabeça enquanto anda pelo mundo com ela; e o que ele leva aparece nele. */
 	public static void comNome(GaloEntity corpo, EquipeTreinador.Guardado g) {
+		corpo.vestir(g.leva());
 		final String nome = g.memoria().nomeProprio();
 		corpo.setCustomName(nome.isEmpty() ? null : net.minecraft.network.chat.Component.literal(nome));
 		corpo.setCustomNameVisible(!nome.isEmpty());
 	}
 
-	/** Mudou de nome: se ele está solto no mundo agora, a plaquinha muda junto. */
-	public static void mudouDeNome(ServerPlayer jogador, UUID galeto) {
+	/** Mudou de nome, ou do que leva: se ele está solto no mundo agora, isso se vê na hora. */
+	public static void mudou(ServerPlayer jogador, UUID galeto) {
 		final EquipeTreinador.Guardado g = guardadoFora(jogador);
 		final GaloEntity corpo = corpo(jogador);
 		if (g != null && corpo != null && g.id().equals(galeto))

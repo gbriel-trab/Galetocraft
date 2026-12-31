@@ -74,7 +74,7 @@ public final class Pesagem {
 		final Vec3 meio = Vec3.atBottomCenterOf(estrado), lado = meio.relative(fora, AO_LADO);
 		if (galeto.id().equals(ColoEMontaria.quemEstaFora(quem)))
 			ColoEMontaria.recolher(quem);
-		final GaloEntity corpo = GaloEntity.porCopia(mundo, galeto.especie(), galeto.individuo(), Papel.PLATEIA, lado, Estrada.giro(lado, meio));
+		final GaloEntity corpo = GaloEntity.porCopia(mundo, galeto, Papel.PLATEIA, lado, Estrada.giro(lado, meio));
 		if (corpo == null)
 			return null;
 		corpo.setNoAi(true);

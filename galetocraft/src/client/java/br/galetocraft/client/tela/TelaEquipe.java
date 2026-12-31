@@ -230,6 +230,7 @@ public class TelaEquipe extends TelaBase {
 		final Especie esp = DadosGaletocraft.get().especie(ele.especie());
 		final int w = MEIO_L, fim = y + PAINEL_A;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
+		vestindo(ele.leva());
 		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
