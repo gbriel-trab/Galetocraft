@@ -14,6 +14,21 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## Medusíria e Abissolume · Marinhos V1
+
+Os dois Cocorídeos raros têm 13 animações cada. A Medusíria gira com seis tentáculos articulados. O Abissolume balança a isca luminosa antes da mordida.
+
+| Espécie | Elementos | Movimento de Rinha | Arquivos |
+|---|---|---|---|
+| Medusíria · A Bailarina das Marés | Água e Elétrico | Dança Voltaica | [BBMODEL](Medusiria_V1.bbmodel) · [GLB](Medusiria_V1.glb) · [Textura](Medusiria_V1.png) · [Máscara de brilho](Medusiria_V1_glowmask.png) · [Ficha](Medusiria_V1_Celular.jpg) |
+| Abissolume · A Luz do Abismo | Água e Escuridão | Mordida Abissal | [BBMODEL](Abissolume_V1.bbmodel) · [GLB](Abissolume_V1.glb) · [Textura](Abissolume_V1.png) · [Máscara de brilho](Abissolume_V1_glowmask.png) · [Ficha](Abissolume_V1_Celular.jpg) |
+
+[Comparação com o Renacocó V7.1](Medusiria_Abissolume_V1_Comparacao.jpg) · [Bioluminescência](Medusiria_Abissolume_V1_Bioluminescencia.jpg) · [Animações para celular](Medusiria_Abissolume_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Medusiria_Abissolume_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Medusiria_Abissolume_V1_MC1.21.11.zip)
+
+O pacote para o Claude inclui quatro vistas por espécie, os manifestos e os recursos GeckoLib. Após extrair o ZIP, execute `python3 Medusiria/validar.py` e `python3 Abissolume/validar.py`. Os nomes das ações são provisórios. Os modelos têm aprovação visual e aguardam teste no Minecraft.
+
 ## Tartugalo, Martélion e Morsgard · Marinhos V1
 
 Os três modelos têm 13 animações cada, incluindo uma ação própria de Rinha. As fichas mostram quatro vistas e abrem em formato vertical para celular.
