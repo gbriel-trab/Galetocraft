@@ -28,6 +28,10 @@ public final class AcessoTerras {
 		return Terras.testeInvadir(mundo, t);
 	}
 
+	public static void outraInvasao(ServerLevel mundo, Terras.Terra t) {
+		Terras.testeOutraInvasao(mundo, t);
+	}
+
 	public static GaloEntity invasor(ServerLevel mundo, Terras.Terra t) {
 		return Terras.invasorDaqui(mundo, t);
 	}

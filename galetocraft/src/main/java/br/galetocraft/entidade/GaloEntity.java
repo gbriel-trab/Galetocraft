@@ -1975,8 +1975,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
-			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda
-			return !this.galo.bravo() && !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival()
+			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda; ninguém dorme brigando nem com a terra invadida
+			return !this.galo.bravo() && this.galo.brincadeira == null && !br.galetocraft.terra.Terras.emGuarda(this.galo) && !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival()
 					&& (this.galo.papel() != Papel.CHEFE || br.galetocraft.chefe.ChefesNoMundo.dorme(this.galo)) && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& !this.galo.isAssustado() && this.galo.onGround() && !this.galo.isInWater();
 		}

@@ -57,8 +57,12 @@ final class PegaPegaGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (pega() != null)
-			return !pega().acabou();
+		if (pega() != null) {
+			if (!pega().acabou())
+				return true;
+			this.galo.brincadeira = null; // acabou antes de ele entrar: fica livre para a próxima
+			return false;
+		}
 		if (this.galo.getRandom().nextInt(reducedTickDelay(CHANCE)) != 0 || !Turma.livre(this.galo) || !Turma.temPlateia(this.galo))
 			return false;
 		final List<GaloEntity> amigos = this.galo.level().getEntitiesOfClass(GaloEntity.class, this.galo.getBoundingBox().inflate(PERTO, 4, PERTO),
