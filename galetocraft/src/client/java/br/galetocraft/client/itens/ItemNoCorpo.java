@@ -189,8 +189,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			}
 			case PES -> {
 				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
-				calcar(info, desenha, osso(info.model(), "pe_d"), v, l.peD);
-				calcar(info, desenha, osso(info.model(), "pe_e"), v, l.peE);
+				calcar(info, desenha, "pe_d", v, l.peD);
+				calcar(info, desenha, "pe_e", v, l.peE);
 			}
 		}
 	}
@@ -229,14 +229,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		}));
 	}
 
-	/** Nem todo corpo tem as mesmas peças: sem peito separado, vale o corpo inteiro; sem pé, a pata. */
+	/** Nem todo corpo tem o peito separado: aí vale o corpo inteiro. */
 	private static String osso(BakedGeoModel modelo, String qual) {
-		return modelo.getBone(qual).isPresent() ? qual : switch (qual) {
-			case "peito" -> "corpo";
-			case "pe_d" -> "pata_d";
-			case "pe_e" -> "pata_e";
-			default -> qual;
-		};
+		return qual.equals("peito") && modelo.getBone(qual).isEmpty() ? "corpo" : qual;
 	}
 
 	// ---------------------------------------------------------------- medir
@@ -320,7 +315,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
 		final float[] c = vazia();
-		modelo.getBone(osso(modelo, osso)).ifPresent(b -> so(b, c));
+		modelo.getBone(osso).ifPresent(b -> so(b, c));
 		return c[0] > c[1] ? null : c;
 	}
 
