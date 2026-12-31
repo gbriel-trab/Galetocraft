@@ -389,6 +389,9 @@ public final class CamaraCena implements CenaNoJogo {
 				break;
 			palco.esperar(1);
 		}
+		// a vez pode voltar um instante antes de o corte acabar
+		if (visto.charAt(visto.length() - 1) != '0' && palco.esperarAte(40, () -> palco.noCliente(mc -> !(mc.screen instanceof TelaRinha r) || r.testeCorte() == 0)))
+			visto.append('0');
 		return visto.toString();
 	}
 }
