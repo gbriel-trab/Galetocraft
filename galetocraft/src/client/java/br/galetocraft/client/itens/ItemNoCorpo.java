@@ -189,8 +189,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			}
 			case PES -> {
 				// o bico da bota aponta para +x na escultura: vira para a frente, do comprimento do pé e com folga para os lados
-				calcar(info, desenha, "pe_d", v, l.peD);
-				calcar(info, desenha, "pe_e", v, l.peE);
+				calcar(info, desenha, osso(info.model(), "pe_d"), v, l.peD);
+				calcar(info, desenha, osso(info.model(), "pe_e"), v, l.peE);
 			}
 		}
 	}
@@ -209,7 +209,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** @param deita graus para a frente ou para trás: com menos de zero, a face de trás dele olha para cima */
 	private static void por(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float x, float y, float z,
 			float tx, float ty, float tz, float vira, float balanca, float deita) {
-		info.model().getBone(osso).ifPresent(b -> desenha.accept(b, (passe, este, fila) -> {
+		info.model().getBone(osso(info.model(), osso)).ifPresent(b -> desenha.accept(b, (passe, este, fila) -> {
 			final PoseStack pose = passe.poseStack();
 			final float f = v.caindo ? Math.min(1, v.ha / CAI) : Math.min(1, v.ha / CRESCE);
 			final float cresce = v.caindo ? 1 - 0.5f * f * f : f >= 1 ? 1 : Mth.sin(f * Mth.PI * 0.62f) / Mth.sin(Mth.PI * 0.62f);
@@ -227,6 +227,16 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			v.item.submit(pose, fila, passe.packedLight(), OverlayTexture.NO_OVERLAY, passe.renderState().outlineColor);
 			pose.popPose();
 		}));
+	}
+
+	/** Nem todo corpo tem as mesmas peças: sem peito separado, vale o corpo inteiro; sem pé, a pata. */
+	private static String osso(BakedGeoModel modelo, String qual) {
+		return modelo.getBone(qual).isPresent() ? qual : switch (qual) {
+			case "peito" -> "corpo";
+			case "pe_d" -> "pata_d";
+			case "pe_e" -> "pata_e";
+			default -> qual;
+		};
 	}
 
 	// ---------------------------------------------------------------- medir
@@ -310,7 +320,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
 		final float[] c = vazia();
-		modelo.getBone(osso).ifPresent(b -> so(b, c));
+		modelo.getBone(osso(modelo, osso)).ifPresent(b -> so(b, c));
 		return c[0] > c[1] ? null : c;
 	}
 
