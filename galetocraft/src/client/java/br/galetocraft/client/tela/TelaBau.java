@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.chefe.BauDoChefe;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -23,7 +24,9 @@ import net.minecraft.world.item.ItemStack;
  * caem de volta. Fechar sem escolher não gasta nada: o que há dentro continua lá.
  */
 public final class TelaBau extends TelaBase {
-	private static final int CARTAO_L = 106, CARTAO_A = 124, VAO = 10, BAU_L = 92, BAU_A = 66;
+	private static final int CARTAO_L = 106, CARTAO_A = 138, VAO = 10, BAU_L = 84, BAU_A = 56;
+	/** Onde começa a escrita do cartão, embaixo da figura. */
+	private static final int TEXTO = 77;
 	/** Quantos ticks cada cartão leva para subir, quanto um espera pelo outro, e quanto dura a despedida. */
 	private static final int SOBE = 9, ESPERA = 5, FIM = 26;
 	private static final int[] CORES = { 0xFFC8763A, 0xFFB9C4D2, 0xFFFFC23D };
@@ -87,7 +90,7 @@ public final class TelaBau extends TelaBase {
 	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
 		super.render(g, mouseX, mouseY, tick);
 		toque.comecar();
-		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), cx = width / 2, alto = CARTAO_A + 8 + BAU_A, y = Math.max(20, (height - alto) / 2 + 6), boca = y + CARTAO_A + 24;
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), cx = width / 2, alto = CARTAO_A + 8 + BAU_A, y = Math.max(20, (height - alto) / 2 + 6), boca = y + CARTAO_A + 22;
 		final float t = agora + tick, aberto = abriu < 0 ? 0 : Math.min(1, (t - abriu) / 8);
 		g.fillGradient(0, boca - 46, width, boca + 4, 0x00140B05, 0xE6140B05); // a barra de itens e a mão somem atrás do baú
 		g.fill(0, boca + 4, width, height, 0xE6140B05);
@@ -117,6 +120,20 @@ public final class TelaBau extends TelaBase {
 			g.fillGradient(-l, -190, l, 0, cor & 0xFFFFFF, (int) (70 * forca) << 24 | cor & 0xFFFFFF);
 			g.pose().popMatrix();
 		}
+	}
+
+	/** O nome, em até duas linhas, e o que ele faz, em letra menor. */
+	private static List<FormattedCharSequence> nome(Font font, ItemStack p) {
+		return font.split(p.getHoverName(), CARTAO_L - 10).stream().limit(2).toList();
+	}
+
+	private static List<FormattedCharSequence> faz(Font font, ItemStack p) {
+		return font.split(Component.translatable(p.getItem().getDescriptionId() + ".dica"), (int) ((CARTAO_L - 10) / 0.75f));
+	}
+
+	/** Para o teste automático: o cartão deste prêmio mostra a frase inteira? */
+	public static boolean testeCabe(Font font, ItemStack p) {
+		return font.split(p.getHoverName(), CARTAO_L - 10).size() <= 2 && TEXTO + nome(font, p).size() * 10 + 2 + faz(font, p).size() * 8 <= CARTAO_A - 4;
 	}
 
 	private void cartao(GuiGraphics g, int i, int xFim, int yFim, int xBau, int yBau, float t, int mx, int my, List<FormattedCharSequence> dica) {
@@ -149,13 +166,13 @@ public final class TelaBau extends TelaBase {
 			g.pose().popMatrix();
 		}
 		g.drawString(font, String.valueOf(i + 1), x + 8, y + 8 - sobe, aceso ? Terreiro.DOURADO : Terreiro.SUAVE, true);
-		int ly = y + 77 - sobe;
-		for (FormattedCharSequence l : font.split(p.getHoverName(), w - 10).stream().limit(2).toList()) {
+		int ly = y + TEXTO - sobe;
+		for (FormattedCharSequence l : nome(font, p)) {
 			g.drawString(font, l, x + (w - font.width(l)) / 2, ly, aceso ? Terreiro.TEXTO_SOBRE : Terreiro.DOURADO, true);
 			ly += 10;
 		}
 		ly += 2;
-		for (FormattedCharSequence l : font.split(Component.translatable(p.getItem().getDescriptionId() + ".dica"), (int) ((w - 10) / 0.75f)).stream().limit((y + h - sobe - 4 - ly) / 8).toList()) {
+		for (FormattedCharSequence l : faz(font, p).stream().limit((y + h - sobe - 4 - ly) / 8).toList()) {
 			g.pose().pushMatrix();
 			g.pose().translate(x + (w - font.width(l) * 0.75f) / 2, ly).scale(0.75f, 0.75f);
 			g.drawString(font, l, 0, 0, Terreiro.TEXTO, true);
