@@ -243,8 +243,8 @@ final class PularFestaNoPalco {
 		palco.log("logo depois: " + quemEstaAli());
 		palco.conferir(palco.noServidor(p -> LutaDeTeste.indomados(p).stream().filter(g -> g.especie().equals("carangoco")).toList() instanceof List<GaloEntity> l
 				&& l.size() == 1 && !CenaFinalCena.preso(l.getFirst())), "sai andando: o vencido está solto");
-		palco.esperar(25); // o tombo de quem levou o /kill
-		palco.log("um segundo depois: " + quemEstaAli());
+		palco.esperar(45); // os 40 ticks do tombo de quem levou o /kill
+		palco.log("depois do tombo: " + quemEstaAli());
 		CenaFinalCena.nadaSobrou(palco, "sai andando");
 	}
 
