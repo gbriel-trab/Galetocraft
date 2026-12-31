@@ -52,6 +52,7 @@ Consertado de passagem, achado nas provas:
 - **Briga e pega-pega no mato**: quando um dos dois não chegava a começar, o outro ficava preso para sempre na brincadeira que não houve.
 - **Vésperon**: a sela e os itens das costas e do pescoço não apareciam nele.
 - **Item para quem está no banco**: aceso é quem pode receber.
+- **O galo que não dorme**: com pouca distância de visão, ele dormia na beira da estrada. Agora vai sempre até o largo da vila.
 
 A tabela com os 30, o efeito de cada um e de onde vem está no [COMBATE.md](COMBATE.md#os-30-itens-de-combate-3112-versão-0220).
 
