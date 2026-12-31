@@ -1472,20 +1472,22 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final JsonObject m = equipe.get(i).getAsJsonObject();
 			final boolean vivo = m.get("hp").getAsInt() > 0, ativo = m.get("ativo").getAsBoolean();
 			final boolean pode = podeEntrar(i);
+			// com um item na mão, aceso é quem pode receber, mesmo caído; sem item, quem está de pé
+			final boolean comItem = itemDoBanco != null, aceso = comItem ? pode : vivo;
 			final boolean s = pode && sobre(mx, my, bx, by, bw, bh);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, itemDoBanco == null ? !vivo ? PLACA_OFF : s ? PLACA_SOBRE : PLACA : !pode ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
-			if (ativo)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, !aceso ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			if (comItem ? pode : ativo)
 				g.renderOutline(bx, by, bw, bh, 0x90FFC23D);
 			final String espM = m.get("especie").getAsString();
 			final int li = bh - 5;
-			figura(g, espM, bx + 3, by + (bh - li) / 2, li, vivo ? 0xFFFFFFFF : 0xFF7A6A5C);
+			figura(g, espM, bx + 3, by + (bh - li) / 2, li, aceso ? 0xFFFFFFFF : 0xFF7A6A5C);
 			RinhaItens.medalhinha(g, m, bx + 6, by + bh - 7);
 			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
-			final String status = ativo ? "✔" : !vivo ? "✕" : "";
+			final String status = comItem ? "" : ativo ? "✔" : !vivo ? "✕" : "";
 			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;
 			if (!status.isEmpty())
 				g.drawString(font, status, bx + bw - sw, by + 3, ativo ? DESTAQUE : VERMELHO, true);
-			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - sw), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
+			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - (comItem && pode ? 16 : sw)), bx + 23, by + 3, aceso ? TEXTO : APAGADO, true);
 			final String nvM = Textos.s("tela.nivel", m.get("nivel").getAsInt());
 			final int nvW = font.width(nvM);
 			g.drawString(font, nvM, bx + bw - nvW - 4, by + bh - 10, SUAVE, true);
@@ -1494,12 +1496,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			g.fill(bx + 23, by + bh - 7, bx + 23 + hb, by + bh - 3, 0xFF1A0E07);
 			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
 			final boolean livre = m.has("trocaLivre") && !viaGolpe && !obrigatoria;
-			if (itemDoBanco != null && pode) // quem pode receber, com o item na mão
+			if (comItem && pode) // quem pode receber, com o item na mão
 				icone(g, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(itemDoBanco.get("id").getAsString()))), bx + bw - 14, by - 1, 14);
 			final String nomeGolpe = viaGolpe && golpeTroca < estado.getAsJsonArray("golpes").size()
 					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
 			dica(g, mx, my, bx, by, bw, bh, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
-					itemDoBanco != null ? Textos.s(pode ? "rinha.tela.recebe" : "rinha.tela.nao_recebe") : ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
+					comItem ? Textos.s(pode ? "rinha.tela.recebe" : "rinha.tela.nao_recebe") : ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
 							: cercado ? Textos.s("rinha.tela.nao_troca", motivoBloqueio)
 							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : livre ? "troca_livre" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
 			final int k = i;
