@@ -89,6 +89,8 @@ public final class TelaBau extends TelaBase {
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), cx = width / 2, alto = CARTAO_A + 8 + BAU_A, y = Math.max(20, (height - alto) / 2 + 6), boca = y + CARTAO_A + 24;
 		final float t = agora + tick, aberto = abriu < 0 ? 0 : Math.min(1, (t - abriu) / 8);
+		g.fillGradient(0, boca - 46, width, boca + 4, 0x00140B05, 0xE6140B05); // a barra de itens e a mão somem atrás do baú
+		g.fill(0, boca + 4, width, height, 0xE6140B05);
 		raios(g, cx, boca, t, aberto * (escolhido < 0 ? 1 : Math.max(0, 1 - (t - escolheu) / FIM)));
 		// o baú treme antes de abrir
 		final int treme = abriu < 0 || t - abriu < 4 ? Math.round(2 * Mth.sin(t * 2.6f)) : 0;

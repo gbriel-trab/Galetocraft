@@ -26,7 +26,7 @@ public final class Uteis {
 			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
 				if (!p.isAlive() || p.isSpectator())
 					continue;
-				if (paraquedasNaMao(p) && !p.onGround())
+				if (paraquedasNaMao(p))
 					p.resetFallDistance();
 				if ((s.getTickCount() + p.getId()) % CADA == 0 && !p.isSecondaryUseActive() && noBolso(p, ModItens.IMA))
 					puxar(p);

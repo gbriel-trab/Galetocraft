@@ -174,7 +174,7 @@ public final class UteisCena implements CenaNoJogo {
 		palco.conferir(desceu > 2.5 && desceu < 5.5, String.format(java.util.Locale.ROOT, "desce devagar: %.1f blocos por segundo", desceu));
 		Olhar.deDentro(palco);
 		palco.foto("paraquedas_olhos");
-		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> p.onGround())), "chega ao chão");
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> mc.player.onGround())), "chega ao chão");
 		palco.esperar(3);
 		palco.conferirIgual(20f, palco.noServidor(p -> p.getHealth()), "sem se machucar");
 		palco.conferir(palco.esperarAte(10, () -> palco.noCliente(mc -> !ParaquedasAberto.testeAberto(mc.player.getId()))), "e ele fecha (" + palco.noCliente(mc -> "chão " + mc.player.onGround() + ", altura " + mc.player.getY()
