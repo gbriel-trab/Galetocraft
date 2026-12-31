@@ -231,6 +231,12 @@ class Peca {
 		return this;
 	}
 
+	/** Daqui em diante vai sozinha, com a velocidade que derem a ela. */
+	Peca larga() {
+		guia = null;
+		return this;
+	}
+
 	void vai(Vec3 p) {
 		x = p.x;
 		y = p.y;

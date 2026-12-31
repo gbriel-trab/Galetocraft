@@ -15,6 +15,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.PenaDourada;
@@ -259,7 +260,7 @@ public final class ColoEMontaria {
 			return;
 		}
 		final EquipeTreinador.Guardado g = doBando(equipe, qual);
-		if (g != null)
+		if (g != null && !Evolucao.evoluindo(jogador, g.id()))
 			levar(jogador, g.id(), g.especie());
 	}
 
@@ -296,6 +297,16 @@ public final class ColoEMontaria {
 		pularParaArena(f.corpo, doBraco);
 	}
 
+	/** Este corpo, que já está no mundo, passa a andar ao lado do jogador: quem acabou de evoluir. */
+	public static void assumirAoLado(ServerPlayer jogador, EquipeTreinador.Guardado g, GaloEntity corpo) {
+		recolher(jogador);
+		final Fora f = new Fora(g, Lugar.AO_LADO);
+		f.corpo = corpo;
+		f.passos.assumir(corpo);
+		FORA.put(jogador.getUUID(), f);
+		jogador.setAttached(Dupla.TIPO, new Dupla(f.galeto, f.especie));
+	}
+
 	/** Até onde o galeto lançado voa da mão, em blocos. */
 	private static final double ARREMESSO = 9;
 
@@ -312,7 +323,7 @@ public final class ColoEMontaria {
 		if (f != null && f.esperando)
 			return;
 		final EquipeTreinador.Guardado g = f != null && montado(jogador) ? doBando(EquipeTreinador.de(jogador), f.galeto) : Escolhido.de(jogador);
-		if (g == null)
+		if (g == null || Evolucao.evoluindo(jogador, g.id())) // evoluindo, ele já está ali na frente
 			return;
 		final boolean ele = f != null && f.galeto.equals(g.id());
 		if (ele && (f.lugar == Lugar.AO_LADO || f.lugar == Lugar.CHAO)) {

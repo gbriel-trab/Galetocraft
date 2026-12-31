@@ -442,6 +442,22 @@ passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena 
 passiva_alectarion | ouro estrelinha | palco p:cristal dura:22; escudo cristal p:cristal dura:24; banho; orbita cristal n:5 p:cristal dura:22; abre clarao t:0.7
 passiva_vesperon | escuridao sombrinha | orbita sombrinha n:7 dura:24; nuvem t:0.8; escudo pico p:gelo dura:20; anel chao p:gelo t:1.1
 arte_vesperon_bote_no_breu | escuridao sombrinha | lamina p:gelo dura:6; lamina asa_e t:1.5 dura:10; ondula em:eu antes:24 p:gelo; espalha floco em:eu antes:22 p:gelo n:12; nuvem em:eu antes:14 t:0.9; racha pedra t:1.1; estouro; garra ang:-80; nuvem t:1.2; prende sombrinha n:3 dura:18; espalha sombrinha n:14
+evolui_fogo | fogo brasa | circulo; aura labareda; orbe alto labareda t:0.7
+evolui_agua | agua gota | circulo; aura bolha; orbe alto bolha t:0.7
+evolui_planta | planta folha | circulo; aura folha; orbe alto flor t:0.7
+evolui_terra | terra pedra | circulo; aura pedra; orbe alto pedra_grande t:0.6
+evolui_ar | ar pena | circulo; aura pluma; orbe alto redemoinho t:0.7
+evolui_eletrico | eletrico faisca | circulo; aura faisca; orbe alto raio t:0.6
+evolui_gelo | gelo floco | circulo; aura floco; orbe alto pico t:0.6
+evolui_escuridao | escuridao sombrinha | circulo; aura sombrinha; orbe alto lua t:0.6
+evoluiu_fogo | fogo brasa | coluna t:1.2; abre fenix t:1.1 dura:24; anel chao t:1.6; espalha brasa n:26; espalha estrelinha p:ouro n:12
+evoluiu_agua | agua gota | coluna t:1.2; ondula t:1.3; anel chao t:1.6; espalha gota n:24; orbita bolha n:6 dura:30; espalha estrelinha p:ouro n:10
+evoluiu_planta | planta folha | picos raiz n:7; abre flor t:1.1 dura:24; anel chao t:1.6; espalha petala p:rosa n:22; espalha folha n:14
+evoluiu_terra | terra pedra | racha t:1.2 pedra:terra; picos pedra_grande n:7 t:0.8; anel chao t:1.7; espalha pedra n:18; espalha estrelinha p:ouro n:12
+evoluiu_ar | ar pena | gira t:1.3 dura:24; orbita pluma n:6 gira:sim dura:30; anel chao t:1.8; espalha pena n:24; espalha estrelinha p:ouro n:8
+evoluiu_eletrico | eletrico faisca | raio n:4 t:1.1; arcos dura:30; abre clarao t:0.9; anel chao t:1.6; espalha faisca n:24
+evoluiu_gelo | gelo floco | picos pico n:9 t:0.9; nuvem t:1.1; anel chao t:1.6; espalha floco n:26; orbita cristal n:5 dura:30
+evoluiu_escuridao | escuridao sombrinha | estouro; orbita corvo n:4 dura:30; anel chao t:1.7; espalha pena n:22; espalha estrelinha p:ouro n:12
 ambiente_ensolarado | ouro brasa | arena brasa sobe n:0.4 dura:18 leve:1
 ambiente_chuva | agua gota | arena gota cai n:2 dura:18 leve:1
 ambiente_ventania | ar risco | arena risco vento n:1 dura:18 leve:1

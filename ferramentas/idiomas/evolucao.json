@@ -1,15 +1,12 @@
 {
-  "evolucao.titulo": ["Evolução", "Evolution"],
-  "evolucao.quer": ["%s quer evoluir!", "%s wants to evolve!"],
-  "evolucao.sim": ["Evoluir!", "Evolve!"],
-  "evolucao.depois": ["Agora não", "Not now"],
   "evolucao.botao": ["Evoluir!", "Evolve!"],
   "evolucao.no_nivel": ["Evolui no nível %s", "Evolves at level %s"],
   "evolucao.pronto": ["Pronto para evoluir!", "Ready to evolve!"],
+  "evolucao.avisa": ["%s está pronto para evoluir! Segure %s e escolha Evoluir.", "%s is ready to evolve! Hold %s and pick Evolve."],
+  "evolucao.espera": ["%s vai evoluir assim que der.", "%s will evolve as soon as it can."],
   "evolucao.virou": ["%s evoluiu e virou %s!", "%s evolved into %s!"],
   "evolucao.virou.tela": ["%s virou %s!", "%s became %s!"],
   "evolucao.golpe": ["Golpe novo: %s", "New move: %s"],
   "evolucao.golpes": ["Golpes novos: %s", "New moves: %s"],
-  "evolucao.viva": ["Que beleza!", "Beautiful!"],
   "inicial.vira": ["%s evolui no nível %s", "%s evolves at level %s"]
 }

@@ -95,7 +95,7 @@ public class TelaRoda extends TelaBase {
 				Acoes.levar(eu, ele),
 				Acoes.de("item", null, () -> abrir(new TelaEquipe(true))),
 				Acoes.de("golpes", null, () -> abrir(new TelaGolpes(this, ele))),
-				Evolucao.pronto(ele) ? Acoes.de("evoluir", null, () -> abrir(new TelaEvolucao(this, ele))) : Acoes.de("nome", null, () -> abrir(new TelaRenomear(this, ele))),
+				Evolucao.pronto(ele) ? Acoes.de("evoluir", null, () -> EvolucaoNaTela.evoluir(ele)) : Acoes.de("nome", null, () -> abrir(new TelaRenomear(this, ele))),
 				Acoes.de("ficha", null, () -> abrir(new TelaGaleto(this, ele))),
 				Acoes.ajudar(servico),
 				Acoes.de("bando", GaletocraftClient.TECLA_EQUIPE, () -> abrir(new TelaEquipe())),

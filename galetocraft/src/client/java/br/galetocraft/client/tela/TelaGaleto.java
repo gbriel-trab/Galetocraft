@@ -106,7 +106,7 @@ public class TelaGaleto extends TelaBase {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("linhagem.fita.dica")));
 		if (Evolucao.pronto(atual()))
 			lx = LivroAntigo.fita(g, font, toque, "evoluir", lx, lv.y() + 2, 12, LivroAntigo.FITA_DOURADA, Textos.s("evolucao.botao"), true, mx, my,
-					() -> minecraft.setScreen(new TelaEvolucao(this, atual()))) - 4;
+					() -> EvolucaoNaTela.evoluir(atual())) - 4;
 		LivroAntigo.titulo(g, font, lv.x(), lv.y(), Textos.s("especie.livro"), fitasDosLacos(g, lx, lv.y() + 2, mx, my, dica));
 
 		if (esp == null) {

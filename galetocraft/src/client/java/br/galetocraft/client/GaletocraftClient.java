@@ -132,10 +132,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaFamilia::esperar);
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaFamilia.ouvir(net.minecraft.client.Minecraft.getInstance(), null));
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
-		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.evolucao.Evolucao.Oferecer.TIPO, (pacote, ctx) -> br.galetocraft.client.tela.TelaEvolucao.ouvir(pacote.galeto()));
-		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.evolucao.Evolucao.Evoluiu.TIPO, (pacote, ctx) -> br.galetocraft.client.tela.TelaEvolucao.evoluiu(ctx.client(), pacote));
-		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaEvolucao::esperar);
-		AoSair.registrar(() -> br.galetocraft.client.tela.TelaEvolucao.ouvir(null));
+		br.galetocraft.client.tela.EvolucaoNaTela.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.mestre.MestreEntity.fumaca = br.galetocraft.client.mestre.Fumaca::soltar;
