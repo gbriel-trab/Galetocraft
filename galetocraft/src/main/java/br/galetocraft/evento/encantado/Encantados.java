@@ -424,8 +424,6 @@ public final class Encantados {
 			}
 		}
 		grava(s, agenda(s).com(a.chegou(corpos, s.overworld().getGameTime() + N.fica())));
-		for (ServerPlayer p : ali)
-			p.displayClientMessage(Textos.t("encantado.veio", nome(a.especie()), Component.keybind("key.galetocraft.lancar")).withStyle(ChatFormatting.GOLD), true);
 	}
 
 	private static @Nullable GaloEntity nascer(Cenario c, Vec3 onde, @Nullable ServerPlayer para) {

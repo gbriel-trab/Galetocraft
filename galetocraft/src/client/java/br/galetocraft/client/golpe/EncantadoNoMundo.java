@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
 public final class EncantadoNoMundo {
 	private static final double TAU = Math.PI * 2;
 	private static final int PENAS = 44, FECHA = 50;
+	/** O raio da beira do cenário. */
+	private static final double BEIRA = 13;
 
 	private static @Nullable Quadro agora;
 	private static @Nullable ClientLevel onde;
@@ -45,6 +47,7 @@ public final class EncantadoNoMundo {
 	private static final List<Peca> LUZES = new ArrayList<>(), CASULO = new ArrayList<>();
 	/** Desde quando ele vem vindo; e em que tick procurar o corpo dele para o clarão da chegada. */
 	private static int vem, chegou;
+	private static long veioEm;
 
 	private EncantadoNoMundo() {}
 
@@ -66,6 +69,11 @@ public final class EncantadoNoMundo {
 		return agora;
 	}
 
+	/** A que horas ele acabou de chegar, em milésimos (0 = faz tempo). */
+	public static long veioEm() {
+		return veioEm;
+	}
+
 	/** Quantas coisas do cenário estão desenhadas (para as provas). */
 	public static int testeFiguras() {
 		return FIGURAS.size();
@@ -78,6 +86,7 @@ public final class EncantadoNoMundo {
 		LUZES.clear();
 		CASULO.clear();
 		vem = chegou = 0;
+		veioEm = 0;
 	}
 
 	private static void apagar() {
@@ -106,6 +115,10 @@ public final class EncantadoNoMundo {
 		onde = mc.level;
 		if (LUZES.isEmpty() && q.fase() != Fase.VEIO)
 			LUZES.add(EfeitosDosGolpes.solta(new Farol(mc.level, elemento(q.especie()), q.meio()).fica()));
+		if (LUZES.size() == 1 && q.fase() != Fase.VEIO && !q.coisas().isEmpty()) // de perto, a beira de pedrinhas mostra até onde vai a brincadeira
+			LUZES.add(EfeitosDosGolpes.solta(new Aro(mc.level, elemento(q.especie()), q.meio(), BEIRA, q::meio, true).fica()));
+		else if (LUZES.size() > 1 && q.coisas().isEmpty() && q.fase() == Fase.ESPERA)
+			LUZES.removeLast().some(20);
 		final Set<Integer> estao = new HashSet<>();
 		for (Coisa c : q.coisas()) {
 			estao.add(c.id());
@@ -127,6 +140,7 @@ public final class EncantadoNoMundo {
 			vem = 1;
 		if (q.fase() == Fase.VEIO) {
 			chegou = 1;
+			veioEm = System.currentTimeMillis();
 			CASULO.forEach(p -> abrir(p, q.meio()));
 			CASULO.clear();
 			LUZES.forEach(p -> p.some(30));
@@ -136,6 +150,8 @@ public final class EncantadoNoMundo {
 
 	private static void tick(Minecraft mc) {
 		FIGURAS.values().forEach(Figura::tick);
+		if (agora.fase() != Fase.VEIO && LUZES.size() > 1 && mc.level.getGameTime() % (EfeitosDosGolpes.leves() ? 6 : 2) == 0)
+			noAr(mc.level);
 		if (vem > 0 && agora.fase() == Fase.VEM)
 			chegando(mc, vem++);
 		if (chegou > 0 && ++chegou < 60)
@@ -224,6 +240,27 @@ public final class EncantadoNoMundo {
 				if (chegou == 3)
 					som(mc.level, q.meio(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.1f);
 			}
+	}
+
+	/** O ar do lugar é dele: brasas que sobem, folhas que caem, flocos, faíscas... */
+	private static void noAr(ClientLevel mundo) {
+		final String cor = elemento(agora.especie());
+		final RandomSource s = mundo.random;
+		final double a = s.nextDouble() * TAU, r = Math.sqrt(s.nextDouble()) * BEIRA;
+		final Vec3 p = agora.meio().add(Math.cos(a) * r, 0, Math.sin(a) * r);
+		final boolean desce = cor.equals("gelo") || cor.equals("planta") || cor.equals("ar");
+		final String modelo = switch (cor) {
+			case "fogo" -> "brasa";
+			case "agua" -> "bolha";
+			case "planta" -> s.nextInt(3) == 0 ? "petala" : "folha";
+			case "terra" -> "areia";
+			case "ar" -> "pena";
+			case "eletrico" -> "faisca";
+			case "gelo" -> "floco";
+			default -> "estrelinha";
+		};
+		EfeitosDosGolpes.solta(new Peca(mundo, modelo, cor, p.add(0, desce ? 3.5 + s.nextDouble() * 2 : 0.2, 0)).tam(0.02, 0.07 + s.nextDouble() * 0.07).vive(50 + s.nextInt(40)).beiras(10, 16)
+				.anda(new Vec3((s.nextDouble() - 0.5) * 0.04, desce ? -0.05 : 0.04 + s.nextDouble() * 0.03, (s.nextDouble() - 0.5) * 0.04)).peso(0, 0.995).tomba(new Vec3(s.nextDouble() - 0.5, 1, s.nextDouble() - 0.5), s.nextDouble() * 6, 0.06));
 	}
 
 	// ---------------------------------------------------------------- pedacinhos
@@ -367,7 +404,7 @@ public final class EncantadoNoMundo {
 					p.vai(alto(0.76));
 					p.quadro(c.estado() == 0 ? 0 : 1);
 				}));
-				case RODA -> por(new Aro(mundo, agora == null ? "neutro" : elemento(agora.especie()), aqui, c.giro(), () -> aqui));
+				case RODA -> por(new Aro(mundo, agora == null ? "neutro" : elemento(agora.especie()), aqui, c.giro(), () -> aqui, false));
 			}
 		}
 
@@ -463,9 +500,10 @@ public final class EncantadoNoMundo {
 		private void tick() {
 			idade++;
 			Vec3 la = c.onde();
-			if (c.quem() >= 0 && mundo.getEntity(c.quem()) instanceof Entity e) { // flutua em volta de quem a carrega
-				final double a = c.id() * 1.3 + idade * 0.09;
-				la = e.position().add(Math.cos(a) * 0.95, 1.5 + 0.12 * Math.sin(idade * 0.15 + c.id()), Math.sin(a) * 0.95);
+			if (c.quem() >= 0 && mundo.getEntity(c.quem()) instanceof Entity e) { // vão em fila atrás de quem as leva, sem tapar a vista
+				final int vez = (int) FIGURAS.values().stream().filter(f -> f.c.quem() == c.quem() && f.c.id() < c.id()).count();
+				final double a = Math.toRadians(e.getYRot()), longe = 1.3 + 0.75 * vez;
+				la = e.position().add(Math.sin(a) * longe, 0.75 + 0.12 * Math.sin(idade * 0.2 - vez), -Math.cos(a) * longe);
 			}
 			aqui = aqui.distanceTo(la) > 6 ? la : aqui.lerp(la, c.quem() >= 0 ? 0.3 : 0.45);
 			final RandomSource s = mundo.random;
@@ -531,11 +569,12 @@ public final class EncantadoNoMundo {
 		void pinta(Pincel3D b, Vec3 p) {
 			final double longe = Math.hypot(p.x - b.olho.x, p.z - b.olho.z), grosso = Mth.clamp(longe / 90, 0.22, 1.5), t = (mundo.getGameTime() % 24000 + b.parcial) * 0.05, comeca = Mth.clamp(20 - longe, 0, 14);
 			final double passo = PASSO * Math.max(1, grosso);
+			final int cor = Soltas.mistura(paleta[3], paleta[4], 0.4f), miolo = Soltas.mistura(paleta[4], 0xFFFFFF, 0.55f);
 			for (double y = comeca; y < ALTO; y += passo) {
 				final double a = y * 0.13 - t, onda = 0.75 + 0.35 * Math.sin(y * 0.5 - t * 4), fim = 1 - y / ALTO, l = grosso * onda * (0.4 + 0.6 * fim);
 				final Vec3 meio = p.add(0, y + passo / 2, 0), u = new Vec3(Math.cos(a) * l, 0, Math.sin(a) * l), w = new Vec3(-Math.sin(a) * l, 0, Math.cos(a) * l);
-				b.caixa(meio, u, new Vec3(0, passo / 2, 0), w, paleta[3], true, 0xF000F0, (float) (0.5 * fim + 0.12));
-				b.caixa(meio, u.scale(0.4), new Vec3(0, passo / 2, 0), w.scale(0.4), paleta[4], true, 0xF000F0, 1);
+				b.caixa(meio, u, new Vec3(0, passo / 2, 0), w, cor, true, 0xF000F0, (float) (0.42 * fim + 0.12));
+				b.caixa(meio, u.scale(0.42), new Vec3(0, passo / 2, 0), w.scale(0.42), miolo, true, 0xF000F0, 1);
 			}
 		}
 	}
@@ -579,13 +618,16 @@ public final class EncantadoNoMundo {
 	private static class Aro extends Peca {
 		final double raio;
 		final java.util.function.Supplier<Vec3> meio;
+		/** A beira do cenário: pedrinhas maiores e mais separadas, com uma ponta mais alta de vez em quando. */
+		private final boolean beira;
 		private double[] alturas = {};
 		private Vec3 medido = new Vec3(0, -9999, 0);
 
-		Aro(ClientLevel mundo, String paleta, Vec3 p, double raio, java.util.function.Supplier<Vec3> meio) {
+		Aro(ClientLevel mundo, String paleta, Vec3 p, double raio, java.util.function.Supplier<Vec3> meio, boolean beira) {
 			super(mundo, null, paleta, p);
 			this.raio = raio;
 			this.meio = meio;
+			this.beira = beira;
 			guia((x, i) -> x.vai(meio.get()));
 		}
 
@@ -609,11 +651,16 @@ public final class EncantadoNoMundo {
 
 		@Override
 		void pinta(Pincel3D b, Vec3 p) {
-			final int n = Math.max(16, (int) (raio * 5));
+			final int n = beira ? 72 : Math.max(16, (int) (raio * 5));
 			final double t = (mundo.getGameTime() % 24000 + b.parcial) * 0.1;
 			for (int i = 0; i < n; i++) {
 				final double a = i * TAU / n, sobe = 0.05 + 0.05 * Math.sin(a * 3 + t);
 				final Vec3 fora = new Vec3(Math.cos(a), 0, Math.sin(a)), tan = new Vec3(-Math.sin(a), 0, Math.cos(a));
+				if (beira) {
+					final double alta = i % 9 == 0 ? 0.42 + 0.14 * Math.sin(t * 0.8 + i) : i % 3 == 0 ? 0.16 : 0.07, larga = i % 9 == 0 ? 0.2 : i % 3 == 0 ? 0.24 : 0.14;
+					b.caixa(new Vec3(p.x + fora.x * raio, chao(i, n, p) + alta, p.z + fora.z * raio), tan.scale(larga), new Vec3(0, alta, 0), fora.scale(larga), paleta[i % 9 == 0 ? 4 : i % 3 == 0 ? 3 : 2], true, 0xF000F0, 1);
+					continue;
+				}
 				b.caixa(new Vec3(p.x + fora.x * raio, chao(i, n, p) + sobe, p.z + fora.z * raio), tan.scale(i % 2 == 0 ? 0.34 : 0.16), new Vec3(0, sobe, 0), fora.scale(0.09), paleta[i % 2 == 0 ? 3 : 4], true, 0xF000F0, 1);
 			}
 		}
@@ -625,7 +672,7 @@ public final class EncantadoNoMundo {
 		private double alta = 0.4, altaAntes = 0.4;
 
 		Aurora(ClientLevel mundo, Vec3 p, double raio, java.util.function.Supplier<Vec3> meio, java.util.function.BooleanSupplier dentro) {
-			super(mundo, "gelo", p, raio, meio);
+			super(mundo, "gelo", p, raio, meio, false);
 			this.dentro = dentro;
 		}
 

@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class EncantadoNaTela {
 	/** Quanto a faixa fica e quanto leva para entrar e sair, em milésimos. */
-	private static final int FICA = 9000, PASSA = 350, CARA = 24;
+	private static final int FICA = 9000, CHEGOU = 4000, PASSA = 350, CARA = 24;
 	private static Quadro.@Nullable Aviso aviso;
 	private static long quando;
 	private static int feitos;
@@ -45,7 +45,7 @@ public final class EncantadoNaTela {
 
 	/** O alto da tela está ocupado? */
 	static boolean mostrando() {
-		return aviso != null || tarefa() != null;
+		return aviso != null || tarefa() != null || System.currentTimeMillis() - EncantadoNoMundo.veioEm() < CHEGOU;
 	}
 
 	/** A tarefa que está valendo onde a pessoa está; null = nenhuma. */
@@ -66,6 +66,13 @@ public final class EncantadoNaTela {
 			return;
 		}
 		feitos = 0;
+		final long veio = System.currentTimeMillis() - EncantadoNoMundo.veioEm();
+		if (veio < CHEGOU) { // o nome dele, e só
+			final Quadro aqui = EncantadoNoMundo.agora();
+			if (aqui != null)
+				faixa(g, mc.font, aqui.especie(), Component.literal(DadosGaletocraft.get().especie(aqui.especie()).nome()), null, veio, CHEGOU);
+			return;
+		}
 		if (aviso == null)
 			return;
 		final long t = System.currentTimeMillis() - quando;
@@ -73,12 +80,21 @@ public final class EncantadoNaTela {
 			aviso = null;
 			return;
 		}
-		final float vista = Mth.clamp(Math.min(t, FICA - t) / (float) PASSA, 0, 1), desce = 1 - (1 - vista) * (1 - vista);
+		faixa(g, mc.font, aviso.especie(), Textos.t("encantado.lugar." + aviso.especie()),
+				Textos.t("encantado.onde", Rumo.longe(mc.player.position(), aviso.onde()), Rumo.nome(mc.player.position(), aviso.onde()), Component.keybind("key.galetocraft.mapa")), t, FICA);
+	}
+
+	/** Uma faixa que desce do alto com a cara dele, um nome e, às vezes, uma linha embaixo. */
+	private static void faixa(GuiGraphics g, Font font, String especie, Component nome, @Nullable Component embaixo, long t, int fica) {
+		final float vista = Mth.clamp(Math.min(t, fica - t) / (float) PASSA, 0, 1), desce = 1 - (1 - vista) * (1 - vista);
 		final int cx = g.guiWidth() / 2, y = Math.round(Mth.lerp(desce, -54, 24));
-		final Component nome = Textos.t("encantado.lugar." + aviso.especie());
-		Terreiro.faixaTitulo(g, mc.font, cx, y, nome.getString(), Terreiro.PANO_DOURADO);
-		AjudaNaTela.cara(g, aviso.especie(), cx - Math.max(mc.font.width(nome) / 2 + 30, 60), y + 9, CARA + 6, -1);
-		linha(g, mc.font, cx, y + 21, Textos.t("encantado.onde", Rumo.longe(mc.player.position(), aviso.onde()), Rumo.nome(mc.player.position(), aviso.onde()), Component.keybind("key.galetocraft.mapa")).getString(), Terreiro.TEXTO);
+		Terreiro.faixaTitulo(g, font, cx, y, nome.getString(), Terreiro.PANO_DOURADO);
+		int metade = font.width(nome) / 2 + 16;
+		if (embaixo != null) {
+			linha(g, font, cx, y + 21, embaixo.getString(), Terreiro.TEXTO);
+			metade = Math.max(metade, font.width(embaixo) / 2 + 5);
+		}
+		AjudaNaTela.cara(g, especie, cx - metade - CARA / 2 - 6, y + (embaixo == null ? 8 : 14), CARA + 10, -1);
 	}
 
 	private static void passos(GuiGraphics g, Font font, Quadro q) {

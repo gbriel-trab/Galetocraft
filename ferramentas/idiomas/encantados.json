@@ -9,7 +9,7 @@
   "encantado.aviso.esporoco": ["Cogumelos gigantes brotaram de uma vez: é sinal de Esporocó!", "Giant mushrooms sprouted all at once: a sure sign of Esporocó!"],
   "encantado.tarefa.esporoco": ["Pule em cima dos cogumelos", "Jump on the mushrooms"],
   "encantado.lugar.cocorak": ["Areia que anda", "Walking sand"],
-  "encantado.aviso.cocorak": ["Tem alguma coisa correndo por baixo da areia: é um Cocorak!", "Something is running under the sand: it is a Cocorak!"],
+  "encantado.aviso.cocorak": ["Tem alguma coisa correndo por baixo da areia: é um Cocórak!", "Something is running under the sand: it is a Cocórak!"],
   "encantado.tarefa.cocorak": ["Alcance o monte de areia que corre", "Catch the running mound of sand"],
   "encantado.lugar.cocorion": ["Argolas de vento", "Wind rings"],
   "encantado.aviso.cocorion": ["O vento está fazendo argolas no ar: um Cocórion quer brincar!", "The wind is blowing rings in the air: a Cocórion wants to play!"],
@@ -40,6 +40,5 @@
   "encantado.tarefa.vesperon": ["Acenda as velas que se apagarem", "Relight the candles that go out"],
   "encantado.onde": ["%1$s blocos %2$s · Mapa: %3$s", "%1$s blocks %2$s · Map: %3$s"],
   "encantado.apagou": ["A luz do %s se apagou. Logo outro Encantado aparece.", "The light of the %s went out. Another Enchanted one will show up soon."],
-  "encantado.veio": ["O %1$s chegou! Aperte %2$s para enfrentar.", "%1$s is here! Press %2$s to challenge it."],
   "encantado.vem": ["%s vem aí!", "Here comes %s!"]
 }
