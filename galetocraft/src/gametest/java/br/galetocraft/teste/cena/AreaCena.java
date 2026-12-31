@@ -53,7 +53,9 @@ public final class AreaCena implements CenaNoJogo {
 	/** O que se viu de cada bloco quebrado por um galeto: o mais longe do corpo mais perto, quantos, e quantos no mesmo tick pelo mesmo corpo. */
 	private static double maisLonge;
 	private static int quebrados, juntos;
-	private static final Map<Integer, Long> QUANDO = new LinkedHashMap<>();
+	/** Os blocos quebrados neste instante, e que instante é. */
+	private static final List<BlockPos> AGORA = new java.util.ArrayList<>();
+	private static long instante;
 	private static boolean vigia;
 
 	@Override
@@ -113,7 +115,7 @@ public final class AreaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			maisLonge = 0;
 			quebrados = juntos = 0;
-			QUANDO.clear();
+			AGORA.clear();
 		});
 		if (vigia)
 			return;
@@ -121,12 +123,30 @@ public final class AreaCena implements CenaNoJogo {
 		PlayerBlockBreakEvents.AFTER.register((mundo, quem, b, estado, memoria) -> {
 			if (!Maos.trabalhando() || estado.is(BlockTags.LOGS) || !(quem instanceof ServerPlayer p))
 				return;
-			final GaloEntity c = Palco.galetos(p).stream().min(Comparator.comparingDouble(g -> longe(g, b))).orElse(null);
+			final List<GaloEntity> todos = Palco.galetos(p);
+			final GaloEntity c = todos.stream().min(Comparator.comparingDouble(g -> longe(g, b))).orElse(null);
 			quebrados++;
 			maisLonge = Math.max(maisLonge, c == null ? 99 : longe(c, b));
-			if (c != null && QUANDO.put(c.getId(), mundo.getGameTime()) instanceof Long antes && antes == mundo.getGameTime())
+			if (instante != mundo.getGameTime())
+				AGORA.clear();
+			instante = mundo.getGameTime();
+			AGORA.add(b.immutable());
+			if (!umDeCada(todos, 0, new java.util.HashSet<>()))
 				juntos++;
 		});
+	}
+
+	/** Cada bloco deste instante, do tanto-ésimo em diante, tem ao lado um galeto só dele? Dois lado a lado podem quebrar juntos; um só, nunca. */
+	private static boolean umDeCada(List<GaloEntity> todos, int qual, java.util.Set<GaloEntity> ocupados) {
+		if (qual == AGORA.size())
+			return true;
+		for (GaloEntity g : todos)
+			if (longe(g, AGORA.get(qual)) <= 1.95 && ocupados.add(g)) {
+				if (umDeCada(todos, qual + 1, ocupados))
+					return true;
+				ocupados.remove(g);
+			}
+		return false;
 	}
 
 	private static double longe(GaloEntity g, BlockPos b) {
