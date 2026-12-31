@@ -53,6 +53,11 @@ public enum ItemDeRinha {
 		return uso != Uso.COMIDA;
 	}
 
+	/** Muda alguma coisa na luta? A Caneleira e o Cofrinho são de outro ofício: quem dá presente de Rinha não os sorteia. */
+	public boolean deLuta() {
+		return this != CANELEIRA && this != COFRINHO;
+	}
+
 	/** Este galeto pode levar? O Laço do Ninho é só dos Caipiras. */
 	public boolean serve(Guardado g) {
 		final Especie e = this == LACO_DO_NINHO ? DadosGaletocraft.get().especie(g.especie()) : null;

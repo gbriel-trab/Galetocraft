@@ -204,7 +204,7 @@ class CopaTest {
 	void osPremiosExistem() {
 		final Map<String, Map<String, Integer>> p = CopaRegras.N.premios();
 		assertEquals(Set.of("semifinal", "vice", "escolha_do_vice", "escolha_do_campeao", "sem_estatua"), p.keySet());
-		assertEquals(2, p.get("escolha_do_vice").size());
+		assertEquals(3, p.get("escolha_do_vice").size());
 		assertEquals(3, p.get("escolha_do_campeao").size());
 		p.forEach((premio, coisas) -> coisas.forEach((id, n) -> {
 			assertTrue(n >= 1 && n <= 16, premio + " " + id);

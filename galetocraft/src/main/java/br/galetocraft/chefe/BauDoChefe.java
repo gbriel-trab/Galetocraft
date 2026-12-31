@@ -105,13 +105,13 @@ public final class BauDoChefe extends ItemDoTerreiro {
 		return l;
 	}
 
-	/** "ovo" e "3 pluma" são da espécie do chefão. Lenda não bota ovo, e só Encantado tem pluma: no lugar vêm Milhos ou Espigas. */
+	/** "ovo" e "3 pluma" são da espécie do chefão. Lenda não bota ovo, e só Encantado tem pluma: no lugar vêm Espigas ou a Corneta. */
 	private static ItemStack premio(String texto, @Nullable Especie dono) {
 		if (texto.equals("ovo"))
 			return dono != null && NinhoRegras.fazNinho(dono) ? OvoItem.com(Ovo.achado(dono, "minecraft:plains"), null) : new ItemStack(ModItens.ESPIGA_GRANDE, 3);
 		if (texto.endsWith(" pluma")) {
 			final int quantas = Integer.parseInt(texto.substring(0, texto.indexOf(' ')));
-			return dono != null && EncantadosRegras.N.de(dono.id()) != null ? PlumaViva.com(dono.id(), quantas) : new ItemStack(ModItens.ESPIGA_GRANDE, 2);
+			return dono != null && EncantadosRegras.N.de(dono.id()) != null ? PlumaViva.com(dono.id(), quantas) : new ItemStack(ModItens.CORNETA);
 		}
 		return Premios.pilha(texto);
 	}

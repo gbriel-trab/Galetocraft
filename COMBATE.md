@@ -300,9 +300,11 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 ## XP
 
 - **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. Quem está na Caixa não ganha.
-- **Quanto vale:** `(25 + 15 × o maior dos dois níveis) × raridade × ajuste`. O ajuste é 1 contra alguém do mesmo nível e muda 3% por nível de diferença, de 0,5 (ele é bem mais fraco) a 1,5 (bem mais forte). Assim o mato, que para no 50, continua valendo depois disso (24/12, resposta do dono: "Pagar melhor no mato").
+- **Quanto vale:** `3 × (25 + 15 × o maior dos dois níveis) × raridade × ajuste`. O "3 ×" é da 0.21.0: subir de nível estava difícil demais. O ajuste é 1 contra alguém do mesmo nível e muda 3% por nível de diferença, de 0,5 (ele é bem mais fraco) a 1,5 (bem mais forte). Assim o mato, que para no 50, continua valendo depois disso (24/12, resposta do dono: "Pagar melhor no mato").
 - **Um trio paga os três.** Cada galeto que o Mestre, o galista ou o espantalho traz conta como uma vitória, como já contava na Têmpera.
-- **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% de uma conta menor, que só olha o nível dele: captura não custa luta. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
+- **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 50% de uma conta menor, que só olha o nível dele: captura não custa luta. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
+- **Espigas e Milho Dourado** (0.21.0): dão XP, ou um nível inteiro, sem Rinha nenhuma. Vencer uma Rinha no mundo tem 25% de chance de deixar uma Espiga Pequena.
+- **Trabalhar também ensina** (0.21.0): cada serviço na base vale 1% de uma vitória contra um Caipira do nível dele.
 - **Não paga ninguém:** Rinha de nível fixo e desafio sem XP. Derrota e fuga também não.
 - **Cartela do terreiro:** três em linha dá a cada um do Bando a XP de vencer um Caipira do nível do mais forte dele, depois da cena final. Só carimba Rinha que dá XP e que vai até o fim. Quem está no nível 100 não ganha.
 - Os números ficam em `galetocraft_dados/xp_bando.json`. Quantas vitórias isso dá por nível está no fim do `BALANCEAMENTO.md`.

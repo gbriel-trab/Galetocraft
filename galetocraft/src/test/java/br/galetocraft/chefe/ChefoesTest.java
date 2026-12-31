@@ -30,7 +30,8 @@ class ChefoesTest {
 			assertTrue(b.nivel() > a.nivel() && b.tamanho() > a.tamanho() && b.xp() > a.xp(), b.id());
 		}
 		for (Grau g : N.graus())
-			assertTrue(g.itens().stream().allMatch(i -> i.matches("[1-9][0-9]? [a-z]+:[a-z_]+")), g.itens().toString());
+			for (var p : g.pilhas()) // o que salta do chão é do mundo dos galetos, e cabe na pilha
+				assertTrue(!p.isEmpty() && p.getCount() <= p.getMaxStackSize() && p.getItem().toString().startsWith("galetocraft:"), g.itens().toString());
 	}
 
 	@Test
