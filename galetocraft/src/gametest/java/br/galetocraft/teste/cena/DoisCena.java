@@ -406,7 +406,14 @@ public final class DoisCena implements CenaNoJogo {
 		RinhaNoPalco.ateOFim(palco, 12);
 		palco.conferir(palco.esperarAte(300, () -> !lutando(true)), "ele cai");
 		palco.esperar(80);
+		palco.foto("6_tesouro_no_chao");
+		recolhe("Ana");
+		final Map<String, Integer> soAna = bolso(true);
+		recolhe("Bia");
 		final Map<String, Integer> minha = bolso(true), dele = bolso(false);
+		palco.conferirIgual(soAna, minha, "Ana não leva o que é de Bia");
+		palco.conferirIgual(0, tesouro().size(), "cada uma recolheu o seu, e não sobrou nada");
+		palco.conferir(minha.keySet().stream().anyMatch(k -> k.startsWith("bau_de_")) && dele.keySet().stream().anyMatch(k -> k.startsWith("bau_de_")), "cada uma tem o seu baú para abrir");
 		palco.log("Ana ganhou " + minha + "; Bia ganhou " + dele + "; no chão " + palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream()
 				.map(i -> i.getItem().getCount() + " " + i.getItem().getHoverName().getString()).toList()));
 		palco.foto("6_tesouro_ana");
@@ -414,6 +421,19 @@ public final class DoisCena implements CenaNoJogo {
 		palco.conferir(!minha.isEmpty() && !dele.isEmpty(), "e quem estava junto também ganha: as duas têm o que guardar");
 		palco.comando("gamerule spawn_mobs false");
 		palco.semNinguem();
+	}
+
+	/** Onde está o que caiu no chão. */
+	private List<double[]> tesouro() {
+		return palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream().map(i -> new double[] { i.getX(), i.getY(), i.getZ() }).toList());
+	}
+
+	/** Passa por cima de tudo o que está no chão. */
+	private void recolhe(String quem) {
+		for (double[] o : tesouro()) {
+			palco.comando(String.format(java.util.Locale.ROOT, "tp %s %.2f %.2f %.2f", quem, o[0], o[1], o[2]));
+			palco.esperar(6);
+		}
 	}
 
 	/** Bia cai no meio de uma Rinha e volta: o bando dela está inteiro, e o mundo de Ana não ficou com nada dela. */
