@@ -367,7 +367,7 @@ public final class EncantadoNoMundo {
 						p.eixo(new Vec3(Math.cos(giro + i * 0.12), 0.5, Math.sin(giro + i * 0.12)));
 					}
 				}));
-				case CONCHA -> por(new Peca(mundo, "concha", c.id() % 2 == 0 ? "rosa" : "porcelana", aqui).tam(0.46).rolo(giro, 0.03).guia((p, i) -> p.vai(alto(0.5 + 0.06 * Math.sin(i * 0.14)))));
+				case CONCHA -> por(new Peca(mundo, "concha", c.id() % 2 == 0 ? "rosa" : "porcelana", aqui).tam(0.68).rolo(giro, 0.03).guia((p, i) -> p.vai(alto(0.7 + 0.06 * Math.sin(i * 0.14)))));
 				case COGUMELO -> por(new Peca(mundo, "cogumelo", c.id() % 3 == 1 ? "rosa" : c.id() % 3 == 2 ? "fogo" : "veneno", aqui).tam(1.1).rolo(giro, 0).apagada().quadro(0).guia((p, i) -> {
 					final double q = 0.03 * Math.sin(i * 0.1 + c.id());
 					p.vai(alto(1.0));
@@ -388,7 +388,7 @@ public final class EncantadoNoMundo {
 					p.quadro(c.estado() == 1 ? 1 : 0);
 				}));
 				case NOTA -> {
-					por(new Peca(mundo, "nota", List.of("ouro", "rosa", "cristal", "agua", "planta").get(c.estado() % 5), aqui).tam(0.5).rolo(0, 0.07).guia((p, i) -> p.vai(alto(1.3 + 0.14 * Math.sin(i * 0.12)))));
+					por(new Peca(mundo, "nota", List.of("ouro", "rosa", "cristal", "agua", "planta").get(c.estado() % 5), aqui).tam(0.8).rolo(0, 0.07).guia((p, i) -> p.vai(alto(1.5 + 0.14 * Math.sin(i * 0.12)))));
 					pecas.add(Luz.acende(mundo, "ouro", 3, alto(1), 2.6, 0.7, 100_000).firme());
 				}
 				case SOL, LUA -> {
@@ -567,14 +567,16 @@ public final class EncantadoNoMundo {
 
 		@Override
 		void pinta(Pincel3D b, Vec3 p) {
-			final double longe = Math.hypot(p.x - b.olho.x, p.z - b.olho.z), grosso = Mth.clamp(longe / 90, 0.22, 1.5), t = (mundo.getGameTime() % 24000 + b.parcial) * 0.05, comeca = Mth.clamp(20 - longe, 0, 14);
+			// além de onde o jogo desenha, a neblina a comeria: ela vem para mais perto e encolhe na mesma medida, e de quem olha é igual
+			final double verdade = Math.hypot(p.x - b.olho.x, p.z - b.olho.z), vista = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 * 0.7, perto = Math.min(1, vista / Math.max(1, verdade));
+			final double longe = verdade, grosso = Mth.clamp(longe / 90, 0.22, 2.4), t = (mundo.getGameTime() % 24000 + b.parcial) * 0.05, comeca = Mth.clamp(20 - longe, 0, 14);
 			final double passo = PASSO * Math.max(1, grosso);
 			final int cor = Soltas.mistura(paleta[3], paleta[4], 0.4f), miolo = Soltas.mistura(paleta[4], 0xFFFFFF, 0.55f);
 			for (double y = comeca; y < ALTO; y += passo) {
 				final double a = y * 0.13 - t, onda = 0.75 + 0.35 * Math.sin(y * 0.5 - t * 4), fim = 1 - y / ALTO, l = grosso * onda * (0.4 + 0.6 * fim);
-				final Vec3 meio = p.add(0, y + passo / 2, 0), u = new Vec3(Math.cos(a) * l, 0, Math.sin(a) * l), w = new Vec3(-Math.sin(a) * l, 0, Math.cos(a) * l);
-				b.caixa(meio, u, new Vec3(0, passo / 2, 0), w, cor, true, 0xF000F0, (float) (0.42 * fim + 0.12));
-				b.caixa(meio, u.scale(0.42), new Vec3(0, passo / 2, 0), w.scale(0.42), miolo, true, 0xF000F0, 1);
+				final Vec3 meio = b.olho.add(p.add(0, y + passo / 2, 0).subtract(b.olho).scale(perto)), u = new Vec3(Math.cos(a) * l, 0, Math.sin(a) * l).scale(perto), w = new Vec3(-Math.sin(a) * l, 0, Math.cos(a) * l).scale(perto), h = new Vec3(0, passo / 2 * perto, 0);
+				b.caixa(meio, u, h, w, cor, true, 0xF000F0, (float) (0.42 * fim + 0.12));
+				b.caixa(meio, u.scale(0.42), h, w.scale(0.42), miolo, true, 0xF000F0, 1);
 			}
 		}
 	}

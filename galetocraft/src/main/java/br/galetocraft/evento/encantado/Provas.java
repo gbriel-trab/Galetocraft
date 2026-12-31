@@ -619,6 +619,8 @@ final class Provas {
 		void tick(List<ServerPlayer> ali) {
 			if (espera > 0 && --espera == 0)
 				roda();
+			if (c.agora() % 40 == 1) // pretos, e no escuro: quem está aqui enxerga
+				ali.forEach(p -> p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, true, false, false)));
 			if (espera > 0)
 				return;
 			for (int i = 0; i < todos.size(); i++) {
