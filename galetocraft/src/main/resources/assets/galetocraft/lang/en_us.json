@@ -1715,6 +1715,7 @@
   "galetocraft.corrida.posta.largada": "This is the start! Set the next gate within %s blocks.",
   "galetocraft.corrida.posta.pronta": "Gate %s: the track is ready! Click gate 1 to race.",
   "galetocraft.corrida.posta.volta": "Gate %s. It's %s blocks back to gate 1: add another on the way (limit: %s).",
+  "galetocraft.corrida.premio": "You got: %s!",
   "galetocraft.corrida.sem_espaco": "%s doesn't fit at the start: clear some room around it.",
   "galetocraft.corrida.sombra.de": "%s: %s",
   "galetocraft.corrida.sombra.sua": "Your best lap: %s",

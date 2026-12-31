@@ -1715,6 +1715,7 @@
   "galetocraft.corrida.posta.largada": "Aqui é a largada! Ponha a próxima porteira a até %s blocos.",
   "galetocraft.corrida.posta.pronta": "Porteira %s: a pista está pronta! Clique na 1 para correr.",
   "galetocraft.corrida.posta.volta": "Porteira %s. Até a 1 são %s blocos: ponha outra no caminho (o máximo é %s).",
+  "galetocraft.corrida.premio": "Você ganhou: %s!",
   "galetocraft.corrida.sem_espaco": "%s não cabe na largada: abra espaço em volta dela.",
   "galetocraft.corrida.sombra.de": "%s: %s",
   "galetocraft.corrida.sombra.sua": "Sua melhor volta: %s",
