@@ -240,7 +240,16 @@ final class PularFestaNoPalco {
 		palco.comando("kill @e[type=galetocraft:axococo]"); // este está parado de propósito
 		palco.comando("tp @p 0.5 -60 -40 180 10");
 		palco.conferir(palco.esperarAte(5, () -> !emCena()) && palco.esperarAte(5, () -> naTela() == Como.ACABOU), "longe dela, a festa se encerra sozinha");
+		palco.log("logo depois: " + quemEstaAli());
+		palco.conferir(palco.noServidor(p -> LutaDeTeste.indomados(p).stream().filter(g -> g.especie().equals("carangoco")).toList() instanceof List<GaloEntity> l
+				&& l.size() == 1 && !CenaFinalCena.preso(l.getFirst())), "sai andando: o vencido está solto");
+		palco.esperar(45); // os 40 ticks do tombo de quem levou o /kill
+		palco.log("depois do tombo: " + quemEstaAli());
 		CenaFinalCena.nadaSobrou(palco, "sai andando");
+	}
+
+	private String quemEstaAli() {
+		return palco.noServidor(p -> LutaDeTeste.indomados(p).stream().map(g -> g.especie() + (g.isAlive() ? "" : " caindo") + (CenaFinalCena.preso(g) ? " parado" : " solto")).toList().toString());
 	}
 
 	/** Quem passeava solto com a pessoa volta para o lado dela. */

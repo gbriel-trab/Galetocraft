@@ -67,7 +67,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 	}
 
 	/** Um indomado que ficou parado, invulnerável ou caído para sempre. */
-	private static boolean preso(GaloEntity g) {
+	static boolean preso(GaloEntity g) {
 		return g.isNoAi() || g.isInvulnerable() || g.emRinha() || g.isDesmaiado() || g.isLevantando();
 	}
 
