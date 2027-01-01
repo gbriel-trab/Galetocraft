@@ -340,8 +340,8 @@ public class TelaEspecie extends TelaBase {
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(it.nome(lingua)).withColor(it.elemento() == null || it.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : it.elemento().cor), 200));
-				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Simples.ligado() && !poder(it.poder()).isEmpty() ? "" : Nomes.categoria(lingua, it.categoria()),
-						poder(it.poder()), custo(it.energia(), ""));
+				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Simples.ligado() && !poder(it.id(), it.poder()).isEmpty() ? "" : Nomes.categoria(lingua, it.categoria()),
+						poder(it.id(), it.poder()), custo(it.energia(), ""));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (it.descricao() != null)
 					dica.addAll(font.split(Component.literal(it.descricao(lingua)), 200));

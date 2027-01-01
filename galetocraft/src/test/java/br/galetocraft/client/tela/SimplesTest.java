@@ -31,6 +31,15 @@ class SimplesTest {
 		assertEquals(2, Simples.tracos(20));
 		assertEquals(3, Simples.tracos(25));
 		assertEquals(10, Simples.tracos(100));
-		assertEquals("", Simples.forca(0));
+		assertEquals("", Simples.forca("concentracao", 0));
+	}
+
+	@Test
+	void golpeDeVariosAcertosValeASomaDeles() {
+		final String leve = Simples.forca("G001", 40), muito = Simples.forca("gc051o005", 50);
+		assertEquals(150, br.galetocraft.dados.Suportes.get().poderInteiro("gc051o005", 50), "a Ruína Abissal acerta três vezes");
+		assertEquals(0, br.galetocraft.dados.Suportes.get().poderInteiro("gc051o005", null));
+		assertEquals(Simples.forca("G001", 150), muito);
+		assertTrue(!leve.equals(muito), leve + " e " + muito);
 	}
 }

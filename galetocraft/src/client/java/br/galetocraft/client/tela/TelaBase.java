@@ -27,7 +27,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -287,9 +286,9 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	}
 
 	/** "poder 40" ou, no jeito simples, "golpe leve"; "" para golpe que não causa dano. */
-	static String poder(Integer poder) {
+	static String poder(String golpe, Integer poder) {
 		if (Simples.ligado())
-			return poder == null ? "" : Simples.forca(poder);
+			return Simples.forca(golpe, poder);
 		return poder == null || poder <= 0 ? "" : Textos.s("tela.poder", poder);
 	}
 
@@ -336,11 +335,18 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null || !cabe(x1, y1, x2, y2))
 			return;
-		andarRelogio(e);
 		vestir(e);
-		final float altura = alto(e);
-		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
-		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
+		final float giro = 20 * (float) Math.atan(((x1 + x2) / 2.0f - mouseX) / 40), inclinacao = 20 * (float) Math.atan(((y1 + y2) / 2.0f - mouseY) / 40);
+		final LivingEntityRenderState estado = estado(e, giro);
+		estado.yRot = giro;
+		estado.xRot = -inclinacao;
+		inteiro(g, e, estado, ocupacao, inclinacao, x1, y1, x2, y2);
+	}
+
+	/** O galeto inteiro no meio da caixa, com {@code ocupacao} da altura dela. */
+	private static void inteiro(GuiGraphics g, LivingEntity e, LivingEntityRenderState estado, float ocupacao, float inclinacao, int x1, int y1, int x2, int y2) {
+		final float alto = alto(e), meio = alto > 1 ? alto / 2 : estado.boundingBoxHeight / 2;
+		desenhar(g, estado, (int) Math.max(8, (y2 - y1) * ocupacao / alto), new Vector3f(0, meio + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
 	}
 
 	/** A altura que tem de caber na caixa: a do desenho, que em quem tem a asa erguida passa da do corpo. */
@@ -359,8 +365,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		vestir(e);
 		final LivingEntityRenderState estado = estado(e, giro);
 		estado.yRot = estado.xRot = 0;
-		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / alto(e));
-		desenhar(g, estado, escala, new Vector3f(0, estado.boundingBoxHeight / 2.0f + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
+		inteiro(g, e, estado, ocupacao, inclinacao, x1, y1, x2, y2);
 	}
 
 	/** Retrato (busto) do galeto: o rosto da espécie no meio da caixa, cortado por ela, olhando para o mouse. */

@@ -1728,8 +1728,7 @@ final class Rinha {
 
 	/** Força para comparar golpes: o poder do cartão, contando os acertos certos. */
 	private static int forca(Golpe g) {
-		final JsonObject r = br.galetocraft.dados.Suportes.get().ataque(g.id());
-		return (g.poder() == null ? 0 : g.poder()) * (r != null && r.has("acertos") ? r.get("acertos").getAsInt() : 1);
+		return br.galetocraft.dados.Suportes.get().poderInteiro(g.id(), g.poder());
 	}
 
 	/** Suporte que recupera o Vigor de quem usa (Reacender, Pólen Revigorante...). */

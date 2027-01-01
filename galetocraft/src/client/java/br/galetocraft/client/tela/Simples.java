@@ -97,8 +97,9 @@ final class Simples {
 		}
 	}
 
-	/** "golpe leve", "golpe forte" ou "golpe muito forte"; "" para quem não causa dano. */
-	static String forca(int poder) {
+	/** "golpe leve", "golpe forte" ou "golpe muito forte", contando todos os acertos dele; "" para quem não causa dano. */
+	static String forca(String golpe, Integer deCadaAcerto) {
+		final int poder = br.galetocraft.dados.Suportes.get().poderInteiro(golpe, deCadaAcerto);
 		return poder <= 0 ? "" : Textos.s(poder < 65 ? "simples.leve" : poder < 100 ? "simples.forte" : "simples.muito_forte");
 	}
 }

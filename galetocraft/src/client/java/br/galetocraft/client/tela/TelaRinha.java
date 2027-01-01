@@ -1284,7 +1284,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		}
 		g.drawString(font, LivroAntigo.caber(font, gp.get("nome").getAsString(), x + w - cw - 4 - nx), nx, y, corNome, false);
 		final int poder = gp.get("poder").getAsInt();
-		final StringBuilder sb = new StringBuilder(Simples.ligado() && poder > 0 ? Simples.forca(poder) : categoria(gp.get("categoria").getAsString()));
+		final StringBuilder sb = new StringBuilder(Simples.ligado() && poder > 0 ? Simples.forca(gp.get("id").getAsString(), poder) : categoria(gp.get("categoria").getAsString()));
 		if (poder > 0 && !Simples.ligado())
 			sb.append(" · ").append(Textos.s("tela.poder", poder));
 		if (!Simples.ligado() && gp.get("chanceEstado").getAsDouble() > 0)

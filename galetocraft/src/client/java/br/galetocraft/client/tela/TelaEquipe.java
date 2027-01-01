@@ -349,7 +349,7 @@ public class TelaEquipe extends TelaBase {
 
 	private List<FormattedCharSequence> dicaDoGolpe(Golpe gp, Lingua lingua) {
 		final List<FormattedCharSequence> l = new ArrayList<>(Galinheiro.frase(font, gp.elemento() == null || gp.elemento() == Elemento.NEUTRO ? 0xFFF4E0 : gp.elemento().cor, Component.literal(gp.nome(lingua))));
-		final String fatos = fatos(gp.causaDano() ? poder(gp.poder()) : "", custo(gp.energia(), ""));
+		final String fatos = fatos(gp.causaDano() ? poder(gp.id(), gp.poder()) : "", custo(gp.energia(), ""));
 		if (!fatos.isEmpty())
 			l.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Component.literal(fatos)));
 		if (!gp.descricao(lingua).isEmpty())

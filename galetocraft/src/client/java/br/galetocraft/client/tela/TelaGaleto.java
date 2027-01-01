@@ -517,7 +517,7 @@ public class TelaGaleto extends TelaBase {
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(gp.nome(lingua)).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : gp.elemento().cor), 200));
-				final String sub = fatos(gp.causaDano() && Simples.ligado() ? "" : Nomes.categoria(lingua, gp.categoria()), gp.causaDano() ? poder(gp.poder()) : "", custo(gp.energia(), ""));
+				final String sub = fatos(gp.causaDano() && Simples.ligado() ? "" : Nomes.categoria(lingua, gp.categoria()), gp.causaDano() ? poder(gp.id(), gp.poder()) : "", custo(gp.energia(), ""));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (gp.descricao() != null)
 					dica.addAll(font.split(Component.literal(gp.descricao(lingua)), 200));

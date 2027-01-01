@@ -197,7 +197,7 @@ public class TelaGolpes extends TelaBase {
 			return;
 		}
 		final Aprendizado.Item i = sobMouse;
-		final String sub = fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()), custo(i.energia(), Textos.s("tela.sem_custo")));
+		final String sub = fatos(Nomes.categoria(lingua, i.categoria()), poder(i.id(), i.poder()), custo(i.energia(), Textos.s("tela.sem_custo")));
 		g.drawString(font, LivroAntigo.caber(font, sub, w), x, ly, TINTA_SUAVE, false);
 		ly += 11;
 		// contra quem este golpe bate mais forte, em desenho
@@ -279,7 +279,7 @@ public class TelaGolpes extends TelaBase {
 			Simples.folego(g, x + w - 4 - cw, y + 3, gasta, true);
 		else
 			g.drawString(font, custo, x + w - 4 - cw, y + 3, TINTA_SUAVE, false);
-		final String sub = fixa ? Textos.s("vagas.fixa") : s ? Textos.s("vagas.tirar") : Simples.ligado() && !poder(i.poder()).isEmpty() ? poder(i.poder()) : fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()));
+		final String sub = fixa ? Textos.s("vagas.fixa") : s ? Textos.s("vagas.tirar") : Simples.ligado() && !poder(i.id(), i.poder()).isEmpty() ? poder(i.id(), i.poder()) : fatos(Nomes.categoria(lingua, i.categoria()), poder(i.id(), i.poder()));
 		g.drawString(font, LivroAntigo.caber(font, sub, w - 12), x + 6, y + 12, fixa ? SEPIA : s ? VERMELHA : SEPIA, false);
 		if (compadre)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + w - 13, y + 12, 9, 9);
