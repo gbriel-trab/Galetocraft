@@ -171,6 +171,7 @@ public final class RecantosCena implements CenaNoJogo {
 			palco.conferirIgual(3, palco.noServidor(p -> marco(p, c.regiao()).estrelas()), "três estrelas: " + c.regiao());
 		}
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> casa(p).turma().recantos().valem().size()) == 5), "a base de nível 5 soma os cinco");
+		palco.esperarAte(200, () -> palco.noServidor(p -> casa(p).turma().recantos().dons()).size() == 5); // a base relê os marcos de tempos em tempos
 		palco.conferirIgual(Set.of("lenha", "cuidado", "rega", "noite", "pesca"), palco.noServidor(p -> casa(p).turma().recantos().dons()), "e ganha os cinco dons");
 		nivel(2);
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> casa(p).turma().recantos().valem().size()) == 2), "no nível 2, só dois contam");
@@ -370,14 +371,15 @@ public final class RecantosCena implements CenaNoJogo {
 		final var eles = palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum());
 		final int noBalaio = palco.noServidor(p -> AcessoPoleiro.presentes(casa(p)).size());
 		// o outro dia
-		palco.comando("tp @p 0.5 -60 6.5 180 0");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		olhar(new Vec3(6.5, -57.2, -6), new Vec3(0, -59.5, -5));
 		palco.comando("time set " + (41 * 24000 + 1200));
 		palco.conferir(palco.esperarAte(160, () -> palco.noServidor(p -> casa(p).jornada().voltou())), "no outro dia eles voltam");
-		olhar(new Vec3(5, -57, 9), new Vec3(0, -59.5, 0));
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < 9; i++) {
 			palco.foto("viagem_volta_" + i);
-			palco.esperar(22);
+			palco.esperar(14);
 		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.log("no balaio: " + palco.noServidor(p -> String.join(" · ", AcessoPoleiro.presentes(casa(p)))));
 		palco.conferir(palco.noServidor(p -> AcessoPoleiro.presentes(casa(p)).size()) >= noBalaio + 3, "com três coisas a mais no balaio");
 		palco.conferir(palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum()) > eles,

@@ -15,6 +15,8 @@ import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
 import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.regiao.MarcoBlock;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -99,7 +101,7 @@ final class PaginaComeco {
 
 	private void lista(GuiGraphics g, LocalPlayer eu, Guia.Estado e, Folha folha, int x, int y, int w, int mx, int my) {
 		final Passo daVez = e.daVez();
-		final int alto = daVez == null ? 10 : 11; // com o "E agora?" em cima, as linhas se apertam um pouco
+		final int alto = 10;
 		if (daVez == null) {
 			if (linha(g, "agora", x, y, w, alto, folha == Folha.AGORA, mx, my, () -> tocada = Folha.AGORA))
 				toque.folha();
@@ -310,6 +312,11 @@ final class PaginaComeco {
 			case POLEIRO -> {
 				coisa(g, new ItemStack(PoleiroBlock.POLEIRO), meio - 58, chao - 44, 3);
 				TelaBase.figura(g, meu, meio + 6, chao - 44, 50, -1);
+			}
+			case RECANTO -> {
+				Paisagem.cartao(g, Regioes.de("bosque"), meio - 74, chao - 40, true, false, false);
+				coisa(g, new ItemStack(MarcoBlock.MARCO), meio - 12, chao - 32, 2);
+				TelaBase.figura(g, meu, meio + 24, chao - 44, 50, -1);
 			}
 			case TERRA -> {
 				final String dono = Guia.de(eu).dono().isEmpty() ? DO_MATO : Guia.de(eu).dono();

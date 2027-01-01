@@ -35,6 +35,8 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.efeito.Miudos;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.regiao.Regioes.Regiao;
 import br.galetocraft.registro.ModBlocos;
@@ -173,6 +175,8 @@ public final class MarcoMemoria extends BlockEntity {
 		mundo.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5f, 1.1f + estrelas * 0.15f);
 		if (dono == null || !(mundo.getPlayerByUUID(dono) instanceof ServerPlayer d) || !d.position().closerThan(p, FESTA))
 			return;
+		if (estrelas > 1)
+			Guia.marcar(d, Passo.RECANTO);
 		final Component texto = Textos.t("recanto.estrela." + estrelas, regiao.nome());
 		if (estrelas == Recanto.ESTRELAS)
 			Recados.avisar(d, Recados.Assunto.BASE, texto, ChatFormatting.GOLD, false, worldPosition);

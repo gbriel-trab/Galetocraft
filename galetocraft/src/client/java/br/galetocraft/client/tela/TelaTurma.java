@@ -291,7 +291,7 @@ public final class TelaTurma extends TelaBase {
 		p.parado().ifPresent(porque -> sprite(g, porque.desenho(), cx - 20, y + 2, 16, CHEIO));
 		// a bandeirinha: este trabalho vem primeiro
 		final boolean foco = p.talento().equals(estado.foco()), bandeira = toque.por("foco" + i, cx - 36, y + 1, 15, h - 2, mx, my, () -> pedir(Acao.FOCAR, p.onde(), null));
-		sprite(g, trabalho("foco"), cx - 36, y + 2, 16, foco ? CHEIO : bandeira ? 0xC0FFFFFF : 0x38FFFFFF);
+		sprite(g, trabalho("foco"), cx - 36, y + 2, 16, foco ? CHEIO : bandeira ? 0xE0FFFFFF : 0x60FFFFFF);
 		final boolean chave = toque.por("ligar" + i, cx, y + 5, TelaPosto.CHAVE_L, TelaPosto.CHAVE_A, mx, my, () -> pedir(Acao.LIGAR, p.onde(), null));
 		TelaPosto.chave(g, cx, y + 5, p.ligado(), chave);
 		if (bandeira) {

@@ -133,5 +133,13 @@
   "base.animo.dom": ["Dom do recanto +%s%%", "Corner's gift +%s%%"],
   "base.animo.dinamo": ["Dínamo perto +%s%%", "Dynamo nearby +%s%%"],
   "base.animo.compadres": ["Ao lado de um compadre +%s%%", "Next to a buddy +%s%%"],
-  "base.animo.cuidado": ["Alguém cuida da turma +%s%%", "Someone looks after the crew +%s%%"]
+  "base.animo.cuidado": ["Alguém cuida da turma +%s%%", "Someone looks after the crew +%s%%"],
+  "guia.recanto": ["Monte um recanto", "Build a corner"],
+  "guia.recanto.faz": ["Faça um Marco do Recanto e ponha perto do Poleiro", "Craft a Corner Marker and place it near the Perch"],
+  "guia.recanto.tem": ["para pôr o Marco perto do Poleiro", "to place the Marker near the Perch"],
+  "guia.recanto.explica": ["Ponha o Marco no chão e junte em volta blocos de uma mesma região. Com duas estrelas, os galetos de lá vêm visitar!", "Place the Marker and gather blocks from one region around it. With two stars, galetos from there come to visit!"],
+  "agora.regiao": ["Conheça uma região nova", "Visit a new region"],
+  "agora.regiao.como": ["Você já andou por %1$s das %2$s. Cada uma tem os galetos dela.", "You've been to %1$s out of %2$s. Each one has its own galetos."],
+  "agora.viagem": ["Mande uma turma viajar", "Send a crew on a trip"],
+  "agora.viagem.como": ["Há galeto parado na Caixa. No poleiro, abra a aba Viagem: eles trazem blocos de longe.", "Some galetos in the Box are idle. Open the Trip tab on your perch: they bring blocks from afar."]
 }

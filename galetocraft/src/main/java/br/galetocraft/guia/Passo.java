@@ -5,6 +5,7 @@ import java.util.Locale;
 
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.casa.PoleiroBlock;
+import br.galetocraft.regiao.MarcoBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,8 @@ public enum Passo {
 	GUARDAR,
 	/** Montar um poleiro, com alguém nele. */
 	POLEIRO,
+	/** Montar na base um recanto com a cara de uma região. */
+	RECANTO,
 	/** Chegar a uma terra que tem dono. */
 	TERRA,
 	/** Chegar a uma vila. */
@@ -53,7 +56,8 @@ public enum Passo {
 			case CURAR -> List.of(new ItemStack(Items.IRON_INGOT));
 			case CAPTURAR -> List.of(new ItemStack(PenaEspecial.PRIMEIRA.item(), 5), new ItemStack(Items.IRON_INGOT));
 			case TRES -> List.of(new ItemStack(PoleiroBlock.POLEIRO));
-			case POLEIRO -> List.of(new ItemStack(PostosDaBase.PRANCHETA));
+			case POLEIRO -> List.of(new ItemStack(MarcoBlock.MARCO));
+			case RECANTO -> List.of(new ItemStack(PostosDaBase.PRANCHETA));
 			case TERRA, VILA -> List.of(new ItemStack(ModItens.GRAOS, 25));
 			case CRESCER -> List.of(new ItemStack(ModItens.GRAOS, 50));
 		};

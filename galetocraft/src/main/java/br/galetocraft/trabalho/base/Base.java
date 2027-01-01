@@ -93,7 +93,7 @@ public record Base(int nivel, int servicos, Set<Talento> trabalhos, int obras, S
 	}
 
 	/** Este trabalho vem primeiro ("" = nenhum: cada um vai para onde rende mais). */
-	Base comFoco(String qual) {
+	public Base comFoco(String qual) {
 		return new Base(nivel, servicos, trabalhos, obras, feitas, comeu, fixos, qual, nome);
 	}
 

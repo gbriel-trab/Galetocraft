@@ -152,7 +152,7 @@ public final class GuiaCena implements CenaNoJogo {
 		palco.conferir(!estado().fez(Passo.VILA), "dizer que foi à vila não basta");
 
 		// os cartões que faltam ver
-		for (Passo passo : List.of(Passo.TROCAR, Passo.CURAR, Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.GUARDAR, Passo.POLEIRO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
+		for (Passo passo : List.of(Passo.TROCAR, Passo.CURAR, Passo.AJUDAR, Passo.MAPA, Passo.TRES, Passo.GUARDAR, Passo.POLEIRO, Passo.RECANTO, Passo.TERRA, Passo.VILA, Passo.CRESCER)) {
 			ate(passo);
 			palco.esperarAte(140, () -> palco.noCliente(mc -> GuiaNaTela.testeFesta() == null));
 			palco.esperar(12);

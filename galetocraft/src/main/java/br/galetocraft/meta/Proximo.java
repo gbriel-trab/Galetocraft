@@ -61,7 +61,11 @@ public enum Proximo {
 	/** Um pedido do quadro da vila. */
 	PEDIDO(Vontade.CUIDAR),
 	/** Levantar uma construção com a turma. */
-	OBRA(Vontade.CUIDAR);
+	OBRA(Vontade.CUIDAR),
+	/** Pisar numa região do mundo que ainda está apagada no Atlas. */
+	REGIAO(Vontade.PASSEAR),
+	/** Mandar os galetos parados na Caixa viajar. */
+	VIAGEM(Vontade.CUIDAR);
 
 	/** O Bando que um Mestre já respeita, e o Bando cheio. */
 	public static final int BANDO_DO_MESTRE = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA, BANDO_CHEIO = EquipeTreinador.VAGAS_EQUIPE;
@@ -102,9 +106,11 @@ public enum Proximo {
 	 * @param base    a base dele ainda pode crescer
 	 * @param casal   ele tem um casal que pode pôr um ovo
 	 * @param pronto  há um ovo dele pronto para abrir
+	 * @param regiao  há região em que ele nunca pisou
+	 * @param viagem  há galeto parado na Caixa e um poleiro à espera de mandar uma turma viajar
 	 */
-	public record Extras(boolean visitou, boolean povo, boolean foto, boolean base, boolean casal, boolean pronto) {
-		public static final Extras NENHUM = new Extras(false, false, false, false, false, false);
+	public record Extras(boolean visitou, boolean povo, boolean foto, boolean base, boolean casal, boolean pronto, boolean regiao, boolean viagem) {
+		public static final Extras NENHUM = new Extras(false, false, false, false, false, false, false, false);
 	}
 
 	/** O próximo passo de quem segue o jogo do começo ao fim. */
@@ -176,6 +182,8 @@ public enum Proximo {
 					l.add(VILA);
 				if (c.faltam > 0)
 					l.add(GALETARIO);
+				if (c.extras.regiao)
+					l.add(REGIAO);
 				if (c.extras.povo)
 					l.add(POVO);
 				if (c.extras.visitou && c.extras.foto)
@@ -191,6 +199,8 @@ public enum Proximo {
 					l.add(POLEIRO);
 				if (c.poleiro && c.extras.base)
 					l.add(BASE);
+				if (c.poleiro && c.extras.viagem)
+					l.add(VIAGEM);
 				if (c.extras.casal && !c.extras.pronto)
 					l.add(NINHADA);
 				if (c.extras.visitou)

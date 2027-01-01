@@ -194,7 +194,7 @@ public final class Guia {
 		p.setAttached(TIPO, e);
 	}
 
-	/** O que dá para ver que ela já fez. O mapa, só o cliente sabe; o Curador, a Caixa e a área marcada contam sozinhos ({@link #marcar}). */
+	/** O que dá para ver que ela já fez. O mapa, só o cliente sabe; o Curador, a Caixa, a área marcada e o recanto contam sozinhos ({@link #marcar}). */
 	private static boolean fez(ServerPlayer p, Passo passo) {
 		final EquipeTreinador eq = EquipeTreinador.de(p);
 		return switch (passo) {
@@ -203,7 +203,7 @@ public final class Guia {
 			case SOLTAR -> ColoEMontaria.guardadoFora(p) != null;
 			case CAPTURAR -> Caderneta.cumprida(p, Meta.PENA);
 			case AJUDAR -> !eq.equipe().isEmpty() && Dupla.jaTrabalhou(p);
-			case AREA, MAPA, CURAR, GUARDAR, TROCAR -> false;
+			case AREA, MAPA, CURAR, GUARDAR, TROCAR, RECANTO -> false;
 			case TRES -> eq.equipe().size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
 			case POLEIRO -> Caderneta.cumprida(p, Meta.POLEIRO);
 			case TERRA -> Terras.conhece(p);

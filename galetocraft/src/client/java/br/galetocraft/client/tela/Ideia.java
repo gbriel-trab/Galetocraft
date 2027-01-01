@@ -127,6 +127,11 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				final Lugar pegou = Agora.lugar(eu, l -> l.tipo().equals("pedido"));
 				r.lugar(pegou != null ? pegou : Agora.lugar(eu, l -> l.tipo().equals("vila")));
 			}
+			case REGIAO -> {
+				r.item(Items.FILLED_MAP);
+				r.abre = r.passo.abre();
+			}
+			case VIAGEM -> r.noPoleiro(Items.BUNDLE);
 			case OBRA -> {
 				r.item(PostosDaBase.PRANCHETA);
 				r.abre = r.passo.abre();
