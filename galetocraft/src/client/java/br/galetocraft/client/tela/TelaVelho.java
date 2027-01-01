@@ -413,9 +413,8 @@ public class TelaVelho extends TelaBase {
 	}
 
 	private void emprestado(GuiGraphics g, String especie, int i, int x, int y, int mx, int my, List<Component> dica) {
-		g.fill(x, y, x + VAGA, y + VAGA, 0x90704A1C);
+		Terreiro.vaga(g, x, y, VAGA, true, false);
 		figura(g, especie, x + 3, y + 3, VAGA - 6, 0xFFFFFFFF);
-		g.renderOutline(x, y, VAGA, VAGA, Terreiro.DOURADO);
 		if (toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my))
 			dica.add(Component.literal(DadosGaletocraft.get().especie(especie).nome() + " " + VelhoRegras.N.nivel()));
 	}

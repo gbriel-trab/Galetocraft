@@ -57,7 +57,7 @@ public final class TelaTurma extends TelaBase {
 	private static final double LONGE = 7.5;
 	/** O que apressa o trabalho, na ordem em que a dica conta. */
 	private static final List<String> BOAS = List.of("nivel", "mimos", "cocho", "em_casa", "dom", "dinamo", "compadres", "cuidado");
-	private static final int FUNDO = 0xFF1A0E08, APAGADO = 0x70FFFFFF, CHEIO = 0xFFFFFFFF;
+	private static final int APAGADO = 0x70FFFFFF, CHEIO = 0xFFFFFFFF;
 
 	private final Moradores.Abrir aberto;
 	private @Nullable Estado estado;
