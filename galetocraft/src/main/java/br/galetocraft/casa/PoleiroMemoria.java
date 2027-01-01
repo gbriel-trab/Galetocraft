@@ -67,6 +67,8 @@ public final class PoleiroMemoria extends BlockEntity {
 	/** O que a base em volta já conquistou, e quem trabalha em quê ({@link Turma}). */
 	private Base base = Base.NOVA;
 	private final Turma turma = new Turma(this);
+	/** A viagem que saiu daqui, ou a última que voltou (null = nunca). */
+	private @Nullable Jornada jornada;
 	/** Os galetos no mundo (só no servidor; nada disto é salvo). */
 	final PoleiroVida vida = new PoleiroVida(this);
 
@@ -180,14 +182,24 @@ public final class PoleiroMemoria extends BlockEntity {
 	public void base(Base nova) {
 		if (nova.equals(base))
 			return;
-		final boolean subiu = nova.nivel() != base.nivel();
+		final boolean seVe = nova.nivel() != base.nivel() || !nova.nome().equals(base.nome());
 		base = nova;
 		setChanged();
-		if (subiu)
+		if (seVe)
 			contar();
 	}
 
-	/** De quem é e até onde a base alcança: é tudo o que o cliente sabe de um poleiro. */
+	public @Nullable Jornada jornada() {
+		return jornada;
+	}
+
+	void jornada(Jornada nova) {
+		jornada = nova;
+		setChanged();
+		contar();
+	}
+
+	/** De quem é, como se chama, até onde a base alcança e quem está viajando: é tudo o que o cliente sabe de um poleiro. */
 	private void contar() {
 		if (level instanceof ServerLevel mundo)
 			mundo.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -197,7 +209,8 @@ public final class PoleiroMemoria extends BlockEntity {
 	public CompoundTag getUpdateTag(HolderLookup.Provider registros) {
 		final TagValueOutput saida = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registros);
 		saida.storeNullable("dono", UUIDUtil.CODEC, dono);
-		saida.store("base", Base.CODEC, Base.NOVA.noNivel(base.nivel()));
+		saida.store("base", Base.CODEC, Base.NOVA.noNivel(base.nivel()).comNome(base.nome()));
+		saida.storeNullable("jornada", Jornada.CODEC, jornada);
 		return saida.buildResult();
 	}
 
@@ -291,6 +304,13 @@ public final class PoleiroMemoria extends BlockEntity {
 		desenharBalaio(mundo);
 	}
 
+	/** O que veio de uma viagem entra junto com o resto. */
+	void guardarPresentes(ServerLevel mundo, List<Presente> novos) {
+		balaio = balaio.com(novos);
+		setChanged();
+		desenharBalaio(mundo);
+	}
+
 	private void desenharBalaio(ServerLevel mundo) {
 		final BlockState estado = getBlockState();
 		if (estado.getValue(PoleiroBlock.CHEIO) == balaio.presentes().isEmpty())
@@ -339,6 +359,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		estilo = entrada.getStringOr("estilo", "");
 		completa = olhouAVila = false;
 		base = entrada.read("base", Base.CODEC).orElse(Base.NOVA);
+		jornada = entrada.read("jornada", Jornada.CODEC).orElse(null);
 	}
 
 	@Override
@@ -352,6 +373,7 @@ public final class PoleiroMemoria extends BlockEntity {
 			saida.store("balaio", Balaio.Conta.CODEC, balaio);
 		if (!base.equals(Base.NOVA))
 			saida.store("base", Base.CODEC, base);
+		saida.storeNullable("jornada", Jornada.CODEC, jornada);
 		if (daVila()) {
 			saida.putInt("da_vila", daVila);
 			saida.putString("estilo", estilo);

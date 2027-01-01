@@ -95,6 +95,13 @@ final class Balaio {
 			return new Conta(List.copyOf(p), Map.copyOf(d));
 		}
 
+		/** Com mais estes, que vieram de longe. */
+		Conta com(List<Presente> novos) {
+			final List<Presente> p = new ArrayList<>(presentes);
+			p.addAll(novos);
+			return new Conta(List.copyOf(p), dias);
+		}
+
 		Conta semPresentes() {
 			return new Conta(List.of(), dias);
 		}

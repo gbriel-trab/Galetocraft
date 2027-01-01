@@ -22,6 +22,7 @@
 		"cura_em_segundos": "de quanto em quanto tempo quem cuida cura meio coração de quem está na base, no ritmo 1",
 		"troca_em_cem": "quanto alguém precisa ser melhor para tirar o lugar de quem já trabalha, em porcento",
 		"porcoes_do_cocho": "quantas porções enchem o cocho aos olhos (cada galeto come uma por dia)",
+		"viagem": "galetos: quantos vão de cada vez; servicos: quanto cada um aprende, em serviços de um posto (o dobro para quem é de lá); pista_em_cem: de cada cem viagens, em quantas eles contam de um galeto que viram",
 		"niveis": "o raio de cada nível, o que ele soma ao ritmo, em porcento, e as três metas para chegar nele (ou = o que também serve)"
 	},
 	"segundos_por_servico": { "pedreira": 10, "toco": 12, "estaca": 3, "estaca_cavar": 3, "estaca_lenha": 24, "estaca_construir": 3, "bica": 5, "fole": 10, "dinamo": 10, "pesqueiro": 20 },
@@ -63,6 +64,7 @@
 	"cura_em_segundos": 10,
 	"troca_em_cem": 25,
 	"porcoes_do_cocho": 64,
+	"viagem": { "galetos": 3, "servicos": 50, "pista_em_cem": 50 },
 	"niveis": [
 		{ "raio": 12, "pressa": 0, "metas": [] },
 		{ "raio": 16, "pressa": 5, "metas": [{ "bau": 1 }, { "posto": 2 }, { "morador": 2 }] },

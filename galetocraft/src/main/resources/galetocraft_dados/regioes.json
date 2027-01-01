@@ -8,6 +8,7 @@
   "racudo_de_passagem_em_cem": "quanto vale o Raçudo que só está de passagem, da frequência dele",
   "dom": "o que a base ganha com as três estrelas: um trabalho (obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca, cuidado), ninho, presente, xp, noite ou tudo",
   "casa": "Lenda e Campeão de encontro raro que o Atlas mostra só nesta região, e não em todas por onde passam",
+  "traz": "o que cada galeto que viaja para lá pode trazer: quantos e de quê (em dobro se ele é de lá). O que o recanto dela pede, de preferência",
   "pedidos": "as três estrelas do recanto: quantos blocos destes em volta do marco. '#grupo' ou 'bloco' (sem nada na frente = minecraft)"
  },
  "vizinho_em_cem": 20,
@@ -27,6 +28,7 @@
    ],
    "dom": "plantio",
    "casa": [],
+   "traz": ["8 grass_block", "3 sunflower", "2 hay_block"],
    "pedidos": [
     {
      "nome": "relva",
@@ -75,6 +77,7 @@
    ],
    "dom": "lenha",
    "casa": [],
+   "traz": ["8 cherry_leaves", "4 cherry_log", "4 pink_petals"],
    "pedidos": [
     {
      "nome": "folhas",
@@ -124,6 +127,7 @@
    ],
    "dom": "ninho",
    "casa": [],
+   "traz": ["8 dark_oak_leaves", "4 red_mushroom_block", "1 jack_o_lantern"],
    "pedidos": [
     {
      "nome": "sombra",
@@ -177,6 +181,7 @@
    ],
    "dom": "rega",
    "casa": [],
+   "traz": ["8 mud", "4 lily_pad", "2 firefly_bush"],
    "pedidos": [
     {
      "nome": "agua",
@@ -228,6 +233,7 @@
    ],
    "dom": "obra",
    "casa": [],
+   "traz": ["8 spruce_leaves", "4 spruce_log", "4 sweet_berries"],
    "pedidos": [
     {
      "nome": "pinheiro",
@@ -276,6 +282,7 @@
    ],
    "dom": "cuidado",
    "casa": [],
+   "traz": ["8 snow_block", "4 ice", "1 blue_ice"],
    "pedidos": [
     {
      "nome": "neve",
@@ -327,6 +334,7 @@
     "frankoco",
     "wukoco"
    ],
+   "traz": ["8 stone", "3 calcite", "1 lightning_rod"],
    "pedidos": [
     {
      "nome": "pedra",
@@ -374,6 +382,7 @@
    ],
    "dom": "fogo",
    "casa": [],
+   "traz": ["8 acacia_leaves", "4 acacia_log", "1 campfire"],
    "pedidos": [
     {
      "nome": "acacia",
@@ -415,6 +424,7 @@
    ],
    "dom": "mina",
    "casa": [],
+   "traz": ["8 red_sand", "3 cactus", "1 decorated_pot"],
    "pedidos": [
     {
      "nome": "areia",
@@ -472,6 +482,7 @@
    "casa": [
     "quetzalcoco"
    ],
+   "traz": ["8 jungle_leaves", "6 bamboo", "2 melon"],
    "pedidos": [
     {
      "nome": "mata",
@@ -520,6 +531,7 @@
    "casa": [
     "sirenoco"
    ],
+   "traz": ["8 sand", "2 tube_coral_block", "3 sea_pickle"],
    "pedidos": [
     {
      "nome": "agua",
@@ -570,6 +582,7 @@
    ],
    "dom": "carga",
    "casa": [],
+   "traz": ["8 gravel", "6 kelp", "3 prismarine"],
    "pedidos": [
     {
      "nome": "agua",
@@ -614,6 +627,7 @@
    "vizinhas": [],
    "dom": "xp",
    "casa": [],
+   "traz": ["8 deepslate", "3 glow_lichen", "2 amethyst_block"],
    "pedidos": [
     {
      "nome": "fundo",
@@ -668,6 +682,7 @@
     "renacoco",
     "nidharok"
    ],
+   "traz": ["8 netherrack", "4 crimson_stem", "1 shroomlight"],
    "pedidos": [
     {
      "nome": "chao",
@@ -723,6 +738,7 @@
    "vizinhas": [],
    "dom": "tudo",
    "casa": [],
+   "traz": ["8 end_stone", "2 chorus_flower", "1 end_rod"],
    "pedidos": [
     {
      "nome": "chao",

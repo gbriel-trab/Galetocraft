@@ -58,9 +58,12 @@ public final class BaseRegras {
 	/** O que apressa o trabalho, em porcento: os três últimos são dos recantos (quem está em casa, o dom de um trabalho e o de todos). */
 	record Pressa(int cocho, int dinamo, int dinamoForte, int compadres, int cuidado, int emCasa, int dom, int domDeTudo) {}
 
+	/** Uma viagem dos galetos da Caixa: quantos vão, quanto cada um aprende (em serviços) e a chance de contarem de alguém que viram. */
+	public record DaViagem(int galetos, int servicos, int pista) {}
+
 	record Numeros(Map<String, Integer> segundos, int minerioEmCem, Map<Integer, List<String>> minerios, Map<String, String> toras, int torasPorArvore, int arvoresPorMuda,
 			int tralhaEmCem, int aguaDoPesqueiro, int alcanceDaRoca, int sementes, int safra, int crescer, int fornalhas, int alcanceDoDinamo, double dinamoForte, Pressa pressa,
-			int carga, int viagem, int cura, int troca, int porcoes, List<Nivel> niveis) {}
+			int carga, int viagem, int cura, int troca, int porcoes, DaViagem jornada, List<Nivel> niveis) {}
 
 	static final Numeros N = ler();
 
@@ -76,6 +79,10 @@ public final class BaseRegras {
 		return N.sementes();
 	}
 
+	public static DaViagem jornada() {
+		return N.jornada();
+	}
+
 	private static Numeros ler() {
 		try (InputStream in = BaseRegras.class.getResourceAsStream("/galetocraft_dados/base.json")) {
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -86,7 +93,7 @@ public final class BaseRegras {
 					e.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList()));
 			final Map<String, String> toras = new HashMap<>();
 			o.getAsJsonObject("toras").entrySet().forEach(e -> toras.put(e.getKey(), e.getValue().getAsString()));
-			final JsonObject p = o.getAsJsonObject("pressa_em_cem");
+			final JsonObject p = o.getAsJsonObject("pressa_em_cem"), v = o.getAsJsonObject("viagem");
 			final List<Nivel> niveis = new ArrayList<>();
 			for (JsonElement e : o.getAsJsonArray("niveis")) {
 				final JsonObject n = e.getAsJsonObject();
@@ -99,7 +106,7 @@ public final class BaseRegras {
 					new Pressa(p.get("cocho").getAsInt(), p.get("dinamo").getAsInt(), p.get("dinamo_forte").getAsInt(), p.get("compadres").getAsInt(), p.get("cuidado").getAsInt(),
 							p.get("em_casa").getAsInt(), p.get("dom").getAsInt(), p.get("dom_de_tudo").getAsInt()),
 					o.get("carga_por_viagem").getAsInt(), o.get("segundos_por_viagem").getAsInt(), o.get("cura_em_segundos").getAsInt(), o.get("troca_em_cem").getAsInt(),
-					o.get("porcoes_do_cocho").getAsInt(), List.copyOf(niveis));
+					o.get("porcoes_do_cocho").getAsInt(), new DaViagem(v.get("galetos").getAsInt(), v.get("servicos").getAsInt(), v.get("pista_em_cem").getAsInt()), List.copyOf(niveis));
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo base.json", e);
 		}

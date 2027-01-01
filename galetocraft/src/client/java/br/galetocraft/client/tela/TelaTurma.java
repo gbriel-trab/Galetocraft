@@ -12,6 +12,10 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.client.casa.BaseNoMundo;
+import br.galetocraft.regiao.Recanto;
+import br.galetocraft.regiao.Regioes;
+import br.galetocraft.regiao.Regioes.Regiao;
+import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
@@ -49,6 +53,8 @@ public final class TelaTurma extends TelaBase {
 	/** Uma barra parada não anda sozinha; a que anda segue o relógio entre uma resposta e outra. */
 	private static final double MILIS_POR_TICK = 50;
 	private static final double LONGE = 7.5;
+	/** O que apressa o trabalho, na ordem em que a dica conta. */
+	private static final List<String> BOAS = List.of("nivel", "cocho", "em_casa", "dom", "dinamo", "compadres", "cuidado");
 	private static final int FUNDO = 0xFF1A0E08, APAGADO = 0x70FFFFFF, CHEIO = 0xFFFFFFFF;
 
 	private final Moradores.Abrir aberto;
@@ -113,8 +119,9 @@ public final class TelaTurma extends TelaBase {
 			return;
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		Terreiro.tabua(g, x0, y0, LARGURA, altura, false);
-		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7, title.getString(), Terreiro.PANO_VERMELHO);
-		abas(g, toque, font, x0 + LARGURA / 2, y0, true, mx, my, () -> minecraft.setScreen(new TelaPoleiro(aberto)));
+		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7, AbasDoPoleiro.titulo(aberto.onde()), Terreiro.PANO_VERMELHO);
+		if (AbasDoPoleiro.desenhar(g, toque, font, x0 + LARGURA / 2, y0, x0 + LARGURA, AbasDoPoleiro.BASE, aberto, mx, my))
+			ler(Textos.t("terreiro.batizar"), 0xFFF4E0);
 		if (estado != null) {
 			final List<Guardado> gente = moram();
 			nivel(g, estado, mx, my);
@@ -124,18 +131,6 @@ public final class TelaTurma extends TelaBase {
 		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
-	}
-
-	/** As duas abas do poleiro: quem mora nele e a base em volta. Tocar na que não está aberta troca de tela. */
-	static void abas(GuiGraphics g, Areas toque, net.minecraft.client.gui.Font font, int meio, int y0, boolean base, int mx, int my, Runnable trocar) {
-		for (int i = 0; i < 2; i++) {
-			final boolean aberta = base == (i == 1);
-			final int w = 84, x = meio + (i == 0 ? -w - 2 : 2), y = y0 + 11;
-			final boolean sobre = toque.por("aba" + i, x, y, w, 15, mx, my, aberta ? () -> {} : trocar);
-			Terreiro.botao(g, font, x, y, w, 15, Textos.s(i == 0 ? "poleiro.aba.moradores" : "poleiro.aba.base"), aberta || sobre, true);
-			if (aberta)
-				g.fill(x + 6, y + 15, x + w - 6, y + 16, Terreiro.DOURADO);
-		}
 	}
 
 	private int corpoY() {
@@ -165,10 +160,11 @@ public final class TelaTurma extends TelaBase {
 		caixa(g, x, y, ESQUERDA, 54, false);
 		sprite(g, trabalho("base_" + e.nivel()), x + 3, y + 3, 48, CHEIO);
 		final BaseRegras.Nivel agora = BaseRegras.nivel(e.nivel());
-		g.drawString(font, Textos.s("base.nivel", e.nivel()), x + 56, y + 8, Terreiro.DOURADO, true);
-		g.drawString(font, Textos.s("base.alcance", agora.raio()), x + 56, y + 22, Terreiro.TEXTO, true);
-		g.drawString(font, Textos.s("base.pressa", agora.pressa()), x + 56, y + 34, Terreiro.SUAVE, true);
-		if (toque.ler("nivel", x, y, ESQUERDA, 54, mx, my)) {
+		g.drawString(font, Textos.s("base.nivel", e.nivel()), x + 56, y + 5, Terreiro.DOURADO, true);
+		g.drawString(font, Textos.s("base.alcance", agora.raio()), x + 56, y + 16, Terreiro.TEXTO, true);
+		g.drawString(font, Textos.s("base.pressa", agora.pressa()), x + 56, y + 26, Terreiro.SUAVE, true);
+		recantos(g, e, x + 55, y + 36, mx, my);
+		if (toque.ler("nivel", x, y, ESQUERDA, 35, mx, my)) {
 			ler(Textos.t("base.nivel.dica", agora.raio(), BaseRegras.vagas(e.nivel()), agora.pressa()), 0xFFF4E0);
 			if (e.nivel() < BaseRegras.nivelMaximo())
 				ler(Textos.t("base.nivel.proximo", e.nivel() + 1, BaseRegras.raio(e.nivel() + 1)), 0xFFC23D);
@@ -185,6 +181,32 @@ public final class TelaTurma extends TelaBase {
 		g.drawString(font, Textos.s("base.para", e.nivel() + 1), x, py, Terreiro.SUAVE, true);
 		for (int i = 0; i < Math.min(metas.size(), e.metas().size()); i++)
 			meta(g, metas.get(i), e.metas().get(i), i, x, py + 12 + i * 21, mx, my);
+	}
+
+	/** Um quadrinho por recanto que o nível deixa: o que já rende, com o dom da região, e os que faltam montar. */
+	private void recantos(GuiGraphics g, Estado e, int x, int y, int mx, int my) {
+		for (int i = 0; i < e.nivel(); i++) {
+			final int cx = x + i * 16;
+			final BaseNaTela.Recantinho r = i < e.recantos().size() ? e.recantos().get(i) : null;
+			final Regiao qual = r == null ? null : Regioes.de(r.regiao());
+			final boolean acesa = toque.ler("recanto" + i, cx, y, 15, 16, mx, my);
+			if (qual == null) {
+				g.fill(cx, y, cx + 15, y + 16, 0x40140A04);
+				g.renderOutline(cx, y, 15, 16, acesa ? Terreiro.DOURADO : 0x60FFF4E0);
+				if (acesa) {
+					ler(Textos.t("base.recanto.vaga"), 0xFFF4E0);
+					ler(Textos.t("base.recanto.como"), Galinheiro.DICA_SUAVE);
+				}
+				continue;
+			}
+			g.fill(cx, y, cx + 15, y + 16, 0xFF000000 | qual.cor());
+			g.fill(cx + 1, y + 1, cx + 14, y + 15, 0x80140A04);
+			Recantos.dom(g, qual, cx, y, 15, r.estrelas() == Recanto.ESTRELAS ? CHEIO : APAGADO);
+			if (acesa) {
+				ler(Component.empty().append(qual.nome()).append(" " + "★".repeat(r.estrelas()) + "☆".repeat(Recanto.ESTRELAS - r.estrelas())), qual.cor());
+				ler(r.estrelas() == Recanto.ESTRELAS ? Recantos.fraseDoDom(qual) : Textos.t("base.recanto.falta"), r.estrelas() == Recanto.ESTRELAS ? 0x8FD08A : 0xFFF4E0);
+			}
+		}
 	}
 
 	private void meta(GuiGraphics g, BaseRegras.Meta m, BaseNaTela.Alvo a, int i, int x, int y, int mx, int my) {
@@ -261,21 +283,31 @@ public final class TelaTurma extends TelaBase {
 			figura(g, e.especie(), x + 21, y + 1, 19, dorme ? 0xFF8088B0 : cor);
 		if (preso)
 			sprite(g, trabalho("tachinha"), x + 33, y, 9, CHEIO);
-		final int bx = x + 45, bl = cx - bx - 24;
+		final int bx = x + 45, bl = cx - bx - 38;
 		g.drawString(font, font.plainSubstrByWidth(e == null ? Textos.s("posto.vazio.curto") : TelaPosto.nome(minecraft.player, e).getString(), bl), bx, y + 3,
 				e == null ? Terreiro.APAGADO : Terreiro.TEXTO, true);
 		final double anda = p.andamento() + (Util.getMillis() - chegou) / MILIS_POR_TICK * p.velocidade();
 		barra(g, bx, y + 14, bl, 4, anda - Math.floor(anda), p.velocidade() > 0 ? OURO : CINZA_ESCURO);
 		p.parado().ifPresent(porque -> sprite(g, porque.desenho(), cx - 20, y + 2, 16, CHEIO));
+		// a bandeirinha: este trabalho vem primeiro
+		final boolean foco = p.talento().equals(estado.foco()), bandeira = toque.por("foco" + i, cx - 36, y + 1, 15, h - 2, mx, my, () -> pedir(Acao.FOCAR, p.onde(), null));
+		sprite(g, trabalho("foco"), cx - 36, y + 2, 16, foco ? CHEIO : bandeira ? 0xC0FFFFFF : 0x38FFFFFF);
 		final boolean chave = toque.por("ligar" + i, cx, y + 5, TelaPosto.CHAVE_L, TelaPosto.CHAVE_A, mx, my, () -> pedir(Acao.LIGAR, p.onde(), null));
 		TelaPosto.chave(g, cx, y + 5, p.ligado(), chave);
-		if (chave) {
+		if (bandeira) {
+			ler(Textos.t(foco ? "base.foco.tirar" : "base.foco", t == null ? "" : t.nome()), 0xFFF4E0);
+			ler(Textos.t("base.foco.como"), Galinheiro.DICA_SUAVE);
+		} else if (chave) {
 			ler(Textos.t(p.ligado() ? "posto.desligar" : "posto.ligar"), 0xFFF4E0);
 		} else if (acesa) {
 			ler(p.bloco().getName(), 0xFFF4E0);
 			if (t != null)
 				ler(e == null ? t.nome() : Textos.t("posto.nivel", t.nome(), e.nivel()), Galinheiro.DICA_SUAVE);
 			p.parado().ifPresent(porque -> ler(porque.frase(), 0xFFC23D));
+			if (!p.animo().isEmpty()) {
+				ler(Textos.t("base.animo", p.animo().values().stream().mapToInt(Integer::intValue).sum()), 0x8FD08A);
+				BOAS.stream().filter(p.animo()::containsKey).forEach(k -> ler(Textos.t("base.animo." + k, p.animo().get(k)), Galinheiro.DICA_SUAVE));
+			}
 			if (mao != null)
 				ler(Textos.t(!serve ? "base.nao_sabe" : p.presos().contains(mao.id()) ? "base.soltar" : "base.prender"), serve ? 0xFFC23D : 0xE07A5F);
 			else if (preso)
@@ -315,8 +347,14 @@ public final class TelaTurma extends TelaBase {
 			}
 			if (e.postos().stream().anyMatch(p -> p.presos().contains(q.id())))
 				sprite(g, trabalho("tachinha"), x + 1, y + 1, 9, CHEIO);
+			final Regiao casa = e.recantos().stream().filter(r -> r.estrelas() > 0).map(r -> Regioes.de(r.regiao())).filter(r -> r != null && HabitatGaletos.daRegiao(r).contains(q.especie()))
+					.findFirst().orElse(null);
+			if (casa != null)
+				sprite(g, trabalho("casa"), x + CELULA - 15, y + 1, 12, CHEIO);
 			if (nela) {
 				ler(br.galetocraft.captura.Apelidos.nome(q), 0xFFF4E0);
+				if (casa != null)
+					ler(Textos.t("base.em_casa", casa.nome()), 0x8FD08A);
 				ler(dele != null ? Textos.t("base.trabalha_em", dele.bloco().getName()) : faz != null ? Textos.t("base.faz." + faz) : Textos.t("base.a_toa"), 0xFFC23D);
 				sabe(q);
 				ler(Textos.t("plantel.ficha"), Galinheiro.DICA_SUAVE);

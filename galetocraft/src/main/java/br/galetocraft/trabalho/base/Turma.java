@@ -285,7 +285,7 @@ public final class Turma {
 				+ (olham.values().stream().anyMatch(l -> acordado(mundo, l.quem)) ? pressas.cuidado() : 0);
 		final boolean semNoite = mundo.dimensionType().hasFixedTime();
 		nova.forEach((p, quem) -> {
-			final int daqui = deTodos + postos.stream().mapToInt(d -> d != p && d instanceof Dinamo q ? q.pressa(p.getBlockPos()) : 0).max().orElse(0);
+			final int daqui = deTodos + doDinamo(p);
 			if (p instanceof PostoComCaixa c)
 				c.levam(!levam.isEmpty());
 			p.daBase(casa.getBlockPos());
@@ -612,8 +612,39 @@ public final class Turma {
 		cuidam.keySet().forEach(id -> livres.put(id, Talento.CUIDADO.id()));
 		return new BaseNaTela.Estado(casa.getBlockPos(), casa.base().nivel(),
 				BaseRegras.metas(casa.base().nivel()).stream().map(m -> new BaseNaTela.Alvo(conta(mundo, m.conta()), m.ou() == null ? 0 : conta(mundo, m.ou().conta()), cumprida(mundo, m))).toList(),
-				postos.stream().filter(p -> !p.isRemoved()).map(p -> p.linha(casa.base().fixos().entrySet().stream().filter(e -> e.getValue().equals(p.getBlockPos())).map(Map.Entry::getKey).toList()))
-						.toList(), livres);
+				postos.stream().filter(p -> !p.isRemoved()).map(p -> p.linha(casa.base().fixos().entrySet().stream().filter(e -> e.getValue().equals(p.getBlockPos())).map(Map.Entry::getKey).toList(), animo(mundo, p)))
+						.toList(), livres, casa.base().foco(), recantos.valem().stream().map(v -> new BaseNaTela.Recantinho(v.onde(), v.regiao().id(), v.estrelas())).toList());
+	}
+
+	/** Tudo o que apressa quem trabalha neste posto agora, em porcento: a tela mostra de onde vem cada pedaço. */
+	private Map<String, Integer> animo(ServerLevel mundo, PostoMemoria p) {
+		final Map<String, Integer> m = new LinkedHashMap<>();
+		final var n = BaseRegras.N.pressa();
+		final Guardado g = p.turma().isEmpty() ? null : casa.retratos().stream().filter(r -> r.id().equals(p.turma().getFirst().galeto())).findFirst().orElse(null);
+		if (g == null)
+			return m;
+		m.put("nivel", BaseRegras.nivel(casa.base().nivel()).pressa());
+		m.put("cocho", casa.base().comeu() == Dia.hoje(mundo) ? n.cocho() : 0);
+		m.put("cuidado", cuidam.values().stream().anyMatch(l -> acordado(mundo, l.quem)) ? n.cuidado() : 0);
+		m.put("dinamo", doDinamo(p));
+		m.put("compadres", postos.stream().filter(o -> o.talento() == p.talento()).flatMap(o -> o.turma().stream())
+				.anyMatch(o -> !o.galeto().equals(g.id()) && casa.retratos().stream().anyMatch(r -> r.id().equals(o.galeto()) && Compadres.saoCompadres(g, r))) ? n.compadres() : 0);
+		m.put("em_casa", recantos.de(g.especie()) != null ? n.emCasa() : 0);
+		m.put("dom", (recantos.dom(p.talento().id()) ? n.dom() : 0) + (recantos.dom("tudo") ? n.domDeTudo() : 0));
+		m.values().removeIf(v -> v == 0);
+		return m;
+	}
+
+	/** Quanto o melhor dínamo ao alcance apressa este posto. */
+	private int doDinamo(PostoMemoria p) {
+		return postos.stream().mapToInt(d -> d != p && d instanceof Dinamo q ? q.pressa(p.getBlockPos()) : 0).max().orElse(0);
+	}
+
+	/** O dono quer este trabalho primeiro; se já era ele, volta a não ter preferência. */
+	boolean focar(Talento qual) {
+		casa.base(casa.base().comFoco(qual.id().equals(casa.base().foco()) ? "" : qual.id()));
+		refazer();
+		return true;
 	}
 
 	/** O posto deste morador agora (null = nenhum). */

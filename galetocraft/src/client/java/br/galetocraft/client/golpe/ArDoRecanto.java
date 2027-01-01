@@ -26,7 +26,7 @@ public final class ArDoRecanto {
 	/** De mais longe que isto não se vê. */
 	private static final double LONGE = 40;
 	/** De cada cem ticks, em quantos nasce alguma coisa, por estrela. */
-	private static final int POR_ESTRELA = 14;
+	private static final int POR_ESTRELA = 25;
 
 	private static Ar cai(String modelo, int cor, double tamanho) {
 		return new Ar(modelo, cor, tamanho, Jeito.CAI, false);

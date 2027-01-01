@@ -9,9 +9,11 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
@@ -77,8 +79,14 @@ public final class Moradores {
 	 */
 	private static final Set<PoleiroMemoria> POLEIROS = new CopyOnWriteArraySet<>();
 	/** Os poleiros de cada jogador, com ou sem moradores, para o mapa mostrar os que estão longe. */
-	private static final AttachmentType<List<GlobalPos>> NO_MAPA = AttachmentRegistry.create(GaletocraftMod.id("poleiros_no_mapa"),
-			b -> b.persistent(GlobalPos.CODEC.listOf()).copyOnDeath());
+	private static final AttachmentType<List<Anotado>> NO_MAPA = AttachmentRegistry.create(GaletocraftMod.id("poleiros_no_mapa"),
+			b -> b.persistent(Anotado.CODEC.listOf()).copyOnDeath());
+
+	/** Um poleiro no mapa do dono e o nome do terreiro ("" = sem nome). Antes dos nomes guardava-se só o lugar: ainda se lê. */
+	record Anotado(GlobalPos lugar, String nome) {
+		static final Codec<Anotado> CODEC = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(GlobalPos.CODEC.fieldOf("lugar").forGetter(Anotado::lugar),
+				Codec.STRING.optionalFieldOf("nome", "").forGetter(Anotado::nome)).apply(i, Anotado::new)), GlobalPos.CODEC.xmap(l -> new Anotado(l, ""), Anotado::lugar));
+	}
 
 	private Moradores() {}
 
@@ -131,6 +139,8 @@ public final class Moradores {
 		PayloadTypeRegistry.playS2C().register(Ficha.TIPO, Ficha.CODEC);
 		PayloadTypeRegistry.playC2S().register(Morar.TIPO, Morar.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Morar.TIPO, (p, ctx) -> atender(ctx.player(), p));
+		Jornadas.registrar();
+		NomeDoTerreiro.registrar();
 
 		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((b, mundo) -> {
 			if (b instanceof PoleiroMemoria p)
@@ -220,14 +230,21 @@ public final class Moradores {
 
 	/** Os poleiros deste jogador: anota os que vê carregados e esquece os que não existem mais. */
 	private static void noMapa(ServerPlayer jogador, Consumer<Lugar> saida) {
-		final List<GlobalPos> antes = jogador.getAttachedOrElse(NO_MAPA, List.of()), agora = new ArrayList<>(antes);
-		for (PoleiroMemoria p : POLEIROS)
-			if (!p.isRemoved() && p.ehDe(jogador) && !agora.contains(p.lugar()))
-				agora.add(p.lugar());
-		agora.removeIf(onde -> !existe(jogador, onde));
+		final List<Anotado> antes = jogador.getAttachedOrElse(NO_MAPA, List.of()), agora = new ArrayList<>(antes);
+		for (PoleiroMemoria p : POLEIROS) {
+			if (p.isRemoved() || !p.ehDe(jogador))
+				continue;
+			final Anotado este = new Anotado(p.lugar(), p.base().nome());
+			final int i = IntStream.range(0, agora.size()).filter(k -> agora.get(k).lugar().equals(este.lugar())).findFirst().orElse(-1);
+			if (i < 0)
+				agora.add(este);
+			else
+				agora.set(i, este);
+		}
+		agora.removeIf(a -> !existe(jogador, a.lugar()));
 		if (!agora.equals(antes))
 			jogador.setAttached(NO_MAPA, List.copyOf(agora));
-		agora.forEach(onde -> saida.accept(new Lugar("poleiro", onde.dimension(), onde.pos(), Textos.t("mapa.lugar.poleiro"))));
+		agora.forEach(a -> saida.accept(new Lugar("poleiro", a.lugar().dimension(), a.lugar().pos(), a.nome().isEmpty() ? Textos.t("mapa.lugar.poleiro") : Component.literal(a.nome()))));
 	}
 
 	/** Ali ainda há um poleiro dele, ou o lugar está longe demais para saber. */
@@ -287,8 +304,11 @@ public final class Moradores {
 				if (!poleiro.isRemoved() && poleiro.dono() != null && servidor.getPlayerList().getPlayer(poleiro.dono()) instanceof ServerPlayer p)
 					poleiro.atualizar(p);
 			for (PoleiroMemoria poleiro : POLEIROS)
-				if (!poleiro.isRemoved())
+				if (!poleiro.isRemoved()) {
 					poleiro.deixarPresentes((ServerLevel) poleiro.getLevel());
+					Jornadas.conferir((ServerLevel) poleiro.getLevel(), poleiro);
+				}
+			NomeDoTerreiro.receber(servidor);
 		}
 		// só no fim do tick, nunca no meio de um carregamento: quem some, some com segurança
 		for (PoleiroMemoria poleiro : new ArrayList<>(POLEIROS))

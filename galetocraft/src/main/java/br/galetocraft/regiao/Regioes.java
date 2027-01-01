@@ -18,6 +18,9 @@ import com.google.gson.JsonParser;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.biome.Biome;
 
@@ -36,12 +39,20 @@ public final class Regioes {
 	 */
 	public record Pedido(String nome, String icone, int quantos, List<String> blocos) {}
 
+	/** Uma coisa que se traz de lá. */
+	public record Lembranca(String item, int quantos) {
+		public ItemStack pilha(int vezes) {
+			return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item)), quantos * vezes);
+		}
+	}
+
 	/**
 	 * @param dom     o que a base ganha com o recanto completo: o nome de um trabalho, "ninho", "presente", "xp", "noite" ou "tudo"
 	 * @param casa    quem o Atlas mostra só nesta região, embora ande por mais de uma
+	 * @param traz    o que os galetos que viajam para lá trazem
 	 * @param pedidos as três estrelas
 	 */
-	public record Regiao(String id, int cor, List<String> biomas, List<String> vizinhas, String dom, List<String> casa, List<Pedido> pedidos) {
+	public record Regiao(String id, int cor, List<String> biomas, List<String> vizinhas, String dom, List<String> casa, List<Lembranca> traz, List<Pedido> pedidos) {
 		public MutableComponent nome() {
 			return Textos.t("regiao." + id);
 		}
@@ -123,7 +134,8 @@ public final class Regioes {
 					pedidos.add(new Pedido(p.get("nome").getAsString(), p.get("icone").getAsString(), p.get("quantos").getAsInt(), lista(p.getAsJsonArray("blocos"))));
 				}
 				l.add(new Regiao(r.get("id").getAsString(), Integer.parseInt(r.get("cor").getAsString(), 16), lista(r.getAsJsonArray("biomas")), lista(r.getAsJsonArray("vizinhas")),
-						r.get("dom").getAsString(), lista(r.getAsJsonArray("casa")), List.copyOf(pedidos)));
+						r.get("dom").getAsString(), lista(r.getAsJsonArray("casa")),
+						lista(r.getAsJsonArray("traz")).stream().map(s -> new Lembranca(s.split(" ")[1], Integer.parseInt(s.split(" ")[0]))).toList(), List.copyOf(pedidos)));
 			}
 			return new Dados(o.get("vizinho_em_cem").getAsInt() / 100.0, o.get("racudo_de_passagem_em_cem").getAsInt() / 100.0, List.copyOf(l));
 		} catch (Exception e) {

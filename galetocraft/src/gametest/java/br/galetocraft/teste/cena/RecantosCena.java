@@ -5,18 +5,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import br.galetocraft.casa.AcessoPoleiro;
+import br.galetocraft.casa.Jornada;
+import br.galetocraft.casa.Jornadas;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.tela.TelaAtlas;
+import br.galetocraft.client.tela.TelaDaCasa;
 import br.galetocraft.client.tela.TelaMarco;
 import br.galetocraft.client.tela.TelaTurma;
+import br.galetocraft.client.tela.TelaViagem;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.regiao.Andancas;
 import br.galetocraft.regiao.MarcoBlock;
@@ -45,7 +53,7 @@ public final class RecantosCena implements CenaNoJogo {
 			new Canto("mar_quente", new BlockPos(13, -60, 13), List.of("fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand", "fill ~-4 ~-2 ~-4 ~-1 ~-2 ~3 sand", "fill ~-4 ~-1 ~-4 ~-1 ~-1 ~3 water", "setblock ~-4 ~-1 ~-3 tube_coral_block", "setblock ~-3 ~-1 ~-3 brain_coral_block",
 					"setblock ~-4 ~-1 ~1 fire_coral_block", "setblock ~-4 ~ ~-3 horn_coral_block", "setblock ~-2 ~-1 ~2 bubble_coral_block", "setblock ~3 ~ ~2 turtle_egg[eggs=3]", "fill ~4 ~ ~-3 ~4 ~4 ~-3 jungle_log", "fill ~2 ~5 ~-3 ~5 ~5 ~-3 jungle_leaves[persistent=true]",
 					"fill ~4 ~5 ~-5 ~4 ~5 ~-1 jungle_leaves[persistent=true]")));
-	private static final List<String> QUEM = List.of("taturico:30", "axococo:27", "castoroco:35", "pirococo:33", "vagalo:25");
+	private static final List<String> QUEM = List.of("taturico:30", "axococo:27", "castoroco:35", "pirococo:33", "vagalo:25", "mariposoco:8", "quetzalcoco:12", "garnaparte:6", "tartugalo:9", "libeloco:10", "taturico:4");
 	private static final String SO = System.getenv().getOrDefault("GALETO_RECANTOS", "");
 	private Palco palco;
 
@@ -65,6 +73,10 @@ public final class RecantosCena implements CenaNoJogo {
 			telas();
 		if (parte("vida"))
 			vida();
+		if (parte("pessoal"))
+			pessoal();
+		if (parte("viagem"))
+			viagem();
 		if (parte("visita"))
 			visita();
 		palco.comando("fill -22 -60 -22 22 -50 22 air");
@@ -130,7 +142,7 @@ public final class RecantosCena implements CenaNoJogo {
 		});
 		palco.bando(QUEM.toArray(String[]::new));
 		palco.conferir(palco.noServidor(p -> PostosCena.por(p, PoleiroBlock.POLEIRO, CASA, 0) && casa(p).ehDe(p)), "o poleiro é do jogador");
-		palco.fazerNoServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).todos().forEach(g -> Moradores.mudar(p, casa(p), g.id(), true)));
+		palco.fazerNoServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).equipe().forEach(g -> Moradores.mudar(p, casa(p), g.id(), true)));
 		// o primeiro marco, num lugar ainda sem nada
 		final Canto um = CANTOS.getFirst();
 		palco.comando("tp @p 11.5 -60 2.5 -90 20");
@@ -172,6 +184,7 @@ public final class RecantosCena implements CenaNoJogo {
 
 	private void fotos() {
 		palco.comando("effect give @p night_vision infinite 0 true");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (Canto c : CANTOS) {
 			final Vec3 m = Vec3.atBottomCenterOf(c.marco());
 			palco.comando("tp @p " + m.x + " -60 " + (m.z + 5));
@@ -181,6 +194,7 @@ public final class RecantosCena implements CenaNoJogo {
 			olhar(m.add(-1.4, 1.5, 2), m.add(0, 0.5, 0));
 			palco.foto("marco_" + c.regiao());
 		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.comando("effect clear @p");
 		olhar(new Vec3(-20, -44, 26), new Vec3(1, -60, 0));
 		palco.esperar(10);
@@ -197,6 +211,7 @@ public final class RecantosCena implements CenaNoJogo {
 			palco.conferir(palco.noServidor(p -> p.gameMode.useItemOn(p, p.level(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
 					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(onde), net.minecraft.core.Direction.SOUTH, onde, false)).consumesAction()), "tocar no marco serve para algo");
 			palco.fazerNoCliente(mc -> mc.setScreen(new TelaMarco(onde)));
+			Ponteiro.mover(palco, new double[] { 2, 200 });
 			palco.esperar(10);
 			palco.foto("tela_marco_" + lado);
 			palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -247,15 +262,142 @@ public final class RecantosCena implements CenaNoJogo {
 		palco.esperar(60);
 	}
 
+	/** Toca num botão da tela aberta pelo nome dele. */
+	private void tocar(String nome) {
+		final double[] onde = palco.noCliente(mc -> mc.screen instanceof TelaDaCasa t ? t.testeToque(nome) : null);
+		palco.conferir(onde != null, "o botão está na tela: " + nome);
+		if (onde != null)
+			Ponteiro.clicar(palco, onde);
+		palco.esperar(4);
+	}
+
+	private void apontar(String nome) {
+		final double[] onde = palco.noCliente(mc -> mc.screen instanceof TelaDaCasa t ? t.testeToque(nome) : null);
+		if (onde != null)
+			Ponteiro.mover(palco, onde);
+		palco.esperar(4);
+	}
+
+	private void abrir(java.util.function.Function<Moradores.Abrir, Screen> tela) {
+		palco.comando("tp @p 0.5 -60 3.5 180 20");
+		palco.esperar(5);
+		palco.fazerNoCliente(mc -> mc.setScreen(tela.apply(new Moradores.Abrir(CASA, true, "", List.of()))));
+		Ponteiro.mover(palco, new double[] { 2, 200 });
+		palco.esperar(25);
+	}
+
+	/** O nome do terreiro, o trabalho que vem primeiro e de onde vem o ânimo. */
+	private void pessoal() {
+		palco.comando("tp @p 4.5 -60 7.5 180 20");
+		palco.esperar(3);
+		palco.noServidor(p -> PostosCena.por(p, PostosDaBase.TOCO, new BlockPos(6, -60, 5), 90));
+		palco.conferir(palco.noServidor(p -> PostosCena.por(p, PostosDaBase.PEDREIRA, new BlockPos(-6, -60, 6), 90)), "uma boca de mina no lugar");
+		palco.comando("tp @p 0.5 -60 5.5 180 0");
+		palco.esperar(80);
+		abrir(TelaTurma::new);
+		palco.foto("pessoal_base");
+		tocar("foco0");
+		final String primeiro = palco.noServidor(p -> casa(p).base().foco());
+		palco.log("foco: " + primeiro);
+		palco.conferir(!primeiro.isEmpty(), "a bandeirinha escolhe o trabalho que vem primeiro");
+		palco.esperar(25);
+		apontar("foco0");
+		palco.foto("pessoal_foco");
+		tocar("foco0");
+		palco.conferirIgual("", palco.noServidor(p -> casa(p).base().foco()), "e de novo a tira");
+		apontar("recanto0");
+		palco.foto("pessoal_recanto");
+		for (int i = 0; i < 2; i++) {
+			final int esta = i;
+			final double[] chave = palco.noCliente(mc -> mc.screen instanceof TelaDaCasa t ? t.testeToque("ligar" + esta) : null);
+			if (chave != null)
+				Ponteiro.mover(palco, new double[] { chave[0] - 90, chave[1] });
+			palco.esperar(4);
+			palco.foto("pessoal_animo_" + i);
+		}
+		tocar("batizar");
+		palco.conferirIgual("TelaBatizar", palco.tela(), "o lápis abre o nome do terreiro");
+		palco.foto("pessoal_batizar");
+		tocar("sortear");
+		tocar("pronto");
+		palco.esperar(10);
+		final String nome = palco.noServidor(p -> casa(p).base().nome());
+		palco.conferir(!nome.isEmpty(), "o terreiro tem nome: " + nome);
+		palco.conferirIgual("TelaTurma", palco.tela(), "e volta para a aba em que estava");
+		palco.conferirIgual(nome, palco.noCliente(mc -> ((PoleiroMemoria) mc.level.getBlockEntity(CASA)).base().nome()), "o cliente já sabe o nome");
+		palco.foto("pessoal_com_nome");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// longe, e de volta: o nome grande na tela
+		palco.comando("tp @p 200.5 -60 0.5");
+		palco.esperar(140);
+		palco.comando("time add 1");
+		palco.fazerNoServidor(p -> br.galetocraft.casa.NomeDoTerreiro.testeEsquecer(p));
+		palco.comando("tp @p 0.5 -60 12.5 180 0");
+		palco.chegar();
+		palco.esperar(30);
+		palco.foto("pessoal_chegada");
+	}
+
+	private void viagem() {
+		palco.fazerNoServidor(p -> Andancas.testeGuardar(p, new HashSet<>(List.of("minecraft:plains", "minecraft:cherry_grove", "minecraft:swamp", "minecraft:jungle", "minecraft:warm_ocean", "minecraft:savanna"))));
+		palco.comando("time set " + (40 * 24000 + 4000));
+		palco.esperar(10);
+		abrir(TelaViagem::new);
+		palco.foto("viagem_aberta");
+		tocar("seta1");
+		palco.foto("viagem_outra");
+		for (int i = 0; i < 4; i++)
+			tocar("galeto" + i);
+		apontar("galeto0");
+		palco.foto("viagem_escolhidos");
+		final List<UUID> antes = palco.noServidor(p -> Jornadas.livres(p).stream().map(g -> g.id()).toList());
+		palco.conferirIgual(6, antes.size(), "só os da Caixa que não moram aqui podem viajar");
+		tocar("partir");
+		palco.esperar(8);
+		final Jornada j = palco.noServidor(p -> casa(p).jornada());
+		palco.conferir(j != null && !j.voltou() && j.quem().size() == 3, "partiram três: " + j);
+		Ponteiro.mover(palco, new double[] { 2, 200 });
+		palco.esperar(20);
+		palco.foto("viagem_na_estrada");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		olhar(new Vec3(5, -57, 9), new Vec3(0, -59.5, 0));
+		for (int i = 0; i < 4; i++) {
+			palco.foto("viagem_partida_" + i);
+			palco.esperar(18);
+		}
+		palco.conferir(!palco.noServidor(p -> Jornadas.partir(p, new Jornadas.Partir(CASA, "campina", antes))), "uma viagem de cada vez");
+		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> g.papel() == Papel.COMPANHIA))), "quem partiu some ao longe");
+		final var eles = palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum());
+		final int noBalaio = palco.noServidor(p -> AcessoPoleiro.presentes(casa(p)).size());
+		// o outro dia
+		palco.comando("tp @p 0.5 -60 6.5 180 0");
+		palco.comando("time set " + (41 * 24000 + 1200));
+		palco.conferir(palco.esperarAte(160, () -> palco.noServidor(p -> casa(p).jornada().voltou())), "no outro dia eles voltam");
+		olhar(new Vec3(5, -57, 9), new Vec3(0, -59.5, 0));
+		for (int i = 0; i < 7; i++) {
+			palco.foto("viagem_volta_" + i);
+			palco.esperar(22);
+		}
+		palco.log("no balaio: " + palco.noServidor(p -> String.join(" · ", AcessoPoleiro.presentes(casa(p)))));
+		palco.conferir(palco.noServidor(p -> AcessoPoleiro.presentes(casa(p)).size()) >= noBalaio + 3, "com três coisas a mais no balaio");
+		palco.conferir(palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum()) > eles,
+				"e mais espertos do que foram");
+		abrir(TelaViagem::new);
+		palco.foto("viagem_de_novo");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
 	/** Com duas estrelas vem alguém do mato conhecer o lugar. */
 	private void visita() {
+		Relogio.comandos(palco, "gamerule spawn_mobs true", "gamerule galetocraft:visitas_por_jogador 1", "tp @p 0.5 -60 5.5 180 0");
 		palco.fazerNoServidor(p -> {
 			for (String e : List.of("taturico", "axococo", "garnaparte"))
 				br.galetocraft.captura.Descobertas.encontrar(p, br.galetocraft.dados.DadosGaletocraft.get().especie(e));
 			CANTOS.forEach(c -> marco(p, c.regiao()).testeNovoDia());
 		});
 		final int antes = palco.noServidor(p -> Palco.galetos(p).size());
-		palco.conferir(palco.esperarAte(1600, () -> palco.noServidor(p -> Palco.galetos(p).stream().anyMatch(g -> !corpos(p).contains(g)))), "alguém do mato vem ao recanto (" + antes + " antes)");
-		palco.log("veio: " + palco.noServidor(p -> String.join(" ", Palco.galetos(p).stream().filter(g -> !corpos(p).contains(g)).map(g -> g.especie() + "@" + g.blockPosition().toShortString()).toList())));
+		palco.conferir(palco.esperarAte(1600, () -> palco.noServidor(p -> Palco.galetos(p).stream().anyMatch(g -> g.papel() == Papel.REDUTO))), "alguém do mato vem ao recanto (" + antes + " antes)");
+		palco.log("veio: " + palco.noServidor(p -> String.join(" ", Palco.galetos(p).stream().filter(g -> g.papel() == Papel.REDUTO).map(g -> g.especie() + "@" + g.blockPosition().toShortString()).toList())));
+		Relogio.comandos(palco, "gamerule spawn_mobs false", "gamerule galetocraft:visitas_por_jogador 0");
 	}
 }

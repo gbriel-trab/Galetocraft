@@ -16,7 +16,11 @@ final class Recantos {
 
 	/** O desenho do que a região dá à base: o do trabalho, se é um trabalho. */
 	static void dom(GuiGraphics g, Regiao r, int x, int y, int lado) {
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("trabalho/" + (Talento.de(r.dom()) != null ? r.dom() : "dom_" + r.dom())), x, y, lado, lado);
+		dom(g, r, x, y, lado, -1);
+	}
+
+	static void dom(GuiGraphics g, Regiao r, int x, int y, int lado, int cor) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("trabalho/" + (Talento.de(r.dom()) != null ? r.dom() : "dom_" + r.dom())), x, y, lado, lado, cor);
 	}
 
 	static MutableComponent fraseDoDom(Regiao r) {
