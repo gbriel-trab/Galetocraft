@@ -218,11 +218,26 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 				medirCubos(dele, cabeca);
 			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
 			if (maior > 0)
-				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
-						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa));
+				this.rosto = peloOlho(modelo, new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
+						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa)));
 		}
 
 		this.modeloMedido = modelo;
+	}
+
+	/**
+	 * A cabeça do baiacu é quase o corpo todo, a da morsa leva a barba até a barriga e a da tartaruga sai muito para a frente: nelas o
+	 * meio da cabeça fica longe dos olhos, e o retrato cortaria o rosto. Ali quem manda no quadro são os olhos.
+	 */
+	private Rosto peloOlho(BakedGeoModel modelo, Rosto cabeca) {
+		final GeoBone palpebras = Ossos.de(modelo, "palpebras");
+		if (palpebras == null)
+			return cabeca;
+		final float[] olhos = caixaVazia();
+		medirCubos(palpebras, olhos);
+		final float alto = (olhos[2] + olhos[3]) / 2 * this.escala, frente = -(olhos[4] + olhos[5]) / 2 * this.escala;
+		final boolean longe = alto - cabeca.alto() > 0.2f * cabeca.quadro() || frente - cabeca.frente() > 0.25f * cabeca.quadro();
+		return longe ? new Rosto(alto - 0.05f * cabeca.quadro(), frente, cabeca.quadro()) : cabeca;
 	}
 
 	/** x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem), ainda sem nada dentro. */

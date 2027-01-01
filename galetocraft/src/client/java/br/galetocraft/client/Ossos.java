@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 public final class Ossos {
 	private static final Map<String, List<String>> OUTROS = Map.ofEntries(
 			Map.entry("cabeca", List.of("volume", "rosto")),
+			Map.entry("palpebras", List.of("piscar", "piscar_d", "pisca_d")),
 			Map.entry("corpo", List.of("tronco")),
 			Map.entry("peito", List.of("volume", "corpo", "tronco")),
 			Map.entry("bico", List.of("mandibula", "cabeca", "rosto")),
