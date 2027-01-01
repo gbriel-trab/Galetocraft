@@ -24,6 +24,8 @@ import br.galetocraft.trabalho.base.BaseNaTela.Acao;
 import br.galetocraft.trabalho.base.BaseNaTela.Estado;
 import br.galetocraft.trabalho.base.BaseNaTela.Linha;
 import br.galetocraft.trabalho.base.BaseRegras;
+import br.galetocraft.trabalho.base.Mimo;
+import br.galetocraft.trabalho.base.MimosDaBase;
 import br.galetocraft.trabalho.base.Parado;
 import br.galetocraft.trabalho.base.PostoMemoria;
 import br.galetocraft.trabalho.base.PostosDaBase;
@@ -54,7 +56,7 @@ public final class TelaTurma extends TelaBase {
 	private static final double MILIS_POR_TICK = 50;
 	private static final double LONGE = 7.5;
 	/** O que apressa o trabalho, na ordem em que a dica conta. */
-	private static final List<String> BOAS = List.of("nivel", "cocho", "em_casa", "dom", "dinamo", "compadres", "cuidado");
+	private static final List<String> BOAS = List.of("nivel", "mimos", "cocho", "em_casa", "dom", "dinamo", "compadres", "cuidado");
 	private static final int FUNDO = 0xFF1A0E08, APAGADO = 0x70FFFFFF, CHEIO = 0xFFFFFFFF;
 
 	private final Moradores.Abrir aberto;
@@ -160,11 +162,10 @@ public final class TelaTurma extends TelaBase {
 		caixa(g, x, y, ESQUERDA, 54, false);
 		sprite(g, trabalho("base_" + e.nivel()), x + 3, y + 3, 48, CHEIO);
 		final BaseRegras.Nivel agora = BaseRegras.nivel(e.nivel());
-		g.drawString(font, Textos.s("base.nivel", e.nivel()), x + 56, y + 5, Terreiro.DOURADO, true);
-		g.drawString(font, Textos.s("base.alcance", agora.raio()), x + 56, y + 16, Terreiro.TEXTO, true);
-		g.drawString(font, Textos.s("base.pressa", agora.pressa()), x + 56, y + 26, Terreiro.SUAVE, true);
-		recantos(g, e, x + 55, y + 36, mx, my);
-		if (toque.ler("nivel", x, y, ESQUERDA, 35, mx, my)) {
+		g.drawString(font, Textos.s("base.nivel", e.nivel()), x + 56, y + 4, Terreiro.DOURADO, true);
+		recantos(g, e, x + 55, y + 16, mx, my);
+		mimos(g, e, x + 55, y + 35, mx, my);
+		if (toque.ler("nivel", x, y, 52, 54, mx, my) || toque.ler("nivel", x + 52, y, ESQUERDA - 52, 15, mx, my)) {
 			ler(Textos.t("base.nivel.dica", agora.raio(), BaseRegras.vagas(e.nivel()), agora.pressa()), 0xFFF4E0);
 			if (e.nivel() < BaseRegras.nivelMaximo())
 				ler(Textos.t("base.nivel.proximo", e.nivel() + 1, BaseRegras.raio(e.nivel() + 1)), 0xFFC23D);
@@ -205,6 +206,29 @@ public final class TelaTurma extends TelaBase {
 			if (acesa) {
 				ler(Component.empty().append(qual.nome()).append(" " + "★".repeat(r.estrelas()) + "☆".repeat(Recanto.ESTRELAS - r.estrelas())), qual.cor());
 				ler(r.estrelas() == Recanto.ESTRELAS ? Recantos.fraseDoDom(qual) : Textos.t("base.recanto.falta"), r.estrelas() == Recanto.ESTRELAS ? 0x8FD08A : 0xFFF4E0);
+			}
+		}
+	}
+
+	/** Os cinco mimos: aceso, há um perto do poleiro; apagado, falta. */
+	private void mimos(GuiGraphics g, Estado e, int x, int y, int mx, int my) {
+		for (Mimo m : Mimo.values()) {
+			final int cx = x + m.ordinal() * 16;
+			final boolean tem = e.mimos().contains(m.id()), acesa = toque.ler("mimo_" + m.id(), cx, y, 15, 16, mx, my);
+			g.fill(cx, y, cx + 15, y + 16, tem ? 0x705A8F3A : 0x40140A04);
+			final ItemStack icone = new ItemStack(m.icone);
+			g.pose().pushMatrix();
+			g.pose().translate(cx + 1, y + 1.5f);
+			g.pose().scale(13 / 16f);
+			g.renderItem(icone, 0, 0);
+			g.pose().popMatrix();
+			if (!tem)
+				g.fill(cx, y, cx + 15, y + 16, 0xB0281408);
+			g.renderOutline(cx, y, 15, 16, acesa ? Terreiro.DOURADO : tem ? 0xFF8FD08A : 0x60FFF4E0);
+			if (acesa) {
+				ler(Textos.t("base.mimo." + m.id()), tem ? 0x8FD08A : 0xFFC23D);
+				ler(Textos.t("base.mimo." + m.id() + ".usa"), 0xFFF4E0);
+				ler(tem ? Textos.t("base.mimo.tem", BaseRegras.doMimo()) : Textos.t("base.mimo.falta", MimosDaBase.RAIO, BaseRegras.doMimo()), tem ? 0x8FD08A : Galinheiro.DICA_SUAVE);
 			}
 		}
 	}

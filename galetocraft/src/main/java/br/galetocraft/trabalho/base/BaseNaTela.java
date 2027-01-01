@@ -59,13 +59,15 @@ public final class BaseNaTela {
 	 *
 	 * @param livres o que faz quem não está em posto: "carga" ou "cuidado"
 	 * @param foco   o trabalho que o dono quer primeiro ("" = nenhum)
+	 * @param mimos  os que há perto do poleiro ({@link Mimo#id})
 	 */
-	public record Estado(BlockPos onde, int nivel, List<Alvo> metas, List<Linha> postos, Map<UUID, String> livres, String foco, List<Recantinho> recantos) implements CustomPacketPayload {
+	public record Estado(BlockPos onde, int nivel, List<Alvo> metas, List<Linha> postos, Map<UUID, String> livres, String foco, List<Recantinho> recantos, List<String> mimos) implements CustomPacketPayload {
 		public static final Type<Estado> TIPO = new Type<>(GaletocraftMod.id("base_estado"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Estado> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Estado::onde, ByteBufCodecs.VAR_INT, Estado::nivel,
 				Alvo.CODEC.apply(ByteBufCodecs.list()), Estado::metas, Linha.CODEC.apply(ByteBufCodecs.list()), Estado::postos,
 				ByteBufCodecs.fromCodec(com.mojang.serialization.Codec.unboundedMap(UUIDUtil.STRING_CODEC, com.mojang.serialization.Codec.STRING)).cast(), Estado::livres,
-				ByteBufCodecs.STRING_UTF8, Estado::foco, Recantinho.CODEC.apply(ByteBufCodecs.list()), Estado::recantos, Estado::new);
+				ByteBufCodecs.STRING_UTF8, Estado::foco, Recantinho.CODEC.apply(ByteBufCodecs.list()), Estado::recantos,
+				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Estado::mimos, Estado::new);
 
 		@Override
 		public Type<Estado> type() {

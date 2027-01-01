@@ -437,6 +437,7 @@ public final class BalaioCena implements CenaNoJogo {
 			palco.esperar(4);
 			palco.fazerNoCliente(mc -> mc.setScreen(null));
 		}
+		presentes(AQUI); // conta também os ovos de hoje
 		PlumasCena.LEU.clear();
 		tocar(olhoNaFrente(Direction.NORTH, 1.6), balaio());
 		palco.foto("frase_de_dez");

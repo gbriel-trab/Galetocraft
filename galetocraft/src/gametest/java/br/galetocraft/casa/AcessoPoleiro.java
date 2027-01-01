@@ -62,4 +62,14 @@ public final class AcessoPoleiro {
 	public static void semJornada(PoleiroMemoria casa) {
 		casa.jornada(null);
 	}
+
+	/** Daqui em diante, quem descansa quer só este mimo, e já (null = volta ao normal). */
+	public static void querMimo(PoleiroMemoria casa, br.galetocraft.trabalho.base.Mimo qual) {
+		casa.vida.lida().testeMimo = qual;
+	}
+
+	/** Quem está aproveitando um mimo agora. */
+	public static List<br.galetocraft.entidade.GaloEntity> noMimo(PoleiroMemoria casa) {
+		return casa.vida.lida().noMimo();
+	}
 }

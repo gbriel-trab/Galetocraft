@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Turma {
 	/** De quanto em quanto tempo refaz a escala, olha as cargas e anota os serviços na memória de cada galeto, em ticks. */
-	private static final int ESCALA = 100, OLHA = 5, ANOTA = 1200;
+	private static final int ESCALA = 100, OLHA = 5, MIMOS = 10, ANOTA = 1200;
 	/** Os dons de recanto que não são de um trabalho: todos trabalham de noite, o que se aprende vale o dobro, e os ovos chocam mais depressa. */
 	private static final String NOITE = "noite", XP = "xp", NINHO = "ninho";
 	/** Quantos blocos acima e abaixo do poleiro ainda são da base. */
@@ -104,6 +104,7 @@ public final class Turma {
 	private List<BlockPos> baus = List.of();
 	private List<Cocho> cochos = List.of();
 	private final RecantosDaBase recantos = new RecantosDaBase();
+	private final MimosDaBase mimos = new MimosDaBase();
 	private final Map<PostoMemoria, Long> serviu = new HashMap<>();
 	private Map<UUID, Livre> carregam = Map.of(), cuidam = Map.of();
 	/** O que cada um fez desde a última vez que o dono foi avisado. */
@@ -156,6 +157,11 @@ public final class Turma {
 		return recantos;
 	}
 
+	/** Os mimos em volta do poleiro. */
+	public MimosDaBase mimos() {
+		return mimos;
+	}
+
 	/** Os baús da base agora. Os que ficam mais perto do poleiro de outra pessoa são dela. */
 	public List<BlockPos> baus(ServerLevel mundo) {
 		final List<PoleiroMemoria> dosOutros = Moradores.poleiros(mundo).filter(o -> !o.daVila() && o.dono() != null && !o.dono().equals(casa.dono())).toList();
@@ -191,6 +197,8 @@ public final class Turma {
 			pressa = false;
 			escalar(mundo, agora);
 		}
+		if (vez % MIMOS == 0)
+			mimos.olhar(mundo, casa.getBlockPos());
 		if (vez % OLHA == 0) {
 			carregar(mundo, agora);
 			cuidar(mundo, agora);
@@ -282,7 +290,7 @@ public final class Turma {
 
 		final var pressas = BaseRegras.N.pressa();
 		final int deTodos = BaseRegras.nivel(casa.base().nivel()).pressa() + (casa.base().comeu() == hoje ? pressas.cocho() : 0)
-				+ (olham.values().stream().anyMatch(l -> acordado(mundo, l.quem)) ? pressas.cuidado() : 0);
+				+ (olham.values().stream().anyMatch(l -> acordado(mundo, l.quem)) ? pressas.cuidado() : 0) + mimos.pressa();
 		final boolean semNoite = mundo.dimensionType().hasFixedTime();
 		nova.forEach((p, quem) -> {
 			final int daqui = deTodos + doDinamo(p);
@@ -613,7 +621,8 @@ public final class Turma {
 		return new BaseNaTela.Estado(casa.getBlockPos(), casa.base().nivel(),
 				BaseRegras.metas(casa.base().nivel()).stream().map(m -> new BaseNaTela.Alvo(conta(mundo, m.conta()), m.ou() == null ? 0 : conta(mundo, m.ou().conta()), cumprida(mundo, m))).toList(),
 				postos.stream().filter(p -> !p.isRemoved()).map(p -> p.linha(casa.base().fixos().entrySet().stream().filter(e -> e.getValue().equals(p.getBlockPos())).map(Map.Entry::getKey).toList(), animo(mundo, p)))
-						.toList(), livres, casa.base().foco(), recantos.valem().stream().map(v -> new BaseNaTela.Recantinho(v.onde(), v.regiao().id(), v.estrelas())).toList());
+						.toList(), livres, casa.base().foco(), recantos.valem().stream().map(v -> new BaseNaTela.Recantinho(v.onde(), v.regiao().id(), v.estrelas())).toList(),
+				mimos.tem().stream().map(Mimo::id).toList());
 	}
 
 	/** Tudo o que apressa quem trabalha neste posto agora, em porcento: a tela mostra de onde vem cada pedaço. */
@@ -626,6 +635,7 @@ public final class Turma {
 		m.put("nivel", BaseRegras.nivel(casa.base().nivel()).pressa());
 		m.put("cocho", casa.base().comeu() == Dia.hoje(mundo) ? n.cocho() : 0);
 		m.put("cuidado", cuidam.values().stream().anyMatch(l -> acordado(mundo, l.quem)) ? n.cuidado() : 0);
+		m.put("mimos", mimos.pressa());
 		m.put("dinamo", doDinamo(p));
 		m.put("compadres", postos.stream().filter(o -> o.talento() == p.talento()).flatMap(o -> o.turma().stream())
 				.anyMatch(o -> !o.galeto().equals(g.id()) && casa.retratos().stream().anyMatch(r -> r.id().equals(o.galeto()) && Compadres.saoCompadres(g, r))) ? n.compadres() : 0);

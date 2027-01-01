@@ -58,7 +58,7 @@
 	"fornalhas_por_fole": 4,
 	"alcance_do_dinamo": 12,
 	"dinamo_forte": 3,
-	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10, "em_casa": 25, "dom": 25, "dom_de_tudo": 10 },
+	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10, "em_casa": 25, "dom": 25, "dom_de_tudo": 10, "mimo": 5 },
 	"carga_por_viagem": 16,
 	"segundos_por_viagem": 5,
 	"cura_em_segundos": 10,

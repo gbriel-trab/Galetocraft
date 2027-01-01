@@ -55,8 +55,8 @@ public final class BaseRegras {
 	/** @param pressa quanto ele soma ao ritmo, em porcento; @param metas o que ele pede de quem está no nível de baixo */
 	public record Nivel(int raio, int pressa, List<Meta> metas) {}
 
-	/** O que apressa o trabalho, em porcento: os três últimos são dos recantos (quem está em casa, o dom de um trabalho e o de todos). */
-	record Pressa(int cocho, int dinamo, int dinamoForte, int compadres, int cuidado, int emCasa, int dom, int domDeTudo) {}
+	/** O que apressa o trabalho, em porcento: dos recantos, quem está em casa, o dom de um trabalho e o de todos; e cada mimo diferente. */
+	record Pressa(int cocho, int dinamo, int dinamoForte, int compadres, int cuidado, int emCasa, int dom, int domDeTudo, int mimo) {}
 
 	/** Uma viagem dos galetos da Caixa: quantos vão, quanto cada um aprende (em serviços) e a chance de contarem de alguém que viram. */
 	public record DaViagem(int galetos, int servicos, int pista) {}
@@ -77,6 +77,11 @@ public final class BaseRegras {
 	/** Quantas de cada semente (ou muda) a estaca guarda para plantar. */
 	public static int sementes() {
 		return N.sementes();
+	}
+
+	/** Quanto cada mimo diferente perto do poleiro soma ao ritmo da base, em porcento. */
+	public static int doMimo() {
+		return N.pressa().mimo();
 	}
 
 	public static DaViagem jornada() {
@@ -104,7 +109,7 @@ public final class BaseRegras {
 					o.get("sementes_guardadas").getAsInt(), o.get("safra_em_minutos").getAsInt(), o.get("crescer_em_cem").getAsInt(), o.get("fornalhas_por_fole").getAsInt(),
 					o.get("alcance_do_dinamo").getAsInt(), o.get("dinamo_forte").getAsDouble(),
 					new Pressa(p.get("cocho").getAsInt(), p.get("dinamo").getAsInt(), p.get("dinamo_forte").getAsInt(), p.get("compadres").getAsInt(), p.get("cuidado").getAsInt(),
-							p.get("em_casa").getAsInt(), p.get("dom").getAsInt(), p.get("dom_de_tudo").getAsInt()),
+							p.get("em_casa").getAsInt(), p.get("dom").getAsInt(), p.get("dom_de_tudo").getAsInt(), p.get("mimo").getAsInt()),
 					o.get("carga_por_viagem").getAsInt(), o.get("segundos_por_viagem").getAsInt(), o.get("cura_em_segundos").getAsInt(), o.get("troca_em_cem").getAsInt(),
 					o.get("porcoes_do_cocho").getAsInt(), new DaViagem(v.get("galetos").getAsInt(), v.get("servicos").getAsInt(), v.get("pista_em_cem").getAsInt()), List.copyOf(niveis));
 		} catch (Exception e) {

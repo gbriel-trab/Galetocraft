@@ -13,12 +13,15 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.trabalho.AteOBloco;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.base.Mimo;
 import br.galetocraft.trabalho.base.Ponto;
 import br.galetocraft.trabalho.base.PostoMemoria;
 import br.galetocraft.trabalho.base.RecantosDaBase;
@@ -26,6 +29,7 @@ import br.galetocraft.trabalho.base.Turma.Viagem;
 import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
@@ -191,6 +196,11 @@ public final class Lida implements Folia {
 	/** Os corpos que já estão trabalhando neste lugar. */
 	public List<GaloEntity> quemEsta(Ponto onde) {
 		return gente.stream().filter(o -> o.chegou && (o.afazer instanceof NoPonto p && p.ponto == onde || o.afazer instanceof BlocoABloco b && b.posto == onde)).map(o -> o.corpo).toList();
+	}
+
+	/** Quem está aproveitando um mimo agora. */
+	List<GaloEntity> noMimo() {
+		return gente.stream().filter(o -> o.chegou && o.afazer instanceof NoMimo).map(o -> o.corpo).toList();
 	}
 
 	/** Alguém ainda vai a caminho desta carga? O que está no chão espera por ele. */
@@ -356,12 +366,38 @@ public final class Lida implements Folia {
 		return casa.turma().cuida(o.id) ? cuidar(mundo, o) : passeio(mundo, o);
 	}
 
-	/** Quem não tem trabalho e tem um recanto com a cara da terra dele vai até lá de vez em quando. */
+	/** Quem não tem trabalho usa de vez em quando o que fizeram para ele: um mimo ou o recanto com a cara da terra dele. */
 	private @Nullable Afazer passeio(ServerLevel mundo, Obreiro o) {
-		if (gente.contains(o) || o.corpo.getRandom().nextInt(PASSEIO) > 0 || PoleiroRegras.hora(mundo) != PoleiroRegras.Hora.DIA)
+		final boolean agora = testeMimo != null;
+		if (gente.contains(o) || o.corpo.getRandom().nextInt(PASSEIO) > 0 && !agora || PoleiroRegras.hora(mundo) != PoleiroRegras.Hora.DIA)
 			return null;
+		final NoMimo mimo = o.corpo.getRandom().nextBoolean() || agora ? mimo(mundo, o) : null;
+		if (mimo != null)
+			return mimo;
 		final RecantosDaBase.Vale casa = this.casa.turma().recantos().de(o.corpo.especie());
-		return casa == null ? null : new NoRecanto(casa, o.corpo.getRandom().nextInt(3) == 0);
+		return casa == null ? mimo(mundo, o) : new NoRecanto(casa, o.corpo.getRandom().nextInt(3) == 0);
+	}
+
+	/** Só para as provas: todos querem este, e já. */
+	@Nullable Mimo testeMimo;
+
+	/** Um mimo com vaga para este, de preferência o que combina com o elemento dele (null = nenhum). */
+	private @Nullable NoMimo mimo(ServerLevel mundo, Obreiro o) {
+		final var especie = DadosGaletocraft.get().especie(o.corpo.especie());
+		final List<Elemento> dele = especie == null ? List.of() : especie.elementos();
+		final List<NoMimo> servem = new ArrayList<>();
+		for (Mimo m : casa.turma().mimos().tem()) {
+			if (testeMimo != null && testeMimo != m || m == Mimo.FOGUEIRA && dele.contains(Elemento.GELO) || m == Mimo.BANHO && dele.contains(Elemento.FOGO))
+				continue;
+			final BlockPos onde = casa.turma().mimos().de(m).stream()
+					.filter(p -> gente.stream().filter(v -> v != o && v.afazer instanceof NoMimo n && n.onde.equals(p)).count() < m.cabem).findFirst().orElse(null);
+			if (onde == null)
+				continue;
+			servem.add(new NoMimo(m, onde, o.corpo));
+			if (m == Mimo.FOGUEIRA && dele.contains(Elemento.FOGO) || m == Mimo.BANHO && dele.contains(Elemento.AGUA))
+				return servem.getLast();
+		}
+		return servem.isEmpty() ? null : servem.get(o.corpo.getRandom().nextInt(servem.size()));
 	}
 
 	private void passar(ServerLevel mundo, Obreiro o, @Nullable Afazer a, long agora) {
@@ -699,6 +735,9 @@ public final class Lida implements Folia {
 		final Ponto p = pontos.apply(o.id);
 		if (p != null && p.talento() == Talento.FOGO && sorte.nextInt(3) == 0)
 			return new Cochilo();
+		final NoMimo mimo = sorte.nextInt(2) == 0 || testeMimo != null ? mimo((ServerLevel) o.corpo.level(), o) : null;
+		if (mimo != null)
+			return mimo;
 		final RecantosDaBase.Vale casa = this.casa.turma().recantos().de(o.corpo.especie());
 		if (casa != null && sorte.nextInt(2) == 0)
 			return new NoRecanto(casa, sorte.nextInt(3) == 0);
@@ -740,6 +779,163 @@ public final class Lida implements Folia {
 				return;
 			o.corpo.setDormindo(false);
 			o.corpo.tocar("sacudir");
+		}
+	}
+
+	/** Aproveita um mimo: o descanso de quem trabalha e o passatempo de quem está à toa. */
+	private static final class NoMimo extends Afazer {
+		/** Com que bate no alvo, de quanto em quanto tempo e quantas vezes. */
+		private static final String[] TREINO = { "golpe_estocada", "golpe_garra", "golpe_asa" };
+		private static final int A_CADA = 50, VEZES = 6, PEGA = 10;
+		/** Até que largura cabe em cima de um fardo de feno. */
+		private static final double CABE_NO_FARDO = 1.2;
+		private final Mimo qual;
+		private final BlockPos onde;
+		private final boolean emCima;
+		private boolean naMosca;
+
+		NoMimo(Mimo qual, BlockPos onde, GaloEntity quem) {
+			this.qual = qual;
+			this.onde = onde;
+			this.emCima = qual == Mimo.FENO && quem.getBbWidth() <= CABE_NO_FARDO;
+		}
+
+		@Override
+		Vec3 perto() {
+			// da água se olha a flor dela, e não o fundo
+			return Vec3.atBottomCenterOf(qual == Mimo.BANHO ? onde.above() : onde);
+		}
+
+		@Override
+		@Nullable Vec3 exato() {
+			return emCima ? Vec3.atBottomCenterOf(onde.above()) : null;
+		}
+
+		@Override
+		@Nullable Vec3 foco() {
+			return emCima ? null : perto().add(0, qual == Mimo.ALVO ? 0.5 : 0.1, 0);
+		}
+
+		@Override
+		boolean desiste(Obreiro o) {
+			return true;
+		}
+
+		@Override
+		boolean vale(Obreiro o) {
+			return o.corpo.level() instanceof ServerLevel mundo && qual.serve(mundo, onde);
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			final GaloEntity c = o.corpo;
+			return switch (qual) {
+				case FENO -> cochilar(mundo, c, t);
+				case FOGUEIRA -> aquecer(mundo, c, t);
+				case BANHO -> banhar(mundo, c, t);
+				case ALVO -> treinar(mundo, c, t);
+				case MUSICA -> false;
+			};
+		}
+
+		private static void gostou(ServerLevel mundo, GaloEntity c) {
+			mundo.sendParticles(Miudos.CORACAO, c.getX(), c.getY(1) + 0.3, c.getZ(), 2, 0.2, 0.1, 0.2, 0);
+		}
+
+		private boolean cochilar(ServerLevel mundo, GaloEntity c, int t) {
+			if (t == 6 && emCima) { // afofa antes de deitar
+				c.tocar("ciscar");
+				palha(mundo, 8);
+			} else if (t == 50)
+				c.bocejar();
+			else if (t == 80) {
+				c.setDormindo(true);
+				gostou(mundo, c);
+			}
+			return t < 480;
+		}
+
+		private void palha(ServerLevel mundo, int quantas) {
+			mundo.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HAY_BLOCK.defaultBlockState()), onde.getX() + 0.5, onde.getY() + 1.05, onde.getZ() + 0.5, quantas, 0.3, 0.05, 0.3, 0.05);
+			mundo.playSound(null, onde, SoundEvents.GRASS_STEP, SoundSource.NEUTRAL, 0.5f, 1.1f);
+		}
+
+		private static boolean aquecer(ServerLevel mundo, GaloEntity c, int t) {
+			if (t == 14)
+				c.setDeitado(true);
+			else if (t == 60)
+				gostou(mundo, c);
+			else if (t == 150 && c.getRandom().nextBoolean())
+				c.bocejar();
+			return t < 440;
+		}
+
+		private boolean banhar(ServerLevel mundo, GaloEntity c, int t) {
+			final int volta = t % 90;
+			if (volta == 12)
+				c.tocar("ciscar"); // mergulha o bico e joga água nas costas
+			if (volta > 18 && volta < 44 && volta % 3 == 0) {
+				final Vec3 agua = perto();
+				mundo.sendParticles(Miudos.GOTA, c.getX(), c.getY(0.9), c.getZ(), 3, c.getBbWidth() * 0.35, 0.15, c.getBbWidth() * 0.35, 0.06);
+				mundo.sendParticles(ParticleTypes.SPLASH, agua.x, agua.y, agua.z, 4, 0.25, 0, 0.25, 0.05);
+			}
+			if (volta == 20)
+				som(mundo, c, SoundEvents.PLAYER_SPLASH, 0.15f, 1.5f);
+			else if (volta == 52)
+				c.tocar("sacudir");
+			else if (volta > 56 && volta < 74 && volta % 2 == 0)
+				mundo.sendParticles(Miudos.PINGO, c.getX(), c.getY(0.6), c.getZ(), 5, c.getBbWidth() * 0.5, 0.25, c.getBbWidth() * 0.5, 0.12);
+			if (t == 170)
+				gostou(mundo, c);
+			return t < 180;
+		}
+
+		private boolean treinar(ServerLevel mundo, GaloEntity c, int t) {
+			final int volta = t % A_CADA;
+			if (t < VEZES * A_CADA) {
+				if (volta == A_CADA / 2 && !c.tocar(TREINO[c.getRandom().nextInt(TREINO.length)]))
+					c.trabalhar(Talento.LENHA);
+				else if (volta == A_CADA / 2 + PEGA)
+					acertar(mundo, c);
+				return true;
+			}
+			if (t == VEZES * A_CADA) {
+				c.tocar(naMosca ? GaloEntity.EXIBIR : "sacudir");
+				if (naMosca)
+					gostou(mundo, c);
+			}
+			return t < VEZES * A_CADA + 50;
+		}
+
+		/** O alvo responde como a uma flecha: quanto mais perto do meio, mais forte o sinal de redstone. */
+		private void acertar(ServerLevel mundo, GaloEntity c) {
+			final BlockState alvo = mundo.getBlockState(onde);
+			if (!alvo.hasProperty(BlockStateProperties.POWER))
+				return;
+			final int forca = 6 + c.getRandom().nextInt(10);
+			if (alvo.getValue(BlockStateProperties.POWER) == 0) {
+				mundo.setBlockAndUpdate(onde, alvo.setValue(BlockStateProperties.POWER, forca));
+				mundo.scheduleTick(onde, alvo.getBlock(), 8);
+			}
+			final Vec3 face = Vec3.atCenterOf(onde).add(c.position().subtract(Vec3.atCenterOf(onde)).multiply(1, 0, 1).normalize().scale(0.55));
+			mundo.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, alvo), face.x, face.y, face.z, 10, 0.12, 0.12, 0.12, 0.08);
+			mundo.playSound(null, onde, SoundEvents.GRASS_HIT, SoundSource.NEUTRAL, 0.8f, 0.8f);
+			if (forca == 15) {
+				naMosca = true;
+				mundo.sendParticles(Miudos.ESTRELINHA, face.x, face.y, face.z, 6, 0.2, 0.2, 0.2, 0.1);
+				mundo.playSound(null, onde, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 0.5f, 1.4f);
+			}
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			o.corpo.setDeitado(false);
+			if (!o.corpo.isDormindo())
+				return;
+			o.corpo.setDormindo(false);
+			o.corpo.tocar("sacudir");
+			if (emCima)
+				palha((ServerLevel) o.corpo.level(), 6);
 		}
 	}
 
