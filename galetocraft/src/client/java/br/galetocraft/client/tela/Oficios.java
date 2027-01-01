@@ -77,6 +77,11 @@ final class Oficios {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("oficio.noite")));
 	}
 
+	/** De que largura são os da espécie no canto da prancha dela, com a lua. */
+	static int larguraNoCanto(String especie, boolean conhece) {
+		return Talentos.de(especie).size() * COLUNA + (conhece && Talentos.varaANoite(especie) ? LUA + 2 : 0);
+	}
+
 	/**
 	 * Os da espécie no canto da prancha dela, da direita para a esquerda a partir de {@code fim}, com as bolinhas embaixo. Quem ainda
 	 * não capturou uma vê só os vultos.

@@ -299,7 +299,7 @@ public class TelaGaleto extends TelaBase {
 		final int levarL = BotaoLevar.largura(font, atual());
 		placaLevar = levarL == 0 ? Integer.MAX_VALUE : y2 - BotaoLevar.LADO;
 		vestindo(galeto.leva());
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.94f, 0, mx, my, dica, TINTA_SUAVE);
 		if (levarL > 0)
 			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, placaLevar, levarL, mx, my, dica);
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;

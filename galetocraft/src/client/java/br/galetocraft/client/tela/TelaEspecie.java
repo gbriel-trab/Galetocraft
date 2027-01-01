@@ -50,6 +50,8 @@ public class TelaEspecie extends TelaBase {
 	private boolean capturada;
 	/** O lado de cada retrato da página do ninho. */
 	private static final int CARA = 24;
+	/** A largura dos dois quadradinhos do que ela deixa no mato. */
+	private static final int DESPOJOS = 38;
 
 	public TelaEspecie(Screen pai, Especie especie) {
 		super(Component.literal(especie.nome()));
@@ -214,7 +216,8 @@ public class TelaEspecie extends TelaBase {
 		final int topo = ey + 13, base = yTitAtr - 5;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		// no meio do espaço que sobra entre o que ela deixa e os trabalhos dela: quem tem asa larga não fica atrás dos desenhos
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, (DESPOJOS - Oficios.larguraNoCanto(esp.id(), capturada)) / 2, mx, my, dica, TINTA_SUAVE);
 		final double pm = esp.probabilidadeMacho();
 		if (!capturada)
 			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
@@ -243,7 +246,7 @@ public class TelaEspecie extends TelaBase {
 		g.fill(x + 20, y, x + 38, y + 18, 0x30A0783C);
 		g.renderOutline(x + 20, y, 18, 18, 0xFFC9962E);
 		g.renderItem(d.raro(), x + 21, y + 1);
-		if (!toque.ler("despojos", x, y, 38, 18, mx, my))
+		if (!toque.ler("despojos", x, y, DESPOJOS, 18, mx, my))
 			return;
 		dica.clear(); // o quadro em volta diz que o modelo gira
 		dica.addAll(font.split(Textos.t("despojos.titulo").withColor(0xFFC23D), 200));

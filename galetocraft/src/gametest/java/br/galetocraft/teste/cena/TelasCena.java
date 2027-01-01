@@ -341,14 +341,22 @@ public final class TelasCena implements CenaNoJogo {
 			tela(e + "_ficha", mc -> new TelaGaleto(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 			tela(e + "_golpes", mc -> new TelaGolpes(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 		}
-		if (querem("parado")) // depois da entrada dele, o galeto tem de caber inteiro no quadro
-			for (String e : ELES) {
-				palco.fazerNoCliente(mc -> mc.setScreen(new TelaEspecie(null, DadosGaletocraft.get().especie(e))));
-				for (int i = 0; i < 4; i++) {
-					palco.esperar(45);
-					palco.foto(lingua + "_" + e + "_parado" + i);
+		if (querem("parado")) { // depois da entrada dele, o galeto tem de caber inteiro no quadro, na janela pequena e na grande
+			final int vezes = ELES.size() > 6 ? 1 : 3;
+			for (int larga : new int[] { 854, 1920 }) {
+				palco.contexto.getInput().resizeWindow(larga, larga * 9 / 16);
+				for (String e : ELES) {
+					palco.fazerNoCliente(mc -> mc.setScreen(new TelaEspecie(null, DadosGaletocraft.get().especie(e))));
+					if (larga == 854)
+						palco.esperar(e.equals("nidharok") ? 130 : 20); // ele sai do chão devagar
+					for (int i = 0; i < vezes; i++) {
+						palco.esperar(20);
+						palco.foto(lingua + "_" + e + "_parado_" + larga + "_" + i);
+					}
 				}
 			}
+			palco.contexto.getInput().resizeWindow(854, 480);
+		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
 		tela("cartela", TelaCartela::new);
