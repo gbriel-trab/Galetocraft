@@ -48,6 +48,9 @@ O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos 
 | **Noite das Lendas** | O álbum ganhou uma quinta página, só para as Lendas, com moldura própria. Ninguém perde moldura que já ganhou. | `foto/Album` | Fotografo |
 | **Gigante cabe na tela** | Nos golpes especiais a câmera se afasta do galeto grande, procura o lado em que ele aparece inteiro e tira o treinador da frente. Nas telas, o tamanho do desenho manda no quadro. | `CamaraDaRinha`, `TelaBase` | Camara, Telas |
 | **"Golpe forte" de verdade** | Quem acerta três vezes aparece com a força das três somadas, e não com a de uma só. | `Suportes.poderInteiro` | Telas |
+| **Bocarra do abismo** | Quem vence o Nidhárok ganha no estandarte um troféu só desta luta. | `Trofeus.daLenda`, `ferramentas/estandartes/lenda.py` | Estandarte, Abismo |
+| **Item no lugar certo** | Máscara, óculos, chapéu, poncho e guizo têm medida própria em quem tem corpo diferente: Pirococó V8, Cocórvolt, Orcarrasco, Glacibala e Nidhárok. | `client/itens/ItemNoCorpo` | Vestidos |
+| **Chefe encostado no risco** | Chefe que chegou ao fim de uma parte da luta não se cura mais para trás do risco: o que a pessoa conquistou fica. | `Combatente.curar` | Chefes, Abismo |
 
 **Dois números, de propósito.** O `numero` de cada espécie é o de criação: é o da pasta do modelo no GitHub e o dos golpes dele, e **nunca muda**. O `galetario` é o lugar no livro, e sai sozinho de uma regra só (`ferramentas/galetario.py`): galeto novo entra no lugar certo sem ninguém renumerar à mão. A tabela com os dois está no [galetocraft/LEIAME.md](galetocraft/LEIAME.md).
 
@@ -66,7 +69,7 @@ O dono fechou a ficha do Vésperon (#041) parte por parte: "uma máquina de dano
 
 - **Dois gestos novos**, sem mexer no modelo: a asa que passa por cima da cabeça e desaba no adversário, e ele de joelhos.
 - **O tom do canto** desceu um pouco (de 0,58 para 0,549), para não soar igual ao Karakanto, que agora é da mesma ala. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
-@@FORCA@@
+- **Força medida** (simulador, nível 50, entre os 51): 1 contra 1 ele vence 78% (2º lugar, atrás só do Wukocó); em bando, 60% (7º); indomado, o jogador vence 38%. Nos níveis baixos ele sobra mais: 94% no nível 12 e 90% no 25. Nenhum número dele foi mudado: a ficha é do dono, e o ajuste também.
 
 ## Passivas sem repetição e cada raridade na sua faixa (01/01/2027, versão 0.23.0, pedido do dono)
 

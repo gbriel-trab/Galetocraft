@@ -153,12 +153,14 @@ Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só del
 | Movimento da asa e dos joelhos | Dois gestos novos, com as peças que o modelo já tem. **Aprovados pelo dono em 30/12/2026.** |
 | Tom do canto | Desceu de 0,58 para 0,549, para não soar igual ao Karakanto, que agora é da mesma ala. |
 
-**Força medida** (simulador da Rinha, nível 50, todas as 33 adultas):
+**Força medida** (simulador da Rinha, nível 50, os 51 galetos da 0.24.0, em 01/01/2027):
 
-| Como | Vésperon | Lugar entre os 33 | Para comparar |
+| Como | Vésperon | Lugar entre os 51 | Para comparar |
 |---|---|---|---|
-| 1 contra 1, contra cada um dos outros | vence 78% | 3º | Wukocó 91%, Quetzalcocó 80%, Corvéu 74%, Alectarion 68%, Cocórak 61% |
-| 3 contra 3 | vence 62% | 7º | Wukocó 80%, Quetzalcocó 72%, Alectarion 54%, Cocórak 51% |
-| Indomado, contra o jogador | o jogador vence 37% | 9º mais difícil | Wukocó 18%, Alectarion 35%, Cocórak 48% |
+| 1 contra 1, contra cada um dos outros | vence 78% | 2º | Wukocó 90%, Quetzalcocó 77%, Cocórrego 76%, Corvéu 70%, Cocórak 70% |
+| 3 contra 3 | vence 60% | 7º | Wukocó 82%, Quetzalcocó 72%, Cocórrego 66%, Alectarion 51% |
+| Indomado, contra o jogador | o jogador vence 38% | 7º mais difícil | Wukocó 19%, Quetzalcocó 23%, Sirenocó 26%, Alectarion 40% |
 
-Perde quase sempre para Quetzalcocó, Cocórrego e Wukocó. Nenhum número foi mudado depois da medição: qualquer ajuste é do dono.
+**Nos níveis baixos ele sobra:** vence 94% no nível 12 e 90% no nível 25, junto das Lendas; os outros Encantados ficam entre 42% e 82%.
+
+Perde quase sempre para Quetzalcocó, Wukocó, Cisnevão e Cocórrego. Nenhum número foi mudado depois da medição: qualquer ajuste é do dono.
