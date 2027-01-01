@@ -70,25 +70,6 @@ public class TelaGaleto extends TelaBase {
 			minecraft.setScreen(pai);
 	}
 
-	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
-	private static int tinta(Elemento e) {
-		return e == null || e == Elemento.NEUTRO ? TINTA_SUAVE : LivroAntigo.misturar(0xFF000000 | e.cor, TINTA, 0.35);
-	}
-
-	private static String spriteElemento(Elemento e) {
-		return switch (e) {
-			case FOGO -> "fogo";
-			case AGUA -> "agua";
-			case PLANTA -> "planta";
-			case TERRA -> "terra";
-			case AR -> "ar";
-			case ELETRICO -> "eletrico";
-			case GELO -> "gelo";
-			case ESCURIDAO -> "escuridao";
-			default -> null;
-		};
-	}
-
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
 		super.render(g, mouseX, mouseY, tick);
@@ -247,12 +228,12 @@ public class TelaGaleto extends TelaBase {
 		int ex = x;
 		ey += 4;
 		for (Elemento e : esp.elementos()) {
-			final String sp = spriteElemento(e);
+			final String sp = LivroAntigo.spriteElemento(e);
 			if (sp != null) {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ey - 2, 12, 12);
 				ex += 14;
 			}
-			g.drawString(font, e.nome(lingua), ex, ey, tinta(e), false);
+			g.drawString(font, e.nome(lingua), ex, ey, LivroAntigo.tinta(e), false);
 			ex += font.width(e.nome(lingua)) + 8;
 		}
 
@@ -508,7 +489,7 @@ public class TelaGaleto extends TelaBase {
 			if (qy + qh > ate)
 				break;
 			final boolean sobre = toque.ler("golpe" + i, qx, qy, qw, qh, mx, my);
-			final int c = tinta(gp.elemento());
+			final int c = LivroAntigo.tinta(gp.elemento());
 			g.fill(qx, qy, qx + qw, qy + qh, sobre ? 0x38A0783C : 0x1CA0783C);
 			g.renderOutline(qx, qy, qw, qh, sobre ? c : LivroAntigo.misturar(PERGAMINHO, c, 0.5));
 			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
