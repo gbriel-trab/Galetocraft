@@ -87,6 +87,8 @@ public final class AcessoRinha {
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
 	public static void descansarSeus(ServerPlayer p) {
 		rinha(p).meus.forEach(c -> {
+			if (c == rinha(p).meu() && c.hp <= 0)
+				return; // este caiu agora: a Rinha está à espera da troca
 			c.hp = c.hpMax;
 			c.energia = 100;
 		});
