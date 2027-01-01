@@ -328,8 +328,7 @@ public final class TelaCopa extends TelaDeTrio {
 	private void ficha(GuiGraphics g, int x, int y, int vaga, int mx, int my) {
 		final Vista v = a.vagas().get(vaga);
 		final boolean eu = vaga == 0;
-		g.fill(x, y, x + LARGO, y + FICHA_A, 0x66140A04);
-		g.renderOutline(x, y, LARGO, FICHA_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, LARGO, FICHA_A, false);
 		rosto(g, null, vaga, x + 7, y + 7, false, mx, my);
 		final int tx = x + 44;
 		final int venceu = (int) chave.venceu().stream().filter(q -> q == vaga).count();

@@ -145,8 +145,7 @@ public abstract class TelaDeTrio extends TelaBase {
 
 	/** Um dos três do outro lado. Com um galeto seu aceso, a carta diz quem bate forte em quem. */
 	private void carta(GuiGraphics g, Especie e, int x, int y, @Nullable Guardado olhado) {
-		g.fill(x, y, x + CARTA_L, y + CARTA_A, 0x66140A04);
-		g.renderOutline(x, y, CARTA_L, CARTA_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, CARTA_L, CARTA_A, false);
 		figura(g, e.id(), x + (CARTA_L - 42) / 2, y + 2, 42, 0xFFFFFFFF);
 		g.drawCenteredString(font, e.nome(), x + CARTA_L / 2, y + 46, Terreiro.TEXTO);
 		int ly = y + (e.elementos().size() == 1 ? 61 : 57);

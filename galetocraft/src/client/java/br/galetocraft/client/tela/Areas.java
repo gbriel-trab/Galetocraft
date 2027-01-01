@@ -199,7 +199,7 @@ final class Areas {
 		if (a == null)
 			return;
 		escolhida = a.nome;
-		g.renderOutline(a.x - 1, a.y - 1, a.w + 2, a.h + 2, TelaBase.OURO);
+		Terreiro.cantos(g, a.x - 1, a.y - 1, a.w + 2, a.h + 2);
 	}
 
 	/** A escolhida ou, se ela sumiu, a mais perto de onde ela estava. */

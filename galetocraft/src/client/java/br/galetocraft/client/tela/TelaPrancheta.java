@@ -55,7 +55,7 @@ public final class TelaPrancheta extends TelaBase {
 	private static final int PERGUNTA = 20, CERTEZA = 60;
 	private static final double LONGE = 7.5, GRAUS_POR_MILI = 0.018;
 	private static final float INCLINA = 24;
-	private static final int FUNDO = 0xFF1A0E08, CHEIO = 0xFFFFFFFF, SOMBRA = 0xFF140A05, CEU = 0xFF5A7A86, VERDE = 0xFF8FD08A, FALTA = 0xFFF2A65A;
+	private static final int CHEIO = 0xFFFFFFFF, SOMBRA = 0xFF140A05, VERDE = 0xFF8FD08A, FALTA = 0xFFF2A65A;
 
 	/** Uma página do livro: as casas de um povo ou as estátuas, de nove em nove. */
 	private record Pagina(String povo, int desde) {
@@ -207,9 +207,9 @@ public final class TelaPrancheta extends TelaBase {
 		if (minecraft.player == null || minecraft.level == null)
 			return;
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		Terreiro.tabua(g, x0, y0, LARGURA, altura, false);
 		if (escolhendo())
 			abas(g, mx, my);
-		Terreiro.tabua(g, x0, y0, LARGURA, altura, false);
 		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7, title.getString(), Terreiro.PANO_VERMELHO);
 		final Prancheta p = prancheta();
 		if (escolhendo()) {
@@ -228,8 +228,7 @@ public final class TelaPrancheta extends TelaBase {
 	}
 
 	private static void caixa(GuiGraphics g, int x, int y, int w, int h, boolean acesa) {
-		g.fill(x, y, x + w, y + h, acesa ? 0x90402818 : 0x66140A04);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Terreiro.nicho(g, x, y, w, h, acesa);
 	}
 
 	private void seta(GuiGraphics g, String nome, int x, int y, boolean direita, int mx, int my, Runnable acao) {
@@ -248,18 +247,17 @@ public final class TelaPrancheta extends TelaBase {
 
 	// ---------------------------------------------------------------- escolher uma casa
 
-	/** As orelhas do livro, por trás da tábua: as casas e as estátuas. */
+	/** As orelhas do livro, penduradas no alto da moldura: as casas e as estátuas. */
 	private void abas(GuiGraphics g, int mx, int my) {
 		int x = x0 + 6;
 		for (boolean estatuas : new boolean[] { false, true }) {
 			final String nome = Textos.s(estatuas ? "povo." + Plantas.ESTATUA : "plantas.casas");
-			final int w = font.width(nome) + 9, y = y0 - 11;
-			final boolean acesa = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, y0 - y, mx, my, () -> {
+			final int w = font.width(nome) + 10, y = y0 - 5;
+			final boolean acesa = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, 15, mx, my, () -> {
 				if (pagina.estatuas() != estatuas)
 					abrir(paginas(estatuas).getFirst());
 			}) || pagina.estatuas() == estatuas;
-			Terreiro.placa(g, x, y, w, 18, acesa, true);
-			g.drawCenteredString(font, nome, x + w / 2, y + 2, acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
+			Terreiro.botao(g, font, x, y, w, 15, nome, acesa, true);
 			x += w + 1;
 		}
 	}
@@ -303,7 +301,7 @@ public final class TelaPrancheta extends TelaBase {
 	private void construtores(GuiGraphics g, int x, int y, int mx, int my) {
 		final List<Guardado> l = minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).todos().stream().filter(q -> Talentos.nivel(q, Talento.OBRA) > 0)
 				.sorted(Comparator.comparingInt((Guardado q) -> -Talentos.nivel(q, Talento.OBRA))).limit(4).toList();
-		g.drawString(font, Textos.s("obra.quem_constroi"), x, y, Terreiro.SUAVE, true);
+		g.drawString(font, Textos.s("obra.quem_constroi"), x, y - 3, Terreiro.SUAVE, true);
 		if (l.isEmpty()) {
 			figura(g, "castoroco", x, y + 10, 22, 0xFF3A2A1E);
 			int fy = y + 11;
@@ -332,11 +330,11 @@ public final class TelaPrancheta extends TelaBase {
 		final Plantas.Folha f = Plantas.folha(planta);
 		final int h = pe - BOTOES - 4 - MATERIAIS - 4 - y;
 		vista(g, planta, variante, x, y, w, h, f.deQuem() == null ? 1 : 27, mx, my); // a estátua é alta: fica abaixo das duas linhas
-		g.drawString(font, font.plainSubstrByWidth(f.nome().getString(), w - 10), x + 5, y + 5, Terreiro.DOURADO, true);
+		Cenario.letreiro(g, font, font.plainSubstrByWidth(f.nome().getString(), w - 12), x + 3, y + 3, Terreiro.DOURADO);
 		final Planta casa = Plantas.ler(planta, variante);
 		if (casa == null)
 			return;
-		g.drawString(font, Textos.s("obra.tamanho", casa.largura(), casa.fundo(), casa.altura()), x + 5, y + 16, Terreiro.TEXTO, true);
+		Cenario.letreiro(g, font, Textos.s("obra.tamanho", casa.largura(), casa.fundo(), casa.altura()), x + 3, y + 15, Terreiro.TEXTO);
 		if (f.variantes().size() > 1) {
 			final String cor = Textos.s("obra.cor", f.variantes().indexOf(variante) + 1, f.variantes().size());
 			final int cw = font.width(cor), cx = x + w / 2, cy = y + h - SETA - 3;
@@ -368,8 +366,9 @@ public final class TelaPrancheta extends TelaBase {
 
 	/** Uma casa em 3D que gira devagar, {@code topo} abaixo do alto da caixa; arrastando, a pessoa a vira como quiser. */
 	private void vista(GuiGraphics g, String id, String cor, int x, int y, int w, int h, int topo, int mx, int my) {
-		g.fillGradient(x, y, x + w, y + h, CEU, 0xFF9AA88C);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Cenario.lugar(g, Cenario.aqui(), x, y, w, h, y + h - h / 4, mx, my);
+		g.fill(x, y, x + w, y + h, 0x38281408); // a paisagem fica um passo atrás da casa
+		Cenario.moldura(g, x, y, w, h);
 		final long agora = Util.getMillis();
 		if (!toque.puxando("girar"))
 			puxada = null;

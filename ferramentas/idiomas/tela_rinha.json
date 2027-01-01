@@ -113,6 +113,7 @@
   "rinha.tela.vamos_la": ["Vamos lá!", "Let's go!"],
   "rinha.tela.torcida.titulo": ["TORCIDA", "CROWD"],
   "rinha.tela.ensina": ["Ensina: %s", "Teaches: %s"],
+  "rinha.tela.troca_de_graca": ["Vigor %1$s / %2$s. A primeira troca desta luta não gasta a vez!", "Vigor %1$s / %2$s. The first switch of this battle is free!"],
   "rinha.tela.troca_livre": ["Vigor %1$s / %2$s. Com o Cata-vento, não gasta a vez!", "Vigor %1$s / %2$s. With the Pinwheel, it's free!"],
   "rinha.tela.recebe": ["Clique para dar a ele.", "Click to give it."],
   "rinha.tela.nao_recebe": ["Agora não serve para este.", "No use to this one right now."],

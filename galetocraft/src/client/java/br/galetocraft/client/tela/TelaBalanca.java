@@ -124,6 +124,12 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 		super.removed();
 	}
 
+	/** Ela se desenha em cima do mundo: aparece no lugar, sem deslizar. */
+	@Override
+	boolean desliza() {
+		return false;
+	}
+
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
 		if (lendo)

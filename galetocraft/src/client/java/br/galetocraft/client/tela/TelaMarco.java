@@ -107,8 +107,7 @@ public final class TelaMarco extends TelaBase {
 	/** A região que se monta aqui. As setas passam pelas que a pessoa já conheceu andando pelo mundo. */
 	private void paisagem(GuiGraphics g, MarcoMemoria m, Regiao r, int mx, int my) {
 		final int w = Paisagem.L * 2, h = Paisagem.A * 2, x = x0 + (LARGURA - w) / 2, y = y0 + 16;
-		g.fill(x - 2, y - 2, x + w + 2, y + h + 2, FUNDO);
-		Paisagem.desenhar(g, r, x, y, 2, true);
+		Paisagem.grande(g, r, x, y, true, mx, my);
 		g.fill(x, y + h - 12, x + w, y + h, 0xB01A0E08);
 		g.drawCenteredString(font, r.nome(), x + w / 2, y + h - 10, 0xFF000000 | r.cor());
 		for (int i = 0; i < Recanto.ESTRELAS; i++)
@@ -146,8 +145,9 @@ public final class TelaMarco extends TelaBase {
 			final Pedido p = r.pedidos().get(i);
 			final int x = de + i * (CARTAO + 4), tem = Math.min(m.tem().get(i), p.quantos());
 			final boolean pronto = tem >= p.quantos(), acesa = toque.ler("pedido" + i, x, y, CARTAO, CARTAO_A, mx, my);
-			g.fill(x, y, x + CARTAO, y + CARTAO_A, acesa ? 0x90402818 : 0x66140A04);
-			g.renderOutline(x, y, CARTAO, CARTAO_A, pronto ? Terreiro.DOURADO : FUNDO);
+			Terreiro.nicho(g, x, y, CARTAO, CARTAO_A, pronto);
+			if (acesa)
+				g.fill(x + 2, y + 2, x + CARTAO - 2, y + CARTAO_A - 2, 0x28FFE0A0);
 			g.renderItem(TelaAtlas.item(p), x + 8, y + 5);
 			final String conta = tem + "/" + p.quantos();
 			g.drawString(font, conta, x + 30, y + 10, pronto ? Terreiro.DOURADO : Terreiro.TEXTO, true);

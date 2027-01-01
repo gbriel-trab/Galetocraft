@@ -77,6 +77,7 @@ public final class Caixas {
 
 	public static void registrar() {
 		CaixaBlock.registrar();
+		Capas.registrar();
 		PayloadTypeRegistry.playC2S().register(Pedido.TIPO, Pedido.CODEC);
 		PayloadTypeRegistry.playS2C().register(Abrir.TIPO, Abrir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pedido.TIPO, (p, ctx) -> atender(ctx.player(), p));

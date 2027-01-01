@@ -11,12 +11,14 @@ import java.util.stream.Stream;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.BandosProntos;
 import br.galetocraft.captura.Caixas;
+import br.galetocraft.captura.Capas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.FiltroPlantel;
 import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,6 +55,10 @@ public class TelaCaixa extends TelaBase {
 	private static final int INTEIRO = 0xFFFFFFFF, FANTASMA = 0x46FFFFFF, SEM_LUZ = 0xFF5A4C40;
 
 	private final Screen pai;
+	/** Há lugar, ao lado, para quem está embaixo do mouse aparecer grande; e quem é ele. */
+	private boolean comPainel;
+	private @Nullable UUID deOlho;
+	private final PainelDoGaleto painel = new PainelDoGaleto();
 	private int x0, y0, largura, altura, topo, poleiroX, prontosX, ninhosX, ninhosY;
 	private EditBox busca;
 	private String procurado = "";
@@ -110,6 +116,9 @@ public class TelaCaixa extends TelaBase {
 	/** De quem são os desenhos do que ele sabe fazer, e depois de que linha da dica entram; null = de ninguém. */
 	private @Nullable Guardado sabe;
 	private int sabeEm;
+	/** A paisagem atrás dos ninhos ("" = palha), e a última ordem em que uma caixa foi posta. */
+	private String fundo = "";
+	private static int ordem = -1;
 	/** Por que o último pedido não valeu, e até quando mostrar. */
 	private String aviso;
 	private long avisoAte;
@@ -123,7 +132,8 @@ public class TelaCaixa extends TelaBase {
 	protected void init() {
 		largura = COLUNAS * CELULA + 2 * MARGEM;
 		altura = FIXO + LINHAS * CELULA;
-		x0 = (width - largura) / 2;
+		comPainel = width >= largura + PainelDoGaleto.LARGURA + 30;
+		x0 = (width - largura - (comPainel ? PainelDoGaleto.LARGURA + 8 : 0)) / 2;
 		y0 = (height - altura) / 2 + 4;
 		topo = y0 + 15;
 		ninhosX = x0 + MARGEM;
@@ -206,6 +216,8 @@ public class TelaCaixa extends TelaBase {
 			case "voltar" -> new int[] { 13, 13 };
 			case "antes" -> new int[] { x0 + 11, ninhosY + LINHAS * CELULA / 2 };
 			case "depois" -> new int[] { x0 + largura - 11, ninhosY + LINHAS * CELULA / 2 };
+			case "capa" -> new int[] { x0 + largura / 2, y0 + 2 };
+			case "ordenar" -> new int[] { ninhosX + COLUNAS * CELULA - 20, linhaY() + LINHA_A / 2 };
 			case "quadro" -> new int[] { x0 + largura - 20, y0 + 1 };
 			case "caixa" -> new int[] { ninhosX + i % COLUNAS * CELULA + CELULA / 2, ninhosY + i % 50 / COLUNAS * TAMPA + TAMPA / 2 };
 			default -> throw new IllegalArgumentException(parte);
@@ -327,21 +339,24 @@ public class TelaCaixa extends TelaBase {
 
 		Terreiro.tabua(g, x0, y0, largura, altura, false);
 		final int total = eq.reservas().size();
-		Terreiro.faixaTitulo(g, font, x0 + largura / 2, y0 - 7, quadro ? Textos.s("caixa.todas_elas", total) : procurando() ? Textos.conta("caixa.achados", aparecem.size()).getString()
-				: Textos.s("caixa.numero", caixa + 1), procurando() ? Terreiro.PANO_VERDE : Terreiro.PANO_DOURADO);
+		titulo(g, total, mx, my, dica);
 		Galinheiro.sprite(g, "poleiro", poleiroX - 4, topo + 33, POLEIRO_L + 8, 9);
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++)
 			vaga(g, lugares.get(i), "vaga" + i, mx, my, dica);
 		prontos(g, eq, mx, my, dica);
 		g.fill(ninhosX, y0 + 77, x0 + largura - MARGEM, y0 + 78, 0x70000000);
 		g.fill(ninhosX, y0 + 78, x0 + largura - MARGEM, y0 + 79, 0x28FFE8C8);
-		if (!guardando)
+		if (!guardando) {
 			buscaEFiltros(g, eq, mx, my, tick, dica);
-		else
+			arrumador(g, mx, my, dica);
+		} else
 			botao(g, "placa", ninhosX, linhaY(), largura - 2 * MARGEM, LINHA_A, Textos.s("plantel.guardar"), eq.equipe().size() > 1, mx, my,
 					() -> soltar(lugares.getLast(), mx, my));
 
 		g.renderOutline(ninhosX - 1, ninhosY - 1, COLUNAS * CELULA + 2, LINHAS * CELULA + 2, 0xFF1A0E08);
+		fundo = quadro || procurando() ? "" : Capas.de(minecraft.player, caixa).fundo();
+		if (!fundo.isEmpty())
+			Cenario.lugar(g, fundo, ninhosX, ninhosY, COLUNAS * CELULA, LINHAS * CELULA, ninhosY + LINHAS * CELULA - 12, mx, my);
 		if (quadro)
 			tampas(g, eq, mx, my, dica);
 		else
@@ -353,6 +368,8 @@ public class TelaCaixa extends TelaBase {
 		pe(g);
 		if (procurando() ? aparecem.isEmpty() : total == 0 && !quadro)
 			recado(g, Textos.s(total == 0 ? "plantel.vazio" : "plantel.ninguem"));
+		if (comPainel)
+			painel(g, eq, mx, my, dica);
 		toque.contorno(g);
 		voar(g);
 
@@ -370,6 +387,21 @@ public class TelaCaixa extends TelaBase {
 			Terreiro.dicaComDesenho(g, font, partes, mx, my);
 		} else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	/** Quem está embaixo do mouse, grande, do lado direito; sem ninguém, o último que esteve. */
+	private void painel(GuiGraphics g, EquipeTreinador eq, int mx, int my, List<FormattedCharSequence> dica) {
+		final Guardado visto = naMao != null ? naMao.quem() : sabe, quem;
+		if (visto != null)
+			deOlho = visto.id();
+		quem = deOlho != null && eq.achar(deOlho) instanceof Guardado q ? q : Escolhendo.de(minecraft.player);
+		if (quem == null)
+			return;
+		if (sabe != null) { // o painel já conta tudo
+			dica.clear();
+			sabe = null;
+		}
+		painel.desenhar(g, font, toque, quem, x0 + largura + 8, y0, altura, mx, my, dica, () -> minecraft.setScreen(new TelaGaleto(this, quem)));
 	}
 
 	private void quemE(Guardado quem, List<FormattedCharSequence> dica) {
@@ -503,7 +535,10 @@ public class TelaCaixa extends TelaBase {
 
 	/** Um caixote de ninho do plantel, com o nível no canto (como a quantidade num espaço do inventário). */
 	private void ninho(GuiGraphics g, Lugar l, int k, int mx, int my, List<FormattedCharSequence> dica) {
-		Galinheiro.sprite(g, "ninho_" + (1 + (k * 7 + k / 5) % 3), l.x(), l.y(), CELULA, CELULA);
+		if (fundo.isEmpty())
+			Galinheiro.sprite(g, "ninho_" + (1 + (k * 7 + k / 5) % 3), l.x(), l.y(), CELULA, CELULA);
+		else
+			vidro(g, l.x(), l.y(), l.quem() != null);
 		final Guardado quem = l.quem();
 		final boolean sob = aceso(l, "ninho" + k, mx, my), alvo = sob && (naMao == null || naMao.noBando() || !procurando());
 		if (alvo)
@@ -523,6 +558,52 @@ public class TelaCaixa extends TelaBase {
 			quemE(quem, dica);
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
+	}
+
+	/** Um lugar por cima da paisagem da caixa: a beira marcada, e uma sombra macia onde mora alguém. */
+	static void vidro(GuiGraphics g, int x, int y, boolean mora) {
+		if (mora)
+			g.fill(x + 1, y + 1, x + CELULA - 1, y + CELULA - 1, 0x48140A04);
+		g.renderOutline(x, y, CELULA, CELULA, 0x50140A04);
+		g.fill(x + 1, y + 1, x + CELULA - 1, y + 2, 0x24FFFFFF);
+	}
+
+	/** O nome da caixa à vista na faixa, com o lápis que abre a capa dela ({@link TelaCapa}). */
+	private void titulo(GuiGraphics g, int total, int mx, int my, List<FormattedCharSequence> dica) {
+		final int cx = x0 + largura / 2;
+		if (quadro || procurando()) {
+			Terreiro.faixaTitulo(g, font, cx, y0 - 7, quadro ? Textos.s("caixa.todas_elas", total) : Textos.conta("caixa.achados", aparecem.size()).getString(),
+					procurando() ? Terreiro.PANO_VERDE : Terreiro.PANO_DOURADO);
+			return;
+		}
+		final String nome = nome(minecraft.player, caixa);
+		final int w = font.width(nome) + 12;
+		final boolean s = toque.por("capa", cx - w / 2 - 8, y0 - 7, w + 16, 17, mx, my, () -> minecraft.setScreen(new TelaCapa(this, caixa)));
+		Terreiro.faixaTitulo(g, font, cx, y0 - 7, nome + "   ", Terreiro.PANO_DOURADO);
+		TelaGaleto.lapis(g, cx + w / 2 - 8, y0 - 3, s ? Terreiro.DOURADO : Terreiro.TEXTO);
+		if (s && naMao == null)
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("caixa.capa.dica")));
+	}
+
+	/** O nome que a pessoa deu a esta caixa; sem nome, o número dela. */
+	static String nome(net.minecraft.world.entity.player.@Nullable Player p, int qual) {
+		final String n = Capas.de(p, qual).nome();
+		return n.isEmpty() ? Textos.s("caixa.numero", qual + 1) : n;
+	}
+
+	/** Põe a caixa à vista em ordem. Cada clique experimenta a ordem seguinte: pelo número, pelo nível, pelo elemento, pela raridade. */
+	private void ordenar() {
+		final Capas.Ordem[] todas = Capas.Ordem.values();
+		for (int i = 1; i <= todas.length; i++) {
+			final int o = (ordem + i) % todas.length;
+			if (Capas.ordenar(equipe(), caixa, todas[o]) == null)
+				continue;
+			ordem = o;
+			ClientPlayNetworking.send(new Capas.Arrumar(caixa, o));
+			avisar("caixa.ordem." + todas[o].name().toLowerCase(java.util.Locale.ROOT));
+			return;
+		}
+		avisar("caixa.ordem.pronta");
 	}
 
 	/** Cheia = favorito. A vazia só aparece com o galeto aceso. */
@@ -561,12 +642,22 @@ public class TelaCaixa extends TelaBase {
 				quadro = false;
 			});
 			Galinheiro.sprite(g, cheias[i] == 0 && !s && n != caixa ? "tampa_off" : s || n == caixa ? "tampa_sobre" : "tampa", l.x() + 1, l.y() + 1, CELULA - 2, TAMPA - 2);
+			final Regioes.Regiao r = Regioes.de(Capas.de(minecraft.player, n).fundo());
+			if (r != null) { // a janelinha da paisagem na tampa
+				g.enableScissor(l.x() + 3, l.y() + 3, l.x() + CELULA - 3, l.y() + TAMPA - 3);
+				Paisagem.desenhar(g, r, l.x() + (CELULA - Paisagem.L) / 2, l.y() + TAMPA - 3 - Paisagem.A, 1, true);
+				g.disableScissor();
+			}
 			final String num = String.valueOf(n + 1);
+			if (r != null) {
+				final int nl = font.width(num) + 5;
+				g.fill(l.x() + (l.w() - nl) / 2, l.y() + 3, l.x() + (l.w() + nl) / 2, l.y() + 13, 0xC0241309);
+			}
 			g.drawString(font, num, l.x() + (l.w() - font.width(num)) / 2, l.y() + 4, n == caixa ? Terreiro.DOURADO : cheias[i] > 0 ? Terreiro.TEXTO : Terreiro.SUAVE, true);
 			if (cheias[i] > 0)
 				g.fill(l.x() + 5, l.y() + 14, l.x() + 5 + Math.max(1, (l.w() - 10) * cheias[i] / Caixas.LUGARES), l.y() + 16, cheias[i] == Caixas.LUGARES ? 0xFFE8663A : 0xFF8FD14F);
 			if (s)
-				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("caixa.tampa", n + 1, cheias[i], Caixas.LUGARES)));
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("caixa.tampa", nome(minecraft.player, n), cheias[i], Caixas.LUGARES)));
 		}
 	}
 
@@ -579,7 +670,7 @@ public class TelaCaixa extends TelaBase {
 			g.fill(para < 0 ? x + 4 + i : x + 9 - i, ninhosY + h / 2 - i, para < 0 ? x + 5 + i : x + 10 - i, ninhosY + h / 2 + i + 1, s ? Terreiro.DOURADO : Terreiro.TEXTO);
 		if (s && naMao == null)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, procurando() ? Textos.t("plantel.quantos", pagina + 1, paginas())
-					: Textos.t("caixa.numero", Math.floorMod(caixa + para, paginas()) + 1)));
+					: net.minecraft.network.chat.Component.literal(nome(minecraft.player, Math.floorMod(caixa + para, paginas())))));
 		if (naMao == null || !segurando || naSeta(mx, my) != para) {
 			if (seta == para)
 				seta = 0;
@@ -655,6 +746,16 @@ public class TelaCaixa extends TelaBase {
 				dica.addAll(Galinheiro.frase(font, e == null ? 0xFFF4E0 : e.cor, e == null ? Textos.t("plantel.todos")
 						: net.minecraft.network.chat.Component.literal(e.nome(Textos.Lingua.daTela()))));
 		}
+	}
+
+	/** O botão que arruma a caixa à vista, no fim da linha dos filtros. */
+	private void arrumador(GuiGraphics g, int mx, int my, List<FormattedCharSequence> dica) {
+		final boolean vale = !quadro && !procurando() && !visiveis().isEmpty();
+		final int x = filtroX(FILTROS.length) + 2, w = ninhosX + COLUNAS * CELULA - x;
+		if (w < 30)
+			return;
+		if (botao(g, "ordenar", x, linhaY(), w, LINHA_A, Textos.s("caixa.ordenar"), vale, mx, my, this::ordenar))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("caixa.ordenar.dica")));
 	}
 
 	/** Os três Bandos prontos: clicar num troca de time; o botão ao lado guarda ali o de agora. */

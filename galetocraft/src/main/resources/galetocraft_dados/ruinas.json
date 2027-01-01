@@ -7,7 +7,7 @@
 		"conhece_a": "a quantos blocos da construção a pessoa fica sabendo dela",
 		"passeiam": "quantos moradores ficam à vista no terreiro, além do dono",
 		"da_parede": "a menor distância entre a construção e o meio do terreiro, em blocos",
-		"aneis": "a que distâncias da construção se procura chão para o terreiro, em blocos",
+		"aneis": "a que distâncias da construção se procura chão para o terreiro, em blocos: quanto mais perto, melhor",
 		"construcao": "a construção do Minecraft",
 		"dono": "quem manda ali: nunca muda",
 		"nivel": "o nível do dono, em partes do nível médio de quem vai",
@@ -20,7 +20,7 @@
 	"conhece_a": 72,
 	"passeiam": 3,
 	"da_parede": 7,
-	"aneis": [11, 18, 26, 36, 48],
+	"aneis": [8, 12, 17, 23, 30, 40],
 	"ruinas": [
 		{"id": "templo", "construcao": "minecraft:desert_pyramid", "dono": "cocorak", "nivel": 0.86, "vigor": 3, "premio": "relogio_de_sol"},
 		{"id": "mansao", "construcao": "minecraft:mansion", "dono": "esporoco", "nivel": 0.72, "vigor": 3, "premio": "vitral_de_cogumelos"},

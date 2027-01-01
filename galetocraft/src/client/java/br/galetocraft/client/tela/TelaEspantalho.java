@@ -212,9 +212,9 @@ public class TelaEspantalho extends TelaBase {
 		antesY = my;
 		final int x = x0(), y = y0(), rx = x + MARGEM, ry = y + 13, ra = ALTURA - 25;
 		Terreiro.tabua(g, x, y, largura(), ALTURA, false);
-		Terreiro.plumagem(g, rx, ry, RETRATO_L, ra, 0xFF33563B);
+		Cenario.lugar(g, Cenario.aqui(), rx + 2, ry + 2, RETRATO_L - 4, ra - 4, ry + ra - 14, mx, my);
+		Cenario.moldura(g, rx + 2, ry + 2, RETRATO_L - 4, ra - 4);
 		espantalho(g, rx, ry, rx + RETRATO_L, ry + ra, mx, !dele.bilhetes().isEmpty() && dele.novos());
-		g.renderOutline(rx - 1, ry - 1, RETRATO_L + 2, ra + 2, COR_BORDA_FRACA);
 		Terreiro.faixaTitulo(g, font, x + largura() / 2, y - 7, dele.meu() ? Textos.s("espantalho.titulo.meu") : Textos.s("espantalho.titulo", dele.dono()), Terreiro.PANO_VERMELHO);
 		if (dele.meu()) {
 			aba(g, 0, Textos.s("espantalho.tela.trio"), mx, my);
@@ -231,9 +231,7 @@ public class TelaEspantalho extends TelaBase {
 	private void aba(GuiGraphics g, int i, String texto, int mx, int my) {
 		final int[] c = abaEm(i);
 		final boolean aberta = lendo == (i == 1), sobre = toque.por("aba" + i, c[0], c[1], c[2], c[3], mx, my, () -> lendo = i == 1);
-		Terreiro.botao(g, font, c[0], c[1], c[2], c[3], texto, aberta || sobre, true);
-		if (aberta)
-			g.fill(c[0] + 6, c[1] + c[3], c[0] + c[2] - 6, c[1] + c[3] + 1, Terreiro.DOURADO);
+		Terreiro.aba(g, font, c[0], c[1], c[2], c[3], texto, aberta, sobre);
 	}
 
 	/** Um botão do pé. Apagado, ele ainda conta o que faz. */
@@ -257,8 +255,7 @@ public class TelaEspantalho extends TelaBase {
 		final int cx = colunaX();
 		int cy = y0() + 14;
 		for (Ficha f : dele.trio()) {
-			g.fill(cx, cy, cx + coluna(), cy + 32, 0x66140A04);
-			g.renderOutline(cx, cy, coluna(), 32, COR_BORDA_FRACA);
+			Terreiro.nicho(g, cx, cy, coluna(), 32, false);
 			figura(g, f.especie(), cx + 2, cy + 2, 28, 0xFFFFFFFF);
 			final Especie e = DadosGaletocraft.get().especie(f.especie());
 			final String apelido = apelido(f), especie = Apelidos.chamado(f.especie(), f.apelido());
@@ -304,8 +301,7 @@ public class TelaEspantalho extends TelaBase {
 			// a cópia guardada mostra o nível de quando foi feita; a escolha nova, o de agora
 			final Guardado agora = i < marcados.size() ? meu(marcados.get(i)) : null;
 			final Ficha copia = mesmos() || escolha == null ? i < dele.trio().size() ? dele.trio().get(i) : null : agora == null ? null : Ficha.de(agora);
-			g.fill(v[0], v[1], v[0] + v[2], v[1] + v[3], 0x66140A04);
-			g.renderOutline(v[0], v[1], v[2], v[3], copia == null ? COR_BORDA_FRACA : COR_BORDA);
+			Terreiro.nicho(g, v[0], v[1], v[2], v[3], copia != null);
 			if (copia == null) {
 				g.drawCenteredString(font, Integer.toString(i + 1), v[0] + v[2] / 2, v[1] + 14, Terreiro.APAGADO);
 				continue;
@@ -413,7 +409,7 @@ public class TelaEspantalho extends TelaBase {
 			e.blockRenderState = new Display.BlockDisplay.BlockRenderState(estado);
 			e.renderState = new Display.RenderState(t -> onde, Display.BillboardConstraints.FIXED, -1, t -> 0, t -> 0, -1);
 			e.lightCoords = 15728880;
-			g.submitEntityRenderState(e, escala, new Vector3f(0, 1.2f, 0), pose, camera, x1, y1, x2, y2);
+			vivo(g, e, escala, new Vector3f(0, 1.2f, 0), pose, camera, x1, y1, x2, y2);
 		}
 	}
 }

@@ -65,7 +65,7 @@ public class TelaSons extends TelaBase {
 			new Linha("mapa.op.mostra", Stream.of(Filtro.values()).map(TelaSons::filtro).toList()));
 	private final List<Linha> ajuda = List.of(new Linha("ajuda.op.companheiro", Stream.of("desligada", "so_pedindo", "ligada").map(this::ajuda).toList()),
 			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()), ligado("ajuda.op.guia", Opcoes::guia, Opcoes::guia), ligado("ajuda.op.time", Opcoes::time, Opcoes::time),
-			escolha("ajuda.op.numeros", () -> Opcoes.detalhes() ? 1 : 0, i -> Opcoes.detalhes(i == 1), "ajuda.op.numeros.simples", "ajuda.op.numeros.todos"));
+			escolha("ajuda.op.numeros", () -> Opcoes.detalhes() ? 1 : 0, i -> Opcoes.detalhes(i == 1), "ajuda.op.numeros.simples", "ajuda.op.numeros.todos"), ligado("ajuda.op.movimento", Opcoes::movimento, Opcoes::movimento));
 	private final List<Linha> mundo = Stream.of(AjustesDoMundo.Ajuste.values()).map(TelaSons::doMundo).toList();
 	private Parte parte;
 
@@ -247,9 +247,7 @@ public class TelaSons extends TelaBase {
 
 	private void aba(GuiGraphics g, String nome, int x, int y, int w, boolean aberta, int mx, int my, Runnable abrir) {
 		final boolean sobre = toque.por(nome, x, y, w, 16, mx, my, abrir);
-		Terreiro.botao(g, font, x, y, w, 16, Textos.s(nome), aberta || sobre, true);
-		if (aberta)
-			g.fill(x + 6, y + 16, x + w - 6, y + 18, Terreiro.DOURADO);
+		Terreiro.aba(g, font, x, y, w, 16, Textos.s(nome), aberta, sobre);
 	}
 
 	private void opcao(GuiGraphics g, Opcao o, String nome, int x, int y, int w, int mx, int my) {

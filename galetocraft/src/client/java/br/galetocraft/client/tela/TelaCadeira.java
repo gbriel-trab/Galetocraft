@@ -183,9 +183,8 @@ public class TelaCadeira extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		final List<String> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, x + 12, y + 14, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
+		Cenario.retrato(g, x + 14, y + 16, RETRATO_L - 4, RETRATO_A - 4, mx, my);
 		retrato(g, x + 12, y + 14, mx, my, tick);
-		g.renderOutline(x + 11, y + 13, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
 		if (pacote.ovo())
 			ovo(g, x + 12 + RETRATO_L - 24, y + 14 + RETRATO_A - 24, mx, my, dica);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString() + " · " + Textos.s("cadeira.tela"), Terreiro.PANO_VERMELHO);
@@ -273,9 +272,8 @@ public class TelaCadeira extends TelaBase {
 		final int ordem = vao.indexOf(gd.id()), x = vagaX(i), y = vagaY();
 		final boolean muda = ordem >= 0 || motivo == null && vao.size() < Mote.quantos(mote);
 		final boolean sobre = muda ? toque.por("galeto" + i, x, y, VAGA, VAGA, mx, my, () -> alternar(gd)) : toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my);
-		g.fill(x, y, x + VAGA, y + VAGA, ordem >= 0 ? 0x90704A1C : sobre && motivo == null ? 0x80563721 : 0x66140A04);
+		Terreiro.vaga(g, x, y, VAGA, ordem >= 0, sobre && motivo == null);
 		figura(g, gd.especie(), x + 3, y + 3, VAGA - 6, motivo != null ? 0xFF5A4C44 : ordem >= 0 || sobre ? 0xFFFFFFFF : 0xFFB8A898);
-		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		if (motivo != null) { // riscado: não entra neste mote
 			for (int k = 4; k < VAGA - 4; k++)
 				g.fill(x + k - 1, y + VAGA - 1 - k, x + k + 2, y + VAGA - k, 0xFFC23A2B);
@@ -309,6 +307,6 @@ public class TelaCadeira extends TelaBase {
 		final Quaternionf camera = new Quaternionf(), pose = new Quaternionf().rotateZ((float) Math.PI);
 		// o alto da crista ou do chapéu fica a uns pixels da moldura
 		final float meio = e.alto - (RETRATO_A / 2f - 5) / ESCALA;
-		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
+		vivo(g, e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 }

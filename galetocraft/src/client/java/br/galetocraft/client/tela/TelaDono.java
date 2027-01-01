@@ -86,9 +86,7 @@ public class TelaDono extends TelaBase {
 		final int lado = x + 14, coluna = x + LARGURA - 14 - COLUNA, baixo = y + ALTURA - 12;
 		final List<String> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, lado, y + 18, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
-		modelo(g, dono.especie(), lado, y + 18, lado + RETRATO_L, y + 18 + RETRATO_A, mx, my);
-		g.renderOutline(lado - 1, y + 17, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
+		Cenario.vitrine(g, dono.especie(), lado + 2, y + 20, RETRATO_L - 4, RETRATO_A - 4, mx, my, 0.84f);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
 		premio(g, lado, y + 18 + RETRATO_A + 6, mx, my, dica);
 
@@ -170,9 +168,8 @@ public class TelaDono extends TelaBase {
 		final int ordem = vao.indexOf(gd.id());
 		final boolean cheio = ordem < 0 && vao.size() >= Mote.quantos(dono.mote());
 		final boolean sobre = cheio ? toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my) : toque.por("galeto" + i, x, y, VAGA, VAGA, mx, my, () -> alternar(gd));
-		g.fill(x, y, x + VAGA, y + VAGA, ordem >= 0 ? 0x90704A1C : sobre ? 0x80563721 : 0x66140A04);
+		Terreiro.vaga(g, x, y, VAGA, ordem >= 0, sobre);
 		figura(g, gd.especie(), x + 3, y + 3, VAGA - 6, ordem >= 0 || sobre ? 0xFFFFFFFF : 0xFFB8A898);
-		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		if (ordem >= 0) {
 			g.fill(x + VAGA - 11, y + VAGA - 12, x + VAGA - 1, y + VAGA - 1, Terreiro.PANO_VERMELHO);
 			g.drawString(font, String.valueOf(ordem + 1), x + VAGA - 8, y + VAGA - 10, 0xFFFFF0D8, false);

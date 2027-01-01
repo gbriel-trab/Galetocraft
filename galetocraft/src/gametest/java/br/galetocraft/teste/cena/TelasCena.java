@@ -157,6 +157,8 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte); GALETO_LINGUA=pt (ou en) fica só nesta língua.
  */
 public final class TelasCena implements CenaNoJogo {
+	/** GALETO_JANELA=1920,3 abre as telas de gente, do livro e da base numa janela desta largura, com a interface neste tamanho. */
+	private static final String JANELA = System.getenv().getOrDefault("GALETO_JANELA", "");
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	/** GALETO_ESPECIE=alectarion,corveu…: a página no Galetário e a ficha de cada um destes também. */
 	private static final List<String> ELES = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(",")).stream().filter(e -> !e.isEmpty()).toList();
@@ -174,6 +176,8 @@ public final class TelasCena implements CenaNoJogo {
 		palco.chegar();
 		palco.acordar(16);
 		encher();
+		if (!JANELA.isEmpty())
+			janela(Integer.parseInt(JANELA.split(",")[0]), Integer.parseInt(JANELA.split(",")[1]));
 		for (String l : List.of(System.getenv().getOrDefault("GALETO_LINGUA", "pt,en").split(","))) {
 			lingua = l;
 			final String antes = palco.lingua(l.equals("pt") ? "pt_br" : "en_us");
@@ -185,6 +189,8 @@ public final class TelasCena implements CenaNoJogo {
 			deConversa();
 			palco.lingua(antes);
 		}
+		if (!JANELA.isEmpty())
+			janela(854, 0);
 		if (querem("costumes"))
 			costumes();
 		if (querem("orelhas"))
@@ -205,6 +211,15 @@ public final class TelasCena implements CenaNoJogo {
 			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		});
 		palco.limpar();
+	}
+
+	/** A janela desta largura (16 por 9), com a interface deste tamanho (0 = automático). */
+	private void janela(int larga, int escala) {
+		palco.contexto.getInput().resizeWindow(larga, larga == 854 ? 480 : larga * 9 / 16);
+		palco.fazerNoCliente(mc -> {
+			mc.options.guiScale().set(escala);
+			mc.resizeDisplay();
+		});
 	}
 
 	private static boolean querem(String nome) {
@@ -286,6 +301,11 @@ public final class TelasCena implements CenaNoJogo {
 		tela("bando_item", () -> new TelaEquipe(true));
 		tela("roda", () -> new br.galetocraft.client.tela.TelaRoda(false));
 		tela("plantel", () -> new TelaCaixa(null));
+		tela("caixa_capa", () -> new br.galetocraft.client.tela.TelaCapa(null, 0));
+		palco.fazerNoServidor(p -> br.galetocraft.captura.Capas.testeGuardar(p, List.of(new br.galetocraft.captura.Capas.Capa(0, "Meus Campeões", "mar_quente"))));
+		palco.esperar(3);
+		tela("plantel_paisagem", () -> new TelaCaixa(null));
+		palco.fazerNoServidor(p -> br.galetocraft.captura.Capas.testeGuardar(p, List.of()));
 		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
 		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));
 		tela("compadres", mc -> new TelaCompadres(null, meu(mc, 0).id()));
@@ -795,14 +815,16 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.Trofeus.testePor(p, List.of()));
 	}
 
+	private static final List<String> MORAM = List.of("quartzalo", "carangoco", "taturico", "vagalo", "libeloco", "castoroco", "morcegalo", "faiscoco");
+
 	/** A porta das quatro ruínas: a primeira luta, uma no meio da visita, a do dono e a de quem já ganhou o enfeite. */
 	private void ruinas() {
 		final BlockPos onde = palco.noServidor(p -> p.blockPosition());
 		final List<java.util.UUID> vao = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().limit(3).map(Guardado::id).toList());
-		tela("ruina", () -> new TelaRuina(new Ruinas.Abrir(1, "templo", onde, 0, List.of("quartzalo", "carangoco"), List.of(), List.of(), List.of(), false, false, false)));
-		tela("ruina_meio", () -> new TelaRuina(new Ruinas.Abrir(1, "navio", onde, 2, List.of("libeloco", "castoroco"), vao, List.of(9999, 12, 0), List.of("broa_de_fuba"), false, true, true)));
-		tela("ruina_dono", () -> new TelaRuina(new Ruinas.Abrir(1, "mansao", onde, 4, List.of("esporoco"), vao, List.of(40, 0, 25), List.of("broa_de_fuba", "cha_de_boldo"), false, false, true)));
-		tela("ruina_de_novo", () -> new TelaRuina(new Ruinas.Abrir(1, "torre", onde, 0, List.of("morcegalo", "faiscoco"), List.of(), List.of(), List.of(), true, true, false)));
+		tela("ruina", () -> new TelaRuina(new Ruinas.Abrir(1, "templo", onde, 0, MORAM, List.of(), List.of(), List.of(), false, 0)));
+		tela("ruina_meio", () -> new TelaRuina(new Ruinas.Abrir(1, "navio", onde, 2, MORAM, vao, List.of(9999, 12, 0), List.of("broa_de_fuba"), false, 3)));
+		tela("ruina_dono", () -> new TelaRuina(new Ruinas.Abrir(1, "mansao", onde, 4, MORAM, vao, List.of(40, 0, 25), List.of("broa_de_fuba", "cha_de_boldo"), false, 4)));
+		tela("ruina_de_novo", () -> new TelaRuina(new Ruinas.Abrir(1, "torre", onde, 0, MORAM.reversed(), List.of(), List.of(), List.of(), true, 5)));
 	}
 
 	/** A placa de um galeto que é de todos: sem ninguém na roda, com gente, cheia e a de quem já não pode entrar. */

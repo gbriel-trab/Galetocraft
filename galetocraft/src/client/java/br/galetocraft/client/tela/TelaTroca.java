@@ -100,8 +100,7 @@ public class TelaTroca extends TelaBase {
 		final int primeiro = COLUNAS * rolagem.medir((todos.size() + COLUNAS - 1) / COLUNAS, FILAS);
 		g.drawString(font, Textos.s("troca.seus"), x, y - 11, Terreiro.DOURADO, true);
 		rolagem.setasNaMadeira(g, font, toque, x + COLUNAS * CELULA, y - 11, mx, my);
-		g.fill(x, y, x + COLUNAS * CELULA, y + FILAS * CELULA, 0x66140A04);
-		g.renderOutline(x - 1, y - 1, COLUNAS * CELULA + 2, FILAS * CELULA + 2, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x - 2, y - 2, COLUNAS * CELULA + 4, FILAS * CELULA + 4, false);
 		toque.lista(rolagem);
 		for (int i = 0; i < COLUNAS * FILAS && primeiro + i < todos.size(); i++) {
 			final Guardado q = todos.get(primeiro + i);

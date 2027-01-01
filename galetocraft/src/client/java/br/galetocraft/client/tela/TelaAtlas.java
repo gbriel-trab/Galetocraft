@@ -98,9 +98,8 @@ public final class TelaAtlas extends TelaDoLivro {
 		int y = lv.py() + 7;
 		// a paisagem grande, com o nome numa faixa embaixo
 		final int px = x + (w - Paisagem.L * 2) / 2;
-		g.fill(px - 2, y - 2, px + Paisagem.L * 2 + 2, y + Paisagem.A * 2 + 2, 0xFF3A2410);
-		Paisagem.desenhar(g, r, px, y, 2, foi);
-		y += Paisagem.A * 2 + 5;
+		Paisagem.grande(g, r, px, y, foi, mx, my);
+		y += Paisagem.A * 2 + 6;
 		final Component nome = r.nome();
 		g.drawString(font, nome, x + (w - font.width(nome)) / 2, y, LivroAntigo.TINTA_VERMELHA, false);
 		y += 12;

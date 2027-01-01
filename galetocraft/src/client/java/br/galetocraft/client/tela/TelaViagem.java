@@ -94,8 +94,7 @@ public final class TelaViagem extends TelaBase {
 	}
 
 	private static void caixa(GuiGraphics g, int x, int y, int w, int h, boolean acesa) {
-		g.fill(x, y, x + w, y + h, acesa ? 0x90402818 : 0x66140A04);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Terreiro.nicho(g, x, y, w, h, acesa);
 	}
 
 	private void frase(GuiGraphics g, String chave, int x, int y, int w, int cor) {
@@ -141,7 +140,8 @@ public final class TelaViagem extends TelaBase {
 	private void naEstrada(GuiGraphics g, Jornada j, Regiao r, int y) {
 		final int vezes = altura >= 220 ? 5 : 4, w = Paisagem.L * vezes, h = Paisagem.A * vezes, x = x0 + (LARGURA - w) / 2;
 		g.fill(x - 2, y - 2, x + w + 2, y + h + 2, FUNDO);
-		Paisagem.desenhar(g, r, x, y, vezes, true);
+		Cenario.estrada(g, r.id(), x, y, w, h, y + h - 8);
+		Cenario.moldura(g, x, y, w, h);
 		final List<Guardado> foram = EquipeTreinador.de(minecraft.player).todos().stream().filter(q -> j.quem().contains(q.id())).toList();
 		g.enableScissor(x, y, x + w, y + h);
 		final double anda = Util.getMillis() / 40.0;
@@ -158,8 +158,7 @@ public final class TelaViagem extends TelaBase {
 
 	private void paraOnde(GuiGraphics g, Regiao r, int x, int y, int mx, int my) {
 		final int w = Paisagem.L * 2, h = Paisagem.A * 2, px = x + (ESQUERDA - w) / 2;
-		g.fill(px - 1, y - 1, px + w + 1, y + h + 1, FUNDO);
-		Paisagem.desenhar(g, r, px, y, 2, true);
+		Paisagem.grande(g, r, px, y, true, mx, my);
 		g.fill(px, y + h - 12, px + w, y + h, 0xB01A0E08);
 		g.drawCenteredString(font, r.nome(), px + w / 2, y + h - 10, 0xFF000000 | r.cor());
 		for (int lado = -1; lado <= 1; lado += 2) {

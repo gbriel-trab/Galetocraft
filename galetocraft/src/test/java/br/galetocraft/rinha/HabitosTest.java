@@ -236,14 +236,14 @@ class HabitosTest {
 		final Atributo a = c.deles.get(0).especie.maiorAtributo(), b = c.deles.get(1).especie.maiorAtributo();
 		assertEquals(Atributo.ATAQUE_MAGICO, a);
 		final int antes = c.eu().individuo.tempera(a);
-		final String aviso = c.rinha.darTempera();
+		final String aviso = c.rinha.darTempera(c.rinha.advs);
 		assertTrue(aviso.contains("+10 em Ataque Mágico"), aviso);
 		assertEquals(antes + 10, c.eu().individuo.tempera(a));
 		assertEquals(10, c.eu().individuo.tempera(b));
 		assertEquals(0, c.meus.get(1).individuo.tempera(b), "quem ficou na reserva não ganha");
 		for (int i = 0; i < 20; i++)
-			c.rinha.darTempera();
+			c.rinha.darTempera(c.rinha.advs);
 		assertEquals(Individuo.TEMPERA_MAXIMA, c.eu().individuo.tempera(a));
-		assertNull(c.rinha.darTempera(), "no máximo, não há aviso");
+		assertNull(c.rinha.darTempera(c.rinha.advs), "no máximo, não há aviso");
 	}
 }

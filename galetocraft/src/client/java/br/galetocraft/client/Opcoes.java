@@ -55,6 +55,8 @@ public final class Opcoes {
 	private boolean guia = true;
 	/** O time aparece na tela do jogo, embaixo do mapinha. Ao lado da mochila, ele está sempre. */
 	private boolean time = true;
+	/** As telas deslizam, os botões acendem aos poucos e as paisagens têm vida. Desligado, tudo aparece pronto e parado. */
+	private boolean movimento = true;
 	/** O mapinha aparece no canto da tela? Quem já joga com outro mod de mapa começa com ele desligado, para não ter dois. */
 	private boolean mapinha = MAPAS.stream().noneMatch(FabricLoader.getInstance()::isModLoaded);
 	/** Em que canto ele fica, de que tamanho (índice de {@link #LADOS}), a que distância (0 perto a 2 longe). */
@@ -163,6 +165,15 @@ public final class Opcoes {
 
 	public static void detalhes(boolean mostra) {
 		de().detalhes = mostra;
+		salvar();
+	}
+
+	public static boolean movimento() {
+		return de().movimento;
+	}
+
+	public static void movimento(boolean liga) {
+		de().movimento = liga;
 		salvar();
 	}
 

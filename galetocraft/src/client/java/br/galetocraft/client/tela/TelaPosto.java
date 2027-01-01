@@ -65,6 +65,15 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 
 	// ---------------------------------------------------------------- desenho
 
+	/** O mesmo fundo das outras telas da casa: o mundo macio e escuro atrás da tábua. */
+	@Override
+	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
+		renderBlurredBackground(g);
+		TelaBase.penumbra(g, width, height, 1);
+		renderBg(g, tick, mx, my);
+		minecraft.gui.renderDeferredSubtitles();
+	}
+
 	@Override
 	protected void renderBg(GuiGraphics g, float tick, int mouseX, int mouseY) {
 		toque.comecar();
@@ -74,10 +83,8 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		Terreiro.tabua(g, leftPos, topPos, imageWidth, imageHeight, false);
 		Terreiro.faixaTitulo(g, font, leftPos + imageWidth / 2, topPos - 7, title.getString(), Terreiro.PANO_VERDE);
-		for (Slot s : menu.slots) {
-			g.fill(leftPos + s.x - 1, topPos + s.y - 1, leftPos + s.x + 17, topPos + s.y + 17, SOMBRA);
-			g.renderOutline(leftPos + s.x - 1, topPos + s.y - 1, 18, 18, FUNDO);
-		}
+		for (Slot s : menu.slots)
+			Terreiro.espaco(g, leftPos + s.x - 1, topPos + s.y - 1);
 		if (menu.bloco() instanceof PostoMemoria p) {
 			quem(g, p, tick, mx, my);
 			if (menu.amostra)
@@ -121,12 +128,14 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 		dica.addAll(Galinheiro.frase(font, cor, frase));
 	}
 
-	private void moldura(GuiGraphics g, int x, int y, boolean dia) {
-		g.fill(x - 1, y - 1, x + QUADRO + 1, y + QUADRO + 1, FUNDO);
-		if (dia)
-			TelaPoleiro.sprite(g, "entardecer", x, y, QUADRO, QUADRO, 0xFFFFFFFF);
-		else
-			g.fill(x, y, x + QUADRO, y + QUADRO, 0xFF2E2030);
+	/** Com alguém, a paisagem de onde a base fica; sem ninguém, um nicho vazio na madeira. */
+	private static void moldura(GuiGraphics g, int x, int y, boolean tem, int mx, int my) {
+		if (!tem) {
+			Terreiro.nicho(g, x - 1, y - 1, QUADRO + 2, QUADRO + 2, false);
+			return;
+		}
+		Cenario.lugar(g, Cenario.aqui(), x + 1, y + 1, QUADRO - 2, QUADRO - 2, y + QUADRO - 6, mx, my);
+		Cenario.moldura(g, x + 1, y + 1, QUADRO - 2, QUADRO - 2);
 	}
 
 	/** Quem trabalha aqui, o trabalho, o quanto ele sabe, o interruptor e a barrinha. */
@@ -134,7 +143,9 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 		final int x = leftPos + QUADRO_X, y = topPos + QUADRO_Y, lado = leftPos + LADO_X;
 		final PostoMemoria.Escalado e = p.turma().isEmpty() ? null : p.turma().getFirst();
 		final boolean dorme = p.porQueParou() == Parado.DORMINDO;
-		moldura(g, x, y, e != null && !dorme);
+		moldura(g, x, y, e != null, mx, my);
+		if (dorme)
+			g.fill(x + 1, y + 1, x + QUADRO - 1, y + QUADRO - 1, 0x90101838);
 		if (e == null)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.sprite("corpo_contorno"), x + 9, y + 9, 24, 24, 0x90FFF4E0);
 		else
@@ -275,7 +286,7 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 	private void cocho(GuiGraphics g, Cocho c, int mx, int my) {
 		final int x = leftPos + QUADRO_X, y = topPos + QUADRO_Y;
 		final int porcoes = c.porcoes(), bocas = c.bocas();
-		moldura(g, x, y, porcoes > 0);
+		moldura(g, x, y, porcoes > 0, mx, my);
 		sprite(g, "cocho", x + 5, y + 5, 32);
 		if (toque.ler("cocho", x, y, QUADRO, QUADRO, mx, my))
 			ler(Textos.t("cocho.para_que"), 0xFFF4E0);

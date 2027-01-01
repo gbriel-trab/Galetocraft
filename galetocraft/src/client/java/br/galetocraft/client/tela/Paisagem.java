@@ -20,6 +20,15 @@ final class Paisagem {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("regiao/" + r.id()), x, y, L * vezes, A * vezes, conhecida ? -1 : SEM_VER);
 	}
 
+	/** A paisagem grande e viva, emoldurada; de onde ninguém foi, o vulto do cartãozinho. */
+	static void grande(GuiGraphics g, Regiao r, int x, int y, boolean conhecida, int mx, int my) {
+		if (conhecida)
+			Cenario.lugar(g, r.id(), x, y, L * 2, A * 2, y + A * 2 - 5, mx, my);
+		else
+			desenhar(g, r, x, y, 2, false);
+		Cenario.moldura(g, x, y, L * 2, A * 2);
+	}
+
 	/** Com a moldura: a da escolhida é dourada, e a de quem está debaixo do mouse acende. */
 	static void cartao(GuiGraphics g, Regiao r, int x, int y, boolean conhecida, boolean escolhida, boolean acesa) {
 		g.fill(x, y + 2, x + L + 3, y + A + 4, 0x40000000);

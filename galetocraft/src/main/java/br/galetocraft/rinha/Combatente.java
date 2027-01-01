@@ -285,6 +285,18 @@ final class Combatente {
 		arremesso = agrado == ItemDeRinha.BUMERANGUE;
 	}
 
+	/** Entre duas lutas seguidas: o fôlego volta, e o estado negativo e a pressão passam. O Vigor fica como está. */
+	void respirar() {
+		energia = Math.max(energia, folegoAoEntrar);
+		estado = null;
+		ocorrenciasVeneno = semCongelar = preso = 0;
+		presoNovo = encantado = false; // quem o prendia ou encantava já caiu
+		java.util.Arrays.fill(pressao, 0);
+		rompida = -1;
+		rupturaRestante = 0;
+		finalizador = false;
+	}
+
 	/** O estado negativo passa. Quem estava congelado não congela de novo por 3 rodadas (a de agora não conta). */
 	void limparEstado() {
 		if ("Congelamento".equals(estado))

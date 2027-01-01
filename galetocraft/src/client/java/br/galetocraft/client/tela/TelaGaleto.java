@@ -276,17 +276,16 @@ public class TelaGaleto extends TelaBase {
 
 		// prancha com o modelo 3D de frente; o sexo fica no canto de dentro da prancha
 		final int topo = ey + 13;
-		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
 		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
 		final int levarL = BotaoLevar.largura(font, atual());
 		placaLevar = levarL == 0 ? Integer.MAX_VALUE : y2 - BotaoLevar.LADO;
 		vestindo(galeto.leva());
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.94f, 0, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.92f, 0, mx, my, dica, Terreiro.TEXTO);
 		if (levarL > 0)
 			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, placaLevar, levarL, mx, my, dica);
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
-		g.drawString(font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
+		Cenario.letreiro(g, font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 5, topo + 5, macho ? Cenario.MACHO : Cenario.FEMEA);
 		agrado(g, x + w - 6, topo + 5, mx, my, dica);
 	}
 
@@ -306,7 +305,7 @@ public class TelaGaleto extends TelaBase {
 		final boolean aqui = mao == null ? toque.ler("leva", de, y, direita - de, l, mx, my)
 				: toque.por("dar", de, y, direita - de, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(aoAbrir.id(), mao == InteractionHand.OFF_HAND, 0)));
 		if (!baixinha)
-			g.drawString(font, leva, de, y + 6, TINTA_SUAVE, false);
+			Cenario.letreiro(g, font, leva, de - 4, y + 4, Terreiro.TEXTO);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");

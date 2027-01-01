@@ -9,13 +9,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** As rodas em volta de um galeto que várias pessoas enfrentam ao mesmo tempo: uma para cada uma, sem que as arenas se atropelem. */
 public final class Rodas {
 	/** Quantas direções se olham em volta dele, e para quantos lados a pessoa pode ficar virada em cada roda. */
 	private static final int VOLTA = 16, RUMOS = 8;
 	/** Mais tropeços que isto e a roda não serve. */
-	private static final int TROPECOS = 14;
+	public static final int TROPECOS = 14;
 
 	private Rodas() {}
 
@@ -74,8 +75,18 @@ public final class Rodas {
 		return melhores;
 	}
 
+	/** A roda com o meio aqui em que a pessoa fica, se der, virada para este rumo; null se não cabe nenhuma com até estes tropeços ({@link #TROPECOS} = chão bom). */
+	public static @Nullable Canto noMeio(ServerLevel mundo, Vec3 meio, Vec3 rumo, int tropecos) {
+		final Nota n = melhor(mundo, meio, Math.atan2(rumo.z, rumo.x), 0, tropecos);
+		return n == null ? null : n.canto();
+	}
+
 	/** O melhor lado para ficar numa roda com o meio aqui; null se nenhum serve. */
 	private static Nota melhor(ServerLevel mundo, Vec3 meio, double paraEle, double longe) {
+		return melhor(mundo, meio, paraEle, longe, TROPECOS);
+	}
+
+	private static Nota melhor(ServerLevel mundo, Vec3 meio, double paraEle, double longe, int aguenta) {
 		Nota melhor = null;
 		for (int i = 0; i < RUMOS; i++) {
 			final double giro = paraEle + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * Mth.TWO_PI / RUMOS;
@@ -85,7 +96,7 @@ public final class Rodas {
 				continue;
 			final Canto c = new Canto(new Vec3(pe.x, chao.getY(), pe.z), rumo);
 			final int tropecos = Roda.tropecos(mundo, c.pe(), rumo, false);
-			if (tropecos < 0 || tropecos > TROPECOS)
+			if (tropecos < 0 || tropecos > aguenta)
 				continue;
 			final double nota = tropecos + longe + ((i + 1) / 2) * 0.5;
 			if (melhor == null || nota < melhor.nota())

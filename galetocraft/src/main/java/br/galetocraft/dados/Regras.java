@@ -121,6 +121,17 @@ public final class Regras {
 		return "Comum".equals(raridade);
 	}
 
+	/** Da mais comum (0) à Lenda (4). */
+	public static int degrau(String raridade) {
+		return switch (raridadeCaptura(raridade)) {
+			case "Raro" -> 1;
+			case "Épico" -> 2;
+			case "Mítico" -> 3;
+			case "Lendário" -> 4;
+			default -> 0;
+		};
+	}
+
 	public static boolean lendario(String raridade) {
 		return "Lendário".equals(raridadeCaptura(raridade));
 	}

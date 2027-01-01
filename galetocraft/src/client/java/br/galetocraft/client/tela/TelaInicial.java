@@ -105,12 +105,12 @@ public class TelaInicial extends TelaBase {
 				g.renderOutline(cx - 2, cy - 2, cw + 4, ch + 4, 0x80FFC23D);
 			} else if (s)
 				g.renderOutline(cx - 1, cy - 1, cw + 2, ch + 2, 0xC0FFE8C8);
-			modelo(g, e.id(), cx + 4, cy + 5, cx + cw - 4, cy + ch - 27, mx, my);
+			Cenario.vitrine(g, e.id(), cx + 6, cy + 6, cw - 12, ch - 36, mx, my, 0.84f);
 			// elemento no canto
 			final Elemento el = e.elementos().isEmpty() ? null : e.elementos().get(0);
 			final String spr = LivroAntigo.spriteElemento(el);
 			if (spr != null)
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), cx + 4, cy + 4, 12, 12);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), cx + 8, cy + 8, 12, 12);
 			// selo de cera quando escolhido
 			if (sel)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("selo"), cx + cw - 20, cy + 3, 16, 16);
@@ -128,9 +128,7 @@ public class TelaInicial extends TelaBase {
 			final String ok = Textos.s("inicial.confirmar");
 			final int bw = font.width(ok) + 28, bx = x + w - bw - 12;
 			final boolean s = toque.por("confirmar", bx, by, bw, 18, mx, my, this::confirmar);
-			Terreiro.placa(g, bx, by, bw, 18, s, true);
-			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
-			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
+			Terreiro.botao(g, font, bx, by, bw, 18, ok, s, true, Terreiro.Tom.VERDE);
 			g.drawString(font, Textos.s("inicial.vira", e.nome(), br.galetocraft.evolucao.Evolucao.NIVEL), x + 14, by + 5, CREME, true);
 		} else {
 			g.drawString(font, Textos.s("inicial.clique"), x + 14, by + 5, TAN, true);

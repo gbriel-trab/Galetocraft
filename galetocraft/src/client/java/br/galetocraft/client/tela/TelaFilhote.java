@@ -90,9 +90,7 @@ public class TelaFilhote extends TelaBase {
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = (width - LARGURA) / 2, y = (height - ALTURA) / 2;
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, x + 12, y + 16, FOTO_L, ALTURA - 28, 0xFF2B5633);
-		modelo(g, pede.especie(), x + 13, y + 17, x + 11 + FOTO_L, y + ALTURA - 13, mx, my);
-		g.renderOutline(x + 11, y + 15, FOTO_L + 2, ALTURA - 26, COR_BORDA_FRACA);
+		Cenario.vitrine(g, pede.especie(), x + 14, y + 18, FOTO_L - 4, ALTURA - 32, mx, my, 0.82f);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERDE);
 		final int tx = x + 12 + FOTO_L + 10, tw = x + LARGURA - 12 - tx;
 		final Guardado quem = escolhido == null ? null : equipe().achar(escolhido);
@@ -136,9 +134,8 @@ public class TelaFilhote extends TelaBase {
 				final Guardado q = l1.get(i);
 				final int cx = x + i % POR_FILA * (CARA + 4), cy = y + i / POR_FILA * (CARA + 4);
 				final boolean sobre = toque.por("filhote_" + i, cx, cy, CARA, CARA, mx, my, () -> escolhido = q.id());
-				g.fill(cx, cy, cx + CARA, cy + CARA, sobre ? 0x90704A1C : 0x66140A04);
+				Terreiro.vaga(g, cx, cy, CARA, sobre, sobre);
 				figura(g, q.especie(), cx + 2, cy + 2, CARA - 4, 0xFFFFFFFF);
-				g.renderOutline(cx, cy, CARA, CARA, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
 				if (sobre)
 					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText(), Textos.t("pedido.filhote.paga", pede.paga(q)).getVisualOrderText()), mx, my);
 			}

@@ -60,8 +60,7 @@ public final class TelaAchado extends TelaBase {
 
 	private boolean carta(GuiGraphics g, String nome, int x, int y, int mx, int my) {
 		final boolean sobre = toque.ler(nome, x, y, LADO, CARTA_A, mx, my);
-		g.fill(x, y, x + LADO, y + CARTA_A, sobre ? 0x80563721 : 0x66140A04);
-		g.renderOutline(x, y, LADO, CARTA_A, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, LADO, CARTA_A, sobre);
 		return sobre;
 	}
 

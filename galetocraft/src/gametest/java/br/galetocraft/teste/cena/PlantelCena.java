@@ -11,6 +11,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.BandosProntos;
 import br.galetocraft.captura.Caixas;
+import br.galetocraft.captura.Capas;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -18,11 +19,14 @@ import br.galetocraft.captura.FiltroPlantel;
 import br.galetocraft.captura.OrganizarBando;
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.tela.TelaCaixa;
+import br.galetocraft.client.tela.TelaCapa;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.meta.Caderneta.Meta;
+import br.galetocraft.regiao.Andancas;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
@@ -52,6 +56,7 @@ public final class PlantelCena implements CenaNoJogo {
 		estrela();
 		buscaEFiltro();
 		prontos();
+		capaEOrdem();
 		pedidosFalsos();
 		dividir();
 		trezentos();
@@ -255,6 +260,80 @@ public final class PlantelCena implements CenaNoJogo {
 		clicar("estrela", EquipeTreinador.VAGAS_EQUIPE + 14);
 		palco.esperar(15);
 		palco.conferir(palco.noServidor(p -> !EquipeTreinador.de(p).achar(um).memoria().favorito()), "clicar de novo tira a estrela");
+	}
+
+	// ---------------------------------------------------------------- a cara da caixa e a ordem
+
+	private void capaEOrdem() {
+		equipe(CINCO, muitos(24));
+		palco.fazerNoServidor(p -> Andancas.testeGuardar(p, java.util.Set.of(Regioes.de("bosque").biomas().getFirst())));
+		palco.fazerNoCliente(mc -> TelaCaixa.testeCaixa(0));
+		abrirPlantel();
+		final List<UUID> antes = visiveis().stream().map(Guardado::id).toList();
+		final java.util.Set<String> ordens = new java.util.HashSet<>();
+		for (Capas.Ordem o : Capas.Ordem.values()) {
+			clicar("ordenar", 0);
+			palco.esperar(o == Capas.Ordem.NIVEL ? 4 : 14);
+			if (o == Capas.Ordem.NIVEL) { // no meio do voo
+				palco.foto("arrumando");
+				palco.esperar(12);
+			}
+			final List<Guardado> agora = visiveis();
+			palco.conferirIgual(java.util.Set.copyOf(antes), java.util.Set.copyOf(agora.stream().map(Guardado::id).toList()), o + ": ninguém some nem aparece");
+			palco.conferirIgual(IntStream.range(0, agora.size()).boxed().toList(), agora.stream().map(g -> vaga(g.id())).toList(), o + ": todos nos primeiros lugares");
+			ordens.add(agora.stream().map(Guardado::id).toList().toString());
+			if (o == Capas.Ordem.NUMERO)
+				palco.conferir(emOrdem(agora, g -> DadosGaletocraft.get().especie(g.especie()).lugar()), "na ordem do Galetário");
+			if (o == Capas.Ordem.NIVEL)
+				palco.conferir(emOrdem(agora, g -> -g.individuo().nivel()), "do nível mais alto ao mais baixo");
+			palco.foto("ordem_" + o.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		palco.conferirIgual(Capas.Ordem.values().length, ordens.size(), "cada clique dá uma ordem diferente");
+
+		clicar("capa", 0);
+		palco.esperar(4);
+		palco.conferirIgual("TelaCapa", palco.tela(), "o nome na faixa abre a cara da caixa");
+		naCapa("fundo.bosque");
+		naCapa("nome");
+		palco.contexto.getInput().typeChars("Os Iniciais");
+		naCapa("fundo.neve"); // nunca foi lá: o clique não escolhe
+		palco.esperar(4);
+		palco.foto("capa");
+		naCapa("pronto");
+		palco.esperar(12);
+		palco.conferirIgual("TelaCaixa", palco.tela(), "Pronto volta para a Caixa");
+		palco.conferirIgual(new Capas.Capa(0, "Os Iniciais", "bosque"), palco.noServidor(p -> Capas.de(p, 0)), "o servidor guarda o nome e a paisagem");
+		palco.conferirIgual(new Capas.Capa(0, "Os Iniciais", "bosque"), palco.noCliente(mc -> Capas.de(mc.player, 0)), "e a tela fica sabendo");
+		palco.foto("com_capa");
+		clicar("quadro", 0);
+		palco.esperar(4);
+		palco.foto("quadro_com_capa");
+		clicar("quadro", 0);
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Capas.Mudar(new Capas.Capa(1, "§cMuito comprido demais para caber", "neve"))));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Capas.Mudar(new Capas.Capa(-3, "x", ""))));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Capas.Mudar(new Capas.Capa(99_999, "x", ""))));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Capas.Arrumar(0, 77)));
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Capas.Arrumar(-1, 0)));
+		palco.esperar(8);
+		palco.conferirIgual(new Capas.Capa(1, Capas.limpar("cMuito comprido demais para caber"), ""), palco.noServidor(p -> Capas.de(p, 1)), "sem cor no nome, sem passar do tamanho e sem a paisagem que não conhece");
+		palco.conferir(palco.noServidor(p -> Capas.de(p, -3).nome().isEmpty() && Capas.de(p, 99_999).nome().isEmpty()), "caixa que não existe não ganha capa");
+		palco.conferirIgual(24, palco.noServidor(p -> EquipeTreinador.de(p).reservas().size()), "pedido torto não mexe em ninguém");
+		palco.fazerNoServidor(p -> Capas.testeGuardar(p, List.of()));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	private static boolean emOrdem(List<Guardado> l, java.util.function.ToIntFunction<Guardado> chave) {
+		return IntStream.range(1, l.size()).allMatch(i -> chave.applyAsInt(l.get(i - 1)) <= chave.applyAsInt(l.get(i)));
+	}
+
+	/** Clica numa parte da tela da capa, com o mouse de verdade. */
+	private void naCapa(String parte) {
+		final double[] onde = palco.noCliente(mc -> ((TelaCapa) mc.screen).testeToque(parte));
+		if (onde == null)
+			return;
+		mouse(new int[] { (int) onde[0], (int) onde[1] });
+		palco.contexto.getInput().pressMouse(0);
+		palco.esperar(2);
 	}
 
 	// ---------------------------------------------------------------- busca e filtro

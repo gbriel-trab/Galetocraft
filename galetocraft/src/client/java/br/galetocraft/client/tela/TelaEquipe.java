@@ -240,20 +240,22 @@ public class TelaEquipe extends TelaBase {
 			g.drawCenteredString(font, linhas.get(i), x + LISTA_L / 2, y + (ACAO_A - linhas.size() * 10) / 2 + 1 + i * 10, 0xFFFFE8B0);
 	}
 
-	/** O escolhido no pergaminho: nome, elementos, o corpo que gira, o item que leva, o Vigor e a XP. */
+	/** O escolhido no lugar de onde ele vem: nome, elementos, o corpo que gira, o item que leva, a raridade, o Vigor e a XP. */
 	private void corpo(GuiGraphics g, LocalPlayer eu, Guardado ele, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final Individuo ind = ele.individuo();
 		final Especie esp = DadosGaletocraft.get().especie(ele.especie());
 		final int w = MEIO_L, fim = y + PAINEL_A;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
 		vestindo(ele.leva());
-		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, 0, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
+		// o corpo fica entre o nome, em cima, e as barras, embaixo
+		giro.desenhar(g, font, toque, ele.especie(), x + 3, y + 3, x + w - 3, fim + 3, fim - 3, (PAINEL_A - 64) / (float) PAINEL_A, 0, mx, my, new ArrayList<>(), Terreiro.TEXTO);
+		g.fillGradient(x + 3, y + 3, x + w - 3, y + 38, 0xC8140A04, 0x00140A04);
+		g.fillGradient(x + 3, fim - 28, x + w - 3, fim - 3, 0x00140A04, 0xE0140A04);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
 		final int nl = font.width(nome), nx = x + (w - nl - 12) / 2;
 		final boolean lapis = toque.por("nome", nx - 3, y + 4, nl + 18, 12, mx, my, () -> abrir(new TelaRenomear(this, ele)));
-		g.drawString(font, nome, nx, y + 6, lapis ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA, false);
-		TelaGaleto.lapis(g, nx + nl + 4, y + 5, lapis ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE);
+		g.drawString(font, nome, nx, y + 7, lapis ? Terreiro.TEXTO_SOBRE : Terreiro.DOURADO, true);
+		TelaGaleto.lapis(g, nx + nl + 4, y + 6, lapis ? Terreiro.TEXTO_SOBRE : Terreiro.SUAVE);
 		if (lapis)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("renomear.dica")));
 		// sexo, nível e elementos numa linha
@@ -261,12 +263,12 @@ public class TelaEquipe extends TelaBase {
 		final List<Elemento> els = esp == null ? List.of() : esp.elementos().stream().filter(e -> LivroAntigo.spriteElemento(e) != null).toList();
 		final int sl = font.width(ind.sexo().simbolo), pena = ind.penaDourada() ? Galinheiro.PENA + 2 : 0;
 		int lx = x + (w - sl - 4 - font.width(nv) - 4 - els.size() * 14 - pena) / 2;
-		g.drawString(font, ind.sexo().simbolo, lx, y + 18, ind.sexo() == Individuo.Sexo.MACHO ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
-		g.drawString(font, nv, lx + sl + 4, y + 18, LivroAntigo.TINTA_SUAVE, false);
+		g.drawString(font, ind.sexo().simbolo, lx, y + 19, ind.sexo() == Individuo.Sexo.MACHO ? Cenario.MACHO : Cenario.FEMEA, true);
+		g.drawString(font, nv, lx + sl + 4, y + 19, Terreiro.TEXTO, true);
 		lx += sl + font.width(nv) + 8;
 		for (Elemento e : els) {
-			elemento(g, e, lx, y + 16);
-			if (toque.ler("elemento_" + e.name(), lx, y + 16, 12, 12, mx, my))
+			elemento(g, e, lx, y + 17);
+			if (toque.ler("elemento_" + e.name(), lx, y + 17, 12, 12, mx, my))
 				dica.addAll(Galinheiro.frase(font, e.cor, Component.literal(e.nome(Lingua.daTela()))));
 			lx += 14;
 		}
@@ -276,7 +278,7 @@ public class TelaEquipe extends TelaBase {
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 		// a medalha do que ele leva: clicar nela é dar ou trocar
-		final int ml = Medalha.LADO, tx = x + 7, ty = y + 31;
+		final int ml = Medalha.LADO, tx = x + 11, ty = y + 34;
 		final boolean medalha = toque.por("medalha", tx, ty, ml, ml, mx, my, () -> {
 			dando = !dando;
 			racao = -1;
@@ -287,6 +289,8 @@ public class TelaEquipe extends TelaBase {
 		if (medalha)
 			dica.addAll(ele.leva() == null ? Galinheiro.frase(font, 0xFFF4E0, Textos.t("acao.item.dica")) : dicaDoItem(new ItemStack(ele.leva().item())));
 		// Vigor e XP
+		if (esp != null)
+			PainelDoGaleto.raridade(g, font, esp, x + 8, fim - 36);
 		final int vigor = Saude.agora(eu, ele.id()), bx = x + 9, bw = w - 18;
 		moldura(g, bx, fim - 21, bw, 6, vigor / 100.0, TimeNaTela.corDoVigor(vigor));
 		moldura(g, bx, fim - 12, bw, 4, TimeNaTela.xp(ele), 0xFFC27A12);

@@ -42,9 +42,7 @@ final class AbasDoPoleiro {
 		for (int i = 0; i < NOMES.length; i++) {
 			final int esta = i, x = meio + (i - 1) * (L + 4) - L / 2, y = y0 + 11;
 			final boolean aberta = i == qual, sobre = toque.por("aba" + i, x, y, L, A, mx, my, aberta ? () -> {} : () -> mc.setScreen(tela(esta, aberto)));
-			Terreiro.botao(g, font, x, y, L, A, Textos.s("poleiro.aba." + NOMES[i]), aberta || sobre, true);
-			if (aberta)
-				g.fill(x + 6, y + A, x + L - 6, y + A + 1, Terreiro.DOURADO);
+			Terreiro.aba(g, font, x, y, L, A, Textos.s("poleiro.aba." + NOMES[i]), aberta, sobre);
 		}
 		final boolean lapis = toque.por("batizar", canto - 27, y0 + 11, A, A, mx, my, () -> mc.setScreen(new TelaBatizar(mc.screen, aberto.onde())));
 		Terreiro.botao(g, font, canto - 27, y0 + 11, A, A, "", lapis, true);

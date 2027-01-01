@@ -1,6 +1,7 @@
 package br.galetocraft.chefe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -104,5 +105,16 @@ class ClareiraTest {
 		assertNotNull(p);
 		final double longe = Math.hypot(p.getX() - 1018, p.getZ() + 382);
 		assertTrue(longe >= 4 && longe <= 9, p + " a " + longe);
+	}
+
+	@Test
+	void oMelhorPontoQueNaoPassaNaProvaCedeAVezAoVizinho() {
+		final Clareira.Terreno t = new Plano();
+		final BlockPos livre = Clareira.melhor(t, 0, 0, 3, false);
+		final BlockPos outro = Clareira.melhor(t, 0, 0, 3, false, p -> !p.equals(livre));
+		assertNotNull(outro);
+		assertNotEquals(livre, outro);
+		assertTrue(outro.closerThan(livre, 4), "o mais perto que dá: " + livre + " → " + outro);
+		assertNull(Clareira.melhor(t, 0, 0, 3, false, p -> false));
 	}
 }
