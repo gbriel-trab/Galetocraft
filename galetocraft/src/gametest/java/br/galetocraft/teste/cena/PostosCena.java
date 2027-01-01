@@ -193,6 +193,8 @@ public final class PostosCena implements CenaNoJogo {
 		palco.comando("setblock -7 -60 3 air");
 		palco.comando("setblock -7 -61 3 dirt");
 		palco.conferir(palco.noServidor(p -> por(p, PostosDaBase.ESTACA, ESTACA, 180) && posto(p, ESTACA).ehDe(p)), "e a estaca no meio da roça");
+		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("TelaArea")), "fincada a estaca, a pergunta do que fazer ali aparece");
+		palco.fazerNoCliente(mc -> mc.setScreen(null)); // aqui quem marca a roça é a cena: a tela sai da frente das fotos
 		palco.fazerNoServidor(p -> ((Estaca) posto(p, ESTACA)).marcar(p.level(), Area.antiga(ESTACA, 4)));
 		palco.fazerNoServidor(p -> {
 			p.setPos(0.5, -60, 7.5); // o poleiro só atende quem está perto dele
