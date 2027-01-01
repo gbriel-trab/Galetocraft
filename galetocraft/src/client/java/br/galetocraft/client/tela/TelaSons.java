@@ -247,9 +247,7 @@ public class TelaSons extends TelaBase {
 
 	private void aba(GuiGraphics g, String nome, int x, int y, int w, boolean aberta, int mx, int my, Runnable abrir) {
 		final boolean sobre = toque.por(nome, x, y, w, 16, mx, my, abrir);
-		Terreiro.botao(g, font, x, y, w, 16, Textos.s(nome), aberta || sobre, true);
-		if (aberta)
-			g.fill(x + 6, y + 16, x + w - 6, y + 18, Terreiro.DOURADO);
+		Terreiro.aba(g, font, x, y, w, 16, Textos.s(nome), aberta, sobre);
 	}
 
 	private void opcao(GuiGraphics g, Opcao o, String nome, int x, int y, int w, int mx, int my) {

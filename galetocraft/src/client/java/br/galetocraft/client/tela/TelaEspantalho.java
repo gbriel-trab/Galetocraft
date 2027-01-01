@@ -231,9 +231,7 @@ public class TelaEspantalho extends TelaBase {
 	private void aba(GuiGraphics g, int i, String texto, int mx, int my) {
 		final int[] c = abaEm(i);
 		final boolean aberta = lendo == (i == 1), sobre = toque.por("aba" + i, c[0], c[1], c[2], c[3], mx, my, () -> lendo = i == 1);
-		Terreiro.botao(g, font, c[0], c[1], c[2], c[3], texto, aberta || sobre, true);
-		if (aberta)
-			g.fill(c[0] + 6, c[1] + c[3], c[0] + c[2] - 6, c[1] + c[3] + 1, Terreiro.DOURADO);
+		Terreiro.aba(g, font, c[0], c[1], c[2], c[3], texto, aberta, sobre);
 	}
 
 	/** Um botão do pé. Apagado, ele ainda conta o que faz. */

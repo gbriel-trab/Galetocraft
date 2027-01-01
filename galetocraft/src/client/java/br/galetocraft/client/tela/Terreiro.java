@@ -193,6 +193,28 @@ final class Terreiro {
 		botao(g, font, x, y, w, h, txt, sobre, ativo, Tom.MADEIRA);
 	}
 
+	/** A aba de uma tela. A aberta fica acesa, com uma pena dourada de cada lado do nome e o friso embaixo; as outras, um pouco para trás. */
+	static void aba(GuiGraphics g, Font font, int x, int y, int w, int h, String txt, boolean aberta, boolean sobre) {
+		botao(g, font, x, y, w, h, txt, aberta || sobre, true);
+		if (!aberta) {
+			if (!sobre)
+				g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x38140A04);
+			return;
+		}
+		final int meio = x + w / 2, longe = font.width(txt) / 2 + 12;
+		if (longe + 4 < w / 2) {
+			pena(g, meio - longe, y + 3);
+			pena(g, meio + longe - 8, y + 3);
+		}
+		g.fill(x + 5, y + h, x + w - 5, y + h + 1, DOURADO);
+		for (int i = 0; i < 3; i++) // a pontinha que aponta para a página
+			g.fill(meio - 2 + i, y + h + 1 + i, meio + 3 - i, y + h + 2 + i, DOURADO);
+	}
+
+	private static void pena(GuiGraphics g, int x, int y) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, peca("pena_1"), x, y, 9, 9, DOURADO);
+	}
+
 	static void botao(GuiGraphics g, Font font, int x, int y, int w, int h, String txt, boolean sobre, boolean ativo, Tom tom) {
 		placa(g, x, y, w, h, sobre, ativo, tom);
 		if (font.width(txt) > w - 4)
