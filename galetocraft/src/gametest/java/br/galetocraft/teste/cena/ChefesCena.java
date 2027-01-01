@@ -467,11 +467,18 @@ public final class ChefesCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEstandarte()));
 		palco.esperar(8);
 		palco.foto("trofeus_reabre_na_folha");
+		palco.conferirIgual(true, palco.noServidor(p -> Trofeus.ganhar(p, "abismo")), "o do Nidhárok é outro");
+		palco.esperar(6);
+		for (int i = 0; i < 4 && !clicar("desenho.abismo"); i++)
+			clicar("folha.depois");
+		palco.esperar(8);
+		palco.conferirIgual("abismo", palco.noServidor(Estandarte::de).desenho(), "e também vai para o pano");
+		palco.foto("trofeus_abismo");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("kill @p");
 		palco.esperar(25);
 		palco.fazerNoCliente(mc -> mc.player.respawn());
 		palco.esperar(20);
-		palco.conferirIgual(List.of("lenda"), palco.noServidor(Trofeus::de), "cair não perde troféu");
+		palco.conferirIgual(List.of("lenda", "abismo"), palco.noServidor(Trofeus::de), "cair não perde troféu");
 	}
 }
