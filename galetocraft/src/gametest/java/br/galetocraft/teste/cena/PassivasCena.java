@@ -369,7 +369,11 @@ public final class PassivasCena implements CenaNoJogo {
 			List.of("corveu", "carta_na_manga", "fogo_fatuo", "fumaca_e_espelhos", "truque_trocado"),
 			List.of("cinerim", "G007", "G010"), List.of("marulino", "G017", "G022"), List.of("oleana", "G035", "G040"),
 			List.of("dunico", "G053", "G046"), List.of("ventisco", "G058", "G060"), List.of("trovim", "G077", "G080"), List.of("cisneve", "sopro_polar", "avalanche"),
-			List.of("corvino", "ruido_branco", "luz_apagada"), List.of("cisnevao", "primeira_neve"), List.of("corveu", "cai_a_noite"));
+			List.of("corvino", "ruido_branco", "luz_apagada"), List.of("cisnevao", "primeira_neve"), List.of("corveu", "cai_a_noite"),
+			List.of("tartugalo", "gc042o003", "gc042o004", "gc042o005"), List.of("polvoco", "gc043o003", "gc043o004", "gc043o005"), List.of("baiaco", "gc044o003", "gc044o004", "gc044o005"),
+			List.of("martelion", "gc045o003", "gc045o004", "gc045o005"), List.of("morsgard", "gc046o003", "gc046o004", "gc046o005"), List.of("medusiria", "gc047o003", "gc047o004", "gc047o005"),
+			List.of("abissolume", "gc048o003", "gc048o004", "gc048o005", "luz_apagada"), List.of("glacibala", "gc049o003", "gc049o004", "gc049o005"), List.of("orcarrasco", "gc050o003", "gc050o004", "gc050o005"),
+			List.of("nidharok", "gc051o003", "gc051o004", "gc051o005", "luz_apagada", "bote_no_breu"), List.of("pirococo", "ave_fenix", "G009", "G010", "G011", "cococombustao", "penas_de_brasa"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {

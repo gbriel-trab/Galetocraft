@@ -94,6 +94,12 @@ public final class AcessoRinha {
 			c.hp = Math.min(c.hp, c.risco + 1);
 	}
 
+	/** Em que parte da luta o chefe está (0 = a primeira; −1 = não é chefe). */
+	public static int parteDoChefe(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return r == null || r.chefe == null ? -1 : r.chefe.parte;
+	}
+
 	/** O Vigor deste galeto do jogador agora, esteja ou não em campo (0 = fora do time, ou caído). */
 	public static int vigorDoMeu(ServerPlayer p, java.util.UUID id) {
 		return rinha(p).meus.stream().filter(c -> c.guardado.id().equals(id)).mapToInt(c -> Math.max(0, c.hp)).findFirst().orElse(0);

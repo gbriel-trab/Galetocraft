@@ -26,8 +26,10 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_OFICINA=gestos,cargas,blocos escolhe a parte (sem nada, todas).
  */
 public final class OficinaCena implements CenaNoJogo {
+	/** GALETO_ESPECIE=x,y: só estes. */
+	private static final List<String> SO = java.util.Arrays.stream(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(",")).filter(s -> !s.isBlank()).toList();
 	/** O serviço em que cada um se mostra melhor, de seis em seis por foto. */
-	private static final List<Map.Entry<String, Talento>> SERVICOS = List.of(
+	private static final List<Map.Entry<String, Talento>> SERVICOS = java.util.stream.Stream.of(
 			Map.entry("castoroco", Talento.OBRA), Map.entry("taturico", Talento.MINA), Map.entry("axococo", Talento.PESCA),
 			Map.entry("libeloco", Talento.REGA), Map.entry("vagalo", Talento.ENERGIA), Map.entry("espinhoco", Talento.PLANTIO),
 			Map.entry("morcegalo", Talento.CARGA), Map.entry("salambrasa", Talento.FOGO), Map.entry("quartzalo", Talento.MINA),
@@ -40,9 +42,14 @@ public final class OficinaCena implements CenaNoJogo {
 			Map.entry("garnaparte", Talento.OBRA), Map.entry("karakanto", Talento.LENHA), Map.entry("alvorante", Talento.CARGA),
 			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA),
 			Map.entry("cinerim", Talento.FOGO), Map.entry("marulino", Talento.REGA), Map.entry("oleana", Talento.PLANTIO),
-			Map.entry("dunico", Talento.MINA), Map.entry("ventisco", Talento.LENHA), Map.entry("trovim", Talento.ENERGIA), Map.entry("cisneve", Talento.CUIDADO), Map.entry("corvino", Talento.CARGA));
+			Map.entry("dunico", Talento.MINA), Map.entry("ventisco", Talento.LENHA), Map.entry("trovim", Talento.ENERGIA), Map.entry("cisneve", Talento.CUIDADO), Map.entry("corvino", Talento.CARGA),
+			Map.entry("tartugalo", Talento.CARGA), Map.entry("polvoco", Talento.OBRA), Map.entry("baiaco", Talento.REGA), Map.entry("martelion", Talento.MINA), Map.entry("morsgard", Talento.LENHA),
+			Map.entry("medusiria", Talento.CUIDADO), Map.entry("abissolume", Talento.PESCA), Map.entry("glacibala", Talento.CARGA), Map.entry("orcarrasco", Talento.FOGO), Map.entry("nidharok", Talento.MINA))
+			.filter(s -> SO.isEmpty() || SO.contains(s.getKey())).toList();
 	private static final Item[] CARGAS = {Items.OAK_LOG, Items.IRON_ORE, Items.CARROT, Items.BRICKS, Items.COD, Items.CHEST, Items.WHEAT, Items.STONE};
 	private static final int POR_FOTO = 6, Z = 6;
+	/** Os que não cabem no espaço dos outros. */
+	private static final java.util.Map<String, Double> ESPACO = java.util.Map.of("nidharok", 8.5, "glacibala", 4.6, "orcarrasco", 4.6);
 
 	@Override
 	public void rodar(Palco palco) {
@@ -134,7 +141,7 @@ public final class OficinaCena implements CenaNoJogo {
 		final double[] vao = new double[estes.size()];
 		double largo = 0;
 		for (int i = 0; i < estes.size(); i++) {
-			vao[i] = foto < 2 ? 1.85 : 3.1;
+			vao[i] = foto < 2 && SO.isEmpty() ? 1.85 : ESPACO.getOrDefault(estes.get(i).getKey(), 3.1);
 			largo += vao[i];
 		}
 		final double inteiro = largo;
@@ -149,8 +156,9 @@ public final class OficinaCena implements CenaNoJogo {
 			}
 			return lista;
 		});
-		final double longe = foto < 2 ? 4.7 : 8;
-		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + (foto < 2 ? 0.85 : 1.6), Z), longe, 0, foto < 2 ? 0.9 : 1.1);
+		final boolean miudos = foto < 2 && SO.isEmpty();
+		final double longe = miudos ? 4.7 : Math.max(5, largo * 0.45);
+		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + (miudos ? 0.85 : 1.6), Z), longe, 0, miudos ? 0.9 : 1.1);
 		palco.esperar(25);
 		final int meio = 12;
 		final String nome = (cargas ? "carga_" : "gesto_") + foto;
