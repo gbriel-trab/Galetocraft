@@ -660,13 +660,13 @@ final class Gestos {
 			}
 			case "garra" -> // três rasgos juntos
 				c.fio("garra", p, 1.2 * u, g.numero("ang", -52) * (c.batidas % 2 == 0 ? -1 : 1));
-			case "espalha" -> { // voa miúdo para todo lado
+			case "espalha" -> { // voa miúdo para todo lado; "v" é até onde (0.5 = a metade)
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, m);
 				final Vec3 onde = c.meio(quem);
 				for (int j = c.quantos(g.numero("n", 12)); j > 0; j--) {
-					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u));
-					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem))), v, fino(c, quem) * c.sorte(1.15, 1.85) * g.numero("t", 1));
+					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u) * g.numero("v", 1));
+					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem) * g.numero("v", 1))), v, fino(c, quem) * c.sorte(1.15, 1.85) * g.numero("t", 1));
 				}
 			}
 			case "anel" -> { // a onda de choque

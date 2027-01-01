@@ -451,7 +451,7 @@ pancada_eletrico | eletrico faisca | estrela; anel frente t:0.8; espalha faisca 
 pancada_gelo | gelo floco | estrela; anel frente t:0.9; espalha cristal n:9; espalha floco n:9
 pancada_escuridao | escuridao sombrinha | estrela p:rosa; estouro t:0.5; espalha sombrinha n:12
 pancada_neutro | ouro estrelinha | estrela; anel frente t:0.9; espalha estrelinha n:10; espalha pena n:5
-peca_batida | madeira caquinho | anel chao p:areia t:0.45; espalha caquinho n:6; espalha areia n:4
+peca_batida | madeira caquinho | espalha caquinho n:5 t:0.7 v:0.45; espalha areia n:4 t:0.7 v:0.35; espalha estrelinha n:2 p:ouro t:0.8 v:0.5
 obra_prima | ouro estrelinha | estrela t:1.2; anel chao t:1.4; coluna t:0.8; espalha confete n:22; espalha estrelinha n:12
 item_broa_de_fuba | areia caquinho | cura p:areia; espalha caquinho n:10
 item_caldo_de_cana | planta gota | banho m:gota; espalha gota n:8
