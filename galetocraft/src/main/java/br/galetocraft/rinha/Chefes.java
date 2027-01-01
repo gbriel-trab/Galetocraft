@@ -213,7 +213,7 @@ public final class Chefes {
 		private static final int COURO = 50;
 
 		Abismo() {
-			super(3, 2 / 3.0, 1 / 3.0);
+			super(3.5, 2 / 3.0, 1 / 3.0); // com isto ele é tão difícil quanto a outra Lenda para um time bem escolhido
 		}
 
 		private void vestir(String id, String nome, int recebido) {

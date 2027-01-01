@@ -90,7 +90,7 @@ A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
 | Frase do Galetário | O Devorador do Abismo: dorme enterrado no fundo do Nether e acorda com fome. | |
 | Trabalho na base | cavar 4, fogo 4, carregar 4 | |
 | Montaria | sim | |
-| Luta quando aparece no mato | em três partes, como as outras Lendas, e cada parte é um golpe dele: Devorador de Trevas; Queda do Abismo, com o Santuário das Sombras; Ruína Abissal. Ele bate +50% e o fôlego não acaba. De couro fechado, sofre metade do dano; na última parte o peito se abre, e ele sofre +50% | |
+| Luta quando aparece no mato | em três partes, como as outras Lendas, e cada parte é um golpe dele: Devorador de Trevas; Queda do Abismo, com o Santuário das Sombras; Ruína Abissal. Ele bate +50% e o fôlego não acaba. Tem o Vigor de três galetos e meio. De couro duro, sofre metade do dano; na última parte o peito se abre, e ele sofre +50% | |
 | O que deixa | 1-2 netherite_scrap; raro: 1 silence_armor_trim_smithing_template | |
 
 ## 8. Voz

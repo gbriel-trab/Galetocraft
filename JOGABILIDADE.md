@@ -43,7 +43,7 @@ O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos 
 | **Pirococó V8** | O modelo novo, com todos os movimentos refeitos para ele. A Chama Reencarnada agora se vê no corpo: ele vira cinzas e renasce delas. | `ferramentas/animacao/mestre/brasa.py`, `GaloEntity.virarCinzas` | Passivas (`renasce`), Camara |
 | **O mar tem dono** | Nove deles nadam: boiam deitados, passeiam pela superfície e dormem na água. O Polvocó fica verde perto das algas e rosado perto dos corais. | `entidade/Nado`, `spawn/Lugares` | Mar |
 | **Rinha no mar** | Em água funda a luta acontece em cima de uma jangada. Quem lança de dentro da água ganha uma barrica para sentar. No fim tudo some, e cada um volta para onde estava. | `rinha/ArenaTerreiro` | Mar |
-| **A luta do Devorador** | O Nidhárok do mato é chefe em três partes, e cada uma é um golpe dele. De couro fechado ele sofre metade do dano; no fim o peito se abre, e ele sofre +50%. Provisória, como a ficha. | `rinha/Chefes.Abismo` | Abismo |
+| **A luta do Devorador** | O Nidhárok do mato é chefe em três partes, e cada uma é um golpe dele. De couro duro ele sofre metade do dano; no fim o peito se abre, e ele sofre +50%. Provisória, como a ficha. | `rinha/Chefes.Abismo` | Abismo |
 | **Galetário renumerado** | 001 a 016 são os oito iniciais, cada um seguido da forma final. Depois Caipiras, Raçudos, Campeões, Encantados, e as Lendas fecham o livro. | `ferramentas/galetario.py`, `Especie.lugar()` | Telas |
 | **Noite das Lendas** | O álbum ganhou uma quinta página, só para as Lendas, com moldura própria. Ninguém perde moldura que já ganhou. | `foto/Album` | Fotografo |
 
