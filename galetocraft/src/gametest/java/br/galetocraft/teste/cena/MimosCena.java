@@ -43,11 +43,11 @@ public final class MimosCena implements CenaNoJogo {
 		palco.bando(QUEM.toArray(String[]::new));
 		palco.conferir(palco.noServidor(p -> PostosCena.por(p, PoleiroBlock.POLEIRO, CASA, 0) && casa(p).ehDe(p)), "o poleiro é do jogador");
 		palco.fazerNoServidor(p -> EquipeTreinador.de(p).todos().forEach(g -> Moradores.mudar(p, casa(p), g.id(), true)));
-		palco.esperar(90);
+		palco.esperar(160); // duas voltas inteiras de olhar as camadas
 		palco.conferirIgual(Set.of(), tem(), "sem nada em volta, mimo nenhum");
 		blocos("hay_block", "campfire[lit=true]", "water", "target");
 		palco.comando("setblock 0 -60 -6 jukebox");
-		palco.esperar(90);
+		palco.esperar(160); // duas voltas inteiras de olhar as camadas
 		palco.conferirIgual(Set.of(Mimo.values()), tem(), "os cinco, a poucos blocos do poleiro");
 		tela("tela_cheia", 2);
 		usar(Mimo.FENO, FENO, new Vec3(-8.5, -58.4, 5.5), 9);
@@ -56,7 +56,7 @@ public final class MimosCena implements CenaNoJogo {
 		usar(Mimo.ALVO, ALVO, new Vec3(-8.6, -58.2, -1.8), 9);
 		palco.comando("setblock " + FOGO.getX() + " -60 " + FOGO.getZ() + " campfire[lit=false]");
 		palco.comando("setblock " + FENO.getX() + " -60 " + FENO.getZ() + " air");
-		palco.esperar(90);
+		palco.esperar(160); // duas voltas inteiras de olhar as camadas
 		palco.conferirIgual(Set.of(Mimo.BANHO, Mimo.ALVO, Mimo.MUSICA), tem(), "fogueira apagada não aquece ninguém");
 		palco.esperar(110);
 		tela("tela_faltando", 0);
@@ -116,6 +116,8 @@ public final class MimosCena implements CenaNoJogo {
 	}
 
 	private void tela(String nome, int qual) {
+		palco.comando("tp @p 0.5 -60 4.5 180 0");
+		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaTurma(new Moradores.Abrir(CASA, true, "", List.of()))));
 		palco.esperar(25);
 		Ponteiro.mover(palco, new double[] { 2, 200 });
