@@ -1657,11 +1657,11 @@
     "Água"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 70,
-    "ataque_magico": 35,
-    "defesa_fisica": 85,
-    "defesa_magica": 45,
-    "hp": 105,
+    "ataque_fisico": 50,
+    "ataque_magico": 65,
+    "defesa_fisica": 80,
+    "defesa_magica": 50,
+    "hp": 95,
     "velocidade": 30
    },
    "peso_kg": 6.0,
@@ -1748,20 +1748,20 @@
     "Gelo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 95,
-    "ataque_magico": 30,
-    "defesa_fisica": 95,
-    "defesa_magica": 65,
-    "hp": 115,
-    "velocidade": 30
+    "ataque_fisico": 75,
+    "ataque_magico": 65,
+    "defesa_fisica": 85,
+    "defesa_magica": 70,
+    "hp": 100,
+    "velocidade": 35
    },
    "peso_kg": 58.0,
-   "passiva": "Casca Grossa",
-   "passiva_descricao": "Golpe físico causa metade do dano nele.",
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
-   "passiva_id": "casca_grossa",
+   "passiva_id": "osso_duro",
    "habito": {
     "texto": "Levanta a muralha para deixar você lento e depois morde com as duas presas.",
     "regras": [
@@ -1797,12 +1797,12 @@
     "Elétrico"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 20,
-    "ataque_magico": 105,
-    "defesa_fisica": 45,
-    "defesa_magica": 95,
+    "ataque_fisico": 60,
+    "ataque_magico": 80,
+    "defesa_fisica": 50,
+    "defesa_magica": 85,
     "hp": 80,
-    "velocidade": 85
+    "velocidade": 75
    },
    "peso_kg": 9.0,
    "passiva": "Cura Ligeira",
@@ -1837,11 +1837,11 @@
     "Escuridão"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 100,
-    "ataque_magico": 45,
-    "defesa_fisica": 60,
+    "ataque_fisico": 120,
+    "ataque_magico": 15,
+    "defesa_fisica": 65,
     "defesa_magica": 65,
-    "hp": 85,
+    "hp": 90,
     "velocidade": 75
    },
    "peso_kg": 16.0,
@@ -1924,11 +1924,11 @@
     "Fogo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 125,
-    "ataque_magico": 60,
-    "defesa_fisica": 80,
-    "defesa_magica": 65,
-    "hp": 100,
+    "ataque_fisico": 135,
+    "ataque_magico": 25,
+    "defesa_fisica": 85,
+    "defesa_magica": 70,
+    "hp": 115,
     "velocidade": 75
    },
    "peso_kg": 150.0,
@@ -1962,12 +1962,12 @@
     "Fogo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 160,
-    "ataque_magico": 140,
-    "defesa_fisica": 105,
-    "defesa_magica": 95,
-    "hp": 140,
-    "velocidade": 60
+    "ataque_fisico": 170,
+    "ataque_magico": 90,
+    "defesa_fisica": 125,
+    "defesa_magica": 110,
+    "hp": 150,
+    "velocidade": 55
    },
    "peso_kg": 320.0,
    "passiva": "Passiva a escolher",

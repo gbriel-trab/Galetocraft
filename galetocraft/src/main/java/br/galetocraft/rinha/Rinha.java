@@ -3025,7 +3025,7 @@ final class Rinha {
 		if (quantas(comida) == 0)
 			return "rinha.item.nao.tem";
 		return switch (comida) {
-			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.asa || c.mods.stream().anyMatch(m -> m.semCura) ? "rinha.item.nao.cura" : null;
+			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.nadaCura() ? "rinha.item.nao.cura" : null;
 			case CALDO_DE_CANA -> c.energia >= Regras.ENERGIA_MAX ? "rinha.item.nao.folego" : null;
 			case SAIS_DE_CHEIRO -> desafio != null && desafio.pedido != null && desafio.pedido.emPe() ? "rinha.item.nao.pedido" : noBanco(comida).isEmpty() ? "rinha.item.nao.ninguem_caiu" : null;
 			case SOPA_DE_PEDRA -> noBanco(comida).isEmpty() ? "rinha.item.nao.banco" : null;

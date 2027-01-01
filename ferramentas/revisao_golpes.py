@@ -455,8 +455,8 @@ DIVIDIDAS = {
     "osso_duro": ("Osso Duro", "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria."),
 }
 QUEM_DIVIDE = {
-    "casca_grossa": [7, 14, 39, 46], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 36, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
-    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 33, 42],
+    "casca_grossa": [7, 14, 39], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 36, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
+    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 33, 42, 46],
 }
 PASSIVAS = {
     1: ("Chama Reencarnada", "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),

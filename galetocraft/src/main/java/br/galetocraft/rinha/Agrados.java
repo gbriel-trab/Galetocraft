@@ -230,7 +230,7 @@ final class Agrados {
 
 	/** Bebe do Cantil quando o Vigor está no fim. Se nada cura agora, ele guarda para depois. */
 	static void cantil(Combatente c, MotorSuporte.Contexto ctx) {
-		if (!pronto(c, ItemDeRinha.CANTIL) || !c.vivo() || c.hp * 100L >= (long) c.hpMax * Numeros.CANTIL_ABAIXO || c.mods.stream().anyMatch(m -> m.semCura))
+		if (!pronto(c, ItemDeRinha.CANTIL) || !c.vivo() || c.hp * 100L >= (long) c.hpMax * Numeros.CANTIL_ABAIXO || c.nadaCura())
 			return;
 		c.agradoUsos++;
 		narrar(c, ctx, "agrado.cantil", ctx.nome(c));
@@ -239,7 +239,7 @@ final class Agrados {
 
 	/** O adversário caiu com ele de pé: o Chifre de Banquete devolve Vigor. */
 	static void derrubou(Combatente c, MotorSuporte.Contexto ctx) {
-		if (!leva(c, ItemDeRinha.CHIFRE_DE_BANQUETE) || !c.vivo() || c.hp >= c.hpMax)
+		if (!leva(c, ItemDeRinha.CHIFRE_DE_BANQUETE) || !c.vivo() || c.hp >= c.hpMax || c.nadaCura())
 			return;
 		narrar(c, ctx, "agrado.chifre", ctx.nome(c));
 		recuperar(c, Numeros.CHIFRE_VIGOR, ctx);
@@ -247,7 +247,7 @@ final class Agrados {
 
 	/** A Concentração com um gole de mate. */
 	static void cuia(Combatente c, MotorSuporte.Contexto ctx) {
-		if (!leva(c, ItemDeRinha.CUIA) || c.hp >= c.hpMax)
+		if (!leva(c, ItemDeRinha.CUIA) || c.hp >= c.hpMax || c.nadaCura())
 			return;
 		narrar(c, ctx, "agrado.cuia", ctx.nome(c));
 		recuperar(c, Numeros.CUIA_VIGOR, ctx);

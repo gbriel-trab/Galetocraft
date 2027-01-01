@@ -290,6 +290,8 @@ class ChefesTest {
 	void oDevoradorLutaEmTresPartes() {
 		final Cena c = new Cena("salambrasa+faiscoco", "nidharok", new Chefes.Abismo());
 		final Combatente ele = c.ele();
+		assertEquals("gc051o003", c.rinha.escolherGolpeIA().id(), "a primeira parte é do Devorador de Trevas");
+		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 50 && m.recebido == -50), "o couro fechado segura metade do dano");
 		c.rinha.escolhaAdv = r -> r.adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow();
 		assertFalse("santuario_sombras".equals(c.rinha.campo.santuario), "a luz só some na segunda parte");
 		ele.hp = ele.risco + 1;
@@ -304,11 +306,14 @@ class ChefesTest {
 		assertTrue(c.narrou("toma fôlego e não ataca"));
 		assertEquals(meu, c.eu().hp);
 		assertTrue(c.rinha.chefe.aviso(c.rinha).cuidado(), "nas sombras é hora de se segurar");
+		assertEquals("gc051o004", c.rinha.escolherGolpeIA().id(), "a segunda é da Queda do Abismo");
 		ele.hp = ele.risco + 1;
 		c.rinha.acao(golpe(c.eu()));
 		assertTrue(c.narrou("O peito de"), "" + c.narracao);
 		assertEquals(0, ele.risco);
-		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 25 && m.recebido == 25), "bate mais forte e sofre mais");
+		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 50 && m.recebido == 50), "de peito aberto ele sofre mais");
+		assertFalse(ele.mods.stream().anyMatch(m -> m.recebido < 0), "e o couro não segura mais nada");
+		assertEquals("gc051o005", c.rinha.escolherGolpeIA().id(), "e a última é da Ruína Abissal");
 		c.rinha.acao(golpe(c.eu()));
 		assertTrue(c.rinha.chefe.age());
 		assertFalse(c.rinha.chefe.aviso(c.rinha).cuidado(), "de peito aberto é hora de bater");

@@ -1,6 +1,6 @@
 # Ficha do Vésperon (#041)
 
-> **Ficha fechada com o dono em 30/12/2026. No jogo desde a versão 0.20.0.** O que entrou e a força medida estão na seção 9.
+> **Ficha fechada com o dono em 30/12/2026. No jogo desde a versão 0.24.0.** O que entrou e a força medida estão na seção 9.
 >
 > **O dono decidiu ou aprovou tudo o que está aqui:** o nome, o modelo, os elementos, a ideia, a passiva, os atributos, os 30 golpes, o jeito de brigar e onde ele vive.
 
@@ -60,7 +60,7 @@ O efeito que já existe no corpo dele (sombras em volta e espinhos de gelo) e a 
 
 ## 5. Golpes só dele
 
-> **Fechados pelo dono em 30/12/2026.** O efeito do Uivo da Véspera e o das Três Quedas são novos na 0.20.0.
+> **Fechados pelo dono em 30/12/2026.** O efeito do Uivo da Véspera e o das Três Quedas são novos na 0.24.0.
 
 | Nível | Golpe | Elemento | Tipo | Poder | Fôlego | O que faz |
 |---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 
 | Campo | |
 |---|---|
 | Biomas | bosque nevado (`minecraft:grove`) e taiga nevada (`minecraft:snowy_taiga`) |
-| Spawn | normal de um Encantado, igual ao do Alectarion e ao do Cocórak: peso 1, chance 0,35, 128 blocos de distância de outro Vésperon |
+| Como aparece | no evento dele, as **velas da véspera**, como todo Encantado desde a 0.21.0 (o dono pediu cada Mítico como evento especial no mapa), ou como chefão. Os números que a ficha dava para o spawn comum (peso 1, chance 0,35, 128 blocos de outro Vésperon) ficaram guardados nos dados, sem uso |
 | Horário e clima | só à noite, a céu aberto, com qualquer clima |
 | Captura | normal, com a Pena |
 | Trabalho | mina 3 e lenha 2, de dia e de noite |
@@ -142,7 +142,7 @@ Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só del
 
 ## 9. No jogo
 
-**Entrou na 0.20.0:** a passiva, os atributos, o Uivo da Véspera e as Três Quedas, os golpes comuns, o hábito, a segunda ala (Arcanos) e a frase do Galetário. O modelo e a textura não mudaram.
+**Entrou na 0.24.0:** a passiva, os atributos, o Uivo da Véspera e as Três Quedas, os golpes comuns, o hábito, a segunda ala (Arcanos) e a frase do Galetário. O modelo e a textura não mudaram.
 
 **O que a ficha não dizia e foi preciso escolher:**
 

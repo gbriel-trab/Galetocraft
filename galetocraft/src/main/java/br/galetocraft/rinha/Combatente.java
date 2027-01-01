@@ -510,6 +510,11 @@ final class Combatente {
 		energia = Math.max(0, Math.min(Regras.ENERGIA_MAX, energia + quanto));
 	}
 
+	/** Nenhuma cura funciona nele agora: um golpe cortou, ou a asa do Vésperon acordou. */
+	boolean nadaCura() {
+		return asa || mods.stream().anyMatch(m -> m.semCura);
+	}
+
 	int curar(int quanto) {
 		if (mods.stream().anyMatch(m -> m.semCura))
 			return 0;
