@@ -193,6 +193,16 @@ class HabitosTest {
 		assertEquals(-1, c.rinha.trocaDoMestre(), "com vantagem, fica");
 	}
 
+	/** O duelista uiva antes de tudo; com a asa acordada, vem com o mais forte. */
+	@Test
+	void oVesperonUivaEDepoisBate() {
+		final Cena c = new Cena("cocorak", "vesperon");
+		final Combatente v = c.ele();
+		assertEquals("gc041o004", c.rinha.escolherGolpeIA().id());
+		v.asa = true;
+		assertTrue(Rinha.ofensivo(c.rinha.escolherGolpeIA()));
+	}
+
 	@Test
 	void trioDoMestreTemUmCoringaENaoRepeteGaleto() {
 		final DadosGaletocraft d = DadosGaletocraft.get();

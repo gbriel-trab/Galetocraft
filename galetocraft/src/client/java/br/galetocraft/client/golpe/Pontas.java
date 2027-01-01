@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 
+import br.galetocraft.client.Ossos;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,9 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
 	/** Um lugar do modelo que acompanha um osso. */
 	private record Ponta(String nome, GeoBone osso, float x, float y, float z) {}
+
+	/** Um canto do modelo e o osso em que ele está preso. */
+	private record Canto(GeoBone osso, float[] em) {}
 
 	private record Vista(Vec3 onde, long quando) {}
 
@@ -84,15 +88,20 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 
 	private static List<Ponta> medir(BakedGeoModel modelo) {
 		final List<Ponta> p = new ArrayList<>();
-		frente(modelo, "bico", p, modelo.getBone("bico").filter(o -> !cantos(o, false).isEmpty()).orElse(modelo.getBone("cabeca").orElse(null)));
-		meio(modelo, "peito", p);
-		meio(modelo, "corpo", p);
-		meio(modelo, "cabeca", p);
+		final GeoBone bico = Ossos.de(modelo, "bico");
+		frente(modelo, "bico", p, bico != null && !cantos(bico, false).isEmpty() ? bico : Ossos.de(modelo, "cabeca"));
+		for (String parte : new String[] { "peito", "corpo", "cabeca", "isca" })
+			meio(modelo, parte, p);
 		for (String lado : new String[] { "_e", "_d" }) {
-			modelo.getBone("pe" + lado).ifPresent(o -> pe(o, "pe" + lado, p));
-			modelo.getBone("asa" + lado).or(() -> modelo.getBone("mao" + lado)).ifPresent(o -> longe(o, "asa" + lado, p));
+			final GeoBone pe = Ossos.de(modelo, "pe" + lado), asa = Ossos.de(modelo, "asa" + lado);
+			if (pe != null)
+				pe(pe, "pe" + lado, p);
+			if (asa != null)
+				longe(asa, "asa" + lado, p);
 		}
-		modelo.getBone("cauda").ifPresent(o -> longe(o, "cauda", p));
+		final GeoBone cauda = Ossos.de(modelo, "cauda");
+		if (cauda != null)
+			longe(cauda, "cauda", p);
 		for (String a : ARMAS)
 			if (modelo.getBone(a).isPresent()) {
 				longe(modelo.getBone(a).get(), "arma", p);
@@ -103,18 +112,22 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 	}
 
 	private static List<float[]> cantos(GeoBone osso, boolean filhos) {
-		final List<float[]> c = new ArrayList<>();
+		final List<Canto> c = new ArrayList<>();
+		juntar(osso, filhos, c);
+		return c.stream().map(Canto::em).toList();
+	}
+
+	private static void juntar(GeoBone osso, boolean filhos, List<Canto> c) {
 		if (osso instanceof CuboidGeoBone cubos)
 			for (GeoCube cubo : cubos.cubes)
 				if (cubo.quads() != null)
 					for (GeoQuad face : cubo.quads())
 						if (face != null)
 							for (GeoVertex v : face.vertices())
-								c.add(new float[] { v.posX(), v.posY(), v.posZ() });
+								c.add(new Canto(osso, new float[] { v.posX(), v.posY(), v.posZ() }));
 		if (filhos)
 			for (GeoBone f : osso.children())
-				c.addAll(cantos(f, true));
-		return c;
+				juntar(f, true, c);
 	}
 
 	/** A média dos cantos que passam na peneira. */
@@ -140,13 +153,12 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 	}
 
 	private static void meio(BakedGeoModel modelo, String nome, List<Ponta> p) {
-		modelo.getBone(nome).ifPresent(o -> {
-			final List<float[]> c = cantos(o, false);
-			if (!c.isEmpty()) {
-				final float[] m = media(c);
-				p.add(new Ponta(nome, o, m[0], m[1], m[2]));
-			}
-		});
+		final GeoBone o = Ossos.de(modelo, nome);
+		final List<float[]> c = o == null ? List.of() : cantos(o, false);
+		if (c.isEmpty())
+			return;
+		final float[] m = media(c);
+		p.add(new Ponta(nome, o, m[0], m[1], m[2]));
 	}
 
 	private static void pe(GeoBone osso, String nome, List<Ponta> p) {
@@ -157,18 +169,21 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 		p.add(new Ponta(nome, osso, m[0], (float) c.stream().mapToDouble(q -> q[1]).min().orElse(0), (float) c.stream().mapToDouble(q -> q[2]).min().orElse(0) * 0.6f + m[2] * 0.4f));
 	}
 
-	/** O canto mais longe da raiz do osso: a ponta da asa, da cauda, da lâmina. */
+	/** O canto mais longe da raiz do osso: a ponta da asa, da cauda, da lâmina. Ela vai com o último osso da fila, o que dobra mais. */
 	private static void longe(GeoBone osso, String nome, List<Ponta> p) {
-		final List<float[]> c = cantos(osso, true);
+		final List<Canto> c = new ArrayList<>();
+		juntar(osso, true, c);
 		if (c.isEmpty())
 			return;
 		final float px = osso.pivotX() / 16, py = osso.pivotY() / 16, pz = osso.pivotZ() / 16;
-		double maior = 0;
-		for (float[] q : c)
-			maior = Math.max(maior, dist(q, px, py, pz));
-		final double corta = maior * 0.9;
-		final float[] m = media(c.stream().filter(q -> dist(q, px, py, pz) >= corta).toList());
-		p.add(new Ponta(nome, osso, m[0], m[1], m[2]));
+		Canto fim = c.getFirst();
+		for (Canto q : c)
+			if (dist(q.em, px, py, pz) > dist(fim.em, px, py, pz))
+				fim = q;
+		final double corta = dist(fim.em, px, py, pz) * 0.9;
+		final GeoBone ultimo = fim.osso;
+		final float[] m = media(c.stream().filter(q -> q.osso == ultimo && dist(q.em, px, py, pz) >= corta).map(Canto::em).toList());
+		p.add(new Ponta(nome, ultimo, m[0], m[1], m[2]));
 	}
 
 	/** A meia altura da lâmina: com a ponta, dá para pintar o fio inteiro, e não só um risco. */

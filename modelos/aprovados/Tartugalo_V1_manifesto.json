@@ -1,0 +1,69 @@
+{
+  "nome": "Tartugalo",
+  "titulo": "O Navegante",
+  "id": "tartugalo",
+  "elementos": [
+    "Água",
+    "Terra"
+  ],
+  "raridade": "Comum",
+  "versao": "V1",
+  "identificador_geometria": "geometry.tartugalo",
+  "altura_visual_blocos": 1.3,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Tartugalo_V1.bbmodel",
+      "bytes": 646896,
+      "sha256": "24b49f388f76c5b65fe9601fa703c07caa0ce2ac77defbace223e328d5618ca2"
+    },
+    "glb": {
+      "arquivo": "Tartugalo_V1.glb",
+      "bytes": 269960,
+      "sha256": "0138c8d893df9418bd8da189795e7d9392934dbe45517014647f12923987c4ae"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/tartugalo.animation.json",
+      "bytes": 102459,
+      "sha256": "b0ee583db67d707c1017e4dcce37458cfb13b41f1b410418f0d81055b45860cd",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/tartugalo.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/tartugalo.geo.json",
+      "bytes": 30707,
+      "sha256": "cb095d5e54a766e5f46051740671b8b3e8f86b2dc3ad76b5f21a77259a8be7ca",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/tartugalo.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/tartugalo.png",
+      "bytes": 4974,
+      "sha256": "d31d73d88280969e6423ce8d60eed6d55bdcc1524e28aff106f44e11d407a69a",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/tartugalo.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 80,
+  "ossos": 18,
+  "clipes": [
+    "animation.tartugalo.idle",
+    "animation.tartugalo.walk",
+    "animation.tartugalo.corrida",
+    "animation.tartugalo.briga",
+    "animation.tartugalo.ataque",
+    "animation.tartugalo.ataque_investida",
+    "animation.tartugalo.esquiva",
+    "animation.tartugalo.dor",
+    "animation.tartugalo.apresentacao",
+    "animation.tartugalo.repouso",
+    "animation.tartugalo.vitoria",
+    "animation.tartugalo.giro_do_casco",
+    "animation.tartugalo.nado"
+  ],
+  "total_clipes": 13
+}

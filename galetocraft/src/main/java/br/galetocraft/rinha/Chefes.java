@@ -3,7 +3,9 @@ package br.galetocraft.rinha;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +20,11 @@ public final class Chefes {
 		final Especie e = alvo.dadosEspecie();
 		if (e == null || !Regras.lendario(e.raridade()))
 			return null;
-		return "wukoco".equals(e.id()) ? new Rei() : new Lenda();
+		return switch (e.id()) {
+			case "wukoco" -> new Rei();
+			case "nidharok" -> new Abismo();
+			default -> new Lenda();
+		};
 	}
 
 	/** Um Dono do Pedaço: na metade do Vigor, ele chama um ajudante, que luta no lugar dele até cair. */
@@ -189,6 +195,69 @@ public final class Chefes {
 			if (!age() || r.vaiSeGabar())
 				return new Aviso(r.t("chefe.rei.aviso.gaba"), false);
 			return new Aviso(r.t("chefe.rei.aviso." + (parte + 1)), parte == 2);
+		}
+	}
+
+	/**
+	 * O Nidhárok, o Devorador do Abismo, em três partes, e cada uma é um golpe dele: o Devorador de Trevas; a Queda do Abismo, com as
+	 * sombras tomando a arena; e a Ruína Abissal. O fôlego dele não acaba. O couro fechado segura metade do dano; no fim a rachadura do
+	 * peito se abre, e a mesma metade passa a entrar a mais. Entre uma parte e outra ele toma fôlego, e a rodada é livre. Provisório,
+	 * como a ficha dele, que é do dono.
+	 */
+	static final class Abismo extends Chefe {
+		/** O golpe de cada parte. */
+		private static final java.util.List<String> GOLPES = java.util.List.of("gc051o003", "gc051o004", "gc051o005");
+		/** Quanto por cento ele bate a mais, a luta toda. */
+		private static final int FORCA = 50;
+		/** Quanto por cento o couro segura fechado, e deixa entrar a mais de peito aberto. */
+		private static final int COURO = 50;
+
+		Abismo() {
+			super(3.5, 2 / 3.0, 1 / 3.0); // com isto ele é tão difícil quanto a outra Lenda para um time bem escolhido
+		}
+
+		private void vestir(String id, String nome, int recebido) {
+			quem.mods.removeIf(m -> "couro_do_abismo".equals(m.fonte));
+			final Modificador m = new Modificador(id, nome);
+			m.dano = FORCA;
+			m.recebido = recebido;
+			quem.mods.add(m);
+		}
+
+		@Override
+		void aoComecar(Rinha r) {
+			vestir("couro_do_abismo", r.t("chefe.abismo.couro"), -COURO);
+			r.cantar(r.t("chefe.abismo.carimbo.1"), r.t("chefe.abismo.parte.1", r.nomeDele()));
+		}
+
+		@Override
+		void aoMudar(Rinha r, int parte) {
+			parar(1);
+			r.cantar(r.t("chefe.abismo.carimbo." + (parte + 1)), r.t("chefe.abismo.parte." + (parte + 1), r.nomeDele()));
+			if (parte == 1)
+				r.chamarCampo("santuario_sombras");
+			else
+				vestir("peito_aberto", r.t("chefe.abismo.peito"), COURO);
+		}
+
+		@Override
+		void aoVirarRodada(Rinha r) {
+			quem.ganharEnergia(Regras.ENERGIA_MAX);
+		}
+
+		@Override
+		Golpe escolher(Rinha r) {
+			return DadosGaletocraft.get().golpes(quem.especie.numero()).stream().filter(g -> g.id().equals(GOLPES.get(parte)) && quem.podeUsar(g)).findFirst().orElse(null);
+		}
+
+		@Override
+		String porQueNaoAge(Rinha r) {
+			return r.t("chefe.abismo.folego", r.nomeDele());
+		}
+
+		@Override
+		Aviso aviso(Rinha r) {
+			return new Aviso(r.t(age() ? "chefe.abismo.aviso." + (parte + 1) : "chefe.abismo.aviso.folego"), age() && parte == 1);
 		}
 	}
 

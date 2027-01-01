@@ -348,6 +348,10 @@ public final class GerenciadorRinhas {
 
 	/** Do galeto do mato ao lançado: quanto mais perto de quem lança e, contando a largura do primeiro, quanto para o lado. */
 	private static final double ATRAS = 1.4, AO_LADO = 2.4;
+	/** Mais largo que isto, o galeto precisa de mais espaço que os outros para não lutar encostado. */
+	private static final double GRANDE = 1.65;
+	/** Até onde a cabeça pode ir à frente do corpo, em blocos, sem encostar em quem luta com ele na distância de sempre. */
+	private static final double PESCOCO = 1.6;
 	/** Desnível em que a luta ainda se vê bem, e o máximo que a arena aceita (ArenaTerreiro.chao). */
 	private static final double[] DEGRAUS = { 1.1, 2.2 };
 	/** No mato, os passos que quem lança pode dar para uma árvore sair da frente (menos que zero = para a esquerda). */
@@ -379,9 +383,9 @@ public final class GerenciadorRinhas {
 	 * Quem lança se ajeita para ver os dois: de perto demais, recua até o rosto de um galeto alto sair de trás do cartão; com uma
 	 * árvore na frente de um deles, dá uns passos para o lado; e, se o galeto dele taparia o outro, chega um passo para a direita.
 	 */
-	private static @Nullable Lugares pouso(ServerPlayer jogador, GaloEntity alvo, EntityDimensions corpo) {
+	private static @Nullable Lugares pouso(ServerPlayer jogador, GaloEntity alvo, EntityDimensions corpo, double pescoco) {
 		final Vec3 destino = alvo.position(), aqui = jogador.position(), tras = aqui.subtract(destino).multiply(1, 0, 1).normalize();
-		final double lado = alvo.getBbWidth() / 2 + AO_LADO, olho = jogador.getEyeHeight(), daqui = aqui.subtract(destino).horizontalDistance();
+		final double lado = alvo.getBbWidth() / 2 + AO_LADO + 0.65 * Math.max(0, corpo.width() - GRANDE) + pescoco, olho = jogador.getEyeHeight(), daqui = aqui.subtract(destino).horizontalDistance();
 		final double boa = Math.min(8.5, 5 * Math.max(0.9 * corpo.height() - olho + ATRAS / 5, 0.9 * alvo.getBbHeight() - olho));
 		for (Vec3 pes : List.of(passo(jogador, aqui, tras, boa - daqui, destino), aqui)) {
 			final double longe = pes.subtract(destino).horizontalDistance(), atras = Math.min(2 * ATRAS, 0.6 * longe);
@@ -440,8 +444,19 @@ public final class GerenciadorRinhas {
 	/** Este lugar (quanto mais perto de quem lança, quanto para a esquerda), se o galeto cabe ali e se vê. */
 	private static @Nullable Lugares cabe(ServerPlayer jogador, Vec3 pes, Vec3 destino, double[] lugar, double degrau, EntityDimensions corpo) {
 		final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
-		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo);
+		final boolean mar = !Double.isNaN(ArenaTerreiro.conves(jogador.level(), destino));
+		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo, mar);
 		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
+	}
+
+	/** Quanto mais longe do outro este precisa ficar para não lutar com a cabeça em cima dele: a do Nidhárok vai quase quatro blocos à frente. */
+	static double pescoco(String especie, double tamanho) {
+		final EntityType<?> tipo = BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie));
+		return Math.max(0, br.galetocraft.dados.Efeitos.get().bico(especie)[1] * br.galetocraft.registro.ModEntidades.alturaDoDesenho(tipo) * tamanho - PESCOCO);
+	}
+
+	private static double pescoco(Combatente c) {
+		return pescoco(c.especie.id(), c.tamanho);
 	}
 
 	private static EntityDimensions corpo(Combatente c) {
@@ -474,10 +489,11 @@ public final class GerenciadorRinhas {
 	 * uns passos à direita: o galeto dele aparece inteiro entre o cartão e o painel, sem tapar o outro. Quando o passo inteiro não
 	 * cabe ou poria alguma coisa na frente dos dois (o espantalho, para quem clicou de perto), ele anda menos e a arena vai o resto.
 	 */
-	private static Marcada marcar(ServerPlayer jogador, Desafio desafio, Vec3 dir, double passo, EntityDimensions meu, EntityDimensions adv) {
+	private static Marcada marcar(ServerPlayer jogador, Desafio desafio, Vec3 dir, double passo, EntityDimensions meu, EntityDimensions adv, double pescoco) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 aqui = jogador.position(), lado = new Vec3(-dir.z, 0, dir.x), comando = dir.scale(2.4).add(lado.scale(-0.4));
-		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4)).add(lado.scale(-3.6)));
+		final double folga = Math.max(0, (meu.width() + adv.width()) / 2 - 0.9 * GRANDE) + pescoco;
+		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4 + folga)).add(lado.scale(-3.6)));
 		// primeiro, sem nada na frente dos dois; em chão torto, basta ver o peito; por fim, sem chão bom à esquerda, a arena não anda
 		for (int vez = 0; vez < 3; vez++) {
 			final boolean inteiro = vez == 0, presa = vez == 2 || desafio.tipo == Desafio.Tipo.NOITE; // a da Noite é em volta do fogo
@@ -522,6 +538,16 @@ public final class GerenciadorRinhas {
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
 	private static Vec3 chaoFirme(ServerLevel mundo, Vec3 ponto, double degrau, EntityDimensions corpo) {
+		return chaoFirme(mundo, ponto, degrau, corpo, false);
+	}
+
+	/** O mesmo; com {@code mar}, também serve a água funda: a luta é em cima de uma jangada ({@link ArenaTerreiro#conves}). */
+	private static Vec3 chaoFirme(ServerLevel mundo, Vec3 ponto, double degrau, EntityDimensions corpo, boolean mar) {
+		if (mar) {
+			final Vec3 v = new Vec3(ponto.x, ArenaTerreiro.conves(mundo, ponto), ponto.z);
+			if (Math.abs(v.y - ponto.y) <= degrau && mundo.getWorldBorder().isWithinBounds(BlockPos.containing(v)) && mundo.noCollision(corpo.makeBoundingBox(v)))
+				return v;
+		}
 		Vec3 melhor = null;
 		for (int dy = 2; dy >= -3; dy--) {
 			final BlockPos pes = BlockPos.containing(ponto.x, ponto.y + dy, ponto.z);
@@ -569,11 +595,14 @@ public final class GerenciadorRinhas {
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);
 		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final double conves = alvo.isInWater() ? ArenaTerreiro.conves(mundo, alvo.position()) : Double.NaN;
+		if (!Double.isNaN(conves))
+			alvo.setPos(alvo.getX(), conves, alvo.getZ());
 		final Vec3 destino = alvo.position();
 		Lugares achado = null;
 		for (EntityDimensions corpo : List.of(corpo(meus.get(0)), PEQUENO))
 			if (achado == null)
-				achado = pouso(jogador, alvo, corpo);
+				achado = pouso(jogador, alvo, corpo, pescoco(meus.get(0)) + pescoco(adv));
 		final Vec3 pouso = achado == null ? pouso(jogador.getEyePosition(), destino, alvo.getBbWidth()) : achado.galeto();
 		if (achado != null && !achado.jogador().equals(jogador.position()))
 			jogador.teleportTo(achado.jogador().x, achado.jogador().y, achado.jogador().z);
@@ -599,6 +628,8 @@ public final class GerenciadorRinhas {
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo, Chefes.doMato(alvo));
 		RINHAS.put(jogador.getUUID(), r);
+		if (jogador.isInWater() && !jogador.isPassenger() && !jogador.getAbilities().flying)
+			r.arena.barrica(jogador);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, alvo);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
@@ -692,7 +723,7 @@ public final class GerenciadorRinhas {
 		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
 		// com um dos muito altos no time, um passo a mais
 		final boolean alto = meus.stream().anyMatch(c -> corpo(c).height() > 3) || desafio.chefe != null && corpo(advs.get(0)).height() > 3;
-		final Marcada onde = marcar(jogador, desafio, dir, alto ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)));
+		final Marcada onde = marcar(jogador, desafio, dir, alto ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)), pescoco(meus.get(0)) + pescoco(advs.get(0)));
 		final Vec3 pMeu = onde.meu(), pAdv = onde.adv();
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pMeu : saida, pAdv);
 		final GaloEntity adv = criarEntidade(mundo, advs.get(0), pAdv, pMeu);
@@ -770,9 +801,16 @@ public final class GerenciadorRinhas {
 		return new Vec3(p.x, y, p.z);
 	}
 
+	/** Onde entra quem toma o lugar deste: ali mesmo, ou um pouco mais para trás, se o pescoço é comprido, sem sair do piso da arena. */
+	private static Vec3 noLugarDe(Rinha r, GaloEntity sai, Combatente entra, GaloEntity outro) {
+		final Vec3 pos = sai.position(), centro = r.arena.centro(), tras = pos.subtract(outro.position()).multiply(1, 0, 1).normalize();
+		final double ate = r.arena.raio() - 1.4 - pos.subtract(centro).horizontalDistance(), mais = Math.min(ate, pescoco(entra) - pescoco(sai.especie(), sai.getScale()));
+		return Math.abs(mais) < 0.1 ? pos : pos.add(tras.scale(mais));
+	}
+
 	/** Troca o galeto do Mestre em campo (o anterior caiu). */
 	static GaloEntity trocarEntidadeAdv(Rinha r, GaloEntity antigo, Combatente entra) {
-		final Vec3 pos = antigo.position();
+		final Vec3 pos = noLugarDe(r, antigo, entra, r.entMeu);
 		r.mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
 		antigo.discard();
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entMeu.position());
@@ -784,7 +822,7 @@ public final class GerenciadorRinhas {
 
 	/** Troca o modelo do galeto do treinador em campo (troca voluntária ou obrigatória). */
 	static GaloEntity trocarEntidade(Rinha r, GaloEntity antigo, Combatente entra) {
-		final Vec3 pos = antigo.position();
+		final Vec3 pos = noLugarDe(r, antigo, entra, r.entAdv);
 		r.mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
 		antigo.discard();
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entAdv.position());

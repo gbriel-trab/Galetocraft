@@ -16,6 +16,7 @@ import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mato.Bravos;
 import br.galetocraft.mundo.LuaCheia;
@@ -351,7 +352,7 @@ public final class Visitas {
 		Escolhido quem = null;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
 			// caverna estreita não tem 24 blocos de vão: lá vale mais perto
-			final BlockPos pos = Lugares.ponto(p, terreno, subsolo ? Math.min(de, 12) : de, ate, rumo);
+			final BlockPos pos = Lugares.ponto(p, terreno, subsolo ? Math.min(de, 12) : de, ate, rumo, true);
 			final boolean visto = pos != null && Lugares.visto(mundo, pos);
 			if (pos == null || visto && (soEscondido || i < Lugares.ESCONDIDAS) || VassouraBlock.espanta(mundo, pos) || !afastado(mundo, pos, subsolo ? NA_CAVERNA : AFASTADOS))
 				continue;
@@ -361,9 +362,8 @@ public final class Visitas {
 					quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
 				if (quem == null)
 					return Chegada.NINGUEM;
-			} else if (!serve(quem, mundo, pos))
-				continue;
-			if (!Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
+			}
+			if (!serve(quem, mundo, pos) || !Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
 				continue;
 			final GaloEntity g = por(mundo, p, quem, pos, cantando, visto);
 			if (g == null)
@@ -389,10 +389,10 @@ public final class Visitas {
 	 * @param especiais quantas vezes os Raçudos e os Campeões valem agora ({@link CafeCoado})
 	 */
 	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, int especiais, RandomSource rnd) {
-		final boolean agua = Lugares.naAguaRasa(mundo, pos);
+		final boolean agua = Lugares.naAguaRasa(mundo, pos), mar = Lugares.noMar(mundo, pos);
 		final List<Morador> casa = new ArrayList<>(), passando = new ArrayList<>();
 		for (Morador m : HabitatGaletos.moradores())
-			if ((!subsolo || m.habitat().caverna()) && (!agua || m.habitat().agua()) && HabitatGaletos.mora(m.habitat(), m.tipo(), mundo, pos))
+			if ((!subsolo || m.habitat().caverna()) && (!agua || m.habitat().agua()) && (!mar || Nado.sabe(m.habitat().id())) && HabitatGaletos.mora(m.habitat(), m.tipo(), mundo, pos))
 				casa.add(m);
 		final double[] frequencias = new double[casa.size()];
 		final boolean[] especial = new boolean[casa.size()];
@@ -405,7 +405,7 @@ public final class Visitas {
 			return new Escolhido(casa.get(i), false, false);
 		if (subsolo || HabitatGaletos.terraDeAndarilhos(mundo))
 			return andarilho(mundo, subsolo, rnd);
-		if (agua || !cabeDePassagem)
+		if (agua && !mar || !cabeDePassagem)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
 			if (passa(m, mundo, pos))
@@ -461,13 +461,13 @@ public final class Visitas {
 
 	/** Este Caipira pode passar por aqui agora. */
 	private static boolean passa(Morador m, ServerLevel mundo, BlockPos pos) {
-		return m.passeia() && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo)
+		return (Lugares.noMar(mundo, pos) ? m.passeiaNoMar() : m.passeia()) && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo)
 				&& HabitatGaletos.semOutroIgual(m.habitat(), m.tipo(), mundo, pos);
 	}
 
 	/** O já escolhido também serve neste outro ponto. */
 	private static boolean serve(Escolhido e, ServerLevel mundo, BlockPos pos) {
-		if (Lugares.naAguaRasa(mundo, pos) && !e.quem().habitat().agua())
+		if (Lugares.naAguaRasa(mundo, pos) && !e.quem().habitat().agua() || Lugares.noMar(mundo, pos) && !Nado.sabe(e.quem().habitat().id()))
 			return false;
 		if (e.andarilho())
 			return true;
@@ -556,16 +556,17 @@ public final class Visitas {
 		return g;
 	}
 
-	/** Numa terra ({@link br.galetocraft.terra.Terras}), cinco em cada seis chegadas são da espécie que manda nela, a qualquer hora: é a casa dela. */
+	/**
+	 * Numa terra ({@link br.galetocraft.terra.Terras}), cinco em cada seis chegadas são da espécie que manda nela, a qualquer hora: é a casa
+	 * dela. Se este ponto é no mar e ela não nada, ela espera outro em terra firme, em vez de deixar a vaga para quem é da água.
+	 */
 	private static Escolhido daTerra(ServerLevel mundo, BlockPos pos, RandomSource rnd) {
 		final String dono = br.galetocraft.terra.Terras.mandaEm(mundo, pos);
 		if (dono == null || rnd.nextInt(6) == 0)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
-			if (m.habitat().id().equals(dono)) {
-				final Escolhido e = new Escolhido(m, false, true);
-				return serve(e, mundo, pos) ? e : null;
-			}
+			if (m.habitat().id().equals(dono))
+				return new Escolhido(m, false, true);
 		return null;
 	}
 

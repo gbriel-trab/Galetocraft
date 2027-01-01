@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class EstandarteCena implements CenaNoJogo {
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_ESTANDARTE", "").split(","));
+	private static final List<String> BANDO = List.of("pirococo", "axococo", "taturico", "cocorak", "mariposoco");
 	private static final String DESENHO = "galetocraft_estandarte_desenho", NOME = "galetocraft_estandarte_nome";
 
 	private Palco palco;
@@ -49,7 +50,7 @@ public final class EstandarteCena implements CenaNoJogo {
 			return;
 		palco.log("---- " + nome);
 		palco.limpar();
-		palco.bando("pirococo:20", "axococo:20", "taturico:20", "cocorak:20", "mariposoco:20");
+		palco.bando(BANDO.stream().map(id -> id + ":20").toArray(String[]::new));
 		palco.fazerNoServidor(p -> {
 			p.removeAttached(Descobertas.TIPO);
 			EquipeTreinador.de(p).todos().forEach(g -> Descobertas.capturar(p, DadosGaletocraft.get().especie(g.especie()), g.individuo()));
@@ -116,7 +117,8 @@ public final class EstandarteCena implements CenaNoJogo {
 		palco.conferirIgual("cocorak", guardado().especie(), "a seta passa para o próximo que ele já teve, na ordem do Galetário");
 		clicar(24);
 		clicar(24);
-		palco.conferirIgual("mariposoco", guardado().especie(), "a outra volta, e da ponta passa para o último");
+		final String ultimo = DadosGaletocraft.get().adultas().stream().map(e -> e.id()).filter(BANDO::contains).reduce((a, b) -> b).orElseThrow();
+		palco.conferirIgual(ultimo, guardado().especie(), "a outra volta, e da ponta passa para o último do Galetário");
 		// setas do nome: depois de panos, desenhos e setas do galeto
 		clicar(27);
 		palco.conferirIgual("#serra", guardado().nome(), "a seta põe um nome pronto");

@@ -217,9 +217,9 @@ public final class TelasCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, eq);
 			p.setAttached(Descobertas.TIPO, Descobertas.VAZIA);
 			for (Especie e : DadosGaletocraft.get().especies())
-				if (e.numero() <= 14 || ELES.contains(e.id()))
+				if (e.lugar() <= 14 || ELES.contains(e.id()))
 					Descobertas.capturar(p, e, um.individuo());
-				else if (e.numero() <= 19)
+				else if (e.lugar() <= 19)
 					Descobertas.encontrar(p, e);
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES.subList(0, 3));
 			for (Guardado g : eq.equipe().subList(0, 2))
@@ -340,6 +340,31 @@ public final class TelasCena implements CenaNoJogo {
 			}
 			tela(e + "_ficha", mc -> new TelaGaleto(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 			tela(e + "_golpes", mc -> new TelaGolpes(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
+		}
+		if (querem("parado")) { // depois da entrada dele, o galeto tem de caber inteiro no quadro, na janela pequena e na grande
+			final int vezes = ELES.size() > 6 ? 1 : 3;
+			for (int larga : new int[] { 854, 1920 }) {
+				palco.contexto.getInput().resizeWindow(larga, larga * 9 / 16);
+				for (String e : ELES) {
+					palco.fazerNoCliente(mc -> mc.setScreen(new TelaEspecie(null, DadosGaletocraft.get().especie(e))));
+					if (larga == 854)
+						palco.esperar(e.equals("nidharok") ? 130 : 20); // ele sai do chão devagar
+					for (int i = 0; i < vezes; i++) {
+						palco.esperar(20);
+						palco.foto(lingua + "_" + e + "_parado_" + larga + "_" + i);
+					}
+				}
+			}
+			palco.contexto.getInput().resizeWindow(854, 480);
+		}
+		if (SO.contains("rostos")) { // o rosto de cada um não pode sair do retrato, faça ele o que fizer
+			palco.contexto.getInput().resizeWindow(1920, 1080);
+			palco.fazerNoCliente(mc -> mc.setScreen(new Rostos()));
+			for (int i = 0; i < 10; i++) {
+				palco.foto("rostos_" + i);
+				palco.esperar(70);
+			}
+			palco.contexto.getInput().resizeWindow(854, 480);
 		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
@@ -1063,5 +1088,25 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(3);
 		palco.semNinguem();
+	}
+
+	/** Os retratos de todos, lado a lado, na ordem do Galetário. */
+	private static final class Rostos extends Screen {
+		private static final int COLUNAS = 11;
+
+		Rostos() {
+			super(Component.empty());
+		}
+
+		@Override
+		public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float tick) {
+			super.render(g, mx, my, tick);
+			final int lado = this.width / COLUNAS;
+			for (Especie e : DadosGaletocraft.get().especies()) {
+				final int i = e.lugar() - 1, x = i % COLUNAS * lado, y = i / COLUNAS * lado;
+				g.fill(x + 1, y + 1, x + lado - 1, y + lado - 1, 0xFF3A2A1C);
+				TelaBase.testeRetrato(g, e.id(), x + 2, y + 2, lado - 4);
+			}
+		}
 	}
 }

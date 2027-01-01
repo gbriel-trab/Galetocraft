@@ -180,7 +180,7 @@ public final class TelaRetratista extends TelaBase implements MostraOMundo {
 			return;
 		}
 		final GaloEntity ele = corpo();
-		final Enquadramento e = Enquadramento.para(ele == null ? VAZIO : ele.getBbHeight() + (ele.isVoando() ? Sessao.NO_AR : 0) + FOLGA, pes());
+		final Enquadramento e = Enquadramento.para(ele == null ? VAZIO : ele.alturaDoDesenho() + (ele.isVoando() ? Sessao.NO_AR : 0) + FOLGA, pes());
 		saidaAntes = saida;
 		saida = Mth.clamp(saida + (e.atras() ? 1 : -1) / PASSA, 0, 1);
 		longeAntes = longe;

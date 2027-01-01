@@ -17,12 +17,16 @@ final class GiroModelo {
 	/** Onde o mouse estava no último passo; null = ninguém está arrastando. */
 	private double[] antes;
 
-	/** Desenha o modelo na caixa, o botão ⟲ no canto (com o pé em {@code pe}, que pode ficar abaixo da caixa) e a dica ao passar o mouse. */
-	void desenhar(GuiGraphics g, Font font, Areas toque, String especie, int x1, int y1, int x2, int y2, int pe, float ocupacao, int mx, int my,
+	/**
+	 * Desenha o modelo na caixa, o botão ⟲ no canto (com o pé em {@code pe}, que pode ficar abaixo da caixa) e a dica ao passar o mouse.
+	 *
+	 * @param lado quanto ele fica para a direita do meio da caixa (negativo = para a esquerda), para sair de trás do que há nos cantos dela
+	 */
+	void desenhar(GuiGraphics g, Font font, Areas toque, String especie, int x1, int y1, int x2, int y2, int pe, float ocupacao, int lado, int mx, int my,
 			List<FormattedCharSequence> dica, int corTinta) {
 		if (!toque.puxando("girar"))
 			antes = null;
-		TelaBase.modeloGirado(g, especie, x1, y1, x2, y2, giro, inclinacao, ocupacao);
+		TelaBase.modeloGirado(g, especie, x1 + Math.max(0, 2 * lado), y1, x2 + Math.min(0, 2 * lado), y2, giro, inclinacao, ocupacao);
 		toque.puxavel("girar", x1, y1, x2 - x1, y2 - y1, this::puxar);
 		final boolean sobreBotao = toque.por("de_frente", x2 - 12, pe - 13, 12, 13, mx, my, () -> definir(0, 0));
 		final boolean girado = Math.abs(giro % 360) > 0.5 || Math.abs(inclinacao) > 0.5;

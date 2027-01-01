@@ -23,7 +23,7 @@ class ArquivosTest {
 		try (Reader r = Files.newBufferedReader(AcervoDosArquivos.PASTA.resolve("figuras.json"))) {
 			cortes = Arquivos.cortes(r);
 		}
-		assertEquals(43, cortes.size(), "os 41, a gente e os enfeites");
+		assertEquals(53, cortes.size(), "os 51, a gente e os enfeites");
 		cortes.forEach((grupo, l) -> l.forEach((nome, c) -> assertEquals(acervo.corte(grupo, nome), c, grupo + " " + nome)));
 		for (Especie e : DadosGaletocraft.get().especies())
 			assertTrue(Stream.of(Pose.values()).allMatch(p -> cortes.get(e.id()).containsKey(p.id())), e.id());

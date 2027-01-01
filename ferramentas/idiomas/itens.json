@@ -274,6 +274,6 @@
   "agrado.nao.banho": ["Ele não tem Têmpera para tirar.", "It has no Grit to take off."],
   "agrado.nao.crescer": ["Ele já está no nível máximo.", "It is already at the top level."],
   "agrado.nao.purpurina": ["Este não dá.", "Not this one."],
-  "agrado.nada": ["Não leva nada. No Bando, o botão Dar item mostra o que serve para ele.", "Holds nothing. In the Flock, the Give item button shows what suits it."],
+  "agrado.nada": ["Não leva nada. No Bando, o botão Dar item mostra o que serve para ele.", "Holds nothing. In the Flock, the Item button shows what suits it."],
   "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]
 }

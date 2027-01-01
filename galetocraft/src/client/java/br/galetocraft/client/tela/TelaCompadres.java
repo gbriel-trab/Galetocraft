@@ -288,7 +288,7 @@ public class TelaCompadres extends TelaBase {
 		final String sp = LivroAntigo.spriteElemento(item.elemento());
 		if (sp != null)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), x + 3, y + 1, 11, 11);
-		final String poder = poder(item.poder()), marca = este ? "✔ " : "";
+		final String poder = poder(item.id(), item.poder()), marca = este ? "✔ " : "";
 		g.drawString(font, poder, x + w - 4 - font.width(poder), y + 3, Terreiro.SUAVE, true);
 		g.drawString(font, marca + LivroAntigo.caber(font, item.nome(Lingua.daTela()), w - 26 - font.width(poder) - font.width(marca)), x + 17, y + 3,
 				este ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, true);

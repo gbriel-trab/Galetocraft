@@ -12,7 +12,7 @@ public final class MontariaFotosCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		final List<String> grandes = ModEntidades.GALOS.stream().map(ModEntidades::id).filter(e -> ColoFichas.sela(e) != null).toList();
-		palco.conferirIgual(18, grandes.size(), "quantos viram montaria");
+		palco.conferirIgual(24, grandes.size(), "quantos viram montaria");
 		final List<String> so = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(","));
 		for (String e : grandes) {
 			if (!so.getFirst().isEmpty() && !so.contains(e))

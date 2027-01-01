@@ -286,7 +286,6 @@ public final class Revoada {
 		for (Especie e : DadosGaletocraft.get().especies())
 			if (Regras.caipira(e.raridade()))
 				l.add(e);
-		l.sort(Comparator.comparingInt(Especie::numero));
 		return l;
 	}
 

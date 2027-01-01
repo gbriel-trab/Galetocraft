@@ -28,8 +28,8 @@ import net.minecraft.sounds.SoundSource;
  */
 public final class EscolhaInicial {
 	public static final int NIVEL_INICIAL = 1;
-	/** Os números deles no Galetário, na ordem da tela: as oito primeiras formas, do Cinerim ao Corvino. */
-	private static final List<Integer> NUMEROS = List.of(33, 34, 35, 36, 37, 38, 39, 40);
+	/** As oito primeiras formas, uma de cada elemento, na ordem da tela. As famílias delas abrem o Galetário nesta ordem (ferramentas/galetario.py). */
+	private static final List<String> INICIAIS = List.of("cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino");
 
 	private EscolhaInicial() {}
 
@@ -58,7 +58,7 @@ public final class EscolhaInicial {
 
 	/** Os iniciais na ordem do Galetário. */
 	public static List<Especie> iniciais() {
-		return NUMEROS.stream().map(DadosGaletocraft.get()::especie).filter(Objects::nonNull).toList();
+		return INICIAIS.stream().map(DadosGaletocraft.get()::especie).filter(Objects::nonNull).toList();
 	}
 
 	/** O inicial já está no jogo (tem tipo de entidade registrado = modelo aprovado)? */
@@ -89,7 +89,7 @@ public final class EscolhaInicial {
 		if (eq.escolheuInicial())
 			return;
 		final Especie esp = DadosGaletocraft.get().especie(id);
-		if (esp == null || !NUMEROS.contains(esp.numero()) || !disponivel(esp))
+		if (esp == null || !INICIAIS.contains(id) || !disponivel(esp))
 			return;
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
 		ind.trazerDoNinho("", br.galetocraft.evolucao.Evolucao.NIVEL);

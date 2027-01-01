@@ -278,6 +278,7 @@ public final class TimeCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(40, () -> um(0).memoria().nomeProprio().equals("Pé de Vento")), "Enter grava o nome: " + um(0).memoria().apelido());
 		palco.esperar(3);
 		palco.conferirIgual("TelaGaleto", palco.tela(), "e volta à ficha");
+		palco.conferirIgual("Pé de Vento", palco.noCliente(mc -> ((TelaGaleto) mc.screen).testeNome()), "que já mostra o nome novo");
 		palco.foto("3_ficha_com_nome");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(4);

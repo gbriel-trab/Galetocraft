@@ -8,6 +8,7 @@ import java.util.Map;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,13 +18,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Registro das criaturas do Galetocraft. */
 public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
+	/** Quem é desenhado maior que a caixa: a asa erguida passa por cima dela (altura do desenho, em blocos). */
+	private static final Map<String, Float> DESENHO = Map.of("nidharok", 6.0f);
 
-	// ---- As espécies aprovadas (modelos/aprovados), na ordem do Galetário.
+	// ---- As espécies aprovadas (modelos/aprovados), pela ordem em que foram criadas (a do Galetário é outra: DadosGaletocraft#especies).
 	// galo(id, largura e altura da caixa em blocos, imune a fogo, vida, velocidade, dano)
 	// O modelo é desenhado com a ALTURA da caixa (GaloRenderer mede e escala), então a altura daqui é o tamanho no jogo.
 	// ferramentas/integrar_aprovados.py e ferramentas/animacao/gerar.py leem estas linhas (altura e velocidade).
@@ -76,7 +80,7 @@ public final class ModEntidades {
 	/** #024 Wukocó, o rei da nuvem dourada (altura com a nuvem; ficha provisória). */
 	public static final EntityType<GaloEntity> WUKOCO = galo("wukoco", 1.1f, 2.97f, false, 70, 0.30, 9);
 
-	// Os cinco de 27/12/2026 vêm no tamanho em que foram aprovados; o número deles no Galetário ainda pode mudar.
+	// Os cinco de 27/12/2026 vêm no tamanho em que foram aprovados.
 	/** #025 Garnaparte, o Imperador do Poleiro (garnisé). */
 	public static final EntityType<GaloEntity> GARNAPARTE = galo("garnaparte", 0.65f, 1.2f, false, 36, 0.29, 5);
 	/** #026 Karakanto, o Titereiro de Laca. */
@@ -94,7 +98,7 @@ public final class ModEntidades {
 	/** #032 Alectarion, o General das Oito Voltas: a coroa de pedra conta na altura. */
 	public static final EntityType<GaloEntity> ALECTARION = galo("alectarion", 1.15f, 3.08f, false, 58, 0.21, 7);
 
-	// As primeiras formas (28/12/2026), no tamanho em que foram aprovadas: pouco mais de um bloco. O número ainda pode mudar.
+	// As primeiras formas (28/12/2026), no tamanho em que foram aprovadas: pouco mais de um bloco.
 	/** #033 Cinerim, a primeira forma do Pirococó (imune a fogo, como ele). */
 	public static final EntityType<GaloEntity> CINERIM = galo("cinerim", 0.75f, 1.17f, true, 24, 0.27, 4);
 	/** #034 Marulino, a primeira forma do Cocórrego. */
@@ -113,10 +117,37 @@ public final class ModEntidades {
 	/** #040 Corvino, a primeira forma do Corvéu. */
 	public static final EntityType<GaloEntity> CORVINO = galo("corvino", 0.75f, 1.14f, false, 25, 0.29, 5);
 
-	/** #041 Vésperon, o Cavaleiro da Véspera: 1,90 bloco até a crista, como foi aprovado. A ficha é provisória. */
+	/** #041 Vésperon, o Cavaleiro da Véspera: 1,90 bloco até a crista, como foi aprovado. */
 	public static final EntityType<GaloEntity> VESPERON = galo("vesperon", 0.95f, 1.9f, false, 54, 0.27, 9);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #041). */
+	// A turma do mar e o Nidhárok (31/12/2026), no tamanho em que foram aprovados.
+	/** #042 Tartugalo, o Navegante: anda com as quatro nadadeiras. */
+	public static final EntityType<GaloEntity> TARTUGALO = galo("tartugalo", 1.0f, 1.3f, false, 46, 0.22, 5);
+	/** #043 Polvocó, o Mestre do Disfarce: oito tentáculos. */
+	public static final EntityType<GaloEntity> POLVOCO = galo("polvoco", 0.8f, 1.15f, false, 34, 0.27, 5);
+	/** #044 Baiacó, o Balão Espinhoso: anda quicando na barriga. */
+	public static final EntityType<GaloEntity> BAIACO = galo("baiaco", 0.8f, 1.0f, false, 42, 0.24, 5);
+	/** #045 Martélion, o Gladiador Oceânico: nada um palmo acima do chão. */
+	public static final EntityType<GaloEntity> MARTELION = galo("martelion", 0.95f, 1.6f, false, 46, 0.29, 7);
+	/** #046 Morsgard, o Guardião dos Fiordes: arrasta a barriga como foca. */
+	public static final EntityType<GaloEntity> MORSGARD = galo("morsgard", 1.35f, 1.98f, false, 56, 0.22, 7);
+	/** #047 Medusíria, a Bailarina das Marés: flutua como água-viva. */
+	public static final EntityType<GaloEntity> MEDUSIRIA = galo("medusiria", 1.0f, 2.49f, false, 36, 0.28, 5);
+	/** #048 Abissolume, a Luz do Abismo. */
+	public static final EntityType<GaloEntity> ABISSOLUME = galo("abissolume", 1.05f, 1.54f, false, 42, 0.27, 7);
+	/** #049 Glacibala, a Ilha Errante (a ilha conta na altura). A ficha é provisória. */
+	public static final EntityType<GaloEntity> GLACIBALA = galo("glacibala", 2.0f, 3.09f, false, 64, 0.22, 8);
+	/** #050 Orcarrasco, o Executor dos Mares (o vapor conta na altura; imune a fogo). A ficha é provisória. */
+	public static final EntityType<GaloEntity> ORCARRASCO = galo("orcarrasco", 1.35f, 3.09f, true, 54, 0.27, 9);
+	/** #051 Nidhárok, o Devorador do Abismo: 6 blocos até a ponta da asa erguida, e a caixa só até a cabeça (ver DESENHO). A ficha é provisória. */
+	public static final EntityType<GaloEntity> NIDHAROK = galo("nidharok", 2.6f, 4.2f, true, 120, 0.27, 12);
+
+	/** A altura que o modelo desta espécie tem no jogo, em blocos: a da caixa, menos em quem tem asa erguida. */
+	public static float alturaDoDesenho(EntityType<?> tipo) {
+		return DESENHO.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getPath(), tipo.getHeight());
+	}
+
+	/** Todas as espécies, pela ordem de criação (#001 a #051). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */
@@ -137,9 +168,11 @@ public final class ModEntidades {
 
 		if (imuneAFogo)
 			builder = builder.fireImmune();
+		if (DESENHO.containsKey(nome)) // o nome, por cima da asa
+			builder = builder.nameTagOffset(DESENHO.get(nome));
 
 		final EntityType<GaloEntity> tipo = registrar(nome, builder);
-		ATRIBUTOS.put(tipo, GaloEntity.criarAtributos(vida, velocidade, dano));
+		ATRIBUTOS.put(tipo, GaloEntity.criarAtributos(vida, velocidade, dano).add(Attributes.WATER_MOVEMENT_EFFICIENCY, Nado.sabe(nome) ? 1 : 0));
 		LISTA.add(tipo);
 		return tipo;
 	}

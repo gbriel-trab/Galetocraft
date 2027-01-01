@@ -54,6 +54,8 @@ import net.minecraft.world.entity.EntityType;
  * <p>
  * O Wukocó é a Lenda que vem quando a tempestade vai embora: de cada dez que terminam de dia, uma o faz descer, na frente do
  * primeiro que estiver no lugar dele com um galeto de nível 50 nos cinco minutos seguintes.
+ * <p>
+ * O Nidhárok não depende do céu: mora no Nether e sai do chão, também só para quem tem um galeto de nível 50.
  */
 public final class Encontros {
 	private static final int INTERVALO = 1200;
@@ -76,6 +78,16 @@ public final class Encontros {
 			int exigeElementos, int exigeNivel) {
 		boolean depoisDaTempestade() {
 			return FIM_DA_TEMPESTADE.equals(clima);
+		}
+
+		/** Vem com a tempestade e vai embora com ela. */
+		boolean daTempestade() {
+			return "tempestade".equals(clima);
+		}
+
+		/** Como os recados da Lenda contam a chegada e a partida dela: com a tempestade (vazio), na nuvem, ou saindo do chão. */
+		String jeito() {
+			return depoisDaTempestade() ? ".nuvem" : daTempestade() ? "" : ".abismo";
 		}
 	}
 
@@ -188,12 +200,12 @@ public final class Encontros {
 		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
 			final boolean sobra = !vistos.add(g.getType());
-			final boolean daNuvem = esp != null && REGRAS.stream().anyMatch(r -> r.depoisDaTempestade() && r.habitat().id().equals(esp.id()));
-			if (g.emRinha() || g.preso() || !sobra && (tempestade && !daNuvem || g.papel().rival() || g.level().getGameTime() < UNICOS.get(g)))
+			final Regra regra = esp == null ? null : REGRAS.stream().filter(r -> r.habitat().id().equals(esp.id())).findFirst().orElse(null);
+			if (g.emRinha() || g.preso() || !sobra && (tempestade && (regra == null || regra.daTempestade()) || g.papel().rival() || g.level().getGameTime() < UNICOS.get(g)))
 				continue;
 			g.discard();
 			if (!sobra)
-				avisar(servidor, Textos.t(daNuvem ? "encontro.partiu.nuvem" : "encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
+				avisar(servidor, Textos.t("encontro.partiu" + (regra == null ? "" : regra.jeito()), esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
 		}
 	}
 
@@ -236,7 +248,7 @@ public final class Encontros {
 			case "limpo", FIM_DA_TEMPESTADE -> !mundo.isRaining();
 			default -> true;
 		};
-		if (!clima || r.unico() && (unicoNestaTempestade && !r.depoisDaTempestade() || UNICOS.keySet().stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
+		if (!clima || r.unico() && (unicoNestaTempestade && r.daTempestade() || UNICOS.keySet().stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
 			return false;
 		return (r.exigeElementos() <= 0 || elementosDoBando(p) >= r.exigeElementos()) && (r.exigeNivel() <= 0 || maiorNivel(p) >= r.exigeNivel());
 	}
@@ -290,8 +302,8 @@ public final class Encontros {
 		if (!mundo.addFreshEntity(g))
 			return null;
 		if (r.unico()) {
-			unicoNestaTempestade |= !r.depoisDaTempestade();
-			desceu(g, r.depoisDaTempestade() ? ".nuvem" : "");
+			unicoNestaTempestade |= r.daTempestade();
+			desceu(g, r.jeito());
 		}
 		if (CantoRaro.avisar(g))
 			g.chegar(null, true);

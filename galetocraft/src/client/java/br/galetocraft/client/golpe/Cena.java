@@ -37,7 +37,7 @@ final class Cena {
 	boolean deCima;
 	/** Uma pancada no meio do golpe, longe de quem leva: tudo dela acontece neste ponto do chão, onde a lâmina bateu. */
 	@org.jspecify.annotations.Nullable Vec3 fixo;
-	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). */
+	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). A asa do Vésperon bate como golpe, mesmo sem ser um. */
 	final boolean golpe;
 	private boolean fim;
 	private int parada;
@@ -50,7 +50,7 @@ final class Cena {
 		this.ele = ele;
 		this.bate = ticks;
 		this.tamanho = receita.forca();
-		this.golpe = eu != ele && !qual.startsWith("sinal:") && !qual.startsWith("fica");
+		this.golpe = eu != ele && (qual.equals("sinal:asa_caida") || !qual.startsWith("sinal:") && !qual.startsWith("fica"));
 		this.rnd = RandomSource.create(qual.hashCode() * 31L + eu.getId());
 	}
 
@@ -120,12 +120,12 @@ final class Cena {
 	// ------------------------------------------------------------------ os lugares
 
 	double altura(GaloEntity g) {
-		return g.getBbHeight();
+		return g.alturaDoDesenho();
 	}
 
 	/** O tamanho dos desenhos em volta deste galeto: os grandes pedem efeitos grandes. */
 	double corpo(GaloEntity g) {
-		return Mth.clamp(Math.max(g.getBbWidth() * 0.85, g.getBbHeight() * 0.62), 0.6, 2.2);
+		return Mth.clamp(Math.max(g.getBbWidth() * 0.85, altura(g) * 0.62), 0.6, 2.2);
 	}
 
 	double porte() {
@@ -146,11 +146,11 @@ final class Cena {
 	}
 
 	Vec3 meio(GaloEntity g) {
-		return (fixo != null ? fixo : g.position()).add(0, g.getBbHeight() * (fixo != null ? 0.18 : 0.5), 0);
+		return (fixo != null ? fixo : g.position()).add(0, altura(g) * (fixo != null ? 0.18 : 0.5), 0);
 	}
 
 	Vec3 alto(GaloEntity g) {
-		return g.position().add(0, g.getBbHeight() * 1.12, 0);
+		return g.position().add(0, altura(g) * 1.12, 0);
 	}
 
 	private static Vec3 frenteDe(GaloEntity g) {
@@ -159,7 +159,7 @@ final class Cena {
 
 	/** Onde fica, mais ou menos, um ponto do corpo pelo nome que a receita usa. */
 	private Vec3 parado(GaloEntity g, String qual) {
-		final double h = g.getBbHeight();
+		final double h = altura(g);
 		final Vec3 f = frenteDe(g), p = g.position();
 		return switch (qual) {
 			case "bico" -> {
@@ -265,7 +265,7 @@ final class Cena {
 
 	/** Um filme que veste o corpo deste galeto, dos pés à cabeça, e anda com ele. {@code miolo}: quantos cubinhos vão do meio até a parte de dentro dele. */
 	Peca veste(GaloEntity g, String nome, String paleta, double miolo, double folga) {
-		final double larga = Math.max(g.getBbWidth() * 0.62, 0.42) * folga, alta = Math.max(0.75, g.getBbHeight() * 1.12) * folga, cubo = 2.0 / Modelo.INTEIRO;
+		final double larga = Math.max(g.getBbWidth() * 0.62, 0.42) * folga, alta = Math.max(0.75, altura(g) * 1.12) * folga, cubo = 2.0 / Modelo.INTEIRO;
 		final Modelo m = Modelo.de(nome);
 		final double tam = larga / (miolo * cubo);
 		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
@@ -286,12 +286,12 @@ final class Cena {
 
 	/** Onde a pancada encosta: na frente do corpo de quem leva, ou em cima dele. */
 	Vec3 encosta() {
-		return deCima ? ele.position().add(0, ele.getBbHeight(), 0) : meio(ele).subtract(rumo().scale(fundo(ele)));
+		return deCima ? ele.position().add(0, altura(ele), 0) : meio(ele).subtract(rumo().scale(fundo(ele)));
 	}
 
 	/** Do meio do corpo até a frente dele. */
 	double fundo(GaloEntity g) {
-		return Math.max(Efeitos.get().bico(g.especie())[1] * g.getBbHeight() * 0.85, g.getBbWidth() * 0.5);
+		return Math.max(Efeitos.get().bico(g.especie())[1] * altura(g) * 0.85, g.getBbWidth() * 0.5);
 	}
 
 	void sons(String quando, Vec3 onde) {

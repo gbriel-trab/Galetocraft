@@ -180,6 +180,13 @@
 				}
 			},
 			{
+				"when": "abismo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/abismo"
+				}
+			},
+			{
 				"when": "casa",
 				"model": {
 					"type": "minecraft:model",
@@ -439,6 +446,13 @@
 				}
 			},
 			{
+				"when": "galeto_abissolume",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_abissolume"
+				}
+			},
+			{
 				"when": "galeto_alectarion",
 				"model": {
 					"type": "minecraft:model",
@@ -457,6 +471,13 @@
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_axococo"
+				}
+			},
+			{
+				"when": "galeto_baiaco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_baiaco"
 				}
 			},
 			{
@@ -593,6 +614,13 @@
 				}
 			},
 			{
+				"when": "galeto_glacibala",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_glacibala"
+				}
+			},
+			{
 				"when": "galeto_karakanto",
 				"model": {
 					"type": "minecraft:model",
@@ -621,10 +649,24 @@
 				}
 			},
 			{
+				"when": "galeto_martelion",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_martelion"
+				}
+			},
+			{
 				"when": "galeto_marulino",
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_marulino"
+				}
+			},
+			{
+				"when": "galeto_medusiria",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_medusiria"
 				}
 			},
 			{
@@ -635,6 +677,20 @@
 				}
 			},
 			{
+				"when": "galeto_morsgard",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_morsgard"
+				}
+			},
+			{
+				"when": "galeto_nidharok",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_nidharok"
+				}
+			},
+			{
 				"when": "galeto_oleana",
 				"model": {
 					"type": "minecraft:model",
@@ -642,10 +698,24 @@
 				}
 			},
 			{
+				"when": "galeto_orcarrasco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_orcarrasco"
+				}
+			},
+			{
 				"when": "galeto_pirococo",
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_pirococo"
+				}
+			},
+			{
+				"when": "galeto_polvoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_polvoco"
 				}
 			},
 			{
@@ -681,6 +751,13 @@
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_sirenoco"
+				}
+			},
+			{
+				"when": "galeto_tartugalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_tartugalo"
 				}
 			},
 			{

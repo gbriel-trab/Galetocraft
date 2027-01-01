@@ -579,7 +579,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "vesperon": {
-   "descricao": "O Cavaleiro da Véspera: arrasta a espada pela neve dos pinheirais quando o Sol se põe, e a asa caída vai atrás.",
+   "descricao": "O Cavaleiro da Asa Caída arrasta a espada pela neve quando o Sol se põe. Uma asa ainda obedece a ele. A outra só obedece à noite.",
    "biomas": [
     "minecraft:grove",
     "minecraft:snowy_taiga"
@@ -590,6 +590,150 @@
    "ceu_aberto": true,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "tartugalo": {
+   "descricao": "O Navegante: dá a volta ao mundo sem pressa e sempre volta à praia onde nasceu.",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:warm_ocean"
+   ],
+   "peso": 10,
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 24,
+   "agua": true
+  },
+  "polvoco": {
+   "descricao": "O Mestre do Disfarce: aquela pedra ali pode ser ele. Aquela alga também.",
+   "biomas": [
+    "minecraft:ocean",
+    "minecraft:cold_ocean"
+   ],
+   "peso": 10,
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 24,
+   "agua": true
+  },
+  "baiaco": {
+   "descricao": "O Balão Espinhoso: tímido e redondo. Quando leva um susto, fica mais redondo ainda.",
+   "biomas": [
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean"
+   ],
+   "peso": 10,
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 24,
+   "agua": true
+  },
+  "martelion": {
+   "descricao": "O Gladiador Oceânico: desafia quem passa e luta melhor quando está perdendo.",
+   "biomas": [
+    "minecraft:ocean",
+    "minecraft:deep_ocean"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48,
+   "agua": true
+  },
+  "morsgard": {
+   "descricao": "O Guardião dos Fiordes: nada por ele passa sem pedir licença. Nem o vento.",
+   "biomas": [
+    "minecraft:snowy_beach",
+    "minecraft:frozen_ocean"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48,
+   "agua": true
+  },
+  "medusiria": {
+   "descricao": "A Bailarina das Marés: dança sozinha no mar quente, e cada volta solta uma faísca.",
+   "biomas": [
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48,
+   "agua": true
+  },
+  "abissolume": {
+   "descricao": "A Luz do Abismo: à noite ele sobe com a luzinha acesa. Não vá atrás dela.",
+   "biomas": [
+    "minecraft:deep_cold_ocean",
+    "minecraft:deep_ocean"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48,
+   "agua": true
+  },
+  "glacibala": {
+   "descricao": "A Ilha Errante: o iceberg que você viu ontem não está mais lá.",
+   "biomas": [
+    "minecraft:frozen_ocean",
+    "minecraft:deep_frozen_ocean"
+   ],
+   "peso": 4,
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 96,
+   "agua": true
+  },
+  "orcarrasco": {
+   "descricao": "O Executor dos Mares: onde a água ferve no mar frio, ele está por perto.",
+   "biomas": [
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean"
+   ],
+   "peso": 4,
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 96,
+   "agua": true
+  },
+  "nidharok": {
+   "descricao": "O Devorador do Abismo: dorme enterrado no fundo do Nether e acorda com fome.",
+   "biomas": [
+    "minecraft:nether_wastes",
+    "minecraft:crimson_forest"
+   ],
+   "peso": 1,
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 0,
+   "encontro": {
+    "chance_por_minuto": 0.01,
+    "unico": true,
+    "exige_nivel": 50
+   }
   }
  }
 }

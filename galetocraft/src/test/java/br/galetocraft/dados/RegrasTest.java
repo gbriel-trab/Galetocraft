@@ -22,7 +22,7 @@ class RegrasTest {
 
 	@Test
 	void especiesDoModExistemNoBanco() {
-		assertEquals(41, d.totalEspecies());
+		assertEquals(51, d.totalEspecies());
 		for (String id : List.of("pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico",
 				"axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa", "renacoco"))
 			esp(id);
@@ -36,9 +36,16 @@ class RegrasTest {
 			assertEquals((e.primeiraForma() ? 27 : 30) + (chamaCampoNovo(e) ? 1 : 0), d.golpes(e.numero()).size(), e.nome()); // a primeira forma ainda não sabe os três que são só da adulta
 	}
 
-	/** Quem é de Gelo ou de Escuridão aprende com Mestre um golpe a mais: o que chama a Nevasca ou o Santuário das Sombras. */
+	/** Quem é de Gelo ou de Escuridão aprende com Mestre um golpe a mais: o que chama a Nevasca ou o Santuário das Sombras. Nas fichas do Vésperon (#041) em diante ele já vem nos 30. */
 	private static boolean chamaCampoNovo(Especie e) {
-		return e.elementos().contains(Elemento.GELO) || e.elementos().contains(Elemento.ESCURIDAO);
+		return e.numero() < 41 && (e.elementos().contains(Elemento.GELO) || e.elementos().contains(Elemento.ESCURIDAO));
+	}
+
+	@Test
+	void quemEDeGeloOuDeEscuridaoSabeChamarOCampoDele() {
+		for (Especie e : d.especies())
+			if (e.elementos().contains(Elemento.GELO) || e.elementos().contains(Elemento.ESCURIDAO))
+				assertTrue(d.golpes(e.numero()).stream().anyMatch(g -> g.id().equals("primeira_neve") || g.id().equals("cai_a_noite")), e.nome());
 	}
 
 	/** Tabela da regra "Tipagem Dupla V1" (13/11/2026). */

@@ -13,7 +13,7 @@ def ler(pasta, id_):
     for n in (f"{id_}_vida", id_):
         f = Path(pasta) / f"{n}.animation.json"
         if f.exists(): r.update(json.loads(f.read_text(encoding="utf-8"))["animations"])
-    return {k.split(".")[-1]: v for k, v in r.items()}
+    return {k.split(".")[-1]: {**v, "bones": {esqueleto.apelido(id_, o): c for o, c in v.get("bones", {}).items()}} for k, v in r.items()}      # já com os nomes de dentro
 
 def enxuta(pasta, recursos, id_):
     cru = ler(pasta, id_); b = bedrock.Animacao; clipes = {n: b(n, d) for n, d in cru.items()}; e = esqueleto.Esqueleto(id_, recursos, clipes); efeitos = set(e.efeitos) | {"galeto"}; olho = set(e.olho); saida = {}

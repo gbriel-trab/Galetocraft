@@ -57,15 +57,20 @@ public final class VestidosCena implements CenaNoJogo {
 		for (int i = todas.size() - 1; i >= 0; i--)
 			if (i % passoDaLista != 0)
 				todas.remove(i);
+		// GALETO_ESPECIE=ids: só estes
+		final String so = System.getenv().getOrDefault("GALETO_ESPECIE", "");
+		if (!so.isEmpty())
+			todas.removeIf(e -> !List.of(so.split(",")).contains(e.id()));
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (int f = 0; f * POR_FOTO < todas.size(); f++) {
 			final List<Especie> estas = todas.subList(f * POR_FOTO, Math.min(todas.size(), (f + 1) * POR_FOTO));
-			final double[] alto = { 1 }, passo = { 1 };
+			final double[] alto = { 1 }, passo = { 1 }, pescoco = { 0 };
 			final List<GaloEntity> corpos = palco.noServidor(p -> {
 				final List<GaloEntity> l = new ArrayList<>();
 				for (Especie e : estas) {
 					final GaloEntity g = GaloEntity.criarCopia(p.level(), e.id(), Individuo.novo(e, RandomSource.create(5), 20), Papel.PLATEIA);
-					alto[0] = Math.max(alto[0], g.getBbHeight());
+					alto[0] = Math.max(alto[0], g.alturaDoDesenho());
+					pescoco[0] = Math.max(pescoco[0], br.galetocraft.rinha.AcessoRinha.pescoco(e.id()));
 					l.add(g);
 				}
 				passo[0] = alto[0] * 0.95 + 0.4;
@@ -83,7 +88,7 @@ public final class VestidosCena implements CenaNoJogo {
 				return l;
 			});
 			final double longe = Math.max(alto[0] * 0.9, passo[0] * estas.size() * 0.5 / Math.tan(Math.toRadians(70) / 2 * 1.05) / 1.6);
-			olhando(LA.add(0, alto[0] * 0.75 - 1.0, -longe - 0.6), LA.add(0, alto[0] * 0.5, 0));
+			olhando(LA.add(0, alto[0] * 0.75 - 1.0, -longe - 0.6 - 1.4 * pescoco[0]), LA.add(0, alto[0] * 0.5, 0));
 			palco.esperar(14);
 			palco.foto(item.id + "_" + f);
 			palco.fazerNoServidor(p -> corpos.forEach(GaloEntity::discard));

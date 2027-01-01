@@ -221,7 +221,7 @@ public final class Soltas {
 			this.raio = ficha.raioEstrelas() * escala;
 			this.inclinacao = 0.06 * escala;
 			// nos altos de cabeça pequena (Cocórvolt, Wukocó) elas crescem com o corpo, senão somem de longe
-			this.tamanho = Math.max(0.045 * escala + 0.24 * this.raio, 0.055 * dono.getBbHeight());
+			this.tamanho = Math.max(0.045 * escala + 0.24 * this.raio, 0.055 * dono.alturaDoDesenho());
 		}
 
 		@Override

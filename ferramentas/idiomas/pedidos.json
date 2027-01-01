@@ -88,7 +88,7 @@
   "pedido.blocos": ["%s blocos", "%s blocks"],
   "pedido.falta": ["falta alguém", "no one yet"],
   "pedido.levando": ["A caixa está com você", "You have the parcel"],
-  "pedido.pede.elemento": ["Um galeto de %s", "A %s galeto"],
+  "pedido.pede.elemento": ["Um galeto de %s", "Any %s galeto"],
   "pedido.pede.trabalho": ["Um galeto que saiba: %s", "A galeto skilled in: %s"],
   "pedido.pede.trabalho2": ["Um galeto de nível 2 em: %s", "A galeto with level 2 in: %s"],
   "pedido.pede.pesado": ["Um galeto de %s kg ou mais", "A galeto of %s kg or more"],

@@ -7,6 +7,7 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.Ossos;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.ninho.Anilha;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -43,7 +44,6 @@ public final class AnilhaNoPe<T extends LivingEntity & GeoAnimatable> extends Ge
 
 	private static final DataTicket<Anilha> QUAL = DataTicket.create("galetocraft_anilha", Anilha.class);
 	private static final Identifier METAL = GaletocraftMod.id("textures/entity/anilha.png");
-	private static final List<String> CANELAS = List.of("canela_d", "perna_d");
 	/** A que altura da canela ela fica, de baixo para cima, e quanto é mais larga que ela. */
 	private static final float ALTURA = 0.3f, FOLGA = 1.28f;
 	/** A caixa do desenho, em pixels. */
@@ -72,12 +72,12 @@ public final class AnilhaNoPe<T extends LivingEntity & GeoAnimatable> extends Ge
 	@Override
 	public void addPerBoneRender(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
 		final Anilha qual = info.willRender() ? info.getOrDefaultGeckolibData(QUAL, (Anilha) null) : null;
-		final GeoBone canela = qual == null ? null : CANELAS.stream().flatMap(n -> info.model().getBone(n).stream()).findFirst().orElse(null);
+		final GeoBone canela = qual == null ? null : Ossos.de(info.model(), "canela_d");
 		if (canela == null)
 			return;
 		if (info.model() != this.medido) {
 			this.medido = info.model();
-			this.lugar = medir(canela);
+			this.lugar = canela.name().equals("canela_d") || canela.name().equals("perna_d") ? medir(canela) : medirDeitado(canela);
 		}
 		final Lugar l = this.lugar;
 		if (l == null)
@@ -113,6 +113,30 @@ public final class AnilhaNoPe<T extends LivingEntity & GeoAnimatable> extends Ge
 		final float largo = lados.get(primeiroEhLargo ? 0 : 1).length(), fundo = lados.get(primeiroEhLargo ? 1 : 0).length();
 		return new Lugar(new Vector3f(pe).add(new Vector3f(sobe).mul(ALTURA)), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(sobe).normalize()),
 				largo * FOLGA, Math.min(0.24f * comprido, 0.6f * Math.max(largo, fundo)), fundo * FOLGA);
+	}
+
+	/** Nadadeira, tentáculo e rabo não ficam em pé como uma canela: o anel vai em volta do lado mais comprido da caixa, perto da raiz do osso. */
+	private static @Nullable Lugar medirDeitado(GeoBone osso) {
+		if (!(osso instanceof CuboidGeoBone cubos) || cubos.cubes.length == 0)
+			return null;
+		final List<Vector3f> cantos = cantos(cubos.cubes[0]);
+		if (cantos.size() != 8)
+			return null;
+		// as três arestas que saem de um canto: as menores que fazem ângulo reto entre si
+		final Vector3f a = cantos.getFirst();
+		final List<Vector3f> arestas = new ArrayList<>();
+		cantos.stream().skip(1).map(v -> new Vector3f(v).sub(a)).sorted(Comparator.comparingDouble(Vector3f::length))
+				.filter(v -> arestas.size() < 3 && arestas.stream().allMatch(w -> Math.abs(w.dot(v)) < 0.01f * w.length() * v.length())).forEach(arestas::add);
+		if (arestas.size() < 3)
+			return null;
+		final Vector3f comprida = arestas.removeLast(), meio = meio(cantos);
+		final Vector3f raiz = new Vector3f(osso.pivotX() / 16, osso.pivotY() / 16, osso.pivotZ() / 16);
+		if (new Vector3f(raiz).sub(meio).dot(comprida) < 0)
+			comprida.negate(); // aponta para a raiz, como a canela aponta para o joelho
+		final boolean primeiroEhLargo = Math.abs(arestas.get(0).x) / arestas.get(0).length() >= Math.abs(arestas.get(1).x) / arestas.get(1).length();
+		final float largo = arestas.get(primeiroEhLargo ? 0 : 1).length(), fundo = arestas.get(primeiroEhLargo ? 1 : 0).length();
+		return new Lugar(meio.add(new Vector3f(comprida).mul(0.1f)), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(comprida).normalize()),
+				largo * FOLGA, Math.min(0.24f * comprida.length(), 0.45f * Math.max(largo, fundo)), fundo * FOLGA);
 	}
 
 	private static Vector3f meio(List<Vector3f> pontos) {

@@ -67,6 +67,11 @@ public final class AcessoRinha {
 		});
 	}
 
+	/** Guarda a Rinha de agora para {@link #venceu} e {@link #situacao}, sem mexer nela. */
+	public static void guardar(ServerPlayer p) {
+		ultima = rinha(p);
+	}
+
 	/** Em que pé está, ou ficou, a Rinha do último {@link #semForcas}, para o registro. */
 	public static String situacao(ServerPlayer p) {
 		final Rinha r = ultima;
@@ -82,6 +87,8 @@ public final class AcessoRinha {
 	/** Os do jogador, de pé ou caídos, inteiros de novo. */
 	public static void descansarSeus(ServerPlayer p) {
 		rinha(p).meus.forEach(c -> {
+			if (c == rinha(p).meu() && c.hp <= 0)
+				return; // este caiu agora: a Rinha está à espera da troca
 			c.hp = c.hpMax;
 			c.energia = 100;
 		});
@@ -92,6 +99,12 @@ public final class AcessoRinha {
 		final Combatente c = rinha(p).adv;
 		if (c.risco > 0)
 			c.hp = Math.min(c.hp, c.risco + 1);
+	}
+
+	/** Em que parte da luta o chefe está (0 = a primeira; −1 = não é chefe). */
+	public static int parteDoChefe(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return r == null || r.chefe == null ? -1 : r.chefe.parte;
 	}
 
 	/** O Vigor deste galeto do jogador agora, esteja ou não em campo (0 = fora do time, ou caído). */
@@ -217,8 +230,7 @@ public final class AcessoRinha {
 		contar(p);
 	}
 
-	/** Um golpe pelo id: original, aprendido no nível ou com um Mestre, de qualquer espécie. */
-	/** O golpe por este id, seja de quem for. */
+	/** Um golpe pelo id, seja de quem for: original, aprendido no nível ou com um Mestre. */
 	public static Golpe golpe(String id) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		for (int n = 1; n <= d.totalEspecies(); n++) {
@@ -240,12 +252,12 @@ public final class AcessoRinha {
 
 	/** Quem está em campo de um lado, em números: o que a passiva deixou nele. */
 	public record Lado(String id, int vigor, int inteiro, int folego, String estado, boolean renasceu, int danoFisico, int danoMagico, int recebeFisico, int escudo, int bastao, int chamas,
-			int mare, int nuvens, boolean encantado, java.util.Set<String> marcas, boolean ilusao, int emendas, int eclipse) {}
+			int mare, int nuvens, boolean encantado, java.util.Set<String> marcas, boolean ilusao, int emendas, int eclipse, boolean asa) {}
 
 	public static Lado lado(ServerPlayer p, boolean meu) {
 		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
 		return new Lado(c.id(), c.hp, c.hpMax, c.energia, c.estado, c.renasceu, c.danoCausado(true), c.danoCausado(false), c.danoRecebido(true, false), c.escudo, c.bastao, c.chamas, c.mare,
-				c.nuvens, c.encantado, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.emendas, c.eclipse);
+				c.nuvens, c.encantado, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.emendas, c.eclipse, c.asa);
 	}
 
 	/** O elemento com que este golpe sai agora, contra quem está do outro lado. */
@@ -308,11 +320,16 @@ public final class AcessoRinha {
 		}
 	}
 
-	/** O gesto que este galeto faz neste golpe, o tick em que ele bate e se vai até o outro. */
-	public record Gesto(String nome, int bate, boolean avanca) {}
+	/** O gesto que este galeto faz neste golpe, o tick em que ele bate, se vai até o outro e os ticks das outras pancadas que o mesmo gesto traz. */
+	public record Gesto(String nome, int bate, boolean avanca, int... outras) {}
 
 	public static Gesto gesto(String especie, br.galetocraft.dados.Golpe g) {
 		final ClipesRinha.Clipe c = ClipesRinha.toca(especie, g);
-		return new Gesto(c.nome(), c.impacto(), c.avanca());
+		return new Gesto(c.nome(), c.impacto(), c.avanca(), c.outros());
+	}
+
+	/** Quantos blocos a mais o adversário fica longe dele. */
+	public static double pescoco(String especie) {
+		return GerenciadorRinhas.pescoco(especie, 1);
 	}
 }

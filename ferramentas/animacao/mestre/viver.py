@@ -1,6 +1,8 @@
 """Os movimentos do dia a dia que ficam em laço: parado, andar, correr, voar, dormir, deitado."""
 import random, zlib
 import numpy as np
+from esqueleto import MULETA
+import mar
 from curvas import K, F, onda, pulso, pulso_laco, treme
 from poses import poses, mais, vezes
 
@@ -16,6 +18,8 @@ def passada(c, j, S, T, beta, alto, puxa=62, fora=0.0, cruza=None, voltas=1):
         z, y, pit, u, ap = pe_que_anda(f, S, beta, alto, puxa)
         c.p[k]["z"] += z + c.e.adiante[k] / c.e.L; c.p[k]["y"] += y; c.p[k]["pit"] += pit
         c.p[k]["x"] += fora * np.where(ap, 0, np.sin(np.pi * u)) - (j.junta if cruza is None else cruza)
+    if c.e.id in MULETA:                                       # três apoios: a asa pousa com o pé do outro lado, um nada antes dele
+        q, k = MULETA[c.e.id]; f = (voltas * c.t / c.dur + {"d": .06, "e": .56}[k]) % 1.0; f[-1] = f[0]; z, y, _, _, _ = pe_que_anda(f, S, beta, alto * 1.1, 0); c.q[q]["z"] += z; c.q[q]["y"] += y
     return S / beta / T                                        # velocidade do chão, em L por segundo
 
 def pe_que_anda(f, S, beta, alto, puxa):
@@ -48,6 +52,7 @@ def bate_asas(c, voltas, amp, meio=0.0, fase=0.0, desce=.42):
 def andar(e, j):
     T = j.t_andar; c = e.cena("walk", T, laco=True)
     if j.anda == "paira": return paira(c, e, j, frente=1.0)
+    if j.anda in mar.ESTILOS: poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     f = c.t / T; S = j.passo; beta = j.apoio; poses(c, [(0, j.pose)])
     v = passada(c, j, S, T, beta, j.alto, fora=.05); q = j.quica
     c.y += -.05 - .015 * j.peso + .045 * q * np.cos(4 * np.pi * (f - .335)) + .008 * q * np.cos(8 * np.pi * (f - .1))
@@ -101,6 +106,7 @@ def virar(e, j):
     """Virou o corpo sem sair do lugar: passinhos de marcar passo, um pé de cada vez, em vez de rodar como estátua no prato."""
     T = float(np.clip(j.t_andar * .8, .5, .84)); c = e.cena("virar", T, laco=True)
     if j.anda == "paira": return paira(c, e, j)
+    if j.anda in mar.ESTILOS: c = e.cena("virar", j.t_andar, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     f = c.t / T; poses(c, [(0, j.pose)])
     passada(c, j, .1, T, .62, max(.24, j.alto * .8), puxa=30, fora=.07); q = j.quica
     if e.quatro: patas_da_frente(c, .1, .62, .2)
@@ -118,10 +124,12 @@ def virar(e, j):
 def trotar(e, j):
     """O passo do meio: mais depressa que o andar e sem se atirar como na corrida. A velocidade dele fica no meio das outras duas."""
     if j.anda == "paira": return paira(e.cena("trote", j.t_corre, laco=True), e, j, frente=1.0, correndo=.45)
+    if j.anda in mar.ESTILOS: c = e.cena("trote", (j.t_andar * j.t_corre) ** .5, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     w = .55; T = float(np.clip(j.t_andar * .68, .42, .74)); beta = .5; alvo = (j.passo / j.apoio / j.t_andar * v_corrida(e, j)) ** .5
     S = alvo * beta * T
     S = min(S, 1.7)
     if S < 1.0: T = float(np.clip(T * S, .36, T)); S = max(.8, alvo * beta * T)
+    if j.corre == "muleta": S, beta, T = .92, .54, 1.05
     c = e.cena("trote", T, laco=True); f = c.t / T; tipo = j.corre; poses(c, [(0, j.pose)]); q = .5 * j.quica + .5; curto = e.L < .28 * e.H
     alto = (.75 if curto else .46) if tipo == "pulinho" else .34 if j.anda in ("desliza", "duro") else .42
     v = passada(c, j, S, T, beta, alto, puxa=70, fora=.03)
@@ -157,14 +165,17 @@ def ritmo_da_corrida(e, j):
 def v_corrida(e, j):
     """A velocidade da corrida, em alturas de perna por segundo."""
     if j.corre == "quatro": return 2.0 / .36 / j.t_corre
+    if j.corre == "muleta": return 1.1 / .44 / j.t_corre
     if j.corre == "bola": return TAU * raio_da_bola(e)[0] / e.L / j.t_corre
     S, beta, T = ritmo_da_corrida(e, j); return S / beta / T
 
 def correr(e, j):
     T = j.t_corre; tipo = j.corre
+    if j.anda in mar.ESTILOS: c = e.cena("corrida", T, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     if tipo in ("paira", "bola", "quatro"):
         c = e.cena("corrida", T, laco=True)
         return paira(c, e, j, frente=1.0, correndo=1.0) if tipo == "paira" else bola(c, e, j) if tipo == "bola" else galope(c, e, j)
+    if tipo == "muleta": return galope_de_tres(e, j)
     curto = e.L < .28 * e.H; S, beta, T = ritmo_da_corrida(e, j); c = e.cena("corrida", T, laco=True); f = c.t / T
     alto = {"ave": .56, "ninja": .5, "duro": .4, "desliza": .4, "arrasta": .42, "pulinho": 1.0 if curto else .6}[tipo]; q = {"ave": 1.0, "ninja": .55, "duro": .9, "desliza": .35, "arrasta": .8, "pulinho": 2.4 if curto else 1.3}[tipo] * (.7 + .3 * j.quica)
     v = passada(c, j, S, T, beta, alto, puxa=78)
@@ -186,6 +197,17 @@ def correr(e, j):
     c.olhos += .12; c.vento = {"ninja": 26, "desliza": 22, "arrasta": 24, "duro": 10}.get(tipo, 16)
     c.velocidade = v; c.copiar("corrida", e.efeitos)
     return c
+
+def galope_de_tres(e, j):
+    """Nidhárok: atira a asa de apoio para a frente, puxa o corpo por cima dela e empurra com as duas pernas; a asa erguida rema no alto."""
+    T = j.t_corre; c = e.cena("corrida", T, laco=True); f = c.t / T; S = 1.1; beta = .44; poses(c, [(0, j.pose)]); q = MULETA[e.id][0]
+    for k, fa in (("d", 0.0), ("e", .13)):
+        g = (f + fa) % 1.0; g[-1] = g[0]; z, y, pit, _, _ = pe_que_anda(g, S, beta, .42, 58); c.p[k]["z"] += z + e.adiante[k] / e.L; c.p[k]["y"] += y; c.p[k]["pit"] += pit * .8
+    g = (f + .52) % 1.0; g[-1] = g[0]; z, y, _, _, _ = pe_que_anda(g, S, beta, .6, 0); c.q[q]["z"] += z + .12; c.q[q]["y"] += y
+    c.y += -.06 + .11 * np.cos(TAU * (f - .66)); c.pit += 7 - 6.5 * np.cos(TAU * (f - .2)); c.ppit += 4 * np.cos(TAU * (f - .34)); c.rol += 4 * np.sin(TAU * (f - .1)); c.est *= 1 + .025 * np.cos(TAU * (f - .66)); c.yaw += 3 * np.sin(TAU * (f - .3))
+    c.cz += .12 + .1 * np.cos(TAU * (f - .4)); c.cy += -.12 + .07 * np.cos(TAU * (f - .2)); c.cpit += 5 + 4 * np.cos(TAU * (f - .3)); c.bico += 7 + 5 * np.cos(TAU * (f - .45)); c.firme[:] = .85; c.firme_y[:] = .55
+    o = "e" if q[0] == "d" else "d"; c.a[o]["abre"] += 8 + 15 * np.cos(TAU * (f - .62)); c.a[o]["frente"] += -6 - 11 * np.cos(TAU * (f - .5)); c.a[o]["leque"] += 6 * np.cos(TAU * (f - .74))
+    c.cauda += 7 + 9 * np.cos(TAU * (f - .46)); c.cauday += 7 * np.sin(TAU * (f - .15)); c.cristaa += -6; c.vento = 14; c.velocidade = S / beta / T; c.copiar("corrida", e.efeitos); return c
 
 def galope(c, e, j):
     """Salambrasa: galope de lagarto, a espinha dobra e estica; as patas de trás empurram juntas, as da frente recebem."""
@@ -239,6 +261,7 @@ def respiro(c, j, forca=1.0, voltas=None):
 def parado(e, j, nome="idle"):
     base = e.base[nome if nome in e.base else "idle"].duracao; D = base * (2 if base < 5.2 else 1); c = e.cena(nome, D, laco=True); t = c.t
     if j.anda == "paira": paira(c, e, j); olhares(c, e, j); return assina(c, e, j)
+    if j.anda in mar.ESTILOS: poses(c, [(0, j.pose)]); respiro(c, j, .8); mar.nadar(c, e, j, "idle"); olhares(c, e, j); return assina(c, e, j)
     poses(c, [(0, j.pose)]); respiro(c, j); olhares(c, e, j)
     # troca o peso de uma perna para a outra no meio da volta; o pé livre se ajeita
     tr = j.troca; w = K(t, [(0, 0), (.06 * D, 1), (.46 * D, 1), (.54 * D, -1), (.94 * D, -1), (D, 0)])
@@ -295,6 +318,7 @@ def deitado(e, j): return dormir(e, j, "deitado", True)
 # ------------------------------------------------------------------ no ar
 def esvoacar(e, j, nome="esvoacar"):
     """Voo curto de galinha: asa que bate de verdade, corpo que sobe em cada batida, pernas penduradas."""
+    if j.anda in mar.ESTILOS: return mar.no_ar(e, j, nome)
     T = .32 + .1 * j.peso if nome == "esvoacar" else round(.5 + .2 * j.peso, 2); c = e.cena(nome, T, laco=True); f = c.t / T
     o = bate_asas(c, 1, 46 if not e.braco["d"] else 34, meio=44 if not e.braco["d"] else 50); sobe = -np.sin(TAU * (f - .02))
     c.y += (.1 + .05 * j.quica) * -np.cos(TAU * (f - .42)); c.pit += 8 - 5 * np.cos(TAU * (f - .2)); c.est *= 1 + .02 * np.cos(TAU * (f - .42))

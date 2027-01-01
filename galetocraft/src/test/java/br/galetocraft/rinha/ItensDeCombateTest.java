@@ -94,6 +94,28 @@ class ItensDeCombateTest {
 		assertEquals(1, Agrados.restam(c.eu()));
 	}
 
+	/** Com a asa do Vésperon acordada nenhuma cura funciona: o item que cura não se gasta nem diz que curou. */
+	@Test
+	void comAAsaAcordadaNadaSeGastaParaCurar() {
+		for (ItemDeRinha i : new ItemDeRinha[] { ItemDeRinha.CANTIL, ItemDeRinha.CHIFRE_DE_BANQUETE, ItemDeRinha.CUIA }) {
+			final Cena c = new Cena("vesperon", DELE, i);
+			c.rinha.escolhaAdv = r -> Cena.golpe("concentracao");
+			c.rinha.despensa.put(ItemDeRinha.BROA_DE_FUBA, 2);
+			c.eu().asa = true;
+			c.eu().hp = Cena.pct(c.eu(), 20);
+			final int antes = c.eu().hp;
+			c.fimDaRodada();
+			c.uso("concentracao");
+			c.ele().hp = 1;
+			c.uso(COMUM);
+			assertEquals(antes, c.eu().hp, i.id);
+			assertFalse(c.ele().vivo() && c.ele().hp == 1, "o ataque valeu");
+			if (i == ItemDeRinha.CANTIL)
+				assertEquals(1, Agrados.restam(c.eu()), "o gole fica para depois");
+			assertEquals("rinha.item.nao.cura", c.rinha.comidaBloqueada(ItemDeRinha.BROA_DE_FUBA));
+		}
+	}
+
 	@Test
 	void oTaikoBateForteNoTerceiro() {
 		final int normal = dano(null, COMUM);

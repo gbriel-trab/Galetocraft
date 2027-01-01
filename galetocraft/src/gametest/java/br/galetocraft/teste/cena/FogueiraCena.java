@@ -195,8 +195,10 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(dele(palco, m -> m.campo().fogo().distanceTo(m.position()) < 9), "sem sair de perto da fogueira");
 	}
 
-	/** Quantos Mestres o jogo desenha daqui (existir no computador de quem joga não basta: de longe ele deixaria de desenhar). */
-	/** Só o desta cena: com os dias passando, outro pode chegar perto do jogador, que está longe. */
+	/**
+	 * Quantos Mestres o jogo desenha daqui (existir no computador de quem joga não basta: de longe ele deixaria de desenhar). Só o desta
+	 * cena: com os dias passando, outro pode chegar perto do jogador, que está longe.
+	 */
 	private long aVista(Palco palco) {
 		return palco.noCliente(mc -> {
 			final Vec3 c = mc.gameRenderer.getMainCamera().position();

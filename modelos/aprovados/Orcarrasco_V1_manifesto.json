@@ -1,0 +1,78 @@
+{
+  "nome": "Orcarrasco",
+  "titulo": "O Executor dos Mares",
+  "id": "orcarrasco",
+  "elementos": [
+    "Água",
+    "Fogo"
+  ],
+  "raridade": "Épico",
+  "versao": "V1",
+  "identificador_geometria": "geometry.orcarrasco",
+  "altura_visual_blocos": 3.09,
+  "largura_blocos": 3.46,
+  "comprimento_blocos": 2.3,
+  "unidades_por_bloco": 16,
+  "unidades_bbmodel_por_bloco": 24,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Orcarrasco_V1.bbmodel",
+      "bytes": 1035924,
+      "sha256": "94377af0d66849ca698cbd783856687338b6b9c2c9477634d9beb84a73ff1fe1"
+    },
+    "glb": {
+      "arquivo": "Orcarrasco_V1.glb",
+      "bytes": 513784,
+      "sha256": "84aaff7236177fffeffd91a3df5ba5dbfa8c3f81e61831ad2799dcbfc28b6a29"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/orcarrasco.animation.json",
+      "bytes": 160464,
+      "sha256": "b4d8d1ce7e68879529a2b1a6a31d073fc6d887ce10290de4f398ffb6c361a38c",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/orcarrasco.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/orcarrasco.geo.json",
+      "bytes": 81153,
+      "sha256": "cfe559efd9c23e7e5bbc65bf99c1f4cc26c80ac4035bfd02578e193356c2cd88",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/orcarrasco.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/orcarrasco.png",
+      "bytes": 10731,
+      "sha256": "26d13445526accc01d4595faf3770cf1068abbbd0a56831c81db92459e281296",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/orcarrasco.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/orcarrasco_glowmask.png",
+      "bytes": 1773,
+      "sha256": "d00cd045f9e6beee88d47b80a715f0617af9dd5e7644daa2f36c59f6e5d60ca2",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/orcarrasco_glowmask.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 200,
+  "ossos": 20,
+  "clipes": [
+    "animation.orcarrasco.idle",
+    "animation.orcarrasco.walk",
+    "animation.orcarrasco.nado",
+    "animation.orcarrasco.corrida",
+    "animation.orcarrasco.briga",
+    "animation.orcarrasco.repouso",
+    "animation.orcarrasco.apresentacao",
+    "animation.orcarrasco.ataque",
+    "animation.orcarrasco.ataque_investida",
+    "animation.orcarrasco.esquiva",
+    "animation.orcarrasco.dor",
+    "animation.orcarrasco.vitoria",
+    "animation.orcarrasco.erupcao_de_vapor"
+  ],
+  "total_clipes": 13
+}

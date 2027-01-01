@@ -66,6 +66,7 @@ final class Auras {
 			case "alvorante" -> por(s, "ceu", c.eclipse > 0 ? 3 : c.sol ? 2 : c.lua ? 1 : 0);
 			case "kintsugema" -> por(s, "emendas", c.emendas);
 			case "alectarion" -> por(s, "coroa", Novatos.coroa(c));
+			case "vesperon" -> por(s, "asa", c.asa ? 1 : 0);
 			case "frankoco" -> por(s, "remendo", c.remendoUsado ? 1 : 0);
 			case "esporoco" -> por(s, "simbiose", outro != null && "Envenenamento".equals(outro.estado) ? 1 : 0);
 			case "sirenoco" -> {

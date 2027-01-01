@@ -99,24 +99,25 @@ class PistasTest {
 		// o jogador vence sempre e nunca vai atrás de ninguém
 		Descobertas d = Descobertas.VAZIA;
 		final List<String> ordem = new ArrayList<>();
-		for (int i = 0; i < 40; i++) {
+		for (int i = 0; i < 60; i++) {
 			final String e = escolhida(d, DIA);
 			ordem.add(e);
 			final Map<String, String> p = new HashMap<>(d.pistas());
 			p.put(e, "Chico");
 			d = new Descobertas(d.especies(), p);
 		}
-		assertEquals(28, ordem.subList(0, 28).stream().distinct().count(), "nenhuma se repete antes de todas saírem");
-		assertEquals("vagalo", ordem.get(11), "o Caipira da noite, depois dos onze que dá para achar de dia");
-		assertEquals("Raro", DadosGaletocraft.get().especie(ordem.get(12)).raridade(), "os Raçudos, depois dos doze Caipiras");
-		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(15)).raridade());
-		assertEquals("Mítico", DadosGaletocraft.get().raridadeDaFamilia(DadosGaletocraft.get().especie(ordem.get(27))), "por último, os Encantados e os filhotes deles");
-		assertFalse(ordem.contains("quetzalcoco"), "a Lenda fica de fora enquanto faltar outro");
+		assertEquals(37, ordem.subList(0, 37).stream().distinct().count(), "nenhuma se repete antes de todas saírem");
+		assertEquals("vagalo", ordem.get(14), "o Caipira da noite, depois dos quatorze que dá para achar de dia");
+		assertEquals("Raro", DadosGaletocraft.get().especie(ordem.get(15)).raridade(), "os Raçudos, depois dos quinze Caipiras");
+		assertEquals("abissolume", ordem.get(21), "o Raçudo da noite, depois dos seis de dia");
+		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(22)).raridade());
+		assertEquals("Mítico", DadosGaletocraft.get().raridadeDaFamilia(DadosGaletocraft.get().especie(ordem.get(36))), "por último, os Encantados e os filhotes deles");
+		assertTrue(java.util.Collections.disjoint(ordem, List.of("quetzalcoco", "wukoco", "nidharok")), "as Lendas ficam de fora enquanto faltar outro");
 	}
 
 	@Test
 	void aFraseDeCadaEspecieSaiInteiraNasDuasLinguas() {
-		assertEquals(41, TODAS.size());
+		assertEquals(51, TODAS.size());
 		for (Especie e : TODAS)
 			for (Lingua l : Lingua.values()) {
 				final String t = ler(Pistas.texto(e), l);
@@ -125,7 +126,7 @@ class PistasTest {
 				assertTrue(t.endsWith(".") && !t.contains("..") && !t.contains("  "), t);
 				assertTrue(t.length() < 170, "cabe no balão: " + t);
 				if (l == Lingua.PT)
-					assertTrue(t.startsWith(List.of("esporoco", "sirenoco", "oleana").contains(e.id()) ? "A " : "O "), t);
+					assertTrue(t.startsWith(List.of("esporoco", "sirenoco", "oleana", "medusiria").contains(e.id()) ? "A " : "O "), t);
 			}
 	}
 
@@ -140,6 +141,8 @@ class PistasTest {
 		assertTrue(pt("quetzalcoco").endsWith("Só aparece na tempestade. E só para quem tem galetos de 6 elementos."), pt("quetzalcoco"));
 		assertTrue(pt("wukoco").endsWith("Só aparece de dia, quando uma tempestade termina. E só para quem tem um galeto de nível 50."), pt("wukoco"));
 		assertTrue(pt("vagalo").endsWith("Só aparece de noite."), pt("vagalo"));
+		assertEquals("O Tartugalo mora na praia e no mar quente. Qualquer hora serve.", pt("tartugalo"));
+		assertTrue(pt("nidharok").contains(", lá no Nether.") && pt("nidharok").endsWith("E só para quem tem um galeto de nível 50."), pt("nidharok"));
 	}
 
 	@Test

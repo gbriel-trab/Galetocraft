@@ -287,8 +287,11 @@ public final class Lida implements Folia {
 			if (o.afazer == null) // não se chega lá: daqui a pouco há outra coisa a fazer
 				return;
 		}
-		if (agora % 10 == 0)
+		if (agora % 10 == 0) {
 			desapertar(mundo, o, agora);
+			if (o.afazer == null) // saiu do aperto e não se chega mais lá: no próximo tick ele acha outra coisa
+				return;
+		}
 		if (!o.chegou) {
 			andar(mundo, o, agora);
 			if (o.afazer instanceof NoPonto n && n.ponto instanceof PostoMemoria p)

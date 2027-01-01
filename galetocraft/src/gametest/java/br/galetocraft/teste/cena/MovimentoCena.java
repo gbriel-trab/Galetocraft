@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import br.galetocraft.client.movimento.Maciez;
 import br.galetocraft.client.tela.TelaRinha;
@@ -18,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * O movimento dentro do jogo, filmado: um quadro por tick, em PNGs (depois o ffmpeg junta).
  * GALETO_FILME = "passeio" (anda, vira, corre, cai de um degrau e para), "luta" (uma Rinha de verdade, rodada por rodada) ou os dois;
- * GALETO_QUEM = "pirococo,cocorrego" (passeio) e GALETO_PARES = "pirococo:frankoco" (luta).
+ * "desfile" (parado, andando, correndo, cantando e se exibindo, no chão da casa de cada um);
+ * GALETO_QUEM = "pirococo,cocorrego" (passeio e desfile) e GALETO_PARES = "pirococo:frankoco" (luta).
  */
 public final class MovimentoCena implements CenaNoJogo {
 	private static final List<String> FILMES = lista("GALETO_FILME", "passeio,luta"), QUEM = lista("GALETO_QUEM", "pirococo,cocorrego,sirenoco"), PARES = lista("GALETO_PARES", "pirococo:frankoco");
@@ -43,6 +45,8 @@ public final class MovimentoCena implements CenaNoJogo {
 			QUEM.forEach(this::passeio);
 		if (FILMES.contains("luta"))
 			PARES.forEach(p -> luta(p.split(":")[0], p.split(":")[1]));
+		if (FILMES.contains("desfile"))
+			QUEM.forEach(this::desfile);
 		palco.contexto.getInput().resizeWindow(854, 480);
 	}
 
@@ -76,9 +80,9 @@ public final class MovimentoCena implements CenaNoJogo {
 	private void acompanhar(net.minecraft.client.Minecraft mc) {
 		if (this.ele == null || !(mc.level.getEntity(this.ele.getId()) instanceof GaloEntity g) || mc.player == null)
 			return;
-		final double longe = (2.4 + g.getBbHeight() * 2.6) * PERTO;
+		final double longe = (2.4 + g.alturaDoDesenho() * 2.6) * PERTO;
 		mc.player.setDeltaMovement(Vec3.ZERO);
-		mc.player.setPos(g.getX(), g.getY() + g.getBbHeight() * 0.75 - mc.player.getEyeHeight(), g.getZ() - longe);
+		mc.player.setPos(g.getX(), g.getY() + g.alturaDoDesenho() * 0.75 - mc.player.getEyeHeight(), g.getZ() - longe);
 		mc.player.setOldPosAndRot();
 		mc.player.setYRot(0);
 		mc.player.setXRot(6);
@@ -133,6 +137,59 @@ public final class MovimentoCena implements CenaNoJogo {
 		this.palco.conferir(Math.toDegrees(maior[0]) < 15 && maior[2] < 0.25, especie + ": e o corpo não exagera");
 		this.palco.fazerNoServidor(j -> this.ele.discard());
 		this.ele = null;
+		this.palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = false;
+			mc.options.fov().set(visao);
+		});
+	}
+
+	/** O chão e a hora em que cada um desfila; quem não está aqui desfila na grama, de dia. */
+	private static final Map<String, String[]> CASA = Map.ofEntries(Map.entry("tartugalo", new String[] { "sand", "4000" }), Map.entry("polvoco", new String[] { "sand", "4000" }),
+			Map.entry("baiaco", new String[] { "sand", "4000" }), Map.entry("martelion", new String[] { "smooth_sandstone", "4000" }), Map.entry("morsgard", new String[] { "snow_block", "4000" }),
+			Map.entry("medusiria", new String[] { "prismarine", "4000" }), Map.entry("abissolume", new String[] { "deepslate", "12900" }), Map.entry("glacibala", new String[] { "snow_block", "4000" }),
+			Map.entry("orcarrasco", new String[] { "smooth_basalt", "4000" }), Map.entry("nidharok", new String[] { "crimson_nylium", "4000" }));
+
+	private void desfile(String especie) {
+		this.palco.limpar();
+		final int visao = this.palco.noCliente(mc -> mc.options.fov().get());
+		this.palco.fazerNoCliente(mc -> {
+			mc.options.hideGui = true;
+			mc.options.fov().set(40);
+		});
+		final String[] casa = CASA.getOrDefault(especie, new String[] { "grass_block", "4000" });
+		Vitrines.montar(this.palco, new Vitrines.Cenario(casa[1], p -> {}));
+		this.palco.comando("fill -40 -61 -20 40 -61 70 " + casa[0]);
+		this.palco.comando("gamemode spectator @p");
+		Vitrines.olhar(this.palco, new Vec3(-6, Vitrines.CHAO + 1.4, 3), 9.5, 0, 1.6);
+		this.ele = this.palco.noServidor(j -> {
+			final ServerLevel mundo = (ServerLevel) j.level();
+			final GaloEntity g = GaloEntity.porCopia(mundo, especie, Palco.galeto(especie + ":20", mundo.getRandom()).individuo(), Papel.COMPANHIA, new Vec3(-7.5, Vitrines.CHAO, 3), -90);
+			g.setCustomNameVisible(false);
+			g.removeAllGoals(x -> true);
+			mundo.addFreshEntity(g);
+			return g;
+		});
+		for (int i = 0; i < 20; i++) { // a câmera já começa no lugar
+			this.palco.esperar(1);
+			this.palco.fazerNoCliente(this::acompanhar);
+		}
+		filme("desfile_" + especie);
+		final double[] maior = new double[5];
+		final double passeio = this.palco.noServidor(j -> this.ele.modPasseio());
+		roda(16);
+		ate(new Vec3(-2, Vitrines.CHAO, 3), passeio, 48, maior);
+		ate(new Vec3(9, Vitrines.CHAO, 3), 1.35, 44, maior);
+		this.palco.fazerNoServidor(j -> this.ele.getNavigation().stop());
+		final Vec3 camera = this.palco.noServidor(j -> this.ele.position().add(0, this.ele.getBbHeight() * 0.7, -9));
+		olha(camera, 22);
+		this.palco.fazerNoServidor(j -> this.ele.tocar("cantar"));
+		olha(camera, 42);
+		this.palco.fazerNoServidor(j -> this.ele.tocar("exibir"));
+		olha(camera, 38);
+		this.palco.conferir(this.quadro > 120, especie + ": desfilou em " + this.quadro + " quadros");
+		this.palco.fazerNoServidor(j -> this.ele.discard());
+		this.ele = null;
+		this.palco.comando("fill -40 -61 -20 40 -61 70 grass_block");
 		this.palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = false;
 			mc.options.fov().set(visao);

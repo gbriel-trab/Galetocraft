@@ -118,7 +118,7 @@ public final class TelaAlbum extends TelaDoLivro {
 		final Album album = album();
 		cabeca(g, lv, "album.retratos", album.retratos().size(), DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final int i = e.numero() - 1 - folha * 2 * Album.RETRATOS_POR_PAGINA;
+			final int i = e.lugar() - 1 - folha * 2 * Album.RETRATOS_POR_PAGINA;
 			if (i < 0 || i >= 2 * Album.RETRATOS_POR_PAGINA)
 				continue;
 			final int[] p = lugar(lv, i % Album.RETRATOS_POR_PAGINA, i >= Album.RETRATOS_POR_PAGINA, 3, RETRATO_L, RETRATO_A);

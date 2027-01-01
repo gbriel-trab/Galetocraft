@@ -71,6 +71,12 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
+	/** A turma inteira desta ala, menos estes. */
+	private static String[] turma(String ala, String... menos) {
+		return QuadrosDasAlas.alas().stream().filter(a -> a.slug().equals(ala)).flatMap(a -> a.turma().stream()).map(br.galetocraft.dados.Especie::id)
+				.filter(id -> !List.of(menos).contains(id)).toArray(String[]::new);
+	}
+
 	private void capturar(String especie) {
 		palco.fazerNoServidor(p -> Descobertas.capturar(p, DadosGaletocraft.get().especie(especie), Palco.galeto(especie + ":9", p.getRandom()).individuo()));
 		palco.esperar(14);
@@ -98,11 +104,11 @@ public final class QuadrosCena implements CenaNoJogo {
 	// ---- ganhar ----
 
 	private void ganhar() {
-		soCapturou("cocorrego");
+		soCapturou(turma("hidromorfos", "axococo", "sirenoco"));
 		capturar("axococo");
 		palco.conferirIgual(List.of(), quadros(), "faltando um da turma, nada ainda");
 		capturar("sirenoco");
-		palco.conferirIgual(List.of("galetocraft:ala_hidromorfos"), quadros(), "o terceiro Hidromorfo traz o quadro");
+		palco.conferirIgual(List.of("galetocraft:ala_hidromorfos"), quadros(), "o último Hidromorfo traz o quadro");
 		palco.conferirIgual(List.of("hidromorfos"), palco.noCliente(mc -> QuadrosDasAlas.recebidos(mc.player)), "e o cliente sabe que é dele");
 		palco.esperar(12);
 		palco.foto("1_ganhou");
@@ -115,7 +121,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		capturar("sirenoco");
 		palco.conferirIgual(1, quadros().size(), "outra Sirenocó não traz outro quadro");
 
-		soCapturou("axococo", "sirenoco", "cocorak", "frankoco", "alectarion");
+		soCapturou(java.util.stream.Stream.of(turma("hidromorfos", "cocorrego"), turma("colossais", "cocorrego")).flatMap(java.util.Arrays::stream).toArray(String[]::new));
 		palco.esperar(12);
 		palco.conferirIgual(List.of(), quadros(), "sem o Cocórrego, nenhuma das duas");
 		capturar("cocorrego");
@@ -123,7 +129,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.esperar(12);
 		palco.foto("2_dois");
 
-		soCapturou("cocorion", "cocorvolt", "garnaparte", "alvorante", "esporacus");
+		soCapturou(turma("galiformes", "faiscoco"));
 		palco.comando("clear @p");
 		palco.fazerNoServidor(p -> {
 			for (int i = 0; i < 36; i++)
@@ -135,7 +141,7 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> noChao(p).stream().allMatch(i -> i.distanceTo(p) < 3)), "perto dele");
 
 		// no criativo, o Minecraft faz sumir o que não cabe na mochila
-		soCapturou("cocorion", "cocorvolt", "garnaparte", "alvorante", "esporacus");
+		soCapturou(turma("galiformes", "faiscoco"));
 		palco.comando("gamemode creative @p");
 		palco.fazerNoServidor(p -> {
 			for (int i = 0; i < 36; i++)
@@ -147,7 +153,7 @@ public final class QuadrosCena implements CenaNoJogo {
 	}
 
 	private void naRinha() {
-		soCapturou("cocorrego", "axococo");
+		soCapturou(turma("hidromorfos", "sirenoco"));
 		palco.bando("taturico:40");
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:5"), "a Rinha começa");
 		capturar("sirenoco");
@@ -357,7 +363,8 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.contexto.getInput().pressMouse(0);
 		palco.esperar(3);
 		palco.conferirIgual(slugs.indexOf("hidromorfos"), palco.noCliente(mc -> TelaAlas.testeEscolhida()), "o clique escolhe a ala");
-		ponteiro(l[0] + 190 + 30, l[1] + 24 + ph - 7 - 10 * 1 - 3 - 26 - 12);
+		final double[] primeiro = palco.noCliente(mc -> ((TelaAlas) mc.screen).testeToque("galeto0"));
+		ponteiro(primeiro[0], primeiro[1]);
 		palco.foto("6_dica");
 		palco.contexto.getInput().pressMouse(0);
 		palco.esperar(4);

@@ -1,5 +1,6 @@
 package br.galetocraft.teste.cena;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -330,22 +331,28 @@ public final class BalancaCena implements CenaNoJogo, Reabre {
 		subir(1);
 		botao("livro");
 		palco.conferir(palco.esperarAte(20, () -> tem("voltar")), "o livro abre");
-		foto("balanca_livro");
-		final double[] la = palco.noCliente(mc -> ((TelaBalanca) mc.screen).testeToque("quadro_taturico"));
-		palco.conferir(la != null, "o quadro do Taturico está no livro");
-		if (la != null)
-			Ponteiro.telaGrande(palco, () -> {
-				final double[] aqui = palco.noCliente(mc -> ((TelaBalanca) mc.screen).testeToque("quadro_taturico"));
-				Ponteiro.mover(palco, aqui);
-				palco.esperar(3);
-				palco.foto("balanca_livro_dica");
-			});
-		Ponteiro.emIngles(palco, x -> foto("balanca_livro_en"));
-		palco.conferir(!tem("antes") && tem("depois") && !tem("quadro_kintsugema"), "as espécies que não couberam ficam na folha seguinte");
-		botao("depois");
-		palco.esperar(3);
-		palco.conferir(tem("antes") && !tem("depois") && tem("quadro_garnaparte") && tem("quadro_kintsugema") && !tem("quadro_taturico"), "a seta vira a folha");
-		foto("balanca_livro2");
+		// folha por folha, na ordem do Galetário, até a última espécie
+		final List<String> todas = new ArrayList<>(), lidas = new ArrayList<>();
+		DadosGaletocraft.get().especies().forEach(e -> todas.add(e.id()));
+		for (int folha = 1; folha < 9; folha++) {
+			final List<String> aqui = todas.stream().filter(e -> tem("quadro_" + e)).toList();
+			lidas.addAll(aqui);
+			palco.conferir(!aqui.isEmpty() && tem("antes") == folha > 1, "a folha " + folha + " tem " + aqui.size() + " espécies, e só a primeira não volta");
+			foto("balanca_livro_" + folha);
+			if (folha == 1)
+				Ponteiro.emIngles(palco, x -> foto("balanca_livro_en"));
+			if (aqui.contains("taturico"))
+				Ponteiro.telaGrande(palco, () -> {
+					Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaBalanca) mc.screen).testeToque("quadro_taturico")));
+					palco.esperar(3);
+					palco.foto("balanca_livro_dica");
+				});
+			if (!tem("depois"))
+				break;
+			botao("depois");
+			palco.esperar(3);
+		}
+		palco.conferirIgual(todas, lidas, "as setas passam por todas as espécies, uma vez cada uma e na ordem");
 		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
 		palco.conferir(tem("livro"), "Esc no livro volta para a balança");
@@ -406,7 +413,7 @@ public final class BalancaCena implements CenaNoJogo, Reabre {
 
 	/** Os que não cabem direito: em cima, sem encostar na coluna. */
 	private void grandes() {
-		final List<String> eles = List.of("cocorak", "quetzalcoco", "frankoco", "cocorvolt", "wukoco");
+		final List<String> eles = List.of("cocorak", "quetzalcoco", "glacibala", "orcarrasco", "nidharok");
 		bando(eles.stream().map(e -> dePeso(e, x -> Math.abs(x - DadosGaletocraft.get().especie(e).pesoKg() * 10) < 9)).toArray(Guardado[]::new));
 		if (!abrir(true))
 			return;

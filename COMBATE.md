@@ -1,10 +1,12 @@
 # Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12, a comida de 24/12 e as passivas de 01/01/2027)
 
-Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres, da captura e da grande simulação da 0.23.0, no fim dele.
+Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres, da captura e das grandes simulações (0.23.0 e 0.24.0), no fim dele.
+
+**Números:** o que vem com # é o de criação, o mesmo da pasta do modelo e dos golpes. O lugar no Galetário é outro, e a tabela com os dois está no [galetocraft/LEIAME.md](galetocraft/LEIAME.md).
 
 **Primeiras formas:** as dos oito iniciais, de Cinerim a Corvino (#033 a #040), usam os golpes da forma adulta, menos os três que são só dela, têm uma das passivas divididas e ainda não têm hábito: a ficha delas é provisória (ver [JOGABILIDADE.md](JOGABILIDADE.md)).
 
-**Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 26 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 353 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 27 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -136,61 +138,71 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 
 | Passiva | O que faz | Quem tem |
 |---|---|---|
-| **Casca Grossa** | Golpe físico causa metade do dano nele. | Taturico, Carangocó, Cisneve |
-| **Cura Ligeira** | Recupera 5% do Vigor por rodada. | Axococó, Marulino, Oleana |
-| **Pequeno Valente** | Causa +25% de dano em galeto mais pesado que ele. | Vagaló, Garnaparte, Corvino |
-| **Oportunista** | Causa +50% de dano em quem está abaixo da metade do Vigor. | Morcegalo, Mariposocó, Ventisco |
-| **Espinhos** | Quem acerta um golpe físico nele perde 10% do Vigor. | Espinhocó, Quartzaló |
-| **Sangue Quente** | Abaixo da metade do Vigor, causa +50% de dano. | Salambrasa, Esporacus, Dunico |
-| **Bicada Dupla** | 50% de chance de bater duas vezes (a 2ª com metade do dano). | Faíscocó, Libelocó, Trovim |
-| **Osso Duro** | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. | Castorocó, Cinerim |
+| **Osso Duro** | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. | Cinerim, Tartugalo, Castorocó, Morsgard |
+| **Cura Ligeira** | Recupera 5% do Vigor por rodada. | Marulino, Oleana, Axococó, Medusíria |
+| **Sangue Quente** | Abaixo da metade do Vigor, causa +50% de dano. | Dunico, Salambrasa, Esporacus, Martélion |
+| **Oportunista** | Causa +50% de dano em quem está abaixo da metade do Vigor. | Ventisco, Mariposocó, Morcegalo, Abissolume |
+| **Bicada Dupla** | 50% de chance de bater duas vezes (a 2ª com metade do dano). | Trovim, Polvocó, Libelocó, Faíscocó |
+| **Casca Grossa** | Golpe físico causa metade do dano nele. | Cisneve, Carangocó, Taturico |
+| **Pequeno Valente** | Causa +25% de dano em galeto mais pesado que ele. | Corvino, Garnaparte, Vagaló |
+| **Espinhos** | Quem acerta um golpe físico nele perde 10% do Vigor. | Baiacó, Espinhocó, Quartzaló |
 
 Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de quem a tem, dos dois lados. O Pirococó tem cena própria: cai, as cinzas esquentam, e ele levanta em chamas com o carimbo RENASCEU! (o Vigor com que volta é o do texto: 10%).
 
 <!-- PASSIVAS: gerado -->
 | Espécie | Passiva | O que faz |
 |---|---|---|
-| #001 Pirococó | Chama Reencarnada | Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques. |
-| #002 Cocórrego | Maré de Refluxo | Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo. |
-| #003 Esporocó | Simbiose Venenosa | Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor. |
-| #004 Cocórak | Fúria do Deserto | Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor. |
-| #005 Cocórion | Dançarino dos Ventos | +25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano. |
-| #006 Cocórvolt | Senhor da Tempestade | Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque. |
-| #007 Taturico | Casca Grossa | Golpe físico causa metade do dano nele. |
-| #008 Axococó | Cura Ligeira | Recupera 5% do Vigor por rodada. |
-| #009 Vagaló | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
-| #010 Morcegalo | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
-| #011 Espinhocó | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
-| #012 Salambrasa | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
-| #013 Quartzaló | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
-| #014 Carangocó | Casca Grossa | Golpe físico causa metade do dano nele. |
-| #015 Faíscocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
-| #016 Libelocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
-| #017 Castorocó | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
-| #018 Mariposocó | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
-| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva. |
-| #020 Frankocó | Instinto de Reconstrução | Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%. |
-| #021 Cabacocó | Maldição do Lar Faminto | Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade. |
-| #022 Sirenocó | Partitura das Marés | Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez. |
-| #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
-| #024 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
-| #025 Garnaparte | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
-| #026 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
-| #027 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
-| #028 Esporacus | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
-| #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
-| #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
-| #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
-| #032 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
-| #033 Cinerim | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
-| #034 Marulino | Cura Ligeira | Recupera 5% do Vigor por rodada. |
-| #035 Oleana | Cura Ligeira | Recupera 5% do Vigor por rodada. |
-| #036 Dunico | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
-| #037 Ventisco | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
-| #038 Trovim | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
-| #039 Cisneve | Casca Grossa | Golpe físico causa metade do dano nele. |
-| #040 Corvino | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
-| #041 Vésperon | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| 001 Cinerim | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| 002 Pirococó | Chama Reencarnada | Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques. |
+| 003 Marulino | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| 004 Cocórrego | Maré de Refluxo | Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo. |
+| 005 Oleana | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| 006 Esporocó | Simbiose Venenosa | Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor. |
+| 007 Dunico | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| 008 Cocórak | Fúria do Deserto | Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor. |
+| 009 Ventisco | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| 010 Cocórion | Dançarino dos Ventos | +25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano. |
+| 011 Trovim | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| 012 Cocórvolt | Senhor da Tempestade | Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque. |
+| 013 Cisneve | Casca Grossa | Golpe físico causa metade do dano nele. |
+| 014 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
+| 015 Corvino | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 016 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
+| 017 Salambrasa | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| 018 Mariposocó | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| 019 Axococó | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| 020 Polvocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| 021 Baiacó | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
+| 022 Carangocó | Casca Grossa | Golpe físico causa metade do dano nele. |
+| 023 Tartugalo | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| 024 Libelocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| 025 Espinhocó | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
+| 026 Castorocó | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| 027 Taturico | Casca Grossa | Golpe físico causa metade do dano nele. |
+| 028 Garnaparte | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 029 Quartzaló | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
+| 030 Morcegalo | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| 031 Vagaló | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 032 Esporacus | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| 033 Faíscocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| 034 Martélion | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| 035 Medusíria | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| 036 Morsgard | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| 037 Abissolume | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| 038 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
+| 039 Orcarrasco | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| 040 Glacibala | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| 041 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
+| 042 Cabacocó | Maldição do Lar Faminto | Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade. |
+| 043 Frankocó | Instinto de Reconstrução | Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%. |
+| 044 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva. |
+| 045 Sirenocó | Partitura das Marés | Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez. |
+| 046 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
+| 047 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
+| 048 Vésperon | Asa Caída | Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir. |
+| 049 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
+| 050 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
+| 051 Nidhárok | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -351,47 +363,57 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 <!-- HABITOS: gerado -->
 | Espécie | Jeito de brigar |
 |---|---|
-| #001 Pirococó | Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte. |
-| #002 Cocórrego | Se protege do tipo de golpe que acabou de levar. Alterne físico e mágico. |
-| #003 Esporocó | Se você está sem estado negativo, tenta te envenenar. |
-| #004 Cocórak | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
-| #005 Cocórion | Quando você cai abaixo da metade do Vigor, mergulha com o golpe mais forte. |
-| #006 Cocórvolt | Se você está em Choque, solta o golpe mais forte. |
-| #007 Taturico | Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro. |
-| #008 Axococó | Sem Chuva, chama a Chuva antes de qualquer coisa. |
-| #009 Vagaló | Se você está sem estado negativo, tenta te deixar em Choque. |
-| #010 Morcegalo | Quando você cai abaixo da metade do Vigor, sente o cheiro de sangue e só usa o golpe mais forte. |
-| #011 Espinhocó | Abre com uma armadilha e só depois ataca. |
-| #012 Salambrasa | Se você está com Chamusca, morde e te prende em campo. |
-| #013 Quartzaló | Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra. |
-| #014 Carangocó | Teimoso: repete o mesmo golpe até você trocar de galeto. |
-| #015 Faíscocó | Tem fôlego de sobra e não economiza: usa sempre o golpe mais forte que puder. |
-| #016 Libelocó | Depois de apanhar, tenta sair do alcance antes de atacar de novo. |
-| #017 Castorocó | Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos. |
-| #018 Mariposocó | Primeiro te deixa com um estado negativo, depois usa o golpe mais forte. |
-| #019 Renacocó | Abaixo da metade do Vigor, para de atacar e se cura. |
-| #020 Frankocó | Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte. |
-| #021 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
-| #022 Sirenocó | Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota. |
-| #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
-| #024 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
-| #025 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
-| #026 Karakanto | Só ataca com o palco armado: arma uma armadilha e, com ela no chão, usa o golpe mais forte. Varra o terreiro para atrasá-lo. |
-| #027 Alvorante | Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia. |
-| #028 Esporacus | Só revida de verdade: depois de apanhar, usa o golpe mais forte. |
-| #029 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
-| #030 Cisnevão | Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes. |
-| #031 Corvéu | Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez. |
-| #032 Alectarion | Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento. |
-| #033 Cinerim | à espera da ficha do dono |
-| #034 Marulino | à espera da ficha do dono |
-| #035 Oleana | à espera da ficha do dono |
-| #036 Dunico | à espera da ficha do dono |
-| #037 Ventisco | à espera da ficha do dono |
-| #038 Trovim | à espera da ficha do dono |
-| #039 Cisneve | à espera da ficha do dono |
-| #040 Corvino | à espera da ficha do dono |
-| #041 Vésperon | Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
+| 001 Cinerim | à espera da ficha do dono |
+| 002 Pirococó | Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte. |
+| 003 Marulino | à espera da ficha do dono |
+| 004 Cocórrego | Se protege do tipo de golpe que acabou de levar. Alterne físico e mágico. |
+| 005 Oleana | à espera da ficha do dono |
+| 006 Esporocó | Se você está sem estado negativo, tenta te envenenar. |
+| 007 Dunico | à espera da ficha do dono |
+| 008 Cocórak | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
+| 009 Ventisco | à espera da ficha do dono |
+| 010 Cocórion | Quando você cai abaixo da metade do Vigor, mergulha com o golpe mais forte. |
+| 011 Trovim | à espera da ficha do dono |
+| 012 Cocórvolt | Se você está em Choque, solta o golpe mais forte. |
+| 013 Cisneve | à espera da ficha do dono |
+| 014 Cisnevão | Cobre você de Geada e guarda fôlego até poder soltar a Aurora de Diamante. Troque de galeto para tirar a Geada antes. |
+| 015 Corvino | à espera da ficha do dono |
+| 016 Corvéu | Refaz a ilusão sempre que ela some e ataca de trás dela. Fure com golpes que acertam mais de uma vez. |
+| 017 Salambrasa | Se você está com Chamusca, morde e te prende em campo. |
+| 018 Mariposocó | Primeiro te deixa com um estado negativo, depois usa o golpe mais forte. |
+| 019 Axococó | Sem Chuva, chama a Chuva antes de qualquer coisa. |
+| 020 Polvocó | Depois de apanhar, some de vista. O ataque seguinte dele sempre sai primeiro. |
+| 021 Baiacó | Primeiro infla, depois estoura em quem bateu nele. Use golpe mágico enquanto ele está cheio. |
+| 022 Carangocó | Teimoso: repete o mesmo golpe até você trocar de galeto. |
+| 023 Tartugalo | Sem pressa: abaixo da metade do Vigor, se fecha no casco e só depois volta a bater. |
+| 024 Libelocó | Depois de apanhar, tenta sair do alcance antes de atacar de novo. |
+| 025 Espinhocó | Abre com uma armadilha e só depois ataca. |
+| 026 Castorocó | Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos. |
+| 027 Taturico | Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro. |
+| 028 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
+| 029 Quartzaló | Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra. |
+| 030 Morcegalo | Quando você cai abaixo da metade do Vigor, sente o cheiro de sangue e só usa o golpe mais forte. |
+| 031 Vagaló | Se você está sem estado negativo, tenta te deixar em Choque. |
+| 032 Esporacus | Só revida de verdade: depois de apanhar, usa o golpe mais forte. |
+| 033 Faíscocó | Tem fôlego de sobra e não economiza: usa sempre o golpe mais forte que puder. |
+| 034 Martélion | Entra desafiando: você só consegue atacar. Abaixo da metade do Vigor, só usa o golpe mais forte. |
+| 035 Medusíria | Se você está sem estado negativo, dança até te deixar em Choque. |
+| 036 Morsgard | Levanta a muralha para deixar você lento e depois morde com as duas presas. |
+| 037 Abissolume | Acende a luz para te prender e depois morde. Quem troca antes da luz escapa. |
+| 038 Kintsugema | Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico. |
+| 039 Orcarrasco | Quando você cai abaixo da metade do Vigor, vem para a Execução. |
+| 040 Glacibala | Abaixo da metade do Vigor, canta para se curar. |
+| 041 Karakanto | Só ataca com o palco armado: arma uma armadilha e, com ela no chão, usa o golpe mais forte. Varra o terreiro para atrasá-lo. |
+| 042 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
+| 043 Frankocó | Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte. |
+| 044 Renacocó | Abaixo da metade do Vigor, para de atacar e se cura. |
+| 045 Sirenocó | Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota. |
+| 046 Alectarion | Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento. |
+| 047 Alvorante | Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia. |
+| 048 Vésperon | Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
+| 049 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
+| 050 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
+| 051 Nidhárok | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -471,16 +493,16 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Suportes no 3 contra 3 (nível 50, medido na primeira parte da revisão):** abrir a luta com um suporte aumenta a chance de vencer em 33% dos casos; antes, 18%. Na média, atacar logo ainda é melhor.
 
-**Força de cada galeto:** a grande simulação dos 41, galeto por galeto, está no [BALANCEAMENTO.md](BALANCEAMENTO.md) (01/01/2027). Em resumo, de quanto em 100 Rinhas cada um vence, somando duelo, mato e 3 contra 3 nos níveis 12, 25 e 50:
+**Força de cada galeto:** a grande simulação, galeto por galeto, está no [BALANCEAMENTO.md](BALANCEAMENTO.md) (01/01/2027). Em resumo, de quanto em 100 Rinhas cada um vence, somando duelo, mato e 3 contra 3 nos níveis 12, 25 e 50:
 
 <!-- FAIXAS: da grande simulação -->
 | Raridade | Do mais fraco ao mais forte | Média |
 |---|---|---|
-| Caipiras | 31 a 35 | 32 |
-| Raçudos | 35 a 46 | 41 |
-| Campeões | 49 a 55 | 52 |
-| Encantados | 54 a 67 | 60 |
-| Lendas | 80 a 86 | 83 |
+| Caipiras | 27 a 37 | 33 |
+| Raçudos | 33 a 50 | 42 |
+| Campeões | 53 a 58 | 55 |
+| Encantados | 51 a 76 | 60 |
+| Lendas | 81 a 84 | 82 |
 <!-- fim FAIXAS -->
 
 Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
@@ -521,7 +543,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 
-## Os 318 golpes
+## Os 353 golpes
 
 <!-- GOLPES: gerado -->
 ### Ar · ataques (24)
@@ -573,7 +595,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Ruído de Barragem | 50 | Tontura garantida no adversário. |
 | Vácuo de Eco | 50 | Só funciona na Ventania. Os 2 próximos golpes mágicos no adversário causam +50% de dano. |
 
-### Elétrico · ataques (21)
+### Elétrico · ataques (22)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -595,6 +617,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Círculo Voltaico | 40 | 80 mágico | +50% de dano se o golpe anterior também foi Elétrico. |
 | Estalo Voltaico | 40 | 40 mágico | Acerta 2 vezes. |
 | Faíscas do Geodo | 40 | 80 mágico | 25% de chance de Tontura. |
+| Dança Voltaica | 50 | 80 mágico | 50% de chance de Choque. |
 | Rede de Relâmpagos | 50 | 90 mágico | +50% de dano em quem perdeu Agilidade. |
 | Ruptura de Alta Tensão | 70 | 110 mágico | +50% de dano no Santuário dos Raios. |
 | Julgamento dos Raios | 80 | 140 mágico | +50% de dano em quem está em Choque, e o Choque passa. |
@@ -623,36 +646,40 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (12)
+### Escuridão · ataques (15)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Carta na Manga | 0 | 40 físico | +50% de dano se o último ataque do adversário não acertou o usuário. |
 | Bote no Breu | 30 | 70 físico | +50% de dano em quem está com um estado negativo. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
+| Mordida Abissal | 40 | 80 físico | +50% de dano em quem está Preso. |
 | Voo Noturno | 40 | 80 físico | Age primeiro. |
+| Devorador de Trevas | 50 | 80 físico | Recupera 50% do dano causado. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
+| Queda do Abismo | 70 | 110 físico | Atravessa proteções, escudos e bônus de defesa. |
 | Revoada do Eclipse | 80 | 130 físico | Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano). |
-| Três Quedas | 80 | 130 físico | +50% de dano em quem está abaixo da metade do Vigor. |
+| Três Quedas | 80 | 130 físico | Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder. |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
 | Troco no Escuro | 40 | 80 mágico | +50% de dano se levou um golpe desde a última ação. |
 | Vela Soprada | 40 | 80 mágico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | No Eclipse Total, atravessa proteções, escudos e bônus de defesa. |
 
-### Escuridão · suportes (7)
+### Escuridão · suportes (8)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
 | Cai a Noite | 20 | Invoca o Santuário das Sombras por 5 rodadas. |
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
 | Fumaça e Espelhos | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
+| Luz que Chama | 40 | O adversário fica Preso por 2 rodadas: não troca nem esquiva. Os 2 próximos golpes no adversário causam +25% de dano. |
 | Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Truque Trocado | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
-| Uivo da Véspera | 40 | O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas. |
+| Uivo da Véspera | 40 | Acorda a asa caída na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas. |
 
-### Fogo · ataques (31)
+### Fogo · ataques (33)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -673,6 +700,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Garra Vulcânica | 50 | 80 físico | Os 2 próximos golpes físicos no adversário causam +25% de dano. |
 | Quebra-Forja | 60 | 100 físico | Quebra proteções, escudos e bônus de defesa antes de bater: +50% de dano se havia algum. |
 | Espeto da Fuga | 70 | 120 físico | +25% de dano por aliado caído (até +100%). |
+| Erupção de Vapor | 80 | 110 físico | 50% de chance de Chamusca. |
 | Faísca de Terreiro | 0 | 40 mágico | 25% de chance de Chamusca. |
 | Sopro de Cinzas | 20 | 60 mágico | O adversário perde 10 de fôlego (30 se estiver com Chamusca). |
 | Clarão de Pólen | 30 | 70 mágico | Age primeiro. |
@@ -687,8 +715,9 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Tormenta do Anel Rubro | 50 | 80 mágico | Invoca o Ensolarado por 5 rodadas. |
 | Penas de Brasa | 60 | 40 mágico | Acerta 3 vezes. Cada acerto tem 25% de chance de Chamusca. |
 | Ave Fênix | 80 | 150 mágico | +50% de dano depois de renascer. |
+| Ruína Abissal | 80 | 50 mágico | Acerta 3 vezes. |
 
-### Fogo · suportes (24)
+### Fogo · suportes (25)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -710,6 +739,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Ninho de Passagem | 40 | O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar. |
 | Oração do Retorno | 40 | O próximo aliado a entrar recebe 50% menos dano nos 2 próximos golpes. |
 | Reacender | 40 | Recupera 25% do Vigor (50% no Ensolarado). |
+| Sentença | 40 | O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos golpes no adversário causam +25% de dano. |
 | Somos Todos Esporacus! | 40 | +25 na sua Torcida. Os 2 próximos aliados a entrar causam +50% de dano no primeiro ataque. |
 | Alvorada Purificadora | 50 | Tira o estado negativo do bando inteiro. Quem tem menos Vigor no bando recupera 25%. |
 | Armadura de Brasa | 50 | Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu. |
@@ -717,26 +747,29 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
 | Juramento da Fênix | 70 | Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó. |
 
-### Gelo · ataques (8)
+### Gelo · ataques (10)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
 | Espora de Granizo | 40 | 30 físico | Acerta 3 vezes. |
 | Estocada do Inverno | 40 | 80 físico | O adversário perde 25% de Agilidade por 2 rodadas. |
+| Impacto Glacial | 50 | 80 físico | 25% de chance de Congelamento. |
 | Lasca de Gelo | 0 | 40 mágico | +50% de dano em quem perdeu Agilidade. |
 | Sopro Polar | 20 | 60 mágico | O adversário perde 25% de Agilidade por 2 rodadas. |
 | Voo Glacial | 20 | 60 mágico | Age primeiro. |
 | Estalactite | 30 | 60 mágico | 25% de chance de Congelamento. |
+| Dorso de Iceberg | 40 | 80 mágico | O próximo golpe recebido causa 25% menos dano. |
 | Avalanche | 50 | 90 mágico | +50% de dano se agir depois do adversário. |
 | Aurora de Diamante | 80 | 120 mágico | Congelamento garantido em quem está com Geada. |
 
-### Gelo · suportes (4)
+### Gelo · suportes (5)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
 | Primeira Neve | 20 | Invoca a Nevasca por 5 rodadas. |
 | Espelho de Gelo | 40 | No próximo golpe mágico recebido, 50% menos dano e metade do dano volta para quem bateu. |
 | Guarda da Aurora | 40 | Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar. |
+| Muralha do Fiorde | 40 | Ganha um escudo de 25% do Vigor por 3 rodadas. O adversário perde 25% de Agilidade por 3 rodadas. |
 | Inverno nos Ossos | 50 | Congelamento garantido no adversário. |
 
 ### Neutro · ataques (16)
@@ -832,7 +865,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu. |
 | Jardim da Discórdia | 80 | Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
 
-### Terra · ataques (35)
+### Terra · ataques (37)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -847,6 +880,8 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Pisada de Lastro | 30 | 100 físico | Sempre age por último. |
 | Cinzel Quebra-Manto | 40 | 70 físico | Ignora 50% da defesa do adversário. |
 | Giro do Bastão Dourado | 40 | 80 físico | O bastão cresce 2 tamanhos de uma vez. |
+| Giro do Casco | 40 | 80 físico | Usa a Defesa Física no lugar do Ataque. +50% de dano se agir depois do adversário. |
+| Golpe de Martelo | 40 | 80 físico | 25% de chance de Tontura. |
 | Martelo de Estratos | 40 | 80 físico | O próximo golpe físico no adversário causa +25% de dano. |
 | Ombro de Cascalho | 40 | 80 físico | O próximo ataque do adversário causa 25% menos dano. |
 | Passo do Peregrino | 40 | 70 físico | Os 2 próximos golpes físicos recebidos causam 25% menos dano. |
@@ -872,7 +907,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Tempestade Cristalina | 50 | 80 mágico | Invoca a Tempestade de Areia por 5 rodadas. |
 | Erupção de Geodo | 70 | 130 mágico | Não pode ser usado duas vezes seguidas. |
 
-### Terra · suportes (21)
+### Terra · suportes (22)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -890,6 +925,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Coluna de Guarda | 40 | Os 3 próximos golpes recebidos causam 50% menos dano. Fica Preso por 3 rodadas: não troca nem esquiva. |
 | Couraça de Lodo | 40 | Os 2 próximos golpes recebidos causam 50% menos dano. Perde 25% de Agilidade por 3 rodadas. |
 | Couraça do Subsolo | 40 | Recebe 25% menos dano físico até sair de campo. |
+| Desafio da Arena | 40 | O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos ataques causam +25% de dano. |
 | Fissura Absoluta | 40 | Só funciona se o adversário tiver um estado negativo. Os 2 próximos golpes no adversário causam +50% de dano. |
 | Fúria da Bigorna | 40 | O próximo ataque físico causa +100% de dano. Até lá, os golpes recebidos causam +25%. |
 | Guarda de Porcelana | 40 | Age primeiro. O próximo golpe recebido causa 50% menos dano. Ele vale por 2 Emendas de Ouro. |
@@ -898,7 +934,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
 | Véu de Penas | 40 | Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar. |
 
-### Água · ataques (20)
+### Água · ataques (31)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -907,38 +943,54 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Pancada de Maré | 30 | 80 físico | Usa a Defesa Física no lugar do Ataque. |
 | Pinçada da Ressaca | 30 | 70 físico | O próximo ataque do adversário causa 25% menos dano. |
 | Açoite de Corredeira | 40 | 70 físico | O adversário perde 20 de fôlego (40 se estiver Afogado). |
+| Execução | 40 | 80 físico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Fôlego de Ressaca | 40 | 70 físico | Rouba 10 de fôlego do adversário. |
+| Espirro de Espinhos | 50 | 30 físico | Acerta 3 vezes. Cada acerto tem 25% de chance de Envenenamento. |
 | Quebra-Cais | 60 | 100 físico | Usa a Defesa Física no lugar do Ataque. +50% de dano se o adversário tiver mais fôlego que o usuário. |
+| Boca do Abismo | 70 | 100 físico | Recupera 50% do dano causado. |
+| Estouro do Balão | 70 | 110 físico | Usa a Defesa Física no lugar do Ataque. +50% de dano se levou um golpe desde a última ação. |
+| Maré do Navegante | 70 | 130 físico | Sempre age por último. Recupera 25% do dano causado. |
 | Punho da Fortaleza | 70 | 120 físico | Usa a Defesa Física no lugar do Ataque. O próximo golpe recebido causa 25% menos dano. |
+| Virada do Gladiador | 70 | 110 físico | +50% de dano se tiver menos Vigor (em %) que o adversário. |
+| Presas do Fiorde | 80 | 60 físico | Acerta 2 vezes. +50% de dano em quem perdeu Agilidade. |
 | Gota Disparada | 0 | 40 mágico | Age primeiro. |
 | Orvalho Cortante | 20 | 60 mágico | Na Chuva, recupera 10% do Vigor. |
 | Arpejo da Ressaca | 30 | 70 mágico | Deixa o Eco Submerso no adversário por 2 rodadas: o próximo golpe mágico de Ar do usuário causa +25% de dano. |
 | Coluna de Espuma | 30 | 60 mágico | 50% de chance de Afogamento. |
 | Estalo das Brânquias | 30 | 70 mágico | +50% de dano se recuperou Vigor desde a última ação. |
+| Jato de Tinta | 30 | 60 mágico | Por 2 rodadas, os ataques do adversário têm 25% de chance de errar. |
 | Pressão do Manancial | 30 | 70 mágico | +50% de dano em quem tem menos de 50 de fôlego. |
 | Dilúvio Branquial | 50 | 90 mágico | Na Chuva, acerta 2 vezes (a 2ª com metade do dano). |
 | Espiral de Monção | 50 | 90 mágico | +50% de dano se houver um clima ativo. |
 | Vórtice Azul | 50 | 80 mágico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Prisão Abissal | 60 | 50 mágico | Afogamento garantido. Invoca a Chuva por 5 rodadas. |
 | Maré de Ouro | 70 | 120 mágico | Gasta as Emendas de Ouro: +25% de dano por emenda (até +100%). |
+| Redemoinho de Oito Braços | 70 | 30 mágico | Acerta 4 vezes. |
 | Tsunami de Bolhas | 70 | 120 mágico | +25% de dano na Chuva. |
+| Último Ato das Marés | 70 | 110 mágico | +50% de dano se o adversário for menos ágil. |
+| Maré Glacial | 80 | 110 mágico | 25% de chance de Congelamento. |
 
-### Água · suportes (14)
+### Água · suportes (19)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
 | Canto das Nuvens | 20 | Invoca a Chuva por 5 rodadas. |
+| Camuflagem | 30 | +50% de esquiva por 1 rodada. O próximo ataque age primeiro. |
 | Maré Entorpecente | 30 | Afogamento garantido no adversário. |
 | Neblina de Contrafoco | 30 | Os 3 próximos ataques do adversário gastam 10 de fôlego a mais. |
 | Névoa Protetora | 30 | O próximo golpe mágico recebido causa 50% menos dano. |
 | Redoma de Orvalho | 30 | Imune a estados negativos por 4 rodadas. |
+| Casco Fechado | 40 | Ganha um escudo de 25% do Vigor até ele quebrar. Tira o estado negativo do usuário. |
+| Inflar | 40 | O próximo golpe físico recebido causa 50% menos dano e deixa Envenenamento em quem bateu. |
 | Lama de Passagem | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. O adversário perde 25% de Agilidade por 3 rodadas. |
 | Maré de Retirada | 40 | Troca por um aliado da reserva, que recupera 25% do Vigor. |
+| Passo de Balé | 40 | +25% de esquiva por 3 rodadas. +25% de Agilidade por 3 rodadas. |
 | Redemoinho Exaustivo | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica Afogado. |
 | Véu de Maré | 40 | Recebe 25% menos dano mágico até sair de campo. |
 | Ária da Maré Eterna | 40 | Ganha um escudo de 25% do Vigor por 2 rodadas (50% se fechar uma melodia). |
 | Banho Reparador | 50 | Quem tem menos Vigor no bando recupera 50%. |
 | Banho Sereno | 50 | Recupera 25% do Vigor. Tira o estado negativo do usuário. |
+| Canto da Ilha | 50 | Recupera 25% do Vigor. Os 2 próximos golpes recebidos causam 25% menos dano. |
 | Maré da Consciência | 50 | Os 3 próximos ataques mágicos causam +25% de dano. Os 3 próximos golpes mágicos recebidos causam 25% menos dano. |
 | Coroa de Aguaceiro | 60 | Invoca a Chuva por 5 rodadas. Recupera 10% do Vigor no fim de cada rodada de Chuva. |
 <!-- fim GOLPES -->

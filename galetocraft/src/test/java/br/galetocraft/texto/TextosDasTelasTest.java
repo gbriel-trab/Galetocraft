@@ -159,6 +159,23 @@ class TextosDasTelasTest {
 			}
 	}
 
+	/** O balão da conversa (TelaConversa: 148 de largura, 7 de margem de cada lado, 46 de altura) tem lugar para quatro linhas. */
+	@Test
+	void asFalasCabemNoBalaoDaConversa() {
+		final Pattern doBalao = Pattern.compile("galetocraft\\.(galista\\.desafio\\.\\d|povo\\.\\w+\\.oi\\.1|aprendiz\\.(estrada|galista|(fala|revanche|volte)\\..*))");
+		for (Lingua l : Lingua.values()) {
+			final List<String> falas = new ArrayList<>();
+			l.textos().forEach((chave, texto) -> {
+				if (doBalao.matcher(chave).matches())
+					falas.add(texto.replace("%s", "Quetzalcocó")); // o nome mais comprido
+				else if (chave.startsWith("galetocraft.trio.grao."))
+					falas.add(Textos.em(l, "trio.pedido", texto));
+			});
+			assertTrue(falas.size() > 40, l + ": " + falas.size() + " falas");
+			assertEquals(List.of(), falas.stream().filter(f -> linhas(f, 148 - 14) > 4).toList(), l + ": não cabem no balão");
+		}
+	}
+
 	/** Mestra Maré, Verdejar e Ventania também dão treino e revanche: o que o jogo diz ali não pode chamar o Mestre de "ele". */
 	@Test
 	void aCadeiraEOTreinoServemParaMestreEMestra() {

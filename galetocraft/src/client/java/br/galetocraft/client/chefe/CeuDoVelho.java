@@ -43,11 +43,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CeuDoVelho {
 	private static final Identifier ESTRELA = GaletocraftMod.id("textures/ceu/estrela.png");
-	/** As fileiras: quantas constelações, a que altura e de quantos em quantos graus. A última espécie da conta fica no alto de tudo. */
-	private static final int[][] FILEIRAS = { { 11, 16, 18 }, { 9, 33, 22 }, { 7, 50, 30 }, { 5, 66, 46 } };
-	private static final int NO_ALTO = 84;
-	/** Meia largura de cada desenho, em graus. */
-	private static final double LARGO = 7.2, LARGO_NO_ALTO = 12;
+	/** A altura da fileira de baixo, em graus, e a da última espécie da conta, que fica no alto de tudo. */
+	private static final double EMBAIXO = 16, NO_ALTO = 84;
+	/** Até onde a fileira vai para cada lado: um pouco menos do que a cabeça de quem está sentado vira, para todas poderem ser olhadas. */
+	private static final double PARA_O_LADO = AssentoEntity.VIRA - 3;
+	/** Meia largura de cada desenho, em graus: a maior em que todas cabem, e nunca mais que isto. {@code FOLGA}: de um desenho ao outro. */
+	private static final double LARGO = 7.2, LARGO_NO_ALTO = 12, FOLGA = 1.1;
 	/** A que distância dos olhos ele é pintado, e a parte da distância de visão que a névoa ainda não pega. */
 	private static final double LONGE = 40, SEM_NEVOA = 0.8;
 	/** Uma se acende depois da outra, em tantos ticks; quanto demora para a escolhida clarear; e a que distância da mira ela ainda vale, em graus. */
@@ -70,7 +71,7 @@ public final class CeuDoVelho {
 
 	private static @Nullable List<Desenho> desenhos;
 	/** O quanto cada uma está clara, de 0 a {@link #CLAREIA}, neste tick e no anterior. */
-	private static final int[] CLARO = new int[64], ANTES = new int[64];
+	private static final int[] CLARO = new int[256], ANTES = new int[256];
 	private static int idade, escolhida = -1;
 	private static float frente;
 
@@ -88,9 +89,9 @@ public final class CeuDoVelho {
 		return escolhida < 0 ? null : desenhos().get(escolhida).especie().id();
 	}
 
-	/** Quantas cabem: todas as fileiras e a do alto. */
-	public static int testeCabem() {
-		return Math.min(CLARO.length, 1 + java.util.Arrays.stream(FILEIRAS).mapToInt(f -> f[0]).sum());
+	/** Onde fica cada uma: para que lado, a que altura e a meia largura, em graus. */
+	public static List<double[]> testeLugares() {
+		return desenhos().stream().map(d -> new double[] { d.lado(), d.sobe(), d.largo() }).toList();
 	}
 
 	/** Quantas constelações há no céu agora: 0 = a pessoa não está na pedra. */
@@ -122,14 +123,28 @@ public final class CeuDoVelho {
 			});
 			// a Lenda vai para o alto; as outras, na ordem do Galetário, de baixo para cima
 			especies.sort(java.util.Comparator.comparing((Especie e) -> br.galetocraft.dados.Regras.lendario(e.raridade())));
-			int i = 0;
-			for (int[] f : FILEIRAS)
-				for (int j = 0, n = Math.min(f[0], especies.size() - 1 - i); j < n; j++) // a última fileira, com menos, também fica no meio
-					l.add(ler(especies.get(i++), todas, (j - (n - 1) / 2.0) * f[2], f[1], LARGO));
+			final List<double[]> lugares = lugares(especies.size() - 1);
+			for (int i = 0; i < lugares.size(); i++)
+				l.add(ler(especies.get(i), todas, lugares.get(i)[0], lugares.get(i)[1], lugares.get(i)[2]));
 			l.add(ler(especies.getLast(), todas, 0, NO_ALTO, LARGO_NO_ALTO));
 			desenhos = List.copyOf(l);
 		}
 		return desenhos;
+	}
+
+	/** Em fileiras, de baixo para cima, o mais largo que der sem encostar uma na outra: com mais espécies, cada desenho encolhe um pouco. */
+	private static List<double[]> lugares(int quantas) {
+		for (double largo = LARGO;; largo -= 0.1) {
+			final List<double[]> l = new ArrayList<>();
+			for (double sobe = EMBAIXO; sobe < NO_ALTO - LARGO_NO_ALTO - largo && l.size() < quantas; sobe += 2 * largo * FOLGA) {
+				final double passo = 2 * largo * FOLGA / Math.cos(Math.toRadians(sobe));
+				final int n = Math.min((int) (2 * PARA_O_LADO / passo) + 1, quantas - l.size()); // a última fileira, com menos, também fica no meio
+				for (int j = 0; j < n; j++)
+					l.add(new double[] { (j - (n - 1) / 2.0) * passo, sobe, largo });
+			}
+			if (l.size() == quantas)
+				return l;
+		}
 	}
 
 	private static Desenho ler(Especie e, JsonObject todas, double lado, double sobe, double largo) {
@@ -181,7 +196,7 @@ public final class CeuDoVelho {
 			}
 		}
 		if (perto != escolhida && perto >= 0 && teve(mc, l.get(perto)))
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f + 0.035f * perto, 0.5f));
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f + 1.25f * perto / l.size(), 0.5f));
 		escolhida = perto;
 		for (int i = 0; i < l.size(); i++) {
 			ANTES[i] = CLARO[i];

@@ -2,8 +2,10 @@ package br.galetocraft.client.itens;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
+import br.galetocraft.client.Ossos;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.itens.ItemDeRinha;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -59,11 +61,33 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** Além daqui, em blocos, ele seria um ponto na tela. */
 	private static final double LONGE = 48;
 
+	/**
+	 * O rosto de quem tem coroa, aba de capuz ou chifre no mesmo osso da cabeça, em pixels do modelo: quanto ele vai para cada lado, o queixo, a
+	 * testa, a frente e a nuca. Nos outros, o rosto é a cabeça inteira.
+	 */
+	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 5.5f, 47.5f, 55.5f, -10.5f, -1 }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
+			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 }, "cocorvolt", new float[] { 4.1f, 34.5f, 42, -9.3f, -1.5f });
+
+	/**
+	 * As costas de quem tem corcova torta, uma ilha nelas, asas que se juntam atrás ou a crista até o rabo: a altura e o fundo do meio, quanto elas
+	 * descem para trás (graus) e a largura.
+	 */
+	private static final Map<String, float[]> COSTAS = Map.of("nidharok", new float[] { 60, 5, 30, 32 }, "glacibala", new float[] { 39, 3, 4, 26 },
+			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 });
+
+	/** As garras de quem tem a pata grande demais para uma bota, em pixels: quanto fica de fora de cada lado e na frente. */
+	private static final Map<String, float[]> GARRAS = Map.of("nidharok", new float[] { 7.5f, 7.5f });
+
+	/** O peito de quem anda com a cabeça longe dele: a altura e a frente. */
+	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 });
+
+	private final String especie;
 	private @Nullable BakedGeoModel medido;
 	private @Nullable Lugares lugares;
 
-	public ItemNoCorpo(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
+	public ItemNoCorpo(GeoRenderer<T, Void, LivingEntityRenderState> desenho, String especie) {
 		super(desenho);
+		this.especie = especie;
 	}
 
 	private static Onde onde(ItemDeRinha i) {
@@ -148,7 +172,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			return;
 		if (info.model() != this.medido) {
 			this.medido = info.model();
-			this.lugares = medir(info.model());
+			this.lugares = medir(info.model(), this.especie);
 		}
 		final Lugares l = this.lugares;
 		if (l == null)
@@ -171,7 +195,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			}
 			case CARA -> {
 				final float[] c = l.cabeca;
-				t = (c[1] - c[0]) * 1.18f;
+				t = Math.min((c[1] - c[0]) * 1.18f, (c[3] - c[2]) * 2.6f); // na cabeça larga e baixa, ela não pode tapar o corpo
 				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.72f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
 			}
 			case PESCOCO -> {
@@ -231,36 +255,44 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	/** Nem todo corpo tem o peito separado: aí vale o corpo inteiro. */
 	private static String osso(BakedGeoModel modelo, String qual) {
-		return qual.equals("peito") && modelo.getBone(qual).isEmpty() ? "corpo" : qual;
+		return Ossos.nome(modelo, qual);
 	}
 
 	// ---------------------------------------------------------------- medir
 
 	/** Uma vez por modelo: a cabeça, a frente do peito logo abaixo dela, o alto das costas e os pés. */
-	private static @Nullable Lugares medir(BakedGeoModel modelo) {
+	private static @Nullable Lugares medir(BakedGeoModel modelo, String especie) {
 		final float[] cabeca = vazia(), tronco = vazia();
-		modelo.getBone("cabeca").ifPresent(b -> so(b, cabeca));
-		for (String n : new String[] { "corpo", "peito", "peitoral" })
+		final GeoBone dele = Ossos.de(modelo, "cabeca"), raiz = Ossos.de(modelo, "corpo");
+		if (dele == null || raiz == null)
+			return null;
+		final boolean soCabeca = Ossos.soCabeca(modelo); // polvo e baiacu: as costas e o pescoço deles também são a cabeça
+		so(dele, cabeca);
+		for (String n : soCabeca ? new String[] { dele.name() } : new String[] { "corpo", "tronco", "peito", "peitoral" })
 			modelo.getBone(n).ifPresent(b -> so(b, tronco));
 		if (cabeca[0] > cabeca[1] || tronco[0] > tronco[1])
 			return null;
-		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])), alto = cabeca[3] - cabeca[2];
+		final float[] rosto = ROSTO.get(especie), ascostas = COSTAS.get(especie), opeito = PEITO.get(especie);
+		if (rosto != null)
+			for (int i = 0; i < 6; i++)
+				cabeca[i] = (i == 0 ? -rosto[0] : rosto[i - 1]) / 16;
+		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])) * (soCabeca ? 0.66f : 1), alto = cabeca[3] - cabeca[2];
 		final float cx = (cabeca[0] + cabeca[1]) / 2, cz = (cabeca[4] + cabeca[5]) / 2;
 		// uma crista fina fura o chapéu e fica bem assim; topete cheio, folhagem ou outro chapéu, não: ele sobe até quase tudo ficar embaixo
 		final List<float[]> penteado = new ArrayList<>();
-		modelo.getBone("cabeca").ifPresent(b -> tudo(b, penteado));
+		tudo(dele, penteado);
 		float topo = cabeca[3];
 		while (topo < cabeca[3] + 2 * alto && emCima(penteado, topo, cx, cz, lado) > 0.05f * lado * lado * lado)
 			topo += 0.05f * alto;
 		final float fundo = tronco[5] - tronco[4], peito = cabeca[2] - tronco[2];
-		final GeoBone raiz = modelo.getBone("corpo").orElseThrow();
 		final float[] frente = { Float.MAX_VALUE };
 		naFrente(raiz, cabeca[2] - 0.4f * lado, cabeca[2], 0.22f * lado, frente);
 		final float costasZ = tronco[4] + 0.62f * fundo;
 		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado);
 		final boolean queixo = peito < 0.22f * lado;
-		return new Lugares(lado, cabeca, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
-				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, costas(raiz, tronco, cabeca, lado), pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+		return new Lugares(lado, cabeca, cx, topo, cz, peito, opeito != null ? opeito[0] / 16 : cabeca[2],
+				opeito != null ? opeito[1] / 16 : queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0], costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ,
+				ascostas != null ? new float[] { ascostas[0] / 16, ascostas[1] / 16, ascostas[2], ascostas[3] / 16 } : costas(raiz, tronco, cabeca, lado), pe(modelo, especie, "pe_d"), pe(modelo, especie, "pe_e"));
 	}
 
 	/**
@@ -313,16 +345,24 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			tudo(filho, cubos);
 	}
 
-	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
-		final float[] c = vazia();
-		modelo.getBone(osso).ifPresent(b -> so(b, c));
-		return c[0] > c[1] ? null : c;
+	private static float @Nullable [] pe(BakedGeoModel modelo, String especie, String qual) {
+		final float[] c = vazia(), garras = GARRAS.get(especie);
+		modelo.getBone(Ossos.nome(modelo, qual)).ifPresent(b -> so(b, c));
+		if (c[0] > c[1])
+			return null;
+		if (garras != null) {
+			c[0] += garras[0] / 16;
+			c[1] -= garras[0] / 16;
+			c[4] += garras[1] / 16;
+		}
+		return c;
 	}
 
 	/** Asas, cauda, pernas e cabeça não são tronco: mexem-se por conta própria. */
 	private static boolean solto(String osso) {
 		return osso.startsWith("cabeca") || osso.startsWith("asa") || osso.startsWith("cauda") || osso.startsWith("rabo") || osso.startsWith("perna") || osso.startsWith("coxa")
-				|| osso.startsWith("pe_") || osso.startsWith("canela") || osso.startsWith("pata") || osso.startsWith("capa") || osso.startsWith("manto");
+				|| osso.startsWith("pe_") || osso.startsWith("canela") || osso.startsWith("pata") || osso.startsWith("capa") || osso.startsWith("manto")
+				|| osso.startsWith("braco") || osso.startsWith("aleta") || osso.startsWith("defesa") || osso.startsWith("fita");
 	}
 
 	/** A face mais à frente do tronco nesta faixa de altura, bem no meio. */

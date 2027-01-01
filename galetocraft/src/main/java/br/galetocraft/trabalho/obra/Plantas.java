@@ -100,7 +100,7 @@ public final class Plantas {
 
 	/** As do começo abrem o livro, e as estátuas o fecham, na ordem do Galetário; entre elas, os povos. */
 	private static int vez(Qual q) {
-		return q.id.startsWith(BASE + "/") ? -1 : q.id.startsWith(ESTATUA + "/") ? DadosGaletocraft.get().especie(q.id.substring(ESTATUA.length() + 1)).numero() : 0;
+		return q.id.startsWith(BASE + "/") ? -1 : q.id.startsWith(ESTATUA + "/") ? DadosGaletocraft.get().lugar(q.id.substring(ESTATUA.length() + 1)) : 0;
 	}
 
 	/** A planta da estátua desta espécie. */

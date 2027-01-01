@@ -23,8 +23,8 @@ public final class PlacaDaBussola {
 
 	private static void desenhar(GuiGraphics g, DeltaTracker tempo) {
 		final Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.screen != null || mc.options.hideGui || !BussolaDePluma.naMao(mc.player))
-			return;
+		if (mc.player == null || mc.screen != null || mc.options.hideGui || PularFesta.agora() || !BussolaDePluma.naMao(mc.player))
+			return; // no fim da Rinha este lugar é do botão Pular
 		final GaloEntity ele = BussolaDePluma.alvo();
 		final boolean viu = ele != null && Descobertas.de(mc.player).conhecimento(ele.especie()) != Conhecimento.DESCONHECIDA;
 		final String nome = ele == null ? Textos.s("bussola.ninguem") : viu ? ele.dadosEspecie().nome() : Textos.s("bussola.quem"), longe = ele == null ? "" : Textos.s("bussola.blocos", Math.round(ele.distanceTo(mc.player)));

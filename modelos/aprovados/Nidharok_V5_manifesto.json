@@ -1,0 +1,159 @@
+{
+  "nome": "Nidhárok",
+  "titulo": "O Devorador do Abismo",
+  "id": "nidharok",
+  "elementos": [
+    "Escuridão",
+    "Fogo"
+  ],
+  "raridade": "Lendário",
+  "identificador_geometria": "geometry.nidharok",
+  "altura_visual_blocos": 6,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "descricao_medida": "Do plano de apoio das patas ao ponto mais alto da asa erguida na pose base. A caixa de colisão é independente.",
+  "versao": "V5",
+  "modelos": {
+    "glb": {
+      "arquivo": "Nidharok_V5.glb",
+      "sha256": "3b5ab3c279ba87919818c510484a9e3e959fe789099623430ca760884e4e8345",
+      "bytes": 971508
+    },
+    "blockbench": {
+      "arquivo": "Nidharok_V5.bbmodel",
+      "sha256": "2e28330c295d40a45c17c50218326fdcf99b92a13f2c48b0a2c236ab537c4bd7",
+      "bytes": 3786236
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/nidharok.animation.json",
+      "sha256": "69ceaa1cce07a15fcea826fa9913ce2827a6a33e845a1c9fa43758d576d8ce59",
+      "bytes": 725293,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/nidharok.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/nidharok.geo.json",
+      "sha256": "422bdbee068869293a01cf1847960f868ab5b0e12521ee18b90d6725e01d3b59",
+      "bytes": 55034,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/nidharok.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/nidharok.png",
+      "sha256": "2863953e780b7aa59bbad198b0d7fda7e1cadcd66be07a0be4cbf88c16edca36",
+      "bytes": 11528,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/nidharok.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/nidharok_glowmask.png",
+      "sha256": "8b8a1e2d04f13a57035c40366751042b028347aadcecd27fb360337162d72fc1",
+      "bytes": 1058,
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/nidharok_glowmask.png"
+    }
+  },
+  "ossos": 49,
+  "pecas": 178,
+  "volumes": 86,
+  "planos": 92,
+  "pecas_criatura": 140,
+  "pecas_efeitos": 38,
+  "textura_px": [
+    256,
+    256
+  ],
+  "clipes": [
+    "animation.nidharok.idle",
+    "animation.nidharok.apresentacao",
+    "animation.nidharok.walk",
+    "animation.nidharok.corrida",
+    "animation.nidharok.briga",
+    "animation.nidharok.ataque",
+    "animation.nidharok.ataque_investida",
+    "animation.nidharok.esquiva",
+    "animation.nidharok.dor",
+    "animation.nidharok.voo",
+    "animation.nidharok.devorador_de_trevas",
+    "animation.nidharok.ruina_abissal",
+    "animation.nidharok.vitoria",
+    "animation.nidharok.repouso"
+  ],
+  "total_clipes": 14,
+  "escala_editor_para_geo": 1.0,
+  "movimentos": {
+    "idle": {
+      "rotulo": "Vigília",
+      "duracao_s": 5.6,
+      "loop": true
+    },
+    "apresentacao": {
+      "rotulo": "O Devorador do Abismo",
+      "duracao_s": 3.9,
+      "loop": false
+    },
+    "walk": {
+      "rotulo": "Passada",
+      "duracao_s": 1.4,
+      "loop": true
+    },
+    "corrida": {
+      "rotulo": "Corrida",
+      "duracao_s": 0.9,
+      "loop": true
+    },
+    "briga": {
+      "rotulo": "Guarda de Rinha",
+      "duracao_s": 2.8,
+      "loop": true
+    },
+    "ataque": {
+      "rotulo": "Bicada",
+      "duracao_s": 1.2,
+      "loop": false
+    },
+    "ataque_investida": {
+      "rotulo": "Investida",
+      "duracao_s": 1.8,
+      "loop": false
+    },
+    "esquiva": {
+      "rotulo": "Esquiva",
+      "duracao_s": 1.3,
+      "loop": false
+    },
+    "dor": {
+      "rotulo": "Reação ao dano",
+      "duracao_s": 1.2,
+      "loop": false
+    },
+    "voo": {
+      "rotulo": "Voo rasante",
+      "duracao_s": 3.6,
+      "loop": false
+    },
+    "devorador_de_trevas": {
+      "rotulo": "Devorador de Trevas",
+      "duracao_s": 3.4,
+      "loop": false
+    },
+    "ruina_abissal": {
+      "rotulo": "Ruína Abissal",
+      "duracao_s": 4.8,
+      "loop": false
+    },
+    "vitoria": {
+      "rotulo": "Vitória",
+      "duracao_s": 3.3,
+      "loop": false
+    },
+    "repouso": {
+      "rotulo": "Repouso",
+      "duracao_s": 5.4,
+      "loop": true
+    }
+  },
+  "validacao": {
+    "visual": "V5 aprovada",
+    "GLB": "Importado no Blender 4.3.2 com 14 clipes",
+    "Minecraft": "Teste no cliente com GeckoLib pendente"
+  }
+}

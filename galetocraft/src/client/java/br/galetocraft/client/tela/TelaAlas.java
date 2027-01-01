@@ -64,14 +64,15 @@ public class TelaAlas extends TelaDoLivro {
 				g.renderOutline(x, ly, w, alto - 2, LivroAntigo.TINTA_VERMELHA);
 			quadro(g, a, ganho, x + 3, meio - 6, 18, 12, 2);
 			g.drawString(font, a.nome(), x + 25, meio - 4, LivroAntigo.TINTA, false);
-			// um grão por galeto da turma: cheio = capturado, vazado = falta
+			// um grão por galeto da turma: cheio = capturado, vazado = falta; turma grande, em duas fileiras, para caber ao lado do nome
 			final int tem = a.capturados(sabe), n = a.turma().size();
 			final String quantos = tem + "/" + n;
 			g.drawString(font, quantos, x + w - 4 - font.width(quantos), meio - 4, tem == n ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA_SUAVE, false);
+			final int fila = n > 6 ? (n + 1) / 2 : n;
 			for (int j = 0; j < n; j++) {
-				final int gx = x + w - 7 - conta - (n - j) * 5;
-				g.fill(gx, meio - 2, gx + 4, meio + 2, LivroAntigo.SEPIA);
-				g.fill(gx + 1, meio - 1, gx + 3, meio + 1, j < tem ? 0xFFF2B632 : LivroAntigo.PERGAMINHO);
+				final int gx = x + w - 7 - conta - (fila - j % fila) * 5, gy = n > 6 ? meio - 5 + j / fila * 5 : meio - 2;
+				g.fill(gx, gy, gx + 4, gy + 4, LivroAntigo.SEPIA);
+				g.fill(gx + 1, gy + 1, gx + 3, gy + 3, j < tem ? 0xFFF2B632 : LivroAntigo.PERGAMINHO);
 			}
 		}
 	}

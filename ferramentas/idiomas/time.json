@@ -56,7 +56,7 @@
   "acao.montar.dica": ["Suba nas costas dele e corra.", "Hop on its back and run."],
   "acao.descer": ["Descer", "Get off"],
   "acao.descer.dica": ["Desça das costas dele.", "Get off its back."],
-  "acao.item": ["Dar item", "Give item"],
+  "acao.item": ["Dar item", "Item"],
   "acao.item.dica": ["Dê a ele algo da sua mochila.", "Give it something from your bag."],
   "acao.golpes": ["Golpes", "Moves"],
   "acao.golpes.dica": ["Escolha os golpes que ele leva para a Rinha.", "Choose the moves it takes into the Rinha."],

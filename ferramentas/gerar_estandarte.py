@@ -32,15 +32,17 @@ ORDEM_DOS_TROFEUS = ["donos", "lenda", "casa", "ruinas", "mutirao", "fim", "copa
 LADO, K = 32, 8  # o desenho nasce K vezes maior e é reduzido sem meio-tom
 CREME, OURO, TINTA = (255, 241, 207), (255, 200, 66), (52, 29, 12)
 
-# giro do modelo e o olho (no desenho de 30 pontos): cada galeto do lado em que se lê melhor
+# giro do modelo e o olho, ou os dois olhos de quem se lê de frente (no desenho de 30 pontos): cada galeto do lado em que se lê melhor
 GALETOS = {
     "axococo": (90, 24, 11), "cabacoco": (60, 24, 14), "carangoco": (75, 22, 8), "castoroco": (90, 24, 8), "cocorak": (90, 22, 8),
     "cocorion": (60, 11, 6), "cocorrego": (60, 12, 7), "cocorvolt": (90, 19, 8), "espinhoco": (75, 24, 10), "esporoco": (60, 22, 8),
     "faiscoco": (90, 24, 9), "frankoco": (75, 20, 7), "libeloco": (60, 21, 7), "mariposoco": (60, 18, 8), "morcegalo": (75, 16, 9),
-    "pirococo": (75, 18, 6), "quartzalo": (90, 26, 6), "quetzalcoco": (90, 25, 6), "renacoco": (75, 13, 6), "salambrasa": (60, 23, 11),
+    "pirococo": (75, 20, 4), "quartzalo": (90, 26, 6), "quetzalcoco": (90, 25, 6), "renacoco": (75, 13, 6), "salambrasa": (60, 23, 11),
     "sirenoco": (90, 25, 7), "taturico": (75, 25, 10), "vagalo": (75, 21, 10), "wukoco": (60, 10, 6),
     "garnaparte": (60, 24, 11), "karakanto": (90, 19, 9), "alvorante": (90, 18, 8), "esporacus": (90, 20, 9), "kintsugema": (90, 21, 7),
     "cisnevao": (90, 18, 8), "corveu": (90, 18, 8), "alectarion": (90, 18, 8), "vesperon": (120, 24, 5),
+    "tartugalo": (75, 25, 7), "polvoco": (0, 7, 11, 15, 11), "baiaco": (60, 23, 11, 27, 11), "martelion": (0, 5, 11, 23, 11), "morsgard": (60, 24, 6),
+    "medusiria": (30, 17, 6), "abissolume": (90, 21, 6), "glacibala": (75, 26, 9), "orcarrasco": (90, 17, 7), "nidharok": (75, 24, 9),
     "cinerim": (90, 16, 10), "marulino": (90, 10, 10), "oleana": (90, 16, 10),
     "dunico": (90, 19, 10), "ventisco": (90, 12, 10), "trovim": (90, 16, 10), "cisneve": (90, 17, 10), "corvino": (90, 18, 10)}
 
@@ -322,13 +324,14 @@ def tapar_furos(a):
 
 
 def galeto(especie):
-    giro, ox, oy = GALETOS[especie]
+    giro, *olhos = GALETOS[especie]
     gerar_retratos.GIRO, gerar_retratos.INCLINACAO = giro, -4
     foto = gerar_retratos.foto(especie).getchannel("A")
     f = (LADO - 2) / max(foto.size)
     foto = foto.resize((max(1, round(foto.width * f)), max(1, round(foto.height * f))), Image.BOX)
     a = tapar_furos(np.asarray(foto) > 120)
-    a[oy:oy + 2, ox:ox + 2] = False
+    for ox, oy in zip(olhos[::2], olhos[1::2]):
+        a[oy:oy + 2, ox:ox + 2] = False
     m = np.zeros((LADO, LADO), bool)
     x, y = (LADO - a.shape[1]) // 2, (LADO - a.shape[0]) // 2
     m[y:y + a.shape[0], x:x + a.shape[1]] = a

@@ -401,7 +401,7 @@ public final class CompadreCena implements CenaNoJogo {
 			abrir();
 			palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 			palco.esperar(6);
-			palco.foto("70_" + String.format("%02d_", e.numero()) + e.id());
+			palco.foto("70_" + String.format("%02d_", e.lugar()) + e.id());
 		}
 	}
 

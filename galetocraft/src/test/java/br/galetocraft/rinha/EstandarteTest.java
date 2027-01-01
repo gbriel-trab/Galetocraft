@@ -2,6 +2,7 @@ package br.galetocraft.rinha;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,6 +69,10 @@ class EstandarteTest {
 	@Test
 	void trofeuSoDeQuemGanhou() {
 		assertFalse(Trofeus.TODOS.isEmpty());
+		for (br.galetocraft.dados.Especie e : br.galetocraft.dados.DadosGaletocraft.get().especies())
+			if (br.galetocraft.dados.Regras.lendario(e.raridade()))
+				assertTrue(Trofeus.TODOS.contains(Trofeus.daLenda(e.id())), e.id());
+		assertNotEquals(Trofeus.daLenda("quetzalcoco"), Trofeus.daLenda("nidharok"), "o Devorador dá o desenho dele");
 		assertEquals(Trofeus.TODOS.size(), new HashSet<>(Trofeus.TODOS).size());
 		for (String t : Trofeus.TODOS) {
 			assertFalse(Estandarte.DESENHOS.contains(t) || Estandarte.PRENDAS.contains(t), t);

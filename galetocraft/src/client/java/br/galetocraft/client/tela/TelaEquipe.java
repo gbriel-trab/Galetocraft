@@ -247,7 +247,7 @@ public class TelaEquipe extends TelaBase {
 		final int w = MEIO_L, fim = y + PAINEL_A;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
 		vestindo(ele.leva());
-		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
+		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, 0, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
 		final int nl = font.width(nome), nx = x + (w - nl - 12) / 2;
@@ -349,7 +349,7 @@ public class TelaEquipe extends TelaBase {
 
 	private List<FormattedCharSequence> dicaDoGolpe(Golpe gp, Lingua lingua) {
 		final List<FormattedCharSequence> l = new ArrayList<>(Galinheiro.frase(font, gp.elemento() == null || gp.elemento() == Elemento.NEUTRO ? 0xFFF4E0 : gp.elemento().cor, Component.literal(gp.nome(lingua))));
-		final String fatos = fatos(gp.causaDano() ? poder(gp.poder()) : "", custo(gp.energia(), ""));
+		final String fatos = fatos(gp.causaDano() ? poder(gp.id(), gp.poder()) : "", custo(gp.energia(), ""));
 		if (!fatos.isEmpty())
 			l.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Component.literal(fatos)));
 		if (!gp.descricao(lingua).isEmpty())
@@ -487,7 +487,7 @@ public class TelaEquipe extends TelaBase {
 				Acoes.de("ficha", null, () -> abrir(new TelaGaleto(this, ele)))));
 		if (Evolucao.pronto(ele))
 			l.addFirst(Acoes.de("evoluir", null, () -> EvolucaoNaTela.evoluir(ele)));
-		final int vao = 3, bw = (w - vao * (l.size() - 1)) / l.size();
+		final int vao = l.size() > 5 ? 2 : 3, bw = (w - vao * (l.size() - 1)) / l.size();
 		for (int i = 0; i < l.size(); i++) {
 			final Acoes.Acao a = l.get(i);
 			final int bx = x + i * (bw + vao);

@@ -6,6 +6,7 @@ import numpy as np
 from curvas import K, onda, pulso, treme, mole
 from poses import poses, mais, vezes, espelha, _abre
 from viver import sorte, bate_asas, TAU, paira, pisada
+import mar
 
 BATE = 1.10        # segundos: a hora em que o golpe de perto acerta (22 ticks, igual ao servidor)
 IDA = .72          # sai do lugar
@@ -28,6 +29,7 @@ def briga(e, j):
     n = 2 if j.t_pulo < 1 else 1; D = j.t_pulo * 2 * n if n == 2 else j.t_pulo * 2; c = e.cena("briga", D, laco=True); t = c.t; G = guarda(e, j)
     if e.id == "libeloco":
         paira(c, e, j); poses(c, [(0, G)], passo=0); return c
+    if j.anda in mar.ESTILOS: poses(c, [(0, G)], passo=0); return mar.nadar(c, e, j, "briga")
     v = int(round(D / j.t_pulo)); f = v * t / D; u = f % 1.0; u[-1] = u[0]; h = e.H / e.L
     poses(c, [(0, G)], passo=0)
     alto = .035 * j.pulo * h if j.pulo >= .8 else 0
@@ -96,7 +98,9 @@ def golpe_bico(e, j):
 
 def golpe_espora(e, j):
     """A voadora do galo: agacha, sobe batendo as asas, joga o corpo para trás e as duas esporas para a frente, uma depois da outra."""
-    g = _G(e, j, "golpe_espora", D_GOLPE); c = g.c; q = g.q; p = -34 if q == 1 else -56
+    g = _G(e, j, "golpe_espora", D_GOLPE); c = g.c
+    if j.anda in mar.RABO: return mar.rabada_de_cima(g, j)
+    q = g.q; p = -34 if q == 1 else -56
     g.poses([(.3, dict(y=-.24, pit=9, ppit=5, cpit=2, abre=16, frente=-6, cauda=-6, est=.97)), (IDA - .04, dict(y=-.4, pit=16, ppit=8, cpit=-4, abre=50, frente=-14, lequea=8, cauda=-10, est=.94, cristaa=9, d_pz=.1, e_pz=-.1)),
         (.9, dict(y=0, pit=-10, ppit=-4, cpit=8, abre=6, lequea=-10, frente=14, cauda=14, est=1.05, d_pz=.25, e_pz=.2, d_py=.34, e_py=.4), "sai"),
         (BATE, dict(pit=p, ppit=-8, cpit=16, abre=66, lequea=12, frente=-10, cauda=28, leque=12, est=1.03, bico=20, d_pz=.95 * q, d_py=.5, d_ppe=-52, e_pz=.4 * q, e_py=.2, e_ppe=-20), "tiro"),
@@ -114,7 +118,9 @@ def golpe_asa(e, j):
 
 def golpe_garra(e, j):
     """Patada: apoia num pé só, a garra sobe de trás, corta o ar de baixo para cima e pisa."""
-    g = _G(e, j, "golpe_garra", D_GOLPE); c = g.c; q = g.q; p = -20 if q == 1 else -38
+    g = _G(e, j, "golpe_garra", D_GOLPE); c = g.c
+    if j.anda in mar.RABO: return mar.rabada_de_baixo(g, j)
+    q = g.q; p = -20 if q == 1 else -38
     g.poses([(.34, dict(y=-.08, x=-.12, pit=9, rol=-5, yaw=10, abre=20, d_pz=-.3 * q, d_py=.28, d_ppe=40, cauda=4)), (IDA, dict(y=-.14, x=-.14, pit=15, rol=-7, yaw=17, abre=30, frente=-8, d_pz=-.5 * q, d_py=.46, d_ppe=62, est=.97, cauda=0)),
         (.96, dict(pit=2, yaw=2, d_pz=.1 * q, d_py=.3, d_ppe=10, est=1.02)), (BATE, dict(y=.02, pit=p, ppit=4, rol=-9, yaw=-14, cpit=12, x=-.1, abre=48, frente=6, lequea=9, d_pz=.95 * q, d_py=.72, d_ppe=-46, est=1.05, cauda=20, bico=14), "tiro"),
         (1.2, dict(pit=p - 4, d_py=.9, yaw=-20), "sai"), (1.4, dict(y=-.06, pit=9, ppit=0, rol=0, yaw=0, x=0, cpit=0, abre=16, frente=0, d_pz=.2, d_py=.1, d_ppe=0, est=.98, cauda=0, bico=0)), (1.62, dict(d_pz=0, d_py=0, pit=2, abre=2, est=1, y=-.02, lequea=0))], passo=0)

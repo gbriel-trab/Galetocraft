@@ -66,7 +66,7 @@ public final class Corpo {
 	/** A luz do golpe batendo nele, de 0 a 15: a da pancada que levou e a do que está aceso por perto. */
 	public static int luz(GaloEntity g, float parcial) {
 		final Tinta t = TINTAS.get(g);
-		final int perto = g.level() instanceof net.minecraft.client.multiplayer.ClientLevel mundo ? (int) (14 * Luz.em(mundo, g.position().add(0, g.getBbHeight() * 0.5, 0), g.getBbWidth() * 0.5, parcial)) : 0;
+		final int perto = g.level() instanceof net.minecraft.client.multiplayer.ClientLevel mundo ? (int) (14 * Luz.em(mundo, g.position().add(0, g.alturaDoDesenho() * 0.5, 0), g.getBbWidth() * 0.5, parcial)) : 0;
 		return Math.max(perto, t == null ? 0 : t.junta ? (int) (t.luz * cheio(t, idade(g, t, parcial))) : (int) (t.luz * Mth.clamp(1 - idade(g, t, parcial) / t.dura, 0, 1)));
 	}
 }

@@ -123,8 +123,7 @@ public class TelaFilhote extends TelaBase {
 		if (precisa != null)
 			y = texto(g, Textos.t("pedido.filhote.com", Textos.t("atributo." + precisa.chave), PedeFilhote.sangue()), x, y, l, Terreiro.DOURADO) + 3;
 		grao(g, x, y);
-		g.drawString(font, pede.paga(2) + " · " + Textos.s("pedido.filhote.avos", pede.pagaMais()), x + 11, y, Terreiro.DOURADO, true);
-		y += 13;
+		y = texto(g, Component.literal(pede.paga(2) + " · " + Textos.s("pedido.filhote.avos", pede.pagaMais())), x + 11, y, l - 11, Terreiro.DOURADO) + 3;
 		g.drawString(font, Textos.s(pede.dias() == 1 ? "pedido.filhote.hoje" : "pedido.filhote.dias", pede.dias()), x, y, Terreiro.SUAVE, true);
 		y += 15;
 		final List<Guardado> l1 = servem();

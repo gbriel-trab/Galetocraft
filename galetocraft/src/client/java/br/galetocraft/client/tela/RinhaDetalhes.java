@@ -236,7 +236,7 @@ final class RinhaDetalhes {
 			g.drawString(t.fonte(), LivroAntigo.caber(t.fonte(), nome, w - 10 - t.fonte().width(en)), x + 6, y, cor, false);
 			t.dica(g, mx, my, x, y - 1, w, lh, nome,
 					TelaBase.fatos(e == null ? Textos.s("tela.sem_elemento") : e.nome(lingua), Nomes.categoria(lingua, gp.get("categoria").getAsString()),
-							TelaBase.poder(gp.get("poder").getAsInt()), en),
+							TelaBase.poder(id, gp.get("poder").getAsInt()), en),
 					Textos.dado(lingua, "golpe." + id + ".efeito", gp.get("descricao").getAsString()));
 		}
 		return y;

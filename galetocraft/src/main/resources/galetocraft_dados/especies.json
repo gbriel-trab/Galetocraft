@@ -7,6 +7,7 @@
  "especies": [
   {
    "numero": 1,
+   "galetario": 2,
    "id": "pirococo",
    "nome": "Pirococó",
    "raridade": "Mítico",
@@ -46,6 +47,7 @@
   },
   {
    "numero": 2,
+   "galetario": 4,
    "id": "cocorrego",
    "nome": "Cocórrego",
    "raridade": "Mítico",
@@ -91,6 +93,7 @@
   },
   {
    "numero": 3,
+   "galetario": 6,
    "id": "esporoco",
    "nome": "Esporocó",
    "raridade": "Mítico",
@@ -129,6 +132,7 @@
   },
   {
    "numero": 4,
+   "galetario": 8,
    "id": "cocorak",
    "nome": "Cocórak",
    "raridade": "Mítico",
@@ -160,6 +164,7 @@
   },
   {
    "numero": 5,
+   "galetario": 10,
    "id": "cocorion",
    "nome": "Cocórion",
    "raridade": "Mítico",
@@ -194,6 +199,7 @@
   },
   {
    "numero": 6,
+   "galetario": 12,
    "id": "cocorvolt",
    "nome": "Cocórvolt",
    "raridade": "Mítico",
@@ -228,6 +234,7 @@
   },
   {
    "numero": 7,
+   "galetario": 27,
    "id": "taturico",
    "nome": "Taturico",
    "raridade": "Comum",
@@ -267,6 +274,7 @@
   },
   {
    "numero": 8,
+   "galetario": 19,
    "id": "axococo",
    "nome": "Axococó",
    "raridade": "Comum",
@@ -301,6 +309,7 @@
   },
   {
    "numero": 9,
+   "galetario": 31,
    "id": "vagalo",
    "nome": "Vagaló",
    "raridade": "Comum",
@@ -340,6 +349,7 @@
   },
   {
    "numero": 10,
+   "galetario": 30,
    "id": "morcegalo",
    "nome": "Morcegalo",
    "raridade": "Comum",
@@ -376,6 +386,7 @@
   },
   {
    "numero": 11,
+   "galetario": 25,
    "id": "espinhoco",
    "nome": "Espinhocó",
    "raridade": "Comum",
@@ -415,6 +426,7 @@
   },
   {
    "numero": 12,
+   "galetario": 17,
    "id": "salambrasa",
    "nome": "Salambrasa",
    "raridade": "Comum",
@@ -455,6 +467,7 @@
   },
   {
    "numero": 13,
+   "galetario": 29,
    "id": "quartzalo",
    "nome": "Quartzaló",
    "raridade": "Comum",
@@ -488,6 +501,7 @@
   },
   {
    "numero": 14,
+   "galetario": 22,
    "id": "carangoco",
    "nome": "Carangocó",
    "raridade": "Comum",
@@ -521,6 +535,7 @@
   },
   {
    "numero": 15,
+   "galetario": 33,
    "id": "faiscoco",
    "nome": "Faíscocó",
    "raridade": "Raro",
@@ -554,6 +569,7 @@
   },
   {
    "numero": 16,
+   "galetario": 24,
    "id": "libeloco",
    "nome": "Libelocó",
    "raridade": "Comum",
@@ -593,6 +609,7 @@
   },
   {
    "numero": 17,
+   "galetario": 26,
    "id": "castoroco",
    "nome": "Castorocó",
    "raridade": "Comum",
@@ -629,6 +646,7 @@
   },
   {
    "numero": 18,
+   "galetario": 18,
    "id": "mariposoco",
    "nome": "Mariposocó",
    "raridade": "Comum",
@@ -675,6 +693,7 @@
   },
   {
    "numero": 19,
+   "galetario": 44,
    "id": "renacoco",
    "nome": "Renacocó",
    "raridade": "Mítico",
@@ -712,6 +731,7 @@
   },
   {
    "numero": 20,
+   "galetario": 43,
    "id": "frankoco",
    "nome": "Frankocó",
    "raridade": "Épico",
@@ -747,6 +767,7 @@
   },
   {
    "numero": 21,
+   "galetario": 42,
    "id": "cabacoco",
    "nome": "Cabacocó",
    "raridade": "Épico",
@@ -796,6 +817,7 @@
   },
   {
    "numero": 22,
+   "galetario": 45,
    "id": "sirenoco",
    "nome": "Sirenocó",
    "raridade": "Mítico",
@@ -859,6 +881,7 @@
   },
   {
    "numero": 23,
+   "galetario": 49,
    "id": "quetzalcoco",
    "nome": "Quetzalcocó",
    "raridade": "Lendário Original",
@@ -896,6 +919,7 @@
   },
   {
    "numero": 24,
+   "galetario": 50,
    "id": "wukoco",
    "nome": "Wukocó",
    "raridade": "Lendário",
@@ -939,6 +963,7 @@
   },
   {
    "numero": 25,
+   "galetario": 28,
    "id": "garnaparte",
    "nome": "Garnaparte",
    "raridade": "Comum",
@@ -979,6 +1004,7 @@
   },
   {
    "numero": 26,
+   "galetario": 41,
    "id": "karakanto",
    "nome": "Karakanto",
    "raridade": "Épico",
@@ -1024,6 +1050,7 @@
   },
   {
    "numero": 27,
+   "galetario": 47,
    "id": "alvorante",
    "nome": "Alvorante",
    "raridade": "Mítico",
@@ -1091,6 +1118,7 @@
   },
   {
    "numero": 28,
+   "galetario": 32,
    "id": "esporacus",
    "nome": "Esporacus",
    "raridade": "Raro",
@@ -1127,6 +1155,7 @@
   },
   {
    "numero": 29,
+   "galetario": 38,
    "id": "kintsugema",
    "nome": "Kintsugema",
    "raridade": "Raro",
@@ -1164,6 +1193,7 @@
   },
   {
    "numero": 30,
+   "galetario": 14,
    "id": "cisnevao",
    "nome": "Cisnevão",
    "raridade": "Mítico",
@@ -1206,6 +1236,7 @@
   },
   {
    "numero": 31,
+   "galetario": 16,
    "id": "corveu",
    "nome": "Corvéu",
    "raridade": "Mítico",
@@ -1248,6 +1279,7 @@
   },
   {
    "numero": 32,
+   "galetario": 46,
    "id": "alectarion",
    "nome": "Alectarion",
    "raridade": "Mítico",
@@ -1287,6 +1319,7 @@
   },
   {
    "numero": 33,
+   "galetario": 1,
    "id": "cinerim",
    "nome": "Cinerim",
    "raridade": "Raro",
@@ -1312,6 +1345,7 @@
   },
   {
    "numero": 34,
+   "galetario": 3,
    "id": "marulino",
    "nome": "Marulino",
    "raridade": "Raro",
@@ -1337,6 +1371,7 @@
   },
   {
    "numero": 35,
+   "galetario": 5,
    "id": "oleana",
    "nome": "Oleana",
    "raridade": "Raro",
@@ -1362,6 +1397,7 @@
   },
   {
    "numero": 36,
+   "galetario": 7,
    "id": "dunico",
    "nome": "Dunico",
    "raridade": "Raro",
@@ -1387,6 +1423,7 @@
   },
   {
    "numero": 37,
+   "galetario": 9,
    "id": "ventisco",
    "nome": "Ventisco",
    "raridade": "Raro",
@@ -1412,6 +1449,7 @@
   },
   {
    "numero": 38,
+   "galetario": 11,
    "id": "trovim",
    "nome": "Trovim",
    "raridade": "Raro",
@@ -1437,6 +1475,7 @@
   },
   {
    "numero": 39,
+   "galetario": 13,
    "id": "cisneve",
    "nome": "Cisneve",
    "raridade": "Raro",
@@ -1462,6 +1501,7 @@
   },
   {
    "numero": 40,
+   "galetario": 15,
    "id": "corvino",
    "nome": "Corvino",
    "raridade": "Raro",
@@ -1487,6 +1527,7 @@
   },
   {
    "numero": 41,
+   "galetario": 48,
    "id": "vesperon",
    "nome": "Vésperon",
    "raridade": "Mítico",
@@ -1495,27 +1536,25 @@
     "Gelo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 130,
-    "ataque_magico": 60,
+    "ataque_fisico": 160,
+    "ataque_magico": 25,
     "defesa_fisica": 95,
     "defesa_magica": 80,
-    "hp": 110,
-    "velocidade": 75
+    "hp": 130,
+    "velocidade": 60
    },
    "peso_kg": 38.0,
-   "passiva": "Passiva a escolher",
-   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "passiva": "Asa Caída",
+   "passiva_descricao": "Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir.",
    "ala_principal": "Couraçados",
-   "ala_secundaria": null,
+   "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5,
    "habito": {
-    "texto": "Duelista: primeiro uiva e chama a noite, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
+    "texto": "Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
     "regras": [
      {
       "se": {
-       "nao": {
-        "santuario": "santuario_sombras"
-       }
+       "usuario_asa": false
       },
       "golpes": [
        "gc041o004"
@@ -1523,6 +1562,424 @@
      },
      {
       "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 42,
+   "galetario": 23,
+   "id": "tartugalo",
+   "nome": "Tartugalo",
+   "raridade": "Comum",
+   "elementos": [
+    "Água",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 75,
+    "ataque_magico": 30,
+    "defesa_fisica": 100,
+    "defesa_magica": 65,
+    "hp": 75,
+    "velocidade": 25
+   },
+   "peso_kg": 14.0,
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "osso_duro",
+   "habito": {
+    "texto": "Sem pressa: abaixo da metade do Vigor, se fecha no casco e só depois volta a bater.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5,
+       "nao": {
+        "usuario_escudo": true
+       }
+      },
+      "golpes": [
+       "gc042o004",
+       "G054"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 43,
+   "galetario": 20,
+   "id": "polvoco",
+   "nome": "Polvocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 85,
+    "defesa_fisica": 45,
+    "defesa_magica": 60,
+    "hp": 70,
+    "velocidade": 85
+   },
+   "peso_kg": 4.5,
+   "passiva": "Bicada Dupla",
+   "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "bicada_dupla",
+   "habito": {
+    "texto": "Depois de apanhar, some de vista. O ataque seguinte dele sempre sai primeiro.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "golpes": [
+       "gc043o003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 44,
+   "galetario": 21,
+   "id": "baiaco",
+   "nome": "Baiacó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 50,
+    "ataque_magico": 65,
+    "defesa_fisica": 80,
+    "defesa_magica": 50,
+    "hp": 95,
+    "velocidade": 30
+   },
+   "peso_kg": 6.0,
+   "passiva": "Espinhos",
+   "passiva_descricao": "Quem acerta um golpe físico nele perde 10% do Vigor.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "espinhos",
+   "habito": {
+    "texto": "Primeiro infla, depois estoura em quem bateu nele. Use golpe mágico enquanto ele está cheio.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "golpes": [
+       "gc044o005",
+       "G017"
+      ]
+     },
+     {
+      "golpes": [
+       "gc044o003",
+       "guarda_do_tatu"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 45,
+   "galetario": 34,
+   "id": "martelion",
+   "nome": "Martélion",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 110,
+    "ataque_magico": 25,
+    "defesa_fisica": 75,
+    "defesa_magica": 50,
+    "hp": 85,
+    "velocidade": 85
+   },
+   "peso_kg": 24.0,
+   "passiva": "Sangue Quente",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "sangue_quente",
+   "habito": {
+    "texto": "Entra desafiando: você só consegue atacar. Abaixo da metade do Vigor, só usa o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_estreia": true
+      },
+      "golpes": [
+       "gc045o004"
+      ]
+     },
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 46,
+   "galetario": 36,
+   "id": "morsgard",
+   "nome": "Morsgard",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 75,
+    "ataque_magico": 65,
+    "defesa_fisica": 85,
+    "defesa_magica": 70,
+    "hp": 100,
+    "velocidade": 35
+   },
+   "peso_kg": 58.0,
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "osso_duro",
+   "habito": {
+    "texto": "Levanta a muralha para deixar você lento e depois morde com as duas presas.",
+    "regras": [
+     {
+      "se": {
+       "nao": {
+        "alvo_reducao": "VELOCIDADE"
+       }
+      },
+      "golpes": [
+       "gc046o004"
+      ]
+     },
+     {
+      "se": {
+       "alvo_reducao": "VELOCIDADE"
+      },
+      "golpes": [
+       "gc046o005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 47,
+   "galetario": 35,
+   "id": "medusiria",
+   "nome": "Medusíria",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 60,
+    "ataque_magico": 80,
+    "defesa_fisica": 50,
+    "defesa_magica": 85,
+    "hp": 80,
+    "velocidade": 75
+   },
+   "peso_kg": 9.0,
+   "passiva": "Cura Ligeira",
+   "passiva_descricao": "Recupera 5% do Vigor por rodada.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.0,
+   "passiva_id": "cura_ligeira",
+   "habito": {
+    "texto": "Se você está sem estado negativo, dança até te deixar em Choque.",
+    "regras": [
+     {
+      "se": {
+       "alvo_com_estado": false
+      },
+      "golpes": [
+       "gc047o003",
+       "G083"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 48,
+   "galetario": 37,
+   "id": "abissolume",
+   "nome": "Abissolume",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Escuridão"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 120,
+    "ataque_magico": 15,
+    "defesa_fisica": 65,
+    "defesa_magica": 65,
+    "hp": 90,
+    "velocidade": 75
+   },
+   "peso_kg": 16.0,
+   "passiva": "Oportunista",
+   "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "oportunista",
+   "habito": {
+    "texto": "Acende a luz para te prender e depois morde. Quem troca antes da luz escapa.",
+    "regras": [
+     {
+      "se": {
+       "alvo_preso": true
+      },
+      "golpes": [
+       "gc048o003"
+      ]
+     },
+     {
+      "se": {
+       "nao": {
+        "alvo_preso": true
+       }
+      },
+      "golpes": [
+       "gc048o004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 49,
+   "galetario": 40,
+   "id": "glacibala",
+   "nome": "Glacibala",
+   "raridade": "Épico",
+   "elementos": [
+    "Água",
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 60,
+    "ataque_magico": 95,
+    "defesa_fisica": 100,
+    "defesa_magica": 85,
+    "hp": 135,
+    "velocidade": 30
+   },
+   "peso_kg": 240.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Colossais",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abaixo da metade do Vigor, canta para se curar.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "golpes": [
+       "gc049o004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 50,
+   "galetario": 39,
+   "id": "orcarrasco",
+   "nome": "Orcarrasco",
+   "raridade": "Épico",
+   "elementos": [
+    "Água",
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 135,
+    "ataque_magico": 25,
+    "defesa_fisica": 85,
+    "defesa_magica": 70,
+    "hp": 115,
+    "velocidade": 75
+   },
+   "peso_kg": 150.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Colossais",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Quando você cai abaixo da metade do Vigor, vem para a Execução.",
+    "regras": [
+     {
+      "se": {
+       "alvo_vigor_menor": 0.5
+      },
+      "golpes": [
+       "gc050o003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 51,
+   "galetario": 51,
+   "id": "nidharok",
+   "nome": "Nidhárok",
+   "raridade": "Lendário",
+   "elementos": [
+    "Escuridão",
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 170,
+    "ataque_magico": 90,
+    "defesa_fisica": 125,
+    "defesa_magica": 110,
+    "hp": 150,
+    "velocidade": 55
+   },
+   "peso_kg": 320.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": null,
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Só quer o golpe mais caro: junta fôlego parado até poder usar.",
+    "regras": [
+     {
+      "usa": "mais_caro"
      }
     ]
    }

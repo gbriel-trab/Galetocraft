@@ -1,0 +1,78 @@
+{
+  "nome": "Glacibala",
+  "titulo": "A Ilha Errante",
+  "id": "glacibala",
+  "elementos": [
+    "Água",
+    "Gelo"
+  ],
+  "raridade": "Épico",
+  "versao": "V1",
+  "identificador_geometria": "geometry.glacibala",
+  "altura_visual_blocos": 3.09,
+  "largura_blocos": 3.31,
+  "comprimento_blocos": 4.48,
+  "unidades_por_bloco": 16,
+  "unidades_bbmodel_por_bloco": 20,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Glacibala_V1.bbmodel",
+      "bytes": 815903,
+      "sha256": "f391338b7101d4114b82145ca5d8fb7f4c5e2f5d8db0df38a6625435b7ac5254"
+    },
+    "glb": {
+      "arquivo": "Glacibala_V1.glb",
+      "bytes": 424720,
+      "sha256": "5400e0bc6ce4204bdef1938388ac465fec7a79499a160cf17aa73207e63caeec"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/glacibala.animation.json",
+      "bytes": 120441,
+      "sha256": "6b909727384bd3a3787c94feb9934459de389e1147311e4160224b6a34125917",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/glacibala.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/glacibala.geo.json",
+      "bytes": 70204,
+      "sha256": "e983f002e0b22ea2a0a8666d51ce57471fbe84297c271636c42c7f7ae3fcda3d",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/glacibala.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/glacibala.png",
+      "bytes": 17599,
+      "sha256": "e6ee89d84f69fbbef0f36456cffd492d8c342637af2a95d928ac742f479e4662",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/glacibala.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/glacibala_glowmask.png",
+      "bytes": 1623,
+      "sha256": "4efc50133ec883cabd4acc13703d0826d24816b3d47a498d28129c33a4f14746",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/glacibala_glowmask.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 180,
+  "ossos": 17,
+  "clipes": [
+    "animation.glacibala.idle",
+    "animation.glacibala.walk",
+    "animation.glacibala.nado",
+    "animation.glacibala.corrida",
+    "animation.glacibala.briga",
+    "animation.glacibala.repouso",
+    "animation.glacibala.apresentacao",
+    "animation.glacibala.ataque",
+    "animation.glacibala.ataque_investida",
+    "animation.glacibala.esquiva",
+    "animation.glacibala.dor",
+    "animation.glacibala.vitoria",
+    "animation.glacibala.mare_glacial"
+  ],
+  "total_clipes": 13
+}

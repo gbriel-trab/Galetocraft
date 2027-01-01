@@ -40,7 +40,7 @@ class FiltroPlantelTest {
 
 	@Test
 	void favoritoVemPrimeiroEOsIguaisFicamJuntos() {
-		assertEquals(List.of("taturico:3", "axococo:9", "pirococo:30", "pirococo:5", "taturico:40", "taturico:12"), ver(PLANTEL, "", null));
+		assertEquals(List.of("axococo:9", "taturico:3", "pirococo:30", "pirococo:5", "taturico:40", "taturico:12"), ver(PLANTEL, "", null));
 	}
 
 	@Test

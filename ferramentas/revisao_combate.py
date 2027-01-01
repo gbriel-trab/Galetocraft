@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+import galetario
+
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados"
 ESTADO = {"chamusca": ("Queimadura", "Chamusca"), "veneno": ("Envenenamento", "Envenenamento"), "afogamento": ("Afogamento", "Afogamento"),
           "tontura": ("Tontura", "Tontura"), "choque": ("Paralisia", "Choque"), "congelamento": ("Congelamento", "Congelamento")}
@@ -546,6 +548,16 @@ def melhor_elemento():
     return E("Bate com o elemento que mais machuca o adversário, entre Terra e os elementos a que ele já se adaptou.", 10, {"melhor_elemento": True})
 
 
+def acorda_asa():
+    return E("Acorda a asa caída na hora, mesmo sem estar ferido.", 0, efeitos=[{"tipo": "acorda_asa"}])
+
+
+def quedas(*poderes):
+    """Um golpe só, dividido em pancadas de força diferente: a soma delas é o poder do cartão."""
+    lista = ", ".join(map(str, poderes[:-1])) + f" e {poderes[-1]}"
+    return E(f"Acerta {len(poderes)} vezes, cada queda mais forte: {lista} de poder.", 0, {"quedas": list(poderes)})
+
+
 def ilusao():
     return E("Cria uma ilusão: o próximo golpe recebido acerta nela.", 0, efeitos=[{"tipo": "ilusao"}])
 
@@ -603,6 +615,8 @@ def poder(g):
     n = next((p["regra"]["acertos"] for p in g["partes"] if "acertos" in p["regra"]), 1)
     if any("sequencia" in p["regra"] for p in g["partes"]):
         return total // 2
+    for p in g["partes"]:
+        assert sum(p["regra"].get("quedas", [total])) == total, g
     return total // n
 
 
@@ -722,12 +736,11 @@ def aplicar():
     lista = especies["especies"] if isinstance(especies.get("especies"), list) else list(especies["especies"].values())
     for e in lista:
         dividida = next((p for p, quem in QUEM_DIVIDE.items() if e["numero"] in quem), None)
-        if not dividida and e["numero"] not in PASSIVAS:                # o #041, até a ficha do dono chegar
-            continue
-        e.pop("passiva_id", None)
-        if dividida:
-            e["passiva_id"] = dividida
-        e["passiva"], e["passiva_descricao"] = DIVIDIDAS[dividida] if dividida else PASSIVAS[e["numero"]]
+        if dividida or e["numero"] in PASSIVAS:                          # quem espera a ficha do dono fica com a passiva em branco
+            e.pop("passiva_id", None)
+            if dividida:
+                e["passiva_id"] = dividida
+            e["passiva"], e["passiva_descricao"] = DIVIDIDAS[dividida] if dividida else PASSIVAS[e["numero"]]
         if e["id"] in ATRIBUTOS:
             e["atributos_nivel_50"] = dict(zip(("ataque_fisico", "ataque_magico", "defesa_fisica", "defesa_magica", "hp", "velocidade"), ATRIBUTOS[e["id"]]))
         assert sum(e["atributos_nivel_50"].values()) == SOMA[e["raridade"]], f"{e['id']}: a soma dos atributos não é a da raridade"
@@ -747,6 +760,7 @@ def aplicar():
     gravar("golpes.json", golpes)
     gravar("suportes.json", sup)
     gravar("ataques.json", atq)
+    galetario.numerar(especies["especies"])
     gravar("especies.json", especies)
     gravar("campos.json", campos)
     print(f"{len(G)} golpes, {len(PASSIVAS) + len(DIVIDIDAS)} passivas e {len(CAMPOS)} campos revisados.")
@@ -779,10 +793,10 @@ def guia():
     especies = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
     lista = especies if isinstance(especies, list) else list(especies.values())
     passivas = ["| Espécie | Passiva | O que faz |", "|---|---|---|"] + [
-        f"| #{e['numero']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["numero"])]
+        f"| {e['galetario']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["galetario"])]
     habitos = ["| Espécie | Jeito de brigar |", "|---|---|"] + [
-        f"| #{e['numero']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono'} |"
-        for e in sorted(lista, key=lambda e: e["numero"])]
+        f"| {e['galetario']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono'} |"
+        for e in sorted(lista, key=lambda e: e["galetario"])]
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         tabela()

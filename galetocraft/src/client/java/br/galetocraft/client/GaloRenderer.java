@@ -94,6 +94,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	/** Onde ele está neste quadro, para o corpo sentir o caminho ({@link Maciez}). */
 	private static final DataTicket<Maciez.Quadro> QUADRO = DataTicket.create("galetocraft_quadro", Maciez.Quadro.class);
+	/** A pele do disfarce; sem ela, a da espécie. */
+	private static final DataTicket<Identifier> PELE = DataTicket.create("galetocraft_pele", Identifier.class);
 	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
 	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
 	/** A luz própria de quem cruza o céu numa cena, de 0 a 15. */
@@ -124,7 +126,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
-		withRenderLayer(br.galetocraft.client.itens.ItemNoCorpo::new);
+		withRenderLayer(desenho -> new br.galetocraft.client.itens.ItemNoCorpo<>(desenho, especie));
 		withRenderLayer(CoroaAcesa::new);
 		withRenderLayer(br.galetocraft.client.golpe.Pontas::new);
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
@@ -153,6 +155,12 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	}
 
 	@Override
+	public Identifier getTextureLocation(LivingEntityRenderState estado) {
+		final Identifier pele = estado.getOrDefaultGeckolibData(PELE, (Identifier) null);
+		return pele != null ? pele : super.getTextureLocation(estado);
+	}
+
+	@Override
 	public int getRenderColor(T animavel, @Nullable Void nada, float parcial) {
 		if (animavel instanceof Sombra s)
 			return ARGB.color(Math.round(255 * s.vista(parcial)), AZUL);
@@ -176,7 +184,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	protected AABB getBoundingBoxForCulling(T entidade) {
 		final double folga = Math.max(0.3, this.meiaLargura * entidade.getScale() - entidade.getBbWidth() / 2 + 0.2);
-		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga);
+		// a asa erguida do Nidhárok passa da caixa dele: olhando só para ela, ele tem de continuar ali
+		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga).expandTowards(0, Math.max(0, this.alturaCaixa * entidade.getScale() - entidade.getBbHeight()), 0);
 	}
 
 	@Override
@@ -204,14 +213,31 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			this.escala = this.alturaCaixa / alturaModelo;
 			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
 			// só a cabeça mesmo: a crista, o topete e as orelhas são ossos presos nela e puxariam o quadro para longe dos olhos
-			modelo.getBone("cabeca").ifPresent(osso -> medirCubos(osso, cabeca));
+			final GeoBone dele = Ossos.de(modelo, "cabeca");
+			if (dele != null)
+				medirCubos(dele, cabeca);
 			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
 			if (maior > 0)
-				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
-						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa));
+				this.rosto = peloOlho(modelo, new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
+						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa)));
 		}
 
 		this.modeloMedido = modelo;
+	}
+
+	/**
+	 * A cabeça do baiacu é quase o corpo todo, a da morsa leva a barba até a barriga e a da tartaruga sai muito para a frente: nelas o
+	 * meio da cabeça fica longe dos olhos, e o retrato cortaria o rosto. Ali quem manda no quadro são os olhos.
+	 */
+	private Rosto peloOlho(BakedGeoModel modelo, Rosto cabeca) {
+		final GeoBone palpebras = Ossos.de(modelo, "palpebras");
+		if (palpebras == null)
+			return cabeca;
+		final float[] olhos = caixaVazia();
+		medirCubos(palpebras, olhos);
+		final float alto = (olhos[2] + olhos[3]) / 2 * this.escala, frente = -(olhos[4] + olhos[5]) / 2 * this.escala;
+		final boolean longe = alto - cabeca.alto() > 0.2f * cabeca.quadro() || frente - cabeca.frente() > 0.25f * cabeca.quadro();
+		return longe ? new Rosto(alto - 0.05f * cabeca.quadro(), frente, cabeca.quadro()) : cabeca;
 	}
 
 	/** x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem), ainda sem nada dentro. */
@@ -268,6 +294,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(QUADRO, animavel instanceof GaloEntity galo ? new Maciez.Quadro(Maciez.de(galo), estado.ageInTicks, estado.x, estado.y, estado.z, estado.bodyRot,
 				galo.onGround(), galo.emRinha(), galo.soDesenho || galo.isDormindo() || galo.isDeitado() || galo.isPassenger(), this.escala * estado.scale) : null);
 		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
+		estado.addGeckolibData(PELE, animavel instanceof GaloEntity galo && galo.disfarce() != null
+				? GaletocraftMod.id("textures/entity/" + galo.especie() + "_" + galo.disfarce() + ".png") : null);
 		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
 		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
 			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));
@@ -375,7 +403,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		olhar(info, ossos);
 		if (quadro != null)
 			quadro.dele().balancar(info.model(), quadro, longe, ossos);
-		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
+		baixarCrista(info.model(), info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 		balancar(info, ossos);
 		debater(info, ossos);
 		ossos.ifPresent("piscar", GaloRenderer::noTamanho);
@@ -415,9 +443,11 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			osso.setRotX(osso.getRotX() - cima * OLHAR_PESCOCO);
 			osso.setRotY(osso.getRotY() - lado * OLHAR_PESCOCO);
 		});
-		ossos.ifPresent("cabeca", osso -> {
-			osso.setRotX(osso.getRotX() - cima * OLHAR_CABECA);
-			osso.setRotY(osso.getRotY() - lado * OLHAR_CABECA);
+		// quem é só cabeça vira o corpo todo: a metade já basta
+		final float quanto = Ossos.soCabeca(info.model()) ? OLHAR_CABECA * 0.6f : OLHAR_CABECA;
+		ossos.ifPresent(Ossos.nome(info.model(), "cabeca"), osso -> {
+			osso.setRotX(osso.getRotX() - cima * quanto);
+			osso.setRotY(osso.getRotY() - lado * quanto);
 		});
 	}
 
@@ -434,7 +464,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		sela.abre().forEach((parte, graus) -> girar(ossos, parte, -graus, 0));
 		// quem monta, em primeira pessoa, não fica com a nuca dele na frente da mira
 		final var mc = net.minecraft.client.Minecraft.getInstance();
-		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo)
+		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo && (sela.nado() == null || !galo.deitadoNaAgua()))
 			for (String parte : sela.some())
 				ossos.ifPresent(parte, osso -> osso.skipRender(true).skipChildrenRender(true));
 	}
@@ -445,24 +475,25 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (preso == null || preso.asas() <= 0)
 			return;
 		final float t = info.renderState().ageInTicks, bate = preso.asas() * (24 + 20 * (float) Math.sin(t * 1.5f));
-		girar(ossos, "asa_e", 0, -bate);
-		girar(ossos, "asa_d", 0, bate);
-		girar(ossos, "cabeca", preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
-		ossos.ifPresent("cabeca", osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
-		girar(ossos, "cauda", preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
+		final String cabeca = Ossos.nome(info.model(), "cabeca");
+		girar(ossos, Ossos.nome(info.model(), "asa_e"), 0, -bate);
+		girar(ossos, Ossos.nome(info.model(), "asa_d"), 0, bate);
+		girar(ossos, cabeca, preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
+		ossos.ifPresent(cabeca, osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
+		girar(ossos, Ossos.nome(info.model(), "cauda"), preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
 	}
 
 	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */
-	private static void baixarCrista(float peso, BoneSnapshots ossos) {
+	private static void baixarCrista(BakedGeoModel modelo, float peso, BoneSnapshots ossos) {
 		if (peso <= 0)
 			return;
 		girar(ossos, "peito", -10 * peso, 0);
 		girar(ossos, "pescoco", -14 * peso, 0);
-		girar(ossos, "cabeca", -34 * peso, 0);
+		girar(ossos, Ossos.nome(modelo, "cabeca"), (Ossos.soCabeca(modelo) ? -18 : -34) * peso, 0);
 		girar(ossos, "crista", 38 * peso, 0);
-		girar(ossos, "cauda", 30 * peso, 0);
-		girar(ossos, "asa_e", 0, 10 * peso);
-		girar(ossos, "asa_d", 0, -10 * peso);
+		girar(ossos, Ossos.nome(modelo, "cauda"), 30 * peso, 0);
+		girar(ossos, Ossos.nome(modelo, "asa_e"), 0, 10 * peso);
+		girar(ossos, Ossos.nome(modelo, "asa_d"), 0, -10 * peso);
 	}
 
 	/** Soma um giro (graus) ao osso, se o modelo tem esse osso. */

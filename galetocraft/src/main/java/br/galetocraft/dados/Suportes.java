@@ -56,6 +56,12 @@ public final class Suportes {
 		return ataques.get(golpeId);
 	}
 
+	/** O poder do golpe inteiro: o de cada acerto vezes quantos ele dá, com certeza, numa ação. */
+	public int poderInteiro(String golpeId, Integer poder) {
+		final JsonObject r = ataques.get(golpeId);
+		return (poder == null ? 0 : poder) * (r != null && r.has("acertos") ? r.get("acertos").getAsInt() : 1);
+	}
+
 	public Map<String, JsonObject> todos() {
 		return Collections.unmodifiableMap(golpes);
 	}

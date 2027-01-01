@@ -10,6 +10,7 @@ import br.galetocraft.texto.Textos.Lingua;
 /**
  * Ficha de uma espécie, como está no banco vigente (current_species + v_current_galeria).
  *
+ * @param numero           o número de criação (o da pasta dos modelos aprovados), que guarda os golpes dela e não muda; o do Galetário é o {@link #lugar}
  * @param id               id da espécie no mod ("pirococo"), igual ao id do tipo de entidade
  * @param passivaId        qual passiva ele tem: o id dela se é dividida ("casca_grossa"), ou o da própria espécie se é só dele
  * @param atributosNivel50 os seis atributos-base, definidos no nível 50
@@ -64,8 +65,18 @@ public record Especie(int numero, String id, String nome, String raridade, List<
 		return m;
 	}
 
+	/** O lugar dela no Galetário, de 1 em diante: o número que a pessoa vê. */
+	public int lugar() {
+		return DadosGaletocraft.get().lugar(id);
+	}
+
+	/** O número dela no Galetário: "001" */
+	public String noGaletario() {
+		return String.format("%03d", lugar());
+	}
+
 	/** "#001" */
 	public String codigo() {
-		return String.format("#%03d", numero);
+		return "#" + noGaletario();
 	}
 }

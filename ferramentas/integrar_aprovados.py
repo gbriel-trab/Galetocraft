@@ -1,13 +1,13 @@
-"""Coloca no mod os 41 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 51 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 41
+  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 51
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
 1. Copia <id>.geo.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo manifesto da coleção; das que
    vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela; das primeiras formas, do zip da leva dela (três na V2,
-   cinco na V1), conferido pelo manifesto de cada uma. Modelo e textura aprovados nunca são reescritos aqui (menos a escala das peças
+   cinco na V1), conferido pelo manifesto de cada uma; dos dez da leva do mar e do Nidhárok (DEZ_NOVOS), do mesmo jeito. Modelo e textura aprovados nunca são reescritos aqui (menos a escala das peças
    do Cocórvolt V7.1: ESCALA_DAS_PECAS).
 2. Tira dos clipes aprovados o que as animações novas aproveitam: a pose de descanso, o olho fechado e o movimento dos efeitos
    (fogo, corvos, coroa...), em ferramentas/animacao/base/<id>.json (ver animacao/mestre/base.py). O que o pacote não traz, como a
@@ -17,14 +17,14 @@ Uso (na raiz do repositório):
    nela as cores das penas que ele solta quando se sacode.
 4. Ovo gerador e nomes das espécies que ainda não tinham.
 """
-import hashlib, json, math, subprocess, sys, tempfile, unicodedata, zipfile
+import hashlib, json, math, re, subprocess, sys, tempfile, unicodedata, zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
-sys.path.insert(0, str(AQUI / "animacao"))
+sys.path[:0] = [str(AQUI / "animacao"), str(AQUI)]
 import numpy as np
-import bedrock, estilo
+import adicionar_palpebras, bedrock, estilo
 from estilo import Animacao, _n
 from rig import Rig
 from galo import Gerador
@@ -55,6 +55,14 @@ PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2", "Iniciais"), (34, "marulino
 # Aprovados sem movimento nenhum além do efeito (a fumaça do Vésperon): corpo e textura vêm do pacote, conferidos pelo manifesto dele; todo
 # o resto nasce no esqueleto-mestre, a partir da pose em que ele foi modelado.
 SO_O_CORPO = [(41, "vesperon", "Vésperon", "V4_E3", "fumaca")]
+
+# Os dez de 31/12/2026: a turma do mar e o Nidhárok. Vêm em zips de dois ou três, cada um com o manifesto dele. O corpo de quase todos não tem
+# perna de galo, e por isso o gerador antigo não passa por eles: pose de descanso, olho fechado e efeitos saem direto dos clipes aprovados.
+DEZ_NOVOS = [(42, "tartugalo", "Tartugalo", "V1", "Tartugalo_Martelion_Morsgard"), (43, "polvoco", "Polvocó", "V1", "Polvoco_Baiaco"), (44, "baiaco", "Baiacó", "V1", "Polvoco_Baiaco"),
+             (45, "martelion", "Martélion", "V1", "Tartugalo_Martelion_Morsgard"), (46, "morsgard", "Morsgard", "V1", "Tartugalo_Martelion_Morsgard"),
+             (47, "medusiria", "Medusíria", "V1", "Medusiria_Abissolume"), (48, "abissolume", "Abissolume", "V1", "Medusiria_Abissolume"),
+             (49, "glacibala", "Glacibala", "V1", "Glacibala_Orcarrasco"), (50, "orcarrasco", "Orcarrasco", "V1", "Glacibala_Orcarrasco"), (51, "nidharok", "Nidhárok", "V5", "Nidharok")]
+DIRETO = {id_ for _, id_, *_ in DEZ_NOVOS} | {"pirococo"}        # o Pirococó V8 também traz tudo que o esqueleto-mestre precisa
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -377,7 +385,7 @@ def penas(geo, textura, rig):
     k = img.size[0] / g["description"]["texture_width"]
     def emplumado(o):
         while o:
-            if o in rig.asas.values() or o in (rig.papel.get("cauda"), rig.papel["corpo"]): return True
+            if o in rig.asas.values() or o in (rig.papel.get("cauda"), rig.papel.get("corpo"), "tronco", "volume"): return True
             if o in (rig.papel.get("cabeca"), *rig.pernas.values()): return False
             o = rig.ossos[o]["pai"]
         return False
@@ -407,8 +415,8 @@ def modelos():
     numerados = json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
     return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{sem_acento(nome)}_{v}.md",
                          "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v in NOVOS] + [
-        {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{nome}_{v}_manifesto.json",
-         "zip": f"Galetocraft_{leva}_{v}_MC1.21.11.zip"} for n, id_, nome, v, leva in PRIMEIRAS_FORMAS] + [
+        {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{sem_acento(nome)}_{v}_manifesto.json",
+         "zip": f"Galetocraft_{leva}_{v}_MC1.21.11.zip"} for n, id_, nome, v, leva in PRIMEIRAS_FORMAS + DEZ_NOVOS] + [
         {"numero": f"#{n:03d}", "id": id_, "nome": nome, "manifesto": f"{sem_acento(nome)}_{v}_manifesto.json", "efeito": efeito,
          "zip": f"Galetocraft_{sem_acento(nome)}_{v}_MC1.21.11.zip"} for n, id_, nome, v, efeito in SO_O_CORPO]
 
@@ -453,10 +461,21 @@ def arquivos(m):
 
 def animado(destino): return destino.name.endswith(".animation.json")      # as animações aprovadas ficam no pacote: as do jogo são geradas
 
+def so_palpebras(nome):
+    """O arquivo do mod é o aprovado, com o osso das pálpebras a mais (modelo) ou com elas pintadas num canto que era transparente (textura)?"""
+    d = RAIZ / nome; dado = next(x for m in modelos() for x, dest, _ in arquivos(m) if dest == d)
+    if d.suffix == ".json":
+        novo, velho = json.loads(d.read_bytes()), json.loads(dado); g = novo["minecraft:geometry"][0]; g["bones"] = [b for b in g["bones"] if b["name"] != "palpebras"]; return novo == velho
+    import io
+    import numpy as np
+    from PIL import Image
+    novo, velho = (np.array(Image.open(io.BytesIO(x)).convert("RGBA")) for x in (d.read_bytes(), dado)); return novo.shape == velho.shape and not velho[(novo != velho).any(-1)][..., 3].any()
+
 def conferir():
     do_mod = [(d, s) for m in modelos() for _, d, s in arquivos(m) if not animado(d)]; total = len(do_mod)
     erros = [str(d.relative_to(RAIZ)) for d, s in do_mod if not d.exists() or sha(d.read_bytes()) != s]
-    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados")
+    com = [e for e in erros if Path(e).name.split(".")[0] in adicionar_palpebras.PLACAS and so_palpebras(e)]; erros = [e for e in erros if e not in com]
+    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados" + (f" ({len(com)} só com as pálpebras a mais)" if com else ""))
     for e in erros: print("  DIFERENTE:", e)
     return not erros
 
@@ -464,7 +483,8 @@ def alturas():
     """Altura da caixa de colisão de cada espécie, lida do registro Java (o modelo é escalado para ela)."""
     import re
     texto = (RAIZ / "galetocraft/src/main/java/br/galetocraft/registro/ModEntidades.java").read_text(encoding="utf-8")
-    return {i: float(h) for i, h in re.findall(r'galo\("(\w+)",\s*[\d.]+f?,\s*([\d.]+)f?', texto)}
+    return {i: float(h) for i, h in re.findall(r'galo\("(\w+)",\s*[\d.]+f?,\s*([\d.]+)f?', texto)} | {
+        i: float(h) for linha in re.findall(r"DESENHO = Map\.of\((.*?)\);", texto) for i, h in re.findall(r'"(\w+)", ([\d.]+)f', linha)}      # quem é desenhado maior que a caixa
 
 def integrar(m, altura):
     id_ = m["id"]
@@ -474,6 +494,7 @@ def integrar(m, altura):
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(dado)
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
+    if id_ in DIRETO and id_ in adicionar_palpebras.PLACAS: adicionar_palpebras.em_placas(id_, True)      # veio sem pálpebra: ganha duas placas finas por cima do olho, que só aparecem na piscada
     rig = Rig(geo)
     anims = bedrock.carregar_animacoes(pasta / f"{id_}.animation.json")
     if "efeito" in m:
@@ -481,6 +502,7 @@ def integrar(m, altura):
         (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps({"_aviso": "Ele parado na pose em que foi modelado, com o efeito aprovado; não tem pálpebra.", "animations": {
             "idle": cru, "piscar": {"animation_length": .1667, "bones": {}}}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         return fechar(m, pasta, geo, rig, "só o corpo: tudo nasce no esqueleto-mestre")
+    if id_ in DIRETO: return fechar(m, pasta, geo, rig, direto(pasta, id_, anims))
     gera = Gerador(rig, perfil(id_))
     gerador = {a.nome: a for a in gera.todas()}
     olho = palpebra_fechada(rig, anims, "idle")
@@ -522,6 +544,28 @@ def integrar(m, altura):
     import base
     (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps(base.enxuta(pasta, ASSETS, id_), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return fechar(m, pasta, geo, rig, f"{len(anims)} clipes aprovados{'' if olho else '  SEM PISCAR'}")
+
+def direto(pasta, id_, anims):
+    """Pose de descanso, olho fechado e efeitos, tirados só dos clipes aprovados."""
+    sys.path.insert(0, str(AQUI / "animacao/mestre"))
+    import base
+    parado = anims["idle"]; fechado = {}
+    for osso in dict.fromkeys(o for a in anims.values() for o in a.ossos if re.fullmatch(r"palpebras|piscar(_[de])?|pisca_[de]", o)):
+        melhor = (0, None)                                      # o instante, em qualquer clipe, em que a pálpebra está mais longe de onde descansa
+        for a in anims.values():
+            for canal in ("position", "scale"):
+                if canal not in a.ossos.get(osso, {}): continue
+                aberto = valor(parado, osso, canal, 0.0) if canal in parado.ossos.get(osso, {}) else PADRAO[canal]
+                for t in instantes(a.duracao, 60):
+                    v = valor(a, osso, canal, t); d = max(abs(v[k] - aberto[k]) for k in range(3))
+                    if d > melhor[0] + 1e-6: melhor = (d, a, t)
+        if melhor[1]: fechado[osso] = {c: [_n(round(x, 4)) for x in valor(melhor[1], osso, c, melhor[2])] for c in ("position", "scale") if c in melhor[1].ossos[osso]}
+    if not fechado and id_ in adicionar_palpebras.PLACAS: fechado["palpebras"] = {"position": [0, 0, -adicionar_palpebras.PLACAS[id_]["abre"]]}
+    vida = {"piscar": {"animation_length": .1667, "bones": {o: {c: {"0": v, "0.125": v, "0.1667": [_n(round(x, 4)) for x in (valor(parado, o, c, 0.0) if c in parado.ossos.get(o, {}) else PADRAO[c])]} for c, v in d.items()} for o, d in fechado.items()}}}
+    if fechado: vida["dormir"] = {"loop": True, "animation_length": 1.0, "bones": {o: dict(d) for o, d in fechado.items()}}
+    (pasta / f"{id_}_vida.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {f"animation.{id_}.{n}": a for n, a in vida.items()}}), encoding="utf-8")
+    (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps(base.enxuta(pasta, ASSETS, id_), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return f"{len(anims)} clipes aprovados{'' if fechado else '  SEM PISCAR'}"
 
 def fechar(m, pasta, geo, rig, recado):
     """Apaga a pasta de trabalho, faz o ovo gerador e o nome de quem ainda não tinha, e devolve as cores das penas."""

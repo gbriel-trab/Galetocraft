@@ -136,6 +136,8 @@ final class Combatente {
 	int eclipse;
 	/** Uma ilusão está no lugar dele: o próximo golpe acerta nela. O Corvéu só ganha a da passiva na primeira entrada. */
 	boolean ilusao, estreouIlusao;
+	/** Vésperon: a asa caída está acordada (até sair de campo), e se ele já aguentou de joelhos nesta Rinha. */
+	boolean asa, ajoelhou;
 	/** Kintsugema: emendas de ouro (0 a 5) e se a próxima vale por duas (Guarda de Porcelana). */
 	int emendas;
 	boolean emendaDupla;
@@ -231,7 +233,7 @@ final class Combatente {
 		return Math.max(0, Math.min(hp - Math.max(1, risco), preco));
 	}
 
-	/** O Vigor chegou no risco: a luta vai mudar, e nada mais o fere até lá. */
+	/** O Vigor chegou no risco: a luta vai mudar, e até lá nada mais o fere, nem o cura. */
 	boolean noRisco() {
 		return risco > 0 && hp <= risco;
 	}
@@ -508,8 +510,13 @@ final class Combatente {
 		energia = Math.max(0, Math.min(Regras.ENERGIA_MAX, energia + quanto));
 	}
 
+	/** Nenhuma cura funciona nele agora: um golpe cortou, ou a asa do Vésperon acordou. */
+	boolean nadaCura() {
+		return asa || mods.stream().anyMatch(m -> m.semCura);
+	}
+
 	int curar(int quanto) {
-		if (mods.stream().anyMatch(m -> m.semCura))
+		if (noRisco() || mods.stream().anyMatch(m -> m.semCura))
 			return 0;
 		final int antes = hp;
 		hp = Math.min(hpMax, hp + Math.max(0, Especiais.curaRecebida(this, quanto)));

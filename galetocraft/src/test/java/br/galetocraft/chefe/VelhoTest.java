@@ -226,7 +226,6 @@ class VelhoTest {
 		final JsonObject ceu = JsonParser.parseString(Files.readString(Path.of("src/main/resources/galetocraft_dados/constelacoes.json"))).getAsJsonObject().getAsJsonObject("especies");
 		final List<Especie> todas = DadosGaletocraft.get().adultas(); // as primeiras formas não têm constelação
 		assertEquals(todas.size(), ceu.size());
-		assertTrue(br.galetocraft.client.chefe.CeuDoVelho.testeCabem() >= todas.size(), "falta lugar no céu: ponha mais uma fileira");
 		for (Especie e : todas) {
 			final JsonArray estrelas = ceu.getAsJsonObject(e.id()).getAsJsonArray("estrelas");
 			assertTrue(estrelas.size() >= 12, e.id());
@@ -234,6 +233,24 @@ class VelhoTest {
 			assertTrue(Files.exists(RECURSOS.resolve("textures/ceu/" + e.id() + ".png")), e.id());
 			assertTrue(Textos.tem("velho.ceu." + e.id() + ".1") && Textos.tem("velho.ceu." + e.id() + ".2"), e.id());
 		}
+	}
+
+	/** Sentada, a pessoa só vira a cabeça até certo ponto: nenhuma constelação fica fora desse alcance, nem encosta na vizinha. */
+	@Test
+	void todasAsConstelacoesFicamAoAlcanceDosOlhos() {
+		final List<double[]> l = br.galetocraft.client.chefe.CeuDoVelho.testeLugares();
+		assertEquals(DadosGaletocraft.get().adultas().size(), l.size());
+		for (int i = 0; i < l.size(); i++) {
+			final double[] a = l.get(i);
+			assertTrue(Math.abs(a[0]) <= br.galetocraft.mestre.AssentoEntity.VIRA && a[1] > a[2] && a[1] < 90, i + " fora do alcance: " + a[0] + ", " + a[1]);
+			for (int j = 0; j < i; j++) {
+				final double[] b = l.get(j);
+				final double ha = Math.toRadians(a[1]), hb = Math.toRadians(b[1]), entre = Math.toRadians(a[0] - b[0]);
+				final double graus = Math.toDegrees(Math.acos(Math.sin(ha) * Math.sin(hb) + Math.cos(ha) * Math.cos(hb) * Math.cos(entre)));
+				assertTrue(graus >= a[2] + b[2], i + " encosta em " + j + ": " + graus);
+			}
+		}
+		System.out.println("No céu do velho: " + l.size() + " constelações, a menor com " + l.getFirst()[2] + " graus para cada lado");
 	}
 
 	/** Povo novo que entra no jogo ganha o retalho dele: no manto, na tela e no enfeite (ferramentas/gerar_velho.py). */

@@ -82,6 +82,10 @@ class AurasTest {
 		final Cena maior = new Cena("garnaparte", "cocorrego"), menor = new Cena("garnaparte", "ventisco");
 		assertEquals(Map.of("valente", 1), auras(maior, maior.eu()));
 		assertTrue(auras(menor, menor.eu()).isEmpty(), "ninguém é mais leve que o Ventisco");
+		final Cena asa = new Cena("vesperon", "taturico");
+		assertFalse(auras(asa, asa.eu()).containsKey("asa"), "a asa dormindo não solta fumaça");
+		asa.eu().asa = true;
+		assertEquals(1, auras(asa, asa.eu()).get("asa"));
 		final Cena s = new Cena("sirenoco", "taturico");
 		s.eu().partitura = "DRM";
 		assertEquals((1 * 4 + 2) * 4 + 3, auras(s, s.eu()).get("notas"), "as três notas, na ordem");
@@ -98,7 +102,8 @@ class AurasTest {
 	@Test
 	void todaPassivaTemOEstouroDela() {
 		for (String id : especies())
-			assertTrue(Efeitos.get().sinais().containsKey("passiva_" + DadosGaletocraft.get().especie(id).passivaId()), "falta o estouro da passiva de " + id);
+			if (!"Passiva a escolher".equals(DadosGaletocraft.get().especie(id).passiva())) // ficha provisória: quem escolhe é o dono
+				assertTrue(Efeitos.get().sinais().containsKey("passiva_" + DadosGaletocraft.get().especie(id).passivaId()), "falta o estouro da passiva de " + id);
 	}
 
 	/** O servidor só manda nome que o cliente sabe desenhar. */

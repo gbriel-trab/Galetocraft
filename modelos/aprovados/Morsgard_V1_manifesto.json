@@ -1,0 +1,69 @@
+{
+  "nome": "Morsgard",
+  "titulo": "O Guardião dos Fiordes",
+  "id": "morsgard",
+  "elementos": [
+    "Água",
+    "Gelo"
+  ],
+  "raridade": "Raro",
+  "versao": "V1",
+  "identificador_geometria": "geometry.morsgard",
+  "altura_visual_blocos": 1.98,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Morsgard_V1.bbmodel",
+      "bytes": 639657,
+      "sha256": "ad5b41f3656927cdc3044a7de10ea5f3456f6c0a786802552e96deab70ddedad"
+    },
+    "glb": {
+      "arquivo": "Morsgard_V1.glb",
+      "bytes": 349252,
+      "sha256": "509d30400df99446a99d232b6fd53d66530cb7fdd5aa4a0874388cef8c995a23"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/morsgard.animation.json",
+      "bytes": 93518,
+      "sha256": "9d0507027af2973525b9927bc5198c1318b8f57c7bc079eb4573abcd5067ba20",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/morsgard.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/morsgard.geo.json",
+      "bytes": 56464,
+      "sha256": "822170d67fc601976bfc0f8b460823b01452336b3d38c381acadb8911f0cb508",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/morsgard.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/morsgard.png",
+      "bytes": 9726,
+      "sha256": "5d65eba5a496704a610901055a4162d14ac0e3a270c7833222755c7aa6aad54c",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/morsgard.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 148,
+  "ossos": 18,
+  "clipes": [
+    "animation.morsgard.idle",
+    "animation.morsgard.walk",
+    "animation.morsgard.corrida",
+    "animation.morsgard.briga",
+    "animation.morsgard.ataque",
+    "animation.morsgard.ataque_investida",
+    "animation.morsgard.esquiva",
+    "animation.morsgard.dor",
+    "animation.morsgard.apresentacao",
+    "animation.morsgard.repouso",
+    "animation.morsgard.vitoria",
+    "animation.morsgard.impacto_glacial",
+    "animation.morsgard.nado"
+  ],
+  "total_clipes": 13
+}

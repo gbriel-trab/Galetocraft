@@ -70,7 +70,7 @@ class CaminhosTest {
 		DadosGaletocraft.get().especies().forEach(todas::add);
 		java.util.Collections.shuffle(todas, new java.util.Random(7));
 		todas.sort(Pistas.DO_MAIS_FACIL);
-		assertEquals("taturico", todas.getFirst().id());
+		assertEquals("salambrasa", todas.getFirst().id(), "o primeiro Caipira do Galetário");
 		assertTrue(Regras.lendario(todas.getLast().raridade()));
 		for (int i = 1; i < todas.size(); i++)
 			assertTrue(Pistas.DO_MAIS_FACIL.compare(todas.get(i - 1), todas.get(i)) < 0);

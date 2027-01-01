@@ -9,7 +9,7 @@ from viver import sorte, TAU
 
 class Palco:
     def __init__(self, e, j, dur=3.2, nome="apresentacao", base=None):
-        self.e, self.j, self.D = e, j, dur; self.c = e.cena(nome, dur); self.t = self.c.t; self.P = j.pose if base is None else base; self.lista = []; self.usou = {}; self.dobra = {}
+        self.e, self.j, self.D = e, j, dur; self.c = e.cena(nome, dur); self.t = self.c.t; self.P = j.pose if base is None else base; self.lista = []; self.usou = {}; self.dobra = {}; self.comeca = self.fica = False
         self.h = e.H / e.L; self.q = 1 if e.L > .28 * e.H else 1.7; self.r = {k: min(160, e.aponta(k)) for k in "de"}; self.cab = float(np.clip(1.35 - 1.15 * e.cab_h / e.H, .55, 1))
         self.c.firme[:] = .55; self.c.firme_y[:] = .2; self.s = sorte(e, "palco").choice((-1, 1))
     def p(self, t, jeito="io", est=None, frente=None, d_frente=None, e_frente=None, **v):
@@ -19,6 +19,7 @@ class Palco:
         d = sum(self.dobra.values()) + self.P.get("pit", 0) + self.P.get("ppit", 0)                 # asa esticada aponta para o mundo, não para onde o peito dobrou
         if d_frente is not None: v["d_frente"] = d_frente * self.r["d"] + max(0, d_frente) * d
         if e_frente is not None: v["e_frente"] = e_frente * self.r["e"] + max(0, e_frente) * d
+        if self.e.mar: self.q = 1
         for k in ("py", "d_py", "e_py", "pz", "d_pz", "e_pz"):
             if k in v and k.endswith("y"): v[k] *= self.q
         q = mais(v)
@@ -52,6 +53,19 @@ class Palco:
         c, t = self.c, self.t; s = 1 if lado == "d" else -1; u = np.clip((t - t0 + .3) / .3, 0, 1); m = (t > t0 - .3) & (t < t0); c.p[lado]["y"] += np.where(m, alto * self.q * np.sin(np.pi * u ** 1.7), 0); c.p[lado]["pit"] += np.where(m, -14 * np.sin(np.pi * u), 0)
         a = np.where(m, np.sin(np.pi * u), 0); c.x += -.1 * s * a; c.rol += -7 * s * forca * a; g = np.clip((t - t0) / .34, 0, 1) * (t >= t0); b = np.where(t >= t0, np.exp(-g * 5) * np.sin(g * TAU * 2), 0) * (1 - g)
         c.y += -.11 * forca * np.where(t >= t0, np.sin(np.pi * np.clip((t - t0) / .22, 0, 1)), 0) - .04 * forca * b; c.est *= 1 - .035 * forca * np.where(t >= t0, np.sin(np.pi * np.clip((t - t0) / .2, 0, 1)), 0); c.cpit += 5 * forca * b; c.cristaa += 12 * forca * b; return self
+    def osso(self, n, canal, *chaves):
+        """Manda direto num osso que nenhum controle alcança (fita, isca, foice...). Chaves (tempo, graus[, jeito])."""
+        if n in self.e.ossos: self.c.mais(n, **{canal: K(self.t, [(0, 0), *chaves])})
+        return self
+    def corrente(self, ossos, canal, *chaves, atraso=.045, peso=None):
+        """Uma fila de ossos (rabo comprido, fita): o giro pedido se reparte por eles, e a onda desce de um para o outro."""
+        ossos = [n for n in ossos if n in self.e.ossos]; peso = peso or [1] * len(ossos)
+        for i, n in enumerate(ossos): self.c.mais(n, **{canal: peso[i] / sum(peso) * np.interp(self.t - i * atraso, self.t, K(self.t, [(0, 0), *chaves]))})
+        return self
+    def tamanho(self, n, *chaves):
+        """Um osso que cresce ou encolhe (1 = o dele)."""
+        if n in self.e.ossos: self.c.tam[n] = self.c.tam.get(n, 1.0) * K(self.t, [(0, 1), *chaves])
+        return self
     def treme(self, de, ate, graus=1.6, hz=18):
         m = treme(self.t, hz, de, ate); self.c.crol += graus * m; self.c.rol += .5 * graus * m; self.c.x += .012 * graus * m
         for k, s in (("d", 1), ("e", -1)): self.c.a[k]["abre"] += 1.4 * graus * m * s
@@ -69,7 +83,11 @@ class Palco:
         m = treme(self.t, 14, de, ate, some=.2); self.c.cpit += 1.7 * forca * m; self.c.bico += 3 * forca * m; return self
     def feito(self, passo=0.0):
         ini = {**self.usou}; fim = {k: self.P.get(k, 1.0 if k == "est" else 0.0) for k in self.usou}
-        poses(self.c, [(0, ini)] + sorted(self.lista, key=lambda a: a[0]) + [(self.D, fim)], passo=passo); return self.c
+        fila = sorted(self.lista, key=lambda a: a[0])
+        if self.comeca: fila = [(0, {**ini, **fila[0][1]})] + fila[1:]                               # já começa numa pose (o ovo, o caído)
+        else: fila = [(0, ini)] + fila
+        if not self.fica: fila.append((self.D, fim))                                                # fica = acaba na última pose, sem voltar à guarda
+        poses(self.c, fila, passo=passo); return self.c
 
 class Mania(Palco):
     """A mania: um gesto pequeno por cima do parado, sem mexer no resto do laço. Tempos contados a partir da hora em que ela começa."""
@@ -86,10 +104,6 @@ def de(id_, dur=3.2):
     return f
 
 # ---- iniciais ------------------------------------------------------------------------------------------------
-@de("pirococo", 3.4)
-def _(a):   # mestre de luta: saudação de punho na palma, três golpes no ar e a guarda
-    a.p(.35, y=-.06, abre=22, frente=.35, cpit=4).p(.6, frente=1.0, abre=2, cpit=8, y=-.05, jeito="sai").p(.95, pit=16, ppit=8, cpit=16, y=-.08).p(1.25, pit=-2, ppit=-3, cpit=-3, frente=.3, abre=20, y=-.12)
-    a.p(1.42, d_frente=1.05, e_frente=.1, yaw=-22, pyaw=-10, y=-.14, d_pz=.2, bico=16, jeito="tiro").p(1.62, d_frente=.2, e_frente=1.05, yaw=22, pyaw=10, jeito="tiro").p(1.9, y=-.24, yaw=0, pyaw=0, frente=.2, abre=8, d_pz=0, bico=0, est=.95).p(2.2, y=.02, pit=-10, ppit=-10, cpit=-10, abre=72, frente=-.1, lequea=14, cauda=18, leque=14, bico=26, est=1.05, jeito="volta").p(2.75, abre=66, bico=18).treme(2.22, 2.7, 1.2)
 @de("cocorrego", 3.6)
 def _(a):   # monge da maré: as mangas desenham a onda de um lado para o outro e ele se curva
     a.p(.5, x=-.08, rol=-5, yaw=-10, d_frente=.55, e_frente=.25, d_abre=34, e_abre=6, cpit=5, crol=4, olhos=.5).p(1.15, x=.1, rol=6, yaw=12, d_frente=.3, e_frente=.6, d_abre=8, e_abre=38, crol=-5).p(1.75, x=0, rol=0, yaw=0, frente=.75, abre=40, y=.02, pit=-5, cpit=-6, est=1.02, crol=0).p(2.35, frente=.95, abre=0, y=-.1, pit=20, ppit=12, cpit=20, olhos=1, cauda=8).p(2.8, pit=22, cpit=22).p(3.2, pit=0, ppit=0, cpit=-2, frente=.4, olhos=0, y=0)

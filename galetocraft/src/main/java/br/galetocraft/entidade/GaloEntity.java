@@ -63,7 +63,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -114,7 +116,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO}, {@link #LEVANTANDO}, {@link #ASSUSTADO} ou {@link #DEITADO}. */
 	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
-	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5, DEITADO = 6;
+	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5, DEITADO = 6, EM_CINZAS = 7, RENASCENDO = 8;
 	/** Tick em que a situação de agora começou (nos dois lados). */
 	private int situacaoDesde;
 
@@ -184,6 +186,36 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+		if (nada()) { // para quem é do mar, a água é caminho como outro qualquer
+			setPathfindingMalus(PathType.WATER, 0);
+			setPathfindingMalus(PathType.WATER_BORDER, 0);
+		}
+	}
+
+	/** A altura em que ele é desenhado agora, em blocos: maior que a caixa em quem tem a asa erguida por cima dela. */
+	public float alturaDoDesenho() {
+		return br.galetocraft.registro.ModEntidades.alturaDoDesenho(getType()) * getBbHeight() / getType().getHeight();
+	}
+
+	/** É do mar: nada de verdade ({@link Nado}) em vez de boiar como os bichos de terra. */
+	public boolean nada() {
+		return Nado.sabe(especie());
+	}
+
+	/** Está nadando agora. */
+	public boolean nadando() {
+		return Nado.nadando(this);
+	}
+
+	/** Os de terra dão pulinhos para boiar; quem nada só faz isso se afundou além da linha dele. */
+	@Override
+	public double getFluidJumpThreshold() {
+		return nada() ? Nado.linha(this) + 0.3 : super.getFluidJumpThreshold();
+	}
+
+	@Override
+	public boolean canBreatheUnderwater() {
+		return nada() || super.canBreatheUnderwater();
 	}
 
 	@Override
@@ -265,8 +297,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	public void travel(Vec3 vontade) {
-		if (!morador() || !quieto(this, vontade))
-			super.travel(vontade);
+		if (morador() && quieto(this, vontade))
+			return;
+		super.travel(vontade);
+		if (!level().isClientSide() && nada() && isInWater() && !isVehicle())
+			Nado.boiar(this, vontade);
 	}
 
 	/** Servidor: o poleiro está mandando nele agora, e os objetivos dele esperam. */
@@ -413,12 +448,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	public boolean isDesmaiado() {
-		return entityData.get(SITUACAO) == DESMAIADO;
+		return entityData.get(SITUACAO) == DESMAIADO || entityData.get(SITUACAO) == EM_CINZAS;
 	}
 
 	/** Está saindo do desmaio: levanta e sacode as penas ({@link #levantar}). */
 	public boolean isLevantando() {
-		return entityData.get(SITUACAO) == LEVANTANDO;
+		return entityData.get(SITUACAO) == LEVANTANDO || entityData.get(SITUACAO) == RENASCENDO;
 	}
 
 	/** Deitado de barriga no chão, de olho aberto: descansa, mas não dorme. */
@@ -883,10 +918,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Os que somam por cima do que ele estiver fazendo, andando ou parado, e os de corpo inteiro, que toda espécie tem. */
 	public static final String CANTAR = "cantar", DOR_SOMADA = "dor_somado", ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina",
 			EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar";
+	/** No lugar do tombo e da levantada, o da fênix: vira um monte de cinza com um ovo de brasa, que racha e solta ele de novo. */
+	public static final String CINZAS = "cinzas", RENASCER = "renascer";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes que somam por cima da pose de baixo; todos os outros que a espécie tem, fora os laços, são de corpo inteiro. */
 	private static final Set<String> SOMAM = Set.of(CANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "olhar");
-	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", "dancar", "dancar_par", "piscar");
+	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", Nado.CLIPE, "dancar", "dancar_par", "piscar");
 	/** Gestos de quem está à toa ou no serviço: se ele sai andando no meio, o gesto acaba ali, para os pés não escorregarem. */
 	private static final Set<String> LARGA_SE_ANDAR = Stream.concat(Stream.of("ciscar", "sacudir", EXIBIR, APRESENTACAO, VITORIA, CANTO, CURA, TEMPESTADE, BASTAO),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -1086,16 +1123,25 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 	}
 
+	/** Rinha: em vez de tombar, vira cinza, e fica assim até {@link #levantar}. Devolve false se a espécie não sabe fazer isso. */
+	public boolean virarCinzas() {
+		if (!clipes().tem(CINZAS) || !clipes().tem(RENASCER))
+			return false;
+		situacao(EM_CINZAS);
+		return tocar(CINZAS);
+	}
+
 	/** Quem está caído levanta e sacode as penas. Devolve quantos ticks isso leva (0 se ele não estava caído). */
 	public int levantar() {
 		if (level().isClientSide() || !isDesmaiado())
 			return 0;
-		if (!tocar(LEVANTAR)) {
+		final boolean renasce = entityData.get(SITUACAO) == EM_CINZAS;
+		if (!tocar(renasce ? RENASCER : LEVANTAR)) {
 			desmaiar(false);
 			return 0;
 		}
-		situacao(LEVANTANDO);
-		return clipes().ticks(LEVANTAR);
+		situacao(renasce ? RENASCENDO : LEVANTANDO);
+		return clipes().ticks(renasce ? RENASCER : LEVANTAR);
 	}
 
 	/** Canta agora: o canto da espécie, se ela tem um só dela, ou o canto curto de todas, com a voz. Devolve quanto dura, em ticks. */
@@ -1114,13 +1160,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		acionar(clipes().tem(CANTO) ? CANTO : CANTAR, 1);
 	}
 
-	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
 	/** O anel no pé dele, ou null. */
 	public @Nullable Anilha anilha() {
 		final byte qual = entityData.get(ANILHA);
 		return qual == 0 ? null : Anilha.values()[qual - 1];
 	}
 
+	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
 	public void calar(int ticks) {
 		this.ambientSoundTime = Math.min(this.ambientSoundTime, -ticks);
 	}
@@ -1128,19 +1174,23 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	@Override
 	public void tick() {
 		super.tick();
+		if (montaria())
+			this.deitaNado = Mth.clamp(this.deitaNado + (nadando() ? 0.1f : -0.1f), 0, 1);
 		if (level().isClientSide()) {
 			efeitosDaQueda();
 			if (comPurpurina())
 				brilhar();
 			if (feitoCasa() == FeitoCasa.ACESA && getRandom().nextInt(14) == 0)
 				fumegar();
+			if (this.tickCount % 10 == 0 && "polvoco".equals(especie()))
+				esconder();
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
 			tomarFolego();
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
 			entityData.set(ENFEITES, (byte) ((individuo().purpurina() ? COM_PURPURINA : 0) | (montaria() && getControllingPassenger() instanceof Player p && br.galetocraft.itens.Uteis.temSela(p) ? COM_SELA : 0)));
-			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
+			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(entityData.get(SITUACAO) == RENASCENDO ? RENASCER : LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
 		if (level() instanceof ServerLevel mundo && individuo != null && individuo.penaDourada())
@@ -1206,10 +1256,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */
 	private void efeitosDaQueda() {
 		final int t = ticksNaSituacao();
-		if (isDesmaiado() && t == ESTRELAS_EM && !isDeadOrDying())
+		if (entityData.get(SITUACAO) == DESMAIADO && t == ESTRELAS_EM && !isDeadOrDying())
 			for (int i = 0; i < ESTRELAS; i++)
 				level().addParticle(ParticulasRinha.ESTRELA_TONTA, getX(), getY(), getZ(), getId(), (double) i / ESTRELAS, 0);
-		if (!isLevantando() || t < SACODE_DE || t >= SACODE_ATE || t % 2 != 0)
+		if (entityData.get(SITUACAO) != LEVANTANDO || t < SACODE_DE || t >= SACODE_ATE || t % 2 != 0)
 			return;
 		final var cores = clipes().penas();
 		for (int i = 0; i < 1 + getBbWidth(); i++) {
@@ -1221,13 +1271,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	// ---- montaria (ideia 9): as contas estão em casa/Montaria ----
+	/** Está deitado nadando, de cabeça para a frente: quem monta já vê por cima dela. */
+	public boolean deitadoNaAgua() {
+		return this.deitaNado > 0.5f;
+	}
+
 	/** Cliente: quanto o passo dele sobe e desce o assento agora, em blocos (medido pelo desenho). */
 	public float balanco;
+	/** Quanto ele já se deitou para nadar com alguém em cima, de 0 a 1: o assento desce junto com as costas. */
+	private float deitaNado;
 	/** Cliente: o que o desenho lembra deste corpo de um quadro para o outro (client.movimento.Maciez). */
 	public @Nullable Object noDesenho;
 	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
 	private float ritmo;
-	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca nem pousa a nuvem. */
+	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca, não pousa a nuvem nem faz a apresentação dele. */
 	public boolean soDesenho;
 
 	/** Um dos grandes, com alguém nas costas ou à espera de quem monta. */
@@ -1248,7 +1305,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity quem, EntityDimensions tamanho, float escala) {
-		return montaria() ? Montaria.assento(especie(), getYRot()) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
+		return montaria() ? Montaria.assento(especie(), getYRot(), (float) Mth.smoothstep(this.deitaNado)) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
 	}
 
 	/** Parado com alguém na sela, o Minecraft não vira o corpo de bicho nenhum: o cargueiro vira aos poucos para onde o mandam. */
@@ -1665,7 +1722,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
 	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation virando, RawAnimation andando, RawAnimation trotando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {
+			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation nadando, RawAnimation dancaAbre, RawAnimation dancaPar) {
 		RawAnimation passo(int qual) {
 			return qual == 0 ? andando : qual == 1 ? trotando : correndo;
 		}
@@ -1676,7 +1733,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("virar"), laco("walk"), laco("trote"), laco("corrida"),
 				laco("briga"), laco("dormir"),
-				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), ficha.tem(Nado.CLIPE) ? laco(Nado.CLIPE) : null, laco("dancar"), laco("dancar_par"));
 
 		// nenhum controlador faz a passagem de uma pose para a outra: quem amacia tudo, de uma vez, é o desenho (client.movimento.Maciez)
 		controladores.add(new AnimationController<GaloEntity>("movimento", 0, teste -> movimento(teste, ficha, lacos)));
@@ -1692,14 +1749,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			if (SOMAM.contains(clipe))
 				vida.triggerableAnim(clipe, umaVez(clipe));
 			else if (deCorpoInteiro(ficha, clipe))
-				acao.triggerableAnim(clipe, clipe.equals(DESMAIO) ? RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)) : umaVez(clipe));
+				acao.triggerableAnim(clipe, clipe.equals(DESMAIO) || clipe.equals(CINZAS) ? RawAnimation.begin().thenPlayAndHold(nomeClipe(clipe)) : umaVez(clipe));
 		controladores.add(acao);
 		controladores.add(vida);
 	}
 
 	/** Levantou-se do desmaio: solta a pose caída (o GeckoLib prende para sempre um clipe que termina parado no fim). */
 	private PlayState acao(AnimationTest<GaloEntity> teste) {
-		if (!isDesmaiado() && !isDeadOrDying() && teste.controller().isTriggeredAnimation(DESMAIO))
+		if (!isDesmaiado() && !isDeadOrDying() && (teste.controller().isTriggeredAnimation(DESMAIO) || teste.controller().isTriggeredAnimation(CINZAS)))
 			teste.controller().reset();
 		return PlayState.STOP;
 	}
@@ -1717,9 +1774,65 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return RawAnimation.begin().then(nomeClipe(clipe), LoopType.PLAY_ONCE);
 	}
 
+	/** Cliente: a pele que o Polvocó pôs no meio de um disfarce ("alga" ou "coral"); null = está com a dele. */
+	private @Nullable String disfarce, escolhida;
+
+	public @Nullable String disfarce() {
+		if (this.escolhida != null)
+			return this.disfarce;
+		final int ha = this.tickCount - this.trocouEm;
+		return ha < 10 && ha / 2 % 2 == 0 ? this.corDeAntes : this.fundo;
+	}
+
+	/** A que distância ele se vê descoberto, em blocos. */
+	private static final double DESCOBERTO = 6;
+	/** Cliente: a cor do lugar em que o Polvocó do mato está escondido (null = a dele), a de antes dela e quando trocou. */
+	private @Nullable String fundo, corDeAntes;
+	private int trocouEm = -99;
+
+	/** No mato, o Polvocó toma a cor da alga ou do coral que há por perto; quando alguém chega, ele pisca e volta a ser roxo. */
+	private void esconder() {
+		final String quer = papel() != Papel.MATO || emRinha() || level().getNearestPlayer(this, DESCOBERTO) != null ? null : corDoFundo();
+		if (java.util.Objects.equals(quer, this.fundo))
+			return;
+		this.corDeAntes = this.fundo;
+		this.fundo = quer;
+		this.trocouEm = this.tickCount;
+	}
+
+	private @Nullable String corDoFundo() {
+		for (BlockPos p : BlockPos.betweenClosed(blockPosition().offset(-2, -5, -2), blockPosition().offset(2, 1, 2))) {
+			final BlockState b = level().getBlockState(p);
+			if (b.is(Blocks.KELP) || b.is(Blocks.KELP_PLANT) || b.is(Blocks.SEAGRASS) || b.is(Blocks.TALL_SEAGRASS))
+				return "alga";
+			if (b.is(net.minecraft.tags.BlockTags.CORALS) || b.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS))
+				return "coral";
+		}
+		return null;
+	}
+
+	/** Ao se camuflar, e na entrada em que finge ser pedra, a pele do Polvocó pisca de uma cor para a outra até acertar, e volta do mesmo jeito. */
+	private void disfarcar(AnimationTest<GaloEntity> teste) {
+		if (!"polvoco".equals(especie()))
+			return;
+		final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
+		final String clipe = acao != null && acao.isPlayingTriggeredAnimation() ? clipeDe(acao) : "";
+		final double de = clipe.equals("camuflagem") ? 0.38 : clipe.equals(APRESENTACAO) ? -1 : 99, ate = clipe.equals("camuflagem") ? 2.36 : 1.72;
+		final double t = de > 9 ? 0 : acao.getCurrentAnimationTime(), pisca = Math.min(t - de, ate - t);
+		if (pisca < 0) {
+			this.disfarce = this.escolhida = null;
+			return;
+		}
+		if (this.escolhida == null)
+			this.escolhida = level().getBiome(blockPosition()).is(net.minecraft.world.level.biome.Biomes.WARM_OCEAN) || getRandom().nextBoolean() ? "coral" : "alga";
+		final int qual = pisca > 0.2 ? 0 : (int) (pisca * 22) % 3;
+		this.disfarce = qual == 0 ? this.escolhida : qual == 1 ? "coral".equals(this.escolhida) ? "alga" : "coral" : null;
+	}
+
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
 	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
 		teste.setControllerSpeed(1);
+		disfarcar(teste);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
 		if (feitoCasa() != FeitoCasa.NAO)
@@ -1732,6 +1845,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			return teste.setAndContinue(lacos.deitado());
 		if (isVoando())
 			return teste.setAndContinue(lacos.voando());
+		if (lacos.nadando() != null && nadando())
+			return nadando(teste, lacos);
 		if (montaria() && isVehicle())
 			return montado(teste, ficha, lacos);
 		if (danca() != SEM_DANCA)
@@ -1762,6 +1877,18 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, PASSO_MAX));
 		return teste.setAndContinue(lacos.passo(this.noPasso));
+	}
+
+	/** Parado ele só se mantém à tona, devagar; quanto mais depressa vai, mais forte rema. */
+	private PlayState nadando(AnimationTest<GaloEntity> teste, Lacos lacos) {
+		final double velocidade = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) * 5.0;
+		this.noPasso = 0;
+		this.proximaMania = -1;
+		this.paradoDesde = -1;
+		if (velocidade > 0.8)
+			largarGesto(teste);
+		teste.setControllerSpeed((float) Math.min(0.5 + velocidade * 0.35, PASSO_MAX));
+		return teste.setAndContinue(lacos.nadando());
 	}
 
 	/** Cliente: andando (0), trotando (1) ou correndo (2), e até quando ele marca passo por ter virado o corpo parado. */
@@ -1858,7 +1985,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		if (noChao && ficha.tem(BASTAO))
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, BASTAO);
-		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(8) == 0)
+		else if (!noChao && !this.soDesenho && ficha.tem(APRESENTACAO) && getRandom().nextInt(8) == 0) // girando ou saltando, o rosto sairia do retrato
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
 		else {
 			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];

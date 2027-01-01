@@ -26,8 +26,8 @@ class ColoFichasTest {
 			braco += ColoFichas.braco(e) != null ? 1 : 0;
 			sela += ColoFichas.sela(e) != null ? 1 : 0;
 		}
-		assertEquals(23, braco);
-		assertEquals(18, sela);
+		assertEquals(27, braco);
+		assertEquals(24, sela);
 	}
 
 	@Test
@@ -72,6 +72,15 @@ class ColoFichasTest {
 		final var norte = Montaria.assento("cocorak", 180);
 		assertEquals(-sul.z, norte.z, 1e-4);
 		assertEquals(sul.y, norte.y, 1e-6);
+	}
+
+	@Test
+	void quemSeDeitaParaNadarLevaOAssentoJunto() {
+		final var emPe = Montaria.assento("orcarrasco", 0, 0);
+		final var deitado = Montaria.assento("orcarrasco", 0, 1);
+		assertEquals(Montaria.assento("orcarrasco", 0), emPe);
+		assertTrue(deitado.y < emPe.y && deitado.z > emPe.z, "deitado, o assento desce e vem para a frente");
+		assertEquals(Montaria.assento("morsgard", 0, 0), Montaria.assento("morsgard", 0, 1), "quem nada de costas para cima não muda de assento");
 	}
 
 	@Test

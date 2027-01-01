@@ -758,6 +758,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			t.camara.golpe(qual, de, em, ticks);
 	}
 
+	/** O golpe especial ainda tem outra pancada, daqui a tantos tiques: a câmera espera por ela. */
+	public static void especialSegue(br.galetocraft.entidade.GaloEntity de, int ticks) {
+		if (net.minecraft.client.Minecraft.getInstance().screen instanceof TelaRinha t)
+			t.camara.segue(de, ticks);
+	}
+
 	/** Em que corte de um golpe especial a câmera está: 0 = nenhum, 1 = quem faz, 2 = o impacto (para os testes). */
 	public int testeCorte() {
 		return camara.corte();
@@ -1278,7 +1284,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		}
 		g.drawString(font, LivroAntigo.caber(font, gp.get("nome").getAsString(), x + w - cw - 4 - nx), nx, y, corNome, false);
 		final int poder = gp.get("poder").getAsInt();
-		final StringBuilder sb = new StringBuilder(Simples.ligado() && poder > 0 ? Simples.forca(poder) : categoria(gp.get("categoria").getAsString()));
+		final StringBuilder sb = new StringBuilder(Simples.ligado() && poder > 0 ? Simples.forca(gp.get("id").getAsString(), poder) : categoria(gp.get("categoria").getAsString()));
 		if (poder > 0 && !Simples.ligado())
 			sb.append(" · ").append(Textos.s("tela.poder", poder));
 		if (!Simples.ligado() && gp.get("chanceEstado").getAsDouble() > 0)
@@ -1836,12 +1842,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		return true;
 	}
 
-	/** W, A, S e D (e as setas, fora da prateleira) são da câmera. */
 	/** Acabou a luta: as mensagens que faltam, a festa e a espera da Pena não se esperam. */
 	private static void pular() {
 		ClientPlayNetworking.send(new RedeRinha.Lancar());
 	}
 
+	/** W, A, S e D (e as setas, fora da prateleira) são da câmera. */
 	private boolean daCamara(int k) {
 		return k == 87 || k == 65 || k == 83 || k == 68 || k >= 262 && k <= 265 && !"itens".equals(menu);
 	}

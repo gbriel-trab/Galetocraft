@@ -85,6 +85,17 @@ JEITOS = {
     "karakanto": J(peso=.5, t_andar=.9, passo=.95, alto=.42, quica=.9, ginga=1.0, reb=1.2, tronco=0, cabeceio=1.0, nervo=.55, nobre=0, t_corre=.46, pulo=.9, guarda=dict(y=-.16, pit=12, cauda=-6)),
     "esporacus": J(peso=.7, t_andar=.94, passo=.9, alto=.32, quica=1.0, ginga=1.2, reb=1.1, tronco=3, cabeceio=.6, braco=.9, nervo=.35, nobre=.3, t_corre=.48, pulo=.8, t_pulo=.7, guarda=dict(y=-.16, pit=12, d_pz=-.34, e_pz=.36, yaw=-18)),
     "kintsugema": J(peso=.6, t_andar=1.02, passo=.95, alto=.4, quica=.5, ginga=.7, reb=.5, tronco=-2, cabeceio=.35, braco=.1, nervo=.2, nobre=.8, t_corre=.54, pulo=.4, t_pulo=1.0, guarda=dict(pit=2, abre=18)),
+    # ---- a turma do mar (ver mar.py) e a Lenda do abismo
+    "tartugalo": J(peso=.7, t_andar=1.3, t_corre=.72, ginga=1.0, anda="tartaruga", corre="ave", nervo=.15, nobre=.7, t_resp=2.6, troca=0, pulo=.3, t_pulo=1.2, guarda=dict(y=-.04, pit=4, cpit=3, d_pz=-.1, e_pz=.1, abre=3)),
+    "polvoco": J(peso=.25, t_andar=1.0, t_corre=.56, anda="polvo", nervo=.75, nobre=.3, t_resp=2.0, troca=0, pulo=1.0, t_pulo=.7, guarda=dict(y=-.08, pit=6, cpit=3, d_abre=16, e_abre=16, d_frente=18, e_frente=18, d_pz=.2, e_pz=.05)),
+    "baiaco": J(peso=.35, t_andar=.74, t_corre=.5, anda="baiacu", nervo=.6, nobre=.1, t_resp=1.8, troca=0, pulo=1.2, t_pulo=.6, guarda=dict(y=0, pit=4, abre=16)),
+    "martelion": J(peso=.55, t_andar=1.16, t_corre=.62, anda="nada", nervo=.35, nobre=.5, t_resp=2.2, troca=0, pulo=.7, t_pulo=.8, guarda=dict(y=-.04, pit=8, cpit=6, abre=14)),
+    "morsgard": J(peso=.9, t_andar=1.5, t_corre=.8, anda="foca", nervo=.1, nobre=.9, t_resp=2.8, troca=0, pulo=.2, t_pulo=1.5, guarda=dict(y=0, pit=-5, ppit=0, cpit=3, abre=5, d_px=.06, e_px=.06)),
+    "medusiria": J(peso=.15, t_andar=1.5, t_corre=.8, anda="medusa", nervo=.2, nobre=1.0, t_resp=2.4, troca=0, pulo=.6, t_pulo=1.1, guarda=dict(y=.04, pit=2, ppit=-3, abre=22, cpit=2)),
+    "abissolume": J(peso=.5, t_andar=1.3, t_corre=.66, anda="espreita", nervo=.3, nobre=.5, t_resp=2.4, troca=0, pulo=.5, t_pulo=1.0, guarda=dict(y=-.05, pit=7, cpit=4, bico=10, abre=14)),
+    "glacibala": J(peso=1.0, t_andar=2.0, t_corre=1.0, anda="baleia", nervo=.05, nobre=1.0, t_resp=3.4, troca=0, pulo=.15, t_pulo=1.7, guarda=dict(y=-.02, pit=3, cpit=2, abre=8)),
+    "orcarrasco": J(peso=.75, t_andar=1.3, t_corre=.68, anda="orca", nervo=.2, nobre=.6, t_resp=2.4, troca=0, pulo=.6, t_pulo=.9, guarda=dict(y=-.06, pit=9, ppit=4, cpit=3, yaw=-16, d_frente=12, e_frente=34, abre=16)),
+    "nidharok": J(peso=.9, t_andar=1.5, passo=.74, alto=.22, quica=.6, ginga=.8, reb=.7, tronco=2, cabeceio=.3, braco=0, nervo=.12, nobre=1.0, t_resp=3.0, troca=.5, t_corre=1.0, corre="muleta", pulo=.15, t_pulo=1.7, guarda=dict(y=-.08, pit=5, ppit=3, cpit=3, abre=0, frente=0, d_pz=0, e_pz=0, px=0)),
     # ---- as primeiras formas: o mesmo gênio do adulto, em miniatura
     "cinerim": replace(FILHOTE, tronco=-3, queixo=-3, nervo=.6),
     "marulino": replace(FILHOTE, t_andar=.7, quica=1.0, ginga=1.7, nervo=.4, nobre=.5, pulo=1.0),

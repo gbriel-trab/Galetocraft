@@ -3,6 +3,7 @@ package br.galetocraft.casa;
 import java.util.function.BooleanSupplier;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -36,10 +37,17 @@ public final class Montaria {
 		return EntityDimensions.scalable(Math.min(dele.width(), LARGURA_MAXIMA), ColoFichas.alturaMontado(especie, dele.height())).withEyeHeight(dele.eyeHeight());
 	}
 
-	/** Onde o jogador senta, em relação aos pés do galeto virado para {@code giro}. */
 	public static Vec3 assento(String especie, float giro) {
+		return assento(especie, giro, 0);
+	}
+
+	/** Onde o jogador senta, em relação aos pés do galeto virado para {@code giro}; {@code nado} vai de 0 (em pé) a 1 (deitado, nadando). */
+	public static Vec3 assento(String especie, float giro, float nado) {
 		final ColoFichas.Sela s = ColoFichas.sela(especie);
-		return s == null ? Vec3.ZERO : new Vec3(0, s.alto(), -s.atras()).yRot(-giro * Mth.DEG_TO_RAD);
+		if (s == null)
+			return Vec3.ZERO;
+		final double alto = s.nado() == null ? s.alto() : Mth.lerp(nado, s.alto(), s.nado()[0]), atras = s.nado() == null ? s.atras() : Mth.lerp(nado, s.atras(), s.nado()[1]);
+		return new Vec3(0, alto, -atras).yRot(-giro * Mth.DEG_TO_RAD);
 	}
 
 	/** Só no cliente: a corrida ainda não começou, e a montaria da pessoa espera parada. */
@@ -69,21 +77,9 @@ public final class Montaria {
 		if (agua > 0.4 && s != null) {
 			if (agua > Math.min(s.alto() * LINHA_DAGUA, 1.1) || querPular)
 				galeto.setDeltaMovement(galeto.getDeltaMovement().add(0, BOIA, 0));
-			sairDaAgua(galeto, agua);
+			Nado.subirNaMargem(galeto, agua);
 		} else if (querPular && galeto.onGround())
 			galeto.jumpFromGround();
-	}
-
-	/** Encostou na margem: sobe nela sozinho, se é de um bloco e há lugar em cima. */
-	private static void sairDaAgua(GaloEntity galeto, double agua) {
-		if (!galeto.horizontalCollision)
-			return;
-		final Vec3 frente = Vec3.directionFromRotation(0, galeto.getYRot()).scale(0.4);
-		final double sobe = Math.ceil(galeto.getY() + agua - 0.01) + 0.05 - galeto.getY();
-		if (galeto.isFree(frente.x, sobe, frente.z)) {
-			final Vec3 v = galeto.getDeltaMovement();
-			galeto.setDeltaMovement(v.x, Math.max(v.y, 1.25 * Math.sqrt(0.16 * sobe)), v.z);
-		}
 	}
 
 	/** A queda que sobra para quem monta. */

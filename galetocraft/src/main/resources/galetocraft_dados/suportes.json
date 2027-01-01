@@ -1927,18 +1927,180 @@
   },
   "gc041o004": {
    "nome": "Uivo da Véspera",
-   "texto": "O próximo ataque causa +50% de dano. Invoca o Santuário das Sombras por 5 rodadas.",
+   "texto": "Acorda a asa caída na hora, mesmo sem estar ferido. Invoca o Santuário das Sombras por 5 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "acorda_asa"
+    },
+    {
+     "tipo": "campo",
+     "campo": "santuario_sombras"
+    }
+   ]
+  },
+  "gc042o004": {
+   "nome": "Casco Fechado",
+   "texto": "Ganha um escudo de 25% do Vigor até ele quebrar. Tira o estado negativo do usuário.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "escudo",
+     "fracao": 0.25,
+     "rodadas": 0
+    },
+    {
+     "tipo": "limpa_estado",
+     "estado": "*"
+    }
+   ]
+  },
+  "gc043o003": {
+   "nome": "Camuflagem",
+   "texto": "+50% de esquiva por 1 rodada. O próximo ataque age primeiro.",
    "exige": {},
    "efeitos": [
     {
      "tipo": "mod",
      "alvo": "usuario",
-     "dano": 50,
-     "ataques": 1
+     "esquiva": 50,
+     "rodadas": 1
     },
     {
-     "tipo": "campo",
-     "campo": "santuario_sombras"
+     "tipo": "mod",
+     "alvo": "usuario",
+     "age_primeiro": true,
+     "ataques": 1,
+     "parte": 2
+    }
+   ]
+  },
+  "gc044o003": {
+   "nome": "Inflar",
+   "texto": "O próximo golpe físico recebido causa 50% menos dano e deixa Envenenamento em quem bateu.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 50,
+     "estado_atacante": "Envenenamento"
+    }
+   ]
+  },
+  "gc045o004": {
+   "nome": "Desafio da Arena",
+   "texto": "O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos ataques causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_ataca": true,
+     "rodadas": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 2
+    }
+   ]
+  },
+  "gc046o004": {
+   "nome": "Muralha do Fiorde",
+   "texto": "Ganha um escudo de 25% do Vigor por 3 rodadas. O adversário perde 25% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "escudo",
+     "fracao": 0.25,
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "atributos": {
+      "VELOCIDADE": -25
+     },
+     "rodadas": 3
+    }
+   ]
+  },
+  "gc047o004": {
+   "nome": "Passo de Balé",
+   "texto": "+25% de esquiva por 3 rodadas. +25% de Agilidade por 3 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "esquiva": 25,
+     "rodadas": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "atributos": {
+      "VELOCIDADE": 25
+     },
+     "rodadas": 3,
+     "parte": 2
+    }
+   ]
+  },
+  "gc048o004": {
+   "nome": "Luz que Chama",
+   "texto": "O adversário fica Preso por 2 rodadas: não troca nem esquiva. Os 2 próximos golpes no adversário causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "prender",
+     "rodadas": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebidos": 2
+    }
+   ]
+  },
+  "gc049o004": {
+   "nome": "Canto da Ilha",
+   "texto": "Recupera 25% do Vigor. Os 2 próximos golpes recebidos causam 25% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "usuario",
+     "fracao": 0.25
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "recebido": -25,
+     "recebidos": 2
+    }
+   ]
+  },
+  "gc050o004": {
+   "nome": "Sentença",
+   "texto": "O adversário só pode atacar ou se concentrar por 2 rodadas. Os 2 próximos golpes no adversário causam +25% de dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "so_ataca": true,
+     "rodadas": 2
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "recebido": 25,
+     "recebidos": 2,
+     "parte": 2
     }
    ]
   },

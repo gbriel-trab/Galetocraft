@@ -374,6 +374,11 @@ public final class Terras {
 		DE_NOVO.put(t.chave(), agora + RESPIRO + mundo.getRandom().nextInt(RESPIRO_MAIS) + BrigaGoal.DURA);
 	}
 
+	/** Os que vêm de longe: quem é do mar não atravessa a terra seca para brigar. */
+	private static List<String> deLonge(Terra t, java.util.Collection<String> quais) {
+		return forasteiros(t, quais).stream().filter(id -> !br.galetocraft.entidade.Nado.sabe(id)).toList();
+	}
+
 	/** Destas espécies, as que podem querer a terra: adultas, de outra espécie, e nenhum Encantado. */
 	private static List<String> forasteiros(Terra t, java.util.Collection<String> quais) {
 		return quais.stream().distinct().filter(id -> {
@@ -392,9 +397,9 @@ public final class Terras {
 				dali.addAll(HabitatGaletos.quemMora(mundo.getUncachedNoiseBiome(QuartPos.fromBlock(t.centro().getX() + (int) (Math.cos(giro) * longe)), QuartPos.fromBlock(mundo.getMaxY()),
 						QuartPos.fromBlock(t.centro().getZ() + (int) (Math.sin(giro) * longe)))));
 			}
-			podem = forasteiros(t, dali);
+			podem = deLonge(t, dali);
 		}
-		return podem.isEmpty() ? forasteiros(t, HabitatGaletos.todosQueMoram()) : podem;
+		return podem.isEmpty() ? deLonge(t, HabitatGaletos.todosQueMoram()) : podem;
 	}
 
 	/** Põe na terra alguém de outra espécie, quase tão grande e tão forte quanto o chefe. */

@@ -45,6 +45,9 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final boolean LEVES = System.getenv("GALETO_LEVES") != null;
 	/** GALETO_FILMA=1: em vez de fotos soltas, um quadro por tick, do primeiro ao último de GALETO_MOMENTOS (cada foto comum gasta um tick a mais). */
 	private static final boolean FILMA = System.getenv("GALETO_FILMA") != null;
+	/** GALETO_LARGO é a largura do filme, em pontos; GALETO_MIRA, quantos blocos a câmera mira acima do costume; GALETO_ACIMA, quanto ela fica acima de onde mira. */
+	private static final int JANELA = Integer.parseInt(System.getenv().getOrDefault("GALETO_LARGO", "720"));
+	private static final double MIRA = Double.parseDouble(System.getenv().getOrDefault("GALETO_MIRA", "0")), ACIMA = Double.parseDouble(System.getenv().getOrDefault("GALETO_ACIMA", "1.7"));
 	/** Em que ticks fotografar, contando da batida. */
 	private static final int[] FOTOS = momentos(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7"));
 
@@ -103,7 +106,7 @@ public final class GolpesCena implements CenaNoJogo {
 		} else
 			lista.addAll(List.of(QUAIS.split(",")));
 		palco.limpar();
-		palco.contexto.getInput().resizeWindow(FILMA ? 720 : 1920, FILMA ? 720 : 1080);
+		palco.contexto.getInput().resizeWindow(FILMA ? JANELA : 1920, FILMA ? 720 : 1080);
 		palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = true;
 			br.galetocraft.client.Opcoes.golpes(LEVES ? br.galetocraft.client.Opcoes.Golpes.LEVES : br.galetocraft.client.Opcoes.Golpes.CHEIOS);
@@ -135,8 +138,9 @@ public final class GolpesCena implements CenaNoJogo {
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
 					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? dono(passiva) : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
-					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
-					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
+					final double meio = 1.6 + (PERTO ? br.galetocraft.rinha.AcessoRinha.pescoco(eu) / 2 : 0); // como na Rinha: o pescoçudo fica mais longe
+					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + meio, y, 0), 90, 1);
+					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - meio, y, 0), -90, 1)));
 				}
 				l.forEach(p -> {
 					j.level().addFreshEntity(p.eu());
@@ -145,17 +149,18 @@ public final class GolpesCena implements CenaNoJogo {
 				});
 				return l;
 			});
-			if (FILMA) { // o miúdo de perto e o grandão de longe: os dois enchem o quadro
-				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().getBbHeight());
+			if (FILMA) { // o miúdo de perto e o grandão de longe, e chegando para o lado dele: a cauda também entra no quadro
+				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().alturaDoDesenho());
 				final boolean soNele = nele(daPassiva(leva.getFirst())); // passiva que acontece no próprio galeto: ele no meio, e mais de perto
-				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : 0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
+				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : Math.max(0, porte - 3) * 0.9, Vitrines.CHAO + 0.6 + porte * 0.25 + MIRA, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, ACIMA);
 			}
 			palco.esperar(6);
 			ateBater = ATE_BATER;
 			for (int k = 0; FILMA && k < leva.size(); k++)
 				if (golpe(leva.get(k)) != null)
 					ateBater = Math.max(ateBater, br.galetocraft.rinha.AcessoRinha.gesto(pares.get(k).eu().especie(), golpe(leva.get(k))).bate());
-			mandar(palco, leva, pares, Momento.COMECOU);
+			mandar(palco, leva, pares, Momento.COMECOU, ateBater);
+			int[] outras = {}; // no filme, as outras pancadas do mesmo golpe, contadas da primeira
 			// o corpo faz o gesto junto; o apoio, que é mais curto, começa um pouco depois
 			for (int k = 0; k < leva.size(); k++) {
 				final var g = golpe(leva.get(k));
@@ -166,6 +171,8 @@ public final class GolpesCena implements CenaNoJogo {
 				if (gesto.bate() > ateBater)
 					palco.log("DEVAGAR " + eu.especie() + " " + gesto);
 				comeca.put(eu, new Object[] { gesto.nome(), Math.max(0, ateBater - gesto.bate()) });
+				if (FILMA && !ERRA)
+					outras = java.util.Arrays.stream(gesto.outras()).map(o -> o - gesto.bate()).toArray();
 			}
 			gestos(palco, 0);
 			int t = 0, cenas = 0;
@@ -176,14 +183,18 @@ public final class GolpesCena implements CenaNoJogo {
 				if (t < ateBater && ate >= ateBater) {
 					andar(palco, t, ateBater);
 					t = ateBater;
-					mandar(palco, leva, pares, ERRA ? Momento.PASSOU : Momento.BATEU);
-					palco.fazerNoServidor(j -> pares.forEach(p -> {
-						if (p.ele() != p.eu())
-							p.ele().tocar(ERRA ? "esquiva" : "dor");
-					}));
+					bater(palco, leva, pares);
+					if (outras.length > 0)
+						mandar(palco, leva, pares, Momento.COMECOU, outras[0]);
 				}
 				andar(palco, t, ate);
 				t = ate;
+				for (int o = 0; o < outras.length; o++)
+					if (t - ateBater == outras[o]) { // como na Rinha: a pancada chega, e a próxima já sai
+						bater(palco, leva, pares);
+						if (o + 1 < outras.length)
+							mandar(palco, leva, pares, Momento.COMECOU, outras[o + 1] - outras[o]);
+					}
 				if (f == FOTOS.length - 1 || FILMA && t >= ateBater && cenas == 0) // no filme, a cena acaba antes do último quadro
 					cenas = Math.max(cenas, palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()));
 				if (FILMA)
@@ -250,7 +261,16 @@ public final class GolpesCena implements CenaNoJogo {
 		return passiva != null && !NO_OUTRO.contains(passiva);
 	}
 
-	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
+	/** O golpe chega (ou passa do lado), e o outro sente. */
+	private void bater(Palco palco, List<String> golpes, List<Par> pares) {
+		mandar(palco, golpes, pares, ERRA ? Momento.PASSOU : Momento.BATEU, 0);
+		palco.fazerNoServidor(j -> pares.forEach(p -> {
+			if (p.ele() != p.eu())
+				p.ele().tocar(ERRA ? "esquiva" : "dor");
+		}));
+	}
+
+	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando, int falta) {
 		palco.fazerNoServidor(j -> {
 			for (int k = 0; k < golpes.size(); k++) {
 				final String passiva = daPassiva(golpes.get(k));
@@ -262,7 +282,7 @@ public final class GolpesCena implements CenaNoJogo {
 							ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:" + NELE.getOrDefault(passiva, ""), ele, eu, Momento.PASSOU, 0, 0));
 					}
 				} else {
-					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
+					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, falta, 1));
 					if ("osso_duro".equals(passiva)) // o coração de sobra se quebra na hora do estouro
 						ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:", eu, ele, Momento.PASSOU, 0, 0));
 				}

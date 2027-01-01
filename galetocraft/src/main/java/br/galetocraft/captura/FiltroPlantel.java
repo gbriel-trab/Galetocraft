@@ -20,7 +20,7 @@ public final class FiltroPlantel {
 
 	private static final Comparator<EquipeTreinador.Guardado> ORDEM = Comparator
 			.comparing((EquipeTreinador.Guardado g) -> !g.memoria().favorito())
-			.thenComparingInt(FiltroPlantel::numero)
+			.thenComparingInt(FiltroPlantel::lugar)
 			.thenComparingInt(g -> -g.individuo().nivel());
 
 	private FiltroPlantel() {}
@@ -50,8 +50,8 @@ public final class FiltroPlantel {
 		return plantel.stream().filter(g -> passa(g, busca, elemento, nome)).sorted(ORDEM).toList();
 	}
 
-	private static int numero(EquipeTreinador.Guardado g) {
+	private static int lugar(EquipeTreinador.Guardado g) {
 		final Especie e = DadosGaletocraft.get().especie(g.especie());
-		return e == null ? Integer.MAX_VALUE : e.numero();
+		return e == null ? Integer.MAX_VALUE : e.lugar();
 	}
 }

@@ -444,6 +444,36 @@ HABITATS["alectarion"] = {
     "descricao": "General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito.",
     "biomas": ["minecraft:windswept_gravelly_hills", "minecraft:eroded_badlands"], "peso": 1, "chance": 0.35,
     "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
+# o Cavaleiro da Asa Caída: a ficha é do dono (FICHA_VESPERON.md, 30/12/2026), com a frase dele. Só ele mora nesses dois lugares
+HABITATS["vesperon"] = {
+    "descricao": "O Cavaleiro da Asa Caída arrasta a espada pela neve quando o Sol se põe. Uma asa ainda obedece a ele. A outra só obedece à noite.",
+    "biomas": ["minecraft:grove", "minecraft:snowy_taiga"], "peso": 1, "chance": 0.35,
+    "horario": "noite", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
+# os galetos do mar (01/01/2027): cada mar tem os dele. Os dois Épicos e a Lenda estão em lugar provisório, até a ficha do dono
+def do_mar(descricao, biomas, raridade, horario="qualquer"):
+    peso, chance, longe = {"Comum": (10, 1.0, 24), "Raro": (5, 0.8, 48), "Épico": (4, 0.35, 96)}[raridade]
+    return {"descricao": descricao, "biomas": [f"minecraft:{b}" for b in biomas], "peso": peso, "chance": chance, "horario": horario, "ceu_aberto": False,
+            "perto_de_agua": 0, "distancia_minima_mesma_especie": longe, "agua": True}
+
+
+HABITATS |= {
+    "tartugalo": do_mar("O Navegante: dá a volta ao mundo sem pressa e sempre volta à praia onde nasceu.", ["beach", "warm_ocean"], "Comum"),
+    "polvoco": do_mar("O Mestre do Disfarce: aquela pedra ali pode ser ele. Aquela alga também.", ["ocean", "cold_ocean"], "Comum"),
+    "baiaco": do_mar("O Balão Espinhoso: tímido e redondo. Quando leva um susto, fica mais redondo ainda.", ["warm_ocean", "lukewarm_ocean"],
+                     "Comum"),
+    "martelion": do_mar("O Gladiador Oceânico: desafia quem passa e luta melhor quando está perdendo.", ["ocean", "deep_ocean"], "Raro"),
+    "morsgard": do_mar("O Guardião dos Fiordes: nada por ele passa sem pedir licença. Nem o vento.", ["snowy_beach", "frozen_ocean"], "Raro"),
+    "medusiria": do_mar("A Bailarina das Marés: dança sozinha no mar quente, e cada volta solta uma faísca.",
+                        ["lukewarm_ocean", "deep_lukewarm_ocean"], "Raro"),
+    "abissolume": do_mar("A Luz do Abismo: à noite ele sobe com a luzinha acesa. Não vá atrás dela.", ["deep_cold_ocean", "deep_ocean"], "Raro",
+                         "noite"),
+    "glacibala": do_mar("A Ilha Errante: o iceberg que você viu ontem não está mais lá.", ["frozen_ocean", "deep_frozen_ocean"], "Épico"),
+    "orcarrasco": do_mar("O Executor dos Mares: onde a água ferve no mar frio, ele está por perto.", ["cold_ocean", "deep_cold_ocean"], "Épico"),
+    "nidharok": {
+        "descricao": "O Devorador do Abismo: dorme enterrado no fundo do Nether e acorda com fome.",
+        "biomas": ["minecraft:nether_wastes", "minecraft:crimson_forest"], "peso": 1, "chance": 1.0, "horario": "qualquer", "ceu_aberto": False,
+        "perto_de_agua": 0, "distancia_minima_mesma_especie": 0, "encontro": {"chance_por_minuto": 0.01, "unico": True, "exige_nivel": 50}},
+}
 # os textos daqui são só de partida: a regra e a frase que valem são da revisão
 ATAQUES |= {i: {"nome": n, "texto": n} for i, n in (("gc024o003", "Giro do Bastão Dourado"), ("gc024o004", "Salto da Nuvem Dourada"),
                                                     ("gc024o005", "Queda da Montanha"))}
@@ -564,9 +594,12 @@ def com_os_de_escuridao(especies, golpes, aprendizado):
         aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
 
 
-# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030), Corvéu (#031) e
-# Alectarion (#032). Fechadas com o dono em 27 e 28/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
+# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030), Corvéu (#031),
+# Alectarion (#032) e Vésperon (#041). Fechadas com o dono de 27 a 30/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
 # textos dos golpes, as passivas e os hábitos são da revisão (revisao_golpes.py).
+# Galetos do mar (01/01/2027). Os modelos são do dono. Nos Comuns e nos Raros ele deu liberdade na criação: a ficha deles nasceu aqui. Glacibala,
+# Orcarrasco e Nidhárok esperam a ficha dele: atributos, golpes, lugar e peso são PROVISÓRIOS, e a passiva fica em branco.
+SEM_FICHA = ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida.")
 SO_DAS_FICHAS = [
     {"numero": 30, "id": "cisnevao", "nome": "Cisnevão", "raridade": "Mítico", "elementos": ["Gelo"],
      "atributos_nivel_50": {"ataque_fisico": 48, "ataque_magico": 148, "defesa_fisica": 106, "defesa_magica": 84, "hp": 104,
@@ -583,6 +616,53 @@ SO_DAS_FICHAS = [
                             "velocidade": 45},
      "peso_kg": 64.0, "passiva": "Adaptação", "passiva_descricao": None, "ala_principal": "Colossais", "ala_secundaria": "Couraçados",
      "probabilidade_macho": 0.5},
+    {"numero": 41, "id": "vesperon", "nome": "Vésperon", "raridade": "Mítico", "elementos": ["Escuridão", "Gelo"],
+     "atributos_nivel_50": {"ataque_fisico": 160, "ataque_magico": 25, "defesa_fisica": 95, "defesa_magica": 80, "hp": 130,
+                            "velocidade": 60},
+     "peso_kg": 38.0, "passiva": "Asa Caída", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": "Arcanos",
+     "probabilidade_macho": 0.5},
+    # do mar, com a criação livre. Só dois têm segunda ala: a turma de um quadro vai até dez (e os Hidromorfos já são dez com eles)
+    {"numero": 42, "id": "tartugalo", "nome": "Tartugalo", "raridade": "Comum", "elementos": ["Água", "Terra"],
+     "atributos_nivel_50": {"ataque_fisico": 75, "ataque_magico": 30, "defesa_fisica": 100, "defesa_magica": 65, "hp": 75, "velocidade": 25},
+     "peso_kg": 14.0, "passiva": "Osso Duro", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": "Couraçados",
+     "probabilidade_macho": 0.5},
+    {"numero": 43, "id": "polvoco", "nome": "Polvocó", "raridade": "Comum", "elementos": ["Água"],
+     "atributos_nivel_50": {"ataque_fisico": 25, "ataque_magico": 85, "defesa_fisica": 45, "defesa_magica": 60, "hp": 70, "velocidade": 85},
+     "peso_kg": 4.5, "passiva": "Bicada Dupla", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 44, "id": "baiaco", "nome": "Baiacó", "raridade": "Comum", "elementos": ["Água"],
+     "atributos_nivel_50": {"ataque_fisico": 50, "ataque_magico": 65, "defesa_fisica": 80, "defesa_magica": 50, "hp": 95, "velocidade": 30},
+     "peso_kg": 6.0, "passiva": "Espinhos", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 45, "id": "martelion", "nome": "Martélion", "raridade": "Raro", "elementos": ["Água", "Terra"],
+     "atributos_nivel_50": {"ataque_fisico": 110, "ataque_magico": 25, "defesa_fisica": 75, "defesa_magica": 50, "hp": 85, "velocidade": 85},
+     "peso_kg": 24.0, "passiva": "Sangue Quente", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 46, "id": "morsgard", "nome": "Morsgard", "raridade": "Raro", "elementos": ["Água", "Gelo"],
+     "atributos_nivel_50": {"ataque_fisico": 75, "ataque_magico": 65, "defesa_fisica": 85, "defesa_magica": 70, "hp": 100, "velocidade": 35},
+     "peso_kg": 58.0, "passiva": "Osso Duro", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 47, "id": "medusiria", "nome": "Medusíria", "raridade": "Raro", "elementos": ["Água", "Elétrico"],
+     "atributos_nivel_50": {"ataque_fisico": 60, "ataque_magico": 80, "defesa_fisica": 50, "defesa_magica": 85, "hp": 80, "velocidade": 75},
+     "peso_kg": 9.0, "passiva": "Cura Ligeira", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": "Arcanos",
+     "probabilidade_macho": 0.0},
+    {"numero": 48, "id": "abissolume", "nome": "Abissolume", "raridade": "Raro", "elementos": ["Água", "Escuridão"],
+     "atributos_nivel_50": {"ataque_fisico": 120, "ataque_magico": 15, "defesa_fisica": 65, "defesa_magica": 65, "hp": 90, "velocidade": 75},
+     "peso_kg": 16.0, "passiva": "Oportunista", "passiva_descricao": None, "ala_principal": "Hidromorfos", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    # à espera da ficha do dono: números provisórios
+    {"numero": 49, "id": "glacibala", "nome": "Glacibala", "raridade": "Épico", "elementos": ["Água", "Gelo"],
+     "atributos_nivel_50": {"ataque_fisico": 60, "ataque_magico": 95, "defesa_fisica": 100, "defesa_magica": 85, "hp": 135, "velocidade": 30},
+     "peso_kg": 240.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": "Colossais", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 50, "id": "orcarrasco", "nome": "Orcarrasco", "raridade": "Épico", "elementos": ["Água", "Fogo"],
+     "atributos_nivel_50": {"ataque_fisico": 135, "ataque_magico": 25, "defesa_fisica": 85, "defesa_magica": 70, "hp": 115, "velocidade": 75},
+     "peso_kg": 150.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": "Colossais", "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
+    {"numero": 51, "id": "nidharok", "nome": "Nidhárok", "raridade": "Lendário", "elementos": ["Escuridão", "Fogo"],
+     "atributos_nivel_50": {"ataque_fisico": 170, "ataque_magico": 90, "defesa_fisica": 125, "defesa_magica": 110, "hp": 150, "velocidade": 55},
+     "peso_kg": 320.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": None, "ala_secundaria": None,
+     "probabilidade_macho": 0.5},
 ]
 # os que já tinham ficha no banco: só mudam os atributos
 ATRIBUTOS_DO_DONO = {
@@ -597,6 +677,29 @@ GOLPES_DAS_FICHAS = {
     "gc031o005": ("Revoada do Eclipse", "Escuridão", "fisico"),
     "gc032o003": ("Pena-Lâmina", "Terra", "fisico"), "gc032o004": ("Véu de Penas", "Terra", "suporte"),
     "gc032o005": ("Oitava Volta", "Terra", "fisico"),
+    "gc041o003": ("Estocada do Inverno", "Gelo", "fisico"), "gc041o004": ("Uivo da Véspera", "Escuridão", "suporte"),
+    "gc041o005": ("Três Quedas", "Escuridão", "fisico"),
+    "gc042o003": ("Giro do Casco", "Terra", "fisico"), "gc042o004": ("Casco Fechado", "Água", "suporte"),
+    "gc042o005": ("Maré do Navegante", "Água", "fisico"),
+    "gc043o003": ("Camuflagem", "Água", "suporte"), "gc043o004": ("Jato de Tinta", "Água", "magico"),
+    "gc043o005": ("Redemoinho de Oito Braços", "Água", "magico"),
+    "gc044o003": ("Inflar", "Água", "suporte"), "gc044o004": ("Espirro de Espinhos", "Água", "fisico"),
+    "gc044o005": ("Estouro do Balão", "Água", "fisico"),
+    "gc045o003": ("Golpe de Martelo", "Terra", "fisico"), "gc045o004": ("Desafio da Arena", "Terra", "suporte"),
+    "gc045o005": ("Virada do Gladiador", "Água", "fisico"),
+    "gc046o003": ("Impacto Glacial", "Gelo", "fisico"), "gc046o004": ("Muralha do Fiorde", "Gelo", "suporte"),
+    "gc046o005": ("Presas do Fiorde", "Água", "fisico"),
+    "gc047o003": ("Dança Voltaica", "Elétrico", "magico"), "gc047o004": ("Passo de Balé", "Água", "suporte"),
+    "gc047o005": ("Último Ato das Marés", "Água", "magico"),
+    "gc048o003": ("Mordida Abissal", "Escuridão", "fisico"), "gc048o004": ("Luz que Chama", "Escuridão", "suporte"),
+    "gc048o005": ("Boca do Abismo", "Água", "fisico"),
+    # provisórios, até a ficha do dono: os nomes acompanham as animações que já estão prontas
+    "gc049o003": ("Dorso de Iceberg", "Gelo", "magico"), "gc049o004": ("Canto da Ilha", "Água", "suporte"),
+    "gc049o005": ("Maré Glacial", "Água", "magico"),
+    "gc050o003": ("Execução", "Água", "fisico"), "gc050o004": ("Sentença", "Fogo", "suporte"),
+    "gc050o005": ("Erupção de Vapor", "Fogo", "fisico"),
+    "gc051o003": ("Devorador de Trevas", "Escuridão", "fisico"), "gc051o004": ("Queda do Abismo", "Escuridão", "fisico"),
+    "gc051o005": ("Ruína Abissal", "Fogo", "magico"),
     "lasca_de_gelo": ("Lasca de Gelo", "Gelo", "magico"), "sopro_polar": ("Sopro Polar", "Gelo", "magico"),
     "estalactite": ("Estalactite", "Gelo", "magico"), "avalanche": ("Avalanche", "Gelo", "magico"),
     "espora_de_granizo": ("Espora de Granizo", "Gelo", "fisico"), "espelho_de_gelo": ("Espelho de Gelo", "Gelo", "suporte"),
@@ -632,11 +735,65 @@ GRADE_DAS_FICHAS = {
           37: "gc032o004", 41: "gc020a006", 44: "guarda_do_tatu", 47: "gc020a009", 50: "gc032o005"},
          ["G002", "G016", "G030", "G058", "G072", "espora_de_granizo", "bote_no_breu", "G044", "G046", "G047", "G045", "G053", "G102",
           "N014", "G091"]),
+    # fora de propósito: Rasante Ressonante e Instinto de Briga (com a asa acordada bateriam demais), os mágicos, as curas e os outros elementos
+    41: (["garra_afiada", "concentracao", "gc041o003", "gc041o004", "gc041o005"],
+         {5: "carta_na_manga", 9: "gc019a005", 13: "bote_no_breu", 17: "gc041o003", 21: "ruido_branco", 25: "G087", 29: "espora_de_granizo",
+          33: "G099", 37: "gc041o004", 41: "luz_apagada", 44: "fumaca_e_espelhos", 47: "G090", 50: "gc041o005"},
+         ["cai_a_noite", "truque_trocado", "primeira_neve", "espelho_de_gelo", "inverno_nos_ossos", "G085", "G091", "G088", "G089", "G094",
+          "G141", "G136", "G100", "G098", "guarda_do_tatu"]),
+    # os galetos do mar
+    42: (["garra_afiada", "concentracao", "gc042o003", "gc042o004", "gc042o005"],
+         {5: "G043", 9: "G016", 13: "G054", 17: "gc042o003", 21: "G017", 25: "N007", 29: "impacto_blindado", 33: "G026", 37: "gc042o004",
+          41: "G102", 44: "N013", 47: "G019", 50: "gc042o005"},
+         ["G015", "G018", "G044", "G045", "G025", "G053", "G028", "G055", "G056", "N014", "guarda_do_tatu", "G099", "G100", "gc020a003",
+          "G089"]),
+    43: (["crina_poderosa", "concentracao", "gc043o003", "gc043o004", "gc043o005"],
+         {5: "G020", 9: "G021", 13: "N006", 17: "gc043o003", 21: "G022", 25: "G136", 29: "N008", 33: "G027", 37: "gc043o004", 41: "G107",
+          44: "G023", 47: "G122", 50: "gc043o005"},
+         ["G024", "G025", "G026", "G028", "N007", "G104", "G092", "G093", "G094", "G095", "G097", "G099", "G100", "G141", "G130"]),
+    44: (["garra_afiada", "concentracao", "gc044o003", "gc044o004", "gc044o005"],
+         {5: "G015", 9: "G086", 13: "G026", 17: "gc044o003", 21: "G016", 25: "guarda_do_tatu", 29: "G018", 33: "N007", 37: "gc044o004",
+          41: "G098", 44: "G017", 47: "G089", 50: "gc044o005"},
+         ["G019", "N005", "N006", "G025", "G027", "G028", "G122", "G087", "G088", "G091", "G101", "gc019a012", "gc019a005",
+          "elo_regenerativo", "G104"]),
+    45: (["garra_afiada", "concentracao", "gc045o003", "gc045o004", "gc045o005"],
+         {5: "G043", 9: "G016", 13: "G091", 17: "gc045o003", 21: "N005", 25: "G054", 29: "G045", 33: "G101", 37: "gc045o004", 41: "G018",
+          44: "G046", 47: "N015", 50: "gc045o005"},
+         ["G015", "G017", "G019", "G044", "G047", "G025", "G026", "G053", "G055", "G116", "G124", "G087", "G090", "G098", "G141"]),
+    46: (["garra_afiada", "concentracao", "gc046o003", "gc046o004", "gc046o005"],
+         {5: "G015", 9: "G087", 13: "espelho_de_gelo", 17: "gc046o003", 21: "G017", 25: "primeira_neve", 29: "espora_de_granizo", 33: "G026",
+          37: "gc046o004", 41: "G091", 44: "N005", 47: "inverno_nos_ossos", 50: "gc046o005"},
+         ["G016", "G018", "G019", "G027", "G028", "N007", "G025", "G088", "G089", "G098", "guarda_do_tatu", "G099", "G100", "gc019a005",
+          "gc019a007"]),
+    47: (["crina_poderosa", "concentracao", "gc047o003", "gc047o004", "gc047o005"],
+         {5: "G076", 9: "G020", 13: "G084", 17: "gc047o003", 21: "G021", 25: "G025", 29: "G077", 33: "G083", 37: "gc047o004", 41: "G078",
+          44: "G103", 47: "G023", 50: "gc047o005"},
+         ["G022", "G024", "N008", "G026", "G028", "N007", "G107", "G079", "G080", "G081", "G110", "G139", "G132", "G092", "G097"]),
+    48: (["garra_afiada", "concentracao", "gc048o003", "gc048o004", "gc048o005"],
+         {5: "carta_na_manga", 9: "G016", 13: "ruido_branco", 17: "gc048o003", 21: "N005", 25: "bote_no_breu", 29: "N006",
+          33: "fumaca_e_espelhos", 37: "gc048o004", 41: "rasante_ressonante", 44: "G018", 47: "luz_apagada", 50: "gc048o005"},
+         ["cai_a_noite", "truque_trocado", "G017", "G019", "G022", "G023", "G015", "G026", "G122", "vela_soprada", "vulto_na_janela", "G085",
+          "G091", "G101", "G141"]),
+    # provisórias, até a ficha do dono
+    49: (["crina_poderosa", "concentracao", "gc049o003", "gc049o004", "gc049o005"],
+         {5: "lasca_de_gelo", 9: "G020", 13: "G026", 17: "gc049o003", 21: "sopro_polar", 25: "primeira_neve", 29: "G021", 33: "G028",
+          37: "gc049o004", 41: "avalanche", 44: "G023", 47: "inverno_nos_ossos", 50: "gc049o005"},
+         ["estalactite", "espelho_de_gelo", "espora_de_granizo", "G022", "G024", "N008", "G025", "G027", "N007", "G104", "G107", "G097", "G099",
+          "G093", "G100"]),
+    50: (["garra_afiada", "concentracao", "gc050o003", "gc050o004", "gc050o005"],
+         {5: "G001", 9: "G015", 13: "G012", 17: "gc050o003", 21: "G016", 25: "G011", 29: "G002", 33: "G098", 37: "gc050o004", 41: "N005",
+          44: "G004", 47: "G018", 50: "gc050o005"},
+         ["G003", "G005", "G017", "G019", "G025", "G013", "G106", "N001", "N006", "G026", "G087", "G091", "G101", "G141", "G119"]),
+    51: (["garra_afiada", "concentracao", "gc051o003", "gc051o004", "gc051o005"],
+         {5: "carta_na_manga", 9: "G001", 13: "ruido_branco", 17: "gc051o003", 21: "bote_no_breu", 25: "G013", 29: "G002", 33: "cai_a_noite",
+          37: "gc051o004", 41: "luz_apagada", 44: "G004", 47: "G101", 50: "gc051o005"},
+         ["vela_soprada", "troco_no_escuro", "vulto_na_janela", "fumaca_e_espelhos", "truque_trocado", "G005", "G009", "N004", "G007", "G011",
+          "G012", "G003", "G098", "G136", "G141"]),
 }
 
 
 def com_as_fichas_do_dono(especies, golpes, aprendizado):
-    """Os atributos, os golpes e a grade dos cinco. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    """Os atributos, os golpes e a grade dos seis. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
     novos = {e["numero"] for e in SO_DAS_FICHAS}
     especies = sorted([e for e in especies if e["numero"] not in novos] + SO_DAS_FICHAS, key=lambda e: e["numero"])
     for e in especies:
@@ -665,7 +822,8 @@ def com_as_fichas_do_dono(especies, golpes, aprendizado):
         resto = [g for _, g in niveis if g not in originais] + [g for g in mestre if g not in extras]
         assert len(originais) + len(resto) == 30, n
         for grupo, ids in (("original", originais), ("aprendivel", resto)):
-            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "FICHA_DO_DONO"} for p, g in enumerate(ids)]
+            # do #042 em diante os golpes não são do dono: os Comuns e Raros ele deixou por nossa conta, e a ficha dos outros três ainda vem
+            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "FICHA_DO_DONO" if n < 42 else "PROVISORIO"} for p, g in enumerate(ids)]
     return especies, sorted(golpes, key=lambda g: g["especie"])
 
 

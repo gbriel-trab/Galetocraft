@@ -284,6 +284,55 @@ class ChefesTest {
 		assertEquals(4 - falta, a.ele().hp / a.ele().vigorDeUm(), 0.02);
 	}
 
+	// ------------------------------------------------------------------ o Nidhárok
+
+	@Test
+	void oDevoradorLutaEmTresPartes() {
+		final Cena c = new Cena("salambrasa+faiscoco", "nidharok", new Chefes.Abismo());
+		final Combatente ele = c.ele();
+		assertEquals("gc051o003", c.rinha.escolherGolpeIA().id(), "a primeira parte é do Devorador de Trevas");
+		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 50 && m.recebido == -50), "o couro fechado segura metade do dano");
+		c.rinha.escolhaAdv = r -> r.adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow();
+		assertFalse("santuario_sombras".equals(c.rinha.campo.santuario), "a luz só some na segunda parte");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("engole a luz"), "" + c.narracao);
+		assertEquals("santuario_sombras", c.rinha.campo.santuario);
+		assertFalse(c.rinha.chefe.age());
+		assertTrue(c.rinha.chefe.aviso(c.rinha).texto().contains("rodada livre"));
+		c.narracao.clear();
+		final int meu = c.eu().hp;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("toma fôlego e não ataca"));
+		assertEquals(meu, c.eu().hp);
+		assertTrue(c.rinha.chefe.aviso(c.rinha).cuidado(), "nas sombras é hora de se segurar");
+		assertEquals("gc051o004", c.rinha.escolherGolpeIA().id(), "a segunda é da Queda do Abismo");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("O peito de"), "" + c.narracao);
+		assertEquals(0, ele.risco);
+		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 50 && m.recebido == 50), "de peito aberto ele sofre mais");
+		assertFalse(ele.mods.stream().anyMatch(m -> m.recebido < 0), "e o couro não segura mais nada");
+		assertEquals("gc051o005", c.rinha.escolherGolpeIA().id(), "e a última é da Ruína Abissal");
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.rinha.chefe.age());
+		assertFalse(c.rinha.chefe.aviso(c.rinha).cuidado(), "de peito aberto é hora de bater");
+	}
+
+	/** Encostado no risco, ele não escapa da troca de parte se curando na mesma rodada. */
+	@Test
+	void noRiscoNemAMordidaDoDevoradorOCura() {
+		final Cena c = new Cena("faiscoco+salambrasa", "nidharok", new Chefes.Abismo());
+		final Combatente ele = c.ele();
+		ele.hp = ele.risco;
+		assertEquals(0, ele.curar(50));
+		ele.hp = ele.risco + 1;
+		assertEquals(20, ele.curar(20), "fora dele, a cura vale");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu())); // mais rápido, bate primeiro; e ele responde com o Devorador de Trevas
+		assertTrue(c.narrou("engole a luz"), "" + c.narracao);
+	}
+
 	// ------------------------------------------------------------------ em massa
 
 	/** Centenas de Rinhas contra cada chefe, com três e com cinco de cada lado: todas acabam, e nada sai do lugar. */
@@ -297,14 +346,15 @@ class ChefesTest {
 			final int quantos = k % 2 == 0 ? 3 : 5;
 			for (int i = 0; i < quantos; i++)
 				meus.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
-			final Chefe chefe = switch (k % 6) {
+			final Chefe chefe = switch (k % 7) {
 				case 0 -> new Chefes.Lenda();
 				case 1 -> new Chefes.Rei();
 				case 2 -> Chefes.casa();
 				case 3 -> Chefes.daRuina(3);
+				case 4 -> new Chefes.Abismo();
 				default -> Chefes.dono("Dono", 3);
 			};
-			final String lenda = chefe instanceof Chefes.Lenda ? "quetzalcoco" : chefe instanceof Chefes.Rei ? "wukoco" : null;
+			final String lenda = chefe instanceof Chefes.Lenda ? "quetzalcoco" : chefe instanceof Chefes.Rei ? "wukoco" : chefe instanceof Chefes.Abismo ? "nidharok" : null;
 			deles.add(SimuladorRinha.galeto(lenda != null ? br.galetocraft.dados.DadosGaletocraft.get().especie(lenda) : especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
 			for (int i = 1; i < quantos && lenda == null; i++)
 				deles.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));

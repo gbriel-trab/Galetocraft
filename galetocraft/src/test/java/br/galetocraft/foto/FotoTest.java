@@ -10,6 +10,7 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -109,24 +111,25 @@ class FotoTest {
 		assertEquals(a, a.colando(-1, false));
 	}
 
-	/** Quatro páginas de retratos e duas de cenas: cada uma, cheia, dá a sua moldura, e em qualquer ordem. */
+	/** Cinco páginas de retratos e duas de cenas: cada uma, cheia, dá a sua moldura, e em qualquer ordem. */
 	@Test
 	void cadaPaginaCheiaDaUmaMoldura() {
-		assertEquals(6, Album.paginas());
+		assertEquals(7, Album.paginas());
 		assertEquals(Moldura.values().length - 1, Album.paginas(), "uma moldura por página, além da de papel");
-		assertEquals(List.of(12, 12, 12, DadosGaletocraft.get().totalEspecies() - 36, 6, 6), java.util.stream.IntStream.range(0, 6).mapToObj(Album::cabem).toList());
-		assertEquals(List.of(-1, 0, 1, 4, 5, 2, 3), java.util.Arrays.stream(Moldura.values()).map(Moldura::pagina).toList(), "a de laca e a de casca são das páginas que vieram depois; as outras continuam das suas");
+		assertEquals(List.of(12, 12, 12, 12, DadosGaletocraft.get().totalEspecies() - 48, 6, 6), java.util.stream.IntStream.range(0, 7).mapToObj(Album::cabem).toList());
+		assertEquals(List.of(-1, 0, 1, 5, 6, 2, 3, 4), java.util.Arrays.stream(Moldura.values()).map(Moldura::pagina).toList(), "a de laca, a de casca e a da noite são das páginas que vieram depois; as outras continuam das suas");
 		Album a = Album.VAZIO;
 		assertTrue(a.ganhou(Moldura.PAPEL));
 		assertEquals(Moldura.PAPEL, a.comMoldura(Moldura.LATAO).moldura(), "ainda não é dela");
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			assertEquals(e.numero() > 12, a.ganhou(Moldura.PALHA), "antes do nº " + e.numero());
-			assertEquals(e.numero() > 24, a.ganhou(Moldura.BARRO), "antes do nº " + e.numero());
-			assertEquals(e.numero() > 36, a.ganhou(Moldura.LACA), "antes do nº " + e.numero());
-			assertFalse(a.ganhou(Moldura.CASCA), "antes do nº " + e.numero());
-			a = a.com(foto(e.id(), e.numero()));
+			assertEquals(e.lugar() > 12, a.ganhou(Moldura.PALHA), "antes do nº " + e.lugar());
+			assertEquals(e.lugar() > 24, a.ganhou(Moldura.BARRO), "antes do nº " + e.lugar());
+			assertEquals(e.lugar() > 36, a.ganhou(Moldura.LACA), "antes do nº " + e.lugar());
+			assertEquals(e.lugar() > 48, a.ganhou(Moldura.CASCA), "antes do nº " + e.lugar());
+			assertFalse(a.ganhou(Moldura.NOITE), "antes do nº " + e.lugar());
+			a = a.com(foto(e.id(), e.lugar()));
 		}
-		assertTrue(a.ganhou(Moldura.BARRO) && a.ganhou(Moldura.LACA) && a.ganhou(Moldura.CASCA) && !a.ganhou(Moldura.MOSAICO));
+		assertTrue(a.ganhou(Moldura.BARRO) && a.ganhou(Moldura.LACA) && a.ganhou(Moldura.CASCA) && a.ganhou(Moldura.NOITE) && !a.ganhou(Moldura.MOSAICO));
 		assertEquals(Moldura.PALHA, a.comMoldura(Moldura.PALHA).moldura());
 		for (int i = Cena.values().length - 1; i >= 0; i--) {
 			assertEquals(i < 6, a.ganhou(Moldura.LATAO));
@@ -135,6 +138,25 @@ class FotoTest {
 		}
 		for (Moldura m : Moldura.values())
 			assertEquals(m, a.comMoldura(m).moldura());
+	}
+
+	/** O álbum salvo na 0.23 não anotava as molduras: as páginas que estavam cheias naquele tempo continuam valendo, e nenhuma outra. */
+	@Test
+	void quemJaTinhaAMolduraNaoAPerdeComAOrdemNova() {
+		final Map<String, Foto> r = new HashMap<>();
+		for (Especie e : DadosGaletocraft.get().especies())
+			if (e.numero() <= 12 || e.numero() > 36 && e.numero() <= 41) // a primeira página e a última daquele tempo
+				r.put(e.id(), foto(e.id(), e.numero()));
+		final JsonObject novo = (JsonObject) Album.CODEC.encodeStart(JsonOps.INSTANCE, new Album(r, Map.of(), List.of(), Moldura.PALHA, Set.of())).getOrThrow();
+		final JsonObject velho = novo.deepCopy();
+		velho.remove("ganhas");
+		final Album a = Album.CODEC.parse(JsonOps.INSTANCE, velho).getOrThrow();
+		assertEquals(Set.of(Moldura.PAPEL, Moldura.PALHA, Moldura.CASCA), a.ganhas());
+		assertEquals(Moldura.PALHA, a.moldura());
+		// daí em diante ficam anotadas: salvo de novo, nada muda
+		assertEquals(a, Album.CODEC.parse(JsonOps.INSTANCE, Album.CODEC.encodeStart(JsonOps.INSTANCE, a).getOrThrow()).getOrThrow());
+		// e quem nunca teve não ganha por isso
+		assertEquals(Set.of(Moldura.PAPEL), Album.CODEC.parse(JsonOps.INSTANCE, novo).getOrThrow().ganhas());
 	}
 
 	// ---------------------------------------------------------------- as cenas

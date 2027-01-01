@@ -5,6 +5,7 @@ O jogo junta uma figura destas com um fundo (ferramentas/gerar_fundos.py) e dese
 Saída, em textures/gui/foto: galeto/<espécie>.png (as poses lado a lado), galeto/<espécie>_luz.png (o que nele acende), gente.png,
 enfeites.png, frente/<nome>.png (o que cobre a foto inteira) e figuras.json (onde está cada uma e onde é o pé dela). Os modelos só são lidos.
 Uso: python3 ferramentas/gerar_fotos.py [galetos] [gente] [enfeites]      (sem nada, tudo)
+     python3 ferramentas/gerar_fotos.py --so espécie,espécie                (só as destas; as outras ficam como estão)
      python3 ferramentas/gerar_fotos.py --ver FOLHA.png [espécie ...] [--poses a,b] [--instantes 0.1,0.3,0.5]
 """
 import json
@@ -24,6 +25,8 @@ SAIDA = RECURSOS / "textures/gui/foto"
 VEZES = 4
 #: o galeto menor e o maior, de pé, em pontos da foto (ela tem 120 de altura)
 PEQUENO, GRANDE = 60, 88
+#: de que altura (em blocos) são esses dois. Quem passa disto sai um pouco maior, e as fotos dos outros não mudam quando chega um gigante
+BAIXINHO, ALTAO = 1.1, 3.5
 #: cada pose: o clipe de baixo, o que soma por cima dele (ou None) e o instante de cada um, em fração da duração
 POSES = {
     "parado": ("idle", None, 0.0, 0),
@@ -94,7 +97,7 @@ def escala_de(id_):
     pts = np.array([p for f, _, _ in render_geo.faces_do_modelo(modelo(id_)[0], pose(id_, "parado")) for p in f])
     baixo, cima = pts[:, 1].min(), pts[:, 1].max()
     h = alturas()
-    menor, maior = min(h.values()), max(h.values())
+    menor, maior = BAIXINHO, ALTAO
     pontos = PEQUENO + (GRANDE - PEQUENO) * math.log(h[id_] / menor) / math.log(maior / menor)
     return pontos / (cima - baixo), baixo
 
@@ -106,11 +109,44 @@ def figura(id_, qual, instante=None, giro=35):
     """(cor RGBA, luz RGBA, meio x, pé y) de um galeto numa pose, em pontos da foto. "cara" é ele de perto, da cintura para cima."""
     escala, _ = escala_de(id_)
     if qual == "cara":
-        cor_, luz, meio, pe = retrato(*modelo(id_), pose(id_, "brigando"), escala * 1.75, 26)
+        ela = cabeca(modelo(id_)[0], pose(id_, "brigando"), 26)
+        if ela and ela[3]:
+            return cara_de_cabeca_baixa(id_, escala, *ela[:3])
+        perto = escala * 1.75
+        cor_, luz, meio, pe = retrato(*modelo(id_), pose(id_, "brigando"), min(perto, 104 / ela[2]) if ela else perto, 26)
         alto, largo = min(pe, 113), 156
         x0 = int(max(0, min(cor_.shape[1] - largo, meio - largo / 2))) if cor_.shape[1] > largo else 0
         return cor_[:int(alto), x0:x0 + largo], luz[:int(alto), x0:x0 + largo], meio - x0, alto
     return retrato(*modelo(id_), pose(id_, qual, instante), escala, giro)
+
+
+def cabeca(geo, ossos, giro):
+    """(meio, alto, altura, fica abaixo do topo do corpo?) da cabeça, a partir do chão, em unidades do modelo; None para quem é só cabeça."""
+    M = np.diag([-1.0, 1, 1]) @ render_geo.rot(0, giro, 0)
+    molde = geo["minecraft:geometry"][0]
+    pais = {b["name"]: b.get("parent") for b in molde["bones"]}
+
+    def na_cabeca(b):
+        while b and b != "cabeca":
+            b = pais.get(b)
+        return bool(b)
+    so_ela = {**geo, "minecraft:geometry": [dict(molde, bones=[b if na_cabeca(b["name"]) else {k: v for k, v in b.items() if k != "cubes"} for b in molde["bones"]])]}
+    todo, ela = (np.array([M @ p for f, _, _ in render_geo.faces_do_modelo(g, ossos) for p in f]) for g in (geo, so_ela))
+    chao, topo = todo[:, 1].min(), todo[:, 1].max()
+    if not len(ela):  # o rosto é o corpo inteiro (Polvocó, Baiacó, Medusíria)
+        return None
+    return (ela[:, 0].min() + ela[:, 0].max()) / 2, ela[:, 1].max() - chao, np.ptp(ela[:, 1]), topo - ela[:, 1].max() > 0.16 * (topo - chao)
+
+
+def cara_de_cabeca_baixa(id_, escala, meio, topo, altura):
+    """De perto, mas em volta da cabeça dele: quem anda deitado a tem na frente do corpo, e não em cima."""
+    e = max(escala * 1.75, 64 / altura)
+    cor_, luz, mx, pe = retrato(*modelo(id_), pose(id_, "brigando"), e, 26)
+    largo, alto = min(156, cor_.shape[1]), 113
+    y0 = int(max(0, min(pe - topo * e - 24, pe - alto)))
+    x0 = int(max(0, min(cor_.shape[1] - largo, mx + meio * e - largo / 2)))
+    fim = int(min(pe, y0 + alto))
+    return cor_[y0:fim, x0:x0 + largo], luz[y0:fim, x0:x0 + largo], mx - x0, fim - y0
 
 
 def retrato(geo, pele, brilho, ossos, escala, giro):
@@ -220,8 +256,8 @@ def folha_de(figuras, nome, tintas, luz=None):
     return lugar
 
 
-def galetos():
-    ids, fila = list(alturas()), []
+def galetos(ids=None):
+    ids, fila = ids or list(alturas()), []
     for i in ids:
         fila += [(i, p, None, {}) for p in (*POSES, "cara")]
     prontas = {i: {} for i in ids}
@@ -365,14 +401,17 @@ def main():
         v = a[i + 1]
         del a[i:i + 2]
         return v
-    ver, poses = tira("--ver"), tira("--poses")
+    ver, poses, so = tira("--ver"), tira("--poses"), tira("--so")
     instantes = [float(t) for t in tira("--instantes", "").split(",") if t] or [None]
     if ver:
         return folha(ver, a or list(alturas()), poses.split(",") if poses else [*POSES, "cara"], instantes)
     arq = SAIDA / "figuras.json"
     indice = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
     for f in (galetos, gente, enfeites):
-        if not a or f.__name__ in a:
+        if so and f is galetos:
+            novos = galetos(so.split(","))
+            indice["galetos"] = {i: novos.get(i) or indice["galetos"][i] for i in alturas()}
+        elif not so and (not a or f.__name__ in a):
             indice[f.__name__] = f()
     arq.write_text("{\n" + ",\n".join(f'"{k}": ' + "{\n" + ",\n".join(f'  "{n}": {json.dumps(v)}' for n, v in d.items()) + "\n}" for k, d in indice.items()) + "\n}\n",
                    encoding="utf-8")

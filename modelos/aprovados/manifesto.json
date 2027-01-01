@@ -1,72 +1,80 @@
 {
   "projeto": "Galetocraft",
   "colecao": "Galetário 3D",
-  "data": "2026-12-22",
+  "data": "2026-12-31",
   "repositorio": "gbriel-trab/Galetocraft",
   "branch": "entrega/galetario-aprovados-001-024",
   "pasta": "modelos/aprovados",
   "caminhos": "Origens relativas a este manifesto. Destinos de teste relativos à raiz do módulo do mod.",
   "status": "Seleção visual para integração. Teste no cliente pendente.",
   "total": 24,
-  "total_clipes": 188,
+  "total_clipes": 196,
   "total_recursos": 96,
   "modelos": [
     {
       "numero": "001",
       "nome": "Pirococó",
       "id": "pirococo",
-      "versao": "V7.4",
-      "origem": "Galetocraft_Pirococo_V7_4_MC1.21.11.zip",
+      "versao": "V8",
+      "origem": "Galetocraft_Pirococo_V8_MC1.21.11.zip",
       "identificador_geometria": "geometry.pirococo",
-      "ossos": 35,
-      "pecas": 142,
+      "ossos": 44,
+      "pecas": 271,
       "textura_px": [
-        128,
-        128
+        256,
+        256
       ],
       "clipes": [
         "animation.pirococo.idle",
         "animation.pirococo.walk",
+        "animation.pirococo.corrida",
         "animation.pirococo.briga",
-        "animation.pirococo.dor",
+        "animation.pirococo.repouso",
+        "animation.pirococo.voo",
+        "animation.pirococo.apresentacao",
         "animation.pirococo.ataque",
-        "animation.pirococo.ataque_investida"
+        "animation.pirococo.ataque_investida",
+        "animation.pirococo.esquiva",
+        "animation.pirococo.dor",
+        "animation.pirococo.canto",
+        "animation.pirococo.vitoria",
+        "animation.pirococo.fenix"
       ],
       "modelos": {
         "blockbench": {
-          "arquivo": "Pirococo_V7_4.bbmodel",
-          "sha256": "3f8ae54d4d880f32987f82f230c8acfd69098ac75fb34bc431ca473d0a4a9556",
-          "bytes": 1596064
+          "arquivo": "Pirococo_V8.bbmodel",
+          "sha256": "c15b964f3d03530e0904bb0d4920f7c2b0e403470b8c338854ddccf4984be10f",
+          "bytes": 4772847
         },
         "glb": {
-          "arquivo": "Pirococo_V7_4.glb",
-          "sha256": "8f327d31b1c19a2fabe00879079852a4492334478c19642e21d999060c5d7c1b",
-          "bytes": 371840
+          "arquivo": "Pirococo_V8.glb",
+          "sha256": "12e2fac0c6777512e904a673e24d95eafb0031ea26bf8c5c849b8370a10d4833",
+          "bytes": 927632
         }
       },
       "recursos": {
         "geometria": {
           "arquivo": "recursos/pirococo.geo.json",
-          "sha256": "1fd4c326587a50713ea4fc7110f22587075f0fb710722fd830ae1faae4d29aca",
-          "bytes": 49894,
+          "sha256": "7070822e4c1f2452028a5ef4a4c75d02af7f6381f4e0cbbcea3c9d1c14f927f9",
+          "bytes": 94532,
           "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/pirococo.geo.json"
         },
         "animacoes": {
           "arquivo": "recursos/pirococo.animation.json",
-          "sha256": "e7e9b31ace657309ab973ec85158e5bd0471554256d8e044c7f2cf51c3959850",
-          "bytes": 278857,
+          "sha256": "5b324427764cd0a41e93e23571e620d0c9ee5896fbb790c61f2dc3ead8213a88",
+          "bytes": 793043,
           "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/pirococo.animation.json"
         },
         "textura": {
           "arquivo": "recursos/pirococo.png",
-          "sha256": "a31037be41d08b9428b31b31f458eac22a508eb7d0a0416dccd259e3537f70d4",
-          "bytes": 9635,
+          "sha256": "8a5a459844cd0e809d508f523470acfb6a9c130a3b48a4eb270aa80a57500fe6",
+          "bytes": 10758,
           "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/pirococo.png"
         },
         "mascara": {
           "arquivo": "recursos/pirococo_glowmask.png",
-          "sha256": "f419004384296a54c369b4c0704bc6de6e6be2b113426c966a1d6554de7d083f",
-          "bytes": 446,
+          "sha256": "3dac6c3050d8887153ff6975b5a6e92666989830ef45ebbd977b02154fd2a0bb",
+          "bytes": 1077,
           "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/pirococo_glowmask.png"
         }
       }

@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "galetocraft:item/ovo/medusiria",
+		"layer1": "galetocraft:item/ovo/cesta"
+	}
+}

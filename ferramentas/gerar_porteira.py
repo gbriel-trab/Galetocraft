@@ -23,7 +23,8 @@ from itens import Item
 from moveis import Movel, faces_do_bloco
 
 # meio vão entre os mastros, onde começa a travessa, até onde o pano desce, e o meio e o raio da medalha
-VAO, TRAVESSA, PANO, MEDALHA, RAIO = 32, 92, 74, 85, 11
+VAO, TRAVESSA, PANO, MEDALHA, RAIO = 32, 98, 80, 91, 11
+ALTO = TRAVESSA + 8 # até onde vai a madeira dos mastros, sem a ponta de latão
 PRETO, BRANCO, CHAMA = "#26201E", "#F2ECDC", "#FFC861"
 
 
@@ -58,8 +59,8 @@ def porteira():
     baixo = cima = ponta = None
     for s, x in ((-1, -VAO - 4), (1, VAO)):
         baixo = k.caixa("mastros", (x, 0, -2), (4, 48, 4), f"baixo{s}", igual=baixo) if baixo else k.caixa("mastros", (x, 0, -2), (4, 48, 4), f"baixo{s}").pintar(MADEIRA, "madeira")
-        cima = k.caixa("mastros", (x, 48, -2), (4, 52, 4), f"cima{s}", igual=cima) if cima else k.caixa("mastros", (x, 48, -2), (4, 52, 4), f"cima{s}").pintar(MADEIRA, "madeira", k=0.04)
-        ponta = k.caixa("mastros", (x, 100, -2), (4, 4, 4), f"ponta{s}", 0.5, igual=ponta) if ponta else k.caixa("mastros", (x, 100, -2), (4, 4, 4), f"ponta{s}", 0.5).pintar(LATAO, "metal", k=0.08)
+        cima = k.caixa("mastros", (x, 48, -2), (4, ALTO - 48, 4), f"cima{s}", igual=cima) if cima else k.caixa("mastros", (x, 48, -2), (4, ALTO - 48, 4), f"cima{s}").pintar(MADEIRA, "madeira", k=0.04)
+        ponta = k.caixa("mastros", (x, ALTO, -2), (4, 4, 4), f"ponta{s}", 0.5, igual=ponta) if ponta else k.caixa("mastros", (x, ALTO, -2), (4, 4, 4), f"ponta{s}", 0.5).pintar(LATAO, "metal", k=0.08)
     # o pé: um calço de corda em volta
     pe = None
     for s, x in ((-1, -VAO - 4), (1, VAO)):
@@ -67,7 +68,7 @@ def porteira():
     # as voltas de pano, da cor escolhida
     volta = None
     for s, x in ((-1, -VAO - 4), (1, VAO)):
-        for i, y in enumerate((9, 25, 41, 57, 73)):
+        for i, y in enumerate((9, 26, 43, 60, 77)):
             nome = f"volta{s}_{i}"
             if volta is None:
                 volta = k.caixa("tinta_mastros", (x, y, -2), (4, 9, 4), nome, 0.35)
@@ -97,8 +98,8 @@ def porteira():
         k.balanca(f"tinta_pano{i}", "x", 5, 0.09, i * 1.3, vento=9)
     # as flâmulas do alto dos mastros
     for i, x in enumerate((-VAO - 2, VAO + 2)):
-        k.osso(f"tinta_flamula{i}", pivo=(x, 100, 0))
-        q = k.caixa(f"tinta_flamula{i}", (x if x > 0 else x - 14, 94, 0), (14, 7, 0), f"flamula{i}")
+        k.osso(f"tinta_flamula{i}", pivo=(x, ALTO, 0))
+        q = k.caixa(f"tinta_flamula{i}", (x if x > 0 else x - 14, ALTO - 6, 0), (14, 7, 0), f"flamula{i}")
 
         # larga no mastro e fina na ponta de fora (a coluna 0 da frente é o menor x)
         pano_de_cinza(q, ("frente",), lambda px, y, w, h, vira=x < 0: (lambda d: None if abs(y - 3) > 3.4 - d * 0.24 else 1.0 if abs(y - 3) < 1 else 0.82)(w - 1 - px if vira else px))

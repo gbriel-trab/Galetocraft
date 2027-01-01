@@ -184,8 +184,10 @@ public final class EfeitosDosGolpes {
 					c.sons("inicio", c.meio(de));
 					if (!leves() && (dele != null || soDele(e.qual())))
 						br.galetocraft.client.tela.TelaRinha.especial(e.qual(), de, em, e.ticks());
-				} else
+				} else {
 					c.deNovo(e.ticks());
+					br.galetocraft.client.tela.TelaRinha.especialSegue(de, e.ticks());
+				}
 				comecar(c, c.batidas > 0);
 			}
 			case BATEU -> {
@@ -239,12 +241,20 @@ public final class EfeitosDosGolpes {
 	/** O meio do corpo dele neste instante, já com o salto ou o voo da animação. */
 	public static Vec3 corpo(GaloEntity g) {
 		final Vec3 v = Pontas.onde(g, "corpo"), p = v != null ? v : Pontas.onde(g, "peito");
-		return p != null ? p : g.position().add(0, 0.5 * g.getBbHeight(), 0);
+		return p != null ? p : g.position().add(0, 0.5 * g.alturaDoDesenho(), 0);
+	}
+
+	/** No golpe de várias pancadas, isto só acontece no começo da primeira ("uma:1" faz o mesmo com qualquer outro gesto). */
+	private static final java.util.Set<String> UMA_VEZ = java.util.Set.of("circulo", "ceu", "aura", "varredura");
+
+	/** A câmera da luta sente isto, se não estiver sentindo coisa mais forte. */
+	static void tremer(float quanto) {
+		tremor = Math.max(tremor, quanto);
 	}
 
 	private static void comecar(Cena c, boolean outraVez) {
 		for (Gesto g : c.receita.gestos())
-			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (g.nome().equals("circulo") || g.nome().equals("ceu") || g.nome().equals("aura"))))
+			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (UMA_VEZ.contains(g.nome()) || g.opcoes().containsKey("uma"))))
 				Gestos.comecar(c, g);
 		if (!outraVez)
 			antesDaHora(c);
@@ -283,7 +293,8 @@ public final class EfeitosDosGolpes {
 		c.bateu();
 		c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
 		for (Gesto g : c.receita.gestos())
-			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes"))
+			// "vez:2" = só na segunda pancada: o golpe em que cada uma é mais forte que a de antes
+			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes") && (int) g.numero("vez", c.batidas) == c.batidas)
 				if (g.opcoes().containsKey("depois"))
 					c.daqui((int) g.numero("depois", 1), () -> pancada(c, List.of(g)));
 				else

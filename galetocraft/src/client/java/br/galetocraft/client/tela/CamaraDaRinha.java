@@ -38,6 +38,10 @@ final class CamaraDaRinha {
 	private static final float RASO = -12, FUNDO = 86;
 	/** No cinema: o mínimo que ela anda para a frente, quanto se vira para quem age (0 a 1) e quanto da largura da tela os dois ocupam. */
 	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.82;
+	/** Mais alto que isto, ele não cabe na cena dos outros: a câmera se afasta e mira mais em cima. */
+	private static final double GIGANTE = 3.6;
+	/** Até onde chega o treinador de braço esticado, com a Pena na mão, em blocos (da cintura dele). */
+	private static final double BRACO = 3.4;
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
@@ -49,6 +53,8 @@ final class CamaraDaRinha {
 	private static final double ANTES = 6, FICA = 17, PREPARO = 14;
 
 	private @Nullable Especial especial;
+	/** Tique em que os cortes acabam: um pouco depois da última pancada. */
+	private double acaba;
 	/** Em que corte ela está: 0 = nenhum, 1 = quem faz, 2 = o impacto. */
 	private int corte;
 	private final java.util.Set<String> jaMostrou = new java.util.HashSet<>();
@@ -64,6 +70,8 @@ final class CamaraDaRinha {
 	/** Onde os dois ficam quando ninguém está no meio de um golpe. */
 	private @Nullable Vec3 lugarMeu, lugarDele;
 	private double alturaMeu = 1, alturaDele = 1;
+	/** A altura do maior dos dois como ele é desenhado, com a asa erguida: é ela que tem de caber na tela. */
+	private double maior = 1;
 	/** As teclas que estão embaixo: girar (−1 a 1), inclinar e aproximar. */
 	private int girando, inclinando, chegando;
 	private long mudouEm;
@@ -103,6 +111,13 @@ final class CamaraDaRinha {
 		final Vec3 eixo = em.position().subtract(de.position()), ate = mc.player.position().subtract(de.position());
 		final double agora = de.level().getGameTime();
 		especial = new Especial(de, em, agora, agora + ticks, eixo.x * ate.z - eixo.z * ate.x >= 0 ? 1 : -1);
+		acaba = agora + ticks + FICA;
+	}
+
+	/** O golpe dele ainda não acabou: outra pancada daqui a tantos tiques. */
+	void segue(GaloEntity de, int ticks) {
+		if (especial != null && especial.de == de)
+			acaba = de.level().getGameTime() + ticks + FICA;
 	}
 
 	/** Em que corte de um golpe especial ela está: 0 = nenhum, 1 = quem faz, 2 = o impacto. */
@@ -114,7 +129,7 @@ final class CamaraDaRinha {
 	private MostraOMundo.@Nullable Camara cortar(LocalPlayer eu, float tick) {
 		final Especial e = especial;
 		final double t = e == null ? 0 : e.de.level().getGameTime() + tick;
-		if (e == null || t > e.bate + FICA || e.de.isRemoved() || e.em.isRemoved() || angulo == Angulo.LIVRE) {
+		if (e == null || t > acaba || e.de.isRemoved() || e.em.isRemoved() || angulo == Angulo.LIVRE) {
 			if (corte != 0) { // volta de uma vez, como veio
 				onde = null;
 				corte = 0;
@@ -122,7 +137,7 @@ final class CamaraDaRinha {
 			especial = null;
 			return null;
 		}
-		final Vec3 de = br.galetocraft.client.golpe.EfeitosDosGolpes.corpo(e.de), em = e.em.position().add(0, 0.5 * e.em.getBbHeight(), 0);
+		final Vec3 de = br.galetocraft.client.golpe.EfeitosDosGolpes.corpo(e.de), em = e.em.position().add(0, 0.5 * e.em.alturaDoDesenho(), 0);
 		final Vec3 eixo = em.subtract(e.de.position()).multiply(1, 0, 1), rumo = eixo.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : eixo.normalize();
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x).scale(e.lado);
 		final Minecraft mc = Minecraft.getInstance();
@@ -130,17 +145,18 @@ final class CamaraDaRinha {
 		final Vec3 foco, quer;
 		if (t < e.bate - ANTES && e.bate - e.comecou >= PREPARO) {
 			// de frente e de baixo, chegando devagar: ele enche a tela, e a câmera fica sempre entre ele e o outro, que assim não o tapa
-			final double h = Math.max(1, e.de.getBbHeight()), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 0.95, 0.68) * h / emPe + 0.35 * e.de.getBbWidth();
+			final double h = Math.max(1, e.de.alturaDoDesenho()), anda = (t - e.comecou) / (e.bate - e.comecou), longe = Mth.lerp(anda, 0.95, 0.68) * h / emPe + 0.35 * e.de.getBbWidth();
 			final double frente = Math.min(0.72 * longe, Math.max(0.1, em.subtract(de).dot(rumo) - 0.5 * e.em.getBbWidth() - 0.7));
 			foco = de.add(0, 0.1 * h, 0);
 			quer = foco.add(rumo.scale(frente)).add(lado.scale(Math.sqrt(longe * longe - frente * frente))).add(0, -0.3 * h, 0);
 			corte = 1;
 		} else {
 			// de lado, com os dois na cena de ponta a ponta, um pouco virada para quem leva
-			final double h = Math.max(e.de.getBbHeight(), e.em.getBbHeight()), larga = 0.5 * (eixo.length() + 0.5 * e.de.getBbWidth() + 0.5 * e.em.getBbWidth());
+			final double h = Math.max(e.de.alturaDoDesenho(), e.em.alturaDoDesenho()), larga = 0.5 * (eixo.length() + 0.5 * e.de.getBbWidth() + 0.5 * e.em.getBbWidth());
 			final double deitada = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()), longe = Math.max(1.25 * larga / deitada, 0.85 * h / emPe) + 0.5 * e.em.getBbWidth();
 			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.55);
-			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale(-0.3 * longe)).add(0, 0.12 * h, 0);
+			// quem é largo como a Glacibala ou o Nidhárok é visto do lado de quem leva: de trás, as asas dele tapariam o golpe
+			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale((e.de.getBbWidth() > 1.9 ? 0.22 : -0.3) * longe)).add(0, 0.12 * h, 0);
 			corte = 2;
 		}
 		final HitResult bateu = eu.level().clip(new ClipContext(foco, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
@@ -154,7 +170,16 @@ final class CamaraDaRinha {
 		onde = p;
 		giro = giroDe(para);
 		desce = desceDe(para);
-		return new MostraOMundo.Camara(p, giro, desce, true);
+		return new MostraOMundo.Camara(p, giro, desce, !naFrente(eu, p, foco));
+	}
+
+	/**
+	 * O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. Colado na câmera, ele some esteja
+	 * onde estiver: o braço que manda o golpe e a Pena que está na mão atravessariam a cena.
+	 */
+	private static boolean naFrente(LocalPlayer eu, Vec3 daqui, Vec3 foco) {
+		final Vec3 ate = foco.subtract(daqui), dele = eu.position().add(0, 1, 0).subtract(daqui);
+		return dele.length() < BRACO || dele.length() < ate.length() && dele.normalize().dot(ate.normalize()) > 0.55;
 	}
 
 	void teclas(int girar, int inclinar, int chegar) {
@@ -208,6 +233,7 @@ final class CamaraDaRinha {
 		}
 		alturaMeu = meu == null ? alturaMeu : meu.getBbHeight();
 		alturaDele = dele == null ? alturaDele : dele.getBbHeight();
+		maior = Math.max(desenho(meu, alturaMeu), desenho(dele, alturaDele));
 
 		if (girando != 0 || inclinando != 0 || chegando != 0) {
 			soltar();
@@ -227,10 +253,12 @@ final class CamaraDaRinha {
 			final Vec3 entre = entreOsDois(meio), alvo = quem == null ? entre : quem.getBoundingBox().getCenter();
 			ator = ator == null ? alvo : ator.lerp(alvo, 1 - Math.exp(-4 * dt));
 			final Vec3 rumo = entre.lerp(ator, VIRA);
-			final double anda = Math.max(CHEGA, 1 - queCabe(mc, olho, entre) / Math.max(0.1, olho.distanceTo(entre)));
-			quer = olho.lerp(rumo, acao < 0.01 ? 0 : anda * acao);
-			final Vec3 para = rumo.subtract(quer);
-			final double f = acao < 0.01 ? 0 : acao;
+			final double ate = Math.max(0.1, olho.distanceTo(entre)), cabe = queCabe(mc, olho, entre);
+			// um gigante não cabe na vista do treinador: ela recua, por cima da cabeça dele, e fica lá com golpe ou sem
+			final double recua = maior > GIGANTE ? Math.max(0, cabe - ate) : 0;
+			final double f = recua > 0 ? 1 : acao < 0.01 ? 0 : acao;
+			quer = recua > 0 ? recuando(eu, olho, entre, recua) : olho.lerp(rumo, f * Math.max(CHEGA, 1 - cabe / ate));
+			final Vec3 para = (recua > 0 ? entre.lerp(ator, 0.4 * VIRA) : rumo).subtract(quer);
 			giroQuer = Mth.rotLerp((float) f, eu.getViewYRot(tick), giroDe(para));
 			desceQuer = Mth.lerp((float) f, eu.getViewXRot(tick), desceDe(para));
 		} else {
@@ -254,14 +282,25 @@ final class CamaraDaRinha {
 		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 2.2 * 2.2);
 	}
 
+	/** Dos olhos do treinador para trás e um pouco para cima, até uma parede. */
+	private static Vec3 recuando(LocalPlayer eu, Vec3 olho, Vec3 entre, double quanto) {
+		final Vec3 quer = olho.add(olho.subtract(entre).multiply(1, 0, 1).normalize().scale(quanto)).add(0, 0.35 * quanto, 0);
+		final HitResult bateu = eu.level().clip(new ClipContext(olho, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
+		return bateu.getType() == HitResult.Type.MISS ? quer : olho.lerp(bateu.getLocation(), 0.85);
+	}
+
+	private static double desenho(@Nullable Entity e, double senao) {
+		return e instanceof GaloEntity g ? g.alturaDoDesenho() : senao;
+	}
+
 	/** O meio dos dois, na altura do peito do maior. */
 	private Vec3 entreOsDois(Vec3 meio) {
-		return lugarMeu == null || lugarDele == null ? meio.add(0, 1, 0) : lugarMeu.lerp(lugarDele, 0.5).add(0, 0.5 * Math.max(alturaMeu, alturaDele), 0);
+		return lugarMeu == null || lugarDele == null ? meio.add(0, 1, 0) : lugarMeu.lerp(lugarDele, 0.5).add(0, 0.5 * maior, 0);
 	}
 
 	/** De que distância os dois cabem na cena sem sobrar mundo em volta, visto daqui, com a tela e o campo de visão de quem joga. */
 	private double queCabe(Minecraft mc, Vec3 olho, Vec3 entre) {
-		final double alto = Math.max(alturaMeu, alturaDele), emPe = Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
+		final double alto = maior, emPe = Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
 		final double deitado = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
 		double lado = 0, fundo = 0;
 		if (lugarMeu != null && lugarDele != null) {
@@ -288,16 +327,17 @@ final class CamaraDaRinha {
 
 	private Orbita pronta(Vec3 meio, Vec3 olho, @Nullable Entity meu, @Nullable Entity dele) {
 		final float daqui = giroDe(meio.subtract(olho));
+		final double sobra = Math.max(0, maior - GIGANTE);
 		return switch (angulo) {
 			case DE_TRAS -> {
 				if (lugarMeu == null || lugarDele == null || meu == null || dele == null)
 					yield new Orbita(meio.add(0, 1, 0), daqui, 18, 7);
 				final Vec3 v = lugarDele.subtract(lugarMeu);
-				final double altura = Math.max(meu.getBbHeight(), dele.getBbHeight());
+				final double altura = Math.max(desenho(meu, 1), desenho(dele, 1));
 				yield new Orbita(lugarMeu.lerp(lugarDele, 0.55).add(0, 0.45 * altura, 0), giroDe(v) + 24, 17, 0.55 * v.horizontalDistance() + 2.4 + 0.8 * altura);
 			}
-			case DO_ALTO -> new Orbita(meio.add(0, 0.5, 0), daqui, 55, 9);
-			case DA_FRENTE -> new Orbita(meio.add(0, 0.6, 0), daqui + 148, 33, 8);
+			case DO_ALTO -> new Orbita(meio.add(0, 0.5 + 0.3 * sobra, 0), daqui, 55, 9 + 1.3 * sobra);
+			case DA_FRENTE -> new Orbita(meio.add(0, 0.6 + 0.3 * sobra, 0), daqui + 148, 33, 8 + 1.3 * sobra);
 			default -> new Orbita(meio.add(0, 1, 0), daqui, 15, 7);
 		};
 	}

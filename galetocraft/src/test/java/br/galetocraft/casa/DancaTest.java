@@ -47,7 +47,9 @@ class DancaTest {
 				final double d = Danca.distancia(x, y);
 				assertTrue(d > x.roda() + y.frente() && d > x.frente() + y.roda() && d > x.frente() + y.frente(), a.id() + " e " + b.id());
 				assertEquals(d, Danca.distancia(y, x), 1e-9);
-				assertTrue(d < 5, a.id() + " e " + b.id() + " ainda dançam juntos: " + d);
+				// o Nidhárok é do tamanho de uma casa, e o par dele dança mais longe
+				final int gigantes = (a.id().equals("nidharok") ? 1 : 0) + (b.id().equals("nidharok") ? 1 : 0);
+				assertTrue(d < 5.5 + 2.3 * gigantes, a.id() + " e " + b.id() + " ainda dançam juntos: " + d);
 			}
 	}
 

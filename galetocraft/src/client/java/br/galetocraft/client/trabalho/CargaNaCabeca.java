@@ -3,6 +3,7 @@ package br.galetocraft.client.trabalho;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleSupplier;
 
+import br.galetocraft.client.Ossos;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -78,7 +79,7 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 		if (c == null)
 			return;
 		medir(info.model());
-		info.model().getBone(CABECA).ifPresent(cabeca -> desenha.accept(cabeca, (passe, osso, fila) -> {
+		info.model().getBone(Ossos.nome(info.model(), CABECA)).ifPresent(cabeca -> desenha.accept(cabeca, (passe, osso, fila) -> {
 			final PoseStack pose = passe.poseStack();
 			final float t = this.tamanho / Math.max(0.01f, (float) this.escala.getAsDouble());
 			final boolean bloco = c.item.usesBlockLight();
@@ -128,7 +129,7 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 		if (modelo == this.medido)
 			return;
 		this.medido = modelo;
-		final GeoBone cabeca = modelo.getBone(CABECA).orElse(null);
+		final GeoBone cabeca = Ossos.de(modelo, CABECA);
 		if (cabeca == null)
 			return;
 		final float[] so = vazia(), alto = {-Float.MAX_VALUE};
