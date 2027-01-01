@@ -46,6 +46,17 @@ O dono pediu um estudo sobre menus e interfaces, com beleza **e** função em tu
 | **Arrumar** | Um botão na Caixa: arruma só aquela caixa, por número, nível, elemento ou raridade. Cada toque passa para a ordem seguinte. | `captura/Capas.ordenar`; `CaixasTest` | Plantel (`ordenar`) |
 | **Tela de fora** | O time, os avisos, o guia e as ajudas são plaquinhas de madeira com filete e pregos de latão; o galeto escolhido fica na plaquinha dourada. | `AjudaNaTela.placa`, `TimeNaTela` | Time |
 
+## O Ô de casa! numa luta só, e na porta de verdade (01/01/2027, versão 0.26.0, pedido do dono)
+
+O dono pediu: "Veja a mecânica do Ô de casa dentro do mod, sinto ela meio bugada, os galetos aparecendo muito longe e que poderia ser um combate sequencial."
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Os moradores ficam na porta** | O dono e os moradores apareciam a 14, 20 e até 26 blocos da parede, e na torre, a uns 45 do meio dela. Agora ficam quase sempre a 8 ou 9, diante da porta. O jogo errava a medida da torre (contava como parede as tendas e gaiolas espalhadas em volta) e só procurava chão a partir de 11 blocos. Os mundos já abertos escolhem o lugar de novo. | `chefe/Ruinas` (`caixa`, `porOnde`, `emVolta`, `rodaPerto`), `ruinas.json` (`aneis`); prova `RuinasTest` | Ruina, com `GALETO_MUNDO=inteiro` |
+| **Cinco lutas, uma Rinha** | Cai um, entra o próximo, sem voltar à porta entre eles. O fôlego volta e a primeira troca de cada luta é de graça; o Vigor não volta. A porta mostra a fila inteira, e é ali que se escolhe quem atende em cada luta. | `rinha/Desafio.Seguidas`, `Rinha.entreLutas`, `client/tela/TelaRuina`; prova `SeguidasTest` | Ruina |
+| **Cada vitória é sua na hora** | Quem perde ou foge no meio fica com a XP, a Têmpera e os Grãos de cada um que já caiu. Ao voltar, a visita segue da luta em que parou. | `EventosRinha.Resultado.premiadas` | Ruina (`parar`) |
+| **A luta é onde eles estão** | A roda se abre no terreiro deles, mesmo que o galeto tenha sido lançado de longe. Os moradores só voltam a aparecer depois da cena do fim: antes, surgiam no meio da festa. | `Ruinas.roda`, `Ruinas.quemLuta` | Ruina |
+
 ## Cada região com os seus galetos, e a base que conta por onde você andou (01/01/2027, versão 0.25.0, pedido do dono)
 
 O dono pediu: separar bem os galetos por bioma, sem redundância, para o jogador ter de explorar; ligar as mecânicas que já existem, com tudo natural e com significado; e focar na criação de base, fácil, útil, pessoal e diferente do comum.
@@ -1193,10 +1204,13 @@ Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça 
 
 O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do Minecraft têm galeto morando. Nada é construído nem quebrado: o jogo só anota onde a construção está e escolhe, do lado de fora, um chão bom para lutar.
 
-1. **Achar:** ao chegar a uns 70 blocos, um recado diz quem mora ali e a ruína entra no mapa. No terreiro ficam o dono e três moradores.
-2. **Bater:** tocar em qualquer um deles, ou lançar um galeto, abre a porta. Antes de cada luta saem dois moradores e a pessoa escolhe com quem lutar.
-3. **Cinco lutas seguidas, com três galetos.** O Vigor não volta entre uma e outra, e só cabem duas comidas na visita inteira. A quinta é o dono, com o Vigor de três galetos.
-4. **Parar é livre:** o que já ganhou (XP) é seu. *Agora não* guarda a visita até o fim do dia; *Parar por aqui* encerra. Perdeu, nada se perde: é só bater de novo.
+1. **Achar:** ao chegar a uns 70 blocos, um recado diz quem mora ali e a ruína entra no mapa. O dono e três moradores ficam num terreiro colado na construção, diante da porta: o jogo procura chão a partir de 8 blocos da parede e só se afasta se ali não houver lugar (numa mansão no meio de mata fechada, pode ficar a 20). No navio e na torre, que não têm uma porta certa, é do lado por onde a pessoa chega.
+2. **Bater:** tocar em qualquer um deles, ou lançar um galeto, abre a porta. Ela mostra a fila inteira: em cada uma das quatro primeiras lutas a pessoa escolhe entre dois moradores, e o dono vem por último.
+3. **Cinco lutas seguidas, numa Rinha só, com três galetos.** Cai um, entra o próximo, na mesma roda e sem voltar à porta. Nenhum deles troca com quem espera na fila.
+   - **Entre uma luta e outra:** o fôlego volta, e o estado negativo passa. O Vigor fica como está. A primeira troca de cada luta não gasta a vez, para a pessoa escolher quem recebe o que chegou.
+   - **Só cabem duas comidas** na visita inteira.
+   - **A quinta é o dono**, com o Vigor de três galetos.
+4. **Parar é livre:** cada um que cai já deu o que vale (XP, Têmpera, Grãos), mesmo que a pessoa perca ou vá embora depois. Quem foge no meio volta à mesma luta até o fim do dia; *Parar por aqui* encerra a visita. Perdeu, nada se perde: é só bater de novo.
 5. **Nunca é igual:** os moradores mudam a cada cinco dias. O dono, nunca.
 
 | Ruína | Dono | Nível do dono | Prêmio da primeira vitória |
@@ -1219,7 +1233,7 @@ O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do
 
   Quase todo mundo chega ao dono (de 96 a 99 em 100): quem decide é a última luta. A mais dura é a torre (54 em 100 no nível 50, sem comer) e a mais mansa é o templo (66).
 
-**Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
+**Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; as lutas seguidas em `rinha/Desafio.Seguidas` e `Rinha.entreLutas`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
 
 ### Mutirão: o Empacado
 

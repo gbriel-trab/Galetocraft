@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -9,7 +10,6 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.RuinasRegras;
-import br.galetocraft.client.AoSair;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -18,7 +18,6 @@ import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -27,49 +26,39 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
- * A porta de uma ruína: o lugar pintado, com quem pode atender dos dois lados (ou o dono no meio, na última), as cinco lutas em medalhas, o que
- * já se comeu, quem do Bando vai com o Vigor que sobrou, e o que se ganha.
+ * A porta de uma ruína: o lugar pintado, com quem pode atender dos dois lados (ou o dono no meio, na última), as cinco lutas em medalhas com a cara
+ * de quem vem em cada uma, o que já se comeu, quem do Bando vai com o Vigor que sobrou, e o que se ganha. Escolhido um morador, a porta mostra os
+ * dois da luta seguinte; clicar numa medalha volta à luta dela. Depois do "Ô de casa!" eles vêm um atrás do outro.
  */
 public class TelaRuina extends TelaBase {
 	private static final int LARGURA = 330, ALTURA = 216, MARGEM = 14, QUADRO_L = 302, QUADRO_A = 92, MORA_L = 96, MEDALHA = 18, VAGA = 34, PREMIO = 36, BOTAO_A = 20, BOTAO_L = 118;
-	/** Longe disso a conversa acaba (o servidor aceita até 16 blocos). */
-	private static final double LONGE = 15;
+	/** Longe disso a conversa acaba: um pouco mais do que o servidor aceita, para a tela não se fechar na cara de quem bateu do limite. */
+	private static final double LONGE = Ruinas.ALCANCE + 2;
 	private static final int VIGOR = 0xFF7BC74D, VIGOR_POUCO = 0xFFD9482F;
-
-	/** A porta que se abre sozinha depois de uma luta, à espera da hora ({@link Sossego}). */
-	private static Ruinas.@Nullable Abrir esperando;
 
 	private final Ruinas.Abrir a;
 	private final RuinasRegras.Ruina ruina;
 	/** Quem vai lutar, na ordem em que entra; depois da primeira luta não muda. */
 	private final List<UUID> vao;
-	private int qual;
+	/** Quem dos dois atende em cada luta, e a luta que a porta mostra agora. */
+	private final int[] quais = new int[RuinasRegras.N.lutas()];
+	private int vendo;
 
 	public TelaRuina(Ruinas.Abrir a) {
 		super(RuinasRegras.N.ruinas().get(a.ruina()).nome());
 		this.a = a;
 		this.ruina = RuinasRegras.N.ruinas().get(a.ruina());
 		this.vao = new ArrayList<>(a.vao());
+		this.vendo = a.passo();
 	}
 
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(Ruinas.Abrir.TIPO, (pacote, ctx) -> {
-			esperando = pacote.sozinha() ? pacote : null;
-			if (!pacote.sozinha() && ctx.client().screen == null)
+			if (ctx.client().screen == null)
 				ctx.client().setScreen(new TelaRuina(pacote));
 		});
-		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			if (esperando == null || !Sossego.agora())
-				return;
-			final Ruinas.Abrir a = esperando;
-			esperando = null;
-			if (mc.player != null && perto(a, mc.player.position()))
-				mc.setScreen(new TelaRuina(a));
-		});
-		AoSair.registrar(() -> esperando = null);
 	}
 
 	private static boolean perto(Ruinas.Abrir a, Vec3 quem) {
@@ -103,7 +92,23 @@ public class TelaRuina extends TelaBase {
 	}
 
 	private boolean doDono() {
-		return RuinasRegras.N.doDono(a.passo());
+		return RuinasRegras.N.doDono(vendo);
+	}
+
+	/** Quem pode atender na luta que a porta mostra, e quem vem em cada uma. */
+	private List<String> atendem() {
+		return RuinasRegras.N.atendem(ruina, vendo, a.moram());
+	}
+
+	private String quemVem(int passo) {
+		final List<String> l = RuinasRegras.N.atendem(ruina, passo, a.moram());
+		return l.get(Math.min(quais[passo], l.size() - 1));
+	}
+
+	/** É este que atende: a porta passa para a luta seguinte. */
+	private void atende(int i) {
+		quais[vendo] = i;
+		vendo++;
 	}
 
 	private void alternar(EquipeTreinador.Guardado g) {
@@ -112,7 +117,7 @@ public class TelaRuina extends TelaBase {
 	}
 
 	private void lutar() {
-		ClientPlayNetworking.send(new Ruinas.Lutar(a.lugar(), qual, List.copyOf(vao)));
+		ClientPlayNetworking.send(new Ruinas.Lutar(a.lugar(), Arrays.stream(quais).boxed().toList(), List.copyOf(vao)));
 		onClose();
 	}
 
@@ -121,13 +126,17 @@ public class TelaRuina extends TelaBase {
 		onClose();
 	}
 
-	/** Para o teste automático: quem vai, e qual dos dois atende. */
+	/** Para o teste automático: quem vai, quem vem em cada luta que falta, e a que a porta mostra. */
 	public List<UUID> testeVao() {
 		return List.copyOf(vao);
 	}
 
-	public String testeAtende() {
-		return a.atendem().get(qual);
+	public List<String> testeVem() {
+		return java.util.stream.IntStream.range(a.passo(), quais.length).mapToObj(this::quemVem).toList();
+	}
+
+	public int testeVendo() {
+		return vendo;
 	}
 
 	public int testePasso() {
@@ -162,7 +171,7 @@ public class TelaRuina extends TelaBase {
 		final boolean sobreLutar = botao(g, "lutar", x0, baixo, BOTAO_L, BOTAO_A, Textos.s("ruina.tela.lutar"), !vao.isEmpty(), mx, my, this::lutar);
 		if (vao.isEmpty() && toque.ler("lutar", x0, baixo, BOTAO_L, BOTAO_A, mx, my))
 			dica.add(Textos.s("cadeira.tela.escolha"));
-		else if (sobreLutar && a.semXp())
+		else if (sobreLutar && a.pagos() >= quais.length)
 			dica.add(Textos.s("ruina.tela.sem_xp"));
 		final int meio = comecou() ? 92 : 0;
 		if (comecou() && botao(g, "parar", x0 + BOTAO_L + 4, baixo, meio, BOTAO_A, Textos.s("ruina.tela.parar"), true, mx, my, this::parar))
@@ -183,23 +192,23 @@ public class TelaRuina extends TelaBase {
 		g.fill(x - 2, y - 2, x + QUADRO_L + 2, y + QUADRO_A + 2, 0xFF1D0F08);
 		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/ruina/" + ruina.id() + ".png"), x, y, 0, 0, QUADRO_L, QUADRO_A, QUADRO_L, QUADRO_A, -1);
 		if (doDono())
-			mora(g, a.atendem().getFirst(), 0, x + (QUADRO_L - MORA_L) / 2, y, mx, my, dica);
+			mora(g, atendem().getFirst(), 0, x + (QUADRO_L - MORA_L) / 2, y, mx, my, dica);
 		else
-			for (int i = 0; i < a.atendem().size(); i++)
-				mora(g, a.atendem().get(i), i, i == 0 ? x + 4 : x + QUADRO_L - MORA_L - 4, y, mx, my, dica);
+			for (int i = 0; i < atendem().size(); i++)
+				mora(g, atendem().get(i), i, i == 0 ? x + 4 : x + QUADRO_L - MORA_L - 4, y, mx, my, dica);
 		g.renderOutline(x - 1, y - 1, QUADRO_L + 2, QUADRO_A + 2, COR_BORDA_FRACA);
 	}
 
 	private void mora(GuiGraphics g, String id, int i, int x, int y, int mx, int my, List<String> dica) {
 		final Especie e = DadosGaletocraft.get().especie(id);
-		final boolean sobre = doDono() ? toque.ler("mora" + i, x, y, MORA_L, QUADRO_A, mx, my) : toque.por("mora" + i, x, y, MORA_L, QUADRO_A, mx, my, () -> qual = i), escolhido = qual == i;
+		final boolean sobre = doDono() ? toque.ler("mora" + i, x, y, MORA_L, QUADRO_A, mx, my) : toque.por("mora" + i, x, y, MORA_L, QUADRO_A, mx, my, () -> atende(i)), escolhido = doDono() || quais[vendo] == i;
 		if (!doDono() && (escolhido || sobre)) {
 			g.fill(x, y, x + MORA_L, y + QUADRO_A, escolhido ? 0x38FFE08A : 0x20FFE08A);
 			g.renderOutline(x, y, MORA_L, QUADRO_A, escolhido ? Terreiro.DOURADO : 0x80FFE08A);
 		}
 		modelo(g, id, x, y + 2, x + MORA_L, y + QUADRO_A - 14, mx, my, doDono() ? 0.96f : 0.86f);
 		// a plaquinha com o nome, o elemento e o nível, que muda com quem vai
-		final String nome = e.nome() + " " + RuinasRegras.N.nivel(ruina, a.passo(), RuinasRegras.media(niveis()));
+		final String nome = e.nome() + " " + RuinasRegras.N.nivel(ruina, vendo, RuinasRegras.media(niveis()));
 		final int largo = font.width(nome) + 11 * e.elementos().size() + 6, px = x + (MORA_L - largo) / 2, py = y + QUADRO_A - 14;
 		g.fill(px, py, px + largo, py + 12, 0xC8140A04);
 		int ex = px + 3;
@@ -225,23 +234,28 @@ public class TelaRuina extends TelaBase {
 		return vao.stream().map(equipe()::achar).filter(java.util.Objects::nonNull).map(gd -> gd.individuo().nivel()).toList();
 	}
 
-	/** As cinco lutas: as vencidas com um visto, a de agora acesa, a do dono com o galo. */
+	/** As cinco lutas, na ordem em que vêm: as vencidas com um visto, as outras com a cara de quem atende, e a que a porta mostra acesa. */
 	private void passos(GuiGraphics g, int x, int y, int mx, int my, List<String> dica) {
-		final int n = RuinasRegras.N.lutas();
+		final int n = quais.length;
 		for (int i = 0; i < n; i++) {
-			final int px = x + i * (MEDALHA + 4);
-			final boolean agora = i == a.passo(), feita = i < a.passo();
+			final int px = x + i * (MEDALHA + 4), passo = i;
+			final boolean feita = i < a.passo();
 			if (i > 0)
-				g.fill(px - 4, y + MEDALHA / 2 - 1, px, y + MEDALHA / 2 + 1, feita || agora ? Terreiro.DOURADO : 0xFF3A2416);
-			Terreiro.placa(g, px, y, MEDALHA, MEDALHA, agora, feita || agora);
-			if (RuinasRegras.N.doDono(i))
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("mapa/lugar_chefe"), px + 2, y + 1, 15, 16);
+				g.fill(px - 4, y + MEDALHA / 2 - 1, px, y + MEDALHA / 2 + 1, i <= a.passo() ? Terreiro.DOURADO : 0xFF3A2416);
+			Terreiro.placa(g, px, y, MEDALHA, MEDALHA, i == vendo, true);
+			final boolean sobre = feita ? toque.ler("passo" + i, px, y, MEDALHA, MEDALHA, mx, my) : toque.por("passo" + i, px, y, MEDALHA, MEDALHA, mx, my, () -> vendo = passo);
+			if (feita)
+				g.drawCenteredString(font, "✔", px + MEDALHA / 2, y + 5, 0xFF9CE07A);
 			else
-				g.drawCenteredString(font, feita ? "✔" : String.valueOf(i + 1), px + MEDALHA / 2, y + 5, feita ? 0xFF9CE07A : agora ? 0xFFFFF0D8 : Terreiro.APAGADO);
+				figura(g, quemVem(i), px + 1, y + 1, MEDALHA - 2, i == vendo || sobre ? 0xFFFFFFFF : 0xFFB8A898);
+			if (!sobre)
+				continue;
+			dica.add(feita ? Textos.s("ruina.tela.passo.venceu") : Textos.s("ruina.tela.passo", i + 1, n, DadosGaletocraft.get().especie(quemVem(i)).nome()));
+			if (!feita && i < a.pagos())
+				dica.add(Textos.s("ruina.tela.passo.sem_xp"));
+			dica.add(Textos.s("ruina.tela.passos"));
 		}
-		g.drawString(font, Textos.s(doDono() ? "ruina.tela.vez_do_dono" : "ruina.tela.quem_atende"), x + n * (MEDALHA + 4) + 6, y + 5, Terreiro.DOURADO, true);
-		if (toque.ler("passos", x, y, n * (MEDALHA + 4) - 4, MEDALHA, mx, my))
-			dica.add(Textos.s("ruina.tela.passos", a.passo() + 1, n));
+		g.drawString(font, doDono() ? Textos.s("ruina.tela.vez_do_dono") : Textos.s("ruina.tela.quem_atende", vendo + 1), x + n * (MEDALHA + 4) + 6, y + 5, Terreiro.DOURADO, true);
 	}
 
 	/** O que já se comeu nesta visita: a conta vale para as cinco lutas juntas. */

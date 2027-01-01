@@ -103,8 +103,23 @@ public final class Desafio {
 	 */
 	public record Pedido(String id, String nome, String regra, int rodadas, boolean emPe) {}
 
-	/** O primeiro galeto dele luta como chefe (null = não). */
+	/** O primeiro galeto dele (o último, em lutas seguidas) luta como chefe (null = não). */
 	Chefe chefe;
+	/** Os galetos dele são lutas seguidas, e não um time (null = são um time). */
+	Seguidas seguidas;
+	/**
+	 * Várias lutas numa Rinha só: cai um, entra o seguinte, e ninguém sai da arena. Nenhum deles troca com quem espera, e cada um que cai já
+	 * vale a vitória contra ele, mesmo que a pessoa perca ou vá embora depois.
+	 *
+	 * @param chamadas  o que se lê quando cada um entra, na ordem em que vêm
+	 * @param pagaDesde a partir de qual, contado de 0, a vitória dá XP, Têmpera e Grãos (as de antes já deram)
+	 */
+	record Seguidas(List<String> chamadas, int pagaDesde) {
+		boolean paga(int qual) {
+			return qual >= pagaDesde;
+		}
+	}
+
 	/** O Vigor com que cada galeto do jogador entra (quem não está aqui entra inteiro) e o que ele já comeu nas lutas de antes. */
 	Map<UUID, Integer> vigor = Map.of();
 	Set<ItemDeRinha> jaComeu = Set.of();
@@ -218,7 +233,7 @@ public final class Desafio {
 		return this;
 	}
 
-	/** O primeiro galeto dele luta como este chefe; os outros são os ajudantes. */
+	/** O primeiro galeto dele luta como este chefe, e os outros são os ajudantes. Em lutas seguidas, o chefe é o último. */
 	public Desafio comChefe(Chefe chefe) {
 		this.chefe = chefe;
 		return this;
@@ -229,6 +244,12 @@ public final class Desafio {
 		this.vigor = Map.copyOf(daUltima.vigor());
 		this.jaComeu = Set.copyOf(daUltima.comidas());
 		return this;
+	}
+
+	/** Os galetos dele vêm um depois do outro, cada um numa luta ({@link Seguidas}). */
+	public Desafio seguidas(List<String> chamadas, int pagaDesde) {
+		this.seguidas = new Seguidas(List.copyOf(chamadas), Math.max(0, pagaDesde));
+		return comAte(cabem, galetos.size());
 	}
 
 	/** O adversário no mundo: vai para trás do galeto dele, de frente para a luta. */

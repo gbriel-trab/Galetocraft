@@ -129,15 +129,16 @@ public final class Premios {
 
 	private static void daRinha(EventosRinha.Resultado r) {
 		final ServerPlayer p = r.jogador();
-		if (!p.isAlive() || !r.daXp() || r.fim() != EventosRinha.Fim.VITORIA && r.fim() != EventosRinha.Fim.CAPTURA)
+		if (!p.isAlive() || r.premiadas().isEmpty())
 			return;
-		if (r.venceu()) {
-			final int vezes = vezesNosGraos(r), graos = graos(r.nivelAdv()) * vezes;
+		if (r.fim() != EventosRinha.Fim.CAPTURA) {
+			final int vezes = vezesNosGraos(r), graos = r.premiadas().stream().mapToInt(Premios::graos).sum() * vezes;
 			Papo.guardar(p, graos);
 			p.displayClientMessage(Textos.t(vezes > 1 ? "premio.graos.cofrinho" : "premio.graos", graos).withStyle(ChatFormatting.GOLD), true);
 		}
-		if (p.getRandom().nextInt(100) < Numeros.VITORIA_ESPIGA)
-			saltar(p, List.of(new ItemStack(ModItens.ESPIGA_PEQUENA)));
+		final int espigas = (int) r.premiadas().stream().filter(n -> p.getRandom().nextInt(100) < Numeros.VITORIA_ESPIGA).count();
+		if (espigas > 0)
+			saltar(p, List.of(new ItemStack(ModItens.ESPIGA_PEQUENA, espigas)));
 	}
 
 	// ---------------------------------------------------------------- os Mestres

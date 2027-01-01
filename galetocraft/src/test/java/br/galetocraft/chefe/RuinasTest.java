@@ -26,6 +26,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -92,17 +93,39 @@ class RuinasTest {
 	@Test
 	void oTerreiroSeProcuraDaPortaParaFora() {
 		final BoundingBox caixa = new BoundingBox(100, 60, 200, 120, 80, 220);
-		final BlockPos porta = new BlockPos(110, 70, 189);
-		final List<BlockPos> l = Ruinas.emVolta(caixa, porta, N.aneis());
-		assertTrue(l.getFirst().distSqr(porta) < 5 * 5, "começa diante da porta: " + l.getFirst());
+		final BlockPos porta = new BlockPos(110, 70, 192);
+		final List<Ruinas.Canto> l = Ruinas.emVolta(caixa, porta, N.aneis());
+		assertTrue(l.getFirst().onde().distSqr(porta) < 5 * 5, "começa diante da porta: " + l.getFirst());
 		double antes = -1;
-		for (BlockPos p : l) {
-			assertTrue(p.distSqr(porta) >= antes);
-			antes = p.distSqr(porta);
-			final int fora = Math.max(Math.max(caixa.minX() - p.getX(), p.getX() - caixa.maxX()), Math.max(caixa.minZ() - p.getZ(), p.getZ() - caixa.maxZ()));
-			assertTrue(fora >= N.aneis().getFirst() - 5, p + " está a " + fora);
+		for (Ruinas.Canto c : l) {
+			assertTrue(c.nota() >= antes, "do melhor para o pior");
+			antes = c.nota();
+			assertTrue(fora(caixa, c.onde()) >= N.daParede(), c + " está a " + fora(caixa, c.onde()));
 		}
-		assertTrue(l.stream().anyMatch(p -> p.getZ() > 230) && l.stream().anyMatch(p -> p.getX() < 90) && l.stream().anyMatch(p -> p.getX() > 130), "e dá a volta inteira");
+		final List<BlockPos> onde = l.stream().map(Ruinas.Canto::onde).toList();
+		assertTrue(onde.stream().anyMatch(p -> p.getZ() > 220) && onde.stream().anyMatch(p -> p.getX() < 100) && onde.stream().anyMatch(p -> p.getX() > 120), "e dá a volta inteira");
+		final int longe = IntStream.range(0, l.size()).filter(i -> fora(caixa, onde.get(i)) >= 23).findFirst().orElseThrow(),
+				colado = IntStream.range(0, l.size()).filter(i -> fora(caixa, onde.get(i)) <= 8 && onde.get(i).getX() < 100).findFirst().orElseThrow();
+		assertTrue(colado < longe, "antes de se afastar da parede, olha o lado dela");
+	}
+
+	private static int fora(BoundingBox caixa, BlockPos p) {
+		return Math.max(Math.max(caixa.minX() - p.getX(), p.getX() - caixa.maxX()), Math.max(caixa.minZ() - p.getZ(), p.getZ() - caixa.maxZ()));
+	}
+
+	@Test
+	void semPortaOTerreiroEDoLadoDeQuemChega() {
+		final BoundingBox caixa = new BoundingBox(0, 60, 0, 15, 90, 15);
+		final BlockPos meio = caixa.getCenter();
+		for (Vec3 deOnde : List.of(new Vec3(80, 64, 8), new Vec3(-70, 64, 10), new Vec3(9, 64, 75), new Vec3(5, 64, -66), new Vec3(50, 64, 50))) {
+			final BlockPos p = Ruinas.porOnde(caixa, meio, 8, deOnde);
+			assertEquals(8, fora(caixa, p), 1, deOnde + " → " + p);
+			assertTrue((p.getX() - 8) * (deOnde.x - 8) + (p.getZ() - 8) * (deOnde.z - 8) > 0, "do mesmo lado: " + deOnde + " → " + p);
+		}
+		assertEquals(meio, Ruinas.porOnde(caixa, meio, 8, null), "sem ninguém, tanto faz o lado");
+		assertEquals(meio, Ruinas.porOnde(caixa, meio, 8, new Vec3(8.1, 120, 7)), "e quem já está em cima também não escolhe um");
+		final BlockPos porta = new BlockPos(7, 64, -8);
+		assertEquals(porta, Ruinas.porOnde(caixa, porta, 8, new Vec3(80, 64, 8)), "com porta, é diante dela, venha de onde vier");
 	}
 
 	@Test
@@ -114,6 +137,9 @@ class RuinasTest {
 		assertEquals(Ruinas.Livro.VAZIO, Ruinas.Livro.CODEC.parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow());
 		final Ruinas.Lugar l = new Ruinas.Lugar(-5, "navio", new BoundingBox(1, 2, 3, 4, 5, 6), new BlockPos(9, 8, 7), Optional.empty());
 		assertEquals(l, volta(Ruinas.Lugar.CODEC, l));
+		final JsonObject velho = Ruinas.Lugar.CODEC.encodeStart(JsonOps.INSTANCE, l).getOrThrow().getAsJsonObject();
+		velho.remove("jeito");
+		assertNotEquals(l.jeito(), Ruinas.Lugar.CODEC.parse(JsonOps.INSTANCE, velho).getOrThrow().jeito(), "o de um mundo antigo se escolhe de novo");
 		assertEquals(3, cheio.pagos(77, 12));
 		assertEquals(0, cheio.pagos(77, 13), "no dia seguinte dá XP de novo");
 		assertEquals(0, cheio.pagos(-5, 12), "em outra ruína também");

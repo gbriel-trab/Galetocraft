@@ -339,7 +339,7 @@ Sem os bichos do Minecraft, templo, torre e mansão ficaram sem ninguém. Agora 
 
 **Como funciona:**
 
-- São 5 lutas seguidas no terreiro da frente. Antes de cada uma, você escolhe entre 2 moradores.
+- São 5 lutas seguidas no terreiro da frente, numa Rinha só: cai um, entra o próximo. Na porta, você escolhe entre 2 moradores para cada uma.
 - O Vigor não volta entre as lutas, e só dá para comer 2 vezes na ruína inteira.
 - O quinto é o dono da ruína, com o Vigor de 3 galetos: Cocórak no templo do deserto, Esporocó na mansão da floresta escura, Cocórrego no navio encalhado, Cocórion na torre de vigia.
 - Cansou no meio? Pode parar: o que já ganhou é seu.
