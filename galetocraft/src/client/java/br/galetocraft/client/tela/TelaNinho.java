@@ -127,7 +127,10 @@ public class TelaNinho extends TelaBase {
 		Cenario.quadro(g, quem.especie(), lado, topo, METADE, PALCO_A, Cenario.pes(topo + 1, topo + PALCO_A - 11, 0.84f), ponteiro, topo + PALCO_A / 2);
 		g.fillGradient(lado + 2, topo + PALCO_A - 24, lado + METADE - 2, topo + PALCO_A - 2, 0x00140A04, 0xD0140A04);
 		modeloGirado(g, quem.especie(), gx, topo + 1, gx + 110, topo + PALCO_A - 11, esquerda ? -48 : 48, 6, 0.84f);
-		final String n = LivroAntigo.caber(font, quem.individuo().sexo().simbolo + " " + Apelidos.nome(quem).getString(), 128);
+		final String sinal = quem.individuo().sexo().simbolo + " ", inteiro = sinal + Apelidos.nome(quem).getString();
+		// o nome fica dentro do quadro dele; o apelido só aparece quando cabe inteiro
+		final String n = font.width(inteiro) <= METADE - 10 ? inteiro
+				: LivroAntigo.caber(font, sinal + Apelidos.chamado(quem.especie(), quem.memoria().apelido()), METADE - 10);
 		g.drawString(font, n, esquerda ? dentro + 5 : dentro + w - 5 - font.width(n), topo + PALCO_A - 11, Terreiro.TEXTO, true);
 	}
 
