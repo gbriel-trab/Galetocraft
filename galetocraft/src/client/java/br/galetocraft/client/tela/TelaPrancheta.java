@@ -330,11 +330,11 @@ public final class TelaPrancheta extends TelaBase {
 		final Plantas.Folha f = Plantas.folha(planta);
 		final int h = pe - BOTOES - 4 - MATERIAIS - 4 - y;
 		vista(g, planta, variante, x, y, w, h, f.deQuem() == null ? 1 : 27, mx, my); // a estátua é alta: fica abaixo das duas linhas
-		g.drawString(font, font.plainSubstrByWidth(f.nome().getString(), w - 10), x + 5, y + 5, Terreiro.DOURADO, true);
+		Cenario.letreiro(g, font, font.plainSubstrByWidth(f.nome().getString(), w - 12), x + 3, y + 3, Terreiro.DOURADO);
 		final Planta casa = Plantas.ler(planta, variante);
 		if (casa == null)
 			return;
-		g.drawString(font, Textos.s("obra.tamanho", casa.largura(), casa.fundo(), casa.altura()), x + 5, y + 16, Terreiro.TEXTO, true);
+		Cenario.letreiro(g, font, Textos.s("obra.tamanho", casa.largura(), casa.fundo(), casa.altura()), x + 3, y + 15, Terreiro.TEXTO);
 		if (f.variantes().size() > 1) {
 			final String cor = Textos.s("obra.cor", f.variantes().indexOf(variante) + 1, f.variantes().size());
 			final int cw = font.width(cor), cx = x + w / 2, cy = y + h - SETA - 3;
