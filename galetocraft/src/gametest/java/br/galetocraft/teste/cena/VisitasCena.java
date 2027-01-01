@@ -181,6 +181,7 @@ public final class VisitasCena implements CenaNoJogo {
 	}
 
 	private static void planicie(Palco palco) {
+		Relogio.bioma(palco, "plains", 80); // a cena das brigas deixa uma savana aqui
 		palco.conferir(palco.noServidor(p -> p.level().getBiome(p.blockPosition()).unwrapKey().orElseThrow().identifier().getPath().equals("plains")), "o mundo de teste é planície");
 		recomecar();
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
