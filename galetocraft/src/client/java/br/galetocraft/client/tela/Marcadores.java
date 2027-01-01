@@ -13,6 +13,7 @@ import br.galetocraft.foto.Album;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
+import br.galetocraft.regiao.Andancas;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.Minecraft;
@@ -25,14 +26,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O que sai para fora do livro: as fitas do alto, que são as abas do {@link TelaGaletario} (e a dos sons), e as orelhas da
- * beira direita, os recados e o mapa. Na beira esquerda, a do Livro de Plantas e a do {@link TelaAlbum álbum de fotos}. Tudo o que há
+ * beira direita, os recados, o mapa e o Atlas das regiões. Na beira esquerda, a do Livro de Plantas e a do {@link TelaAlbum álbum de fotos}. Tudo o que há
  * para cumprir mora numa fita só, a das metas; as plumas, a cartela, os quadros e o estandarte se abrem por ela, e têm a volta na beira
  * esquerda.
  */
 final class Marcadores {
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16); o nome curto, {@code orelha.<nome>}; o da dica, {@code <nome>.titulo}. */
 	enum Orelha {
-		RECADOS(TelaRecados::new, p -> !Recados.de(p).isEmpty()), MAPA(TelaMapa::new, p -> true);
+		RECADOS(TelaRecados::new, p -> !Recados.de(p).isEmpty()), MAPA(TelaMapa::new, p -> true), ATLAS(TelaAtlas::new, p -> !Andancas.de(p).isEmpty());
 
 		private final Supplier<Screen> abre;
 		/** O livro começa fino: a orelha só nasce quando há o que ver nela. */

@@ -13,6 +13,23 @@ CORES = {"b": "4F8FD6", "k": "3A2410", "m": "7A4A22", "n": "A86C34", "c": "F6E8C
          "o": "FFC23D", "O": "C98A1E", "g": "4F8F3A", "G": "34662A", "l": "7BCB45", "p": "8A5A2C"}
 
 ORELHAS = {
+    # o atlas: uma folha dobrada em quatro lugares, com neve, mata, areia e mar
+    "atlas": ["................",
+              "kkkk....kkkkkkkk",
+              "kccckkkkvvkccccck"[:16],
+              "kccccVkvkvvkgggk",
+              "kclccckvvvkvgllk",
+              "kllccckkvkkggGgk",
+              "kbllcckgvggGgggk",
+              "kbbbcckggggggGgk",
+              "kooooOkpppbbbbbk",
+              "koOooOknpnpbbbbk",
+              "kooGooknpppbccbk",
+              "kooGoOkppnnpbbbk",
+              "kOoooOknppppbbbk",
+              "kkkkOOkppkkkkkkk",
+              "....kkkkk.......",
+              "................"],
     # a caderneta: a lista de metas, duas com o certo, e o lápis
     "caderneta": ["kkkkkkkkkkkkk...",
                   "kmcccccccccsk...",

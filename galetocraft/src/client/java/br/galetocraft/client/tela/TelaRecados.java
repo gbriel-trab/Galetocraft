@@ -127,6 +127,7 @@ public class TelaRecados extends TelaDoLivro {
 			case ALA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_alas", x - 8, y - 8, -1);
 			case CARTELA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_cartela", x - 8, y - 8, -1);
 			case AVISO -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_recados", x - 8, y - 8, -1);
+			case ATLAS -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_atlas", x - 8, y - 8, -1);
 			case NOITE, PLUMA, MATO, ESCADA -> TelaCaderneta.desenho(g, "item/caderneta/" + a.id(), x - 8, y - 8, -1);
 			case NOME -> TelaCaderneta.desenho(g, "item/caderneta/apelido", x - 8, y - 8, -1);
 			case TROFEU -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_estandarte", x - 8, y - 8, -1);

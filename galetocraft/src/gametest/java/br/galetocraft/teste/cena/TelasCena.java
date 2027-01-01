@@ -368,6 +368,11 @@ public final class TelasCena implements CenaNoJogo {
 		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
+		palco.fazerNoServidor(p -> br.galetocraft.regiao.Andancas.testeGuardar(p, java.util.Set.of("minecraft:plains", "minecraft:cherry_grove", "minecraft:flower_forest", "minecraft:swamp", "minecraft:savanna", "minecraft:lush_caves")));
+		palco.esperar(3);
+		tela("atlas", () -> new br.galetocraft.client.tela.TelaAtlas());
+		tela("atlas_bosque", () -> new br.galetocraft.client.tela.TelaAtlas(br.galetocraft.regiao.Regioes.de("bosque")));
+		palco.fazerNoServidor(p -> br.galetocraft.regiao.Andancas.testeGuardar(p, java.util.Set.of()));
 		tela("cartela", TelaCartela::new);
 		tela("alas", TelaAlas::new);
 		final int maior = palco.noCliente(mc -> {

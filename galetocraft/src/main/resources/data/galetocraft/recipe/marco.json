@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:stone_crafting_materials",
+    "T": "minecraft:dirt",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    " F ",
+    "PTP",
+    "PPP"
+  ],
+  "result": {
+    "id": "galetocraft:marco",
+    "count": 1
+  }
+}

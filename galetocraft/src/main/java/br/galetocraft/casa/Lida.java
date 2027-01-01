@@ -19,9 +19,9 @@ import br.galetocraft.trabalho.AteOBloco;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
-import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Ponto;
 import br.galetocraft.trabalho.base.PostoMemoria;
+import br.galetocraft.trabalho.base.RecantosDaBase;
 import br.galetocraft.trabalho.base.Turma.Viagem;
 import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
@@ -66,6 +66,8 @@ public final class Lida implements Folia {
 	private static final int SEM_NADA = 120, SERVIDO = 1200;
 	/** Uma visita em cada tantos descansos, e um espirro em cada tantos golpes na madeira. */
 	private static final int VISITA = 3, ESPIRRO = 60;
+	/** Quem está à toa vai ao recanto dele uma vez em cada tantas olhadas (duas por segundo). */
+	private static final int PASSEIO = 90;
 	/** Se o que ele faz anda para mais longe que isto, ele vai atrás. */
 	private static final double LONGE = 2.2;
 	/** Blocos por segundo de quem tem pressa. */
@@ -169,7 +171,7 @@ public final class Lida implements Folia {
 
 	/** Este morador passa a noite, ou o começo dela, trabalhando? */
 	boolean ficaDePe(UUID galeto, String especie) {
-		return atarde.test(galeto) || Talentos.varaANoite(especie) && temTrabalho(galeto);
+		return atarde.test(galeto) || casa.turma().varaANoite(especie) && temTrabalho(galeto);
 	}
 
 	/** Este morador tem trabalho agora? */
@@ -351,7 +353,15 @@ public final class Lida implements Folia {
 			}
 			return gente.contains(o) && o.aToa < SEM_NADA ? new Espera(20) : null;
 		}
-		return casa.turma().cuida(o.id) ? cuidar(mundo, o) : null;
+		return casa.turma().cuida(o.id) ? cuidar(mundo, o) : passeio(mundo, o);
+	}
+
+	/** Quem não tem trabalho e tem um recanto com a cara da terra dele vai até lá de vez em quando. */
+	private @Nullable Afazer passeio(ServerLevel mundo, Obreiro o) {
+		if (gente.contains(o) || o.corpo.getRandom().nextInt(PASSEIO) > 0 || PoleiroRegras.hora(mundo) != PoleiroRegras.Hora.DIA)
+			return null;
+		final RecantosDaBase.Vale casa = this.casa.turma().recantos().de(o.corpo.especie());
+		return casa == null ? null : new NoRecanto(casa, o.corpo.getRandom().nextInt(3) == 0);
 	}
 
 	private void passar(ServerLevel mundo, Obreiro o, @Nullable Afazer a, long agora) {
@@ -689,6 +699,9 @@ public final class Lida implements Folia {
 		final Ponto p = pontos.apply(o.id);
 		if (p != null && p.talento() == Talento.FOGO && sorte.nextInt(3) == 0)
 			return new Cochilo();
+		final RecantosDaBase.Vale casa = this.casa.turma().recantos().de(o.corpo.especie());
+		if (casa != null && sorte.nextInt(2) == 0)
+			return new NoRecanto(casa, sorte.nextInt(3) == 0);
 		final List<Obreiro> perto = gente.stream().filter(v -> v != o && v.chegou && v.visita == null && v.afazer instanceof NoPonto && !v.corpo.isDormindo()
 				&& v.corpo.distanceToSqr(o.corpo) < 100).toList();
 		return perto.isEmpty() || sorte.nextInt(VISITA) > 0 ? new Espera(DESCANSA) : new Visita(perto.get(sorte.nextInt(perto.size())), sorte.nextInt(2) == 0);
@@ -719,6 +732,51 @@ public final class Lida implements Folia {
 			if (t == 10)
 				o.corpo.setDormindo(true);
 			return t < DESCANSA;
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			if (!o.corpo.isDormindo())
+				return;
+			o.corpo.setDormindo(false);
+			o.corpo.tocar("sacudir");
+		}
+	}
+
+	/** Está em casa: toma um banho de poeira perto do marco, cisca, e às vezes canta ou tira um cochilo. */
+	private static final class NoRecanto extends Afazer {
+		private final RecantosDaBase.Vale onde;
+		private final boolean cochila;
+
+		NoRecanto(RecantosDaBase.Vale onde, boolean cochila) {
+			this.onde = onde;
+			this.cochila = cochila;
+		}
+
+		@Override
+		Vec3 perto() {
+			return Vec3.atBottomCenterOf(onde.onde());
+		}
+
+		@Override
+		boolean desiste(Obreiro o) {
+			return true; // não há caminho até lá: fica para outro dia
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			final GaloEntity c = o.corpo;
+			if (t == 20 || t == 90)
+				c.tocar(t == 20 ? "ciscar" : "sacudir");
+			else if (t > 96 && t < 130 && t % 4 == 0) // a poeira sobe do chão em que ele está
+				PoleiroVida.poeira(mundo, c);
+			else if (t == 150)
+				PoleiroVida.penas(mundo, c, 2);
+			else if (t == 160 && !cochila)
+				c.tocar(GaloEntity.CANTAR);
+			else if (t == 170 && cochila)
+				c.setDormindo(true);
+			return t < (cochila ? 480 : 220);
 		}
 
 		@Override

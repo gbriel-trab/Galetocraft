@@ -108,6 +108,7 @@ public class GaletocraftMod implements ModInitializer {
 		// ---- casa: poleiro, colo e montaria ----
 		PoleiroBlock.registrar();
 		br.galetocraft.cura.CuradorBlock.registrar();
+		br.galetocraft.regiao.MarcoBlock.registrar();
 		br.galetocraft.cura.Saude.registrar();
 		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();

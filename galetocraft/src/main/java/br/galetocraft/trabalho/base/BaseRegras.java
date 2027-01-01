@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 public final class BaseRegras {
 	/** O que uma meta conta. */
 	public enum Conta implements StringRepresentable {
-		BAU, POSTO, MORADOR, SERVICO, COCHO, OBRA, TRABALHOS, PLUMA;
+		BAU, POSTO, MORADOR, SERVICO, COCHO, OBRA, TRABALHOS, PLUMA, RECANTO, REGIAO;
 
 		static final Codec<Conta> CODEC = StringRepresentable.fromEnum(Conta::values);
 
@@ -55,8 +55,8 @@ public final class BaseRegras {
 	/** @param pressa quanto ele soma ao ritmo, em porcento; @param metas o que ele pede de quem está no nível de baixo */
 	public record Nivel(int raio, int pressa, List<Meta> metas) {}
 
-	/** O que apressa o trabalho, em porcento. */
-	record Pressa(int cocho, int dinamo, int dinamoForte, int compadres, int cuidado) {}
+	/** O que apressa o trabalho, em porcento: os três últimos são dos recantos (quem está em casa, o dom de um trabalho e o de todos). */
+	record Pressa(int cocho, int dinamo, int dinamoForte, int compadres, int cuidado, int emCasa, int dom, int domDeTudo) {}
 
 	record Numeros(Map<String, Integer> segundos, int minerioEmCem, Map<Integer, List<String>> minerios, Map<String, String> toras, int torasPorArvore, int arvoresPorMuda,
 			int tralhaEmCem, int aguaDoPesqueiro, int alcanceDaRoca, int sementes, int safra, int crescer, int fornalhas, int alcanceDoDinamo, double dinamoForte, Pressa pressa,
@@ -96,7 +96,8 @@ public final class BaseRegras {
 					o.get("arvores_por_muda").getAsInt(), o.get("tralha_em_cem").getAsInt(), o.get("agua_do_pesqueiro").getAsInt(), o.get("alcance_da_roca").getAsInt(),
 					o.get("sementes_guardadas").getAsInt(), o.get("safra_em_minutos").getAsInt(), o.get("crescer_em_cem").getAsInt(), o.get("fornalhas_por_fole").getAsInt(),
 					o.get("alcance_do_dinamo").getAsInt(), o.get("dinamo_forte").getAsDouble(),
-					new Pressa(p.get("cocho").getAsInt(), p.get("dinamo").getAsInt(), p.get("dinamo_forte").getAsInt(), p.get("compadres").getAsInt(), p.get("cuidado").getAsInt()),
+					new Pressa(p.get("cocho").getAsInt(), p.get("dinamo").getAsInt(), p.get("dinamo_forte").getAsInt(), p.get("compadres").getAsInt(), p.get("cuidado").getAsInt(),
+							p.get("em_casa").getAsInt(), p.get("dom").getAsInt(), p.get("dom_de_tudo").getAsInt()),
 					o.get("carga_por_viagem").getAsInt(), o.get("segundos_por_viagem").getAsInt(), o.get("cura_em_segundos").getAsInt(), o.get("troca_em_cem").getAsInt(),
 					o.get("porcoes_do_cocho").getAsInt(), List.copyOf(niveis));
 		} catch (Exception e) {

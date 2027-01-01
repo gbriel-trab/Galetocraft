@@ -72,8 +72,12 @@ final class Balaio {
 			return new Conta(presentes, Map.copyOf(d));
 		}
 
-		/** O dia virou? Cada morador deixa o seu, no máximo um, não importa quantos dias passaram. */
-		Conta em(long hoje, List<Guardado> moradores, RandomSource sorte) {
+		/**
+		 * O dia virou? Cada morador deixa o seu, no máximo um, não importa quantos dias passaram.
+		 *
+		 * @param capricho quantos degraus acima do normal eles acham (o dom de um recanto)
+		 */
+		Conta em(long hoje, List<Guardado> moradores, RandomSource sorte, int capricho) {
 			if (moradores.stream().allMatch(g -> Long.valueOf(hoje).equals(dias.get(g.id()))))
 				return this;
 			final List<Presente> p = new ArrayList<>(presentes);
@@ -83,10 +87,10 @@ final class Balaio {
 				final Especie e = DadosGaletocraft.get().especie(g.especie());
 				if (e == null || ultimo != null && ultimo == hoje || p.stream().anyMatch(x -> x.galeto().equals(g.id())))
 					continue;
-				final ItemStack item = BalaioRegras.sortear(e, g.individuo(), sorte);
+				final ItemStack item = BalaioRegras.sortear(e, g.individuo(), sorte, capricho);
 				if (!item.isEmpty())
 					p.add(new Presente(g.id(), Apelidos.nome(g), g.individuo().sexo() == Individuo.Sexo.FEMEA,
-							BalaioRegras.degrau(e.raridade(), BalaioRegras.sangue(g.individuo())), item));
+							BalaioRegras.degrau(e.raridade(), BalaioRegras.sangue(g.individuo()), capricho), item));
 			}
 			return new Conta(List.copyOf(p), Map.copyOf(d));
 		}

@@ -283,7 +283,7 @@ public final class PoleiroMemoria extends BlockEntity {
 			povoar(mundo);
 			return; // o que eles acham é da vila
 		}
-		final Balaio.Conta nova = balaio.em(Dia.hoje(mundo), retratos, mundo.getRandom());
+		final Balaio.Conta nova = balaio.em(Dia.hoje(mundo), retratos, mundo.getRandom(), turma.recantos().dom("presente") ? 1 : 0);
 		if (nova != balaio) {
 			balaio = nova;
 			setChanged();

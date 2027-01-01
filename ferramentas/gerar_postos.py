@@ -1,4 +1,4 @@
-"""Os nove blocos do trabalho: cada um diz para que serve só de olhar, e nasce de um lugar do mundo.
+"""Os dez blocos da base: cada um diz para que serve só de olhar, e nasce de um lugar do mundo.
 
     python3 ferramentas/gerar_postos.py                       grava models/block/trabalho, textures/block/trabalho e models/item
     python3 ferramentas/gerar_postos.py --ver PASTA [bloco…]  só desenha as folhas de conferência
@@ -7,6 +7,7 @@ A frente (quem usa) é -z. 'fase' vai de 0 a 3 (a pedra gasta, a arvorezinha cre
 Nenhum desenho leva letra.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -514,12 +515,65 @@ def cocho(m, fase):
 
 # ---------------------------------------------------------------- tudo
 
+# ---------------------------------------------------------------- marco: a pedra do recanto, com uma pena no vaso para cada estrela
+BRANCO = "#F4F1EA"
+
+
+def pluma(m, x, z, deita, curva, pedacos, nome):
+    """Uma pena da cauda do galo: pedaços que afinam e vão virando para fora. A cor é a da região."""
+    px, py, g = x, 10.6, deita
+    for i, (w, alto) in enumerate(pedacos):
+        p, giro = (px, py, z), (0, 0, g)
+        if i == 0:
+            m.peca((px - 0.5, py, z - 0.5), (1, alto, 1), f"{nome}_cabo", -0.25, giro, p).pintar(CREME, "liso")
+        else:
+            q = m.tingir((px - w / 2, py - 0.3, z - 0.5), (w, alto, 1), f"{nome}_{i}", 0.06 * (i % 2) - 0.12 * (i == len(pedacos) - 1), giro, p).pintar(BRANCO, "liso")
+            for lado in ("frente", "tras"):
+                for y in range(alto):
+                    for c in range(w):                                     # o fio do meio claro e as barbas riscadas para os lados
+                        q.ponto(lado, c, y, "#FFFFFF" if w % 2 and c == w // 2 else tom(BRANCO, -0.16 if (y + abs(2 * c - w + 1) // 2) % 2 else -0.04))
+            if i == len(pedacos) - 1:
+                q.linha(0, tom(BRANCO, -0.34))
+        r = math.radians(g)
+        px, py, g = px + math.sin(r) * (alto - 0.3), py + math.cos(r) * (alto - 0.3), g + curva
+
+
+def marco(m, fase):
+    MUSGO = "#6F9A48"
+    pedra(m, (-5, 0, -5), (10, 2, 10), "base", "#7F7C78")
+    pedra(m, (-4, 2, -4), (8, 5, 8), "coluna", PEDRA)
+    c = pedra(m, (-5, 7, -5), (10, 1, 10), "mesa", "#9C9891")
+    for x in range(0, 10, 3):                                              # o musgo que escorre da mesa
+        c.ponto("cima", x, 0, MUSGO), c.ponto("cima", 9 - x, 9, MUSGO)
+    for i, (x, z, w, d) in enumerate(((-5.3, -5.3, 3, 2), (3.2, 2.6, 2, 3), (-5.2, 3.4, 2, 2))):
+        m.peca((x, 1.4, z), (w, 1, d), f"musgo{i}", 0.1).pintar(MUSGO, "palha")
+    # o vaso, com a faixa da cor da região
+    m.peca((-3, 8, -3), (6, 1, 6), "pe_do_vaso").pintar("#B5643C", "liso")
+    m.tingir((-3.5, 9, -3.5), (7, 1, 7), "faixa").pintar(BRANCO, "liso").linha(0, tom(BRANCO, -0.1), passo=2)
+    m.peca((-3, 10, -3), (6, 1, 6), "boca", 0.3).pintar("#C9784A", "liso").pintar(TERRA, "pedra", "cima", 1, 1, 4, 4)
+    # as três estrelas na pedra, na frente e atrás: acesas as que já se tem
+    for i, x in enumerate((-2.6, 0, 2.6)):
+        tem = i < fase
+        for s, z in ((1, -4.5), (-1, 3.5)):
+            e = m.peca((x * s - 1, 3.5, z), (2, 2, 1), f"estrela{i}{s}", -0.1 if tem else -0.2, (0, 0, 45), (x * s, 4.5, z)).pintar("#FFC23D" if tem else "#4E4A47", "liso", brilha=tem)
+            if tem:
+                e.ponto("frente" if s > 0 else "tras", 0, 0, "#FFF0B0", True)
+    # a muda, que já estava ali, e as penas
+    for i, g in enumerate((20, 110, 200, 290)):
+        m.peca((0.6, 11.2, -1), (4, 0, 2), f"folha{i}", 0.0, (0, g, 24), (0, 11.2, 0)).pintar("#6FAE4A", "liso").ponto("cima", 3, 0, "#8FCB5E").ponto("cima", 3, 1, "#5E9440")
+    for i, (x, z, deita, curva, pedacos) in enumerate((
+            (0.1, 0.8, -3, 13, ((1, 2), (3, 6), (3, 5), (2, 4))),
+            (1.0, -0.1, 12, 18, ((1, 2), (3, 5), (3, 4), (2, 4))),
+            (-1.0, -0.3, -12, -18, ((1, 2), (3, 5), (3, 4), (2, 4))))[:fase]):
+        pluma(m, x, z, deita, curva, pedacos, f"pena{i}")
+
+
 BLOCOS = {"pedreira": (pedreira, "_0 _1 _2 _3".split()), "toco": (toco, "_0 _1 _2 _3".split()), "estaca": (estaca, [""]), "bica": (bica, ["", "_aceso"]),
           "fole": (fole, ["", "_aceso"]), "dinamo": (dinamo, ["", "_aceso"]), "pesqueiro": (pesqueiro, [""]), "prancheta": (prancheta, [""]),
-          "cocho": (cocho, "_0 _1 _2 _3".split())}
+          "cocho": (cocho, "_0 _1 _2 _3".split()), "marco": (marco, "_0 _1 _2 _3".split())}
 # na mão e no inventário: o estado que melhor diz o que ele é, e quanto encolher para caber no quadradinho
 NO_ITEM = {"pedreira": ("_0", 0.54), "toco": ("_3", 0.52), "estaca": ("", 0.5), "bica": ("", 0.56), "fole": ("_aceso", 0.54), "dinamo": ("", 0.55),
-           "pesqueiro": ("", 0.44), "prancheta": ("", 0.55), "cocho": ("_3", 0.56)}
+           "pesqueiro": ("", 0.44), "prancheta": ("", 0.55), "cocho": ("_3", 0.56), "marco": ("_3", 0.46)}
 
 
 def fazer(nome, sufixo):

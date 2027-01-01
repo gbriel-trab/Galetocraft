@@ -124,7 +124,7 @@ public final class Maravilhas {
 	}
 
 	/** O nome grande no meio da tela, com uma linha embaixo e um toque de sino. */
-	static void letreiro(ServerPlayer p, Component grande, Component pequeno) {
+	public static void letreiro(ServerPlayer p, Component grande, Component pequeno) {
 		if (p.connection == null)
 			return;
 		p.connection.send(new ClientboundSetSubtitleTextPacket(pequeno));

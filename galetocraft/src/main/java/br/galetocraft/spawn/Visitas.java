@@ -509,13 +509,25 @@ public final class Visitas {
 	 * @return null se não é a hora dele ou se não achou lugar desta vez
 	 */
 	public static GaloEntity trazerMorador(ServerPlayer p, String especie, BlockPos centro, double raio) {
+		return trazer(p, especie, centro, raio, false);
+	}
+
+	/**
+	 * O recanto deste marco chamou alguém do mato desta espécie: ele chega de perto e vai até lá, a qualquer hora e em qualquer bioma.
+	 * Fica o dia, como o de um reduto.
+	 */
+	public static GaloEntity trazerVizinho(ServerPlayer p, String especie, BlockPos marco) {
+		return trazer(p, especie, marco, 28, true);
+	}
+
+	private static GaloEntity trazer(ServerPlayer p, String especie, BlockPos centro, double raio, boolean chamado) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final HabitatGaletos.Habitat h = HabitatGaletos.habitats().get(especie);
-		if (h == null || !recebe(p) || !HabitatGaletos.horarioCerto(h.horario(), mundo)
+		if (h == null || !recebe(p) || !chamado && !HabitatGaletos.horarioCerto(h.horario(), mundo)
 				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie)).create(mundo, EntitySpawnReason.EVENT) instanceof GaloEntity g))
 			return null;
 		final boolean teto = mundo.dimensionType().hasCeiling(), subsolo = !teto && Lugares.noSubsolo(p);
-		if (subsolo && !h.caverna())
+		if (subsolo && !h.caverna() && !chamado)
 			return null;
 		final Terreno terreno = teto ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
@@ -531,7 +543,7 @@ public final class Visitas {
 			g.definirPapel(Papel.REDUTO);
 			if (!mundo.addFreshEntity(g))
 				return null;
-			g.chegar(caminho(mundo, p, g), true);
+			g.chegar(chamado ? Vec3.atBottomCenterOf(centro).offsetRandom(g.getRandom(), 3) : caminho(mundo, p, g), true);
 			return g;
 		}
 		return null;

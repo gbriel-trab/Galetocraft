@@ -638,7 +638,7 @@ public final class Companheiro {
 			for (Talento t : l.feitos.keySet())
 				if (!Talentos.aprendeu(antes, t) && Talentos.aprendeu(depois, t))
 					ServerPlayNetworking.send(quem, new Aviso(Assunto.APRENDEU, t, depois.especie(), Talentos.nivel(depois, t), false));
-			XpBando.trabalhou(quem, Map.of(l.galeto, l.feitos.values().stream().mapToInt(Integer::intValue).sum()));
+			XpBando.trabalhou(quem, Map.of(l.galeto, l.feitos.values().stream().mapToInt(Integer::intValue).sum()), 1);
 		}
 		l.feitos.clear();
 	}

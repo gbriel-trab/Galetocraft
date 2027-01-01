@@ -20,6 +20,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.api.ClientModInitializer;
@@ -183,6 +184,13 @@ public class GaletocraftClient implements ClientModInitializer {
 		});
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
 		br.galetocraft.client.ninho.NinhoRenderer.registrar();
+
+		// ---- os recantos: a cor das penas do marco, o ar em volta e a tela ----
+		BlockRenderLayerMap.putBlock(br.galetocraft.regiao.MarcoBlock.MARCO, ChunkSectionLayer.CUTOUT);
+		ColorProviderRegistry.BLOCK.register((estado, mundo, onde, qual) -> mundo != null && onde != null && mundo.getBlockEntityRenderData(onde) instanceof Integer cor ? 0xFF000000 | cor : 0xFFF4F1EA,
+				br.galetocraft.regiao.MarcoBlock.MARCO);
+		br.galetocraft.client.golpe.ArDoRecanto.registrar();
+		br.galetocraft.client.tela.TelaMarco.registrar();
 
 		// ---- a base: postos ----
 		br.galetocraft.trabalho.base.PostosDaBase.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));

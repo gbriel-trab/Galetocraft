@@ -26,6 +26,8 @@ import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.ninho.Ninhada;
+import br.galetocraft.regiao.Andancas;
 import br.galetocraft.rinha.XpBando;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Baus;
@@ -59,6 +61,8 @@ import org.jspecify.annotations.Nullable;
 public final class Turma {
 	/** De quanto em quanto tempo refaz a escala, olha as cargas e anota os serviços na memória de cada galeto, em ticks. */
 	private static final int ESCALA = 100, OLHA = 5, ANOTA = 1200;
+	/** Os dons de recanto que não são de um trabalho: todos trabalham de noite, o que se aprende vale o dobro, e os ovos chocam mais depressa. */
+	private static final String NOITE = "noite", XP = "xp", NINHO = "ninho";
 	/** Quantos blocos acima e abaixo do poleiro ainda são da base. */
 	private static final int ALTURA = 16;
 	/** O posto que parou há menos tempo que isto ainda segura quem trabalha nele. */
@@ -99,6 +103,7 @@ public final class Turma {
 	private List<PostoMemoria> postos = List.of();
 	private List<BlockPos> baus = List.of();
 	private List<Cocho> cochos = List.of();
+	private final RecantosDaBase recantos = new RecantosDaBase();
 	private final Map<PostoMemoria, Long> serviu = new HashMap<>();
 	private Map<UUID, Livre> carregam = Map.of(), cuidam = Map.of();
 	/** O que cada um fez desde a última vez que o dono foi avisado. */
@@ -146,6 +151,11 @@ public final class Turma {
 		return postos;
 	}
 
+	/** Os recantos desta base. */
+	public RecantosDaBase recantos() {
+		return recantos;
+	}
+
 	/** Os baús da base agora. Os que ficam mais perto do poleiro de outra pessoa são dela. */
 	public List<BlockPos> baus(ServerLevel mundo) {
 		final List<PoleiroMemoria> dosOutros = Moradores.poleiros(mundo).filter(o -> !o.daVila() && o.dono() != null && !o.dono().equals(casa.dono())).toList();
@@ -157,9 +167,19 @@ public final class Turma {
 		return mundo.getServer().getPlayerList().getPlayer(casa.dono());
 	}
 
-	/** Todos trabalham sempre onde não há noite; no resto, só quem vara a noite trabalha nela. */
-	private static boolean acordado(ServerLevel mundo, Guardado g) {
-		return PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA || Talentos.varaANoite(g.especie());
+	/** Todos trabalham sempre onde não há noite; no resto, só quem vara a noite trabalha nela. Com o dom da noite, a base inteira. */
+	private boolean acordado(ServerLevel mundo, Guardado g) {
+		return PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA || varaANoite(g.especie());
+	}
+
+	/** Nesta base, um desta espécie passa a noite trabalhando? */
+	public boolean varaANoite(String especie) {
+		return Talentos.varaANoite(especie) || recantos.dom(NOITE);
+	}
+
+	/** O ritmo deste morador neste trabalho, com o que os recantos somam a ele. */
+	private double ritmo(Guardado g, Talento t) {
+		return Talentos.ritmo(g, t) * (100 + recantos.pressa(g.especie(), t)) / 100;
 	}
 
 	/** A cada tick do servidor, com o poleiro carregado. */
@@ -175,8 +195,11 @@ public final class Turma {
 			carregar(mundo, agora);
 			cuidar(mundo, agora);
 		}
-		if (vez % ANOTA == 0)
+		if (vez % ANOTA == 0) {
 			anotar(mundo);
+			if (recantos.dom(NINHO) && dono(mundo) instanceof ServerPlayer d)
+				Ninhada.adiantar(d, mundo, this::alcanca, ANOTA * BaseRegras.N.pressa().dom() / 100);
+		}
 	}
 
 	/** A base inteira está carregada? Com um pedaço fechado ninguém muda de lugar: o posto de lá ainda conta com quem trabalha nele. */
@@ -203,9 +226,10 @@ public final class Turma {
 		baus = baus(mundo);
 		cochos = Baus.achar(mundo, aqui, casa.base().raio(), ALTURA, b -> b instanceof Cocho c && casa.dono().equals(c.dono())).stream()
 				.map(p -> (Cocho) mundo.getBlockEntity(p)).filter(Objects::nonNull).toList();
+		recantos.achar(mundo, casa, ALTURA, mundo.getGameTime());
 	}
 
-	private static boolean maisPerto(BlockPos este, BlockPos aquele, BlockPos p) {
+	static boolean maisPerto(BlockPos este, BlockPos aquele, BlockPos p) {
 		final int d = Double.compare(este.distSqr(p), aquele.distSqr(p));
 		return d < 0 || d == 0 && este.compareTo(aquele) < 0;
 	}
@@ -233,9 +257,12 @@ public final class Turma {
 			final PostoMemoria p = onde == null ? null : postos.stream().filter(q -> q.getBlockPos().equals(onde)).findFirst().orElse(null);
 			return p != null && Talentos.nivel(g, p.talento()) > 0 && nova.get(p).size() < p.lugares() && nova.get(p).add(g);
 		});
-		// primeiro quem está acordado; de noite, os que dormem guardam os postos que sobraram
-		distribuir(mundo, livres, g -> acordado(mundo, g), nova, estava, agora);
-		distribuir(mundo, livres, g -> true, nova, estava, agora);
+		// primeiro o que o dono quer hoje; depois quem está acordado; de noite, os que dormem guardam os postos que sobraram
+		final Talento foco = Talento.de(casa.base().foco());
+		if (foco != null)
+			distribuir(mundo, livres, g -> acordado(mundo, g), p -> p.talento() == foco, nova, estava, agora);
+		distribuir(mundo, livres, g -> acordado(mundo, g), p -> true, nova, estava, agora);
+		distribuir(mundo, livres, g -> true, p -> true, nova, estava, agora);
 
 		final Map<UUID, Livre> levam = new LinkedHashMap<>(), olham = new LinkedHashMap<>();
 		for (Guardado g : livres) {
@@ -263,11 +290,11 @@ public final class Turma {
 				c.levam(!levam.isEmpty());
 			p.daBase(casa.getBlockPos());
 			p.escalar(mundo, quem.stream().map(g -> new PostoMemoria.Escalado(g.id(), g.especie(), Talentos.nivel(g, p.talento()),
-					Talentos.ritmo(g, p.talento()) * (100 + daqui + (comCompadre(g, p.talento(), nova) ? pressas.compadres() : 0)) / 100,
-					semNoite || Talentos.varaANoite(g.especie()))).toList());
+					ritmo(g, p.talento()) * (100 + daqui + (comCompadre(g, p.talento(), nova) ? pressas.compadres() : 0)) / 100,
+					semNoite || varaANoite(g.especie()))).toList());
 		});
-		levam.values().forEach(l -> l.ritmo = Talentos.ritmo(l.quem, Talento.CARGA) * (100 + deTodos) / 100);
-		olham.values().forEach(l -> l.ritmo = Talentos.ritmo(l.quem, Talento.CUIDADO) * (100 + deTodos) / 100);
+		levam.values().forEach(l -> l.ritmo = ritmo(l.quem, Talento.CARGA) * (100 + deTodos) / 100);
+		olham.values().forEach(l -> l.ritmo = ritmo(l.quem, Talento.CUIDADO) * (100 + deTodos) / 100);
 
 		final ServerPlayer dono = dono(mundo);
 		if (dono != null) {
@@ -278,11 +305,11 @@ public final class Turma {
 	}
 
 	/** Os lugares que ainda têm vaga e serviço, para estes: cada um onde a soma de todos rende mais. */
-	private void distribuir(ServerLevel mundo, List<Guardado> livres, Predicate<Guardado> quais, Map<PostoMemoria, List<Guardado>> nova, Map<UUID, PostoMemoria> estava,
-			long agora) {
+	private void distribuir(ServerLevel mundo, List<Guardado> livres, Predicate<Guardado> quais, Predicate<PostoMemoria> onde, Map<PostoMemoria, List<Guardado>> nova,
+			Map<UUID, PostoMemoria> estava, long agora) {
 		final List<PostoMemoria> vagas = new ArrayList<>();
 		nova.forEach((p, quem) -> {
-			if (p.ligado() && agora - serviu.getOrDefault(p, -PACIENCIA - 1L) < PACIENCIA)
+			if (onde.test(p) && p.ligado() && agora - serviu.getOrDefault(p, -PACIENCIA - 1L) < PACIENCIA)
 				for (int i = quem.size(); i < p.lugares(); i++)
 					vagas.add(p);
 		});
@@ -295,16 +322,16 @@ public final class Turma {
 		Arrays.fill(atual, -1);
 		for (int i = 0; i < gente.size(); i++)
 			for (int j = 0; j < vagas.size(); j++) {
-				ritmo[i][j] = Talentos.ritmo(gente.get(i), vagas.get(j).talento());
+				ritmo[i][j] = ritmo(gente.get(i), vagas.get(j).talento());
 				if (atual[i] < 0 && !tomado[j] && estava.get(gente.get(i).id()) == vagas.get(j)) {
 					atual[i] = j;
 					tomado[j] = true;
 				}
 			}
-		final int[] onde = Escala.distribuir(ritmo, atual, BaseRegras.N.troca() / 100.0);
-		for (int i = 0; i < onde.length; i++)
-			if (onde[i] >= 0) {
-				nova.get(vagas.get(onde[i])).add(gente.get(i));
+		final int[] vai = Escala.distribuir(ritmo, atual, BaseRegras.N.troca() / 100.0);
+		for (int i = 0; i < vai.length; i++)
+			if (vai[i] >= 0) {
+				nova.get(vagas.get(vai[i])).add(gente.get(i));
 				livres.remove(gente.get(i));
 			}
 	}
@@ -487,7 +514,7 @@ public final class Turma {
 		feitos.forEach((quem, fez) -> servicos.put(quem, fez.values().stream().mapToInt(Integer::intValue).sum()));
 		feitos.clear();
 		EquipeTreinador.gravar(dono, equipe);
-		XpBando.trabalhou(dono, servicos);
+		XpBando.trabalhou(dono, servicos, recantos.dom(XP) ? 2 : 1);
 		avisos.forEach(Runnable::run);
 	}
 
@@ -517,6 +544,8 @@ public final class Turma {
 			case OBRA -> casa.base().obras();
 			case TRABALHOS -> casa.base().trabalhos().size();
 			case PLUMA -> dono(mundo) == null ? 0 : Plumas.quantas(dono(mundo));
+			case RECANTO -> recantos.completos();
+			case REGIAO -> dono(mundo) == null ? 0 : Andancas.regioes(dono(mundo)).size();
 		};
 	}
 
@@ -554,7 +583,7 @@ public final class Turma {
 		final Map<UUID, Base> todas = new HashMap<>(mundo.getServer().overworld().getAttachedOrElse(GUARDADAS, Map.of()));
 		final Base antiga = todas.get(casa.dono());
 		if (antiga == null || melhor(b, antiga))
-			todas.put(casa.dono(), new Base(b.nivel(), b.servicos(), b.trabalhos(), b.obras(), b.feitas(), b.comeu(), Map.of()));
+			todas.put(casa.dono(), new Base(b.nivel(), b.servicos(), b.trabalhos(), b.obras(), b.feitas(), b.comeu(), Map.of(), b.foco(), b.nome()));
 		mundo.getServer().overworld().setAttached(GUARDADAS, Map.copyOf(todas));
 	}
 

@@ -16,7 +16,7 @@
 		"fornalhas_por_fole": "quantas fornalhas um fole aquece",
 		"alcance_do_dinamo": "até onde o dínamo apressa os postos e acende as lâmpadas, em blocos para cada lado",
 		"dinamo_forte": "a partir deste ritmo o dínamo dá a pressa maior",
-		"pressa_em_cem": "o que cada coisa boa soma ao ritmo de todos, em porcento",
+		"pressa_em_cem": "o que cada coisa boa soma ao ritmo, em porcento (em_casa: quem tem um recanto com a cara da terra dele; dom: o trabalho da região de um recanto completo; dom_de_tudo: o recanto do Fim)",
 		"carga_por_viagem": "quantos itens cada um leva por vez",
 		"segundos_por_viagem": "quanto um carregador de ritmo 1 leva em cada viagem",
 		"cura_em_segundos": "de quanto em quanto tempo quem cuida cura meio coração de quem está na base, no ritmo 1",
@@ -57,7 +57,7 @@
 	"fornalhas_por_fole": 4,
 	"alcance_do_dinamo": 12,
 	"dinamo_forte": 3,
-	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10 },
+	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10, "em_casa": 25, "dom": 25, "dom_de_tudo": 10 },
 	"carga_por_viagem": 16,
 	"segundos_por_viagem": 5,
 	"cura_em_segundos": 10,
@@ -66,8 +66,8 @@
 	"niveis": [
 		{ "raio": 12, "pressa": 0, "metas": [] },
 		{ "raio": 16, "pressa": 5, "metas": [{ "bau": 1 }, { "posto": 2 }, { "morador": 2 }] },
-		{ "raio": 20, "pressa": 10, "metas": [{ "servico": 100 }, { "cocho": 1 }, { "trabalhos": 3 }] },
-		{ "raio": 24, "pressa": 15, "metas": [{ "obra": 1 }, { "servico": 500 }, { "posto": 6 }] },
-		{ "raio": 32, "pressa": 20, "metas": [{ "servico": 2000 }, { "trabalhos": 6 }, { "pluma": 5, "ou": { "obra": 3 } }] }
+		{ "raio": 20, "pressa": 10, "metas": [{ "servico": 100 }, { "cocho": 1 }, { "recanto": 1 }] },
+		{ "raio": 24, "pressa": 15, "metas": [{ "servico": 500 }, { "obra": 1 }, { "regiao": 6 }] },
+		{ "raio": 32, "pressa": 20, "metas": [{ "servico": 2000 }, { "recanto": 3 }, { "pluma": 5, "ou": { "obra": 3 } }] }
 	]
 }

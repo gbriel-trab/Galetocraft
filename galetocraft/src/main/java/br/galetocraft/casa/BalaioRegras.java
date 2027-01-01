@@ -94,6 +94,11 @@ public final class BalaioRegras {
 		return Math.min(DEGRAUS, daRaridade(raridade) + doSangue(sangue));
 	}
 
+	/** @param capricho quantos degraus acima do normal (o dom de um recanto) */
+	static int degrau(String raridade, int sangue, int capricho) {
+		return Math.min(DEGRAUS, degrau(raridade, sangue) + capricho);
+	}
+
 	/** A soma dos seis Sangues, a mesma que o Plantel mostra. */
 	public static int sangue(Individuo i) {
 		int soma = 0;
@@ -113,8 +118,8 @@ public final class BalaioRegras {
 	}
 
 	/** Sorteia o presente do dia: primeiro por qual dos elementos, depois qual presente. */
-	public static ItemStack sortear(Especie e, Individuo i, RandomSource sorte) {
-		final List<List<Opcao>> l = porElemento(e, degrau(e.raridade(), sangue(i)));
+	static ItemStack sortear(Especie e, Individuo i, RandomSource sorte, int capricho) {
+		final List<List<Opcao>> l = porElemento(e, degrau(e.raridade(), sangue(i), capricho));
 		if (l.isEmpty())
 			return ItemStack.EMPTY;
 		final List<Opcao> doElemento = l.get(sorte.nextInt(l.size()));

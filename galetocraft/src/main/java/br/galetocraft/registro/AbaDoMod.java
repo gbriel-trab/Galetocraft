@@ -51,7 +51,7 @@ public enum AbaDoMod {
 			"angu_reforcado", "pimenta_malagueta", "rapadura", "broa_de_fuba", "caldo_de_cana", "cha_de_boldo",
 			"sopa_de_pedra", "sais_de_cheiro", "disco_riscado", "limao_em_conserva", "quebra_queixo", "tinta_de_lula", "gengibre", "milho_dourado", "espiga_grande", "espiga_media", "espiga_pequena", "racao_de_treino", "banho_de_folhas", "escada_galinheiro", "espantalho", "porteira_de_corrida", "balanca"),
 	/** Os móveis da base e os postos de trabalho. */
-	CASA("caixa", "curador", "poleiro", "ninho_de_choco", "bolsa_quente", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "rede", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro"),
+	CASA("caixa", "curador", "poleiro", "marco", "ninho_de_choco", "bolsa_quente", "anilha_de_cobre", "anilha_de_ferro", "anilha_de_ouro", "rede", "estaca", "prancheta", "cocho", "bica", "fole", "dinamo", "pesqueiro"),
 	/** Tudo o que gente come. */
 	COMIDA("milho", "milho_assado", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"),
 	/** Enfeites, troféus e o que se acha nas vilas. */

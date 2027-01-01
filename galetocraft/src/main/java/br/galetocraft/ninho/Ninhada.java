@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
@@ -333,6 +334,19 @@ public final class Ninhada {
 				GerenciadorRinhas.dizer(p, texto.copy().withStyle(ChatFormatting.GOLD));
 				Recados.guardarEm(p, Assunto.NINHO, texto, onde);
 			}
+		}
+	}
+
+	/** Os ovos deste jogador que estão em ninhos destes lugares ficam prontos tantos ticks mais cedo: é o dom de um recanto. */
+	public static void adiantar(ServerPlayer p, ServerLevel mundo, Predicate<BlockPos> onde, long ticks) {
+		final long agora = agora(mundo);
+		for (Ovo o : de(p)) {
+			final GlobalPos ninho = o.onde().orElse(null);
+			if (ninho == null || !ninho.dimension().equals(mundo.dimension()) || !onde.test(ninho.pos()) || o.pronto(agora))
+				continue;
+			mudar(p, o.id(), x -> x.adiantado(ticks, agora));
+			if (mundo.hasChunkAt(ninho.pos()) && mundo.getBlockEntity(ninho.pos()) instanceof NinhoMemoria n && n.ehDe(p))
+				n.mostrar(retrato(achar(p, o.id())));
 		}
 	}
 

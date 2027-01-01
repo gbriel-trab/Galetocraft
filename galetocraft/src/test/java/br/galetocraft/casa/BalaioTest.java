@@ -145,7 +145,7 @@ class BalaioTest {
 		final RandomSource sorte = RandomSource.create(5);
 		final Set<String> r = new HashSet<>();
 		for (int k = 0; k < 400; k++)
-			r.add(nome(BalaioRegras.sortear(e, i, sorte)));
+			r.add(nome(BalaioRegras.sortear(e, i, sorte, 0)));
 		assertEquals(new HashSet<>(BalaioRegras.possiveis(e, i).stream().map(BalaioTest::nome).toList()), r, "a tela promete exatamente o que o sorteio dá");
 		return r;
 	}
@@ -158,52 +158,52 @@ class BalaioTest {
 	void quemSeMudouHojeSoComecaAmanha() {
 		final List<Guardado> l = List.of(galeto("taturico", 100, 1), galeto("pirococo", 100, 2));
 		Balaio.Conta c = Balaio.Conta.VAZIA.mudou(List.of(), l, 10);
-		assertSame(c, c.em(10, l, sorte), "no dia da mudança não acontece nada");
-		c = c.em(11, l, sorte);
+		assertSame(c, c.em(10, l, sorte, 0), "no dia da mudança não acontece nada");
+		c = c.em(11, l, sorte, 0);
 		assertEquals(2, c.presentes().size());
 		assertEquals(List.of(1, 4), c.presentes().stream().map(Balaio.Presente::degrau).toList());
-		assertSame(c, c.em(11, l, sorte), "um só por dia");
+		assertSame(c, c.em(11, l, sorte, 0), "um só por dia");
 	}
 
 	@Test
 	void naoAcumulaNemEstraga() {
 		final List<Guardado> l = List.of(galeto("taturico", 100, 1), galeto("pirococo", 100, 2));
-		Balaio.Conta c = Balaio.Conta.VAZIA.mudou(List.of(), l, 1).em(2, l, sorte);
+		Balaio.Conta c = Balaio.Conta.VAZIA.mudou(List.of(), l, 1).em(2, l, sorte, 0);
 		final List<Balaio.Presente> primeiros = c.presentes();
 		for (long dia = 3; dia < 30; dia++)
-			c = c.em(dia, l, sorte);
+			c = c.em(dia, l, sorte, 0);
 		assertEquals(primeiros, c.presentes(), "o mesmo presente, à espera");
 		c = c.semPresentes();
-		assertTrue(c.em(29, l, sorte).presentes().isEmpty(), "pegou hoje: o próximo só amanhã");
-		assertEquals(2, c.em(30, l, sorte).presentes().size());
-		assertEquals(2, c.em(90, l, sorte).presentes().size(), "dias fora valem um presente só");
+		assertTrue(c.em(29, l, sorte, 0).presentes().isEmpty(), "pegou hoje: o próximo só amanhã");
+		assertEquals(2, c.em(30, l, sorte, 0).presentes().size());
+		assertEquals(2, c.em(90, l, sorte, 0).presentes().size(), "dias fora valem um presente só");
 	}
 
 	@Test
 	void sairEVoltarNaoRendeOutro() {
 		final Guardado a = galeto("taturico", 100, 1), b = galeto("pirococo", 100, 2);
-		Balaio.Conta c = Balaio.Conta.VAZIA.mudou(List.of(), List.of(a, b), 1).em(2, List.of(a, b), sorte).semPresentes();
+		Balaio.Conta c = Balaio.Conta.VAZIA.mudou(List.of(), List.of(a, b), 1).em(2, List.of(a, b), sorte, 0).semPresentes();
 		c = c.mudou(List.of(a, b), List.of(b), 2).mudou(List.of(b), List.of(a, b), 2);
-		assertTrue(c.em(2, List.of(a, b), sorte).presentes().isEmpty());
-		assertEquals(2, c.em(3, List.of(a, b), sorte).presentes().size());
+		assertTrue(c.em(2, List.of(a, b), sorte, 0).presentes().isEmpty());
+		assertEquals(2, c.em(3, List.of(a, b), sorte, 0).presentes().size());
 		// saiu com o presente à espera: o presente fica, e na volta ele não põe outro em cima
-		c = c.em(3, List.of(a, b), sorte).mudou(List.of(a, b), List.of(b), 3);
+		c = c.em(3, List.of(a, b), sorte, 0).mudou(List.of(a, b), List.of(b), 3);
 		assertEquals(2, c.presentes().size());
-		assertEquals(2, c.mudou(List.of(b), List.of(a, b), 4).em(5, List.of(a, b), sorte).presentes().size());
+		assertEquals(2, c.mudou(List.of(b), List.of(a, b), 4).em(5, List.of(a, b), sorte, 0).presentes().size());
 	}
 
 	/** Poleiro da versão 0.2.0: tem moradores e nenhuma conta. Eles moram ali há tempo: já deixam o primeiro. */
 	@Test
 	void poleiroDeAntesDoBalaioComecaNaHora() {
 		final List<Guardado> l = List.of(galeto("taturico", 100, 1));
-		assertEquals(1, Balaio.Conta.VAZIA.em(40, l, sorte).presentes().size());
+		assertEquals(1, Balaio.Conta.VAZIA.em(40, l, sorte, 0).presentes().size());
 	}
 
 	@Test
 	void comDezMoradoresAFraseContaSoOsMelhores() {
 		final List<Guardado> l = new ArrayList<>(IntStream.range(0, 9).mapToObj(i -> galeto("taturico", 100, i)).toList());
 		l.add(galeto("quetzalcoco", 100, 50));
-		final List<Balaio.Presente> p = Balaio.Conta.VAZIA.em(1, l, sorte).presentes();
+		final List<Balaio.Presente> p = Balaio.Conta.VAZIA.em(1, l, sorte, 0).presentes();
 		assertEquals(10, p.size());
 		final List<String> frase = naFrase(p);
 		assertEquals(4, frase.size(), "três presentes e quantos mais: " + frase);
