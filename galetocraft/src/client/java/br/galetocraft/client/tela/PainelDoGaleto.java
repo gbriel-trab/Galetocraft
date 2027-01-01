@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class PainelDoGaleto {
 	static final int LARGURA = 128;
-	private static final int FOTO_A = 92;
+	private static final int FOTO_A = 84;
 	private static final int[] CORES = { 0xFFE8D2A6, 0xFF8AC8FF, 0xFFD7A2FF, 0xFF8CF2D0, 0xFFFFC94A };
 
 	private final GiroModelo giro = new GiroModelo();
@@ -69,6 +69,8 @@ final class PainelDoGaleto {
 		ly = contra(g, font, "cuidado", Vantagem.cuidadoCom(esp), 0xFFFF9A80, dentro, ly, w);
 		ly += 2;
 		for (Golpe gp : Aprendizado.get().equipados(esp.numero(), ind)) {
+			if ("concentracao".equals(gp.id())) // essa todos levam: ficam os quatro que a pessoa escolheu
+				continue;
 			if (ly + 10 > y + h - 28)
 				break;
 			final Elemento el = gp.elemento();

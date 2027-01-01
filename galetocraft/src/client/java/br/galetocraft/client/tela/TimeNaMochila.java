@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class TimeNaMochila {
 	/** Largura cheia, largura só com a cara, altura de uma vaga e altura da placa com o título. */
-	private static final int CHEIA = 104, ESTREITA = 24, VAGA = 27, TITULO = 15;
+	private static final int CHEIA = 104, ESTREITA = 24, VAGA = 27, TITULO = 18;
 
 	private TimeNaMochila() {}
 
@@ -92,7 +92,7 @@ final class TimeNaMochila {
 			if (this.i == 0) {
 				Terreiro.tabua(g, x - 4, y - TITULO, w + 8, TITULO + VAGA * EquipeTreinador.VAGAS_EQUIPE + 4, false);
 				if (w > ESTREITA)
-					g.drawCenteredString(mc.font, Textos.t("time.titulo"), x + w / 2, y - 10, Terreiro.DOURADO);
+					g.drawCenteredString(mc.font, Textos.t("time.titulo"), x + w / 2, y - 11, Terreiro.DOURADO);
 			}
 			final Guardado quem = quem();
 			if (quem == null) {
