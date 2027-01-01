@@ -27,6 +27,7 @@
   "mestres.desconhecido": ["Mestre desconhecido: %s", "Unknown Master: %s"],
   "mestres.fraco": ["%s não ensina uma técnica tão forte.", "%s can't teach a move that strong."],
   "mestres.aceitou": ["%s aceitou o treino!", "%s accepted the training!"],
+  "mestres.aceitou.desafio": ["%s aceitou o desafio!", "%s accepted the challenge!"],
   "mestres.venceu": ["%s venceu o treino. Volte quando quiser tentar de novo.", "%s won the training. Come back whenever you want another try."],
   "mestres.deixou": ["Você deixou o treino. O acampamento continua por aqui.", "You left the training. The Master is still camping around here."],
   "mestres.sem_lugar": ["Não deu para começar o treino aqui.", "The training can't start here."],
@@ -45,7 +46,12 @@
   "mestres.bando_vazio": ["Seu bando está vazio.", "Your Flock is empty."],
   "mestres.golpes": ["Golpes de treino", "Training moves"],
   "mestres.quantos": ["%s de %s", "%s of %s"],
-  "mestres.sem_treino": ["Esta espécie ainda não treina.", "No training for this species yet."],
+  "mestres.nada_aqui": ["%s não tem golpe para aprender aqui.", "%s has no moves to learn here."],
+  "mestres.tudo_aqui": ["%s já aprendeu tudo o que podia aqui!", "%s already learned all there was to learn here!"],
+  "mestres.com_outros": ["Com os outros", "With the others"],
+  "mestres.com_outro": ["%1$s: %2$s", "%1$s: %2$s"],
+  "mestres.com_outro.onde": ["Procure: %s", "Look for: %s"],
+  "mestres.aprende": ["Aprende %s aqui", "Can learn %s here"],
   "mestres.forte.1": ["Forte demais para um Instrutor. Procure um Veterano ou um Mestre.", "Too strong for an Instructor. Look for a Veteran or a Master."],
   "mestres.forte.2": ["Só quem tem a classe Mestre ensina este golpe.", "Only someone of the Master class teaches this move."],
   "mestres.dano": ["poder %s · %s", "power %s · %s"],
@@ -54,6 +60,9 @@
   "mestres.folego": ["%s Fôl", "%s Br"],
   "mestres.levar": ["Precisa levar o golpe e vencer.", "Take the hit, then win."],
   "mestres.ver": ["Precisa ver o golpe e vencer.", "See the move, then win."],
-  "mestres.escolha": ["Escolha um golpe para treinar.", "Pick a move to train."],
-  "mestres.treinar": ["Treinar!", "Train!"]
+  "mestres.escolha": ["Escolha um golpe para aprender.", "Pick a move to learn."],
+  "mestres.so_lutar": ["Ou só lute: vencer pinta a pluma!", "Or just fight: win to earn the plume!"],
+  "mestres.so_treino": ["Ou só lute, pelo treino.", "Or just fight, for practice."],
+  "mestres.treinar": ["Treinar!", "Train!"],
+  "mestres.desafiar": ["Desafiar!", "Challenge!"]
 }

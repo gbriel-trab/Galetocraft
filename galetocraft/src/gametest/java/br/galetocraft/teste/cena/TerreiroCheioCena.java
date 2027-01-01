@@ -19,7 +19,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.core.BlockPos;
@@ -56,7 +56,7 @@ public final class TerreiroCheioCena implements CenaNoJogo {
 		final Peso vazio = medir("terreiro vazio");
 		vinteEQuatro(vazio);
 		cheio();
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 		palco.fazerNoServidor(p -> p.setAttached(Moradores.TIPO, Map.of()));
 		palco.comando("setblock 0 -60 -8 air");
 		palco.comando("time set noon");
@@ -91,7 +91,7 @@ public final class TerreiroCheioCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
 		palco.fazerNoServidor(p -> {
-			p.removeAttached(NoiteDosSete.TIPO);
+			p.removeAttached(NoiteDosMestres.TIPO);
 			p.setAttached(Plumas.TIPO, List.copyOf(Plumas.MESTRES));
 			p.setAttached(Moradores.TIPO, Map.of());
 			EquipeTreinador eq = EquipeTreinador.de(p);
@@ -112,7 +112,7 @@ public final class TerreiroCheioCena implements CenaNoJogo {
 		palco.comando("gamemode survival @p");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(3);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "chamei os sete");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "chamei os sete");
 		palco.comando("time set 13600");
 		palco.conferir(palco.esperarAte(700, () -> "SORTEIO".equals(NoiteCena.fase(palco))), "os sete na roda");
 		palco.conferir(palco.esperarAte(500, () -> "TelaNoite".equals(palco.tela())), "a escolha abre");
@@ -121,11 +121,11 @@ public final class TerreiroCheioCena implements CenaNoJogo {
 		olharDe(0.5, -52, -16.5, 0, 28);
 		palco.foto("noite_e_moradores");
 		palco.conferirIgual(7, palco.noServidor(p -> p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(80)).size()), "sete Mestres");
-		medir("10 moradores e a Noite dos sete");
+		medir("10 moradores e a Noite dos Mestres");
 		palco.comando("gamemode survival @p");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(5);
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, ids.subList(0, 3)));
 		palco.conferir(palco.esperarAte(200, () -> "TelaRinha".equals(palco.tela())), "a luta começa");
 		palco.fazerNoCliente(mc -> {
 			if (mc.screen instanceof TelaRinha t)

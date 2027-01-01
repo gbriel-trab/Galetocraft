@@ -21,12 +21,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /**
- * O cenário da Noite dos sete: o fogo, as sete cadeiras, os lampiões, o palanque e o balão de quem está falando. É uma
+ * O cenário da Noite dos Mestres: o fogo, as nove cadeiras, os lampiões, o palanque e o balão de quem está falando. É uma
  * entidade só, que não é salva com o mundo e que o cliente desenha: não há bloco nenhum para ficar para trás. A luz também é
  * só do cliente ({@code client.mestre.NoiteLuz}).
  */
 public final class NoiteRoda extends Entity {
-	public static final EntityType<NoiteRoda> TIPO = ModEntidades.registrar("noite_dos_sete",
+	public static final EntityType<NoiteRoda> TIPO = ModEntidades.registrar("noite_dos_mestres",
 			EntityType.Builder.<NoiteRoda>of(NoiteRoda::new, MobCategory.MISC).sized(0.5f, 0.5f).fireImmune().noSave().noSummon().noLootTable().clientTrackingRange(10));
 
 	private static final EntityDataAccessor<BlockPos> CENTRO = SynchedEntityData.defineId(NoiteRoda.class, EntityDataSerializers.BLOCK_POS);
@@ -37,7 +37,7 @@ public final class NoiteRoda extends Entity {
 	private static final EntityDataAccessor<Integer> ESTADO = SynchedEntityData.defineId(NoiteRoda.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> QUEM_FALA = SynchedEntityData.defineId(NoiteRoda.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Optional<Component>> FALA = SynchedEntityData.defineId(NoiteRoda.class, EntityDataSerializers.OPTIONAL_COMPONENT);
-	private static final int ACESO = 1 << 7, NA_ARENA = 1 << 8;
+	private static final int ACESO = 1 << 14, NA_ARENA = 1 << 15;
 
 	/** O que o cliente faz a cada tick (luz e fumaça) e quando a roda some; o lado do cliente liga isto na partida. */
 	public static Consumer<NoiteRoda> noCliente = r -> {}, sumiu = r -> {};

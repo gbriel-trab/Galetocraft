@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -84,19 +88,48 @@ class MestresTest {
 	}
 
 	@Test
-	void osSeteDoEstandarteSaoOsSeteDosDados() {
-		final Set<String> todos = new HashSet<>(Plumas.MESTRES);
-		todos.addAll(Plumas.DE_FORA);
-		assertEquals(todos, new HashSet<>(Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList()), "os sete e os de longe");
-		assertEquals(7, Plumas.MESTRES.size());
-		assertTrue(Collections.disjoint(Plumas.MESTRES, Plumas.DE_FORA));
+	void osNoveDoEstandarteSaoOsNoveDosDados() {
+		assertEquals(new HashSet<>(Plumas.MESTRES), new HashSet<>(Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::slug).toList()));
+		assertEquals(9, new HashSet<>(Plumas.MESTRES).size());
+	}
+
+	/** Um Mestre para cada elemento, e o Terreiro para o que é Neutro ou não tem elemento. */
+	@Test
+	void cadaElementoTemUmMestreSo() {
+		final List<Elemento> deles = Aprendizado.get().mestres().stream().map(Aprendizado.Mestre::elementoBase).toList();
+		for (Elemento e : Elemento.values())
+			assertEquals(e == Elemento.NEUTRO ? 0 : 1, Collections.frequency(deles, e), "Mestres de " + e);
+		assertEquals(1, Collections.frequency(deles, null), "o do Terreiro");
+	}
+
+	/** Cada Mestre só ensina golpes do próprio elemento, e todo golpe de Mestre tem exatamente um que o ensina. */
+	@Test
+	void cadaMestreSoEnsinaODoElementoDele() {
+		final Aprendizado ap = Aprendizado.get();
+		int vistos = 0;
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final List<Aprendizado.Item> todos = ap.porMestre(e.numero()), juntos = new ArrayList<>();
+			for (Aprendizado.Mestre m : ap.mestres())
+				for (Aprendizado.Item i : ap.porMestre(e.numero(), m)) {
+					final Elemento dele = i.elemento() == Elemento.NEUTRO ? null : i.elemento();
+					assertEquals(m.elementoBase(), dele, m.slug() + " ensinaria " + i.nome() + " (" + i.elemento() + ") a " + e.id());
+					assertEquals(m, ap.quemEnsina(i), i.nome());
+					juntos.add(i);
+				}
+			assertEquals(todos.size(), juntos.size(), e.id() + ": nenhum golpe sem Mestre nem com dois");
+			assertEquals(new HashSet<>(todos), new HashSet<>(juntos), e.id());
+			vistos += juntos.size();
+		}
+		assertTrue(vistos > 500, "golpes de Mestre conferidos: " + vistos);
+		for (Aprendizado.Mestre m : ap.mestres())
+			assertTrue(StreamSupport.stream(DadosGaletocraft.get().especies().spliterator(), false).anyMatch(e -> !ap.porMestre(e.numero(), m).isEmpty()), m.slug() + " tem a quem ensinar");
 	}
 
 	@Test
 	void cadaPlumaTemDesenhoNaArenaENoLivro() throws IOException {
 		final var modelos = json(RECURSOS + "items/plumas.json").getAsJsonObject("model").getAsJsonArray("models");
-		assertEquals(8, modelos.size(), "o nó e as sete");
-		for (int i = 0; i < 7; i++) {
+		assertEquals(10, modelos.size(), "o nó e as nove");
+		for (int i = 0; i < Plumas.MESTRES.size(); i++) {
 			final String slug = Plumas.MESTRES.get(i);
 			final JsonObject m = modelos.get(i + 1).getAsJsonObject();
 			assertEquals(i, m.get("index").getAsInt());
@@ -132,7 +165,7 @@ class MestresTest {
 		assertTrue(forca >= 0.25, "a 64 blocos ainda chega com um quarto da força: " + forca);
 	}
 
-	// ---------------------------------------------------------------- quantos dias até vencer os sete
+	// ---------------------------------------------------------------- quantos dias até vencer os nove
 
 	private static Set<String> daEtiqueta(String t) throws IOException {
 		final Set<String> s = new TreeSet<>();
@@ -168,7 +201,7 @@ class MestresTest {
 			Map.entry("windswept_forest", 1.5), Map.entry("windswept_savanna", 0.5), Map.entry("savanna_plateau", 1.5), Map.entry("badlands", 2.8),
 			Map.entry("river", 6.), Map.entry("beach", 5.), Map.entry("stony_shore", 1.), Map.entry("sunflower_plains", 1.));
 
-	/** Uma vida de faz de conta, minuto a minuto (20 fazem um dia do jogo): quantos dias até a sétima pluma. */
+	/** Uma vida de faz de conta, minuto a minuto (20 fazem um dia do jogo): quantos dias até a nona pluma. */
 	private static double dias(Map<String, List<String>> quem, boolean seguindoOLivro, RandomSource rnd) {
 		final List<String> biomas = List.copyOf(new TreeSet<>(quem.keySet()));
 		final Set<String> venceu = new HashSet<>();
@@ -205,7 +238,7 @@ class MestresTest {
 	}
 
 	@Test
-	void osSeteEmPoucasSemanasDoJogo() throws IOException {
+	void osNoveEmPoucasSemanasDoJogo() throws IOException {
 		final Map<String, List<String>> quem = quemAcampa();
 		final Set<String> achados = new HashSet<>();
 		quem.values().forEach(achados::addAll);
@@ -213,7 +246,7 @@ class MestresTest {
 		final RandomSource rnd = RandomSource.create(2026);
 		final double livro = java.util.stream.IntStream.range(0, 4000).mapToDouble(i -> dias(quem, true, rnd)).average().orElseThrow(),
 				acaso = java.util.stream.IntStream.range(0, 4000).mapToDouble(i -> dias(quem, false, rnd)).average().orElseThrow();
-		System.out.printf("dias do jogo até as sete plumas: seguindo os desenhos do livro %.1f; passeando ao acaso %.1f%n", livro, acaso);
+		System.out.printf("dias do jogo até as nove plumas: seguindo os desenhos do livro %.1f; passeando ao acaso %.1f%n", livro, acaso);
 		assertTrue(livro > 5 && livro < 12, "seguindo os desenhos: " + livro);
 		assertTrue(acaso > 10 && acaso < 30, "passeando: " + acaso);
 	}

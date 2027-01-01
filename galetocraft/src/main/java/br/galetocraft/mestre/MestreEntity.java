@@ -69,7 +69,7 @@ public class MestreEntity extends GenteEntity {
 	/** O que ele está dizendo na cadeira ({@link Prosa}); vazio = calado. */
 	private static final EntityDataAccessor<String> FALA = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16, FORA = 32, OFERECENDO = 64;
-	/** Até onde ele deixa o acampamento para sentar numa cadeira ou na roda dos sete. */
+	/** Até onde ele deixa o acampamento para sentar numa cadeira ou na roda dos Mestres. */
 	static final double VAI_ATE = 128;
 
 	/** Quanto dura o toque do berrante na chegada, e o adeus antes de pegar a estrada (com e sem acampamento). */
@@ -90,7 +90,7 @@ public class MestreEntity extends GenteEntity {
 	private int tocando, falando, responder, indo = -1;
 	/** A cadeira em que ele veio sentar (ideia 22; nulo = não veio por cadeira nenhuma). */
 	private BlockPos cadeira;
-	/** A casa em que ele mora, quando é lá que está (nulo = na estrada, numa cadeira ou na Noite dos sete). */
+	/** A casa em que ele mora, quando é lá que está (nulo = na estrada, numa cadeira ou na Noite dos Mestres). */
 	private @Nullable Casa casa;
 
 	/**
@@ -351,10 +351,10 @@ public class MestreEntity extends GenteEntity {
 		}
 	}
 
-	/** Tiraram a cadeira, amanheceu ou os sete se juntaram aqui perto: despede-se e vai. */
+	/** Tiraram a cadeira, amanheceu ou os Mestres se juntaram aqui perto: despede-se e vai. */
 	private void conferirCadeira(ServerLevel mundo, boolean ocupado) {
 		final boolean temCadeira = mundo.getBlockState(cadeira).getBlock() instanceof CadeiraBlock c && c.mestre.equals(slug());
-		final boolean roda = NoiteDosSete.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA);
+		final boolean roda = NoiteDosMestres.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA);
 		if (temCadeira && mundo.getBlockEntity(cadeira) instanceof CadeiraMemoria c && c.visita != this) {
 			// tiraram a cadeira e puseram de novo no mesmo lugar, talvez virada: ele se ajeita nela
 			c.visita = this;
@@ -370,7 +370,7 @@ public class MestreEntity extends GenteEntity {
 
 	// ---------------------------------------------------------------- um lugar de cada vez
 
-	/** Está numa cadeira ou na roda dos sete: o acampamento fica aceso, mas sem ninguém. */
+	/** Está numa cadeira ou na roda dos Mestres: o acampamento fica aceso, mas sem ninguém. */
 	public boolean fora() {
 		return estado(FORA);
 	}
@@ -470,7 +470,7 @@ public class MestreEntity extends GenteEntity {
 			discard(); // já se despediu e ficou longe de todo mundo: não há quem o veja partir
 		if (cadeira != null && indo < 0)
 			conferirCadeira(mundo, ocupado);
-		if (casa != null && !ocupado && !GerenciadorRinhas.emCenaCom(this) && (mundo.getNearestPlayer(this, SOZINHO) == null || NoiteDosSete.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA)))
+		if (casa != null && !ocupado && !GerenciadorRinhas.emCenaCom(this) && (mundo.getNearestPlayer(this, SOZINHO) == null || NoiteDosMestres.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA)))
 			discard();
 		if (!convidado)
 			estado(FORA, indo < 0 && !ocupado && emOutroLugar(mundo));

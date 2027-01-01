@@ -2,7 +2,7 @@
 
 Saída, em galetocraft/src/main/resources/assets/galetocraft/textures/gui:
   plumas/em_pe_<mestre>.png (28×62): a pluma de cada Mestre sozinha, em pé, na mesma tinta das do leque;
-  plumas/leque.png (90×47): as sete abertas;
+  plumas/leque.png (90×47): as nove abertas;
   sprites/galetario/carimbo_<lutar|passear|cuidar>.png (20×20): brancos, para a tela dar a cor da tinta.
 Uso: python3 ferramentas/gerar_compadre.py [--ver FOLHA.png]
 """
@@ -77,12 +77,12 @@ def carimbo(nome):
 
 
 def plumas():
-    um = P.Leque(28, 62, (14, 61.5), 60, 10.6, 24, 0.7, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
-    todas = P.Leque(90, 47, (45, 46.5), 45, 6.8, 24, 0.75, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
+    um = P.Leque(28, 62, (14, 61.5), 60, 10.6, P.PASSO, 0.7, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
+    todas = P.Leque(90, 47, (45, 46.5), 45, 5.9, P.PASSO, 0.75, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
     leque = Image.new("RGBA", (90, 47), (0, 0, 0, 0))
     saem = {}
     for i, m in enumerate(P.ORDEM):
-        saem[f"em_pe_{m}"] = um.pintar(3, m)
+        saem[f"em_pe_{m}"] = um.pintar(P.MEIO, m)
         leque.alpha_composite(todas.pintar(i, m))
     return saem | {"leque": leque}
 

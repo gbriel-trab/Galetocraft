@@ -47,7 +47,7 @@ public final class CadernetaCena implements CenaNoJogo {
 		abrir(palco);
 		palco.foto("comeco");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		for (Meta m : List.of(Meta.INICIAL, Meta.PENA, Meta.RINHA, Meta.VANTAGEM, Meta.INEDITO, Meta.GALISTA, Meta.PLUMA, Meta.CADEIRA, Meta.SETE_PLUMAS))
+		for (Meta m : List.of(Meta.INICIAL, Meta.PENA, Meta.RINHA, Meta.VANTAGEM, Meta.INEDITO, Meta.GALISTA, Meta.PLUMA, Meta.CADEIRA, Meta.NOVE_PLUMAS))
 			palco.fazerNoServidor(p -> Caderneta.marcar(p, m));
 		palco.esperar(30);
 		palco.foto("aviso");

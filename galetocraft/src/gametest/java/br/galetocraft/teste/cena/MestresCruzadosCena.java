@@ -11,7 +11,7 @@ import br.galetocraft.galista.Galistas;
 import br.galetocraft.mestre.CadeiraBlock;
 import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.NoiteLugar;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -37,7 +37,7 @@ public final class MestresCruzadosCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		try {
 			rodaForaDoTelhado();
 			galistaEsperaARinha();
@@ -155,18 +155,18 @@ public final class MestresCruzadosCena implements CenaNoJogo {
 	}
 
 	private void cordelDeQuemFoiEmbora() {
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		palco.comando("advancement revoke @p everything"); // outra cena já pode ter vencido a noite
 		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.comando("time set 246000");
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "o jogador chama os sete, no dia 11");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "o jogador chama os sete, no dia 11");
 		palco.esperar(25);
 		palco.comando("time set 13600"); // o que "/time set night" faz: volta ao primeiro dia
 		palco.conferir(NoiteCena.ateAFase(palco, "SORTEIO", 1200), "eles vêm");
 		for (int luta = 0; luta < 3; luta++) {
 			palco.conferir(NoiteCena.ateAFase(palco, "ESPERA", 600), "a vez da luta " + (luta + 1));
-			palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+			palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, ids.subList(0, 3)));
 			palco.conferir(palco.esperarAte(60, () -> palco.noServidor(GerenciadorRinhas::emRinha)), "ela começa");
 			palco.esperar(10);
 			palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));

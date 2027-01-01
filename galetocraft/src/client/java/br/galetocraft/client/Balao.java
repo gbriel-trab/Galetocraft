@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
-/** O balão de fala das pessoas do mod (o galista, o Mestre na cadeira, a roda da Noite dos sete). */
+/** O balão de fala das pessoas do mod (o galista, o Mestre na cadeira, a roda da Noite dos Mestres). */
 public final class Balao {
 	/** Largura do texto, margem e as cores de madeira e creme das telas do mod. */
 	public static final int LARGURA = 160;

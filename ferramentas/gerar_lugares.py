@@ -1,8 +1,8 @@
 """Gravuras dos lugares onde cada Mestre acampa (Galetário, fita "Plumas"; ideias 19 e 20).
 
-Nove desenhos no traço de gravura antiga, em tinta sépia sobre o papel do livro (o fundo é transparente): um por Mestre,
+Onze desenhos no traço de gravura antiga, em tinta sépia sobre o papel do livro (o fundo é transparente): um por Mestre,
 conforme os biomas dele em galetocraft_dados/aprendizado.json, o da fumaça da fogueira, que abre a página, e o da
-roda dos sete (cartão 23), que aparece com o estandarte completo.
+Noite dos Mestres (cartão 23), que aparece com o estandarte completo.
 
 Cada desenho é feito em tamanho grande com linhas de buril (a sombra é a linha que engrossa), reduzido e passado para
 quatro tons de tinta. Para mudar um lugar, mexa na função dele e rode de novo.
@@ -979,6 +979,218 @@ def terreiro():
     return g.salvar("terreiro")
 
 
+def pinheiro(g, x, base, alto, larg, forca=1.0, neve=True, semente=0):
+    """Pinheiro em andares: cada saia tem a borda recortada, neve do lado da luz e sombra riscada do outro."""
+    r = random.Random(semente * 17 + int(x))
+    g.traco([(x, base), (x, base - alto * 0.2)], 2.2 * larg / 12, 2.0 * larg / 12, forca)
+    n = 5
+    for k in range(n):
+        y1 = base - alto * (0.12 + 0.17 * k)
+        y0 = y1 - alto * 0.30
+        w = larg * (1 - k / (n + 0.6)) * 0.5
+        borda = [(x + w * (1 - 2 * i / 8), y1 + (0.9 if i % 2 else -0.5) * (1 + w / 8) + r.uniform(-0.3, 0.3)) for i in range(9)]
+        saia = [(x, y0)] + borda
+        m = g.poli(saia)
+        g.limpar(g.poli([(x, y0 - 0.8), (x + w + 0.9, y1 + 1.2), (x - w - 0.9, y1 + 1.2)]))
+        g.buril(m & (g.x > x - w * 0.25 + (g.y - y0) * 0.1), 0.92, 74, 1.5, forca)
+        g.buril(m & (g.y > y1 - 1.6), 0.95, 0, 1.3, forca)
+        if not neve:
+            g.buril(m, 0.7, 106, 1.6, forca)
+        g.contorno(saia, 0.55, forca)
+
+
+def cristal(g, x, base, alto, larg, tomba=0.0, forca=1.0):
+    """Espinho de gelo: prisma de três faces, a da esquerda em branco, a do meio pautada e a da direita fechada."""
+    px = x + tomba * alto
+    ombro = base - alto * 0.74
+    ox = x + tomba * alto * 0.74
+    a, b, c, d = (x - larg, base), (x - larg * 0.25, base + 0.8), (x + larg * 0.45, base + 0.6), (x + larg, base)
+    a1, b1, c1, d1 = (ox - larg * 0.8, ombro), (ox - larg * 0.2, ombro + 1.4), (ox + larg * 0.38, ombro + 1.0), (ox + larg * 0.8, ombro - 0.6)
+    topo = (px, base - alto)
+    fora = [a, a1, topo, d1, d, c, b]
+    g.limpar(g.poli([(q[0] + (1 if q[0] > x else -1) * 0.9, q[1] - 0.6) for q in fora]))
+    g.buril(g.poli([b, b1, c1, c]), 0.34, 90 - math.degrees(tomba), 1.9, forca * 0.8)
+    g.buril(g.poli([c, c1, d1, d]), 0.95, 62, 1.7, forca)
+    g.buril(g.poli([c1, topo, d1]), 0.72, 62, 1.9, forca)
+    g.contorno(fora, 0.75, forca)
+    g.traco([b, b1, topo], 0.45, 0.35, forca)
+    g.traco([c, c1, topo], 0.5, 0.35, forca)
+    g.traco([(x - larg * 0.62, base - alto * 0.22), (ox - larg * 0.56, ombro + alto * 0.1)], 0.5, 0.3, forca * 0.7)
+
+
+def granizo():
+    """Gelo: a cortina de luz no céu da noite, espinhos de gelo, pinheiros nevados e a pena presa no bloco que ele esculpe."""
+    g = Gravura(51)
+    # noite escura em riscas deitadas; as cortinas de luz são o papel que aparece
+    g.buril(g.y < 66, 0.80 - g.y / 150, 0, 2.5, 0.92)
+    meio = lambda x: 37 + 8.5 * np.sin(x / 15.5 + 0.9) * (0.55 + x / 260) - x * 0.03
+    pe = meio(g.x)
+    d = pe - g.y
+    quanto = 21 + 5 * np.sin(g.x / 9.0)
+    m = (d > -0.9) & (d < quanto) & (g.x < 150)
+    g.limpar(m)
+    # fios de luz em pé, que engrossam para cima até virar noite
+    g.buril(m, 0.06 + np.clip(d / quanto, 0, 1) ** 1.7 * 0.84, 90, 2.9, 0.92)
+    g.traco([(x, float(meio(np.float32(x))) + 1.2) for x in np.linspace(0, 150, 110)], 1.0, 1.0)
+    r = random.Random(4)
+    for x, y in ((13, 47), (40, 44), (66, 46), (97, 43), (124, 46), (146, 42), (28, 9.6), (82, 9.2), (134, 10)):
+        q = r.choice((0.8, 1.2, 1.9))
+        g.traco([(x - q, y), (x + q, y)], 0.9, 0.9, papel=True)
+        g.traco([(x, y - q), (x, y + q)], 0.9, 0.9, papel=True)
+    pico(g, [(-8, 62), (18, 45), (34, 54), (52, 42), (76, 63)], 72, 0.6, 61, neve=6)
+    pico(g, [(66, 63), (94, 47), (112, 56), (136, 44), (166, 62)], 72, 0.6, 62, neve=6)
+    # o campo de neve: quase só papel, com a sombra azul das ondas
+    f = lambda x: 66 + 3.2 * np.sin(x / 41.0 + 1.1)
+    m = g.abaixo(f)
+    g.limpar(m)
+    g.traco([(x, float(f(np.float32(x)))) for x in np.linspace(0, L, 90)], 0.8, 0.8)
+    for k, (x, y, c) in enumerate(((10, 78, 30), (58, 73, 26), (96, 76, 20), (30, 88, 22), (128, 74, 22))):
+        g.traco([(q, y + 0.9 * math.sin((q - x) / 6 + k)) for q in np.linspace(x, x + c, 24)], 0.3, 0.5, 0.6)
+    for x, b, a, w, s in ((9, 76, 34, 15, 1), (24, 73, 25, 11, 2), (35, 71, 17, 8, 3), (149, 75, 32, 15, 4), (137, 72, 21, 10, 5)):
+        pinheiro(g, x, b, a, w, semente=s)
+    # lago gelado, rachado
+    lago = g.elipse(74, 92, 50, 10.5)
+    g.buril(lago, 0.3, 0, 2.4, 0.7)
+    g.traco([(74 + 50 * math.cos(a), 92 + 10.5 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 50)], 0.9, 0.9)
+    for pts in ([(40, 90), (52, 92), (58, 90.5), (70, 95)], [(58, 90.5), (63, 86)], [(84, 86), (92, 90), (104, 90.5)], [(92, 90), (90, 96)]):
+        g.traco(pts, 1.9, 1.4, papel=True)
+        g.traco(pts, 0.6, 0.4)
+    # espinhos de gelo
+    for x, b, a, w, q in ((112, 84, 31, 4.2, 0.05), (128, 88, 44, 6.2, -0.04), (139, 92, 25, 4.6, 0.16), (119, 92, 21, 4.0, -0.2), (147, 97, 15, 4.0, 0.1)):
+        cristal(g, x, b, a, w, q)
+    # o bloco que ele esculpe, com a pena presa no gelo
+    bx, by = 58, 88
+    face, lado, topo = [(bx, by), (bx, by - 24), (bx + 17, by - 24), (bx + 17, by)], [(bx + 17, by), (bx + 17, by - 24), (bx + 23, by - 28), (bx + 23, by - 4)], [(bx, by - 24), (bx + 6, by - 28), (bx + 23, by - 28), (bx + 17, by - 24)]
+    g.limpar(g.poli([(bx - 1.2, by + 1), (bx - 1.2, by - 24.6), (bx + 5.6, by - 29.2), (bx + 24.2, by - 29.2), (bx + 24.2, by - 3.6), (bx + 17.6, by + 1)]))
+    g.buril(g.poli(lado), 0.8, 62, 1.8)
+    for q in (face, lado, topo):
+        g.contorno(q, 0.8)
+    g.traco([(bx + 1.8, by - 6), (bx + 1.8, by - 21.5), (bx + 5, by - 22)], 0.6, 0.35, 0.7)
+    eixo = bezier((bx + 5.4, by - 3.4), (bx + 7.4, by - 12), (bx + 12.6, by - 20.6), n=14)
+    esq = [(x - 3.4 * math.sin(math.pi * min(1, (i + 1) / 13)) ** 0.7, y - 0.4) for i, (x, y) in enumerate(eixo) if i > 2]
+    dire = [(x + 3.0 * math.sin(math.pi * min(1, (i + 1) / 13)) ** 0.7, y + 0.8) for i, (x, y) in enumerate(eixo) if i > 2]
+    pena = esq + dire[::-1]
+    g.tinta(g.poli(pena))
+    g.traco(eixo[2:], 0.7, 0.4, papel=True)
+    for i in (5, 8, 11):
+        g.traco([eixo[i - 2], (eixo[i][0] + 2.6, eixo[i][1] + 0.4)], 0.5, 0.4, papel=True)
+    g.traco(eixo[:3], 0.8, 0.8)
+    for x, y in ((bx - 4, by + 1), (bx + 3, by + 2.4), (bx + 27, by - 1), (bx + 21, by + 1.6)):
+        g.traco([(x, y), (x + 1.6, y - 1.3), (x + 2.8, y)], 0.6, 0.6)
+    g.traco([(bx - 9, by + 2), (bx - 3.4, by - 11)], 0.9, 0.8)                                # o cinzel encostado
+    g.traco([(bx - 4.1, by - 9.4), (bx - 2.6, by - 13)], 2.0, 1.4)
+    galo(g, 35, 97, 1.05)
+    # neve caindo na frente de tudo
+    for _ in range(46):
+        x, y = r.uniform(6, 150), r.uniform(8, 94)
+        q = r.choice((0.45, 0.6, 0.8))
+        g.limpar(g.elipse(x, y, q + 0.35))
+        if y > 66:
+            g.ponto(x, y, q * 0.55, 0.7)
+    return g.salvar("granizo")
+
+
+def penumbra():
+    """Mata escura: troncos retorcidos, a lua fina, lanternas de papel e o pano aceso onde a sombra de um galeto cresce."""
+    g = Gravura(61)
+    lx, ly = 32, 20
+    g.buril(g.y < 84, 0.92 - g.y / 400, 0, 2.4)
+    lua = g.elipse(lx, ly, 8.2) & ~g.elipse(lx + 4.2, ly - 1.8, 6.6)
+    g.limpar(lua)
+    r = random.Random(12)
+    for x, y in ((14, 14), (50, 12), (58, 24), (18, 33), (46, 31), (70, 13), (104, 12), (118, 20)):
+        q = r.choice((0.8, 1.3, 1.9))
+        g.traco([(x - q, y), (x + q, y)], 0.9, 0.9, papel=True)
+        g.traco([(x, y - q), (x, y + q)], 0.9, 0.9, papel=True)
+    # troncos finos do fundo, um tom mais claro
+    for x, w in ((44, 1.5), (55, 1.1), (112, 1.2), (122, 1.6)):
+        m = g.poli([(x - w, 6), (x + w, 6), (x + w * 1.7, 78), (x - w * 1.7, 78)])
+        g.limpar(m)
+        g.buril(m, 0.7, 90, 1.5, 0.75)
+    # o chão
+    chao = lambda x: 78 + ondular(x, (1.0, 47, 0.4))
+    g.limpar(g.abaixo(chao))
+    luz = np.hypot((g.x - 83) / 2.5, (g.y - 84))
+    g.buril(g.abaixo(chao), np.clip((luz - 9) / 22, 0, 0.9), 3, 2.3, 1, onda=0.3, compr=22)
+    g.traco([(x, float(chao(np.float32(x)))) for x in np.linspace(0, L, 80)], 0.8, 0.8)
+    # o pano aceso, entre dois esteios
+    x0, x1, y0, y1 = 58, 108, 34, 77
+    g.limpar(g.poli([(x0 - 7, y0 - 7), (x1 + 7, y0 - 7), (x1 + 7, y1 + 1), (x0 - 7, y1 + 1)]) & (np.hypot((g.x - 83) / 1.25, g.y - 55) < 31))
+    for a in np.linspace(0, 2 * math.pi, 44, endpoint=False):                                # raios da lamparina atrás do pano
+        c, s = math.cos(a), math.sin(a)
+        k = min(abs(27 / c) if abs(c) > 1e-6 else 99, abs(23.5 / s) if abs(s) > 1e-6 else 99)
+        g.traco([(83 + c * (k + 1.2), 55.5 + s * (k + 1.2)), (83 + c * (k + 4.6), 55.5 + s * (k + 4.6))], 0.55, 0.3, 0.85)
+    pano = g.poli([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    g.limpar(pano)
+    for x in (x0 - 1.4, x1 + 1.4):
+        g.traco([(x, y0 - 5), (x, 82)], 3.4, 3.4, papel=True)
+        g.traco([(x, y0 - 4), (x, 81)], 2.2, 2.4)
+    g.traco([(x0 - 6, y0 - 2), (x1 + 6, y0 - 2)], 3.6, 3.6, papel=True)
+    g.traco([(x0 - 5, y0 - 2), (x1 + 5, y0 - 2)], 2.4, 2.4)
+    g.traco([(x0, y1), (x1, y1)], 1.4, 1.4)
+    for x in np.arange(x0 + 2, x1, 4.1):                                                     # franja do alto
+        g.tinta(g.poli([(x - 1.9, y0 - 1), (x + 1.9, y0 - 1), (x, y0 + 3)]))
+    # a sombra de um galeto de cauda em leque, recortada como boneco de couro, com as varetas
+    sx, sy = 84, 73
+    for k, (dx, dy) in enumerate(((-15, -12), (-17, -19), (-15, -26), (-10, -31), (-4.6, -32))):
+        q = bezier((sx - 4, sy - 13), (sx + dx * 0.9, sy + dy * 0.62), (sx + dx, sy + dy), n=16)
+        g.traco(q, 1.6, 4.4)
+        g.traco(q[5:], 0.5, 0.9, papel=True)
+        g.limpar(g.elipse(*q[-1], 1.0))
+    corpo = [(sx - 6, sy - 12), (sx - 5, sy - 6.5), (sx, sy - 4), (sx + 6, sy - 6), (sx + 8.4, sy - 12), (sx + 9.4, sy - 19), (sx + 13, sy - 24), (sx + 12.6, sy - 28.4), (sx + 9, sy - 30),
+             (sx + 5.4, sy - 28), (sx + 3.6, sy - 22), (sx + 1, sy - 16.4)]
+    g.tinta(g.poli(bezier(*corpo[:4], n=8) + corpo[4:]))
+    g.traco([(sx + 12.4, sy - 27), (sx + 17, sy - 25.6)], 2.0, 0.5)
+    for dx, dy in ((5.6, -31.6), (8.4, -33.6), (11.2, -32.2)):
+        g.traco([(sx + 8.6, sy - 28.6), (sx + dx, sy + dy)], 2.2, 1.5)
+    g.limpar(g.elipse(sx + 10.4, sy - 27, 0.95))
+    for q in ((-2.4, -10), (1.2, -8), (4.6, -10), (5.6, -14.4)):                             # os furos do couro
+        g.limpar(g.elipse(sx + q[0], sy + q[1], 0.95))
+    g.traco(bezier((sx + 4.6, sy - 19), (sx + 7.6, sy - 17.6), (sx + 8, sy - 14)), 0.9, 0.7, papel=True)
+    for dx in (-1, 4):
+        g.traco([(sx + dx, sy - 5), (sx + dx - 0.8, sy - 0.6), (sx + dx + 2.2, sy - 0.4)], 1.2, 0.8)
+    g.traco([(sx - 1.4, sy - 7), (sx - 7, y1 + 9)], 0.9, 0.9)
+    g.traco([(sx + 8.6, sy - 21), (sx + 17, y1 + 9)], 0.9, 0.9)
+    # troncos grandes, retorcidos, fechando a cena
+    tronco(g, [(12, 2, 7), (9, 24, 6.2), (13, 46, 7), (11, 66, 9), (10, 82, 13), (10, 94, 18)], luz=1, passo=2.2)
+    tronco(g, [(141, 2, 8), (145, 26, 7), (140, 48, 7.6), (143, 68, 10), (144, 82, 14), (144, 94, 19)], luz=-1, passo=2.2)
+    for cx, cy, rx, ry in ((11, 50, 2.6, 4.4), (142, 40, 2.4, 3.8)):                         # ocos com dois olhinhos
+        g.limpar(g.elipse(cx, cy, rx + 1.3, ry + 1.3))
+        g.tinta(g.elipse(cx, cy, rx + 0.6, ry + 0.6))
+        for s in (-1, 1):
+            g.limpar(g.elipse(cx + s * 1.15, cy, 0.62, 0.8))
+    for pts in (((16, 30), (28, 33), (37, 42), (46, 39)), ((137, 24), (128, 25), (120, 33), (113, 31)), ((18, 42), (28, 48), (34, 47))):
+        q = bezier(*pts, n=18)
+        g.traco(q, 4.4, 1.6, papel=True)
+        g.traco(q, 3.0, 0.7)
+    for k, (x, y, rx, ry) in enumerate(((5, 6, 18, 10), (30, 2, 15, 6), (150, 7, 18, 11), (124, 2, 16, 6))):
+        folhagem(g, x, y, rx, ry, 1.0, semente=71 + k, folha=2.8, luz=(0.5, 0.7))
+    # lanternas de papel nos galhos
+    for x, y, e in ((38, 42, 1.0), (27, 48, 0.8), (121, 34, 1.0), (130, 27, 0.75)):
+        h = 7 * e
+        g.traco([(x, y - 1), (x, y + 3 * e)], 0.7, 0.7)
+        cy = y + 3 * e + h * 0.8
+        g.limpar(g.elipse(x, cy, 6.4 * e, 7.4 * e))
+        g.contorno([(x + 3.9 * e * math.cos(a), cy + 4.9 * e * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 26)], 0.9)
+        for k in (-0.5, 0, 0.5):
+            w = 3.8 * e * math.sqrt(1 - k * k * 0.9)
+            g.traco([(x - w, cy + k * 4.9 * e), (x, cy + k * 4.9 * e + 0.5), (x + w, cy + k * 4.9 * e)], 0.4, 0.4, 0.8)
+        for s in (-1, 1):
+            g.traco([(x - 1.7 * e, cy + s * 4.8 * e), (x + 1.7 * e, cy + s * 4.8 * e)], 1.3, 1.3)
+        g.traco([(x, cy + 5 * e), (x, cy + 8 * e)], 0.7, 0.5)
+    # cogumelos e o galeto que assiste
+    for x, y, e in ((31, 95, 1.3), (37, 96.4, 0.9), (121, 95, 1.2), (115, 96, 0.8), (46, 88, 0.7)):
+        g.limpar(g.elipse(x, y - 3 * e, 4.4 * e, 3.6 * e))
+        g.traco([(x, y), (x, y - 3 * e)], 1.8 * e, 1.5 * e)
+        g.tinta(g.elipse(x, y - 3 * e, 3.8 * e, 2.9 * e) & (g.y < y - 2.7 * e))
+        for dx, dy in ((-1.6, -4), (0.4, -5), (1.9, -3.8)):
+            g.limpar(g.elipse(x + dx * e, y + dy * e, 0.6 * e))
+    galo(g, 68, 97, 1.1)
+    for x, y in ((22, 97), (54, 95), (96, 96), (130, 97)):
+        tufo(g, x, y, 5.5, 0.1, 5)
+    return g.salvar("penumbra")
+
+
 def fumaca():
     """A página de abertura: no alto do morro, a fogueira de um Mestre e a fumaça que se vê de longe."""
     g = Gravura(8)
@@ -1079,13 +1291,20 @@ def mestre_sentado(g, x, y, e, vira, copa):
         g.contorno([p(-2.6, -17), p(-1.6, -19.8), p(2.0, -20), p(3.0, -17)], 0.8 * e)
     elif copa == "lenco":
         g.tinta(g.poli([p(-2.9, -16), p(0.2, -19), p(3.2, -16.2), p(4.8, -12.6), p(2.6, -14.4)]))
+    elif copa == "capuz":                                                                  # a pele do capuz em volta do rosto
+        g.contorno([(cx + 3.7 * e * math.cos(a), cy + 3.9 * e * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16)], 1.5 * e)
+        for a in np.linspace(math.pi, 2 * math.pi, 7):
+            g.traco([(cx + 3.6 * e * math.cos(a), cy + 3.8 * e * math.sin(a)), (cx + 5.0 * e * math.cos(a), cy + 5.2 * e * math.sin(a))], 0.9 * e, 0.4 * e)
+    elif copa == "lua":                                                                    # o chapéu com a lua em pé
+        g.traco([p(-4.8, -16.7), p(5.0, -16.9)], 1.4 * e, 1.4 * e)
+        g.traco([p(3.4 * math.cos(a) + 0.4, -20.8 + 3.2 * math.sin(a)) for a in np.linspace(0.9, 4.7, 16)], 1.2 * e, 1.2 * e)
     else:                                                                                  # cabelo em pé
         for dx, dy in ((-2.6, -18.6), (-1.0, -20.6), (0.8, -21), (2.6, -20), (3.8, -17.6)):
             g.traco([p(0.4 + dx * 0.4, -16), p(dx, dy)], 1.5 * e, 0.4 * e)
 
 
-def sete():
-    """A Noite dos sete: a meia-lua de cadeiras em volta do fogo, a lua alta e o jogador chegando com o galo dele."""
+def noite():
+    """A Noite dos Mestres: a meia-lua de cadeiras em volta do fogo, a lua alta e o jogador chegando com o galo dele."""
     g = Gravura(41)
     lx, ly = 118, 19
     d = np.hypot(g.x - lx, g.y - ly)
@@ -1113,8 +1332,8 @@ def sete():
     g.buril(m, np.clip((perto - 17) / 38, 0, 0.62), 4, 2.7, 0.8)
     g.traco([(x, float(f(np.float32(x)))) for x in np.linspace(0, L, 90)], 0.8, 0.8)
     # a meia-lua, dos de trás para os da frente
-    for x, y, e, vira, copa in ((78, 72, 0.86, 1, "largo"), (57, 73.5, 0.9, -1, "lenco"), (99, 73.5, 0.9, 1, "palha"), (38, 78, 1.0, -1, "largo"),
-                                (118, 78, 1.0, 1, "pe"), (22, 86, 1.12, -1, "palha"), (134, 86, 1.12, 1, "lenco")):
+    for x, y, e, vira, copa in ((78, 70.5, 0.78, 1, "largo"), (61, 71.5, 0.82, -1, "lenco"), (95, 71.5, 0.82, 1, "palha"), (45, 74.5, 0.88, -1, "largo"),
+                                (111, 74.5, 0.88, 1, "pe"), (31, 79.5, 0.96, -1, "capuz"), (125, 79.5, 0.96, 1, "lua"), (19, 86.5, 1.06, -1, "palha"), (137, 86.5, 1.06, 1, "lenco")):
         mestre_sentado(g, x, y, e, vira, copa)
     # o fogo
     g.limpar(g.elipse(fx, fy - 5, 9, 9.5))
@@ -1136,11 +1355,11 @@ def sete():
     galo(g, 60, 95, 1.15)
     for x, y in ((14, 95), (92, 96), (108, 93.5), (144, 95), (36, 96)):
         tufo(g, x, y, 5.0, 0.1, 5)
-    return g.salvar("sete")
+    return g.salvar("noite")
 
 
 LUGARES = {"braseiro": braseiro, "mare": mare, "verdejar": verdejar, "cascalho": cascalho, "ventania": ventania, "faisca": faisca,
-           "terreiro": terreiro, "fumaca": fumaca, "sete": sete}
+           "terreiro": terreiro, "granizo": granizo, "penumbra": penumbra, "fumaca": fumaca, "noite": noite}
 
 
 if __name__ == "__main__":

@@ -202,7 +202,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.casa.BaseNoMundo.registrar();
 		br.galetocraft.client.obra.ObraNoCliente.registrar();
 
-		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		// ---- desafios: cadeira, Noite dos Mestres, escada e espantalho ----
 		br.galetocraft.client.tela.TelaEstandarte.ouvir();
 		EntityRenderers.register(br.galetocraft.mestre.AssentoEntity.TIPO, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Cadeiras.Abrir.TIPO, (pacote, ctx) -> {
@@ -234,7 +234,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.putBlock(br.galetocraft.evento.PalcoBlock.PALCO, ChunkSectionLayer.CUTOUT);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(br.galetocraft.evento.PalcoMemoria.TIPO, br.galetocraft.client.evento.PalcoRenderer::new);
 		EntityRenderers.register(br.galetocraft.mestre.NoiteRoda.TIPO, br.galetocraft.client.mestre.NoiteRodaRenderer::new);
-		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.NoiteDosSete.Escolher.TIPO, (pacote, ctx) -> {
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.NoiteDosMestres.Escolher.TIPO, (pacote, ctx) -> {
 			br.galetocraft.client.tela.TelaNoite.chamar(pacote);
 		});
 		br.galetocraft.client.desafio.Desafios.registrar();

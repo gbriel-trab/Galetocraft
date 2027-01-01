@@ -34,7 +34,7 @@ public enum Proximo {
 	MESTRE(Vontade.LUTAR),
 	/** As que faltam. */
 	PLUMAS(Vontade.LUTAR),
-	/** Chamar os sete. */
+	/** Chamar os nove. */
 	NOITE(Vontade.LUTAR),
 	/** Vencer os Donos do Pedaço. */
 	DONO(Vontade.LUTAR),
@@ -175,7 +175,7 @@ public enum Proximo {
 				if (c.recorde < c.ultimo)
 					l.add(ESCADA);
 				if (c.plumas >= PLUMAS_TODAS && c.noite)
-					l.add(c.lenda ? NOITE : LENDA); // quem já fez tudo pode chamar os sete de novo
+					l.add(c.lenda ? NOITE : LENDA); // quem já fez tudo pode chamar todos de novo
 			}
 			case PASSEAR -> {
 				if (!c.vila)

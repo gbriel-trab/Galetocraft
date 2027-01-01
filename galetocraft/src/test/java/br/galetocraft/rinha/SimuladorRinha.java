@@ -456,7 +456,7 @@ final class SimuladorRinha {
 	}
 
 	/**
-	 * Noite dos sete (cartão 23): três contra o trio de cada Mestre. Primeiro um bando sorteado, depois o de quem viu o trio e
+	 * Noite dos Mestres (cartão 23): três contra o trio de cada Mestre. Primeiro um bando sorteado, depois o de quem viu o trio e
 	 * escolheu os três melhores entre {@code PLANTEL} galetos. Os dois só atacam; quem joga bem ainda troca, protege e se cura.
 	 */
 	static void medirNoite(int n) {

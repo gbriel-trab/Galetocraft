@@ -19,7 +19,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
 
-/** Sete plumas no estandarte (ideia 19): na arena, no Galetário e no aviso da primeira vitória. */
+/** Nove plumas no estandarte (ideia 19): na arena, no Galetário e no aviso da primeira vitória. */
 @SuppressWarnings("UnstableApiUsage")
 public final class PlumasCena implements CenaNoJogo {
 	/** O que o jogador leu no chat e em cima da barra desde a última vez que se limpou a lista. */
@@ -68,13 +68,13 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(3)));
 		palco.esperar(5);
 		palco.conferirIgual(-1, TelaGaletario.testePlumaTocada(), "a página abre sem pluma escolhida");
-		palco.foto("livro_0_de_7");
-		for (int i = 0; i < 7; i++) {
+		palco.foto("livro_0_de_9");
+		for (int i = 0; i < Plumas.MESTRES.size(); i++) {
 			tocar(palco, i);
 			palco.conferirIgual(i, TelaGaletario.testePlumaTocada(), "o clique acerta a pluma " + Plumas.MESTRES.get(i));
 			palco.foto("livro_falta_" + Plumas.MESTRES.get(i));
 		}
-		tocar(palco, 6);
+		tocar(palco, 8);
 		palco.conferirIgual(-1, TelaGaletario.testePlumaTocada(), "tocar de novo fecha a página do lugar");
 		palco.conferir(palco.noCliente(mc -> Plumas.MESTRES.stream().noneMatch(m -> {
 			final String nome = br.galetocraft.dados.Aprendizado.get().mestre(m).curto(Textos.Lingua.daTela());
@@ -83,12 +83,12 @@ public final class PlumasCena implements CenaNoJogo {
 		pintadas(palco, "ventania", "braseiro", "cascalho", "terreiro");
 		tocar(palco, 0);
 		mouse(palco, 320, 130);
-		palco.foto("livro_4_de_7_braseiro");
-		tocar(palco, 6);
-		palco.foto("livro_4_de_7_terreiro");
-		tocar(palco, 6);
+		palco.foto("livro_4_de_9_braseiro");
+		tocar(palco, 8);
+		palco.foto("livro_4_de_9_terreiro");
+		tocar(palco, 8);
 		pintadas(palco, Plumas.MESTRES.toArray(String[]::new));
-		palco.foto("livro_7_de_7");
+		palco.foto("livro_9_de_9");
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.esperar(5);
 		tocar(palco, 2);
@@ -133,16 +133,27 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Plumas.vencer(p, "braseiro"));
 		palco.esperar(5);
 		palco.conferir(palco.noServidor(Plumas::quantas) == 1 && LEU.isEmpty(), "vencer o mesmo de novo não avisa nem conta outra vez");
-		palco.conferir(palco.noServidor(p -> meta(p, "pluma")) && !palco.noServidor(p -> meta(p, "sete_plumas")), "a caderneta marca a primeira pluma, e só ela");
+		palco.conferir(palco.noServidor(p -> meta(p, "pluma")) && !palco.noServidor(p -> meta(p, "nove_plumas")), "a caderneta marca a primeira pluma, e só ela");
 		palco.fazerNoServidor(p -> Plumas.MESTRES.forEach(m -> Plumas.vencer(p, m)));
 		palco.esperar(5);
-		palco.conferir(palco.noServidor(Plumas::todas) && palco.noServidor(p -> meta(p, "sete_plumas")), "as sete completam o estandarte e a caderneta");
+		palco.conferir(palco.noServidor(Plumas::todas) && palco.noServidor(p -> meta(p, "nove_plumas")), "as nove completam o estandarte e a caderneta");
 		// para sempre: a morte não apaga
 		palco.comando("kill @p");
 		palco.esperar(25);
 		palco.fazerNoCliente(mc -> mc.player.respawn());
 		palco.esperar(25);
-		palco.conferirIgual(7, palco.noServidor(Plumas::quantas), "a morte não apaga as plumas");
+		palco.conferirIgual(9, palco.noServidor(Plumas::quantas), "a morte não apaga as plumas");
+		mundoAntigo(palco);
+	}
+
+	/** Mundo da 0.26: quem já tinha vencido Granizo e Penumbra entra na 0.27 com as plumas deles. */
+	private static void mundoAntigo(Palco palco) {
+		pintadas(palco, Plumas.MESTRES.stream().filter(m -> !m.equals("granizo") && !m.equals("penumbra")).toArray(String[]::new));
+		palco.fazerNoServidor(p -> Plumas.testeDeFora(p, List.of("penumbra", "granizo")));
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(Plumas::todas) && palco.noCliente(mc -> Plumas.todas(mc.player)), "quem venceu os dois antes da 0.27 entra com as nove plumas: " + palco.noServidor(p -> Plumas.de(p)));
+		palco.fazerNoServidor(p -> Plumas.testeDeFora(p, List.of("granizo")));
+		palco.conferirIgual(9, palco.noServidor(Plumas::quantas), "e nenhuma repetida");
 	}
 
 	static boolean meta(ServerPlayer p, String id) {
@@ -181,7 +192,7 @@ public final class PlumasCena implements CenaNoJogo {
 	private static void naArena(Palco palco) {
 		pintadas(palco);
 		indomado(palco, "taturico:20", 4);
-		palco.conferirIgual(List.of(false, false, false, false, false, false, false), leque(palco), "sem Mestre vencido, sete plumas de palha");
+		palco.conferirIgual(java.util.Collections.nCopies(9, false), leque(palco), "sem Mestre vencido, nove plumas de palha");
 		palco.foto("arena_perto_vazia");
 		fugir(palco);
 		palco.conferirIgual(null, leque(palco), "o leque vai embora com a arena");

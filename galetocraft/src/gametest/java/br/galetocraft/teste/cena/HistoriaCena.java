@@ -12,13 +12,13 @@ import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Historia;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 
 /**
- * "A manhã em que o galo não cantou": o Mestre vencido conta a folha dele, uma vez; o Galetário a guarda; e na Noite dos sete, depois do
+ * "A manhã em que o galo não cantou": o Mestre vencido conta a folha dele, uma vez; o Galetário a guarda; e na Noite dos Mestres, depois do
  * fim, o galeto canta e o céu responde. Com a chave desligada, nada disso aparece. {@code GALETO_HISTORIA=mestre,livro,fim,sai,desligada}.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -196,7 +196,7 @@ public final class HistoriaCena implements CenaNoJogo {
 		zerar(true, Plumas.MESTRES);
 		palco.fazerNoCliente(mc -> mc.setScreen(AcessoTelas.pluma(-1)));
 		palco.esperar(5);
-		palco.conferir(tem("sete") && !tem("folha"), "com as sete, antes da Noite, o fim ainda não está ali");
+		palco.conferir(tem("noite") && !tem("folha"), "com as nove, antes da Noite, o fim ainda não está ali");
 		palco.fazerNoServidor(p -> Historia.testePor(p, List.of(Historia.FIM)));
 		palco.esperar(5);
 		palco.conferir(tem("folha"), "depois de ouvido, está");
@@ -215,30 +215,30 @@ public final class HistoriaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
-	// ---------------------------------------------------------------- a Noite dos sete
+	// ---------------------------------------------------------------- a Noite dos Mestres
 
-	/** Chama os sete já de noite, com as três lutas vencidas, e espera os presentes acabarem. */
+	/** Chama os nove já de noite, com as três lutas vencidas, e espera os presentes acabarem. */
 	private void noite(String depois) {
 		palco.fazerNoServidor(p -> {
-			p.removeAttached(NoiteDosSete.TIPO);
+			p.removeAttached(NoiteDosMestres.TIPO);
 			p.getInventory().clearContent();
 		});
 		palco.bando(NoiteCena.BANDO);
 		palco.comando("time set midnight");
 		palco.esperar(3);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "os sete vêm");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "os nove vêm");
 		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400), "e se sentam");
 		palco.esperar(20); // o fogo acende
-		palco.fazerNoServidor(NoiteDosSete::testeVencerAsTres);
+		palco.fazerNoServidor(NoiteDosMestres::testeVencerAsTres);
 		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "depois da festa, os presentes");
 		palco.esperar(5);
-		palco.fazerNoServidor(NoiteDosSete::testeAcabarAEspera);
+		palco.fazerNoServidor(NoiteDosMestres::testeAcabarAEspera);
 		palco.conferir(NoiteCena.ateAFase(palco, depois, 200), "e depois deles: " + depois);
 	}
 
 	private GaloEntity corpo(int qual) {
 		return palco.noServidor(p -> {
-			final GaloEntity[] r = NoiteDosSete.testeResposta(p);
+			final GaloEntity[] r = NoiteDosMestres.testeResposta(p);
 			return r == null || r[qual] == null || r[qual].isRemoved() ? null : r[qual];
 		});
 	}
@@ -288,7 +288,7 @@ public final class HistoriaCena implements CenaNoJogo {
 		palco.limpar();
 		noite("ADEUS");
 		palco.conferirIgual("nenhuma", palco.tela(), "na Noite seguinte a história não se repete");
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 		palco.esperar(5);
 	}
 
@@ -298,11 +298,11 @@ public final class HistoriaCena implements CenaNoJogo {
 		noite("HISTORIA");
 		palco.conferir(abre(), "a folha se abre");
 		Relogio.acelerar(palco, 2400);
-		palco.conferir(!"HISTORIA".equals(NoiteCena.fase(palco)), "os sete não esperam a noite inteira: " + NoiteCena.fase(palco));
+		palco.conferir(!"HISTORIA".equals(NoiteCena.fase(palco)), "os nove não esperam a noite inteira: " + NoiteCena.fase(palco));
 		palco.fazerNoCliente(mc -> mc.screen.onClose());
 		palco.esperar(5);
 		palco.conferirIgual(List.of(), contadas(), "e a história fica para a próxima Noite");
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 		palco.esperar(5);
 
 		palco.limpar();

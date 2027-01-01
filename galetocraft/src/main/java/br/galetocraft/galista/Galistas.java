@@ -23,7 +23,7 @@ import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
@@ -169,8 +169,8 @@ public final class Galistas {
 		final DadosGalista d = DadosGalista.get();
 		final long hora = mundo.getDayTime() % 24000;
 		return hora >= d.horaMin() && hora <= d.horaMax() && Estrada.recebe(p) && p.getAttachedOrElse(DIA, -1L) != Dia.hoje(mundo)
-				// a Noite dos sete ainda não acabou: a roda é deles
-				&& !NoiteDosSete.perto(mundo, p.position(), d.raio())
+				// a Noite dos Mestres ainda não acabou: a roda é deles
+				&& !NoiteDosMestres.perto(mundo, p.position(), d.raio())
 				// dois contra um não é Rinha justa
 				&& EquipeTreinador.de(p).equipe().size() >= TimeGalista.QUANTOS
 				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio())

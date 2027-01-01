@@ -1,12 +1,13 @@
 """As folhas da história do galo que não cantou (cartão "cordel"; textos em idiomas/historia.json).
 
-Sete folhas, uma por Mestre, e a do final. Cada terra jura que foi lá que o galo não cantou, e cada folha é feita na arte de um
+Nove folhas, uma por Mestre, e a do final. Cada terra jura que foi lá que o galo não cantou, e cada folha é feita na arte de um
 povo, com o material que combina com o Mestre que a conta:
 
     braseiro   barro pintado de preto, Grécia antiga       ventania   pano costurado, Abomé (Benim)
     mare       gravura em madeira colorida, Japão antigo   faisca     papel vermelho recortado, China
     verdejar   pintura em papiro, Egito antigo             terreiro   xilogravura, Brasil
-    cascalho   desenho riscado no chão, Nasca (Peru)       final      a roda dos galos, cada um na arte da sua terra
+    cascalho   desenho riscado no chão, Nasca (Peru)       granizo    risco em marfim, povos do Ártico
+    penumbra   teatro de sombras, Java (Indonésia)         final      a roda dos galos, cada um na arte da sua terra
 
 Nada escrito, nenhum símbolo sagrado, nenhuma obra copiada: os desenhos são todos daqui. Cada um é feito em tamanho grande e
 reduzido duas vezes: 234×150 para a fogueira e 156×100 para o Galetário (livro_nome.png).
@@ -1650,6 +1651,417 @@ def final():
     trama = c.ruido(0.8)
     c.mudar(lambda p, x, y: p * (1 + 0.03 * trama)[..., None])
     return c.salvar("final", 160)
+
+
+# ---------------------------------------------------------------------------------------------- Ártico: risco em marfim
+
+def hachura(c, pontos, graus, passo, g, tinta, macia=True):
+    """Riscos paralelos de buril dentro de uma forma."""
+    m = c.mascara(pontos, macia)
+    a = math.radians(graus)
+    c.mudar(lambda p, x, y: np.where((m & (((x * math.sin(a) - y * math.cos(a)) % passo) < g))[..., None], np.float32(tinta), p))
+
+
+@folha
+def granizo():
+    """Plaqueta curva de marfim riscada a buril, com tinta escura e ocre nos riscos: o canto saiu do bico, gelou no ar e pinga."""
+    MARFIM, RISCO, OCRE, GELO = cor("#EADCBB"), cor("#2A2019"), cor("#A8452A"), cor("#4B7E9B")
+    c = Chapa(cor("#28323D"), 31)
+    # o couro de foca embaixo da peça: pelo curto, todo para o mesmo lado
+    for _ in range(2600):
+        x, y = c.r.uniform(0, L), c.r.uniform(0, A)
+        k = c.r.uniform(1.6, 3.4)
+        c.traco([(x, y), (x + k, y + k * 0.45)], 0.45, mistura(cor("#1C242D"), cor("#45525F"), c.r.random() ** 1.5), 0.2, macio=False)
+    cai = lambda x: 11 * ((x - 117) / 117) ** 2
+    v = lambda pts: [(q[0], q[1] + cai(q[0])) + tuple(q[2:]) for q in pts]
+    reta = lambda x0, x1, y, n=24: v([(x0 + (x1 - x0) * i / n, y) for i in range(n + 1)])
+    peca = lambda f: reta(5 - f, L - 5 + f, 6 - f) + v([(L - 2 + f, 12), (L - 1 + f, 66), (L - 2 + f, 122)]) + reta(L - 5 + f, 5 - f, 131 + f) + v([(2 - f, 122), (1 - f, 66), (2 - f, 12)])
+    c.forma([(x + 2.6, y + 3.4) for x, y in peca(0)], cor("#12181F"))
+    c.forma(peca(0), MARFIM)
+    m = c.mascara(peca(0))
+    veio, grosso, fino = c.ruido(40), c.ruido(14), c.ruido(1.2)
+    def marfim(p, x, y):
+        h = (y - cai(x) - 68) / 64
+        luz = 1.03 - 0.20 * np.abs(h) ** 2.6 - 0.05 * (h > 0) * h + 0.035 * veio + 0.02 * grosso + 0.018 * fino
+        fio = 0.03 * np.sin((y - cai(x)) * 1.9 + 2.4 * grosso)
+        q = p * (luz + fio)[..., None] * np.array([1, 1 - 0.02, 1 - 0.07], dtype=np.float32) ** (np.abs(h) ** 2)[..., None]
+        return np.where(m[..., None], q, p)
+    c.mudar(marfim)
+    for x, y, k in ((20, 30, 46), (150, 18, 60), (60, 126, 50), (176, 121, 34), (96, 84, 16)):          # rachaduras finas do tempo
+        c.traco([(a, b + 0.5 * math.sin(a / 4)) for a, b in reta(x, x + k, y, 10)], 0.35, mistura(MARFIM, RISCO, 0.42), 0.15)
+    # as barras: dois fios, dentes e os olhos de broca
+    for y, s in ((12, 1), (125, -1)):
+        c.traco(reta(9, L - 9, y), 0.7, RISCO, macio=False)
+        c.traco(reta(9, L - 9, y + 7.4 * s), 0.7, RISCO, macio=False)
+        for i in range(28):
+            x = 11.5 + i * 7.8
+            if i % 2:
+                c.poli(v([(x - 2.3, y + 0.4 * s), (x + 2.3, y + 0.4 * s), (x, y + 4.6 * s)]), RISCO)
+                c.poli(v([(x - 1.9, y + 7.2 * s), (x + 1.9, y + 7.2 * s), (x, y + 5.0 * s)]), OCRE)
+            else:
+                (px, py), = v([(x, y + 3.7 * s)])
+                c.bola(px, py, 2.1, tinta=RISCO)
+                c.bola(px, py, 1.4, tinta=MARFIM)
+                c.bola(px, py, 0.65, tinta=OCRE)
+    CHAO = 110
+    # serra ao longe: linha quebrada, com a sombra riscada de um lado
+    serra = [(10, 84), (28, 66), (36, 73), (50, 58)], [(92, 82), (112, 60), (124, 72), (138, 54), (158, 78), (172, 62), (190, 76), (206, 58), (224, 80)]
+    claro = mistura(MARFIM, RISCO, 0.5)
+    for s in serra[1:]:
+        c.traco(v(s), 0.5, claro, macio=False)
+        for a, b in zip(s, s[1:]):
+            if b[1] > a[1]:
+                hachura(c, v([a, b, (a[0] + (b[0] - a[0]) * 0.35, b[1])]), 62, 1.7, 0.45, claro, False)
+    # o chão e a neve pisada
+    c.traco(reta(9, L - 9, CHAO), 0.9, RISCO, macio=False)
+    for i in range(40):
+        x = 12 + i * 5.4 + c.r.uniform(-1.4, 1.4)
+        y = CHAO + c.r.uniform(2, 11)
+        c.traco(v([(x, y), (x + c.r.uniform(1.6, 3.4), y + 0.2)]), 0.45, RISCO, 0.2)
+
+    # ------------------------------------------------ a casa de neve, com o galo no alto
+    casa = [(14, CHAO, 1), (15, 96), (24, 83), (39, 76), (52, 75), (65, 77), (79, 85), (87, 97), (88, CHAO, 1)]
+    c.forma(v(casa), MARFIM)
+    hachura(c, v([(66, CHAO, 1), (72, 92), (66, 78), (79, 85), (87, 97), (88, CHAO, 1)]), 58, 1.5, 0.5, RISCO)
+    c.contorno(v(casa), 0.9, RISCO)
+    for y, xs in ((102, (24, 36, 48, 84)), (94, (18, 30, 42, 54, 78)), (86, (34, 46, 60, 72)), (80, (40, 52, 64))):
+        larg = 36.5 * math.sqrt(max(0.05, 1 - ((CHAO - y) / 36.0) ** 2))
+        c.traco(v([(51 - larg, y + 1.6), (51, y), (51 + larg, y + 1.6)]), 0.55, RISCO)
+        for x in xs:
+            c.traco(v([(x, y + 1), (x + (x - 51) * 0.05, y + 7.4)]), 0.5, RISCO)
+    porta = [(52, CHAO, 1), (52, 101), (57, 94.6), (64, 93), (71, 94.6), (76, 101), (76, CHAO, 1)]
+    c.forma(v(porta), MARFIM)
+    c.contorno(v(porta), 0.9, RISCO)
+    c.forma(v([(56, CHAO, 1), (56, 103), (60, 98.4), (64, 97.4), (68, 98.4), (72, 103), (72, CHAO, 1)]), RISCO)
+    c.forma(v([(61.4, CHAO, 1), (61.6, 106.4), (64, 101.6, 1), (66.4, 106.4), (66.6, CHAO, 1)]), OCRE)   # a lamparina lá dentro
+
+    # o galo: contorno cheio, riscos dentro
+    for k, q in enumerate((((36, 60), (24, 62), (16, 56), (15, 46)), ((36, 57), (20, 56), (13, 44), (17, 34)), ((37, 54), (21, 46), (17, 33), (25, 26)), ((39, 52), (28, 42), (26, 31), (35, 27)))):
+        c.pluma(v(q), 5.8, MARFIM, RISCO, nervo=False)
+        b = bezier(*v(q), n=12)
+        for i in range(3, 12):
+            dx, dy = b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]
+            n = math.hypot(dx, dy) or 1
+            c.traco([(b[i][0] - dy / n * 1.9, b[i][1] + dx / n * 1.9), (b[i][0] + dx / n * 1.2, b[i][1] + dy / n * 1.2), (b[i][0] + dy / n * 1.9, b[i][1] - dx / n * 1.9)], 0.45, RISCO if k % 2 else OCRE, macio=False)
+    corpo = [(33, 57), (35, 51), (43, 50), (51, 50), (56, 43), (58.4, 34), (63, 29.4), (69, 30), (71.6, 35), (70, 41), (69.6, 50), (67, 60), (59, 66.6), (48, 67.4), (38, 64)]
+    c.forma(v(corpo), MARFIM)
+    hachura(c, v([(36, 62), (46, 63.6), (58, 62), (66, 54), (68, 52), (66.4, 60), (59, 66.6), (48, 67.4), (38, 64)]), -32, 1.35, 0.55, RISCO)
+    for k in range(5):                                                                                    # gola de penas
+        y = 40.5 + k * 3.0
+        c.traco(v([(56.6 - k * 0.8, y), (59.5, y + 2.6), (62.4, y + 0.6), (65.4, y + 2.8), (69.4, y + 0.4)]), 0.55, OCRE if k in (1, 3) else RISCO, macio=False)
+    asa = [(40, 55), (48, 52.6), (57, 55), (59, 59.4), (52, 62.6), (43, 61)]
+    c.forma(v(asa), MARFIM)
+    c.contorno(v(asa), 0.75, RISCO)
+    for k in range(4):
+        c.traco(v([(43 + k * 3.6, 55.4), (45 + k * 3.6, 58), (43.6 + k * 3.6, 61)]), 0.5, RISCO)
+    c.contorno(v(corpo), 0.95, RISCO)
+    c.forma(v([(60, 30.6, 1), (58.4, 24.4), (62, 26.6, 1), (63.4, 21.4), (66.2, 26, 1), (70, 22.4), (70.6, 30.8, 1), (66, 29)]), OCRE)
+    c.contorno(v([(60, 30.6, 1), (58.4, 24.4), (62, 26.6, 1), (63.4, 21.4), (66.2, 26, 1), (70, 22.4), (70.6, 30.8, 1), (66, 29)]), 0.5, RISCO)
+    c.forma(v([(70.4, 31.6, 1), (79, 28.6, 1), (72.4, 35.4, 1)]), RISCO)                                   # o bico aberto
+    c.forma(v([(71.6, 36, 1), (77.6, 38.4, 1), (70.6, 39.6, 1)]), RISCO)
+    c.forma(v([(69.4, 40, 1), (71.8, 44.6), (69.2, 47.4), (67.2, 43.6)]), OCRE)
+    (ox, oy), = v([(66.4, 34.4)])
+    c.bola(ox, oy, 1.5, tinta=RISCO)
+    c.bola(ox, oy, 0.65, tinta=MARFIM)
+    for x in (48.6, 55):
+        c.traco(v([(x, 66.6), (x + 0.6, 75.4)]), 1.2, RISCO)
+        for d in (-3, 0.4, 3.4):
+            c.traco(v([(x + 0.6, 74.6), (x + d, 76.8)]), 0.8, RISCO, 0.5)
+
+    # ------------------------------------------------ o canto gelado: a fita sai do bico, dá suas voltas e cria pingente
+    fita = v([(81, 34.6), (92, 27.6), (106, 30), (119, 38.6), (134, 38), (147, 29.6), (162, 28), (177, 34.4), (190, 38.4), (204, 34), (210, 26.6), (204.6, 23.4), (199.4, 27), (202, 30.4)])
+    q = curva(fita)
+    def no(x):
+        return min((p for p in q[:len(q) * 4 // 5]), key=lambda p: abs(p[0] - x))[1]
+    for x, h, w in ((88, 9, 1.9), (94, 17, 2.5), (100.6, 11, 2.1), (108, 22, 2.8), (115, 12, 2.2), (122, 18, 2.5), (129, 9, 2.0), (136, 14, 2.3), (143, 25, 2.9), (150, 13, 2.2), (157, 20, 2.6),
+                    (164.6, 10, 2.1), (172, 16, 2.5), (180, 24, 2.8), (187.4, 11, 2.1), (194.6, 15, 2.3)):
+        y = no(x) + 1
+        ping = [(x - w, y - 1, 1), (x - w * 0.55, y + h * 0.5), (x, y + h, 1), (x + w * 0.55, y + h * 0.5), (x + w, y - 1, 1)]
+        c.forma(ping, mistura(MARFIM, GELO, 0.34))
+        hachura(c, [(x + w * 0.1, y - 1, 1), (x + w * 0.1, y + h * 0.5), (x, y + h, 1), (x + w * 0.55, y + h * 0.5), (x + w, y - 1, 1)], 70, 1.2, 0.5, GELO)
+        c.contorno(ping, 0.6, RISCO)
+    c.traco(fita, 2.6, RISCO, 2.0, barriga=3.6)
+    c.traco(fita, 1.3, mistura(MARFIM, GELO, 0.2), 0.8, barriga=3.6)
+    for i in range(6, len(q) - 10, 5):
+        c.bola(q[i][0], q[i][1], 0.75, tinta=OCRE if i % 2 else RISCO)
+    gota = lambda x, y, e=1.0: (c.forma([(x, y - 2.7 * e, 1), (x + 1.5 * e, y + 0.3 * e), (x, y + 1.7 * e), (x - 1.5 * e, y + 0.3 * e)], GELO), c.contorno([(x, y - 2.7 * e, 1), (x + 1.5 * e, y + 0.3 * e), (x, y + 1.7 * e), (x - 1.5 * e, y + 0.3 * e)], 0.4, RISCO))
+
+    # ------------------------------------------------ gente de casaco de pele aparando os pingos
+    def pessoa(x, e, vira, pose, barra=OCRE):
+        j = lambda a, b, *r: (x + a * e * vira, CHAO - b * e + cai(x)) + r
+        for a in (-3.1, 2.1):                                                                             # botas de pele
+            c.forma([j(a - 1.7, 0, 1), j(a - 1.5, 7.4, 1), j(a + 1.9, 7.4, 1), j(a + 1.8, 2), j(a + 4.0, 1.5), j(a + 3.8, 0, 1)], RISCO)
+            c.traco([j(a - 1.4, 5), j(a + 1.8, 5)], 0.6 * e, MARFIM)
+        for ombro, mao in pose:                                                                           # braços e luvas
+            c.traco([j(*ombro), j((ombro[0] + mao[0]) / 2 + 0.6, (ombro[1] + mao[1]) / 2 - 1.2), j(*mao)], 4.4 * e, RISCO, 3.8 * e)
+            c.traco([j(*ombro), j((ombro[0] + mao[0]) / 2 + 0.6, (ombro[1] + mao[1]) / 2 - 1.2), j(*mao)], 3.1 * e, MARFIM, 2.6 * e)
+            mx, my, *_ = j(*mao)
+            c.bola(mx, my, 1.9 * e, tinta=RISCO)
+        casaco = [j(-5.0, 6, 1), j(-5.6, 13), j(-4.0, 20.6), j(0, 22.6), j(4.0, 20.6), j(5.6, 13), j(5.0, 6, 1)]
+        c.forma(casaco, MARFIM)
+        hachura(c, [j(0.6, 7, 1), j(1.6, 14), j(1.4, 21.6), j(4.0, 20.6), j(5.6, 13), j(5.0, 6, 1)], 66, 1.25, 0.5, RISCO)
+        c.contorno(casaco, 0.85, RISCO)
+        c.forma([j(-5.3, 6.4, 1), j(-5.4, 9.4, 1), j(5.4, 9.4, 1), j(5.3, 6.4, 1)], barra)
+        for k in range(5):
+            bx, by, *_ = j(-4.2 + k * 2.1, 7.9)
+            c.bola(bx, by, 0.6 * e, tinta=MARFIM)
+        c.traco([j(-5.3, 6.2), j(5.3, 6.2)], 1.3 * e, RISCO)
+        hx, hy, *_ = j(0.6, 26)
+        for a in np.linspace(0, 2 * math.pi, 17, endpoint=False):                                         # pelo do capuz
+            c.traco([(hx + math.cos(a) * 4.4 * e, hy + math.sin(a) * 4.6 * e), (hx + math.cos(a) * 6.3 * e, hy + math.sin(a) * 6.5 * e)], 0.8 * e, RISCO, 0.4 * e)
+        c.bola(hx, hy, 4.9 * e, 5.1 * e, RISCO)
+        c.bola(hx, hy, 3.9 * e, 4.1 * e, mistura(MARFIM, OCRE, 0.22))
+        for s in (-1.3, 1.5):
+            c.bola(hx + (s + 0.6 * vira) * e, hy - 0.9 * e, 0.62 * e, tinta=RISCO)
+        c.bola(hx + 0.5 * vira * e, hy + 1.7 * e, 1.0 * e, 0.8 * e, RISCO)                                # de boca aberta
+
+    def cuia(x, y, w):
+        y += cai(x)
+        c.forma([(x - w, y, 1), (x - w * 0.8, y + w * 0.75), (x, y + w * 1.05), (x + w * 0.8, y + w * 0.75), (x + w, y, 1)], OCRE)
+        c.contorno([(x - w, y, 1), (x - w * 0.8, y + w * 0.75), (x, y + w * 1.05), (x + w * 0.8, y + w * 0.75), (x + w, y, 1)], 0.6, RISCO)
+        c.traco([(x - w, y), (x + w, y)], 1.0, GELO)
+
+    pessoa(107, 1.0, 1, (((-4.0, 18), (-8.2, 32)), ((4.0, 18), (9.0, 32))))
+    cuia(107.4, 73.4, 7.4)
+    pessoa(131, 0.7, 1, (((3, 18), (9.6, 28)), ((-3.4, 18), (-7.4, 12))), GELO)                              # a criança aponta
+    pessoa(181, 1.04, -1, (((-3.4, 17), (-7.6, 22)), ((3.6, 17), (9.4, 22.6))))
+    # o cachorro, sentado, de língua de fora
+    d = lambda a, b, *r: (154 + a, CHAO - b + cai(154)) + r
+    cao = [d(-7, 0, 1), d(-7.4, 7), d(-3.6, 13.4), d(0.6, 17), d(0.4, 22.4, 1), d(1.6, 27.4, 1), d(4, 23.4, 1), d(6.4, 27, 1), d(7.4, 22), d(13.4, 20.4, 1), d(13, 17.6), d(7.6, 16), d(7.2, 9), d(8.4, 1.6), d(9.6, 0, 1), d(3.4, 0, 1)]
+    c.forma(cao, MARFIM)
+    hachura(c, [d(-7, 0, 1), d(-7.4, 7), d(-3.6, 13.4), d(0.6, 17), d(2.4, 10), d(1, 2), d(3.4, 0, 1)], 48, 1.3, 0.55, RISCO)
+    c.contorno(cao, 0.85, RISCO)
+    c.traco([d(-6.4, 2), d(-11, 4), d(-12.4, 9.4), d(-9.4, 12.6), d(-7.4, 10.4)], 3.4, RISCO, 2.2)
+    c.traco([d(-6.4, 2), d(-11, 4), d(-12.4, 9.4), d(-9.4, 12.6), d(-7.4, 10.4)], 1.9, MARFIM, 1.0)
+    c.traco([d(11, 17), d(12, 13.6)], 1.9, OCRE, 1.3)
+    for a, b, r in ((6, 21.2, 0.75), (13, 20, 1.0)):
+        x, y, *_ = d(a, b)
+        c.bola(x, y, r, tinta=RISCO)
+    # o trenó, com um balaio de pingente
+    t_ = lambda a, b, *r: (208 + a, CHAO - b + cai(208)) + r
+    c.traco([t_(-14, 1.4), t_(10, 1.4), t_(15, 5.4), t_(14, 9.6)], 1.3, RISCO)
+    for a in (-10, -2, 6):
+        c.traco([t_(a, 1.4), t_(a, 8)], 1.0, RISCO)
+    c.traco([t_(-13, 8), t_(13, 8)], 1.4, RISCO)
+    c.traco([t_(-12, 8), t_(-15, 20)], 1.2, RISCO)
+    for a, h in ((-7, 13), (-3.6, 17), (0.4, 14), (4, 18), (7.4, 12)):
+        pi = [t_(a - 2, 8, 1), t_(a - 1.6, 8 + h * 0.55), t_(a + 0.6, 8 + h, 1), t_(a + 1.8, 8 + h * 0.5), t_(a + 2, 8, 1)]
+        c.forma(pi, mistura(MARFIM, GELO, 0.34))
+        c.contorno(pi, 0.6, RISCO)
+    c.traco([t_(-10, 11.4), t_(0, 13), t_(10, 11.4)], 1.0, OCRE)
+    for x, y in ((107.8, 64), (143, 70), (142.6, 77), (180.4, 72), (156.8, 64)):
+        gota(x, y + cai(x), 1.0)
+    return c.salvar("granizo")
+
+
+# ---------------------------------------------------------------------------------------------- Java: a sombra no pano
+
+@folha
+def penumbra():
+    """Teatro de sombras: no pano aceso, o galo de couro furado, grande e enfeitado; no escuro, as mãos que o levam e o de verdade, dormindo."""
+    NOITE, COURO, LUZ, BORDA, OURO, RIMA = cor("#140C1F"), cor("#2A0E12"), cor("#FFE9A6"), cor("#6E1B26"), cor("#E0A93E"), cor("#8E6CC9")
+    c = Chapa(NOITE, 37)
+    X0, Y0, X1, Y1 = 20, 8, 214, 113
+    # o pano, com a barra vermelha de florzinhas
+    c.ret(X0 - 9, Y0 - 8, X1 + 9, Y1, BORDA)
+    for i in range(27):
+        x = X0 - 5 + i * 7.9
+        for y in (Y0 - 3.6,):
+            c.poli([(x - 2, y), (x, y - 2), (x + 2, y), (x, y + 2)], OURO)
+    for i in range(13):
+        y = Y0 + 4 + i * 8
+        for x in (X0 - 4.6, X1 + 4.6):
+            c.poli([(x - 2, y), (x, y - 2), (x + 2, y), (x, y + 2)], OURO)
+    c.ret(X0 - 0.8, Y0 - 0.8, X1 + 0.8, Y1, cor("#3A0F16"))
+    pano = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)]
+    c.poli(pano, LUZ)
+    m = c.mascara(pano, False)
+    mancha, fio = c.ruido(30), c.ruido(0.5)
+    tons = np.array([cor("#FFF6D2"), cor("#FFDF8E"), cor("#F4AE4C"), cor("#CF6E2C"), cor("#8A3A22")], dtype=np.float32)
+    def aceso(p, x, y):
+        d = np.hypot((x - 117) / 1.42, y - 40) / 84 + 0.035 * mancha
+        k = np.clip(d, 0, 0.999) * 4
+        i = np.minimum(k.astype(int), 3)
+        q = tons[i] + (tons[i + 1] - tons[i]) * (k - i)[..., None]
+        q = q * (1 + 0.03 * fio + 0.018 * np.sin(x * 7.2) + 0.018 * np.sin(y * 7.2))[..., None]
+        return np.where(m[..., None], q, p)
+    c.mudar(aceso)
+    luz = c.im.copy()                                        # o pano limpo: é ele que aparece nos furos do couro
+    furos = Image.new("1", c.im.size)
+    fd = ImageDraw.Draw(furos)
+    def furo(x, y, r, ry=None):
+        ry = r if ry is None else ry
+        fd.ellipse(((x - r) * S, (y - ry) * S, (x + r) * S, (y + ry) * S), fill=1)
+    def corte(pts, g=0.9, g1=None):
+        q = curva(pts)
+        g1 = g if g1 is None else g1
+        for i, (a, b) in enumerate(zip(q, q[1:])):
+            for k in range(6):
+                t = k / 6
+                r = (g + (g1 - g) * (i + t) / len(q)) * S / 2
+                x, y = (a[0] + (b[0] - a[0]) * t) * S, (a[1] + (b[1] - a[1]) * t) * S
+                fd.ellipse((x - r, y - r, x + r, y + r), fill=1)
+    def flor(x, y, e):
+        furo(x, y, 0.55 * e)
+        for k in range(6):
+            a = k * math.pi / 3
+            furo(x + math.cos(a) * 1.9 * e, y + math.sin(a) * 1.9 * e, 0.72 * e)
+
+    # ------------------------------------------------ o galo de couro
+    # a cauda: sete penas que acabam em caracol, cada uma com a sua fieira de furos
+    for k, (a, b, d, r) in enumerate((((74, 76), (52, 84), (40, 78), 5.2), ((75, 72), (44, 74), (31, 62), 5.8), ((77, 67), (42, 60), (30, 43), 6.2), ((80, 63), (47, 44), (40, 25), 6.4), ((84, 60), (60, 34), (59, 15.5), 6.4),
+                                      ((88, 59), (76, 34), (79, 18), 5.8))):
+        q = bezier(a, b, d, n=22)
+        gira = math.atan2(q[-1][1] - q[-4][1], q[-1][0] - q[-4][0])
+        lado = 1 if k > 1 else -1
+        ponta = [(q[-1][0] + math.cos(gira + lado * s * 0.62) * r * (0.12 + 0.13 * s), q[-1][1] + math.sin(gira + lado * s * 0.62) * r * (0.12 + 0.13 * s)) for s in range(1, 7)]
+        c.traco(q, 3.0, COURO, 7.6, macio=False)
+        c.bola(*q[-1], 4.5, tinta=COURO)
+        for s in np.linspace(-2.1, 2.1, 7):                                                                    # babado da ponta
+            c.bola(q[-1][0] + math.cos(gira + s) * 4.5, q[-1][1] + math.sin(gira + s) * 4.5, 1.25, tinta=COURO)
+        corte([(q[-1][0] + math.cos(gira + 2.6 - s * 0.72) * (3.1 - s * 0.36), q[-1][1] + math.sin(gira + 2.6 - s * 0.72) * (3.1 - s * 0.36)) for s in range(8)], 1.05, 0.8)
+        for i in range(6, 19, 3):
+            furo(*q[i], 0.85 + i * 0.03)
+        for i in range(7, 19, 2):
+            dx, dy = q[i + 1][0] - q[i - 1][0], q[i + 1][1] - q[i - 1][1]
+            n = math.hypot(dx, dy)
+            e = (3.0 + 4.6 * i / 22) / 2 - 0.9
+            for s in (-1, 1):
+                furo(q[i][0] - dy / n * e * s, q[i][1] + dx / n * e * s, 0.36)
+    corpo = [(70, 72), (76, 62), (88, 58), (101, 61), (112, 60), (119, 51), (121, 39), (126, 30), (134, 26.6), (143, 29), (147, 36), (145.4, 44), (142, 51), (141, 62), (136, 76), (124, 86), (106, 89), (88, 86), (76, 80)]
+    c.forma(corpo, COURO)
+    for i in range(10):                                                                                        # babado do peito
+        t = i / 9
+        x, y = bezier((141.4, 53), (142.6, 74), (126, 86), (106, 89.4), n=9)[i]
+        c.bola(x, y, 1.9, tinta=COURO)
+        furo(x - 0.6 * (1 - t), y - 0.6, 0.55)
+    for k in range(5):                                                                                         # gola em meia-lua
+        y = 46 + k * 4.6
+        x0, x1 = 120.6 - k * 2.4, 142.6 - k * 0.5
+        n = 5 + k // 2
+        for i in range(n):
+            u = (i + 0.5) / n
+            x = x0 + (x1 - x0) * u
+            corte([(x - 1.5, y + 0.4 * math.sin(u * 3)), (x, y + 2.0), (x + 1.5, y + 0.4 * math.sin(u * 3))], 0.72)
+    flor(97, 73, 2.0)
+    corte([(80, 71), (84, 64.6), (93, 62.6), (103, 64.6), (109, 70.6), (108, 78), (101, 82), (92, 82.6), (83, 79), (80, 71)], 0.85)  # a asa
+    for i in range(7):
+        a = 2.5 - i * 0.44
+        corte([(98 + math.cos(a) * 9.4, 73 + math.sin(a) * 7.0), (98 + math.cos(a + 0.16) * 14.4, 73 + math.sin(a + 0.16) * 11.2)], 0.8, 0.5)
+    for i in range(6):
+        flor(116 + (i % 3) * 7.6 - (i // 3) * 3.4, 69.4 + (i // 3) * 7.4, 0.66)
+    # cabeça: crista em chama, brinco de flor, olho comprido de sono
+    for dx, dy, g in ((-9, -4, 3.4), (-5.4, -11, 4.0), (0.4, -14.6, 4.4), (6.4, -11.6, 3.8)):
+        c.traco([(133 + dx * 0.4, 30), (133 + dx * 0.9, 30 + dy * 0.55), (133 + dx + 2.4, 30 + dy)], g + 1.6, COURO, 1.3)
+        corte([(133 + dx * 0.5, 27), (133 + dx * 0.9 + 0.3, 29.4 + dy * 0.5), (133 + dx + 1.5, 31 + dy * 0.82)], 0.95, 0.5)
+    c.forma([(145, 31.4, 1), (152, 32.6), (160, 38.6, 1), (152.4, 38.4), (146.6, 39.4, 1)], COURO)
+    c.forma([(146.4, 40, 1), (151, 40.4), (154, 43, 1), (149, 43.6), (145, 43, 1)], COURO)
+    c.forma([(144.6, 42.6, 1), (149.6, 47.4), (148.4, 54), (144.4, 54.6), (142.4, 48.6)], COURO)
+    corte([(145.2, 46.4), (146.8, 50), (145.6, 52.6)], 1.0, 0.7)
+    corte([(135.6, 35.6), (139.4, 33.4), (143.6, 35.4), (139.6, 37), (135.6, 35.6)], 0.7)
+    furo(139.8, 35.4, 0.6)
+    corte([(147.6, 36), (152, 36)], 0.6, 0.4)
+    flor(131, 39.6, 0.62)
+    # pernas
+    for x, y, d in ((104, 86, -1), (118, 86, 4)):
+        c.traco([(x, y), (x + d, 95), (x + d + 1, 104)], 3.6, COURO, 2.4)
+        for a in (-6, 0.6, 7):
+            c.traco([(x + d + 1, 103), (x + d + 1 + a * 0.6, 104.6), (x + d + 1 + a, 107)], 2.0, COURO, 1.0)
+        for k in range(3):
+            furo(x + d * (0.4 + k * 0.25), y + 5.4 + k * 4, 0.5)
+    # a lua e as estrelas furadas num leque de couro, e duas galinhas de couro que bocejam
+    c.traco([(188, 21), (181, 29), (183, 39), (192, 44), (200, 41)], 2.2, COURO, 1.6, barriga=5.4)
+    for i in range(5):
+        a = 2.05 + i * 0.5
+        furo(193 + math.cos(-a) * 9.4, 31 - math.sin(-a) * -9.6, 0.7)
+    for x, y, e in ((198, 27, 1.0), (171, 20, 0.8), (26.5, 20, 0.0)):
+        if e:
+            for k in range(4):
+                a = k * math.pi / 2
+                c.poli([(x + math.cos(a) * 4 * e, y + math.sin(a) * 4 * e), (x + math.cos(a + 0.8) * 1.2 * e, y + math.sin(a + 0.8) * 1.2 * e), (x + math.cos(a - 0.8) * 1.2 * e, y + math.sin(a - 0.8) * 1.2 * e)], COURO)
+            c.bola(x, y, 1.1 * e, tinta=COURO)
+    def galinha(x, e, sobe):
+        j = lambda a, b, *r: (x - a * e, 110 - b * e) + r
+        for a, b in ((-12.6, 17), (-14, 13), (-13.4, 9)):
+            c.traco([j(-5, 8), j(a * 0.8, b * 0.9), j(a, b)], 3.2 * e, COURO, 3.8 * e)
+            furo(*j(a * 0.92, b * 0.95)[:2], 0.7 * e)
+        c.forma([j(-7, 9), j(-3, 12), j(1.6, 12.6), j(4.6, 17), j(6.0, 21.6), j(9.4, 22), j(10.4, 18), j(9.2, 11), j(5, 4.6), j(-2.6, 3.6)], COURO)
+        c.forma([j(9.6, 21.4, 1), j(15, 23.4 + sobe, 1), j(10.4, 19, 1)], COURO)
+        c.forma([j(10, 18.6, 1), j(13.6, 16.4, 1), j(9.6, 16.4, 1)], COURO)
+        for a, b in ((5.6, 23.6), (7.8, 24.6), (9.6, 23.6)):
+            c.bola(*j(a, b)[:2], 1.5 * e, tinta=COURO)
+        corte([j(6.6, 19.4), j(7.8, 18.8), j(9.0, 19.4)], 0.55)
+        corte([j(-4, 9), j(0, 10), j(4, 8.6), j(2, 6), j(-2.4, 6), j(-4, 9)], 0.6)
+        furo(*j(0.6, 8)[:2], 0.8 * e)
+        for a in (-0.6, 2.8):
+            c.traco([j(a, 4.4), j(a, 0)], 1.1 * e, COURO)
+    galinha(191, 0.98, 1.2)
+    galinha(167, 0.72, 0.4)
+    c.im.paste(luz, (0, 0), furos)
+    # a sombra não é toda preta: o couro pintado deixa passar um pouco de vermelho perto da luz
+    s = np.asarray(c.im, dtype=np.float32)
+    preto = (np.abs(s - np.float32(COURO)).sum(axis=2) < 6) & m
+    c.mudar(lambda p, x, y: np.where(preto[..., None], p + (np.clip(1 - np.hypot(x - 117, y - 40) / 84, 0, 1) ** 1.3)[..., None] * np.float32([66, 16, 10]), p))
+
+    # ------------------------------------------------ do lado de cá do pano
+    c.ret(0, Y1, L, A, NOITE)
+    c.ret(4, Y1 - 1, L - 4, Y1 + 10, cor("#2C3A22"))                                                        # o tronco de bananeira que segura as varetas
+    for i in range(44):
+        x = 6 + i * 5.2
+        c.traco([(x, Y1 - 0.4), (x + 1.4, Y1 + 4), (x, Y1 + 9.6)], 0.5, cor("#1B2616"))
+    c.ret(4, Y1 - 1, L - 4, Y1 + 0.3, cor("#6E8A48"))
+    # as varetas de osso
+    OSSO = cor("#E8D5A8")
+    for a, b, g in (((110, 86), (106, 133), 1.5), ((139, 62), (152, 131), 1.2)):
+        c.traco([a, b], g + 1.0, COURO, macio=False)
+        c.traco([a, b], g * 0.55, mistura(COURO, OSSO, 0.35), macio=False)
+        t = (Y1 - a[1]) / (b[1] - a[1])
+        c.traco([(a[0] + (b[0] - a[0]) * t, Y1), b], g, OSSO, macio=False)
+    # as mãos: punho de manga roxa, dedos fechados em volta da vareta, com a luz do pano na beira
+    def mao(x, y, v):
+        j = lambda a, b, *r: (x + a * v, y + b) + r
+        manga = [j(-7, 7, 1), j(-15, 16), j(-25, 23, 1), j(6, 23, 1), j(4, 12), j(3, 6, 1)]
+        c.forma(manga, cor("#3B2560"))
+        c.traco([j(-7, 7), j(-15, 16), j(-25, 23)], 0.9, RIMA)
+        c.traco([j(-6.6, 8.8), j(-1, 10), j(3.4, 8)], 1.3, OURO)
+        PELE, ESC = cor("#8A5236"), cor("#5E3322")
+        c.forma([j(-6.6, 8), j(-7.6, 0), j(-4.6, -5), j(1, -6), j(4.4, -2), j(3.6, 7)], ESC)
+        for k in range(4):
+            yy = -5.6 + k * 3.1
+            c.traco([j(-6.6 + k * 0.3, yy + 0.6), j(-1.6, yy - 0.8), j(3.6 - k * 0.3, yy + 1.0)], 3.3, ESC, 2.9)
+            c.traco([j(-6.0 + k * 0.3, yy), j(-1.6, yy - 1.3), j(3.0 - k * 0.3, yy + 0.4)], 2.0, PELE, 1.7)
+            c.traco([j(-5.6 + k * 0.3, yy - 1.1), j(-1.6, yy - 2.3), j(2.6 - k * 0.3, yy - 0.7)], 0.5, cor("#F0B070"))
+        c.traco([j(-5.6, 3.6), j(-3.4, -3), j(0.4, -8.4)], 3.4, ESC, 2.6)
+        c.traco([j(-5.2, 3.2), j(-3.2, -3.2), j(0.3, -8.4)], 2.0, PELE, 1.5)
+        c.bola(*j(0.9, -9.2)[:2], 0.8, tinta=cor("#F6C890"))
+    mao(106, 131, 1)
+    mao(152.4, 131, -1)
+    # o galo de verdade, enrolado de sono, com o bico debaixo da asa
+    g = lambda a, b, *r: (40 + a, A - b) + r
+    PRETO = cor("#0C0714")
+    for q in ((g(-14, 10), g(-30, 16), g(-38, 10), g(-38, 2)), (g(-14, 14), g(-28, 25), g(-38, 20), g(-41, 9)), (g(-12, 18), g(-22, 33), g(-35, 31), g(-41, 20))):
+        c.pluma([p_[:2] for p_ in q], 6.4, PRETO, RIMA, nervo=False)
+    ave = [g(-18, 0, 1), g(-20, 9), g(-14, 18), g(-4, 21), g(4, 26), g(13, 29.4), g(22, 26), g(26, 18), g(25, 8), g(22, 0, 1)]
+    c.forma(ave, PRETO)
+    c.traco([q[:2] for q in ave[1:9]], 1.0, RIMA)
+    for dx, h in ((5.4, 5.4), (9.6, 7.0), (14, 6.0)):                                                            # crista caída
+        c.traco([g(dx + 3, 27), g(dx + 1.2, 27.6 + h * 0.5), g(dx - 1.6, 27 + h * 0.9)], 3.4, cor("#7E2436"), 2.0)
+    c.traco([g(3.4, 26), g(13, 29.4), g(21, 27)], 0.8, RIMA)
+    c.forma([g(-10, 3), g(-8, 13), g(2, 17), g(13, 15.4), g(18, 9), g(10, 3.6), g(0, 1)], cor("#1D1230"))         # a asa por cima do bico
+    c.traco([g(-10, 3), g(-8, 13), g(2, 17), g(13, 15.4), g(18, 9)], 0.9, RIMA)
+    for k in range(4):
+        c.traco([g(-5 + k * 5, 12.4 - k * 0.5), g(-3 + k * 5, 8), g(-5.4 + k * 5, 4)], 0.6, mistura(RIMA, NOITE, 0.45))
+    c.traco([g(8.4, 21.4), g(10.8, 20), g(13.4, 21.6)], 1.1, cor("#E8D5A8"))                                       # o olho fechado
+    # a lamparina no chão, do outro lado
+    b = lambda a, h, *r: (204 + a, A - h) + r
+    for r_, k in ((17, 0.16), (11, 0.22), (6.5, 0.3)):
+        c.mudar(lambda p, x, y, r_=r_, k=k: p + (np.clip(1 - np.hypot(x - 204, y - (A - 17)) / r_, 0, 1) * 255 * k)[..., None] * np.float32([1.0, 0.62, 0.2]))
+    c.forma([b(-9, 9, 1), b(-6, 2.6), b(0, 1), b(6, 2.6), b(9, 9, 1)], cor("#8C5A22"))
+    c.traco([b(-9, 9), b(9, 9)], 1.5, OURO)
+    c.traco([b(-6.6, 5), b(0, 3.2), b(6.6, 5)], 0.7, cor("#5A3614"))
+    c.forma([b(-2.4, 9.6, 1), b(-3.2, 13.6), b(0.6, 21, 1), b(3.2, 13.4), b(2.2, 9.6, 1)], cor("#F4AE4C"))
+    c.forma([b(-1.2, 9.8, 1), b(-1.5, 12.4), b(0.3, 16.6, 1), b(1.6, 12.4), b(1.1, 9.8, 1)], cor("#FFF6D2"))
+    return c.salvar("penumbra", 48)
 
 
 # ---------------------------------------------------------------------------------------------------------------- tudo

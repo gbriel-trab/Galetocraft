@@ -337,7 +337,7 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 		g.pose().popMatrix();
 	}
 
-	/** As sete plumas abertas em leque. */
+	/** As nove plumas abertas em leque. */
 	private static void leque(GuiGraphics g, Font font, int x, int pe) {
 		sombra(g, x, pe, 12);
 		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/plumas/leque.png"), x - 45, pe - 46, 0, 0, 90, 47, 90, 47);

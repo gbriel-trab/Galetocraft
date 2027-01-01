@@ -1,12 +1,12 @@
 {
   "block.galetocraft.galo_do_telhado": ["Galo do telhado", "Weathercock"],
-  "block.galetocraft.galo_do_telhado.dica": ["Aponta onde acampa um Mestre que falta vencer e, depois, um Dono do Pedaço.", "Points to a Master you haven't beaten and, after all seven, to a Turf Boss."],
+  "block.galetocraft.galo_do_telhado.dica": ["Aponta onde acampa um Mestre que falta vencer e, depois, um Dono do Pedaço.", "Points to a Master you haven't beaten and, after all nine, to a Turf Boss."],
   "block.galetocraft.galo_do_telhado.como": ["Clique para ler o rumo.", "Click it to read the bearing."],
   "subtitles.galetocraft.galo_do_telhado": ["Galo do telhado range", "Weathercock creaks"],
   "galo_do_telhado.aponta": ["Aponta para %s", "It points to %s"],
   "galo_do_telhado.aqui": ["É por aqui mesmo: %s", "It's right around here: %s"],
   "galo_do_telhado.procurando": ["Girando atrás do rumo…", "Spinning to find its bearings…"],
-  "galo_do_telhado.completo": ["As sete plumas já têm cor: ele só gira com o vento.", "All seven plumes have their color: it just turns with the wind."],
+  "galo_do_telhado.completo": ["As nove plumas já têm cor: ele só gira com o vento.", "All nine plumes have their color: it just turns with the wind."],
   "galo_do_telhado.nada": ["Nenhum lugar de Mestre que falta por perto: ele só gira com o vento.", "None of the missing Masters camp anywhere near here: it just turns with the wind."],
   "galo_do_telhado.nao_ajuda": ["Aqui o vento não ajuda: ele gira à toa.", "The wind is no help here: it just spins around."],
   "galo_do_telhado.de": ["Galo de %1$s: %2$s", "%1$s's weathercock: %2$s"],
@@ -16,5 +16,7 @@
   "galo_do_telhado.lugar.cascalho": ["montanhas ou uma costa rochosa", "mountains or a stony shore"],
   "galo_do_telhado.lugar.ventania": ["uma planície, uma pradaria ou colinas", "plains, a meadow, or hills"],
   "galo_do_telhado.lugar.faisca": ["colinas das ventanias, savana alta ou picos rochosos", "windswept hills, high savanna, or stony peaks"],
+  "galo_do_telhado.lugar.granizo": ["a neve: campos gelados, encostas ou taiga nevada", "the snow: icy fields, slopes, or snowy taiga"],
+  "galo_do_telhado.lugar.penumbra": ["uma floresta escura, um jardim pálido ou uma taiga", "a dark forest, a pale garden, or a taiga"],
   "galo_do_telhado.lugar.terreiro": ["uma planície, uma savana ou uma pradaria", "plains, a savanna, or a meadow"]
 }

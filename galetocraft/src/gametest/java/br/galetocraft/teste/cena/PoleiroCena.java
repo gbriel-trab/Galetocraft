@@ -61,7 +61,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 3.5 0 10");
 		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, Plumas.MESTRES));
 		morar(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
-		palco.conferirIgual(10, palco.noServidor(p -> Moradores.de(p).size()), "sete plumas: dez moradores");
+		palco.conferirIgual(10, palco.noServidor(p -> Moradores.de(p).size()), "com as plumas, cabem dez moradores");
 		palco.conferir(MapaCena.noMapa(palco, "poleiro"), "e o poleiro deles aparece no mapa");
 		palco.esperar(25);
 		if (parte("dia"))

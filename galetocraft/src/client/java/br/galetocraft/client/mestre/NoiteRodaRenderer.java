@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Desenha o cenário da Noite dos sete: fogo, cadeiras, lampiões, palanque e o balão de quem fala. Nada disso é bloco. */
+/** Desenha o cenário da Noite dos Mestres: fogo, cadeiras, lampiões, palanque e o balão de quem fala. Nada disso é bloco. */
 public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRodaRenderer.Estado> {
 	private static final BlockState FOGO = Blocks.CAMPFIRE.defaultBlockState(), CINZA = FOGO.setValue(CampfireBlock.LIT, false),
 			PEDRA = Blocks.COBBLESTONE.defaultBlockState(), SEIXO = Blocks.STONE.defaultBlockState(), LENHA = Blocks.OAK_LOG.defaultBlockState(),
@@ -42,13 +42,14 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 	/** Largura do balão, em pontos da letra. */
 	private static final int BALAO = 140;
 	/** Para que lado o balão de cada um sai: na luta, para não tapar os galetos nem fugir da tela; na roda, para longe da fumaça. */
-	private static final int[] DESVIO_NA_LUTA = { 15, -50, -62, 62, 62, 45, -15 }, DESVIO_NA_RODA = { 0, 0, 0, -45, 0, 0, 0 };
+	private static final int[] DESVIO_NA_LUTA = { 15, -35, -56, -62, 62, 62, 50, 20, -15 }, DESVIO_NA_RODA = { 0, 0, 0, 0, -45, 0, 0, 0, 0 };
+	private static final int QUANTOS = NoiteLugar.ORDEM.size();
 
 	public static final class Estado extends EntityRenderState {
 		NoiteLugar lugar;
 		boolean aceso, naArena;
-		final boolean[] cadeira = new boolean[7];
-		final int[] luz = new int[7];
+		final boolean[] cadeira = new boolean[QUANTOS];
+		final int[] luz = new int[QUANTOS];
 		int luzDoFogo;
 		Vec3 canto = Vec3.ZERO;
 		/** O balão: onde está a cabeça de quem fala, o nome e a frase (nula = ninguém fala). */
@@ -79,7 +80,7 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 		e.aceso = r.aceso();
 		e.naArena = r.naArena();
 		e.luzDoFogo = LightTexture.pack(e.aceso ? 14 : 0, 15);
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < QUANTOS; i++) {
 			e.cadeira[i] = r.cadeira(i);
 			final Vec3 p = e.naArena ? e.lugar.palanque(i).add(0, NoiteLugar.ALTO, 0) : e.lugar.cadeira(i);
 			e.luz[i] = LevelRenderer.getLightColor(r.level(), BlockPos.containing(p.x, p.y + 0.5, p.z));
@@ -104,7 +105,7 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 		super.submit(e, pose, fila, camera);
 		if (!e.naArena)
 			fogueira(e, pose, fila);
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < QUANTOS; i++) {
 			if (!e.cadeira[i])
 				continue;
 			final Vec3 p = (e.naArena ? e.lugar.palanque(i) : e.lugar.cadeira(i)).subtract(e.canto);
@@ -159,12 +160,12 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 		// os pedaços vizinhos se cruzam na frente: uma diferença mínima de altura evita que os tablados pisquem
 		final float topo = (float) NoiteLugar.ALTO - (i % 2) * 0.012f;
 		for (int c = -1; c <= 1; c++) {
-			AcampamentoDesenho.peca(pose, fila, FENO, c * 0.88f, 0, 0, 0.87f, 1.16f, 1.3f, 0, 0, luz);
-			AcampamentoDesenho.peca(pose, fila, FENO, c * 0.88f, 1.16f, 0, 0.87f, 1.16f, 1.3f, 0, 0, luz);
-			AcampamentoDesenho.peca(pose, fila, TABUA, c * 0.94f, topo - 0.2f, 0, 0.94f, 0.2f, 1.6f, 0, 0, luz);
+			AcampamentoDesenho.peca(pose, fila, FENO, c * 0.68f, 0, 0, 0.67f, 1.16f, 1.3f, 0, 0, luz);
+			AcampamentoDesenho.peca(pose, fila, FENO, c * 0.68f, 1.16f, 0, 0.67f, 1.16f, 1.3f, 0, 0, luz);
+			AcampamentoDesenho.peca(pose, fila, TABUA, c * 0.74f, topo - 0.2f, 0, 0.74f, 0.2f, 1.6f, 0, 0, luz);
 		}
 		for (int s = -1; s <= 1; s += 2)
-			AcampamentoDesenho.peca(pose, fila, POSTE, s * 1.36f, 0, -0.72f, 0.16f, topo + 0.02f, 0.16f, 0, 0, luz);
+			AcampamentoDesenho.peca(pose, fila, POSTE, s * 1.06f, 0, -0.72f, 0.16f, topo + 0.02f, 0.16f, 0, 0, luz);
 	}
 
 	private static void lampiao(Vec3 p, float alto, PoseStack pose, SubmitNodeCollector fila) {

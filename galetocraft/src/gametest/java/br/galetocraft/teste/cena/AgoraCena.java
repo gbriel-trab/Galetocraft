@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class AgoraCena implements CenaNoJogo {
 	/** Lugares de mentira para o mapa; vazia fora desta cena. */
-	private static final List<Lugar> DE_FORA = new CopyOnWriteArrayList<>();
+	private static final List<Lugar> POSTOS = new CopyOnWriteArrayList<>();
 	private static boolean ligada;
 
 	private Palco palco;
@@ -59,7 +59,7 @@ public final class AgoraCena implements CenaNoJogo {
 		this.palco = palco;
 		if (!ligada) {
 			ligada = true;
-			Lugares.fonte((p, saida) -> DE_FORA.forEach(saida));
+			Lugares.fonte((p, saida) -> POSTOS.forEach(saida));
 		}
 		palco.limpar();
 		passos("pt", true);
@@ -75,7 +75,7 @@ public final class AgoraCena implements CenaNoJogo {
 
 	/** Como no primeiro dia: sem galeto, sem metas, sem plumas. */
 	private void limpo() {
-		DE_FORA.clear();
+		POSTOS.clear();
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> {
 			EquipeTreinador.gravar(p, EquipeTreinador.VAZIA);
@@ -128,7 +128,7 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "7_fogueira", Proximo.MESTRE, tocar ? TelaMapa.class : null, -9);
 		plumas(6);
 		passo(lingua, "8_plumas", Proximo.PLUMAS, tocar ? TelaMapa.class : null, -9);
-		DE_FORA.removeIf(l -> l.tipo().equals("mestre")); // só sobrou a fogueira de quem ele acabou de vencer
+		POSTOS.removeIf(l -> l.tipo().equals("mestre")); // só sobrou a fogueira de quem ele acabou de vencer
 		lugar("mestre", 12, -30, Textos.t("mapa.lugar.mestre", Mestres.nome(Plumas.MESTRES.getFirst())));
 		passo(lingua, "8_fogueira_de_quem_perdeu", Proximo.PLUMAS, tocar ? TelaGaletario.class : null, 3);
 		if (tocar)
@@ -136,7 +136,7 @@ public final class AgoraCena implements CenaNoJogo {
 		plumas(7);
 		passo(lingua, "9_noite", Proximo.NOITE, tocar ? TelaGaletario.class : null, 3);
 		if (tocar)
-			palco.conferirIgual(-1, TelaGaletario.testePlumaTocada(), "a página das plumas abre no botão de chamar os sete");
+			palco.conferirIgual(-1, TelaGaletario.testePlumaTocada(), "a página das plumas abre no botão de chamar os Mestres");
 		marcar(Meta.NOITE);
 		passo(lingua, "10_galetario", Proximo.GALETARIO, tocar ? TelaGaletario.class : null, 1);
 		sabe(false);
@@ -183,7 +183,7 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> abre.isInstance(mc.screen) && (!(mc.screen instanceof TelaGaletario t) || t.testeAba() == aba)),
 				nome + ": o toque abre " + abre.getSimpleName() + ", e abriu " + palco.tela());
 		if (abre == TelaMapa.class)
-			palco.conferirIgual(noChao(DE_FORA.getLast().onde()), noMeio(), nome + ": e o mapa abre no lugar de que o bilhete fala");
+			palco.conferirIgual(noChao(POSTOS.getLast().onde()), noMeio(), nome + ": e o mapa abre no lugar de que o bilhete fala");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
@@ -218,7 +218,7 @@ public final class AgoraCena implements CenaNoJogo {
 	}
 
 	private void lugar(String tipo, int dx, int dz, Component nome) {
-		palco.fazerNoServidor(p -> DE_FORA.add(new Lugar(tipo, p.level().dimension(), p.blockPosition().offset(dx, 0, dz), nome)));
+		palco.fazerNoServidor(p -> POSTOS.add(new Lugar(tipo, p.level().dimension(), p.blockPosition().offset(dx, 0, dz), nome)));
 		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> br.galetocraft.client.mapa.Mapa.lugares().stream().filter(l -> l.tipo().equals(tipo)).map(l -> l.nome().getString()).toList()
 				.equals(List.of(nome.getString())))), "o mapa fica sabendo: " + tipo);
 	}

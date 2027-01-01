@@ -1,4 +1,4 @@
-"""O livro da Noite dos sete (cartão 23): o cordel, um folheto de feira com a capa em xilogravura.
+"""O livro da Noite dos Mestres (cartão 23): o cordel, um folheto de feira com a capa em xilogravura.
 
 A capa é um galo cantando para a lua, talhado em preto com os riscos da goiva, entre duas barras vermelhas, e o barbante que
 segura as folhas. O galo é um mapa de letras: cada letra é um pixel.

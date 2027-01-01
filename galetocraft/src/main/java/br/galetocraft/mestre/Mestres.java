@@ -67,8 +67,10 @@ import org.jspecify.annotations.Nullable;
  * jogo e seguem viagem ({@link Acampamento}); quem o jogador ainda não venceu aparece antes (frequência PROVISÓRIA: o banco
  * não a define). A classe, Instrutor 65% / Veterano 25% / Mestre 10%, decide a força dos golpes que ele ensina
  * ({@link Aprendizado#complexidade});</li>
- * <li>conversar com um Mestre revela, no Galetário, o que as espécies do seu bando aprendem em treino;</li>
- * <li>o treino é gratuito e repetível: escolhe-se o aprendiz e o golpe; a Rinha de treino faz o resto.</li>
+ * <li>cada um só ensina golpes do próprio elemento ({@link Aprendizado.Mestre#ensina}); conversar com ele revela, no Galetário, o que as
+ * espécies do seu bando aprendem com ele;</li>
+ * <li>o treino é gratuito e repetível: escolhe-se o aprendiz e o golpe; a Rinha de treino faz o resto. Quem não tem o que aprender com
+ * ele pode só desafiá-lo: a vitória pinta a pluma do mesmo jeito.</li>
  * </ul>
  * Só chegam Mestres que têm parceiros já no jogo (regra "só aprovados no jogo"); o Terreiro usa qualquer espécie.
  */
@@ -100,7 +102,7 @@ public final class Mestres {
 		}
 	}
 
-	/** Cliente → servidor: treinar o galeto (identidade permanente) no golpe escolhido. */
+	/** Cliente → servidor: treinar o galeto (identidade permanente) no golpe escolhido ("" = só desafiar o Mestre). */
 	public record Treinar(int entidade, UUID galeto, String golpe) implements CustomPacketPayload {
 		public static final Type<Treinar> TIPO = new Type<>(GaletocraftMod.id("mestre_treinar"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Treinar> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT,
@@ -263,7 +265,7 @@ public final class Mestres {
 
 	// ---------------------------------------------------------------- conversa e treino
 
-	/** O jogador clicou no Mestre: revela o treino das espécies do bando e plantel e abre a tela. */
+	/** O jogador clicou no Mestre: revela o que ele ensina às espécies do bando e do plantel e abre a tela. */
 	static void abrir(ServerPlayer jogador, MestreEntity mestre) {
 		if (GerenciadorRinhas.emRinha(jogador))
 			return;
@@ -274,7 +276,7 @@ public final class Mestres {
 		for (EquipeTreinador.Guardado g : todos) {
 			final Especie e = DadosGaletocraft.get().especie(g.especie());
 			if (e != null)
-				for (Aprendizado.Item i : Aprendizado.get().porMestre(e.numero()))
+				for (Aprendizado.Item i : Aprendizado.get().porMestre(e.numero(), mestre.dados()))
 					Descobertas.aprenderComMestre(jogador, e, i.id());
 		}
 		ServerPlayNetworking.send(jogador, new Abrir(mestre.getId(), mestre.slug(), mestre.classe(),
@@ -283,7 +285,7 @@ public final class Mestres {
 
 	static void treinar(ServerPlayer jogador, Treinar t) {
 		final Entity ent = jogador.level().getEntity(t.entidade());
-		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino, nem quem largou o acampamento para isso; quem está em casa, dá
+		// quem veio sentar na cadeira ou lutar na Noite dos Mestres não dá treino, nem quem largou o acampamento para isso; quem está em casa, dá
 		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() && mestre.casa() == null || mestre.fora() || GerenciadorRinhas.emRinha(jogador)
 				|| mestre.distanceToSqr(jogador) > MestreEntity.ALCANCE_DA_CONVERSA * MestreEntity.ALCANCE_DA_CONVERSA)
 			return;
@@ -303,15 +305,15 @@ public final class Mestres {
 		final Especie esp = DadosGaletocraft.get().especie(aprendiz.especie());
 		if (esp == null)
 			return;
-		// o golpe precisa estar no treino da espécie, não pode ser assinatura nem já aprendido
+		// o golpe precisa ser do elemento dele e do treino da espécie, e não pode ser assinatura nem já aprendido
 		Aprendizado.Item item = null;
-		for (Aprendizado.Item i : Aprendizado.get().porMestre(esp.numero()))
+		for (Aprendizado.Item i : Aprendizado.get().porMestre(esp.numero(), m))
 			if (i.id().equals(t.golpe()) && !i.exclusivo())
 				item = i;
-		if (item == null || aprendiz.individuo().golpesDeMestre().contains(item.id()))
+		if (!t.golpe().isEmpty() && (item == null || aprendiz.individuo().golpesDeMestre().contains(item.id())))
 			return;
 		// a classe do Mestre decide a força das técnicas que ele ensina
-		if (Aprendizado.complexidade(item) > mestre.classe()) {
+		if (item != null && Aprendizado.complexidade(item) > mestre.classe()) {
 			jogador.displayClientMessage(Textos.t("mestres.fraco", nome(mestre.slug())).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
@@ -322,8 +324,8 @@ public final class Mestres {
 		}
 		final String nome = m.nome(Textos.Lingua.de(jogador));
 		final Desafio treino = Desafio.treino(Textos.Lingua.de(jogador), m, galetos(trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()),
-				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), Aprendizado.golpe(esp.numero(), item))
-				.falando(Textos.em(jogador, "mestres.aceitou", nome))
+				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), item == null ? null : Aprendizado.golpe(esp.numero(), item))
+				.falando(Textos.em(jogador, item == null ? "mestres.aceitou.desafio" : "mestres.aceitou", nome))
 				.nofim(Textos.em(jogador, "mestres.venceu", nome), Textos.em(jogador, "mestres.deixou"))
 				.com(mestre).em(lugar)
 				.aoTerminar(r -> {
@@ -369,7 +371,7 @@ public final class Mestres {
 
 	private static void tentarChegar(ServerPlayer p) {
 		if (!pronto(p) || p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
-				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA)
+				|| NoiteDosMestres.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA)
 				|| Passagem.chegando((ServerLevel) p.level(), p.position(), Acampamento.regras().longe()) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
 			return;
 		chegarPerto(p);
@@ -394,7 +396,7 @@ public final class Mestres {
 				continue;
 			final Holder<Biome> bioma = mundo.getBiome(c.fogueira());
 			for (Aprendizado.Mestre m : Aprendizado.get().mestres())
-				if (disponivel(m) && !Plumas.DE_FORA.contains(m.slug()) && combina(bioma, m.biomas()) && !emCasaPerto(mundo, c.fogo(), m.slug()))
+				if (disponivel(m) && combina(bioma, m.biomas()) && !emCasaPerto(mundo, c.fogo(), m.slug()))
 					vagas.computeIfAbsent(m, x -> new ArrayList<>()).add(c);
 		}
 		final Aprendizado.Mestre m = Acampamento.sortear(List.copyOf(vagas.keySet()), x -> Plumas.venceu(p, x.slug()), rnd);
@@ -469,7 +471,7 @@ public final class Mestres {
 
 	/**
 	 * Põe um Mestre exatamente aqui, virado para {@code giro}, como convidado de outra parte do jogo (a cadeira na calçada, a
-	 * Noite dos sete): não acampa, não toca o berrante, não conta dias e não vai embora sozinho. Não é salvo com o mundo:
+	 * Noite dos Mestres): não acampa, não toca o berrante, não conta dias e não vai embora sozinho. Não é salvo com o mundo:
 	 * quando o mundo abre de novo, quem convidou chama outra vez. Para mandá-lo embora, {@link MestreEntity#irEmbora}
 	 * (acena, sai andando e some) ou {@code discard()} (some na hora). Vem com a classe Mestre; {@link MestreEntity#definir}
 	 * troca. Nulo se o id não existe.
@@ -485,7 +487,7 @@ public final class Mestres {
 		return e;
 	}
 
-	/** Este Mestre já está por aqui como convidado: em casa, numa cadeira ou na roda dos sete? */
+	/** Este Mestre já está por aqui como convidado: em casa, numa cadeira ou na roda dos Mestres? */
 	public static boolean convidadoPerto(ServerLevel mundo, Vec3 onde, String slug, double raio) {
 		return NO_MUNDO.stream().anyMatch(m -> m.level() == mundo && !m.isRemoved() && m.convidado() && m.slug().equals(slug) && m.position().closerThan(onde, raio));
 	}

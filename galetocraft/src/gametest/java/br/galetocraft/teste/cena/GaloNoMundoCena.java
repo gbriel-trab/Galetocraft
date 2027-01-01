@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GALETO_MUNDO=normal: o galo do telhado num mundo com biomas. Quanto a procura custa, se o lugar é mesmo o que ele diz, o toque, a
- * pluma ganha, os sete vencidos, o Nether, a visita, o dono fora do jogo e o mundo salvo.
+ * pluma ganha, os nove vencidos, o Nether, a visita, o dono fora do jogo e o mundo salvo.
  */
 public final class GaloNoMundoCena implements CenaNoJogo {
 	/** O jirau: tábuas no ar, com uma escada, uma laje, uma cerca e um muro. */
@@ -192,9 +192,9 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		final String comeco = mestre(palco, e);
 		final List<String> roda = new ArrayList<>(), certo = new ArrayList<>();
 		final int i = Plumas.MESTRES.indexOf(comeco);
-		for (int k = 1; k <= 7; k++)
-			if (ha.contains(Plumas.MESTRES.get((i + k) % 7)))
-				certo.add(Plumas.MESTRES.get((i + k) % 7));
+		for (int k = 1; k <= Plumas.MESTRES.size(); k++)
+			if (ha.contains(Plumas.MESTRES.get((i + k) % Plumas.MESTRES.size())))
+				certo.add(Plumas.MESTRES.get((i + k) % Plumas.MESTRES.size()));
 		for (int k = 0; k < certo.size(); k++) {
 			palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(p, e));
 			palco.esperar(2);
@@ -234,7 +234,7 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		palco.esperar(60);
 		palco.conferirIgual(agora, mestre(palco, e), "venceu outro: continua onde estava");
 		palco.fazerNoServidor(p -> Plumas.MESTRES.forEach(s -> Plumas.vencer(p, s)));
-		palco.conferir(palco.esperarAte(60, () -> mestre(palco, e).isEmpty()), "venceu os sete: larga o rumo");
+		palco.conferir(palco.esperarAte(60, () -> mestre(palco, e).isEmpty()), "venceu os nove: larga o rumo");
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(p, e));
 		palco.esperar(2);
 		palco.conferirIgual(palco.noCliente(mc -> Textos.s("galo_do_telhado.donos", br.galetocraft.chefe.DonosRegras.N.aPartirDoNivel())), GaloDoTelhadoCena.aviso(palco), "e diz por quê: faltam os Donos, e o Bando ainda é fraco");

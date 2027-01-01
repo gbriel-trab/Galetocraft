@@ -94,7 +94,7 @@ public final class EventosRinha {
 			return fatos.contains(fato);
 		}
 
-		/** É das que dão XP? Treino, revanche e espantalho que já pagaram, escada e Noite dos sete não dão. */
+		/** É das que dão XP? Treino, revanche e espantalho que já pagaram, escada e Noite dos Mestres não dão. */
 		public boolean daXp() {
 			return desafio == null || desafio.daXp;
 		}
@@ -153,7 +153,7 @@ public final class EventosRinha {
 		void venceu(ServerPlayer jogador, String slug, boolean primeiraVez);
 	}
 
-	/** O jogador venceu um Mestre (treino, revanche ou Noite dos sete), já com a pluma pintada. */
+	/** O jogador venceu um Mestre (treino, revanche ou Noite dos Mestres), já com a pluma pintada. */
 	public static final Event<VenceuMestre> VENCEU_MESTRE = EventFactory.createArrayBacked(VenceuMestre.class, ouvintes -> (jogador, slug, primeira) -> {
 		for (VenceuMestre o : ouvintes)
 			o.venceu(jogador, slug, primeira);

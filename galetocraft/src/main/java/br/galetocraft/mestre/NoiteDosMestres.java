@@ -44,11 +44,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Noite dos sete Mestres (ideia 23): quem já venceu os sete os chama ao seu terreiro pela página das plumas. De dia fica
+ * A Noite dos nove Mestres (ideia 23): quem já venceu os nove os chama ao seu terreiro pela página das plumas. De dia fica
  * combinado e eles chegam ao anoitecer; de noite, chegam em seguida. Aqui ficam o convite, os pacotes e a lista das noites
  * em curso; o que acontece em cada uma é com {@link NoiteEmCurso}.
  */
-public final class NoiteDosSete {
+public final class NoiteDosMestres {
 	/** Duas rodas não cabem no mesmo terreiro. */
 	private static final double ENTRE_RODAS = 48;
 	/** O aviso de que falta espaço se repete, no mais, a cada tanto. */
@@ -77,7 +77,7 @@ public final class NoiteDosSete {
 
 	/** O que o botão da página das plumas pode fazer agora. */
 	public enum Situacao {
-		/** Falta vencer algum dos sete. */
+		/** Falta vencer algum Mestre. */
 		FALTA,
 		/** É só chamar. */
 		LIVRE,
@@ -87,7 +87,7 @@ public final class NoiteDosSete {
 		JA_FOI
 	}
 
-	/** Cliente → servidor: chamar os sete. */
+	/** Cliente → servidor: chamar os Mestres. */
 	public record Chamar() implements CustomPacketPayload {
 		public static final Type<Chamar> TIPO = new Type<>(GaletocraftMod.id("noite_chamar"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Chamar> CODEC = StreamCodec.unit(new Chamar());
@@ -125,7 +125,7 @@ public final class NoiteDosSete {
 
 	private static final Map<UUID, NoiteEmCurso> NOITES = new HashMap<>();
 
-	private NoiteDosSete() {}
+	private NoiteDosMestres() {}
 
 	public static void registrar() {
 		NoiteRoda.registrar();
@@ -139,9 +139,9 @@ public final class NoiteDosSete {
 			if (n != null)
 				n.lutar(ctx.player(), p.time());
 		});
-		ServerTickEvents.END_SERVER_TICK.register(NoiteDosSete::tick);
+		ServerTickEvents.END_SERVER_TICK.register(NoiteDosMestres::tick);
 		ServerPlayerEvents.LEAVE.register(p -> desfazer(p.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(NOITES.keySet()).forEach(NoiteDosSete::desfazer));
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(NOITES.keySet()).forEach(NoiteDosMestres::desfazer));
 		// uma Rinha interrompida (morte, saída) não passa por aqui: a noite se desfaz pelo próprio tick
 		EventosRinha.TERMINOU.register(r -> {
 			final NoiteEmCurso n = NOITES.get(r.jogador().getUUID());
@@ -154,21 +154,24 @@ public final class NoiteDosSete {
 		return jogador.getAttachedOrElse(TIPO, Convite.NENHUM);
 	}
 
-	/** O que dá para fazer agora. Vale nos dois lados: o cliente também sabe as horas. */
+	/**
+	 * O que dá para fazer agora. Vale nos dois lados: o cliente também sabe as horas. Quem já teve uma roda, no tempo em que os Mestres
+	 * eram sete, continua podendo chamar.
+	 */
 	public static Situacao situacao(Player jogador) {
-		if (!Plumas.todas(jogador))
-			return Situacao.FALTA;
 		final Convite c = convite(jogador);
+		if (!Plumas.todas(jogador) && c.ultima() < 0)
+			return Situacao.FALTA;
 		final long noite = NoiteRegras.get().noite(jogador.level().getDayTime());
 		return c.ultima() == noite ? Situacao.JA_FOI : c.marcada() == noite ? Situacao.MARCADA : Situacao.LIVRE;
 	}
 
-	/** A noite deste jogador, se os sete estão com ele agora. */
+	/** A noite deste jogador, se os Mestres estão com ele agora. */
 	static NoiteEmCurso emCurso(Player jogador) {
 		return NOITES.get(jogador.getUUID());
 	}
 
-	/** O jogador chamou os sete para a noite de hoje, no lugar onde ele está. Devolve se o convite valeu. */
+	/** O jogador chamou os Mestres para a noite de hoje, no lugar onde ele está. Devolve se o convite valeu. */
 	public static boolean chamar(ServerPlayer p) {
 		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || situacao(p) != Situacao.LIVRE)
 			return false;
@@ -252,7 +255,7 @@ public final class NoiteDosSete {
 			n.desfazer();
 	}
 
-	/** Há uma roda da Noite dos sete a menos desta distância? */
+	/** Há uma roda da Noite dos Mestres a menos desta distância? */
 	public static boolean perto(ServerLevel mundo, Vec3 onde, double distancia) {
 		return NOITES.values().stream().anyMatch(n -> n.perto(mundo, onde, distancia));
 	}
@@ -308,7 +311,7 @@ public final class NoiteDosSete {
 		return Presentes.de(p).noites();
 	}
 
-	/** Este jogador já venceu a Noite dos sete? É o que abre a conversa com o velho do Fim. */
+	/** Este jogador já venceu a Noite dos Mestres? É o que abre a conversa com o velho do Fim. */
 	public static boolean venceu(ServerPlayer p) {
 		return Presentes.de(p).noites() > 0;
 	}

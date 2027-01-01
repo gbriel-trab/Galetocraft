@@ -29,7 +29,7 @@
   "terra.venceu.outra": ["Você venceu o chefe outra vez!", "You beat the chief again!"],
   "casa_de_mestre.mora": ["Aqui mora %s", "Home of %s"],
   "casa_de_mestre.no_mapa": ["%s (%s)", "%s (%s)"],
-  "casa_de_mestre.recado": ["Você achou: %s! Em casa, %s ensina todos os golpes.", "You found: %s! At home, %s teaches every move."],
+  "casa_de_mestre.recado": ["Você achou: %s! Em casa, %s ensina até os golpes mais fortes do seu elemento.", "You found: %s! At home, %s teaches even the strongest moves of their element."],
   "trilha.maravilha.titulo": ["Que é aquilo?", "What Is That?"],
   "trilha.maravilha.como": ["Ache uma maravilha: uma construção diferente no meio do mapa.", "Find a wonder: a strange building out in the world."],
   "trilha.maravilhas.titulo": ["Volta ao mapa", "Around the Map"],

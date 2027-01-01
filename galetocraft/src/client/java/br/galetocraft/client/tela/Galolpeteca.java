@@ -13,6 +13,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.mestre.Mestres;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.Minecraft;
@@ -292,7 +293,7 @@ final class Galolpeteca {
 			TelaBase.figura(g, es.id(), ix + 1, iy + 1, 16, 0xFFFFFFFF);
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(es.nome()), 200));
-				dica.addAll(font.split((e.item().porMestre() ? Textos.t("galolpeteca.com_mestre") : Textos.t("galolpeteca.no_nivel", e.item().nivel()))
+				dica.addAll(font.split((e.item().porMestre() ? Textos.t("galolpeteca.com_mestre", Mestres.nome(Aprendizado.get().quemEnsina(e.item()).slug())) : Textos.t("galolpeteca.no_nivel", e.item().nivel()))
 						.withColor(0xDCC3A0), 200));
 				dica.addAll(font.split(Textos.t("galetario.ver_especie").withColor(0xDCC3A0), 200));
 			}

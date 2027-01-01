@@ -1,4 +1,4 @@
-"""Os bonecos de barro dos sete Mestres, para enfeitar a casa: o modelo de cada um (gente/mestre), pequeno, cabeçudo e com uma pose só dele.
+"""Os bonecos de barro dos nove Mestres, para enfeitar a casa: o modelo de cada um (gente/mestre), pequeno, cabeçudo e com uma pose só dele.
 
 Lê o corpo e a pintura prontos (gente_mestres.py) e escreve models/block/boneco/<mestre>.json e textures/block/boneco/<mestre>.png,
 de frente para o norte, em pé num prato de barro, mais o blockstate, o item e a queda de cada um. Mudou um Mestre? Rode de novo.
@@ -29,6 +29,8 @@ POSES = {
     "cascalho": {"right_arm": (-10, 0, 20), "left_arm": (-10, 0, -20), "head": (0, -8, 0)},
     "ventania": {"right_arm": (0, 0, 74), "left_arm": (0, 0, -74), "head": (-8, 0, 0)},
     "faisca": {"right_arm": (-20, 0, 148), "left_arm": (-20, 0, -30), "head": (-6, -10, 0)},
+    "granizo": {"right_arm": (-70, -12, 10), "left_arm": (-20, 0, -30), "head": (0, -10, 0)},
+    "penumbra": {"right_arm": (-74, 24, 30), "left_arm": (-58, 10, -26), "head": (4, 12, 0)},
     "terreiro": {"right_arm": (-46, 0, 8), "left_arm": (0, 0, -10), "head": (4, 8, 0)},
 }
 
@@ -148,7 +150,7 @@ def main():
         print(mestre, len(m["elements"]), "peças, altura", round(max(e["to"][1] for e in m["elements"]), 1))
     if len(sys.argv) > 2 and sys.argv[1] == "--ver":
         L, A = max(i.width for l in fotos for i in l), max(i.height for l in fotos for i in l)
-        f = Image.new("RGB", (L * 4 * 2, A * 4), (150, 176, 140))
+        f = Image.new("RGB", (L * 4 * 2, A * ((len(fotos) + 1) // 2)), (150, 176, 140))
         for n, l in enumerate(fotos):
             for k, i in enumerate(l):
                 f.paste(i, ((n % 2 * 4 + k) * L + (L - i.width) // 2, n // 2 * A + A - i.height))

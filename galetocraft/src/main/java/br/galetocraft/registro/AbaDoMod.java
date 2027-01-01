@@ -56,9 +56,10 @@ public enum AbaDoMod {
 	COMIDA("milho", "milho_assado", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"),
 	/** Enfeites, troféus e o que se acha nas vilas. */
 	VILA("purpurina", "cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
-			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "cadeira_braseiro", "cadeira_mare", "cadeira_verdejar", "cadeira_cascalho", "cadeira_ventania", "cadeira_faisca", "cadeira_terreiro",
+			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "cadeira_braseiro", "cadeira_mare", "cadeira_verdejar", "cadeira_cascalho", "cadeira_ventania", "cadeira_faisca", "cadeira_granizo", "cadeira_penumbra",
+			"cadeira_terreiro",
 			"boneco_braseiro", "boneco_mare", "boneco_verdejar", "boneco_cascalho",
-			"boneco_ventania", "boneco_faisca", "boneco_terreiro", "maquina_de_retrato", "pano_pintado", "palco", "banca", "quadro_de_pedidos", "placa_da_vila", "coisa_da_vila", "capacho",
+			"boneco_ventania", "boneco_faisca", "boneco_granizo", "boneco_penumbra", "boneco_terreiro", "maquina_de_retrato", "pano_pintado", "palco", "banca", "quadro_de_pedidos", "placa_da_vila", "coisa_da_vila", "capacho",
 			"ladrilho", "roda_riscada", "barro_pintado"),
 	/** Os ovos: o que choca e o que faz aparecer cada galeto. */
 	GALETOS("ovo_de_galeto");

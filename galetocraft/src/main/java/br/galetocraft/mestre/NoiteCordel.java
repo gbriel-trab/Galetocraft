@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 
 /**
- * O cordel de quem venceu a Noite dos sete: um livro escrito do próprio Minecraft, com capa nossa, que conta aquela noite em
+ * O cordel de quem venceu a Noite dos Mestres: um livro escrito do próprio Minecraft, com capa nossa, que conta aquela noite em
  * sextilhas. Os versos moram nos idiomas ({@code ferramentas/idiomas/noite.json}) e o livro guarda só quais são: cada um lê na
  * sua língua.
  */
@@ -56,15 +57,19 @@ public final class NoiteCordel {
 		return t.substring(0, Math.min(t.length(), WrittenBookContent.TITLE_MAX_LENGTH));
 	}
 
-	/** Oito páginas: a capa, a abertura, a roda, as três lutas, o rol de quem lutou (nove com nome de guerra tomam duas) e o final. */
+	/**
+	 * Oito páginas: a capa, a abertura, a roda, as três lutas, o rol de quem lutou (nove com nome de guerra tomam duas) e o final. A luta
+	 * cuja estrofe o dono ainda não leu fica só na capa e no rol.
+	 */
 	static List<Component> paginas(String jogador, long dia, List<Luta> lutas, RandomSource rnd) {
 		final List<Component> l = new ArrayList<>();
 		l.add(capa(jogador, dia, lutas));
-		l.add(estrofe(Textos.t("noite.cordel.dia", dia), Textos.t("noite.cordel.abertura." + versao(rnd))));
-		l.add(estrofe(Textos.t("noite.cordel.os_sete"), Textos.t("noite.cordel.meio." + versao(rnd))));
+		l.add(estrofe(Textos.t("noite.cordel.dia", dia), Textos.t("noite.cordel." + versao("abertura", rnd))));
+		l.add(estrofe(Textos.t("noite.cordel.os_mestres"), Textos.t("noite.cordel." + versao("meio", rnd))));
 		final Map<UUID, EquipeTreinador.Guardado> todos = new LinkedHashMap<>();
 		for (Luta x : lutas) {
-			l.add(estrofe(Mestres.nome(x.mestre()), Textos.t("noite.cordel.luta." + x.mestre(), verso(jogador, x.heroi()))));
+			if (NoiteRegras.get().vale("luta." + x.mestre()))
+				l.add(estrofe(Mestres.nome(x.mestre()), Textos.t("noite.cordel.luta." + x.mestre(), verso(jogador, x.heroi()))));
 			x.galetos().forEach(g -> todos.putIfAbsent(g.id(), g));
 		}
 		MutableComponent rol = null;
@@ -79,7 +84,7 @@ public final class NoiteCordel {
 			rol.append(Component.literal("\n★ ").withColor(OURO)).append(Apelidos.nome(g));
 			linhas += ocupa;
 		}
-		l.add(estrofe(Textos.t("noite.cordel.fim"), Textos.t("noite.cordel.fim." + versao(rnd), jogador)));
+		l.add(estrofe(Textos.t("noite.cordel.fim"), Textos.t("noite.cordel." + versao("fim", rnd), jogador)));
 		return l;
 	}
 
@@ -88,8 +93,9 @@ public final class NoiteCordel {
 		return g == null ? Component.literal(jogador) : g.memoria().guerra().isEmpty() ? Apelidos.nome(g) : Apelidos.apelido(g.individuo(), g.memoria().apelido());
 	}
 
-	private static int versao(RandomSource rnd) {
-		return 1 + rnd.nextInt(VERSOES);
+	private static String versao(String parte, RandomSource rnd) {
+		final List<String> l = IntStream.rangeClosed(1, VERSOES).mapToObj(i -> parte + "." + i).filter(NoiteRegras.get()::vale).toList();
+		return l.get(rnd.nextInt(l.size()));
 	}
 
 	private static Component estrofe(MutableComponent titulo, Component versos) {
@@ -98,7 +104,7 @@ public final class NoiteCordel {
 	}
 
 	private static Component capa(String jogador, long dia, List<Luta> lutas) {
-		final MutableComponent p = Component.empty().append(Component.literal("★ ★ ★ ★ ★ ★ ★\n\n").withColor(OURO))
+		final MutableComponent p = Component.empty().append(Component.literal("★ ".repeat(Plumas.MESTRES.size()).strip() + "\n\n").withColor(OURO))
 				.append(Textos.t("noite.cordel.capa").withColor(VERMELHO).withStyle(s -> s.withBold(true)))
 				.append("\n\n").append(Textos.t("noite.cordel.de", jogador));
 		for (Luta x : lutas)

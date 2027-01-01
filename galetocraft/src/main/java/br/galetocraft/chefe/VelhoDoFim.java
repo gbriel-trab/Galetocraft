@@ -29,7 +29,7 @@ import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mestre.AssentoEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.EnfeitesDoVelho;
 import br.galetocraft.rinha.Comandante;
@@ -76,7 +76,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O velho do Fim do mundo ({@link VelhoRegras}): sentado na beira da ilha do meio, de costas para quem chega, olhando o escuro. Quem já venceu
- * a Noite dos sete pode lutar com ele, cinco contra cinco; cumprir o pedido que ele faz a cada dia; sentar-se na pedra ao lado e olhar o céu; e
+ * a Noite dos Mestres pode lutar com ele, cinco contra cinco; cumprir o pedido que ele faz a cada dia; sentar-se na pedra ao lado e olhar o céu; e
  * trazer um prato de cada povo do mundo, que acende um retalho do manto dele. Ninguém avisa que ele existe: um galista e o quadro de uma vila
  * cochicham, uma vez cada um.
  */
@@ -365,7 +365,7 @@ public final class VelhoDoFim {
 	/** A frase com que este alguém fala dele, uma vez só, a quem já venceu a Noite e ainda não o achou; null = nada a dizer. Ela fica nos recados. */
 	public static @Nullable Component cochicho(ServerPlayer p, int quem) {
 		final Livro b = livro(p);
-		if (b.conhece() || (b.cochichos() & quem) != 0 || !NoiteDosSete.venceu(p))
+		if (b.conhece() || (b.cochichos() & quem) != 0 || !NoiteDosMestres.venceu(p))
 			return null;
 		p.setAttached(LIVRO, b.ouviu(quem));
 		final Component frase = Textos.t(quem == GALISTA ? "velho.cochicho.galista" : "velho.cochicho.quadro");
@@ -379,7 +379,7 @@ public final class VelhoDoFim {
 		if (ocupado(p))
 			return;
 		v.atender(p);
-		if (!NoiteDosSete.venceu(p)) {
+		if (!NoiteDosMestres.venceu(p)) {
 			v.dizer(Textos.t("velho.ainda_nao"));
 			return;
 		}
@@ -402,7 +402,7 @@ public final class VelhoDoFim {
 	}
 
 	private static boolean pode(ServerPlayer p) {
-		return corpo != null && !corpo.isRemoved() && p.level() == corpo.level() && p.isAlive() && !p.isSpectator() && p.position().distanceTo(corpo.position()) <= ALCANCE && NoiteDosSete.venceu(p)
+		return corpo != null && !corpo.isRemoved() && p.level() == corpo.level() && p.isAlive() && !p.isSpectator() && p.position().distanceTo(corpo.position()) <= ALCANCE && NoiteDosMestres.venceu(p)
 				&& !GerenciadorRinhas.emRinha(p) && !GerenciadorRinhas.emCena(p) && !EquipeTreinador.de(p).equipe().isEmpty();
 	}
 

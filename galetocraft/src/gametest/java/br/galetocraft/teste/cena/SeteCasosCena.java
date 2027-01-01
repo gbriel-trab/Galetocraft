@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import net.minecraft.world.item.Items;
 
-/** A Noite dos sete quando não corre bem: sem as plumas, sem lugar, derrota, sair no meio, morrer, ir longe e perder a hora. */
+/** A Noite dos Mestres quando não corre bem: sem as plumas, sem lugar, derrota, sair no meio, morrer, ir longe e perder a hora. */
 @SuppressWarnings("UnstableApiUsage")
 public final class SeteCasosCena implements CenaNoJogo {
 	@Override
@@ -24,18 +24,18 @@ public final class SeteCasosCena implements CenaNoJogo {
 	}
 
 	private static void pedidosQueNaoValem(Palco palco) {
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		palco.bando(NoiteCena.BANDO);
 		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, List.of("mare", "braseiro")));
-		palco.conferir(!palco.noServidor(NoiteDosSete::chamar), "sem as sete plumas não dá para chamar");
+		palco.conferir(!palco.noServidor(NoiteDosMestres::chamar), "sem as nove plumas não dá para chamar");
 		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, List.copyOf(Plumas.MESTRES)));
 		palco.comando("fill -40 -60 -40 40 -60 40 minecraft:water");
 		palco.esperar(3);
-		palco.conferir(!palco.noServidor(NoiteDosSete::chamar), "no meio da água não cabe a roda");
+		palco.conferir(!palco.noServidor(NoiteDosMestres::chamar), "no meio da água não cabe a roda");
 		palco.comando("fill -40 -60 -40 40 -60 40 minecraft:air");
 		palco.esperar(3);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "no chão aberto cabe");
-		palco.conferir(!palco.noServidor(NoiteDosSete::chamar), "chamar duas vezes não vale");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "no chão aberto cabe");
+		palco.conferir(!palco.noServidor(NoiteDosMestres::chamar), "chamar duas vezes não vale");
 	}
 
 	/** Marcou e foi para longe a noite toda: o combinado cai, com aviso, e dá para chamar de novo. */
@@ -48,16 +48,16 @@ public final class SeteCasosCena implements CenaNoJogo {
 		palco.comando("time set 23900");
 		palco.esperar(30);
 		palco.conferirIgual(1L, PlumasCena.leu(palco, "noite.desencontro"), "e ele fica sabendo do desencontro");
-		palco.conferirIgual(NoiteDosSete.Situacao.LIVRE, palco.noServidor(NoiteDosSete::situacao), "a noite perdida não gasta a vez");
+		palco.conferirIgual(NoiteDosMestres.Situacao.LIVRE, palco.noServidor(NoiteDosMestres::situacao), "a noite perdida não gasta a vez");
 	}
 
 	/** Chama já de noite e espera a tela da primeira luta. */
 	private static List<UUID> ateAEscolha(Palco palco) {
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
 		palco.comando("time set midnight");
 		palco.esperar(3);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "de noite também dá para chamar");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "de noite também dá para chamar");
 		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400), "eles chegam em seguida");
 		palco.conferir(NoiteCena.ateAFase(palco, "ESPERA", 900), "e vem o desafio");
 		palco.esperar(3);
@@ -68,12 +68,12 @@ public final class SeteCasosCena implements CenaNoJogo {
 		final List<UUID> ids = ateAEscolha(palco);
 		palco.fazerNoCliente(mc -> mc.screen.onClose());
 		palco.fazerNoServidor(p -> {
-			NoiteDosSete.testeLutar(p, List.of());
-			NoiteDosSete.testeLutar(p, List.of(UUID.randomUUID()));
-			NoiteDosSete.testeLutar(p, List.of(ids.get(0), ids.get(0)));
+			NoiteDosMestres.testeLutar(p, List.of());
+			NoiteDosMestres.testeLutar(p, List.of(UUID.randomUUID()));
+			NoiteDosMestres.testeLutar(p, List.of(ids.get(0), ids.get(0)));
 		});
 		palco.conferirIgual("ESPERA", NoiteCena.fase(palco), "time vazio, de outro ou repetido não vale");
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, List.of(ids.get(0))));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, List.of(ids.get(0))));
 		NoiteCena.lutar(palco, 0, false, 1);
 		palco.conferir(NoiteCena.ateAFase(palco, "ADEUS", 200), "perdeu uma, eles se despedem");
 		palco.foto("respeito");
@@ -106,7 +106,7 @@ public final class SeteCasosCena implements CenaNoJogo {
 	/** Fugir no meio da luta conta como perder; e um Mestre que some (outro mod, um comando) não prende ninguém. */
 	private static void fugaEQueda(Palco palco) {
 		final List<UUID> ids = ateAEscolha(palco);
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, ids.subList(0, 3)));
 		palco.conferir(palco.esperarAte(200, () -> "TelaRinha".equals(palco.tela())), "a luta começa");
 		palco.esperar(40);
 		palco.fazerNoServidor(p -> NoiteCena.mestres(p).stream().filter(MestreEntity::sentado).findFirst().ifPresent(MestreEntity::discard));
@@ -123,12 +123,12 @@ public final class SeteCasosCena implements CenaNoJogo {
 		ateAEscolha(palco);
 		palco.fazerNoCliente(mc -> mc.screen.onClose());
 		palco.fazerNoServidor(p -> {
-			NoiteDosSete.testeLevados(p, 1, List.of());
-			NoiteDosSete.testeVencerAsTres(p);
+			NoiteDosMestres.testeLevados(p, 1, List.of());
+			NoiteDosMestres.testeVencerAsTres(p);
 		});
 		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "vencidas as três, vêm os presentes");
 		palco.esperar(10);
-		final var trazem = palco.noServidor(NoiteDosSete::testePresentes);
+		final var trazem = palco.noServidor(NoiteDosMestres::testePresentes);
 		palco.conferir(!trazem.containsKey("pena_mestra") && trazem.size() == 3, "da segunda vez em diante, sem Pena Mestra: " + trazem.keySet());
 		final String boneco = trazem.keySet().stream().filter(i -> i.startsWith("boneco_")).findFirst().orElseThrow();
 		// um amigo clicar não escolhe por ele, e segurar o botão não leva sem querer
@@ -150,7 +150,7 @@ public final class SeteCasosCena implements CenaNoJogo {
 		palco.conferirIgual(0L, PlumasCena.leu(palco, "noite.desfeita"), "e não lê que a noite se desfez");
 		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(6),
 				i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getPath().equals(boneco)).size()), "com a mochila cheia, cai aos pés dele");
-		palco.conferirIgual(2, palco.noServidor(NoiteDosSete::testeNoites), "e a Noite conta");
+		palco.conferirIgual(2, palco.noServidor(NoiteDosMestres::testeNoites), "e a Noite conta");
 		palco.comando("clear @p");
 		palco.comando("kill @e[type=item]");
 		palco.comando("tp @p 0.5 -60 0.5");
@@ -162,18 +162,18 @@ public final class SeteCasosCena implements CenaNoJogo {
 	private static void presenteNoTempo(Palco palco) {
 		ateAEscolha(palco);
 		palco.fazerNoCliente(mc -> mc.screen.onClose());
-		palco.fazerNoServidor(NoiteDosSete::testeVencerAsTres);
+		palco.fazerNoServidor(NoiteDosMestres::testeVencerAsTres);
 		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "vencidas as três de novo, vêm os presentes");
 		palco.esperar(10);
-		final var trazem = palco.noServidor(NoiteDosSete::testePresentes);
+		final var trazem = palco.noServidor(NoiteDosMestres::testePresentes);
 		final String olhado = trazem.keySet().stream().filter(i -> !i.startsWith("boneco_")).findFirst().orElseThrow();
 		palco.fazerNoServidor(p -> p.level().getEntity(trazem.get(olhado)).interact(p, net.minecraft.world.InteractionHand.MAIN_HAND));
 		palco.esperar(5);
-		palco.fazerNoServidor(NoiteDosSete::testeAcabarAEspera);
+		palco.fazerNoServidor(NoiteDosMestres::testeAcabarAEspera);
 		palco.conferir(NoiteCena.ateAFase(palco, "ADEUS", 200), "passou o tempo de escolher, eles se despedem");
 		palco.conferirIgual(List.of(olhado), palco.noServidor(p -> trazem.keySet().stream().filter(i -> p.getInventory().contains(
 				s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(i))).toList()), "e ele fica com o que estava olhando");
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 		NoiteCena.limpo(palco, "presente no tempo");
 	}
 }

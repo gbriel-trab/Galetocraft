@@ -13,7 +13,7 @@
 		"amanhecer": "hora em que descem"
 	},
 	"vagas_do_comeco": 3,
-	"vagas_no_maximo": 10,
+	"vagas_no_maximo": 12,
 	"raio": 10,
 	"aparecem_a": 48,
 	"somem_a": 64,

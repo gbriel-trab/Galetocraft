@@ -126,7 +126,7 @@ mestres = [{"id": x["id"], "slug": SLUG[x["id"]], "nome": x["name"], "titulo": x
 
 dados = {
     "_origem": "Banco vigente rev. 3 (v_gc54_aprendizado_completo_v1261, grade v1261; assinatura por raridade em "
-               "current_moves) + Mestres Elementais OFICIAL v1.1. Qualquer Mestre ensina qualquer golpe compartilhado; "
+               "current_moves) + Mestres Elementais OFICIAL v1.1. Cada Mestre só ensina golpes do próprio elemento, e o do Terreiro os que não têm elemento; "
                "golpes que deixaram de ser assinatura entram no treino de quem tem o elemento deles.",
     "mestres": mestres,
     "especies": especies,

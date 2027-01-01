@@ -27,7 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Os presentes da Noite dos sete. Cada um dos três vencidos traz um, e o jogador fica com o que quiser: um para a Rinha, um para o
+ * Os presentes da Noite dos Mestres. Cada um dos três vencidos traz um, e o jogador fica com o que quiser: um para a Rinha, um para o
  * mato e um para a casa (o boneco de barro de quem o traz, de preferência um que ele ainda não ganhou). Na primeira vitória a Rinha
  * vale um adereço que ele não tem e o mato, uma Pena Mestra; depois, três marmitas e duas penas especiais.
  */
@@ -70,7 +70,7 @@ final class Presentes {
 
 	/** Registra o que ele já levou antes de o mundo abrir. */
 	static void registrar() {
-		GaletocraftMod.LOGGER.debug("Presentes da Noite dos sete: {}", TIPO);
+		GaletocraftMod.LOGGER.debug("Presentes da Noite dos Mestres: {}", TIPO);
 	}
 
 	static Levados de(ServerPlayer p) {

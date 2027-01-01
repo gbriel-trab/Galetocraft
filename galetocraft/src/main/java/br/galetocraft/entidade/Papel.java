@@ -35,7 +35,7 @@ public enum Papel {
 	CHEFE(true, false),
 	/** Um dos doze da revoada, que cruzam o mundo juntos: vale como um do mato, mas quem o leva é a fila ({@code evento.Revoada}). Não é salvo. */
 	VIAJANTE(true, true),
-	/** Cópia que só cruza o céu numa cena, como a Lenda na Noite dos sete: tem luz própria, para se ver no escuro ({@code mestre.Resposta}). */
+	/** Cópia que só cruza o céu numa cena, como a Lenda na Noite dos Mestres: tem luz própria, para se ver no escuro ({@code mestre.Resposta}). */
 	NO_CEU(false, false);
 
 	private static final Papel[] TODOS = values(); // values() faz uma lista nova a cada vez, e o papel de cada galeto é perguntado o tempo todo

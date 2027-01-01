@@ -67,7 +67,7 @@ public final class Cadeiras {
 	private static final long DIA = 24000;
 	/** De onde ele aparece, em blocos, e quanto espera depois de outro Mestre chegar para o mesmo dono. */
 	private static final int CHEGA_DE = 9, CHEGA_DE_PERTO = 6, ENTRE_CHEGADAS = 70;
-	/** A menos disto da Noite dos sete, ele larga a cadeira e vai para a roda. */
+	/** A menos disto da Noite dos Mestres, ele larga a cadeira e vai para a roda. */
 	static final double VAI_PARA_A_RODA = 64;
 
 	/** A visita de uma noite: em que cadeira ele sentou. Uma por noite para cada Mestre. */
@@ -130,7 +130,7 @@ public final class Cadeiras {
 		PayloadTypeRegistry.playC2S().register(Lutar.TIPO, Lutar.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Lutar.TIPO, (l, ctx) -> lutar(ctx.player(), l));
 		EventosRinha.VENCEU_MESTRE.register((jogador, slug, primeira) -> {
-			if (!naRevanche && Plumas.MESTRES.contains(slug)) // os de longe não têm cadeira
+			if (!naRevanche)
 				ganhar(jogador, slug);
 		});
 		Lugares.fonte(Cadeiras::noMapa);
@@ -232,7 +232,7 @@ public final class Cadeiras {
 			return;
 		}
 		final BlockPos onde = c.getBlockPos();
-		if (NoiteDosSete.perto(mundo, Vec3.atCenterOf(onde), VAI_PARA_A_RODA))
+		if (NoiteDosMestres.perto(mundo, Vec3.atCenterOf(onde), VAI_PARA_A_RODA))
 			return;
 		final double raio = Mote.numeros().donoAMenosDe();
 		final String slug = ((CadeiraBlock) c.getBlockState().getBlock()).mestre;

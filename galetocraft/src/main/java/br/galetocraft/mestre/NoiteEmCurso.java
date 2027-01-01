@@ -43,12 +43,12 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Uma Noite dos sete acontecendo, do berrante ao adeus. Só existe na memória do servidor: se o jogador sai, morre ou vai
+ * Uma Noite dos Mestres acontecendo, do berrante ao adeus. Só existe na memória do servidor: se o jogador sai, morre ou vai
  * longe, {@link #desfazer} tira tudo do mundo e ninguém fica preso em nada.
  */
 final class NoiteEmCurso {
 	enum Fase {
-		/** O berrante ao longe e os sete saindo do escuro com a cadeira nas costas. */
+		/** O berrante ao longe e os nove saindo do escuro com a cadeira nas costas. */
 		CHEGANDO,
 		/** Todos sentados: o fogo acende e o Mestre Terreiro fala. */
 		RODA,
@@ -67,7 +67,7 @@ final class NoiteEmCurso {
 		ADEUS
 	}
 
-	private static final int TERREIRO = NoiteLugar.ORDEM.indexOf("terreiro");
+	private static final int TERREIRO = NoiteLugar.MEIO;
 	/** Quem não achou caminho até a cadeira aparece nela depois deste tanto. */
 	private static final int CAMINHO_MAXIMO = 260;
 	/** Até quando a festa espera o jogador responder ao nome de guerra. */
@@ -125,10 +125,10 @@ final class NoiteEmCurso {
 		for (int i = 0; i < NoiteRegras.get().lutas(); i++)
 			Collections.swap(todos, i, i + rnd.nextInt(todos.size() - i));
 		this.sorteados = List.copyOf(todos.subList(0, NoiteRegras.get().lutas()));
-		final Vec3 longe = lugar.chegada(3, 36);
+		final Vec3 longe = lugar.chegada(NoiteLugar.MEIO, 36);
 		mundo.playSound(null, longe.x, longe.y + 2, longe.z, ModSons.BERRANTE, SoundSource.NEUTRAL, 5f, 0.9f);
 		jogador.displayClientMessage(Textos.t("noite.berrante").withStyle(ChatFormatting.GOLD), true);
-		GaletocraftMod.LOGGER.info("Noite dos sete de {}: {}", jogador.getName().getString(), sorteados);
+		GaletocraftMod.LOGGER.info("Noite dos Mestres de {}: {}", jogador.getName().getString(), sorteados);
 	}
 
 	Fase fase() {
@@ -167,7 +167,7 @@ final class NoiteEmCurso {
 						: Textos.t("noite.desfeita").withStyle(ChatFormatting.GRAY), false);
 			return false;
 		}
-		// no meio da roda ele pode aceitar outra Rinha (um indomado que passou): os sete esperam por ela e pela última Pena
+		// no meio da roda ele pode aceitar outra Rinha (um indomado que passou): todos esperam por ela e pela última Pena
 		if (fase != Fase.LUTA && fase != Fase.VOLTA && fase != Fase.ADEUS && (GerenciadorRinhas.emRinha(jogador) || GerenciadorRinhas.emCena(jogador)))
 			return true;
 		t++;
@@ -222,7 +222,7 @@ final class NoiteEmCurso {
 		return true;
 	}
 
-	/** Os sete lado a lado, cada um com a sua cadeira nas costas e um lampião na mão. */
+	/** Os nove lado a lado, cada um com a sua cadeira nas costas e um lampião na mão. */
 	private void sairDoEscuro() {
 		roda = NoiteRoda.montar(mundo, lugar);
 		// quem estava numa cadeira aqui perto já se despediu e vem agora com os outros
@@ -284,9 +284,9 @@ final class NoiteEmCurso {
 				for (MestreEntity m : mestres)
 					if (m != chefe)
 						m.chegar(null);
-				// os outros seis respondem, cada um no seu tom
+				// os outros respondem, cada um no seu tom
 				som(ModSons.BERRANTE, mestres.get(0).position(), 4, 1.0f);
-				som(ModSons.BERRANTE, mestres.get(6).position(), 4, 1.12f);
+				som(ModSons.BERRANTE, mestres.getLast().position(), 4, 1.12f);
 			}
 			case 175 -> falar(chefe, FALA, "noite.abre", jogador.getName());
 			case 175 + FALA -> falar(chefe, FALA, "noite.regra", NoiteRegras.get().lutas(), NoiteRegras.get().nivel());
@@ -345,12 +345,12 @@ final class NoiteEmCurso {
 	}
 
 	private void mostrarTrio() {
-		ServerPlayNetworking.send(jogador, new NoiteDosSete.Escolher(sorteado().getId(), luta, trio.stream().map(EquipeTreinador.Guardado::especie).toList()));
+		ServerPlayNetworking.send(jogador, new NoiteDosMestres.Escolher(sorteado().getId(), luta, trio.stream().map(EquipeTreinador.Guardado::especie).toList()));
 	}
 
 	private boolean esperar() {
 		if (t == 20)
-			jogador.displayClientMessage(Textos.t("noite.clique", NoiteDosSete.nome(sorteados.get(luta))).withStyle(ChatFormatting.GOLD), true);
+			jogador.displayClientMessage(Textos.t("noite.clique", NoiteDosMestres.nome(sorteados.get(luta))).withStyle(ChatFormatting.GOLD), true);
 		if (t % 30 == 0)
 			sorteado().getLookControl().setLookAt(jogador);
 		if (t < NoiteRegras.get().paciencia())
@@ -640,7 +640,7 @@ final class NoiteEmCurso {
 		return true;
 	}
 
-	/** Os sete estão contando o fim da história agora? */
+	/** Os Mestres estão contando o fim da história agora? */
 	boolean contando() {
 		return fase == Fase.HISTORIA && resposta == null;
 	}
@@ -714,7 +714,7 @@ final class NoiteEmCurso {
 		return t < 100 + ADEUS_ACABA;
 	}
 
-	/** Tira os sete e o cenário do mundo agora (e entrega o cordel e o presente, se faltavam). Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
+	/** Tira os Mestres e o cenário do mundo agora (e entrega o cordel e o presente, se faltavam). Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
 	void desfazer() {
 		// venceu as três e saiu, morreu ou foi para casa antes da entrega: o que ele ganhou é dele
 		if (faltaContar())

@@ -20,14 +20,14 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import org.junit.jupiter.api.Test;
 
-/** "A manhã em que o galo não cantou": as oito folhas, as gravuras, os versos e a chave que as põe no jogo. */
+/** "A manhã em que o galo não cantou": as dez folhas, as gravuras, os versos e a chave que as põe no jogo. */
 class HistoriaTest {
 	private static final Path GRAVURAS = Path.of("src/main/resources/assets/galetocraft/textures/gui/historia");
 
 	@Test
 	void umaFolhaDeCadaMestreEOFim() {
-		assertEquals(8, Historia.FOLHAS.size());
-		assertEquals(Plumas.MESTRES, Historia.FOLHAS.subList(0, 7));
+		assertEquals(10, Historia.FOLHAS.size());
+		assertEquals(Plumas.MESTRES, Historia.FOLHAS.subList(0, 9));
 		assertEquals(Historia.FIM, Historia.FOLHAS.getLast());
 	}
 
@@ -51,7 +51,7 @@ class HistoriaTest {
 			}
 		}
 		try (var l = Files.list(GRAVURAS)) {
-			assertEquals(16, l.count(), "gravura sobrando");
+			assertEquals(20, l.count(), "gravura sobrando");
 		}
 	}
 

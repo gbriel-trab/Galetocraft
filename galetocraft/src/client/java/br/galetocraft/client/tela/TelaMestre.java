@@ -1,7 +1,9 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
@@ -11,6 +13,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mestre.Mestres;
+import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,9 +32,10 @@ import org.joml.Vector3f;
 /**
  * Conversa com um Mestre Elemental, no livro antigo (o "Diário dos Mestres"). À esquerda, o Mestre: retrato,
  * título, classe, especialidade, a fala dele e os galetos que ele leva. À direita, o treino: escolha o aprendiz no
- * bando e o golpe que a espécie dele aprende com Mestre; a fita "Treinar!" começa a Rinha de treino. Regras
- * oficiais (v1.1): o Mestre demonstra o golpe; golpe de dano precisa acertar o aprendiz, golpe de suporte basta ele
- * ver; e é preciso vencer na mesma batalha. Grátis e sem limite.
+ * bando e o golpe que a espécie dele aprende com este Mestre, que só ensina os do próprio elemento; embaixo, com que
+ * outros Mestres estão os demais. O botão começa a Rinha de treino. Regras oficiais (v1.1): o Mestre demonstra o golpe;
+ * golpe de dano precisa acertar o aprendiz, golpe de suporte basta ele ver; e é preciso vencer na mesma batalha. Sem
+ * golpe escolhido, é só um desafio, que pinta a pluma do mesmo jeito. Grátis e sem limite.
  */
 public class TelaMestre extends TelaBase {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
@@ -89,26 +93,31 @@ public class TelaMestre extends TelaBase {
 	}
 
 	private void comecar() {
-		if (aprendiz == null || golpe == null)
+		if (aprendiz == null)
 			return;
-		ClientPlayNetworking.send(new Mestres.Treinar(entidade, aprendiz, golpe));
+		ClientPlayNetworking.send(new Mestres.Treinar(entidade, aprendiz, golpe == null ? "" : golpe));
 		onClose();
 	}
 
-	/** Este Mestre ensina a técnica? A classe dele decide a força (Instrutor < Veterano < Mestre). */
+	/** A classe dele dá conta deste golpe (Instrutor < Veterano < Mestre)? */
 	private boolean ensina(Aprendizado.Item i) {
 		return Aprendizado.complexidade(i) <= classe;
 	}
 
-	/** O que a espécie aprende em treino: primeiro o que este Mestre ensina, depois o que pede um Mestre mais forte. */
+	/** O que a espécie aprende com ele: primeiro o que ele já ensina, depois o que pede a mesma pessoa numa classe mais alta. */
 	private List<Aprendizado.Item> treinaveis(EquipeTreinador.Guardado g) {
 		final Especie e = DadosGaletocraft.get().especie(g.especie());
 		if (e == null)
 			return List.of();
-		return Aprendizado.get().porMestre(e.numero()).stream().filter(i -> !i.exclusivo())
+		return Aprendizado.get().porMestre(e.numero(), Aprendizado.get().mestre(slug)).stream().filter(i -> !i.exclusivo())
 				.sorted(java.util.Comparator.comparingInt((Aprendizado.Item i) -> ensina(i) ? 0 : 1)
 						.thenComparingInt(Aprendizado::complexidade))
 				.toList();
+	}
+
+	/** Quantos golpes este galeto ainda pode aprender aqui, hoje. */
+	private int faltamAqui(EquipeTreinador.Guardado g) {
+		return (int) treinaveis(g).stream().filter(i -> ensina(i) && !jaSabe(g, i.id())).count();
 	}
 
 	@Override
@@ -221,7 +230,7 @@ public class TelaMestre extends TelaBase {
 			dica.addAll(font.split(Textos.t("mestres.regra"), 200));
 		// aprendiz: os galetos do bando
 		int ax = x, ay = y + 11;
-		EquipeTreinador.Guardado sel = null;
+		EquipeTreinador.Guardado achado = null;
 		if (aprendiz == null && !eq.equipe().isEmpty())
 			aprendiz = Escolhendo.de(minecraft.player).id();
 		for (EquipeTreinador.Guardado gd : eq.equipe()) {
@@ -231,31 +240,47 @@ public class TelaMestre extends TelaBase {
 				rolagem.topo();
 			});
 			if (e)
-				sel = gd;
+				achado = gd;
 			g.fill(ax, ay, ax + 22, ay + 22, e ? 0x40A0783C : s ? 0x28A0783C : 0x10A0783C);
 			g.renderOutline(ax, ay, 22, 22, e ? TINTA : LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
 			figura(g, gd.especie(), ax + 2, ay + 2, 18, 0xFFFFFFFF);
+			// quantos golpes há para ele aqui: dá para ver quem trazer sem clicar num por um
+			final int aprende = faltamAqui(gd);
+			if (aprende > 0) {
+				final String quantos = String.valueOf(aprende);
+				final int lq = font.width(quantos) + 3, qx = ax + 23 - lq, qy = ay + 14;
+				g.fill(qx, qy, qx + lq, qy + 9, LivroAntigo.TINTA_VERDE);
+				g.drawString(font, quantos, qx + 2, qy + 1, 0xFFFFF4E0, false);
+			}
 			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
-			if (s && esp != null)
+			if (s && esp != null) {
 				dica.addAll(font.split(Textos.t("mestres.galeto", br.galetocraft.captura.Apelidos.chamado(gd), gd.individuo().sexo().simbolo, gd.individuo().nivel()), 200));
+				if (aprende > 0)
+					dica.addAll(font.split(Textos.t("mestres.aprende", aprende).withColor(0xB8F0A0), 200));
+			}
 			ax += 25;
 		}
 		int ly = ay + 28;
-		if (sel == null) {
+		if (achado == null) {
 			g.drawString(font, Textos.s("mestres.bando_vazio"), x, ly, SEPIA, false);
 			return;
 		}
+		final EquipeTreinador.Guardado sel = achado;
 		g.drawString(font, Textos.s("mestres.golpes"), x, ly, VERMELHA, false);
 		final List<Aprendizado.Item> lista = treinaveis(sel);
 		final String n = Textos.s("mestres.quantos", lista.stream().filter(this::ensina).count(), lista.size());
 		g.drawString(font, n, x + w - font.width(n), ly, TINTA_SUAVE, false);
 		ly += 11;
-		if (lista.isEmpty()) {
-			g.drawString(font, Textos.s("mestres.sem_treino"), x, ly, SEPIA, false);
-			return;
+		final int fimLista = y + h - 46 - comOutros(g, sel, x, y + h - 59, w, mx, my, dica);
+		if (lista.stream().noneMatch(i -> !jaSabe(sel, i.id()))) {
+			final Component c = Textos.t(lista.isEmpty() ? "mestres.nada_aqui" : "mestres.tudo_aqui", br.galetocraft.captura.Apelidos.chamado(sel));
+			for (FormattedCharSequence f : font.split(c, w)) {
+				g.drawString(font, f, x, ly, lista.isEmpty() ? SEPIA : LivroAntigo.TINTA_VERDE, false);
+				ly += 10;
+			}
+			ly += 2;
 		}
-		// lista com rolagem; o pé guarda a descrição e a fita de treinar
-		final int fimLista = y + h - 46;
+		// lista com rolagem; o pé guarda a descrição e o botão
 		final int cabe = Math.max(1, (fimLista - ly) / LINHA), primeiro = rolagem.medir(lista.size(), cabe);
 		final int lw = rolagem.ate() > 0 ? w - 10 : w; // as setinhas têm a coluna delas
 		rolagem.setas(g, font, toque, x + w - 6, ly + 1, ly + (cabe - 1) * LINHA + 1, mx, my);
@@ -264,7 +289,7 @@ public class TelaMestre extends TelaBase {
 			final Aprendizado.Item i = lista.get(k);
 			final boolean sabe = sel.individuo().golpesDeMestre().contains(i.id()), ensina = ensina(i), e = i.id().equals(golpe);
 			final boolean s = sabe || !ensina ? toque.ler("golpe." + i.id(), x - 2, ly - 1, lw + 4, LINHA, mx, my)
-					: toque.por("golpe." + i.id(), x - 2, ly - 1, lw + 4, LINHA, mx, my, () -> golpe = i.id());
+					: toque.por("golpe." + i.id(), x - 2, ly - 1, lw + 4, LINHA, mx, my, () -> golpe = i.id().equals(golpe) ? null : i.id());
 			if (s)
 				sobMouse = i;
 			if (e || (s && !sabe && ensina))
@@ -288,7 +313,7 @@ public class TelaMestre extends TelaBase {
 		}
 		toque.lista(null);
 
-		// pé: o golpe escolhido (ou sob o mouse) e a fita de treinar
+		// pé: o golpe escolhido (ou sob o mouse) e o botão, que sem golpe é só um desafio
 		final Aprendizado.Item mostrar = sobMouse != null ? sobMouse : lista.stream().filter(i -> i.id().equals(golpe)).findFirst().orElse(null);
 		final int py = y + h - 42;
 		LivroAntigo.ornamento(g, x, py, w);
@@ -303,11 +328,50 @@ public class TelaMestre extends TelaBase {
 			final String efeito = mostrar.descricao(Textos.Lingua.daTela());
 			if (!efeito.isEmpty() && sobMouse != null)
 				dica.addAll(font.split(Component.literal(efeito), 200));
-		} else
-			g.drawString(font, LivroAntigo.caber(font, Textos.s("mestres.escolha"), w), x, py + 5, SEPIA, false);
-		final String tr = Textos.s("mestres.treinar");
+		} else {
+			final boolean pintada = Plumas.venceu(minecraft.player, slug);
+			if (faltamAqui(sel) > 0)
+				g.drawString(font, LivroAntigo.caber(font, Textos.s("mestres.escolha"), w), x, py + 5, SEPIA, false);
+			g.drawString(font, LivroAntigo.caber(font, Textos.s(pintada ? "mestres.so_treino" : "mestres.so_lutar"), w), x, py + 15, pintada ? SEPIA : VERMELHA, false);
+		}
+		final String tr = Textos.s(golpe == null ? "mestres.desafiar" : "mestres.treinar");
 		final int tw = font.width(tr) + 24;
-		botao(g, "treinar", x + w - tw, y + h - 16, tw, 16, tr, golpe != null && !jaSabe(sel, golpe), mx, my, this::comecar);
+		botao(g, "treinar", x + w - tw, y + h - 16, tw, 16, tr, golpe == null || !jaSabe(sel, golpe), mx, my, this::comecar);
+	}
+
+	/** Numa linha só de símbolos, os outros Mestres que têm golpe para este galeto: quantos, quem e onde procurar. Devolve a altura que tomou. */
+	private int comOutros(GuiGraphics g, EquipeTreinador.Guardado sel, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final Aprendizado ap = Aprendizado.get();
+		final Especie e = DadosGaletocraft.get().especie(sel.especie());
+		final Map<String, Integer> faltam = new LinkedHashMap<>();
+		if (e != null)
+			for (String s : Plumas.MESTRES) {
+				final int n = s.equals(slug) ? 0 : (int) ap.porMestre(e.numero(), ap.mestre(s)).stream().filter(i -> !i.exclusivo() && !jaSabe(sel, i.id())).count();
+				if (n > 0)
+					faltam.put(s, n);
+			}
+		if (faltam.isEmpty())
+			return 0;
+		final String titulo = Textos.s("mestres.com_outros");
+		g.drawString(font, titulo, x, y + 2, SEPIA, false);
+		int ix = x + font.width(titulo) + 6;
+		for (Map.Entry<String, Integer> f : faltam.entrySet()) {
+			final Elemento el = ap.mestre(f.getKey()).elementoBase();
+			final String n = String.valueOf(f.getValue());
+			final int l = 11 + font.width(n);
+			if (ix + l > x + w)
+				break;
+			final boolean sobre = toque.ler("outro." + f.getKey(), ix - 1, y, l + 2, 12, mx, my);
+			if (sobre) {
+				g.fill(ix - 1, y, ix + l + 1, y + 12, 0x28A0783C);
+				dica.addAll(font.split(Textos.t("mestres.com_outro", Mestres.nome(f.getKey()), f.getValue()), 200));
+				dica.addAll(font.split(Textos.t("mestres.com_outro.onde", Textos.t("galo_do_telhado.lugar." + f.getKey())).withColor(0xDCC3A0), 200));
+			}
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.simbolo(el)), ix, y + 1, 10, 10);
+			g.drawString(font, n, ix + 11, y + 2, TINTA_SUAVE, false);
+			ix += l + 5;
+		}
+		return 14;
 	}
 
 	private static boolean jaSabe(EquipeTreinador.Guardado g, String id) {

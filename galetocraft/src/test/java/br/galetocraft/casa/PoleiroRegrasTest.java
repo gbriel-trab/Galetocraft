@@ -24,8 +24,8 @@ class PoleiroRegrasTest {
 	void tresVagasMaisUmaPorMestreAteDez() {
 		assertEquals(3, PoleiroRegras.vagas(0));
 		assertEquals(4, PoleiroRegras.vagas(1));
-		assertEquals(10, PoleiroRegras.vagas(Plumas.MESTRES.size()));
-		assertEquals(10, PoleiroRegras.vagas(50));
+		assertEquals(12, PoleiroRegras.vagas(Plumas.MESTRES.size()));
+		assertEquals(12, PoleiroRegras.vagas(50));
 	}
 
 	@Test
