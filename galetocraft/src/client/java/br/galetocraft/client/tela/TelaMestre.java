@@ -195,7 +195,7 @@ public class TelaMestre extends TelaBase {
 			final Especie e = time.get((primeiro + i) % time.size());
 			final int longe = 26 + i / 2 * lado, ix = x + w / 2 + (i % 2 == 0 ? -longe - lado : longe), iy = ly + ph - 6 - lado;
 			figura(g, e.id(), ix, iy, lado, 0xFFFFFFFF);
-			if (toque.ler("parceiro." + e.id(), ix, iy, lado, lado, mx, my))
+			if (toque.ler("parceiro." + i, ix, iy, lado, lado, mx, my))
 				dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
 		}
 		ly += ph + 5;
