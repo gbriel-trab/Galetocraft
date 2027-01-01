@@ -186,6 +186,30 @@ A("gc041o005", 80, quedas(20, 40, 70))
 # ---------------------------------------------------------------- Gelo
 # o Gelo também castiga quem ficou lento com um básico sem fôlego (o Congelamento passa rápido demais para servir de alvo)
 A("gc041o003", 40, atrasa(25, 2))
+
+# ---------------------------------------------------------------- os golpes só deles dos galetos do mar (01/01/2027)
+A("gc042o003", 40, usa_defesa(), mais(50, "depois"))
+A("gc042o005", 70, por_ultimo(), dreno(25))
+A("gc043o004", 30, bruto("Por 2 rodadas, os ataques do adversário têm 25% de chance de errar.", mod("alvo", precisao=-25, rodadas=2), preco=20))
+A("gc043o005", 70, acertos(4))
+A("gc044o004", 50, acertos(3), chance_por_acerto("veneno", 25))
+A("gc044o005", 70, usa_defesa(), mais(50, "apanhou"))
+A("gc045o003", 40, chance("tontura", 25))
+A("gc045o005", 70, mais(50, "menos_vigor"))
+A("gc046o003", 50, chance("congelamento", 25, 20))
+A("gc046o005", 80, acertos(2), mais(50, "lerdo"))
+A("gc047o003", 50, chance("choque", 50))
+A("gc047o005", 70, mais(50, "mais_agil"))
+A("gc048o003", 40, mais(50, "preso"))
+A("gc048o005", 70, dreno(50))
+# provisórios, até a ficha do dono
+A("gc049o003", 40, protege(25, 1))
+A("gc049o005", 80, chance("congelamento", 25, 20))
+A("gc050o003", 40, mais(50, "ferido"))
+A("gc050o005", 80, chance("chamusca", 50))
+A("gc051o003", 50, dreno(50))
+A("gc051o004", 70, atravessa())
+A("gc051o005", 80, acertos(3), extra=20)
 A("lasca_de_gelo", 0, mais(50, "lerdo"))
 A("sopro_polar", 20, atrasa(25, 2))
 A("estalactite", 30, chance("congelamento", 25, preco=20))
@@ -384,6 +408,18 @@ S("gc041o004", 40, acorda_asa(), clima("sombras"))
 S("truque_trocado", 40, troca("que entra com uma ilusão", ilusao_entrante=True), prioridade=True)
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
+# ---------------------------------------------------------------- os suportes só deles dos galetos do mar (01/01/2027)
+S("gc042o004", 40, escudo(25), limpa())
+S("gc043o003", 30, esquiva(50, 1), bote())
+S("gc044o003", 40, castiga("fisico", 50, "veneno"))
+S("gc045o004", 40, provoca(2), ataques(25, 2))
+S("gc046o004", 40, escudo(25, 3), atrasa(25, 3))
+S("gc047o004", 40, esquiva(25, 3), agilidade(25, 3))
+S("gc048o004", 40, prende(2), expoe(25, 2))
+# provisórios, até a ficha do dono
+S("gc049o004", 50, cura(25), protege(25, 2))
+S("gc050o004", 40, provoca(2), expoe(25, 2))
+
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))
 S("G041", 40, cura_no(25, "raizes", 50))
@@ -419,8 +455,8 @@ DIVIDIDAS = {
     "osso_duro": ("Osso Duro", "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria."),
 }
 QUEM_DIVIDE = {
-    "casca_grossa": [7, 14, 39], "espinhos": [11, 13], "sangue_quente": [12, 28, 36], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37],
-    "bicada_dupla": [15, 16, 38], "cura_ligeira": [8, 34, 35], "osso_duro": [17, 33],
+    "casca_grossa": [7, 14, 39, 46], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 36, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
+    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 33, 42],
 }
 PASSIVAS = {
     1: ("Chama Reencarnada", "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),
@@ -527,6 +563,24 @@ HABITOS = {
          [{"se": {"usuario_adaptado": False}, "golpes": ["gc032o004"]}, {"usa": "mais_caro"}]),
     41: ("Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva.",
          [{"se": {"usuario_asa": False}, "golpes": ["gc041o004"]}, {"usa": "mais_forte"}]),
+    42: ("Sem pressa: abaixo da metade do Vigor, se fecha no casco e só depois volta a bater.",
+         [{"se": {**FERIDO, "nao": {"usuario_escudo": True}}, "golpes": ["gc042o004", "G054"]}]),
+    43: ("Depois de apanhar, some de vista. O ataque seguinte dele sempre sai primeiro.",
+         [{"se": {"usuario_atingido": True}, "golpes": ["gc043o003"]}]),
+    44: ("Primeiro infla, depois estoura em quem bateu nele. Use golpe mágico enquanto ele está cheio.",
+         [{"se": {"usuario_atingido": True}, "golpes": ["gc044o005", "G017"]}, {"golpes": ["gc044o003", "guarda_do_tatu"]}]),
+    45: ("Entra desafiando: você só consegue atacar. Abaixo da metade do Vigor, só usa o golpe mais forte.",
+         [{"se": {"usuario_estreia": True}, "golpes": ["gc045o004"]}, {"se": FERIDO, "usa": "mais_forte"}]),
+    46: ("Levanta a muralha para deixar você lento e depois morde com as duas presas.",
+         [{"se": {"nao": {"alvo_reducao": "VELOCIDADE"}}, "golpes": ["gc046o004"]}, {"se": {"alvo_reducao": "VELOCIDADE"}, "golpes": ["gc046o005"]}]),
+    47: ("Se você está sem estado negativo, dança até te deixar em Choque.",
+         [{"se": {"alvo_com_estado": False}, "golpes": ["gc047o003", "G083"]}]),
+    48: ("Acende a luz para te prender e depois morde. Quem troca antes da luz escapa.",
+         [{"se": {"alvo_preso": True}, "golpes": ["gc048o003"]}, {"se": {"nao": {"alvo_preso": True}}, "golpes": ["gc048o004"]}]),
+    # provisórios, até a ficha do dono
+    49: ("Abaixo da metade do Vigor, canta para se curar.", [{"se": FERIDO, "golpes": ["gc049o004"]}]),
+    50: ("Quando você cai abaixo da metade do Vigor, vem para a Execução.", [{"se": {"alvo_vigor_menor": 0.5}, "golpes": ["gc050o003"]}]),
+    51: ("Só quer o golpe mais caro: junta fôlego parado até poder usar.", [{"usa": "mais_caro"}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

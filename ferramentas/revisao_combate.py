@@ -734,12 +734,11 @@ def aplicar():
     lista = especies["especies"] if isinstance(especies.get("especies"), list) else list(especies["especies"].values())
     for e in lista:
         dividida = next((p for p, quem in QUEM_DIVIDE.items() if e["numero"] in quem), None)
-        if not dividida and e["numero"] not in PASSIVAS:                # quem ainda espera a ficha do dono
-            continue
-        e.pop("passiva_id", None)
-        if dividida:
-            e["passiva_id"] = dividida
-        e["passiva"], e["passiva_descricao"] = DIVIDIDAS[dividida] if dividida else PASSIVAS[e["numero"]]
+        if dividida or e["numero"] in PASSIVAS:                          # quem espera a ficha do dono fica com a passiva em branco
+            e.pop("passiva_id", None)
+            if dividida:
+                e["passiva_id"] = dividida
+            e["passiva"], e["passiva_descricao"] = DIVIDIDAS[dividida] if dividida else PASSIVAS[e["numero"]]
         if e["id"] in ATRIBUTOS:
             e["atributos_nivel_50"] = dict(zip(("ataque_fisico", "ataque_magico", "defesa_fisica", "defesa_magica", "hp", "velocidade"), ATRIBUTOS[e["id"]]))
         assert sum(e["atributos_nivel_50"].values()) == SOMA[e["raridade"]], f"{e['id']}: a soma dos atributos não é a da raridade"

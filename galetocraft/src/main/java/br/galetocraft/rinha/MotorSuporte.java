@@ -618,6 +618,7 @@ final class MotorSuporte {
 				case "usuario_ilusao" -> usuario.ilusao == v.getAsBoolean();
 				case "usuario_adaptado" -> Novatos.adaptadoA(usuario, alvo) == v.getAsBoolean();
 				case "usuario_asa" -> usuario.asa == v.getAsBoolean();
+				case "usuario_escudo" -> usuario.escudo > 0 == v.getAsBoolean();
 				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
 				case "usuario_renasceu" -> usuario.renasceu;
 				case "usuario_estreia" -> usuario.acoesEmCampo == 0;

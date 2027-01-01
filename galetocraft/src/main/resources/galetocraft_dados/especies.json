@@ -1524,6 +1524,414 @@
      }
     ]
    }
+  },
+  {
+   "numero": 42,
+   "id": "tartugalo",
+   "nome": "Tartugalo",
+   "raridade": "Comum",
+   "elementos": [
+    "Água",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 75,
+    "ataque_magico": 30,
+    "defesa_fisica": 100,
+    "defesa_magica": 65,
+    "hp": 75,
+    "velocidade": 25
+   },
+   "peso_kg": 14.0,
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "osso_duro",
+   "habito": {
+    "texto": "Sem pressa: abaixo da metade do Vigor, se fecha no casco e só depois volta a bater.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5,
+       "nao": {
+        "usuario_escudo": true
+       }
+      },
+      "golpes": [
+       "gc042o004",
+       "G054"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 43,
+   "id": "polvoco",
+   "nome": "Polvocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 85,
+    "defesa_fisica": 45,
+    "defesa_magica": 60,
+    "hp": 70,
+    "velocidade": 85
+   },
+   "peso_kg": 4.5,
+   "passiva": "Bicada Dupla",
+   "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "bicada_dupla",
+   "habito": {
+    "texto": "Depois de apanhar, some de vista. O ataque seguinte dele sempre sai primeiro.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "golpes": [
+       "gc043o003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 44,
+   "id": "baiaco",
+   "nome": "Baiacó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 70,
+    "ataque_magico": 35,
+    "defesa_fisica": 85,
+    "defesa_magica": 45,
+    "hp": 105,
+    "velocidade": 30
+   },
+   "peso_kg": 6.0,
+   "passiva": "Espinhos",
+   "passiva_descricao": "Quem acerta um golpe físico nele perde 10% do Vigor.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "passiva_id": "espinhos",
+   "habito": {
+    "texto": "Primeiro infla, depois estoura em quem bateu nele. Use golpe mágico enquanto ele está cheio.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "golpes": [
+       "gc044o005",
+       "G017"
+      ]
+     },
+     {
+      "golpes": [
+       "gc044o003",
+       "guarda_do_tatu"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 45,
+   "id": "martelion",
+   "nome": "Martélion",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 110,
+    "ataque_magico": 25,
+    "defesa_fisica": 75,
+    "defesa_magica": 50,
+    "hp": 85,
+    "velocidade": 85
+   },
+   "peso_kg": 24.0,
+   "passiva": "Sangue Quente",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "sangue_quente",
+   "habito": {
+    "texto": "Entra desafiando: você só consegue atacar. Abaixo da metade do Vigor, só usa o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_estreia": true
+      },
+      "golpes": [
+       "gc045o004"
+      ]
+     },
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 46,
+   "id": "morsgard",
+   "nome": "Morsgard",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 95,
+    "ataque_magico": 30,
+    "defesa_fisica": 95,
+    "defesa_magica": 65,
+    "hp": 115,
+    "velocidade": 30
+   },
+   "peso_kg": 58.0,
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "casca_grossa",
+   "habito": {
+    "texto": "Levanta a muralha para deixar você lento e depois morde com as duas presas.",
+    "regras": [
+     {
+      "se": {
+       "nao": {
+        "alvo_reducao": "VELOCIDADE"
+       }
+      },
+      "golpes": [
+       "gc046o004"
+      ]
+     },
+     {
+      "se": {
+       "alvo_reducao": "VELOCIDADE"
+      },
+      "golpes": [
+       "gc046o005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 47,
+   "id": "medusiria",
+   "nome": "Medusíria",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 20,
+    "ataque_magico": 105,
+    "defesa_fisica": 45,
+    "defesa_magica": 95,
+    "hp": 80,
+    "velocidade": 85
+   },
+   "peso_kg": 9.0,
+   "passiva": "Cura Ligeira",
+   "passiva_descricao": "Recupera 5% do Vigor por rodada.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.0,
+   "passiva_id": "cura_ligeira",
+   "habito": {
+    "texto": "Se você está sem estado negativo, dança até te deixar em Choque.",
+    "regras": [
+     {
+      "se": {
+       "alvo_com_estado": false
+      },
+      "golpes": [
+       "gc047o003",
+       "G083"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 48,
+   "id": "abissolume",
+   "nome": "Abissolume",
+   "raridade": "Raro",
+   "elementos": [
+    "Água",
+    "Escuridão"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 100,
+    "ataque_magico": 45,
+    "defesa_fisica": 60,
+    "defesa_magica": 65,
+    "hp": 85,
+    "velocidade": 75
+   },
+   "peso_kg": 16.0,
+   "passiva": "Oportunista",
+   "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5,
+   "passiva_id": "oportunista",
+   "habito": {
+    "texto": "Acende a luz para te prender e depois morde. Quem troca antes da luz escapa.",
+    "regras": [
+     {
+      "se": {
+       "alvo_preso": true
+      },
+      "golpes": [
+       "gc048o003"
+      ]
+     },
+     {
+      "se": {
+       "nao": {
+        "alvo_preso": true
+       }
+      },
+      "golpes": [
+       "gc048o004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 49,
+   "id": "glacibala",
+   "nome": "Glacibala",
+   "raridade": "Épico",
+   "elementos": [
+    "Água",
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 60,
+    "ataque_magico": 95,
+    "defesa_fisica": 100,
+    "defesa_magica": 85,
+    "hp": 135,
+    "velocidade": 30
+   },
+   "peso_kg": 240.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Colossais",
+   "ala_secundaria": "Hidromorfos",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abaixo da metade do Vigor, canta para se curar.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "golpes": [
+       "gc049o004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 50,
+   "id": "orcarrasco",
+   "nome": "Orcarrasco",
+   "raridade": "Épico",
+   "elementos": [
+    "Água",
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 125,
+    "ataque_magico": 60,
+    "defesa_fisica": 80,
+    "defesa_magica": 65,
+    "hp": 100,
+    "velocidade": 75
+   },
+   "peso_kg": 150.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Colossais",
+   "ala_secundaria": "Hidromorfos",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Quando você cai abaixo da metade do Vigor, vem para a Execução.",
+    "regras": [
+     {
+      "se": {
+       "alvo_vigor_menor": 0.5
+      },
+      "golpes": [
+       "gc050o003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 51,
+   "id": "nidharok",
+   "nome": "Nidhárok",
+   "raridade": "Lendário",
+   "elementos": [
+    "Escuridão",
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 160,
+    "ataque_magico": 140,
+    "defesa_fisica": 105,
+    "defesa_magica": 95,
+    "hp": 140,
+    "velocidade": 60
+   },
+   "peso_kg": 320.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": null,
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Só quer o golpe mais caro: junta fôlego parado até poder usar.",
+    "regras": [
+     {
+      "usa": "mais_caro"
+     }
+    ]
+   }
   }
  ]
 }
