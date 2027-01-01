@@ -11,6 +11,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Vantagem;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.dados.Nomes;
@@ -28,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 final class PainelDoGaleto {
 	static final int LARGURA = 128;
 	private static final int FOTO_A = 92;
+	private static final int[] CORES = { 0xFFE8D2A6, 0xFF8AC8FF, 0xFFD7A2FF, 0xFF8CF2D0, 0xFFFFC94A };
 
 	private final GiroModelo giro = new GiroModelo();
 	private @Nullable UUID aVista;
@@ -101,12 +103,6 @@ final class PainelDoGaleto {
 
 	/** Da palha do Caipira ao ouro da Lenda. */
 	static int corDaRaridade(@Nullable String raridade) {
-		return switch (raridade == null ? "" : raridade) {
-			case "Raro" -> 0xFF8AC8FF;
-			case "Épico" -> 0xFFD7A2FF;
-			case "Mítico" -> 0xFF8CF2D0;
-			case "Lendário", "Lendário Original" -> 0xFFFFC94A;
-			default -> 0xFFE8D2A6;
-		};
+		return CORES[Regras.degrau(raridade)];
 	}
 }

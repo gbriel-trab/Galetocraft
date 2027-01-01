@@ -107,8 +107,7 @@ public final class TelaMarco extends TelaBase {
 	/** A região que se monta aqui. As setas passam pelas que a pessoa já conheceu andando pelo mundo. */
 	private void paisagem(GuiGraphics g, MarcoMemoria m, Regiao r, int mx, int my) {
 		final int w = Paisagem.L * 2, h = Paisagem.A * 2, x = x0 + (LARGURA - w) / 2, y = y0 + 16;
-		g.fill(x - 2, y - 2, x + w + 2, y + h + 2, FUNDO);
-		Paisagem.desenhar(g, r, x, y, 2, true);
+		Paisagem.grande(g, r, x, y, true, mx, my);
 		g.fill(x, y + h - 12, x + w, y + h, 0xB01A0E08);
 		g.drawCenteredString(font, r.nome(), x + w / 2, y + h - 10, 0xFF000000 | r.cor());
 		for (int i = 0; i < Recanto.ESTRELAS; i++)

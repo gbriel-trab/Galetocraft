@@ -120,14 +120,36 @@ final class Cenario {
 		g.disableScissor();
 	}
 
+	/** A estrada de quem viaja: as camadas correm para trás, o chão mais depressa do que o morro, e o morro mais do que o céu. */
+	static void estrada(GuiGraphics g, String lugar, int x, int y, int w, int h, int pes) {
+		final int cor = luz(lugar);
+		final double t = Movimento.ligado() ? Movimento.segundos() : 0;
+		g.enableScissor(x, y, x + w, y + h);
+		for (int k = 0; k < 3; k++) {
+			final int py = k == 0 ? Math.min(y, pes - PISA) : pes - PISA, andou = (int) (t * (k == 0 ? 2 : k == 1 ? 7 : 26));
+			for (int i = Math.floorDiv(andou, L); i * L - andou < w; i++) // cada pedaço é o espelho do anterior: a emenda não aparece
+				pedaco(g, pintura(lugar, k), x + i * L - andou, py, Math.floorMod(i, 2) == 1, cor);
+		}
+		ar(g, lugar, x, y, w, h);
+		g.disableScissor();
+	}
+
+	private static Identifier pintura(String lugar, int k) {
+		return GaletocraftMod.id("textures/gui/cenario/" + lugar + "_" + (k == 0 ? "ceu" : k == 1 ? "meio" : "chao") + ".png");
+	}
+
+	private static void pedaco(GuiGraphics g, Identifier id, int x, int y, boolean espelho, int cor) {
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, espelho ? L : 0, 0, L, A, espelho ? -L : L, A, L, A, cor);
+	}
+
 	/** Uma camada; num quadro mais largo do que ela, a pintura continua espelhada nas beiras. */
 	private static void camada(GuiGraphics g, String lugar, int k, int px, int py, int x, int w, int cor) {
-		final Identifier id = GaletocraftMod.id("textures/gui/cenario/" + lugar + "_" + (k == 0 ? "ceu" : k == 1 ? "meio" : "chao") + ".png");
-		g.blit(RenderPipelines.GUI_TEXTURED, id, px, py, 0, 0, L, A, L, A, L, A, cor);
+		final Identifier id = pintura(lugar, k);
+		pedaco(g, id, px, py, false, cor);
 		if (px > x)
-			g.blit(RenderPipelines.GUI_TEXTURED, id, px - L, py, L, 0, L, A, -L, A, L, A, cor);
+			pedaco(g, id, px - L, py, true, cor);
 		if (px + L < x + w)
-			g.blit(RenderPipelines.GUI_TEXTURED, id, px + L, py, L, 0, L, A, -L, A, L, A, cor);
+			pedaco(g, id, px + L, py, true, cor);
 	}
 
 	/** A cor da hora do mundo: branca de dia, laranja no nascer e no pôr do sol, azulada de noite. */
