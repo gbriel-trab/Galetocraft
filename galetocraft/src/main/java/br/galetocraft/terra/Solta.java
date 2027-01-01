@@ -7,7 +7,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -35,13 +37,19 @@ public final class Solta extends Structure {
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
 		final Rotation giro = Rotation.getRandom(c.random());
 		final Vec3i tam = c.structureTemplateManager().getOrCreate(this.peca).getSize(giro);
-		if (Terras.pertoDeVila(c.registryAccess(), c.seed(), c.chunkPos()) || Terras.pertoDoMeio(c.registryAccess(), c.seed(), c.chunkPos()) || CasasDosMestres.daqui(this.peca) != null && Terras.pertoDe(Maravilhas.CONJUNTO, c.registryAccess(), c.seed(), c.chunkPos(), 4))
+		if (!porComando(c) && (Terras.pertoDeVila(c.registryAccess(), c.seed(), c.chunkPos()) || Terras.pertoDoMeio(c.registryAccess(), c.seed(), c.chunkPos())
+				|| CasasDosMestres.daqui(this.peca) != null && Terras.pertoDe(Maravilhas.CONJUNTO, c.registryAccess(), c.seed(), c.chunkPos(), 4)))
 			return Optional.empty();
 		final int x = c.chunkPos().getMiddleBlockX(), z = c.chunkPos().getMiddleBlockZ();
 		final BlockPos chao = Chao.achar(c.chunkGenerator(), c.heightAccessor(), c.randomState(), x, z, Math.min(tam.getX(), tam.getZ()) / 2, this.ladeira, this.naAgua);
 		if (chao == null)
 			return Optional.empty();
 		return Optional.of(new GenerationStub(chao, b -> b.addPiece(PecaSolta.noMeio(c.structureTemplateManager(), this.peca, giro, false, chao.below(this.abaixo)))));
+	}
+
+	/** Posta à mão, com {@code /place}: quem escolhe o lugar é a pessoa, e a distância das outras não conta. O comando aceita qualquer bioma; o mundo, nunca o vazio. */
+	static boolean porComando(GenerationContext c) {
+		return c.validBiome().test(c.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.THE_VOID));
 	}
 
 	@Override
