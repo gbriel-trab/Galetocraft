@@ -248,10 +248,13 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 			p.setAttached(Plumas.TIPO, List.of("braseiro", "cascalho", "faisca", "terreiro"));
 			GaloDoTelhadoCena.tocar(p, e);
 		});
-		palco.conferir(decidiu(palco, e) && Set.of("mare", "verdejar", "ventania").contains(mestre(palco, e)), "com três faltando, escolhe entre eles");
+		palco.conferir(decidiu(palco, e) && FALTAM.contains(mestre(palco, e)), "com cinco dos nove faltando, escolhe entre eles");
 	}
 
 	// ---------------------------------------------------------------- de quem é, salvar, Nether
+
+	/** Os Mestres que faltam ao dono, que já tem a pluma de quatro dos nove. */
+	private static final Set<String> FALTAM = Set.of("mare", "verdejar", "ventania", "granizo", "penumbra");
 
 	private void visita(Palco palco) {
 		final BlockPos e = escada();
@@ -262,11 +265,11 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		});
 		palco.esperar(5);
 		final List<String> roda = new ArrayList<>();
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < FALTAM.size(); i++) {
 			palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(Compadre.achar(p, "Ze"), e));
 			roda.add(mestre(palco, e));
 		}
-		palco.conferirIgual(Set.of("mare", "verdejar", "ventania"), Set.copyOf(roda), "a visita toca: roda entre os que faltam ao dono, não a ela");
+		palco.conferirIgual(FALTAM, Set.copyOf(roda), "a visita toca: roda entre os que faltam ao dono, não a ela");
 		palco.fazerNoServidor(p -> Compadre.sair(p, "Ze"));
 
 		// o dono fora do jogo: o jogador do teste passa a ser a visita
