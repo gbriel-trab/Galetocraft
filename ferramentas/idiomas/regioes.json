@@ -15,7 +15,7 @@
   "regiao.nether": ["Nether", "The Nether"],
   "regiao.fim": ["O Fim", "The End"],
   "atlas.titulo": ["Atlas", "Atlas"],
-  "orelha.atlas": ["Atlas: as regiões do mundo", "Atlas: the regions of the world"],
+  "orelha.atlas": ["Atlas", "Atlas"],
   "atlas.nova": ["Região nova no Atlas: %s de %s", "New region in the Atlas: %s of %s"],
   "atlas.inteira": ["Região inteira no Atlas!", "Whole region in the Atlas!"],
   "atlas.lugar": ["Lugar novo no Atlas: %s (%s de %s)", "New place in the Atlas: %s (%s of %s)"],
