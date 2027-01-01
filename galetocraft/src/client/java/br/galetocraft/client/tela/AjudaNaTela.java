@@ -154,7 +154,7 @@ public final class AjudaNaTela {
 		if (!luta && !pena || FeixeDaPena.usando(mc.player.getId())) // no meio da captura, nada fica na frente dele
 			return;
 		final int x = g.guiWidth() / 2 + DA_MIRA;
-		int y = (g.guiHeight() - h) / 2;
+		int y = g.guiHeight() / 2 - 5; // da mira para baixo: em cima fica a etiqueta dele, com o nível e o "cansado"
 		placa(g, x, y, w, h);
 		int ex = x + 3;
 		for (Elemento e : els) {
