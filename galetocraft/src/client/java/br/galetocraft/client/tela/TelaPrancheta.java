@@ -55,7 +55,7 @@ public final class TelaPrancheta extends TelaBase {
 	private static final int PERGUNTA = 20, CERTEZA = 60;
 	private static final double LONGE = 7.5, GRAUS_POR_MILI = 0.018;
 	private static final float INCLINA = 24;
-	private static final int FUNDO = 0xFF1A0E08, CHEIO = 0xFFFFFFFF, SOMBRA = 0xFF140A05, CEU = 0xFF5A7A86, VERDE = 0xFF8FD08A, FALTA = 0xFFF2A65A;
+	private static final int CHEIO = 0xFFFFFFFF, SOMBRA = 0xFF140A05, VERDE = 0xFF8FD08A, FALTA = 0xFFF2A65A;
 
 	/** Uma página do livro: as casas de um povo ou as estátuas, de nove em nove. */
 	private record Pagina(String povo, int desde) {
@@ -301,7 +301,7 @@ public final class TelaPrancheta extends TelaBase {
 	private void construtores(GuiGraphics g, int x, int y, int mx, int my) {
 		final List<Guardado> l = minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).todos().stream().filter(q -> Talentos.nivel(q, Talento.OBRA) > 0)
 				.sorted(Comparator.comparingInt((Guardado q) -> -Talentos.nivel(q, Talento.OBRA))).limit(4).toList();
-		g.drawString(font, Textos.s("obra.quem_constroi"), x, y, Terreiro.SUAVE, true);
+		g.drawString(font, Textos.s("obra.quem_constroi"), x, y - 3, Terreiro.SUAVE, true);
 		if (l.isEmpty()) {
 			figura(g, "castoroco", x, y + 10, 22, 0xFF3A2A1E);
 			int fy = y + 11;
@@ -366,8 +366,9 @@ public final class TelaPrancheta extends TelaBase {
 
 	/** Uma casa em 3D que gira devagar, {@code topo} abaixo do alto da caixa; arrastando, a pessoa a vira como quiser. */
 	private void vista(GuiGraphics g, String id, String cor, int x, int y, int w, int h, int topo, int mx, int my) {
-		g.fillGradient(x, y, x + w, y + h, CEU, 0xFF9AA88C);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Cenario.lugar(g, Cenario.aqui(), x, y, w, h, y + h - h / 4, mx, my);
+		g.fill(x, y, x + w, y + h, 0x38281408); // a paisagem fica um passo atrás da casa
+		Cenario.moldura(g, x, y, w, h);
 		final long agora = Util.getMillis();
 		if (!toque.puxando("girar"))
 			puxada = null;
