@@ -269,7 +269,10 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Andancas.testeGuardar(p, java.util.Set.of(Regioes.de("bosque").biomas().getFirst())));
 		palco.fazerNoCliente(mc -> TelaCaixa.testeCaixa(0));
 		abrirPlantel();
-		final List<UUID> antes = visiveis().stream().map(Guardado::id).toList();
+		// quem tem de continuar lá é quem o servidor guarda; a tela só sabe deles depois de se desenhar uma vez
+		final List<UUID> antes = palco.noServidor(p -> EquipeTreinador.de(p).reservas().stream().map(Guardado::id).toList());
+		palco.conferirIgual(24, antes.size(), "os vinte e quatro estão guardados");
+		palco.conferir(palco.esperarAte(40, () -> visiveis().size() == antes.size()), "a caixa mostra todos");
 		final java.util.Set<String> ordens = new java.util.HashSet<>();
 		for (Capas.Ordem o : Capas.Ordem.values()) {
 			clicar("ordenar", 0);
