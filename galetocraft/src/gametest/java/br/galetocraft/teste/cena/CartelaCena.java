@@ -300,10 +300,10 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.bando("pirococo:14");
 		por(METAS, 0b011_000_000, 0);
 		palco.fazerNoServidor(p -> {
-			p.removeAttached(Descobertas.TIPO); // outra cena pode ter dado estas três: só a primeira captura chama o quadro
+			p.removeAttached(Descobertas.TIPO); // outra cena pode ter dado estes: só a primeira captura chama o quadro
 			p.setAttached(QuadrosDasAlas.TIPO, List.of());
-			for (String e : List.of("cocorrego", "axococo", "sirenoco"))
-				Descobertas.capturar(p, DadosGaletocraft.get().especie(e), Palco.galeto(e + ":9", p.getRandom()).individuo());
+			for (var e : QuadrosDasAlas.alas().stream().filter(a -> a.slug().equals("hidromorfos")).findFirst().orElseThrow().turma())
+				Descobertas.capturar(p, e, Palco.galeto(e.id() + ":9", p.getRandom()).individuo());
 			Caderneta.marcar(p, Caderneta.Meta.COLO);
 		});
 		palco.esperar(25);
