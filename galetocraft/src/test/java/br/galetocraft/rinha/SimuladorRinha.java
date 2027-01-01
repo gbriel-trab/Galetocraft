@@ -128,6 +128,11 @@ final class SimuladorRinha {
 			r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
 			return true;
 		}
+		final int melhor = r.trocaDeGraca() ? quemRecebe(r) : -1;
+		if (melhor >= 0) {
+			r.acao(new RedeRinha.Acao("troca", melhor, 0, 0, 0));
+			return true;
+		}
 		final ItemDeRinha come = r.despensa.isEmpty() ? null : comeAgora(r);
 		if (come != null)
 			r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, come.noBanco() ? quemRecebe(r, come) : 0, -1));
@@ -187,6 +192,18 @@ final class SimuladorRinha {
 				quem = i;
 		}
 		return Math.max(0, quem);
+	}
+
+	/** Chegou mais um, e a troca é de graça: quem do banco tem mais vantagem de elemento sobre ele do que quem está em campo; −1 = ninguém. */
+	private static int quemRecebe(Rinha r) {
+		int melhor = -1;
+		double nota = r.vantagemDe(r.meu());
+		for (int i = 0; i < r.meus.size(); i++)
+			if (r.meus.get(i).vivo() && r.meus.get(i).hp > r.meus.get(i).hpMax * 0.25 && r.vantagemDe(r.meus.get(i)) > nota) {
+				melhor = i;
+				nota = r.vantagemDe(r.meus.get(i));
+			}
+		return melhor;
 	}
 
 	private static int reserva(Rinha r) {
@@ -724,39 +741,24 @@ final class SimuladorRinha {
 		return Math.max(1, (int) Math.round(NIVEL * parte));
 	}
 
-	/** {venceu, chegou ao dono, rodadas}. */
+	/** {venceu, chegou ao dono, rodadas}. As cinco lutas são uma Rinha só, como no jogo, e quem atende se escolhe antes da primeira. */
 	private static int[] visita(String dono, List<Especie> gente, double moram, double manda, double vigor, boolean escolhe, boolean come, RandomSource rnd) {
 		final Combatente ele = galeto(DadosGaletocraft.get().especie(dono), no(manda), rnd, null);
-		final List<Combatente> eu = bandoContra(List.of(ele), escolhe, rnd).stream().map(e -> galeto(e, NIVEL, rnd, null)).toList();
-		final int[] vigores = eu.stream().mapToInt(c -> c.hpMax).toArray(), medida = new int[1];
+		final List<Combatente> meus = new ArrayList<>(bandoContra(List.of(ele), escolhe, rnd).stream().map(e -> galeto(e, NIVEL, rnd, null)).toList()), deles = new ArrayList<>();
 		final List<Especie> hoje = new ArrayList<>(gente);
 		java.util.Collections.shuffle(hoje, new java.util.Random(rnd.nextLong()));
-		final java.util.Set<ItemDeRinha> comeu = java.util.EnumSet.noneOf(ItemDeRinha.class);
-		for (int luta = 0; luta < 5; luta++) {
-			final List<Integer> quem = IntStream.range(0, 3).filter(i -> vigores[i] > 0).boxed().toList();
-			final List<Combatente> meus = new ArrayList<>(quem.stream().map(i -> {
-				final Combatente c = new Combatente(eu.get(i).especie, eu.get(i).individuo, null);
-				c.hp = Math.min(c.hpMax, vigores[i]);
-				return c;
-			}).toList());
+		for (int luta = 0; luta < 4; luta++) {
 			final Combatente um = galeto(hoje.get(2 * luta), no(moram), rnd, null), outro = galeto(hoje.get(2 * luta + 1), no(moram), rnd, null);
-			final Combatente contra = luta == 4 ? ele : escolhe && meus.stream().mapToDouble(m -> vantagem(m.especie, List.of(outro)) - vantagem(m.especie, List.of(um))).sum() > 0 ? outro : um;
-			final Rinha r = new Rinha(meus, new ArrayList<>(List.of(contra)), rnd, 0, true, Textos.Lingua.PT, null, luta == 4 ? Chefes.daRuina(vigor) : null);
-			if (come)
-				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
-					if (comeu.size() < 2 && !comeu.contains(c))
-						r.despensa.put(c, 1);
-			final boolean venceu = lutar(r, null, medida, true, 300);
-			if (come)
-				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
-					if (r.despensa.getOrDefault(c, 1) == 0)
-						comeu.add(c);
-			for (int i = 0; i < quem.size(); i++)
-				vigores[quem.get(i)] = meus.get(i).hp;
-			if (!venceu)
-				return new int[] { 0, luta == 4 ? 1 : 0, medida[0] };
+			deles.add(escolhe && meus.stream().mapToDouble(m -> vantagem(m.especie, List.of(outro)) - vantagem(m.especie, List.of(um))).sum() > 0 ? outro : um);
 		}
-		return new int[] { 1, 1, medida[0] };
+		deles.add(ele);
+		final Rinha r = new Rinha(meus, deles, rnd, 0, true, Textos.Lingua.PT, null, Chefes.daRuina(vigor), true);
+		if (come)
+			for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+				r.despensa.put(c, 1);
+		final int[] medida = new int[1];
+		final boolean venceu = lutar(r, null, medida, true, 1500);
+		return new int[] { venceu ? 1 : 0, deles.subList(0, 4).stream().noneMatch(Combatente::vivo) ? 1 : 0, medida[0] };
 	}
 
 	/**

@@ -31,7 +31,7 @@ public abstract class Chefe {
 	/** O Vigor que ele divide com outras Rinhas (null = é só desta). */
 	@Nullable Poco poco;
 
-	/** O galeto que é o chefe: o primeiro do lado de lá. */
+	/** O galeto que é o chefe: o primeiro do lado de lá ou, em lutas seguidas, o último. */
 	Combatente quem;
 	/** Quantos riscos já passaram (0 = a primeira parte da luta). */
 	int parte;
@@ -102,7 +102,7 @@ public abstract class Chefe {
 
 	/** Antes de todos entrarem: o Vigor cresce e o primeiro risco vale. */
 	final void preparar(Rinha r) {
-		quem = r.adv;
+		quem = r.seguidas ? r.advs.getLast() : r.adv;
 		quem.comVigorDe(poco != null ? poco.inteiro() : vigor);
 		quem.nomeProprio = nome;
 		quem.tamanho = tamanho;

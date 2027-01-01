@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.vila.Vilas;
@@ -52,6 +53,11 @@ public final class Clareira {
 	}
 
 	static @Nullable BlockPos melhor(Terreno t, int cx, int cz, int longe, boolean querBoca) {
+		return melhor(t, cx, cz, longe, querBoca, p -> true);
+	}
+
+	/** O mesmo, só entre os pontos que passam nesta prova. */
+	static @Nullable BlockPos melhor(Terreno t, int cx, int cz, int longe, boolean querBoca, Predicate<BlockPos> prova) {
 		final int lado = 2 * (longe + RAIO) + 1, x0 = cx - longe - RAIO, z0 = cz - longe - RAIO;
 		final int[][] chao = new int[lado][lado];
 		final double[][] pesa = new double[lado][lado];
@@ -77,9 +83,10 @@ public final class Clareira {
 						perto = Math.min(perto, Math.hypot(b[0] - i, b[1] - k));
 					tudo += Math.max(0, perto - PERTO_DA_BOCA) * 1.5 + Math.max(0, FORA_DA_BOCA - perto) * 10;
 				}
-				if (tudo < melhor) {
+				final BlockPos aqui = new BlockPos(x0 + i, chao[i][k], z0 + k);
+				if (tudo < melhor && prova.test(aqui)) {
 					melhor = tudo;
-					onde = new BlockPos(x0 + i, chao[i][k], z0 + k);
+					onde = aqui;
 				}
 			}
 		return onde;
@@ -116,6 +123,10 @@ public final class Clareira {
 	}
 
 	public static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, int longe, List<String> biomas, boolean querBoca) {
+		return escolher(mundo, centro, longe, biomas, querBoca, p -> true);
+	}
+
+	static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, int longe, List<String> biomas, boolean querBoca, Predicate<BlockPos> prova) {
 		final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		final Map<ChunkPos, Boolean> deVila = new HashMap<>();
 		return melhor(new Terreno() {
@@ -152,7 +163,7 @@ public final class Clareira {
 				}
 				return false;
 			}
-		}, centro.getX(), centro.getZ(), longe, querBoca);
+		}, centro.getX(), centro.getZ(), longe, querBoca, prova);
 	}
 
 	/** Dá para ficar em pé aqui: chão firme e seco, e nada no corpo. */

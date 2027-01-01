@@ -1509,7 +1509,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			dica(g, mx, my, bx, by, bw, bh, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
 					comItem ? Textos.s(pode ? "rinha.tela.recebe" : "rinha.tela.nao_recebe") : ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
 							: cercado ? Textos.s("rinha.tela.nao_troca", motivoBloqueio)
-							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : livre ? "troca_livre" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
+							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : livre ? "graca".equals(m.get("trocaLivre").getAsString()) ? "troca_de_graca" : "troca_livre" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
 			final int k = i;
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> escolherGaleto(k)));

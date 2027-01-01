@@ -98,6 +98,8 @@ final class Rinha {
 	final Mote mote;
 	/** O adversário luta como chefe (null = um galeto como os outros). */
 	final @Nullable Chefe chefe;
+	/** Os do lado de lá são lutas seguidas ({@link Desafio.Seguidas}), e não um time. */
+	final boolean seguidas;
 	GaloEntity entMeu;
 	Vec3 posJogador;
 	/** Numa Rinha marcada, onde o jogador estava antes de se ajeitar para ver a luta: no fim, volta para lá (null = não saiu do lugar). */
@@ -232,6 +234,7 @@ final class Rinha {
 		this.comandante = desafio == null ? null : desafio.comandante;
 		this.mote = desafio == null ? null : desafio.mote;
 		this.chefe = chefe;
+		this.seguidas = desafio != null && desafio.seguidas != null;
 		this.posJogador = jogador.position();
 		this.rnd = jogador.getRandom();
 		this.torcidaMinha = new Torcida(Mote.torcida(mote, Torcida.de(jogador).valor()));
@@ -275,7 +278,7 @@ final class Rinha {
 			desafio.abertura.forEach(frase -> passo(frase, null));
 			if (desafio.ensina())
 				passo(t(desafio.ofensivo() ? "rinha.treino.abre.ataque" : "rinha.treino.abre.efeito", desafio.golpe.nome(lingua), desafio.aprendiz.nome()), null);
-			passo(adv.nomeProprio != null ? t("chefe.entra", adv.nome()) : t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
+			passo(seguidas ? desafio.seguidas.chamadas().getFirst() : adv.nomeProprio != null ? t("chefe.entra", adv.nome()) : t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		}
 		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
 		if (chove)
@@ -311,8 +314,15 @@ final class Rinha {
 	/** Rinha de ensaio contra um chefe. */
 	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv, Textos.Lingua lingua, Mote mote,
 			@Nullable Chefe chefe) {
+		this(meus, advs, rnd, torcidaDoJogador, comTorcidaAdv, lingua, mote, chefe, false);
+	}
+
+	/** Rinha de ensaio de lutas seguidas ({@link Desafio.Seguidas}). */
+	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv, Textos.Lingua lingua, Mote mote,
+			@Nullable Chefe chefe, boolean seguidas) {
 		this.mote = mote;
 		this.chefe = chefe;
+		this.seguidas = seguidas;
 		this.jogador = null;
 		this.maoDoAdversario = 1;
 		this.lingua = lingua;
@@ -744,9 +754,12 @@ final class Rinha {
 			passoFinal();
 			return;
 		}
-		if ("troca".equals(a.tipo()) && trocaValida(a.indice()) && trocaBloqueada(true) == null && Agrados.trocaLivre(meus.get(a.indice()))) {
+		final boolean deGraca = trocaDeGraca();
+		if ("troca".equals(a.tipo()) && trocaValida(a.indice()) && trocaBloqueada(true) == null && (deGraca || Agrados.trocaLivre(meus.get(a.indice())))) {
+			trocaDeGraca = false;
 			trocar(a.indice(), false);
-			Agrados.girou(meu(), ctx);
+			if (!deGraca) // o Cata-vento só gira quando a troca custaria a vez
+				Agrados.girou(meu(), ctx);
 			if (meu().vivo())
 				passoFinal();
 			else // caiu numa armadilha ao entrar: a rodada acaba aqui
@@ -862,6 +875,7 @@ final class Rinha {
 				return;
 			}
 		}
+		trocaDeGraca = false;
 		fimDaRodada();
 	}
 
@@ -1040,7 +1054,10 @@ final class Rinha {
 		passo(t("rinha.caiu", nomeLado(caido, false)), () -> cair(ent(false)), DESMAIO);
 		Agrados.derrubou(meu(), ctx);
 		caido.sairDeCampo();
-		animar(false, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão (só o Mestre tem torcida)
+		if (seguidas)
+			entreLutas(ativoAdv);
+		else
+			animar(false, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
 		adv = advs.get(prox);
 		adv.entrar();
@@ -1048,7 +1065,7 @@ final class Rinha {
 		final Combatente entra = adv;
 		if (!ensaio())
 			br.galetocraft.captura.Descobertas.encontrar(jogador, entra.especie);
-		passo(chefe != null && entra == chefe.quem ? t("chefe.volta", entra.nome()) : t("rinha.manda", adversario(), entra.nome()),
+		passo(seguidas ? chamadaDaVez(entra) : chefe != null && entra == chefe.quem ? t("chefe.volta", entra.nome()) : t("rinha.manda", adversario(), entra.nome()),
 				() -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
 		dispararArmadilhas(armadilhasLadoAdv, entra);
@@ -1056,6 +1073,42 @@ final class Rinha {
 		Novatos.aoEntrar(entra, ctx);
 		cairNoProximo(entra);
 		return true;
+	}
+
+	/** O que se lê quando entra o adversário de mais uma luta seguida. */
+	private String chamadaDaVez(Combatente entra) {
+		return ensaio() ? t("rinha.manda", adversario(), entra.nome()) : desafio.seguidas.chamadas().get(ativoAdv);
+	}
+
+	/** Numa luta seguida que acaba de começar, a primeira troca do jogador não gasta a vez: ele escolhe quem recebe o que chegou. */
+	private boolean trocaDeGraca;
+
+	boolean trocaDeGraca() {
+		return trocaDeGraca && trocaBloqueada(true) == null;
+	}
+
+	/** Acabou uma das lutas seguidas: ela já paga o que vale, e os que ficaram de pé tomam fôlego para a próxima. Só o Vigor não volta. */
+	private void entreLutas(int qual) {
+		if (!ensaio()) {
+			pagar(qual);
+			gravarEquipe();
+		}
+		if (torcidaAdv != null && torcidaAdv.valor() > 0) { // a torcida de lá era do que caiu
+			torcidaAdv.empurrar(-torcidaAdv.valor());
+			passo(null, () -> {
+				plateiaAdv.ajustar(0);
+				plateiaAdv.festa(false);
+			}, 0);
+		}
+		usadosMeu.clear();
+		usadosAdv.clear();
+		if (meus.stream().noneMatch(Combatente::vivo))
+			return;
+		for (Combatente c : meus)
+			if (c.vivo())
+				c.respirar();
+		trocaDeGraca = meus.stream().filter(Combatente::vivo).count() > 1;
+		passo(t(trocaDeGraca ? "rinha.seguidas.folego_e_troca" : "rinha.seguidas.folego"), null);
 	}
 
 	/** Dominó de Osso: o dano que sobrou ao derrubar cai em quem entrou. Se ele também cai, o que ainda sobra vai para o seguinte. */
@@ -1587,7 +1640,7 @@ final class Rinha {
 				trocar(quem, false);
 				return meu();
 			}
-			final int melhor = maisInteiro(advs, adv); // o Mestre manda o da reserva com mais Vigor
+			final int melhor = seguidas ? -1 : maisInteiro(advs, adv); // o Mestre manda o da reserva com mais Vigor
 			if (melhor < 0 || trocaBloqueada(false) != null)
 				return null;
 			trocarAdv(melhor);
@@ -1785,7 +1838,7 @@ final class Rinha {
 	 * treino. Só depois que o galeto agiu uma vez e nunca antes de demonstrar o golpe do treino. −1 = não troca.
 	 */
 	int trocaDoMestre() {
-		if (advs.size() < 2 || mote == Mote.SEM_TROCA || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
+		if (advs.size() < 2 || seguidas || mote == Mote.SEM_TROCA || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
 				|| faltaDemonstrar())
 			return -1;
 		int melhor = -1;
@@ -1803,6 +1856,11 @@ final class Rinha {
 	/** Vantagem de elemento contra o meu galeto em campo: o quanto bate nele menos o quanto apanha dele. */
 	double vantagem(Combatente c) {
 		return bate(c.especie, meu().especie) - bate(meu().especie, c.especie);
+	}
+
+	/** O mesmo, de um dos meus contra quem está em campo do lado de lá. */
+	double vantagemDe(Combatente c) {
+		return bate(c.especie, adv.especie) - bate(adv.especie, c.especie);
 	}
 
 	private static double bate(br.galetocraft.dados.Especie quem, br.galetocraft.dados.Especie alvo) {
@@ -3286,17 +3344,36 @@ final class Rinha {
 				}, DESMAIO);
 		Agrados.derrubou(meu(), ctx);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
-		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
-		if (desafio == null || desafio.daXp)
-			repartirXp("xp.lutou", xpDaVitoria(), null, resumo);
-		if (desafio != null && desafio.ensina())
-			aprenderNoTreino(resumo);
-		final String tempera = desafio == null || desafio.daTempera ? darTempera() : null;
-		if (tempera != null)
-			passo(tempera, null);
+		if (seguidas)
+			pagar(ativoAdv);
+		else
+			pagar(advs, resumo);
 		gravarEquipe();
 		finalizar(resumo.toString(), EventosRinha.Fim.VITORIA);
 	}
+
+	/** O que vale ter vencido estes: a XP, a Têmpera e, num treino, o golpe. */
+	private void pagar(List<Combatente> vencidos, StringBuilder resumo) {
+		if (desafio == null || desafio.daXp) {
+			final long xp = xpDaVitoria(vencidos);
+			xpDaRinha += xp;
+			repartirXp("xp.lutou", xp, null, resumo);
+		}
+		if (desafio != null && desafio.ensina())
+			aprenderNoTreino(resumo);
+		final String tempera = desafio == null || desafio.daTempera ? darTempera(vencidos) : null;
+		if (tempera != null)
+			passo(tempera, null);
+	}
+
+	/** Uma das lutas seguidas foi vencida. Quanto ela deu de XP se lê na hora; no fim, o resumo traz a soma ({@link #xpDeQuemLutou}). */
+	private void pagar(int qual) {
+		if (desafio.seguidas.paga(qual))
+			pagar(List.of(advs.get(qual)), new StringBuilder());
+	}
+
+	/** A XP que cada um que lutou já ganhou nesta Rinha. */
+	private long xpDeQuemLutou;
 
 	/** Grava a XP e a Têmpera na equipe (e manda para o cliente). */
 	private void gravarEquipe() {
@@ -3306,9 +3383,9 @@ final class Rinha {
 	}
 
 	/** A XP inteira da vitória: a de cada um que o outro lado trouxe. O trio de um Mestre vale três. */
-	private long xpDaVitoria() {
+	private long xpDaVitoria(List<Combatente> vencidos) {
 		final int maior = maiorQueLutou();
-		return advs.stream().mapToLong(c -> XpBando.vitoria(c.especie, c.individuo.nivel(), maior)).sum();
+		return vencidos.stream().mapToLong(c -> XpBando.vitoria(c.especie, c.individuo.nivel(), maior)).sum();
 	}
 
 	/** O nível do mais forte dos meus que entraram em campo. */
@@ -3330,6 +3407,7 @@ final class Rinha {
 		if (lutou > 0 && lutaram.stream().anyMatch(c -> XpBando.sobe(c.individuo))) {
 			passo(t(linha, lutou), null);
 			resumo.append(" +").append(lutou).append(" XP");
+			xpDeQuemLutou += lutou;
 			for (Combatente c : lutaram)
 				subir(c, lutou, resumo);
 		}
@@ -3400,9 +3478,9 @@ final class Rinha {
 	 * Têmpera da vitória: cada galeto derrotado dá +10 no atributo mais alto da espécie dele a quem entrou em campo (até
 	 * 100 em cada atributo). Devolve o aviso, ou null se ninguém ganhou.
 	 */
-	String darTempera() {
+	String darTempera(List<Combatente> vencidos) {
 		final java.util.EnumMap<Atributo, Integer> ganho = new java.util.EnumMap<>(Atributo.class);
-		for (Combatente c : advs)
+		for (Combatente c : vencidos)
 			ganho.merge(c.especie.maiorAtributo(), br.galetocraft.galo.Individuo.TEMPERA_POR_VITORIA, Integer::sum);
 		boolean alguem = false;
 		for (Combatente c : meus)
@@ -3464,7 +3542,7 @@ final class Rinha {
 		if (jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(fim.toString()));
 		if (mensagem != null) {
-			final MutableComponent resumo = Component.literal(mensagem);
+			final MutableComponent resumo = Component.literal(seguidas && xpDeQuemLutou > 0 ? mensagem + " +" + xpDeQuemLutou + " XP" : mensagem);
 			jogador.displayClientMessage(resumo.withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		}
@@ -3532,7 +3610,8 @@ final class Rinha {
 		final EventosRinha.Resultado r = new EventosRinha.Resultado(jogador, desafio, comoAcabou,
 				lutaram.stream().map(eq::achar).filter(java.util.Objects::nonNull).toList(), advs.stream().map(c -> c.especie).toList(),
 				advs.stream().mapToInt(c -> c.individuo.nivel()).max().orElse(1),
-				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno, feitos.fatos(this), sobra());
+				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno, feitos.fatos(this), sobra(),
+				advs.stream().filter(c -> !c.vivo()).map(c -> c.individuo.nivel()).toList());
 		if (desafio != null)
 			desafio.aoTerminar.accept(r);
 		EventosRinha.TERMINOU.invoker().terminou(r);
@@ -3950,8 +4029,8 @@ final class Rinha {
 			e.addProperty("ativo", i == ativo);
 			e.addProperty("estado", c.estado == null ? "" : c.estado);
 			agradoJson(e, c);
-			if (Agrados.trocaLivre(c))
-				e.addProperty("trocaLivre", true);
+			if (trocaDeGraca() || Agrados.trocaLivre(c))
+				e.addProperty("trocaLivre", trocaDeGraca() ? "graca" : "item");
 			equipe.add(e);
 		}
 		o.add("equipe", equipe);

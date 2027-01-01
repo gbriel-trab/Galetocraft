@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.CapturaPena;
@@ -712,8 +713,9 @@ public final class GerenciadorRinhas {
 		}
 		if (advs.isEmpty())
 			return false;
+		final List<Combatente> podemSerAltos = desafio.seguidas != null ? advs : desafio.chefe != null ? advs.subList(0, 1) : List.of();
 		if (desafio.chefe != null)
-			advs.get(0).tamanho = desafio.chefe.tamanho;
+			(desafio.seguidas != null ? advs.getLast() : advs.getFirst()).tamanho = desafio.chefe.tamanho;
 
 		Arquibancada.levantar(jogador);
 		final ServerLevel mundo = (ServerLevel) jogador.level();
@@ -722,7 +724,7 @@ public final class GerenciadorRinhas {
 		Vec3 dir = new Vec3(posMestre.x - pj.x, 0, posMestre.z - pj.z);
 		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
 		// com um dos muito altos no time, um passo a mais
-		final boolean alto = meus.stream().anyMatch(c -> corpo(c).height() > 3) || desafio.chefe != null && corpo(advs.get(0)).height() > 3;
+		final boolean alto = Stream.concat(meus.stream(), podemSerAltos.stream()).anyMatch(c -> corpo(c).height() > 3);
 		final Marcada onde = marcar(jogador, desafio, dir, alto ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)), pescoco(meus.get(0)) + pescoco(advs.get(0)));
 		final Vec3 pMeu = onde.meu(), pAdv = onde.adv();
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pMeu : saida, pAdv);

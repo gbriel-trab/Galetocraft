@@ -71,9 +71,10 @@ public final class EventosRinha {
 	 * @param rodadas     em que rodada ela acabou
 	 * @param fatos       o que aconteceu nela
 	 * @param sobra       como ficaram os galetos do jogador, para quem marca várias lutas seguidas
+	 * @param cairam      o nível de cada um do lado de lá que caiu, na ordem em que entraram
 	 */
 	public record Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram,
-			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas, Set<Fato> fatos, Sobra sobra) {
+			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas, Set<Fato> fatos, Sobra sobra, List<Integer> cairam) {
 		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
 				GaloEntity indomado, int rodadas) {
 			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, Set.of());
@@ -82,6 +83,11 @@ public final class EventosRinha {
 		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
 				GaloEntity indomado, int rodadas, Set<Fato> fatos) {
 			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, fatos, Sobra.NADA);
+		}
+
+		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
+				GaloEntity indomado, int rodadas, Set<Fato> fatos, Sobra sobra) {
+			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, fatos, sobra, List.of());
 		}
 
 		public boolean fez(Fato fato) {
@@ -95,6 +101,18 @@ public final class EventosRinha {
 
 		public boolean venceu() {
 			return fim == Fim.VITORIA;
+		}
+
+		/**
+		 * As vitórias que dão prêmio, pelo nível de quem perdeu. Uma Rinha vale uma, e só se foi vencida. Em lutas seguidas ({@link Desafio#seguidas})
+		 * vale uma cada adversário que caiu, tenha a pessoa chegado ao fim ou não.
+		 */
+		public List<Integer> premiadas() {
+			if (!daXp())
+				return List.of();
+			if (desafio != null && desafio.seguidas != null)
+				return cairam.subList(Math.min(cairam.size(), desafio.seguidas.pagaDesde()), cairam.size());
+			return fim == Fim.VITORIA || fim == Fim.CAPTURA ? List.of(nivelAdv) : List.of();
 		}
 
 		/** Contra um indomado do mato? */

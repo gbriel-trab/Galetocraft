@@ -16,6 +16,7 @@ import br.galetocraft.chefe.Ruinas.Vista;
 import br.galetocraft.chefe.RuinasRegras;
 import br.galetocraft.chefe.RuinasRegras.Ruina;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.tela.TelaRuina;
 import br.galetocraft.desafio.Roda;
@@ -40,6 +41,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -47,7 +49,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ô de casa!, no jogo de verdade: o terreiro do lado de fora, a visita inteira com a mão e o teclado (escolher quem atende, cinco lutas seguidas, o
+ * Ô de casa!, no jogo de verdade: o terreiro do lado de fora, a visita inteira com a mão e o teclado (escolher quem atende, cinco lutas numa Rinha só, o
  * Vigor que não volta, as duas comidas, o dono e o prêmio), parar no meio, perder, virar o dia, e os quatro enfeites vivendo. Com
  * GALETO_MUNDO=inteiro, as quatro construções do Minecraft. GALETO_RUINA=terreiro,visita,... roda só algumas partes.
  */
@@ -146,13 +148,24 @@ public final class RuinaCena implements CenaNoJogo {
 
 	/** Bate na porta: toca num deles com a mão ou, com {@code tecla}, lança um galeto. */
 	private TelaRuina bater(int qual, boolean tecla) {
+		return bater(qual, tecla, tecla ? 4 : 2.6);
+	}
+
+	private TelaRuina bater(int qual, boolean tecla, double deLonge) {
+		// uma vitória de antes pode ter rendido um nome de guerra, e a tábua dele sobe quando a pessoa sossega: ela sai da frente
+		palco.fazerNoCliente(mc -> {
+			TelaNome.ouvir(null);
+			if (mc.screen instanceof TelaNome n)
+				n.onClose();
+		});
+		palco.esperar(2);
 		final UUID id = corpos().get(qual).getUUID();
-		RinhaNoPalco.mirar(palco, id, tecla ? 4 : 2.6);
+		RinhaNoPalco.mirar(palco, id, deLonge);
 		if (tecla)
 			palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		else
 			palco.contexto.getInput().pressMouse(1);
-		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRuina")), "a porta se abre");
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRuina")), "a porta se abre (na tela: " + palco.tela() + ")");
 		return tela();
 	}
 
@@ -194,10 +207,28 @@ public final class RuinaCena implements CenaNoJogo {
 		return !palco.tela().equals("TelaRinha") && !palco.noServidor(GerenciadorRinhas::emCena) && !palco.noServidor(GerenciadorRinhas::emRinha);
 	}
 
-	/** A porta que se abre sozinha depois de uma vitória. */
-	private TelaRuina volta() {
-		palco.conferir(palco.esperarAte(900, () -> palco.tela().equals("TelaRuina")), "acabada a cena, a porta se abre de novo sozinha");
-		return tela();
+	/** Derruba só quem está em campo do outro lado. Devolve se entrou mais um (false = a Rinha acabou). */
+	private boolean vencerEste() {
+		final UUID este = palco.noServidor(p -> AcessoRinha.emCampo(p)[1].getUUID());
+		for (int rodada = 0; rodada < 40; rodada++) {
+			palco.fazerNoServidor(p -> {
+				AcessoRinha.vigorDele(p, 1);
+				AcessoRinha.socorrerUltimo(p);
+			});
+			LutaDeTeste.jogar(palco, true);
+			palco.esperar(2);
+			if (!LutaDeTeste.suaVez(palco))
+				return false;
+			if (!palco.noServidor(p -> AcessoRinha.emCampo(p)[1].getUUID()).equals(este))
+				return true;
+		}
+		palco.conferir(false, "quarenta rodadas e ele não caiu");
+		return false;
+	}
+
+	/** O Vigor de cada um dos três que foram, agora. */
+	private List<Integer> vigores() {
+		return palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().limit(3).map(g -> AcessoRinha.vigorDoMeu(p, g.id())).toList());
 	}
 
 	private JsonObject estado() {
@@ -272,74 +303,88 @@ public final class RuinaCena implements CenaNoJogo {
 			for (var item : List.of(ModItens.BROA_DE_FUBA, ModItens.CALDO_DE_CANA, ModItens.CHA_DE_BOLDO))
 				p.getInventory().add(new ItemStack(item, 3));
 		});
-		TelaRuina t = bater(1, false);
+		final TelaRuina t = bater(1, false);
 		if (t == null)
 			return;
 		palco.esperar(10);
 		palco.foto("porta");
-		palco.conferirIgual(List.of(0, 3), daTela(x -> List.of(x.testePasso(), x.testeVao().size())), "primeira luta, com os três primeiros do Bando");
-		// troca o terceiro pelo quarto com o mouse e escolhe o segundo morador
+		palco.conferirIgual(List.of(0, 0, 3), daTela(x -> List.of(x.testePasso(), x.testeVendo(), x.testeVao().size())), "primeira luta, com os três primeiros do Bando");
+		// troca o terceiro pelo quarto com o mouse
 		clicar(t, "galeto2");
 		clicar(t, "galeto3");
 		final List<UUID> vao = daTela(x -> x.testeVao());
 		palco.conferirIgual(palco.noServidor(p -> List.of(0, 1, 3).stream().map(i -> EquipeTreinador.de(p).equipe().get(i).id()).toList()), vao, "a pessoa escolhe quem vai");
 		clicar(t, "galeto3");
 		clicar(t, "galeto2");
-		clicar(t, "mora1");
-		final String escolhido = daTela(x -> x.testeAtende());
+		// quem atende em cada uma: o segundo, o primeiro, o segundo e o primeiro; e volta atrás na terceira
+		final List<String> moram = palco.noServidor(p -> N.moradores(p.level().getSeed(), v.chave(), br.galetocraft.mundo.Dia.hoje((ServerLevel) p.level())));
+		for (int i = 0; i < 4; i++) {
+			clicar(t, "mora" + (1 - i % 2));
+			palco.conferirIgual(i + 1, daTela(TelaRuina::testeVendo), "escolhido um, a porta mostra a luta seguinte");
+			if (i == 1)
+				palco.foto("porta_no_meio");
+		}
+		palco.foto("porta_do_dono");
+		clicar(t, "passo2");
+		palco.conferirIgual(2, daTela(TelaRuina::testeVendo), "a medalha volta à luta dela");
+		clicar(t, "mora0");
+		final List<String> vem = daTela(TelaRuina::testeVem);
+		palco.conferirIgual(List.of(moram.get(1), moram.get(2), moram.get(4), moram.get(6), "cocorak"), vem, "a fila que a pessoa montou");
 		palco.foto("porta_escolhida");
+		final Vec3 terreiro = Vec3.atBottomCenterOf(v.terreiro().orElseThrow());
+		if (!lutar(t))
+			return;
+		LutaDeTeste.acelerar(palco, true);
+		palco.conferirIgual(vem, palco.noServidor(GerenciadorRinhas::testeAdversarios), "é uma Rinha só, com os cinco na ordem");
+		palco.conferir(palco.noServidor(p -> List.of(AcessoRinha.emCampo(p)[0], AcessoRinha.emCampo(p)[1]).stream().allMatch(g -> g.position().distanceTo(terreiro) < 9)), "a luta é no terreiro deles");
+		palco.conferir(palco.esperarAte(30, () -> corpos().isEmpty()), "durante a luta o terreiro fica vazio");
+		long xp = xpDoBando();
 		for (int passo = 0; passo < N.lutas(); passo++) {
 			final boolean dono = N.doDono(passo);
 			final int luta = passo;
-			if (passo > 0)
-				palco.conferirIgual(passo, daTela(x -> x.testePasso()), "luta " + (passo + 1) + " de 5");
-			if (passo == 2 || dono)
-				palco.foto(dono ? "porta_do_dono" : "porta_no_meio");
-			final String espera = passo == 0 ? escolhido : daTela(x -> x.testeAtende());
-			final Map<UUID, Integer> antes = palco.noServidor(p -> Ruinas.testeVisita(p).map(Ruinas.Visita::vigor).orElse(Map.of()));
-			if (!lutar(t))
-				return;
 			final GaloEntity adv = palco.noServidor(p -> AcessoRinha.emCampo(p)[1]);
-			palco.conferirIgual(espera + " no " + N.nivel(r, luta, 45), adv.especie() + " no " + palco.noServidor(p -> adv.individuo().nivel()), dono ? "o dono" : "quem atendeu é quem luta");
-			palco.conferir(palco.esperarAte(30, () -> corpos().isEmpty()), "durante a luta o terreiro fica vazio");
+			palco.conferirIgual(vem.get(passo) + " no " + N.nivel(r, luta, 45), adv.especie() + " no " + palco.noServidor(p -> adv.individuo().nivel()), "luta " + (passo + 1) + (dono ? ": o dono" : ""));
 			if (passo > 0) {
-				final Map<UUID, Integer> agora = palco.noServidor(p -> {
-					final Map<UUID, Integer> m = new HashMap<>();
-					antes.keySet().forEach(id -> m.put(id, AcessoRinha.vigorDoMeu(p, id)));
-					return m;
-				});
-				palco.conferirIgual(antes, agora, "o Vigor é o que sobrou da luta de antes");
+				final long agora = xpDoBando();
+				palco.conferir(agora > xp, "a luta que passou já deu XP: " + xp + " → " + agora);
+				xp = agora;
+				palco.conferirIgual("100 sem estado", estado().getAsJsonObject("meu").get("energia").getAsInt() + (estado().getAsJsonObject("meu").get("estado").getAsString().isEmpty() ? " sem estado" : " com estado"),
+						"os seus tomaram fôlego");
 			}
-			palco.conferirIgual(Math.min(2, passo), estado().get("comidas").getAsInt(), "as comidas desta visita");
-			if (passo == 0)
-				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 40, 60, null));
-			palco.esperar(3);
 			if (passo == 0) {
+				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 40, 60, null));
+				palco.esperar(3);
 				palco.foto("luta");
 				comer("broa_de_fuba");
-				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 55, 60, null));
 			} else if (passo == 1) {
+				// a primeira troca da luta não gasta a vez
+				palco.conferir(estado().getAsJsonArray("equipe").asList().stream().allMatch(e -> e.getAsJsonObject().has("trocaLivre")), "a troca é de graça");
+				final int turno = palco.noServidor(AcessoRinha::turno);
+				final List<Integer> antes = vigores();
+				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 1));
+				palco.esperar(3);
+				LutaDeTeste.suaVez(palco);
+				palco.conferirIgual(List.of(1, turno, antes), List.of(palco.noServidor(AcessoRinha::ativo), palco.noServidor(AcessoRinha::turno), vigores()), "entra outro, na mesma rodada, e ninguém apanha");
 				palco.conferir(!comida("broa_de_fuba").get("pode").getAsBoolean(), "a Broa já comida na primeira não se repete");
-				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 50, 20, null));
+				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 50, 20, "Queimadura"));
 				palco.esperar(3);
 				comer("caldo_de_cana");
 			} else if (passo == 2) {
+				palco.foto("luta_no_meio");
 				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 50, 60, "Queimadura"));
 				palco.esperar(3);
 				palco.conferir(!comida("cha_de_boldo").get("pode").getAsBoolean(), "duas comidas é o que cabe na visita inteira: " + comida("cha_de_boldo").get("porque"));
-				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 50, 60, null));
 			} else if (dono) {
 				final int umSo = palco.noServidor(p -> adv.individuo().atributo(br.galetocraft.dados.DadosGaletocraft.get().especie("cocorak"), br.galetocraft.dados.Atributo.HP));
 				palco.conferirIgual(3 * umSo, palco.noServidor(AcessoRinha::vigorInteiroDele), "o dono tem o Vigor de três");
 				palco.foto("luta_do_dono");
 			}
-			acabar(true);
-			if (dono)
-				break;
-			t = volta();
-			if (t == null)
+			if (vencerEste() == dono) {
+				palco.conferir(false, dono ? "depois do dono veio mais alguém" : "a Rinha acabou antes do dono");
 				return;
+			}
 		}
+		palco.conferir(corpos().isEmpty(), "na cena do fim os moradores ainda não voltaram");
 		palco.conferir(palco.esperarAte(900, this::semCena), "acabou a visita");
 		palco.conferirIgual(List.of("templo"), palco.noServidor(Ruinas::testeVenceu), "o templo está vencido");
 		palco.conferirIgual(List.of("ruina_templo"), palco.noServidor(Trofeus::de), "o desenho do estandarte é da pessoa");
@@ -352,27 +397,55 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferirIgual(v.terreiro(), ver().terreiro(), "no mesmo lugar");
 	}
 
+	private long xpDoBando() {
+		return palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum());
+	}
+
 	// ---------------------------------------------------------------- parar, sair e perder
 
 	private void parar() {
 		por("navio");
-		TelaRuina t = bater(0, true);
-		if (t == null || !lutar(t))
-			return;
-		palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 60, 60, null));
-		acabar(true);
-		t = volta();
+		// de longe, com o galeto lançado: a pessoa é levada até a roda, no terreiro
+		final Vec3 terreiro = Vec3.atBottomCenterOf(ver().terreiro().orElseThrow());
+		TelaRuina t = bater(0, true, 18);
 		if (t == null)
 			return;
-		// "agora não": a visita espera
-		clicar(t, "agora_nao");
-		palco.conferirIgual("nenhuma", palco.tela(), "agora não");
+		palco.esperar(10);
+		palco.conferirIgual("TelaRuina", palco.tela(), "de longe a porta se abre e fica aberta");
+		if (!lutar(t))
+			return;
+		palco.conferir(palco.noServidor(p -> AcessoRinha.emCampo(p)[1].position().distanceTo(terreiro) < 9 && p.position().distanceTo(terreiro) < 9), "e a luta é no terreiro deles");
+		LutaDeTeste.acelerar(palco, true);
+		final int graos = palco.noServidor(br.galetocraft.comercio.Papo::de);
+		if (!vencerEste())
+			return;
+		palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 60, 60, null));
+		palco.esperar(3);
+		final List<Integer> vigor = vigores();
+		// ir embora no meio: o que se venceu está vencido, e a luta seguinte espera
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+		palco.conferir(palco.esperarAte(300, this::semCena), "a pessoa vai embora no meio");
 		palco.conferirIgual(1, palco.noServidor(p -> Ruinas.testeVisita(p).map(Ruinas.Visita::passo).orElse(-1)), "a visita espera na segunda luta");
+		palco.conferir(palco.noServidor(br.galetocraft.comercio.Papo::de) > graos, "a que ela venceu deu Grãos");
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam ao terreiro");
 		t = bater(0, false);
 		if (t == null)
 			return;
-		palco.conferirIgual(1, daTela(x -> x.testePasso()), "e volta de onde estava");
+		palco.conferirIgual(List.of(1, 1, 4), daTela(x -> List.of(x.testePasso(), x.testeVendo(), x.testeVem().size())), "e volta de onde estava");
+		clicar(t, "agora_nao");
+		palco.conferirIgual("nenhuma", palco.tela(), "agora não");
+		t = bater(0, false);
+		if (t == null || !lutar(t))
+			return;
+		palco.conferirIgual(4, palco.noServidor(p -> GerenciadorRinhas.testeAdversarios(p).size()), "faltam quatro");
+		palco.conferirIgual(vigor, vigores(), "com o Vigor de quando saiu");
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.INTERROMPIDA));
+		palco.conferir(palco.esperarAte(300, this::semCena), "a luta interrompida fecha");
+		palco.conferirIgual(1, palco.noServidor(p -> Ruinas.testeVisita(p).map(Ruinas.Visita::passo).orElse(-1)), "e a mesma luta espera");
+		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam");
+		t = bater(0, false);
+		if (t == null)
+			return;
 		Ponteiro.mover(palco, daTela(x -> x.testeToque("parar")));
 		palco.esperar(4);
 		palco.foto("parar");
@@ -385,7 +458,7 @@ public final class RuinaCena implements CenaNoJogo {
 			return;
 		palco.conferirIgual(0, daTela(x -> x.testePasso()), "a próxima começa do começo");
 		// tudo no teclado: a primeira parada do Tab, e o Enter no botão
-		for (int i = 0; i < 20 && !daTela(x -> "lutar".equals(x.testeTeclado())); i++) {
+		for (int i = 0; i < 24 && !daTela(x -> "lutar".equals(x.testeTeclado())); i++) {
 			palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
 			palco.esperar(1);
 		}
@@ -397,20 +470,22 @@ public final class RuinaCena implements CenaNoJogo {
 				r.fecharBoasVindas();
 		});
 		LutaDeTeste.suaVez(palco);
-		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.INTERROMPIDA));
-		palco.conferir(palco.esperarAte(300, this::semCena), "a luta interrompida fecha");
-		palco.conferirIgual(0, palco.noServidor(p -> Ruinas.testeVisita(p).map(Ruinas.Visita::passo).orElse(-1)), "e a mesma luta espera");
-		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam");
-		t = bater(0, true);
-		if (t == null || !lutar(t))
+		final long xp = xpDoBando();
+		if (!vencerEste())
 			return;
+		palco.conferirIgual(xp, xpDoBando(), "a primeira já tinha dado XP hoje: outra vez, não dá");
+		if (!vencerEste())
+			return;
+		final long comMais = xpDoBando();
+		palco.conferir(comMais > xp, "a segunda ainda não tinha dado: dá");
 		acabar(false);
 		palco.conferir(palco.esperarAte(600, this::semCena), "perder também acaba");
+		palco.conferirIgual(comMais, xpDoBando(), "e a XP de antes fica");
 		palco.conferir(palco.noServidor(p -> Ruinas.testeVisita(p).isEmpty()), "e a visita termina ali");
 		palco.conferirIgual(List.of(), palco.noServidor(Trofeus::de), "sem desenho");
 		palco.esperar(40);
 		palco.conferirIgual("nenhuma", palco.tela(), "sem porta se abrindo");
-		// longe demais, ou sem Bando
+		// sem Bando
 		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.VAZIA));
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam de novo");
 		RinhaNoPalco.mirar(palco, corpos().getFirst().getUUID(), 2.6);
@@ -439,11 +514,12 @@ public final class RuinaCena implements CenaNoJogo {
 		TelaRuina t = bater(0, false);
 		if (t == null || !lutar(t))
 			return;
-		acabar(true);
-		t = volta();
-		if (t == null)
+		LutaDeTeste.acelerar(palco, true);
+		if (!vencerEste())
 			return;
-		clicar(t, "agora_nao");
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+		palco.conferir(palco.esperarAte(300, this::semCena), "a pessoa vai embora");
+		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam");
 		passarDias(1);
 		t = bater(0, false);
 		if (t == null)
@@ -461,14 +537,10 @@ public final class RuinaCena implements CenaNoJogo {
 
 	/** Uma visita inteira sem olhar os detalhes. */
 	private boolean vencerTudo() {
-		TelaRuina t = bater(0, false);
-		for (int passo = 0; passo < N.lutas(); passo++) {
-			if (t == null || !lutar(t))
-				return false;
-			acabar(true);
-			if (!N.doDono(passo))
-				t = volta();
-		}
+		final TelaRuina t = bater(0, false);
+		if (t == null || !lutar(t))
+			return false;
+		acabar(true);
 		palco.conferir(palco.esperarAte(900, this::semCena), "a visita acaba");
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam");
 		return true;
@@ -480,9 +552,9 @@ public final class RuinaCena implements CenaNoJogo {
 				.flatMap(id -> java.util.Collections.nCopies(p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", id))), id).stream()).toList());
 	}
 
-	/** Quanto há de cada coisa, menos Espigas Pequenas: qualquer Rinha vencida pode deixar uma. */
+	/** Quanto há de cada coisa, menos Espigas Pequenas (qualquer Rinha vencida pode deixar uma) e Grãos (o guia de quem começa dá 50). */
 	private List<Integer> mochila() {
-		return palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.is(br.galetocraft.registro.ModItens.ESPIGA_PEQUENA)).map(ItemStack::getCount).filter(n -> n > 0).toList());
+		return palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.is(ModItens.ESPIGA_PEQUENA) && !i.is(ModItens.GRAOS)).map(ItemStack::getCount).filter(n -> n > 0).toList());
 	}
 
 	private void premio() {
@@ -646,7 +718,7 @@ public final class RuinaCena implements CenaNoJogo {
 				final Vista v = visitar(r, perto, coube);
 				if (v != null)
 					coube++;
-				notas.add(perto.toShortString() + (v == null ? " sem terreiro" : String.format(Locale.ROOT, " a %.0f da parede", v.daParede())));
+				notas.add(perto.toShortString() + (v == null ? " sem terreiro" : String.format(Locale.ROOT, " a %.0f da parede, a %.0f da porta, %+d de altura", daParede(v), daPorta(v), degrau(v))));
 			}
 			palco.log(r.id() + ": coube em " + coube + " de " + achadas.size() + ": " + notas);
 			palco.conferir(coube * 4 >= achadas.size() * 3, "em pelo menos três de cada quatro há terreiro: " + coube + " de " + achadas.size());
@@ -697,7 +769,63 @@ public final class RuinaCena implements CenaNoJogo {
 			palco.esperar(80);
 			palco.foto(r.id() + "_" + (jaVistas + 1));
 		}
+		lutarNoMundo(r, v, jaVistas);
 		return v;
+	}
+
+	/** Bate à porta de uma ruína de verdade e luta ali: a roda se abre junto do terreiro, e os dois galetos aparecem. */
+	private void lutarNoMundo(Ruina r, Vista v, int jaVistas) {
+		final Vec3 meio = Vec3.atBottomCenterOf(v.terreiro().orElseThrow());
+		palco.esperarAte(100, () -> palco.noServidor(ServerPlayer::onGround)); // ela chegou caindo do céu
+		palco.fazerNoServidor(ServerPlayer::resetFallDistance);
+		palco.comando("gamemode survival @p");
+		RinhaNoPalco.mirar(palco, terreiroDe(v.chave()).corpos().getFirst().getUUID(), 2.6);
+		palco.contexto.getInput().pressMouse(1);
+		final boolean abriu = palco.esperarAte(60, () -> palco.tela().equals("TelaRuina"));
+		palco.conferir(abriu, "a porta se abre (na tela: " + palco.tela() + ")");
+		if (abriu && lutar(tela())) {
+			final double longe = palco.noServidor(p -> java.util.Arrays.stream(AcessoRinha.emCampo(p)).mapToDouble(g -> g.position().distanceTo(meio)).max().orElse(99));
+			palco.conferir(longe < 14, String.format(Locale.ROOT, "a luta é ali mesmo: o mais longe está a %.1f do dono", longe));
+			final double[] aparece = palco.noServidor(AcessoRinha::aparece);
+			palco.conferir(aparece[0] > 0.5 && aparece[1] > 0.5, String.format(Locale.ROOT, "e os dois aparecem: %.1f e %.1f", aparece[0], aparece[1]));
+			if (jaVistas < 2)
+				palco.foto(r.id() + "_luta_" + (jaVistas + 1));
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+			palco.conferir(palco.esperarAte(300, this::semCena), "a pessoa vai embora");
+		}
+		palco.comando("gamemode creative @p");
+	}
+
+	/** A quantos blocos do que foi mesmo construído o terreiro está: conta cada peça, e não a caixa em volta de todas. Na torre de vigia, só a torre. */
+	private double daParede(Vista v) {
+		final BlockPos onde = v.terreiro().orElseThrow();
+		return palco.noServidor(p -> pecas((ServerLevel) p.level(), v).stream().mapToDouble(c -> longe(c, onde)).min().orElse(-1));
+	}
+
+	private static List<BoundingBox> pecas(ServerLevel m, Vista v) {
+		final var onde = new net.minecraft.world.level.ChunkPos(v.chave());
+		final Holder<Structure> ela = m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(N.ruinas().get(v.ruina()).construcao())));
+		final var comeco = m.getChunk(onde.x, onde.z).getStartForStructure(ela.value());
+		return comeco == null ? List.of() : v.ruina().equals("torre") ? List.of(Ruinas.caixa(comeco)) // o resto são chapas quase vazias, com uma tenda ou uma gaiola
+				: comeco.getPieces().stream().map(net.minecraft.world.level.levelgen.structure.StructurePiece::getBoundingBox).toList();
+	}
+
+	private static double longe(BoundingBox c, BlockPos p) {
+		return Math.hypot(Math.max(0, Math.max(c.minX() - p.getX(), p.getX() - c.maxX())), Math.max(0, Math.max(c.minZ() - p.getZ(), p.getZ() - c.maxZ())));
+	}
+
+	private static double daPorta(Vista v) {
+		return Math.hypot(v.porta().getX() - v.terreiro().orElseThrow().getX(), v.porta().getZ() - v.terreiro().orElseThrow().getZ());
+	}
+
+	/** Quanto o terreiro está acima (ou abaixo) do chão ao pé da peça mais perto. */
+	private int degrau(Vista v) {
+		final BlockPos onde = v.terreiro().orElseThrow();
+		return palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final BoundingBox c = pecas(m, v).stream().min(java.util.Comparator.comparingDouble(x -> longe(x, onde))).orElseThrow();
+			return onde.getY() - m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Math.clamp(onde.getX(), c.minX() - 1, c.maxX() + 1), Math.clamp(onde.getZ(), c.minZ() - 1, c.maxZ() + 1));
+		});
 	}
 
 	private static boolean daqui(Vista v, BlockPos perto, Ruina r) {

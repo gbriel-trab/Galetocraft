@@ -32,6 +32,17 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## O Ô de casa! numa luta só, e na porta de verdade (01/01/2027, pedido do dono)
+
+O dono pediu: "Veja a mecânica do Ô de casa dentro do mod, sinto ela meio bugada, os galetos aparecendo muito longe e que poderia ser um combate sequencial."
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Os moradores ficam na porta** | O dono e os moradores apareciam a 14, 20 e até 26 blocos da parede, e na torre, a uns 45 do meio dela. Agora ficam quase sempre a 8 ou 9, diante da porta. O jogo errava a medida da torre (contava como parede as tendas e gaiolas espalhadas em volta) e só procurava chão a partir de 11 blocos. Os mundos já abertos escolhem o lugar de novo. | `chefe/Ruinas` (`caixa`, `porOnde`, `emVolta`, `rodaPerto`), `ruinas.json` (`aneis`); prova `RuinasTest` | Ruina, com `GALETO_MUNDO=inteiro` |
+| **Cinco lutas, uma Rinha** | Cai um, entra o próximo, sem voltar à porta entre eles. O fôlego volta e a primeira troca de cada luta é de graça; o Vigor não volta. A porta mostra a fila inteira, e é ali que se escolhe quem atende em cada luta. | `rinha/Desafio.Seguidas`, `Rinha.entreLutas`, `client/tela/TelaRuina`; prova `SeguidasTest` | Ruina |
+| **Cada vitória é sua na hora** | Quem perde ou foge no meio fica com a XP, a Têmpera e os Grãos de cada um que já caiu. Ao voltar, a visita segue da luta em que parou. | `EventosRinha.Resultado.premiadas` | Ruina (`parar`) |
+| **A luta é onde eles estão** | A roda se abre no terreiro deles, mesmo que o galeto tenha sido lançado de longe. Os moradores só voltam a aparecer depois da cena do fim: antes, surgiam no meio da festa. | `Ruinas.roda`, `Ruinas.quemLuta` | Ruina |
+
 ## O Vésperon equilibrado e o Pirococó mais alto (01/01/2027, versão 0.24.1, pedido do dono)
 
 O dono pediu: "Pode equilibrar bem o vésperon, com isso aumente a altura do Pirococó também ele está muito baixinho quero da mesma altura do renacocó."
@@ -1134,10 +1145,13 @@ Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça 
 
 O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do Minecraft têm galeto morando. Nada é construído nem quebrado: o jogo só anota onde a construção está e escolhe, do lado de fora, um chão bom para lutar.
 
-1. **Achar:** ao chegar a uns 70 blocos, um recado diz quem mora ali e a ruína entra no mapa. No terreiro ficam o dono e três moradores.
-2. **Bater:** tocar em qualquer um deles, ou lançar um galeto, abre a porta. Antes de cada luta saem dois moradores e a pessoa escolhe com quem lutar.
-3. **Cinco lutas seguidas, com três galetos.** O Vigor não volta entre uma e outra, e só cabem duas comidas na visita inteira. A quinta é o dono, com o Vigor de três galetos.
-4. **Parar é livre:** o que já ganhou (XP) é seu. *Agora não* guarda a visita até o fim do dia; *Parar por aqui* encerra. Perdeu, nada se perde: é só bater de novo.
+1. **Achar:** ao chegar a uns 70 blocos, um recado diz quem mora ali e a ruína entra no mapa. O dono e três moradores ficam num terreiro colado na construção, diante da porta: o jogo procura chão a partir de 8 blocos da parede e só se afasta se ali não houver lugar (numa mansão no meio de mata fechada, pode ficar a 20). No navio e na torre, que não têm uma porta certa, é do lado por onde a pessoa chega.
+2. **Bater:** tocar em qualquer um deles, ou lançar um galeto, abre a porta. Ela mostra a fila inteira: em cada uma das quatro primeiras lutas a pessoa escolhe entre dois moradores, e o dono vem por último.
+3. **Cinco lutas seguidas, numa Rinha só, com três galetos.** Cai um, entra o próximo, na mesma roda e sem voltar à porta. Nenhum deles troca com quem espera na fila.
+   - **Entre uma luta e outra:** o fôlego volta, e o estado negativo passa. O Vigor fica como está. A primeira troca de cada luta não gasta a vez, para a pessoa escolher quem recebe o que chegou.
+   - **Só cabem duas comidas** na visita inteira.
+   - **A quinta é o dono**, com o Vigor de três galetos.
+4. **Parar é livre:** cada um que cai já deu o que vale (XP, Têmpera, Grãos), mesmo que a pessoa perca ou vá embora depois. Quem foge no meio volta à mesma luta até o fim do dia; *Parar por aqui* encerra a visita. Perdeu, nada se perde: é só bater de novo.
 5. **Nunca é igual:** os moradores mudam a cada cinco dias. O dono, nunca.
 
 | Ruína | Dono | Nível do dono | Prêmio da primeira vitória |
@@ -1160,7 +1174,7 @@ O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do
 
   Quase todo mundo chega ao dono (de 96 a 99 em 100): quem decide é a última luta. A mais dura é a torre (54 em 100 no nível 50, sem comer) e a mais mansa é o templo (66).
 
-**Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
+**Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; as lutas seguidas em `rinha/Desafio.Seguidas` e `Rinha.entreLutas`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
 
 ### Mutirão: o Empacado
 

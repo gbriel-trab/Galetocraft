@@ -17,7 +17,9 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.Escolhido;
 import br.galetocraft.chefe.RuinasRegras.Ruina;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
+import br.galetocraft.desafio.Rodas;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
@@ -31,6 +33,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import com.mojang.serialization.Codec;
@@ -64,6 +67,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -73,18 +77,35 @@ import org.jspecify.annotations.Nullable;
 /**
  * Ô de casa!: galetos morando no templo do deserto, na mansão da mata, no navio encalhado e na torre de vigia ({@link RuinasRegras}). Nada é
  * construído nem quebrado. Quando chega um pedaço do mundo com uma destas construções, ela fica anotada; quando alguém se aproxima, o jogo
- * escolhe um chão bom do lado de fora, e é nesse terreiro que o dono e os moradores ficam. Tocar em qualquer um deles, ou lançar um galeto, é
- * bater palma na porta: são cinco lutas seguidas, o Vigor não volta entre elas e a última é com o dono.
+ * escolhe um chão bom do lado de fora, o mais perto que der da parede e da porta, e é nesse terreiro que o dono e os moradores ficam. Tocar em
+ * qualquer um deles, ou lançar um galeto, é bater palma na porta: a pessoa diz quem quer que atenda, e as cinco lutas vêm uma atrás da outra na
+ * mesma roda. O Vigor não volta entre elas, e a última é com o dono.
  */
 public final class Ruinas implements ChefeNoMundo {
 	public static final String TIPO = "ruina";
 	private static final RuinasRegras N = RuinasRegras.N;
-	/** Até aqui do meio do terreiro dá para falar com eles, e daqui eles reparam em quem chega. */
-	private static final double ALCANCE = 16, REPARA = 13;
+	/**
+	 * Até aqui do meio do terreiro dá para falar com eles: quem lança um galeto em um deles de longe também vale
+	 * ({@link GerenciadorRinhas#ALCANCE_ARREMESSO}). A tela se fecha um pouco depois disso.
+	 */
+	public static final double ALCANCE = GerenciadorRinhas.ALCANCE_ARREMESSO + 6;
+	/** Daqui eles reparam em quem chega. */
+	private static final double REPARA = 13;
+	/** Quem já está a estes passos do meio luta de onde está, se a roda couber; os outros são levados até a beira dela. */
+	private static final double NA_RODA = 7;
 	/** Quantos cantos se olham por segundo atrás de um terreiro, a folga em volta de cada um, e quantos ticks até procurar tudo de novo. */
 	private static final int CANTOS = 40, FOLGA = 3, OUTRA_VEZ = 1200, PASSO = 6;
+	/** A até quantos blocos do dono o meio da roda pode ficar. */
+	private static final int AO_LADO = 6;
 	/** O maior desnível entre o terreiro e o pé da parede mais perto dele. */
 	private static final int DEGRAU = 14;
+	/** Cada bloco para longe da parede vale por tantos a mais longe da porta, e cada bloco de desnível (o primeiro é de graça), por tantos. Estar à vista da porta vale mais que encostar na parede depois da esquina. */
+	private static final double PESA_LONGE = 1, PESA_DEGRAU = 3;
+	/** O mesmo para o chão em que a roda da luta só cabe torta, com até {@code TORTA} tropeços, e para aquele em que ela não cabe. */
+	private static final double RODA_TORTA = 10, SEM_RODA = 30;
+	private static final int TORTA = 50;
+	/** De onde se tira a medida da construção e como se escolhe o terreiro. Mudou, os que já estavam anotados são escolhidos de novo. */
+	private static final int JEITO = 1;
 	private static final List<String> QUALQUER = List.of("#minecraft:is_overworld");
 
 	/**
@@ -93,11 +114,16 @@ public final class Ruinas implements ChefeNoMundo {
 	 * @param chave    o pedaço do mundo em que ela começa: é o nome dela
 	 * @param porta    o ponto, do lado de fora, diante do que ela tem de porta
 	 * @param terreiro o meio do chão escolhido para as lutas, depois que alguém chegou perto
+	 * @param jeito    por qual {@link #JEITO} ela foi anotada
 	 */
-	record Lugar(long chave, String ruina, BoundingBox caixa, BlockPos porta, Optional<BlockPos> terreiro) {
+	record Lugar(long chave, String ruina, BoundingBox caixa, BlockPos porta, Optional<BlockPos> terreiro, int jeito) {
 		static final Codec<Lugar> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.LONG.fieldOf("chave").forGetter(Lugar::chave), Codec.STRING.fieldOf("ruina").forGetter(Lugar::ruina),
 				BoundingBox.CODEC.fieldOf("caixa").forGetter(Lugar::caixa), BlockPos.CODEC.fieldOf("porta").forGetter(Lugar::porta),
-				BlockPos.CODEC.optionalFieldOf("terreiro").forGetter(Lugar::terreiro)).apply(i, Lugar::new));
+				BlockPos.CODEC.optionalFieldOf("terreiro").forGetter(Lugar::terreiro), Codec.INT.optionalFieldOf("jeito", 0).forGetter(Lugar::jeito)).apply(i, Lugar::new));
+
+		Lugar(long chave, String ruina, BoundingBox caixa, BlockPos porta, Optional<BlockPos> terreiro) {
+			this(chave, ruina, caixa, porta, terreiro, JEITO);
+		}
 
 		BlockPos aqui() {
 			return terreiro.orElse(porta);
@@ -166,8 +192,12 @@ public final class Ruinas implements ChefeNoMundo {
 		long periodo;
 		/** Quem luta ali agora: o terreiro é um só. */
 		@Nullable UUID luta;
-		/** O próximo canto a olhar atrás de um chão, e o tick em que a procura recomeça. */
-		int canto;
+		/** A procura de um chão: de onde ela sai, os cantos que faltam olhar, o melhor lugar até agora e a nota dele. Null = não está procurando. */
+		java.util.@Nullable Deque<Canto> cantos;
+		BlockPos porta = BlockPos.ZERO;
+		@Nullable BlockPos achado;
+		double nota;
+		/** O tick em que a procura pode recomeçar. */
 		long tentar;
 
 		void recolher() {
@@ -176,11 +206,12 @@ public final class Ruinas implements ChefeNoMundo {
 		}
 	}
 
+	/** Um canto em que se procura chão, e a nota do lugar dele: quanto menor, mais perto da porta e da parede. */
+	record Canto(BlockPos onde, double nota) {}
+
 	// só com o mundo aberto
 	private static final List<Lugar> CHEGARAM = new ArrayList<>();
 	private static final Map<Long, Quintal> QUINTAIS = new HashMap<>();
-	/** De quem a luta acabou, e a tela espera a cena do fim para voltar. */
-	private static final Map<UUID, Long> VOLTA_A_TELA = new HashMap<>();
 	private static final Map<Long, Set<UUID>> VIU = new HashMap<>();
 
 	private Ruinas() {}
@@ -188,13 +219,12 @@ public final class Ruinas implements ChefeNoMundo {
 	/**
 	 * Servidor → cliente: a porta da ruína.
 	 *
-	 * @param atendem quem pode sair agora: dois moradores, ou só o dono
-	 * @param vao     quem está na visita (vazio = ainda se escolhe), e com quanto Vigor
-	 * @param semXp   este passo já deu XP hoje
-	 * @param sozinha a porta se abre de novo depois de uma luta, sem ninguém ter batido
+	 * @param passo a luta em que a visita está, contada de 0
+	 * @param moram os moradores de hoje, dois para cada luta antes da do dono ({@link RuinasRegras#atendem})
+	 * @param vao   quem está na visita (vazio = ainda se escolhe), e com quanto Vigor
+	 * @param pagos quantas das cinco lutas já deram XP hoje
 	 */
-	public record Abrir(long lugar, String ruina, BlockPos terreiro, int passo, List<String> atendem, List<UUID> vao, List<Integer> vigor, List<String> comeu, boolean venceu, boolean semXp,
-			boolean sozinha)
+	public record Abrir(long lugar, String ruina, BlockPos terreiro, int passo, List<String> moram, List<UUID> vao, List<Integer> vigor, List<String> comeu, boolean venceu, int pagos)
 			implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("ruina_abrir"));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> TEXTOS = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(8));
@@ -203,15 +233,14 @@ public final class Ruinas implements ChefeNoMundo {
 			b.writeUtf(a.ruina());
 			b.writeBlockPos(a.terreiro());
 			b.writeVarInt(a.passo());
-			TEXTOS.encode(b, a.atendem());
+			TEXTOS.encode(b, a.moram());
 			b.writeCollection(a.vao(), (x, id) -> x.writeUUID(id));
 			b.writeCollection(a.vigor(), net.minecraft.network.FriendlyByteBuf::writeVarInt);
 			TEXTOS.encode(b, a.comeu());
 			b.writeBoolean(a.venceu());
-			b.writeBoolean(a.semXp());
-			b.writeBoolean(a.sozinha());
+			b.writeVarInt(a.pagos());
 		}, b -> new Abrir(b.readLong(), b.readUtf(), b.readBlockPos(), b.readVarInt(), TEXTOS.decode(b), b.readList(x -> x.readUUID()), b.readList(net.minecraft.network.FriendlyByteBuf::readVarInt),
-				TEXTOS.decode(b), b.readBoolean(), b.readBoolean(), b.readBoolean()));
+				TEXTOS.decode(b), b.readBoolean(), b.readVarInt()));
 
 		@Override
 		public Type<Abrir> type() {
@@ -219,10 +248,10 @@ public final class Ruinas implements ChefeNoMundo {
 		}
 	}
 
-	/** Cliente → servidor: ô de casa! {@code qual}: quem dos dois atende; {@code vao}: quem vai (só na primeira luta). */
-	public record Lutar(long lugar, int qual, List<UUID> vao) implements CustomPacketPayload {
+	/** Cliente → servidor: ô de casa! {@code quais}: quem dos dois atende em cada uma das cinco lutas; {@code vao}: quem vai (só na primeira vez). */
+	public record Lutar(long lugar, List<Integer> quais, List<UUID> vao) implements CustomPacketPayload {
 		public static final Type<Lutar> TIPO = new Type<>(GaletocraftMod.id("ruina_lutar"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Lutar> CODEC = StreamCodec.composite(ByteBufCodecs.LONG, Lutar::lugar, ByteBufCodecs.VAR_INT, Lutar::qual,
+		public static final StreamCodec<RegistryFriendlyByteBuf, Lutar> CODEC = StreamCodec.composite(ByteBufCodecs.LONG, Lutar::lugar, ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), Lutar::quais,
 				UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list(GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)), Lutar::vao, Lutar::new);
 
 		@Override
@@ -252,7 +281,7 @@ public final class Ruinas implements ChefeNoMundo {
 		ServerChunkEvents.CHUNK_LOAD.register(Ruinas::chegou);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			CHEGARAM.clear();
-			for (Map<?, ?> m : List.of(QUINTAIS, VOLTA_A_TELA, VIU))
+			for (Map<?, ?> m : List.of(QUINTAIS, VIU))
 				m.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Ruinas::tick);
@@ -286,25 +315,39 @@ public final class Ruinas implements ChefeNoMundo {
 		pedaco.getAllStarts().forEach((construcao, comeco) -> {
 			final Identifier id = registro.getKey(construcao);
 			final Ruina r = id == null || !comeco.isValid() ? null : N.naConstrucao(id.toString());
-			if (r != null)
-				CHEGARAM.add(new Lugar(comeco.getChunkPos().toLong(), r.id(), comeco.getBoundingBox(), porta(mundo, comeco), Optional.empty()));
+			if (r != null) {
+				final BoundingBox caixa = caixa(comeco);
+				CHEGARAM.add(new Lugar(comeco.getChunkPos().toLong(), r.id(), caixa, porta(mundo, comeco, caixa), Optional.empty()));
+			}
 		});
+	}
+
+	/**
+	 * O tamanho de verdade da construção. O que o Minecraft guarda para a torre de vigia engana: tem 12 blocos de folga para assentar o chão, e
+	 * pedaços de 16 por 32 quase vazios, com uma tenda ou uma gaiola, espalhados em volta. Ali só vale a torre, de onde os outros saem.
+	 */
+	public static BoundingBox caixa(StructureStart comeco) {
+		final List<StructurePiece> p = comeco.getPieces();
+		return p.getFirst() instanceof PoolElementStructurePiece torre ? torre.getBoundingBox()
+				: BoundingBox.encapsulatingBoxes(p.stream().map(StructurePiece::getBoundingBox).toList()).orElseGet(comeco::getBoundingBox);
 	}
 
 	private static void anotar(ServerLevel mundo) {
 		final List<Lugar> l = new ArrayList<>(lugares(mundo));
-		final int antes = l.size();
+		boolean mudou = false;
 		for (Lugar novo : CHEGARAM)
-			if (l.stream().noneMatch(x -> x.chave() == novo.chave()))
+			if (l.stream().noneMatch(x -> x.chave() == novo.chave() && x.jeito() == JEITO)) {
+				l.removeIf(x -> x.chave() == novo.chave());
 				l.add(novo);
+				mudou = true;
+			}
 		CHEGARAM.clear();
-		if (l.size() > antes)
+		if (mudou)
 			mundo.setAttached(LUGARES, List.copyOf(l));
 	}
 
-	/** Diante da porta, do lado de fora: o templo olha para um lado, e a mansão tem uma peça de entrada. As outras se chegam por qualquer lado. */
-	private static BlockPos porta(ServerLevel mundo, StructureStart comeco) {
-		final BoundingBox c = comeco.getBoundingBox();
+	/** Diante da porta, do lado de fora: o templo olha para um lado, e a mansão tem uma peça de entrada. Nas outras se chega por qualquer lado, e a porta é o meio delas ({@link #porOnde}). */
+	private static BlockPos porta(ServerLevel mundo, StructureStart comeco, BoundingBox c) {
 		Direction lado = null;
 		for (StructurePiece p : comeco.getPieces()) {
 			if (p instanceof net.minecraft.world.level.levelgen.structure.structures.DesertPyramidPiece && p.getOrientation() != null)
@@ -318,22 +361,37 @@ public final class Ruinas implements ChefeNoMundo {
 		return lado == null ? meio : meio.relative(lado, (lado.getAxis() == Direction.Axis.X ? c.getXSpan() : c.getZSpan()) / 2 + N.aneis().getFirst());
 	}
 
-	/** Os cantos em volta da construção em que se procura chão, do mais perto da porta para o mais longe. */
-	static List<BlockPos> emVolta(BoundingBox c, BlockPos porta, List<Integer> aneis) {
-		final List<BlockPos> l = new ArrayList<>();
+	/** De onde se começa a procurar: diante da porta ou, se a construção não tem uma, do lado por onde alguém vem chegando (o meio dela = por qualquer lado: quem chega já está em cima). */
+	static BlockPos porOnde(BoundingBox c, BlockPos porta, int folga, @Nullable Vec3 quemChega) {
+		if (!c.isInside(porta.getX(), c.minY(), porta.getZ()))
+			return porta;
+		final double mx = (c.minX() + c.maxX() + 1) / 2.0, mz = (c.minZ() + c.maxZ() + 1) / 2.0, dx = quemChega == null ? 0 : quemChega.x - mx, dz = quemChega == null ? 0 : quemChega.z - mz;
+		final double vezes = Math.max(Math.abs(dx) / (c.getXSpan() / 2.0 + folga), Math.abs(dz) / (c.getZSpan() / 2.0 + folga));
+		return vezes < 1 ? porta : BlockPos.containing(mx + dx / vezes, porta.getY(), mz + dz / vezes);
+	}
+
+	/** Os cantos em volta da construção em que se procura chão, do mais perto da porta e da parede para o mais longe. */
+	static List<Canto> emVolta(BoundingBox c, BlockPos porta, List<Integer> aneis) {
+		final List<Canto> l = new ArrayList<>();
 		for (int anel : aneis) {
 			final int x0 = c.minX() - anel, x1 = c.maxX() + anel, z0 = c.minZ() - anel, z1 = c.maxZ() + anel;
+			final List<BlockPos> volta = new ArrayList<>();
 			for (int x = x0; x <= x1; x += PASSO) {
-				l.add(new BlockPos(x, porta.getY(), z0));
-				l.add(new BlockPos(x, porta.getY(), z1));
+				volta.add(new BlockPos(x, porta.getY(), z0));
+				volta.add(new BlockPos(x, porta.getY(), z1));
 			}
 			for (int z = z0 + PASSO; z < z1; z += PASSO) {
-				l.add(new BlockPos(x0, porta.getY(), z));
-				l.add(new BlockPos(x1, porta.getY(), z));
+				volta.add(new BlockPos(x0, porta.getY(), z));
+				volta.add(new BlockPos(x1, porta.getY(), z));
 			}
+			volta.forEach(p -> l.add(new Canto(p, nota(p, porta, anel - aneis.getFirst()))));
 		}
-		l.sort(Comparator.comparingDouble(p -> p.distSqr(porta)));
+		l.sort(Comparator.comparingDouble(Canto::nota));
 		return l;
+	}
+
+	private static double nota(BlockPos onde, BlockPos porta, double aMais) {
+		return Math.hypot(onde.getX() - porta.getX(), onde.getZ() - porta.getZ()) + PESA_LONGE * Math.max(0, aMais);
 	}
 
 	/** O terreiro de antes, se ainda serve; senão, um novo. Null = ainda procurando, ou o terreno não chegou. */
@@ -342,32 +400,67 @@ public final class Ruinas implements ChefeNoMundo {
 		if (antes != null && (!mundo.isPositionEntityTicking(antes) || Clareira.serve(mundo, antes)))
 			return antes;
 		final long agora = mundo.getGameTime();
-		if (agora < q.tentar || !Clareira.chegou(mundo, l.porta(), N.aneis().getFirst()))
+		final int colado = N.aneis().getFirst();
+		if (agora < q.tentar)
 			return null;
-		final List<BlockPos> cantos = emVolta(l.caixa(), l.porta(), N.aneis());
-		for (int i = 0; i < CANTOS; i++) {
-			if (q.canto >= cantos.size()) {
-				q.canto = 0;
-				q.tentar = agora + OUTRA_VEZ;
-				GaletocraftMod.LOGGER.debug("Sem chão para um terreiro em volta de {} ({})", l.ruina(), l.porta());
+		if (q.cantos == null) {
+			final Player chega = mundo.getNearestPlayer(l.porta().getX(), l.porta().getY(), l.porta().getZ(), -1, false);
+			q.porta = porOnde(l.caixa(), l.porta(), colado, chega == null ? null : chega.position());
+			if (!Clareira.chegou(mundo, q.porta, colado))
 				return null;
-			}
-			final BlockPos canto = cantos.get(q.canto++);
-			if (!Clareira.chegou(mundo, canto, FOLGA))
-				continue;
-			final BlockPos onde = Clareira.escolher(mundo, canto, FOLGA, QUALQUER, false);
-			if (onde == null || l.longe(onde.getX() + 0.5, onde.getZ() + 0.5) < N.daParede() || Math.abs(onde.getY() - peDaParede(mundo, l.caixa(), onde)) > DEGRAU || !Clareira.serve(mundo, onde))
-				continue;
-			q.canto = 0;
-			trocar(mundo, new Lugar(l.chave(), l.ruina(), l.caixa(), l.porta(), Optional.of(onde)));
-			return onde;
+			q.cantos = new java.util.ArrayDeque<>(emVolta(l.caixa(), q.porta, N.aneis()));
+			q.achado = null;
+			q.nota = Double.MAX_VALUE;
 		}
+		// do melhor canto para o pior: quando nem o próximo, com toda a folga dele, passaria do que já se achou, a procura acabou
+		for (int i = 0; i < CANTOS && !q.cantos.isEmpty() && q.cantos.peekFirst().nota() - (1 + PESA_LONGE) * FOLGA * Mth.SQRT_OF_TWO < q.nota; i++) {
+			final Canto canto = q.cantos.pollFirst();
+			final BlockPos onde = !Clareira.chegou(mundo, canto.onde(), FOLGA) ? null : Clareira.escolher(mundo, canto.onde(), FOLGA, QUALQUER, false,
+					x -> l.longe(x.getX() + 0.5, x.getZ() + 0.5) >= N.daParede() && desnivel(mundo, l, x) <= DEGRAU && Clareira.serve(mundo, x));
+			if (onde != null) {
+				double nota = nota(onde, q.porta, l.longe(onde.getX() + 0.5, onde.getZ() + 0.5) - colado) + PESA_DEGRAU * Math.max(0, desnivel(mundo, l, onde) - 1);
+				if (nota < q.nota && rodaPerto(mundo, l, onde, Rodas.TROPECOS) == null)
+					nota += rodaPerto(mundo, l, onde, TORTA) != null ? RODA_TORTA : SEM_RODA;
+				if (nota < q.nota) {
+					q.nota = nota;
+					q.achado = onde;
+				}
+			}
+			if (i == CANTOS - 1)
+				return null; // o resto fica para o próximo segundo
+		}
+		q.cantos = null;
+		if (q.achado == null) {
+			q.tentar = agora + OUTRA_VEZ;
+			GaletocraftMod.LOGGER.debug("Sem chão para um terreiro em volta de {} ({})", l.ruina(), l.porta());
+			return null;
+		}
+		trocar(mundo, new Lugar(l.chave(), l.ruina(), l.caixa(), l.porta(), Optional.of(q.achado)));
+		return q.achado;
+	}
+
+	/** A roda da luta neste terreiro: com o dono no meio ou, se ali o chão atrapalha, um pouco para um dos lados. Null = não cabe. */
+	private static Rodas.@Nullable Canto rodaPerto(ServerLevel mundo, Lugar l, BlockPos onde, int tropecos) {
+		final Vec3 meio = Vec3.atBottomCenterOf(onde), casa = paraCasa(l, onde);
+		for (int longe = 0; longe <= AO_LADO; longe += 3)
+			for (int i = 0; i < (longe == 0 ? 1 : 8); i++) {
+				final Rodas.Canto c = Rodas.noMeio(mundo, meio.add(casa.yRot(Mth.PI + i * Mth.HALF_PI / 2).scale(longe)), casa, tropecos);
+				if (c != null)
+					return c;
+			}
 		return null;
 	}
 
-	/** O chão ao pé da parede mais perto deste ponto. A altura da caixa não serve: o Minecraft faz o navio no ar e só depois o assenta. */
-	private static int peDaParede(ServerLevel mundo, BoundingBox c, BlockPos onde) {
-		return mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.clamp(onde.getX(), c.minX() - 1, c.maxX() + 1), Mth.clamp(onde.getZ(), c.minZ() - 1, c.maxZ() + 1));
+	/** Do terreiro para a construção, no plano e de tamanho 1. */
+	private static Vec3 paraCasa(Lugar l, BlockPos onde) {
+		final Vec3 ate = Vec3.atLowerCornerOf(l.caixa().getCenter().subtract(onde)).multiply(1, 0, 1);
+		return ate.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : ate.normalize();
+	}
+
+	/** Quantos blocos este chão fica acima ou abaixo do pé da parede mais perto dele. A altura da caixa não serve: o Minecraft faz o navio no ar e só depois o assenta. */
+	private static int desnivel(ServerLevel mundo, Lugar l, BlockPos onde) {
+		final BoundingBox c = l.caixa();
+		return Math.abs(onde.getY() - mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.clamp(onde.getX(), c.minX() - 1, c.maxX() + 1), Mth.clamp(onde.getZ(), c.minZ() - 1, c.maxZ() + 1)));
 	}
 
 	private static void trocar(ServerLevel mundo, Lugar novo) {
@@ -380,8 +473,6 @@ public final class Ruinas implements ChefeNoMundo {
 		final ServerLevel mundo = s.overworld();
 		if (!CHEGARAM.isEmpty())
 			anotar(mundo);
-		if (s.getTickCount() % 5 == 0)
-			VOLTA_A_TELA.entrySet().removeIf(e -> voltar(mundo, e.getKey(), e.getValue()));
 		if (s.getTickCount() % 20 == 0 && !mundo.players().isEmpty())
 			lugares(mundo).forEach(l -> olhar(mundo, l));
 	}
@@ -400,18 +491,19 @@ public final class Ruinas implements ChefeNoMundo {
 			return;
 		perto.forEach(p -> conhecer(p, l, r, onde));
 		final long periodo = Math.floorDiv(Dia.hoje(mundo), N.dias());
-		if (q.luta != null || q.periodo != periodo) { // com a roda aberta eles assistem de dentro; e de tempos em tempos mudam
+		final boolean luta = quemLuta(mundo, q) != null;
+		if (luta || q.periodo != periodo) { // com a roda aberta eles assistem de dentro; e de tempos em tempos mudam
 			q.recolher();
 			q.periodo = periodo;
 		}
-		if (q.luta != null)
+		if (luta)
 			return;
 		boolean alguem = false;
 		final List<String> moram = N.moradores(mundo.getSeed(), l.chave(), Dia.hoje(mundo));
 		for (int i = 0; i < q.corpos.length; i++) {
 			final int qual = i;
 			final BlockPos la = i == 0 ? onde : aoLado(mundo, l, onde, i);
-			alguem |= q.corpos[i].olhar(mundo, Vec3.atBottomCenterOf(la), () -> nascer(mundo, l, r, la, qual, moram)) != null;
+			alguem |= la != null && q.corpos[i].olhar(mundo, Vec3.atBottomCenterOf(la), () -> nascer(mundo, l, r, la, qual, moram)) != null;
 		}
 		if (alguem)
 			cumprimentar(mundo, l, q.corpos[0].corpo());
@@ -421,12 +513,24 @@ public final class Ruinas implements ChefeNoMundo {
 		}
 	}
 
-	/** Um lugar em volta do dono, para um morador; se ali não dá para ficar, junto dele mesmo. */
-	private static BlockPos aoLado(ServerLevel mundo, Lugar l, BlockPos meio, int qual) {
-		final double giro = 2 * Math.PI * qual / N.passeiam() + (l.chave() & 7);
-		final int x = meio.getX() + (int) Math.round(Math.cos(giro) * 4), z = meio.getZ() + (int) Math.round(Math.sin(giro) * 4);
-		final BlockPos la = new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-		return Math.abs(la.getY() - meio.getY()) <= 2 && Clareira.serve(mundo, la) ? la : meio;
+	/** Quem luta neste terreiro agora, contando a cena do fim: enquanto ela corre, os moradores ainda não voltaram. Null = ninguém. */
+	private static @Nullable ServerPlayer quemLuta(ServerLevel mundo, Quintal q) {
+		if (q.luta != null && mundo.getPlayerByUUID(q.luta) instanceof ServerPlayer p && (GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p)))
+			return p;
+		q.luta = null;
+		return null;
+	}
+
+	/** Um lugar em volta do dono, só deste morador. Null = não há chão para ele agora. */
+	private static @Nullable BlockPos aoLado(ServerLevel mundo, Lugar l, BlockPos meio, int qual) {
+		for (double longe = 4; longe >= 2; longe--)
+			for (int vez = 0; vez < 3; vez++) {
+				final double giro = 2 * Math.PI * (qual + (vez == 0 ? 0 : vez == 1 ? 0.3 : -0.3)) / N.passeiam() + (l.chave() & 7);
+				final BlockPos la = Estrada.chao(mundo, meio.getX() + (int) Math.round(Math.cos(giro) * longe), meio.getZ() + (int) Math.round(Math.sin(giro) * longe));
+				if (Math.abs(la.getY() - meio.getY()) <= 2 && Clareira.serve(mundo, la))
+					return la;
+			}
+		return null;
 	}
 
 	private static @Nullable GaloEntity nascer(ServerLevel mundo, Lugar l, Ruina r, BlockPos onde, int qual, List<String> moram) {
@@ -486,7 +590,7 @@ public final class Ruinas implements ChefeNoMundo {
 		final String[] partes = quem.split(":");
 		final Lugar l = partes.length == 3 ? lugar(p.level(), Long.parseLong(partes[1])) : null;
 		if (l != null)
-			abrir(p, l, false);
+			abrir(p, l);
 	}
 
 	/** Dá para falar com eles daqui e agora? */
@@ -503,18 +607,17 @@ public final class Ruinas implements ChefeNoMundo {
 				.orElse(new Visita(l.chave(), hoje, 0, List.of(), Map.of(), List.of()));
 	}
 
-	private static void abrir(ServerPlayer p, Lugar l, boolean sozinha) {
+	private static void abrir(ServerPlayer p, Lugar l) {
 		if (!pode(p, l))
 			return;
 		if (EquipeTreinador.de(p).equipe().isEmpty()) {
 			p.displayClientMessage(Textos.t("rinha.aviso.bando_vazio").withStyle(ChatFormatting.GOLD), true);
 			return;
 		}
-		final Ruina r = N.ruinas().get(l.ruina());
 		final Visita v = visita(p, l);
 		final List<UUID> vao = v.vao().stream().filter(id -> EquipeTreinador.de(p).achar(id) != null).toList();
-		ServerPlayNetworking.send(p, new Abrir(l.chave(), l.ruina(), l.terreiro().get(), v.passo(), N.atendem(r, v.passo(), N.moradores(p.level().getSeed(), l.chave(), v.dia())), vao,
-				vao.stream().map(id -> v.vigor().getOrDefault(id, Integer.MAX_VALUE)).toList(), v.comeu(), livro(p).venceu().contains(l.ruina()), v.passo() < livro(p).pagos(l.chave(), v.dia()), sozinha));
+		ServerPlayNetworking.send(p, new Abrir(l.chave(), l.ruina(), l.terreiro().get(), v.passo(), N.moradores(p.level().getSeed(), l.chave(), v.dia()), vao,
+				vao.stream().map(id -> v.vigor().getOrDefault(id, Integer.MAX_VALUE)).toList(), v.comeu(), livro(p).venceu().contains(l.ruina()), livro(p).pagos(l.chave(), v.dia())));
 	}
 
 	private static void parar(ServerPlayer p, long chave) {
@@ -532,7 +635,7 @@ public final class Ruinas implements ChefeNoMundo {
 		if (!pode(p, l))
 			return;
 		final Quintal q = QUINTAIS.computeIfAbsent(l.chave(), k -> new Quintal());
-		if (q.luta != null && p.level().getPlayerByUUID(q.luta) instanceof ServerPlayer outro && GerenciadorRinhas.emRinha(outro)) {
+		if (quemLuta(p.level(), q) instanceof ServerPlayer outro) {
 			p.displayClientMessage(Textos.t("ruina.espere", outro.getName()).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
@@ -546,25 +649,26 @@ public final class Ruinas implements ChefeNoMundo {
 		if (vao.isEmpty())
 			return;
 		final Visita agora = v;
-		final int passo = v.passo(), nivel = N.nivel(r, passo, RuinasRegras.media(niveis(vao)));
-		final boolean dono = N.doDono(passo);
-		final List<String> atendem = N.atendem(r, passo, N.moradores(p.level().getSeed(), l.chave(), v.dia()));
-		final String especie = atendem.get(Math.floorMod(pedido.qual(), atendem.size()));
-		final Vec3 meio = Vec3.atBottomCenterOf(l.terreiro().orElseThrow()), roda = Roda.lugar(p, meio, false);
-		final String quem = DadosGaletocraft.get().especie(especie).nome();
-		final Desafio luta = new Desafio(Desafio.Tipo.RUINA, Textos.em(p, "ruina.nome." + r.id()), Textos.em(p, "ruina.curto." + r.id()),
-				List.of(new Guardado(UUID.randomUUID(), especie, Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), nivel))))
-				.falando(dono ? Textos.em(p, "ruina.abertura.dono", quem) : Textos.em(p, "ruina.abertura", passo + 1, N.lutas(), quem))
+		final int media = RuinasRegras.media(niveis(vao));
+		final List<String> moram = N.moradores(p.level().getSeed(), l.chave(), v.dia()), chamadas = new ArrayList<>();
+		final List<Guardado> deles = new ArrayList<>();
+		for (int passo = v.passo(); passo < N.lutas(); passo++) {
+			final List<String> atendem = N.atendem(r, passo, moram);
+			final Especie e = DadosGaletocraft.get().especie(atendem.get(Math.floorMod(passo < pedido.quais().size() ? pedido.quais().get(passo) : 0, atendem.size())));
+			deles.add(new Guardado(UUID.randomUUID(), e.id(), Individuo.novo(e, p.getRandom(), N.nivel(r, passo, media))));
+			chamadas.add(N.doDono(passo) ? Textos.em(p, "ruina.chega.dono", e.nome()) : Textos.em(p, "ruina.chega", passo + 1, N.lutas(), e.nome()));
+		}
+		final Vec3 roda = roda(p, l);
+		final Desafio luta = new Desafio(Desafio.Tipo.RUINA, Textos.em(p, "ruina.nome." + r.id()), Textos.em(p, "ruina.curto." + r.id()), deles)
+				.seguidas(chamadas, livro(p).pagos(l.chave(), v.dia()) - v.passo())
+				.comChefe(Chefes.daRuina(r.vigor()))
+				.falando(Textos.em(p, "ruina.abertura"))
 				.nofim(Textos.em(p, "ruina.fim.perdeu"), Textos.em(p, "ruina.fim.deixou"))
-				.aoVencer(Textos.em(p, dono ? "ruina.fim.dono" : "ruina.fim.venceu", quem))
+				.aoVencer(Textos.em(p, "ruina.fim.dono", DadosGaletocraft.get().especie(r.dono()).nome()))
 				.comandadoPor(null) // ninguém manda neles
 				.continuando(new EventosRinha.Sobra(v.vigor(), v.comeu().stream().map(ItemDeRinha::de).filter(java.util.Objects::nonNull).collect(Collectors.toSet())))
 				.em(roda)
 				.aoTerminar(f -> acabou(f, l, r, agora));
-		if (dono)
-			luta.comChefe(Chefes.daRuina(r.vigor()));
-		if (passo < livro(p).pagos(l.chave(), v.dia()))
-			luta.semXp().semTempera();
 		q.luta = p.getUUID();
 		q.recolher(); // quem luta é uma cópia, na arena
 		if (roda == null || !GerenciadorRinhas.iniciar(p, luta, v.vao())) {
@@ -573,27 +677,35 @@ public final class Ruinas implements ChefeNoMundo {
 		}
 	}
 
+	/**
+	 * A luta é no terreiro deles, com a casa ao fundo: quem já está ali luta de onde está, e quem falou de mais longe é levado até a beira da
+	 * roda. Devolve o ponto que se passa a {@link Desafio#em}; null se não cabe de jeito nenhum.
+	 */
+	private static @Nullable Vec3 roda(ServerPlayer p, Lugar l) {
+		final BlockPos onde = l.terreiro().orElseThrow();
+		final Vec3 meio = Vec3.atBottomCenterOf(onde), daqui = Roda.lugar(p, meio, false);
+		if (daqui != null && p.position().closerThan(meio, NA_RODA))
+			return daqui;
+		final Rodas.Canto boa = rodaPerto(p.level(), l, onde, Rodas.TROPECOS), canto = boa != null ? boa : rodaPerto(p.level(), l, onde, TORTA);
+		if (canto == null)
+			return daqui;
+		p.stopRiding();
+		p.teleportTo(canto.pe().x, canto.pe().y, canto.pe().z);
+		return canto.lugar();
+	}
+
+	/** As lutas acabaram, todas ou não: o que já se venceu está vencido, e quem só foi embora volta para a luta em que parou. */
 	private static void acabou(EventosRinha.Resultado f, Lugar l, Ruina r, Visita v) {
-		final Quintal q = QUINTAIS.get(l.chave());
-		if (q != null)
-			q.luta = null;
 		final ServerPlayer p = f.jogador();
 		final Map<UUID, Integer> vigor = new HashMap<>(v.vigor());
 		vigor.putAll(f.sobra().vigor());
-		final boolean depe = v.vao().stream().anyMatch(id -> vigor.getOrDefault(id, 1) > 0), dono = N.doDono(v.passo());
-		Livro b = livro(p);
-		final boolean primeira = v.passo() >= b.pagos(l.chave(), v.dia());
+		final int passo = v.passo() + f.cairam().size();
+		final Livro b = livro(p);
+		final boolean primeira = b.pagos(l.chave(), v.dia()) < N.lutas(), segue = f.fim() != EventosRinha.Fim.DERROTA && !f.venceu() && v.vao().stream().anyMatch(id -> vigor.getOrDefault(id, 1) > 0);
+		p.setAttached(LIVRO, b.pagou(l.chave(), v.dia(), passo)
+				.com(segue ? Optional.of(new Visita(l.chave(), v.dia(), passo, v.vao(), Map.copyOf(vigor), f.sobra().comidas().stream().map(c -> c.id).toList())) : Optional.empty()));
 		if (f.venceu())
-			b = b.pagou(l.chave(), v.dia(), v.passo() + 1);
-		final boolean segue = depe && f.fim() != EventosRinha.Fim.DERROTA && !(f.venceu() && dono);
-		p.setAttached(LIVRO, b.com(segue ? Optional.of(new Visita(l.chave(), v.dia(), v.passo() + (f.venceu() ? 1 : 0), v.vao(), Map.copyOf(vigor), f.sobra().comidas().stream().map(c -> c.id).toList()))
-				: Optional.empty()));
-		if (f.venceu() && dono)
 			premiar(p, l, r, primeira);
-		else if (segue && f.venceu())
-			VOLTA_A_TELA.put(p.getUUID(), l.chave());
-		else if (f.venceu())
-			GerenciadorRinhas.dizer(p, Textos.t("ruina.fim.juntos").withStyle(ChatFormatting.GRAY));
 	}
 
 	/**
@@ -622,18 +734,6 @@ public final class Ruinas implements ChefeNoMundo {
 			p.getInventory().placeItemBackInInventory(prato);
 			GerenciadorRinhas.dizer(p, Textos.t("ruina.prato", nome).withStyle(ChatFormatting.GREEN));
 		}
-	}
-
-	/** A cena do fim já acabou? Então a porta se abre de novo para a próxima luta. Devolve se não há mais o que esperar. */
-	private static boolean voltar(ServerLevel mundo, UUID quem, long chave) {
-		if (!(mundo.getPlayerByUUID(quem) instanceof ServerPlayer p))
-			return true;
-		if (GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
-			return false;
-		final Lugar l = lugar(mundo, chave);
-		if (pode(p, l))
-			abrir(p, l, true);
-		return true;
 	}
 
 	// ---------------------------------------------------------------- para as provas
@@ -669,7 +769,6 @@ public final class Ruinas implements ChefeNoMundo {
 		QUINTAIS.values().forEach(Quintal::recolher);
 		QUINTAIS.clear();
 		VIU.clear();
-		VOLTA_A_TELA.clear();
 		p.level().getServer().overworld().removeAttached(LUGARES);
 		p.removeAttached(LIVRO);
 	}

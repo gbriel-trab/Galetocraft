@@ -101,11 +101,11 @@ public final class Despojos {
 
 	private static void terminou(EventosRinha.Resultado r) {
 		final ServerPlayer p = r.jogador();
-		if (!p.isAlive() || r.fim() != EventosRinha.Fim.VITORIA && r.fim() != EventosRinha.Fim.CAPTURA)
+		if (!p.isAlive())
 			return;
 		final ServerLevel mundo = (ServerLevel) p.level();
-		if (r.daXp())
-			ExperienceOrb.award(mundo, p.position().add(0, 0.5, 0), xpDaRinha(r.nivelAdv()));
+		if (!r.premiadas().isEmpty())
+			ExperienceOrb.award(mundo, p.position().add(0, 0.5, 0), r.premiadas().stream().mapToInt(Despojos::xpDaRinha).sum());
 		final GaloEntity g = r.indomado();
 		if (r.venceu() && r.noMato() && g != null && g.dadosEspecie() != null && g.level() == mundo) {
 			final Queda q = daRinha(g.dadosEspecie(), r.nivelAdv(), g.bravo(), mundo.dimension().identifier(), p.getRandom());
