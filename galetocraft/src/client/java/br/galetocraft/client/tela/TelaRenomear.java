@@ -109,9 +109,7 @@ public class TelaRenomear extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_DOURADO);
-		g.fill(x + 12, y + 20, x + 12 + CARA, y + 20 + CARA, 0xFF1A0E07);
-		g.renderOutline(x + 12, y + 20, CARA, CARA, COR_BORDA_FRACA);
-		figura(g, q.especie(), x + 14, y + 22, CARA - 4, -1);
+		Cenario.vitrine(g, q.especie(), x + 12, y + 20, CARA, CARA, mx, my, 0.8f);
 		g.drawString(font, Textos.s("renomear.como"), x + 86, y + 22, Terreiro.SUAVE, true);
 		g.fill(x + 86, y + 36, x + 198, y + 56, 0xFF1A0E07);
 		g.renderOutline(x + 86, y + 36, 112, 20, caixa.isFocused() ? COR_BORDA : COR_BORDA_FRACA);

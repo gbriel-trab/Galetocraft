@@ -130,10 +130,22 @@ final class Terreiro {
 			return;
 		}
 		final float luz = Movimento.luz(x, y, w, h, acesa);
+		if (acesa && Movimento.aperta(x, y, w, h)) { // a placa afunda: some a beira de baixo e a luz baixa
+			peca(g, "botao" + tom.nome + "_fundo", x, y, w, h);
+			return;
+		}
 		if (luz < 1)
 			peca(g, "botao" + tom.nome, x, y, w, h);
 		if (luz > 0)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, peca("botao" + tom.nome + "_sobre"), x, y, w, h, luz);
+	}
+
+	/** O espaço de um item, 18 por 18: escuro em cima e à esquerda, claro embaixo e à direita. */
+	static void espaco(GuiGraphics g, int x, int y) {
+		g.fill(x, y, x + 18, y + 18, 0xFF1C0F07);
+		g.fill(x + 1, y + 1, x + 18, y + 18, 0xFF8E6438);
+		g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF4A2E18);
+		g.fill(x + 1, y + 1, x + 17, y + 3, 0x40140A04);
 	}
 
 	/** O buraco na madeira onde mora uma coisa: um item, um galeto, um desenho. */
@@ -220,7 +232,8 @@ final class Terreiro {
 		if (font.width(txt) > w - 4)
 			TelaBase.TESTE_APERTADOS.add(txt + " (" + font.width(txt) + " > " + w + ")");
 		// a letra fica no meio da face: a beira de baixo da placa não conta
-		g.drawCenteredString(font, txt, x + w / 2, y + (h - 8) / 2 - (h >= 16 ? 1 : 0), !ativo ? APAGADO : sobre ? TEXTO_SOBRE : TEXTO);
+		final int desce = ativo && sobre && Movimento.aperta(x, y, w, h) ? 1 : 0;
+		g.drawCenteredString(font, txt, x + w / 2, y + (h - 8) / 2 - (h >= 16 ? 1 : 0) + desce, !ativo ? APAGADO : sobre ? TEXTO_SOBRE : TEXTO);
 	}
 
 	/** Flâmula de pano com o texto em letra inteira. */

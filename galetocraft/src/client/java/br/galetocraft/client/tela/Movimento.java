@@ -75,9 +75,13 @@ final class Movimento {
 		return (x & 0xFFFFL) | (y & 0xFFFFL) << 16 | (w & 0xFFFL) << 32 | (h & 0xFFFL) << 44 | (long) qual << 56;
 	}
 
-	/** O mouse está com o botão de clicar embaixo? */
-	static boolean apertado() {
-		return Minecraft.getInstance().mouseHandler.isLeftPressed();
+	/** O mouse está apertando o que mora neste lugar? */
+	static boolean aperta(int x, int y, int w, int h) {
+		final Minecraft mc = Minecraft.getInstance();
+		if (!mc.mouseHandler.isLeftPressed())
+			return false;
+		final double mx = mc.mouseHandler.getScaledXPos(mc.getWindow()), my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
 	/** Umas penas que caem bem devagar atrás de tudo, dançando de um lado para o outro. */

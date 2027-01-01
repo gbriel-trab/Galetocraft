@@ -83,10 +83,8 @@ public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implemen
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		Terreiro.tabua(g, leftPos, topPos, imageWidth, imageHeight, false);
 		Terreiro.faixaTitulo(g, font, leftPos + imageWidth / 2, topPos - 7, title.getString(), Terreiro.PANO_VERDE);
-		for (Slot s : menu.slots) {
-			g.fill(leftPos + s.x - 1, topPos + s.y - 1, leftPos + s.x + 17, topPos + s.y + 17, SOMBRA);
-			g.renderOutline(leftPos + s.x - 1, topPos + s.y - 1, 18, 18, FUNDO);
-		}
+		for (Slot s : menu.slots)
+			Terreiro.espaco(g, leftPos + s.x - 1, topPos + s.y - 1);
 		if (menu.bloco() instanceof PostoMemoria p) {
 			quem(g, p, tick, mx, my);
 			if (menu.amostra)

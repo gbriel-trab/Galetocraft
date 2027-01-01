@@ -53,6 +53,26 @@ class CaixasTest {
 	}
 
 	@Test
+	void arrumarUmaCaixaNaoMexeNasOutras() {
+		final EquipeTreinador eq = equipe(2, 7, 3, 20, 31, 44);
+		for (Capas.Ordem o : Capas.Ordem.values()) {
+			final EquipeTreinador nova = Capas.ordenar(eq, 0, o);
+			assertNotNull(nova);
+			assertEquals(List.of(0, 1, 2, 31, 44), vagas(nova).stream().sorted().toList(), o + ": os três desta caixa vão para o começo dela");
+			assertEquals(eq.equipe(), nova.equipe(), "o Bando fica como está");
+			assertEquals(eq.reservas().stream().map(Guardado::id).toList(), nova.reservas().stream().map(Guardado::id).toList(), "ninguém some");
+			assertNull(Capas.ordenar(nova, 0, o), "já em ordem, não há o que fazer");
+		}
+		assertNull(Capas.ordenar(eq, 9, Capas.Ordem.NUMERO), "caixa vazia");
+	}
+
+	@Test
+	void nomeDaCaixaLimpo() {
+		assertEquals("Iniciais", Capas.limpar("  \u00a7Iniciais\n "));
+		assertEquals(Capas.TAMANHO, Capas.limpar("a".repeat(60)).length());
+	}
+
+	@Test
 	void porTrocarETirar() {
 		final EquipeTreinador eq = equipe(2, 0, 1, 40);
 		final UUID a = eq.equipe().get(0).id(), b = eq.equipe().get(1).id(), x = eq.reservas().get(0).id(), y = eq.reservas().get(1).id();

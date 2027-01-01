@@ -301,6 +301,11 @@ public final class TelasCena implements CenaNoJogo {
 		tela("bando_item", () -> new TelaEquipe(true));
 		tela("roda", () -> new br.galetocraft.client.tela.TelaRoda(false));
 		tela("plantel", () -> new TelaCaixa(null));
+		tela("caixa_capa", () -> new br.galetocraft.client.tela.TelaCapa(null, 0));
+		palco.fazerNoServidor(p -> br.galetocraft.captura.Capas.testeGuardar(p, List.of(new br.galetocraft.captura.Capas.Capa(0, "Meus Campeões", "mar_quente"))));
+		palco.esperar(3);
+		tela("plantel_paisagem", () -> new TelaCaixa(null));
+		palco.fazerNoServidor(p -> br.galetocraft.captura.Capas.testeGuardar(p, List.of()));
 		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
 		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));
 		tela("compadres", mc -> new TelaCompadres(null, meu(mc, 0).id()));

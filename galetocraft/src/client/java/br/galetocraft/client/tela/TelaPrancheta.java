@@ -207,9 +207,9 @@ public final class TelaPrancheta extends TelaBase {
 		if (minecraft.player == null || minecraft.level == null)
 			return;
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		Terreiro.tabua(g, x0, y0, LARGURA, altura, false);
 		if (escolhendo())
 			abas(g, mx, my);
-		Terreiro.tabua(g, x0, y0, LARGURA, altura, false);
 		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7, title.getString(), Terreiro.PANO_VERMELHO);
 		final Prancheta p = prancheta();
 		if (escolhendo()) {
@@ -248,18 +248,17 @@ public final class TelaPrancheta extends TelaBase {
 
 	// ---------------------------------------------------------------- escolher uma casa
 
-	/** As orelhas do livro, por trás da tábua: as casas e as estátuas. */
+	/** As orelhas do livro, penduradas no alto da moldura: as casas e as estátuas. */
 	private void abas(GuiGraphics g, int mx, int my) {
 		int x = x0 + 6;
 		for (boolean estatuas : new boolean[] { false, true }) {
 			final String nome = Textos.s(estatuas ? "povo." + Plantas.ESTATUA : "plantas.casas");
-			final int w = font.width(nome) + 9, y = y0 - 11;
-			final boolean acesa = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, y0 - y, mx, my, () -> {
+			final int w = font.width(nome) + 10, y = y0 - 5;
+			final boolean acesa = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, 15, mx, my, () -> {
 				if (pagina.estatuas() != estatuas)
 					abrir(paginas(estatuas).getFirst());
 			}) || pagina.estatuas() == estatuas;
-			Terreiro.placa(g, x, y, w, 18, acesa, true);
-			g.drawCenteredString(font, nome, x + w / 2, y + 2, acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
+			Terreiro.botao(g, font, x, y, w, 15, nome, acesa, true);
 			x += w + 1;
 		}
 	}

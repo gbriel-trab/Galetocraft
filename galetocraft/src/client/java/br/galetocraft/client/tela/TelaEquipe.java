@@ -249,7 +249,7 @@ public class TelaEquipe extends TelaBase {
 		// o corpo fica entre o nome, em cima, e as barras, embaixo
 		giro.desenhar(g, font, toque, ele.especie(), x + 3, y + 3, x + w - 3, fim + 3, fim - 3, (PAINEL_A - 64) / (float) PAINEL_A, 0, mx, my, new ArrayList<>(), Terreiro.TEXTO);
 		g.fillGradient(x + 3, y + 3, x + w - 3, y + 38, 0xC8140A04, 0x00140A04);
-		g.fillGradient(x + 3, fim - 40, x + w - 3, fim - 3, 0x00140A04, 0xD0140A04);
+		g.fillGradient(x + 3, fim - 28, x + w - 3, fim - 3, 0x00140A04, 0xE0140A04);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
 		final int nl = font.width(nome), nx = x + (w - nl - 12) / 2;
