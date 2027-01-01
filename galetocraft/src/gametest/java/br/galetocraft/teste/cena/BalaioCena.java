@@ -132,6 +132,17 @@ public final class BalaioCena implements CenaNoJogo {
 
 	/** Um toque de verdade: olha para este ponto e aperta o botão. */
 	private void tocar(Vec3 olho, Vec3 alvo) {
+		for (int vez = 0; vez < 4; vez++) {
+			umToque(olho, alvo);
+			if (List.of("nenhuma", "TelaPoleiro").contains(palco.tela()))
+				return;
+			palco.log("entrou alguém na frente: " + palco.tela()); // um morador passou bem na hora, e o toque abriu a ficha dele
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+			palco.esperar(5);
+		}
+	}
+
+	private void umToque(Vec3 olho, Vec3 alvo) {
 		semGenteNaFrente();
 		olhar(olho, alvo);
 		// no servidor dedicado o jogador ainda vê por uns instantes, na frente do balaio, quem já foi tirado dali: clicaria nele
