@@ -126,7 +126,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
-		withRenderLayer(br.galetocraft.client.itens.ItemNoCorpo::new);
+		withRenderLayer(desenho -> new br.galetocraft.client.itens.ItemNoCorpo<>(desenho, especie));
 		withRenderLayer(CoroaAcesa::new);
 		withRenderLayer(br.galetocraft.client.golpe.Pontas::new);
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
@@ -184,7 +184,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	protected AABB getBoundingBoxForCulling(T entidade) {
 		final double folga = Math.max(0.3, this.meiaLargura * entidade.getScale() - entidade.getBbWidth() / 2 + 0.2);
-		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga);
+		// a asa erguida do Nidhárok passa da caixa dele: olhando só para ela, ele tem de continuar ali
+		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga).expandTowards(0, Math.max(0, this.alturaCaixa * entidade.getScale() - entidade.getBbHeight()), 0);
 	}
 
 	@Override

@@ -2,6 +2,7 @@ package br.galetocraft.client.itens;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 import br.galetocraft.client.Ossos;
@@ -60,11 +61,20 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** Além daqui, em blocos, ele seria um ponto na tela. */
 	private static final double LONGE = 48;
 
+	/**
+	 * O rosto de quem tem coroa, aba de capuz ou chifre no mesmo osso da cabeça, em pixels do modelo: quanto ele vai para cada lado, o queixo, a
+	 * testa, a frente e a nuca. Nos outros, o rosto é a cabeça inteira.
+	 */
+	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 5.5f, 47.5f, 55.5f, -10.5f, -1 }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
+			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 });
+
+	private final String especie;
 	private @Nullable BakedGeoModel medido;
 	private @Nullable Lugares lugares;
 
-	public ItemNoCorpo(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
+	public ItemNoCorpo(GeoRenderer<T, Void, LivingEntityRenderState> desenho, String especie) {
 		super(desenho);
+		this.especie = especie;
 	}
 
 	private static Onde onde(ItemDeRinha i) {
@@ -149,7 +159,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			return;
 		if (info.model() != this.medido) {
 			this.medido = info.model();
-			this.lugares = medir(info.model());
+			this.lugares = medir(info.model(), ROSTO.get(this.especie));
 		}
 		final Lugares l = this.lugares;
 		if (l == null)
@@ -172,7 +182,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			}
 			case CARA -> {
 				final float[] c = l.cabeca;
-				t = (c[1] - c[0]) * 1.18f;
+				t = Math.min((c[1] - c[0]) * 1.18f, (c[3] - c[2]) * 2.6f); // na cabeça larga e baixa, ela não pode tapar o corpo
 				por(info, desenha, "cabeca", v, l.cabecaX, c[2] + 0.72f * (c[3] - c[2]), c[4] - 0.03f * t, t, t, t, 180, 0);
 			}
 			case PESCOCO -> {
@@ -238,7 +248,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	// ---------------------------------------------------------------- medir
 
 	/** Uma vez por modelo: a cabeça, a frente do peito logo abaixo dela, o alto das costas e os pés. */
-	private static @Nullable Lugares medir(BakedGeoModel modelo) {
+	private static @Nullable Lugares medir(BakedGeoModel modelo, float @Nullable [] rosto) {
 		final float[] cabeca = vazia(), tronco = vazia();
 		final GeoBone dele = Ossos.de(modelo, "cabeca"), raiz = Ossos.de(modelo, "corpo");
 		if (dele == null || raiz == null)
@@ -249,6 +259,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			modelo.getBone(n).ifPresent(b -> so(b, tronco));
 		if (cabeca[0] > cabeca[1] || tronco[0] > tronco[1])
 			return null;
+		if (rosto != null)
+			for (int i = 0; i < 6; i++)
+				cabeca[i] = (i == 0 ? -rosto[0] : rosto[i - 1]) / 16;
 		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])) * (soCabeca ? 0.66f : 1), alto = cabeca[3] - cabeca[2];
 		final float cx = (cabeca[0] + cabeca[1]) / 2, cz = (cabeca[4] + cabeca[5]) / 2;
 		// uma crista fina fura o chapéu e fica bem assim; topete cheio, folhagem ou outro chapéu, não: ele sobe até quase tudo ficar embaixo
