@@ -283,6 +283,12 @@ class PassivasTest {
 			c.usa(BASICO); // só uma vez por Rinha
 			assertFalse(c.eu().vivo(), id);
 		}
+		final Cena porUmFio = new Cena("castoroco", "cocorak"); // já com 1 de Vigor, o golpe não tira nada e ele fica em pé
+		porUmFio.eu().hp = 1;
+		porUmFio.usa("garra_afiada");
+		porUmFio.fimDaRodada();
+		assertEquals(1, porUmFio.eu().hp);
+		assertTrue(porUmFio.narrou("Osso Duro"));
 	}
 
 	/** O teto da soma dos golpes não esmaga as passivas: elas multiplicam à parte. */

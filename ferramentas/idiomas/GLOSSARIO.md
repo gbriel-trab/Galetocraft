@@ -36,7 +36,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | com menos Vigor (nunca "ferido") | with the least Vigor (never *hurt* or *injured*) |
 | Concentração; se concentrar | Deep Breath; take a Deep Breath |
 | Eco Submerso / Brasa Regeneradora / Selo da Cabana | Sunken Echo / Renewing Ember / Hut Seal |
-| Dó, Ré, Mi; encantado (pela melodia da Sirenocó) | Do, Re, Mi; enchanted |
+| Dó, Ré, Mi; encantado (pela melodia da Sirenocó) | Do, Re, Mi; charmed |
 | estado negativo | bad status |
 | Chamusca / Envenenamento / Afogamento / Tontura / Choque / Congelamento | Scorch / Poison / Drowning / Dizziness / Shock / Freeze |
 | com Chamusca, Envenenado, em Choque, congelado... | Scorched, Poisoned, Drowning, Dizzy, Shocked, frozen |

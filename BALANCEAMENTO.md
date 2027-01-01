@@ -635,4 +635,4 @@ Tudo em % de vitórias; a última coluna são os pontos que a passiva acrescenta
 
 **Como ler com cuidado:** quem luta na simulação escolhe sempre o golpe de maior efeito na hora. Por isso a passiva da **Sirenocó** aparece valendo zero: o robô nunca fecha a melodia, que pede água, ar e suporte. Na mão de uma pessoa, e no mato, onde o hábito dela canta a melodia inteira, ela vale. O mesmo vale, em parte, para suporte de plano longo.
 
-**Conferido também:** os treinos com os Mestres, a Noite dos sete, a escada, os chefes, a Copa e o trio continuam na dificuldade de antes, com a margem do sorteio.
+**Conferido também, antes e depois:** os treinos com os Mestres, a Noite dos sete, a escada, a Copa e o trio continuam na mesma dificuldade, dentro da margem do sorteio. Os chefes (a Lenda, os Donos do Pedaço, os chefões) ficaram um pouco mais fáceis, uns 5 pontos de vitória em média, porque o bando de Caipiras e Raçudos de quem desafia ficou mais parelho.

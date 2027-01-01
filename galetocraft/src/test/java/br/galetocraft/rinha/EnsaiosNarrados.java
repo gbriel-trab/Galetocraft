@@ -334,7 +334,7 @@ final class EnsaiosNarrados {
 		brasa.r.meu().hp /= 2;
 		brasa.uso("garra_afiada").rodada().rodada().rodada().rodada();
 		final Palco selo = new Palco("selo", "cabacoco", "cocorrego");
-		selo.uso("gc021o003").rodada().rodada().uso("gc021o003").descansar().uso("gc021o005").rodada();
+		selo.uso("vulto_na_janela").rodada().rodada().uso("vulto_na_janela").descansar().uso("gc021o005").rodada();
 		final Palco subida = new Palco("subida", "quetzalcoco", "taturico");
 		for (int i = 0; i < 3; i++)
 			subida.descansar().uso("gc023o005").rodada();

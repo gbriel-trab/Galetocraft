@@ -226,11 +226,11 @@ class EspeciaisTest {
 		assertTrue(c.ele().marcas.containsKey(Especiais.SELO));
 	}
 
-	/** O Selo é da passiva do Cabacocó: a Esporocó também aprende o Sussurro do Assoalho, mas não deixa Selo nenhum. */
+	/** O Selo é da passiva do Cabacocó: outro galeto com o mesmo golpe de Escuridão não deixa Selo nenhum. */
 	@Test
 	void soOCabacocoDeixaOSelo() {
-		final Cena c = new Cena("esporoco", "cocorrego");
-		c.uso("gc021o003");
+		final Cena c = new Cena("vagalo", "cocorrego");
+		c.uso("vulto_na_janela");
 		assertFalse(c.ele().marcas.containsKey(Especiais.SELO));
 	}
 
