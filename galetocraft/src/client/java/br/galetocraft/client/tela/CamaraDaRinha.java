@@ -40,6 +40,8 @@ final class CamaraDaRinha {
 	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.82;
 	/** Mais alto que isto, ele não cabe na cena dos outros: a câmera se afasta e mira mais em cima. */
 	private static final double GIGANTE = 3.6;
+	/** Até onde chega o treinador de braço esticado, com a Pena na mão, em blocos (da cintura dele). */
+	private static final double BRACO = 3.4;
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
@@ -171,10 +173,14 @@ final class CamaraDaRinha {
 		return new MostraOMundo.Camara(p, giro, desce, !naFrente(eu, p, foco));
 	}
 
-	/** O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. */
+	/**
+	 * O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. Colado na câmera, ele também some
+	 * quando está de lado: o braço que manda o golpe e a Pena que está na mão atravessariam a cena.
+	 */
 	private static boolean naFrente(LocalPlayer eu, Vec3 daqui, Vec3 foco) {
 		final Vec3 ate = foco.subtract(daqui), dele = eu.position().add(0, 1, 0).subtract(daqui);
-		return dele.length() < ate.length() && dele.normalize().dot(ate.normalize()) > 0.55;
+		final double reto = dele.normalize().dot(ate.normalize());
+		return dele.length() < ate.length() && reto > 0.55 || dele.length() < BRACO && reto > -0.3;
 	}
 
 	void teclas(int girar, int inclinar, int chegar) {
