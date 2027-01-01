@@ -32,6 +32,20 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Telas mais bonitas e mais úteis (01/01/2027, versão 0.26.0, pedido do dono)
+
+O dono pediu um estudo sobre menus e interfaces, com beleza **e** função em tudo. O estudo está em `estudos/interface/ESTUDO.md`. A identidade (madeira, pano de penas, dourado), os textos, as teclas, os sons e a tela da Rinha continuam como estavam.
+
+| O que mudou | Como se usa | Código | Cena |
+|---|---|---|---|
+| **O galeto no lugar dele** | No Bando, na Caixa, no Galetário, na ficha, no ninho, nos retratos e no Atlas, o galeto aparece na paisagem da região onde mora. São 15 paisagens, com a luz da hora do mundo e o que voa por lá; elas andam um pouco com o mouse. Com gente, a paisagem é a de onde você está. | `client/tela/Cenario`, `ferramentas/gerar_cenarios.py` | Telas |
+| **Peças novas** | Painel com cantoneiras de latão, cartão e nicho: três alturas de madeira. O botão que a tela quer que se aperte é verde, o de apagar é vermelho, o resto é madeira, e todos afundam ao apertar. | `client/tela/Terreiro`, `ferramentas/gerar_pecas.py` | Telas |
+| **Movimento** | A tela sobe e assenta em 200 ms; a página seguinte vem da direita, e a anterior, da esquerda; barras enchem devagar. Atrás, o mundo fica escuro e macio, com penas caindo. Quem não quer desliga em Ajustes > Ajuda > Movimento. | `client/tela/{Movimento,TelaBase}`, `Opcoes.movimento` | Telas |
+| **Conhecer sem abrir** | Na Caixa, com a janela larga, o galeto sob o mouse aparece num painel do lado: paisagem, raridade, elementos, com quem é bom, com quem tomar cuidado e os quatro golpes. | `client/tela/PainelDoGaleto` | Plantel |
+| **A cara da caixa** | O lápis no título da Caixa: dê um nome (até 16 letras) e escolha a paisagem. Só valem as regiões que você já conheceu, então explorar também enfeita a Caixa. Em "Todas", cada tampa mostra o nome e a paisagem. | `captura/Capas`, `client/tela/TelaCapa` | Plantel (`capa`) |
+| **Arrumar** | Um botão na Caixa: arruma só aquela caixa, por número, nível, elemento ou raridade. Cada toque passa para a ordem seguinte. | `captura/Capas.ordenar`; `CaixasTest` | Plantel (`ordenar`) |
+| **Tela de fora** | O time, os avisos, o guia e as ajudas são plaquinhas de madeira com filete e pregos de latão; o galeto escolhido fica na plaquinha dourada. | `AjudaNaTela.placa`, `TimeNaTela` | Time |
+
 ## Cada região com os seus galetos, e a base que conta por onde você andou (01/01/2027, versão 0.25.0, pedido do dono)
 
 O dono pediu: separar bem os galetos por bioma, sem redundância, para o jogador ter de explorar; ligar as mecânicas que já existem, com tudo natural e com significado; e focar na criação de base, fácil, útil, pessoal e diferente do comum.

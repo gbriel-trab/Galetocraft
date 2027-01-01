@@ -52,6 +52,20 @@ Todas as 111 situações de tela do jogo, em português, na janela menor (427 ×
 7. **Quem não quer movimento desliga** em Ajustes > Ajuda > Movimento, e nada do que a tela diz se perde.
 8. **A Rinha e o que se usa olhando o mundo** (roda, área, retrato) ficam no lugar, sem deslizar nem escurecer.
 
+## A Caixa, tela a tela
+
+É a tela onde mais se fica depois de umas horas de jogo, e a que os jogadores de Cobblemon mais mudam. O que entrou:
+
+- **Painel do lado**, com a janela larga: passar o mouse já mostra quem é, de onde vem, com quem é bom e os golpes. Não é preciso abrir ficha por ficha.
+- **Nome e paisagem em cada caixa.** A paisagem vem das regiões que a pessoa já pisou; as outras aparecem só em vulto. A caixa de cada um fica diferente
+  da dos outros, e enfeitar vira mais um motivo para andar.
+- **Arrumar**, por número, nível, elemento ou raridade. Mexe só na caixa aberta: quem arrumou as outras à mão não perde nada.
+
+## Fora das telas
+
+O time, o guia e os avisos eram retângulos lisos por cima do mundo. Agora são plaquinhas da mesma madeira, com filete e dois pregos de latão. O galeto
+escolhido ganha a plaquinha dourada, além do tamanho: o destaque não depende só da cor.
+
 ## O que não mudou, de propósito
 
 Os textos, o lugar das coisas em cada tela, as teclas, os sons e a tela da Rinha, que o dono do jogo já escolheu.
@@ -59,4 +73,4 @@ Os textos, o lugar das coisas em cada tela, as teclas, os sons e a tela da Rinha
 ## Onde está cada coisa
 
 `ferramentas/gerar_pecas.py` (painel, cartão, botões, fita, capa e página do livro), `ferramentas/gerar_cenarios.py` (as paisagens), `Terreiro`
-(as peças no jogo), `Cenario`, `Movimento`, `PainelDoGaleto` e `TelaBase`.
+(as peças no jogo), `Cenario`, `Movimento`, `PainelDoGaleto`, `TelaCapa`, `AjudaNaTela` e `TelaBase`; no lado do servidor, `captura/Capas`.
