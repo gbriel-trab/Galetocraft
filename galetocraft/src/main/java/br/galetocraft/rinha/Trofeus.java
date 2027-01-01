@@ -44,9 +44,14 @@ public final class Trofeus {
 	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Troféus: {} de {}", TODOS.size(), TIPO.identifier());
 		EventosRinha.TERMINOU.register(r -> {
-			if (r.noMato() && (r.venceu() || r.fim() == EventosRinha.Fim.CAPTURA) && r.adversarios().stream().anyMatch(e -> Regras.lendario(e.raridade())))
-				ganhar(r.jogador(), "lenda");
+			if (r.noMato() && (r.venceu() || r.fim() == EventosRinha.Fim.CAPTURA))
+				r.adversarios().stream().filter(e -> Regras.lendario(e.raridade())).forEach(e -> ganhar(r.jogador(), daLenda(e.id())));
 		});
+	}
+
+	/** O desenho que cada Lenda do mato dá: o Devorador tem o dele. */
+	static String daLenda(String especie) {
+		return especie.equals("nidharok") ? "abismo" : "lenda";
 	}
 
 	private static List<String> ler() {

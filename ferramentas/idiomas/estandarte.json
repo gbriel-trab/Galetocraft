@@ -29,6 +29,8 @@
   "trofeu.ganhou": ["Troféu novo para o seu estandarte: %s!", "New trophy for your banner: %s!"],
   "estandarte.desenho.lenda": ["Serpente de penas", "Feathered serpent"],
   "estandarte.como.lenda": ["Vença a Lenda numa Rinha.", "Beat the Legend in a Rinha."],
+  "estandarte.desenho.abismo": ["Bocarra do abismo", "Maw of the abyss"],
+  "estandarte.como.abismo": ["Vença o Nidhárok no Nether.", "Beat Nidhárok in the Nether."],
   "estandarte.desenho.dono_vagalo": ["Vaga-lume", "Firefly"],
   "estandarte.como.dono_vagalo": ["Vença Kimulimuli, um Dono do Pedaço.", "Beat Kimulimuli, a Turf Boss."],
   "estandarte.desenho.dono_espinhoco": ["Ouriço", "Hedgehog"],

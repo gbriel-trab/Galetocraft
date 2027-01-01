@@ -1,4 +1,4 @@
-"""O troféu da Lenda: a cabeça da serpente emplumada de perfil, com a coroa de penas aberta."""
+"""Os troféus das Lendas: a serpente emplumada de perfil, com a coroa de penas aberta, e a bocarra do Nidhárok de frente."""
 import math
 
 from gerar_estandarte import Carimbo
@@ -28,4 +28,20 @@ def lenda():
     return c
 
 
-TROFEUS = {"lenda": lenda}
+def abismo():
+    c = Carimbo()
+    for s in (-1, 1):
+        x = lambda v, s=s: 16 + s * v
+        c.forma([(x(4), 12), (x(9.5), 9.6), (x(12.4), 4.4), (x(10.6), 0.6), (x(15.6), 4), (x(15.4), 10.6), (x(11.4), 15.6), (x(6.4), 17)])  # os chifres
+        c.forma([(x(1), 10.6), (x(1.6), 3), (x(4.4), 7.4), (x(5), 12)])                       # a crista
+        c.forma([(x(0), 9.6), (x(6), 11.4), (x(8.6), 16), (x(7), 20.4), (x(0), 21.4)])         # a testa e o focinho
+        c.forma([(x(8.8), 17.6), (x(10.8), 20), (x(8.6), 27.4), (x(4), 31.2), (x(0), 31.2), (x(0), 28.4), (x(3.6), 27.6), (x(6.6), 24), (x(7), 20.6)])  # o queixo
+        c.forma([(x(2.2), 15.4), (x(6.6), 13.4), (x(5.6), 16.6)], 0)                           # o olho
+        c.risco([(x(1.2), 18.4), (x(1.8), 18.4)], .9, 0)
+        for meio, desce in ((1.9, 25), (5, 25.8)):                                             # os dentes de cima
+            c.forma([(x(meio - 1.3), 20), (x(meio + 1.3), 20), (x(meio), desce)])
+        c.forma([(x(2.2), 29), (x(4.8), 28), (x(3.3), 24.4)])                                  # e os de baixo
+    return c
+
+
+TROFEUS = {"lenda": lenda, "abismo": abismo}

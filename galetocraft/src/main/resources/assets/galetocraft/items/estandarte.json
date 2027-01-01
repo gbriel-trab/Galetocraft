@@ -180,6 +180,13 @@
 				}
 			},
 			{
+				"when": "abismo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/abismo"
+				}
+			},
+			{
 				"when": "casa",
 				"model": {
 					"type": "minecraft:model",
