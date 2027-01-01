@@ -46,6 +46,8 @@ O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos 
 | **A luta do Devorador** | O Nidhárok do mato é chefe em três partes, e cada uma é um golpe dele. De couro duro ele sofre metade do dano; no fim o peito se abre, e ele sofre +50%. Provisória, como a ficha. | `rinha/Chefes.Abismo` | Abismo |
 | **Galetário renumerado** | 001 a 016 são os oito iniciais, cada um seguido da forma final. Depois Caipiras, Raçudos, Campeões, Encantados, e as Lendas fecham o livro. | `ferramentas/galetario.py`, `Especie.lugar()` | Telas |
 | **Noite das Lendas** | O álbum ganhou uma quinta página, só para as Lendas, com moldura própria. Ninguém perde moldura que já ganhou. | `foto/Album` | Fotografo |
+| **Gigante cabe na tela** | Nos golpes especiais a câmera se afasta do galeto grande, procura o lado em que ele aparece inteiro e tira o treinador da frente. Nas telas, o tamanho do desenho manda no quadro. | `CamaraDaRinha`, `TelaBase` | Camara, Telas |
+| **"Golpe forte" de verdade** | Quem acerta três vezes aparece com a força das três somadas, e não com a de uma só. | `Suportes.poderInteiro` | Telas |
 
 **Dois números, de propósito.** O `numero` de cada espécie é o de criação: é o da pasta do modelo no GitHub e o dos golpes dele, e **nunca muda**. O `galetario` é o lugar no livro, e sai sozinho de uma regra só (`ferramentas/galetario.py`): galeto novo entra no lugar certo sem ninguém renumerar à mão. A tabela com os dois está no [galetocraft/LEIAME.md](galetocraft/LEIAME.md).
 
