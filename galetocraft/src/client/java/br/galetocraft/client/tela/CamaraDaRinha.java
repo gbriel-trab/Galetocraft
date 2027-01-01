@@ -174,13 +174,12 @@ final class CamaraDaRinha {
 	}
 
 	/**
-	 * O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. Colado na câmera, ele também some
-	 * quando está de lado: o braço que manda o golpe e a Pena que está na mão atravessariam a cena.
+	 * O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. Colado na câmera, ele some esteja
+	 * onde estiver: o braço que manda o golpe e a Pena que está na mão atravessariam a cena.
 	 */
 	private static boolean naFrente(LocalPlayer eu, Vec3 daqui, Vec3 foco) {
 		final Vec3 ate = foco.subtract(daqui), dele = eu.position().add(0, 1, 0).subtract(daqui);
-		final double reto = dele.normalize().dot(ate.normalize());
-		return dele.length() < ate.length() && reto > 0.55 || dele.length() < BRACO && reto > -0.3;
+		return dele.length() < BRACO || dele.length() < ate.length() && dele.normalize().dot(ate.normalize()) > 0.55;
 	}
 
 	void teclas(int girar, int inclinar, int chegar) {
