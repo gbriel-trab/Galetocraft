@@ -1,31 +1,46 @@
 {
- "_aviso": "PROPOSTA DE HABITAT (21/11/2026). Não vem do banco vigente: o banco não define onde cada espécie vive. Escrito à mão a partir do que cada criatura é, sem tabela de elemento por bioma. Ajustável pelo dono. 21/11: o dono pediu 1 ou 2 biomas por galeto.",
+ "_aviso": "Onde cada galeto mora. Escrito à mão; o dono pode mudar. 21/11/2026: 1 ou 2 biomas por galeto. 01/01/2027 (0.25.0): o dono pediu os galetos bem separados, para o jogador explorar: nenhum bioma tem dois Caipiras nem dois Raçudos, e quem está de passagem vem só da mesma região ou da vizinha (regioes.json).",
  "_campos": {
   "biomas": "onde pode aparecer: '#minecraft:is_beach' (grupo de biomas) ou 'minecraft:stony_shore' (bioma)",
-  "peso": "frequência nas visitas: Caipira = 10, Encantado bem raro. O que faltar para 10 num bioma é de Caipiras de passagem, para o mundo não ficar vazio nem encher de Encantados",
+  "peso": "frequência nas visitas: Caipira = 10, Raçudo = 4. O que faltar para 10 num bioma é de quem passa: gente da mesma região e, mais raro, da vizinha (regioes.json)",
   "chance": "filtro extra de raridade (0–1): o que vale no sorteio é peso × chance",
   "horario": "dia, noite ou qualquer",
   "ceu_aberto": "precisa ver o céu",
   "perto_de_agua": "precisa de água a até N blocos (0 = não exige)",
   "distancia_minima_mesma_especie": "não chega se já houver outro da mesma espécie a até N blocos",
-  "caverna": "se existir (true), visita quem está no fundo da caverna, no escuro; não anda de passagem por outros biomas",
+  "caverna": "se existir (true), visita quem está no fundo da caverna, no escuro; não anda de passagem por cima da terra",
   "agua": "se existir (true), pode chegar com os pés na água rasa; não anda de passagem por outros biomas",
   "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora um tempo depois); exige_elementos (quantos dos 6 no bando); exige_nivel (o maior do bando). Com clima fim_da_tempestade, o sorteio é um só, quando a tempestade termina (chance_por_tempestade)"
  },
- "_andarilhos": "Quem anda por onde quase ninguém mora: o fundo da terra (o que os moradores da caverna não ocupam), o Nether e o Fim. O número é o mesmo peso × chance das visitas: Caipira 10, Raçudo 4. Não muda a casa de ninguém: é outro lugar para encontrar, com despojos próprios de lá (despojos.json).",
+ "_andarilhos": "Quem anda por onde quase ninguém mora: o fundo da terra (o que os moradores da caverna não ocupam), o Nether (bioma por bioma) e o Fim. O número é o mesmo peso × chance das visitas: Caipira 10, Raçudo 4. Não muda a casa de ninguém: é outro lugar para encontrar, com despojos próprios de lá (despojos.json). Um lugar com biomas dentro vale bioma por bioma; num bioma que não está na lista, valem todos.",
  "andarilhos": {
   "fundo": {
    "morcegalo": 10,
-   "taturico": 10,
    "quartzalo": 10,
-   "garnaparte": 10,
-   "kintsugema": 4
+   "taturico": 5,
+   "kintsugema": 2
   },
   "minecraft:the_nether": {
-   "salambrasa": 10,
-   "quartzalo": 10,
-   "faiscoco": 4,
-   "esporacus": 4
+   "minecraft:nether_wastes": {
+    "salambrasa": 10,
+    "faiscoco": 4
+   },
+   "minecraft:crimson_forest": {
+    "mariposoco": 10,
+    "esporacus": 4
+   },
+   "minecraft:warped_forest": {
+    "espinhoco": 10,
+    "esporacus": 4
+   },
+   "minecraft:soul_sand_valley": {
+    "taturico": 10,
+    "faiscoco": 4
+   },
+   "minecraft:basalt_deltas": {
+    "quartzalo": 10,
+    "salambrasa": 5
+   }
   },
   "minecraft:the_end": {
    "vagalo": 10,
@@ -62,10 +77,10 @@
    "distancia_minima_mesma_especie": 128
   },
   "esporoco": {
-   "descricao": "Galoa das plantas tóxicas: floresta escura e pântano.",
+   "descricao": "Galoa das plantas tóxicas: onde crescem cogumelos do tamanho de árvores.",
    "biomas": [
     "minecraft:dark_forest",
-    "minecraft:swamp"
+    "minecraft:mushroom_fields"
    ],
    "peso": 1,
    "chance": 0.35,
@@ -100,10 +115,10 @@
    "distancia_minima_mesma_especie": 128
   },
   "cocorvolt": {
-   "descricao": "Senhor da Tempestade: picos recortados, onde caem os raios, e o prado alto aos pés deles, a céu aberto.",
+   "descricao": "Senhor da Tempestade: os picos mais altos do mundo, onde caem os raios.",
    "biomas": [
     "minecraft:jagged_peaks",
-    "minecraft:meadow"
+    "minecraft:frozen_peaks"
    ],
    "peso": 1,
    "chance": 0.35,
@@ -113,11 +128,10 @@
    "distancia_minima_mesma_especie": 128
   },
   "axococo": {
-   "descricao": "Brejos, manguezais e margens de rio: vive na água rasa, entre os nenúfares.",
+   "descricao": "Galo-axolote: água rasa do pântano e das grutas floridas.",
    "biomas": [
     "minecraft:swamp",
-    "minecraft:mangrove_swamp",
-    "minecraft:river"
+    "minecraft:lush_caves"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -125,14 +139,14 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 24,
+   "caverna": true,
    "agua": true
   },
   "vagalo": {
-   "descricao": "Matas e florestas floridas, à noite: o abdômen acende no escuro.",
+   "descricao": "Florestas de bétula, à noite: o abdômen acende entre os troncos brancos.",
    "biomas": [
-    "minecraft:forest",
-    "minecraft:flower_forest",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -142,10 +156,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "taturico": {
-   "descricao": "galo-tatu das rochas: badlands e savana",
+   "descricao": "Galo-tatu: cava a toca no chão seco da savana e do deserto.",
    "biomas": [
-    "minecraft:badlands",
-    "minecraft:savanna"
+    "minecraft:savanna",
+    "minecraft:desert"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -155,10 +169,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "espinhoco": {
-   "descricao": "Galo-planta de espinhos em leque: florestas fechadas.",
+   "descricao": "Galo-planta de espinhos em leque: matas tão fechadas que a luz mal passa.",
    "biomas": [
-    "minecraft:forest",
-    "minecraft:dark_forest"
+    "minecraft:dark_forest",
+    "minecraft:jungle"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -168,10 +182,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "salambrasa": {
-   "descricao": "Galo-salamandra de brasa: badlands de terra quente.",
+   "descricao": "Galo-salamandra de brasa: barro quente das terras áridas.",
    "biomas": [
-    "minecraft:wooded_badlands",
-    "minecraft:eroded_badlands"
+    "minecraft:badlands",
+    "minecraft:wooded_badlands"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -181,11 +195,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "morcegalo": {
-   "descricao": "galo-morcego das cavernas, penhascos e ventos fortes",
+   "descricao": "Galo-morcego: dorme de cabeça para baixo nas cavernas mais fundas.",
    "biomas": [
     "minecraft:dripstone_caves",
-    "minecraft:windswept_hills",
-    "minecraft:stony_shore"
+    "minecraft:deep_dark"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -196,11 +209,10 @@
    "caverna": true
   },
   "carangoco": {
-   "descricao": "galo-caranguejo das praias, costões e mangues",
+   "descricao": "Galo-caranguejo: lama do manguezal e costões de pedra.",
    "biomas": [
-    "minecraft:beach",
-    "minecraft:stony_shore",
-    "minecraft:mangrove_swamp"
+    "minecraft:mangrove_swamp",
+    "minecraft:stony_shore"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -210,11 +222,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "libeloco": {
-   "descricao": "galo-libélula dos rios, brejos e campos de flores",
+   "descricao": "Galo-libélula: paira sobre a água dos rios e das pradarias floridas.",
    "biomas": [
     "minecraft:river",
-    "minecraft:swamp",
-    "minecraft:flower_forest"
+    "minecraft:meadow"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -224,7 +235,7 @@
    "distancia_minima_mesma_especie": 24
   },
   "quartzalo": {
-   "descricao": "Galo de quartzo: cristais na crista e um geodo em cada asa.",
+   "descricao": "Galo de quartzo: cristais na crista, um geodo em cada asa e pedra nua para pisar.",
    "biomas": [
     "minecraft:stony_peaks",
     "minecraft:windswept_gravelly_hills"
@@ -239,8 +250,8 @@
   "faiscoco": {
    "descricao": "Galo de faísca: capa de brasa e uma lanterna elétrica no peito.",
    "biomas": [
-    "minecraft:windswept_savanna",
-    "minecraft:savanna_plateau"
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna"
    ],
    "peso": 5,
    "chance": 0.8,
@@ -250,9 +261,9 @@
    "distancia_minima_mesma_especie": 24
   },
   "mariposoco": {
-   "descricao": "Galo-mariposa: asas de chama que só se abrem na briga.",
+   "descricao": "Galo-mariposa: vive entre flores e cerejeiras, com asas de chama que só se abrem na briga.",
    "biomas": [
-    "minecraft:old_growth_birch_forest",
+    "minecraft:flower_forest",
     "minecraft:cherry_grove"
    ],
    "peso": 5,
@@ -263,11 +274,10 @@
    "distancia_minima_mesma_especie": 24
   },
   "castoroco": {
-   "descricao": "Galo-castor de bigode: dentões, folhas nos ombros e uma cauda em pá.",
+   "descricao": "Galo-castor de bigode: onde há árvore para roer e riacho para represar.",
    "biomas": [
-    "minecraft:river",
-    "minecraft:taiga",
-    "minecraft:forest"
+    "minecraft:forest",
+    "minecraft:taiga"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -307,9 +317,8 @@
    }
   },
   "cabacoco": {
-   "descricao": "A cabana que anda: ronda a floresta escura e o Jardim Pálido à noite.",
+   "descricao": "A cabana que anda: ronda o jardim pálido à noite.",
    "biomas": [
-    "minecraft:dark_forest",
     "minecraft:pale_garden"
    ],
    "peso": 4,
@@ -384,10 +393,9 @@
    "distancia_minima_mesma_especie": 24
   },
   "karakanto": {
-   "descricao": "Boneco de laca de um teatro sem dono: bambuzais e bosques de cerejeira.",
+   "descricao": "Boneco de laca de um teatro sem dono: se apresenta para o bambuzal vazio.",
    "biomas": [
-    "minecraft:bamboo_jungle",
-    "minecraft:cherry_grove"
+    "minecraft:bamboo_jungle"
    ],
    "peso": 4,
    "chance": 0.35,
@@ -476,7 +484,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "cinerim": {
-   "descricao": "Primeira forma do Pirococó: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Pirococó: cisca cinza morna na savana e nas terras áridas.",
    "biomas": [
     "minecraft:savanna",
     "minecraft:badlands"
@@ -489,7 +497,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "marulino": {
-   "descricao": "Primeira forma do Cocórrego: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Cocórrego: aprende a nadar nas poças da praia.",
    "biomas": [
     "minecraft:beach",
     "minecraft:stony_shore"
@@ -502,10 +510,10 @@
    "distancia_minima_mesma_especie": 128
   },
   "oleana": {
-   "descricao": "Primeira forma da Esporocó: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma da Esporocó: dorme debaixo dos cogumelos gigantes.",
    "biomas": [
     "minecraft:dark_forest",
-    "minecraft:swamp"
+    "minecraft:mushroom_fields"
    ],
    "peso": 1,
    "chance": 0.1,
@@ -515,7 +523,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "dunico": {
-   "descricao": "Primeira forma do Cocórak: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Cocórak: some e aparece nas dunas do deserto.",
    "biomas": [
     "minecraft:desert"
    ],
@@ -527,7 +535,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "ventisco": {
-   "descricao": "Primeira forma do Cocórion: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Cocórion: treina contra o vento das colinas.",
    "biomas": [
     "minecraft:windswept_hills",
     "minecraft:stony_peaks"
@@ -540,10 +548,10 @@
    "distancia_minima_mesma_especie": 128
   },
   "trovim": {
-   "descricao": "Primeira forma do Cocórvolt: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Cocórvolt: brinca de pegar raio nos picos.",
    "biomas": [
     "minecraft:jagged_peaks",
-    "minecraft:meadow"
+    "minecraft:frozen_peaks"
    ],
    "peso": 1,
    "chance": 0.1,
@@ -553,7 +561,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "cisneve": {
-   "descricao": "Primeira forma do Cisnevão: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Cisnevão: escorrega nas encostas de neve.",
    "biomas": [
     "minecraft:ice_spikes",
     "minecraft:snowy_slopes"
@@ -566,7 +574,7 @@
    "distancia_minima_mesma_especie": 128
   },
   "corvino": {
-   "descricao": "Primeira forma do Corvéu: mora nos mesmos lugares e é mais difícil de achar.",
+   "descricao": "Primeira forma do Corvéu: espia do alto da taiga antiga, à noite.",
    "biomas": [
     "minecraft:old_growth_spruce_taiga",
     "minecraft:old_growth_pine_taiga"
@@ -622,8 +630,8 @@
   "baiaco": {
    "descricao": "O Balão Espinhoso: tímido e redondo. Quando leva um susto, fica mais redondo ainda.",
    "biomas": [
-    "minecraft:warm_ocean",
-    "minecraft:lukewarm_ocean"
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean"
    ],
    "peso": 10,
    "chance": 1.0,
@@ -636,8 +644,7 @@
   "martelion": {
    "descricao": "O Gladiador Oceânico: desafia quem passa e luta melhor quando está perdendo.",
    "biomas": [
-    "minecraft:ocean",
-    "minecraft:deep_ocean"
+    "minecraft:ocean"
    ],
    "peso": 5,
    "chance": 0.8,
@@ -678,8 +685,8 @@
   "abissolume": {
    "descricao": "A Luz do Abismo: à noite ele sobe com a luzinha acesa. Não vá atrás dela.",
    "biomas": [
-    "minecraft:deep_cold_ocean",
-    "minecraft:deep_ocean"
+    "minecraft:deep_ocean",
+    "minecraft:deep_cold_ocean"
    ],
    "peso": 5,
    "chance": 0.8,

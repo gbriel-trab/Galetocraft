@@ -27,19 +27,19 @@
 	"donos": [
 		{
 			"especie": "vagalo", "nome": "Kimulimuli", "nivel": 50, "vigor": 5, "mote": "torcida", "hora": "noite",
-			"biomas": ["minecraft:flower_forest", "minecraft:birch_forest", "minecraft:forest"],
+			"biomas": ["minecraft:birch_forest", "minecraft:old_growth_birch_forest"],
 			"golpes": ["G072", "gc020o004", "choque_estatico", "G083"],
 			"ajudante": "mariposoco", "golpes_do_ajudante": []
 		},
 		{
 			"especie": "espinhoco", "nome": "Siili", "nivel": 60, "vigor": 3, "mote": "sem_troca", "hora": "qualquer",
-			"biomas": ["minecraft:dark_forest", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_birch_forest"],
+			"biomas": ["minecraft:dark_forest", "minecraft:jungle"],
 			"golpes": ["G029", "espinho_venenoso", "G031", "G042"],
 			"ajudante": "esporoco", "golpes_do_ajudante": []
 		},
 		{
 			"especie": "taturico", "nome": "Quirquincho", "nivel": 70, "vigor": 3, "mote": "devagar", "hora": "qualquer",
-			"biomas": ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "minecraft:badlands"],
+			"biomas": ["minecraft:savanna", "minecraft:desert"],
 			"golpes": ["impacto_blindado", "G045", "coro_das_dunas", "G111"],
 			"ajudante": "cocorak", "golpes_do_ajudante": []
 		},
@@ -51,7 +51,7 @@
 		},
 		{
 			"especie": "salambrasa", "nome": "Semender", "nivel": 90, "vigor": 3, "mote": "meio_folego", "hora": "qualquer",
-			"biomas": ["minecraft:wooded_badlands", "minecraft:eroded_badlands", "minecraft:badlands", "minecraft:desert"],
+			"biomas": ["minecraft:wooded_badlands", "minecraft:badlands"],
 			"golpes": ["G013", "G001", "G144", "G086"],
 			"ajudante": "pirococo", "golpes_do_ajudante": []
 		},

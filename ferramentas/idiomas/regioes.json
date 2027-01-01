@@ -1,0 +1,17 @@
+{
+  "regiao.campina": ["Campina", "Meadowlands"],
+  "regiao.bosque": ["Bosque", "Woods"],
+  "regiao.mata_escura": ["Mata Escura", "Darkwood"],
+  "regiao.brejo": ["Brejo", "Wetlands"],
+  "regiao.taiga": ["Taiga", "Taiga"],
+  "regiao.neve": ["Neve", "Snowlands"],
+  "regiao.picos": ["Picos", "Peaks"],
+  "regiao.savana": ["Savana", "Savanna"],
+  "regiao.terras_secas": ["Terras Secas", "Drylands"],
+  "regiao.selva": ["Selva", "Jungle"],
+  "regiao.mar_quente": ["Mar Quente", "Warm Sea"],
+  "regiao.mar_frio": ["Mar Frio", "Cold Sea"],
+  "regiao.cavernas": ["Cavernas", "Caves"],
+  "regiao.nether": ["Nether", "The Nether"],
+  "regiao.fim": ["O Fim", "The End"]
+}

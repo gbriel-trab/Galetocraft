@@ -120,6 +120,12 @@
   "pista.lugar.windswept_gravelly_hills": ["nas colinas de cascalho", "in the windswept gravelly hills"],
   "pista.lugar.stony_peaks": ["nos picos rochosos", "on the stony peaks"],
   "pista.lugar.jagged_peaks": ["nos picos pontiagudos", "on the jagged peaks"],
+  "pista.lugar.mushroom_fields": ["na ilha dos cogumelos", "on the mushroom island"],
+  "pista.lugar.frozen_peaks": ["nos picos congelados", "on the frozen peaks"],
+  "pista.lugar.jungle": ["na selva fechada", "in the deep jungle"],
+  "pista.lugar.deep_dark": ["na escuridão profunda", "in the deep dark"],
+  "pista.lugar.frozen_river": ["no rio congelado", "by the frozen river"],
+  "pista.lugar.warped_forest": ["na floresta distorcida", "in the warped forest"],
   "pista.lugar.dripstone_caves": ["nas cavernas de pedras pontudas", "in the dripstone caves"],
   "pista.lugar.soul_sand_valley": ["no vale das almas", "in the soul sand valley"],
   "pista.lugar.basalt_deltas": ["nos deltas de basalto", "in the basalt deltas"]

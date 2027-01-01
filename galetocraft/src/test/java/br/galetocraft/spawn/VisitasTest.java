@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mundo.CantoRaro;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.spawn.HabitatGaletos.Habitat;
 
 /** As contas das visitas: hora, vagas e sorteio (quem chega em cada bioma e com que raridade). */
@@ -124,17 +125,70 @@ class VisitasTest {
 			biomas(noite).forEach((bioma, moram) -> assertTrue(moram.keySet().stream().noneMatch(id -> raridade(id).equals("Mítico")), bioma + ": " + moram));
 	}
 
+	private static HabitatGaletos.Morador morador(Habitat h) {
+		final Especie e = DadosGaletocraft.get().especie(h.id());
+		return new HabitatGaletos.Morador(null, h, e.raridade().equals("Comum"), e.raridade().equals("Raro") && !e.primeiraForma(), Regioes.deQuemMora(h.id(), h.biomas()));
+	}
+
+	/** Quem passa por esta região e o quanto vale, na terra ou no mar, de dia ou de noite. */
+	private static Map<String, Double> passam(Regioes.Regiao r, boolean mar, boolean noite) {
+		final Map<String, Double> m = new TreeMap<>();
+		for (Habitat h : HabitatGaletos.habitats().values())
+			if (!ENCONTROS.contains(h.id()) && !h.horario().equals(noite ? "dia" : "noite") && morador(h).dePassagem(r, mar) > 0)
+				m.put(h.id(), morador(h).dePassagem(r, mar));
+		return m;
+	}
+
+	/** Pedido da pessoa dona (01/01/2027): "separe eles bem, o jogador tem que explorar". */
 	@Test
-	void sempreHaCaipirasDePassagem() {
-		for (boolean noite : List.of(false, true)) {
-			final List<String> passam = new ArrayList<>();
-			for (Habitat h : HabitatGaletos.habitats().values())
-				if (new HabitatGaletos.Morador(null, h, raridade(h.id()).equals("Comum")).passeia() && !h.horario().equals(noite ? "dia" : "noite"))
-					passam.add(h.id());
-			assertTrue(passam.size() >= 6, "poucos de passagem: " + passam);
-			assertFalse(passam.contains("morcegalo") || passam.contains("axococo"), "caverna e água não passeiam");
-			assertEquals(noite, passam.contains("vagalo"), "o Vagalo só passa de noite");
+	void nenhumBiomaRepeteAMesmaRaridadeECadaUmTemNoMaximoDois() {
+		final Map<String, Map<String, String>> donos = new TreeMap<>();
+		for (Habitat h : HabitatGaletos.habitats().values()) {
+			if (ENCONTROS.contains(h.id()) || h.biomas().stream().anyMatch(b -> b.startsWith("#")))
+				continue;
+			assertTrue(h.biomas().size() <= 2, h.id() + " mora em " + h.biomas());
+			for (String b : h.biomas()) {
+				assertTrue(Regioes.doBioma(b) != null, b + " não está em região nenhuma");
+				final String outro = donos.computeIfAbsent(b, k -> new TreeMap<>()).put(raridade(h.id()), h.id());
+				assertTrue(outro == null, b + " tem dois " + raridade(h.id()) + ": " + outro + " e " + h.id());
+			}
 		}
+	}
+
+	@Test
+	void quemPassaVemDaRegiaoOuDaVizinha() {
+		for (Regioes.Regiao r : Regioes.todas())
+			for (boolean noite : List.of(false, true)) {
+				if (List.of("cavernas", "nether", "fim").contains(r.id()))
+					continue; // lá embaixo e lá longe só andam os andarilhos
+				final boolean mar = r.id().startsWith("mar_");
+				final Map<String, Double> p = passam(r, mar, noite);
+				assertTrue(p.size() >= 2, r.id() + " com poucos de passagem: " + p);
+				final double total = p.values().stream().mapToDouble(d -> d).sum(), daqui = p.entrySet().stream()
+						.filter(e -> HabitatGaletos.daRegiao(r).contains(e.getKey())).mapToDouble(Map.Entry::getValue).sum();
+				assertTrue(daqui / total >= 0.5, r.id() + ": só " + daqui / total + " de quem passa é dali: " + p);
+			}
+		assertEquals(Set.of("garnaparte"), passam(Regioes.de("neve"), false, false).entrySet().stream().filter(e -> e.getValue() >= 10).map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
+		assertTrue(passam(Regioes.de("bosque"), false, true).containsKey("vagalo") && !passam(Regioes.de("bosque"), false, false).containsKey("vagalo"), "o Vagalo só passa de noite");
+		assertFalse(passam(Regioes.de("terras_secas"), false, false).containsKey("castoroco"), "no deserto não passa castor");
+	}
+
+	/** Todo bioma do Minecraft está numa região, e cada região tem gente, vizinhas que existem, três pedidos e um dom só dela. */
+	@Test
+	void todoBiomaTemRegiao() throws IllegalAccessException {
+		for (var campo : net.minecraft.world.level.biome.Biomes.class.getFields())
+			if (campo.get(null) instanceof net.minecraft.resources.ResourceKey<?> k && !k.identifier().getPath().equals("the_void"))
+				assertTrue(Regioes.doBioma(k.identifier().toString()) != null, k.identifier() + " está sem região");
+		final Set<String> dons = new TreeSet<>();
+		for (Regioes.Regiao r : Regioes.todas()) {
+			assertTrue(HabitatGaletos.daRegiao(r).size() >= 3, r.id() + ": " + HabitatGaletos.daRegiao(r));
+			r.vizinhas().forEach(v -> assertTrue(Regioes.de(v) != null, r.id() + " faz divisa com " + v));
+			assertEquals(3, r.pedidos().size(), r.id());
+			assertTrue(dons.add(r.dom()), r.dom() + " é dom de duas regiões");
+		}
+		final Set<String> todos = new TreeSet<>();
+		Regioes.todas().forEach(r -> todos.addAll(HabitatGaletos.daRegiao(r)));
+		assertEquals(new TreeSet<>(HabitatGaletos.habitats().keySet()), todos, "o Atlas mostra todos");
 	}
 
 	@Test

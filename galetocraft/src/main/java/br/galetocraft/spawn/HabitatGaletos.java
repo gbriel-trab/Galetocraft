@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,12 +16,15 @@ import java.util.stream.Stream;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.jspecify.annotations.Nullable;
+
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Nado;
 import br.galetocraft.evento.encantado.EncantadosRegras;
+import br.galetocraft.regiao.Regioes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,7 +45,7 @@ import net.minecraft.world.phys.AABB;
  */
 public final class HabitatGaletos {
 	/** Raridade de quem pode andar de passagem fora do habitat (Caipira, no jogo). */
-	private static final String CAIPIRA = "Comum";
+	private static final String CAIPIRA = "Comum", RACUDO = "Raro";
 
 	private HabitatGaletos() {}
 
@@ -59,8 +63,17 @@ public final class HabitatGaletos {
 		}
 	}
 
-	/** Uma espécie que chega de visita. */
-	record Morador(EntityType<GaloEntity> tipo, Habitat habitat, boolean caipira) {
+	/**
+	 * Uma espécie que chega de visita.
+	 *
+	 * @param racudo  Raçudo já crescido: passa pela região dele, mais raro que o Caipira
+	 * @param regioes as regiões em que ela mora ({@link Regioes})
+	 */
+	record Morador(EntityType<GaloEntity> tipo, Habitat habitat, boolean caipira, boolean racudo, Set<Regioes.Regiao> regioes) {
+		Morador(EntityType<GaloEntity> tipo, Habitat habitat, boolean caipira) {
+			this(tipo, habitat, caipira, false, Regioes.deQuemMora(habitat.id(), habitat.biomas()));
+		}
+
 		/** Pode aparecer de passagem longe de casa: Caipira que não depende de caverna nem de água. */
 		boolean passeia() {
 			return caipira && !habitat.caverna() && !habitat.agua();
@@ -69,6 +82,14 @@ public final class HabitatGaletos {
 		/** O mesmo, no mar: o Caipira que nada passa por qualquer água funda. */
 		boolean passeiaNoMar() {
 			return caipira && habitat.agua() && Nado.sabe(habitat.id());
+		}
+
+		/** Quanto ele vale entre os que estão de passagem nesta região: só passa quem mora nela ou, mais raro, na vizinha. */
+		double dePassagem(Regioes.@Nullable Regiao aqui, boolean mar) {
+			if (!(mar ? habitat.agua() && Nado.sabe(habitat.id()) : !habitat.caverna() && !habitat.agua()))
+				return 0;
+			final double vale = caipira ? habitat.frequencia() : racudo && aqui != null ? habitat.frequencia() * Regioes.racudoDePassagem() : 0;
+			return vale * Regioes.passagem(aqui, regioes);
 		}
 	}
 
@@ -79,8 +100,12 @@ public final class HabitatGaletos {
 	/** Um andarilho e o quanto ele vale no sorteio do lugar. */
 	record Andarilho(Morador quem, double frequencia) {}
 
-	/** Quem anda por onde quase ninguém mora: a dimensão, ou {@value #FUNDO} para as cavernas do mundo de cima. */
-	private static final Map<String, Map<String, Double>> ANDARILHOS = lerAndarilhos();
+	/**
+	 * Quem anda por onde quase ninguém mora: a dimensão, ou {@value #FUNDO} para as cavernas do mundo de cima; e, dentro dela, o bioma
+	 * ({@value #TODOS} = a dimensão inteira, que vale também num bioma que não está na lista).
+	 */
+	private static final Map<String, Map<String, Map<String, Double>>> ANDARILHOS = lerAndarilhos();
+	private static final String TODOS = "*", CAVERNA = "minecraft:dripstone_caves";
 	static final String FUNDO = "fundo";
 	private static final Set<String> NOTURNOS = HABITATS.values().stream().filter(h -> h.horario().equals("noite")).map(Habitat::id)
 			.collect(Collectors.toUnmodifiableSet());
@@ -105,15 +130,47 @@ public final class HabitatGaletos {
 		return ANDARILHOS.containsKey(mundo.dimension().identifier().toString());
 	}
 
-	/** Quem pode estar andando por aqui: no fundo da terra ou, fora do mundo de cima, na dimensão toda. */
-	static List<Andarilho> andarilhos(Level mundo, boolean subsolo) {
-		final Map<String, Double> daqui = ANDARILHOS.getOrDefault(subsolo ? FUNDO : mundo.dimension().identifier().toString(), Map.of());
+	private static Map<String, Double> queAndam(Level mundo, BlockPos pos, boolean subsolo) {
+		final Map<String, Map<String, Double>> lugar = ANDARILHOS.get(subsolo ? FUNDO : mundo.dimension().identifier().toString());
+		if (lugar == null)
+			return Map.of();
+		final String bioma = mundo.getBiome(pos).unwrapKey().map(k -> k.identifier().toString()).orElse(TODOS);
+		return lugar.getOrDefault(bioma, lugar.get(TODOS));
+	}
+
+	/** Quem pode estar andando por aqui: no fundo da terra ou, fora do mundo de cima, neste bioma da dimensão. */
+	static List<Andarilho> andarilhos(Level mundo, BlockPos pos, boolean subsolo) {
+		final Map<String, Double> daqui = queAndam(mundo, pos, subsolo);
 		return MORADORES.stream().filter(m -> daqui.containsKey(m.habitat().id())).map(m -> new Andarilho(m, daqui.get(m.habitat().id()))).toList();
 	}
 
 	/** Os lugares de andarilho em que esta espécie aparece ("fundo", "minecraft:the_nether"...), para o Galetário. Vale nos dois lados. */
 	public static List<String> andaPor(String especie) {
-		return ANDARILHOS.entrySet().stream().filter(e -> e.getValue().containsKey(especie)).map(Map.Entry::getKey).toList();
+		return ANDARILHOS.entrySet().stream().filter(e -> e.getValue().get(TODOS).containsKey(especie)).map(Map.Entry::getKey).toList();
+	}
+
+	/** As espécies de cada região: quem mora nos biomas dela e, no fundo da terra, no Nether e no Fim, também quem anda por lá. */
+	private static final Map<String, List<String>> DA_REGIAO = lerRegioes();
+
+	private static Map<String, List<String>> lerRegioes() {
+		final Map<String, List<String>> todas = new LinkedHashMap<>();
+		for (Regioes.Regiao r : Regioes.todas()) {
+			final Set<String> l = new LinkedHashSet<>();
+			HABITATS.values().stream().filter(h -> Regioes.deQuemMora(h.id(), h.biomas()).contains(r)).forEach(h -> l.add(h.id()));
+			// o fundo da terra é das cavernas; cada outra dimensão, da região de um bioma dela
+			ANDARILHOS.forEach((lugar, biomas) -> {
+				final String umBioma = lugar.equals(FUNDO) ? CAVERNA : biomas.keySet().stream().filter(b -> !b.equals(TODOS)).findFirst().orElse(lugar);
+				if (Regioes.doBioma(umBioma) == r)
+					l.addAll(biomas.get(TODOS).keySet());
+			});
+			todas.put(r.id(), List.copyOf(l));
+		}
+		return todas;
+	}
+
+	/** Os galetos desta região: os que se encontram nela, e os que se sentem em casa num recanto dela. */
+	public static List<String> daRegiao(Regioes.Regiao r) {
+		return DA_REGIAO.get(r.id());
 	}
 
 	/** As espécies que moram neste bioma e chegam de visita nele, de dia ou de noite (vazio: só quem está de passagem). */
@@ -142,7 +199,7 @@ public final class HabitatGaletos {
 	 * andarilhos dali.
 	 */
 	public static Map<String, Double> doLugar(Level mundo, BlockPos pos, boolean subsolo) {
-		final Map<String, Double> l = new LinkedHashMap<>(ANDARILHOS.getOrDefault(subsolo ? FUNDO : mundo.dimension().identifier().toString(), Map.of()));
+		final Map<String, Double> l = new LinkedHashMap<>(queAndam(mundo, pos, subsolo));
 		final Holder<Biome> bioma = mundo.getBiome(pos);
 		HABITATS.values().stream().filter(h -> !EncantadosRegras.soNoEvento(h.id()) && combina(bioma, h.biomas())).forEach(h -> l.merge(h.id(), h.frequencia(), Math::max));
 		return l;
@@ -168,7 +225,8 @@ public final class HabitatGaletos {
 				continue;
 			}
 			final Especie e = DadosGaletocraft.get().especie(id);
-			MORADORES.add(new Morador(tipo, h, e != null && CAIPIRA.equals(e.raridade())));
+			MORADORES.add(new Morador(tipo, h, e != null && CAIPIRA.equals(e.raridade()), e != null && RACUDO.equals(e.raridade()) && !e.primeiraForma(),
+					Regioes.deQuemMora(id, h.biomas())));
 		}
 		GaletocraftMod.LOGGER.info("Galetocraft: {} espécies chegam de visita, {} em encontros raros e {} só no evento delas", MORADORES.size(),
 				Encontros.regras().size(), ENCANTADOS.size());
@@ -210,11 +268,22 @@ public final class HabitatGaletos {
 		return java.util.Collections.unmodifiableMap(l);
 	}
 
-	private static Map<String, Map<String, Double>> lerAndarilhos() {
-		final Map<String, Map<String, Double>> l = new LinkedHashMap<>();
+	private static Map<String, Map<String, Map<String, Double>>> lerAndarilhos() {
+		final Map<String, Map<String, Map<String, Double>>> l = new LinkedHashMap<>();
 		ler().getAsJsonObject("andarilhos").entrySet().forEach(lugar -> {
-			final Map<String, Double> dali = new LinkedHashMap<>();
-			lugar.getValue().getAsJsonObject().entrySet().forEach(e -> dali.put(e.getKey(), e.getValue().getAsDouble()));
+			final Map<String, Map<String, Double>> dali = new LinkedHashMap<>();
+			final Map<String, Double> todos = new LinkedHashMap<>();
+			lugar.getValue().getAsJsonObject().entrySet().forEach(e -> {
+				if (e.getValue().isJsonObject()) {
+					final Map<String, Double> doBioma = new LinkedHashMap<>();
+					e.getValue().getAsJsonObject().entrySet().forEach(x -> doBioma.put(x.getKey(), x.getValue().getAsDouble()));
+					doBioma.forEach((quem, quanto) -> todos.merge(quem, quanto, Math::max));
+					dali.put(e.getKey(), doBioma);
+				} else {
+					todos.put(e.getKey(), e.getValue().getAsDouble());
+				}
+			});
+			dali.put(TODOS, todos);
 			l.put(lugar.getKey(), dali);
 		});
 		return l;
