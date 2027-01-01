@@ -319,12 +319,12 @@ public final class AcessoRinha {
 		}
 	}
 
-	/** O gesto que este galeto faz neste golpe, o tick em que ele bate e se vai até o outro. */
-	public record Gesto(String nome, int bate, boolean avanca) {}
+	/** O gesto que este galeto faz neste golpe, o tick em que ele bate, se vai até o outro e os ticks das outras pancadas que o mesmo gesto traz. */
+	public record Gesto(String nome, int bate, boolean avanca, int... outras) {}
 
 	public static Gesto gesto(String especie, br.galetocraft.dados.Golpe g) {
 		final ClipesRinha.Clipe c = ClipesRinha.toca(especie, g);
-		return new Gesto(c.nome(), c.impacto(), c.avanca());
+		return new Gesto(c.nome(), c.impacto(), c.avanca(), c.outros());
 	}
 
 	/** Quantos blocos a mais o adversário fica longe dele. */

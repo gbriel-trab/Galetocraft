@@ -156,7 +156,8 @@ public final class GolpesCena implements CenaNoJogo {
 			for (int k = 0; FILMA && k < leva.size(); k++)
 				if (golpe(leva.get(k)) != null)
 					ateBater = Math.max(ateBater, br.galetocraft.rinha.AcessoRinha.gesto(pares.get(k).eu().especie(), golpe(leva.get(k))).bate());
-			mandar(palco, leva, pares, Momento.COMECOU);
+			mandar(palco, leva, pares, Momento.COMECOU, ateBater);
+			int[] outras = {}; // no filme, as outras pancadas do mesmo golpe, contadas da primeira
 			// o corpo faz o gesto junto; o apoio, que é mais curto, começa um pouco depois
 			for (int k = 0; k < leva.size(); k++) {
 				final var g = golpe(leva.get(k));
@@ -167,6 +168,8 @@ public final class GolpesCena implements CenaNoJogo {
 				if (gesto.bate() > ateBater)
 					palco.log("DEVAGAR " + eu.especie() + " " + gesto);
 				comeca.put(eu, new Object[] { gesto.nome(), Math.max(0, ateBater - gesto.bate()) });
+				if (FILMA && !ERRA)
+					outras = java.util.Arrays.stream(gesto.outras()).map(o -> o - gesto.bate()).toArray();
 			}
 			gestos(palco, 0);
 			int t = 0, cenas = 0;
@@ -177,14 +180,18 @@ public final class GolpesCena implements CenaNoJogo {
 				if (t < ateBater && ate >= ateBater) {
 					andar(palco, t, ateBater);
 					t = ateBater;
-					mandar(palco, leva, pares, ERRA ? Momento.PASSOU : Momento.BATEU);
-					palco.fazerNoServidor(j -> pares.forEach(p -> {
-						if (p.ele() != p.eu())
-							p.ele().tocar(ERRA ? "esquiva" : "dor");
-					}));
+					bater(palco, leva, pares);
+					if (outras.length > 0)
+						mandar(palco, leva, pares, Momento.COMECOU, outras[0]);
 				}
 				andar(palco, t, ate);
 				t = ate;
+				for (int o = 0; o < outras.length; o++)
+					if (t - ateBater == outras[o]) { // como na Rinha: a pancada chega, e a próxima já sai
+						bater(palco, leva, pares);
+						if (o + 1 < outras.length)
+							mandar(palco, leva, pares, Momento.COMECOU, outras[o + 1] - outras[o]);
+					}
 				if (f == FOTOS.length - 1 || FILMA && t >= ateBater && cenas == 0) // no filme, a cena acaba antes do último quadro
 					cenas = Math.max(cenas, palco.noCliente(mc -> soAuras ? EfeitosDosGolpes.testeAuras() : EfeitosDosGolpes.testeCenas()));
 				if (FILMA)
@@ -251,7 +258,16 @@ public final class GolpesCena implements CenaNoJogo {
 		return passiva != null && !NO_OUTRO.contains(passiva);
 	}
 
-	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
+	/** O golpe chega (ou passa do lado), e o outro sente. */
+	private void bater(Palco palco, List<String> golpes, List<Par> pares) {
+		mandar(palco, golpes, pares, ERRA ? Momento.PASSOU : Momento.BATEU, 0);
+		palco.fazerNoServidor(j -> pares.forEach(p -> {
+			if (p.ele() != p.eu())
+				p.ele().tocar(ERRA ? "esquiva" : "dor");
+		}));
+	}
+
+	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando, int falta) {
 		palco.fazerNoServidor(j -> {
 			for (int k = 0; k < golpes.size(); k++) {
 				final String passiva = daPassiva(golpes.get(k));
@@ -263,7 +279,7 @@ public final class GolpesCena implements CenaNoJogo {
 							ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:" + NELE.getOrDefault(passiva, ""), ele, eu, Momento.PASSOU, 0, 0));
 					}
 				} else {
-					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
+					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, falta, 1));
 					if ("osso_duro".equals(passiva)) // o coração de sobra se quebra na hora do estouro
 						ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:", eu, ele, Momento.PASSOU, 0, 0));
 				}
