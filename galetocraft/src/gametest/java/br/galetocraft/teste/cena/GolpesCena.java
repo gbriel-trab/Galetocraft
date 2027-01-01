@@ -146,10 +146,10 @@ public final class GolpesCena implements CenaNoJogo {
 				});
 				return l;
 			});
-			if (FILMA) { // o miúdo de perto e o grandão de longe: os dois enchem o quadro
+			if (FILMA) { // o miúdo de perto e o grandão de longe, e chegando para o lado dele: a cauda também entra no quadro
 				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().alturaDoDesenho());
 				final boolean soNele = nele(daPassiva(leva.getFirst())); // passiva que acontece no próprio galeto: ele no meio, e mais de perto
-				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : 0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
+				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : Math.max(0, porte - 3) * 0.9, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
 			}
 			palco.esperar(6);
 			ateBater = ATE_BATER;
