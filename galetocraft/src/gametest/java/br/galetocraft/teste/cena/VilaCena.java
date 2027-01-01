@@ -1058,7 +1058,10 @@ public final class VilaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.level().setBlockAndUpdate(l.praca.south(2), Blocks.AIR.defaultBlockState()));
 		Relogio.acelerar(palco, 40);
 		palco.conferirIgual(antes - 1, noMundo(palco), "vila: e tirada ela, a pessoa vai junto");
-		palco.conferirIgual(0, palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(l.praca).inflate(60)).size()), "vila: a banca não vira item");
+		palco.log("no chão da vila: " + palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(l.praca).inflate(60)).stream()
+				.map(i -> i.getItem() + " em " + i.blockPosition().toShortString() + " há " + i.getAge()).toList()) + "; a banca era em " + banca.onde().toShortString() + ", a outra em " + l.praca.south(2).toShortString());
+		palco.conferirIgual(List.of(), palco.noServidor(p -> Stream.of(banca.onde(), l.praca.south(2)).flatMap(b -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(b).inflate(3)).stream())
+				.filter(i -> i.getAge() < 200).map(i -> i.getItem().toString()).toList()), "vila: a banca não vira item"); // o que caiu da Rinha de antes, no largo, não conta
 	}
 
 	private static void clicar(Palco palco, BlockPos onde) {

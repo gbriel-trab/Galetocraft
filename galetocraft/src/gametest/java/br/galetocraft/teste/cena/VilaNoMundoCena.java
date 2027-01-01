@@ -51,6 +51,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.FluidState;
@@ -93,8 +94,11 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			else if (estilo != null && palco.noServidor(p -> p.level().registryAccess().lookupOrThrow(Registries.BIOME).containsKey(Identifier.withDefaultNamespace(qual))))
 				v = emTerra(palco, estilo, "em " + qual, (m, ela) -> bioma(m, ela).is(Identifier.withDefaultNamespace(qual)));
 			else {
-				if (todas == null)
+				if (todas == null) {
 					todas = levantar(palco, estilo);
+					if (estilo == null)
+						ninguemEmCima(palco, todas.keySet());
+				}
 				if (qual.equals("caminhos")) {
 					caminhos(palco, todas.keySet());
 					continue;
@@ -294,6 +298,35 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		if (estilo == null)
 			palco.conferir(l.keySet().stream().map(Vila::tamanho).distinct().count() == 3, "há sítio, vila e cidade nesta região");
 		return l;
+	}
+
+	/** Nem maravilha, nem terra, nem casa de Mestre nasce em cima de uma vila: o meio de cada uma fica para lá de onde a vila chega. */
+	private static void ninguemEmCima(Palco palco, Set<Vila> vilas) {
+		int olhadas = 0;
+		final List<String> emCima = new ArrayList<>();
+		for (Vila v : vilas)
+			olhadas += palco.noServidor(p -> {
+				final ServerLevel m = (ServerLevel) p.level();
+				final var estado = m.getChunkSource().getGeneratorState();
+				final int alcance = (v.tamanho().equals("cidade") ? 104 : 80) + 12;
+				int n = 0;
+				for (String conjunto : List.of("maravilhas", "terras", "casas_dos_mestres")) {
+					final var c = m.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(GaletocraftMod.id(conjunto));
+					for (int x = (v.praca().getX() - alcance) >> 4; x <= (v.praca().getX() + alcance) >> 4; x++)
+						for (int z = (v.praca().getZ() - alcance) >> 4; z <= (v.praca().getZ() + alcance) >> 4; z++) {
+							final ChunkPos pedaco = new ChunkPos(x, z);
+							if (Math.abs(pedaco.getMiddleBlockX() - v.praca().getX()) > alcance || Math.abs(pedaco.getMiddleBlockZ() - v.praca().getZ()) > alcance || !c.placement().isStructureChunk(estado, x, z))
+								continue;
+							n++;
+							for (var s : c.structures())
+								if (m.structureManager().checkStructurePresence(pedaco, s.structure().value(), c.placement(), false) != StructureCheckResult.START_NOT_PRESENT)
+									emCima.add(s.structure().getRegisteredName() + " em " + pedaco + ", na " + v.tamanho() + " de " + v.praca().toShortString());
+						}
+				}
+				return n;
+			});
+		palco.log(olhadas + " lugares sorteados em cima de " + vilas.size() + " vilas");
+		palco.conferirIgual(List.of(), emCima, "nenhuma maravilha, terra ou casa de Mestre em cima de uma vila");
 	}
 
 	private static double[] relevo(ServerLevel m, Vila v) {
