@@ -2,6 +2,7 @@ package br.galetocraft.rinha;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -250,8 +251,24 @@ final class SimuladorRinha {
 
 	/** A mesma espécie sem passiva nenhuma: o motor não reconhece o nome dela. */
 	private static Especie semPassiva(Especie e) {
-		return new Especie(e.numero(), "sem_passiva", e.nome(), e.raridade(), e.elementos(), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
+		return new Especie(e.numero(), e.id(), e.nome(), e.raridade(), e.elementos(), e.atributosNivel50(), e.pesoKg(), "nenhuma", e.passiva(), e.alaPrincipal(),
 				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
+	}
+
+	/** Para experimentar antes de mudar a ficha: {@code -Dficha="alectarion:90/40/120/105/140/55;cocorak::osso_duro"} (atributos na ordem de {@link Atributo}, passiva). */
+	private static Especie emProva(Especie e) {
+		for (String f : System.getProperty("ficha", "").split(";")) {
+			final String[] p = f.split(":");
+			if (!p[0].equals(e.id()))
+				continue;
+			final EnumMap<Atributo, Integer> a = new EnumMap<>(e.atributosNivel50());
+			if (!p[1].isEmpty())
+				for (int i = 0; i < 6; i++)
+					a.put(Atributo.values()[i], Integer.valueOf(p[1].split("/")[i]));
+			return new Especie(e.numero(), e.id(), e.nome(), e.raridade(), e.elementos(), a, e.pesoKg(), p.length > 2 ? p[2] : e.passivaId(), e.passiva(), e.alaPrincipal(),
+					e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
+		}
+		return e;
 	}
 
 	/**
@@ -263,7 +280,7 @@ final class SimuladorRinha {
 	static void medirTorneio(int n, List<String> quem) {
 		final List<Especie> es = new ArrayList<>();
 		for (int i = 1; i <= DadosGaletocraft.get().totalEspecies(); i++)
-			es.add(DadosGaletocraft.get().especie(i));
+			es.add(emProva(DadosGaletocraft.get().especie(i)));
 		final List<String> raridades = es.stream().map(Especie::raridade).distinct().toList();
 		System.out.println("nivel;numero;id;raridade;duelo;sem;abre;golpe;mato;bando;rodadas;" + String.join(";", raridades) + ";piores;melhores");
 		es.parallelStream().filter(e -> quem.isEmpty() || quem.contains(e.id())).map(e -> {
@@ -326,7 +343,7 @@ final class SimuladorRinha {
 
 	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
 	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
-		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
+		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passivaId(), e.passiva(), e.alaPrincipal(),
 				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
 		final Combatente c = galeto(outra, NIVEL, rnd, null);
 		c.golpes.replaceAll(g -> g.elemento() == null || g.elemento() == Elemento.NEUTRO ? g : new Golpe(g.especie(), g.grupo(), g.posicao(), g.id(), g.nome(), el, g.categoria(),

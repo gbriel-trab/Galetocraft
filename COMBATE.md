@@ -1,10 +1,10 @@
-# Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12 e a comida de 24/12)
+# Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12, a comida de 24/12 e as passivas de 01/01/2027)
 
-Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
+Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres, da captura e da grande simulação da 0.23.0, no fim dele.
 
-**Primeiras formas:** as dos oito iniciais, de Cinerim a Corvino (#033 a #040), usam os golpes da forma adulta, menos os três que são só dela, e ainda não têm passiva nem hábito: a ficha delas é provisória (ver [JOGABILIDADE.md](JOGABILIDADE.md)).
+**Primeiras formas:** as dos oito iniciais, de Cinerim a Corvino (#033 a #040), usam os golpes da forma adulta, menos os três que são só dela, têm uma das passivas divididas e ainda não têm hábito: a ficha delas é provisória (ver [JOGABILIDADE.md](JOGABILIDADE.md)).
 
-**Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 32 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
+**Onde se mexe:** os 318 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 26 passivas, dos estados e de alguns golpes originais (de #019 a #032), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java`, `Novatos.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -132,51 +132,64 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 
 ## Passivas
 
+**Quem tem qual (01/01/2027, versão 0.23.0, pedido do dono).** Caipiras, Raçudos e primeiras formas dividem **oito passivas simples**, de uma frase: quem aprende uma reconhece em todos. De Campeão para cima, cada galeto tem a **dele**. O Kintsugema é o único Raçudo com passiva própria, porque dois golpes só dele gastam as Emendas de Ouro. No código, a dividida mora em `DIVIDIDAS` e quem a usa em `QUEM_DIVIDE`, os dois em `ferramentas/revisao_golpes.py`.
+
+| Passiva | O que faz | Quem tem |
+|---|---|---|
+| **Casca Grossa** | Golpe físico causa metade do dano nele. | Taturico, Carangocó, Cisneve |
+| **Cura Ligeira** | Recupera 5% do Vigor por rodada. | Axococó, Marulino, Oleana |
+| **Pequeno Valente** | Causa +25% de dano em galeto mais pesado que ele. | Vagaló, Garnaparte, Corvino |
+| **Oportunista** | Causa +50% de dano em quem está abaixo da metade do Vigor. | Morcegalo, Mariposocó, Ventisco |
+| **Espinhos** | Quem acerta um golpe físico nele perde 10% do Vigor. | Espinhocó, Quartzaló |
+| **Sangue Quente** | Abaixo da metade do Vigor, causa +50% de dano. | Salambrasa, Esporacus, Dunico |
+| **Bicada Dupla** | 50% de chance de bater duas vezes (a 2ª com metade do dano). | Faíscocó, Libelocó, Trovim |
+| **Osso Duro** | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. | Castorocó, Cinerim |
+
 Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de quem a tem, dos dois lados. O Pirococó tem cena própria: cai, as cinzas esquentam, e ele levanta em chamas com o carimbo RENASCEU! (o Vigor com que volta é o do texto: 10%).
 
 <!-- PASSIVAS: gerado -->
 | Espécie | Passiva | O que faz |
 |---|---|---|
 | #001 Pirococó | Chama Reencarnada | Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques. |
-| #002 Cocórrego | Maré de Refluxo | Recebe 10% menos dano. A cada golpe que aguenta, recupera 10 de fôlego. Na Chuva, recupera 5% do Vigor por rodada. |
-| #003 Esporocó | Simbiose Venenosa | Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do Vigor. |
-| #004 Cocórak | Fúria do Deserto | Cada ataque físico gasta 10% do Vigor do Cocórak e causa +25% de dano. Na Tempestade de Areia, não gasta Vigor. |
+| #002 Cocórrego | Maré de Refluxo | Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo. |
+| #003 Esporocó | Simbiose Venenosa | Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor. |
+| #004 Cocórak | Fúria do Deserto | Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor. |
 | #005 Cocórion | Dançarino dos Ventos | +25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano. |
-| #006 Cocórvolt | Senhor da Tempestade | Quando um ataque Elétrico acerta 2 vezes, o adversário fica em Choque. Causa +25% de dano em quem está em Choque. |
-| #007 Taturico | Carapaça Reativa | A carapaça segura 25% do dano de todo golpe físico. |
-| #008 Axococó | Memória das Brânquias | No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva). |
-| #009 Vagaló | Código Luminescente | Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 ataques. |
-| #010 Morcegalo | Sonar Predatório | Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando inteiro. |
-| #011 Espinhocó | Espinheiro Territorial | Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5% por espinho (até 25%). |
-| #012 Salambrasa | Pele de Brasa | Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu. |
-| #013 Quartzaló | Quartzo Energizado | Golpes mágicos de Terra e de Elétrico causam +25% de dano. |
-| #014 Carangocó | Pinças de Sedimento | Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo. |
-| #015 Faíscocó | Indução Incandescente | Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao usar um desses golpes sem carga. |
-| #016 Libelocó | Voo de Remanso | Golpes de suporte gastam metade do fôlego. |
-| #017 Castorocó | Barragem Reforçada | Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano. |
-| #018 Mariposocó | Escamas de Brasa | Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado. |
-| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%. |
-| #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%. |
-| #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
-| #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
+| #006 Cocórvolt | Senhor da Tempestade | Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque. |
+| #007 Taturico | Casca Grossa | Golpe físico causa metade do dano nele. |
+| #008 Axococó | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| #009 Vagaló | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| #010 Morcegalo | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| #011 Espinhocó | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
+| #012 Salambrasa | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| #013 Quartzaló | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
+| #014 Carangocó | Casca Grossa | Golpe físico causa metade do dano nele. |
+| #015 Faíscocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| #016 Libelocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| #017 Castorocó | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| #018 Mariposocó | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva. |
+| #020 Frankocó | Instinto de Reconstrução | Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%. |
+| #021 Cabacocó | Maldição do Lar Faminto | Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade. |
+| #022 Sirenocó | Partitura das Marés | Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez. |
 | #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
 | #024 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
-| #025 Garnaparte | Complexo de Imperador | Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais. |
+| #025 Garnaparte | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
 | #026 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
 | #027 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
-| #028 Esporacus | Quebra-Correntes | Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo. |
+| #028 Esporacus | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
 | #029 Kintsugema | Emendas de Ouro | Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo. |
 | #030 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
 | #031 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
 | #032 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
-| #033 Cinerim | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #034 Marulino | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #035 Oleana | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #036 Dunico | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #037 Ventisco | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #038 Trovim | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #039 Cisneve | Ainda pequeno | A passiva dele chega quando ele evolui. |
-| #040 Corvino | Ainda pequeno | A passiva dele chega quando ele evolui. |
+| #033 Cinerim | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| #034 Marulino | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| #035 Oleana | Cura Ligeira | Recupera 5% do Vigor por rodada. |
+| #036 Dunico | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| #037 Ventisco | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
+| #038 Trovim | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
+| #039 Cisneve | Casca Grossa | Golpe físico causa metade do dano nele. |
+| #040 Corvino | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
 | #041 Vésperon | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
@@ -347,19 +360,19 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | #007 Taturico | Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro. |
 | #008 Axococó | Sem Chuva, chama a Chuva antes de qualquer coisa. |
 | #009 Vagaló | Se você está sem estado negativo, tenta te deixar em Choque. |
-| #010 Morcegalo | Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque. |
+| #010 Morcegalo | Quando você cai abaixo da metade do Vigor, sente o cheiro de sangue e só usa o golpe mais forte. |
 | #011 Espinhocó | Abre com uma armadilha e só depois ataca. |
 | #012 Salambrasa | Se você está com Chamusca, morde e te prende em campo. |
 | #013 Quartzaló | Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra. |
 | #014 Carangocó | Teimoso: repete o mesmo golpe até você trocar de galeto. |
-| #015 Faíscocó | Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis. |
+| #015 Faíscocó | Tem fôlego de sobra e não economiza: usa sempre o golpe mais forte que puder. |
 | #016 Libelocó | Depois de apanhar, tenta sair do alcance antes de atacar de novo. |
 | #017 Castorocó | Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos. |
 | #018 Mariposocó | Primeiro te deixa com um estado negativo, depois usa o golpe mais forte. |
 | #019 Renacocó | Abaixo da metade do Vigor, para de atacar e se cura. |
 | #020 Frankocó | Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte. |
 | #021 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
-| #022 Sirenocó | Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte. |
+| #022 Sirenocó | Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota. |
 | #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
 | #024 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
 | #025 Garnaparte | Abre com o Canto Imperial e depois só quer saber do golpe mais forte. |
@@ -446,7 +459,7 @@ O botão ▶▶, ao lado da Ajuda, passa as mensagens mais rápido em todas as R
 
 ## Medição
 
-Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 entre as 24 espécies no mesmo nível, 40 lutas por par. Quem luta escolhe sempre o golpe de maior efeito imediato, então suportes de plano longo valem mais na mão de uma pessoa do que aqui.
+Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 entre as 24 espécies de 22/12, no mesmo nível, 40 lutas por par. Quem luta escolhe sempre o golpe de maior efeito imediato, então suportes de plano longo valem mais na mão de uma pessoa do que aqui.
 
 **Ritmo** ("antes" é o combate de antes de 22/12)
 
@@ -458,40 +471,23 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Suportes no 3 contra 3 (nível 50, medido na primeira parte da revisão):** abrir a luta com um suporte aumenta a chance de vencer em 33% dos casos; antes, 18%. Na média, atacar logo ainda é melhor.
 
-**Vitórias por espécie (média contra as outras 23)**
+**Força de cada galeto:** a grande simulação dos 41, galeto por galeto, está no [BALANCEAMENTO.md](BALANCEAMENTO.md) (01/01/2027). Em resumo, de quanto em 100 Rinhas cada um vence, somando duelo, mato e 3 contra 3 nos níveis 12, 25 e 50:
 
-| Espécie | Nv 12 antes → agora | Nv 25 antes → agora | Nv 50 antes → agora |
-|---|---|---|---|
-| Pirococó | 63% → 73% | 61% → 54% | 84% → 78% |
-| Cocórrego | 49% → 47% | 74% → 72% | 82% → 73% |
-| Esporocó | 56% → 58% | 55% → 58% | 56% → 50% |
-| Cocórak | 57% → 54% | 64% → 60% | 77% → 65% |
-| Cocórion | 70% → 76% | 72% → 68% | 72% → 68% |
-| Cocórvolt | 47% → 57% | 52% → 67% | 50% → 62% |
-| Taturico | 26% → 25% | 42% → 42% | 31% → 27% |
-| Axococó | 31% → 28% | 44% → 40% | 44% → 25% |
-| Vagaló | 15% → 20% | 20% → 26% | 4% → 24% |
-| Morcegalo | 36% → 36% | 38% → 39% | 50% → 45% |
-| Espinhocó | 34% → 36% | 32% → 36% | 36% → 34% |
-| Salambrasa | 41% → 41% | 27% → 31% | 43% → 34% |
-| Quartzaló | 35% → 35% | 39% → 41% | 23% → 37% |
-| Carangocó | 24% → 24% | 27% → 25% | 35% → 26% |
-| Faíscocó | 41% → 37% | 50% → 46% | 41% → 37% |
-| Libelocó | 29% → 24% | 32% → 28% | 33% → 28% |
-| Castorocó | 36% → 33% | 32% → 45% | 24% → 36% |
-| Mariposocó | 41% → 42% | 29% → 27% | 25% → 34% |
-| Renacocó | 94% → 89% | 58% → 60% | 77% → 75% |
-| Frankocó | 77% → 69% | 64% → 60% | 65% → 67% |
-| Cabacocó | 71% → 68% | 53% → 56% | 48% → 58% |
-| Sirenocó | 65% → 66% | 70% → 66% | 62% → 67% |
-| Quetzalcocó | 87% → 88% | 84% → 83% | 80% → 82% |
-| Wukocó | 76% → 79% | 76% → 76% | 59% → 77% |
+<!-- FAIXAS: da grande simulação -->
+| Raridade | Do mais fraco ao mais forte | Média |
+|---|---|---|
+| Caipiras | 29 a 35 | 32 |
+| Raçudos | 36 a 46 | 41 |
+| Campeões | 50 a 54 | 52 |
+| Encantados | 55 a 67 | 60 |
+| Lendas | 81 a 86 | 83 |
+<!-- fim FAIXAS -->
+
+Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 
 **Jogador contra o indomado do mesmo nível** (com os hábitos): o jogador vence 62% no nível 12, 55% no 25 e 58% no 50. Antes dos hábitos e do kit novo era 59%, 54% e 53%: eles dão personalidade, não dificuldade.
 
 **Treino com os Mestres (nível 25, bando sorteado):** a troca em desvantagem baixa a vitória do jogador de 67% para 61%, com 0,7 troca por treino.
-
-**O que isso mostra:** a força de cada espécie continua vindo dos atributos dela. O **Renacocó** caiu de 94% para 89% no nível 12 (a passiva virou 3 chamas por Rinha, e o segundo golpe pago só vem no nível 13). O que sobrava era a ficha: 180 de Vigor e soma 570, contra 550 dos outros Encantados. Em 23/12 o dono aprovou baixar o Vigor para 160 (soma 550). Com isso ele vence 82% no nível 12, 54% no 25 e 71% no 50; a tabela acima é de antes dessa mudança.
 
 ## O que ainda falta ou pede decisão
 
@@ -524,8 +520,6 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 1. **A força das cinco fichas novas**, medida no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md): o Wukocó ficou acima do Quetzalcocó, o Corvéu no topo dos Encantados, e o Karakanto caiu. O Alvorante, que também tinha caído, já foi ajustado.
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
-
-**Raridade.** No nível 50, um Caipira ganha de 22% a 47% dos duelos; o Quetzalcocó, 80%, e o Wukocó, 91%. É o esperado pela soma dos atributos.
 
 ## Os 318 golpes
 

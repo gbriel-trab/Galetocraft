@@ -158,17 +158,12 @@ final class Rinha {
 	/** Clima e santuário da Rinha: valem para os dois lados e continuam depois das trocas. */
 	final Campo campo = new Campo();
 	/**
-	 * Armadilha armada num lado do campo: pega quem entra nele ou ataca de lá, até acabarem as cargas. O Espinheiro
-	 * ("so_troca") só pega quem troca por vontade própria. As de lado próprio são a favor (Círculo de Rebentos, Ninho das
+	 * Armadilha armada num lado do campo: pega quem entra nele ou ataca de lá, até acabarem as cargas. As de lado próprio são a favor (Círculo de Rebentos, Ninho das
 	 * Cinzas) e agem só na entrada. {@code rodadas} = 0 sem prazo.
 	 */
 	private record Armadilha(String fonte, String nome, JsonObject efeito, int[] cargas, int[] rodadas) {
 		boolean aFavor() {
 			return efeito.has("lado") && "proprio".equals(efeito.get("lado").getAsString());
-		}
-
-		boolean soTroca() {
-			return efeito.has("so_troca");
 		}
 	}
 
@@ -288,9 +283,7 @@ final class Rinha {
 		agradoAoEntrar();
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
-		Passivas.aoEntrar(adv, false, ctx);
 		Novatos.aoEntrar(adv, ctx);
-		Passivas.aoEntrar(meu(), false, ctx);
 		Novatos.aoEntrar(meu(), ctx);
 		if (chefe != null)
 			chefe.aoComecar(this);
@@ -341,9 +334,7 @@ final class Rinha {
 		agradoAoEntrar();
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
-		Passivas.aoEntrar(adv, false, ctx);
 		Novatos.aoEntrar(adv, ctx);
-		Passivas.aoEntrar(meu(), false, ctx);
 		Novatos.aoEntrar(meu(), ctx);
 		if (chefe != null)
 			chefe.aoComecar(this);
@@ -363,7 +354,7 @@ final class Rinha {
 
 			@Override
 			public boolean armadilhaContra(Combatente c) {
-				return (meus.contains(c) ? armadilhasMeuLado : armadilhasLadoAdv).stream().anyMatch(a -> !a.aFavor() && !a.soTroca());
+				return (meus.contains(c) ? armadilhasMeuLado : armadilhasLadoAdv).stream().anyMatch(a -> !a.aFavor());
 			}
 		};
 		for (List<Combatente> lado : List.of(meus, advs))
@@ -569,7 +560,7 @@ final class Rinha {
 	/** O estouro próprio da passiva, em quem a tem ou em quem ela pegou. */
 	private void passivaNoMundo(Combatente c, int depois) {
 		final boolean lado = meus.contains(c);
-		efeito("sinal:passiva_" + c.id(), ent(lado), Auras.noOutro(c) && ent(!lado) != null ? ent(!lado) : ent(lado), RedeRinha.Momento.BATEU, depois, 1);
+		efeito("sinal:passiva_" + c.especie.passivaId(), ent(lado), Auras.noOutro(c) && ent(!lado) != null ? ent(!lado) : ent(lado), RedeRinha.Momento.BATEU, depois, 1);
 	}
 
 	/** O que cada lado está mostrando em volta do corpo agora, e em qual galeto. */
@@ -919,7 +910,7 @@ final class Rinha {
 
 	/** Exibido (o jeito de brigar do Wukocó): quando o bastão chega ao tamanho máximo, ele perde uma rodada se gabando. */
 	boolean vaiSeGabar() {
-		return escolhaAdv == null && adv.vivo() && "wukoco".equals(adv.id()) && adv.bastao >= Especiais.BASTAO_MAX && !adv.seGabou;
+		return escolhaAdv == null && adv.vivo() && adv.tem("wukoco") && adv.bastao >= Especiais.BASTAO_MAX && !adv.seGabou;
 	}
 
 	/** Ajo antes dele, quando nenhum golpe fura a fila? No mote Devagar a Agilidade vale ao contrário. */
@@ -1058,9 +1049,8 @@ final class Rinha {
 		passo(chefe != null && entra == chefe.quem ? t("chefe.volta", entra.nome()) : t("rinha.manda", adversario(), entra.nome()),
 				() -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
-		dispararArmadilhas(armadilhasLadoAdv, entra, true);
+		dispararArmadilhas(armadilhasLadoAdv, entra);
 		Especiais.aoEntrar(entra, ctx);
-		Passivas.aoEntrar(entra, true, ctx);
 		Novatos.aoEntrar(entra, ctx);
 		cairNoProximo(entra);
 		return true;
@@ -1146,10 +1136,9 @@ final class Rinha {
 			return;
 		if ("Queimadura".equals(c.estado) || "Envenenamento".equals(c.estado))
 			Novatos.sofreuEstado(c);
-		final double presa = Passivas.marcado(c) ? 1 + Passivas.PRESA_DANO : 1; // Sonar Predatório vale nos estados também
 		switch (c.estado) {
 			case "Queimadura" -> {
-				final int dano = c.aguenta((int) Math.ceil(c.vigorDeUm() * Regras.QUEIMADURA_POR_RODADA * presa - 1e-9));
+				final int dano = c.aguenta((int) Math.ceil(c.vigorDeUm() * Regras.QUEIMADURA_POR_RODADA - 1e-9));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
 				passo(t("rinha.sofre.queimadura", nomeLado(c, meuLado)), () -> {
@@ -1160,7 +1149,7 @@ final class Rinha {
 			case "Envenenamento" -> {
 				c.ocorrenciasVeneno++;
 				final double fracao = 0.1 * Math.min(3, 1 + (c.ocorrenciasVeneno - 1) / 2);
-				final int dano = c.aguenta((int) Math.ceil(c.vigorDeUm() * fracao * presa - 1e-9));
+				final int dano = c.aguenta((int) Math.ceil(c.vigorDeUm() * fracao - 1e-9));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
 				passo(t("rinha.sofre.envenenamento", nomeLado(c, meuLado)), () -> {
@@ -1169,8 +1158,8 @@ final class Rinha {
 				});
 				// Simbiose Venenosa (Esporocó): cura 10% quando um inimigo sofre dano de veneno
 				final Combatente outro = meuLado ? adv : meu();
-				if (outro.vivo() && "esporoco".equals(outro.id())) {
-					final int cura = outro.curar((int) Math.ceil(outro.vigorDeUm() * 0.1 - 1e-9));
+				if (outro.vivo() && outro.tem("esporoco")) {
+					final int cura = outro.curar((int) Math.ceil(outro.vigorDeUm() * Passivas.SIMBIOSE / 100.0 - 1e-9));
 					if (cura > 0) {
 						outro.passivaAgiu = true;
 						evento(!meuLado, cura, "cura");
@@ -1210,7 +1199,6 @@ final class Rinha {
 
 	private void trocar(int i, boolean obrigatoria) {
 		final Combatente sai = meu();
-		final int luzes = obrigatoria || !sai.vivo() ? 0 : sai.luzes; // Código Luminescente: só na troca voluntária
 		sai.sairDeCampo();
 		ativo = i;
 		final Combatente entra = meu();
@@ -1223,10 +1211,8 @@ final class Rinha {
 		passo(chamada(entra), () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
 		entrada(true);
 		agradoAoEntrar();
-		dispararArmadilhas(armadilhasMeuLado, entra, obrigatoria);
-		Passivas.sinalizar(luzes, entra, ctx);
+		dispararArmadilhas(armadilhasMeuLado, entra);
 		Especiais.aoEntrar(entra, ctx);
-		Passivas.aoEntrar(entra, true, ctx);
 		Novatos.aoEntrar(entra, ctx);
 	}
 
@@ -1264,7 +1250,6 @@ final class Rinha {
 
 	private void trocarAdv(int i, String saiu, String entrou) {
 		final Combatente sai = adv;
-		final int luzes = sai.luzes;
 		sai.sairDeCampo();
 		ativoAdv = i;
 		adv = advs.get(i);
@@ -1275,18 +1260,15 @@ final class Rinha {
 		passo(saiu, null);
 		passo(entrou, () -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
-		dispararArmadilhas(armadilhasLadoAdv, entra, false);
-		Passivas.sinalizar(luzes, entra, ctx);
+		dispararArmadilhas(armadilhasLadoAdv, entra);
 		Especiais.aoEntrar(entra, ctx);
-		Passivas.aoEntrar(entra, true, ctx);
 		Novatos.aoEntrar(entra, ctx);
 	}
 
-	/** Alguém entrou num lado com armadilhas ({@code obrigatoria}: no lugar de um caído; o Espinheiro não pega). */
-	private void dispararArmadilhas(List<Armadilha> lado, Combatente entra, boolean obrigatoria) {
+	/** Alguém entrou num lado com armadilhas. */
+	private void dispararArmadilhas(List<Armadilha> lado, Combatente entra) {
 		for (Armadilha a : new ArrayList<>(lado))
-			if (!(obrigatoria && a.soTroca()))
-				disparar(lado, a, entra);
+			disparar(lado, a, entra);
 		if (!entra.vivo())
 			chamaReencarnada(entra, lado == armadilhasMeuLado);
 	}
@@ -1295,7 +1277,7 @@ final class Rinha {
 	private void armadilhasNoAtaque(Combatente atk, boolean atkMeu) {
 		final List<Armadilha> lado = atkMeu ? armadilhasMeuLado : armadilhasLadoAdv;
 		for (Armadilha a : new ArrayList<>(lado))
-			if (!a.aFavor() && !a.soTroca())
+			if (!a.aFavor())
 				disparar(lado, a, atk);
 		if (!atk.vivo())
 			chamaReencarnada(atk, atkMeu);
@@ -1475,20 +1457,20 @@ final class Rinha {
 			return;
 		if (!c.chegouAgora) {
 			final int perdaSelo = Especiais.perdaDoSelo(c);
-			if (perdaSelo > 0 && "cabacoco".equals((meuLado ? adv : meu()).id()))
+			if (perdaSelo > 0 && (meuLado ? adv : meu()).tem("cabacoco"))
 				(meuLado ? adv : meu()).passivaAgiu = true;
 			if (perdaSelo > 0)
 				perdaDeRodada(c, meuLado, perdaSelo, t("rinha.perdeu_por", t("motor.marca.selo_da_cabana"), nomeLado(c, meuLado), perdaSelo), "selo");
-			final int renovo = c.vivo() ? Especiais.regeneracao(c) : 0;
+			final int renovo = Passivas.curaDaRodada(c);
 			if (renovo > 0)
 				curaDeRodada(meuLado, renovo, t("rinha.recupera", c.especie.passiva(lingua), nomeLado(c, meuLado), renovo));
-			// Maré de Refluxo (Cocórrego): 5% do Vigor por rodada na Chuva
-			if ("cocorrego".equals(c.id()) && c.vivo() && campo.ativo("chuva") && c.hp < c.hpMax) {
-				final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * 0.05 - 1e-9));
-				c.passivaAgiu |= cura > 0;
-				if (cura > 0)
-					curaDeRodada(meuLado, cura, t("rinha.recupera_na_chuva", c.especie.passiva(lingua), nomeLado(c, meuLado), cura));
-			}
+			// Três Chamas da Vida (Renacocó): a chama vai para o mais ferido do Bando, em campo ou na reserva
+			final Combatente frio = Especiais.quemAquece(c, time(c));
+			final int calor = frio == null ? 0 : Especiais.aquecer(c, frio);
+			if (calor > 0 && frio == c)
+				curaDeRodada(meuLado, calor, t("rinha.recupera", c.especie.passiva(lingua), nomeLado(c, meuLado), calor));
+			else if (calor > 0)
+				passo(t("rinha.recupera", c.especie.passiva(lingua), frio.nome(), calor), () -> sinal("cura", meuLado));
 		}
 		Especiais.contarRodada(c);
 		for (Modificador m : new ArrayList<>(c.mods)) {
@@ -1591,24 +1573,6 @@ final class Rinha {
 		@Override
 		public Combatente adversario(Combatente c) {
 			return c == meu() ? adv : c == adv ? meu() : null;
-		}
-
-		@Override
-		public void acumularArmadilha(Combatente dono, String fonte, String nome, double dano, double teto) {
-			final List<Armadilha> lado = meus.contains(dono) ? armadilhasLadoAdv : armadilhasMeuLado;
-			double total = dano;
-			for (Armadilha a : lado)
-				if (a.fonte().equals(fonte))
-					total += a.efeito().get("dano").getAsDouble();
-			total = Math.min(teto, total);
-			lado.removeIf(a -> a.fonte().equals(fonte));
-			final JsonObject efeito = new JsonObject();
-			efeito.addProperty("tipo", "armadilha");
-			efeito.addProperty("so_troca", true);
-			efeito.addProperty("dano", total);
-			lado.add(new Armadilha(fonte, nome, efeito, new int[] { 0 }, new int[] { 0 }));
-			mostrar(new MotorSuporte.Nota(t(meus.contains(dono) ? "rinha.espinhos.adversario" : "rinha.espinhos.bando", nome, Math.round(total * 100)), dono,
-					MotorSuporte.Visual.BUFF));
 		}
 
 		@Override
@@ -1870,7 +1834,6 @@ final class Rinha {
 		atk.ultimaCategoria = null; // só conta o golpe que foi executado de verdade
 		atk.comecarAcao();
 		atk.jaAgiu = true;
-		Passivas.inicioDaAcao(atk, ctx);
 		// Congelamento: perde a vez, e o gelo quebra
 		if ("Congelamento".equals(atk.estado)) {
 			atk.limparEstado();
@@ -1878,6 +1841,12 @@ final class Rinha {
 				sinal("gelo_quebrou", atkMeu);
 			});
 			Novatos.avisarVencido(atk, "Congelamento", ctx);
+			return;
+		}
+		// Partitura das Marés: quem ouviu a melodia inteira perde a vez
+		if (atk.encantado) {
+			atk.encantado = false;
+			passo(t("rinha.encantado", nomeLado(atk, atkMeu)), () -> sinal("encantado", atkMeu));
 			return;
 		}
 		if (!atk.podeUsar(g)) {
@@ -1922,8 +1891,6 @@ final class Rinha {
 				br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
 		}
 		final boolean ofensivo = ofensivo(g);
-		if (!ofensivo)
-			Passivas.pagouSuporte(atk, g);
 		atk.lembrarGolpe(g);
 		// Torcida: o valor vale nesta ação (Cabeçada de Basalto); o Embalo sai se o jogador pediu (o Mestre usa já)
 		final Torcida tor = torcida(atkMeu);
@@ -2008,7 +1975,6 @@ final class Rinha {
 			invocacaoDoGolpe(g, atk);
 			// Partitura das Marés: a nota do golpe entra no fim da ação
 			Especiais.nota(g, atk, def, ctx);
-			Passivas.fimDaAcao(atk, ctx);
 			// quem ataca de um lado com armadilhas cai nelas; depois disso o Relé Luminoso volta para a reserva
 			if (ofensivo && ctx.emCampo(atk) && atk.vivo())
 				armadilhasNoAtaque(atk, atkMeu);
@@ -2151,7 +2117,7 @@ final class Rinha {
 	private void aoEsquivar(Combatente def) {
 		if (meus.contains(def))
 			feitos.esquivou(def);
-		if ("cocorion".equals(def.id()))
+		if (def.tem("cocorion"))
 			def.bonusDanca = true;
 		def.passivaAgiu |= def.bonusDanca;
 		MotorSuporte.aoEsquivar(def, ctx);
@@ -2294,7 +2260,7 @@ final class Rinha {
 			fracao = segundo ? new double[] { 1.0, Regras.FRACAO_SEGUNDO_GOLPE } : new double[] { 1.0 };
 		}
 		// Descarga Sináptica: mais um acerto, com metade do dano
-		for (int maisUm = (atk.arremesso ? 1 : 0) + (contamAtaque.stream().anyMatch(m -> m.duplica) ? 1 : 0); maisUm > 0; maisUm--) { // e o Bumerangue
+		for (int maisUm = (Passivas.bisa(atk, rnd.nextDouble()) ? 1 : 0) + (atk.arremesso ? 1 : 0) + (contamAtaque.stream().anyMatch(m -> m.duplica) ? 1 : 0); maisUm > 0; maisUm--) { // e o Bumerangue
 			chances = java.util.Arrays.copyOf(chances, chances.length + 1);
 			chances[chances.length - 1] = 1.0;
 			fracao = java.util.Arrays.copyOf(fracao, chances.length);
@@ -2316,11 +2282,11 @@ final class Rinha {
 		final double precisao = miraCerta ? 1.0 : (Regras.MIRA_ATIVA ? reg.precisao : 1.0) * (1 + atk.precisaoExtra() / 100.0);
 		final int pressaoExtra = (int) numero(regras, "pressao_extra", 0) + atk.focoPressao();
 
-		// Fúria do Deserto (Cocórak): 10% do Vigor vira +25% de dano físico; na Tempestade de Areia, de graça
-		final boolean furia = fisico && "cocorak".equals(atk.id());
+		// Fúria do Deserto (Cocórak): o Vigor dele vira dano físico; na Tempestade de Areia, de graça
+		final boolean furia = fisico && atk.tem("cocorak");
 		atk.passivaAgiu |= furia;
 		if (furia && !campo.ativo("tempestade_areia")) {
-			final int perda = atk.podePagar((int) Math.ceil(atk.vigorDeUm() * Regras.FURIA_SACRIFICIO - 1e-9));
+			final int perda = atk.podePagar((int) Math.ceil(atk.vigorDeUm() * Passivas.FURIA_CUSTO / 100.0 - 1e-9));
 			if (perda > 0) {
 				atk.hp -= perda;
 				evento(atkMeu, perda, "dano");
@@ -2335,10 +2301,9 @@ final class Rinha {
 
 		boolean acertou = false;
 		int ganhoNaAcao = 0, total = 0, acertosComDano = 0, passou = 0;
-		final boolean comecouSemCarga = !atk.cargaTermo;
 		// a melhor proteção do alvo contra este golpe (vale na ação inteira) e a que só segura um nocaute
 		final Protecao protecao = atravessa ? null : def.protecaoPara(fisico), salva = atravessa ? null : def.salvaVidas(fisico);
-		boolean salvou = false;
+		boolean salvou = false, firme = false;
 		// Fivelas de Reserva: o que este golpe ainda pode tirar
 		final double teto = atravessa ? 0 : def.tetoDano();
 		int resta = teto > 0 ? (int) Math.ceil(def.vigorDeUm() * teto - 1e-9) : Integer.MAX_VALUE;
@@ -2410,7 +2375,7 @@ final class Rinha {
 			if (h == 0)
 				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
 			if (furia)
-				dano *= Passivas.bonus(t("rinha.nota.furia"), (int) Math.round(Regras.FURIA_BONUS * 100), notas);
+				dano *= Passivas.bonus(t("rinha.nota.furia"), Passivas.FURIA_DANO, notas);
 			if (vigorPerdido > 0)
 				dano *= Passivas.bonus(t("rinha.nota.vigor_baixo"), vigorPerdido, notas);
 			if (atk.embalado)
@@ -2462,6 +2427,7 @@ final class Rinha {
 				dano *= Regiao.GUARDA_CERTA_DANO;
 			else if (guardaErrada)
 				dano *= Regiao.GUARDA_ERRADA_DANO;
+			dano += Passivas.soltarMare(lingua, atk, notas);
 			final int bruto = Math.min(resta, (int) Math.max(1, Math.ceil(dano - 1e-9)));
 			resta -= bruto;
 			// o escudo absorve antes do Vigor
@@ -2477,6 +2443,10 @@ final class Rinha {
 			if (salva != null && calculado >= def.hp) {
 				calculado = Math.max(0, def.hp - salva.hpMinimo);
 				salvou = true;
+			}
+			if (calculado >= def.hp && Passivas.aguentaFirme(def)) {
+				calculado = def.hp - 1;
+				firme = true;
 			}
 			final int final_ = calculado;
 			passou = bruto - noEscudo - calculado;
@@ -2551,6 +2521,8 @@ final class Rinha {
 			def.protecoes.remove(salva);
 			passo(t("rinha.aguentou", salva.nome, alvo), () -> sinal("protecao", !atkMeu));
 		}
+		if (firme)
+			passo(t("rinha.aguentou", def.especie.passiva(lingua), alvo), () -> sinal("protecao", !atkMeu));
 		// a proteção usada some; a que devolve dano devolve agora
 		if (acertou && protecao != null) {
 			def.protecoes.remove(protecao);
@@ -2576,7 +2548,6 @@ final class Rinha {
 		}
 		// efeitos do fim da ação que valem mesmo se errar (Manto de Cinza Viva)
 		MotorSuporte.aposAcao(g, atk, def, ctx);
-		Passivas.fimDoAtaque(g, atk, comecouSemCarga, ctx);
 		Novatos.fimDoAtaque(g, atk, def, noEclipse, acertou, ctx);
 		if (!acertou)
 			return;
@@ -2612,7 +2583,7 @@ final class Rinha {
 		// Semente Atirada: recupera parte do dano causado
 		final double dreno = numero(regras, "dreno", 0);
 		if (dreno > 0 && atk.vivo()) {
-			final int cura = atk.curar((int) Math.ceil(total * dreno * Especiais.fatorCura(atk) - 1e-9));
+			final int cura = atk.curar((int) Math.ceil(total * dreno - 1e-9));
 			if (cura > 0) {
 				evento(atkMeu, cura, "cura");
 				passo(t("rinha.sugou", nomeLado(atk, atkMeu), cura),
@@ -2640,6 +2611,8 @@ final class Rinha {
 			passo(t("rinha.treino.sentiu", def.nome(), g.nome(lingua)),
 					() -> sinal("treino", true));
 		}
+		if (acertosComDano > 0)
+			Passivas.aposAtacar(g, atk, def, acertosComDano, ctx);
 		if (def.vivo()) {
 			// ruptura só depois da ação inteira; exposta ao passar de 50 (só com a Mira ligada)
 			if (!Regras.MIRA_ATIVA) {
@@ -2670,8 +2643,6 @@ final class Rinha {
 					passo(t("rinha.pena.guarda_errada"), null);
 				}
 			}
-			if (acertosComDano > 0)
-				Passivas.aposAtacar(g, atk, def, acertosComDano, ctx);
 			tentarEstado(g, atk, def, !atkMeu, marca(regras, "estado_por_acerto") ? acertosComDano : 1, garantido);
 			Especiais.aoSobreviver(def, ctx);
 			if (acertosComDano > 0) {
@@ -2816,7 +2787,7 @@ final class Rinha {
 
 	/** Chama Reencarnada (Pirococó): uma vez por Rinha, renasce com 10% do Vigor e +25% de dano nos 3 próximos ataques. */
 	private void chamaReencarnada(Combatente c, boolean meuLado) {
-		if (c.vivo() || c.renasceu || !"pirococo".equals(c.id()))
+		if (c.vivo() || c.renasceu || !c.tem("pirococo"))
 			return;
 		c.renasceu = true;
 		// primeiro ele cai de verdade, com a barra no zero: só quem viu a queda entende que ele voltou

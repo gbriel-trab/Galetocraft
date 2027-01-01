@@ -32,6 +32,20 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Passivas sem repetição e cada raridade na sua faixa (01/01/2027, versão 0.23.0, pedido do dono)
+
+O dono pediu uma grande simulação com todos os galetos, menos passivas repetidas, Caipiras e Raçudos sem passiva exclusiva e cada um equilibrado dentro da proposta dele, com a raridade de cima se sobressaindo. As contas estão no [BALANCEAMENTO.md](BALANCEAMENTO.md) e as regras no [COMBATE.md](COMBATE.md).
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **Oito passivas divididas** | Caipiras, Raçudos e primeiras formas têm uma destas: Casca Grossa, Espinhos, Sangue Quente, Pequeno Valente, Oportunista, Bicada Dupla, Cura Ligeira, Osso Duro. Uma frase cada, igual em todos. | `rinha/Passivas`, `passiva_id` em `especies.json` | Passivas |
+| **Oito exclusivas refeitas** | Cocórrego devolve parte do que apanhou, Esporocó envenena e se cura, Cocórak paga pouco e bate muito, Cocórvolt chama nuvem e raio, Renacocó aquece o mais ferido do Bando, Frankocó se costura, Cabacocó amaldiçoa, Sirenocó encanta. | `rinha/{Passivas,Especiais}` | Passivas |
+| **Cada raridade na faixa dela** | Os atributos de 16 galetos foram redistribuídos, com a mesma soma para todos da mesma raridade. Os galetos que a pessoa já tem mudam sozinhos. | `ATRIBUTOS` em `ferramentas/revisao_combate.py` | – |
+| **Passiva à vista** | O coração de sobra do Osso Duro, que se quebra; a nuvem do Cocórvolt; a água guardada do Cocórrego; as notas em volta do encantado; a mira no ferido diante de um Oportunista. | `rinha/Auras`, `client/golpe/Permanentes` | Golpes (`auras`, `passivas`) |
+| **Jeito de brigar** | Morcegalo, Faíscocó, Cabacocó e Sirenocó ganharam hábito que combina com a passiva nova. | `HABITOS` em `ferramentas/revisao_golpes.py` | – |
+
+**Decisões:** o Kintsugema fica com as Emendas de Ouro, porque dois golpes só dele gastam as emendas. O Vésperon continua sem passiva, à espera da ficha do dono. Nenhum golpe mudou de regra, e modelos e texturas não foram tocados.
+
 ## Trinta itens de combate, o tesouro de cada vila e baús que valem abrir (31/12, versão 0.22.0, pedido do dono)
 
 O dono respondeu à lista da 0.21.0: aprovou os 30 itens de combate e as duas recompensas que dependiam deles.
@@ -195,8 +209,8 @@ O dono pediu: "melhore eles ao máximo, aproveite das animações dos galetos ta
 | **Luz de verdade** | O golpe clareia o ar e o chão em volta. De dia quase não se nota; à noite e na caverna, manda. O fogo de um também clareia o corpo do outro. | `client/golpe/{Luz,Corpo}` | Golpes (`GALETO_HORA=midnight`) |
 | **Palco** | Nos golpes grandes, no golpe-marca de cada galeto adulto e nas passivas do Pirococó, do Alvorante e do Alectarion, o mundo atrás da luta escurece devagar e volta. | `client/golpe/Palco` | Golpes |
 | **O galeto aparece** | Escudo, chama e "ficou mais forte" não cobrem mais o corpo: fecham e logo descem, ou são finos. O golpe que passa rente à câmera encolhe, e nunca tapa a tela. | `client/golpe/{Gestos,Peca}` | Golpes, Passivas |
-| **A passiva à vista** | O que está valendo fica em volta do galeto, com a conta certa: as luzes do Vagaló, as chamas do Renacocó, as emendas do Kintsugema, e também veneno, queimadura, tontura e barragem. | `rinha/Auras`, `client/golpe/Permanentes` | Golpes (`auras`), Passivas |
-| **A passiva que age** | Cada uma das 32 espécies adultas tem um estouro só dela na hora em que a passiva muda a luta. | sinais `passiva_<espécie>` | Golpes (`passivas`) |
+| **A passiva à vista** | O que está valendo fica em volta do galeto, com a conta certa: as chamas do Renacocó, as emendas do Kintsugema, a água guardada do Cocórrego, e também veneno, queimadura, tontura e barragem. | `rinha/Auras`, `client/golpe/Permanentes` | Golpes (`auras`), Passivas |
+| **A passiva que age** | Cada passiva tem um estouro só dela na hora em que muda a luta. | sinais `passiva_<passiva>` | Golpes (`passivas`) |
 
 O jeito **Leves** (e o automático, quando o jogo engasga) mostra os mesmos golpes com menos cubinhos.
 
@@ -281,10 +295,10 @@ Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do do
 | Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
 |---|---|---|---|---|---|---|---|---|
 | 025 | Garnaparte | Terra | Caipira | 4,0 kg | 80 / 20 / 55 / 50 / 75 / 90 | planícies (também as nevadas) | obra 2, cuidado 1 | vai no braço |
-| 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 88 / 62 / 112 / 72 / 95 / 76 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
+| 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 98 / 42 / 112 / 72 / 105 / 76 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
 | 027 | Alvorante | Ar e Escuridão | Encantado | 9,0 kg | 124 / 118 / 64 / 71 / 78 / 95 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
 | 028 | Esporacus | Fogo e Planta | Raçudo | 6,9 kg | 110 / 30 / 65 / 55 / 80 / 90 | floresta varrida pelo vento, selva esparsa | fogo 2, lenha 2 | vai no braço |
-| 029 | Kintsugema | Terra e Água | Raçudo | 13,5 kg | 50 / 70 / 95 / 90 / 95 / 30 | cavernas verdejantes, rios | rega 2, mina 2 | vai no braço |
+| 029 | Kintsugema | Terra e Água | Raçudo | 13,5 kg | 35 / 85 / 95 / 90 / 95 / 30 | cavernas verdejantes, rios | rega 2, mina 2 | vai no braço |
 
 - **Passivas e golpes exclusivos:** ver as listas do [COMBATE.md](COMBATE.md). O código está em `rinha/Novatos.java` e as provas em `NovatosTest`.
 - **Movimentos próprios na Rinha** (`rinha/ClipesRinha.java`): o banquinho do Garnaparte (Canto Imperial), o ferrão e o teatro do Karakanto, a estocada e o voo do Alvorante, a espora e o espeto do Esporacus, a guarda e a maré do Kintsugema. Eles também têm um passo de esquiva e um de vitória.
@@ -354,7 +368,7 @@ Entraram os oito modelos aprovados, sem nenhuma mudança neles, com as 13 anima�
 | 035 | Oleana (só fêmeas) | Esporocó | Planta | 2,5 kg | 20 / 90 / 50 / 115 / 95 / 60 | floresta escura e pântano | plantio 2, cuidado 1 |
 | 036 | Dunico | Cocórak | Terra | 5,0 kg | 140 / 20 / 60 / 55 / 110 / 45 | deserto | mina 2, carga 1 |
 | 037 | Ventisco (só machos) | Cocórion | Ar | 1,9 kg | 120 / 25 / 50 / 45 / 60 / 130 | colinas varridas pelo vento e picos de pedra | lenha 2 |
-| 038 | Trovim (só machos) | Cocórvolt | Elétrico | 2,6 kg | 20 / 120 / 45 / 50 / 70 / 125 | picos irregulares e campina | energia 2 |
+| 038 | Trovim (só machos) | Cocórvolt | Elétrico | 2,6 kg | 20 / 120 / 45 / 50 / 80 / 115 | picos irregulares e campina | energia 2 |
 | 039 | Cisneve | Cisnevão | Gelo | 3,7 kg | 40 / 115 / 85 / 65 / 80 / 45 | espinhos de gelo e encostas de neve | cuidado 2, obra 1 |
 | 040 | Corvino | Corvéu | Escuridão | 2,7 kg | 100 / 60 / 45 / 65 / 65 / 95 | taigas antigas, de noite | carga 2, mina 1 |
 
@@ -367,7 +381,7 @@ Entraram os oito modelos aprovados, sem nenhuma mudança neles, com as 13 anima�
 
 - **Peso:** a metade do da adulta. **Tempo do ovo:** continua o da família, 30 minutos, porque o dono já tinha dito que o tempo do ovo fica como está.
 - **Golpes:** os mesmos da adulta, nos mesmos níveis, menos os três que são só dela.
-- **Passiva e hábito:** nenhum. A tela diz "Ainda pequeno: a passiva dele chega quando ele evolui, no nível 20".
+- **Passiva:** desde a 0.23.0, uma das oito divididas entre Caipiras, Raçudos e primeiras formas (ver [COMBATE.md](COMBATE.md)). Ao evoluir, ganha a da adulta. **Hábito:** nenhum.
 - **Número:** o fim da lista, para não mudar o número de ninguém.
 
 **Como estão no jogo:**
@@ -450,7 +464,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
   - Silêncio do Selo: trava o último golpe do adversário por 3 rodadas (desde 22/12; não existe "defesa especial" no jogo).
 - **Aprendizado** de #019 a #022 e #024: a ordem dos golpes por nível é proposta, no mesmo molde das outras espécies (originais nos níveis 17, 37 e 50). Está em `GRADE_PROVISORIA`, no `ferramentas/completar_dados.py`.
 
-**Passivas de #006 a #018** funcionam com os números arredondados em 22/12, listados no COMBATE.md (`rinha/Passivas.java`), com teste automático para cada uma. A Maré de Refluxo do Cocórrego ganhou a parte que faltava na Chuva: recupera 5% do Vigor por rodada. Com ou sem chuva, recebe 10% menos dano e ganha 10 de fôlego a cada golpe que aguenta.
+**Passivas de #006 a #018** foram refeitas em 01/01/2027 (0.23.0) e estão listadas no COMBATE.md (`rinha/Passivas.java`), com teste automático para cada uma. O resto deste parágrafo é histórico. A Maré de Refluxo do Cocórrego ganhou a parte que faltava na Chuva: recupera 5% do Vigor por rodada. Com ou sem chuva, recebe 10% menos dano e ganha 10 de fôlego a cada golpe que aguenta.
 
 **Todo golpe de suporte que um galeto pode aprender** tem efeito na Rinha.
 

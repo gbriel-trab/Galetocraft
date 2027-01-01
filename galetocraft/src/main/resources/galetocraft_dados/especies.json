@@ -62,7 +62,7 @@
    },
    "peso_kg": 8.0,
    "passiva": "Maré de Refluxo",
-   "passiva_descricao": "Recebe 10% menos dano. A cada golpe que aguenta, recupera 10 de fôlego. Na Chuva, recupera 5% do Vigor por rodada.",
+   "passiva_descricao": "Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Colossais",
    "probabilidade_macho": 0.5,
@@ -107,7 +107,7 @@
    },
    "peso_kg": 5.0,
    "passiva": "Simbiose Venenosa",
-   "passiva_descricao": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do Vigor.",
+   "passiva_descricao": "Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor.",
    "ala_principal": "Fitomorfos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.0,
@@ -145,7 +145,7 @@
    },
    "peso_kg": 10.0,
    "passiva": "Fúria do Deserto",
-   "passiva_descricao": "Cada ataque físico gasta 10% do Vigor do Cocórak e causa +25% de dano. Na Tempestade de Areia, não gasta Vigor.",
+   "passiva_descricao": "Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
@@ -205,12 +205,12 @@
     "ataque_magico": 155,
     "defesa_fisica": 55,
     "defesa_magica": 65,
-    "hp": 90,
-    "velocidade": 160
+    "hp": 105,
+    "velocidade": 145
    },
    "peso_kg": 5.2,
    "passiva": "Senhor da Tempestade",
-   "passiva_descricao": "Quando um ataque Elétrico acerta 2 vezes, o adversário fica em Choque. Causa +25% de dano em quem está em Choque.",
+   "passiva_descricao": "Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0,
@@ -243,11 +243,12 @@
     "velocidade": 40
    },
    "peso_kg": 7.5,
-   "passiva": "Carapaça Reativa",
-   "passiva_descricao": "A carapaça segura 25% do dano de todo golpe físico.",
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "casca_grossa",
    "habito": {
     "texto": "Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro.",
     "regras": [
@@ -281,11 +282,12 @@
     "velocidade": 40
    },
    "peso_kg": 5.8,
-   "passiva": "Memória das Brânquias",
-   "passiva_descricao": "No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva).",
+   "passiva": "Cura Ligeira",
+   "passiva_descricao": "Recupera 5% do Vigor por rodada.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "cura_ligeira",
    "habito": {
     "texto": "Sem Chuva, chama a Chuva antes de qualquer coisa.",
     "regras": [
@@ -307,19 +309,20 @@
     "Escuridão"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 25,
+    "ataque_fisico": 55,
     "ataque_magico": 15,
-    "defesa_fisica": 40,
+    "defesa_fisica": 45,
     "defesa_magica": 50,
     "hp": 60,
-    "velocidade": 180
+    "velocidade": 145
    },
    "peso_kg": 3.1,
-   "passiva": "Código Luminescente",
-   "passiva_descricao": "Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 ataques.",
+   "passiva": "Pequeno Valente",
+   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "pequeno_valente",
    "habito": {
     "texto": "Se você está sem estado negativo, tenta te deixar em Choque.",
     "regras": [
@@ -345,25 +348,26 @@
     "Escuridão"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 50,
-    "ataque_magico": 40,
+    "ataque_fisico": 65,
+    "ataque_magico": 35,
     "defesa_fisica": 45,
-    "defesa_magica": 90,
-    "hp": 80,
+    "defesa_magica": 85,
+    "hp": 75,
     "velocidade": 65
    },
    "peso_kg": 5.2,
-   "passiva": "Sonar Predatório",
-   "passiva_descricao": "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando inteiro.",
+   "passiva": "Oportunista",
+   "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.5,
+   "passiva_id": "oportunista",
    "habito": {
-    "texto": "Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque.",
+    "texto": "Quando você cai abaixo da metade do Vigor, sente o cheiro de sangue e só usa o golpe mais forte.",
     "regras": [
      {
       "se": {
-       "alvo_presa": true
+       "alvo_vigor_menor": 0.5
       },
       "usa": "mais_forte"
      }
@@ -379,19 +383,20 @@
     "Planta"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 95,
+    "ataque_fisico": 100,
     "ataque_magico": 20,
-    "defesa_fisica": 85,
-    "defesa_magica": 55,
-    "hp": 75,
+    "defesa_fisica": 80,
+    "defesa_magica": 50,
+    "hp": 80,
     "velocidade": 40
    },
    "peso_kg": 6.2,
-   "passiva": "Espinheiro Territorial",
-   "passiva_descricao": "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5% por espinho (até 25%).",
+   "passiva": "Espinhos",
+   "passiva_descricao": "Quem acerta um golpe físico nele perde 10% do Vigor.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "espinhos",
    "habito": {
     "texto": "Abre com uma armadilha e só depois ataca.",
     "regras": [
@@ -417,19 +422,20 @@
     "Fogo"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 90,
-    "ataque_magico": 25,
-    "defesa_fisica": 80,
+    "ataque_fisico": 100,
+    "ataque_magico": 15,
+    "defesa_fisica": 75,
     "defesa_magica": 50,
     "hp": 95,
-    "velocidade": 30
+    "velocidade": 35
    },
    "peso_kg": 6.4,
-   "passiva": "Pele de Brasa",
-   "passiva_descricao": "Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu.",
+   "passiva": "Sangue Quente",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5,
+   "passiva_id": "sangue_quente",
    "habito": {
     "texto": "Se você está com Chamusca, morde e te prende em campo.",
     "regras": [
@@ -457,19 +463,20 @@
     "Elétrico"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 45,
+    "ataque_fisico": 40,
     "ataque_magico": 80,
-    "defesa_fisica": 65,
+    "defesa_fisica": 60,
     "defesa_magica": 65,
-    "hp": 70,
+    "hp": 80,
     "velocidade": 45
    },
    "peso_kg": 8.5,
-   "passiva": "Quartzo Energizado",
-   "passiva_descricao": "Golpes mágicos de Terra e de Elétrico causam +25% de dano.",
+   "passiva": "Espinhos",
+   "passiva_descricao": "Quem acerta um golpe físico nele perde 10% do Vigor.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "espinhos",
    "habito": {
     "texto": "Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra.",
     "regras": [
@@ -497,11 +504,12 @@
     "velocidade": 45
    },
    "peso_kg": 10.5,
-   "passiva": "Pinças de Sedimento",
-   "passiva_descricao": "Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo.",
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5,
+   "passiva_id": "casca_grossa",
    "habito": {
     "texto": "Teimoso: repete o mesmo golpe até você trocar de galeto.",
     "regras": [
@@ -521,36 +529,25 @@
     "Elétrico"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 60,
-    "ataque_magico": 95,
-    "defesa_fisica": 50,
-    "defesa_magica": 55,
-    "hp": 70,
-    "velocidade": 100
+    "ataque_fisico": 30,
+    "ataque_magico": 115,
+    "defesa_fisica": 55,
+    "defesa_magica": 60,
+    "hp": 75,
+    "velocidade": 95
    },
    "peso_kg": 5.8,
-   "passiva": "Indução Incandescente",
-   "passiva_descricao": "Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao usar um desses golpes sem carga.",
+   "passiva": "Bicada Dupla",
+   "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
+   "passiva_id": "bicada_dupla",
    "habito": {
-    "texto": "Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis.",
+    "texto": "Tem fôlego de sobra e não economiza: usa sempre o golpe mais forte que puder.",
     "regras": [
      {
-      "se": {
-       "usuario_carga": true
-      },
       "usa": "mais_forte"
-     },
-     {
-      "se": {
-       "usuario_carga": false
-      },
-      "golpes": [
-       "G076",
-       "G006"
-      ]
      }
     ]
    }
@@ -565,19 +562,20 @@
     "Ar"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 40,
-    "ataque_magico": 74,
-    "defesa_fisica": 48,
+    "ataque_fisico": 35,
+    "ataque_magico": 84,
+    "defesa_fisica": 50,
     "defesa_magica": 70,
-    "hp": 60,
-    "velocidade": 62
+    "hp": 66,
+    "velocidade": 65
    },
    "peso_kg": 4.9,
-   "passiva": "Voo de Remanso",
-   "passiva_descricao": "Golpes de suporte gastam metade do fôlego.",
+   "passiva": "Bicada Dupla",
+   "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "bicada_dupla",
    "habito": {
     "texto": "Depois de apanhar, tenta sair do alcance antes de atacar de novo.",
     "regras": [
@@ -603,19 +601,20 @@
     "Terra"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 70,
-    "ataque_magico": 39,
-    "defesa_fisica": 90,
-    "defesa_magica": 58,
+    "ataque_fisico": 78,
+    "ataque_magico": 35,
+    "defesa_fisica": 86,
+    "defesa_magica": 56,
     "hp": 90,
-    "velocidade": 27
+    "velocidade": 25
    },
    "peso_kg": 11.2,
-   "passiva": "Barragem Reforçada",
-   "passiva_descricao": "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano.",
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "osso_duro",
    "habito": {
     "texto": "Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos.",
     "regras": [
@@ -638,19 +637,20 @@
     "Planta"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 44,
-    "ataque_magico": 97,
-    "defesa_fisica": 49,
-    "defesa_magica": 62,
-    "hp": 68,
-    "velocidade": 68
+    "ataque_fisico": 40,
+    "ataque_magico": 95,
+    "defesa_fisica": 45,
+    "defesa_magica": 60,
+    "hp": 65,
+    "velocidade": 65
    },
    "peso_kg": 5.6,
-   "passiva": "Escamas de Brasa",
-   "passiva_descricao": "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado.",
+   "passiva": "Oportunista",
+   "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
+   "passiva_id": "oportunista",
    "habito": {
     "texto": "Primeiro te deixa com um estado negativo, depois usa o golpe mais forte.",
     "regras": [
@@ -691,7 +691,7 @@
    },
    "peso_kg": 6.8,
    "passiva": "Três Chamas da Vida",
-   "passiva_descricao": "Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%.",
+   "passiva_descricao": "Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
@@ -720,8 +720,8 @@
     "Elétrico"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 110,
-    "ataque_magico": 30,
+    "ataque_fisico": 115,
+    "ataque_magico": 20,
     "defesa_fisica": 115,
     "defesa_magica": 85,
     "hp": 135,
@@ -729,7 +729,7 @@
    },
    "peso_kg": 28.0,
    "passiva": "Instinto de Reconstrução",
-   "passiva_descricao": "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%.",
+   "passiva_descricao": "Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
@@ -760,11 +760,11 @@
     "defesa_fisica": 75,
     "defesa_magica": 115,
     "hp": 110,
-    "velocidade": 45
+    "velocidade": 50
    },
    "peso_kg": 18.0,
    "passiva": "Maldição do Lar Faminto",
-   "passiva_descricao": "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada.",
+   "passiva_descricao": "Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade.",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5,
@@ -786,13 +786,9 @@
       "usa": "mais_forte"
      },
      {
-      "se": {
-       "nao": {
-        "alvo_marca": "Selo da Cabana"
-       }
-      },
       "golpes": [
-       "gc021o003"
+       "vela_soprada",
+       "vulto_na_janela"
       ]
      }
     ]
@@ -817,16 +813,18 @@
    },
    "peso_kg": 7.2,
    "passiva": "Partitura das Marés",
-   "passiva_descricao": "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%).",
+   "passiva_descricao": "Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.0,
    "habito": {
-    "texto": "Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte.",
+    "texto": "Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota.",
     "regras": [
      {
       "se": {
-       "usuario_partitura": ""
+       "nao": {
+        "usuario_tocou": "D"
+       }
       },
       "golpes": [
        "ORIG_ARPEJO",
@@ -837,7 +835,9 @@
      },
      {
       "se": {
-       "usuario_partitura": "D"
+       "nao": {
+        "usuario_tocou": "R"
+       }
       },
       "golpes": [
        "ORIG_CONTRAPONTO",
@@ -847,10 +847,8 @@
       ]
      },
      {
-      "se": {
-       "usuario_partitura": "DR"
-      },
       "golpes": [
+       "ORIG_ARIA",
        "G067",
        "G025",
        "concentracao"
@@ -956,11 +954,12 @@
     "velocidade": 90
    },
    "peso_kg": 4.0,
-   "passiva": "Complexo de Imperador",
-   "passiva_descricao": "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais.",
+   "passiva": "Pequeno Valente",
+   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0,
+   "passiva_id": "pequeno_valente",
    "habito": {
     "texto": "Abre com o Canto Imperial e depois só quer saber do golpe mais forte.",
     "regras": [
@@ -988,11 +987,11 @@
     "Terra"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 88,
-    "ataque_magico": 62,
+    "ataque_fisico": 98,
+    "ataque_magico": 42,
     "defesa_fisica": 112,
     "defesa_magica": 72,
-    "hp": 95,
+    "hp": 105,
     "velocidade": 76
    },
    "peso_kg": 9.2,
@@ -1108,11 +1107,12 @@
     "velocidade": 90
    },
    "peso_kg": 6.9,
-   "passiva": "Quebra-Correntes",
-   "passiva_descricao": "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo.",
+   "passiva": "Sangue Quente",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
    "ala_principal": "Galiformes",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 1.0,
+   "passiva_id": "sangue_quente",
    "habito": {
     "texto": "Só revida de verdade: depois de apanhar, usa o golpe mais forte.",
     "regras": [
@@ -1135,8 +1135,8 @@
     "Água"
    ],
    "atributos_nivel_50": {
-    "ataque_fisico": 50,
-    "ataque_magico": 70,
+    "ataque_fisico": 35,
+    "ataque_magico": 85,
     "defesa_fisica": 95,
     "defesa_magica": 90,
     "hp": 95,
@@ -1256,10 +1256,10 @@
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 90,
-    "ataque_magico": 30,
-    "defesa_fisica": 130,
-    "defesa_magica": 105,
-    "hp": 150,
+    "ataque_magico": 50,
+    "defesa_fisica": 125,
+    "defesa_magica": 100,
+    "hp": 140,
     "velocidade": 45
    },
    "peso_kg": 64.0,
@@ -1303,11 +1303,12 @@
     "velocidade": 65
    },
    "peso_kg": 2.9,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Osso Duro",
+   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "passiva_id": "osso_duro"
   },
   {
    "numero": 34,
@@ -1327,11 +1328,12 @@
     "velocidade": 50
    },
    "peso_kg": 4.0,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Cura Ligeira",
+   "passiva_descricao": "Recupera 5% do Vigor por rodada.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "passiva_id": "cura_ligeira"
   },
   {
    "numero": 35,
@@ -1351,11 +1353,12 @@
     "velocidade": 60
    },
    "peso_kg": 2.5,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Cura Ligeira",
+   "passiva_descricao": "Recupera 5% do Vigor por rodada.",
    "ala_principal": "Fitomorfos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.0
+   "probabilidade_macho": 0.0,
+   "passiva_id": "cura_ligeira"
   },
   {
    "numero": 36,
@@ -1375,11 +1378,12 @@
     "velocidade": 45
    },
    "peso_kg": 5.0,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Sangue Quente",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "passiva_id": "sangue_quente"
   },
   {
    "numero": 37,
@@ -1399,11 +1403,12 @@
     "velocidade": 130
    },
    "peso_kg": 1.9,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Oportunista",
+   "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
-   "probabilidade_macho": 1.0
+   "probabilidade_macho": 1.0,
+   "passiva_id": "oportunista"
   },
   {
    "numero": 38,
@@ -1419,15 +1424,16 @@
     "ataque_magico": 120,
     "defesa_fisica": 45,
     "defesa_magica": 50,
-    "hp": 70,
-    "velocidade": 125
+    "hp": 80,
+    "velocidade": 115
    },
    "peso_kg": 2.6,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Bicada Dupla",
+   "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
-   "probabilidade_macho": 1.0
+   "probabilidade_macho": 1.0,
+   "passiva_id": "bicada_dupla"
   },
   {
    "numero": 39,
@@ -1447,11 +1453,12 @@
     "velocidade": 45
    },
    "peso_kg": 3.7,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Couraçados",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "passiva_id": "casca_grossa"
   },
   {
    "numero": 40,
@@ -1471,11 +1478,12 @@
     "velocidade": 95
    },
    "peso_kg": 2.7,
-   "passiva": "Ainda pequeno",
-   "passiva_descricao": "A passiva dele chega quando ele evolui, no nível 20.",
+   "passiva": "Pequeno Valente",
+   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "passiva_id": "pequeno_valente"
   },
   {
    "numero": 41,

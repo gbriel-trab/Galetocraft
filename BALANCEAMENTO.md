@@ -522,3 +522,117 @@ A tabela com quanto cada um pesa, nos níveis 12, 25 e 50, está no [COMBATE.md]
 - **Os números são os que o dono aprovou na lista.** Antolhos (+50% de dano num golpe só), Bombinhas (25% do Vigor de quem derrubou) e Poncho (25% menos dano, sem suporte) passam do teto de 8 pontos de vitória que a casa usa para adereço. Ficaram assim de propósito e podem baixar numa linha de `itens.json`.
 - **O Quebra-queixo não gasta a vez.** Gastando, quem usava perdia 7 pontos de vitória; sem gastar, fica perto de zero e vale contra quem depende de suporte.
 - **De onde vêm:** os onze das vilas só saem na primeira vitória sobre o rival; os outros doze de carregar se repartem entre as três coroas dos chefões, sem repetir, e entre os baús do Minecraft, um por tipo. Ninguém os vende.
+
+## A grande simulação: os 41 galetos, todos contra todos (01/01/2027, versão 0.23.0)
+
+**Pedido do dono:** "Agora faça uma grande simulação de combate envolvendo todos os galetos [...] temos muitas redundâncias em passivas [...] comuns e raros não tem necessidade de cada um ter uma passiva exclusiva deles próprios, balanceie bem cada um dentro da proposta deles, é natural existirem diferenças de força e competitividade e também é natural a raridade superior se sobressair".
+
+**Como foi medido.** O motor de verdade do jogo, sem abrir o Minecraft: `ferramentas/simular_rinha.sh torneio 24`, nos níveis 12, 25 e 50. Cada um dos 41 enfrenta os outros 40 em duelo (com e sem a passiva dele, e abrindo com cada golpe do kit), como galeto do mato (com o hábito dele) e em 3 contra 3 com parceiros sorteados. São cerca de 670 mil Rinhas antes e outras 670 mil depois. A **força** é a média das vitórias nesses três jeitos e nos três níveis; 50% é vencer metade.
+
+| Raridade | Quantos | Antes: do mais fraco ao mais forte | média | Agora: do mais fraco ao mais forte | média |
+|---|---|---|---|---|---|
+| Caipiras | 12 | 28% a 40% | 33% | **29% a 35%** | **32%** |
+| Raçudos | 11 | 31% a 45% | 38% | **36% a 46%** | **41%** |
+| Campeões | 3 | 53% a 55% | 54% | **50% a 54%** | **52%** |
+| Encantados | 13 | 52% a 71% | 61% | **55% a 67%** | **60%** |
+| Lendas | 2 | 82% a 87% | 84% | **81% a 86%** | **83%** |
+
+- **Antes as raridades se misturavam:** o Garnaparte, um Caipira, vencia mais que oito dos onze Raçudos, e havia Encantado abaixo de Campeão. **Agora cada raridade tem a faixa dela**, e a de cima começa onde a de baixo termina. Dentro da faixa continua havendo mais fortes e mais fracos.
+- **A soma dos atributos é igual para todos da mesma raridade** (370, 430, 505, 550 e 700), e a conta que gera os dados confere isso. O que muda é onde cada um gasta os pontos.
+
+### O que estava repetido nas passivas
+
+| Ideia | Quem tinha |
+|---|---|
+| "Mais dano em tal caso" | Quartzaló, Cocórvolt, Mariposocó, Vagaló, Faíscocó, Frankocó, Garnaparte, Esporacus, Morcegalo |
+| "Recebe menos dano" | Cocórrego, Taturico, Castorocó |
+| "Cresce a cada golpe" | Vagaló, Carangocó, Esporacus (e Wukocó e Kintsugema, que ficaram) |
+| "Recupera Vigor" | Axococó, Esporocó, Renacocó, Cocórrego |
+| "25% de chance de estado em quem bate" | Salambrasa (e Karakanto, que ficou) |
+| "Junta tipos de golpe" | Sirenocó (e Alvorante, que ficou) |
+
+Cinco delas ainda quase não mudavam a luta na simulação, e a do Cocórak **tirava** vitórias dele no nível 12: o Vigor que ela gastava pesava mais que o dano.
+
+### O que ficou
+
+- **Oito passivas divididas** entre os 22 Caipiras, Raçudos e primeiras formas: Casca Grossa, Espinhos, Sangue Quente, Pequeno Valente, Oportunista, Bicada Dupla, Cura Ligeira e Osso Duro. Uma frase curta cada uma; quem aprende uma vez reconhece em todos.
+- **O Kintsugema é a exceção:** é Raçudo e ficou com as Emendas de Ouro, porque dois golpes só dele gastam as emendas.
+- **De Campeão para cima, cada um tem a sua.** Oito foram refeitas para não repetir a de ninguém: Cocórrego, Esporocó, Cocórak, Cocórvolt, Renacocó, Frankocó, Cabacocó e Sirenocó. As outras ficaram como estavam, inclusive as das fichas do dono (Wukocó, Karakanto, Alvorante, Cisnevão, Corvéu e Alectarion).
+- **O Vésperon luta sem passiva**, à espera da ficha do dono, e mesmo assim já fica entre os Encantados mais fortes: a passiva dele não precisa ser de dano.
+
+### Atributos que mudaram
+
+Na ordem: Ataque Físico / Mágico, Defesa Física / Mágica, Vigor, Agilidade.
+
+| Galeto | Antes | Agora |
+|---|---|---|
+| Cocórvolt | 25 / 155 / 55 / 65 / 90 / 160 | 25 / 155 / 55 / 65 / 105 / 145 |
+| Vagaló | 25 / 15 / 40 / 50 / 60 / 180 | 55 / 15 / 45 / 50 / 60 / 145 |
+| Morcegalo | 50 / 40 / 45 / 90 / 80 / 65 | 65 / 35 / 45 / 85 / 75 / 65 |
+| Espinhocó | 95 / 20 / 85 / 55 / 75 / 40 | 100 / 20 / 80 / 50 / 80 / 40 |
+| Salambrasa | 90 / 25 / 80 / 50 / 95 / 30 | 100 / 15 / 75 / 50 / 95 / 35 |
+| Quartzaló | 45 / 80 / 65 / 65 / 70 / 45 | 40 / 80 / 60 / 65 / 80 / 45 |
+| Faíscocó | 60 / 95 / 50 / 55 / 70 / 100 | 30 / 115 / 55 / 60 / 75 / 95 |
+| Libelocó | 40 / 74 / 48 / 70 / 60 / 62 | 35 / 84 / 50 / 70 / 66 / 65 |
+| Castorocó | 70 / 39 / 90 / 58 / 90 / 27 | 78 / 35 / 86 / 56 / 90 / 25 |
+| Mariposocó | 44 / 97 / 49 / 62 / 68 / 68 | 40 / 95 / 45 / 60 / 65 / 65 |
+| Frankocó | 110 / 30 / 115 / 85 / 135 / 35 | 115 / 20 / 115 / 85 / 135 / 35 |
+| Cabacocó | 25 / 130 / 75 / 115 / 110 / 45 | 25 / 130 / 75 / 115 / 110 / 50 |
+| Karakanto | 88 / 62 / 112 / 72 / 95 / 76 | 98 / 42 / 112 / 72 / 105 / 76 |
+| Kintsugema | 50 / 70 / 95 / 90 / 95 / 30 | 35 / 85 / 95 / 90 / 95 / 30 |
+| Alectarion | 90 / 30 / 130 / 105 / 150 / 45 | 90 / 50 / 125 / 100 / 140 / 45 |
+| Trovim | 20 / 120 / 45 / 50 / 70 / 125 | 20 / 120 / 45 / 50 / 80 / 115 |
+
+Os outros ficaram iguais. O Trovim só acompanha o Cocórvolt: a primeira forma usa sempre as proporções da adulta.
+
+### Galeto por galeto
+
+Tudo em % de vitórias; a última coluna são os pontos que a passiva acrescenta no duelo.
+
+| Galeto | Passiva | Duelo, níveis 12 / 25 / 50 | Ele no mato | 3 contra 3 | Força: antes → agora | Quanto a passiva vale |
+|---|---|---|---|---|---|---|
+| Libelocó | Bicada Dupla | 35 / 33 / 40 | 27 | 42 | 29 → **35** | +6 |
+| Axococó | Cura Ligeira | 32 / 38 / 34 | 25 | 42 | 39 → **34** | +9 |
+| Carangocó | Casca Grossa | 32 / 39 / 35 | 23 | 41 | 28 → **33** | +16 |
+| Garnaparte | Pequeno Valente | 24 / 44 / 26 | 27 | 41 | 40 → **33** | +6 |
+| Espinhocó | Espinhos | 34 / 30 / 30 | 24 | 40 | 35 → **32** | +9 |
+| Taturico | Casca Grossa | 26 / 41 / 32 | 23 | 40 | 29 → **32** | +13 |
+| Salambrasa | Sangue Quente | 31 / 31 / 33 | 23 | 40 | 36 → **32** | +6 |
+| Mariposocó | Oportunista | 38 / 22 / 30 | 25 | 39 | 35 → **31** | +4 |
+| Morcegalo | Oportunista | 27 / 40 / 35 | 19 | 41 | 37 → **31** | +4 |
+| Vagaló | Pequeno Valente | 17 / 39 / 37 | 20 | 42 | 31 → **31** | +7 |
+| Quartzaló | Espinhos | 35 / 34 / 31 | 18 | 40 | 30 → **30** | +8 |
+| Castorocó | Osso Duro | 26 / 40 / 33 | 13 | 41 | 33 → **29** | +8 |
+| Marulino | Cura Ligeira | 39 / 56 / 51 | 42 | 48 | 41 → **46** | +8 |
+| Ventisco | Oportunista | 44 / 45 / 48 | 42 | 46 | 45 → **44** | +4 |
+| Cisneve | Casca Grossa | 49 / 40 / 48 | 39 | 46 | 34 → **44** | +16 |
+| Esporacus | Sangue Quente | 46 / 48 / 48 | 33 | 48 | 43 → **43** | +9 |
+| Trovim | Bicada Dupla | 43 / 41 / 50 | 34 | 48 | 36 → **42** | +8 |
+| Oleana | Cura Ligeira | 50 / 39 / 33 | 37 | 44 | 38 → **41** | +7 |
+| Dunico | Sangue Quente | 45 / 37 / 47 | 34 | 44 | 37 → **40** | +10 |
+| Kintsugema | Emendas de Ouro | 43 / 49 / 39 | 29 | 45 | 39 → **39** | +11 |
+| Corvino | Pequeno Valente | 31 / 43 / 43 | 28 | 44 | 36 → **37** | +8 |
+| Cinerim | Osso Duro | 38 / 31 / 43 | 30 | 43 | 31 → **37** | +11 |
+| Faíscocó | Bicada Dupla | 40 / 38 / 29 | 29 | 43 | 36 → **36** | +5 |
+| Cabacocó | Maldição do Lar Faminto | 73 / 56 / 45 | 53 | 52 | 55 → **54** | +3 |
+| Karakanto | Laca Venenosa | 64 / 64 / 52 | 46 | 52 | 53 → **53** | +6 |
+| Frankocó | Instinto de Reconstrução | 56 / 47 / 57 | 45 | 52 | 53 → **50** | +8 |
+| Cocórion | Dançarino dos Ventos | 75 / 70 / 67 | 67 | 64 | 70 → **67** | +14 |
+| Alectarion | Adaptação | 84 / 68 / 61 | 65 | 58 | 71 → **65** | +15 |
+| Renacocó | Três Chamas da Vida | 85 / 54 / 73 | 58 | 61 | 63 → **63** | +12 |
+| Corvéu | Ilusão de Penas | 58 / 76 / 75 | 59 | 61 | 67 → **63** | +22 |
+| Cocórrego | Maré de Refluxo | 59 / 73 / 72 | 61 | 59 | 59 → **62** | +10 |
+| Vésperon | Passiva a escolher | 65 / 77 / 76 | 53 | 59 | 66 → **62** | – |
+| Sirenocó | Partitura das Marés | 65 / 62 / 68 | 60 | 59 | 60 → **61** | +0 |
+| Cocórak | Fúria do Deserto | 65 / 59 / 73 | 57 | 53 | 52 → **59** | +10 |
+| Cocórvolt | Senhor da Tempestade | 55 / 65 / 58 | 53 | 56 | 53 → **56** | +8 |
+| Alvorante | Eclipse Total | 57 / 55 / 62 | 54 | 54 | 59 → **55** | +10 |
+| Esporocó | Simbiose Venenosa | 56 / 57 / 51 | 62 | 50 | 55 → **55** | +4 |
+| Pirococó | Chama Reencarnada | 68 / 49 / 73 | 46 | 55 | 58 → **55** | +20 |
+| Cisnevão | Zero Absoluto | 72 / 52 / 54 | 48 | 57 | 57 → **55** | +13 |
+| Wukocó | Bastão Indomável | 94 / 91 / 93 | 81 | 83 | 87 → **86** | +4 |
+| Quetzalcocó | Soberania dos Ventos Eternos | 91 / 85 / 77 | 80 | 78 | 82 → **81** | +16 |
+
+**Como ler com cuidado:** quem luta na simulação escolhe sempre o golpe de maior efeito na hora. Por isso a passiva da **Sirenocó** aparece valendo zero: o robô nunca fecha a melodia, que pede água, ar e suporte. Na mão de uma pessoa, e no mato, onde o hábito dela canta a melodia inteira, ela vale. O mesmo vale, em parte, para suporte de plano longo.
+
+**Conferido também:** os treinos com os Mestres, a Noite dos sete, a escada, os chefes, a Copa e o trio continuam na dificuldade de antes, com a margem do sorteio.

@@ -137,13 +137,13 @@ class HabitosTest {
 	}
 
 	@Test
-	void sirenocoCantaDoReMi() {
+	void sirenocoCantaAMelodiaInteira() {
 		final Cena c = new Cena("cocorak", "sirenoco");
 		for (int i = 0; i < 3; i++) {
 			c.descansar();
 			joga(c);
 		}
-		assertTrue(c.ele().melodias.contains("DRM"), "melodias: " + c.ele().melodias);
+		assertTrue(c.narrou("A melodia encantou"), "" + c.narracao);
 	}
 
 	@Test

@@ -113,26 +113,24 @@ final class Combatente {
 	// ---- passivas (Rinha, Passivas, Especiais e Novatos) ----
 	/** Dançarino dos Ventos (Cocórion): esquivou, o próximo ataque causa +50%. */
 	boolean bonusDanca;
-	/** Sirenocó: notas da melodia aberta (D, R, M), melodias já feitas, Crescendo e Grande Finale prontos (1 = pronto, 2 = usado). */
+	/** Cocórrego: o dano guardado na maré. Cocórvolt: as nuvens juntadas. */
+	int mare, nuvens;
+	/** Sirenocó: as notas diferentes que já tocou (D, R, M) e se o golpe de agora gastou o Eco Submerso. */
 	String partitura = "";
-	final java.util.Set<String> melodias = new java.util.HashSet<>();
-	boolean crescendo, usouEco;
-	int grandeFinale;
+	boolean usouEco;
+	/** Ouviu a melodia da Sirenocó inteira: perde a próxima vez. */
+	boolean encantado;
 	/** Quetzalcocó: usos da Ascensão. Wukocó: o tamanho do bastão (0 a 2), e se ele já se exibiu com o bastão no máximo. */
 	int ascensao, bastao;
 	boolean seGabou;
-	/** Renacocó: chamas que ainda não queimou nesta Rinha (cada uma recupera 5% do Vigor no fim de uma rodada). */
+	/** Renacocó: chamas que ainda não queimou nesta Rinha (cada uma aquece o mais ferido do Bando no fim de uma rodada). */
 	int chamas = 3;
-	/** Uma vez por Rinha: Juramento da Fênix, Último Remendo e a Ventania do Quetzalcocó. */
-	boolean juramentoUsado, remendoUsado, ventaniaInvocada;
-	/** Já entrou em campo nesta Rinha; Carga Termoelétrica do Faíscocó. */
-	boolean jaEntrou, cargaTermo;
-	/** Axococó: Vigor guardado para a próxima ação. Vagaló: luzes acesas (1 a 3). */
-	int reservaCura, luzes;
-	/** Castorocó: categoria do último golpe que levou. */
+	/** Uma vez por Rinha: Juramento da Fênix, o remendo do Frankocó, a Ventania do Quetzalcocó e o Osso Duro. */
+	boolean juramentoUsado, remendoUsado, ventaniaInvocada, ossoUsado;
+	/** Já entrou em campo nesta Rinha: dali em diante ele é chamado pelo nome curto. */
+	boolean jaEntrou;
+	/** Categoria do último golpe que levou. */
 	String ultimoTipoRecebido;
-	/** Esporacus: elos que já partiu (o terceiro o deixa livre). */
-	int elos;
 	/** Alvorante: o que já está no céu, por quantos ataques o Eclipse Total ainda vale (0 = não veio) e se o próximo vale por dois (Sol Parado). */
 	boolean sol, lua, eclipseDuplo;
 	int eclipse;
@@ -372,9 +370,9 @@ final class Combatente {
 		return l;
 	}
 
-	/** Preso ou marcado pelo Sonar Predatório: não esquiva. */
+	/** Preso, não esquiva. */
 	boolean semEsquiva() {
-		return preso > 0 || Passivas.marcado(this);
+		return preso > 0;
 	}
 
 	/** Pontos percentuais de esquiva somados aos 5–10% de todo galeto. */
@@ -449,7 +447,7 @@ final class Combatente {
 		Especiais.sairDeCampo(this);
 		Passivas.sairDeCampo(this);
 		Novatos.sairDeCampo(this);
-		bonusDanca = passivaAgiu = false;
+		passivaAgiu = encantado = false;
 		embalado = arremesso = musica = gengibre = disco = false;
 		soEste = null;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
@@ -482,7 +480,6 @@ final class Combatente {
 	int preco(Golpe g) {
 		int c = g.energia() == null ? 0 : g.energia();
 		if (!Rinha.ofensivo(g)) {
-			c = Passivas.custoSuporte(this, c);
 			for (Modificador m : mods)
 				c += m.custoSuporte;
 			return Math.max(0, c);
@@ -527,6 +524,11 @@ final class Combatente {
 
 	String id() {
 		return especie.id();
+	}
+
+	/** A passiva dele é esta? */
+	boolean tem(String passiva) {
+		return passiva.equals(especie.passivaId());
 	}
 
 	/** Com o nome de guerra ("Taturico, o Teimoso"), se ele tem um. */

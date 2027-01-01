@@ -37,7 +37,7 @@ class AurasTest {
 
 	@Test
 	void osEstadosAparecemEmQualquerUmESomemComEles() {
-		final Cena c = new Cena("taturico", "frankoco");
+		final Cena c = new Cena("axococo", "frankoco");
 		assertTrue(auras(c, c.eu()).isEmpty(), "um galeto comum, inteiro, não tem nada em volta");
 		for (String estado : List.of("Queimadura", "Envenenamento", "Paralisia", "Congelamento", "Tontura", "Afogamento")) {
 			c.eu().estado = estado;
@@ -58,17 +58,30 @@ class AurasTest {
 			r.eu().chamas = n;
 			assertEquals(n, auras(r, r.eu()).getOrDefault("chamas", 0));
 		}
-		final Cena v = new Cena("vagalo", "taturico");
-		v.eu().luzes = 2;
-		assertEquals(2, auras(v, v.eu()).get("luzes"));
+		final Cena v = new Cena("cocorvolt", "taturico");
+		v.eu().nuvens = 1;
+		assertEquals(1, auras(v, v.eu()).get("nuvens"));
+		final Cena m = new Cena("cocorrego", "taturico");
+		assertFalse(auras(m, m.eu()).containsKey("mare"));
+		for (int gotas = 1; gotas <= 3; gotas++) {
+			m.eu().mare = m.eu().hpMax * gotas / 10 - 1;
+			assertEquals(gotas, auras(m, m.eu()).get("mare"), "uma gota para cada décimo do Vigor dele");
+		}
+		final Cena o = new Cena("castoroco", "taturico");
+		assertEquals(1, auras(o, o.eu()).get("osso"));
+		o.eu().ossoUsado = true;
+		assertFalse(auras(o, o.eu()).containsKey("osso"), "o coração de sobra se quebrou");
 		final Cena k = new Cena("kintsugema", "taturico");
 		k.eu().emendas = 5;
 		assertEquals(5, auras(k, k.eu()).get("emendas"));
-		final Cena e = new Cena("esporacus", "taturico");
-		for (int partidos = 0; partidos <= Novatos.ELOS; partidos++) {
-			e.eu().elos = partidos;
-			assertEquals(1 + Novatos.ELOS - partidos, auras(e, e.eu()).get("elos"), "entra com as três correntes e perde uma por elo partido");
-		}
+		final Cena e = new Cena("esporacus", "ventisco");
+		assertFalse(auras(e, e.eu()).containsKey("sangue_quente"));
+		assertFalse(auras(e, e.eu()).containsKey("presa"));
+		e.eu().hp /= 3;
+		assertEquals(Map.of("sangue_quente", 1, "presa", 1), auras(e, e.eu()), "ferido: ele ferve, e o Oportunista do outro lado mira nele");
+		final Cena maior = new Cena("garnaparte", "cocorrego"), menor = new Cena("garnaparte", "ventisco");
+		assertEquals(Map.of("valente", 1), auras(maior, maior.eu()));
+		assertTrue(auras(menor, menor.eu()).isEmpty(), "ninguém é mais leve que o Ventisco");
 		final Cena s = new Cena("sirenoco", "taturico");
 		s.eu().partitura = "DRM";
 		assertEquals((1 * 4 + 2) * 4 + 3, auras(s, s.eu()).get("notas"), "as três notas, na ordem");
@@ -85,8 +98,7 @@ class AurasTest {
 	@Test
 	void todaPassivaTemOEstouroDela() {
 		for (String id : especies())
-			if (DadosGaletocraft.get().especie(id).formaAdulta() == null) // a passiva do pequeno só chega quando ele evolui
-				assertTrue(Efeitos.get().sinais().containsKey("passiva_" + id), "falta o estouro da passiva de " + id);
+			assertTrue(Efeitos.get().sinais().containsKey("passiva_" + DadosGaletocraft.get().especie(id).passivaId()), "falta o estouro da passiva de " + id);
 	}
 
 	/** O servidor só manda nome que o cliente sabe desenhar. */
@@ -98,6 +110,6 @@ class AurasTest {
 		int vistos = 0;
 		for (; nomes.find(); vistos++)
 			assertTrue(cliente.contains("case \"" + nomes.group(1) + "\"") || cliente.contains("\"" + nomes.group(1) + "\""), "o cliente não desenha " + nomes.group(1));
-		assertTrue(vistos > 25, "só " + vistos + " nomes");
+		assertTrue(vistos > 22, "só " + vistos + " nomes");
 	}
 }

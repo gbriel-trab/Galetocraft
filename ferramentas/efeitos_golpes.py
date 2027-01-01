@@ -452,34 +452,29 @@ item_limao_em_conserva | eletrico gota | espalha gota n:18 p:eletrico; setas des
 item_quebra_queixo | cobre barro | gruda barro p:cobre dura:26; prende fio n:2 p:cobre dura:20; espalha caquinho n:8
 item_tinta_de_lula | escuridao barro | estouro fumo:escuridao; nuvem p:escuridao t:0.9; gruda barro p:escuridao dura:24
 item_gengibre | ouro folha | banho p:ouro m:folha; anel frente p:areia t:0.6; espalha faisca n:8 p:ouro
+encantado | som nota | ondula p:som; orbita nota n:6 p:ouro dura:24; nuvem p:rosa t:0.6; espalha nota n:6 p:agua
+passiva_casca_grossa | terra pedra | escudo placa dura:22; espalha pedra n:8; anel chao t:0.7
+passiva_espinhos | planta espinho | picos espinho n:9 t:1.4; estrela; espalha espinho n:16
+passiva_sangue_quente | fogo brasa | acende labareda dura:20; estouro t:0.55; setas sobe; anel chao t:1.1; espalha brasa n:16
+passiva_pequeno_valente | ouro estrelinha | setas sobe; orbita estrelinha n:5 dura:22; abre clarao t:0.7; anel chao p:sangue_frio t:1.2
+passiva_oportunista | escuridao risco | selo olho p:fogo dura:22 alto:1.5 t:0.6; anel frente p:fogo t:1.1; corte ang:30 p:fogo t:0.8; espalha risco n:9 p:fogo
+passiva_bicada_dupla | ar pena | anel frente t:0.7; estrela t:0.8 p:ouro; orbita pena n:4 dura:16; espalha pena n:8
+passiva_cura_ligeira | rosa bolha | cura p:rosa; gira p:agua t:0.9 dura:14; orbita coracao n:3 p:rosa dura:24; espalha bolha n:8 p:agua
+passiva_osso_duro | porcelana caquinho | escudo placa p:porcelana dura:24; abre clarao t:0.75; anel chao t:1.1; espalha caquinho n:14; espalha coracao n:5 p:rosa
 passiva_pirococo | fogo brasa | palco dura:26; abre fenix dura:26; coluna t:1.1; anel chao t:1.5; espalha brasa n:22; acende labareda dura:24
-passiva_cocorrego | agua gota | gira t:0.9 dura:12; ondula; espalha gota n:8
+passiva_cocorrego | agua gota | gira t:0.9 dura:12; coluna t:0.8; ondula t:1.2; orbita gota n:5 dura:20; espalha gota n:14
 passiva_esporoco | veneno polen | suga polen eu n:12; ondula t:0.6
 passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; gira vento p:areia t:0.85 dura:16; orbita pedra n:5 t:0.5 dura:22; setas sobe p:fogo; espalha pedra n:14
 passiva_cocorion | ar pena | gira t:1.1 dura:14; orbita pluma n:5 gira:sim dura:22; espalha pena n:9; anel chao t:1.1
-passiva_cocorvolt | eletrico faisca | raio n:2 t:0.9; arcos dura:20; anel chao; espalha faisca n:12
-passiva_taturico | terra pedra | escudo placa dura:22; espalha pedra n:8; anel chao t:0.7
-passiva_axococo | rosa bolha | gira p:agua t:0.9 dura:14; ondula p:agua; orbita coracao n:3 p:rosa dura:24; espalha bolha n:8 p:agua
-passiva_vagalo | eletrico estrelinha | abre clarao t:0.75; orbita estrelinha n:6 dura:20; anel chao t:0.8
-passiva_morcegalo | som risco | anel frente t:1.1; ondula p:som; selo olho p:fogo dura:22 alto:1.5 t:0.6
-passiva_espinhoco | planta espinho | picos espinho n:9 t:1.4; estrela; espalha espinho n:16
-passiva_salambrasa | fogo brasa | prende labareda n:1 dura:16; estouro t:0.6; espalha brasa n:8
-passiva_quartzalo | cristal cristal | picos cristal n:7 t:0.75; arcos p:eletrico dura:14; espalha cristal n:8
-passiva_carangoco | areia caquinho | garra t:0.9; racha t:0.7; espalha caquinho n:12
-passiva_faiscoco | cobre faisca | orbita engrenagem n:3 dura:22; arcos p:eletrico dura:16; acende p:fogo dura:12; espalha rebite n:6
-passiva_libeloco | agua bolha | banho; orbita bolha n:4 dura:20; espalha pena p:ar n:6
-passiva_castoroco | madeira folha | escudo tronco dura:24; picos tronco n:6 t:0.7; espalha caquinho n:8
-passiva_mariposoco | magma polen | espalha polen n:20; nuvem p:fogo t:0.6; anel frente t:0.8
+passiva_cocorvolt | eletrico faisca | nuvem p:cinza t:0.9; raio n:2 t:0.9; arcos dura:20; anel chao; espalha faisca n:12
 passiva_renacoco | fogo coracao | cura p:fogo; orbita labareda n:3 dura:22; anel chao t:0.8
-passiva_frankoco | eletrico rebite | raio; arcos dura:24; escudo placa p:cobre dura:26; espalha rebite n:10 p:cobre
+passiva_frankoco | eletrico rebite | raio; cura p:eletrico; arcos dura:24; escudo placa p:cobre dura:26; espalha rebite n:10 p:cobre
 passiva_cabacoco | escuridao sombrinha | selo porta p:madeira t:0.9 dura:18; prende corrente n:2 dura:18; suga sombrinha eu n:8; nuvem t:0.6
 passiva_sirenoco | agua nota | anel chao p:som t:1.3; coluna t:0.8; orbita nota n:6 p:ouro dura:24; ondula
 passiva_quetzalcoco | ar pluma | gira t:1.5 dura:22; orbita pluma n:6 p:planta dura:26; anel chao t:1.8; espalha pena n:14
 passiva_wukoco | ouro estrelinha | orbita bastao n:2 gira:sim dura:20; setas sobe; racha t:0.7 pedra:terra; anel chao t:1.2
-passiva_garnaparte | ouro estrelinha | setas sobe; orbita estrelinha n:5 dura:22; abre clarao t:0.7; anel chao p:sangue_frio t:1.2
 passiva_karakanto | veneno gota | prende barro p:rosa t:0.9 dura:16; nuvem t:0.7; gruda gota dura:18; espalha gota n:12
 passiva_alvorante | ouro estrelinha | palco p:escuridao dura:24; ceu lua p:escuridao eclipse:sim; coluna t:1.1; anel chao t:1.8; abre clarao t:0.8; espalha sombrinha p:escuridao n:12
-passiva_esporacus | fogo rebite | estrela t:1.1; racha t:0.7 pedra:terra; anel chao t:1.1; setas sobe; espalha rebite n:20 p:sangue_frio; espalha brasa n:8
 passiva_kintsugema | porcelana caquinho | abre clarao p:ouro t:0.75; orbita caco p:ouro n:5 dura:22; arcos p:ouro dura:12; espalha caquinho n:8
 passiva_cisnevao | gelo floco | picos pico n:6 t:0.65; nuvem t:0.7; prende floco n:1 dura:18; espalha floco n:10
 passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena n:22; orbita corvo n:3 dura:22; setas sobe

@@ -106,14 +106,6 @@ class SuportesTest {
 			return meus.contains(c) ? deles.get(0) : meus.get(0);
 		}
 
-		/** Dano somado do Espinheiro Territorial. */
-		double espinhos;
-
-		@Override
-		public void acumularArmadilha(Combatente dono, String fonte, String nome, double dano, double teto) {
-			espinhos = Math.min(teto, espinhos + dano);
-		}
-
 		/** Troca pelo segundo do time (como a Rinha: quem sai perde os bônus). */
 		@Override
 		public Combatente trocarPorGolpe(Combatente usuario) {
@@ -770,7 +762,6 @@ class SuportesTest {
 		c.meus.get(1).hp = 10;
 		assertTrue(c.uso("rele_luminoso") > 0);
 		assertEquals("cocorak", c.eu().id()); // sem escolha, entra o mais inteiro
-		assertEquals(50, c.eu().danoCausado(true)); // e leva as 2 luzes do Vagaló
 		// preso não volta
 		final Cena p = new Cena("vagalo+taturico", "cocorrego");
 		p.eu().preso = 2;
@@ -913,8 +904,7 @@ class SuportesTest {
 		// Casco de Bromélia usa a Defesa Física de quem bate
 		final Cena t = new Cena("taturico", "cocorrego");
 		final int casco = t.uso("N012");
-		assertEquals(Regras.danoElemental(Regras.danoBasico(80, t.eu().atrEfetivo(Atributo.DEFESA_FISICA), t.ele().atrEfetivo(Atributo.DEFESA_FISICA)), 2)
-				* 0.9, casco, 1); // Planta em Água; Maré de Refluxo −10%
+		assertEquals(Regras.danoElemental(Regras.danoBasico(80, t.eu().atrEfetivo(Atributo.DEFESA_FISICA), t.ele().atrEfetivo(Atributo.DEFESA_FISICA)), 2), casco, 1); // Planta em Água
 		// Palma Celeste, que é mágica, acerta a defesa mais fraca: no Esporocó, a Física
 		final Cena p = new Cena("wukoco", "esporoco");
 		assertTrue(p.ele().atrEfetivo(Atributo.DEFESA_FISICA) < p.ele().atrEfetivo(Atributo.DEFESA_MAGICA));

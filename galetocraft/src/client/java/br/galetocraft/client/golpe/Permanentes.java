@@ -14,7 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * O que fica à vista em volta de um galeto enquanto vale: as luzes que o Vagaló juntou, as chamas que sobram ao Renacocó, a
+ * O que fica à vista em volta de um galeto enquanto vale: as chamas que sobram ao Renacocó, a nuvem do Cocórvolt, a
  * chamusca, a marca que o outro deixou. Quem conta é o servidor (br.galetocraft.rinha.Auras); aqui cada conta ganha um desenho
  * pequeno, perto do corpo, que dá para ler sem abrir nada: três chamas são três chamas.
  */
@@ -22,7 +22,7 @@ final class Permanentes {
 	/** Em quantos ticks o que acabou se desfaz. */
 	private static final int SOME = 9;
 	/** Estes são contas: quando a conta sobe, chega mais um; quando desce, o último se quebra. */
-	private static final Set<String> CONTA = Set.of("luzes", "chamas", "emendas", "elos", "pincas", "bastao", "branquias", "imperador", "ventos");
+	private static final Set<String> CONTA = Set.of("chamas", "emendas", "bastao", "mare", "osso", "ventos");
 	private static final Efeitos.Receita NADA = new Efeitos.Receita("neutro", "estrelinha", 1, List.of(), List.of());
 	private static final double VOLTA = Math.PI * 2;
 	private static final Vec3 CIMA = new Vec3(0, 1, 0);
@@ -287,17 +287,6 @@ final class Permanentes {
 				l.add(noChao("aro", "veneno", raio() * 0.95, 0.02));
 				l.add(noChao("aro", "rosa", raio() * 1.15, -0.02));
 			}
-			case "pincas" -> {
-				final double a = i * VOLTA / 5 + 0.5;
-				l.add(parada("pinca", "areia", 0.2 * k, idade -> c.pes(g).add(c.roda(a, raio() * 1.15, 0.17 * k))).laco(0).eixo(CIMA.add(c.roda(a, -0.45, 0))));
-			}
-			case "luzes" -> { // as luzes dele, cada uma com um fio atrás
-				final Peca p = gira("luz_bola", "eletrico", 0.17 * k, i * VOLTA / 3, 1.25, 0.62 + 0.14 * i, 0.075);
-				l.add(p);
-				l.add(risca(p, "eletrico", 0.045 * k, 11));
-				if (i == 0)
-					l.add(luz("eletrico", 1.2 * k, 0.4, () -> c.meio(g)));
-			}
 			case "chefao" -> { // a coroa por cima da crista, a roda no chão e umas estrelinhas
 				final String cor = n == 1 ? "cobre" : n == 2 ? "neutro" : "ouro";
 				final java.util.function.IntFunction<Vec3> alto = idade -> cabeca().add(0, (0.42 + 0.03 * Math.sin(idade * 0.08)) * k, 0);
@@ -320,16 +309,18 @@ final class Permanentes {
 					l.add(risca(p, "ar", 0.05 * k, 9));
 				}
 			}
-			case "branquias" -> l.add(gira("gota", i % 2 == 0 ? "rosa" : "agua", 0.13 * k, i * VOLTA / 3, 1.05, 0.72, 0.045));
-			case "barragem" -> { // a barragem na frente dele: de tora para a pancada, de cristal para a magia
-				for (int j = 0; j < 5; j++) {
-					final double abre = (j - 2) * 0.36, tam = (0.32 - 0.035 * Math.abs(j - 2)) * k;
-					l.add(parada(n == 1 ? "tronco" : "cristal", n == 1 ? "madeira" : "cristal", tam, idade -> c.pes(g).add(frente().scale(Math.cos(abre) * raio() * 1.35)).add(lado().scale(Math.sin(abre) * raio() * 1.5)).add(0, tam * 0.85, 0)).laco(0).eixo(CIMA));
-				}
+			case "mare" -> { // a água que ele guardou, subindo em volta dele
+				final Peca p = gira("gota", "agua", (0.15 + 0.03 * i) * k, i * VOLTA / 3, 1.1, 0.3 + 0.2 * i, 0.06);
+				l.add(p);
+				l.add(risca(p, "agua", 0.06 * k, 12));
 			}
-			case "carga" -> {
-				l.add(parada("engrenagem", "cobre", 0.24 * k, idade -> c.pes(g).add(frente().scale(-raio() * 0.95)).add(0, 0.95 * c.altura(g) + 0.03 * Math.sin(idade * 0.1), 0)).laco(0).olha());
-				l.add(luz("cobre", 0.9 * k, 0.5, () -> c.meio(g)));
+			case "nuvens" -> { // a nuvem parada em cima dele, esperando o raio
+				for (int j = 0; j < 3; j++) {
+					final double x0 = (j - 1) * 0.3 * k;
+					final int vez = j;
+					l.add(parada("fumaca", "cinza", (j == 1 ? 0.34 : 0.25) * k, idade -> c.pes(g).add(lado().scale(x0)).add(0, 1.42 * c.altura(g) + (vez == 1 ? 0.1 : 0) * k + 0.03 * Math.sin(idade * 0.09 + vez), 0)));
+				}
+				l.add(luz("eletrico", 1.1 * k, 0.5, () -> c.alto(g)));
 			}
 			case "bastao" -> { // um aro de ouro no bastão para cada vez que ele cresceu
 				l.add(c.pinta("aro", "ouro", c.meio(g)).tam((0.2 + 0.1 * i) * k).laco(4).fica().deitada(0, 0.12).guia((x, idade) -> x.vai(c.ponto(g, "arma").add(0, (0.1 - 0.2 * i) * k, 0))));
@@ -362,17 +353,24 @@ final class Permanentes {
 					l.add(noChao("circulo", "ouro", raio() * 1.4, 0.03));
 			}
 			case "emendas" -> l.add(gira("caco", i % 2 == 0 ? "ouro" : "porcelana", 0.15 * k, i * VOLTA / 5, 1.15, 0.3 + 0.12 * i, 0.04));
-			case "elos" -> { // o primeiro lugar é ele sem corrente nenhuma
-				if (i == 0) {
-					if (n == 1) { // solto de todo: o fogo que estava preso anda em volta dele
-						l.add(luz("fogo", 1.4 * k, 0.7, () -> c.meio(g)));
-						for (int j = 0; j < 6; j++)
-							acesa(l, (j % 2 == 0 ? 0.24 : 0.17) * k, j * VOLTA / 6 + 0.3, 1.02, j % 2 == 0 ? 0.08 : 0.2);
-					}
-					break;
-				}
-				corrente(l, "corrente", "sangue_frio", 0.27 * i - 0.12, 1.2, i % 2 == 0 ? 0.02 : -0.02);
+			case "sangue_quente" -> { // abaixo da metade, ele ferve: o fogo anda em volta dele
+				l.add(luz("fogo", 1.4 * k, 0.7, () -> c.meio(g)));
+				for (int j = 0; j < 6; j++)
+					acesa(l, (j % 2 == 0 ? 0.24 : 0.17) * k, j * VOLTA / 6 + 0.3, 1.02, j % 2 == 0 ? 0.08 : 0.2);
 			}
+			case "casca" -> { // três placas de pedra coladas nas costas e nos lados
+				for (int j = 0; j < 3; j++) {
+					final double a = Math.PI + (j - 1) * 1.15;
+					l.add(parada("placa", "terra", (j == 1 ? 0.24 : 0.19) * k, idade -> c.pes(g).add(frente().yRot((float) a).scale(raio() * 1.08)).add(0, (0.3 + 0.01 * Math.sin(idade * 0.08)) * c.altura(g), 0)).laco(0)
+							.guia((x, idade) -> {
+								final Vec3 fora = frente().yRot((float) a);
+								x.encara(fora.add(0, 0.25, 0));
+								x.vai(c.pes(g).add(fora.scale(raio() * 1.08)).add(0, 0.32 * c.altura(g), 0));
+							}));
+				}
+			}
+			case "osso" -> // o coração de sobra: quebra na hora em que ele aguenta
+				l.add(parada("coracao", "porcelana", 0.17 * k, idade -> c.pes(g).add(frente().scale(-0.3 * k)).add(0, 1.2 * c.altura(g) + 0.04 * Math.sin(idade * 0.11), 0)).olha());
 			case "coroa" -> { // uma pedra de cada elemento que ele já aprendeu, em arco sobre a crista
 				final List<Integer> quais = new ArrayList<>();
 				for (int e = 0; e < Elemento.values().length; e++)
@@ -385,15 +383,17 @@ final class Permanentes {
 							idade -> cabeca().add(lado().scale(Math.sin(a) * 0.55 * k)).add(0, Math.cos(a) * 0.55 * k + 0.02 * Math.sin(idade * 0.1 + e), 0)).laco(0).eixo(CIMA));
 				}
 			}
-			case "imperador" -> l.add(parada("estrelinha", "ouro", 0.17 * k, idade -> c.pes(g).add(lado().scale((i == 0 ? -1 : 1) * 0.55 * k)).add(0, 0.95 * c.altura(g) + 0.04 * Math.sin(idade * 0.1 + i), 0)).olha());
-			case "quartzo" -> {
-				for (int j = 0; j < 3; j++)
-					l.add(gira("cristal", j == 1 ? "eletrico" : "cristal", 0.12 * k, j * VOLTA / 3, 1.15, 0.28, 0.03));
+			case "valente" -> { // duas estrelas nos ombros: o outro é maior, e ele gosta
+				for (int j = 0; j < 2; j++) {
+					final int vez = j;
+					l.add(parada("estrelinha", "ouro", 0.17 * k, idade -> c.pes(g).add(lado().scale((vez == 0 ? -1 : 1) * 0.55 * k)).add(0, 0.95 * c.altura(g) + 0.04 * Math.sin(idade * 0.1 + vez), 0)).olha());
+				}
 			}
 			case "espinheiro" -> {
+				final boolean cristal = g.especie().equals("quartzalo"); // os dele são de quartzo
 				for (int j = 0; j < 7; j++) {
 					final double a = j * VOLTA / 7;
-					l.add(parada("espinho", "planta", 0.14 * k, idade -> c.pes(g).add(c.roda(a, raio() * 1.15, 0.09 * k))).laco(0).eixo(CIMA.add(c.roda(a, 0.55, 0))));
+					l.add(parada(cristal ? "cristal" : "espinho", cristal ? "cristal" : "planta", 0.14 * k, idade -> c.pes(g).add(c.roda(a, raio() * 1.15, 0.09 * k))).laco(0).eixo(CIMA.add(c.roda(a, 0.55, 0))));
 				}
 			}
 			case "notas" -> { // a partitura dele, na ordem em que tocou
@@ -406,13 +406,11 @@ final class Permanentes {
 					l.add(parada("nota", cores.get(j), 0.16 * k, idade -> c.pes(g).add(lado().scale(x0 * 0.36 * k)).add(0, 1.22 * c.altura(g) + 0.06 * Math.sin(idade * 0.14 + vez), 0)).olha());
 				}
 			}
-			case "melodia" -> {
+			case "encantado" -> {
 				for (int j = 0; j < 3; j++) // uma pauta: três linhas em volta dele, e as notas correndo por cima
-					l.add(noChao("aro", n == 2 ? "ouro" : "som", raio() * (1.05 + 0.2 * j), j == 1 ? -0.03 : 0.03));
-				for (int j = 0; j < 2 + 2 * n; j++)
-					l.add(gira("nota", n == 2 ? "ouro" : "som", 0.12 * k, j * VOLTA / (2 + 2 * n), 1.2, 0.35 + 0.2 * (j % 2), 0.09).olha());
-				if (n == 2)
-					l.add(luz("ouro", 1.4 * k, 0.6, () -> c.meio(g)));
+					l.add(noChao("aro", "som", raio() * (1.05 + 0.2 * j), j == 1 ? -0.03 : 0.03));
+				for (int j = 0; j < 4; j++)
+					l.add(gira("nota", j % 2 == 0 ? "agua" : "ouro", 0.14 * k, j * VOLTA / 4, 1.2, 0.35 + 0.25 * (j % 2), 0.09).olha());
 			}
 			default -> {}
 		}
@@ -469,23 +467,17 @@ final class Permanentes {
 					solta(5, "brasa", "fogo", 0.09);
 				}
 				case "brasas" -> solta(6, "brasa", "fogo", 0.08);
-				case "pele_de_brasa" -> {
-					solta(8, "brasa", "fogo", 0.07);
-					if (t % 60 == 1)
-						Chao.marca(c, "fogo", "magma", c.pes(g), raio(), 60);
-				}
 				case "remendo" -> {
 					choque(34, 6);
 					solta(9, "faisca", "eletrico", 0.08);
 				}
-				case "tempestade" -> {
-					choque(22, 7);
-					solta(6, "faisca", "eletrico", 0.09);
+				case "nuvens" -> {
+					if (t % 6 == 0)
+						Gestos.solto(c, "faisca", "eletrico", c.alto(g).add(c.qualquer().scale(0.35 * c.corpo(g))), new Vec3(0, -0.05, 0), 0.09);
 				}
-				case "carga" -> solta(9, "faisca", "cobre", 0.08);
-				case "escamas" -> { // o pó das asas
-					if (t % 3 == 0)
-						Gestos.solto(c, "polen", "magma", c.ponto(g, t % 2 == 0 ? "asa_e" : "asa_d").add(c.qualquer().scale(0.2)), new Vec3(0, -0.02, 0), 0.06).peso(0.12, 0.92);
+				case "gotas" -> { // a ferida fechando sozinha
+					solta(14, "coracao", "rosa", 0.09);
+					solta(10, "gota", "agua", 0.07);
 				}
 				case "simbiose" -> { // o veneno do outro vem para ele
 					if (t % 7 == 0) {
@@ -498,12 +490,10 @@ final class Permanentes {
 					}
 				}
 				case "ventos" -> solta(Math.max(4, 9 - 2 * n), "pluma", "ar", 0.07);
-				case "elos" -> { // sem corrente, ele ferve
-					if (n == 1) {
-						if (t % 5 == 0)
-							chama(0.4);
-						solta(4, "brasa", "fogo", 0.09);
-					}
+				case "sangue_quente" -> {
+					if (t % 5 == 0)
+						chama(0.4);
+					solta(4, "brasa", "fogo", 0.09);
 				}
 				default -> {}
 			}

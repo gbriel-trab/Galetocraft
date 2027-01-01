@@ -38,13 +38,13 @@ class NarracaoEmInglesTest {
 	private static final List<String> CLASSES = List.of("Rinha", "MotorSuporte", "Passivas", "Especiais", "Modificador", "Campo", "Protecao", "Regiao", "Agrados");
 	/** O que pode ficar em português no código delas, porque não é frase para o jogador. */
 	private static final Set<String> NAO_SAO_FRASES = Set.of(
-			"Presa Localizada", "Brasa Regeneradora", "Eco Submerso", "Selo da Cabana", // marcas: são os ids delas nos dados
+			"Brasa Regeneradora", "Eco Submerso", "Selo da Cabana", // marcas: são os ids delas nos dados
 			"Ascensão", // o nome do golpe, se ele ainda não foi traduzido
 			"Cabeça", "Cabeça/Crina", // Regiao.curto e Regiao.nome
 			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: ", "hábito desconhecido: ", "gasta desconhecido: ", // erros nos dados
 			" XP"); // é igual nas duas línguas
 	/** Palavras que são as mesmas nas duas línguas. */
-	private static final Set<String> NAS_DUAS = Set.of("eclipse", "total", "rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture",
+	private static final Set<String> NAS_DUAS = Set.of("eclipse", "total", "rinha", "vigor", "galeto", "galetos", "embalo", "do", "mi", "no", "super", "capture",
 			"kg", "nether", "angu", "malagueta", "rapadura", "gong", "mate");
 	/** O galeto de um Mestre só aparece em Rinha marcada, que o ensaio não tem: fica com {@link #osNomesDoAdversario}. */
 	private static final String DO_MESTRE = "motor.nome.de";

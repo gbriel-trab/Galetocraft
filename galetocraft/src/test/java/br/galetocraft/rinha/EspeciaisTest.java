@@ -87,9 +87,9 @@ class EspeciaisTest {
 		final Combatente r = c.eu(), aliado = c.meus.get(1);
 		aliado.hp = aliado.hpMax / 2;
 		aliado.estado = "Queimadura";
-		c.uso("gc019o003"); // Alvorada Purificadora: 25% no mais ferido, +25% da passiva
+		c.uso("gc019o003"); // Alvorada Purificadora: 25% no mais ferido
 		assertNull(aliado.estado);
-		assertEquals(aliado.hpMax / 2 + (int) Math.ceil(aliado.hpMax * 0.25 * 1.25), aliado.hp);
+		assertEquals(aliado.hpMax / 2 + Cena.pct(aliado, 25), aliado.hp);
 
 		c.descansar();
 		final Golpe juramento = Cena.golpe("gc019o005");
@@ -105,9 +105,27 @@ class EspeciaisTest {
 		r.hp = r.hpMax;
 		assertNotNull(c.rinha.motivo(juramento, r), "só uma vez por Rinha");
 
+	}
+
+	@Test
+	void asTresChamasAquecemOMaisFeridoDoBando() {
+		final Cena c = new Cena("renacoco+taturico+vagalo", "cocorak");
+		final Combatente r = c.eu(), reserva = c.meus.get(1);
+		c.fimDaRodada();
+		assertEquals(3, r.chamas, "com todo mundo inteiro, a chama fica guardada");
+		reserva.hp = reserva.hpMax / 4;
 		r.hp = r.hpMax / 2;
 		c.fimDaRodada();
-		assertEquals(r.hpMax / 2 + Cena.pct(r, 5), r.hp);
+		assertEquals(reserva.hpMax / 4 + Cena.pct(reserva, 10), reserva.hp, "o mais ferido, mesmo na reserva");
+		assertEquals(r.hpMax / 2, r.hp);
+		reserva.hp = reserva.hpMax;
+		c.fimDaRodada();
+		assertEquals(r.hpMax / 2 + Cena.pct(r, 10), r.hp, "ou ele mesmo");
+		c.fimDaRodada();
+		final int fim = r.hp;
+		assertEquals(0, r.chamas);
+		c.fimDaRodada();
+		assertEquals(fim, r.hp, "são três por Rinha");
 	}
 
 	@Test
@@ -123,18 +141,23 @@ class EspeciaisTest {
 		assertEquals(c.eu().hpMax / 2, c.eu().hp);
 		c.uso("garra_afiada");
 		assertFalse(c.ele().marcas.containsKey(Especiais.BRASA));
-		assertEquals(c.eu().hpMax / 2 + (int) Math.ceil(c.eu().hpMax * 0.1 * 1.25), c.eu().hp);
+		assertEquals(c.eu().hpMax / 2 + Cena.pct(c.eu(), 10), c.eu().hp);
 	}
 
 	@Test
-	void frankocoFicaMaisForteFeridoETravaOAdversario() {
+	void frankocoSeCosturaETravaOAdversario() {
 		final Cena c = new Cena("frankoco", "cocorrego");
 		final Combatente f = c.eu(), ele = c.ele();
-		c.uso("garra_afiada");
-		assertFalse(c.narrou("Instinto de Reconstrução"));
+		// Instinto de Reconstrução: uma vez por Rinha, ao ficar abaixo da metade por um golpe
+		final int pancada = c.usa("garra_afiada");
+		assertFalse(c.narrou("Instinto de Reconstrução"), "acima da metade, nada");
+		f.hp = f.hpMax / 2 + pancada - 1;
+		c.usa("garra_afiada");
+		assertEquals(f.hpMax / 2 - 1 + Cena.pct(f, 25), f.hp, 1);
+		assertTrue(c.narrou("Instinto de Reconstrução"), "" + c.narracao);
 		f.hp = f.hpMax / 2 - 1;
-		c.uso("garra_afiada");
-		assertTrue(c.narrou("Instinto de Reconstrução +25%"));
+		c.usa("garra_afiada");
+		assertEquals(f.hpMax / 2 - 1 - pancada, f.hp, 1, "só uma vez por Rinha");
 
 		c.descansar();
 		final Golpe garra = Cena.golpe("garra_afiada");
@@ -147,13 +170,9 @@ class EspeciaisTest {
 		c.usa("garra_afiada");
 		assertEquals(0, ele.custo(garra)); // só no próximo ataque
 
-		// Último Remendo: uma vez, ao chegar a 25%
-		f.escudo = 0;
-		f.remendoUsado = false;
-		f.hp = f.hpMax / 4 + 2;
-		c.usa("garra_afiada");
 		final int escudo = Cena.pct(f, 10);
-		assertEquals(escudo, f.escudo);
+		f.hp = f.hpMax;
+		c.usa("garra_afiada");
 		// Coração da Última Tempestade: mais forte e com escudo se apanhou (o escudo não soma)
 		c.ele().hp = c.ele().hpMax;
 		f.energia = 100;
@@ -162,9 +181,6 @@ class EspeciaisTest {
 		c.uso("gc020o005");
 		assertTrue(c.narrou("Coração da Última Tempestade +25%"));
 		assertEquals(escudo, f.escudo);
-		f.escudo = 0;
-		Especiais.aoSobreviver(f, new SuportesTest.Teste());
-		assertEquals(0, f.escudo, "Último Remendo só uma vez");
 	}
 
 	@Test
@@ -173,9 +189,8 @@ class EspeciaisTest {
 		final Combatente ele = c.ele();
 		final int semSelo = c.uso("gc021o005");
 		c.descansar();
-		c.uso("gc021o003");
+		c.uso("carta_na_manga");
 		c.descansar();
-		ele.estado = null;
 		ele.hp /= 2;
 		final int antes = ele.hp;
 		assertEquals(5, ele.curar(10)); // metade da cura
@@ -188,11 +203,27 @@ class EspeciaisTest {
 		assertFalse(ele.marcas.containsKey(Especiais.SELO));
 
 		c.descansar();
-		c.uso("gc021o003");
-		ele.estado = null;
+		c.uso("carta_na_manga");
 		for (int i = 0; i < 3; i++) // a rodada em que nasceu e mais 2
 			c.fimDaRodada();
 		assertEquals(0, Especiais.perdaDoSelo(ele));
+	}
+
+	/** Todo ataque de Escuridão dele deixa o Selo; os outros, não. */
+	@Test
+	void aMaldicaoVemEmTodoAtaqueDeEscuridao() {
+		final Cena c = new Cena("cabacoco", "cocorrego");
+		c.uso("crina_poderosa");
+		assertFalse(c.ele().marcas.containsKey(Especiais.SELO));
+		c.uso("carta_na_manga");
+		assertTrue(c.ele().marcas.containsKey(Especiais.SELO));
+		c.fimDaRodada();
+		c.fimDaRodada();
+		c.narracao.clear();
+		c.uso("carta_na_manga"); // renova o prazo, sem anunciar de novo
+		assertFalse(c.narrou("ficou com o Selo"), "" + c.narracao);
+		c.fimDaRodada();
+		assertTrue(c.ele().marcas.containsKey(Especiais.SELO));
 	}
 
 	/** O Selo é da passiva do Cabacocó: a Esporocó também aprende o Sussurro do Assoalho, mas não deixa Selo nenhum. */
@@ -204,50 +235,51 @@ class EspeciaisTest {
 	}
 
 	@Test
-	void sirenocoFazMelodiasEOGrandeFinale() {
+	void sirenocoEncantaComATerceiraNota() {
 		final Cena c = new Cena("sirenoco", "esporoco");
 		final Combatente s = c.eu(), ele = c.ele();
-		// Dó-Ré-Mi: a Ária que fecha a melodia dá o escudo dobrado, e o próximo mágico ganha +25%
 		c.uso("ORIG_ARPEJO");
 		assertTrue(ele.marcas.containsKey(Especiais.ECO));
-		assertEquals(75, s.energia); // 100 − 30 + 5
+		assertEquals(70, s.energia); // 100 − 30
 		c.uso("ORIG_CONTRAPONTO"); // com o Eco Submerso, +25% e a redução sobe para 50%
 		assertTrue(c.narrou("Eco Submerso +25%"));
 		assertEquals(-50, ele.danoCausado(true));
 		assertFalse(ele.marcas.containsKey(Especiais.ECO));
+		assertEquals("DR", s.partitura);
+		assertFalse(ele.encantado);
 		c.descansar();
-		c.uso("ORIG_ARIA");
+		c.uso("ORIG_ARIA"); // fecha a melodia: o escudo dobra e o adversário fica encantado
 		assertEquals(Cena.pct(s, 50), s.escudo);
-		c.narracao.clear();
-		c.uso("ORIG_ARPEJO"); // D
-		assertTrue(c.narrou("Crescendo Oceânico +25%"));
-		assertFalse(s.crescendo);
-		// Ré-Dó-Mi: o adversário perde 20; duas melodias diferentes preparam o Grande Finale
-		s.partitura = "";
-		ele.marcas.clear();
-		c.descansar();
-		c.uso("ORIG_CONTRAPONTO");
-		assertEquals(-25, ele.danoCausado(true)); // sem o Eco
-		c.uso("ORIG_ARPEJO");
-		c.descansar();
-		c.uso("ORIG_ARIA");
-		assertEquals(80, ele.energia);
-		assertEquals(1, s.grandeFinale);
-		c.narracao.clear();
-		c.uso("G020");
-		assertTrue(c.narrou("Grande Finale +50%"));
-		// Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos
-		s.partitura = "";
-		c.descansar();
-		c.uso("ORIG_ARIA");
-		c.uso("ORIG_ARPEJO");
-		c.descansar();
-		c.uso("ORIG_CONTRAPONTO");
-		assertEquals(-25, s.danoRecebido(true, false));
-		assertEquals(-25, s.danoRecebido(false, false));
-		s.sairDeCampo();
-		assertEquals(0, s.escudo);
-		assertTrue(s.melodias.isEmpty());
+		assertTrue(ele.encantado);
+		assertEquals("", s.partitura);
+		// ele perde a vez, uma vez só
+		assertEquals(0, c.usa("crina_poderosa"));
+		assertTrue(c.narrou("sob o encanto da melodia"), "" + c.narracao);
+		assertFalse(ele.encantado);
+		s.escudo = 0;
+		assertTrue(c.usa("crina_poderosa") > 0);
+	}
+
+	@Test
+	void aMelodiaValeEmQualquerOrdemComQualquerGolpe() {
+		for (String ordem : List.of("G020 G062 G067", "G062 G067 G020", "G067 G020 G062")) {
+			final Cena c = new Cena("sirenoco", "esporoco");
+			for (String id : ordem.split(" ")) {
+				c.descansar();
+				c.uso(id);
+			}
+			assertTrue(c.ele().encantado, ordem);
+		}
+		// repetir a nota não conta duas vezes, e sair de campo apaga a partitura
+		final Cena c = new Cena("sirenoco", "esporoco");
+		for (String id : List.of("G020", "G020", "G062")) {
+			c.descansar();
+			c.uso(id);
+		}
+		assertFalse(c.ele().encantado);
+		assertEquals("DR", c.eu().partitura);
+		c.eu().sairDeCampo();
+		assertEquals("", c.eu().partitura);
 	}
 
 	@Test
@@ -418,9 +450,9 @@ class EspeciaisTest {
 		c.uso("gc019a018");
 		assertNull(c.eu().estado);
 		assertEquals("Tontura", c.ele().estado);
-		c.eu().hp = 1; // sem estado: cura 25% (+25% da passiva)
+		c.eu().hp = 1; // sem estado: cura 25%
 		c.uso("gc019a018");
-		assertEquals(1 + (int) Math.ceil(c.eu().hpMax * 0.25 * 1.25), c.eu().hp);
+		assertEquals(1 + Cena.pct(c.eu(), 25), c.eu().hp);
 		// Guarda da Primeira Luz: o estado não pega e volta
 		final Cena g = new Cena("renacoco", "cocorak");
 		g.uso("gc019a024");
@@ -438,7 +470,7 @@ class EspeciaisTest {
 		a.hp = 1;
 		c.uso("gc019a019");
 		assertEquals(r.hpMax - Cena.pct(r, 25), r.hp);
-		assertEquals(1 + (int) Math.ceil(a.hpMax * 0.5 * 1.25), a.hp);
+		assertEquals(1 + Cena.pct(a, 50), a.hp);
 		r.hp = Cena.pct(r, 25);
 		assertNotNull(c.rinha.motivo(brasa, r), "sem Vigor para dividir");
 	}

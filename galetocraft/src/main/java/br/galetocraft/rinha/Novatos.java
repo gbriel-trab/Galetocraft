@@ -17,12 +17,11 @@ import br.galetocraft.texto.Textos.Lingua;
 import org.jspecify.annotations.Nullable;
 
 /**
- * As passivas de #025 a #032 e a parte dos golpes exclusivos que mexe com elas: o peso que o Garnaparte olha, a laca do Karakanto, o
- * céu do Alvorante, os elos do Esporacus, as emendas do Kintsugema, a Geada do Cisnevão, a ilusão do Corvéu e a Adaptação do
- * Alectarion. Como {@link Especiais}, não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
+ * As passivas de #026 a #032 e a parte dos golpes exclusivos que mexe com elas: a laca do Karakanto, o céu do Alvorante, as emendas do
+ * Kintsugema, a Geada do Cisnevão, a ilusão do Corvéu e a Adaptação do Alectarion. Como {@link Especiais}, não depende do Minecraft: a Rinha chama cada gancho na hora certa. Os textos que o jogador lê estão em ferramentas/revisao_golpes.py.
  */
 final class Novatos {
-	static final int ELOS = 3, EMENDAS_MAX = 5;
+	static final int EMENDAS_MAX = 5;
 	/** Adaptação: quantas vezes por elemento, e quanto cada uma tira do dano, em %. */
 	static final int ADAPTACOES = 2, ADAPTACAO = 25;
 	/** Laca Venenosa: a chance de envenenar quem bate e a Agilidade que o Envenenado perde com o Karakanto em campo. */
@@ -34,8 +33,8 @@ final class Novatos {
 
 	private Novatos() {}
 
-	private static boolean e(Combatente c, String id) {
-		return id.equals(c.id());
+	private static boolean e(Combatente c, String passiva) {
+		return c.tem(passiva);
 	}
 
 	private static @Nullable JsonObject regra(Golpe g, String chave) {
@@ -47,6 +46,7 @@ final class Novatos {
 
 	/** O Alvorante entra sempre com a Lua no céu; o Corvéu, só na primeira vez na Rinha, com uma ilusão no lugar dele. */
 	static void aoEntrar(Combatente c, MotorSuporte.Contexto ctx) {
+		c.jaEntrou = true;
 		if (e(c, "alvorante") && c.vivo()) {
 			c.lua = c.passivaAgiu = true;
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.lua", ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
@@ -58,7 +58,7 @@ final class Novatos {
 	}
 
 	static void sairDeCampo(Combatente c) {
-		c.elos = c.emendas = c.eclipse = 0;
+		c.emendas = c.eclipse = 0;
 		c.emendaDupla = c.sol = c.lua = c.eclipseDuplo = c.ilusao = c.sofreuEstado = false;
 		c.adaptado.clear();
 		c.estadosVencidos.clear();
@@ -258,13 +258,8 @@ final class Novatos {
 	/** Multiplicador das passivas num acerto. */
 	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Combatente def, List<String> notas) {
 		double f = 1;
-		final int peso = e(atk, "garnaparte") ? contraOPeso(atk, def) : 0;
-		if (peso > 0)
-			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), peso, notas);
 		if (atk.eclipse > 0)
 			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), ECLIPSE, notas);
-		if (livre(atk))
-			f *= Passivas.doDono(atk, atk.especie.passiva(lingua), 25, notas);
 		if (atk.marcas.containsKey(Especiais.GEADA))
 			f *= Passivas.bonus(Especiais.marca(lingua, Especiais.GEADA), -GEADA, notas);
 		// quem leva
@@ -275,17 +270,6 @@ final class Novatos {
 		if (adaptacoes(def, g) > 0)
 			f *= Passivas.doDono(def, def.especie.passiva(lingua), -ADAPTACAO * adaptacoes(def, g), notas);
 		return f;
-	}
-
-	/** Complexo de Imperador: +25% em espécies mais pesadas que a dele, +50% nas que pesam o dobro ou mais. */
-	static int contraOPeso(Combatente atk, Combatente def) {
-		final double meu = atk.especie.pesoKg(), dele = def.especie.pesoKg();
-		return dele >= 2 * meu ? 50 : dele > meu ? 25 : 0;
-	}
-
-	/** Já partiu os três elos: bate mais e nada o prende. */
-	static boolean livre(Combatente c) {
-		return e(c, "esporacus") && c.elos >= ELOS;
 	}
 
 	/**
@@ -311,11 +295,10 @@ final class Novatos {
 			atk.emendas = 0;
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.gastou_emendas", ctx.nome(atk)), atk, MotorSuporte.Visual.DEBUFF));
 		}
-		partirElo(atk, ctx);
 		// Zero Absoluto (Cisnevão): todo golpe mágico deixa Geada; quem já está com ela só tem o prazo renovado
 		if (e(atk, "cisnevao") && "magico".equals(g.categoria()) && def.vivo()) {
 			atk.passivaAgiu = true;
-			Especiais.gear(def, ctx);
+			Especiais.renovar(def, Especiais.GEADA, ctx);
 		}
 	}
 
@@ -323,7 +306,6 @@ final class Novatos {
 	static void aposReceber(Golpe g, Combatente atk, Combatente def, MotorSuporte.Contexto ctx) {
 		if (!def.vivo())
 			return;
-		partirElo(def, ctx);
 		// Laca Venenosa: a pancada pode sair envenenada
 		if (e(def, "karakanto") && "fisico".equals(g.categoria()) && atk.vivo() && atk.estado == null && ctx.sorteio() < LACA_CHANCE)
 			def.passivaAgiu |= ctx.darEstado(atk, "Envenenamento");
@@ -339,19 +321,6 @@ final class Novatos {
 				def, MotorSuporte.Visual.PROTECAO));
 	}
 
-	/** Elos Partidos: cada golpe que o Esporacus dá ou aguenta parte um; no terceiro, está livre (e se solta, se estava Preso). */
-	private static void partirElo(Combatente c, MotorSuporte.Contexto ctx) {
-		if (!e(c, "esporacus") || !c.vivo() || c.elos >= ELOS)
-			return;
-		c.elos++;
-		c.passivaAgiu = true;
-		if (livre(c)) {
-			c.preso = 0;
-			c.presoNovo = false;
-		}
-		ctx.nota(new MotorSuporte.Nota(ctx.t(livre(c) ? "motor.passiva.livre" : "motor.passiva.elo", ctx.nome(c), ELOS - c.elos), c, MotorSuporte.Visual.BUFF));
-	}
-
 	// ------------------------------------------------------------------ tela
 
 	static void efeitosAtivos(Lingua lingua, Combatente c, List<String> l) {
@@ -364,10 +333,6 @@ final class Novatos {
 			l.add(Textos.em(lingua, "motor.ativo.eclipse_duplo"));
 		if (c.ilusao)
 			l.add(Textos.em(lingua, "motor.ativo.ilusao"));
-		if (livre(c))
-			l.add(Textos.em(lingua, "motor.ativo.livre"));
-		else if (c.elos > 0)
-			l.add(Textos.em(lingua, "motor.ativo.elos", passiva, c.elos, ELOS));
 		if (c.emendas > 0)
 			l.add(Textos.em(lingua, "motor.ativo.emendas", passiva, c.emendas, c.emendas * 10));
 		if (c.emendaDupla)

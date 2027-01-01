@@ -78,9 +78,6 @@ final class MotorSuporte {
 			return null;
 		}
 
-		/** Soma dano a uma armadilha do outro lado (Espinheiro Territorial): só pega quem troca por vontade própria. */
-		default void acumularArmadilha(Combatente dono, String fonte, String nome, double dano, double teto) {}
-
 		/** Limpa as armadilhas do lado do usuário. Devolve true se havia alguma. */
 		boolean limparArmadilhas(Combatente usuario, JsonObject efeito);
 
@@ -303,7 +300,7 @@ final class MotorSuporte {
 			// Véu de Penas (Alectarion)
 			case "adaptar" -> Novatos.veuDePenas(usuario, alvo, ctx);
 			// Guarda de Porcelana (Kintsugema): a próxima emenda vale por duas
-			case "emenda_dupla" -> usuario.emendaDupla = "kintsugema".equals(usuario.id());
+			case "emenda_dupla" -> usuario.emendaDupla = usuario.tem("kintsugema");
 			case "torcida" -> {
 				if (!"alvo".equals(texto(e, "de", "usuario")))
 					ctx.torcida(usuario, inteiro(e, "quanto"), nome);
@@ -330,7 +327,7 @@ final class MotorSuporte {
 			// Chama Reparadora: o estado do usuário passa para o adversário; sem estado, cura
 			case "passa_estado" -> {
 				if (usuario.estado == null) {
-					curar(usuario, numero(e, "senao_cura") * Especiais.fatorCura(usuario), ctx);
+					curar(usuario, numero(e, "senao_cura"), ctx);
 					return;
 				}
 				final String est = usuario.estado;
@@ -411,7 +408,7 @@ final class MotorSuporte {
 		for (JsonElement el : e.getAsJsonArray("efeitos")) {
 			final JsonObject x = el.getAsJsonObject();
 			if ("cura".equals(x.get("tipo").getAsString()))
-				curar(quem, numero(x, "fracao") * Especiais.fatorCura(usuario), ctx);
+				curar(quem, numero(x, "fracao"), ctx);
 			else
 				efeito(x, fonte, nome, quem, alvo, ctx, esq);
 		}
@@ -517,7 +514,6 @@ final class MotorSuporte {
 			for (JsonElement c : e.getAsJsonArray("sob"))
 				if (ctx.campo().ativo(c.getAsString()))
 					f = numero(e, "fracao_sob");
-		f *= Especiais.fatorCura(usuario);
 		switch (texto(e, "alvo", "usuario")) {
 			case "bando" -> {
 				for (Combatente c : ctx.time(usuario))
@@ -589,7 +585,6 @@ final class MotorSuporte {
 				case "algum_clima" -> campo.clima != null;
 				case "alvo_estado" -> v.getAsString().equals(alvo.estado);
 				case "alvo_com_estado" -> alvo.estado != null == v.getAsBoolean();
-				case "alvo_presa" -> Passivas.marcado(alvo) == v.getAsBoolean();
 				case "alvo_preso" -> alvo.preso > 0;
 				case "alvo_marca" -> alvo.marcas.containsKey(v.getAsString());
 				case "alvo_encarecido" -> alvo.mods.stream().anyMatch(m -> m.custo > 0);
@@ -612,8 +607,7 @@ final class MotorSuporte {
 				case "usuario_curado" -> usuario.curadoDesdeAcao;
 				case "usuario_atingido" -> usuario.atingidoDesdeAcao;
 				case "usuario_tipo_recebido" -> usuario.atingidoDesdeAcao && v.getAsString().equals(usuario.ultimoTipoRecebido);
-				case "usuario_carga" -> usuario.cargaTermo == v.getAsBoolean();
-				case "usuario_partitura" -> usuario.partitura.equals(v.getAsString());
+				case "usuario_tocou" -> usuario.partitura.contains(v.getAsString());
 				case "alvo_ja_agiu" -> alvo.jaAgiu == v.getAsBoolean();
 				case "alvo_armadilha" -> (campo.arena != null && campo.arena.armadilhaContra(alvo)) == v.getAsBoolean();
 				case "usuario_escapou" -> usuario.escapou == v.getAsBoolean();
@@ -623,7 +617,6 @@ final class MotorSuporte {
 				case "usuario_ilusao" -> usuario.ilusao == v.getAsBoolean();
 				case "usuario_adaptado" -> Novatos.adaptadoA(usuario, alvo) == v.getAsBoolean();
 				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
-				case "usuario_livre" -> Novatos.livre(usuario) == v.getAsBoolean();
 				case "usuario_renasceu" -> usuario.renasceu;
 				case "usuario_estreia" -> usuario.acoesEmCampo == 0;
 				case "usuario_ultimo_elemento" -> v.getAsString().equals(usuario.ultimoElemento);
@@ -704,11 +697,6 @@ final class MotorSuporte {
 	static void prender(Combatente alvo, int rodadas, Contexto ctx) {
 		if (alvo.preso >= rodadas || Agrados.naoPrende(alvo, ctx))
 			return;
-		if (Novatos.livre(alvo)) {
-			alvo.passivaAgiu = true;
-			ctx.nota(new Nota(ctx.t("motor.passiva.nada_prende", ctx.nome(alvo)), alvo, Visual.PROTECAO));
-			return;
-		}
 		alvo.preso = rodadas;
 		alvo.presoNovo = true;
 		ctx.nota(new Nota(ctx.t(rodadas == 1 ? "motor.preso.rodada" : "motor.preso.rodadas", ctx.nome(alvo), rodadas), alvo, Visual.DEBUFF));
