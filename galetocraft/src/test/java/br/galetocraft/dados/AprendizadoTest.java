@@ -30,8 +30,8 @@ class AprendizadoTest {
 	@Test
 	void golpeQueMudouDeNivelNaoDeixaAVagaVazia() {
 		final Especie v = D.especie("vesperon");
-		final List<String> leva = leva(v, galeto(v, 20, List.of("garra_afiada", "bote_no_breu", "corte_do_manto", "carta_na_manga")));
-		assertEquals(List.of("concentracao", "garra_afiada", "corte_do_manto", "carta_na_manga"), leva.subList(0, 4), "os que ele sabe ficam, na ordem");
+		final List<String> leva = leva(v, galeto(v, 20, List.of("garra_afiada", "bote_no_breu", "gc019a005", "carta_na_manga")));
+		assertEquals(List.of("concentracao", "garra_afiada", "gc019a005", "carta_na_manga"), leva.subList(0, 4), "os que ele sabe ficam, na ordem");
 		assertEquals(5, leva.size());
 		assertFalse(leva.contains("bote_no_breu"));
 		assertTrue(A.equipados(v.numero(), 20).stream().anyMatch(g -> g.id().equals(leva.getLast())), "entra um do kit automático");
