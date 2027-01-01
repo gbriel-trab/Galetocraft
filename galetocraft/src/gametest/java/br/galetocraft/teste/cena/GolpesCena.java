@@ -54,22 +54,30 @@ public final class GolpesCena implements CenaNoJogo {
 	}
 
 	/** O que cada passiva deixa à vista em quem a tem, no jeito mais cheio dela. */
-	private static final Map<String, String> AURA = Map.ofEntries(Map.entry("pirococo", "fenix=1"), Map.entry("cocorion", "danca=1"), Map.entry("axococo", "branquias=3"), Map.entry("vagalo", "luzes=3"),
-			Map.entry("castoroco", "barragem=1"), Map.entry("faiscoco", "carga=1"), Map.entry("wukoco", "bastao=2"), Map.entry("renacoco", "chamas=3"), Map.entry("quetzalcoco", "ventos=3"), Map.entry("alvorante", "ceu=3"),
-			Map.entry("kintsugema", "emendas=5"), Map.entry("esporacus", "elos=2"), Map.entry("alectarion", "coroa=5465"), Map.entry("frankoco", "remendo=1"), Map.entry("garnaparte", "imperador=2"), Map.entry("mariposoco", "escamas=1"),
-			Map.entry("cocorvolt", "tempestade=1"), Map.entry("esporoco", "simbiose=1"), Map.entry("salambrasa", "pele_de_brasa=1"), Map.entry("quartzalo", "quartzo=1"), Map.entry("espinhoco", "espinheiro=1"), Map.entry("corveu", "ilusao=1"),
-			Map.entry("sirenoco", "notas=27"));
+	private static final Map<String, String> AURA = Map.ofEntries(Map.entry("casca_grossa", "casca=1"), Map.entry("espinhos", "espinheiro=1"), Map.entry("sangue_quente", "sangue_quente=1"), Map.entry("pequeno_valente", "valente=1"),
+			Map.entry("cura_ligeira", "gotas=1"), Map.entry("osso_duro", "osso=1"), Map.entry("pirococo", "fenix=1"), Map.entry("cocorion", "danca=1"), Map.entry("cocorrego", "mare=3"), Map.entry("cocorvolt", "nuvens=1"),
+			Map.entry("wukoco", "bastao=2"), Map.entry("renacoco", "chamas=3"), Map.entry("quetzalcoco", "ventos=3"), Map.entry("alvorante", "ceu=3"), Map.entry("kintsugema", "emendas=5"), Map.entry("alectarion", "coroa=5465"),
+			Map.entry("frankoco", "remendo=1"), Map.entry("esporoco", "simbiose=1"), Map.entry("corveu", "ilusao=1"), Map.entry("sirenoco", "notas=27"));
 	/** E em quem a passiva pegou. */
-	private static final Map<String, String> NELE = Map.of("morcegalo", "presa=1", "cisnevao", "geada=1", "cabacoco", "selo=1", "karakanto", "laca=1", "carangoco", "pincas=5", "cocorvolt", "paralisia=1", "esporoco", "envenenamento=1", "salambrasa", "queimadura=1",
-			"mariposoco", "queimadura=1");
-	private static final List<String> AURAS = List.of("queimadura=1", "envenenamento=1", "afogamento=1", "tontura=1", "paralisia=1", "congelamento=1", "escudo=1", "preso=1", "marca_de_brasa=1", "eco=1", "ceu=1", "ceu=2", "melodia=1", "melodia=2", "elos=1",
-			"barragem=2", "brasas=1", "ilusao=1");
+	private static final Map<String, String> NELE = Map.of("oportunista", "presa=1", "cisnevao", "geada=1", "cabacoco", "selo=1", "karakanto", "laca=1", "cocorvolt", "paralisia=1", "esporoco", "envenenamento=1", "sirenoco", "encantado=1");
+	/** Estas estouram no outro galeto (como em Auras.noOutro). */
+	private static final Set<String> NO_OUTRO = Set.of("espinhos", "oportunista", "esporoco", "cocorvolt", "cabacoco", "cisnevao", "karakanto");
+	private static final List<String> AURAS = List.of("queimadura=1", "envenenamento=1", "afogamento=1", "tontura=1", "paralisia=1", "congelamento=1", "escudo=1", "preso=1", "marca_de_brasa=1", "eco=1", "ceu=1", "ceu=2", "encantado=1", "presa=1", "mare=1",
+			"nuvens=1", "brasas=1", "ilusao=1");
 
 	private record Par(GaloEntity eu, GaloEntity ele) {}
 
-	/** "vagalo" em "sinal:passiva_vagalo"; null nos golpes. */
+	/** "osso_duro" em "sinal:passiva_osso_duro"; null nos golpes. */
 	private static String daPassiva(String qual) {
 		return qual.startsWith("sinal:passiva_") ? qual.substring(14) : null;
+	}
+
+	/** Uma espécie que tem esta passiva: a dona, ou a primeira das que a dividem. */
+	private static String dono(String passiva) {
+		for (Especie e : DadosGaletocraft.get().especies())
+			if (passiva.equals(e.passivaId()))
+				return e.id();
+		return passiva;
 	}
 
 	@Override
@@ -126,7 +134,7 @@ public final class GolpesCena implements CenaNoJogo {
 				final List<Par> l = new ArrayList<>();
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
-					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? passiva : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
+					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? dono(passiva) : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
 					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
 					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
 				}
@@ -239,7 +247,7 @@ public final class GolpesCena implements CenaNoJogo {
 
 	/** A passiva aparece no dono dela, e não no adversário? */
 	private static boolean nele(String passiva) {
-		return passiva != null && !NELE.containsKey(passiva) && !passiva.equals("espinhoco");
+		return passiva != null && !NO_OUTRO.contains(passiva);
 	}
 
 	private void mandar(Palco palco, List<String> golpes, List<Par> pares, Momento quando) {
@@ -255,8 +263,8 @@ public final class GolpesCena implements CenaNoJogo {
 					}
 				} else {
 					ServerPlayNetworking.send(j, new RedeRinha.Efeito(golpes.get(k), eu, nele(passiva) ? eu : ele, quando, quando == Momento.COMECOU ? ateBater : 0, 1));
-					if ("esporacus".equals(passiva)) // o último elo se parte na hora do estouro
-						ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:elos=1", eu, ele, Momento.PASSOU, 0, 0));
+					if ("osso_duro".equals(passiva)) // o coração de sobra se quebra na hora do estouro
+						ServerPlayNetworking.send(j, new RedeRinha.Efeito("fica:", eu, ele, Momento.PASSOU, 0, 0));
 				}
 			}
 		});

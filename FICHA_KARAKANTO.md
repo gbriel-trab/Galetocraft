@@ -10,6 +10,8 @@ Boneco de laca de um teatro sem dono. Campeão, Planta e Terra, 9,2 kg, Arcanos 
 
 ## Atributos no nível 50
 
+> **Desde 01/01/2027 (versão 0.23.0, a pedido do dono: "balanceie bem cada um dentro da proposta deles"),** os atributos em vigor são **105 / 98 / 42 / 112 / 72 / 76** (Vigor, Ataque Físico, Ataque Mágico, Defesa Física, Defesa Mágica, Agilidade). A soma continua 505: saiu do ataque mágico, que ele quase não usa, e foi para o Vigor e o ataque físico, porque ele era o mais fraco dos Campeões na simulação. O porquê está no [BALANCEAMENTO.md](BALANCEAMENTO.md). A tabela abaixo é a ficha como foi fechada.
+
 | Atributo | Hoje no jogo | Novo |
 |---|---|---|
 | Vigor | 100 | 95 |

@@ -28,15 +28,15 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | esquiva, esquivar | dodge |
 | escudo; proteção; armadilha | shield; guard; trap |
 | Preso | Pinned |
-| Presa Localizada | Marked Prey |
+| Casca Grossa; Espinhos; Sangue Quente; Pequeno Valente | Thick Skin; Prickly; Hot-Blooded; Small but Brave |
+| Oportunista; Bicada Dupla; Cura Ligeira; Osso Duro | Opportunist; Double Peck; Quick Healer; Tough Nut |
 | adversário | foe |
 | bônus; redutores | bonuses; debuffs |
 | golpes recebidos | moves that hit the user |
 | com menos Vigor (nunca "ferido") | with the least Vigor (never *hurt* or *injured*) |
 | Concentração; se concentrar | Deep Breath; take a Deep Breath |
 | Eco Submerso / Brasa Regeneradora / Selo da Cabana | Sunken Echo / Renewing Ember / Hut Seal |
-| Carga Termoelétrica / Último Remendo | Thermoelectric Charge / Last Stitch |
-| Dó, Ré, Mi; Crescendo Oceânico; Grande Finale | Do, Re, Mi; Ocean Crescendo; Grand Finale |
+| Dó, Ré, Mi; encantado (pela melodia da Sirenocó) | Do, Re, Mi; charmed |
 | estado negativo | bad status |
 | Chamusca / Envenenamento / Afogamento / Tontura / Choque / Congelamento | Scorch / Poison / Drowning / Dizziness / Shock / Freeze |
 | com Chamusca, Envenenado, em Choque, congelado... | Scorched, Poisoned, Drowning, Dizzy, Shocked, frozen |

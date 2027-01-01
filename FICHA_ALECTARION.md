@@ -24,6 +24,8 @@ Só de Terra: bate em dobro em Fogo, Elétrico e Gelo; apanha em dobro de Água,
 
 ## 2. Atributos no nível 50
 
+> **Desde 01/01/2027 (versão 0.23.0, a pedido do dono: "balanceie bem cada um dentro da proposta deles"),** os atributos em vigor são **140 / 90 / 50 / 125 / 100 / 45** (Vigor, Ataque Físico, Ataque Mágico, Defesa Física, Defesa Mágica, Agilidade). A soma continua 550. Na simulação dos 41 ele era o Encantado que mais vencia, e a regra do dono é que nenhum galeto pode ser exageradamente poderoso: perdeu 10 de Vigor e 5 em cada defesa. Continua sendo o tanque que mais demora a cair. O porquê está no [BALANCEAMENTO.md](BALANCEAMENTO.md). A tabela abaixo é a ficha como foi fechada.
+
 > **Fechados pelo dono em 28/12/2026.** A regra dele: nenhum galeto pode ser exageradamente poderoso e eficiente.
 
 | Atributo | Alectarion | Cocórrego | Renacocó | Cocórak |

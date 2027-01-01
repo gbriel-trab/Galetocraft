@@ -198,7 +198,7 @@ public final class DadosGaletocraft {
 			final JsonElement peso = o.get("peso_kg");
 			final Especie esp = new Especie(o.get("numero").getAsInt(), texto(o, "id"), texto(o, "nome"),
 					texto(o, "raridade"), List.copyOf(elementos), atributos,
-					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
+					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, o.has("passiva_id") ? "passiva_id" : "id"), texto(o, "passiva"),
 					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
 					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")), texto(o, "forma_adulta"));
 			emJogo.addAll(elementos);

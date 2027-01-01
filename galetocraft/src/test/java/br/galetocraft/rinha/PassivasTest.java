@@ -12,14 +12,9 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.texto.Textos.Lingua;
 
-/** Passivas de #001 a #018 na Rinha de ensaio: o que o texto promete é o que acontece. */
+/** As passivas de #001 a #006 e as oito divididas na Rinha de ensaio: o que o texto promete é o que acontece. */
 class PassivasTest {
 	private static final String BASICO = "garra_afiada", MAGICO = "G048"; // Garra Afiada e Grão de Pedra: 0 de fôlego
-
-	/** Dano do golpe com e sem preparo, sempre com todo mundo inteiro. */
-	private static double razao(Cena sem, Cena com, String golpe) {
-		return com.uso(golpe) / (double) sem.uso(golpe);
-	}
 
 	@Test
 	void todaPassivaTemTexto() {
@@ -63,17 +58,22 @@ class PassivasTest {
 	@Test
 	void mareDeRefluxo() {
 		final Cena c = new Cena("cocorrego", "taturico");
-		c.eu().energia = 40;
+		final int um = c.usa(BASICO), dois = c.usa(MAGICO), guardado = c.eu().mare;
+		assertEquals((int) Math.ceil(um * 0.25) + (int) Math.ceil(dois * 0.25), guardado, "guarda um quarto de cada pancada");
+		final int normal = new Cena("cocorrego", "taturico").uso(BASICO);
+		assertEquals(normal + guardado, c.uso(BASICO), "o próximo ataque leva tudo junto");
+		assertTrue(c.narrou("Maré de Refluxo +" + guardado), "" + c.narracao);
+		assertEquals(0, c.eu().mare);
+		c.descansar();
+		assertEquals(normal, c.uso(BASICO), 1, "e a maré baixou");
+		// o golpe que não acerta não gasta a maré, e sair de campo a perde
 		c.usa(BASICO);
-		assertEquals(50, c.eu().energia);
-		assertTrue(c.narrou("Maré de Refluxo −10%"));
-		c.eu().hp /= 2;
-		final int antes = c.eu().hp;
-		c.fimDaRodada();
-		assertEquals(antes, c.eu().hp); // sem chuva, sem cura
-		c.rinha.campo.invocar("chuva");
-		c.fimDaRodada();
-		assertEquals(antes + Cena.pct(c.eu(), 5), c.eu().hp);
+		final int cheia = c.eu().mare;
+		c.ele().ilusao = true;
+		c.uso(BASICO);
+		assertEquals(cheia, c.eu().mare);
+		c.eu().sairDeCampo();
+		assertEquals(0, c.eu().mare);
 	}
 
 	@Test
@@ -86,16 +86,27 @@ class PassivasTest {
 		c.ele().estado = "Envenenamento";
 		c.fimDaRodada();
 		assertEquals(antes + Cena.pct(c.eu(), 10), c.eu().hp);
+		// os golpes de Planta dela envenenam de vez em quando
+		final Cena v = new Cena("esporoco", "cocorak");
+		v.dado.valor = 0.24;
+		v.uso("crina_poderosa"); // Neutro
+		assertNull(v.ele().estado);
+		v.uso("G034"); // Planta
+		assertEquals("Envenenamento", v.ele().estado);
+		final Cena outro = new Cena("oleana", "cocorak");
+		outro.dado.valor = 0.24;
+		outro.uso("G034");
+		assertNull(outro.ele().estado, "é dela, não do golpe");
 	}
 
 	@Test
 	void furiaDoDeserto() {
 		final Cena c = new Cena("cocorak", "cocorrego");
 		c.uso(BASICO);
-		assertEquals(c.eu().hpMax - Cena.pct(c.eu(), 10), c.eu().hp);
-		assertTrue(c.narrou("Fúria +25%"));
+		assertEquals(c.eu().hpMax - Cena.pct(c.eu(), 5), c.eu().hp);
+		assertTrue(c.narrou("Fúria +50%"), "" + c.narracao);
 		c.uso("crina_poderosa"); // golpe mágico não paga
-		assertEquals(c.eu().hpMax - Cena.pct(c.eu(), 10), c.eu().hp);
+		assertEquals(c.eu().hpMax - Cena.pct(c.eu(), 5), c.eu().hp);
 		c.rinha.campo.invocar("tempestade_areia");
 		c.descansar();
 		c.uso(BASICO);
@@ -123,192 +134,167 @@ class PassivasTest {
 	@Test
 	void senhorDaTempestade() {
 		final Cena c = new Cena("cocorvolt", "cocorrego");
-		c.uso("G076"); // um acerto só não basta
+		c.uso(BASICO); // só golpe Elétrico chama nuvem
+		assertEquals(0, c.eu().nuvens);
+		c.descansar();
+		final int chama = c.uso("G076");
+		assertEquals(1, c.eu().nuvens);
 		assertNull(c.ele().estado);
-		c.uso("estalo_voltaico");
+		c.descansar();
+		assertEquals(chama + Cena.pct(c.ele(), 10), c.uso("G076"), 1, "o segundo acerto derruba o raio: mais 10% do Vigor");
+		assertTrue(c.narrou("O raio caiu em"), "" + c.narracao);
 		assertEquals("Paralisia", c.ele().estado);
-		c.narracao.clear();
+		assertEquals(0, c.eu().nuvens);
 		c.uso("G076");
-		assertTrue(c.narrou("Senhor da Tempestade +25%"));
+		c.eu().sairDeCampo();
+		assertEquals(0, c.eu().nuvens);
+		// o raio também derruba
+		final Cena fim = new Cena("cocorvolt", "cocorrego");
+		fim.eu().nuvens = 1;
+		final int pancada = new Cena("cocorvolt", "cocorrego").uso("G076");
+		fim.ele().hp = pancada + 1;
+		fim.uso("G076");
+		assertFalse(fim.ele().vivo(), "" + fim.narracao);
 	}
 
-	@Test
-	void carapacaReativa() {
-		final Cena c = new Cena("taturico", "cocorion");
-		c.usa(BASICO);
-		assertTrue(c.narrou("Carapaça Reativa −25%"));
-		c.narracao.clear();
-		c.usa(MAGICO);
-		assertFalse(c.narrou("Carapaça Reativa"));
-	}
+	// ---------------------------------------------------------------- as oito que os Caipiras, os Raçudos e as primeiras formas dividem
 
+	/** As divididas têm um texto só, e ninguém com uma passiva só dele divide. */
 	@Test
-	void memoriaDasBranquias() {
-		final Cena c = new Cena("axococo", "taturico");
-		final int dano = c.usa(BASICO), antes = c.eu().hp;
-		assertEquals((int) Math.ceil(dano * 0.25), c.eu().reservaCura);
-		c.uso("concentracao");
-		assertEquals(antes + (int) Math.ceil(dano * 0.25), c.eu().hp);
-		assertEquals(0, c.eu().reservaCura);
-		c.rinha.campo.invocar("chuva");
-		c.descansar();
-		final int naChuva = c.usa(BASICO);
-		assertEquals((int) Math.ceil(naChuva * 0.5), c.eu().reservaCura);
-	}
-
-	@Test
-	void codigoLuminescente() {
-		final Cena c = new Cena("vagalo+cocorak", "taturico");
-		assertEquals(1, c.eu().luzes); // já entra com uma
-		c.uso(BASICO);
-		assertTrue(c.narrou("Luzes +25%"));
-		assertEquals(2, c.eu().luzes);
-		c.uso(BASICO);
-		c.uso(BASICO);
-		assertTrue(c.narrou("Luzes +75%"));
-		assertEquals(3, c.eu().luzes); // para em 3
-		c.uso("G094"); // Troca Ensaiada: quem entra leva as luzes
-		assertEquals("cocorak", c.eu().id());
-		assertEquals(75, c.eu().danoCausado(true));
-		assertEquals(0, c.meus.get(0).luzes); // na reserva não acende
-		c.uso(BASICO);
-		c.uso(BASICO);
-		assertEquals(0, c.eu().danoCausado(true));
-	}
-
-	@Test
-	void sonarPredatorio() {
-		final Cena c = new Cena("morcegalo+cocorak", "cocorion");
-		assertTrue(Passivas.marcado(c.ele()));
-		c.dado.valor = Cena.SEMPRE; // a presa não esquiva, nem com o Dançarino dos Ventos
-		assertTrue(c.uso(BASICO) > 0);
-		assertTrue(c.narrou("Presa Localizada +25%"));
-		c.dado.valor = Cena.NUNCA;
-		c.descansar();
-		c.uso("G094"); // a marca é do bando: vale para quem entrar
-		c.narracao.clear();
-		c.uso(BASICO);
-		assertTrue(c.narrou("Presa Localizada +25%"));
-		c.descansar();
-		for (int i = 0; i < 3; i++) {
-			assertTrue(Passivas.marcado(c.ele()));
-			c.fimDaRodada();
+	void quemDivideEQuemTemASua() {
+		final java.util.Map<String, java.util.Set<String>> quem = new java.util.TreeMap<>();
+		for (var e : DadosGaletocraft.get().especies()) {
+			quem.computeIfAbsent(e.passivaId(), k -> new java.util.TreeSet<>()).add(e.passiva() + ": " + e.passivaDescricao());
+			final boolean simples = "Comum".equals(e.raridade()) || "Raro".equals(e.raridade());
+			assertEquals(simples && !"kintsugema".equals(e.id()), !e.passivaId().equals(e.id()), e.id());
 		}
-		assertFalse(Passivas.marcado(c.ele()));
+		quem.forEach((id, textos) -> assertEquals(1, textos.size(), id + " tem mais de um texto: " + textos));
+		assertEquals(8, quem.keySet().stream().filter(id -> DadosGaletocraft.get().especie(id) == null).count(), "as divididas");
 	}
 
 	@Test
-	void espinheiroTerritorial() {
-		final Cena c = new Cena("espinhoco", "taturico+cocorak+pirococo");
-		for (int i = 1; i <= 3; i++) {
-			c.usa("G085");
-			assertEquals(c.ele().hpMax - i * Cena.pct(c.ele(), 10), c.ele().hp);
+	void cascaGrossa() {
+		for (String id : new String[] { "taturico", "carangoco", "cisneve" }) {
+			final Cena c = new Cena(id, "cocorion");
+			c.usa(BASICO);
+			assertTrue(c.narrou("Casca Grossa −50%"), id);
+			assertEquals(0.5, Passivas.fatorDano(Lingua.PT, Cena.golpe(BASICO), c.ele(), c.eu(), 0, new java.util.ArrayList<>()), 1e-9);
+			assertEquals(1, Passivas.fatorDano(Lingua.PT, Cena.golpe(MAGICO), c.ele(), c.eu(), 0, new java.util.ArrayList<>()), 1e-9);
+			c.narracao.clear();
+			c.usa(MAGICO);
+			assertFalse(c.narrou("Casca Grossa"), id);
 		}
-		c.descansar();
-		c.usa(MAGICO);
-		assertEquals(c.ele().hpMax, c.ele().hp); // só golpe físico
-		c.usa("G094"); // quem entra por troca perde 5% por espinho
-		assertEquals(c.ele().hpMax - Cena.pct(c.ele(), 15), c.ele().hp);
-		// quem entra no lugar de um caído não é culpado
-		final Cena k = new Cena("espinhoco", "taturico+cocorak");
-		k.usa("G085");
-		k.ele().hp = 0;
-		k.fimDaRodada();
-		assertEquals("cocorak", k.ele().id());
-		assertEquals(k.ele().hpMax, k.ele().hp);
 	}
 
 	@Test
-	void peleDeBrasa() {
-		final Cena c = new Cena("salambrasa", "taturico");
-		c.usa(MAGICO);
-		assertNull(c.ele().estado);
-		c.dado.valor = 0.24;
-		c.usa(MAGICO); // todo golpe, físico ou mágico
-		assertEquals("Queimadura", c.ele().estado);
-	}
-
-	@Test
-	void quartzoEPincas() {
-		final Cena q = new Cena("quartzalo", "taturico");
-		q.uso(MAGICO);
-		assertTrue(q.narrou("Quartzo +25%"));
-		q.narracao.clear();
-		q.uso("crina_poderosa");
-		assertFalse(q.narrou("Quartzo"));
-
-		final Cena c = new Cena("carangoco", "cocorrego");
-		for (int i = 1; i <= 6; i++) {
+	void espinhos() {
+		for (String id : new String[] { "espinhoco", "quartzalo" }) {
+			final Cena c = new Cena(id, "taturico");
+			for (int i = 1; i <= 3; i++) {
+				c.usa("G085");
+				assertEquals(c.ele().hpMax - i * Cena.pct(c.ele(), 10), c.ele().hp, id);
+			}
 			c.descansar();
-			c.uso(BASICO);
-			assertEquals(Math.min(50, i * 10), c.ele().danoRecebido(true, false));
-			assertEquals(0, c.ele().danoRecebido(false, false));
+			c.usa(MAGICO);
+			assertEquals(c.ele().hpMax, c.ele().hp, "só golpe físico");
 		}
-		for (int i = 0; i < 6; i++)
+	}
+
+	@Test
+	void sangueQuente() {
+		for (String id : new String[] { "salambrasa", "esporacus", "dunico" }) {
+			final Cena c = new Cena(id, "cocorrego");
+			c.eu().hp = c.eu().hpMax / 2 + 1;
+			final int frio = c.uso(BASICO);
+			assertFalse(c.narrou("Sangue Quente"), id);
+			c.descansar();
+			c.eu().hp = c.eu().hpMax / 2 - 1;
+			assertEquals(frio * 1.5, c.uso(BASICO), 2, id);
+			assertTrue(c.narrou("Sangue Quente +50%"), id);
+			c.descansar();
+			c.narracao.clear();
+			c.uso(BASICO); // curou, esfriou
+			assertFalse(c.narrou("Sangue Quente"), id);
+		}
+	}
+
+	@Test
+	void pequenoValente() {
+		for (String id : new String[] { "garnaparte", "vagalo", "corvino" }) {
+			final Cena maior = new Cena(id, "cocorrego");
+			maior.uso(BASICO);
+			assertTrue(maior.narrou("Pequeno Valente +25%"), id);
+			final Cena menor = new Cena(id, "ventisco"); // 1,9 kg: o mais leve de todos
+			menor.uso(BASICO);
+			assertFalse(menor.narrou("Pequeno Valente"), id);
+			final Cena igual = new Cena(id, id);
+			igual.uso(BASICO);
+			assertFalse(igual.narrou("Pequeno Valente"), id);
+		}
+	}
+
+	@Test
+	void oportunista() {
+		for (String id : new String[] { "morcegalo", "mariposoco", "ventisco" }) {
+			final Cena c = new Cena(id, "cocorrego");
+			final int inteiro = c.uso(BASICO);
+			assertFalse(c.narrou("Oportunista"), id);
+			c.ele().hp = c.ele().hpMax / 2 - 1;
+			assertEquals(inteiro * 1.5, c.uso(BASICO), 2, id);
+			assertTrue(c.narrou("Oportunista +50%"), id);
+		}
+	}
+
+	@Test
+	void bicadaDupla() {
+		for (String id : new String[] { "libeloco", "faiscoco", "trovim" }) {
+			final Cena c = new Cena(id, "cocorrego");
+			c.dado.valor = 0.51;
+			final int uma = c.uso("crina_poderosa");
+			c.descansar();
+			c.dado.valor = 0.49;
+			assertEquals(uma * 1.5, c.uso("crina_poderosa"), 2, id + ": a segunda bicada leva metade do dano");
+			assertTrue(c.eu().passivaAgiu, id);
+		}
+	}
+
+	@Test
+	void curaLigeira() {
+		for (String id : new String[] { "axococo", "marulino", "oleana" }) {
+			final Cena c = new Cena(id, "taturico");
+			c.eu().passivaAgiu = false;
 			c.fimDaRodada();
-		assertEquals(50, c.ele().danoRecebido(true, false)); // até sair de campo
-	}
-
-	@Test
-	void inducaoIncandescente() {
-		final Cena c = new Cena("faiscoco+taturico", "cocorrego");
-		assertTrue(c.eu().cargaTermo);
-		c.uso(BASICO);
-		assertTrue(c.eu().cargaTermo); // golpe de outro elemento não gasta
-		c.eu().energia = 50;
-		c.uso("G006");
-		assertTrue(c.narrou("Carga Termoelétrica +50%"));
-		assertEquals(60, c.eu().energia);
-		assertFalse(c.eu().cargaTermo); // quem gastou nesta ação não recarrega nela
-		c.uso("G006");
-		assertTrue(c.eu().cargaTermo);
-		c.uso("G006");
-		assertFalse(c.eu().cargaTermo);
-		c.usa(BASICO);
-		assertTrue(c.eu().cargaTermo); // levou um golpe
-		c.descansar();
-		c.uso("G094");
-		c.uso("G094");
-		assertEquals("faiscoco", c.eu().id());
-		assertFalse(c.eu().cargaTermo); // só a primeira entrada dá carga
-	}
-
-	@Test
-	void vooDeRemansoCustaMetade() {
-		final Cena c = new Cena("libeloco", "cocorak");
-		assertEquals(20, c.eu().custo(Cena.golpe("G118")));
-		assertEquals(10, c.eu().custo(Cena.golpe("G067")));
-		assertEquals(30, c.eu().custo(Cena.golpe("G058"))); // ataque, inteiro
-		c.uso("G105");
-		assertEquals(80, c.eu().energia);
-	}
-
-	@Test
-	void barragemReforcada() {
-		final Cena c = new Cena("castoroco", "taturico");
-		final int primeiro = c.usa(BASICO);
-		assertEquals(primeiro * 0.75, c.usa(BASICO), 1);
-		c.narracao.clear();
-		c.usa(MAGICO); // trocou o tipo: passa inteiro, e agora ele aprende o mágico
-		assertFalse(c.narrou("Barragem Reforçada"));
-		c.descansar();
-		c.narracao.clear();
-		c.usa(MAGICO);
-		assertTrue(c.narrou("Barragem Reforçada −25%"));
-		c.descansar();
-		assertEquals(primeiro, c.usa(BASICO));
-	}
-
-	@Test
-	void escamasDeBrasa() {
-		for (String estado : new String[] { "Queimadura", "Envenenamento" }) {
-			final Cena sem = new Cena("mariposoco", "taturico"), com = new Cena("mariposoco", "taturico");
-			com.ele().estado = estado;
-			assertEquals(1.5, razao(sem, com, "crina_poderosa"), 0.1, estado);
-			final Cena fs = new Cena("mariposoco", "taturico"), fc = new Cena("mariposoco", "taturico");
-			fc.ele().estado = estado;
-			assertEquals(1, razao(fs, fc, BASICO), 1e-9); // só golpe mágico
+			assertFalse(c.eu().passivaAgiu, id + " inteiro não tem o que curar");
+			c.eu().hp /= 2;
+			final int antes = c.eu().hp;
+			c.fimDaRodada();
+			assertEquals(antes + Cena.pct(c.eu(), 5), c.eu().hp, id);
 		}
+	}
+
+	@Test
+	void ossoDuro() {
+		for (String id : new String[] { "castoroco", "cinerim" }) {
+			final Cena c = new Cena(id, "cocorak");
+			c.eu().hp = 2;
+			c.usa(BASICO);
+			assertEquals(1, c.eu().hp, id);
+			assertTrue(c.narrou("Osso Duro"), id);
+			c.usa(BASICO); // só uma vez por Rinha
+			assertFalse(c.eu().vivo(), id);
+		}
+		final Cena porUmFio = new Cena("castoroco", "cocorak"); // já com 1 de Vigor, o golpe não tira nada e ele fica em pé
+		porUmFio.eu().hp = 1;
+		porUmFio.usa("garra_afiada");
+		porUmFio.fimDaRodada();
+		assertEquals(1, porUmFio.eu().hp);
+		assertTrue(porUmFio.narrou("Osso Duro"));
+		final Cena chuva = new Cena("castoroco", "cocorak"); // golpe de três batidas: o osso segura o golpe inteiro, não só a primeira
+		chuva.eu().hp = 2;
+		chuva.usa("G038");
+		assertEquals(1, chuva.eu().hp);
+		chuva.usa(BASICO); // e no golpe seguinte ele cai
+		assertFalse(chuva.eu().vivo());
 	}
 
 	/** O teto da soma dos golpes não esmaga as passivas: elas multiplicam à parte. */

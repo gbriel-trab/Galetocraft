@@ -57,22 +57,4 @@ class ChuvaDoCeuTest {
 		}
 		assertNull(c.rinha.campo.clima, "depois de 5 rodadas a Chuva da Rinha acaba, mesmo chovendo lá fora");
 	}
-
-	@Test
-	void cocorregoEAxococoSeRecuperamDesdeAPrimeiraRodada() {
-		final int[] seco = recuperam(new Cena("cocorrego", "axococo")), chuva = recuperam(naChuva("cocorrego", "axococo"));
-		assertEquals(0, seco[0]);
-		assertTrue(chuva[0] > 0, "Cocórrego: 5% do Vigor no fim da primeira rodada");
-		assertTrue(chuva[1] > seco[1] * 1.8, "Axococó: guarda o dobro para se curar na reserva: " + seco[1] + " e " + chuva[1]);
-	}
-
-	/** {o que o Cocórrego recupera na primeira rodada, o que o Axococó guarda para se curar depois de um golpe}. */
-	private static int[] recuperam(Cena c) {
-		c.eu().hp /= 2;
-		c.uso("G031");
-		final int antes = c.eu().hp, guardou = c.ele().reservaCura;
-		c.ele().hp = c.ele().hpMax;
-		c.fimDaRodada();
-		return new int[] { c.eu().hp - antes, guardou };
-	}
 }

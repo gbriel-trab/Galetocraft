@@ -389,16 +389,6 @@ public final class PassivasCena implements CenaNoJogo {
 			return visto.stream().anyMatch(v -> v.fala().contains(parte));
 		}
 
-		/** Logo depois da fala "perdeu tantos de Vigor", a barra subiu um quarto disso? (a fala pode ser a da rodada de antes) */
-		boolean devolveuUmQuarto() {
-			for (int i = 1; i < visto.size(); i++) {
-				final String perdeu = visto.get(i - 1).fala().replaceAll("\\D", "");
-				if (!perdeu.isEmpty() && visto.get(i).meu() - visto.get(i - 1).meu() == (Integer.parseInt(perdeu) + 3) / 4)
-					return true;
-			}
-			return false;
-		}
-
 		/** A barra de Vigor do jogador subiu este tanto de uma vez? */
 		boolean subiu(int pontos) {
 			return java.util.stream.IntStream.range(1, visto.size()).anyMatch(i -> visto.get(i).meu() == visto.get(i - 1).meu() + pontos);
@@ -447,49 +437,49 @@ public final class PassivasCena implements CenaNoJogo {
 		return p -> {};
 	}
 
+	/** Uma de cada passiva só de um, e uma ou duas espécies de cada dividida (as regras conferem todas: PassivasTest). */
 	private static final List<Prova> PROVAS = List.of(
-			new Prova("cocorrego", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 100, 20, null), 1, "aguentou um golpe e recuperou 10 de fôlego (40 + 10 + 20)",
-					f -> f.disse("−10%") && f.eu.folego() == 90),
+			new Prova("cocorrego", "", "taturico:30", FISICO, FISICO, nada(), 5, "guarda 25% do dano que leva e devolve no próximo ataque", f -> f.euAntes.mare() > 0 && f.disse("+" + f.euAntes.mare())),
 			new Prova("esporoco", "", "taturico:30", PARADO, MAGICO, p -> {
 				AcessoRinha.deixar(p, 50, 100, null);
 				AcessoRinha.deixarDele(p, 100, 100, "Envenenamento");
 			}, 1, "o veneno do outro cura 10%", f -> f.subiu(decimo(f.eu))),
-			new Prova("cocorak", "", "cocorrego:30", FISICO, PARADO, nada(), 1, "gasta 10% do Vigor e bate com +25%", f -> f.eu.vigor() == f.eu.inteiro() - decimo(f.eu) && f.disse("+25%")),
+			new Prova("cocorak", "", "cocorrego:30", FISICO, PARADO, nada(), 1, "gasta 5% do Vigor e bate com +50%", f -> f.eu.vigor() == f.eu.inteiro() - vinteAvos(f.eu) && f.disse("+50%")),
 			new Prova("cocorion", "", "taturico:30", FISICO, FISICO, nada(), 25, "esquiva e volta com +50%", f -> f.disse("+50%")),
-			new Prova("cocorvolt", "", "cocorrego:30", "estalo_voltaico", PARADO, nada(), 8, "dois acertos elétricos deixam em Choque", f -> "Paralisia".equals(f.ele.estado())),
-			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a carapaça segura 25% do golpe físico", f -> f.disse("−25%")),
-			new Prova("axococo", "", "taturico:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 50, 100, null), 4, "guarda um quarto do dano e devolve na vez dele", Fim::devolveuUmQuarto),
-			new Prova("vagalo", "cocorak:30", "taturico:30", FISICO, PARADO, nada(), 4, "acende mais uma luz a cada golpe, e cada uma dá +25%", f -> f.eu.luzes() >= 2 && f.disse("+25%")),
-			new Prova("morcegalo", "", "cocorion:30", FISICO, PARADO, nada(), 1, "marca a presa, que recebe +25%", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
+			new Prova("cocorvolt", "", "cocorrego:30", "G076", FISICO, nada(), 6, "o segundo acerto Elétrico derruba o raio", f -> f.euAntes.nuvens() == 1 && f.eu.nuvens() == 0 && "Paralisia".equals(f.ele.estado())),
+			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a casca segura metade do golpe físico", f -> f.disse("−50%")),
+			new Prova("axococo", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "recupera 5% por rodada", f -> f.subiu(vinteAvos(f.eu))),
+			new Prova("vagalo", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+25% em quem é mais pesado", f -> f.disse("+25%")),
+			new Prova("morcegalo", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixarDele(p, 40, 100, null), 4, "+50% em quem está abaixo da metade", f -> f.disse("+50%")),
 			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
-			new Prova("salambrasa", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe em quatro deixa Chamusca em quem bateu", f -> "Queimadura".equals(f.ele.estado())),
-			new Prova("quartzalo", "", "taturico:30", PEDRA, PARADO, nada(), 4, "mágico de Terra com +25%", f -> f.disse("+25%")),
-			new Prova("carangoco", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "cada golpe físico abre a armadura em 10%", f -> f.ele.recebeFisico() >= 10),
-			new Prova("faiscoco", "", "cocorrego:30", "G006", PARADO, p -> AcessoRinha.deixar(p, 100, 50, null), 4, "gasta a carga: +50%", f -> f.disse("+50%")),
-			new Prova("libeloco", "", "cocorak:30", "G105", PARADO, nada(), 1, "suporte pela metade: 40 vira 20 (e a rodada devolve 20)", f -> f.eu.folego() == 100),
-			new Prova("castoroco", "", "taturico:30", PARADO, FISICO, nada(), 4, "o segundo golpe do mesmo tipo tira 25% menos", f -> f.disse("−25%")),
-			new Prova("mariposoco", "", "taturico:30", MAGICO, PARADO, p -> AcessoRinha.deixarDele(p, 100, 100, "Queimadura"), 4, "+50% em quem está com Chamusca", f -> f.disse("+50%")),
-			new Prova("renacoco", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "queima uma chama e recupera 5%",
-					f -> f.eu.chamas() == 2 && f.eu.vigor() == f.euAntes.vigor() + (f.eu.inteiro() + 19) / 20),
-			new Prova("frankoco", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixar(p, 40, 100, null), 4, "abaixo da metade, +25%", f -> f.disse("+25%")),
-			new Prova("cabacoco", "", "cocorrego:30", "gc021o003", PARADO, nada(), 6, "o Selo tira 5% por rodada", f -> f.ele.marcas().size() == 1),
-			new Prova("sirenoco", "", "esporoco:30", "G020", PARADO, p -> AcessoRinha.soCom(p, switch (AcessoRinha.turno(p) % 3) {
+			new Prova("salambrasa", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixar(p, 40, 100, null), 4, "abaixo da metade, +50%", f -> f.disse("+50%")),
+			new Prova("quartzalo", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
+			new Prova("carangoco", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a casca segura metade do golpe físico", f -> f.disse("−50%")),
+			new Prova("libeloco", "", "cocorrego:30", FISICO, PARADO, nada(), 12, "metade das vezes bate de novo", f -> f.disse(Textos.em(Textos.Lingua.daTela(), "rinha.golpe_duplo"))),
+			new Prova("castoroco", "", "cocorak:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 2, 100, null), 1, "aguenta com 1 de Vigor o golpe que o derrubaria", f -> f.eu.vigor() == 1 && f.euAntes.vigor() >= 1),
+			new Prova("renacoco", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "queima uma chama e recupera 10%",
+					f -> f.eu.chamas() == 2 && f.eu.vigor() == f.euAntes.vigor() + decimo(f.eu)),
+			new Prova("frankoco", "", "cocorrego:30", PARADO, FISICO, p -> AcessoRinha.deixar(p, 50, 100, null), 6, "abaixo da metade, se costura e recupera 25%", f -> f.subiu((f.eu.inteiro() + 3) / 4)),
+			new Prova("cabacoco", "", "cocorrego:30", "vulto_na_janela", PARADO, nada(), 6, "o Selo tira 5% por rodada", f -> f.ele.marcas().size() == 1),
+			new Prova("sirenoco", "", "esporoco:30", "G020", FISICO, p -> AcessoRinha.soCom(p, switch (AcessoRinha.turno(p) % 3) {
 				case 0 -> "G062";
 				case 1 -> "ORIG_ARIA";
 				default -> "G020";
-			}), 7, "Dó, Ré, Mi: três golpes fecham uma melodia", f -> f.eu.crescendo() || f.eu.recebeFisico() == -25 || f.ele.folego() < f.eleAntes.folego()),
+			}), 9, "Água, Ar e suporte: com as três notas, o outro perde a vez", f -> f.disse(Textos.em(Textos.Lingua.daTela(), "rinha.encantado", "").trim())),
 			new Prova("quetzalcoco", "", "taturico:30", MAGICO, "G002", nada(), 4, "na Ventania sem fim, o mágico sai com +10% e o vento desvia metade do golpe de Fogo",
 					f -> f.disse("+10%") && f.disse("−50%")),
 			new Prova("wukoco", "", "cocorrego:30", FISICO, PARADO, nada(), 5, "o bastão cresce a cada golpe físico", f -> f.eu.bastao() >= 2 && f.disse("+25%")),
-			new Prova("garnaparte", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem pesa o dobro dele", f -> f.disse("+50%")),
 			new Prova("karakanto", "", "taturico:30", PARADO, FISICO, nada(), 30, "um golpe físico em quatro volta envenenado", f -> "Envenenamento".equals(f.ele.estado())),
 			new Prova("alvorante", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.soCom(p, AcessoRinha.turno(p) % 2 == 0 ? MAGICO : FISICO), 8,
 					"com o Sol e a Lua no céu, bate +100%", f -> f.euAntes.eclipse() == 1 && f.disse("+100%")),
-			new Prova("esporacus", "", "cocorrego:30", FISICO, PARADO, nada(), 8, "partidos os três elos, bate +25%", f -> f.euAntes.elos() == 3 && f.disse("+25%")),
 			new Prova("kintsugema", "", "taturico:30", PARADO, FISICO, nada(), 8, "cada golpe aguentado vira uma emenda, e cada uma tira 10%", f -> f.eu.emendas() >= 3 && f.disse("−20%")),
 			new Prova("cisnevao", "", "cocorrego:30", MAGICO, PARADO, nada(), 4, "o golpe mágico deixa Geada: +25% de dano recebido", f -> f.ele.marcas().size() == 1 && f.disse("+25%")),
 			new Prova("corveu", "", "taturico:30", PARADO, FISICO, nada(), 4, "o primeiro golpe acerta na ilusão", f -> f.euAntes.ilusao() && !f.eu.ilusao() && f.eu.vigor() == f.eu.inteiro()),
 			new Prova("alectarion", "", "taturico:30", PARADO, "G002", nada(), 6, "do terceiro golpe de Fogo em diante, chega só a metade", f -> f.disse("−50%")));
+
+	private static int vinteAvos(Lado l) {
+		return (l.inteiro() + 19) / 20;
+	}
 
 	private static int decimo(Lado l) {
 		return (l.inteiro() + 9) / 10;

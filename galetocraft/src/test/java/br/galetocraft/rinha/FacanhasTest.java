@@ -130,18 +130,18 @@ class FacanhasTest {
 	@Test
 	void seteFolegosVenceUmDueloComprido() {
 		final Cena c = new Cena("taturico", "cocorrego");
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 11; i++) {
 			c.eu().energia = 100;
 			c.uso("concentracao");
 		}
-		derrubar(c); // a décima ação
+		derrubar(c); // a 12ª ação
 		assertTrue(feitos(c, c.eu()).contains(Facanha.SETE_FOLEGOS));
 
 		final Cena d = new Cena("taturico", "cocorrego");
-		for (int i = 0; i < 8; i++)
+		for (int i = 0; i < 10; i++)
 			d.uso("concentracao");
 		derrubar(d);
-		assertFalse(feitos(d, d.eu()).contains(Facanha.SETE_FOLEGOS), "nove ações");
+		assertFalse(feitos(d, d.eu()).contains(Facanha.SETE_FOLEGOS), "onze ações");
 	}
 
 	@Test

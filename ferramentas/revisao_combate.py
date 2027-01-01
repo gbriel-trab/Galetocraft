@@ -37,9 +37,18 @@ CLIMA = {"sol": ("clima", "ensolarado", "o Ensolarado", "no Ensolarado"), "chuva
          "nevasca": ("clima", "nevasca", "a Nevasca", "na Nevasca"),
          "sombras": ("santuario", "santuario_sombras", "o Santuário das Sombras", "no Santuário das Sombras")}
 RODADAS_DO_CAMPO = 5
-# Vigor (atributo no nível 50) que o dono decidiu por cima do banco. Renacocó: 180 -> 160 em 23/12/2026 (ideia 35 do estudo de
-# feedbacks): a soma dos atributos dele passa a 550, igual à dos outros Encantados.
-VIGOR = {"renacoco": 160}
+# Atributos afinados no torneio de todos contra todos (0.23.0, BALANCEAMENTO.md): a soma é igual para todos da mesma raridade (370, 430,
+# 505, 550 e 700), e só muda onde cada um gasta os pontos. Na ordem: ataque físico/mágico, defesa física/mágica, Vigor, Agilidade.
+ATRIBUTOS = {
+    "vagalo": (55, 15, 45, 50, 60, 145), "morcegalo": (65, 35, 45, 85, 75, 65), "espinhoco": (100, 20, 80, 50, 80, 40),
+    "salambrasa": (100, 15, 75, 50, 95, 35), "quartzalo": (40, 80, 60, 65, 80, 45), "libeloco": (35, 84, 50, 70, 66, 65),
+    "castoroco": (78, 35, 86, 56, 90, 25), "mariposoco": (40, 95, 45, 60, 65, 65),
+    "faiscoco": (30, 115, 55, 60, 75, 95), "kintsugema": (35, 85, 95, 90, 95, 30),
+    "frankoco": (115, 20, 115, 85, 135, 35), "karakanto": (98, 42, 112, 72, 105, 76), "cabacoco": (25, 130, 75, 115, 110, 50),
+    "cocorvolt": (25, 155, 55, 65, 105, 145), "renacoco": (80, 40, 100, 100, 160, 70), "alectarion": (90, 50, 125, 100, 140, 45),
+    "trovim": (20, 120, 45, 50, 80, 115),  # primeira forma: sempre na proporção da adulta (Cocórvolt)
+}
+SOMA = {"Comum": 370, "Raro": 430, "Épico": 505, "Mítico": 550, "Lendário": 700, "Lendário Original": 700}
 
 
 class E(dict):
@@ -712,12 +721,16 @@ def aplicar():
     especies = ler("especies.json")
     lista = especies["especies"] if isinstance(especies.get("especies"), list) else list(especies["especies"].values())
     for e in lista:
-        if e["numero"] not in PASSIVAS:                                # as primeiras formas e o #041, até a ficha do dono chegar
+        dividida = next((p for p, quem in QUEM_DIVIDE.items() if e["numero"] in quem), None)
+        if not dividida and e["numero"] not in PASSIVAS:                # o #041, até a ficha do dono chegar
             continue
-        nome, texto = PASSIVAS[e["numero"]]
-        e["passiva"], e["passiva_descricao"] = nome or e["passiva"], texto
-        if e["id"] in VIGOR:
-            e["atributos_nivel_50"]["hp"] = VIGOR[e["id"]]
+        e.pop("passiva_id", None)
+        if dividida:
+            e["passiva_id"] = dividida
+        e["passiva"], e["passiva_descricao"] = DIVIDIDAS[dividida] if dividida else PASSIVAS[e["numero"]]
+        if e["id"] in ATRIBUTOS:
+            e["atributos_nivel_50"] = dict(zip(("ataque_fisico", "ataque_magico", "defesa_fisica", "defesa_magica", "hp", "velocidade"), ATRIBUTOS[e["id"]]))
+        assert sum(e["atributos_nivel_50"].values()) == SOMA[e["raridade"]], f"{e['id']}: a soma dos atributos não é a da raridade"
         e.pop("habito", None)
         if e["numero"] in HABITOS:
             habito, passos = HABITOS[e["numero"]]
@@ -736,7 +749,7 @@ def aplicar():
     gravar("ataques.json", atq)
     gravar("especies.json", especies)
     gravar("campos.json", campos)
-    print(f"{len(G)} golpes, {len(PASSIVAS)} passivas e {len(CAMPOS)} campos revisados.")
+    print(f"{len(G)} golpes, {len(PASSIVAS) + len(DIVIDIDAS)} passivas e {len(CAMPOS)} campos revisados.")
 
 
 def tabela():

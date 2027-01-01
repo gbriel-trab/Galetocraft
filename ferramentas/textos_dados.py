@@ -66,8 +66,9 @@ def juntar():
         for i in golpes_da_especie:
             golpe(i["id"], i["nome"], i.get("descricao"))
     for e in ler("especies")["especies"]:
-        especies[f"passiva.{e['id']}"] = e["passiva"]
-        especies[f"passiva.{e['id']}.texto"] = visto(e["passiva_descricao"])
+        passiva = e.get("passiva_id", e["id"])                          # a dividida é um texto só, para todos que a têm
+        especies[f"passiva.{passiva}"] = e["passiva"]
+        especies[f"passiva.{passiva}.texto"] = visto(e["passiva_descricao"])
         if e.get("habito"):
             especies[f"habito.{e['id']}"] = e["habito"]["texto"]
     for nome, texto in ler("golpes")["estados"].items():

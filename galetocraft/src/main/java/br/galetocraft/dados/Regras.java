@@ -103,7 +103,6 @@ public final class Regras {
 	public static final int CONGELAMENTO_DE_NOVO = 3;
 
 	/** Fúria do Deserto (Cocórak): cada ataque físico gasta 10% do Vigor (não na Tempestade de Areia) e causa +25% de dano. */
-	public static final double FURIA_SACRIFICIO = 0.10, FURIA_BONUS = 0.25;
 
 	/** dano_elemental = max(1, ceil(dano_basico × multiplicador)) (combat_rules). */
 	public static int danoElemental(int danoBasico, double multiplicador) {

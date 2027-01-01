@@ -405,48 +405,45 @@ S("primeira_neve", 20, clima("nevasca"))
 S("gc030o004", 40, bruto("Por 3 rodadas, quem estiver em campo do seu lado recebe 25% menos dano, mesmo depois de trocar.",
                          {"tipo": "armadilha", "lado": "proprio", "recebido": -25, "rodadas": 3}))
 
-# ================================================================ PASSIVAS (nome novo ou None, texto)
+# ================================================================ PASSIVAS
+# Desde a 0.23.0, os Caipiras, os Raçudos e as primeiras formas dividem oito passivas simples, de uma frase cada. Quem tem uma só dele
+# está em PASSIVAS: do Campeão para cima e o Kintsugema, porque dois golpes dele vivem das Emendas de Ouro.
+DIVIDIDAS = {
+    "casca_grossa": ("Casca Grossa", "Golpe físico causa metade do dano nele."),
+    "espinhos": ("Espinhos", "Quem acerta um golpe físico nele perde 10% do Vigor."),
+    "sangue_quente": ("Sangue Quente", "Abaixo da metade do Vigor, causa +50% de dano."),
+    "pequeno_valente": ("Pequeno Valente", "Causa +25% de dano em galeto mais pesado que ele."),
+    "oportunista": ("Oportunista", "Causa +50% de dano em quem está abaixo da metade do Vigor."),
+    "bicada_dupla": ("Bicada Dupla", "50% de chance de bater duas vezes (a 2ª com metade do dano)."),
+    "cura_ligeira": ("Cura Ligeira", "Recupera 5% do Vigor por rodada."),
+    "osso_duro": ("Osso Duro", "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria."),
+}
+QUEM_DIVIDE = {
+    "casca_grossa": [7, 14, 39], "espinhos": [11, 13], "sangue_quente": [12, 28, 36], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37],
+    "bicada_dupla": [15, 16, 38], "cura_ligeira": [8, 34, 35], "osso_duro": [17, 33],
+}
 PASSIVAS = {
-    1: (None, "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),
-    2: (None, "Recebe 10% menos dano. A cada golpe que aguenta, recupera 10 de fôlego. Na Chuva, recupera 5% do Vigor por rodada."),
-    3: (None, "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do Vigor."),
-    4: (None, "Cada ataque físico gasta 10% do Vigor do Cocórak e causa +25% de dano. Na Tempestade de Areia, não gasta Vigor."),
-    5: (None, "+25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano."),
-    6: (None, "Quando um ataque Elétrico acerta 2 vezes, o adversário fica em Choque. Causa +25% de dano em quem está em Choque."),
-    7: (None, "A carapaça segura 25% do dano de todo golpe físico."),
-    8: (None, "No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva)."),
-    9: (None, "Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 "
-              "ataques."),
-    10: (None, "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando "
-               "inteiro."),
-    11: (None, "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5% por espinho (até 25%)."),
-    12: (None, "Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu."),
-    13: (None, "Golpes mágicos de Terra e de Elétrico causam +25% de dano."),
-    14: (None, "Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo."),
-    15: ("Indução Incandescente", "Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 "
-                                  "de fôlego. Recarrega ao levar um golpe ou ao usar um desses golpes sem carga."),
-    16: (None, "Golpes de suporte gastam metade do fôlego."),
-    17: (None, "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano."),
-    18: (None, "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado."),
-    19: (None, "Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%."),
-    20: (None, "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%."),
-    21: (None, "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por "
-               "rodada."),
-    22: (None, "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. "
-               "Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias "
-               "diferentes preparam o Grande Finale (+50%)."),
-    23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de "
-               "Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele."),
+    1: ("Chama Reencarnada", "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),
+    2: ("Maré de Refluxo", "Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo."),
+    3: ("Simbiose Venenosa", "Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor."),
+    4: ("Fúria do Deserto", "Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor."),
+    5: ("Dançarino dos Ventos", "+25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano."),
+    6: ("Senhor da Tempestade", "Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque."),
+    19: ("Três Chamas da Vida", "Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva."),
+    20: ("Instinto de Reconstrução", "Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%."),
+    21: ("Maldição do Lar Faminto", "Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele "
+                                    "valem metade."),
+    22: ("Partitura das Marés", "Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o "
+                                "adversário: ele perde a próxima vez."),
+    23: ("Soberania dos Ventos Eternos", "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os "
+                                         "de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele."),
     24: ("Bastão Indomável", "Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o "
                              "bastão crescer: +25% de dano físico, depois +50%, até sair de campo."),
-    25: (None, "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais."),
     26: ("Laca Venenosa", "Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de "
                           "Agilidade enquanto ele estiver em campo."),
     27: ("Eclipse Total", "Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de "
                           "fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua."),
-    28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
-               "sair de campo."),
-    29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
+    29: ("Emendas de Ouro", "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
     30: ("Zero Absoluto", "Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa "
                           "25% menos. Trocar de galeto tira a Geada."),
     31: ("Ilusão de Penas", "Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se "
@@ -477,16 +474,15 @@ HABITOS = {
     8: ("Sem Chuva, chama a Chuva antes de qualquer coisa.", [{"golpes": ["G025"]}]),
     9: ("Se você está sem estado negativo, tenta te deixar em Choque.",
         [{"se": {"alvo_com_estado": False}, "golpes": ["choque_estatico", "G072"]}]),
-    10: ("Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque.",
-         [{"se": {"alvo_presa": True}, "usa": "mais_forte"}]),
+    10: ("Quando você cai abaixo da metade do Vigor, sente o cheiro de sangue e só usa o golpe mais forte.",
+         [{"se": {"alvo_vigor_menor": 0.5}, "usa": "mais_forte"}]),
     11: ("Abre com uma armadilha e só depois ataca.",
          [{"se": {"usuario_estreia": True}, "golpes": ["armadilha_de_cipos", "G055", "G040"]}]),
     12: ("Se você está com Chamusca, morde e te prende em campo.",
          [{"se": {"alvo_estado": "Queimadura", "nao": {"alvo_preso": True}}, "golpes": ["G142"]}]),
     13: ("Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra.", [{"usa": "outro_elemento"}]),
     14: ("Teimoso: repete o mesmo golpe até você trocar de galeto.", [{"usa": "repete"}]),
-    15: ("Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis.",
-         [{"se": {"usuario_carga": True}, "usa": "mais_forte"}, {"se": {"usuario_carga": False}, "golpes": ["G076", "G006"]}]),
+    15: ("Tem fôlego de sobra e não economiza: usa sempre o golpe mais forte que puder.", [{"usa": "mais_forte"}]),
     16: ("Depois de apanhar, tenta sair do alcance antes de atacar de novo.",
          [{"se": {"usuario_atingido": True}, "golpes": ["G068", "G026"]}]),
     17: ("Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos.",
@@ -499,11 +495,11 @@ HABITOS = {
     21: ("Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo.",
          [{"se": {"alvo_marca": "Selo da Cabana"}, "golpes": ["gc021o005"]},
           {"se": {"alvo_marca": "Selo da Cabana"}, "usa": "mais_forte"},
-          {"se": {"nao": {"alvo_marca": "Selo da Cabana"}}, "golpes": ["gc021o003"]}]),
-    22: ("Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte.",
-         [{"se": {"usuario_partitura": ""}, "golpes": ["ORIG_ARPEJO", "G022", "G021", "G020"]},
-          {"se": {"usuario_partitura": "D"}, "golpes": ["ORIG_CONTRAPONTO", "G064", "G063", "G062"]},
-          {"se": {"usuario_partitura": "DR"}, "golpes": ["G067", "G025", "concentracao"]}]),
+          {"golpes": ["vela_soprada", "vulto_na_janela"]}]),
+    22: ("Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota.",
+         [{"se": {"nao": {"usuario_tocou": "D"}}, "golpes": ["ORIG_ARPEJO", "G022", "G021", "G020"]},
+          {"se": {"nao": {"usuario_tocou": "R"}}, "golpes": ["ORIG_CONTRAPONTO", "G064", "G063", "G062"]},
+          {"golpes": ["ORIG_ARIA", "G067", "G025", "concentracao"]}]),
     23: ("Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo.",
          [{"se": {"clima": "ventania"}, "golpes": ["gc023o003"]}]),
     24: ("Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte.",

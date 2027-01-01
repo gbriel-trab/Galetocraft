@@ -11,13 +11,14 @@ import br.galetocraft.texto.Textos.Lingua;
  * Ficha de uma espécie, como está no banco vigente (current_species + v_current_galeria).
  *
  * @param id               id da espécie no mod ("pirococo"), igual ao id do tipo de entidade
+ * @param passivaId        qual passiva ele tem: o id dela se é dividida ("casca_grossa"), ou o da própria espécie se é só dele
  * @param atributosNivel50 os seis atributos-base, definidos no nível 50
  * @param habito           o jeito de brigar dos indomados dela (null = ataca ao acaso)
  * @param probabilidadeMacho 0 = só fêmeas (Esporocó, Sirenocó), 1 = só machos (Cocórion, Cocórvolt)
  * @param formaAdulta      a espécie de quem esta é a primeira forma ("pirococo", para o Cinerim); null = ela já é a adulta
  */
 public record Especie(int numero, String id, String nome, String raridade, List<Elemento> elementos,
-		EnumMap<Atributo, Integer> atributosNivel50, double pesoKg, String passiva,
+		EnumMap<Atributo, Integer> atributosNivel50, double pesoKg, String passivaId, String passiva,
 		String alaPrincipal, String alaSecundaria, double probabilidadeMacho, String passivaDescricao, Habito habito, String formaAdulta) {
 
 	public int base(Atributo atributo) {
@@ -31,12 +32,12 @@ public record Especie(int numero, String id, String nome, String raridade, List<
 
 	/** Nome da passiva na língua de quem lê. */
 	public String passiva(Lingua l) {
-		return Textos.dado(l, "passiva." + id, passiva);
+		return Textos.dado(l, "passiva." + passivaId, passiva);
 	}
 
 	/** O que a passiva faz, na língua de quem lê. */
 	public String passivaDescricao(Lingua l) {
-		return Textos.dado(l, "passiva." + id + ".texto", passivaDescricao);
+		return Textos.dado(l, "passiva." + passivaId + ".texto", passivaDescricao);
 	}
 
 	/** O jeito de brigar da espécie, na língua de quem lê ("" se ela não tem hábito). */

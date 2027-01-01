@@ -2,6 +2,7 @@ package br.galetocraft.rinha;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -246,9 +247,103 @@ final class SimuladorRinha {
 		}
 	}
 
+	// ------------------------------------------------------------------ o torneio
+
+	/** A mesma espécie sem passiva nenhuma: o motor não reconhece o nome dela. */
+	private static Especie semPassiva(Especie e) {
+		return new Especie(e.numero(), e.id(), e.nome(), e.raridade(), e.elementos(), e.atributosNivel50(), e.pesoKg(), "nenhuma", e.passiva(), e.alaPrincipal(),
+				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
+	}
+
+	/** Para experimentar antes de mudar a ficha: {@code -Dficha="alectarion:90/40/120/105/140/55;cocorak::osso_duro"} (atributos na ordem de {@link Atributo}, passiva). */
+	private static Especie emProva(Especie e) {
+		for (String f : System.getProperty("ficha", "").split(";")) {
+			final String[] p = f.split(":");
+			if (!p[0].equals(e.id()))
+				continue;
+			final EnumMap<Atributo, Integer> a = new EnumMap<>(e.atributosNivel50());
+			if (!p[1].isEmpty())
+				for (int i = 0; i < 6; i++)
+					a.put(Atributo.values()[i], Integer.valueOf(p[1].split("/")[i]));
+			return new Especie(e.numero(), e.id(), e.nome(), e.raridade(), e.elementos(), a, e.pesoKg(), p.length > 2 ? p[2] : e.passivaId(), e.passiva(), e.alaPrincipal(),
+					e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
+		}
+		return e;
+	}
+
+	/**
+	 * O torneio: todos contra todos, as primeiras formas também, de cinco jeitos. Sai uma linha por espécie, com ponto e vírgula:
+	 * {@code duelo} (1 contra 1, os dois sempre com o golpe de maior efeito), {@code sem} (o mesmo duelo, ele sem a passiva),
+	 * {@code abre} (ele abre com o golpe do kit que mais rende), {@code mato} (ele é o do mato, com o hábito dele), {@code bando}
+	 * (3 contra 3, com dois sorteados), as rodadas do duelo e o duelo contra cada raridade. {@code quem}: só estas espécies, contra todas.
+	 */
+	static void medirTorneio(int n, List<String> quem) {
+		final List<Especie> es = new ArrayList<>();
+		for (int i = 1; i <= DadosGaletocraft.get().totalEspecies(); i++)
+			es.add(emProva(DadosGaletocraft.get().especie(i)));
+		final List<String> raridades = es.stream().map(Especie::raridade).distinct().toList();
+		System.out.println("nivel;numero;id;raridade;duelo;sem;abre;golpe;mato;bando;rodadas;" + String.join(";", raridades) + ";piores;melhores");
+		es.parallelStream().filter(e -> quem.isEmpty() || quem.contains(e.id())).map(e -> {
+			final double[] contra = new double[es.size()], rod = new double[1];
+			final double duelo = contraTodos(e, null, es, n, contra, rod), sem = contraTodos(semPassiva(e), null, es, n, null, null);
+			double abre = duelo;
+			String golpe = "-";
+			for (Golpe g : kit(e, NIVEL)) {
+				final double t = contraTodos(e, g, es, Math.max(4, n / 3), null, null);
+				if (t > abre) {
+					abre = t;
+					golpe = g.nome();
+				}
+			}
+			int mato = 0, bando = 0;
+			final RandomSource rnd = RandomSource.create(900L + e.numero());
+			for (Especie o : es)
+				for (int k = 0; k < n; k++) {
+					mato += lutar(new Rinha(List.of(galeto(o, NIVEL, rnd, null)), List.of(galeto(e, NIVEL, rnd, null)), rnd, 0, false), null, new int[1], true) ? 0 : 1;
+					final List<Combatente> meus = new ArrayList<>(List.of(galeto(e, NIVEL, rnd, null))), deles = new ArrayList<>(List.of(galeto(o, NIVEL, rnd, null)));
+					for (int q = 0; q < 2; q++) {
+						meus.add(galeto(es.get(rnd.nextInt(es.size())), NIVEL, rnd, null));
+						deles.add(galeto(es.get(rnd.nextInt(es.size())), NIVEL, rnd, null));
+					}
+					bando += lutar(new Rinha(meus, deles, rnd, 0, true), null, new int[1]) ? 1 : 0;
+				}
+			final StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "%d;%d;%s;%s;%.1f;%.1f;%.1f;%s;%.1f;%.1f;%.2f", NIVEL, e.numero(), e.id(), e.raridade(), duelo, sem, abre, golpe,
+					100.0 * mato / (n * es.size()), 100.0 * bando / (n * es.size()), rod[0]));
+			for (String r : raridades)
+				sb.append(String.format(Locale.ROOT, ";%.1f", IntStream.range(0, es.size()).filter(j -> es.get(j) != e && es.get(j).raridade().equals(r)).mapToDouble(j -> contra[j]).average().orElse(0)));
+			final List<Integer> ord = IntStream.range(0, es.size()).filter(j -> es.get(j) != e).boxed().sorted(Comparator.comparingDouble(j -> contra[j])).toList();
+			for (List<Integer> l : List.of(ord.subList(0, 4), ord.subList(ord.size() - 4, ord.size())))
+				sb.append(';').append(String.join(", ", l.stream().map(j -> es.get(j).id() + " " + Math.round(contra[j])).toList()));
+			return sb.toString();
+		}).forEach(System.out::println);
+	}
+
+	/** Em %: quantas lutas este vence contra todos os outros. {@code contra} e {@code rodadas}, se vierem, ficam com o resultado de cada um e a duração. */
+	private static double contraTodos(Especie e, Golpe abre, List<Especie> es, int n, double[] contra, double[] rodadas) {
+		double soma = 0;
+		for (int j = 0; j < es.size(); j++) {
+			if (es.get(j).numero() == e.numero())
+				continue;
+			final RandomSource rnd = RandomSource.create(1000L * e.numero() + j);
+			int ganhou = 0;
+			for (int k = 0; k < n; k++) {
+				final int[] med = new int[1];
+				final Combatente eu = galeto(e, NIVEL, rnd, null);
+				final Golpe g = abre == null ? null : eu.golpes.stream().filter(x -> x.id().equals(abre.id())).findFirst().orElse(null);
+				ganhou += lutar(new Rinha(List.of(eu), List.of(galeto(es.get(j), NIVEL, rnd, null)), rnd, 0, false), g, med) ? 1 : 0;
+				if (rodadas != null)
+					rodadas[0] += med[0] / (double) (n * (es.size() - 1));
+			}
+			if (contra != null)
+				contra[j] = 100.0 * ganhou / n;
+			soma += 100.0 * ganhou / n;
+		}
+		return soma / (es.size() - 1);
+	}
+
 	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
 	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
-		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
+		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passivaId(), e.passiva(), e.alaPrincipal(),
 				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito(), e.formaAdulta());
 		final Combatente c = galeto(outra, NIVEL, rnd, null);
 		c.golpes.replaceAll(g -> g.elemento() == null || g.elemento() == Elemento.NEUTRO ? g : new Golpe(g.especie(), g.grupo(), g.posicao(), g.id(), g.nome(), el, g.categoria(),
@@ -1254,6 +1349,7 @@ final class SimuladorRinha {
 		final int n = a.length > 1 ? Integer.parseInt(a[1]) : 100;
 		switch (a.length > 0 ? a[0] : "especies") {
 			case "especies" -> medirEspecies(n);
+			case "torneio" -> medirTorneio(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "elementos" -> medirElementos(n);
 			case "indomado" -> medirIndomado(n);
 			case "mestre" -> medirMestres(n);

@@ -118,8 +118,8 @@ class IdiomasTest {
 				confere.accept("golpe." + i.id() + ".efeito", Nomes.texto(i.descricao()));
 		}
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			confere.accept("passiva." + e.id(), e.passiva());
-			confere.accept("passiva." + e.id() + ".texto", e.passivaDescricao());
+			confere.accept("passiva." + e.passivaId(), e.passiva());
+			confere.accept("passiva." + e.passivaId() + ".texto", e.passivaDescricao());
 			if (e.habito() != null)
 				confere.accept("habito." + e.id(), e.habito().texto());
 			confere.accept("raridade." + switch (e.raridade()) {

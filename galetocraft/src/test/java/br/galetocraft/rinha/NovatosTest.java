@@ -37,19 +37,6 @@ class NovatosTest {
 	// ---------------------------------------------------------------- Garnaparte
 
 	@Test
-	void oImperadorCresceDianteDosMaisPesados() {
-		final Cena leve = new Cena("garnaparte", "cocorion"); // 3,8 kg contra os 4 dele
-		leve.uso(BASICO);
-		assertFalse(leve.narrou("Complexo de Imperador"));
-		final Cena maior = new Cena("garnaparte", "pirococo"); // 5,8 kg
-		maior.uso(BASICO);
-		assertTrue(maior.narrou("Complexo de Imperador +25%"), "" + maior.narracao);
-		final Cena dobro = new Cena("garnaparte", "cocorrego"); // 8 kg: o dobro certinho
-		dobro.uso(MAGICO);
-		assertTrue(dobro.narrou("Complexo de Imperador +50%"), "" + dobro.narracao);
-	}
-
-	@Test
 	void avanteContaQuemEstaDePe() {
 		final Cena so = new Cena("garnaparte", "cocorak"), com = new Cena("garnaparte+taturico+vagalo", "cocorak");
 		assertEquals(1.2, razao(so, com, "gc025o005"), 0.05);
@@ -209,7 +196,7 @@ class NovatosTest {
 
 	@Test
 	void todoGolpeMagicoDeixaGeadaPorDuasRodadas() {
-		final Cena c = new Cena("cisnevao+cocorak", "cocorrego+taturico"), sem = new Cena("cisnevao+cocorak", "cocorrego+taturico");
+		final Cena c = new Cena("cisnevao+cocorak", "cocorion+taturico"), sem = new Cena("cisnevao+cocorak", "cocorion+taturico");
 		c.uso(BASICO);
 		assertTrue(c.ele().marcas.isEmpty(), "só o mágico");
 		c.uso(MAGICO);
@@ -223,7 +210,7 @@ class NovatosTest {
 			x.descansar();
 		}
 		assertEquals("cocorak", c.eu().id());
-		assertEquals(1.25, razao(sem, c, MAGICO), 0.05);
+		assertEquals(1.25, razao(sem, c, BASICO), 0.05); // com o físico: o mágico dele tira tão pouco que o arredondamento esconde a conta
 		c.fimDaRodada();
 		c.fimDaRodada();
 		assertFalse(c.ele().marcas.isEmpty());
@@ -399,30 +386,6 @@ class NovatosTest {
 	// ---------------------------------------------------------------- Esporacus
 
 	@Test
-	void partidosOsTresElosNadaOPrende() {
-		final Cena c = new Cena("esporacus", "taturico");
-		c.uso(BASICO);
-		c.usa(BASICO);
-		assertEquals(2, c.eu().elos);
-		assertFalse(Novatos.livre(c.eu()));
-		c.eu().preso = 3;
-		c.narracao.clear();
-		c.uso(BASICO);
-		assertTrue(Novatos.livre(c.eu()));
-		assertEquals(0, c.eu().preso, "se soltou");
-		assertFalse(c.narrou("Quebra-Correntes +25%"), "o bônus é do golpe seguinte");
-		c.uso(BASICO);
-		assertTrue(c.narrou("Quebra-Correntes +25%"), "" + c.narracao);
-		assertEquals(Novatos.ELOS, c.eu().elos);
-		final Cena preso = new Cena("esporacus", "taturico"), livre = new Cena("esporacus", "taturico");
-		livre.eu().elos = Novatos.ELOS;
-		for (Cena x : new Cena[] { preso, livre })
-			x.usa(PRENDE);
-		assertTrue(preso.eu().preso > 0);
-		assertEquals(0, livre.eu().preso, "livre, nada o prende");
-	}
-
-	@Test
 	void oEspetoDaFugaVingaQuemCaiu() {
 		final Cena so = new Cena("esporacus+taturico+vagalo", "cocorrego"), um = new Cena("esporacus+taturico+vagalo", "cocorrego");
 		um.meus.get(2).hp = 0;
@@ -443,7 +406,7 @@ class NovatosTest {
 		c.descansar();
 		c.usa(MAGICO);
 		assertTrue(c.narrou("Emendas de Ouro −50%"), "" + c.narracao);
-		final Cena sem = new Cena("kintsugema", "cocorak"), com = new Cena("kintsugema", "cocorak");
+		final Cena sem = new Cena("kintsugema", "cocorrego"), com = new Cena("kintsugema", "cocorrego");
 		com.eu().emendas = 4;
 		assertEquals(2, razao(sem, com, "gc029o005"), 0.1); // +25% por emenda, até +100%
 		assertEquals(0, com.eu().emendas, "a maré leva as emendas");
@@ -640,16 +603,36 @@ class NovatosTest {
 
 	// ---------------------------------------------------------------- a fita com o nome da passiva
 
-	/** Como fazer cada passiva agir. Espécie nova sem linha aqui faz a prova falhar: a fita dela tem de aparecer. */
+	/** Como fazer cada passiva agir. Passiva nova sem linha aqui faz a prova falhar: a fita dela tem de aparecer. */
 	private static final Map<String, Consumer<Cena>> AGE = Map.ofEntries(
+			Map.entry("casca_grossa", c -> c.usa(BASICO)),
+			Map.entry("espinhos", c -> c.usa(BASICO)),
+			Map.entry("sangue_quente", c -> {
+				c.eu().hp /= 3;
+				c.uso(BASICO);
+			}),
+			Map.entry("pequeno_valente", c -> c.uso(BASICO)),
+			Map.entry("oportunista", c -> {
+				c.ele().hp /= 3;
+				c.uso(BASICO);
+			}),
+			Map.entry("bicada_dupla", c -> {
+				c.dado.valor = 0.49;
+				c.uso(BASICO);
+			}),
+			Map.entry("cura_ligeira", c -> {
+				c.eu().hp /= 2;
+				c.fimDaRodada();
+			}),
+			Map.entry("osso_duro", c -> {
+				c.eu().hp = 1;
+				c.usa(BASICO);
+			}),
 			Map.entry("pirococo", c -> {
 				c.eu().hp = 1;
 				c.usa(BASICO);
 			}),
-			Map.entry("cocorrego", c -> {
-				c.eu().energia = 40;
-				c.usa(BASICO);
-			}),
+			Map.entry("cocorrego", c -> c.usa(BASICO)),
 			Map.entry("esporoco", c -> {
 				c.eu().hp /= 2;
 				c.ele().estado = "Envenenamento";
@@ -660,30 +643,9 @@ class NovatosTest {
 				c.dado.valor = 0.29;
 				c.usa(BASICO);
 			}),
-			Map.entry("cocorvolt", c -> c.uso("estalo_voltaico")),
-			Map.entry("taturico", c -> c.usa(BASICO)),
-			Map.entry("axococo", c -> {
-				c.usa(BASICO);
-				c.uso("concentracao");
-			}),
-			Map.entry("vagalo", c -> c.uso(BASICO)),
-			Map.entry("morcegalo", c -> c.uso(BASICO)),
-			Map.entry("espinhoco", c -> c.usa(BASICO)),
-			Map.entry("salambrasa", c -> {
-				c.dado.valor = 0.24;
-				c.usa(MAGICO);
-			}),
-			Map.entry("quartzalo", c -> c.uso(MAGICO)),
-			Map.entry("carangoco", c -> c.uso(BASICO)),
-			Map.entry("faiscoco", c -> c.uso("G006")),
-			Map.entry("libeloco", c -> c.uso("G105")),
-			Map.entry("castoroco", c -> {
-				c.usa(BASICO);
-				c.usa(BASICO);
-			}),
-			Map.entry("mariposoco", c -> {
-				c.ele().estado = "Queimadura";
-				c.uso("crina_poderosa");
+			Map.entry("cocorvolt", c -> {
+				c.uso("G076");
+				c.uso("G076");
 			}),
 			Map.entry("renacoco", c -> {
 				c.eu().hp /= 2;
@@ -693,11 +655,10 @@ class NovatosTest {
 				c.eu().hp = c.eu().hpMax / 4;
 				c.usa(BASICO);
 			}),
-			Map.entry("cabacoco", c -> c.uso("gc021o003")),
+			Map.entry("cabacoco", c -> c.uso("carta_na_manga")),
 			Map.entry("sirenoco", c -> c.uso("ORIG_ARPEJO")),
 			Map.entry("quetzalcoco", c -> c.eu().passivaAgiu = new Cena("quetzalcoco", "taturico").eu().passivaAgiu), // ao entrar
 			Map.entry("wukoco", c -> c.uso(BASICO)),
-			Map.entry("garnaparte", c -> c.uso(BASICO)),
 			Map.entry("karakanto", c -> {
 				c.dado.valor = 0.24;
 				c.usa(BASICO);
@@ -705,7 +666,6 @@ class NovatosTest {
 			Map.entry("alvorante", c -> c.uso(BASICO)),
 			Map.entry("cisnevao", c -> c.uso(MAGICO)),
 			Map.entry("corveu", c -> c.usa(BASICO)),
-			Map.entry("esporacus", c -> c.uso(BASICO)),
 			Map.entry("alectarion", c -> c.usa(FOGO)),
 			Map.entry("kintsugema", c -> c.usa(BASICO)));
 
@@ -714,12 +674,13 @@ class NovatosTest {
 		final Set<String> mudas = new HashSet<>();
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final String id = DadosGaletocraft.get().especie(n).id();
-			if (DadosGaletocraft.get().especie(n).primeiraForma() || "vesperon".equals(id)) // ficha provisória: ainda sem passiva
+			if ("vesperon".equals(id)) // ficha provisória: ainda sem passiva
 				continue;
-			assertTrue(AGE.containsKey(id), "falta dizer como a passiva de " + id + " age");
-			final Cena c = new Cena(id, "taturico".equals(id) ? "cocorak" : "taturico");
+			final String passiva = DadosGaletocraft.get().especie(n).passivaId();
+			assertTrue(AGE.containsKey(passiva), "falta dizer como a passiva de " + id + " age");
+			final Cena c = new Cena(id, "cocorrego");
 			c.eu().passivaAgiu = false; // o que ela fez ao entrar já teve a fita dela
-			AGE.get(id).accept(c);
+			AGE.get(passiva).accept(c);
 			if (!c.eu().passivaAgiu)
 				mudas.add(id);
 		}
@@ -729,7 +690,7 @@ class NovatosTest {
 	/** Quem não fez nada não ganha fita: a guarda de um golpe que não machuca ninguém. */
 	@Test
 	void semMotivoAFitaNaoDesce() {
-		for (String id : List.of("pirococo", "esporoco", "quartzalo", "faiscoco", "garnaparte", "kintsugema", "esporacus", "karakanto", "cisnevao", "alvorante", "alectarion")) {
+		for (String id : List.of("pirococo", "cocorrego", "esporoco", "cocorvolt", "taturico", "axococo", "quartzalo", "faiscoco", "garnaparte", "castoroco", "mariposoco", "kintsugema", "esporacus", "renacoco", "frankoco", "cabacoco", "karakanto", "cisnevao", "alvorante", "alectarion")) {
 			final Cena c = new Cena(id, "vagalo");
 			c.eu().passivaAgiu = false;
 			c.uso("concentracao");
