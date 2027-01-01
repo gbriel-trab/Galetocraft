@@ -1,0 +1,65 @@
+{
+  "etapa": "V5 · 4 · Entrega",
+  "unidades_por_bloco": 16,
+  "medidas": {
+    "altura": {
+      "unidades": 96.0,
+      "H": 1.0
+    },
+    "perfil": {
+      "unidades": 132.443,
+      "H": 1.3796
+    },
+    "largura": {
+      "unidades": 115.2,
+      "H": 1.2
+    },
+    "tronco_juba_largura": {
+      "unidades": 52.797,
+      "H": 0.55
+    },
+    "peito_juba_altura": {
+      "unidades": 46.595,
+      "H": 0.4854
+    },
+    "garupa_altura": {
+      "unidades": 31.346,
+      "H": 0.3265
+    },
+    "topo_juba": {
+      "unidades": 62.101,
+      "H": 0.6469
+    },
+    "olho_altura": {
+      "unidades": 43.199,
+      "H": 0.45
+    },
+    "pe_comprimento": {
+      "unidades": 23.064,
+      "H": 0.2402
+    },
+    "chifre_d_altura": {
+      "unidades": 22.65,
+      "H": 0.2359
+    }
+  },
+  "altura_apoios": {
+    "pata_d": 0.0,
+    "pata_e": 0.0,
+    "carpo_d": 0.0
+  },
+  "pecas": 140,
+  "solidos": 86,
+  "planos": 54,
+  "efeitos": 38,
+  "ossos": 49,
+  "clipes_preservados": 14,
+  "densidade_min": 1.0,
+  "densidade_max": 1.0,
+  "faces_uv": 700,
+  "atlas": {
+    "width": 256,
+    "height": 256
+  },
+  "cores_opacas": 52
+}

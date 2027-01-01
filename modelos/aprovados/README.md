@@ -1,6 +1,6 @@
 # Galetocraft · Galetário 3D
 
-24 Cocorídeos de #001 a #024 · Seleção de 22 de dezembro de 2026
+24 Cocorídeos de #001 a #024 · Seleção de 31 de dezembro de 2026
 
 [Manifesto com versões e hashes](manifesto.json) · [Verificador local](validar.py) · [Instruções para o Claude](PROMPT_CLAUDE.txt)
 
@@ -14,6 +14,78 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## #001 · Pirococó V8
+
+O Galo-Fênix mede 2 blocos das garras ao topo da crista na pose neutra. A versão V8 tem 14 animações, 44 ossos e 12 gotas na cauda tripla. A V7.4 fica como referência histórica.
+
+[Quatro vistas](Pirococo_V8_Celular.jpg) · [Comparação com Renacocó e V7.4](Pirococo_V8_Comparacao.jpg) · [Rinha e brilho](Pirococo_V8_Rinha.jpg) · [Vídeo dos 14 movimentos](Pirococo_V8_Movimentos.mp4)
+
+- [Blockbench para o mod](Pirococo_V8.bbmodel) · [Blockbench em escala direta](Pirococo_V8_2_Blocos.bbmodel) · [GLB](Pirococo_V8.glb)
+- [Pacote para o Claude](Galetocraft_Pirococo_V8_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Pirococo_V8_MC1.21.11.zip)
+
+Os recursos do manifesto usam a escala de trabalho do renderizador atual, com 63,9 unidades e fator `32f / 63.9f`. A cópia de 32 unidades serve para edição sem redução. Aplicar o fator nessa cópia reduziria a altura duas vezes. O código do jogo continua inalterado. A ligação dos novos movimentos aos controladores, incluindo a corrida e o ataque simples, e o teste no cliente ficam para a integração.
+
+## Glacibala e Orcarrasco · Marinhos V1
+
+Os dois épicos têm 13 animações cada e manifestos próprios no pacote para o Claude. Eles ficam fora da numeração #001 a #024.
+
+| Espécie | Elementos | Ação visual de Rinha | Arquivos |
+|---|---|---|---|
+| Glacibala · A Ilha Errante | Água e Gelo | Maré glacial | [BBMODEL](Glacibala_V1.bbmodel) · [GLB](Glacibala_V1.glb) · [Textura](Glacibala_V1.png) · [Máscara](Glacibala_V1_glowmask.png) · [Ficha](Glacibala_V1_Celular.jpg) |
+| Orcarrasco · O Executor dos Mares | Água e Fogo | Erupção de vapor | [BBMODEL](Orcarrasco_V1.bbmodel) · [GLB](Orcarrasco_V1.glb) · [Textura](Orcarrasco_V1.png) · [Máscara](Orcarrasco_V1_glowmask.png) · [Ficha](Orcarrasco_V1_Celular.jpg) |
+
+[Comparação com o Renacocó](Glacibala_Orcarrasco_V1_Comparacao.jpg) · [Gelo e magma](Glacibala_Orcarrasco_V1_Gelo_e_Magma.jpg) · [Vídeo dos 26 movimentos](Glacibala_Orcarrasco_V1.mp4)
+
+[Pacote para o Claude](Galetocraft_Glacibala_Orcarrasco_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Glacibala_Orcarrasco_V1_MC1.21.11.zip)
+
+Extraia o pacote completo da dupla e execute `python3 Glacibala/validar.py` e `python3 Orcarrasco/validar.py`. A geometria GeckoLib já está dimensionada. O registro das entidades e o teste no cliente ficam para a integração.
+
+## Medusíria e Abissolume · Marinhos V1
+
+Os dois Cocorídeos raros têm 13 animações cada. A Medusíria gira com seis tentáculos articulados. O Abissolume balança a isca luminosa antes da mordida.
+
+| Espécie | Elementos | Movimento de Rinha | Arquivos |
+|---|---|---|---|
+| Medusíria · A Bailarina das Marés | Água e Elétrico | Dança Voltaica | [BBMODEL](Medusiria_V1.bbmodel) · [GLB](Medusiria_V1.glb) · [Textura](Medusiria_V1.png) · [Máscara de brilho](Medusiria_V1_glowmask.png) · [Ficha](Medusiria_V1_Celular.jpg) |
+| Abissolume · A Luz do Abismo | Água e Escuridão | Mordida Abissal | [BBMODEL](Abissolume_V1.bbmodel) · [GLB](Abissolume_V1.glb) · [Textura](Abissolume_V1.png) · [Máscara de brilho](Abissolume_V1_glowmask.png) · [Ficha](Abissolume_V1_Celular.jpg) |
+
+[Comparação com o Renacocó V7.1](Medusiria_Abissolume_V1_Comparacao.jpg) · [Bioluminescência](Medusiria_Abissolume_V1_Bioluminescencia.jpg) · [Animações para celular](Medusiria_Abissolume_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Medusiria_Abissolume_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Medusiria_Abissolume_V1_MC1.21.11.zip)
+
+O pacote para o Claude inclui quatro vistas por espécie, os manifestos e os recursos GeckoLib. Após extrair o ZIP, execute `python3 Medusiria/validar.py` e `python3 Abissolume/validar.py`. Os nomes das ações são provisórios. Os modelos têm aprovação visual e aguardam teste no Minecraft.
+
+## Tartugalo, Martélion e Morsgard · Marinhos V1
+
+Os três modelos têm 13 animações cada, incluindo uma ação própria de Rinha. As fichas mostram quatro vistas e abrem em formato vertical para celular.
+
+| Espécie | Raridade | Elementos | Movimento | Arquivos |
+|---|---|---|---|---|
+| Tartugalo · O Navegante | Comum | Água e Terra | Giro do casco | [BBMODEL](Tartugalo_V1.bbmodel) · [GLB](Tartugalo_V1.glb) · [Textura](Tartugalo_V1.png) · [Ficha](Tartugalo_V1_Celular.jpg) |
+| Martélion · O Gladiador Oceânico | Raro | Água e Terra | Golpe de martelo | [BBMODEL](Martelion_V1.bbmodel) · [GLB](Martelion_V1.glb) · [Textura](Martelion_V1.png) · [Ficha](Martelion_V1_Celular.jpg) |
+| Morsgard · O Guardião dos Fiordes | Raro | Água e Gelo | Impacto glacial | [BBMODEL](Morsgard_V1.bbmodel) · [GLB](Morsgard_V1.glb) · [Textura](Morsgard_V1.png) · [Ficha](Morsgard_V1_Celular.jpg) |
+
+[Comparação com o Renacocó V7.1](Tartugalo_Martelion_Morsgard_V1_Comparacao.jpg) · [Animações](Tartugalo_Martelion_Morsgard_V1_Movimentos.mp4) · [Vídeo para celular](Tartugalo_Martelion_Morsgard_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Tartugalo_Martelion_Morsgard_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Tartugalo_Martelion_Morsgard_V1_MC1.21.11.zip)
+
+O pacote para o Claude inclui as vistas em PNG transparente, os arquivos de edição e os recursos GeckoLib. Após extrair o ZIP, execute `python3 Tartugalo/validar.py`, `python3 Martelion/validar.py` e `python3 Morsgard/validar.py`. A aprovação é visual. O teste no Minecraft segue pendente.
+
+## Polvocó e Baiacó · Marinhos V1
+
+Dois Cocorídeos comuns de Água, com 13 animações cada e sem número de catálogo definido.
+
+| Espécie | Ação em Rinha | Modelo | Prancha |
+|---|---|---|---|
+| Polvocó · O Mestre do Disfarce | Camuflagem de alga e coral | [BBMODEL](Polvoco_V1.bbmodel) · [GLB](Polvoco_V1.glb) | [Vistas e camuflagens](Polvoco_V1_Vistas.png) |
+| Baiacó · O Balão Espinhoso | Inflação com espinhos retráteis | [BBMODEL](Baiaco_V1.bbmodel) · [GLB](Baiaco_V1.glb) | [Vistas e inflação](Baiaco_V1_Vistas.png) |
+
+[Prévia da dupla](Polvoco_Baiaco_V1.png) · [Comparação com o Renacocó](Polvoco_Baiaco_V1_Comparacao.png) · [Animações](Polvoco_Baiaco_V1_Movimentos.mp4) · [Vídeo para celular](Polvoco_Baiaco_V1_Mobile.mp4)
+
+[Pacote para o Claude](Galetocraft_Polvoco_Baiaco_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Polvoco_Baiaco_V1_MC1.21.11.zip)
+
+Após extrair o pacote para o Claude, execute `python3 Polvoco/validar.py` e `python3 Baiaco/validar.py`. O renderizador do mod precisa selecionar a [textura de alga](Polvoco_V1_Alga.png) ou [de coral](Polvoco_V1_Coral.png) durante a camuflagem e restaurar a [pintura principal](Polvoco_V1.png) ao encerrar a ação. A inflação e os espinhos do Baiacó já fazem parte do clipe `inflar`. A aprovação é visual. O teste no Minecraft segue pendente.
+
 ## Cinco formas iniciais aprovadas · V1
 
 Dunico, Ventisco, Trovim, Cisneve e Corvino têm 13 animações cada, incluindo um especial de Rinha por espécie. Com o trio V2, o Galetário reúne [oito formas iniciais](Oito_Iniciais.png). Os cinco têm identificadores próprios e ficam fora do manifesto numerado de #001 a #024.
@@ -26,13 +98,13 @@ Dunico, Ventisco, Trovim, Cisneve e Corvino têm 13 animações cada, incluindo 
 | Cisneve | Gelo | Cisne de gelo | [BBMODEL](Cisneve_V1.bbmodel) · [GLB](Cisneve_V1.glb) | [Vistas](Cisneve_V1_Vistas.png) · [Comparação](Cisneve_V1_Comparacao.png) |
 | Corvino | Escuridão | Eclipse | [BBMODEL](Corvino_V1.bbmodel) · [GLB](Corvino_V1.glb) | [Vistas](Corvino_V1_Vistas.png) · [Comparação](Corvino_V1_Comparacao.png) |
 
-[Mesma escala do Renacocó V7.1](Cinco_Iniciais_Renacoco_V1.png) · [As oito formas iniciais](Oito_Iniciais.png)
+[Os cinco iniciais](Cinco_Iniciais_3D_V1.png) · [Comparação com o Renacocó V7.1](Cinco_Iniciais_Renacoco_V1.png) · [Especiais em Rinha](Cinco_Iniciais_V1_Especiais.png)
 
-[Recursos para Minecraft 1.21.11](Galetocraft_Cinco_Iniciais_V1_MC1.21.11.zip)
+[Pacote para o Claude](Galetocraft_Cinco_Iniciais_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Cinco_Iniciais_V1_MC1.21.11.zip)
 
-O pacote inteiro, os vídeos e o Galetário 3D estão na ramificação `entrega/galetario-aprovados-001-024`.
+[Galetário 3D interativo](Galetario_Cinco_Iniciais_V1.html) · [Giro em 360°](Cinco_Iniciais_360_V1.mp4) · [Animações e especiais](Cinco_Iniciais_Animacoes_V1.mp4)
 
-Os cinco estão no mod desde 28/12/2026, com a ficha provisória descrita em [JOGABILIDADE.md](../../JOGABILIDADE.md).
+Baixe o HTML e abra em um navegador com WebGL. Escolha uma espécie e ative **+ Renacocó** para comparar os modelos na mesma escala. Para integrar os 20 recursos, extraia o pacote para o Claude e siga o arquivo `Prompt_Opus.txt`. Cada pasta de personagem contém seu próprio `manifesto.json` e `validar.py`. A aprovação é visual. Os testes nativos no Blockbench e no Minecraft seguem pendentes.
 
 ## Formas iniciais aprovadas · V2
 
@@ -44,17 +116,17 @@ Cinerim, Marulino e Oleana têm 13 animações cada. A V2 foi aprovada com as pr
 | Marulino | Água | Onda | [BBMODEL](Marulino_V2.bbmodel) · [GLB](Marulino_V2.glb) | [Vistas](Marulino_V2_Vistas.png) · [Comparação](Marulino_V2_Comparacao.png) |
 | Oleana | Planta | Pólen | [BBMODEL](Oleana_V2.bbmodel) · [GLB](Oleana_V2.glb) | [Vistas](Oleana_V2_Vistas.png) · [Comparação](Oleana_V2_Comparacao.png) |
 
-[Mesma escala do Renacocó V7.1](Iniciais_Renacoco_V2.png)
+[Trio V2](Iniciais_3D_V2.png) · [Mesma escala do Renacocó V7.1](Iniciais_Renacoco_V2.png) · [V1 e V2 de frente](Iniciais_V1_V2.png)
 
-[Recursos para Minecraft 1.21.11](Galetocraft_Iniciais_V2_MC1.21.11.zip)
+[Pacote para o Claude](Galetocraft_Iniciais_V2_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Iniciais_V2_MC1.21.11.zip)
 
-O pacote inteiro, os vídeos e a comparação com a V1 estão na ramificação `entrega/galetario-aprovados-001-024`.
+[Giro em 360°](Iniciais_V2_360.mp4) · [Animações e especiais](Iniciais_V2_Animacoes.mp4)
 
-As três estão no mod desde 28/12/2026, com a ficha provisória descrita em [JOGABILIDADE.md](../../JOGABILIDADE.md).
+Extraia o pacote para o Claude em uma pasta própria. Use o `manifesto.json` e execute o `validar.py` de cada pasta de personagem. O arquivo `Prompt_Opus.txt` orienta a integração dos 12 recursos no mod. No visualizador, use a V1 apenas para comparação. A aprovação é visual. Os testes nativos no Blockbench e no Minecraft seguem pendentes.
 
-## Oito modelos adicionais aprovados
+## Dez modelos adicionais aprovados
 
-Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 105 animações ao todo. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
+Vésperon V4 E3, Nidhárok V5, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 120 clipes ao todo. O Vésperon inclui somente o ciclo de fumaça. Use o Nidhárok V5 para integração. As versões V2 e V3 ficam como histórico. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
 
 | Modelo e instruções | Tipo e raridade | Clipes | Modelos 3D | Pacotes |
 |---|---|---:|---|---|
@@ -66,11 +138,10 @@ Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, 
 | [Cisnevão](Cisnevao_V7_5.md) | Gelo · Inicial | 13 | [BBMODEL](Cisnevao_V7_5.bbmodel) · [GLB](Cisnevao_V7_5.glb) | [Claude](Galetocraft_Cisnevao_V7_5_Opus.zip) · [Minecraft](Galetocraft_Cisnevao_V7_5_MC1.21.11.zip) |
 | [Corvéu](Corveu_V7_5.md) | Escuridão · Inicial | 14 | [BBMODEL](Corveu_V7_5.bbmodel) · [GLB](Corveu_V7_5.glb) | [Claude](Galetocraft_Corveu_V7_5_Opus.zip) · [Minecraft](Galetocraft_Corveu_V7_5_MC1.21.11.zip) |
 | [Alectarion](Alectarion_V7_5.md) | Terra · Raridade em aberto | 14 | [BBMODEL](Alectarion_V7_5.bbmodel) · [GLB](Alectarion_V7_5.glb) | [Claude](Galetocraft_Alectarion_V7_5_Opus.zip) · [Minecraft](Galetocraft_Alectarion_V7_5_MC1.21.11.zip) |
-| [Vésperon](Vesperon_V4_E3.md) | Escuridão e Gelo · Mítico | 1 | [BBMODEL](Vesperon_V4_E3.bbmodel) · [GLB](Vesperon_V4_E3.glb) | [Minecraft](Galetocraft_Vesperon_V4_E3_MC1.21.11.zip) |
+| [Nidhárok](Nidharok_V5.md) | Escuridão e Fogo · Lendário | 14 | [BBMODEL](Nidharok_V5.bbmodel) · [GLB](Nidharok_V5.glb) | [Claude](Galetocraft_Nidharok_V5_Opus.zip) · [Minecraft](Galetocraft_Nidharok_V5_MC1.21.11.zip) |
+| [Vésperon](Vesperon_V4_E3.md) | Escuridão e Terra · Raridade em aberto | 1 | [BBMODEL](Vesperon_V4_E3.bbmodel) · [GLB](Vesperon_V4_E3.glb) | [Claude](Galetocraft_Vesperon_V4_E3_Opus.zip) · [Minecraft](Galetocraft_Vesperon_V4_E3_MC1.21.11.zip) |
 
-O Vésperon V4 entrou no mod em 30/12/2026, sem nenhuma mudança na forma nem na pintura. A página dele diz "Escuridão e Terra"; no jogo valem os elementos que o dono pediu, **Escuridão e Gelo**. Ele veio só com o movimento da fumaça, e as outras animações foram feitas para o jogo (`ferramentas/animacao/mestre`). O pacote inteiro, com os vídeos e as comparações, está na ramificação `entrega/galetario-aprovados-001-024`.
-
-Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes oito modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
+Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes dez modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
 
 ## #006 · Cocórvolt V7.1
 
@@ -86,11 +157,11 @@ Na raiz da entrega, com Python 3.9 ou posterior, execute
 python3 modelos/aprovados/validar.py
 ```
 
-No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 188 clipes.
+No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 196 clipes.
 
 ## Escolha das versões
 
-O Pirococó usa as pernas originais da V7.4. A Esporocó usa a V5 aprovada. A revisão de olhos V5.1 aparece no estudo de estilo, com aprovação específica ainda sem confirmação. O Cocórak usa a V5.2 de barriga quadrada. O Cocórion usa a crista Vendaval. O Faíscocó Raro substitui a versão do lote V6. O Quetzalcocó e o Wukocó foram confirmados na V7.3.
+O Pirococó V8 mede 2 blocos em pose neutra com o fator de escala `32f / 63.9f` do renderizador. A Esporocó usa a V5 aprovada. A revisão de olhos V5.1 aparece no estudo de estilo, com aprovação específica ainda sem confirmação. O Cocórak usa a V5.2 de barriga quadrada. O Cocórion usa a crista Vendaval. O Faíscocó Raro substitui a versão do lote V6. O Quetzalcocó e o Wukocó foram confirmados na V7.3.
 
 ## Modelos e arquivos de jogo
 
@@ -98,7 +169,7 @@ As origens no manifesto são relativas à pasta deste documento. A pasta [recurs
 
 | Nº | Cocorídeo | Versão | Clipes | Edição e prévia | GeckoLib |
 |---|---|---|---:|---|---|
-| 001 | Pirococó | V7.4 | 6 | [BBMODEL](Pirococo_V7_4.bbmodel) · [GLB](Pirococo_V7_4.glb) | [Geometria](recursos/pirococo.geo.json) · [Animações](recursos/pirococo.animation.json) |
+| 001 | Pirococó | V8 | 14 | [BBMODEL](Pirococo_V8.bbmodel) · [GLB](Pirococo_V8.glb) | [Geometria](recursos/pirococo.geo.json) · [Animações](recursos/pirococo.animation.json) |
 | 002 | Cocórrego | V6.1 | 6 | [BBMODEL](Cocorrego_V6_1.bbmodel) · [GLB](Cocorrego_V6_1.glb) | [Geometria](recursos/cocorrego.geo.json) · [Animações](recursos/cocorrego.animation.json) |
 | 003 | Esporocó | V5 | 8 | [BBMODEL](Esporoco_V5.bbmodel) · [GLB](Esporoco_V5.glb) | [Geometria](recursos/esporoco.geo.json) · [Animações](recursos/esporoco.animation.json) |
 | 004 | Cocórak | V5.2 Barriga Quadrada | 7 | [BBMODEL](Cocorak_V5_2_Barriga_Quadrada.bbmodel) · [GLB](Cocorak_V5_2_Barriga_Quadrada.glb) | [Geometria](recursos/cocorak.geo.json) · [Animações](recursos/cocorak.animation.json) |

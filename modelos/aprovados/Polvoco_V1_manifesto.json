@@ -1,0 +1,80 @@
+{
+  "nome": "Polvocó",
+  "titulo": "O Mestre do Disfarce",
+  "id": "polvoco",
+  "elementos": [
+    "Água"
+  ],
+  "raridade": "Comum",
+  "versao": "V1",
+  "identificador_geometria": "geometry.polvoco",
+  "altura_visual_blocos": 1.15,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Polvoco_V1.bbmodel",
+      "bytes": 1506588,
+      "sha256": "24ff4a14c5581531fd67ae95a640ea52fc3d08eae52489c90ac12e4a4edd7b77"
+    },
+    "glb": {
+      "arquivo": "Polvoco_V1.glb",
+      "bytes": 507236,
+      "sha256": "cdbe8ad5111d8ffe6679cb41676a80fc4bc4f8828513529e7bf64aefe0ba12df"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/polvoco.animation.json",
+      "bytes": 268337,
+      "sha256": "ff2e9ab4df59f9cfe991d7fe12981a31ba4410fd84cd958810c83b83caa2f14e",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/polvoco.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/polvoco.geo.json",
+      "bytes": 24579,
+      "sha256": "9a2bb3b9438e7d398bf8a8af5b8864239d4505dabcf66b732609d050390b5674",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/polvoco.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/polvoco.png",
+      "bytes": 2367,
+      "sha256": "6f713d96323f527df940b64bad71e53d97713bd20bdb6547297854b32226130d",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/polvoco.png"
+    },
+    "coral": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/polvoco_coral.png",
+      "bytes": 3547,
+      "sha256": "a86af200aae1864c6f36f4e48acdc404c1880d9272c6293c4c797d6d56612420",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/polvoco_coral.png"
+    },
+    "alga": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/polvoco_alga.png",
+      "bytes": 3623,
+      "sha256": "e226134fc7e035f4c78529c04ee80f4d0d1552d2966ccf3c9ca96e0000ef7657",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/polvoco_alga.png"
+    }
+  },
+  "textura_px": [
+    128,
+    128
+  ],
+  "pecas": 62,
+  "ossos": 31,
+  "clipes": [
+    "animation.polvoco.idle",
+    "animation.polvoco.walk",
+    "animation.polvoco.corrida",
+    "animation.polvoco.briga",
+    "animation.polvoco.ataque",
+    "animation.polvoco.ataque_investida",
+    "animation.polvoco.esquiva",
+    "animation.polvoco.dor",
+    "animation.polvoco.apresentacao",
+    "animation.polvoco.repouso",
+    "animation.polvoco.vitoria",
+    "animation.polvoco.camuflagem",
+    "animation.polvoco.nado"
+  ],
+  "total_clipes": 13
+}

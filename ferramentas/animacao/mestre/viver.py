@@ -1,6 +1,7 @@
 """Os movimentos do dia a dia que ficam em laço: parado, andar, correr, voar, dormir, deitado."""
 import random, zlib
 import numpy as np
+import mar
 from curvas import K, F, onda, pulso, pulso_laco, treme
 from poses import poses, mais, vezes
 
@@ -48,6 +49,7 @@ def bate_asas(c, voltas, amp, meio=0.0, fase=0.0, desce=.42):
 def andar(e, j):
     T = j.t_andar; c = e.cena("walk", T, laco=True)
     if j.anda == "paira": return paira(c, e, j, frente=1.0)
+    if j.anda in mar.ESTILOS: poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     f = c.t / T; S = j.passo; beta = j.apoio; poses(c, [(0, j.pose)])
     v = passada(c, j, S, T, beta, j.alto, fora=.05); q = j.quica
     c.y += -.05 - .015 * j.peso + .045 * q * np.cos(4 * np.pi * (f - .335)) + .008 * q * np.cos(8 * np.pi * (f - .1))
@@ -101,6 +103,7 @@ def virar(e, j):
     """Virou o corpo sem sair do lugar: passinhos de marcar passo, um pé de cada vez, em vez de rodar como estátua no prato."""
     T = float(np.clip(j.t_andar * .8, .5, .84)); c = e.cena("virar", T, laco=True)
     if j.anda == "paira": return paira(c, e, j)
+    if j.anda in mar.ESTILOS: c = e.cena("virar", j.t_andar, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     f = c.t / T; poses(c, [(0, j.pose)])
     passada(c, j, .1, T, .62, max(.24, j.alto * .8), puxa=30, fora=.07); q = j.quica
     if e.quatro: patas_da_frente(c, .1, .62, .2)
@@ -118,6 +121,7 @@ def virar(e, j):
 def trotar(e, j):
     """O passo do meio: mais depressa que o andar e sem se atirar como na corrida. A velocidade dele fica no meio das outras duas."""
     if j.anda == "paira": return paira(e.cena("trote", j.t_corre, laco=True), e, j, frente=1.0, correndo=.45)
+    if j.anda in mar.ESTILOS: c = e.cena("trote", (j.t_andar * j.t_corre) ** .5, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     w = .55; T = float(np.clip(j.t_andar * .68, .42, .74)); beta = .5; alvo = (j.passo / j.apoio / j.t_andar * v_corrida(e, j)) ** .5
     S = alvo * beta * T
     S = min(S, 1.7)
@@ -162,6 +166,7 @@ def v_corrida(e, j):
 
 def correr(e, j):
     T = j.t_corre; tipo = j.corre
+    if j.anda in mar.ESTILOS: c = e.cena("corrida", T, laco=True); poses(c, [(0, j.pose)]); return mar.nadar(c, e, j)
     if tipo in ("paira", "bola", "quatro"):
         c = e.cena("corrida", T, laco=True)
         return paira(c, e, j, frente=1.0, correndo=1.0) if tipo == "paira" else bola(c, e, j) if tipo == "bola" else galope(c, e, j)
@@ -239,6 +244,7 @@ def respiro(c, j, forca=1.0, voltas=None):
 def parado(e, j, nome="idle"):
     base = e.base[nome if nome in e.base else "idle"].duracao; D = base * (2 if base < 5.2 else 1); c = e.cena(nome, D, laco=True); t = c.t
     if j.anda == "paira": paira(c, e, j); olhares(c, e, j); return assina(c, e, j)
+    if j.anda in mar.ESTILOS: poses(c, [(0, j.pose)]); respiro(c, j, .8); mar.nadar(c, e, j, "idle"); olhares(c, e, j); return assina(c, e, j)
     poses(c, [(0, j.pose)]); respiro(c, j); olhares(c, e, j)
     # troca o peso de uma perna para a outra no meio da volta; o pé livre se ajeita
     tr = j.troca; w = K(t, [(0, 0), (.06 * D, 1), (.46 * D, 1), (.54 * D, -1), (.94 * D, -1), (D, 0)])
@@ -295,6 +301,7 @@ def deitado(e, j): return dormir(e, j, "deitado", True)
 # ------------------------------------------------------------------ no ar
 def esvoacar(e, j, nome="esvoacar"):
     """Voo curto de galinha: asa que bate de verdade, corpo que sobe em cada batida, pernas penduradas."""
+    if j.anda in mar.ESTILOS: return mar.no_ar(e, j, nome)
     T = .32 + .1 * j.peso if nome == "esvoacar" else round(.5 + .2 * j.peso, 2); c = e.cena(nome, T, laco=True); f = c.t / T
     o = bate_asas(c, 1, 46 if not e.braco["d"] else 34, meio=44 if not e.braco["d"] else 50); sobe = -np.sin(TAU * (f - .02))
     c.y += (.1 + .05 * j.quica) * -np.cos(TAU * (f - .42)); c.pit += 8 - 5 * np.cos(TAU * (f - .2)); c.est *= 1 + .02 * np.cos(TAU * (f - .42))

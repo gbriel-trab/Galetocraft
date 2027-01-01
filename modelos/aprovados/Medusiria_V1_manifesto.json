@@ -1,0 +1,75 @@
+{
+  "nome": "Medusíria",
+  "titulo": "A Bailarina das Marés",
+  "id": "medusiria",
+  "elementos": [
+    "Água",
+    "Elétrico"
+  ],
+  "raridade": "Raro",
+  "versao": "V1",
+  "identificador_geometria": "geometry.medusiria",
+  "altura_visual_blocos": 2.49,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Medusiria_V1.bbmodel",
+      "bytes": 1660689,
+      "sha256": "628c6e554fd8e51adb4cdb2bebbfabe64019e7ebdf543fcfdb2397d5d3a68cde"
+    },
+    "glb": {
+      "arquivo": "Medusiria_V1.glb",
+      "bytes": 705844,
+      "sha256": "bfbe43ba98832cdfeb793cd3ef15af6783e79a6a6eff28360af5ce741cab7215"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/medusiria.animation.json",
+      "bytes": 280762,
+      "sha256": "ba806fa32de1299cc1446b1a59a1d75daf72a542f1eee838bb6a8c509d4446ac",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/medusiria.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/medusiria.geo.json",
+      "bytes": 64459,
+      "sha256": "f362b810aa01d4a5ab6c2c491d9208b59c0469399c80f173e35e8eb980f847c3",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/medusiria.geo.json"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/medusiria_glowmask.png",
+      "bytes": 2047,
+      "sha256": "a0300281d7458139e21ade12911729815aa86c60d729efa26f058ff33cf7efcf",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/medusiria_glowmask.png"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/medusiria.png",
+      "bytes": 15527,
+      "sha256": "a5808e734a17c49f6fdf3e7994e04f8fcdd3ceb2029716cc4a05ee682d5c5924",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/medusiria.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 165,
+  "ossos": 36,
+  "clipes": [
+    "animation.medusiria.idle",
+    "animation.medusiria.walk",
+    "animation.medusiria.corrida",
+    "animation.medusiria.briga",
+    "animation.medusiria.ataque",
+    "animation.medusiria.ataque_investida",
+    "animation.medusiria.esquiva",
+    "animation.medusiria.dor",
+    "animation.medusiria.apresentacao",
+    "animation.medusiria.repouso",
+    "animation.medusiria.vitoria",
+    "animation.medusiria.danca_voltaica",
+    "animation.medusiria.nado"
+  ],
+  "total_clipes": 13
+}

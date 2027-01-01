@@ -1,0 +1,68 @@
+{
+  "nome": "Baiacó",
+  "titulo": "O Balão Espinhoso",
+  "id": "baiaco",
+  "elementos": [
+    "Água"
+  ],
+  "raridade": "Comum",
+  "versao": "V1",
+  "identificador_geometria": "geometry.baiaco",
+  "altura_visual_blocos": 1.0,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Baiaco_V1.bbmodel",
+      "bytes": 833224,
+      "sha256": "167c7ff6b374ba2c300069b0951c4dc6b67b47f5b555b1064a33bff81284c4b3"
+    },
+    "glb": {
+      "arquivo": "Baiaco_V1.glb",
+      "bytes": 285436,
+      "sha256": "e9a00ecb8f334f1b0b9d085c86aec091e42c52bc95b866dd78e56b6257f7ec4c"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/baiaco.animation.json",
+      "bytes": 141668,
+      "sha256": "48162a4f524c8730aabda1bacd3b59a950dea6a72b0c6744f5b136ff702804de",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/baiaco.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/baiaco.geo.json",
+      "bytes": 28860,
+      "sha256": "422e73da31fd499cb8e8adf115d3fb2ca2484a23e39db96cf08c20eb8d4b0347",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/baiaco.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/baiaco.png",
+      "bytes": 2371,
+      "sha256": "65c389531357d3cb0e2f5673d5e8de125865396626ce1c386503faf5019b1fb9",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/baiaco.png"
+    }
+  },
+  "textura_px": [
+    128,
+    128
+  ],
+  "pecas": 75,
+  "ossos": 27,
+  "clipes": [
+    "animation.baiaco.idle",
+    "animation.baiaco.walk",
+    "animation.baiaco.corrida",
+    "animation.baiaco.briga",
+    "animation.baiaco.ataque",
+    "animation.baiaco.ataque_investida",
+    "animation.baiaco.esquiva",
+    "animation.baiaco.dor",
+    "animation.baiaco.apresentacao",
+    "animation.baiaco.repouso",
+    "animation.baiaco.vitoria",
+    "animation.baiaco.inflar",
+    "animation.baiaco.nado"
+  ],
+  "total_clipes": 13
+}

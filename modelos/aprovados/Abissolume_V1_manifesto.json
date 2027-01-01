@@ -1,0 +1,75 @@
+{
+  "nome": "Abissolume",
+  "titulo": "A Luz do Abismo",
+  "id": "abissolume",
+  "elementos": [
+    "Água",
+    "Escuridão"
+  ],
+  "raridade": "Raro",
+  "versao": "V1",
+  "identificador_geometria": "geometry.abissolume",
+  "altura_visual_blocos": 1.54,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Abissolume_V1.bbmodel",
+      "bytes": 920938,
+      "sha256": "1543eb47a9804c8cadc7cbae3cba51ad277cddaa4da207165a7b9cbb4a81e615"
+    },
+    "glb": {
+      "arquivo": "Abissolume_V1.glb",
+      "bytes": 509888,
+      "sha256": "1c6b895ea07f2870ad6f335bca51402a4460f7a6982178d4d13a443e3cec4320"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/abissolume.animation.json",
+      "bytes": 137585,
+      "sha256": "cdb5b704e621fe036480172e92f80e4c71db852659fea03f08b3251aeed9ab07",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/abissolume.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/abissolume.geo.json",
+      "bytes": 80335,
+      "sha256": "3e163ee3413ec4e6e8de04080a3c97e64443ffd69df1d214fad78e11b7c2dea3",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/abissolume.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/abissolume.png",
+      "bytes": 9184,
+      "sha256": "d1820d63a714a3bb34c4f53246a3d090b0fe10f87f55e61cebacbe5f3c94281d",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/abissolume.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/abissolume_glowmask.png",
+      "bytes": 785,
+      "sha256": "56288b1d740d0d912d8468b44c521888ee125886ddf379c53fcb1b455bab380c",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/abissolume_glowmask.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 210,
+  "ossos": 20,
+  "clipes": [
+    "animation.abissolume.idle",
+    "animation.abissolume.walk",
+    "animation.abissolume.corrida",
+    "animation.abissolume.briga",
+    "animation.abissolume.ataque",
+    "animation.abissolume.ataque_investida",
+    "animation.abissolume.esquiva",
+    "animation.abissolume.dor",
+    "animation.abissolume.apresentacao",
+    "animation.abissolume.repouso",
+    "animation.abissolume.vitoria",
+    "animation.abissolume.mordida_abissal",
+    "animation.abissolume.nado"
+  ],
+  "total_clipes": 13
+}

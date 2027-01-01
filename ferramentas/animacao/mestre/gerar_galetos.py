@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[2]
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "ferramentas")]
 import numpy as np
-import base, esqueleto, golpes, gestos, jeitos, luta, palco, servico, truques, viver
+import base, esqueleto, golpes, gestos, jeitos, luta, palco, profundezas, servico, truques, viver
 from curvas import K
 ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"; BASE = AQUI.parent / "base"
 
@@ -39,7 +39,7 @@ def lista(id_, dos_golpes):
 
 def estrelas(c):
     """O anel de estrelas em volta da cabeça de quem está caído, em blocos a partir dos pés: [esquerda dele, cima, frente, raio]."""
-    e = c.e; esc = np.array([-1, 1, -1]) * e.bloco; cubos = e.ossos["cabeca"]["cubos"]; lo = np.min([q["de"] for q in cubos], 0); hi = np.max([q["ate"] for q in cubos], 0)
+    e = c.e; esc = np.array([-1, 1, -1]) * e.bloco; cubos = e.ossos["cabeca"]["cubos"] or e.ossos[e.peito]["cubos"]; lo = np.min([q["de"] for q in cubos], 0); hi = np.max([q["ate"] for q in cubos], 0)
     larga = max(cubos, key=lambda q: math.prod(q["ate"][k] - q["de"][k] for k in range(3))); R, b = c.WR["cabeca"][-1], c.Wb["cabeca"][-1]
     x, y, z = (R @ ((lo + hi) / 2) + b) * esc; cab = (larga["ate"][0] - larga["de"][0]) / 2 * e.bloco; raio = cab + .2
     g = np.array([[a, d, f] for a in np.linspace(0, 1, 5) for d in np.linspace(0, 1, 5) for f in np.linspace(0, 1, 5)]); pts = []
@@ -82,7 +82,7 @@ def especie(a):
         k = neutro(n)
         if k not in es: es[k] = esqueleto.Esqueleto(id_, ASSETS, ant, k, bloco)
         return es[k]
-    if so: mexe = {o for n, d in antigos.items() if n.split(".")[-1] in LACOS for o in d["bones"]}
+    if so: mexe = {esqueleto.apelido(id_, o) for n, d in antigos.items() if n.split(".")[-1] in LACOS for o in d["bones"]}
     for n in sorted(jt, key=lambda n: n not in LACOS):              # os laços primeiro: os gestos precisam mandar em tudo que eles mexem
         if so and n not in so: continue
         e = esq(n); c = jt[n](e, j); c.nome = n
@@ -93,13 +93,14 @@ def especie(a):
         d = c.assar(); clipes[n] = d; medidas[n] = c.dur
         if n not in SOMADOS and (f := na_terra(c))[0] > .07: medidas.setdefault("terra", []).append((n, *f))
         if n in LACOS: mexe |= set(d["bones"])
-        if n in ("walk", "trote", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if e.perna and j.anda != "paira" else 0
+        if n in ("walk", "trote", "corrida"): medidas[n + "_v"] = getattr(c, "velocidade", 0) * e.L * e.bloco if (e.perna or getattr(c, "pisa", False)) and j.anda != "paira" else 0
         if n == "desmaio": e.caido = c.ultima
         if n == "desmaio": medidas["estrelas"] = estrelas(c)
         if n in ("dancar", "dancar_par"): medidas[n + "_a"] = alcance(c, n == "dancar_par")
     if not so or "piscar" in so:
         p = ant["piscar"]; clipes["piscar"] = {"animation_length": .1667, "bones": {}}; medidas["piscar"] = .1667
         clipes["piscar"]["bones"] = json.loads((BASE / f"{id_}.json").read_text(encoding="utf-8"))["animations"]["piscar"]["bones"]
+    for d in clipes.values(): d["bones"] = {esqueleto.de_volta(id_, o): c for o, c in d["bones"].items()}                      # no arquivo, os nomes do modelo
     todos = {k.split(".")[-1]: v for k, v in antigos.items()} | clipes; ordem = [n for n in [*jt, "piscar"] if n in todos]
     arq.parent.mkdir(parents=True, exist_ok=True); arq.write_text(json.dumps({"format_version": "1.8.0", "animations": {f"animation.{id_}.{n}": todos[n] for n in ordem}}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     quadros = sum(len(v) if isinstance(v, dict) else 1 for d in todos.values() for o in d["bones"].values() for v in o.values())

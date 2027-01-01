@@ -19,6 +19,7 @@ class Palco:
         d = sum(self.dobra.values()) + self.P.get("pit", 0) + self.P.get("ppit", 0)                 # asa esticada aponta para o mundo, não para onde o peito dobrou
         if d_frente is not None: v["d_frente"] = d_frente * self.r["d"] + max(0, d_frente) * d
         if e_frente is not None: v["e_frente"] = e_frente * self.r["e"] + max(0, e_frente) * d
+        if self.e.mar: self.q = 1
         for k in ("py", "d_py", "e_py", "pz", "d_pz", "e_pz"):
             if k in v and k.endswith("y"): v[k] *= self.q
         q = mais(v)
@@ -52,6 +53,19 @@ class Palco:
         c, t = self.c, self.t; s = 1 if lado == "d" else -1; u = np.clip((t - t0 + .3) / .3, 0, 1); m = (t > t0 - .3) & (t < t0); c.p[lado]["y"] += np.where(m, alto * self.q * np.sin(np.pi * u ** 1.7), 0); c.p[lado]["pit"] += np.where(m, -14 * np.sin(np.pi * u), 0)
         a = np.where(m, np.sin(np.pi * u), 0); c.x += -.1 * s * a; c.rol += -7 * s * forca * a; g = np.clip((t - t0) / .34, 0, 1) * (t >= t0); b = np.where(t >= t0, np.exp(-g * 5) * np.sin(g * TAU * 2), 0) * (1 - g)
         c.y += -.11 * forca * np.where(t >= t0, np.sin(np.pi * np.clip((t - t0) / .22, 0, 1)), 0) - .04 * forca * b; c.est *= 1 - .035 * forca * np.where(t >= t0, np.sin(np.pi * np.clip((t - t0) / .2, 0, 1)), 0); c.cpit += 5 * forca * b; c.cristaa += 12 * forca * b; return self
+    def osso(self, n, canal, *chaves):
+        """Manda direto num osso que nenhum controle alcança (fita, isca, foice...). Chaves (tempo, graus[, jeito])."""
+        if n in self.e.ossos: self.c.mais(n, **{canal: K(self.t, [(0, 0), *chaves])})
+        return self
+    def corrente(self, ossos, canal, *chaves, atraso=.045, peso=None):
+        """Uma fila de ossos (rabo comprido, fita): o giro pedido se reparte por eles, e a onda desce de um para o outro."""
+        ossos = [n for n in ossos if n in self.e.ossos]; peso = peso or [1] * len(ossos)
+        for i, n in enumerate(ossos): self.c.mais(n, **{canal: peso[i] / sum(peso) * np.interp(self.t - i * atraso, self.t, K(self.t, [(0, 0), *chaves]))})
+        return self
+    def tamanho(self, n, *chaves):
+        """Um osso que cresce ou encolhe (1 = o dele)."""
+        if n in self.e.ossos: self.c.tam[n] = self.c.tam.get(n, 1.0) * K(self.t, [(0, 1), *chaves])
+        return self
     def treme(self, de, ate, graus=1.6, hz=18):
         m = treme(self.t, hz, de, ate); self.c.crol += graus * m; self.c.rol += .5 * graus * m; self.c.x += .012 * graus * m
         for k, s in (("d", 1), ("e", -1)): self.c.a[k]["abre"] += 1.4 * graus * m * s

@@ -1,6 +1,7 @@
 """Gestos de uma vez só da vida no terreiro. Os que podem tocar com o galeto andando, no poleiro ou no colo são SOMADOS (só a
 diferença); os outros mandam no corpo inteiro."""
 import numpy as np
+import mar
 from curvas import K, F, onda, pulso, treme
 from poses import poses, mais, vezes, cabeca_no_chao, bicada_no_chao
 from viver import sorte, bate_asas, altura_da_barriga, TAU, sentado, assina
@@ -162,6 +163,7 @@ CAVALEIRO = {"vesperon"}
 def desmaio(e, j):
     """Nocaute: fica bambo, dá dois passos de bêbado, apaga e tomba de lado; quica, a perna treme e a cabeça assenta (1,3 s)."""
     if e.quatro: return _desmaio_de_quatro(e, j)
+    if e.mar: return mar.desmaio(e, j)
     if e.id in CAVALEIRO: return _desmaio_do_cavaleiro(e, j)
     D = 2.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; s = sorte(e, "queda").choice((-1, 1)); L, O = ("d_", "e_") if s > 0 else ("e_", "d_"); k = caido(e, j, s)
     zero = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0, solto=0)
@@ -176,6 +178,7 @@ def desmaio(e, j):
 def levantar(e, j):
     """Volta a si: uma perna mexe, a cabeça ergue e tomba, empurra o chão com a asa, fica de pé bambo, sacode as penas (1,7 a 2,7 s) e assenta."""
     if e.quatro: return _levantar_de_quatro(e, j)
+    if e.mar: return mar.levantar(e, j)
     if e.id in CAVALEIRO: return _levantar_do_cavaleiro(e, j)
     D = 3.2; c = e.cena("levantar", D); t = c.t; s = sorte(e, "queda").choice((-1, 1)); k = caido(e, j, s); L, O = ("d_", "e_") if s > 0 else ("e_", "d_")
     de_pe = dict(d_pz=0, e_pz=0, d_ppe=0, e_ppe=0, py=0)

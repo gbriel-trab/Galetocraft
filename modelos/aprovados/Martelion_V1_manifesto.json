@@ -1,0 +1,69 @@
+{
+  "nome": "Martélion",
+  "titulo": "O Gladiador Oceânico",
+  "id": "martelion",
+  "elementos": [
+    "Água",
+    "Terra"
+  ],
+  "raridade": "Raro",
+  "versao": "V1",
+  "identificador_geometria": "geometry.martelion",
+  "altura_visual_blocos": 1.6,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Martelion_V1.bbmodel",
+      "bytes": 780885,
+      "sha256": "cd66cfecb66d9d3af40bb02ce66d5c1e9218790a4443af70a25e34ba231a41cf"
+    },
+    "glb": {
+      "arquivo": "Martelion_V1.glb",
+      "bytes": 320768,
+      "sha256": "39ff3d5c7050b08ab9346d740244ac679726624efcff7f1a424936b8ed85c30c"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/martelion.animation.json",
+      "bytes": 126582,
+      "sha256": "29983c8cbe9b9438df885de8f1f2cfdca9a8b2d803044fdf53a5be36667212fe",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/martelion.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/martelion.geo.json",
+      "bytes": 36066,
+      "sha256": "bbc044ea61bf835a1d2867212e28ee834cbb71d0081652f921510f9c2686bed6",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/martelion.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/martelion.png",
+      "bytes": 8280,
+      "sha256": "225b5883aee70c97a845a1abfeab1c95a9a9c7c9b48150ebd925d217cc6e03a4",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/martelion.png"
+    }
+  },
+  "textura_px": [
+    256,
+    256
+  ],
+  "pecas": 94,
+  "ossos": 19,
+  "clipes": [
+    "animation.martelion.idle",
+    "animation.martelion.walk",
+    "animation.martelion.corrida",
+    "animation.martelion.briga",
+    "animation.martelion.ataque",
+    "animation.martelion.ataque_investida",
+    "animation.martelion.esquiva",
+    "animation.martelion.dor",
+    "animation.martelion.apresentacao",
+    "animation.martelion.repouso",
+    "animation.martelion.vitoria",
+    "animation.martelion.golpe_martelo",
+    "animation.martelion.nado"
+  ],
+  "total_clipes": 13
+}
