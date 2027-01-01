@@ -19,6 +19,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import br.galetocraft.evento.encantado.EncantadosRegras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -63,6 +64,11 @@ public final class HabitatGaletos {
 		/** Pode aparecer de passagem longe de casa: Caipira que não depende de caverna nem de água. */
 		boolean passeia() {
 			return caipira && !habitat.caverna() && !habitat.agua();
+		}
+
+		/** O mesmo, no mar: o Caipira que nada passa por qualquer água funda. */
+		boolean passeiaNoMar() {
+			return caipira && habitat.agua() && Nado.sabe(habitat.id());
 		}
 	}
 

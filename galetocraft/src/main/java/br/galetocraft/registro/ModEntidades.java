@@ -8,6 +8,7 @@ import java.util.Map;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Registro das criaturas do Galetocraft. */
 public final class ModEntidades {
@@ -169,7 +171,7 @@ public final class ModEntidades {
 			builder = builder.fireImmune();
 
 		final EntityType<GaloEntity> tipo = registrar(nome, builder);
-		ATRIBUTOS.put(tipo, GaloEntity.criarAtributos(vida, velocidade, dano));
+		ATRIBUTOS.put(tipo, GaloEntity.criarAtributos(vida, velocidade, dano).add(Attributes.WATER_MOVEMENT_EFFICIENCY, Nado.sabe(nome) ? 1 : 0));
 		LISTA.add(tipo);
 		return tipo;
 	}

@@ -440,7 +440,8 @@ public final class GerenciadorRinhas {
 	/** Este lugar (quanto mais perto de quem lança, quanto para a esquerda), se o galeto cabe ali e se vê. */
 	private static @Nullable Lugares cabe(ServerPlayer jogador, Vec3 pes, Vec3 destino, double[] lugar, double degrau, EntityDimensions corpo) {
 		final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
-		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo);
+		final boolean mar = !Double.isNaN(ArenaTerreiro.conves(jogador.level(), destino));
+		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo, mar);
 		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
 	}
 
@@ -522,6 +523,16 @@ public final class GerenciadorRinhas {
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
 	private static Vec3 chaoFirme(ServerLevel mundo, Vec3 ponto, double degrau, EntityDimensions corpo) {
+		return chaoFirme(mundo, ponto, degrau, corpo, false);
+	}
+
+	/** O mesmo; com {@code mar}, também serve a água funda: a luta é em cima de uma jangada ({@link ArenaTerreiro#conves}). */
+	private static Vec3 chaoFirme(ServerLevel mundo, Vec3 ponto, double degrau, EntityDimensions corpo, boolean mar) {
+		if (mar) {
+			final Vec3 v = new Vec3(ponto.x, ArenaTerreiro.conves(mundo, ponto), ponto.z);
+			if (Math.abs(v.y - ponto.y) <= degrau && mundo.getWorldBorder().isWithinBounds(BlockPos.containing(v)) && mundo.noCollision(corpo.makeBoundingBox(v)))
+				return v;
+		}
 		Vec3 melhor = null;
 		for (int dy = 2; dy >= -3; dy--) {
 			final BlockPos pes = BlockPos.containing(ponto.x, ponto.y + dy, ponto.z);
@@ -569,6 +580,9 @@ public final class GerenciadorRinhas {
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);
 		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final double conves = alvo.isInWater() ? ArenaTerreiro.conves(mundo, alvo.position()) : Double.NaN;
+		if (!Double.isNaN(conves))
+			alvo.setPos(alvo.getX(), conves, alvo.getZ());
 		final Vec3 destino = alvo.position();
 		Lugares achado = null;
 		for (EntityDimensions corpo : List.of(corpo(meus.get(0)), PEQUENO))
@@ -599,6 +613,8 @@ public final class GerenciadorRinhas {
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo, Chefes.doMato(alvo));
 		RINHAS.put(jogador.getUUID(), r);
+		if (jogador.isInWater() && !jogador.isPassenger() && !jogador.getAbilities().flying)
+			r.arena.barrica(jogador);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, alvo);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());

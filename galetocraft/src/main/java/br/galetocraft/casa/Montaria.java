@@ -3,6 +3,7 @@ package br.galetocraft.casa;
 import java.util.function.BooleanSupplier;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -69,21 +70,9 @@ public final class Montaria {
 		if (agua > 0.4 && s != null) {
 			if (agua > Math.min(s.alto() * LINHA_DAGUA, 1.1) || querPular)
 				galeto.setDeltaMovement(galeto.getDeltaMovement().add(0, BOIA, 0));
-			sairDaAgua(galeto, agua);
+			Nado.subirNaMargem(galeto, agua);
 		} else if (querPular && galeto.onGround())
 			galeto.jumpFromGround();
-	}
-
-	/** Encostou na margem: sobe nela sozinho, se é de um bloco e há lugar em cima. */
-	private static void sairDaAgua(GaloEntity galeto, double agua) {
-		if (!galeto.horizontalCollision)
-			return;
-		final Vec3 frente = Vec3.directionFromRotation(0, galeto.getYRot()).scale(0.4);
-		final double sobe = Math.ceil(galeto.getY() + agua - 0.01) + 0.05 - galeto.getY();
-		if (galeto.isFree(frente.x, sobe, frente.z)) {
-			final Vec3 v = galeto.getDeltaMovement();
-			galeto.setDeltaMovement(v.x, Math.max(v.y, 1.25 * Math.sqrt(0.16 * sobe)), v.z);
-		}
 	}
 
 	/** A queda que sobra para quem monta. */

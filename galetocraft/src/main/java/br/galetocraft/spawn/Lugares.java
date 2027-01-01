@@ -96,6 +96,11 @@ public final class Lugares {
 	 * @param rumo para onde o jogador está andando (null = parado: sorteia em toda a volta)
 	 */
 	static BlockPos ponto(ServerPlayer p, Terreno terreno, double de, double ate, Vec3 rumo) {
+		return ponto(p, terreno, de, ate, rumo, false);
+	}
+
+	/** O mesmo; com {@code mar}, na superfície serve também a água funda, para quem nada ({@link #noMar}). */
+	static BlockPos ponto(ServerPlayer p, Terreno terreno, double de, double ate, Vec3 rumo, boolean mar) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final RandomSource rnd = p.getRandom();
 		final BlockPos pos;
@@ -109,7 +114,7 @@ public final class Lugares {
 			final int x = Mth.floor(p.getX() + Math.cos(angulo) * longe), z = Mth.floor(p.getZ() + Math.sin(angulo) * longe);
 			if (!ativo(mundo, new BlockPos(x, p.getBlockY(), z)))
 				return null;
-			pos = terreno == Terreno.NIVEL ? noNivel(mundo, p.getBlockY(), x, z) : naSuperficie(mundo, terreno, x, z);
+			pos = terreno == Terreno.NIVEL ? noNivel(mundo, p.getBlockY(), x, z) : naSuperficie(mundo, terreno, x, z, mar);
 			// nem no alto do penhasco nem no fundo do vale: lá ninguém o acharia
 			if (pos != null && Math.abs(pos.getY() - p.getY()) > 6 + longe / 2)
 				return null;
@@ -122,7 +127,7 @@ public final class Lugares {
 		return mundo.isPositionEntityTicking(pos) && mundo.getWorldBorder().isWithinBounds(pos);
 	}
 
-	private static BlockPos naSuperficie(ServerLevel mundo, Terreno terreno, int x, int z) {
+	private static BlockPos naSuperficie(ServerLevel mundo, Terreno terreno, int x, int z, boolean mar) {
 		final BlockPos cima = new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 		final BlockPos baixo = cima.below();
 		final boolean agua = mundo.getFluidState(baixo).is(FluidTags.WATER);
@@ -131,7 +136,7 @@ public final class Lugares {
 		if (mundo.getRawBrightness(cima, 0) <= 8)
 			return null;
 		if (agua)
-			return chaoFirme(mundo, baixo.below()) ? baixo : null;
+			return mar || chaoFirme(mundo, baixo.below()) ? baixo : null;
 		return chaoFirme(mundo, baixo) && mundo.getFluidState(cima).isEmpty() ? cima : null;
 	}
 
@@ -202,6 +207,20 @@ public final class Lugares {
 
 	static boolean naAguaRasa(ServerLevel mundo, BlockPos pos) {
 		return mundo.getFluidState(pos).is(FluidTags.WATER);
+	}
+
+	/** Água sem pé: aqui só fica quem nada de verdade. */
+	static boolean noMar(ServerLevel mundo, BlockPos pos) {
+		return naAguaRasa(mundo, pos) && !chaoFirme(mundo, pos.below());
+	}
+
+	/** O bloco de cima da água nesta coluna, se ela tem água a céu aberto e mais de um bloco de fundo; senão, null. */
+	public static BlockPos superficieDaAgua(Level mundo, double x, double z) {
+		final BlockPos coluna = BlockPos.containing(x, 0, z);
+		if (!mundo.hasChunkAt(coluna))
+			return null;
+		final BlockPos topo = coluna.atY(mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, coluna.getX(), coluna.getZ()) - 1);
+		return mundo.getFluidState(topo).is(FluidTags.WATER) && mundo.getFluidState(topo.below()).is(FluidTags.WATER) ? topo : null;
 	}
 
 	/** Alguém está vendo este ponto agora: dentro do campo de visão e sem parede, morro ou árvore na frente. */

@@ -6,14 +6,18 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import br.galetocraft.spawn.Lugares;
 import br.galetocraft.vila.passagem.TendaEntity;
 import br.galetocraft.vila.passagem.ViajanteEntity;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -23,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * A arena da Rinha (07/12): o combate vira uma rinha de quintal montada no mundo, só com peças de
  * exibição do Minecraft (block_display / text_display), sem mexer em nenhum bloco do mundo, e desmontado no fim.
  * <ul>
- * <li>chão de terra batida em roda, embaixo dos dois galetos (o "palco" de cada um, como nas lutas de turno);</li>
+ * <li>chão de terra batida em roda, embaixo dos dois galetos (o "palco" de cada um, como nas lutas de turno); no mar, uma jangada;</li>
  * <li>cerca de madeira em meia-lua no fundo, aberta para a câmera;</li>
  * <li>dois mastros com lanterna e estandartes dos cantos (verde do jogador, vermelho do adversário) atrás da luta;</li>
  * <li>arquibancada de fardos de feno em volta, onde senta a torcida (galinhas) e de onde assistem os galetos do Bando que
@@ -87,7 +91,11 @@ final class ArenaTerreiro {
 		this.raioCerca = raioChao + 1.1;
 		this.vendas = mundo.getEntitiesOfClass(Entity.class, AABB.ofSize(centro, 2 * raioCerca + 6, 6, 2 * raioCerca + 6),
 				e -> e instanceof TendaEntity || e instanceof ViajanteEntity).stream().map(Entity::position).toList();
-		montarChao();
+		this.noMar = !Double.isNaN(conves(mundo, centro));
+		if (noMar)
+			montarJangada();
+		else
+			montarChao();
 		montarCerca();
 	}
 
@@ -200,7 +208,54 @@ final class ArenaTerreiro {
 	/** Altura do chão nesta coluna, ou NaN se for muito diferente da roda (barranco, árvore) ou se alguém de passagem vende ali. */
 	private double chao(double x, double z) {
 		final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-		return Math.abs(y - centro.y) > 2.2 || vendas.stream().anyMatch(v -> Math.hypot(v.x - x, v.z - z) < DA_VENDA) ? Double.NaN : y;
+		if (Math.abs(y - centro.y) > 2.2 || vendas.stream().anyMatch(v -> Math.hypot(v.x - x, v.z - z) < DA_VENDA))
+			return Double.NaN;
+		return noMar && Lugares.superficieDaAgua(mundo, x, z) != null ? y + CONVES : y;
+	}
+
+	/** O convés da jangada fica um dedo acima da água; uma tora tem esta grossura e quase toda ela fica embaixo. */
+	private static final double CONVES = 0.1, TORA = 0.6;
+
+	/** A altura em que se luta neste ponto do mar: a do convés. NaN se aqui há chão, ou água em que dá pé. */
+	static double conves(Level mundo, Vec3 onde) {
+		final BlockPos agua = Lugares.superficieDaAgua(mundo, onde.x, onde.z);
+		return agua == null || Math.abs(agua.getY() + 1 - onde.y) > 2.2 ? Double.NaN : agua.getY() + 1 + CONVES;
+	}
+
+	/**
+	 * No mar não há terreiro: uma jangada de toras, de ponta a ponta, segura a luta, a cerca e a arquibancada. Do lado de quem olha ela
+	 * é mais curta, para não passar por baixo do barco dele. Umas barricas amarradas em volta ajudam a boiar.
+	 */
+	private void montarJangada() {
+		final double fundo = raioCerca + 2.7, perto = raioChao + 0.8, yaw = Math.atan2(-direita.z, direita.x), y = conves(mundo, centro);
+		int i = 0;
+		for (double f = 0.5 - Math.floor(perto); f < fundo; f++, i++) {
+			final double r = f < -1 ? perto : fundo, meia = Math.sqrt(Math.max(0.5, r * r - f * f)) + (i * 37 % 7 - 3) * 0.12;
+			final Vec3 m = centro.add(frente.scale(f));
+			bloco(i % 4 == 2 ? "stripped_oak_log" : "stripped_spruce_log", ",Properties:{axis:\"x\"}", m.x, y - TORA - (i % 3) * 0.012, m.z, 2 * meia, TORA, 0.97, yaw, 0, true);
+		}
+		for (int lado : new int[] { -1, 1 }) { // as duas vigas que prendem as toras
+			final Vec3 v = centro.add(direita.scale(lado * (raioCerca + 0.5))).add(frente.scale(0.6));
+			bloco("dark_oak_log", ",Properties:{axis:\"z\"}", v.x, y - 0.05, v.z, 0.3, 0.16, 1.25 * raioCerca, yaw, 0, true);
+		}
+		for (double graus : new double[] { -84, -28, 22, 63, 97 }) {
+			final Vec3 b = anel(fundo + 0.55, graus);
+			bloco("barrel", ",Properties:{facing:\"up\"}", b.x, y - 0.75, b.z, 0.9, 0.95, 0.9, Math.toRadians(graus), 0.12, true);
+		}
+	}
+
+	/** Quem lança de dentro da água ganha uma barrica para sentar e ver a luta. Ela some com a arena, e ele volta para a água. */
+	void barrica(ServerPlayer p) {
+		final BlockPos agua = Lugares.superficieDaAgua(mundo, p.getX(), p.getZ());
+		final Entity cadeira = agua == null || Math.abs(agua.getY() - p.getY()) > 2.5 ? null : EntityType.ITEM_DISPLAY.create(mundo, EntitySpawnReason.TRIGGERED);
+		if (cadeira == null)
+			return;
+		final double y = agua.getY() + 0.3;
+		cadeira.snapTo(p.getX(), y + 0.97, p.getZ(), 0, 0);
+		marcar(cadeira);
+		mundo.addFreshEntity(cadeira);
+		if (p.startRiding(cadeira, true, true))
+			bloco("barrel", ",Properties:{facing:\"up\"}", p.getX(), y, p.getZ(), 0.9, 0.95, 0.9, 0, 0, true);
 	}
 
 	private void montarChao() {
@@ -220,6 +275,9 @@ final class ArenaTerreiro {
 				bloco(bloco, "", cx + dx, y + 0.002, cz + dz, 1, 0.04, 1, 0, 0, false);
 			}
 	}
+
+	/** A luta é em cima da água: no lugar da terra batida, uma jangada. */
+	private final boolean noMar;
 
 	private boolean noFim() {
 		return mundo.dimension() == Level.END;

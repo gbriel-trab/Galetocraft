@@ -4,8 +4,10 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Nado;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.spawn.Lugares;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -15,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * O passeio à toa. No mato, cada um tem o seu espaço: quem está perto demais de outro vai para longe dele, e ninguém escolhe passear para
  * o lado de outro. Só o filhote e a mãe andam colados. Nenhum vai para o meio de uma Rinha, e o chefe sem quintal não sai do lugar.
+ * Quem é do mar e está nele passeia nadando, de um ponto a outro da superfície.
  */
 public final class PassearGoal extends WaterAvoidingRandomStrollGoal {
 	/** Mais perto que isto, estão amontoados; o lugar para onde se passeia fica a mais que isto dos outros. */
@@ -46,11 +49,41 @@ public final class PassearGoal extends WaterAvoidingRandomStrollGoal {
 	}
 
 	@Override
+	public void start() {
+		if (this.galo.nadando())
+			this.galo.getNavigation().moveTo(this.wantedX, this.wantedY, this.wantedZ, Nado.PASSEIO);
+		else
+			super.start();
+	}
+
+	@Override
 	protected @Nullable Vec3 getPosition() {
 		if (this.galo.papel() == Papel.CHEFE && this.galo.getHomeRadius() <= 1)
 			return null;
-		final Vec3 para = this.galo.papel() == Papel.MATO ? noMato() : super.getPosition();
+		final Vec3 para = this.galo.nadando() ? noMar() : this.galo.papel() == Papel.MATO ? noMato() : super.getPosition();
 		return para != null && this.galo.level() instanceof ServerLevel mundo && Lugares.pertoDeRinha(mundo, para) ? null : para;
+	}
+
+	/** Um ponto da água por perto, o mais longe dos outros; quase sempre para a frente, que quem nada não dá meia-volta à toa. */
+	private @Nullable Vec3 noMar() {
+		final List<GaloEntity> outros = vizinhos(this.galo, 24);
+		Vec3 melhor = null;
+		double folga = -1;
+		for (int i = 0; i < 6; i++) {
+			final double giro = Math.toRadians(this.galo.getYRot()) + this.galo.getRandom().nextGaussian() * 0.9, longe = 6 + this.galo.getRandom().nextDouble() * 9;
+			final BlockPos topo = Lugares.superficieDaAgua(this.galo.level(), this.galo.getX() - Math.sin(giro) * longe, this.galo.getZ() + Math.cos(giro) * longe);
+			if (topo == null || Math.abs(topo.getY() - this.galo.getY()) > 3 || this.galo.hasHome() && !this.galo.isWithinHome(topo))
+				continue;
+			final Vec3 q = Vec3.atBottomCenterOf(topo);
+			final double f = outros.stream().mapToDouble(o -> o.position().distanceTo(q)).min().orElse(FOLGA);
+			if (f >= FOLGA)
+				return q;
+			if (f > folga) {
+				folga = f;
+				melhor = q;
+			}
+		}
+		return melhor;
 	}
 
 	private @Nullable Vec3 noMato() {

@@ -32,7 +32,10 @@ final class Chao {
 
 	private Chao() {}
 
-	/** O chão perto desta altura; null se for um buraco, água ou parede. */
+	/** As toras da jangada em que se luta no mar: o desenho não é bloco, mas responde como se fosse. */
+	private static final BlockState TORA = net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+
+	/** O chão perto desta altura, ou o convés da jangada; null se for um buraco, água ou parede. */
 	static @Nullable Piso piso(ClientLevel mundo, double x, double y, double z) {
 		final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		boolean livre = false;
@@ -42,7 +45,7 @@ final class Chao {
 			final VoxelShape f = b.getCollisionShape(mundo, p);
 			if (f.isEmpty()) {
 				if (!b.getFluidState().isEmpty())
-					return null;
+					return livre && y > k + 0.95 && y < k + 1.9 ? new Piso(p.immutable(), TORA, k + 1.1) : null;
 				livre = true;
 				continue;
 			}

@@ -64,6 +64,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -184,6 +185,31 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+		if (nada()) { // para quem é do mar, a água é caminho como outro qualquer
+			setPathfindingMalus(PathType.WATER, 0);
+			setPathfindingMalus(PathType.WATER_BORDER, 0);
+		}
+	}
+
+	/** É do mar: nada de verdade ({@link Nado}) em vez de boiar como os bichos de terra. */
+	public boolean nada() {
+		return Nado.sabe(especie());
+	}
+
+	/** Está nadando agora. */
+	public boolean nadando() {
+		return Nado.nadando(this);
+	}
+
+	/** Os de terra dão pulinhos para boiar; quem nada só faz isso se afundou além da linha dele. */
+	@Override
+	public double getFluidJumpThreshold() {
+		return nada() ? Nado.linha(this) + 0.3 : super.getFluidJumpThreshold();
+	}
+
+	@Override
+	public boolean canBreatheUnderwater() {
+		return nada() || super.canBreatheUnderwater();
 	}
 
 	@Override
@@ -265,8 +291,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	public void travel(Vec3 vontade) {
-		if (!morador() || !quieto(this, vontade))
-			super.travel(vontade);
+		if (morador() && quieto(this, vontade))
+			return;
+		super.travel(vontade);
+		if (!level().isClientSide() && nada() && isInWater() && !isVehicle())
+			Nado.boiar(this, vontade);
 	}
 
 	/** Servidor: o poleiro está mandando nele agora, e os objetivos dele esperam. */
@@ -888,7 +917,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes que somam por cima da pose de baixo; todos os outros que a espécie tem, fora os laços, são de corpo inteiro. */
 	private static final Set<String> SOMAM = Set.of(CANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "olhar");
-	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", "dancar", "dancar_par", "piscar");
+	private static final Set<String> LACOS = Set.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "esvoacar", Nado.CLIPE, "dancar", "dancar_par", "piscar");
 	/** Gestos de quem está à toa ou no serviço: se ele sai andando no meio, o gesto acaba ali, para os pés não escorregarem. */
 	private static final Set<String> LARGA_SE_ANDAR = Stream.concat(Stream.of("ciscar", "sacudir", EXIBIR, APRESENTACAO, VITORIA, CANTO, CURA, TEMPESTADE, BASTAO),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -1676,7 +1705,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
 	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation virando, RawAnimation andando, RawAnimation trotando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {
+			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation nadando, RawAnimation dancaAbre, RawAnimation dancaPar) {
 		RawAnimation passo(int qual) {
 			return qual == 0 ? andando : qual == 1 ? trotando : correndo;
 		}
@@ -1687,7 +1716,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("virar"), laco("walk"), laco("trote"), laco("corrida"),
 				laco("briga"), laco("dormir"),
-				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), ficha.tem(Nado.CLIPE) ? laco(Nado.CLIPE) : null, laco("dancar"), laco("dancar_par"));
 
 		// nenhum controlador faz a passagem de uma pose para a outra: quem amacia tudo, de uma vez, é o desenho (client.movimento.Maciez)
 		controladores.add(new AnimationController<GaloEntity>("movimento", 0, teste -> movimento(teste, ficha, lacos)));
@@ -1743,6 +1772,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			return teste.setAndContinue(lacos.deitado());
 		if (isVoando())
 			return teste.setAndContinue(lacos.voando());
+		if (lacos.nadando() != null && nadando())
+			return nadando(teste, lacos);
 		if (montaria() && isVehicle())
 			return montado(teste, ficha, lacos);
 		if (danca() != SEM_DANCA)
@@ -1773,6 +1804,18 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, PASSO_MAX));
 		return teste.setAndContinue(lacos.passo(this.noPasso));
+	}
+
+	/** Parado ele só se mantém à tona, devagar; quanto mais depressa vai, mais forte rema. */
+	private PlayState nadando(AnimationTest<GaloEntity> teste, Lacos lacos) {
+		final double velocidade = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) * 5.0;
+		this.noPasso = 0;
+		this.proximaMania = -1;
+		this.paradoDesde = -1;
+		if (velocidade > 0.8)
+			largarGesto(teste);
+		teste.setControllerSpeed((float) Math.min(0.5 + velocidade * 0.35, PASSO_MAX));
+		return teste.setAndContinue(lacos.nadando());
 	}
 
 	/** Cliente: andando (0), trotando (1) ou correndo (2), e até quando ele marca passo por ter virado o corpo parado. */
