@@ -15,6 +15,7 @@ import br.galetocraft.client.casa.BaseNoMundo;
 import br.galetocraft.regiao.Recanto;
 import br.galetocraft.regiao.Regioes;
 import br.galetocraft.regiao.Regioes.Regiao;
+import br.galetocraft.registro.AbaDoMod;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
@@ -283,7 +284,7 @@ public final class TelaTurma extends TelaBase {
 			g.drawString(font, f, x, linha, Terreiro.SUAVE, true);
 			linha += 10;
 		}
-		final List<Block> blocos = PostosDaBase.todos();
+		final List<Block> blocos = PostosDaBase.todos().stream().filter(b -> !AbaDoMod.aposentado(b)).toList();
 		for (int i = 0; i < blocos.size(); i++)
 			g.renderItem(new ItemStack(blocos.get(i)), x + i * (w / blocos.size()), linha + 6);
 	}

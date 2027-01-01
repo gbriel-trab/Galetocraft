@@ -3837,6 +3837,7 @@
   "galetocraft.motor.musica.re": "Re",
   "galetocraft.motor.nada_a_aprender": "%s has nothing left to learn from this foe.",
   "galetocraft.motor.nada_para_limpar": "There was no weather, sanctuary or trap to clear.",
+  "galetocraft.motor.nada_trava": "The last move of %s was Deep Breath, and nobody can lock that one.",
   "galetocraft.motor.nenhum_golpe": "%s hasn't used a move yet.",
   "galetocraft.motor.nome.de": "%2$s's %1$s",
   "galetocraft.motor.nome.indomado": "the wild %s",

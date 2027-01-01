@@ -13,6 +13,7 @@ import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
@@ -187,7 +188,7 @@ public final class Galistas {
 		final RandomSource rnd = p.getRandom();
 		final DadosGalista d = DadosGalista.get();
 		final DadosGalista.Pessoa conhecido = Aprendizes.naEstrada(p, rnd);
-		return chegar(p, conhecido != null ? conhecido : d.quemVem(Povos.todos(), rnd), TimeGalista.sortear(EquipeTreinador.de(p).equipe(), d, rnd), null);
+		return chegar(p, conhecido != null ? conhecido : d.quemVem(Povos.todos(), rnd), TimeGalista.sortear(Escolhido.time(p), d, rnd), null);
 	}
 
 	/**

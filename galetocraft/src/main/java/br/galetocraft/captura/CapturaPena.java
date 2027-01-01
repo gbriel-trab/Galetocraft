@@ -19,6 +19,7 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rival.Rivais;
+import br.galetocraft.terra.Terras;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
@@ -236,6 +237,8 @@ public final class CapturaPena {
 	static void pegar(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena, boolean naRinha) {
 		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), pena, naRinha);
 		Revoada.capturou(jogador, alvo);
+		if (!naRinha)
+			Terras.capturou(jogador, alvo);
 		alvo.discard();
 		jogador.displayClientMessage(chegou(jogador, novo).withStyle(ChatFormatting.GOLD), true);
 	}

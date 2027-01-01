@@ -73,11 +73,17 @@ public abstract class PostoComCaixa extends PostoDaBase implements Caixa {
 	private boolean coube(ServerLevel mundo) {
 		if (sobra.isEmpty())
 			return true;
-		if (devendo() && !baus.isEmpty())
-			sobra.replaceAll(i -> Baus.guardar(mundo, baus, i, false));
+		final List<BlockPos> onde = devendo() && !baus.isEmpty() ? baus : encostados(mundo);
+		if (!onde.isEmpty())
+			sobra.replaceAll(i -> Baus.guardar(mundo, onde, i, false));
 		sobra.forEach(i -> Baus.guardar(caixa, i));
 		sobra.removeIf(ItemStack::isEmpty);
 		return sobra.isEmpty();
+	}
+
+	/** Os baús em que ele mesmo põe o que não lhe cabe, sem precisar de quem carregue. */
+	protected List<BlockPos> encostados(ServerLevel mundo) {
+		return List.of();
 	}
 
 	@Override

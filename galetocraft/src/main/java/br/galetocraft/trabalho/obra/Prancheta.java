@@ -24,6 +24,7 @@ import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Caixa;
 import br.galetocraft.trabalho.base.Parado;
 import br.galetocraft.trabalho.base.PostoDaBase;
@@ -193,6 +194,11 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 		super.tick(mundo);
 		if (obra != null)
 			acompanhar(mundo);
+		else if (!sobra.isEmpty() && (mundo.getGameTime() + worldPosition.hashCode()) % OLHA == 0) { // a obra parou com os baús cheios: o material sai quando couber
+			baus = acharBaus(mundo);
+			new NoMundo(mundo).cheio();
+			setChanged();
+		}
 	}
 
 	/** Os blocos que já chegaram ao lugar deles (ou todos). */
@@ -483,7 +489,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 
 		@Override
 		public boolean limpar(BlockPos p) {
-			final List<ItemStack> deu = Maos.quebrar(mundo, porQuem(mundo), p, Maos.picareta(Math.max(1, nivel())), null);
+			final List<ItemStack> deu = Maos.quebrar(mundo, porQuem(mundo), p, Maos.picareta(Talentos.NIVEL_MAXIMO), null);
 			if (deu == null)
 				return false;
 			if (!obra.gratis())

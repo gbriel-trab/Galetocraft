@@ -33,6 +33,11 @@ public final class AcessoMato {
 		return Bravos.EM_CIMA;
 	}
 
+	/** Mexeram no ninho dele. */
+	public static void ofender(br.galetocraft.entidade.GaloEntity g) {
+		Bravos.ofender(g);
+	}
+
 	public static boolean ligado(ServerLevel mundo) {
 		return Bravos.ligado(mundo);
 	}

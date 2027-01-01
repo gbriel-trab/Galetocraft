@@ -282,6 +282,8 @@ public final class Canto {
 		final ServerLevel mundo = p.level();
 		if (!p.blockPosition().closerThan(palco, ALCANCE) || !(mundo.getBlockEntity(palco) instanceof PalcoMemoria m) || GerenciadorRinhas.emRinha(p) || !p.isAlive())
 			return;
+		if (CENAS.get(m.praca()) instanceof Concurso c && c.juiz() == p)
+			return; // clicou de novo antes de a resposta chegar: o concurso dela já começou
 		final Guardado quem = EquipeTreinador.de(p).equipe().stream().filter(g -> g.id().equals(qual)).findFirst().orElse(null);
 		final Component nao = porQueNao(p, m.praca(), palco);
 		if (nao != null || quem == null) {

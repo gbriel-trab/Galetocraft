@@ -104,8 +104,9 @@ final class Especiais {
 		// Brasa Regeneradora: outro golpe físico gasta a marca e cura
 		if (e(atk, "renacoco") && fisico && !"gc019o004".equals(g.id()) && def.marcas.remove(BRASA) != null) {
 			final int c = atk.curar((int) Math.ceil(atk.vigorDeUm() * 0.1 - 1e-9));
-			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", marca(ctx.lingua(), BRASA), ctx.nome(atk), c), atk,
-					MotorSuporte.Visual.CURA));
+			if (c > 0)
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", marca(ctx.lingua(), BRASA), ctx.nome(atk), c), atk,
+						MotorSuporte.Visual.CURA));
 		}
 		if (fisico)
 			crescerBastao(atk, "gc024o003".equals(g.id()) ? 2 : 1, ctx); // Giro do Bastão Dourado: dois tamanhos de uma vez
@@ -191,7 +192,7 @@ final class Especiais {
 
 	/** Instinto de Reconstrução (Frankocó): uma vez por Rinha, ao sobreviver a um ataque abaixo da metade do Vigor, ele se costura. */
 	static void aoSobreviver(Combatente c, MotorSuporte.Contexto ctx) {
-		if (!e(c, "frankoco") || c.remendoUsado || !c.vivo() || c.hp >= c.hpMax * 0.5)
+		if (!e(c, "frankoco") || c.remendoUsado || !c.vivo() || c.hp >= c.hpMax * 0.5 || c.nadaCura()) // com a cura cortada, ele guarda a costura
 			return;
 		c.remendoUsado = c.passivaAgiu = true;
 		final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * RECONSTRUCAO / 100.0 - 1e-9));
@@ -259,7 +260,7 @@ final class Especiais {
 	static @Nullable Combatente quemAquece(Combatente c, List<Combatente> bando) {
 		if (!e(c, "renacoco") || !c.vivo() || c.chamas == 0)
 			return null;
-		return bando.stream().filter(x -> x.vivo() && x.hp <= x.hpMax - x.vigorDeUm() * CHAMA / 100.0).min(java.util.Comparator.comparingDouble(x -> x.hp / (double) x.hpMax)).orElse(null);
+		return bando.stream().filter(x -> x.vivo() && !x.nadaCura() && x.hp <= x.hpMax - x.vigorDeUm() * CHAMA / 100.0).min(java.util.Comparator.comparingDouble(x -> x.hp / (double) x.hpMax)).orElse(null);
 	}
 
 	/** Gasta a chama; devolve o Vigor que voltou. */

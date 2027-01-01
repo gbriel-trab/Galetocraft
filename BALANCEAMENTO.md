@@ -268,7 +268,7 @@ A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais
 | 5 ao 50 | 163 | 165 | 102 | 93 |
 | 50 ao 100 | 524 | 524 | 314 | 262 |
 
-A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três primeiros. Do 5 ao 50 são 31 Rinhas contra trios, e do 50 ao 100, 88. A exceção do mato é a Lenda, sempre no 50: vencê-la vale 6.510 de XP para quem está no 50, contra 2.325 de um Caipira do 50.
+A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três que lutam. Do 5 ao 50 são 31 Rinhas contra trios, e do 50 ao 100, 88. A exceção do mato é a Lenda, sempre no 50: vencê-la vale 6.510 de XP para quem está no 50, contra 2.325 de um Caipira do 50.
 
 ### Por que esses valores
 

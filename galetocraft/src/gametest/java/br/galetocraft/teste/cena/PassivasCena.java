@@ -346,15 +346,19 @@ public final class PassivasCena implements CenaNoJogo {
 			acabar(palco);
 		}
 		if (lutar(palco, false, "cocorak:50", PARADO, "G047", "vesperon:15", "taturico:50")) {
-			boolean caiu = false;
+			final String golpeDuplo = fala(palco, "rinha.golpe_duplo");
+			boolean caiu = false, duplo = false;
 			for (int i = 0; i < 6 && !caiu; i++) {
 				palco.fazerNoServidor(p -> AcessoRinha.deixar(p, 60, 100, null));
 				palco.esperar(4);
-				caiu = rodada(palco, "joelhos", FOTOS).stream().anyMatch(x -> x.tique() > 0 && x.fala().contains(joelhos));
+				final var falas = rodada(palco, "joelhos", FOTOS);
+				caiu = falas.stream().anyMatch(x -> x.tique() > 0 && x.fala().contains(joelhos));
+				duplo = falas.stream().anyMatch(x -> x.tique() > 0 && x.fala().contains(golpeDuplo));
 				LutaDeTeste.suaVez(palco);
 			}
 			final Lado eu = palco.noServidor(p -> AcessoRinha.lado(p, true));
-			palco.conferir(caiu && eu.asa() && eu.vigor() == 1, "o golpe que o derrubaria o deixa de joelhos, com 1 de Vigor e a asa acordada: " + eu);
+			// os joelhos seguram um golpe só: na sorte de um golpe duplo, o segundo o derruba, e é a regra
+			palco.conferir(caiu && (eu.asa() && eu.vigor() == 1 || duplo && eu.vigor() == 0), "o golpe que o derrubaria o deixa de joelhos, com 1 de Vigor e a asa acordada: " + eu);
 			acabar(palco);
 		}
 	}

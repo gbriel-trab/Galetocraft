@@ -148,6 +148,7 @@ public final class Moradores {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Moradores::tick);
 		Lugares.fonte(Moradores::noMapa);
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(POLEIROS).forEach(PoleiroMemoria::fechou)); // antes de salvar: o que levam fica nos baús
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> POLEIROS.clear());
 		UseEntityCallback.EVENT.register((quem, mundo, mao, alvo, onde) -> alvo instanceof GaloEntity g && g.papel() == Papel.MORADOR && !quem.isSpectator()
 				? clicar(quem, g, mao) : InteractionResult.PASS);

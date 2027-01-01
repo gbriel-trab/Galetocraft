@@ -487,8 +487,8 @@ final class EnsaiosNarrados {
 				if (Agrados.guizo(eu))
 					Agrados.tocou(eu, t);
 				eu.arremesso = true;
-				Agrados.atacou(eu, ele, true, false, t);
-				Agrados.atacou(ele, eu, true, i == ItemDeRinha.MASCARA_DE_BAILE, t);
+				Agrados.atacou(eu, ele, true, true, false, t);
+				Agrados.atacou(ele, eu, true, true, i == ItemDeRinha.MASCARA_DE_BAILE, t);
 				Agrados.lenco(eu, "rinha.protegeu.queimadura", t);
 				Agrados.pulaArmadilha(eu, "Armadilha", t);
 				Agrados.naoPrende(eu, t);

@@ -18,6 +18,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
@@ -60,11 +61,12 @@ public final class Prendas {
 
 	public static void registrar() {
 		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> receber(conexao.getPlayer()));
+		ServerPlayerEvents.AFTER_RESPAWN.register((antes, p, vivo) -> receber(p));
 	}
 
-	/** Para agora, se a pessoa está no jogo e não luta; senão espera por ela. */
+	/** Para agora, se a pessoa está no jogo, viva, e não luta; senão espera por ela. Na tela de morte, a mochila já não é dela. */
 	public static void dar(ServerLevel mundo, UUID quem, Prenda prenda) {
-		if (mundo.getServer().getPlayerList().getPlayer(quem) instanceof ServerPlayer p && !GerenciadorRinhas.emRinha(p))
+		if (mundo.getServer().getPlayerList().getPlayer(quem) instanceof ServerPlayer p && p.isAlive() && !GerenciadorRinhas.emRinha(p))
 			entregar(p, prenda);
 		else
 			guardar(mundo, quem, prenda);
@@ -79,8 +81,10 @@ public final class Prendas {
 		deCima.setAttached(ESPERAM, Map.copyOf(todas));
 	}
 
-	/** O que esperava por esta pessoa: ela voltou ao jogo, ou a Rinha dela acabou. */
+	/** O que esperava por esta pessoa: ela voltou ao jogo, renasceu, ou a Rinha dela acabou. */
 	public static void receber(ServerPlayer p) {
+		if (!p.isAlive())
+			return;
 		final ServerLevel deCima = p.level().getServer().overworld();
 		final Map<UUID, List<Prenda>> todas = new HashMap<>(deCima.getAttachedOrElse(ESPERAM, Map.of()));
 		final List<Prenda> dele = todas.remove(p.getUUID());

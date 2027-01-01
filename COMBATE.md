@@ -450,11 +450,15 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 |---|---|---|---|
 | Estreia do inicial | 1 Caipira sem vantagem de elemento, com 85% do Vigor | a tela ensina uma coisa por vez; com metade do Vigor ou menos, a Pena pega com certeza | XP e Têmpera |
 | Treino com Mestre | o trio dele, no nível do mais forte do seu Bando | ele mostra o golpe que você escolheu | XP, Têmpera e o golpe; na primeira vitória, a pluma dele |
-| Galista de passagem | 2 galetos, na média de nível dos 3 primeiros do seu Bando | — | XP, Têmpera e um segredo |
+| Galista de passagem | 2 galetos, na média de nível dos três que lutam por você | — | XP, Têmpera e um segredo |
 | Mestre na cadeira | o trio dele, no nível do mais forte do seu Bando | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
 | Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa, o cordel com o seu nome e um presente, à sua escolha entre os dos três vencidos |
-| Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três primeiros, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | o recorde e a cor da fita; na primeira vez de cada cor, um desenho para o estandarte |
+| Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três que lutam por você, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | o recorde e a cor da fita; na primeira vez de cada cor, um desenho para o estandarte |
 | Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia contra cada dono, tenha ele quantos espantalhos tiver |
+
+**O que é da luta do chefe é dele.** O couro do Nidhárok, a zanga dos chefões e a nuvem do Wukocó não podem ser roubados, arrancados nem virados do avesso. Os bônus que o chefe ganha lutando podem. Travar o último golpe dele também funciona: ele solta outro. A Concentração ninguém trava.
+
+**Um contra um na porta.** No *Ô de casa!*, quem espera na fila não conta como aliado de quem luta: golpes e passivas que olham para o time do outro lado só enxergam quem está em campo.
 
 **Os dez motes** (cada Mestre oferece dois por noite, iguais para todos; em cinco noites ele passa por todos):
 

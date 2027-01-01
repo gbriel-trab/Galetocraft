@@ -128,6 +128,24 @@ class CompadresTest {
 		return Aprendizado.get().equipados(DadosGaletocraft.get().especie(especie).numero(), ind).stream().map(br.galetocraft.dados.Golpe::id).toList();
 	}
 
+	/** O laço é de quem é, e não do que estava escrito no dia: mudar de nome ou evoluir não o desfaz. */
+	@Test
+	void continuamCompadresDepoisDeMudarDeNomeEDeEvoluir() {
+		final Guardado a = galeto("taturico", 20), b = galeto("vagalo", 20), outro = galeto("vagalo", 20);
+		final String deA = Compadres.ensina(a, b).get(0).id(), deB = Compadres.ensina(b, a).get(0).id();
+		final EquipeTreinador eq = Compadres.aplicar(bando(a, b, outro), new Dividir(a.id(), b.id(), deA, deB));
+		final Guardado ta = eq.achar(a.id()), vaga = eq.achar(b.id());
+		assertTrue(Compadres.saoCompadres(ta, vaga));
+		assertFalse(Compadres.saoCompadres(ta, outro), "outro Vagaló, igual em tudo, não é o compadre dele");
+		final Guardado evoluiu = new Guardado(vaga.id(), "cocorvolt", vaga.individuo(), vaga.memoria());
+		assertTrue(Compadres.saoCompadres(ta, evoluiu));
+		// as anotações de antes desta versão não têm o id, e continuam valendo
+		final Individuo antigo = ta.individuo().copia();
+		antigo.aprenderComCompadre(deB, br.galetocraft.captura.Assinatura.de(vaga));
+		assertTrue(br.galetocraft.captura.Assinatura.eh(vaga, antigo.quemEnsinou()));
+		assertEquals("Vagaló", br.galetocraft.captura.Assinatura.nome(Lingua.PT, ta.individuo().quemEnsinou()), "e o id nunca aparece escrito");
+	}
+
 	@Test
 	void pedidoErradoNaoMudaNada() {
 		final Guardado a = galeto("taturico", 20), b = galeto("vagalo", 20), fora = galeto("cocorrego", 20);

@@ -479,7 +479,7 @@ public final class Ninhada {
 
 	/** Na mão ou na mochila; sem lugar, cai aos pés. */
 	static void entregar(ServerPlayer p, ItemStack pilha) {
-		if (!p.getInventory().add(pilha))
+		if (p.getInventory().getFreeSlot() < 0 || !p.getInventory().add(pilha)) // no criativo, a mochila cheia diz que aceitou e joga fora
 			p.drop(pilha, false);
 	}
 

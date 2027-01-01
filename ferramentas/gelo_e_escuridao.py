@@ -22,7 +22,7 @@ MESTRES = [
      "visual": "Casaco azul de pele com barra bordada, capuz peludo, óculos de osso com fenda, barba com pingentes e um bloco de gelo às costas, com uma pena presa dentro.",
      "estrutura": "Oficina de Gelo", "habitats": ["Campos de neve", "Espinhos de gelo", "Taiga nevada"],
      "biomas": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:grove",
-                "minecraft:frozen_river", "minecraft:snowy_beach"], "parceiros": [30, 39]},
+                "minecraft:frozen_river", "minecraft:snowy_beach"], "parceiros": [30, 46]},
     {"id": "ME-09", "slug": "penumbra", "nome": "Mestra Penumbra", "titulo": "Titereira das Sombras", "elemento": "Escuridão",
      "fala": "A sombra não esconde ninguém. Ela só espera você olhar direito.",
      "visual": "Chapéu com uma lua minguante acesa, vestido de céu estrelado, lanterna de papel às costas e um galinho de sombra em cada vareta.",

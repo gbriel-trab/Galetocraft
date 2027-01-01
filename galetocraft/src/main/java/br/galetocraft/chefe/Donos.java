@@ -103,7 +103,7 @@ public final class Donos implements ChefeNoMundo {
 	private static @Nullable BuscaDeLugares<Holder<Biome>> busca;
 	private static final Map<String, Presenca> CORPOS = new HashMap<>();
 	/** Quem luta com cada um agora, e quem já foi avisado de que tem de esperar. */
-	private static final Map<String, UUID> LUTANDO = new HashMap<>();
+	private static final Map<String, UUID> LUTANDO = new HashMap<>(), ACABANDO = new HashMap<>();
 	private static final Map<String, Set<UUID>> ESPERAM = new HashMap<>(), VIU = new HashMap<>();
 	private static final Map<String, Long> TENTAR = new HashMap<>();
 
@@ -141,7 +141,7 @@ public final class Donos implements ChefeNoMundo {
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> comecarBusca(s.overworld()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			busca = null;
-			for (Map<?, ?> m : List.of(CORPOS, LUTANDO, ESPERAM, VIU, TENTAR))
+			for (Map<?, ?> m : List.of(CORPOS, LUTANDO, ACABANDO, ESPERAM, VIU, TENTAR))
 				m.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Donos::tick);
@@ -251,7 +251,7 @@ public final class Donos implements ChefeNoMundo {
 		if (perto.isEmpty() && corpo.corpo() == null)
 			return;
 		perto.forEach(p -> conhecer(p, d, c));
-		if (LUTANDO.containsKey(d.especie())) {
+		if (LUTANDO.containsKey(d.especie()) || naCena(mundo, d.especie())) {
 			esperar(mundo, d, c.aqui());
 			return;
 		}
@@ -381,8 +381,18 @@ public final class Donos implements ChefeNoMundo {
 		}
 	}
 
+	/** A cena do fim da luta com ele ainda corre: o corpo que lutou está na arena, e o do mundo ainda não volta. */
+	private static boolean naCena(ServerLevel mundo, String qual) {
+		final UUID quem = ACABANDO.get(qual);
+		if (quem != null && mundo.getServer().getPlayerList().getPlayer(quem) instanceof ServerPlayer p && GerenciadorRinhas.emCena(p))
+			return true;
+		ACABANDO.remove(qual);
+		return false;
+	}
+
 	private static void acabou(EventosRinha.Resultado r, Dono d) {
 		LUTANDO.remove(d.especie());
+		ACABANDO.put(d.especie(), r.jogador().getUUID());
 		if (!r.venceu())
 			return;
 		final ServerPlayer p = r.jogador();

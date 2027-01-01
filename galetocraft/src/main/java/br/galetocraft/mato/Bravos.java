@@ -3,6 +3,7 @@ package br.galetocraft.mato;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import com.google.gson.JsonObject;
 
@@ -50,6 +51,9 @@ public final class Bravos {
 	private static final Map<UUID, Long> SOSSEGO = new HashMap<>();
 	/** Quem está avançando em quem agora: galeto → pessoa. */
 	private static final Map<GaloEntity, UUID> AVANCANDO = new HashMap<>();
+	/** Donos de ninho mexido → até que hora do mundo o sol não os acalma. */
+	private static final Map<GaloEntity, Long> OFENDIDOS = new WeakHashMap<>();
+	private static final int OFENSA = 600;
 
 	private Bravos() {}
 
@@ -73,6 +77,7 @@ public final class Bravos {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			SOSSEGO.clear();
 			AVANCANDO.clear();
+			OFENDIDOS.clear();
 		});
 	}
 
@@ -120,10 +125,16 @@ public final class Bravos {
 		g.setHealth(g.getMaxHealth());
 	}
 
+	/** Mexeram no ninho dele: vem bravo mesmo de dia, e o sol só o acalma depois de meio minuto. */
+	static void ofender(GaloEntity g) {
+		OFENDIDOS.put(g, g.level().getGameTime() + OFENSA);
+		g.embravecer(true);
+	}
+
 	/** De tempos em tempos: o dia a céu aberto, o Pacífico e a regra desligada amansam. */
 	public static void amansar(GaloEntity g, ServerLevel mundo) {
 		final boolean dia = mundo.dimensionType().hasSkyLight() && !mundo.dimensionType().hasFixedTime() && !Visitas.noite(mundo.getDayTime());
-		if (!ligado(mundo) || g.papel() != Papel.MATO || dia && mundo.canSeeSky(g.blockPosition()))
+		if (!ligado(mundo) || g.papel() != Papel.MATO || dia && mundo.canSeeSky(g.blockPosition()) && OFENDIDOS.getOrDefault(g, 0L) <= mundo.getGameTime())
 			g.embravecer(false);
 	}
 

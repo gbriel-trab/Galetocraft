@@ -1358,9 +1358,11 @@ final class Rinha {
 		for (Armadilha a : new ArrayList<>(lado)) {
 			if (a.efeito().has("cura_rodada") && c.vivo() && !c.chegouAgora && c.hp < c.hpMax) {
 				final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * a.efeito().get("cura_rodada").getAsDouble() - 1e-9));
-				evento(meuLado, cura, "cura");
-				passo(t("rinha.recupera", a.nome(), nomeLado(c, meuLado), cura),
-						() -> sinal("cura", meuLado));
+				if (cura > 0) {
+					evento(meuLado, cura, "cura");
+					passo(t("rinha.recupera", a.nome(), nomeLado(c, meuLado), cura),
+							() -> sinal("cura", meuLado));
+				}
 			}
 			if (a.rodadas()[0] > 0 && --a.rodadas()[0] == 0) {
 				lado.remove(a);
@@ -1371,8 +1373,9 @@ final class Rinha {
 
 	// ------------------------------------------------------------------ golpes de suporte e campo
 
+	/** O bando de quem luta. Nas lutas seguidas, cada um do outro lado luta por si: os da fila e os que já perderam não são aliados dele. */
 	List<Combatente> time(Combatente c) {
-		return meus.contains(c) ? meus : advs;
+		return meus.contains(c) ? meus : seguidas ? List.of(c) : advs;
 	}
 
 	private static boolean temTroca(Golpe g) {
@@ -1419,8 +1422,15 @@ final class Rinha {
 		if (soMudaOClima(sup) && campo.climaFixo)
 			return t("mote.chuva.nao");
 		final boolean meuLado = meus.contains(usuario);
+		if (meuLado && desafio != null && desafio.pedido != null && desafio.pedido.emPe() && ressuscita(sup))
+			return t("rinha.item.nao.pedido");
 		final String b = MotorSuporte.bloqueio(lingua, sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
 		return b == null && temTroca(sup) ? trocaBloqueada(meuLado) : b;
+	}
+
+	/** Traz de volta quem caiu? */
+	static boolean ressuscita(JsonObject sup) {
+		return sup.getAsJsonArray("efeitos").asList().stream().anyMatch(e -> "ressuscita".equals(e.getAsJsonObject().get("tipo").getAsString()));
 	}
 
 	/** O golpe não faz mais nada além de chamar um clima? */
@@ -1501,6 +1511,8 @@ final class Rinha {
 		if (f <= 0 || !c.vivo() || c.chegouAgora || c.hp >= c.hpMax)
 			return;
 		final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * f - 1e-9));
+		if (cura <= 0)
+			return;
 		evento(meuLado, cura, "cura");
 		passo(t("rinha.recupera", Campo.nome(lingua, campo.santuario), nomeLado(c, meuLado), cura),
 				() -> sinal("cura", meuLado));
@@ -1698,9 +1710,9 @@ final class Rinha {
 		// treino: o Mestre demonstra o golpe escolhido na primeira oportunidade válida (aprendiz em campo e fôlego)
 		if (faltaDemonstrar())
 			for (Golpe g : adv.golpes)
-				if (g.id().equals(desafio.golpe.id()) && adv.podeUsar(g))
+				if (g.id().equals(desafio.golpe.id()) && adv.podeUsar(g) && naoFunciona(g, adv) == null)
 					return g;
-		if (chefe != null && adv == chefe.quem && chefe.escolher(this) instanceof Golpe dele)
+		if (chefe != null && adv == chefe.quem && chefe.escolher(this) instanceof Golpe dele && naoFunciona(dele, adv) == null) // o Silêncio do Selo também trava o dele
 			return dele;
 		if (comandante != null && (comandante.naoPerdoa() || comandante.esperteza() > 0)) {
 			final Golpe certeiro = Comandante.melhor(this, adv, meu());
@@ -2338,7 +2350,8 @@ final class Rinha {
 			java.util.Arrays.fill(chances, 1.0);
 			fracao = segundo ? new double[] { 1.0, Regras.FRACAO_SEGUNDO_GOLPE } : new double[] { 1.0 };
 		}
-		// Descarga Sináptica: mais um acerto, com metade do dano
+		// Descarga Sináptica: mais um acerto, com metade do dano (e mesmo que a sequência do golpe pare antes)
+		final int doGolpeSo = chances.length;
 		for (int maisUm = (Passivas.bisa(atk, rnd.nextDouble()) ? 1 : 0) + (atk.arremesso ? 1 : 0) + (contamAtaque.stream().anyMatch(m -> m.duplica) ? 1 : 0); maisUm > 0; maisUm--) { // e o Bumerangue
 			chances = java.util.Arrays.copyOf(chances, chances.length + 1);
 			chances[chances.length - 1] = 1.0;
@@ -2400,7 +2413,8 @@ final class Rinha {
 			// golpe em sequência: cada acerto seguinte tem a sua chance
 			if (h > 0 && rnd.nextDouble() >= chances[h]) {
 				passo(t(h == 1 ? "rinha.parou.acerto" : "rinha.parou.acertos", g.nome(lingua), h), null);
-				break;
+				h = doGolpeSo - 1;
+				continue;
 			}
 			if (!inesquivavel && rnd.nextDouble() * 100 < chanceEsquiva(atk, def)) {
 				carimbo(t("rinha.carimbo.esquivou"), 0xF0E6CC);
@@ -2564,12 +2578,12 @@ final class Rinha {
 				def.pressao[mira] = Math.min(tetoRegiao, def.pressao[mira] + add);
 			}
 
-			final String eficacia = h > 0 ? (multiplo ? t("rinha.acerto_n", h + 1) : t("rinha.golpe_duplo"))
+			final String eficacia = h > 0 ? (multiplo && h < doGolpeSo ? t("rinha.acerto_n", h + 1) : t("rinha.golpe_duplo"))
 					: mult >= 2 ? t("rinha.eficacia.super") : mult <= 0.5 ? t("rinha.eficacia.pouca") : null;
 			if (h == 0 && mult >= 2)
 				carimbo(t("rinha.carimbo.super_eficaz"), 0xFFC83A);
 			else if (h > 0)
-				carimbo(multiplo ? t("rinha.carimbo.acerto_n", h + 1) : t("rinha.carimbo.golpe_duplo"), 0xFFE07A);
+				carimbo(multiplo && h < doGolpeSo ? t("rinha.carimbo.acerto_n", h + 1) : t("rinha.carimbo.golpe_duplo"), 0xFFE07A);
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			final String perdeu = Textos.maiuscula(notas.isEmpty() ? t("rinha.perdeu", alvo, final_) : t("rinha.perdeu_com", alvo, final_, String.join(", ", notas)));
 			aBatida = true;
@@ -2589,7 +2603,9 @@ final class Rinha {
 		// Asa Caída: com ela acordada, o ataque físico que acertou ganha um golpe dela, com metade do que a espada tirou (uma vez por ataque)
 		if (fisico && atk.asa && acertou && !parou && def.vivo() && resta > 0) {
 			antesDaAsa[0] = ultimoAcerto;
-			final Pancada daAsa = aparar(def, Math.min(resta, (int) Math.ceil(somaBruta * Novatos.ASA - 1e-9)), atravessa, protecao, salva, firme);
+			final int brutoDaAsa = Math.min(resta, (int) Math.ceil(somaBruta * Novatos.ASA - 1e-9));
+			final Pancada daAsa = aparar(def, brutoDaAsa, atravessa, protecao, salva, firme);
+			passou = brutoDaAsa - daAsa.noEscudo() - daAsa.vigor();
 			salvou |= daAsa.salvou();
 			firme |= daAsa.firme();
 			def.hp -= daAsa.vigor();
@@ -2615,7 +2631,7 @@ final class Rinha {
 		atk.gastar(contamAtaque);
 		if (acertou)
 			def.gastar(contamRecebido);
-		Agrados.atacou(atk, def, acertou, disfarce, ctx);
+		Agrados.atacou(atk, def, acertou, ultimoAcerto >= doGolpeSo, disfarce, ctx);
 		if (salvou) {
 			def.protecoes.remove(salva);
 			passo(t("rinha.aguentou", salva.nome, alvo), () -> sinal("protecao", !atkMeu));
@@ -3141,9 +3157,11 @@ final class Rinha {
 		if (comida == ItemDeRinha.CHA_DE_BOLDO)
 			faz.add(c.estado == null ? t("rinha.item.efeito.protege", Numeros.CHA_RODADAS) : t("rinha.item.efeito.livra", Nomes.estado(lingua, c.estado)));
 		if (vigorDa(comida) > 0) {
-			barra.add(porcento(c.hp, c.hpMax));
-			barra.add(porcento(Math.min(c.hpMax, c.hp + Especiais.curaRecebida(c, parte(c, vigorDa(comida)))), c.hpMax));
-			faz.add(t("rinha.item.efeito.vigor", barra.get(0).getAsLong(), barra.get(1).getAsLong()));
+			if (!c.nadaCura()) {
+				barra.add(porcento(c.hp, c.hpMax));
+				barra.add(porcento(Math.min(c.hpMax, c.hp + Especiais.curaRecebida(c, parte(c, vigorDa(comida)))), c.hpMax));
+				faz.add(t("rinha.item.efeito.vigor", barra.get(0).getAsLong(), barra.get(1).getAsLong()));
+			}
 		} else if (comida != ItemDeRinha.CALDO_DE_CANA)
 			faz.add(t("rinha.item.efeito." + comida.id));
 		else {
