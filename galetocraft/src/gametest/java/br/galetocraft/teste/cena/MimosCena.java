@@ -15,6 +15,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Plumas;
 
 import br.galetocraft.trabalho.base.Mimo;
+import br.galetocraft.trabalho.base.PostosDaBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -60,6 +61,11 @@ public final class MimosCena implements CenaNoJogo {
 		palco.conferirIgual(Set.of(Mimo.BANHO, Mimo.ALVO, Mimo.MUSICA), tem(), "fogueira apagada não aquece ninguém");
 		palco.esperar(110);
 		tela("tela_faltando", 0);
+		final BlockPos posto = new BlockPos(3, -60, 5);
+		palco.conferir(palco.noServidor(p -> PostosCena.por(p, PostosDaBase.TOCO, posto, 0)), "um posto perto do poleiro");
+		palco.esperar(3);
+		palco.conferirIgual(1, palco.noServidor(p -> casa(p).turma().postos().size()), "a base nota o posto na hora, sem esperar a vez dela");
+		palco.comando("setblock 3 -60 5 air");
 		blocos("air", "air", "grass_block", "air");
 		palco.comando("setblock 0 -60 -6 air");
 		palco.comando("setblock 0 -60 0 air destroy");

@@ -629,7 +629,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 
 	/** Começou ou parou uma obra: a base manda gente (ou chama de volta) já, sem esperar a vez. */
 	void chamarGente(ServerLevel mundo) {
-		Moradores.poleiros(mundo).filter(p -> dono() != null && dono().equals(p.dono()) && p.turma().alcanca(worldPosition)).forEach(p -> p.turma().refazer());
+		Turma.notar(mundo, dono(), worldPosition);
 	}
 
 	@Override

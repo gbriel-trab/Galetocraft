@@ -355,6 +355,12 @@ public final class Turma {
 		return casa.retratos().stream().anyMatch(g -> Talentos.nivel(g, t) > 0);
 	}
 
+	/** O dono pôs alguma coisa da base aqui: a base que alcança este lugar nota já, sem esperar a vez. */
+	public static void notar(ServerLevel mundo, @Nullable UUID dono, BlockPos onde) {
+		if (dono != null)
+			Moradores.poleiros(mundo).filter(p -> dono.equals(p.dono()) && p.turma().alcanca(onde)).forEach(p -> p.turma().refazer());
+	}
+
 	/** Refaz a escala no próximo tick: mudou alguma coisa que o dono está olhando. */
 	public void refazer() {
 		pressa = true;

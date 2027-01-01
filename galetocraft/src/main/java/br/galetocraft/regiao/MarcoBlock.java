@@ -39,6 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.trabalho.base.Turma;
 
 /** O marco do recanto: a pedra com um vaso em cima. Põe-se num canto da base, e o que há em volta diz que região aquele canto é. */
 public final class MarcoBlock extends BlocoDoTerreiro implements EntityBlock {
@@ -125,6 +126,7 @@ public final class MarcoBlock extends BlocoDoTerreiro implements EntityBlock {
 		if (mundo instanceof ServerLevel servidor && quem instanceof Player p && servidor.getBlockEntity(onde) instanceof MarcoMemoria m) {
 			m.tomarPosse(p);
 			m.contar(servidor);
+			Turma.notar(servidor, p.getUUID(), onde);
 		}
 	}
 
