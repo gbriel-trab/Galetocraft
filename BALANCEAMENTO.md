@@ -531,13 +531,13 @@ A tabela com quanto cada um pesa, nos níveis 12, 25 e 50, está no [COMBATE.md]
 
 | Raridade | Quantos | Antes: do mais fraco ao mais forte | média | Agora: do mais fraco ao mais forte | média |
 |---|---|---|---|---|---|
-| Caipiras | 12 | 28% a 40% | 33% | **29% a 35%** | **32%** |
-| Raçudos | 11 | 31% a 45% | 38% | **36% a 46%** | **41%** |
-| Campeões | 3 | 53% a 55% | 54% | **50% a 54%** | **52%** |
-| Encantados | 13 | 52% a 71% | 61% | **55% a 67%** | **60%** |
-| Lendas | 2 | 82% a 87% | 84% | **81% a 86%** | **83%** |
+| Caipiras | 12 | 28% a 40% | 33% | **31% a 35%** | **32%** |
+| Raçudos | 11 | 31% a 45% | 38% | **35% a 46%** | **41%** |
+| Campeões | 3 | 53% a 55% | 54% | **49% a 55%** | **52%** |
+| Encantados | 13 | 52% a 71% | 61% | **54% a 67%** | **60%** |
+| Lendas | 2 | 82% a 87% | 84% | **80% a 86%** | **83%** |
 
-- **Antes as raridades se misturavam:** o Garnaparte, um Caipira, vencia mais que oito dos onze Raçudos, e havia Encantado abaixo de Campeão. **Agora cada raridade tem a faixa dela**, e a de cima começa onde a de baixo termina. Dentro da faixa continua havendo mais fortes e mais fracos.
+- **Antes as raridades se misturavam:** o Garnaparte, um Caipira, vencia mais que oito dos onze Raçudos, e havia Encantado abaixo de Campeão. **Agora cada raridade tem a faixa dela**, e as faixas vizinhas só se encostam. Dentro da faixa continua havendo mais fortes e mais fracos.
 - **A soma dos atributos é igual para todos da mesma raridade** (370, 430, 505, 550 e 700), e a conta que gera os dados confere isso. O que muda é onde cada um gasta os pontos.
 
 ### O que estava repetido nas passivas
@@ -592,46 +592,46 @@ Tudo em % de vitórias; a última coluna são os pontos que a passiva acrescenta
 | Galeto | Passiva | Duelo, níveis 12 / 25 / 50 | Ele no mato | 3 contra 3 | Força: antes → agora | Quanto a passiva vale |
 |---|---|---|---|---|---|---|
 | Libelocó | Bicada Dupla | 35 / 33 / 40 | 27 | 42 | 29 → **35** | +6 |
+| Carangocó | Casca Grossa | 32 / 39 / 35 | 25 | 42 | 28 → **34** | +16 |
 | Axococó | Cura Ligeira | 32 / 38 / 34 | 25 | 42 | 39 → **34** | +9 |
-| Carangocó | Casca Grossa | 32 / 39 / 35 | 23 | 41 | 28 → **33** | +16 |
-| Garnaparte | Pequeno Valente | 24 / 44 / 26 | 27 | 41 | 40 → **33** | +6 |
 | Espinhocó | Espinhos | 34 / 30 / 30 | 24 | 40 | 35 → **32** | +9 |
-| Taturico | Casca Grossa | 26 / 41 / 32 | 23 | 40 | 29 → **32** | +13 |
-| Salambrasa | Sangue Quente | 31 / 31 / 33 | 23 | 40 | 36 → **32** | +6 |
-| Mariposocó | Oportunista | 38 / 22 / 30 | 25 | 39 | 35 → **31** | +4 |
-| Morcegalo | Oportunista | 27 / 40 / 35 | 19 | 41 | 37 → **31** | +4 |
+| Garnaparte | Pequeno Valente | 23 / 44 / 25 | 26 | 39 | 40 → **32** | +6 |
+| Castorocó | Osso Duro | 30 / 42 / 36 | 15 | 44 | 33 → **32** | +12 |
+| Morcegalo | Oportunista | 27 / 40 / 35 | 20 | 41 | 37 → **32** | +4 |
+| Taturico | Casca Grossa | 26 / 41 / 32 | 23 | 39 | 29 → **32** | +13 |
+| Mariposocó | Oportunista | 38 / 22 / 30 | 24 | 39 | 35 → **31** | +4 |
+| Salambrasa | Sangue Quente | 31 / 31 / 33 | 22 | 39 | 36 → **31** | +6 |
 | Vagaló | Pequeno Valente | 17 / 39 / 37 | 20 | 42 | 31 → **31** | +7 |
-| Quartzaló | Espinhos | 35 / 34 / 31 | 18 | 40 | 30 → **30** | +8 |
-| Castorocó | Osso Duro | 26 / 40 / 33 | 13 | 41 | 33 → **29** | +8 |
-| Marulino | Cura Ligeira | 39 / 56 / 51 | 42 | 48 | 41 → **46** | +8 |
-| Ventisco | Oportunista | 44 / 45 / 48 | 42 | 46 | 45 → **44** | +4 |
-| Cisneve | Casca Grossa | 49 / 40 / 48 | 39 | 46 | 34 → **44** | +16 |
-| Esporacus | Sangue Quente | 46 / 48 / 48 | 33 | 48 | 43 → **43** | +9 |
-| Trovim | Bicada Dupla | 43 / 41 / 50 | 34 | 48 | 36 → **42** | +8 |
-| Oleana | Cura Ligeira | 50 / 39 / 33 | 37 | 44 | 38 → **41** | +7 |
-| Dunico | Sangue Quente | 45 / 37 / 47 | 34 | 44 | 37 → **40** | +10 |
-| Kintsugema | Emendas de Ouro | 43 / 49 / 39 | 29 | 45 | 39 → **39** | +11 |
-| Corvino | Pequeno Valente | 31 / 43 / 43 | 28 | 44 | 36 → **37** | +8 |
-| Cinerim | Osso Duro | 38 / 31 / 43 | 30 | 43 | 31 → **37** | +11 |
-| Faíscocó | Bicada Dupla | 40 / 38 / 29 | 29 | 43 | 36 → **36** | +5 |
-| Cabacocó | Maldição do Lar Faminto | 73 / 56 / 45 | 53 | 52 | 55 → **54** | +3 |
-| Karakanto | Laca Venenosa | 64 / 64 / 52 | 46 | 52 | 53 → **53** | +6 |
-| Frankocó | Instinto de Reconstrução | 56 / 47 / 57 | 45 | 52 | 53 → **50** | +8 |
-| Cocórion | Dançarino dos Ventos | 75 / 70 / 67 | 67 | 64 | 70 → **67** | +14 |
-| Alectarion | Adaptação | 84 / 68 / 61 | 65 | 58 | 71 → **65** | +15 |
-| Renacocó | Três Chamas da Vida | 85 / 54 / 73 | 58 | 61 | 63 → **63** | +12 |
-| Corvéu | Ilusão de Penas | 58 / 76 / 75 | 59 | 61 | 67 → **63** | +22 |
-| Cocórrego | Maré de Refluxo | 59 / 73 / 72 | 61 | 59 | 59 → **62** | +10 |
-| Vésperon | Passiva a escolher | 65 / 77 / 76 | 53 | 59 | 66 → **62** | – |
+| Quartzaló | Espinhos | 34 / 34 / 31 | 19 | 41 | 30 → **31** | +7 |
+| Marulino | Cura Ligeira | 38 / 56 / 52 | 42 | 49 | 41 → **46** | +9 |
+| Ventisco | Oportunista | 44 / 45 / 48 | 42 | 45 | 45 → **44** | +4 |
+| Cisneve | Casca Grossa | 49 / 40 / 48 | 39 | 47 | 34 → **44** | +16 |
+| Esporacus | Sangue Quente | 46 / 48 / 48 | 32 | 46 | 43 → **42** | +8 |
+| Trovim | Bicada Dupla | 42 / 40 / 50 | 33 | 48 | 36 → **42** | +8 |
+| Oleana | Cura Ligeira | 49 / 39 / 33 | 38 | 45 | 38 → **41** | +7 |
+| Dunico | Sangue Quente | 45 / 37 / 46 | 34 | 43 | 37 → **40** | +10 |
+| Cinerim | Osso Duro | 39 / 32 / 45 | 32 | 46 | 31 → **39** | +12 |
+| Kintsugema | Emendas de Ouro | 43 / 49 / 39 | 27 | 45 | 39 → **39** | +11 |
+| Corvino | Pequeno Valente | 31 / 43 / 43 | 27 | 43 | 36 → **37** | +8 |
+| Faíscocó | Bicada Dupla | 39 / 38 / 28 | 28 | 42 | 36 → **35** | +4 |
+| Cabacocó | Maldição do Lar Faminto | 73 / 56 / 45 | 53 | 55 | 55 → **55** | +3 |
+| Karakanto | Laca Venenosa | 64 / 64 / 52 | 45 | 51 | 53 → **52** | +6 |
+| Frankocó | Instinto de Reconstrução | 55 / 47 / 57 | 45 | 50 | 53 → **49** | +8 |
+| Cocórion | Dançarino dos Ventos | 74 / 70 / 67 | 68 | 63 | 70 → **67** | +14 |
+| Alectarion | Adaptação | 84 / 68 / 61 | 66 | 56 | 71 → **64** | +15 |
+| Corvéu | Ilusão de Penas | 58 / 76 / 75 | 59 | 60 | 67 → **63** | +22 |
+| Cocórrego | Maré de Refluxo | 59 / 72 / 72 | 60 | 60 | 59 → **63** | +10 |
+| Renacocó | Três Chamas da Vida | 85 / 54 / 73 | 56 | 60 | 63 → **62** | +12 |
+| Vésperon | Passiva a escolher | 65 / 76 / 76 | 52 | 60 | 66 → **61** | – |
 | Sirenocó | Partitura das Marés | 65 / 62 / 68 | 60 | 59 | 60 → **61** | +0 |
-| Cocórak | Fúria do Deserto | 65 / 59 / 73 | 57 | 53 | 52 → **59** | +10 |
-| Cocórvolt | Senhor da Tempestade | 55 / 65 / 58 | 53 | 56 | 53 → **56** | +8 |
-| Alvorante | Eclipse Total | 57 / 55 / 62 | 54 | 54 | 59 → **55** | +10 |
-| Esporocó | Simbiose Venenosa | 56 / 57 / 51 | 62 | 50 | 55 → **55** | +4 |
-| Pirococó | Chama Reencarnada | 68 / 49 / 73 | 46 | 55 | 58 → **55** | +20 |
-| Cisnevão | Zero Absoluto | 72 / 52 / 54 | 48 | 57 | 57 → **55** | +13 |
+| Cocórak | Fúria do Deserto | 65 / 59 / 73 | 56 | 54 | 52 → **59** | +10 |
+| Cocórvolt | Senhor da Tempestade | 55 / 65 / 57 | 52 | 56 | 53 → **56** | +8 |
+| Esporocó | Simbiose Venenosa | 56 / 56 / 51 | 61 | 52 | 55 → **56** | +4 |
+| Alvorante | Eclipse Total | 57 / 55 / 62 | 55 | 54 | 59 → **56** | +10 |
+| Pirococó | Chama Reencarnada | 68 / 48 / 73 | 45 | 57 | 58 → **55** | +20 |
+| Cisnevão | Zero Absoluto | 71 / 52 / 53 | 48 | 55 | 57 → **54** | +13 |
 | Wukocó | Bastão Indomável | 94 / 91 / 93 | 81 | 83 | 87 → **86** | +4 |
-| Quetzalcocó | Soberania dos Ventos Eternos | 91 / 85 / 77 | 80 | 78 | 82 → **81** | +16 |
+| Quetzalcocó | Soberania dos Ventos Eternos | 91 / 85 / 77 | 78 | 77 | 82 → **80** | +16 |
 
 **Como ler com cuidado:** quem luta na simulação escolhe sempre o golpe de maior efeito na hora. Por isso a passiva da **Sirenocó** aparece valendo zero: o robô nunca fecha a melodia, que pede água, ar e suporte. Na mão de uma pessoa, e no mato, onde o hábito dela canta a melodia inteira, ela vale. O mesmo vale, em parte, para suporte de plano longo.
 
