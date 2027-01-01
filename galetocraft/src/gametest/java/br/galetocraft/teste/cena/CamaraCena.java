@@ -353,7 +353,10 @@ public final class CamaraCena implements CenaNoJogo {
 		palco.conferir(doOlho() < 0.1 && !palco.noCliente(mc -> mc.gameRenderer.getMainCamera().isDetached()), "e a câmera do jogo é a de sempre");
 	}
 
-	/** O golpe que só uma espécie sabe corta para quem o faz e depois para o impacto; na segunda vez, e com golpes leves, a câmera fica quieta. */
+	/**
+	 * O golpe que só uma espécie sabe corta para quem o faz e depois para o impacto; na segunda vez, e com golpes leves, a câmera fica quieta.
+	 * Vale para os de preparo longo: um rápido, como Penas de Brasa, bate antes de 14 tiques e vai direto ao impacto ("020").
+	 */
 	private void especiais() {
 		for (String g : System.getenv().getOrDefault("GALETO_GOLPE", "cocorion:punho_da_fortaleza,vesperon:gc041o005,wukoco:gc024o005,quetzalcoco:gc023o004").split(",")) {
 			final String[] e = g.split(":");

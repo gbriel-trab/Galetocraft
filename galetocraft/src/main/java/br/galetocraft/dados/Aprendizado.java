@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -237,8 +238,9 @@ public final class Aprendizado {
 
 	/**
 	 * Os golpes que este galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
-	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo monta um kit que funciona ({@link #automaticos}). Sem
-	 * grade no banco, devolve lista vazia (quem chama usa os originais).
+	 * aprendeu, na ordem escolhida). Um escolhido que ele não sabe (a ficha mudou, ou ele luta num nível menor que o dele)
+	 * não deixa a vaga vazia: entra um do kit automático. Sem escolha válida, o jogo monta um kit que funciona
+	 * ({@link #automaticos}). Sem grade no banco, devolve lista vazia (quem chama usa os originais).
 	 */
 	public List<Golpe> equipados(int especie, Individuo ind) {
 		return equipados(especie, sabe(especie, ind), ind.golpesEscolhidos());
@@ -258,6 +260,7 @@ public final class Aprendizado {
 				if ("concentracao".equals(i.id()))
 					l.add(golpe(especie, i));
 			l.addAll(escolha.subList(0, Math.min(4, escolha.size())));
+			l.addAll(reservas(especie, ate, escolhidos, escolha.size()));
 			return l;
 		}
 		final List<Golpe> l = new ArrayList<>();
@@ -267,6 +270,22 @@ public final class Aprendizado {
 		for (Item i : automaticos(especie, ate.stream().filter(i -> !"concentracao".equals(i.id())).toList()))
 			l.add(golpe(especie, i));
 		return l;
+	}
+
+	/** Quem entra no lugar dos golpes escolhidos que ele não sabe: os do kit automático, ataque antes de suporte e o mais novo antes. */
+	private static List<Golpe> reservas(int especie, List<Item> sabe, List<String> escolhidos, int validos) {
+		final long faltam = escolhidos.stream().distinct().filter(id -> !"concentracao".equals(id) && sabe.stream().noneMatch(i -> i.id().equals(id))).count();
+		if (faltam == 0)
+			return List.of();
+		final List<Item> kit = new ArrayList<>(automaticos(especie, sabe.stream().filter(i -> !"concentracao".equals(i.id())).toList()));
+		kit.removeIf(i -> escolhidos.contains(i.id()));
+		Collections.reverse(kit);
+		kit.sort(Comparator.comparing(i -> !ataque(i)));
+		return kit.stream().limit(Math.clamp(4 - validos, 0, faltam)).map(i -> golpe(especie, i)).toList();
+	}
+
+	private static boolean ataque(Item i) {
+		return i.poder() != null && i.poder() > 0;
 	}
 
 	/** Quantos dos 4 golpes do kit automático são de ataque (o resto é suporte). */
@@ -286,9 +305,8 @@ public final class Aprendizado {
 		for (int volta = 0; volta < 3; volta++) // ataques até 3, depois suportes, depois o que houver
 			for (int k = sabe.size() - 1; k >= 0 && kit.size() < 4; k--) {
 				final Item i = sabe.get(k);
-				final boolean ataque = i.poder() != null && i.poder() > 0;
-				final long ataques = kit.stream().filter(x -> x.poder() != null && x.poder() > 0).count();
-				if (!kit.contains(i) && (volta == 2 || (volta == 0 ? ataque && ataques < ATAQUES_NO_KIT : !ataque)))
+				final long ataques = kit.stream().filter(Aprendizado::ataque).count();
+				if (!kit.contains(i) && (volta == 2 || (volta == 0 ? ataque(i) && ataques < ATAQUES_NO_KIT : !ataque(i))))
 					kit.add(i);
 			}
 		return sabe.stream().filter(kit::contains).toList(); // na ordem em que aprendeu

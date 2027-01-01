@@ -34,7 +34,7 @@
  "_velocidade": "blocos por segundo, da Agilidade mais baixa à mais alta entre os grandes. Correr a pé dá 5,6; um cavalo bom, 12.",
  "velocidade": {"agilidade": [35, 165], "blocos": [6.5, 11.5]},
  "montaria": {
-  "pirococo": {"alto": 1.38, "atras": 0.50, "pernas": 32, "passo": 3.0},
+  "pirococo": {"alto": 1.38, "atras": 0.50, "pernas": 32, "passo": 3.0, "some": ["crista"]},
   "cocorrego": {"alto": 1.25, "atras": 0.76, "pernas": 40, "passo": 3.0, "some": ["pescoco"]},
   "esporoco": {"alto": 0.95, "atras": 0.40, "pernas": 30, "passo": 3.0},
   "cocorak": {"alto": 2.65, "atras": 0.62, "pernas": 35, "passo": 2.6, "some": ["gola"]},
