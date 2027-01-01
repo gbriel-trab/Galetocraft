@@ -21,7 +21,7 @@ public final class TerraEstrutura extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
-		final Terras.Terra t = Terras.nasceria(c.chunkGenerator(), c.randomState(), c.heightAccessor(), c.seed(), c.chunkPos());
+		final Terras.Terra t = Terras.pertoDeVila(c.registryAccess(), c.seed(), c.chunkPos()) ? null : Terras.nasceria(c.chunkGenerator(), c.randomState(), c.heightAccessor(), c.seed(), c.chunkPos());
 		if (t == null)
 			return Optional.empty();
 		final BlockPos meio = t.centro();

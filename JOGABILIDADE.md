@@ -86,6 +86,7 @@ Cada mecânica deste documento foi lida contra o código, em oito partes. Só en
 
 **Vilas, casa e telas**
 
+- **Nada mais nasce em cima de vila:** as maravilhas, as terras e as casas dos Mestres só se afastavam das cidades. Uma Esfinge-Galo podia cair no meio da rua de uma vila. Agora elas ficam longe das vilas e dos sítios também, e mais longe das cidades. Vale para terreno novo: o que já está construído fica, e a terra que já tinha estátua, ou cujo chefe alguém venceu, continua sendo terra.
 - Quebrar o pano do **estúdio do fotógrafo** enquanto ele andava até o posto derrubava o servidor.
 - O papel de quem quer um **filhote** fechava sozinho, e o **baú do mapa rasgado** podia ser quebrado por outra pessoa, e o dono perdia o que havia nele. Agora só o dono o quebra antes de abrir.
 - **Compadres** deixavam de ser compadres quando um mudava de nome ou evoluía. Os antigos voltam a ser, desde que ainda estejam como no dia.
@@ -95,7 +96,7 @@ Cada mecânica deste documento foi lida contra o código, em oito partes. Só en
 
 **Textos corrigidos aqui:** os prêmios da Copa, a tabela dos Ninhos do mato, a Pena Pintada (vale o galeto escolhido) e a espécie do filhote, que não batiam com o jogo.
 
-Provas novas: `AcertosDoMotorTest` (12 casos da Rinha), `CompadresTest` e as cenas NadaSome e Acertos (ninho, ímã, prêmio na tela de morte, baú do mapa, Estaca cheia e capim alto).
+Provas novas: `AcertosDoMotorTest` (12 casos da Rinha), `CompadresTest` e as cenas NadaSome e Acertos (ninho, ímã, prêmio na tela de morte, baú do mapa, Estaca cheia e capim alto). A cena VilaNoMundo agora confere também que nada nasce em cima das vilas de uma região inteira.
 
 **Para o dono decidir:**
 
