@@ -226,14 +226,18 @@ public final class XpBando {
 		return PartilhaXp.parte(daCartela(nivel) * quantos, PartilhaXp.get().servico());
 	}
 
-	/** Quem trabalhou, na base ou ao lado, aprende com o que fez. Só quem sobe de nível vira notícia: o resto entra calado, para não encher a conversa. */
-	public static void trabalhou(ServerPlayer jogador, Map<UUID, Integer> servicos) {
+	/**
+	 * Quem trabalhou, na base ou ao lado, aprende com o que fez. Só quem sobe de nível vira notícia: o resto entra calado, para não encher a conversa.
+	 *
+	 * @param vezes 2 numa base com o dom das cavernas
+	 */
+	public static void trabalhou(ServerPlayer jogador, Map<UUID, Integer> servicos, int vezes) {
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		final Avisos avisos = new Avisos();
 		servicos.forEach((id, quantos) -> {
 			final EquipeTreinador.Guardado g = equipe.achar(id);
 			if (g != null && quantos > 0 && sobe(g.individuo()))
-				avisos.somar(g, doServico(g.individuo().nivel(), quantos));
+				avisos.somar(g, vezes * doServico(g.individuo().nivel(), quantos));
 		});
 		avisos.gravar(jogador);
 	}

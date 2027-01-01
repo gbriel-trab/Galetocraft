@@ -117,6 +117,18 @@ public final class Pistas {
 		return texto(e);
 	}
 
+	/** O mesmo, só entre estes, e sem repetir: null se ele já ouviu falar de todos, ou já os viu. */
+	public static @Nullable Component contarDaRegiao(ServerPlayer p, String quem, Collection<String> quais) {
+		final Descobertas ja = Descobertas.de(p);
+		final List<Especie> novos = quais.stream().filter(id -> ja.conhecimento(id) == Conhecimento.DESCONHECIDA && !ja.pistas().containsKey(id))
+				.map(DadosGaletocraft.get()::especie).filter(java.util.Objects::nonNull).toList();
+		final Especie e = escolher(novos, ja, Agora.em(p.level()), p.getRandom());
+		if (e == null)
+			return null;
+		Descobertas.guardarPista(p, e.id(), quem);
+		return texto(e);
+	}
+
 	/** "O Axococó mora no brejo, no manguezal e na beira do rio. Qualquer hora serve." Cada um lê na língua dele. */
 	public static MutableComponent texto(Especie e) {
 		final Morada m = MORADAS.get(e.id());

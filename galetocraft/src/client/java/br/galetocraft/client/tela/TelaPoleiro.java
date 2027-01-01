@@ -161,7 +161,7 @@ public class TelaPoleiro extends TelaBase {
 
 	/** Quem está de visita: os moradores e o nome de cada um. */
 	private void deOutro(GuiGraphics g, int mx, int my, List<FormattedCharSequence> dica) {
-		titulo(g, title.getString());
+		titulo(g, AbasDoPoleiro.nome(aberto.onde()).isEmpty() ? title.getString() : AbasDoPoleiro.nome(aberto.onde()));
 		final List<Moradores.Visto> quem = aberto.moradores();
 		final int inicio = x0 + (largura - quem.size() * CELULA) / 2;
 		for (int i = 0; i < quem.size(); i++) {
@@ -186,8 +186,9 @@ public class TelaPoleiro extends TelaBase {
 		final int vagas = Moradores.vagas(minecraft.player);
 		final GlobalPos aqui = aqui();
 		arrumar(eq, casas, aqui);
-		titulo(g, title.getString() + "  " + casas.size() + "/" + vagas);
-		TelaTurma.abas(g, toque, font, x0 + largura / 2, y0, false, mx, my, () -> minecraft.setScreen(new TelaTurma(aberto)));
+		titulo(g, AbasDoPoleiro.titulo(aberto.onde()) + "  " + casas.size() + "/" + vagas);
+		if (AbasDoPoleiro.desenhar(g, toque, font, x0 + largura / 2, y0, x0 + largura, AbasDoPoleiro.MORADORES, aberto, mx, my))
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("terreiro.batizar")));
 
 		// as vagas: quem mora aqui, quem mora em outro poleiro, as livres e as que um Mestre ainda guarda
 		final int ocupadas = (int) lugares.stream().filter(l -> !l.ninho()).count();

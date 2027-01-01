@@ -64,8 +64,6 @@
   "poleiro.aba.moradores": ["Moradores", "Residents"],
   "poleiro.aba.base": ["Base", "Base"],
   "base.nivel": ["Nível %s", "Level %s"],
-  "base.alcance": ["%s blocos", "%s blocks"],
-  "base.pressa": ["Ritmo +%s%%", "Speed +%s%%"],
   "base.nivel.dica": ["A base alcança %s blocos para cada lado, abre %s vagas a mais no poleiro e todos trabalham %s%% mais depressa.", "The base reaches %s blocks each way, opens %s extra spots on the perch, and everyone works %s%% faster."],
   "base.nivel.proximo": ["No nível %s ela alcança %s blocos.", "At level %s it reaches %s blocks."],
   "base.para": ["Para o nível %s:", "To reach level %s:"],

@@ -20,6 +20,7 @@ import br.galetocraft.entidade.Nado;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mato.Bravos;
 import br.galetocraft.mundo.LuaCheia;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.spawn.HabitatGaletos.Morador;
 import br.galetocraft.spawn.Lugares.Terreno;
@@ -50,8 +51,10 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Amanhecer e anoitecer</b> (também quando se dorme): até {@value #CANTORES} chegam cantando a 14–28 blocos, um depois do
  *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia. De manhã eles chegam logo e cantam na fila de
  *     quem já está por ali ({@link FilaDeCantos}).</li>
- * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio é de Caipiras de
- *     passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: a planície, que não tem morador, vive deles.</li>
+ * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio, e a vez de um em cada
+ *     quatro Caipiras, é de quem está de passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: gente da mesma região ou, mais raro,
+ *     da vizinha ({@link Regioes}).
+ *     Quem quer ver outros galetos tem de ir aonde eles moram.</li>
  * <li><b>No fundo da caverna</b>, no escuro: quem é de caverna e, no que sobra, os andarilhos do fundo da terra.</li>
  * <li><b>No Nether e no Fim</b>: só andarilhos ({@code habitats.json}), a qualquer hora e sem canto, porque lá não há dia.</li>
  * <li><b>Bravos</b>: no escuro, parte de quem chega explorando vem querendo briga ({@link Bravos}).</li>
@@ -384,7 +387,8 @@ public final class Visitas {
 	}
 
 	/**
-	 * Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém.
+	 * Quem chega neste ponto: um morador dali ou alguém de passagem, no que faltar para encher o sorteio e, às vezes, no lugar de um
+	 * Caipira dali. Null = ninguém.
 	 *
 	 * @param especiais quantas vezes os Raçudos e os Campeões valem agora ({@link CafeCoado})
 	 */
@@ -401,21 +405,29 @@ public final class Visitas {
 			especial[m] = especial(casa.get(m).habitat().id());
 		}
 		final int i = sortear(ContaDaPena.comMaisEspeciais(frequencias, especial, SORTEIO_CHEIO, especiais), dado);
-		if (i >= 0)
-			return new Escolhido(casa.get(i), false, false);
-		if (subsolo || HabitatGaletos.terraDeAndarilhos(mundo))
-			return andarilho(mundo, subsolo, rnd);
-		if (agua && !mar || !cabeDePassagem)
+		final Morador dono = i < 0 ? null : casa.get(i);
+		final boolean fora = subsolo || HabitatGaletos.terraDeAndarilhos(mundo), passaGente = !fora && (!agua || mar) && cabeDePassagem;
+		// de vez em quando, no lugar do Caipira dali, passa um vizinho. Raçudo e Campeão nunca perdem a vez deles
+		if (dono != null && !(passaGente && dono.caipira() && rnd.nextDouble() < Regioes.passantes()))
+			return new Escolhido(dono, false, false);
+		if (fora)
+			return andarilho(mundo, pos, subsolo, rnd);
+		if (!passaGente)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
-			if (passa(m, mundo, pos))
+			if (m != dono && passa(m, mundo, pos))
 				passando.add(m);
-		return passando.isEmpty() ? null : new Escolhido(passando.get(rnd.nextInt(passando.size())), true, false);
+		final Regioes.Regiao aqui = Regioes.daqui(mundo.getBiome(pos));
+		double alvo = rnd.nextDouble() * passando.stream().mapToDouble(m -> m.dePassagem(aqui, mar)).sum();
+		for (Morador m : passando)
+			if ((alvo -= m.dePassagem(aqui, mar)) < 0)
+				return new Escolhido(m, true, false);
+		return dono == null ? null : new Escolhido(dono, false, false);
 	}
 
 	/** Um dos que andam por onde quase ninguém mora. Null só se o lugar não tem nenhum. */
-	private static Escolhido andarilho(ServerLevel mundo, boolean subsolo, RandomSource rnd) {
-		final List<HabitatGaletos.Andarilho> daqui = HabitatGaletos.andarilhos(mundo, subsolo);
+	private static Escolhido andarilho(ServerLevel mundo, BlockPos pos, boolean subsolo, RandomSource rnd) {
+		final List<HabitatGaletos.Andarilho> daqui = HabitatGaletos.andarilhos(mundo, pos, subsolo);
 		double alvo = rnd.nextDouble() * daqui.stream().mapToDouble(HabitatGaletos.Andarilho::frequencia).sum();
 		for (HabitatGaletos.Andarilho a : daqui)
 			if ((alvo -= a.frequencia()) < 0)
@@ -435,12 +447,12 @@ public final class Visitas {
 		final boolean semDia = !temDia(mundo), subsolo = !semDia && Lugares.noSubsolo(p);
 		final Terreno terreno = semDia ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
 		final List<Morador> podem = new ArrayList<>();
-		for (HabitatGaletos.Andarilho a : HabitatGaletos.andarilhos(mundo, subsolo))
+		for (HabitatGaletos.Andarilho a : HabitatGaletos.andarilhos(mundo, p.blockPosition(), subsolo))
 			if (Bravos.deBriga(DadosGaletocraft.get().especie(a.quem().habitat().id())))
 				podem.add(a.quem());
 		if (podem.isEmpty())
 			for (Morador m : HabitatGaletos.moradores())
-				if (m.passeia() && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo))
+				if (m.passeia() && m.dePassagem(Regioes.daqui(mundo.getBiome(p.blockPosition())), false) > 0 && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo))
 					podem.add(m);
 		if (podem.isEmpty())
 			return null;
@@ -459,9 +471,9 @@ public final class Visitas {
 		return e != null && ("Raro".equals(e.raridade()) || "Épico".equals(e.raridade()));
 	}
 
-	/** Este Caipira pode passar por aqui agora. */
+	/** Este galeto pode passar por aqui agora: é da região ou da vizinha. */
 	private static boolean passa(Morador m, ServerLevel mundo, BlockPos pos) {
-		return (Lugares.noMar(mundo, pos) ? m.passeiaNoMar() : m.passeia()) && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo)
+		return m.dePassagem(Regioes.daqui(mundo.getBiome(pos)), Lugares.noMar(mundo, pos)) > 0 && HabitatGaletos.horarioCerto(m.habitat().horario(), mundo)
 				&& HabitatGaletos.semOutroIgual(m.habitat(), m.tipo(), mundo, pos);
 	}
 
@@ -502,13 +514,25 @@ public final class Visitas {
 	 * @return null se não é a hora dele ou se não achou lugar desta vez
 	 */
 	public static GaloEntity trazerMorador(ServerPlayer p, String especie, BlockPos centro, double raio) {
+		return trazer(p, especie, centro, raio, false);
+	}
+
+	/**
+	 * O recanto deste marco chamou alguém do mato desta espécie: ele chega de perto e vai até lá, a qualquer hora e em qualquer bioma.
+	 * Fica o dia, como o de um reduto.
+	 */
+	public static GaloEntity trazerVizinho(ServerPlayer p, String especie, BlockPos marco) {
+		return trazer(p, especie, marco, 28, true);
+	}
+
+	private static GaloEntity trazer(ServerPlayer p, String especie, BlockPos centro, double raio, boolean chamado) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final HabitatGaletos.Habitat h = HabitatGaletos.habitats().get(especie);
-		if (h == null || !recebe(p) || !HabitatGaletos.horarioCerto(h.horario(), mundo)
+		if (h == null || !recebe(p) || !chamado && !HabitatGaletos.horarioCerto(h.horario(), mundo)
 				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie)).create(mundo, EntitySpawnReason.EVENT) instanceof GaloEntity g))
 			return null;
 		final boolean teto = mundo.dimensionType().hasCeiling(), subsolo = !teto && Lugares.noSubsolo(p);
-		if (subsolo && !h.caverna())
+		if (subsolo && !h.caverna() && !chamado)
 			return null;
 		final Terreno terreno = teto ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
@@ -524,7 +548,7 @@ public final class Visitas {
 			g.definirPapel(Papel.REDUTO);
 			if (!mundo.addFreshEntity(g))
 				return null;
-			g.chegar(caminho(mundo, p, g), true);
+			g.chegar(chamado ? Vec3.atBottomCenterOf(centro).offsetRandom(g.getRandom(), 3) : caminho(mundo, p, g), true);
 			return g;
 		}
 		return null;

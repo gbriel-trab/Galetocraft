@@ -17,6 +17,9 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.Jornadas;
+import br.galetocraft.regiao.Andancas;
+import br.galetocraft.regiao.Regioes;
 import br.galetocraft.chefe.Donos;
 import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.client.Opcoes;
@@ -107,13 +110,18 @@ final class Agora {
 					faltam++;
 		final boolean visitou = Vilas.achouAlguma(eu);
 		final Proximo.Extras extras = new Proximo.Extras(visitou, visitou && !semLugar(povo(eu)), fotos(eu) > 0, Turma.nivel(eu) < BaseRegras.nivelMaximo(),
-				Ninhada.temCasal(eu), Ninhada.pronto(eu) != null);
+				Ninhada.temCasal(eu), Ninhada.pronto(eu) != null, Andancas.regioes(eu).size() < Regioes.todas().size(), podeViajar(eu));
 		return new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, convite(eu) == null, bando, visitou || semVila(eu),
 				feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltaDono(eu) && !semLugar(dono(eu)), faltam, Escada.de(eu).recorde(), ultimoDegrau(), lenda, extras);
 	}
 
 	private static Dupla.@Nullable Convite convite(LocalPlayer eu) {
 		return Ajuda.TECLA.isUnbound() ? null : Dupla.Convite.de(eu);
+	}
+
+	/** Há galeto parado na Caixa, e ninguém na estrada? */
+	private static boolean podeViajar(LocalPlayer eu) {
+		return !Andancas.regioes(eu).isEmpty() && Jornadas.fora(eu).isEmpty() && !Jornadas.livres(eu).isEmpty();
 	}
 
 	private static int ultimoDegrau() {
@@ -217,6 +225,8 @@ final class Agora {
 			case BASE -> new Passo(qual, frase(qual, Turma.nivel(eu) + 1), como(qual), null);
 			case PEDIDO -> pedido(eu);
 			case OBRA -> passo(qual, TelaPrancheta::livro);
+			case REGIAO -> new Passo(qual, frase(qual), como(qual, Andancas.regioes(eu).size(), Regioes.todas().size()), TelaAtlas::new);
+			case VIAGEM -> passo(qual, null);
 		};
 	}
 

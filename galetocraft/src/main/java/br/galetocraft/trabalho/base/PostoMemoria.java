@@ -378,8 +378,8 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	}
 
 	/** Este posto na lista da aba Base. */
-	final BaseNaTela.Linha linha(List<UUID> presos) {
-		return new BaseNaTela.Linha(worldPosition, getBlockState().getBlock().asItem(), talento().id(), turma, Optional.ofNullable(visto), ligado, barra(0), velocidade, presos);
+	final BaseNaTela.Linha linha(List<UUID> presos, Map<String, Integer> animo) {
+		return new BaseNaTela.Linha(worldPosition, getBlockState().getBlock().asItem(), talento().id(), turma, Optional.ofNullable(visto), ligado, barra(0), velocidade, presos, animo);
 	}
 
 	@Override

@@ -131,6 +131,7 @@ public class PostoBlock extends BlocoDoTerreiro implements EntityBlock {
 				e.abrir(s); // fincou: já diz o que se faz aqui
 		} else if (mundo.getBlockEntity(onde) instanceof Cocho c)
 			c.tomarPosse(jogador);
+		Turma.notar((ServerLevel) mundo, jogador.getUUID(), onde);
 	}
 
 	/** Clicar com a amostra na mão num posto que ainda não tem nenhuma já diz o que se quer dele; no cocho, serve a comida. */

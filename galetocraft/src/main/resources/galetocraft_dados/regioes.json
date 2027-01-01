@@ -1,0 +1,776 @@
+{
+ "_leia": "As regiões do mundo: cada uma junta biomas parecidos, tem os galetos dela e um recanto que dá para montar na base. Escrito à mão; o dono pode mudar.",
+ "_campos": {
+  "cor": "a cor dela no Atlas e nas pétalas do marco",
+  "biomas": "cada bioma do Minecraft está em uma região só; num bioma que não está aqui (de outro mod), passa qualquer Caipira",
+  "vizinhas": "de onde vem, mais raro, quem está de passagem",
+  "vizinho_em_cem": "quanto vale no sorteio quem vem da região vizinha",
+  "passantes_em_cem": "de cem Caipiras que chegam a um bioma onde um deles mora, quantos são de passagem",
+  "racudo_de_passagem_em_cem": "quanto vale o Raçudo que só está de passagem, da frequência dele",
+  "dom": "o que a base ganha com as três estrelas: um trabalho (obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca, cuidado), ninho, presente, xp, noite ou tudo",
+  "casa": "Lenda e Campeão de encontro raro que o Atlas mostra só nesta região, e não em todas por onde passam",
+  "traz": "o que cada galeto que viaja para lá pode trazer: quantos e de quê (em dobro se ele é de lá). O que o recanto dela pede, de preferência",
+  "pedidos": "as três estrelas do recanto: quantos blocos destes em volta do marco. '#grupo' ou 'bloco' (sem nada na frente = minecraft)"
+ },
+ "vizinho_em_cem": 20,
+ "passantes_em_cem": 25,
+ "racudo_de_passagem_em_cem": 25,
+ "regioes": [
+  {
+   "id": "campina",
+   "cor": "8DB84A",
+   "biomas": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+   ],
+   "vizinhas": [
+    "bosque",
+    "brejo"
+   ],
+   "dom": "plantio",
+   "casa": [],
+   "traz": ["8 grass_block", "3 sunflower", "2 hay_block"],
+   "pedidos": [
+    {
+     "nome": "relva",
+     "icone": "grass_block",
+     "quantos": 24,
+     "blocos": [
+      "grass_block"
+     ]
+    },
+    {
+     "nome": "flores",
+     "icone": "sunflower",
+     "quantos": 6,
+     "blocos": [
+      "#small_flowers",
+      "sunflower",
+      "lilac",
+      "rose_bush",
+      "peony",
+      "wildflowers"
+     ]
+    },
+    {
+     "nome": "feno",
+     "icone": "hay_block",
+     "quantos": 4,
+     "blocos": [
+      "hay_block"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bosque",
+   "cor": "F2A7C3",
+   "biomas": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:cherry_grove"
+   ],
+   "vizinhas": [
+    "campina",
+    "mata_escura"
+   ],
+   "dom": "lenha",
+   "casa": [],
+   "traz": ["8 cherry_leaves", "4 cherry_log", "4 pink_petals"],
+   "pedidos": [
+    {
+     "nome": "folhas",
+     "icone": "cherry_leaves",
+     "quantos": 16,
+     "blocos": [
+      "oak_leaves",
+      "birch_leaves",
+      "cherry_leaves"
+     ]
+    },
+    {
+     "nome": "troncos",
+     "icone": "birch_log",
+     "quantos": 6,
+     "blocos": [
+      "#oak_logs",
+      "#birch_logs",
+      "#cherry_logs"
+     ]
+    },
+    {
+     "nome": "petalas",
+     "icone": "pink_petals",
+     "quantos": 5,
+     "blocos": [
+      "pink_petals",
+      "wildflowers",
+      "leaf_litter",
+      "bee_nest",
+      "beehive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mata_escura",
+   "cor": "7A4A8C",
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden",
+    "minecraft:mushroom_fields"
+   ],
+   "vizinhas": [
+    "bosque",
+    "brejo"
+   ],
+   "dom": "ninho",
+   "casa": [],
+   "traz": ["8 dark_oak_leaves", "4 red_mushroom_block", "1 jack_o_lantern"],
+   "pedidos": [
+    {
+     "nome": "sombra",
+     "icone": "dark_oak_leaves",
+     "quantos": 16,
+     "blocos": [
+      "dark_oak_leaves",
+      "pale_oak_leaves",
+      "mycelium",
+      "pale_moss_block",
+      "pale_moss_carpet"
+     ]
+    },
+    {
+     "nome": "cogumelos",
+     "icone": "red_mushroom_block",
+     "quantos": 8,
+     "blocos": [
+      "red_mushroom_block",
+      "brown_mushroom_block",
+      "mushroom_stem",
+      "red_mushroom",
+      "brown_mushroom"
+     ]
+    },
+    {
+     "nome": "abobora",
+     "icone": "jack_o_lantern",
+     "quantos": 2,
+     "blocos": [
+      "jack_o_lantern",
+      "carved_pumpkin",
+      "creaking_heart",
+      "open_eyeblossom",
+      "closed_eyeblossom"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brejo",
+   "cor": "5F7A4A",
+   "biomas": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:river"
+   ],
+   "vizinhas": [
+    "mata_escura",
+    "mar_quente"
+   ],
+   "dom": "rega",
+   "casa": [],
+   "traz": ["8 mud", "4 lily_pad", "2 firefly_bush"],
+   "pedidos": [
+    {
+     "nome": "agua",
+     "icone": "water_bucket",
+     "quantos": 12,
+     "blocos": [
+      "water"
+     ]
+    },
+    {
+     "nome": "lama",
+     "icone": "mud",
+     "quantos": 10,
+     "blocos": [
+      "mud",
+      "clay",
+      "packed_mud",
+      "mangrove_roots",
+      "muddy_mangrove_roots"
+     ]
+    },
+    {
+     "nome": "juncos",
+     "icone": "lily_pad",
+     "quantos": 5,
+     "blocos": [
+      "lily_pad",
+      "sugar_cane",
+      "vine",
+      "blue_orchid",
+      "firefly_bush",
+      "mangrove_propagule"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "taiga",
+   "cor": "3F6B52",
+   "biomas": [
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:windswept_forest"
+   ],
+   "vizinhas": [
+    "neve",
+    "picos"
+   ],
+   "dom": "obra",
+   "casa": [],
+   "traz": ["8 spruce_leaves", "4 spruce_log", "4 sweet_berries"],
+   "pedidos": [
+    {
+     "nome": "pinheiro",
+     "icone": "spruce_leaves",
+     "quantos": 16,
+     "blocos": [
+      "spruce_leaves",
+      "podzol"
+     ]
+    },
+    {
+     "nome": "troncos",
+     "icone": "spruce_log",
+     "quantos": 6,
+     "blocos": [
+      "#spruce_logs"
+     ]
+    },
+    {
+     "nome": "samambaias",
+     "icone": "sweet_berries",
+     "quantos": 5,
+     "blocos": [
+      "sweet_berry_bush",
+      "fern",
+      "large_fern",
+      "mossy_cobblestone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neve",
+   "cor": "BFE3F2",
+   "biomas": [
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:ice_spikes",
+    "minecraft:frozen_river"
+   ],
+   "vizinhas": [
+    "taiga",
+    "picos"
+   ],
+   "dom": "cuidado",
+   "casa": [],
+   "traz": ["8 snow_block", "4 ice", "1 blue_ice"],
+   "pedidos": [
+    {
+     "nome": "neve",
+     "icone": "snow_block",
+     "quantos": 20,
+     "blocos": [
+      "snow",
+      "snow_block",
+      "powder_snow"
+     ]
+    },
+    {
+     "nome": "gelo",
+     "icone": "ice",
+     "quantos": 8,
+     "blocos": [
+      "ice",
+      "packed_ice",
+      "blue_ice",
+      "frosted_ice"
+     ]
+    },
+    {
+     "nome": "gelo_azul",
+     "icone": "blue_ice",
+     "quantos": 1,
+     "blocos": [
+      "blue_ice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "picos",
+   "cor": "9AA3AD",
+   "biomas": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks"
+   ],
+   "vizinhas": [
+    "neve",
+    "taiga"
+   ],
+   "dom": "energia",
+   "casa": [
+    "frankoco",
+    "wukoco"
+   ],
+   "traz": ["8 stone", "3 calcite", "1 lightning_rod"],
+   "pedidos": [
+    {
+     "nome": "pedra",
+     "icone": "stone",
+     "quantos": 20,
+     "blocos": [
+      "stone",
+      "andesite",
+      "diorite",
+      "granite",
+      "gravel",
+      "cobblestone",
+      "calcite"
+     ]
+    },
+    {
+     "nome": "calcita",
+     "icone": "calcite",
+     "quantos": 6,
+     "blocos": [
+      "calcite"
+     ]
+    },
+    {
+     "nome": "para_raios",
+     "icone": "lightning_rod",
+     "quantos": 1,
+     "blocos": [
+      "#lightning_rods"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "savana",
+   "cor": "E0A23C",
+   "biomas": [
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna"
+   ],
+   "vizinhas": [
+    "terras_secas",
+    "campina"
+   ],
+   "dom": "fogo",
+   "casa": [],
+   "traz": ["8 acacia_leaves", "4 acacia_log", "1 campfire"],
+   "pedidos": [
+    {
+     "nome": "acacia",
+     "icone": "acacia_leaves",
+     "quantos": 16,
+     "blocos": [
+      "acacia_leaves"
+     ]
+    },
+    {
+     "nome": "troncos",
+     "icone": "acacia_log",
+     "quantos": 6,
+     "blocos": [
+      "#acacia_logs"
+     ]
+    },
+    {
+     "nome": "fogueira",
+     "icone": "campfire",
+     "quantos": 1,
+     "blocos": [
+      "campfire"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "terras_secas",
+   "cor": "D9663A",
+   "biomas": [
+    "minecraft:desert",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands"
+   ],
+   "vizinhas": [
+    "savana"
+   ],
+   "dom": "mina",
+   "casa": [],
+   "traz": ["8 red_sand", "3 cactus", "1 decorated_pot"],
+   "pedidos": [
+    {
+     "nome": "areia",
+     "icone": "red_sand",
+     "quantos": 24,
+     "blocos": [
+      "sand",
+      "red_sand",
+      "#terracotta",
+      "sandstone",
+      "cut_sandstone",
+      "smooth_sandstone",
+      "red_sandstone",
+      "cut_red_sandstone",
+      "smooth_red_sandstone"
+     ]
+    },
+    {
+     "nome": "cactos",
+     "icone": "cactus",
+     "quantos": 5,
+     "blocos": [
+      "cactus",
+      "cactus_flower",
+      "dead_bush",
+      "short_dry_grass",
+      "tall_dry_grass"
+     ]
+    },
+    {
+     "nome": "potes",
+     "icone": "decorated_pot",
+     "quantos": 2,
+     "blocos": [
+      "decorated_pot",
+      "chiseled_sandstone",
+      "chiseled_red_sandstone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "selva",
+   "cor": "3E9A3E",
+   "biomas": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+   ],
+   "vizinhas": [
+    "brejo",
+    "savana"
+   ],
+   "dom": "presente",
+   "casa": [
+    "quetzalcoco"
+   ],
+   "traz": ["8 jungle_leaves", "6 bamboo", "2 melon"],
+   "pedidos": [
+    {
+     "nome": "mata",
+     "icone": "jungle_leaves",
+     "quantos": 16,
+     "blocos": [
+      "jungle_leaves"
+     ]
+    },
+    {
+     "nome": "bambu",
+     "icone": "bamboo",
+     "quantos": 8,
+     "blocos": [
+      "bamboo",
+      "#jungle_logs",
+      "#bamboo_blocks"
+     ]
+    },
+    {
+     "nome": "frutas",
+     "icone": "melon",
+     "quantos": 4,
+     "blocos": [
+      "melon",
+      "cocoa",
+      "vine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mar_quente",
+   "cor": "3EC6C0",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_lukewarm_ocean"
+   ],
+   "vizinhas": [
+    "mar_frio"
+   ],
+   "dom": "pesca",
+   "casa": [
+    "sirenoco"
+   ],
+   "traz": ["8 sand", "2 tube_coral_block", "3 sea_pickle"],
+   "pedidos": [
+    {
+     "nome": "agua",
+     "icone": "water_bucket",
+     "quantos": 12,
+     "blocos": [
+      "water"
+     ]
+    },
+    {
+     "nome": "areia",
+     "icone": "sand",
+     "quantos": 10,
+     "blocos": [
+      "sand",
+      "sandstone"
+     ]
+    },
+    {
+     "nome": "corais",
+     "icone": "tube_coral_block",
+     "quantos": 5,
+     "blocos": [
+      "#coral_blocks",
+      "#corals",
+      "sea_pickle",
+      "turtle_egg",
+      "seagrass",
+      "tall_seagrass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mar_frio",
+   "cor": "2F5F9E",
+   "biomas": [
+    "minecraft:snowy_beach",
+    "minecraft:ocean",
+    "minecraft:deep_ocean",
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean",
+    "minecraft:frozen_ocean",
+    "minecraft:deep_frozen_ocean"
+   ],
+   "vizinhas": [
+    "mar_quente"
+   ],
+   "dom": "carga",
+   "casa": [],
+   "traz": ["8 gravel", "6 kelp", "3 prismarine"],
+   "pedidos": [
+    {
+     "nome": "agua",
+     "icone": "water_bucket",
+     "quantos": 12,
+     "blocos": [
+      "water"
+     ]
+    },
+    {
+     "nome": "cascalho",
+     "icone": "gravel",
+     "quantos": 10,
+     "blocos": [
+      "gravel",
+      "prismarine",
+      "prismarine_bricks",
+      "dark_prismarine"
+     ]
+    },
+    {
+     "nome": "algas",
+     "icone": "kelp",
+     "quantos": 5,
+     "blocos": [
+      "kelp",
+      "kelp_plant",
+      "dried_kelp_block",
+      "sea_lantern"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cavernas",
+   "cor": "8A78C8",
+   "biomas": [
+    "minecraft:dripstone_caves",
+    "minecraft:lush_caves",
+    "minecraft:deep_dark"
+   ],
+   "vizinhas": [],
+   "dom": "xp",
+   "casa": [],
+   "traz": ["8 deepslate", "3 glow_lichen", "2 amethyst_block"],
+   "pedidos": [
+    {
+     "nome": "fundo",
+     "icone": "deepslate",
+     "quantos": 20,
+     "blocos": [
+      "deepslate",
+      "cobbled_deepslate",
+      "tuff",
+      "dripstone_block"
+     ]
+    },
+    {
+     "nome": "brilho",
+     "icone": "glow_lichen",
+     "quantos": 5,
+     "blocos": [
+      "glow_lichen",
+      "cave_vines",
+      "cave_vines_plant",
+      "pointed_dripstone",
+      "spore_blossom"
+     ]
+    },
+    {
+     "nome": "cristais",
+     "icone": "amethyst_block",
+     "quantos": 3,
+     "blocos": [
+      "amethyst_block",
+      "budding_amethyst",
+      "amethyst_cluster",
+      "large_amethyst_bud",
+      "sculk"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nether",
+   "cor": "B8323A",
+   "biomas": [
+    "minecraft:nether_wastes",
+    "minecraft:crimson_forest",
+    "minecraft:warped_forest",
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas"
+   ],
+   "vizinhas": [],
+   "dom": "noite",
+   "casa": [
+    "renacoco",
+    "nidharok"
+   ],
+   "traz": ["8 netherrack", "4 crimson_stem", "1 shroomlight"],
+   "pedidos": [
+    {
+     "nome": "chao",
+     "icone": "netherrack",
+     "quantos": 20,
+     "blocos": [
+      "netherrack",
+      "#nylium",
+      "basalt",
+      "blackstone",
+      "soul_sand",
+      "soul_soil"
+     ]
+    },
+    {
+     "nome": "mata",
+     "icone": "crimson_stem",
+     "quantos": 6,
+     "blocos": [
+      "#crimson_stems",
+      "#warped_stems",
+      "nether_wart_block",
+      "warped_wart_block",
+      "crimson_fungus",
+      "warped_fungus"
+     ]
+    },
+    {
+     "nome": "brasa",
+     "icone": "shroomlight",
+     "quantos": 3,
+     "blocos": [
+      "shroomlight",
+      "glowstone",
+      "magma_block",
+      "soul_lantern",
+      "soul_torch",
+      "soul_campfire"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fim",
+   "cor": "D6C77A",
+   "biomas": [
+    "minecraft:the_end",
+    "minecraft:end_highlands",
+    "minecraft:end_midlands",
+    "minecraft:small_end_islands",
+    "minecraft:end_barrens"
+   ],
+   "vizinhas": [],
+   "dom": "tudo",
+   "casa": [],
+   "traz": ["8 end_stone", "2 chorus_flower", "1 end_rod"],
+   "pedidos": [
+    {
+     "nome": "chao",
+     "icone": "end_stone",
+     "quantos": 20,
+     "blocos": [
+      "end_stone",
+      "end_stone_bricks"
+     ]
+    },
+    {
+     "nome": "coro",
+     "icone": "chorus_flower",
+     "quantos": 6,
+     "blocos": [
+      "chorus_plant",
+      "chorus_flower",
+      "purpur_block",
+      "purpur_pillar"
+     ]
+    },
+    {
+     "nome": "bastoes",
+     "icone": "end_rod",
+     "quantos": 2,
+     "blocos": [
+      "end_rod"
+     ]
+    }
+   ]
+  }
+ ]
+}

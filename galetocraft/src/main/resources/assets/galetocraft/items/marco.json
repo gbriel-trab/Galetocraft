@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "galetocraft:item/marco",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -874557
+      }
+    ]
+  }
+}

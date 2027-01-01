@@ -31,6 +31,7 @@ import br.galetocraft.guia.Passo;
 import br.galetocraft.registro.CaixaBlock;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.regiao.MarcoBlock;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import br.galetocraft.trabalho.companheiro.Dupla;
@@ -237,6 +238,7 @@ public final class GuiaNaTela {
 			case TRES -> Dica.so(texto);
 			case POLEIRO -> tem(eu, PoleiroBlock.POLEIRO.asItem()) ? new Dica(null, true, texto)
 					: Mapa.lugares().stream().anyMatch(l -> l.tipo().equals("poleiro")) ? new Dica(null, true, Textos.t("guia.poleiro.vazio")) : Dica.so(Textos.t("guia.poleiro.sem"));
+			case RECANTO -> tem(eu, MarcoBlock.MARCO.asItem()) ? new Dica(null, true, Textos.t("guia.recanto.tem")) : Dica.so(texto);
 			case TERRA -> Guia.de(eu).dono().isEmpty() ? Dica.so(Textos.t("guia.terra.longe")) : Dica.so(Textos.t("guia.terra.faz", Component.translatable("entity.galetocraft." + Guia.de(eu).dono())));
 			case VILA -> Dica.so(alvo == null ? Textos.t("guia.vila.longe") : texto);
 			case CRESCER -> Dica.so(texto);

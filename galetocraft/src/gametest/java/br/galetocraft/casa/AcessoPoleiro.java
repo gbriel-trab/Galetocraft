@@ -57,4 +57,19 @@ public final class AcessoPoleiro {
 	public static Vec3 balaio(PoleiroMemoria p) {
 		return PoleiroBlock.balaio(p.getBlockPos(), p.getBlockState());
 	}
+
+	/** Como se ninguém tivesse viajado por este poleiro. */
+	public static void semJornada(PoleiroMemoria casa) {
+		casa.jornada(null);
+	}
+
+	/** Daqui em diante, quem descansa quer só este mimo, e já (null = volta ao normal). */
+	public static void querMimo(PoleiroMemoria casa, br.galetocraft.trabalho.base.Mimo qual) {
+		casa.vida.lida().testeMimo = qual;
+	}
+
+	/** Quem está aproveitando este mimo agora. */
+	public static List<br.galetocraft.entidade.GaloEntity> noMimo(PoleiroMemoria casa, br.galetocraft.trabalho.base.Mimo qual) {
+		return casa.vida.lida().noMimo(qual);
+	}
 }

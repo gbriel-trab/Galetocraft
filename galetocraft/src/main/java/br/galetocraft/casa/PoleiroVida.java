@@ -27,10 +27,11 @@ import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.spawn.FilaDeCantos;
-import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.PostoBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -275,6 +276,28 @@ public final class PoleiroVida {
 				mover(mundo, m, agora);
 		if (agora % 10 == 0)
 			separar(mundo);
+		if (agora % 5 == 0)
+			for (Morador m : moradores.values())
+				if (m.corpo != null && !m.corpo.isVehicle() && !m.corpo.isPassenger() && entalado(mundo, m.corpo))
+					desentalar(mundo, m.corpo);
+	}
+
+	/** Puseram um bloco inteiro onde ele está? */
+	private static boolean entalado(ServerLevel mundo, GaloEntity c) {
+		final double folga = Math.min(0.2, c.getBbWidth() / 4);
+		return BlockPos.betweenClosedStream(c.getBoundingBox().deflate(folga, 0.1, folga)).anyMatch(p -> mundo.getBlockState(p).isSuffocating(mundo, p));
+	}
+
+	/** Pula para o chão livre mais perto. */
+	private static void desentalar(ServerLevel mundo, GaloEntity c) {
+		for (double r = 1; r <= 5; r += 0.5)
+			for (int i = 0; i < 12; i++) {
+				final Vec3 la = chao(mundo, c.position().add(r * Math.cos(i * Math.PI / 6), 0, r * Math.sin(i * Math.PI / 6)), c.getBbWidth(), c.getBbHeight());
+				if (la != null) {
+					comPenas(mundo, c, la);
+					return;
+				}
+			}
 	}
 
 	private BlockState estado() {
@@ -399,7 +422,7 @@ public final class PoleiroVida {
 	private void chegar(ServerLevel mundo, Morador m, Guardado g, boolean aVista) {
 		final var tipo = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(br.galetocraft.GaletocraftMod.id(g.especie()));
 		final boolean dormem = cena != Cena.SOLTOS && cena != Cena.DESCENDO || PoleiroRegras.hora(mundo) != Hora.DIA;
-		final Vec3 noPosto = aVista || dormem && !Talentos.varaANoite(g.especie()) ? null : lida.nasce(mundo, m.id, tipo.getWidth(), tipo.getHeight());
+		final Vec3 noPosto = aVista || dormem && !casa.turma().varaANoite(g.especie()) ? null : lida.nasce(mundo, m.id, tipo.getWidth(), tipo.getHeight());
 		final Vec3 onde = noPosto != null ? noPosto
 				: lugarNoChao(mundo, centro(), 1.2 + tipo.getWidth() / 2, aVista ? 4 : 8, tipo.getWidth(), tipo.getHeight(), mundo.getRandom().nextInt(360), m);
 		if (onde == null)
@@ -451,6 +474,13 @@ public final class PoleiroVida {
 		c.snapTo(para.x, para.y, para.z, c.getYRot(), 0);
 		c.setDeltaMovement(Vec3.ZERO);
 		sopro(mundo, c);
+	}
+
+	/** Um punhado do chão em que ele está voa em volta dele: o banho de poeira. */
+	static void poeira(ServerLevel mundo, GaloEntity c) {
+		final BlockState chao = c.getBlockStateOn();
+		if (!chao.isAir())
+			mundo.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, chao), c.getX(), c.getY() + 0.15, c.getZ(), 6, c.getBbWidth() * 0.45, 0.1, c.getBbWidth() * 0.45, 0.08);
 	}
 
 	public static void penas(ServerLevel mundo, GaloEntity c, int quantas) {

@@ -16,12 +16,13 @@
 		"fornalhas_por_fole": "quantas fornalhas um fole aquece",
 		"alcance_do_dinamo": "até onde o dínamo apressa os postos e acende as lâmpadas, em blocos para cada lado",
 		"dinamo_forte": "a partir deste ritmo o dínamo dá a pressa maior",
-		"pressa_em_cem": "o que cada coisa boa soma ao ritmo de todos, em porcento",
+		"pressa_em_cem": "o que cada coisa boa soma ao ritmo, em porcento (em_casa: quem tem um recanto com a cara da terra dele; dom: o trabalho da região de um recanto completo; dom_de_tudo: o recanto do Fim)",
 		"carga_por_viagem": "quantos itens cada um leva por vez",
 		"segundos_por_viagem": "quanto um carregador de ritmo 1 leva em cada viagem",
 		"cura_em_segundos": "de quanto em quanto tempo quem cuida cura meio coração de quem está na base, no ritmo 1",
 		"troca_em_cem": "quanto alguém precisa ser melhor para tirar o lugar de quem já trabalha, em porcento",
 		"porcoes_do_cocho": "quantas porções enchem o cocho aos olhos (cada galeto come uma por dia)",
+		"viagem": "galetos: quantos vão de cada vez; servicos: quanto cada um aprende, em serviços de um posto (o dobro para quem é de lá); pista_em_cem: de cada cem viagens, em quantas eles contam de um galeto que viram",
 		"niveis": "o raio de cada nível, o que ele soma ao ritmo, em porcento, e as três metas para chegar nele (ou = o que também serve)"
 	},
 	"segundos_por_servico": { "pedreira": 10, "toco": 12, "estaca": 3, "estaca_cavar": 3, "estaca_lenha": 24, "estaca_construir": 3, "bica": 5, "fole": 10, "dinamo": 10, "pesqueiro": 20 },
@@ -57,17 +58,18 @@
 	"fornalhas_por_fole": 4,
 	"alcance_do_dinamo": 12,
 	"dinamo_forte": 3,
-	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10 },
+	"pressa_em_cem": { "cocho": 25, "dinamo": 25, "dinamo_forte": 50, "compadres": 10, "cuidado": 10, "em_casa": 25, "dom": 25, "dom_de_tudo": 10, "mimo": 5 },
 	"carga_por_viagem": 16,
 	"segundos_por_viagem": 5,
 	"cura_em_segundos": 10,
 	"troca_em_cem": 25,
 	"porcoes_do_cocho": 64,
+	"viagem": { "galetos": 3, "servicos": 50, "pista_em_cem": 50 },
 	"niveis": [
 		{ "raio": 12, "pressa": 0, "metas": [] },
 		{ "raio": 16, "pressa": 5, "metas": [{ "bau": 1 }, { "posto": 2 }, { "morador": 2 }] },
-		{ "raio": 20, "pressa": 10, "metas": [{ "servico": 100 }, { "cocho": 1 }, { "trabalhos": 3 }] },
-		{ "raio": 24, "pressa": 15, "metas": [{ "obra": 1 }, { "servico": 500 }, { "posto": 6 }] },
-		{ "raio": 32, "pressa": 20, "metas": [{ "servico": 2000 }, { "trabalhos": 6 }, { "pluma": 5, "ou": { "obra": 3 } }] }
+		{ "raio": 20, "pressa": 10, "metas": [{ "servico": 100 }, { "cocho": 1 }, { "recanto": 1 }] },
+		{ "raio": 24, "pressa": 15, "metas": [{ "servico": 500 }, { "obra": 1 }, { "regiao": 6 }] },
+		{ "raio": 32, "pressa": 20, "metas": [{ "servico": 2000 }, { "recanto": 3 }, { "pluma": 5, "ou": { "obra": 3 } }] }
 	]
 }

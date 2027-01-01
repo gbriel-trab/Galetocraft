@@ -20,11 +20,11 @@ import org.junit.jupiter.api.Test;
 class ProximoTest {
 	/** O caminho de uma pessoa, que os testes vão mudando. */
 	private static final class Alguem {
-		boolean escolheu, venceu, ajuda = true, vila, poleiro, noite, dono, lenda, visitou, povo, foto, base, casal, pronto;
+		boolean escolheu, venceu, ajuda = true, vila, poleiro, noite, dono, lenda, visitou, povo, foto, base, casal, pronto, regiao, viagem;
 		int bando, plumas, faltam = 23, recorde;
 
 		Caminho caminho() {
-			return new Caminho(escolheu, venceu, ajuda, bando, vila, poleiro, plumas, noite, dono, faltam, recorde, 30, lenda, new Extras(visitou, povo, foto, base, casal, pronto));
+			return new Caminho(escolheu, venceu, ajuda, bando, vila, poleiro, plumas, noite, dono, faltam, recorde, 30, lenda, new Extras(visitou, povo, foto, base, casal, pronto, regiao, viagem));
 		}
 
 		Proximo agora() {
@@ -102,7 +102,7 @@ class ProximoTest {
 	@Test
 	void todoCarimboTemSempreUmaIdeia() {
 		int vistos = 0;
-		for (int bits = 0; bits < 1 << 11; bits++)
+		for (int bits = 0; bits < 1 << 13; bits++)
 			for (int bando : new int[] { 1, 2, 3, 5 })
 				for (int plumas : new int[] { 0, 1, 6, 7 }) {
 					final Alguem a = new Alguem();
@@ -118,6 +118,8 @@ class ProximoTest {
 					a.povo = (bits & 256) != 0 && a.visitou;
 					a.foto = (bits & 512) != 0;
 					a.base = (bits & 1024) != 0;
+					a.regiao = (bits & 2048) != 0;
+					a.viagem = (bits & 4096) != 0;
 					a.faltam = (bits & 1) == 0 ? 0 : 4;
 					a.recorde = (bits & 2) == 0 ? 30 : 0;
 					a.bando = bando;
@@ -136,7 +138,7 @@ class ProximoTest {
 					if (linha.vontade() != null)
 						assertTrue(a.ideias(linha.vontade()).contains(linha), linha + " não está entre as ideias de " + linha.vontade() + ": " + a.caminho());
 				}
-		assertEquals(98304, vistos);
+		assertEquals(98304 * 4, vistos);
 	}
 
 	/** O que tem ordem certa no jogo não muda com o dia; o resto, sim. */
@@ -151,6 +153,9 @@ class ProximoTest {
 		assertEquals(List.of(Proximo.BASE, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
 		a.casal = true;
 		assertEquals(List.of(Proximo.BASE, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
+		a.regiao = a.viagem = true;
+		assertEquals(List.of(Proximo.GALETARIO, Proximo.REGIAO, Proximo.POVO, Proximo.FOTO, Proximo.NINHO), a.ideias(Vontade.PASSEAR));
+		assertEquals(List.of(Proximo.BASE, Proximo.VIAGEM, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), a.ideias(Vontade.CUIDAR));
 		a.pronto = true;
 		assertEquals(Proximo.NINHADA, a.ideias(Vontade.CUIDAR).getFirst(), "ovo pronto é a primeira coisa a cuidar");
 		assertEquals(1, a.ideias(Vontade.CUIDAR).stream().filter(p -> p == Proximo.NINHADA).count());

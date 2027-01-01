@@ -142,7 +142,7 @@ public class TelaRenomear extends TelaBase {
 	}
 
 	/** Um dado de cinco pintas, de 12 por 12. */
-	private static void dado(GuiGraphics g, int x, int y) {
+	static void dado(GuiGraphics g, int x, int y) {
 		g.fill(x + 1, y, x + 11, y + 12, 0xFFFFF4E0);
 		g.fill(x, y + 1, x + 12, y + 11, 0xFFFFF4E0);
 		for (int[] p : new int[][] { { 2, 2 }, { 8, 2 }, { 5, 5 }, { 2, 8 }, { 8, 8 } })

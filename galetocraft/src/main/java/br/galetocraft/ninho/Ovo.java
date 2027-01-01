@@ -195,6 +195,11 @@ public record Ovo(UUID id, String especie, Optional<Guardado> mae, Optional<Guar
 		return com(new Tempo(tempo.onde, tempo.falta, agora + Math.ceilDiv(tempo.pronto - agora, 2L), tempo.quente, tempo.avisado, true));
 	}
 
+	/** Fica pronto tantos ticks mais cedo. */
+	Ovo adiantado(long ticks, long agora) {
+		return com(new Tempo(tempo.onde, tempo.falta, Math.max(agora, tempo.pronto - ticks), tempo.quente, tempo.avisado, tempo.bolsa));
+	}
+
 	boolean temBolsa() {
 		return tempo.bolsa;
 	}

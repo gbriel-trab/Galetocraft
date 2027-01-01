@@ -23,10 +23,17 @@ class Movel(Boneco):
         super().__init__(nome, folha)
         self.fechado = fechado
         self.pinturas = []
+        self.tingidas = []  # as peças pintadas em branco que o jogo tinge da cor de cada bloco
         self.osso("movel")
 
     def peca(self, origem, tam, nome=None, inflar=0.0, giro=None, pivo=None):
         return self.caixa("movel", origem, tam, nome, inflar, giro, pivo)
+
+    def tingir(self, *args, **kw):
+        """Uma peça pintada em tons de branco: quem lhe dá a cor é o jogo, bloco por bloco."""
+        q = self.peca(*args, **kw)
+        self.tingidas.append(self.ossos["movel"]["cubes"][-1])
+        return q
 
     def pintura(self, lado, de, ate, linhas, cores):
         """Um desenho fino colado num lado: quantos pontos tiver, ele se ajusta ao retângulo. {@code de, ate}: no espaço do bloco (0 a 16)."""
@@ -49,6 +56,7 @@ class Movel(Boneco):
         num = lambda v: round(v, 4) + 0.0
         elementos = []
         for cubo, c in zip(self.ossos["movel"]["cubes"], self.caixas.values()):
+            tinta = {"tintindex": 0} if cubo in self.tingidas else {}
             (x, y, z), (w, h, d), i = cubo["origin"], cubo["size"], cubo.get("inflate", 0)
             de, ate = (8 - x - w - i, y - i, 8 + z - i), (8 - x + i, y + h + i, 8 + z + d + i)
             faces, folha = {}, render_geo.uv_caixa(c.u, c.v, c.tam, False)
@@ -61,7 +69,7 @@ class Movel(Boneco):
                 uv = [(float(np.dot(np.array(q) - p0, pu - p0)), float(np.dot(np.array(q) - p0, pv - p0))) for q in CANTOS[nome]]
                 assert uv[1] == (uv[0][0], uv[2][1]), (lado, uv)
                 u1, v1, u2, v2 = folha[nome]
-                faces[nome] = {"uv": [num(v * k) for a, b in (uv[0], uv[2]) for v in (u1 + a * (u2 - u1), v1 + b * (v2 - v1))], "texture": "#movel"}
+                faces[nome] = {"uv": [num(v * k) for a, b in (uv[0], uv[2]) for v in (u1 + a * (u2 - u1), v1 + b * (v2 - v1))], "texture": "#movel", **tinta}
             if not faces:
                 continue
             e = {"from": [num(v) for v in de], "to": [num(v) for v in ate], "faces": faces}

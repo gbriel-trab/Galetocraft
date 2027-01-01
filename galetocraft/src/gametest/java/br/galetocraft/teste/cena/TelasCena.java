@@ -47,6 +47,14 @@ import br.galetocraft.client.tela.TelaQuadro;
 import br.galetocraft.client.tela.TelaRetratista;
 import br.galetocraft.client.tela.TelaTrio;
 import br.galetocraft.client.tela.TelaTurma;
+import br.galetocraft.client.tela.TelaBatizar;
+import br.galetocraft.client.tela.TelaMarco;
+import br.galetocraft.client.tela.TelaViagem;
+import br.galetocraft.casa.AcessoPoleiro;
+import br.galetocraft.casa.Jornadas;
+import br.galetocraft.casa.PoleiroMemoria;
+import br.galetocraft.regiao.Andancas;
+import br.galetocraft.regiao.MarcoBlock;
 import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.corrida.Corrida;
@@ -153,7 +161,7 @@ public final class TelasCena implements CenaNoJogo {
 	/** GALETO_ESPECIE=alectarion,corveu…: a página no Galetário e a ficha de cada um destes também. */
 	private static final List<String> ELES = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(",")).stream().filter(e -> !e.isEmpty()).toList();
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
-	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2), NINHO = new BlockPos(-1, -60, 3);
+	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2), NINHO = new BlockPos(-1, -60, 3), MARCO = new BlockPos(-8, -60, 4);
 	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(6, -60, 2), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
 			"dinamo", new BlockPos(-3, -60, 6), "estaca", new BlockPos(0, -60, 6), "cocho", new BlockPos(-6, -60, 1)));
 	private Palco palco;
@@ -368,6 +376,11 @@ public final class TelasCena implements CenaNoJogo {
 		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
+		palco.fazerNoServidor(p -> br.galetocraft.regiao.Andancas.testeGuardar(p, java.util.Set.of("minecraft:plains", "minecraft:cherry_grove", "minecraft:flower_forest", "minecraft:swamp", "minecraft:savanna", "minecraft:lush_caves")));
+		palco.esperar(3);
+		tela("atlas", () -> new br.galetocraft.client.tela.TelaAtlas());
+		tela("atlas_bosque", () -> new br.galetocraft.client.tela.TelaAtlas(br.galetocraft.regiao.Regioes.de("bosque")));
+		palco.fazerNoServidor(p -> br.galetocraft.regiao.Andancas.testeGuardar(p, java.util.Set.of()));
 		tela("cartela", TelaCartela::new);
 		tela("alas", TelaAlas::new);
 		final int maior = palco.noCliente(mc -> {
@@ -408,7 +421,7 @@ public final class TelasCena implements CenaNoJogo {
 
 	/** A aba da base no poleiro, e a tela de cada posto: com gente, sem ninguém, e com o que ele junta. */
 	private void daBase() {
-		if (Stream.concat(Stream.of("base"), POSTOS.keySet().stream().map(n -> "posto_" + n)).noneMatch(TelasCena::querem))
+		if (Stream.concat(Stream.of("base", "viagem", "viagem_fora", "batizar", "marco"), POSTOS.keySet().stream().map(n -> "posto_" + n)).noneMatch(TelasCena::querem))
 			return;
 		// quem mora no poleiro passeia por ali: com alguém em cima do lugar, o Minecraft não deixa pôr o bloco
 		palco.fazerNoServidor(p -> Palco.galetos(p).stream().filter(g -> POSTOS.values().stream().anyMatch(o -> o.distToCenterSqr(g.position()) < 6))
@@ -417,6 +430,29 @@ public final class TelasCena implements CenaNoJogo {
 		palco.esperar(60); // a turma se arruma sozinha
 		palco.fazerNoServidor(p -> p.setPos(0.5, -60, 3.5));
 		tela("base", mc -> new TelaTurma(new Moradores.Abrir(POLEIRO, true, "", List.of())), x -> palco.esperar(20));
+		// o recanto, a viagem e o nome do terreiro
+		palco.fazerNoServidor(p -> Andancas.testeGuardar(p, Set.of("minecraft:plains", "minecraft:cherry_grove", "minecraft:swamp", "minecraft:savanna", "minecraft:lush_caves")));
+		palco.conferir(palco.noServidor(p -> PostosCena.por(p, MarcoBlock.MARCO, MARCO, 0)), lingua + ": o marco no lugar");
+		for (int i = 0; i < 6; i++)
+			palco.comando("setblock " + (MARCO.getX() - 2) + " " + (-60 + i % 3) + " " + (MARCO.getZ() + i / 3) + " oak_log");
+		palco.esperar(60);
+		palco.fazerNoServidor(p -> p.teleportTo(-5.5, -60, 6.5)); // de longe, a tela do marco se fecha
+		palco.esperar(10);
+		tela("marco", mc -> new TelaMarco(MARCO), x -> palco.esperar(5));
+		palco.fazerNoServidor(p -> p.teleportTo(0.5, -60, 3.5));
+		palco.esperar(10);
+		tela("batizar", mc -> new TelaBatizar(null, POLEIRO));
+		final Moradores.Abrir dele = new Moradores.Abrir(POLEIRO, true, "", List.of());
+		tela("viagem", mc -> new TelaViagem(dele));
+		palco.fazerNoServidor(p -> Jornadas.partir(p, new Jornadas.Partir(POLEIRO, "bosque", Jornadas.livres(p).stream().limit(3).map(Guardado::id).toList())));
+		palco.esperar(5);
+		tela("viagem_fora", mc -> new TelaViagem(dele));
+		palco.comando("fill " + (MARCO.getX() - 2) + " -60 " + MARCO.getZ() + " " + MARCO.getX() + " -58 " + (MARCO.getZ() + 1) + " air");
+		palco.fazerNoServidor(p -> {
+			Andancas.testeGuardar(p, Set.of());
+			if (p.level().getBlockEntity(POLEIRO) instanceof PoleiroMemoria casa)
+				AcessoPoleiro.semJornada(casa);
+		});
 		POSTOS.forEach((nome, onde) -> tela("posto_" + nome, TelaDaCasa.class, () -> palco.fazerNoServidor(p -> p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
 				new BlockHitResult(Vec3.atCenterOf(onde), Direction.SOUTH, onde, false)))));
 		palco.fazerNoServidor(p -> p.closeContainer());
