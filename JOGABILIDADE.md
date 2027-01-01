@@ -49,10 +49,17 @@ O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos 
 | **Gigante cabe na tela** | Nos golpes especiais a câmera se afasta do galeto grande, procura o lado em que ele aparece inteiro e tira o treinador da frente. Nas telas, o tamanho do desenho manda no quadro. | `CamaraDaRinha`, `TelaBase` | Camara, Telas |
 | **"Golpe forte" de verdade** | Quem acerta três vezes aparece com a força das três somadas, e não com a de uma só. | `Suportes.poderInteiro` | Telas |
 | **Bocarra do abismo** | Quem vence o Nidhárok ganha no estandarte um troféu só desta luta. | `Trofeus.daLenda`, `ferramentas/estandartes/lenda.py` | Estandarte, Abismo |
-| **Item no lugar certo** | Máscara, óculos, chapéu, poncho e guizo têm medida própria em quem tem corpo diferente: Pirococó V8, Cocórvolt, Orcarrasco, Glacibala e Nidhárok. | `client/itens/ItemNoCorpo` | Vestidos |
+| **Item no lugar certo** | Máscara, óculos, chapéu, poncho e guizo têm medida própria em quem tem corpo diferente: Pirococó V8, Cocórvolt, Orcarrasco, Glacibala, Medusíria, Abissolume e Nidhárok. | `client/itens/ItemNoCorpo` | Vestidos |
 | **Chefe encostado no risco** | Chefe que chegou ao fim de uma parte da luta não se cura mais para trás do risco: o que a pessoa conquistou fica. | `Combatente.curar` | Chefes, Abismo |
 
 **Dois números, de propósito.** O `numero` de cada espécie é o de criação: é o da pasta do modelo no GitHub e o dos golpes dele, e **nunca muda**. O `galetario` é o lugar no livro, e sai sozinho de uma regra só (`ferramentas/galetario.py`): galeto novo entra no lugar certo sem ninguém renumerar à mão. A tabela com os dois está no [galetocraft/LEIAME.md](galetocraft/LEIAME.md).
+
+**Consertos achados provando a versão no jogo:**
+
+- Bloco posto em cima de um galeto que trabalha na vila podia fechar o jogo, quando ele não conseguia mais voltar ao serviço (`casa/Lida.viver`). A cena `VidaNaVila` agora cerca um galeto de tábuas em cada vila e confere que ele sai.
+- A ficha aberta mostra na hora o nome novo e o item que o galeto ganhou; antes, só fechando e abrindo de novo (`client/tela/TelaGaleto`).
+- O desenho do Ar quase sumia no papel do livro: ganhou contorno mais escuro, e o nome "Ar" usa a mesma tinta das outras telas.
+- A dica da mira ("Rinha!", "Capturar") fica abaixo do nome do galeto e ocupa só duas linhas, com os elementos dele ao lado (`client/tela/AjudaNaTela`).
 
 ### A asa do Vésperon (ficha fechada com o dono em 30/12, no jogo desde a 0.24.0)
 
