@@ -649,6 +649,10 @@ public class TelaCaixa extends TelaBase {
 				g.disableScissor();
 			}
 			final String num = String.valueOf(n + 1);
+			if (r != null) {
+				final int nl = font.width(num) + 5;
+				g.fill(l.x() + (l.w() - nl) / 2, l.y() + 3, l.x() + (l.w() + nl) / 2, l.y() + 13, 0xC0241309);
+			}
 			g.drawString(font, num, l.x() + (l.w() - font.width(num)) / 2, l.y() + 4, n == caixa ? Terreiro.DOURADO : cheias[i] > 0 ? Terreiro.TEXTO : Terreiro.SUAVE, true);
 			if (cheias[i] > 0)
 				g.fill(l.x() + 5, l.y() + 14, l.x() + 5 + Math.max(1, (l.w() - 10) * cheias[i] / Caixas.LUGARES), l.y() + 16, cheias[i] == Caixas.LUGARES ? 0xFFE8663A : 0xFF8FD14F);

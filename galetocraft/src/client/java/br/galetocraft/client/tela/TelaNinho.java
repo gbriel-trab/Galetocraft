@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * as mesmas do servidor.
  */
 public class TelaNinho extends TelaBase {
-	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, COLUNA = 186, LADO = 22, POR_LINHA = 7, FILEIRAS = 3;
+	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, METADE = 112, COLUNA = 186, LADO = 22, POR_LINHA = 7, FILEIRAS = 3;
 	private static final int LINHA = 13, GOLPES = 4, CELULA = 36, ANEL = 18;
 	/** Daqui para cima, o Sangue garantido aparece em ouro. */
 	private static final int FORTE = 30;
@@ -122,10 +122,22 @@ public class TelaNinho extends TelaBase {
 	}
 
 	private void noPalco(GuiGraphics g, Guardado quem, int x, int topo, boolean esquerda) {
-		final int dentro = x + 10, w = LARGURA - 20, gx = esquerda ? dentro + 2 : dentro + w - 112;
+		final int dentro = x + 10, w = LARGURA - 20, gx = esquerda ? dentro + 2 : dentro + w - 112, lado = esquerda ? dentro : dentro + w - METADE;
+		// cada um no lugar de onde vem; o ninho fica no meio dos dois
+		Cenario.quadro(g, quem.especie(), lado, topo, METADE, PALCO_A, Cenario.pes(topo + 1, topo + PALCO_A - 11, 0.84f), ponteiro, topo + PALCO_A / 2);
+		g.fillGradient(lado + 2, topo + PALCO_A - 24, lado + METADE - 2, topo + PALCO_A - 2, 0x00140A04, 0xD0140A04);
 		modeloGirado(g, quem.especie(), gx, topo + 1, gx + 110, topo + PALCO_A - 11, esquerda ? -48 : 48, 6, 0.84f);
 		final String n = LivroAntigo.caber(font, quem.individuo().sexo().simbolo + " " + Apelidos.nome(quem).getString(), 128);
 		g.drawString(font, n, esquerda ? dentro + 5 : dentro + w - 5 - font.width(n), topo + PALCO_A - 11, Terreiro.TEXTO, true);
+	}
+
+	/** O lugar de quem ainda não foi escolhido: o contorno de um galeto, com o sinal de macho ou de fêmea. */
+	private void vago(GuiGraphics g, int x, int topo, boolean esquerda) {
+		final int lado = esquerda ? x + 10 : x + LARGURA - 10 - METADE, cx = lado + METADE / 2;
+		Terreiro.nicho(g, lado, topo, METADE, PALCO_A, false);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.sprite("corpo_contorno"), cx - 28, topo + 10, 56, 56, 0xA08A6038);
+		final Sexo sexo = esquerda ? Sexo.FEMEA : Sexo.MACHO;
+		g.drawCenteredString(font, sexo.simbolo, cx, topo + PALCO_A - 13, esquerda ? Cenario.FEMEA : Cenario.MACHO);
 	}
 
 	/** De quem é filho um ovo achado: só a sombra. */
@@ -182,6 +194,8 @@ public class TelaNinho extends TelaBase {
 				dois[i] = null;
 			if (dois[i] != null)
 				noPalco(g, dois[i], x, topo, i == MAE);
+			else
+				vago(g, x, topo, i == MAE);
 		}
 		final int cx = x + LARGURA / 2, ly = topo + PALCO_A + 6;
 		final boolean par = dois[MAE] != null && dois[PAI] != null && NinhoRegras.recusa(dois[MAE], dois[PAI]) == null;
