@@ -12,20 +12,24 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.trabalho.AteOBloco;
+import br.galetocraft.trabalho.Labuta;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.Toada;
 import br.galetocraft.trabalho.base.Mimo;
 import br.galetocraft.trabalho.base.Ponto;
 import br.galetocraft.trabalho.base.PostoMemoria;
 import br.galetocraft.trabalho.base.RecantosDaBase;
 import br.galetocraft.trabalho.base.Turma.Viagem;
+import br.galetocraft.trabalho.obraprima.ObraPrima;
 import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +37,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -149,6 +154,9 @@ public final class Lida implements Folia {
 		}
 	}
 
+	/** De quanto em quanto olha se alguém deve uma obra-prima, e o que o balão de cada um diz (ticks). */
+	private static final int OLHA_A_OBRA = 40;
+
 	private final PoleiroMemoria casa;
 	private final List<Obreiro> gente = new ArrayList<>();
 	private Function<UUID, @Nullable Ponto> pontos;
@@ -176,7 +184,7 @@ public final class Lida implements Folia {
 
 	/** Este morador passa a noite, ou o começo dela, trabalhando? */
 	boolean ficaDePe(UUID galeto, String especie) {
-		return atarde.test(galeto) || casa.turma().varaANoite(especie) && temTrabalho(galeto);
+		return atarde.test(galeto) || casa.turma().varaANoite(galeto, especie) && temTrabalho(galeto);
 	}
 
 	/** Este morador tem trabalho agora? */
@@ -187,6 +195,22 @@ public final class Lida implements Folia {
 	/** Este corpo está com ela? */
 	boolean tem(@Nullable GaloEntity corpo) {
 		return gente.stream().anyMatch(o -> o.corpo == corpo);
+	}
+
+	/** O corpo deste morador, se está trabalhando à vista (null = não está). */
+	public @Nullable GaloEntity corpoDe(UUID galeto) {
+		return gente.stream().filter(o -> o.id.equals(galeto) && !o.corpo.isRemoved()).map(o -> o.corpo).findFirst().orElse(null);
+	}
+
+	/** Este é o galeto do dia: ele se exibe, e quem está por perto aplaude. */
+	public void festejar(ServerLevel mundo, UUID galeto) {
+		gente.forEach(o -> o.corpo.estrela(o.id.equals(galeto)));
+		final GaloEntity c = corpoDe(galeto);
+		if (c == null || c.isDormindo())
+			return;
+		c.tocar(GaloEntity.EXIBIR);
+		br.galetocraft.efeito.EfeitoNoLugar.soltar(mundo, "obra_prima", c, c.position().add(0, c.getBbHeight() * 0.5, 0));
+		gente.stream().map(o -> o.corpo).filter(o -> o != c && !o.isDormindo() && o.closerThan(c, 16)).forEach(o -> o.tocar("aplaudir"));
 	}
 
 	boolean temGente() {
@@ -282,6 +306,7 @@ public final class Lida implements Folia {
 			final Afazer a = proximo(mundo, o, agora);
 			if (a == null || !terreiro.emprestar(c))
 				continue;
+			c.labuta().conhecer(g, casa.turma().doDia(g.id()));
 			passagens(c, true);
 			gente.add(o);
 			passar(mundo, o, a, agora);
@@ -304,6 +329,10 @@ public final class Lida implements Folia {
 			if (o.afazer == null) // saiu do aperto e não se chega mais lá: no próximo tick ele acha outra coisa
 				return;
 		}
+		if (agora % OLHA_A_OBRA == 0)
+			obraPrima(mundo, o, agora);
+		if (o.afazer == null)
+			return;
 		if (!o.chegou) {
 			andar(mundo, o, agora);
 			if (o.afazer instanceof NoPonto n && n.ponto instanceof PostoMemoria p)
@@ -322,6 +351,55 @@ public final class Lida implements Folia {
 		} else if (!o.afazer.fazer(mundo, o, (int) (agora - o.desde))) {
 			o.afazer.largar(o);
 			o.afazer = null;
+		}
+	}
+
+	/** Virou mestre no ofício e ainda não fez a peça dele? Com o dono por perto ele para tudo e faz; sem ele, espera com um balão em cima. */
+	private void obraPrima(ServerLevel mundo, Obreiro o, long agora) {
+		final ServerPlayer dono = casa.dono() == null ? null : mundo.getServer().getPlayerList().getPlayer(casa.dono());
+		final Guardado g = dono == null ? null : EquipeTreinador.de(dono).achar(o.id);
+		if (g == null || o.afazer instanceof FazObraPrima)
+			return;
+		o.corpo.labuta().conhecer(g, casa.turma().doDia(g.id()));
+		final Talento t = ObraPrima.deve(g);
+		if (t == null || o.corpo.isDormindo()) {
+			o.corpo.pedir(porQueEspera(o));
+			return;
+		}
+		if (o.chegou && ObraPrima.haQuemVeja(dono, o.corpo) && o.corpo.onGround() && gente.stream().noneMatch(v -> v.afazer instanceof FazObraPrima))
+			passar(mundo, o, new FazObraPrima(dono, g, t), agora);
+		else
+			o.corpo.pedir(GaloEntity.PEDE_MOSTRAR);
+	}
+
+	/** O que o balão em cima dele diz: por que o posto dele parou (nada, se ele está trabalhando). */
+	private int porQueEspera(Obreiro o) {
+		if (o.corpo.isDormindo() || !o.chegou || !(pontos.apply(o.id) instanceof PostoMemoria p))
+			return GaloEntity.PEDE_NADA;
+		final var parado = p.porQueParou();
+		return parado == null ? GaloEntity.PEDE_NADA : GaloEntity.PEDE_PARADO + parado.ordinal();
+	}
+
+	/** A obra-prima: a cena inteira é com {@link ObraPrima}. */
+	private final class FazObraPrima extends Afazer {
+		private final ServerPlayer dono;
+		private final Guardado g;
+		private final Talento t;
+
+		FazObraPrima(ServerPlayer dono, Guardado g, Talento t) {
+			this.dono = dono;
+			this.g = g;
+			this.t = t;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int quando) {
+			return ObraPrima.cena(mundo, dono, o.corpo, g, t, quando, gente.stream().map(v -> v.corpo).toList());
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			o.corpo.levar(ItemStack.EMPTY);
 		}
 	}
 
@@ -577,8 +655,11 @@ public final class Lida implements Folia {
 	private final class NoPonto extends Afazer {
 		/** Quantos ticks depois do gesto começar o golpe pega. */
 		private static final int PEGA = 10;
+		/** Quanto depois do golpe ele faz a mania dele, uma vez em tantas. */
+		private static final int DEPOIS = 8, MANIA = 7;
 		private final Ponto ponto;
-		private long pega = -1;
+		private long pega = -1, livre;
+		private boolean mestre;
 
 		NoPonto(Ponto ponto) {
 			this.ponto = ponto;
@@ -624,6 +705,11 @@ public final class Lida implements Folia {
 			}
 			final long agora = mundo.getGameTime();
 			if (agora == pega) {
+				if (mestre) {
+					c.labuta().pancada(mundo, batida(c));
+					ponto.pancada(1 + Toada.emenda(c.labuta().jeito()));
+				} else
+					c.labuta().bateu(mundo, ponto.talento(), batida(c));
 				o.carreto = ponto.feito(mundo, c);
 				if (o.carreto != null) {
 					c.levar(o.carreto.oque());
@@ -634,13 +720,24 @@ public final class Lida implements Folia {
 			if (!ponto.trabalhando()) {
 				if (t % 90 == 60)
 					c.tocar(c.getRandom().nextBoolean() ? "olhar" : "ciscar");
+			} else if (agora < livre) {
+				return true; // a pancada grande, ou a mania dele, ainda está no ar
 			} else if (o.visita == null && t > 4 && ponto.golpe(agora)) {
-				c.trabalhar(ponto.talento());
-				pega = agora + PEGA;
+				mestre = c.labuta().golpear(ponto.talento());
+				pega = agora + (mestre ? Labuta.PANCADA : PEGA);
+				livre = mestre ? agora + Labuta.PANCADA_INTEIRA : 0;
 				if ((ponto.talento() == Talento.LENHA || ponto.talento() == Talento.OBRA) && c.getRandom().nextInt(ESPIRRO) == 0)
 					espirrar(mundo, c);
 			}
+			else if (agora == pega + DEPOIS && !ponto.pressa() && o.visita == null && c.getRandom().nextInt(MANIA) == 0 && c.tocar(c.labuta().jeito().mania))
+				livre = agora + c.duracao(c.labuta().jeito().mania);
 			return o.suor <= TRABALHA || ponto.pressa(); // no meio do que tem hora, ninguém descansa
+		}
+
+		/** O ponto do posto em que ele bate. */
+		private Vec3 batida(GaloEntity c) {
+			final Vec3 d = ponto.foco().subtract(c.position()).multiply(1, 0, 1);
+			return d.lengthSqr() < 0.01 ? ponto.foco() : ponto.foco().subtract(d.normalize().scale(Math.min(0.55, d.length())));
 		}
 	}
 
@@ -749,6 +846,7 @@ public final class Lida implements Folia {
 	/** Fica por ali: cisca, se sacode, olha em volta. */
 	private static final class Espera extends Afazer {
 		private static final String[] MANIAS = { "ciscar", "sacudir", "olhar" };
+		private static final int DELE = 60;
 		private final int dura;
 
 		Espera(int dura) {
@@ -759,7 +857,7 @@ public final class Lida implements Folia {
 		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
 			o.aToa++;
 			if (t % 80 == 25)
-				o.corpo.tocar(MANIAS[o.corpo.getRandom().nextInt(MANIAS.length)]);
+				o.corpo.tocar(o.corpo.getRandom().nextInt(100) < DELE ? o.corpo.labuta().jeito().mania : MANIAS[o.corpo.getRandom().nextInt(MANIAS.length)]);
 			return t < dura;
 		}
 	}
@@ -778,6 +876,7 @@ public final class Lida implements Folia {
 			if (!o.corpo.isDormindo())
 				return;
 			o.corpo.setDormindo(false);
+			o.corpo.labuta().descansou();
 			o.corpo.tocar("sacudir");
 		}
 	}
@@ -933,6 +1032,7 @@ public final class Lida implements Folia {
 			if (!o.corpo.isDormindo())
 				return;
 			o.corpo.setDormindo(false);
+			o.corpo.labuta().descansou();
 			o.corpo.tocar("sacudir");
 			if (emCima)
 				palha((ServerLevel) o.corpo.level(), 6);
@@ -980,6 +1080,7 @@ public final class Lida implements Folia {
 			if (!o.corpo.isDormindo())
 				return;
 			o.corpo.setDormindo(false);
+			o.corpo.labuta().descansou();
 			o.corpo.tocar("sacudir");
 		}
 	}
@@ -1070,7 +1171,7 @@ public final class Lida implements Folia {
 
 		Buscar(Viagem v) {
 			this.v = v;
-			this.onde = v.solto() != null ? v.solto().position().add(0, 0.2, 0) : v.posto().getBlockPos().getCenter();
+			this.onde = v.deOnde();
 		}
 
 		@Override
@@ -1080,16 +1181,23 @@ public final class Lida implements Folia {
 
 		@Override
 		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
-			if (t == 1)
+			if (t == 1) {
+				o.corpo.abrir(v.origem()); // quem arruma abre o baú de onde tira
 				o.corpo.trabalhar(Talento.CARGA);
+			}
 			if (t == 11) {
 				o.carga = v;
-				o.corpo.levar(v.oque());
+				o.corpo.levar(v.oque(), GaloEntity.pilha(v.oque().getCount()));
 				if (v.solto() != null)
 					o.corpo.take(v.solto(), v.oque().getCount());
 				som(mundo, o.corpo, SoundEvents.ITEM_PICKUP, 0.2f, 1.2f);
 			}
 			return t < 18;
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			o.corpo.abrir(null);
 		}
 	}
 

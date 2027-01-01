@@ -2,17 +2,22 @@ package br.galetocraft.trabalho;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import br.galetocraft.GaletocraftMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -20,11 +25,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /** Os baús em volta de um lugar: guardar neles e tirar deles, como quem arruma a casa (junta com o que já tem igual). */
 public final class Baus {
+	/** Quantas vezes se passa por todos os baús para guardar uma coisa ({@link #vez}). */
+	private static final int VOLTAS = 4;
+
 	private Baus() {}
 
 	/** É lugar de guardar coisa (baú, barril, caixa) e não uma máquina? Baú de tesouro que ninguém abriu não conta. */
@@ -35,7 +46,67 @@ public final class Baus {
 
 	/** Os baús até {@code raio} blocos para os lados e {@code altura} para cima e para baixo, do mais perto para o mais longe. */
 	public static List<BlockPos> perto(ServerLevel mundo, BlockPos centro, int raio, int altura) {
-		return achar(mundo, centro, raio, altura, Baus::serve);
+		final Map<BlockPos, ItemStack> etiquetas = etiquetas(mundo, new AABB(centro).inflate(raio + 2, altura + 2, raio + 2));
+		return achar(mundo, centro, raio, altura, Baus::serve).stream().filter(p -> !(etiqueta(mundo, etiquetas, p) instanceof ItemStack s && s.isEmpty())).toList();
+	}
+
+	// ---------------------------------------------------------------- a moldura no baú
+
+	/** As molduras desta área, pelo bloco em que estão penduradas. Duas no mesmo baú: vale a que tem alguma coisa dentro. */
+	private static Map<BlockPos, ItemStack> etiquetas(ServerLevel mundo, AABB area) {
+		final Map<BlockPos, ItemStack> l = new HashMap<>();
+		for (ItemFrame m : mundo.getEntitiesOfClass(ItemFrame.class, area))
+			l.merge(m.getPos().relative(m.getDirection().getOpposite()), m.getItem(), (a, b) -> a.isEmpty() ? b : a);
+		return l;
+	}
+
+	/** O que há na moldura deste baú, de qualquer um dos dois lados de um baú duplo: null = não tem moldura; vazio = ninguém mexe nele. */
+	private static @Nullable ItemStack etiqueta(ServerLevel mundo, Map<BlockPos, ItemStack> etiquetas, BlockPos p) {
+		final ItemStack aqui = etiquetas.get(p);
+		final BlockPos par = aqui != null && !aqui.isEmpty() || etiquetas.isEmpty() ? null : outroLado(mundo, p);
+		final ItemStack la = par == null ? null : etiquetas.get(par);
+		return la == null ? aqui : la;
+	}
+
+	/** O item deste baú é da mesma família: minério com minério, madeira com madeira (as listas estão em tags/item/familia). */
+	public static boolean daFamilia(ItemStack etiqueta, ItemStack oque) {
+		return ItemStack.isSameItem(etiqueta, oque) || etiqueta.getTags().anyMatch(t -> t.location().getNamespace().equals(GaletocraftMod.MOD_ID) && t.location().getPath().startsWith("familia/") && oque.is(t));
+	}
+
+	/** Em que volta este baú recebe isto: o da moldura certa, o que já tem igual, um sem moldura e, se não houver outro, o de outra coisa. */
+	private static int vez(@Nullable ItemStack etiqueta, Container c, ItemStack oque) {
+		if (etiqueta == null)
+			return tem(c, oque) ? 1 : 2;
+		return daFamilia(etiqueta, oque) ? 0 : 3;
+	}
+
+	/** Uma coisa no baú errado: está num sem moldura, e há um com a moldura dela e com lugar. */
+	public record ForaDoLugar(BlockPos onde, ItemStack oque, BlockPos certo) {}
+
+	/** A primeira coisa por arrumar nestes baús, ou null se está tudo no lugar (ou ninguém pôs moldura nenhuma). */
+	public static @Nullable ForaDoLugar arrumar(ServerLevel mundo, List<BlockPos> baus, Predicate<BlockPos> deixa) {
+		final Map<BlockPos, ItemStack> etiquetas = baus.isEmpty() ? Map.of() : etiquetas(mundo, emVolta(baus));
+		final List<BlockPos> certos = etiquetas.isEmpty() ? List.of() : baus.stream().filter(p -> etiqueta(mundo, etiquetas, p) != null).toList();
+		if (certos.isEmpty())
+			return null;
+		for (BlockPos p : baus) {
+			final Container c = certos.contains(p) || !deixa.test(p) ? null : dentro(mundo, p);
+			for (int i = 0; c != null && i < c.getContainerSize(); i++) {
+				final ItemStack s = c.getItem(i);
+				if (!s.isEmpty())
+					for (BlockPos certo : certos)
+						if (daFamilia(etiqueta(mundo, etiquetas, certo), s) && cabe(dentro(mundo, certo), s))
+							return new ForaDoLugar(p, s, certo);
+			}
+		}
+		return null;
+	}
+
+	private static AABB emVolta(List<BlockPos> baus) {
+		AABB a = new AABB(baus.getFirst());
+		for (BlockPos p : baus)
+			a = a.minmax(new AABB(p));
+		return a.inflate(2);
 	}
 
 	/** Onde estão os blocos com memória destes, já carregados, do mais perto para o mais longe. */
@@ -63,15 +134,16 @@ public final class Baus {
 	}
 
 	/**
-	 * Guarda isto: primeiro onde já há igual e, se {@code soOndeTem} é falso, no primeiro lugar vazio. Devolve o que não coube
+	 * Guarda isto: primeiro no baú com a moldura certa, depois onde já há igual e, se {@code soOndeTem} é falso, no primeiro lugar vazio. Devolve o que não coube
 	 * (vazio = coube tudo). A pilha recebida não muda.
 	 */
 	public static ItemStack guardar(ServerLevel mundo, List<BlockPos> baus, ItemStack oque, boolean soOndeTem) {
 		final ItemStack resto = oque.copy();
-		for (int volta = 0; volta < (soOndeTem ? 1 : 2) && !resto.isEmpty(); volta++)
+		final Map<BlockPos, ItemStack> etiquetas = baus.size() < 2 ? Map.of() : etiquetas(mundo, emVolta(baus)); // um só: foi a pessoa que escolheu
+		for (int volta = 0; volta < VOLTAS && !resto.isEmpty(); volta++)
 			for (BlockPos p : baus) {
 				final Container c = dentro(mundo, p);
-				if (c == null || volta == 0 && !tem(c, resto))
+				if (c == null || vez(etiqueta(mundo, etiquetas, p), c, resto) != volta || soOndeTem && !tem(c, resto))
 					continue;
 				guardar(c, resto);
 				if (resto.isEmpty())
@@ -82,17 +154,22 @@ public final class Baus {
 
 	/** Para que baú esta pilha iria primeiro ({@link #guardar}), ou null se não cabe nem um em nenhum. */
 	public static @Nullable BlockPos ondeCabe(ServerLevel mundo, List<BlockPos> baus, ItemStack oque) {
-		for (int volta = 0; volta < 2; volta++)
+		final Map<BlockPos, ItemStack> etiquetas = baus.size() < 2 ? Map.of() : etiquetas(mundo, emVolta(baus));
+		for (int volta = 0; volta < VOLTAS; volta++)
 			for (BlockPos p : baus) {
 				final Container c = dentro(mundo, p);
-				if (c == null || volta == 0 && !tem(c, oque))
-					continue;
-				for (int i = 0; i < c.getContainerSize(); i++)
-					if (c.canPlaceItem(i, oque) && (c.getItem(i).isEmpty() || ItemStack.isSameItemSameComponents(c.getItem(i), oque)
-							&& c.getItem(i).getCount() < Math.min(c.getMaxStackSize(oque), oque.getMaxStackSize())))
-						return p;
+				if (c != null && vez(etiqueta(mundo, etiquetas, p), c, oque) == volta && cabe(c, oque))
+					return p;
 			}
 		return null;
+	}
+
+	private static boolean cabe(@Nullable Container c, ItemStack oque) {
+		for (int i = 0; c != null && i < c.getContainerSize(); i++)
+			if (c.canPlaceItem(i, oque) && (c.getItem(i).isEmpty() || ItemStack.isSameItemSameComponents(c.getItem(i), oque)
+					&& c.getItem(i).getCount() < Math.min(c.getMaxStackSize(oque), oque.getMaxStackSize())))
+				return true;
+		return false;
 	}
 
 	private static boolean tem(Container c, ItemStack igual) {
@@ -162,11 +239,15 @@ public final class Baus {
 				continue;
 			l.add(c);
 			vistos.add(p);
-			final var estado = mundo.getBlockState(p);
-			if (estado.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
-					&& estado.getValue(net.minecraft.world.level.block.ChestBlock.TYPE) != net.minecraft.world.level.block.state.properties.ChestType.SINGLE)
-				vistos.add(p.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(estado)));
+			if (outroLado(mundo, p) instanceof BlockPos par)
+				vistos.add(par);
 		}
 		return l;
+	}
+
+	/** A outra metade de um baú duplo (null = não é um). */
+	private static @Nullable BlockPos outroLado(ServerLevel mundo, BlockPos p) {
+		final BlockState estado = mundo.getBlockState(p);
+		return estado.getBlock() instanceof ChestBlock && estado.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? p.relative(ChestBlock.getConnectedDirection(estado)) : null;
 	}
 }

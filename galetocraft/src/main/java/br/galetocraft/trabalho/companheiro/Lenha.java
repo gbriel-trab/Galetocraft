@@ -98,7 +98,7 @@ final class Lenha implements Ordem {
 				return true;
 			}
 			final boolean cai = bicada.bicar(mundo, c, pe, Tombo.bicadas(arvore, ritmo), Talento.LENHA);
-			if (++treme % Bicada.ENTRE == Bicada.PEGA)
+			if (bicada.bateu())
 				Tombo.tremer(mundo, arvore);
 			if (cai)
 				tombo = Tombo.derrubar(mundo, quem, c, c.position(), arvore, machado(quem));

@@ -264,6 +264,7 @@ public final class AoLado {
 		final GaloEntity c = GaloEntity.criarCopia(quem.level(), g.especie(), g.individuo(), Papel.COMPANHIA);
 		if (c == null)
 			return null;
+		c.labuta().conhecer(g, br.galetocraft.trabalho.base.Expediente.doDia(quem, g.id()));
 		final Tarefa t = Companheiro.vaiA(quem);
 		Lugar l = comEla(quem, c);
 		if (l == null && t != null) { // a pessoa está no ar ou na água: ele aparece direto no serviço

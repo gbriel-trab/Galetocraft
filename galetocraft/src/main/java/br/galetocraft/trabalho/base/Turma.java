@@ -4,11 +4,13 @@ import br.galetocraft.efeito.Miudos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -25,16 +27,19 @@ import br.galetocraft.casa.PoleiroRegras;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.ninho.Ninhada;
 import br.galetocraft.regiao.Andancas;
 import br.galetocraft.rinha.XpBando;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Baus;
+import br.galetocraft.trabalho.Jeito;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.BaseRegras.Conta;
 import br.galetocraft.trabalho.base.BaseRegras.Meta;
+import br.galetocraft.trabalho.obraprima.ObraPrimaBlock;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -51,6 +56,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -85,7 +91,12 @@ public final class Turma {
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Base.CODEC)));
 
 	/** Uma carga a caminho: de um posto ou do chão até um baú. As coisas só mudam de lugar na chegada. */
-	public record Viagem(@Nullable PostoComCaixa posto, @Nullable ItemEntity solto, ItemStack oque, BlockPos bau, long saiu, long chega) {}
+	public record Viagem(@Nullable PostoComCaixa posto, @Nullable ItemEntity solto, @Nullable BlockPos origem, ItemStack oque, BlockPos bau, long saiu, long chega) {
+		/** O meio do lugar onde a carga está. */
+		public Vec3 deOnde() {
+			return solto != null ? solto.position().add(0, 0.2, 0) : (origem != null ? origem : posto.getBlockPos()).getCenter();
+		}
+	}
 
 	/** Quem carrega ou cuida: quanto rende e quando olha de novo se há o que fazer. */
 	private static final class Livre {
@@ -107,6 +118,8 @@ public final class Turma {
 	private final MimosDaBase mimos = new MimosDaBase();
 	private final Map<PostoMemoria, Long> serviu = new HashMap<>();
 	private Map<UUID, Livre> carregam = Map.of(), cuidam = Map.of();
+	/** Os ofícios de que há uma obra-prima na base. */
+	private final Set<Talento> obrasPrimas = EnumSet.noneOf(Talento.class);
 	/** O que cada um fez desde a última vez que o dono foi avisado. */
 	private final Map<UUID, Map<Talento, Integer>> feitos = new HashMap<>();
 	/** Refazer a escala já, sem esperar a vez. */
@@ -120,6 +133,7 @@ public final class Turma {
 	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Base: {} {} {}", NIVEL, ONDE, GUARDADAS);
 		BaseNaTela.registrar();
+		Expediente.registrar();
 	}
 
 	/** O nível da melhor base que este jogador já teve. */
@@ -175,17 +189,32 @@ public final class Turma {
 
 	/** Todos trabalham sempre onde não há noite; no resto, só quem vara a noite trabalha nela. Com o dom da noite, a base inteira. */
 	private boolean acordado(ServerLevel mundo, Guardado g) {
-		return PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA || varaANoite(g.especie());
+		return PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA || varaANoite(g.id(), g.especie());
 	}
 
-	/** Nesta base, um desta espécie passa a noite trabalhando? */
-	public boolean varaANoite(String especie) {
-		return Talentos.varaANoite(especie) || recantos.dom(NOITE);
+	/** Nesta base, este galeto passa a noite trabalhando? */
+	public boolean varaANoite(UUID galeto, String especie) {
+		return Talentos.varaANoite(especie) || Jeito.de(galeto) == Jeito.CORUJAO || recantos.dom(NOITE);
+	}
+
+	/** Este é o galeto do dia do dono? */
+	public boolean doDia(UUID galeto) {
+		return casa.getLevel() instanceof ServerLevel mundo && casa.dono() != null && Expediente.doDia(dono(mundo), galeto);
+	}
+
+	/** O que só vale para este galeto neste trabalho, em porcento: o recanto dele, a estrela do dia, a obra-prima do ofício e o Comilão que já comeu. */
+	private int soDele(Guardado g, Talento t) {
+		return recantos.pressa(g.especie(), t) + (doDia(g.id()) ? BaseRegras.oficio().doDia() : 0) + (obrasPrimas.contains(t) ? BaseRegras.oficio().obraPrima() : 0)
+				+ (comilao(g) ? BaseRegras.N.pressa().cocho() : 0);
+	}
+
+	private boolean comilao(Guardado g) {
+		return Jeito.de(g) == Jeito.COMILAO && casa.getLevel() instanceof ServerLevel mundo && casa.base().comeu() == Dia.hoje(mundo);
 	}
 
 	/** O ritmo deste morador neste trabalho, com o que os recantos somam a ele. */
 	private double ritmo(Guardado g, Talento t) {
-		return Talentos.ritmo(g, t) * (100 + recantos.pressa(g.especie(), t)) / 100;
+		return Talentos.ritmo(g, t) * (100 + soDele(g, t)) / 100;
 	}
 
 	/** A cada tick do servidor, com o poleiro carregado. */
@@ -235,6 +264,8 @@ public final class Turma {
 		cochos = Baus.achar(mundo, aqui, casa.base().raio(), ALTURA, b -> b instanceof Cocho c && casa.dono().equals(c.dono())).stream()
 				.map(p -> (Cocho) mundo.getBlockEntity(p)).filter(Objects::nonNull).toList();
 		recantos.achar(mundo, casa, ALTURA, mundo.getGameTime());
+		obrasPrimas.clear();
+		Baus.achar(mundo, aqui, casa.base().raio(), ALTURA, b -> b instanceof ObraPrimaBlock.Memoria).forEach(p -> obrasPrimas.add(((ObraPrimaBlock.Memoria) mundo.getBlockEntity(p)).oficio()));
 	}
 
 	static boolean maisPerto(BlockPos este, BlockPos aquele, BlockPos p) {
@@ -299,15 +330,16 @@ public final class Turma {
 			p.daBase(casa.getBlockPos());
 			p.escalar(mundo, quem.stream().map(g -> new PostoMemoria.Escalado(g.id(), g.especie(), Talentos.nivel(g, p.talento()),
 					ritmo(g, p.talento()) * (100 + daqui + (comCompadre(g, p.talento(), nova) ? pressas.compadres() : 0)) / 100,
-					semNoite || varaANoite(g.especie()))).toList());
+					semNoite || varaANoite(g.id(), g.especie()))).toList());
 		});
 		levam.values().forEach(l -> l.ritmo = ritmo(l.quem, Talento.CARGA) * (100 + deTodos) / 100);
 		olham.values().forEach(l -> l.ritmo = ritmo(l.quem, Talento.CUIDADO) * (100 + deTodos) / 100);
 
 		final ServerPlayer dono = dono(mundo);
 		if (dono != null) {
-			postos.forEach(p -> p.levarFeitos().forEach((id, n) -> fez(id, p.talento(), n)));
+			postos.forEach(p -> p.levarFeitos().forEach((id, n) -> fez(id, p.talento(), n, p.ticksPorServico() / 20)));
 			publicar(dono);
+			fecharODia(mundo, dono);
 		}
 		crescer(mundo, dono);
 	}
@@ -425,7 +457,7 @@ public final class Turma {
 		for (Livre l : carregam.values()) {
 			if (l.viagem != null && agora >= l.viagem.chega && !(l.viagem.solto != null && agora < l.viagem.saiu + ESPERA_CORPO && casa.lida().aCaminho(l.viagem))) {
 				if (entregar(mundo, l.viagem) > 0)
-					fez(l.quem.id(), Talento.CARGA, 1);
+					fez(l.quem.id(), Talento.CARGA, 1, BaseRegras.N.viagem());
 				l.viagem = null;
 				l.proxima = 0;
 			}
@@ -436,7 +468,7 @@ public final class Turma {
 		}
 	}
 
-	/** O que levar agora: primeiro o que está no chão, que some se ninguém pega, e depois o posto mais cheio. Null = nada, ou os baús estão cheios. */
+	/** O que levar agora: primeiro o que está no chão, que some se ninguém pega, e depois o posto mais cheio e, sem nada disso, o que está num baú e tem outro com a moldura certa. Null = nada, ou os baús estão cheios. */
 	private @Nullable Viagem escolher(ServerLevel mundo, long agora, long demora) {
 		final BlockPos aqui = casa.getBlockPos();
 		final int raio = casa.base().raio();
@@ -445,7 +477,7 @@ public final class Turma {
 				e -> e.onGround() && !e.isInWater() && e.getAge() > NO_CHAO && indo.stream().noneMatch(v -> v.solto == e))) {
 			final BlockPos bau = Baus.ondeCabe(mundo, baus, e.getItem());
 			if (bau != null)
-				return new Viagem(null, e, e.getItem().copyWithCount(Math.min(e.getItem().getCount(), BaseRegras.N.carga())), bau, agora, agora + demora);
+				return new Viagem(null, e, null, e.getItem().copyWithCount(Math.min(e.getItem().getCount(), BaseRegras.N.carga())), bau, agora, agora + demora);
 		}
 		Viagem melhor = null;
 		int mais = 0;
@@ -460,15 +492,27 @@ public final class Turma {
 			if (bau == null)
 				continue;
 			mais = sobra;
-			melhor = new Viagem(c, null, oque.copyWithCount(Math.min(sobra, BaseRegras.N.carga())), bau, agora, agora + demora);
+			melhor = new Viagem(c, null, null, oque.copyWithCount(Math.min(sobra, BaseRegras.N.carga())), bau, agora, agora + demora);
 		}
-		return melhor;
+		if (melhor != null)
+			return melhor;
+		final Baus.ForaDoLugar f = Baus.arrumar(mundo, baus, p -> indo.stream().noneMatch(v -> p.equals(v.origem)));
+		return f == null ? null : new Viagem(null, null, f.onde(), f.oque().copyWithCount(Math.min(f.oque().getCount(), BaseRegras.N.carga())), f.certo(), agora, agora + demora);
 	}
 
 	/** Chegou: as coisas saem de onde estavam e entram no baú, e o que não couber fica onde estava. Diz quantas foram. */
 	private int entregar(ServerLevel mundo, Viagem v) {
 		if (v.posto != null)
 			return v.posto.isRemoved() ? 0 : v.posto.mandar(v.oque, v.oque.getCount(), i -> Baus.guardar(mundo, baus, i, false));
+		if (v.origem != null) {
+			int foram = 0;
+			for (ItemStack s : Baus.tirar(mundo, List.of(v.origem), i -> ItemStack.isSameItemSameComponents(i, v.oque), v.oque.getCount())) {
+				final ItemStack fica = Baus.guardar(mundo, List.of(v.bau), s, false);
+				foram += s.getCount() - fica.getCount();
+				Baus.guardar(mundo, List.of(v.origem), fica, false); // o lugar de onde saiu ainda está livre
+			}
+			return foram;
+		}
 		if (!v.solto.isAlive() || !ItemStack.isSameItemSameComponents(v.solto.getItem(), v.oque))
 			return 0;
 		final ItemStack fica = v.solto.getItem().copy(), vai = fica.split(v.oque.getCount());
@@ -493,7 +537,7 @@ public final class Turma {
 						p.heal(1);
 						mundo.sendParticles(Miudos.CORACAO, p.getX(), p.getY(1), p.getZ(), 1, 0.2, 0.1, 0.2, 0);
 					}
-				fez(l.quem.id(), Talento.CUIDADO, 1);
+				fez(l.quem.id(), Talento.CUIDADO, 1, BaseRegras.N.cura());
 			}
 			l.proxima = agora + (long) (20 * BaseRegras.N.cura() / l.ritmo);
 		}
@@ -501,9 +545,31 @@ public final class Turma {
 
 	// ---------------------------------------------------------------- os serviços de cada um
 
-	private void fez(UUID galeto, Talento trabalho, int quantos) {
+	/** @param segundos quanto cada um destes serviços leva */
+	private void fez(UUID galeto, Talento trabalho, int quantos, double segundos) {
 		feitos.computeIfAbsent(galeto, id -> new HashMap<>()).merge(trabalho, quantos, Integer::sum);
+		if (!(casa.getLevel() instanceof ServerLevel mundo))
+			return;
+		if (dono(mundo) instanceof ServerPlayer d)
+			Expediente.somar(d, galeto, trabalho, quantos, segundos);
+		if (Achadinho.achou(galeto, quantos, mundo.getRandom())) {
+			final GaloEntity c = casa.lida().corpoDe(galeto);
+			for (ItemStack s : Achadinho.oque(mundo, casa.getBlockPos()))
+				if (c != null)
+					Achadinho.mostrar(mundo, c, s);
+				else
+					Baus.guardar(mundo, baus, s, false);
+		}
 		casa.base(casa.base().comServicos(trabalho, quantos));
+	}
+
+	/** Anoiteceu: o cartão do dia, e a festa de quem mais suou. */
+	private void fecharODia(ServerLevel mundo, ServerPlayer dono) {
+		final Guardado g = alcanca(dono.blockPosition()) ? Expediente.fechar(dono, mundo) : null;
+		if (g != null) {
+			casa.lida().festejar(mundo, g.id());
+			refazer();
+		}
 	}
 
 	/** Leva o que cada um fez para a memória dele, no Bando ou no Plantel do dono. Quem fez bastante sobe um nível no trabalho. */
@@ -632,7 +698,7 @@ public final class Turma {
 	}
 
 	/** Tudo o que apressa quem trabalha neste posto agora, em porcento: a tela mostra de onde vem cada pedaço. */
-	private Map<String, Integer> animo(ServerLevel mundo, PostoMemoria p) {
+	public Map<String, Integer> animo(ServerLevel mundo, PostoMemoria p) {
 		final Map<String, Integer> m = new LinkedHashMap<>();
 		final var n = BaseRegras.N.pressa();
 		final Guardado g = p.turma().isEmpty() ? null : casa.retratos().stream().filter(r -> r.id().equals(p.turma().getFirst().galeto())).findFirst().orElse(null);
@@ -646,6 +712,9 @@ public final class Turma {
 		m.put("compadres", postos.stream().filter(o -> o.talento() == p.talento()).flatMap(o -> o.turma().stream())
 				.anyMatch(o -> !o.galeto().equals(g.id()) && casa.retratos().stream().anyMatch(r -> r.id().equals(o.galeto()) && Compadres.saoCompadres(g, r))) ? n.compadres() : 0);
 		m.put("em_casa", recantos.de(g.especie()) != null ? n.emCasa() : 0);
+		m.put("do_dia", doDia(g.id()) ? BaseRegras.oficio().doDia() : 0);
+		m.put("obra_prima", obrasPrimas.contains(p.talento()) ? BaseRegras.oficio().obraPrima() : 0);
+		m.put("jeito", (comilao(g) ? n.cocho() : 0) + (Jeito.de(g) == Jeito.LIGEIRO ? BaseRegras.oficio().ligeiro() : 0));
 		m.put("dom", (recantos.dom(p.talento().id()) ? n.dom() : 0) + (recantos.dom("tudo") ? n.domDeTudo() : 0));
 		m.values().removeIf(v -> v == 0);
 		return m;

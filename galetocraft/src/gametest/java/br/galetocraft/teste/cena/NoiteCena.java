@@ -235,7 +235,7 @@ public final class NoiteCena implements CenaNoJogo {
 			if (mc.screen instanceof TelaRinha t)
 				t.fecharBoasVindas();
 		});
-		palco.conferir(palco.noServidor(p -> mestres(p).stream().filter(MestreEntity::sentado).count()) == 6, "seis assistem sentados");
+		palco.conferir(palco.noServidor(p -> mestres(p).stream().filter(MestreEntity::sentado).count()) == 8, "oito assistem sentados");
 		palco.esperar(50);
 		palco.foto("luta_" + (luta + 1) + "_a");
 		LutaDeTeste.acelerar(palco, true);
@@ -400,7 +400,7 @@ public final class NoiteCena implements CenaNoJogo {
 	/** Os nove bonecos de barro em cima de uma prateleira, de dia e de perto. */
 	private static void estante(Palco palco) {
 		palco.comando("time set noon");
-		int x = -3;
+		int x = -4;
 		for (String m : NoiteLugar.ORDEM) {
 			palco.comando("setblock " + x + " -60 14 minecraft:spruce_planks");
 			palco.comando("setblock " + x + " -59 14 galetocraft:boneco_" + m + "[facing=north]");
@@ -420,7 +420,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("bonecos_4_todos");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		final int tinha = palco.noServidor(NoiteCena::doTerreiro); // o presente da Noite pode ter sido este mesmo boneco
-		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(0, -59, 14)));
+		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(NoiteLugar.ORDEM.indexOf("terreiro") - 4, -59, 14)));
 		palco.esperar(5);
 		palco.conferirIgual(tinha + 1, palco.noServidor(NoiteCena::doTerreiro), "quebrado, o boneco volta para o dono");
 		palco.comando("fill -4 -60 13 4 -57 16 minecraft:air");

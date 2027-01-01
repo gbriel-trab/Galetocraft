@@ -122,6 +122,8 @@ public class GaletocraftMod implements ModInitializer {
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();
 		br.galetocraft.trabalho.base.PostosDaBase.registrar();
+		br.galetocraft.trabalho.obraprima.ObraPrima.registrar();
+		br.galetocraft.efeito.EfeitoNoLugar.registrar();
 		br.galetocraft.trabalho.base.Turma.registrar();
 		br.galetocraft.trabalho.area.AreaNaTela.registrar();
 		br.galetocraft.trabalho.companheiro.Companheiro.registrar();

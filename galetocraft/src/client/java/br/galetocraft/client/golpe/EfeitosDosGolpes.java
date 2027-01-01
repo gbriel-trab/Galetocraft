@@ -52,6 +52,7 @@ public final class EfeitosDosGolpes {
 
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Efeito.TIPO, (e, ctx) -> receber(ctx.client(), e));
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.efeito.EfeitoNoLugar.TIPO, (e, ctx) -> noLugar(ctx.client(), e));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.level == null || mc.isPaused())
 				return;
@@ -289,9 +290,24 @@ public final class EfeitosDosGolpes {
 		}
 	}
 
+	/** A Pancada de Mestre num bloco: o efeito nasce ali, do tamanho de um bloco, e o galeto para um instante no ponto da batida. */
+	private static void noLugar(Minecraft mc, br.galetocraft.efeito.EfeitoNoLugar e) {
+		final Efeitos.Receita r = Efeitos.get().de("sinal:" + e.qual());
+		if (r == null || mc.level == null || !(mc.level.getEntity(e.de()) instanceof GaloEntity de))
+			return;
+		final Cena c = new Cena(mc.level, r, "sinal:" + e.qual(), de, de, 0);
+		c.fixo = e.onde().subtract(0, c.altura(de) * 0.18, 0);
+		c.tamanho = Math.min(1, 1.1 / c.corpo(de)); // o mesmo em todos: quem é enorme não cobre o bloco
+		CENAS.add(c);
+		bater(c, 1);
+		final float parcial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		Maciez.de(de).segurar(de.tickCount + parcial, 2.6f);
+	}
+
 	private static void bater(Cena c, int forca) {
 		c.bateu();
-		c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
+		if (c.fixo == null || c.golpe)
+			c.tamanho = c.receita.forca() * (forca == 0 ? 0.82 : forca == 2 ? 1.18 : 1) * (c.batidas > 1 ? 0.88 : 1);
 		for (Gesto g : c.receita.gestos())
 			// "vez:2" = só na segunda pancada: o golpe em que cada uma é mais forte que a de antes
 			if (Gestos.DEPOIS.contains(g.nome()) && !g.opcoes().containsKey("antes") && (int) g.numero("vez", c.batidas) == c.batidas)

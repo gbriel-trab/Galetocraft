@@ -124,7 +124,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
 		super(contexto, new DefaultedEntityGeoModel<>(GaletocraftMod.id(especie)));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
-		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
+		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, especie, alturaCaixa, () -> this.escala));
 		withRenderLayer(br.galetocraft.client.ninho.AnilhaNoPe::new);
 		withRenderLayer(desenho -> new br.galetocraft.client.itens.ItemNoCorpo<>(desenho, especie));
 		withRenderLayer(CoroaAcesa::new);

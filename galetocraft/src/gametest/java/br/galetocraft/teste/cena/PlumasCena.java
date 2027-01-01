@@ -127,7 +127,7 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("braseiro"), palco.noServidor(p -> Plumas.de(p)), "vencer pinta a pluma");
 		palco.conferirIgual(List.of("braseiro"), palco.noCliente(mc -> Plumas.de(mc.player)), "o jogador fica sabendo no próprio jogo");
 		palco.conferirIgual(List.of("braseiro primeira"), List.copyOf(VENCEU), "o resto do jogo fica sabendo que é a primeira");
-		palco.conferirIgual(1L, leu(palco, "plumas.pintou", Textos.t("mestres.do.braseiro"), 1), "um aviso curto: " + LEU);
+		palco.conferirIgual(1L, leu(palco, "plumas.pintou", Textos.t("mestres.do.braseiro"), 1, 9), "um aviso curto: " + LEU);
 		palco.foto("aviso");
 		LEU.clear();
 		palco.fazerNoServidor(p -> Plumas.vencer(p, "braseiro"));
@@ -198,11 +198,11 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.conferirIgual(null, leque(palco), "o leque vai embora com a arena");
 		pintadas(palco, "cascalho", "braseiro", "faisca");
 		indomado(palco, "axococo:20", 7);
-		palco.conferirIgual(List.of(true, false, false, true, false, true, false), leque(palco), "cada pluma no seu lugar, seja qual for a ordem das vitórias");
+		palco.conferirIgual(List.of(true, false, false, true, false, true, false, false, false), leque(palco), "cada pluma no seu lugar, seja qual for a ordem das vitórias");
 		palco.foto("arena_3_de_7");
 		palco.fazerNoServidor(p -> Plumas.vencer(p, "mare"));
 		palco.esperar(3);
-		palco.conferirIgual(List.of(true, true, false, true, false, true, false), leque(palco), "com a arena de pé, a pluma pinta na hora");
+		palco.conferirIgual(List.of(true, true, false, true, false, true, false, false, false), leque(palco), "com a arena de pé, a pluma pinta na hora");
 		palco.foto("arena_pintando");
 		palco.esperar(25);
 		palco.comando("time set midnight");
@@ -259,13 +259,13 @@ public final class PlumasCena implements CenaNoJogo {
 			trazer(palco, "mare");
 			treinar(palco, aluno, "mare");
 			palco.foto("treino_" + galeto.split(":")[0]);
-			palco.conferirIgual(List.of(true, false, false, false, false, true, false), leque(palco), "no treino o leque também está lá");
+			palco.conferirIgual(List.of(true, false, false, false, false, true, false, false, false), leque(palco), "no treino o leque também está lá");
 			ouvir();
 			palco.conferir(vencer(palco), "venci o treino");
 			palco.conferir(palco.noServidor(p -> Plumas.venceu(p, "mare")), "a vitória no treino pinta a pluma");
 			palco.conferirIgual(List.of("mare primeira"), List.copyOf(VENCEU), "e avisa uma vez");
 			// a pluma, a Pena e a cadeira chegam na hora, e as linhas que falam delas esperam o galeto acabar de comemorar
-			final Object[] pintou = { Textos.t("mestres.do.mare"), 3 };
+			final Object[] pintou = { Textos.t("mestres.do.mare"), 3, 9 };
 			palco.conferir(palco.noServidor(GerenciadorRinhas::emCena) && leu(palco, "plumas.pintou", pintou) == 0, "na cena do fim, a conversa não enche: " + LEU);
 			palco.foto("treino_" + galeto.split(":")[0] + "_venceu");
 			palco.conferir(palco.esperarAte(400, () -> !palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim acaba");

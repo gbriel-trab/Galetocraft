@@ -1,5 +1,9 @@
 package br.galetocraft.client.trabalho;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import br.galetocraft.trabalho.Talento;
+import java.util.Map;
+import java.util.EnumMap;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleSupplier;
 
@@ -36,8 +40,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * com a cabeça e, na hora de guardar, escorrega para a frente, dentro do baú. Quem não leva nada não custa nada.
  */
 public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends GeoRenderLayer<T, Void, LivingEntityRenderState> {
-	/** desde = há quantos ticks subiu (ou caiu); balanca = o vaivém de quem equilibra, em graus. */
-	private record Carga(ItemStackRenderState item, float desde, boolean caindo, float balanca) {}
+	/** desde = há quantos ticks subiu (ou caiu); balanca = o vaivém de quem equilibra, em graus; quantos = a altura da pilha; soOUltimo = ela cresceu: só o de cima pula. */
+	private record Carga(ItemStackRenderState item, float desde, boolean caindo, float balanca, int quantos, boolean soOUltimo, @Nullable Talento chapeu) {}
 
 	/** No modelo inteiro, em blocos e sem a escala do desenho: o alto da cabeça e a ponta do bico. */
 	private record Lugar(float x, float topo, float z, float bicoY, float bicoZ) {}
@@ -48,13 +52,17 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 	private static final float SOBE = 6, ASSENTA = 5, CAI = 5;
 
 	private final float tamanho;
+	private final String especie;
 	private final DoubleSupplier escala;
 	private @Nullable BakedGeoModel medido;
 	private Lugar lugar = new Lugar(0, 1, 0, 0.8f, -0.5f);
+	/** O alto de cada chapéu do trabalho nesta cabeça. */
+	private final Map<Talento, Float> chapeus = new EnumMap<>(Talento.class);
 
 	/** @param altura a altura do galeto no jogo, em blocos; @param escala quanto o desenho encolhe ou aumenta o modelo */
-	public CargaNaCabeca(GeoRenderer<T, Void, LivingEntityRenderState> desenho, float altura, DoubleSupplier escala) {
+	public CargaNaCabeca(GeoRenderer<T, Void, LivingEntityRenderState> desenho, String especie, float altura, DoubleSupplier escala) {
 		super(desenho);
+		this.especie = especie;
 		this.tamanho = Math.clamp(0.16f * altura + 0.18f, 0.36f, 0.6f);
 		this.escala = escala;
 	}
@@ -70,7 +78,9 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 			return;
 		final ItemStackRenderState item = new ItemStackRenderState();
 		Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, caindo ? galo.levavaAntes() : leva, ItemDisplayContext.NONE, galo.level(), galo, galo.getId());
-		estado.addGeckolibData(CARGA, new Carga(item, ha, caindo, 2.5f * Mth.sin(estado.ageInTicks * 0.17f)));
+		final ItemStack antes = galo.levavaAntes();
+		estado.addGeckolibData(CARGA, new Carga(item, ha, caindo, 2.5f * Mth.sin(estado.ageInTicks * 0.17f), caindo ? antes.getCount() : leva.getCount(),
+				!caindo && leva.getCount() > antes.getCount() && ItemStack.isSameItemSameComponents(leva, antes), galo.oficio()));
 	}
 
 	@Override
@@ -80,38 +90,53 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 			return;
 		medir(info.model());
 		info.model().getBone(Ossos.nome(info.model(), CABECA)).ifPresent(cabeca -> desenha.accept(cabeca, (passe, osso, fila) -> {
-			final PoseStack pose = passe.poseStack();
-			final float t = this.tamanho / Math.max(0.01f, (float) this.escala.getAsDouble());
-			final boolean bloco = c.item.usesBlockLight();
-			final float meia = (bloco ? 0.46f : 0.38f) * t; // o item assenta na metade da altura dele
-			final Lugar l = this.lugar;
-			float x = l.x, y = l.topo + meia, z = l.z, vira = 0, achata = 1, cresce = 1;
-			if (c.caindo) {
-				final float f = Math.min(1, c.desde / CAI);
-				y += (0.25f * Mth.sin(f * Mth.PI) - 0.9f * f * f) * t;
-				z -= (1.9f * f) * t;
-				vira = 70 * f;
-				cresce = 1 - 0.55f * f * f;
-			} else if (c.desde < SOBE) {
-				final float f = 1 - (1 - c.desde / SOBE) * (1 - c.desde / SOBE);
-				x = Mth.lerp(f, 0, x);
-				y = Mth.lerp(f, l.bicoY, y) + 0.9f * t * Mth.sin(f * Mth.PI);
-				z = Mth.lerp(f, l.bicoZ, z);
-				vira = 180 * (1 - f);
-				cresce = 0.55f + 0.45f * f;
-			} else if (c.desde < SOBE + ASSENTA)
-				achata = 1 - 0.22f * Mth.sin((c.desde - SOBE) / ASSENTA * Mth.PI);
-			pose.pushPose();
-			osso.translateAwayFromPivotPoint(pose); // daqui em diante, as medidas do modelo inteiro
-			pose.translate(x, y - (1 - achata) * meia, z);
-			if (!bloco)
-				encarar(pose);
-			pose.mulPose(Axis.ZP.rotationDegrees(c.balanca));
-			pose.mulPose(Axis.XP.rotationDegrees(-vira));
-			pose.scale(t * cresce * (2 - achata), t * cresce * achata, t * cresce * (2 - achata));
-			c.item.submit(pose, fila, passe.packedLight(), OverlayTexture.NO_OVERLAY, passe.renderState().outlineColor);
-			pose.popPose();
+			for (int i = 0; i < c.quantos; i++)
+				umDaPilha(passe, osso, fila, c, i);
 		}));
+	}
+
+	/** O item deste andar da pilha. Quanto mais alto, mais ele balança; e cada um cai um pouquinho depois do de baixo. */
+	private void umDaPilha(RenderPassInfo<LivingEntityRenderState> passe, GeoBone osso, SubmitNodeCollector fila, Carga c, int andar) {
+		final PoseStack pose = passe.poseStack();
+		final float desde = c.caindo ? c.desde - 0.5f * (c.quantos - 1 - andar) : c.soOUltimo && andar < c.quantos - 1 ? 1000 : c.desde - 1.5f * (c.soOUltimo ? 0 : andar);
+		if (desde < 0 && !c.caindo)
+			return; // ainda está no bico
+		final float t = this.tamanho / Math.max(0.01f, (float) this.escala.getAsDouble());
+		final boolean bloco = c.item.usesBlockLight();
+		final float meia = (bloco ? 0.46f : 0.38f) * t; // o item assenta na metade da altura dele
+		final float torto = Mth.sin(andar * 2.4f + 0.6f) * 0.06f * t * Math.min(1, andar), vento = c.balanca * Mth.DEG_TO_RAD * andar * 2 * meia;
+		final Lugar l = this.lugar;
+		float x = l.x + torto + vento, y = topo(passe.model(), c.chapeu) + meia + andar * (bloco ? 1 : 0.42f) * t, z = l.z, vira = 0, achata = 1, cresce = 1;
+		if (c.caindo) {
+			final float f = Math.clamp(desde / CAI, 0, 1);
+			y += (0.25f * Mth.sin(f * Mth.PI) - 0.9f * f * f) * t;
+			z -= (1.9f * f) * t;
+			vira = 70 * f;
+			cresce = 1 - 0.55f * f * f;
+		} else if (desde < SOBE) {
+			final float f = 1 - (1 - desde / SOBE) * (1 - desde / SOBE);
+			x = Mth.lerp(f, 0, x);
+			y = Mth.lerp(f, l.bicoY, y) + 0.9f * t * Mth.sin(f * Mth.PI);
+			z = Mth.lerp(f, l.bicoZ, z);
+			vira = 180 * (1 - f);
+			cresce = 0.55f + 0.45f * f;
+		} else if (desde < SOBE + ASSENTA)
+			achata = 1 - 0.22f * Mth.sin((desde - SOBE) / ASSENTA * Mth.PI);
+		pose.pushPose();
+		osso.translateAwayFromPivotPoint(pose); // daqui em diante, as medidas do modelo inteiro
+		pose.translate(x, y - (1 - achata) * meia, z);
+		if (!bloco)
+			encarar(pose);
+		pose.mulPose(Axis.ZP.rotationDegrees(c.balanca));
+		pose.mulPose(Axis.XP.rotationDegrees(-vira));
+		pose.scale(t * cresce * (2 - achata), t * cresce * achata, t * cresce * (2 - achata));
+		c.item.submit(pose, fila, passe.packedLight(), OverlayTexture.NO_OVERLAY, passe.renderState().outlineColor);
+		pose.popPose();
+		}
+
+	/** Onde a pilha assenta: no alto da cabeça, ou do chapéu. */
+	private float topo(BakedGeoModel modelo, @Nullable Talento chapeu) {
+		return chapeu == null ? this.lugar.topo : Math.max(this.lugar.topo, this.chapeus.computeIfAbsent(chapeu, t -> br.galetocraft.client.itens.ItemNoCorpo.altoDoChapeu(modelo, this.especie, t)));
 	}
 
 	/** Um item é fino e sumiria visto de lado: fica no lugar e do tamanho em que está, em pé e virado para quem olha. */
@@ -129,6 +154,7 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 		if (modelo == this.medido)
 			return;
 		this.medido = modelo;
+		this.chapeus.clear();
 		final GeoBone cabeca = Ossos.de(modelo, CABECA);
 		if (cabeca == null)
 			return;

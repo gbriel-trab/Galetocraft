@@ -55,6 +55,9 @@ public interface Ponto {
 		return null;
 	}
 
+	/** Uma Pancada de Mestre encostou aqui: ela adianta uns serviços. */
+	default void pancada(int servicos) {}
+
 	/** Ele não acha caminho a pé até aqui, ou não cabe em volta. True = desiste deste lugar; false = vai de um pulo, com penas. */
 	default boolean semCaminho(UUID quem) {
 		return false;

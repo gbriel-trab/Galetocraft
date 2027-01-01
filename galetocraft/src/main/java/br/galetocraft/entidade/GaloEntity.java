@@ -140,6 +140,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
 	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
+	/** O ofício em que ele está, sincronizado: o lugar dele em {@link Talento} mais um (0 = nenhum), se já é mestre nisso e se é o galeto do dia. */
+	private static final EntityDataAccessor<Byte> OFICIO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final int QUAL_OFICIO = 15, E_MESTRE = 16, DO_DIA = 32;
+	/** O que ele quer dizer a quem olha, num balão em cima da cabeça: 0 = nada ({@link #pedir}). */
+	private static final EntityDataAccessor<Byte> PEDE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** Como ele anda quando tem o que fazer, sincronizado: {@link #AJUDA} = é o companheiro de alguém e anda ao lado da pessoa; {@link #COM_PRESSA} = está correndo. */
 	private static final EntityDataAccessor<Byte> AO_LADO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** Quer briga com quem passar ({@link br.galetocraft.mato.Bravos}). Todos veem: a mira avisa e o corpo fica corado. */
@@ -238,6 +243,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(ENFEITES, (byte) 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
+		dados.define(OFICIO, (byte) 0);
+		dados.define(PEDE, (byte) 0);
 		dados.define(AO_LADO, (byte) 0);
 		dados.define(BRAVO, false);
 		dados.define(APELIDO, "");
@@ -488,6 +495,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.cargaDeAntes = this.cargaVista;
 			this.cargaVista = levando();
 			this.cargaDesde = this.tickCount > 0 ? this.tickCount : -100; // quem já chega carregado não faz a cena
+		}
+		if (OFICIO.equals(dado) && level().isClientSide()) {
+			final byte agora = (byte) (entityData.get(OFICIO) & QUAL_OFICIO);
+			if (agora != this.oficioVisto) {
+				this.oficioAntes = this.oficioVisto == 0 ? null : Talento.values()[Math.min(this.oficioVisto, Talento.values().length) - 1];
+				this.oficioVisto = agora;
+				this.oficioDesde = this.tickCount > 0 ? this.tickCount : -100;
+			}
 		}
 		if (VESTE.equals(dado) && level().isClientSide()) {
 			this.vestiaAntes = this.vestia;
@@ -970,8 +985,66 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return "trabalho_" + t.id();
 	}
 
+	/** Servidor: o corpo dele enquanto trabalha (a toada, o jeito, de que é mestre). */
+	private br.galetocraft.trabalho.@Nullable Labuta labuta;
+
+	public br.galetocraft.trabalho.Labuta labuta() {
+		if (this.labuta == null)
+			this.labuta = new br.galetocraft.trabalho.Labuta(this);
+		return this.labuta;
+	}
+
+	/** O ofício em que ele está agora: o chapéu que se vê nele (null = nenhum). */
+	public @Nullable Talento oficio() {
+		final int qual = (entityData.get(OFICIO) & QUAL_OFICIO) - 1;
+		return qual < 0 || qual >= Talento.values().length ? null : Talento.values()[qual];
+	}
+
+	/** Já é mestre no ofício em que está? */
+	public boolean mestreNoOficio() {
+		return (entityData.get(OFICIO) & E_MESTRE) != 0;
+	}
+
+	/** É o galeto do dia da base dele? */
+	public boolean doDia() {
+		return (entityData.get(OFICIO) & DO_DIA) != 0;
+	}
+
+	public void oficio(@Nullable Talento qual, boolean mestre) {
+		entityData.set(OFICIO, (byte) (entityData.get(OFICIO) & DO_DIA | (qual == null ? 0 : qual.ordinal() + 1 | (mestre ? E_MESTRE : 0))));
+	}
+
+	public void estrela(boolean sim) {
+		entityData.set(OFICIO, (byte) (entityData.get(OFICIO) & ~DO_DIA | (sim ? DO_DIA : 0)));
+	}
+
+	/** Cliente: o que se via na cabeça dele antes da última troca, e quando ela foi. */
+	private byte oficioVisto;
+	private @Nullable Talento oficioAntes;
+	private int oficioDesde = -100;
+
+	public @Nullable Talento oficioAntes() {
+		return this.oficioAntes;
+	}
+
+	public float oficioHa(float parcial) {
+		return this.tickCount + parcial - this.oficioDesde;
+	}
+
+	/** O recado em cima dele: {@link #PEDE_NADA}, {@link #PEDE_MOSTRAR} (fez uma coisa e quer mostrar) ou por que parou, a partir de {@link #PEDE_PARADO}. */
+	public static final int PEDE_NADA = 0, PEDE_MOSTRAR = 1, PEDE_PARADO = 2;
+
+	public void pedir(int oque) {
+		entityData.set(PEDE, (byte) oque);
+	}
+
+	public int pede() {
+		return entityData.get(PEDE);
+	}
+
 	/** Um golpe de trabalho, uma vez: martela, bica o tronco, cava, semeia… Quem não tem o gesto daquele trabalho cisca. */
 	public void trabalhar(Talento t) {
+		labuta().vestir(t);
 		if (!tocar(gesto(t)))
 			tocar("ciscar");
 	}
@@ -1001,7 +1074,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Leva isto em cima da cabeça, à vista de todos (vazio = nada). É só o desenho: quem mandou é que guarda o item. */
 	public void levar(ItemStack oque) {
-		entityData.set(CARGA, oque.isEmpty() ? ItemStack.EMPTY : oque.copyWithCount(1));
+		levar(oque, 1);
+	}
+
+	/** O mesmo, numa pilha desta altura: quem leva muito leva alto. */
+	public void levar(ItemStack oque, int pilha) {
+		if (oque.isEmpty() != levando().isEmpty() || !oque.isEmpty() && (levando().getCount() != Mth.clamp(pilha, 1, PILHA) || !ItemStack.isSameItemSameComponents(oque, levando())))
+			entityData.set(CARGA, oque.isEmpty() ? ItemStack.EMPTY : oque.copyWithCount(Mth.clamp(pilha, 1, PILHA)));
+	}
+
+	/** A pilha mais alta que se vê em cima de um galeto, e quantos itens cada andar dela representa. */
+	public static final int PILHA = 4;
+	private static final int ANDAR = 12;
+
+	/** De que altura é a pilha de quem leva tantos itens. */
+	public static int pilha(int itens) {
+		return Mth.clamp((itens + ANDAR - 1) / ANDAR, 1, PILHA);
 	}
 
 	/** O que ele leva em cima da cabeça (vazio = nada). */
@@ -1194,6 +1282,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
 			tomarFolego();
+			if (this.labuta != null)
+				this.labuta.tick();
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
 			entityData.set(ENFEITES, (byte) ((individuo().purpurina() ? COM_PURPURINA : 0) | (montaria() && getControllingPassenger() instanceof Player p && br.galetocraft.itens.Uteis.temSela(p) ? COM_SELA : 0)));

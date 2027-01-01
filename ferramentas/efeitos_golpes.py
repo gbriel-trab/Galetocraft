@@ -442,6 +442,16 @@ campo_santuario_raizes | planta folha | picos raiz n:6; arena folha sobe
 campo_santuario_raios | eletrico faisca | raio n:3; arena faisca sobe
 campo_nevasca | gelo floco | ceu fumaca p:gelo; arena floco cai n:9; anel chao t:1.3
 campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha sobe
+pancada_fogo | fogo brasa | estrela; anel frente t:0.9; estouro labareda t:0.55; espalha brasa n:12
+pancada_agua | agua gota | estrela; ondula; espalha gota n:14; espalha bolha n:5
+pancada_planta | planta folha | estrela p:ouro; anel frente t:0.9; espalha folha n:12; espalha petala n:5 p:rosa
+pancada_terra | terra caquinho | estrela p:ouro; anel chao; racha t:0.55; espalha pedra n:9
+pancada_ar | ar risco | estrela; gira vento t:0.6 dura:10; anel frente; espalha pena n:6
+pancada_eletrico | eletrico faisca | estrela; anel frente t:0.8; espalha faisca n:16; espalha estrelinha n:5
+pancada_gelo | gelo floco | estrela; anel frente t:0.9; espalha cristal n:9; espalha floco n:9
+pancada_escuridao | escuridao sombrinha | estrela p:rosa; estouro t:0.5; espalha sombrinha n:12
+pancada_neutro | ouro estrelinha | estrela; anel frente t:0.9; espalha estrelinha n:10; espalha pena n:5
+obra_prima | ouro estrelinha | estrela t:1.2; anel chao t:1.4; coluna t:0.8; espalha confete n:22; espalha estrelinha n:12
 item_broa_de_fuba | areia caquinho | cura p:areia; espalha caquinho n:10
 item_caldo_de_cana | planta gota | banho m:gota; espalha gota n:8
 item_cha_de_boldo | planta folha | nuvem p:neutro t:0.6; orbita folha n:4 dura:18

@@ -55,7 +55,8 @@ public enum AbaDoMod {
 	/** Tudo o que gente come. */
 	COMIDA("milho", "milho_assado", "tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"),
 	/** Enfeites, troféus e o que se acha nas vilas. */
-	VILA("purpurina", "cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
+	VILA("purpurina", "obra_prima_obra", "obra_prima_lenha", "obra_prima_mina", "obra_prima_plantio", "obra_prima_rega", "obra_prima_fogo", "obra_prima_energia", "obra_prima_carga",
+			"obra_prima_pesca", "obra_prima_cuidado", "cata_vento", "biruta", "relogio_de_sol", "matriosca", "marionete", "vaso_dos_galos", "canoa_dupla", "barco_de_papiro", "flauta_dos_andes", "jardim_no_vidro", "vitral_de_cogumelos",
 			"sino_de_bordo", "taca_da_copa", "copa_dos_espantalhos", "manto_pendurado", "cadeira_braseiro", "cadeira_mare", "cadeira_verdejar", "cadeira_cascalho", "cadeira_ventania", "cadeira_faisca", "cadeira_granizo", "cadeira_penumbra",
 			"cadeira_terreiro",
 			"boneco_braseiro", "boneco_mare", "boneco_verdejar", "boneco_cascalho",

@@ -61,9 +61,18 @@ public final class BaseRegras {
 	/** Uma viagem dos galetos da Caixa: quantos vão, quanto cada um aprende (em serviços) e a chance de contarem de alguém que viram. */
 	public record DaViagem(int galetos, int servicos, int pista) {}
 
+	/**
+	 * O jeito de trabalhar.
+	 *
+	 * @param toada     quanto enche a toada até a Pancada de Mestre; @param emenda quantos blocos ela emenda
+	 * @param ligeiro   quanto o Ligeiro é mais rápido, em porcento; @param acha de quantos em quantos serviços o Curioso acha algo
+	 * @param obraPrima quanto uma obra-prima na base apressa aquele ofício; @param doDia e quanto o galeto do dia é mais rápido, em porcento
+	 */
+	public record Oficio(int toada, int emenda, int ligeiro, int acha, int obraPrima, int doDia) {}
+
 	record Numeros(Map<String, Integer> segundos, int minerioEmCem, Map<Integer, List<String>> minerios, Map<String, String> toras, int torasPorArvore, int arvoresPorMuda,
 			int tralhaEmCem, int aguaDoPesqueiro, int alcanceDaRoca, int sementes, int safra, int crescer, int fornalhas, int alcanceDoDinamo, double dinamoForte, Pressa pressa,
-			int carga, int viagem, int cura, int troca, int porcoes, DaViagem jornada, List<Nivel> niveis) {}
+			int carga, int viagem, int cura, int troca, int porcoes, DaViagem jornada, Oficio oficio, List<Nivel> niveis) {}
 
 	static final Numeros N = ler();
 
@@ -88,6 +97,10 @@ public final class BaseRegras {
 		return N.jornada();
 	}
 
+	public static Oficio oficio() {
+		return N.oficio();
+	}
+
 	private static Numeros ler() {
 		try (InputStream in = BaseRegras.class.getResourceAsStream("/galetocraft_dados/base.json")) {
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -98,7 +111,7 @@ public final class BaseRegras {
 					e.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList()));
 			final Map<String, String> toras = new HashMap<>();
 			o.getAsJsonObject("toras").entrySet().forEach(e -> toras.put(e.getKey(), e.getValue().getAsString()));
-			final JsonObject p = o.getAsJsonObject("pressa_em_cem"), v = o.getAsJsonObject("viagem");
+			final JsonObject p = o.getAsJsonObject("pressa_em_cem"), v = o.getAsJsonObject("viagem"), q = o.getAsJsonObject("oficio");
 			final List<Nivel> niveis = new ArrayList<>();
 			for (JsonElement e : o.getAsJsonArray("niveis")) {
 				final JsonObject n = e.getAsJsonObject();
@@ -111,7 +124,9 @@ public final class BaseRegras {
 					new Pressa(p.get("cocho").getAsInt(), p.get("dinamo").getAsInt(), p.get("dinamo_forte").getAsInt(), p.get("compadres").getAsInt(), p.get("cuidado").getAsInt(),
 							p.get("em_casa").getAsInt(), p.get("dom").getAsInt(), p.get("dom_de_tudo").getAsInt(), p.get("mimo").getAsInt()),
 					o.get("carga_por_viagem").getAsInt(), o.get("segundos_por_viagem").getAsInt(), o.get("cura_em_segundos").getAsInt(), o.get("troca_em_cem").getAsInt(),
-					o.get("porcoes_do_cocho").getAsInt(), new DaViagem(v.get("galetos").getAsInt(), v.get("servicos").getAsInt(), v.get("pista_em_cem").getAsInt()), List.copyOf(niveis));
+					o.get("porcoes_do_cocho").getAsInt(), new DaViagem(v.get("galetos").getAsInt(), v.get("servicos").getAsInt(), v.get("pista_em_cem").getAsInt()),
+					new Oficio(q.get("toada").getAsInt(), q.get("emenda").getAsInt(), q.get("ligeiro").getAsInt(), q.get("acha").getAsInt(), q.get("obra_prima").getAsInt(), q.get("do_dia").getAsInt()),
+					List.copyOf(niveis));
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo base.json", e);
 		}

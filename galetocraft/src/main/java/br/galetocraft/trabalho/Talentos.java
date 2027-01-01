@@ -99,7 +99,7 @@ public final class Talentos {
 
 	/** Quantas vezes ele é mais rápido que um galeto de talento 1 e nível 0 (0 = não faz este trabalho). */
 	public static double ritmo(Guardado g, Talento t) {
-		return ritmo(nivel(g, t), g.individuo().nivel());
+		return ritmo(nivel(g, t), g.individuo().nivel()) * (Jeito.de(g) == Jeito.LIGEIRO ? 1 + Toada.ligeiro() / 100.0 : 1);
 	}
 
 	public static double ritmo(int nivelDoTalento, int nivelDoGaleto) {

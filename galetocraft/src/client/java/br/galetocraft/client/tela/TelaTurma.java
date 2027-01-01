@@ -18,7 +18,9 @@ import br.galetocraft.regiao.Regioes.Regiao;
 import br.galetocraft.registro.AbaDoMod;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.Jeito;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.base.Expediente;
 import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.BaseNaTela;
 import br.galetocraft.trabalho.base.BaseNaTela.Acao;
@@ -57,7 +59,7 @@ public final class TelaTurma extends TelaBase {
 	private static final double MILIS_POR_TICK = 50;
 	private static final double LONGE = 7.5;
 	/** O que apressa o trabalho, na ordem em que a dica conta. */
-	private static final List<String> BOAS = List.of("nivel", "mimos", "cocho", "em_casa", "dom", "dinamo", "compadres", "cuidado");
+	private static final List<String> BOAS = List.of("do_dia", "nivel", "mimos", "obra_prima", "cocho", "jeito", "em_casa", "dom", "dinamo", "compadres", "cuidado");
 	private static final int APAGADO = 0x70FFFFFF, CHEIO = 0xFFFFFFFF;
 
 	private final Moradores.Abrir aberto;
@@ -375,11 +377,17 @@ public final class TelaTurma extends TelaBase {
 					.findFirst().orElse(null);
 			if (casa != null)
 				sprite(g, trabalho("casa"), x + CELULA - 15, y + 1, 12, CHEIO);
+			final boolean doDia = Expediente.doDia(minecraft.player, q.id());
+			if (doDia)
+				sprite(g, trabalho("do_dia"), x - 2, y + PE - 28, 16, CHEIO);
 			if (nela) {
 				ler(br.galetocraft.captura.Apelidos.nome(q), 0xFFF4E0);
+				if (doDia)
+					ler(Textos.t("base.do_dia", BaseRegras.oficio().doDia()), Terreiro.DOURADO);
 				if (casa != null)
 					ler(Textos.t("base.em_casa", casa.nome()), 0x8FD08A);
 				ler(dele != null ? Textos.t("base.trabalha_em", dele.bloco().getName()) : faz != null ? Textos.t("base.faz." + faz) : Textos.t("base.a_toa"), 0xFFC23D);
+				dica.addAll(Oficios.doJeito(font, Jeito.de(q)));
 				sabe(q);
 				ler(Textos.t("plantel.ficha"), Galinheiro.DICA_SUAVE);
 			}
