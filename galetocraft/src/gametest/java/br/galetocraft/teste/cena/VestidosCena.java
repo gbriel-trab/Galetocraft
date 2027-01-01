@@ -57,6 +57,10 @@ public final class VestidosCena implements CenaNoJogo {
 		for (int i = todas.size() - 1; i >= 0; i--)
 			if (i % passoDaLista != 0)
 				todas.remove(i);
+		// GALETO_ESPECIE=ids: só estes
+		final String so = System.getenv().getOrDefault("GALETO_ESPECIE", "");
+		if (!so.isEmpty())
+			todas.removeIf(e -> !List.of(so.split(",")).contains(e.id()));
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (int f = 0; f * POR_FOTO < todas.size(); f++) {
 			final List<Especie> estas = todas.subList(f * POR_FOTO, Math.min(todas.size(), (f + 1) * POR_FOTO));

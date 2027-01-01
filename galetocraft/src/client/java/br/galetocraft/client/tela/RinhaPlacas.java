@@ -434,7 +434,13 @@ final class RinhaPlacas {
 			return;
 		final boolean cuidado = chefe.get("cuidado").getAsBoolean();
 		final String txt = LivroAntigo.caber(font, chefe.get("aviso").getAsString(), MAIOR);
-		final int pw = font.width(txt) + 12, px = Math.clamp(x + (w - pw) / 2, 2, Math.max(2, tela.width - 2 - pw)), py = y + 4;
+		final int pw = font.width(txt) + 12, py = y + 4;
+		int px = x + (w - pw) / 2;
+		// a tabuleta é mais larga que a plaquinha: se a do meu galeto está do lado, ela chega para lá em vez de ficar tapada
+		final Caixa c = caixa(false);
+		if (c.y < py + 13 && py < c.y + c.h)
+			px = minha.ancoraX <= dele.ancoraX ? Math.max(px, c.x + c.w + 3) : Math.min(px, c.x - 3 - pw);
+		px = Math.clamp(px, 2, Math.max(2, tela.width - 2 - pw));
 		for (int cx : new int[] {px + 6, px + pw - 8})
 			g.fill(cx, y, cx + 2, py, 0xFF6B4A24);
 		g.fill(px - 1, py - 1, px + pw + 1, py + 13, 0xFF1A0E07);
