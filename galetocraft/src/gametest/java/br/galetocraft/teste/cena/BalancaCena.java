@@ -413,7 +413,7 @@ public final class BalancaCena implements CenaNoJogo, Reabre {
 
 	/** Os que não cabem direito: em cima, sem encostar na coluna. */
 	private void grandes() {
-		final List<String> eles = List.of("cocorak", "quetzalcoco", "frankoco", "cocorvolt", "wukoco");
+		final List<String> eles = List.of("cocorak", "quetzalcoco", "glacibala", "orcarrasco", "nidharok");
 		bando(eles.stream().map(e -> dePeso(e, x -> Math.abs(x - DadosGaletocraft.get().especie(e).pesoKg() * 10) < 9)).toArray(Guardado[]::new));
 		if (!abrir(true))
 			return;
