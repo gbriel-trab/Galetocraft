@@ -74,6 +74,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.log(nome + ": lugares de trabalho " + palco.noServidor(p -> AcessoVilas.servicos((ServerLevel) p.level(), l.caixa())));
 		moram(palco, l, nome);
 		blocoEmCima(palco, l, nome);
+		paredeEmVolta(palco, l, nome);
 		manha(palco, l, nome);
 		pares(palco, l, nome);
 		tarde(palco, l, nome);
@@ -121,6 +122,34 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 			for (int dy = 0; dy < 2; dy++)
 				p.level().removeBlock(onde.above(dy), false);
 		});
+	}
+
+	/** Enchem de tábuas tudo em volta de quem trabalha: ele sai lá de dentro e larga o que não dá mais para alcançar. */
+	private static void paredeEmVolta(Palco palco, Lugar l, String nome) {
+		DoPoleiro quem = null;
+		for (int vez = 0; vez < 60 && quem == null; vez++) {
+			quem = galetos(palco, l).stream().filter(m -> m.chegou() && !m.corpo().isDormindo() && m.corpo().getBbWidth() < 1).findFirst().orElse(null);
+			if (quem == null)
+				Relogio.acelerar(palco, 20);
+		}
+		palco.conferir(quem != null, nome + ": há outro trabalhando");
+		if (quem == null)
+			return;
+		final GaloEntity c = quem.corpo();
+		final List<BlockPos> tabuas = palco.noServidor(p -> {
+			final List<BlockPos> postas = new ArrayList<>();
+			for (BlockPos b : BlockPos.betweenClosed(c.blockPosition().offset(-2, 0, -2), c.blockPosition().offset(2, 2, 2)))
+				if (p.level().getBlockState(b).isAir()) {
+					postas.add(b.immutable());
+					p.level().setBlockAndUpdate(b, Blocks.OAK_PLANKS.defaultBlockState());
+				}
+			return postas;
+		});
+		final boolean preso = palco.noServidor(p -> !cabe(p, c));
+		Relogio.acelerar(palco, 60);
+		palco.conferir(preso && palco.noServidor(p -> cabe(p, c)), nome + ": encheram de tábuas em volta de " + retrato(quem) + " (" + tabuas.size() + "), e ele saiu");
+		palco.fazerNoServidor(p -> tabuas.forEach(b -> p.level().removeBlock(b, false)));
+		Relogio.acelerar(palco, 60);
 	}
 
 	private static boolean cabe(ServerPlayer p, GaloEntity c) {
