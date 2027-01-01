@@ -276,6 +276,28 @@ public final class PoleiroVida {
 				mover(mundo, m, agora);
 		if (agora % 10 == 0)
 			separar(mundo);
+		if (agora % 5 == 0)
+			for (Morador m : moradores.values())
+				if (m.corpo != null && !m.corpo.isVehicle() && !m.corpo.isPassenger() && entalado(mundo, m.corpo))
+					desentalar(mundo, m.corpo);
+	}
+
+	/** Puseram um bloco inteiro onde ele está? */
+	private static boolean entalado(ServerLevel mundo, GaloEntity c) {
+		final double folga = Math.min(0.2, c.getBbWidth() / 4);
+		return BlockPos.betweenClosedStream(c.getBoundingBox().deflate(folga, 0.1, folga)).anyMatch(p -> mundo.getBlockState(p).isSuffocating(mundo, p));
+	}
+
+	/** Pula para o chão livre mais perto. */
+	private static void desentalar(ServerLevel mundo, GaloEntity c) {
+		for (double r = 1; r <= 5; r += 0.5)
+			for (int i = 0; i < 12; i++) {
+				final Vec3 la = chao(mundo, c.position().add(r * Math.cos(i * Math.PI / 6), 0, r * Math.sin(i * Math.PI / 6)), c.getBbWidth(), c.getBbHeight());
+				if (la != null) {
+					comPenas(mundo, c, la);
+					return;
+				}
+			}
 	}
 
 	private BlockState estado() {

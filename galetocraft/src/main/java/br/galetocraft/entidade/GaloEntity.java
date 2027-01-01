@@ -480,8 +480,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		super.onSyncedDataUpdated(dado);
 		if (SITUACAO.equals(dado))
 			this.situacaoDesde = this.tickCount;
-		if (PAPEL.equals(dado))
+		if (PAPEL.equals(dado)) {
 			refreshDimensions(); // a montaria conta com a altura de quem está em cima
+			cederLugar();
+		}
 		if (CARGA.equals(dado) && level().isClientSide()) {
 			this.cargaDeAntes = this.cargaVista;
 			this.cargaVista = levando();
@@ -493,7 +495,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.vestiuDesde = this.tickCount > 0 ? this.tickCount : -100;
 		}
 		if (AO_LADO.equals(dado))
-			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
+			cederLugar();
+	}
+
+	/** Dá para pôr um bloco onde está um morador ou um companheiro: ele é que sai. */
+	private void cederLugar() {
+		this.blocksBuilding = !ajudante() && !morador() && papel() != Papel.COMPANHIA;
 	}
 
 	/** Dorme ou acorda agora (o objetivo de dormir faz isso sozinho à noite). */

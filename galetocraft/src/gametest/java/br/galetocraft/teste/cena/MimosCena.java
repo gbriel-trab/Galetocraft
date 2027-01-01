@@ -18,6 +18,7 @@ import br.galetocraft.trabalho.base.Mimo;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,6 +67,13 @@ public final class MimosCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferirIgual(1, palco.noServidor(p -> casa(p).turma().postos().size()), "a base nota o posto na hora, sem esperar a vez dela");
 		palco.comando("setblock 3 -60 5 air");
+		// quem constrói manda: o bloco entra onde há um morador, e ele é que sai
+		final BlockPos nele = palco.noServidor(p -> Moradores.testeCorpos(casa(p)).stream().filter(c -> c.onGround() && p.level().getBlockState(c.blockPosition()).isAir() && p.level().getBlockState(c.blockPosition().below()).is(Blocks.GRASS_BLOCK))
+				.map(GaloEntity::blockPosition).findFirst().orElseThrow());
+		palco.conferir(palco.noServidor(p -> PostosCena.por(p, Blocks.OAK_PLANKS, nele, 0)), "dá para pôr um bloco onde há um morador");
+		palco.esperar(12);
+		palco.conferirIgual(0L, palco.noServidor(p -> Moradores.testeCorpos(casa(p)).stream().filter(c -> c.getBoundingBox().deflate(0.1).intersects(new net.minecraft.world.phys.AABB(nele))).count()), "e ele sai de dentro dele");
+		palco.comando("setblock " + nele.getX() + " " + nele.getY() + " " + nele.getZ() + " air");
 		blocos("air", "air", "grass_block", "air");
 		palco.comando("setblock 0 -60 -6 air");
 		palco.comando("setblock 0 -60 0 air destroy");

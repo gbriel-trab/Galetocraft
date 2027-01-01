@@ -455,7 +455,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 			if (forma.isEmpty())
 				return List.of();
 			final VoxelShape ali = forma.move(p);
-			return mundo.getEntities(null, ali.bounds()).stream().filter(e -> !e.isRemoved() && e.blocksBuilding && Shapes.joinIsNotEmpty(ali, Shapes.create(e.getBoundingBox()), BooleanOp.AND)).toList();
+			return mundo.getEntities(null, ali.bounds()).stream().filter(e -> !e.isRemoved() && (e.blocksBuilding || sai(e)) && Shapes.joinIsNotEmpty(ali, Shapes.create(e.getBoundingBox()), BooleanOp.AND)).toList();
 		}
 
 		/** Galeto da base ou companheiro sai da frente sozinho. */
