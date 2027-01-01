@@ -45,6 +45,9 @@ public final class GolpesCena implements CenaNoJogo {
 	private static final boolean LEVES = System.getenv("GALETO_LEVES") != null;
 	/** GALETO_FILMA=1: em vez de fotos soltas, um quadro por tick, do primeiro ao último de GALETO_MOMENTOS (cada foto comum gasta um tick a mais). */
 	private static final boolean FILMA = System.getenv("GALETO_FILMA") != null;
+	/** GALETO_LARGO é a largura do filme, em pontos; GALETO_MIRA, quantos blocos a câmera mira acima do costume; GALETO_ACIMA, quanto ela fica acima de onde mira. */
+	private static final int JANELA = Integer.parseInt(System.getenv().getOrDefault("GALETO_LARGO", "720"));
+	private static final double MIRA = Double.parseDouble(System.getenv().getOrDefault("GALETO_MIRA", "0")), ACIMA = Double.parseDouble(System.getenv().getOrDefault("GALETO_ACIMA", "1.7"));
 	/** Em que ticks fotografar, contando da batida. */
 	private static final int[] FOTOS = momentos(System.getenv().getOrDefault("GALETO_MOMENTOS", "-7,-2,2,7"));
 
@@ -103,7 +106,7 @@ public final class GolpesCena implements CenaNoJogo {
 		} else
 			lista.addAll(List.of(QUAIS.split(",")));
 		palco.limpar();
-		palco.contexto.getInput().resizeWindow(FILMA ? 720 : 1920, FILMA ? 720 : 1080);
+		palco.contexto.getInput().resizeWindow(FILMA ? JANELA : 1920, FILMA ? 720 : 1080);
 		palco.fazerNoCliente(mc -> {
 			mc.options.hideGui = true;
 			br.galetocraft.client.Opcoes.golpes(LEVES ? br.galetocraft.client.Opcoes.Golpes.LEVES : br.galetocraft.client.Opcoes.Golpes.CHEIOS);
@@ -149,7 +152,7 @@ public final class GolpesCena implements CenaNoJogo {
 			if (FILMA) { // o miúdo de perto e o grandão de longe, e chegando para o lado dele: a cauda também entra no quadro
 				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().alturaDoDesenho());
 				final boolean soNele = nele(daPassiva(leva.getFirst())); // passiva que acontece no próprio galeto: ele no meio, e mais de perto
-				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : Math.max(0, porte - 3) * 0.9, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
+				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : Math.max(0, porte - 3) * 0.9, Vitrines.CHAO + 0.6 + porte * 0.25 + MIRA, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, ACIMA);
 			}
 			palco.esperar(6);
 			ateBater = ATE_BATER;
