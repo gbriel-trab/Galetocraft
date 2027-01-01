@@ -2,7 +2,9 @@
 
 > **Ficha fechada com o dono em 30/12/2026. No jogo desde a versão 0.24.0.** O que entrou e a força medida estão na seção 9.
 >
-> **O dono decidiu ou aprovou tudo o que está aqui:** o nome, o modelo, os elementos, a ideia, a passiva, os atributos, os 30 golpes, o jeito de brigar e onde ele vive.
+> **Equilibrado em 01/01/2027 (versão 0.24.1), a pedido do dono:** mudaram cinco atributos (seção 2) e o nível de quatro golpes comuns (seção 6). Esses números saíram da medição, não do dono.
+>
+> **O resto o dono decidiu ou aprovou:** o nome, o modelo, os elementos, a ideia, a passiva, os 30 golpes, o jeito de brigar e onde ele vive.
 
 **A ideia em uma frase:** uma máquina de dano bruto, que bate muito forte e fica ainda mais forte com pouca vida.
 
@@ -25,17 +27,21 @@ O Cavaleiro da Asa Caída: um galo cavaleiro de elmo e capa azul, com um lobo no
 
 ## 2. Atributos no nível 50
 
-> **Fechados pelo dono em 30/12/2026.**
+> **Refeitos em 01/01/2027, a pedido do dono** ("Pode equilibrar bem o vésperon"). A coluna do meio é a ficha que ele tinha fechado em 30/12/2026.
 
-| Atributo | Vésperon | Na 0.19.0 | Cocórak |
+| Atributo | Agora | Na 0.24.0 | Cocórak |
 |---|---|---|---|
-| Vigor | **130** | 110 | 140 |
-| Ataque Físico | **160** | 130 | 180 |
-| Ataque Mágico | **25** | 60 | 25 |
-| Defesa Física | **95** | 95 | 80 |
-| Defesa Mágica | **80** | 80 | 70 |
-| Agilidade | **60** | 75 | 55 |
+| Vigor | **120** | 130 | 140 |
+| Ataque Físico | **160** | 160 | 180 |
+| Ataque Mágico | **70** | 25 | 25 |
+| Defesa Física | **80** | 95 | 80 |
+| Defesa Mágica | **70** | 80 | 70 |
+| Agilidade | **50** | 60 | 55 |
 | **Soma** | **550** | 550 | 550 |
+
+- **A pancada dele não mudou:** o Ataque Físico continua 160.
+- **Ele aguenta menos e é mais lento:** defende como o Cocórak, tem menos Vigor e quase sempre apanha primeiro. Por isso a asa acorda mais cedo, e ela passou a valer quase o dobro na luta (+12 pontos de vitória, antes +7).
+- **O Ataque Mágico é sobra:** os pontos que saíram do resto foram para lá, porque a soma de um Encantado é 550 e nenhum golpe dele é mágico.
 
 O Cocórak é mais forte desde o começo; o Vésperon, quando está ferido. Ele é lento de propósito: apanha primeiro, a asa acorda, e ele responde na mesma rodada.
 
@@ -76,7 +82,9 @@ Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 
 
 ## 6. Golpes comuns
 
-> **Fechados pelo dono em 30/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto.
+> **Os 30 golpes foram fechados pelo dono em 30/12/2026.** ★ = só dele. Os 27 comuns já existem no jogo e nenhum é exclusivo de outro galeto.
+>
+> **Em 01/01/2027 quatro trocaram de nível**, a pedido do dono de equilibrar: o Corte do Manto foi do 9 para o 13, o Bote no Breu do 13 para o 33, o Ruído Branco do 21 para o 9 e o Passo Firme do 33 para o 21. Nenhum saiu e nenhum entrou.
 
 ### Por nível (15)
 
@@ -85,13 +93,13 @@ Régua do jogo: porcentagens só 5, 10, 25, 50 ou 100; poder e fôlego de 10 em 
 | 1 | Garra Afiada | Neutro | físico | 50 | 0 | Golpe simples, sem efeito. Não gasta fôlego. |
 | 1 | Concentração | – | suporte | – | 0 | Recupera 40 de fôlego. 50% de chance de tirar o estado negativo. |
 | 5 | Carta na Manga | Escuridão | físico | 40 | 0 | +50% de dano se o último ataque do adversário não acertou o usuário. |
-| 9 | Corte do Manto | Neutro | físico | 60 | 20 | O próximo golpe recebido causa 25% menos dano. |
-| 13 | Bote no Breu | Escuridão | físico | 70 | 30 | +50% de dano em quem está com um estado negativo. |
+| 9 | Ruído Branco | Escuridão | suporte | – | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| 13 | Corte do Manto | Neutro | físico | 60 | 20 | O próximo golpe recebido causa 25% menos dano. |
 | 17 | ★ Estocada do Inverno | Gelo | físico | 80 | 40 | (seção 5) |
-| 21 | Ruído Branco | Escuridão | suporte | – | 30 | O próximo ataque do adversário causa 50% menos dano. |
+| 21 | Passo Firme | – | suporte | – | 30 | Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas. |
 | 25 | Choque de Ombros | Neutro | físico | 70 | 30 | +50% de dano na primeira ação depois de entrar em campo. |
 | 29 | Espora de Granizo | Gelo | físico | 30 | 40 | Acerta 3 vezes. |
-| 33 | Passo Firme | – | suporte | – | 30 | Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas. |
+| 33 | Bote no Breu | Escuridão | físico | 70 | 30 | +50% de dano em quem está com um estado negativo. |
 | 37 | ★ Uivo da Véspera | Escuridão | suporte | – | 40 | (seção 5) |
 | 41 | Luz Apagada | Escuridão | físico | 80 | 50 | +50% de esquiva por 1 rodada. |
 | 44 | Fumaça e Espelhos | Escuridão | suporte | – | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
@@ -153,14 +161,16 @@ Por enquanto, os sons que já estão no jogo, num tom bem grave. Uma voz só del
 | Movimento da asa e dos joelhos | Dois gestos novos, com as peças que o modelo já tem. **Aprovados pelo dono em 30/12/2026.** |
 | Tom do canto | Desceu de 0,58 para 0,549, para não soar igual ao Karakanto, que agora é da mesma ala. |
 
-**Força medida** (simulador da Rinha, nível 50, os 51 galetos da 0.24.0, em 01/01/2027):
+**Equilibrado na 0.24.1** (01/01/2027, a pedido do dono). Quantos duelos ele vence contra cada um dos outros 50 (simulador da Rinha, 24 lutas contra cada um):
 
-| Como | Vésperon | Lugar entre os 51 | Para comparar |
+| Nível | Na 0.24.0 | Agora | Os outros Encantados |
 |---|---|---|---|
-| 1 contra 1, contra cada um dos outros | vence 78% | 2º | Wukocó 90%, Quetzalcocó 77%, Cocórrego 76%, Corvéu 70%, Cocórak 70% |
-| 3 contra 3 | vence 60% | 7º | Wukocó 82%, Quetzalcocó 72%, Cocórrego 66%, Alectarion 51% |
-| Indomado, contra o jogador | o jogador vence 38% | 7º mais difícil | Wukocó 19%, Quetzalcocó 23%, Sirenocó 26%, Alectarion 40% |
+| 12 | 94% | **76%** | 51% a 83% |
+| 25 | 90% | **75%** | 43% a 74% |
+| 50 | 78% | **70%** | 56% a 76% |
 
-**Nos níveis baixos ele sobra:** vence 94% no nível 12 e 90% no nível 25, junto das Lendas; os outros Encantados ficam entre 42% e 82%.
+- **Só contra os outros Encantados**, ele vence 60%, 56% e 51% (antes, 92%, 84% e 62%).
+- **As Lendas continuam acima:** o Wukocó vence de 90% a 94%, e o Quetzalcocó, de 77% a 92%.
+- **Quem o derrota quase sempre:** Wukocó em qualquer nível, Quetzalcocó no 12 e no 50, Cabacocó e Cisnevão no começo, Cocórvolt e Cocórak no meio, Pirococó e Cocórrego no 50.
 
-Perde quase sempre para Quetzalcocó, Wukocó, Cisnevão e Cocórrego. Nenhum número foi mudado depois da medição: qualquer ajuste é do dono.
+O porquê de cada mudança e o que foi testado e não serviu estão no [BALANCEAMENTO.md](BALANCEAMENTO.md). A prova `EquilibrioTest` confere a cada versão que ele continua nessa faixa.
