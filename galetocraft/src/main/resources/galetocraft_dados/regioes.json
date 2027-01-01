@@ -5,6 +5,7 @@
   "biomas": "cada bioma do Minecraft está em uma região só; num bioma que não está aqui (de outro mod), passa qualquer Caipira",
   "vizinhas": "de onde vem, mais raro, quem está de passagem",
   "vizinho_em_cem": "quanto vale no sorteio quem vem da região vizinha",
+  "passantes_em_cem": "de cem Caipiras que chegam a um bioma onde um deles mora, quantos são de passagem",
   "racudo_de_passagem_em_cem": "quanto vale o Raçudo que só está de passagem, da frequência dele",
   "dom": "o que a base ganha com as três estrelas: um trabalho (obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca, cuidado), ninho, presente, xp, noite ou tudo",
   "casa": "Lenda e Campeão de encontro raro que o Atlas mostra só nesta região, e não em todas por onde passam",
@@ -12,6 +13,7 @@
   "pedidos": "as três estrelas do recanto: quantos blocos destes em volta do marco. '#grupo' ou 'bloco' (sem nada na frente = minecraft)"
  },
  "vizinho_em_cem": 20,
+ "passantes_em_cem": 25,
  "racudo_de_passagem_em_cem": 25,
  "regioes": [
   {

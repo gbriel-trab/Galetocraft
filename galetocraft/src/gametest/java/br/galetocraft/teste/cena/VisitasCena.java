@@ -518,10 +518,15 @@ public final class VisitasCena implements CenaNoJogo {
 				palco.conferir(!quem.containsKey("ninguém"), "em " + bioma + " (" + hora + ") sempre há quem venha");
 			}
 		}
-		Relogio.bioma(palco, "meadow", 32); // na planície mora o Garnaparte, e ninguém é sorteado só de passagem
+		Relogio.bioma(palco, "flower_forest", 32);
 		final Map<String, Integer> passam = palco.noServidor(p -> AcessoVisitas.quemPassaria((ServerLevel) p.level(), pos, 4000));
+		palco.log("de passagem à noite no bosque: " + passam);
 		Relogio.bioma(palco, "plains", 32);
-		palco.log("de passagem à noite: " + passam);
+		final Map<String, Integer> planicie = palco.noServidor(p -> AcessoVisitas.quemPassaria((ServerLevel) p.level(), pos, 4000));
+		final int deFora = planicie.values().stream().mapToInt(Integer::intValue).sum();
+		palco.log("de passagem à noite na planície: " + planicie);
+		palco.conferir(deFora > 800 && deFora < 1200 && !planicie.containsKey("garnaparte"), "onde o Garnaparte mora, um em cada quatro está só de passagem: " + deFora);
+		palco.conferir(planicie.getOrDefault("libeloco", 0) > deFora / 2, "a maioria deles é da mesma região: " + planicie);
 		palco.conferir(passam.containsKey("vagalo") && !passam.containsKey("morcegalo") && !passam.containsKey("axococo"), "de passagem à noite vem o Vagalo, nunca quem é só de caverna ou de água");
 		palco.comando("time set noon");
 	}

@@ -13,6 +13,8 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.guia.Guia;
+import br.galetocraft.guia.Passo;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.AcessoPoleiro;
 import br.galetocraft.casa.Moradores;
@@ -54,6 +56,7 @@ public final class BalaioCena implements CenaNoJogo {
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES);
 			p.setAttached(Moradores.TIPO, Map.of());
 			p.getInventory().clearContent();
+			Guia.testePassos(p, List.of(Passo.values())); // os prêmios do guia cairiam na mochila no meio da conta
 			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
 			for (String g : GALETOS)
 				eq = eq.comCapturado(comSangue(g, p));

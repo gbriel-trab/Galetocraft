@@ -51,8 +51,9 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Amanhecer e anoitecer</b> (também quando se dorme): até {@value #CANTORES} chegam cantando a 14–28 blocos, um depois do
  *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia. De manhã eles chegam logo e cantam na fila de
  *     quem já está por ali ({@link FilaDeCantos}).</li>
- * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio é de quem está de
- *     passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: gente da mesma região ou, mais raro, da vizinha ({@link Regioes}).
+ * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio, e a vez de um em cada
+ *     quatro Caipiras, é de quem está de passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: gente da mesma região ou, mais raro,
+ *     da vizinha ({@link Regioes}).
  *     Quem quer ver outros galetos tem de ir aonde eles moram.</li>
  * <li><b>No fundo da caverna</b>, no escuro: quem é de caverna e, no que sobra, os andarilhos do fundo da terra.</li>
  * <li><b>No Nether e no Fim</b>: só andarilhos ({@code habitats.json}), a qualquer hora e sem canto, porque lá não há dia.</li>
@@ -386,7 +387,8 @@ public final class Visitas {
 	}
 
 	/**
-	 * Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém.
+	 * Quem chega neste ponto: um morador dali ou alguém de passagem, no que faltar para encher o sorteio e, às vezes, no lugar de um
+	 * Caipira dali. Null = ninguém.
 	 *
 	 * @param especiais quantas vezes os Raçudos e os Campeões valem agora ({@link CafeCoado})
 	 */
@@ -403,21 +405,24 @@ public final class Visitas {
 			especial[m] = especial(casa.get(m).habitat().id());
 		}
 		final int i = sortear(ContaDaPena.comMaisEspeciais(frequencias, especial, SORTEIO_CHEIO, especiais), dado);
-		if (i >= 0)
-			return new Escolhido(casa.get(i), false, false);
-		if (subsolo || HabitatGaletos.terraDeAndarilhos(mundo))
+		final Morador dono = i < 0 ? null : casa.get(i);
+		final boolean fora = subsolo || HabitatGaletos.terraDeAndarilhos(mundo), passaGente = !fora && (!agua || mar) && cabeDePassagem;
+		// de vez em quando, no lugar do Caipira dali, passa um vizinho. Raçudo e Campeão nunca perdem a vez deles
+		if (dono != null && !(passaGente && dono.caipira() && rnd.nextDouble() < Regioes.passantes()))
+			return new Escolhido(dono, false, false);
+		if (fora)
 			return andarilho(mundo, pos, subsolo, rnd);
-		if (agua && !mar || !cabeDePassagem)
+		if (!passaGente)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
-			if (passa(m, mundo, pos))
+			if (m != dono && passa(m, mundo, pos))
 				passando.add(m);
 		final Regioes.Regiao aqui = Regioes.daqui(mundo.getBiome(pos));
 		double alvo = rnd.nextDouble() * passando.stream().mapToDouble(m -> m.dePassagem(aqui, mar)).sum();
 		for (Morador m : passando)
 			if ((alvo -= m.dePassagem(aqui, mar)) < 0)
 				return new Escolhido(m, true, false);
-		return null;
+		return dono == null ? null : new Escolhido(dono, false, false);
 	}
 
 	/** Um dos que andam por onde quase ninguém mora. Null só se o lugar não tem nenhum. */

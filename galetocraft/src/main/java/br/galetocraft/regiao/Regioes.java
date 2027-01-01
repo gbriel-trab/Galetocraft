@@ -58,7 +58,7 @@ public final class Regioes {
 		}
 	}
 
-	private record Dados(double vizinho, double racudo, List<Regiao> regioes) {}
+	private record Dados(double vizinho, double passantes, double racudo, List<Regiao> regioes) {}
 
 	private static final Dados D = ler();
 	private static final Map<String, Regiao> POR_BIOMA = new HashMap<>(), POR_ID = new LinkedHashMap<>();
@@ -113,6 +113,11 @@ public final class Regioes {
 		return aqui == null || dele.contains(aqui) ? 1 : dele.stream().anyMatch(r -> aqui.vizinhas().contains(r.id())) ? D.vizinho() : 0;
 	}
 
+	/** De quantos Caipiras que chegariam a um bioma onde algum mora, quantos são de passagem (0 a 1). */
+	public static double passantes() {
+		return D.passantes();
+	}
+
 	/** Quanto da frequência dele vale o Raçudo que só está de passagem. */
 	public static double racudoDePassagem() {
 		return D.racudo();
@@ -137,7 +142,7 @@ public final class Regioes {
 						r.get("dom").getAsString(), lista(r.getAsJsonArray("casa")),
 						lista(r.getAsJsonArray("traz")).stream().map(s -> new Lembranca(s.split(" ")[1], Integer.parseInt(s.split(" ")[0]))).toList(), List.copyOf(pedidos)));
 			}
-			return new Dados(o.get("vizinho_em_cem").getAsInt() / 100.0, o.get("racudo_de_passagem_em_cem").getAsInt() / 100.0, List.copyOf(l));
+			return new Dados(o.get("vizinho_em_cem").getAsInt() / 100.0, o.get("passantes_em_cem").getAsInt() / 100.0, o.get("racudo_de_passagem_em_cem").getAsInt() / 100.0, List.copyOf(l));
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo regioes.json", e);
 		}
