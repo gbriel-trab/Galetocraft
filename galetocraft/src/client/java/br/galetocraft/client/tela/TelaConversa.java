@@ -37,7 +37,7 @@ public final class TelaConversa extends TelaBase {
 	private static final int PLUMA_L = 11, PLUMA_A = 18, PLUMA_PASSO = 16;
 	/** Pixels por bloco no retrato. */
 	private static final float ESCALA = 64;
-	private static final int TINTA = 0xFF4A2A16, DE_FORA = 0xFF2B5633, DO_CELEIRO = 0xFF7A4A1E;
+	private static final int TINTA = 0xFF4A2A16;
 	private static final Identifier BALAO = GaletocraftMod.id("loja/balao"), RABO = GaletocraftMod.id("loja/rabo"), NOITE = GaletocraftMod.id("loja/lua"),
 			PLUMA = GaletocraftMod.id("casa/pluma"), SEM_PLUMA = GaletocraftMod.id("casa/pluma_presa"), DO_SACO = GaletocraftMod.id("textures/gui/trio/saco.png");
 
@@ -52,7 +52,6 @@ public final class TelaConversa extends TelaBase {
 	private final int entidade;
 	/** Longe disso a conversa acaba (o servidor aceita um pouco mais). */
 	private final double longe;
-	private final int pano;
 	private final Component fala;
 	private final List<Galistas.Galeto> galetos;
 	private final @Nullable Desenho desenho;
@@ -62,11 +61,10 @@ public final class TelaConversa extends TelaBase {
 	/** O que se ganha vencendo, girando no canto do retrato; vazio = nada de especial. */
 	private ItemStack premio = ItemStack.EMPTY;
 
-	private TelaConversa(int entidade, double longe, int pano, Component fala, List<Galistas.Galeto> galetos, @Nullable Desenho desenho, List<Resposta> respostas, int encontros, int vitorias) {
+	private TelaConversa(int entidade, double longe, Component fala, List<Galistas.Galeto> galetos, @Nullable Desenho desenho, List<Resposta> respostas, int encontros, int vitorias) {
 		super(nome(entidade));
 		this.entidade = entidade;
 		this.longe = longe;
-		this.pano = pano;
 		this.fala = fala;
 		this.galetos = galetos;
 		this.desenho = desenho;
@@ -78,13 +76,13 @@ public final class TelaConversa extends TelaBase {
 	/** O galista de passagem, que quer uma Rinha. */
 	public static TelaConversa galista(int entidade, List<Galistas.Galeto> galetos) {
 		final Component diz = pessoa(entidade) instanceof GalistaEntity g ? g.fala() : null;
-		return new TelaConversa(entidade, 11, DE_FORA, diz != null ? diz : Textos.t("galista.desafio.7"), galetos, null, rinha(new Galistas.Responder(entidade, true), new Galistas.Responder(entidade, false)), -1, 0);
+		return new TelaConversa(entidade, 11, diz != null ? diz : Textos.t("galista.desafio.7"), galetos, null, rinha(new Galistas.Responder(entidade, true), new Galistas.Responder(entidade, false)), -1, 0);
 	}
 
 	/** O aprendiz de uma vila: cada Rinha é uma pluma embaixo dele. Enquanto ele treina, uma lua para cada noite que falta. */
 	public static TelaConversa aprendiz(Aprendizes.Abrir a) {
 		final boolean treina = a.falta() > 0;
-		final TelaConversa t = new TelaConversa(a.entidade(), 11, DE_FORA, a.fala(), treina ? List.of() : a.galetos(), !treina ? null : (g, x, y) -> {
+		final TelaConversa t = new TelaConversa(a.entidade(), 11, a.fala(), treina ? List.of() : a.galetos(), !treina ? null : (g, x, y) -> {
 			for (int i = 0; i < a.falta(); i++)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, NOITE, x + LADO_L / 2 - (a.falta() * (LUA + 8) - 8) / 2 + i * (LUA + 8), y + (MEIO - LUA) / 2, LUA, LUA);
 		}, treina ? List.of(new Resposta("ate_logo", "aprendiz.tela.ate_logo", null)) : rinha(new Aprendizes.Responder(a.entidade(), true), new Aprendizes.Responder(a.entidade(), false)), a.encontros(), a.vitorias());
@@ -94,7 +92,7 @@ public final class TelaConversa extends TelaBase {
 
 	/** Quem cuida do celeiro: o que sumiu e o saco furado, com o rastro que ele deixou. */
 	public static TelaConversa celeiro(Trio.Pedido p) {
-		return new TelaConversa(p.entidade(), 14, DO_CELEIRO, Textos.t("trio.pedido", Trio.grao(p.estilo())), List.of(), (g, x, y) -> saco(g, p.estilo(), x + (LADO_L - 64) / 2, y - 3),
+		return new TelaConversa(p.entidade(), 14, Textos.t("trio.pedido", Trio.grao(p.estilo())), List.of(), (g, x, y) -> saco(g, p.estilo(), x + (LADO_L - 64) / 2, y - 3),
 				List.of(new Resposta("vou", "trio.vou", new Trio.Responder(p.praca(), true)), new Resposta("hoje_nao", "trio.nao", new Trio.Responder(p.praca(), false))), -1, 0);
 	}
 
@@ -134,13 +132,12 @@ public final class TelaConversa extends TelaBase {
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), alto = altura(), x = (width - LARGURA) / 2, y = (height - alto) / 2 + 4, fundo = y + alto - 10;
 		Terreiro.tabua(g, x, y, LARGURA, alto, false);
-		Terreiro.plumagem(g, x + 12, y + 16, RETRATO_L, RETRATO_A, pano);
+		Cenario.retrato(g, x + 14, y + 18, RETRATO_L - 4, RETRATO_A - 4, mx, my);
 		final LivingEntity quem = pessoa(entidade);
 		if (quem instanceof GalistaEntity galista)
 			retrato(g, galista, x + 12, y + 16, mx, my, tick);
 		else if (quem instanceof PovoEntity povo)
 			gente(g, povo, x + 12, y + 16, RETRATO_L, RETRATO_A, ESCALA, mx, my, tick);
-		g.renderOutline(x + 11, y + 15, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
 		if (!premio.isEmpty())
 			premio(g, x + 12 + RETRATO_L - PREMIO + 6, y + 16 + RETRATO_A - PREMIO - 2, mouseX, mouseY);
 		if (encontros >= 0)

@@ -183,9 +183,8 @@ public class TelaCadeira extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		final List<String> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, x + 12, y + 14, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
+		Cenario.retrato(g, x + 14, y + 16, RETRATO_L - 4, RETRATO_A - 4, mx, my);
 		retrato(g, x + 12, y + 14, mx, my, tick);
-		g.renderOutline(x + 11, y + 13, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
 		if (pacote.ovo())
 			ovo(g, x + 12 + RETRATO_L - 24, y + 14 + RETRATO_A - 24, mx, my, dica);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString() + " · " + Textos.s("cadeira.tela"), Terreiro.PANO_VERMELHO);

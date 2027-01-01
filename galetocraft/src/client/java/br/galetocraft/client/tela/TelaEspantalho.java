@@ -212,9 +212,9 @@ public class TelaEspantalho extends TelaBase {
 		antesY = my;
 		final int x = x0(), y = y0(), rx = x + MARGEM, ry = y + 13, ra = ALTURA - 25;
 		Terreiro.tabua(g, x, y, largura(), ALTURA, false);
-		Terreiro.plumagem(g, rx, ry, RETRATO_L, ra, 0xFF33563B);
+		Cenario.lugar(g, Cenario.aqui(), rx + 2, ry + 2, RETRATO_L - 4, ra - 4, ry + ra - 14, mx, my);
+		Cenario.moldura(g, rx + 2, ry + 2, RETRATO_L - 4, ra - 4);
 		espantalho(g, rx, ry, rx + RETRATO_L, ry + ra, mx, !dele.bilhetes().isEmpty() && dele.novos());
-		g.renderOutline(rx - 1, ry - 1, RETRATO_L + 2, ra + 2, COR_BORDA_FRACA);
 		Terreiro.faixaTitulo(g, font, x + largura() / 2, y - 7, dele.meu() ? Textos.s("espantalho.titulo.meu") : Textos.s("espantalho.titulo", dele.dono()), Terreiro.PANO_VERMELHO);
 		if (dele.meu()) {
 			aba(g, 0, Textos.s("espantalho.tela.trio"), mx, my);

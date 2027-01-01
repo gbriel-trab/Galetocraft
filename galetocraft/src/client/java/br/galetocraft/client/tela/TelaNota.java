@@ -85,7 +85,7 @@ public class TelaNota extends TelaBase {
 
 	private void botao(GuiGraphics g, String nome, int x, int y, int w, int mx, int my, Runnable acao) {
 		final boolean sobre = toque.por(nome, x, y, w, 18, mx, my, acao);
-		Terreiro.botao(g, font, x, y, w, 18, Textos.s("mapa.nota." + nome), sobre, true);
+		Terreiro.botao(g, font, x, y, w, 18, Textos.s("mapa.nota." + nome), sobre, true, tom(nome));
 	}
 
 	private void guardar() {

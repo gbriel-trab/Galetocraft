@@ -145,9 +145,9 @@ public class TelaCompadres extends TelaBase {
 
 		final int x = (width - LARGURA) / 2, y = (height - ALTURA) / 2 + 5, dentro = x + 10, w = LARGURA - 20, topo = y + 12;
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, dentro, topo, w, PALCO_A, 0xFF2B5633);
-		g.fillGradient(dentro, topo + PALCO_A - 26, dentro + w, topo + PALCO_A, 0x00140A04, 0xB0140A04);
-		g.renderOutline(dentro - 1, topo - 1, w + 2, PALCO_A + 2, COR_BORDA_FRACA);
+		Cenario.lugar(g, Cenario.aqui(), dentro + 2, topo + 2, w - 4, PALCO_A - 4, topo + PALCO_A - 16, mx, my);
+		g.fillGradient(dentro + 2, topo + PALCO_A - 20, dentro + w - 2, topo + PALCO_A - 2, 0x00140A04, 0xB0140A04);
+		Cenario.moldura(g, dentro + 2, topo + 2, w - 4, PALCO_A - 4);
 		galeto(g, a, dentro + 2, topo + 1, true, tick);
 		if (b != null)
 			galeto(g, b, dentro + w - 112, topo + 1, false, tick);

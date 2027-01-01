@@ -53,6 +53,10 @@ public class TelaCaixa extends TelaBase {
 	private static final int INTEIRO = 0xFFFFFFFF, FANTASMA = 0x46FFFFFF, SEM_LUZ = 0xFF5A4C40;
 
 	private final Screen pai;
+	/** Há lugar, ao lado, para quem está embaixo do mouse aparecer grande; e quem é ele. */
+	private boolean comPainel;
+	private @Nullable UUID deOlho;
+	private final PainelDoGaleto painel = new PainelDoGaleto();
 	private int x0, y0, largura, altura, topo, poleiroX, prontosX, ninhosX, ninhosY;
 	private EditBox busca;
 	private String procurado = "";
@@ -123,7 +127,8 @@ public class TelaCaixa extends TelaBase {
 	protected void init() {
 		largura = COLUNAS * CELULA + 2 * MARGEM;
 		altura = FIXO + LINHAS * CELULA;
-		x0 = (width - largura) / 2;
+		comPainel = width >= largura + PainelDoGaleto.LARGURA + 30;
+		x0 = (width - largura - (comPainel ? PainelDoGaleto.LARGURA + 8 : 0)) / 2;
 		y0 = (height - altura) / 2 + 4;
 		topo = y0 + 15;
 		ninhosX = x0 + MARGEM;
@@ -353,6 +358,8 @@ public class TelaCaixa extends TelaBase {
 		pe(g);
 		if (procurando() ? aparecem.isEmpty() : total == 0 && !quadro)
 			recado(g, Textos.s(total == 0 ? "plantel.vazio" : "plantel.ninguem"));
+		if (comPainel)
+			painel(g, eq, mx, my, dica);
 		toque.contorno(g);
 		voar(g);
 
@@ -370,6 +377,21 @@ public class TelaCaixa extends TelaBase {
 			Terreiro.dicaComDesenho(g, font, partes, mx, my);
 		} else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	/** Quem está embaixo do mouse, grande, do lado direito; sem ninguém, o último que esteve. */
+	private void painel(GuiGraphics g, EquipeTreinador eq, int mx, int my, List<FormattedCharSequence> dica) {
+		final Guardado visto = naMao != null ? naMao.quem() : sabe, quem;
+		if (visto != null)
+			deOlho = visto.id();
+		quem = deOlho != null && eq.achar(deOlho) instanceof Guardado q ? q : Escolhendo.de(minecraft.player);
+		if (quem == null)
+			return;
+		if (sabe != null) { // o painel já conta tudo
+			dica.clear();
+			sabe = null;
+		}
+		painel.desenhar(g, font, toque, quem, x0 + largura + 8, y0, altura, mx, my, dica, () -> minecraft.setScreen(new TelaGaleto(this, quem)));
 	}
 
 	private void quemE(Guardado quem, List<FormattedCharSequence> dica) {

@@ -144,8 +144,7 @@ final class RinhaDetalhes {
 
 		// prancha com o modelo (metade esquerda) e o corpo com a pressão de cada parte (metade direita)
 		final int pw = w - 60;
-		LivroAntigo.prancha(g, x, cy, pw, baseQuadro - cy, suave);
-		TelaBase.modelo(g, esp.id(), x + 3, cy + 3, x + pw - 3, baseQuadro - 3, x + pw / 2, (cy + baseQuadro) / 2, 0.92f);
+		Cenario.vitrine(g, esp.id(), x + 3, cy + 3, pw - 6, baseQuadro - cy - 6, x + pw / 2, (cy + baseQuadro) / 2, 0.88f);
 		final int cx0 = x + pw + 4;
 		// o corpo com a pressão só existe com a Mira ligada (desligada desde 03/12)
 		final int[] pres = RinhaSilhueta.pressoes(lado);

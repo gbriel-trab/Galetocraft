@@ -128,9 +128,7 @@ public class TelaInicial extends TelaBase {
 			final String ok = Textos.s("inicial.confirmar");
 			final int bw = font.width(ok) + 28, bx = x + w - bw - 12;
 			final boolean s = toque.por("confirmar", bx, by, bw, 18, mx, my, this::confirmar);
-			Terreiro.placa(g, bx, by, bw, 18, s, true);
-			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
-			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
+			Terreiro.botao(g, font, bx, by, bw, 18, ok, s, true, Terreiro.Tom.VERDE);
 			g.drawString(font, Textos.s("inicial.vira", e.nome(), br.galetocraft.evolucao.Evolucao.NIVEL), x + 14, by + 5, CREME, true);
 		} else {
 			g.drawString(font, Textos.s("inicial.clique"), x + 14, by + 5, TAN, true);

@@ -61,6 +61,19 @@ final class Cenario {
 		});
 	}
 
+	/** A região onde a pessoa está agora: atrás de quem conversa com ela fica o lugar da conversa. */
+	static String aqui() {
+		final var p = Minecraft.getInstance().player;
+		final Regioes.Regiao r = p == null ? null : Regioes.daqui(p.level().getBiome(p.blockPosition()));
+		return r == null ? "campina" : r.id();
+	}
+
+	/** O quadro de quem aparece da cintura para cima, com o chão logo abaixo da beira. */
+	static void retrato(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		lugar(g, aqui(), x, y, w, h, y + h + 8, mx, my);
+		moldura(g, x, y, w, h);
+	}
+
 	/** O quadro com a paisagem dele; o galeto se desenha depois, com os pés em {@code pes}. */
 	static void quadro(GuiGraphics g, String especie, int x, int y, int w, int h, int pes, int mx, int my) {
 		lugar(g, de(especie), x, y, w, h, pes, mx, my);

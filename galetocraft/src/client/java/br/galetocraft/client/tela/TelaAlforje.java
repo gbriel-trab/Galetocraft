@@ -21,6 +21,15 @@ public final class TelaAlforje extends AbstractContainerScreen<Alforje.Tela> imp
 		imageHeight = menu.daMochila() + 4 * LADO + 4 + Alforje.Tela.X;
 	}
 
+	/** O mesmo fundo das outras telas da casa: o mundo macio e escuro atrás da tábua. */
+	@Override
+	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
+		renderBlurredBackground(g);
+		TelaBase.penumbra(g, width, height, 1);
+		renderBg(g, tick, mx, my);
+		minecraft.gui.renderDeferredSubtitles();
+	}
+
 	@Override
 	protected void renderBg(GuiGraphics g, float parte, int mx, int my) {
 		toque.comecar();

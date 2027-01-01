@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -154,11 +155,15 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 			return;
 		}
 		renderBlurredBackground(g);
-		final float luz = vemDe == 0 ? chegada() : 1;
+		penumbra(g, width, height, vemDe == 0 ? chegada() : 1);
+		minecraft.gui.renderDeferredSubtitles();
+	}
+
+	/** O escuro quente em volta da tela e as penas que caem nele; as telas de baú usam o mesmo. */
+	static void penumbra(GuiGraphics g, int width, int height, float luz) {
 		g.fill(0, 0, width, height, (int) (0x58 * luz) << 24 | 0x1A0E06);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.peca("vinheta"), 0, 0, width, height, luz);
 		Movimento.penas(g, width, height, luz);
-		minecraft.gui.renderDeferredSubtitles();
 	}
 
 	@Override
@@ -208,10 +213,19 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	@Override
 	protected void setInitialFocus() {}
 
+	/** O que a tela quer que se faça nela é verde, um por tela; o que apaga ou desiste é vermelho; o resto é madeira. */
+	private static final Set<String> VERDES = Set.of("lutar", "aceitar", "vou", "pronto", "confirmar", "guardar", "treinar", "partir", "encaixar", "entregar", "correr", "subir",
+			"abrir", "botar", "cantar", "fechar", "bater", "trocar", "adiantar", "levar0", "levar1", "levar2"), VERMELHOS = Set.of("apagar", "largar", "desistir", "desfazer", "desmanchar");
+
+	/** A cor do botão, pelo nome dele. */
+	static Terreiro.Tom tom(String nome) {
+		return VERDES.contains(nome) ? Terreiro.Tom.VERDE : VERMELHOS.contains(nome) ? Terreiro.Tom.VERMELHO : Terreiro.Tom.MADEIRA;
+	}
+
 	/** Um botão de madeira com o texto no meio. Apagado, ele aparece e não se toca. Devolve se está aceso. */
 	final boolean botao(GuiGraphics g, String nome, int x, int y, int w, int h, String txt, boolean ativo, int mx, int my, Runnable acao) {
 		final boolean aceso = ativo && toque.por(nome, x, y, w, h, mx, my, acao);
-		Terreiro.botao(g, font, x, y, w, h, txt, aceso, ativo);
+		Terreiro.botao(g, font, x, y, w, h, txt, aceso, ativo, tom(nome));
 		return aceso;
 	}
 

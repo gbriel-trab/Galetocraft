@@ -177,8 +177,8 @@ public class TelaMestre extends TelaBase {
 		// retrato: o próprio Mestre do mundo, de corpo inteiro, com o time dele dos dois lados
 		final List<FormattedCharSequence> fala = font.split(Component.literal("“" + m.fala(l) + "”"), w);
 		final int ph = Math.min(78, h - (ly - y) - (dias < 0 ? 5 : 17) - 10 * fala.size());
-		LivroAntigo.prancha(g, x, ly, w, ph, TINTA_SUAVE);
-		g.fill(x + 8, ly + ph - 7, x + w - 8, ly + ph - 6, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.6));
+		Cenario.lugar(g, Cenario.aqui(), x + 3, ly + 3, w - 6, ph - 6, ly + ph - 7, mx, my);
+		Cenario.moldura(g, x + 3, ly + 3, w - 6, ph - 6);
 		final Entity ent = minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(entidade);
 		if (ent instanceof LivingEntity vivo) {
 			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, mx, my);
