@@ -123,7 +123,9 @@ public final class ClaroesCena implements CenaNoJogo {
 		if (!"captura".equals(quais)) {
 			double pior = 0;
 			for (Luta l : lutas())
-				pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
+				for (boolean acelerada : new boolean[] { false, true }) // na acelerada tudo vem mais junto
+					pior = Math.max(pior, lutar(palco, l.especie, l.golpes, acelerada));
+			LutaDeTeste.acelerar(palco, false);
 			calmo(palco, "nenhum golpe", pior);
 		}
 		palco.comando("time set noon");
@@ -150,7 +152,7 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	/**
 	 * Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez;
-	 * com GALETO_CLAROES=G117,G111, só estes (com partes ou lista, a captura fica de fora); com GALETO_CLAROES=captura, nenhum: só a captura.
+	 * com GALETO_CLAROES=G117,G111, só estes, e com GALETO_CLAROES=vagalo:G077,vagalo:G083, só estes com este galeto (com partes ou lista, a captura fica de fora); com GALETO_CLAROES=captura, nenhum: só a captura.
 	 */
 	private static List<Luta> lutas() {
 		final String parte = System.getenv("GALETO_CLAROES");
@@ -159,6 +161,9 @@ public final class ClaroesCena implements CenaNoJogo {
 					new Luta("quartzalo", List.of("O01304", "G066", "G078", "G103")),
 					new Luta("renacoco", List.of("gc019a002", "gc019a001", "gc019a008", "gc019a024")),
 					new Luta("vagalo", List.of("rele_luminoso", "choque_estatico", "G083", "G077")));
+		if (parte.contains(":"))
+			return Stream.of(parte.split(",")).map(x -> x.split(":")).collect(java.util.stream.Collectors.groupingBy(x -> x[0], LinkedHashMap::new, java.util.stream.Collectors.mapping(x -> x[1], java.util.stream.Collectors.toList())))
+					.entrySet().stream().map(e -> new Luta(e.getKey(), e.getValue())).toList();
 		final boolean lista = !parte.contains("/");
 		final Set<String> so = Set.of(parte.split(",")), vistos = new HashSet<>();
 		final List<Luta> todas = new ArrayList<>();
@@ -174,7 +179,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		return IntStream.range(0, todas.size()).filter(i -> i % de == qual - 1).mapToObj(todas::get).toList();
 	}
 
-	private static double lutar(Palco palco, String especie, List<String> golpes) throws IOException {
+	private static double lutar(Palco palco, String especie, List<String> golpes, boolean acelerada) throws IOException {
 		palco.limpar();
 		palco.comando("time set midnight"); // limpar o palco traz o meio-dia de volta
 		palco.fazerNoServidor(p -> {
@@ -190,6 +195,7 @@ public final class ClaroesCena implements CenaNoJogo {
 			palco.conferir(false, "a Rinha de " + especie + " abre");
 			return 1;
 		}
+		LutaDeTeste.acelerar(palco, acelerada);
 		double pior = 0;
 		final List<String> faltam = new ArrayList<>(golpes);
 		for (int rodada = 0; rodada < 14 && !faltam.isEmpty() && LutaDeTeste.suaVez(palco); rodada++) {
@@ -209,9 +215,9 @@ public final class ClaroesCena implements CenaNoJogo {
 				continue;
 			}
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", qual));
-			final double este = medir(palco, especie + ", " + nome, 320, true);
+			final double este = medir(palco, especie + ", " + nome + (acelerada ? ", acelerada" : ""), 320, true);
 			if (este > PEQUENA)
-				palco.log("PISCA DEMAIS: " + especie + ", " + nome);
+				palco.log("PISCA DEMAIS: " + especie + ", " + nome + (acelerada ? ", acelerada" : ""));
 			pior = Math.max(pior, este);
 		}
 		palco.conferirIgual(List.of(), faltam, "todos os golpes de " + especie + " foram medidos");
