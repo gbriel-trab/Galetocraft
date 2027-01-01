@@ -1284,7 +1284,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public @Nullable Object noDesenho;
 	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
 	private float ritmo;
-	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca nem pousa a nuvem. */
+	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca, não pousa a nuvem nem faz a apresentação dele. */
 	public boolean soDesenho;
 
 	/** Um dos grandes, com alguém nas costas ou à espera de quem monta. */
@@ -1985,7 +1985,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		if (noChao && ficha.tem(BASTAO))
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, BASTAO);
-		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(8) == 0)
+		else if (!noChao && !this.soDesenho && ficha.tem(APRESENTACAO) && getRandom().nextInt(8) == 0) // girando ou saltando, o rosto sairia do retrato
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
 		else {
 			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];

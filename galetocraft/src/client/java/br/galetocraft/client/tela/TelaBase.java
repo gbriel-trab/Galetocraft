@@ -387,6 +387,11 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		desenhar(g, estado, (y2 - y1) / rosto.quadro(), new Vector3f(centro.x, centro.y, 0), inclinacao, x1, y1, x2, y2);
 	}
 
+	/** Para os testes: o retrato de uma espécie olhando para a esquerda, como no anúncio da Rinha. */
+	public static void testeRetrato(GuiGraphics g, String especie, int x, int y, int lado) {
+		retrato(g, especie, x, y, x + lado, y + lado, -400, y + 8);
+	}
+
 	/** O galeto pronto para a tela, como no inventário: claro, sem sombra e com o corpo girado {@code giro} graus (0 = de frente). */
 	private static LivingEntityRenderState estado(LivingEntity e, float giro) {
 		andarRelogio(e);

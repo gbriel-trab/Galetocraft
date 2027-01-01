@@ -357,6 +357,15 @@ public final class TelasCena implements CenaNoJogo {
 			}
 			palco.contexto.getInput().resizeWindow(854, 480);
 		}
+		if (SO.contains("rostos")) { // o rosto de cada um não pode sair do retrato, faça ele o que fizer
+			palco.contexto.getInput().resizeWindow(1920, 1080);
+			palco.fazerNoCliente(mc -> mc.setScreen(new Rostos()));
+			for (int i = 0; i < 10; i++) {
+				palco.foto("rostos_" + i);
+				palco.esperar(70);
+			}
+			palco.contexto.getInput().resizeWindow(854, 480);
+		}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
 		tela("cartela", TelaCartela::new);
@@ -1079,5 +1088,25 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(3);
 		palco.semNinguem();
+	}
+
+	/** Os retratos de todos, lado a lado, na ordem do Galetário. */
+	private static final class Rostos extends Screen {
+		private static final int COLUNAS = 11;
+
+		Rostos() {
+			super(Component.empty());
+		}
+
+		@Override
+		public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float tick) {
+			super.render(g, mx, my, tick);
+			final int lado = this.width / COLUNAS;
+			for (Especie e : DadosGaletocraft.get().especies()) {
+				final int i = e.lugar() - 1, x = i % COLUNAS * lado, y = i / COLUNAS * lado;
+				g.fill(x + 1, y + 1, x + lado - 1, y + lado - 1, 0xFF3A2A1C);
+				TelaBase.testeRetrato(g, e.id(), x + 2, y + 2, lado - 4);
+			}
+		}
 	}
 }
