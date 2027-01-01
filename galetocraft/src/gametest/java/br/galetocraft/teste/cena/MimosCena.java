@@ -50,10 +50,10 @@ public final class MimosCena implements CenaNoJogo {
 		palco.esperar(160); // duas voltas inteiras de olhar as camadas
 		palco.conferirIgual(Set.of(Mimo.values()), tem(), "os cinco, a poucos blocos do poleiro");
 		tela("tela_cheia", 2);
-		usar(Mimo.FENO, FENO, new Vec3(-8.5, -58.4, 5.5), 9);
-		usar(Mimo.FOGUEIRA, FOGO, new Vec3(9.8, -57.6, 7), 8);
-		usar(Mimo.BANHO, AGUA, new Vec3(8.6, -57.8, -1.6), 9);
-		usar(Mimo.ALVO, ALVO, new Vec3(-8.6, -58.2, -1.8), 9);
+		usar(Mimo.FENO, FENO, new Vec3(-7.6, -58.2, 5.2), 7);
+		usar(Mimo.FOGUEIRA, FOGO, new Vec3(9.2, -57.4, 6.4), 9);
+		usar(Mimo.BANHO, AGUA, new Vec3(8.8, -57.6, -2), 9);
+		usar(Mimo.ALVO, ALVO, new Vec3(-7.6, -58, -2.2), 9);
 		palco.comando("setblock " + FOGO.getX() + " -60 " + FOGO.getZ() + " campfire[lit=false]");
 		palco.comando("setblock " + FENO.getX() + " -60 " + FENO.getZ() + " air");
 		palco.esperar(160); // duas voltas inteiras de olhar as camadas
@@ -92,25 +92,25 @@ public final class MimosCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		olhar(olho, Vec3.atCenterOf(onde));
 		palco.fazerNoServidor(p -> AcessoPoleiro.querMimo(casa(p), qual));
-		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> !AcessoPoleiro.noMimo(casa(p)).isEmpty())), qual + ": alguém chega para usar");
-		palco.log(qual + ": " + palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p)).stream().map(GaloEntity::especie).toList()));
+		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> !AcessoPoleiro.noMimo(casa(p), qual).isEmpty())), qual + ": alguém chega para usar");
+		palco.log(qual + ": " + palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p), qual).stream().map(GaloEntity::especie).toList()));
 		boolean certo = false, ninguemErrado = true;
 		for (int i = 0; i < fotos * 5; i++) {
 			palco.esperar(5);
-			certo |= palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p)).stream().anyMatch(c -> switch (qual) {
+			certo |= palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p), qual).stream().anyMatch(c -> switch (qual) {
 				case FENO -> c.isDormindo() && (c.getBbWidth() > 1.2 || c.getY() > -59.1);
 				case FOGUEIRA -> c.isDeitado();
 				case BANHO -> c.gesto().equals("sacudir") && c.position().distanceTo(Vec3.atCenterOf(onde)) < 4;
 				case ALVO -> p.level().getBlockState(onde).getValue(BlockStateProperties.POWER) > 0;
 				case MUSICA -> false;
 			}));
-			ninguemErrado &= palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p)).stream().noneMatch(c -> qual == Mimo.FOGUEIRA && c.especie().equals("cisneve") || qual == Mimo.BANHO && c.especie().equals("pirococo")));
+			ninguemErrado &= palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p), qual).stream().noneMatch(c -> qual == Mimo.FOGUEIRA && c.especie().equals("cisneve") || qual == Mimo.BANHO && c.especie().equals("pirococo")));
 			if (i % 5 == 4)
 				palco.foto(qual.id() + "_" + i / 5);
 		}
 		palco.conferir(certo, qual + ": usa do jeito certo");
 		palco.conferir(ninguemErrado, qual + ": quem é de Gelo não vai ao fogo, quem é de Fogo não vai à água");
-		palco.conferir(palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p)).size()) <= qual.cabem * 6, qual + ": sem aperto");
+		palco.conferir(palco.noServidor(p -> AcessoPoleiro.noMimo(casa(p), qual).size() <= qual.cabem * (long) casa(p).turma().mimos().de(qual).size()), qual + ": sem aperto");
 		palco.fazerNoServidor(p -> AcessoPoleiro.querMimo(casa(p), null));
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 	}

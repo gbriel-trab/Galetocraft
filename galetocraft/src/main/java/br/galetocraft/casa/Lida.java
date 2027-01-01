@@ -198,9 +198,9 @@ public final class Lida implements Folia {
 		return gente.stream().filter(o -> o.chegou && (o.afazer instanceof NoPonto p && p.ponto == onde || o.afazer instanceof BlocoABloco b && b.posto == onde)).map(o -> o.corpo).toList();
 	}
 
-	/** Quem está aproveitando um mimo agora. */
-	List<GaloEntity> noMimo() {
-		return gente.stream().filter(o -> o.chegou && o.afazer instanceof NoMimo).map(o -> o.corpo).toList();
+	/** Quem está aproveitando este mimo agora. */
+	List<GaloEntity> noMimo(Mimo qual) {
+		return gente.stream().filter(o -> o.chegou && o.afazer instanceof NoMimo n && n.qual == qual).map(o -> o.corpo).toList();
 	}
 
 	/** Alguém ainda vai a caminho desta carga? O que está no chão espera por ele. */

@@ -68,8 +68,8 @@ public final class AcessoPoleiro {
 		casa.vida.lida().testeMimo = qual;
 	}
 
-	/** Quem está aproveitando um mimo agora. */
-	public static List<br.galetocraft.entidade.GaloEntity> noMimo(PoleiroMemoria casa) {
-		return casa.vida.lida().noMimo();
+	/** Quem está aproveitando este mimo agora. */
+	public static List<br.galetocraft.entidade.GaloEntity> noMimo(PoleiroMemoria casa, br.galetocraft.trabalho.base.Mimo qual) {
+		return casa.vida.lida().noMimo(qual);
 	}
 }
