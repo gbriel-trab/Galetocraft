@@ -1,6 +1,6 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**: 33 espécies adultas e oito primeiras formas, do **Pirococó** (#001) ao **Vésperon** (#041), com captura,
+Galos lendários para o Minecraft **1.21.11**: 43 espécies adultas e oito primeiras formas, do **Cinerim** (001 no Galetário) ao **Nidhárok** (051), com captura,
 Rinha por turnos, Mestres, Galetário, mapa e vilas com lojas.
 
 ## Versões
@@ -21,7 +21,7 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.23.0.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.24.0.jar`.
 
 Para entregar, vale apertar o arquivo sem mudar nada por dentro (uns 4 MB a menos): `pip install pyoxipng deflate pillow` e depois
 `python ../ferramentas/enxugar_jar.py ENTRADA.jar SAIDA.jar`. Ele só grava se cada arquivo abrir igualzinho ao de antes.
@@ -31,7 +31,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.23.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
+   - `galetocraft-0.24.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
 3. No jogo, os ovos geradores de todas as espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
@@ -69,6 +69,66 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Que gesto do corpo cada golpe usa | `src/main/resources/galetocraft_dados/gestos.json`, feito por `../ferramentas/animacao/mestre/golpes.py` |
 | Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
 | Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json`. O português de golpes, passivas, hábitos, estados, climas e Mestres vem dos dados: mude lá e rode antes `python ferramentas/textos_dados.py` |
+
+## Os dois números de cada galeto
+O **número de criação** é o da pasta do modelo em `../modelos/aprovados/`, o da ficha e o dos golpes: nunca muda. O **número do
+Galetário** é o lugar no livro, e sai sozinho de uma regra só (`../ferramentas/galetario.py`): primeiro os oito iniciais, cada um
+com a forma pequena antes da final; depois, por raridade, do mais comum ao mais raro; as Lendas fecham o livro. Galeto novo entra no
+lugar certo quando se roda `revisao_combate.py`. Para ver esta tabela de novo: `python ferramentas/galetario.py --tabela`.
+
+| Galetário | Nome | Raridade | Elementos | Nº de criação |
+|---|---|---|---|---|
+| 001 | Cinerim | Raro | Fogo | #033 |
+| 002 | Pirococó | Mítico | Fogo | #001 |
+| 003 | Marulino | Raro | Água | #034 |
+| 004 | Cocórrego | Mítico | Água | #002 |
+| 005 | Oleana | Raro | Planta | #035 |
+| 006 | Esporocó | Mítico | Planta | #003 |
+| 007 | Dunico | Raro | Terra | #036 |
+| 008 | Cocórak | Mítico | Terra | #004 |
+| 009 | Ventisco | Raro | Ar | #037 |
+| 010 | Cocórion | Mítico | Ar | #005 |
+| 011 | Trovim | Raro | Elétrico | #038 |
+| 012 | Cocórvolt | Mítico | Elétrico | #006 |
+| 013 | Cisneve | Raro | Gelo | #039 |
+| 014 | Cisnevão | Mítico | Gelo | #030 |
+| 015 | Corvino | Raro | Escuridão | #040 |
+| 016 | Corvéu | Mítico | Escuridão | #031 |
+| 017 | Salambrasa | Comum | Fogo | #012 |
+| 018 | Mariposocó | Comum | Fogo e Planta | #018 |
+| 019 | Axococó | Comum | Água | #008 |
+| 020 | Polvocó | Comum | Água | #043 |
+| 021 | Baiacó | Comum | Água | #044 |
+| 022 | Carangocó | Comum | Água e Terra | #014 |
+| 023 | Tartugalo | Comum | Água e Terra | #042 |
+| 024 | Libelocó | Comum | Água e Ar | #016 |
+| 025 | Espinhocó | Comum | Planta | #011 |
+| 026 | Castorocó | Comum | Planta e Terra | #017 |
+| 027 | Taturico | Comum | Terra | #007 |
+| 028 | Garnaparte | Comum | Terra | #025 |
+| 029 | Quartzaló | Comum | Terra e Elétrico | #013 |
+| 030 | Morcegalo | Comum | Ar e Escuridão | #010 |
+| 031 | Vagaló | Comum | Elétrico e Escuridão | #009 |
+| 032 | Esporacus | Raro | Fogo e Planta | #028 |
+| 033 | Faíscocó | Raro | Fogo e Elétrico | #015 |
+| 034 | Martélion | Raro | Água e Terra | #045 |
+| 035 | Medusíria | Raro | Água e Elétrico | #047 |
+| 036 | Morsgard | Raro | Água e Gelo | #046 |
+| 037 | Abissolume | Raro | Água e Escuridão | #048 |
+| 038 | Kintsugema | Raro | Terra e Água | #029 |
+| 039 | Orcarrasco | Épico | Água e Fogo | #050 |
+| 040 | Glacibala | Épico | Água e Gelo | #049 |
+| 041 | Karakanto | Épico | Planta e Terra | #026 |
+| 042 | Cabacocó | Épico | Planta e Escuridão | #021 |
+| 043 | Frankocó | Épico | Terra e Elétrico | #020 |
+| 044 | Renacocó | Mítico | Fogo | #019 |
+| 045 | Sirenocó | Mítico | Água e Ar | #022 |
+| 046 | Alectarion | Mítico | Terra | #032 |
+| 047 | Alvorante | Mítico | Ar e Escuridão | #027 |
+| 048 | Vésperon | Mítico | Escuridão e Gelo | #041 |
+| 049 | Quetzalcocó | Lendário | Ar e Planta | #023 |
+| 050 | Wukocó | Lendário | Ar e Terra | #024 |
+| 051 | Nidhárok | Lendário | Escuridão e Fogo | #051 |
 
 ## Atualizar um modelo
 A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada

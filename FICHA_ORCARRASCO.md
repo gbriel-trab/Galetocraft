@@ -24,11 +24,11 @@ O número #050 é o de criação, o mesmo da pasta `modelos/aprovados`. No Galet
 
 | Atributo | Hoje | O seu |
 |---|---|---|
-| Vigor | 100 | |
-| Ataque Físico | 125 | |
-| Ataque Mágico | 60 | |
-| Defesa Física | 80 | |
-| Defesa Mágica | 65 | |
+| Vigor | 115 | |
+| Ataque Físico | 135 | |
+| Ataque Mágico | 25 | |
+| Defesa Física | 85 | |
+| Defesa Mágica | 70 | |
 | Agilidade | 75 | |
 | **Soma** | **505** | |
 

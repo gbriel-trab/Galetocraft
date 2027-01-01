@@ -4,7 +4,7 @@
 
 **Esta ficha é do dono do jogo.** Troque só o que quiser na coluna "O seu"; o que ficar em branco continua como está. Dá para editar aqui no GitHub (abrir o arquivo, tocar no lápis, salvar) ou copiar, mudar e mandar no chat.
 
-O número #051 é o de criação, o mesmo da pasta `modelos/aprovados`. No Galetário ele aparece como **051**, pela ordem nova.
+O número #051 é o de criação, o mesmo da pasta `modelos/aprovados`. No Galetário ele também é o último.
 
 **A ideia de hoje em uma frase:** uma Lenda que junta fôlego em silêncio e acaba a luta num golpe só.
 
@@ -24,12 +24,12 @@ O número #051 é o de criação, o mesmo da pasta `modelos/aprovados`. No Galet
 
 | Atributo | Hoje | O seu |
 |---|---|---|
-| Vigor | 140 | |
-| Ataque Físico | 160 | |
-| Ataque Mágico | 140 | |
-| Defesa Física | 105 | |
-| Defesa Mágica | 95 | |
-| Agilidade | 60 | |
+| Vigor | 150 | |
+| Ataque Físico | 170 | |
+| Ataque Mágico | 90 | |
+| Defesa Física | 125 | |
+| Defesa Mágica | 110 | |
+| Agilidade | 55 | |
 | **Soma** | **700** | |
 
 Soma das outras: Comum cerca de 370, Raro 430, Épico 500 a 510, Mítico 550, Lendário 700.
@@ -90,6 +90,7 @@ A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
 | Frase do Galetário | O Devorador do Abismo: dorme enterrado no fundo do Nether e acorda com fome. | |
 | Trabalho na base | cavar 4, fogo 4, carregar 4 | |
 | Montaria | sim | |
+| Luta quando aparece no mato | em três partes, como as outras Lendas, e cada parte é um golpe dele: Devorador de Trevas; Queda do Abismo, com o Santuário das Sombras; Ruína Abissal. Ele bate +50% e o fôlego não acaba. De couro fechado, sofre metade do dano; na última parte o peito se abre, e ele sofre +50% | |
 | O que deixa | 1-2 netherite_scrap; raro: 1 silence_armor_trim_smithing_template | |
 
 ## 8. Voz

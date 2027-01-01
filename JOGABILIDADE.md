@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 33 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 43 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para a Caixa (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Caixa | Tecla **G** abre o Bando numa página só (refeito na 0.19.0): os cinco à esquerda, o escolhido no meio, o que importa dele à direita e os botões embaixo. A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -31,6 +31,40 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Dez galetos do mar e do abismo, o Pirococó novo e o Galetário em ordem (01/01/2027, versão 0.24.0, pedido do dono)
+
+O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos Caipiras e Raçudos; Campeões e Lenda com a ficha dele, que vem depois; o modelo novo do Pirococó; todas as animações, com as do Pirococó e do Nidhárok no nível das do Vésperon; e o Galetário renumerado, com os iniciais no começo, a forma pequena antes da final e as Lendas por último.
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **Sete galetos por inteiro** | Tartugalo, Polvocó e Baiacó (Caipiras); Martélion, Morsgard, Medusíria e Abissolume (Raçudos). Atributos, passiva das divididas, 3 golpes próprios, 27 comuns, jeito de brigar, casa, trabalho, despojos, apelidos. | `ferramentas/completar_dados.py`, `dados/*.json` | Golpes, Passivas, Oficina |
+| **Três à espera da ficha do dono** | Glacibala e Orcarrasco (Campeões) e Nidhárok (Lenda) já vivem no mundo, lutam e têm golpes próprios. Atributos, golpes e a passiva "a escolher" são **provisórios**. | `FICHA_{GLACIBALA,ORCARRASCO,NIDHAROK}.md` | Golpes, Abismo |
+| **Pirococó V8** | O modelo novo, com todos os movimentos refeitos para ele. A Chama Reencarnada agora se vê no corpo: ele vira cinzas e renasce delas. | `ferramentas/animacao/mestre/brasa.py`, `GaloEntity.virarCinzas` | Passivas (`renasce`), Camara |
+| **O mar tem dono** | Nove deles nadam: boiam deitados, passeiam pela superfície e dormem na água. O Polvocó fica verde perto das algas e rosado perto dos corais. | `entidade/Nado`, `spawn/Lugares` | Mar |
+| **Rinha no mar** | Em água funda a luta acontece em cima de uma jangada. Quem lança de dentro da água ganha uma barrica para sentar. No fim tudo some, e cada um volta para onde estava. | `rinha/ArenaTerreiro` | Mar |
+| **A luta do Devorador** | O Nidhárok do mato é chefe em três partes, e cada uma é um golpe dele. De couro fechado ele sofre metade do dano; no fim o peito se abre, e ele sofre +50%. Provisória, como a ficha. | `rinha/Chefes.Abismo` | Abismo |
+| **Galetário renumerado** | 001 a 016 são os oito iniciais, cada um seguido da forma final. Depois Caipiras, Raçudos, Campeões, Encantados, e as Lendas fecham o livro. | `ferramentas/galetario.py`, `Especie.lugar()` | Telas |
+| **Noite das Lendas** | O álbum ganhou uma quinta página, só para as Lendas, com moldura própria. Ninguém perde moldura que já ganhou. | `foto/Album` | Fotografo |
+
+**Dois números, de propósito.** O `numero` de cada espécie é o de criação: é o da pasta do modelo no GitHub e o dos golpes dele, e **nunca muda**. O `galetario` é o lugar no livro, e sai sozinho de uma regra só (`ferramentas/galetario.py`): galeto novo entra no lugar certo sem ninguém renumerar à mão. A tabela com os dois está no [galetocraft/LEIAME.md](galetocraft/LEIAME.md).
+
+### A asa do Vésperon (ficha fechada com o dono em 30/12, no jogo desde a 0.24.0)
+
+O dono fechou a ficha do Vésperon (#041) parte por parte: "uma máquina de dano bruto", que fica mais forte com pouca vida. A ficha inteira está em [FICHA_VESPERON.md](FICHA_VESPERON.md).
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Passiva Asa Caída** | Abaixo da metade do Vigor a asa acorda: sai fumaça dela, e o gelo nasce nos pés dele. Todo ataque físico que acerta ganha mais uma pancada, a da asa, com metade do dano. Nenhuma cura funciona nele. Sair de campo põe a asa para dormir. | `rinha/{Novatos,Rinha}`, `client/golpe/Permanentes` | Passivas (`asa`) |
+| **De joelhos** | Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa com 1 de Vigor: ele crava a espada, cai de joelhos, e a asa explode em fumaça. Vale só para golpe: veneno, armadilha e dano devolvido derrubam. | `Rinha.aparar`, `Rinha.feriu` | Passivas (`asa`) |
+| **Uivo da Véspera** | Acorda a asa na hora, mesmo inteiro, e chama o Santuário das Sombras. | `Novatos.uivar` | Passivas (`golpes`) |
+| **Três Quedas** | São três pancadas de verdade, de 20, 40 e 70 de poder, cada uma na hora em que ele cai. A asa bate uma vez, com metade das três somadas. | regra `quedas` em `ataques.json`; `ClipesRinha.Clipe.outros` | Passivas (`golpes`) |
+| **Atributos, golpes comuns e hábito** | Os da ficha. O indomado uiva primeiro e depois vem com o golpe mais forte. | `ferramentas/{completar_dados,revisao_golpes}.py` | – |
+| **Segunda ala** | Arcanos: ele entrou no quadro da turma, na pedra ao lado do Corvéu. | `ferramentas/gerar_quadros.py` | – |
+
+- **Dois gestos novos**, sem mexer no modelo: a asa que passa por cima da cabeça e desaba no adversário, e ele de joelhos.
+- **O tom do canto** desceu um pouco (de 0,58 para 0,549), para não soar igual ao Karakanto, que agora é da mesma ala. Uma voz só dele fica para quando o dono quiser ouvir e escolher.
+@@FORCA@@
 
 ## Passivas sem repetição e cada raridade na sua faixa (01/01/2027, versão 0.23.0, pedido do dono)
 
@@ -1604,7 +1638,7 @@ As dos oito iniciais já chegaram (ver "As primeiras formas"). Desde a 0.13.0 el
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
 - **Nível dos indomados:** sorteado, com um teto por raridade (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
-- **Aprendizado por nível:** as 32 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
+- **Aprendizado por nível:** todas as espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12"); a de #042 a #051 é de 01/01/2027, e a dos três últimos é provisória.
 
 ## Escolhas provisórias das Fases 2 e 3
 
