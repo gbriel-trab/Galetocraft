@@ -61,6 +61,12 @@ Todas as 111 situações de tela do jogo, em português, na janela menor (427 ×
   da dos outros, e enfeitar vira mais um motivo para andar.
 - **Arrumar**, por número, nível, elemento ou raridade. Mexe só na caixa aberta: quem arrumou as outras à mão não perde nada.
 
+## O que só apareceu olhando as telas todas juntas
+
+Com as 111 telas lado a lado, quatro destoavam, e foram refeitas: dividir a espiga tinha um vão no meio (agora são cartões grandes para escolher); a casa da
+Prancheta ficava sobre um degradê liso (agora está na paisagem); o quadro dos postos era roxo (agora é nicho ou paisagem); e o retrato do Mestre Terreiro
+tinha o Galetário inteiro amontoado, saindo da moldura (agora eles se revezam, quatro por vez, e esperam enquanto o mouse está em cima).
+
 ## Fora das telas
 
 O time, o guia e os avisos eram retângulos lisos por cima do mundo. Agora são plaquinhas da mesma madeira, com filete e dois pregos de latão. O galeto

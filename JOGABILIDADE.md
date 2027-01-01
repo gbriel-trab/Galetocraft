@@ -44,6 +44,7 @@ O dono pediu um estudo sobre menus e interfaces, com beleza **e** função em tu
 | **Conhecer sem abrir** | Na Caixa, com a janela larga, o galeto sob o mouse aparece num painel do lado: paisagem, raridade, elementos, com quem é bom, com quem tomar cuidado e os quatro golpes. | `client/tela/PainelDoGaleto` | Plantel |
 | **A cara da caixa** | O lápis no título da Caixa: dê um nome (até 16 letras) e escolha a paisagem. Só valem as regiões que você já conheceu, então explorar também enfeita a Caixa. Em "Todas", cada tampa mostra o nome e a paisagem. | `captura/Capas`, `client/tela/TelaCapa` | Plantel (`capa`) |
 | **Arrumar** | Um botão na Caixa: arruma só aquela caixa, por número, nível, elemento ou raridade. Cada toque passa para a ordem seguinte. | `captura/Capas.ordenar`; `CaixasTest` | Plantel (`ordenar`) |
+| **Sem espaço vazio** | Dividir a espiga começa por cartões grandes do Bando. No Livro de Plantas e na Prancheta, a casa aparece na paisagem de onde você está. O posto com alguém trabalhando mostra a paisagem da base. No diário do Mestre Terreiro, que luta com qualquer um, os galetos se revezam quatro por vez (eram todos amontoados). | `TelaCompadres`, `TelaPrancheta`, `TelaPosto`, `TelaMestre` | Telas |
 | **Tela de fora** | O time, os avisos, o guia e as ajudas são plaquinhas de madeira com filete e pregos de latão; o galeto escolhido fica na plaquinha dourada. | `AjudaNaTela.placa`, `TimeNaTela` | Time |
 
 ## O Ô de casa! numa luta só, e na porta de verdade (01/01/2027, versão 0.26.0, pedido do dono)
