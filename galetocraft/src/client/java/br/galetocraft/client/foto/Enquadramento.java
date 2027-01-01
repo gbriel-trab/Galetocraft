@@ -14,6 +14,8 @@ public record Enquadramento(boolean atras, double longe, double campo) {
 	static final double LENTE = 2.25, ALTURA = 1.2;
 	/** Atrás da máquina: de onde até onde a câmera recua, e quanto ela sobe a cada bloco: o bastante para a máquina não tapar os pés de quem posa. */
 	public static final double ATRAS = 3.7, LONGE = 4.8;
+	/** Até onde ela recua por causa do Nidhárok, do tamanho de uma casa: nem com a lente toda aberta ele cabe dali. */
+	public static final double LONGISSIMO = 7.6;
 	static final double SOBE = 0.72;
 	private static final double FECHADO = 48, DE_TRAS = 60, ABERTO = 76;
 	/** Até que parte da metade de cima da janela a crista pode chegar. */
@@ -43,6 +45,8 @@ public record Enquadramento(boolean atras, double longe, double campo) {
 			d += 0.05;
 		while (c < ABERTO && cabe(d, d * SOBE, c, pes) < altura)
 			c++;
+		while (d < LONGISSIMO && cabe(d, d * SOBE, c, pes) < altura)
+			d += 0.05;
 		return new Enquadramento(true, d, c);
 	}
 

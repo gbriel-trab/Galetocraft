@@ -27,7 +27,8 @@ import net.minecraft.util.RandomSource;
  * Embalo e pedidos que não valem. Nenhuma pode travar, passar dos limites nem deixar alguém sem o que fazer.
  */
 class RinhaEmMassaTest {
-	private static final int POR_PAR = Integer.getInteger("emMassa", 40), RODADAS = 400, SEM_ENROLAR = 80;
+	/** Lutas por mote e jeito de comandar. Com 40 eram 2.200 ao todo, e uma ou duas empacadas a mais, por sorteio, já passavam do limite. */
+	private static final int POR_PAR = Integer.getInteger("emMassa", 300), RODADAS = 400, SEM_ENROLAR = 80;
 	private static final List<ItemDeRinha> COMIDAS = Stream.of(ItemDeRinha.values()).filter(i -> i.uso == ItemDeRinha.Uso.COMIDA).toList();
 	/** O que um galeto pode levar; null = nada. */
 	private static final List<ItemDeRinha> AGRADOS = Stream.concat(Stream.of(ItemDeRinha.values()).filter(ItemDeRinha::agrado), Stream.of((ItemDeRinha) null)).toList();
@@ -72,6 +73,7 @@ class RinhaEmMassaTest {
 		final List<Comandante> quem = new ArrayList<>(Stream.of(1, 10, 40).map(TrioDaEscada::comandante).toList());
 		quem.add(Comandante.MESTRE);
 		quem.add(null);
+		final List<String> empacadas = new ArrayList<>();
 		int maior = 0, lutas = 0, semFim = 0;
 		for (Mote m : motes)
 			for (int c = 0; c < quem.size(); c++)
@@ -80,10 +82,19 @@ class RinhaEmMassaTest {
 					final int rodadas = jogar(m, quem.get(c), (k * 100L + motes.indexOf(m)) * 1000L + c, comItens);
 					maior = Math.max(maior, rodadas);
 					semFim += rodadas >= RODADAS ? 1 : 0;
+					if (rodadas >= RODADAS)
+						empacadas.add(ULTIMA.get());
 				}
 		System.out.println("em massa" + (comItens ? " com itens: " : ": ") + lutas + " Rinhas, a maior com " + maior + " rodadas, " + semFim + " sem fim em " + RODADAS);
 		// dois que se curam mais do que se machucam podem empatar (o jogador sempre pode largar); tem de ser raríssimo
-		assertTrue(semFim <= lutas / 2000, semFim + " de " + lutas + " não acabaram");
+		assertTrue(semFim <= lutas / 2000, semFim + " de " + lutas + " não acabaram: " + empacadas);
+	}
+
+	/** Quem ficou em campo na última luta que não acabou, para a prova contar. */
+	private static final java.util.concurrent.atomic.AtomicReference<String> ULTIMA = new java.util.concurrent.atomic.AtomicReference<>("");
+
+	private static String quem(Combatente c) {
+		return c.id() + " " + c.hp + "/" + c.hpMax + " " + c.golpes.stream().map(Golpe::nome).toList();
 	}
 
 	/** Uma Rinha inteira; devolve quantas rodadas durou. */
@@ -105,8 +116,10 @@ class RinhaEmMassaTest {
 		final int mochila = tem(r);
 		int pedidos = 0;
 		while (r.venceu == null) {
-			if (r.turno() >= RODADAS)
+			if (r.turno() >= RODADAS) {
+				ULTIMA.set(luta + ", nível " + nivel + ": " + quem(r.meu()) + " contra " + quem(r.adv));
 				return RODADAS;
+			}
 			assertTrue(pedidos++ < 6 * RODADAS, () -> luta + ": o pedido não anda (rodada " + r.turno() + ")");
 			if (r.trocaObrigatoria()) {
 				final int vai = rnd.nextInt(r.meus.size());

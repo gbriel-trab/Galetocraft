@@ -77,7 +77,7 @@ public final class GuiaNaTela {
 	/** O que o cartão aponta: o lugar e, se é um galeto, quem. */
 	private record Alvo(Vec3 onde, Radar.@Nullable Visto quem) {
 		Vec3 agora(float parte) {
-			return this.quem == null ? this.onde : this.quem.onde(parte).add(0, this.quem.quem.getBbHeight() + 0.35, 0);
+			return this.quem == null ? this.onde : this.quem.onde(parte).add(0, this.quem.quem.alturaDoDesenho() + 0.35, 0);
 		}
 	}
 

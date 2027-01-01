@@ -822,7 +822,8 @@ def com_as_fichas_do_dono(especies, golpes, aprendizado):
         resto = [g for _, g in niveis if g not in originais] + [g for g in mestre if g not in extras]
         assert len(originais) + len(resto) == 30, n
         for grupo, ids in (("original", originais), ("aprendivel", resto)):
-            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "FICHA_DO_DONO"} for p, g in enumerate(ids)]
+            # do #042 em diante os golpes não são do dono: os Comuns e Raros ele deixou por nossa conta, e a ficha dos outros três ainda vem
+            golpes += [{"especie": n, "grupo": grupo, "posicao": p + 1, **ficha(g), "status": "FICHA_DO_DONO" if n < 42 else "PROVISORIO"} for p, g in enumerate(ids)]
     return especies, sorted(golpes, key=lambda g: g["especie"])
 
 

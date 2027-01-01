@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 public final class CeuDoVelho {
 	private static final Identifier ESTRELA = GaletocraftMod.id("textures/ceu/estrela.png");
 	/** As fileiras: quantas constelações, a que altura e de quantos em quantos graus. A última espécie da conta fica no alto de tudo. */
-	private static final int[][] FILEIRAS = { { 11, 16, 18 }, { 9, 33, 22 }, { 7, 50, 30 }, { 5, 66, 46 } };
+	private static final int[][] FILEIRAS = { { 14, 16, 18 }, { 11, 33, 22 }, { 9, 50, 30 }, { 8, 66, 42 } };
 	private static final int NO_ALTO = 84;
 	/** Meia largura de cada desenho, em graus. */
 	private static final double LARGO = 7.2, LARGO_NO_ALTO = 12;

@@ -27730,7 +27730,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27755,7 +27755,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27774,7 +27774,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27793,7 +27793,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27812,7 +27812,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27833,7 +27833,7 @@
    "banco": {
     "descricao": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27858,7 +27858,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27880,7 +27880,7 @@
     "energia": 35,
     "descricao": "Concede a um aliado redução de 30% no próximo dano físico direto recebido; se o ataque ocorrer durante Tempestade de Areia, também preserva 8 de energia do aliado, descontados ao final da ação inimiga."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27901,7 +27901,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27926,7 +27926,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27947,7 +27947,7 @@
    "banco": {
     "poder": 70
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27969,7 +27969,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -27991,7 +27991,7 @@
     "energia": 45,
     "descricao": "Eleva Defesa Física do usuário em 22% por 2 ações próprias; se estiver acima de 120% do peso natural, reduz também em 10% o dano do primeiro acerto físico recebido."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28016,7 +28016,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28038,7 +28038,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28059,7 +28059,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28084,7 +28084,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28106,7 +28106,7 @@
     "poder": 65,
     "descricao": "Após dano reduz Velocidade em 15% por 2 ações; se uma Tempestade de Areia estiver ativa, duração cai para 1 ação e reduz também Defesa Física em 8%."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28127,7 +28127,7 @@
    "banco": {
     "descricao": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28149,7 +28149,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28171,7 +28171,7 @@
     "energia": 30,
     "descricao": "Invoca Tempestade de Areia por 4 rodadas; se substituir Ventania, o usuário ganha 10% de Defesa Física até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28192,7 +28192,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28214,7 +28214,7 @@
     "energia": 45,
     "descricao": "Instala armadilha persistente que causa 8% do HP máximo do entrante voluntário; se ele estiver acima de 120% do peso natural, causa 11%, sem afetar entradas obrigatórias."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28235,7 +28235,7 @@
    "banco": {
     "descricao": "Troca usuário por aliado da reserva; o entrante recebe +15% de Defesa Física pelas próximas 2 ações e, sob Tempestade de Areia, ignora o dano de uma armadilha apenas na entrada da troca."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28260,7 +28260,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28282,7 +28282,7 @@
     "energia": 40,
     "descricao": "Golpe suporte/contra-ataque."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28304,7 +28304,7 @@
     "energia": 35,
     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28326,7 +28326,7 @@
     "energia": 45,
     "descricao": "Remove integralmente todas as armadilhas e cargas do lado do usuário; se pelo menos uma armadilha foi removida, recupera 10 de energia após a execução."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28351,7 +28351,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28373,7 +28373,7 @@
     "poder": 100,
     "descricao": "Golpe corporal, sem efeito adicional."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28398,7 +28398,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28423,7 +28423,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28442,7 +28442,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28461,7 +28461,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28480,7 +28480,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28502,7 +28502,7 @@
     "poder": 40,
     "descricao": "Se o usuário recebeu cura desde sua ação anterior, poder 55 em vez de 40; não ativa curas adicionais."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28524,7 +28524,7 @@
     "poder": 60,
     "descricao": "Após causar dano, se Chuva estiver ativa recupera 8 de energia; se não estiver, reduz Defesa Mágica inimiga em 6% até a próxima ação do alvo."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28549,7 +28549,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28573,7 +28573,7 @@
     "descricao": "Após causar dano tem 20% de chance de Afogamento; se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28598,7 +28598,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28623,7 +28623,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28645,7 +28645,7 @@
     "energia": 40,
     "descricao": "Troca voluntariamente por aliado da reserva; o entrante recupera 8% de HP máximo e não sofre redução de Velocidade de armadilha somente nessa entrada; outros efeitos de armadilha permanecem."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28670,7 +28670,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28691,7 +28691,7 @@
    "banco": {
     "descricao": "Se o inimigo já tiver Ataque Físico reduzido, poder 115 em vez de 100; caso contrário aplica −12% de Ataque Físico por 2 ações após dano."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28713,7 +28713,7 @@
     "energia": 65,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28735,7 +28735,7 @@
     "poder": 130,
     "descricao": "Sob Chuva, poder 145 em vez de 130; sem Chuva, após causar dano, 15% de chance de reduzir Velocidade do alvo em 15% por 1 ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28757,7 +28757,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28779,7 +28779,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28800,7 +28800,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28825,7 +28825,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28847,7 +28847,7 @@
     "energia": 45,
     "descricao": "Eleva Defesa Mágica própria em 20% por 2 ações; caso esteja Afogado, protege 10 pontos de energia da próxima perda por Afogamento, sem remover o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28868,7 +28868,7 @@
    "banco": {
     "descricao": "Se o alvo estiver Tonto, poder 50 em vez de 40; caso contrário é onda mágica básica sem status."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28890,7 +28890,7 @@
     "poder": 90,
     "descricao": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28915,7 +28915,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28936,7 +28936,7 @@
    "banco": {
     "descricao": "Um aliado recebe 20% menos dano físico e mágico na próxima ação ofensiva recebida."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28958,7 +28958,7 @@
     "energia": 40,
     "descricao": "Cura 18% do HP máximo de um aliado vivo, inclusive reserva; se o aliado estiver Envenenado, a cura sobe para 22%, mas não remove o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -28980,7 +28980,7 @@
     "energia": 35,
     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29002,7 +29002,7 @@
     "energia": 45,
     "descricao": "Remove integralmente todas as armadilhas e cargas do lado do usuário; se pelo menos uma armadilha foi removida, recupera 10 de energia após a execução."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29027,7 +29027,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29049,7 +29049,7 @@
     "energia": 65,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29074,7 +29074,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29099,7 +29099,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29118,7 +29118,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29137,7 +29137,7 @@
    "chance_estado": 0.25,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29156,7 +29156,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29181,7 +29181,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29203,7 +29203,7 @@
     "poder": 50,
     "descricao": "Após causar dano reduz Velocidade do alvo em 8% por 2 ações; se o usuário estiver Paralisado, efeito dura só 1 ação mas poder aumenta para 65."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29225,7 +29225,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29246,7 +29246,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29268,7 +29268,7 @@
     "energia": 40,
     "descricao": "Golpe suporte/contra-ataque."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29293,7 +29293,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29318,7 +29318,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29343,7 +29343,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29364,7 +29364,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29386,7 +29386,7 @@
     "poder": 100,
     "descricao": "Golpe corporal, sem efeito adicional."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29408,7 +29408,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29433,7 +29433,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29458,7 +29458,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29480,7 +29480,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29502,7 +29502,7 @@
     "energia": 40,
     "descricao": "Troca voluntariamente por aliado da reserva; o entrante recupera 8% de HP máximo e não sofre redução de Velocidade de armadilha somente nessa entrada; outros efeitos de armadilha permanecem."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29523,7 +29523,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29545,7 +29545,7 @@
     "energia": 65,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29567,7 +29567,7 @@
     "poder": 70,
     "descricao": "Se o usuário entrou por troca voluntária neste turno, poder 90 em vez de 70; não cancela armadilhas da entrada."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29589,7 +29589,7 @@
     "poder": 85,
     "descricao": "Após dano, reduz Defesa Física do alvo em 10% por 1 ação; se houver segundo acerto, a redução só vale depois de encerrada a ação, sem somar ativações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29611,7 +29611,7 @@
     "poder": 75,
     "descricao": "Reduz Ataque Físico inimigo em 15% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29633,7 +29633,7 @@
     "energia": 50,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29658,7 +29658,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29683,7 +29683,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29705,7 +29705,7 @@
     "energia": 45,
     "descricao": "Golpe suporte/cura."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29727,7 +29727,7 @@
     "energia": 45,
     "descricao": "Eleva Defesa Mágica própria em 20% por 2 ações; caso esteja Afogado, protege 10 pontos de energia da próxima perda por Afogamento, sem remover o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29752,7 +29752,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29777,7 +29777,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29796,7 +29796,7 @@
    "chance_estado": 0.25,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29815,7 +29815,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29834,7 +29834,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29855,7 +29855,7 @@
    "banco": {
     "descricao": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29876,7 +29876,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29898,7 +29898,7 @@
     "poder": 75,
     "descricao": "Reduz Ataque Físico inimigo em 15% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29923,7 +29923,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29945,7 +29945,7 @@
     "energia": 35,
     "descricao": "Concede a um aliado redução de 30% no próximo dano físico direto recebido; se o ataque ocorrer durante Tempestade de Areia, também preserva 8 de energia do aliado, descontados ao final da ação inimiga."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29966,7 +29966,7 @@
    "banco": {
     "descricao": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -29988,7 +29988,7 @@
     "energia": 50,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30013,7 +30013,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30036,7 +30036,7 @@
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30061,7 +30061,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30086,7 +30086,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30107,7 +30107,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30129,7 +30129,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30151,7 +30151,7 @@
     "poder": 65,
     "descricao": "Após dano reduz Velocidade em 15% por 2 ações; se uma Tempestade de Areia estiver ativa, duração cai para 1 ação e reduz também Defesa Física em 8%."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30173,7 +30173,7 @@
     "poder": 120,
     "descricao": "Ignora 20% de bônus temporários de Defesa Física; se o usuário sofreu dano de estado desde sua última ação, poder 135 em vez de 120."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30195,7 +30195,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30217,7 +30217,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30239,7 +30239,7 @@
     "energia": 30,
     "descricao": "Invoca Tempestade de Areia por 4 rodadas; se substituir Ventania, o usuário ganha 10% de Defesa Física até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30261,7 +30261,7 @@
     "energia": 45,
     "descricao": "Instala armadilha persistente que causa 8% do HP máximo do entrante voluntário; se ele estiver acima de 120% do peso natural, causa 11%, sem afetar entradas obrigatórias."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30283,7 +30283,7 @@
     "energia": 65,
     "descricao": "Eleva Ataque Físico próprio em 35% por 1 ação; enquanto o bônus durar, reduz a própria Defesa Mágica em 12%, ambos os efeitos terminando juntos e sem acumular."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30305,7 +30305,7 @@
     "energia": 70,
     "descricao": "Exige alvo com estado negativo persistente; reduz seu Ataque Físico em 25% e Velocidade em 8% por 1 ação, sem reaplicar nem remover o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30327,7 +30327,7 @@
     "poder": 70,
     "descricao": "Se o usuário entrou por troca voluntária neste turno, poder 90 em vez de 70; não cancela armadilhas da entrada."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30349,7 +30349,7 @@
     "poder": 115,
     "descricao": "Avanço físico poderoso, dano direto."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30374,7 +30374,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30399,7 +30399,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30424,7 +30424,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30449,7 +30449,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30468,7 +30468,7 @@
    "chance_estado": 0.25,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30487,7 +30487,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30506,7 +30506,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30531,7 +30531,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30553,7 +30553,7 @@
     "poder": 70,
     "descricao": "Se o usuário entrou por troca voluntária neste turno, poder 90 em vez de 70; não cancela armadilhas da entrada."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30572,7 +30572,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30593,7 +30593,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30612,7 +30612,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30631,7 +30631,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30653,7 +30653,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30675,7 +30675,7 @@
     "poder": 75,
     "descricao": "Reduz Ataque Físico inimigo em 15% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30700,7 +30700,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30719,7 +30719,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30740,7 +30740,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30765,7 +30765,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30787,7 +30787,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30809,7 +30809,7 @@
     "energia": 40,
     "descricao": "Troca voluntariamente por aliado da reserva; o entrante recupera 8% de HP máximo e não sofre redução de Velocidade de armadilha somente nessa entrada; outros efeitos de armadilha permanecem."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30830,7 +30830,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30855,7 +30855,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30877,7 +30877,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30899,7 +30899,7 @@
     "poder": 85,
     "descricao": "Após dano, reduz Defesa Física do alvo em 10% por 1 ação; se houver segundo acerto, a redução só vale depois de encerrada a ação, sem somar ativações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30921,7 +30921,7 @@
     "poder": 100,
     "descricao": "Golpe corporal, sem efeito adicional."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30946,7 +30946,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30968,7 +30968,7 @@
     "energia": 40,
     "descricao": "Golpe suporte/contra-ataque."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -30990,7 +30990,7 @@
     "energia": 35,
     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31012,7 +31012,7 @@
     "energia": 45,
     "descricao": "Remove integralmente todas as armadilhas e cargas do lado do usuário; se pelo menos uma armadilha foi removida, recupera 10 de energia após a execução."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31037,7 +31037,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31062,7 +31062,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31087,7 +31087,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31112,7 +31112,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31131,7 +31131,7 @@
    "chance_estado": 0.5,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31150,7 +31150,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31169,7 +31169,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31192,7 +31192,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31214,7 +31214,7 @@
     "poder": 40,
     "descricao": "Se o usuário recebeu cura desde sua ação anterior, poder 55 em vez de 40; não ativa curas adicionais."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31239,7 +31239,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31261,7 +31261,7 @@
     "poder": 60,
     "descricao": "Após causar dano, se Chuva estiver ativa recupera 8 de energia; se não estiver, reduz Defesa Mágica inimiga em 6% até a próxima ação do alvo."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31283,7 +31283,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31307,7 +31307,7 @@
     "estado": "Tontura",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31332,7 +31332,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31357,7 +31357,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31379,7 +31379,7 @@
     "energia": 45,
     "descricao": "Concede +25% Ataque Mágico por 1 ação própria; sob Santuário dos Raios, o primeiro golpe mágico que causar dano ainda recupera 10 de energia, sem repetir por segundo acerto."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31400,7 +31400,7 @@
    "banco": {
     "descricao": "Se o inimigo já tiver Ataque Físico reduzido, poder 115 em vez de 100; caso contrário aplica −12% de Ataque Físico por 2 ações após dano."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31424,7 +31424,7 @@
     "descricao": "Após causar dano tem 20% de chance de Afogamento; se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31446,7 +31446,7 @@
     "poder": 130,
     "descricao": "Sob Chuva, poder 145 em vez de 130; sem Chuva, após causar dano, 15% de chance de reduzir Velocidade do alvo em 15% por 1 ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31471,7 +31471,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31493,7 +31493,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31514,7 +31514,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31539,7 +31539,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31564,7 +31564,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31589,7 +31589,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31614,7 +31614,7 @@
     "estado": "Tontura",
     "chance_estado": 0.1
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31639,7 +31639,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31664,7 +31664,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31689,7 +31689,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31714,7 +31714,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31735,7 +31735,7 @@
    "banco": {
     "descricao": "Se o alvo estiver Tonto, poder 50 em vez de 40; caso contrário é onda mágica básica sem status."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31757,7 +31757,7 @@
     "energia": 40,
     "descricao": "Cura 18% do HP máximo de um aliado vivo, inclusive reserva; se o aliado estiver Envenenado, a cura sobe para 22%, mas não remove o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31782,7 +31782,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31807,7 +31807,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31826,7 +31826,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31845,7 +31845,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31864,7 +31864,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31883,7 +31883,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31908,7 +31908,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31930,7 +31930,7 @@
     "energia": 40,
     "descricao": "Golpe suporte de Ar."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31955,7 +31955,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31974,7 +31974,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -31995,7 +31995,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32014,7 +32014,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32035,7 +32035,7 @@
    "banco": {
     "descricao": "Golpe físico de Ar."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32060,7 +32060,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32079,7 +32079,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32098,7 +32098,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32117,7 +32117,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32138,7 +32138,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32160,7 +32160,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32184,7 +32184,7 @@
     "descricao": "Após causar dano tem 20% de chance de Afogamento; se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32205,7 +32205,7 @@
    "banco": {
     "descricao": "Se o inimigo já tiver Ataque Físico reduzido, poder 115 em vez de 100; caso contrário aplica −12% de Ataque Físico por 2 ações após dano."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32230,7 +32230,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32252,7 +32252,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32274,7 +32274,7 @@
     "energia": 65,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32293,7 +32293,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32312,7 +32312,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32334,7 +32334,7 @@
     "poder": 40,
     "descricao": "Bicada neutra simples."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32356,7 +32356,7 @@
     "poder": 75,
     "descricao": "Reduz Ataque Físico inimigo em 15% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32378,7 +32378,7 @@
     "energia": 50,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32403,7 +32403,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32428,7 +32428,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32453,7 +32453,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32472,7 +32472,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32491,7 +32491,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32510,7 +32510,7 @@
    "chance_estado": 0.25,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32529,7 +32529,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32551,7 +32551,7 @@
     "poder": 40,
     "descricao": "Se o usuário recebeu cura desde sua ação anterior, poder 55 em vez de 40; não ativa curas adicionais."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32573,7 +32573,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32592,7 +32592,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32611,7 +32611,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32633,7 +32633,7 @@
     "poder": 60,
     "descricao": "Após causar dano, se Chuva estiver ativa recupera 8 de energia; se não estiver, reduz Defesa Mágica inimiga em 6% até a próxima ação do alvo."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32654,7 +32654,7 @@
    "banco": {
     "descricao": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32673,7 +32673,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32694,7 +32694,7 @@
    "banco": {
     "descricao": "Se o inimigo já tiver Ataque Físico reduzido, poder 115 em vez de 100; caso contrário aplica −12% de Ataque Físico por 2 ações após dano."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32713,7 +32713,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32732,7 +32732,7 @@
    "chance_estado": 0.25,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32751,7 +32751,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32770,7 +32770,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32794,7 +32794,7 @@
     "descricao": "Após causar dano tem 20% de chance de Afogamento; se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32816,7 +32816,7 @@
     "poder": 130,
     "descricao": "Sob Chuva, poder 145 em vez de 130; sem Chuva, após causar dano, 15% de chance de reduzir Velocidade do alvo em 15% por 1 ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32841,7 +32841,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32863,7 +32863,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32885,7 +32885,7 @@
     "energia": 40,
     "descricao": "Troca voluntariamente por aliado da reserva; o entrante recupera 8% de HP máximo e não sofre redução de Velocidade de armadilha somente nessa entrada; outros efeitos de armadilha permanecem."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32910,7 +32910,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32932,7 +32932,7 @@
     "energia": 45,
     "descricao": "Eleva Defesa Mágica própria em 20% por 2 ações; caso esteja Afogado, protege 10 pontos de energia da próxima perda por Afogamento, sem remover o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32957,7 +32957,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -32979,7 +32979,7 @@
     "energia": 40,
     "descricao": "Cura 18% do HP máximo de um aliado vivo, inclusive reserva; se o aliado estiver Envenenado, a cura sobe para 22%, mas não remove o estado."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33001,7 +33001,7 @@
     "energia": 35,
     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33023,7 +33023,7 @@
     "poder": 90,
     "descricao": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33045,7 +33045,7 @@
     "energia": 45,
     "descricao": "Remove integralmente todas as armadilhas e cargas do lado do usuário; se pelo menos uma armadilha foi removida, recupera 10 de energia após a execução."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33070,7 +33070,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33095,7 +33095,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33114,7 +33114,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33133,7 +33133,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33152,7 +33152,7 @@
    "chance_estado": 0.5,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33177,7 +33177,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33202,7 +33202,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33223,7 +33223,7 @@
    "banco": {
     "descricao": "Até o próximo ataque físico direto recebido, reduz seu dano em 20%; se o acerto for o segundo da mesma ação, devolve 25% do dano efetivamente sofrido nesse segundo acerto."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33244,7 +33244,7 @@
    "banco": {
     "descricao": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33266,7 +33266,7 @@
     "energia": 30,
     "descricao": "Invoca Ensolarado por 4 rodadas; se substituir Chuva, concede +10% de Defesa Mágica ao usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33289,7 +33289,7 @@
     "descricao": "Após causar dano, 20% de chance de Queimadura; se o alvo já estiver Queimado, reduz sua Defesa Física em 8% pelas próximas 2 ações dele, sem acumular.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33314,7 +33314,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33339,7 +33339,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33361,7 +33361,7 @@
     "descricao": "Ao causar dano contra alvo com bônus positivo de Defesa Física, remove apenas o bônus mais recente e tem 15% de causar Queimadura.",
     "chance_estado": 0.2
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33386,7 +33386,7 @@
     "estado": "Afogamento",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33408,7 +33408,7 @@
     "poder": 85,
     "descricao": "Se o usuário sofreu dano de armadilha desde sua última ação, poder 105 em vez de 85; acerto bem-sucedido não remove a armadilha."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33431,7 +33431,7 @@
     "energia": 65,
     "descricao": "Atinge com poder normal e ignora 30% da parcela positiva de bônus temporários de Defesa Física do alvo; se não houver bônus, recupera 10 de energia após a ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33452,7 +33452,7 @@
    "banco": {
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33474,7 +33474,7 @@
     "poder": 120,
     "descricao": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33496,7 +33496,7 @@
     "energia": 30,
     "descricao": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33517,7 +33517,7 @@
    "banco": {
     "descricao": "Reduz Ataque Físico do alvo em 12% por suas 2 próximas ações; se ele estiver Queimado, em vez disso reduz 18%, sem acumular."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33542,7 +33542,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33567,7 +33567,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33592,7 +33592,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33614,7 +33614,7 @@
     "energia": 30,
     "descricao": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33636,7 +33636,7 @@
     "poder": 70,
     "descricao": "Se o usuário entrou por troca voluntária neste turno, poder 90 em vez de 70; não cancela armadilhas da entrada."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33658,7 +33658,7 @@
     "poder": 75,
     "descricao": "Reduz Ataque Físico inimigo em 15% por 2 ações."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33680,7 +33680,7 @@
     "energia": 50,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33705,7 +33705,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33727,7 +33727,7 @@
     "energia": 85,
     "descricao": "Exige Ensolarado ativo; eleva Ataque Físico e Ataque Mágico em 28% por 1 ação; após qualquer golpe ofensivo que cause dano, perde 8% do HP máximo próprio, sem reduzir abaixo de 1 HP."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33752,7 +33752,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33777,7 +33777,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33796,7 +33796,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33815,7 +33815,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33834,7 +33834,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33853,7 +33853,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33878,7 +33878,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33900,7 +33900,7 @@
     "energia": 40,
     "descricao": "Golpe suporte de Ar."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33919,7 +33919,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33940,7 +33940,7 @@
    "banco": {
     "descricao": "Reduz Ataque Físico do alvo em 12% por suas 2 próximas ações; se ele estiver Queimado, em vez disso reduz 18%, sem acumular."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33963,7 +33963,7 @@
     "descricao": "Após causar dano, 20% de chance de Queimadura; se o alvo já estiver Queimado, reduz sua Defesa Física em 8% pelas próximas 2 ações dele, sem acumular.",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -33982,7 +33982,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34001,7 +34001,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34023,7 +34023,7 @@
     "descricao": "Ao causar dano contra alvo com bônus positivo de Defesa Física, remove apenas o bônus mais recente e tem 15% de causar Queimadura.",
     "chance_estado": 0.2
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34045,7 +34045,7 @@
     "energia": 50,
     "descricao": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34064,7 +34064,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34083,7 +34083,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34102,7 +34102,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34121,7 +34121,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34140,7 +34140,7 @@
    "chance_estado": null,
    "efeito_nucleo": {},
    "banco": null,
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34163,7 +34163,7 @@
     "energia": 65,
     "descricao": "Atinge com poder normal e ignora 30% da parcela positiva de bônus temporários de Defesa Física do alvo; se não houver bônus, recupera 10 de energia após a ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34186,7 +34186,7 @@
     "energia": 55,
     "descricao": "Após causar dano, se o usuário tiver menos de 50 de energia, recebe +10% de Defesa Mágica até sua próxima ação; não acumula."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34211,7 +34211,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34236,7 +34236,7 @@
     "estado": "Queimadura",
     "chance_estado": 0.15
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34258,7 +34258,7 @@
     "energia": 30,
     "descricao": "Invoca Ensolarado por 4 rodadas; se substituir Chuva, concede +10% de Defesa Mágica ao usuário até sua próxima ação."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34279,7 +34279,7 @@
    "banco": {
     "descricao": "Até o próximo ataque físico direto recebido, reduz seu dano em 20%; se o acerto for o segundo da mesma ação, devolve 25% do dano efetivamente sofrido nesse segundo acerto."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34301,7 +34301,7 @@
     "poder": 85,
     "descricao": "Se o usuário sofreu dano de armadilha desde sua última ação, poder 105 em vez de 85; acerto bem-sucedido não remove a armadilha."
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34326,7 +34326,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34351,7 +34351,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   },
   {
@@ -34376,7 +34376,7 @@
     "estado": null,
     "chance_estado": null
    },
-   "status": "FICHA_DO_DONO",
+   "status": "PROVISORIO",
    "balanceado": "revisao_22_12"
   }
  ]

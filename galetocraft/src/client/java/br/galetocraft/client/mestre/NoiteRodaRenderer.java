@@ -91,7 +91,7 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 			return;
 		final Vec3 olho = Minecraft.getInstance().gameRenderer.getMainCamera().position();
 		e.embaixo = e.naArena && Minecraft.getInstance().screen instanceof TelaRinha;
-		e.boca = quem.getPosition(tick).add(0, e.embaixo ? 1.1 : quem.getBbHeight() + 0.75, 0);
+		e.boca = quem.getPosition(tick).add(0, e.embaixo ? 1.1 : (quem instanceof br.galetocraft.entidade.GaloEntity g ? g.alturaDoDesenho() : quem.getBbHeight()) + 0.75, 0);
 		e.desvio = quem instanceof MestreEntity m ? (e.embaixo ? DESVIO_NA_LUTA : DESVIO_NA_RODA)[NoiteLugar.ORDEM.indexOf(m.slug())] : 0;
 		if (e.embaixo)
 			e.boca = olho.lerp(e.boca, 0.42); // na frente da Torcida e dos estandartes

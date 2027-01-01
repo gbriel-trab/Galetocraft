@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 /** Os clipes que o ateliê faz para toda espécie: o fim da Rinha (ideia 14), a dança, o voo curto, os gestos do trabalho e o sono. */
 class AnimacoesTest {
 	/** Tocam sem parar, e por isso a volta fecha sem salto. */
-	private static final List<String> LACOS = List.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par");
+	private static final List<String> LACOS = List.of("idle", "solo", "virar", "walk", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "nado", "dancar", "dancar_par");
 	/** Somam por cima do que ele estiver fazendo: começam e acabam sem mexer em nada. */
 	private static final List<String> SOMADOS = List.of("cantar", "olhar", "bocejar", "nota", "desafina", "dor_somado", "ataque_somado");
 
@@ -203,12 +203,22 @@ class AnimacoesTest {
 			final Animacoes.Ficha f = Animacoes.de(e.id());
 			final double segundos = clipes(e.id()).get("levantar").get("animation_length").getAsDouble();
 			assertEquals(Math.round(segundos * 20), f.ticks("levantar"), e.id());
-			assertTrue(segundos >= 2.5 && segundos <= 3.5, e.id() + ": uns 3 segundos");
+			assertTrue(segundos >= 2.5 && segundos <= (e.id().equals("nidharok") ? 4 : 3.5), e.id() + ": uns 3 segundos (o Nidhárok, do tamanho de uma casa, leva 4)");
 			assertTrue(f.tem("cantar") && f.tem("exibir") && f.tem("desmaio"), e.id());
 			// o anel de estrelas fica acima do chão e do tamanho da cabeça; sem cor não há pena para voar
 			assertTrue(f.estrelas().y > 0.1 && f.estrelas().y < 4 && f.raioEstrelas() > 0.2 && f.raioEstrelas() < 2, e.id());
 			assertTrue(f.penas().size() >= 2, e.id());
 		}
+	}
+
+	/** Com que peças dança quem não tem um osso "pe_": o do Vésperon é da mesma peça que a canela; os do mar andam nas asas, nos braços e nas fitas. */
+	private static final Map<String, String> PISA = Map.ofEntries(Map.entry("vesperon", "canela_"), Map.entry("tartugalo", "pata_"), Map.entry("morsgard", "pata_"), Map.entry("nidharok", "pata_"),
+			Map.entry("polvoco", "ponta_"), Map.entry("baiaco", "aleta_"), Map.entry("medusiria", "fita_"), Map.entry("martelion", "asa_"), Map.entry("abissolume", "asa_"), Map.entry("glacibala", "asa_"),
+			Map.entry("orcarrasco", "asa_"));
+
+	/** A peça que leva o corpo inteiro: no Nidhárok é o tronco. */
+	private static String inteiro(JsonObject ossos) {
+		return ossos.has("corpo") ? "corpo" : "tronco";
 	}
 
 	/** O arrasta-pé: o mesmo compasso nas 24, fecha o laço, roda uma volta inteira cada um na sua vez, e o par é o espelho. */
@@ -229,7 +239,7 @@ class AnimacoesTest {
 						if (!ossos.getAsJsonObject(peca).has(canal) || ossos.getAsJsonObject(peca).get(canal).isJsonArray())
 							continue;
 						final double[] a = pose(clipe, peca, canal, false), b = pose(clipe, peca, canal, true);
-						final boolean roda = canal.equals("rotation") && peca.equals("corpo");
+						final boolean roda = canal.equals("rotation") && peca.equals(inteiro(ossos));
 						if (roda)
 							assertEquals(-360 * sinal, b[1] - a[1], 1, e.id() + " " + peca + ": uma volta inteira, cada um para o seu lado");
 						else
@@ -237,14 +247,13 @@ class AnimacoesTest {
 					}
 				// dois passos para um lado: quem abre vai para a direita dele, o par para a esquerda
 				double longe = 0;
-				for (JsonElement c : ossos.getAsJsonObject("corpo").getAsJsonObject("position").asMap().values())
+				for (JsonElement c : ossos.getAsJsonObject(inteiro(ossos)).getAsJsonObject("position").asMap().values())
 					longe = Math.max(longe, -sinal * valor(c).get(0).getAsDouble());
 				// o passo é do tamanho da perna: num galeto miúdo (Garnaparte), um sexto da altura dele já conta
 				assertTrue(longe > Math.min(5, 0.17 * altura(e.id())), e.id() + " " + nome + ": anda de lado (" + longe + ")");
-				// ninguém dança parado: as pernas, se tem, pisam (o pé do Vésperon é da mesma peça que a canela)
-				final String pe = e.id().equals("vesperon") ? "canela_" : "pe_";
+				// ninguém dança parado: as pernas, se tem, pisam; quem é do mar pisa com o que tem
 				if (!e.id().equals("libeloco"))
-					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith(pe) && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
+					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith(PISA.getOrDefault(e.id(), "pe_")) && ossos.getAsJsonObject(o).has("rotation")).count() >= 2, e.id() + ": os dois pés");
 			}
 			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.85 && f.danca().lado() > 0.5, e.id());
 		}
@@ -264,9 +273,10 @@ class AnimacoesTest {
 			novos++;
 			final JsonObject clipe = clipes(e.id()).get("esvoacar"), ossos = clipe.getAsJsonObject("bones");
 			assertTrue(clipe.get("loop").getAsBoolean() && ossos.size() >= 5, e.id());
-			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= 14, e.id() + ": bate depressa");
+			// quem nada bate como no mar, mais devagar quanto maior; os outros, depressa
+			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= (Animacoes.de(e.id()).tem("nado") ? 20 : 14), e.id() + ": bate depressa");
 		}
-		assertEquals(38, novos);
+		assertEquals(48, novos);
 	}
 
 	@Test
@@ -305,7 +315,11 @@ class AnimacoesTest {
 			assertNotNull(bocejar, e.id());
 			assertTrue(deitado.get("loop").getAsBoolean(), e.id());
 			final JsonObject ossos = deitado.getAsJsonObject("bones"), dormindo = dormir.getAsJsonObject("bones");
-			assertEquals(dormindo.get("corpo"), ossos.get("corpo"), e.id() + ": o corpo fica como o de quem dorme");
+			assertNotNull(dormindo.get(inteiro(dormindo)), e.id());
+			if (e.id().equals("baiaco")) // a cara dele é pintada na bola: acordado, quem olha em volta é a bola inteira, e ela encosta no chão de outro jeito
+				assertEquals(dormindo.getAsJsonObject("corpo").get("rotation"), ossos.getAsJsonObject("corpo").get("rotation"), e.id());
+			else
+				assertEquals(dormindo.get(inteiro(dormindo)), ossos.get(inteiro(ossos)), e.id() + ": o corpo fica como o de quem dorme");
 			assertFalse(ossos.equals(dormindo), e.id() + ": mas os olhos não");
 			assertTrue(!bocejar.has("loop") || !bocejar.get("loop").getAsBoolean(), e.id());
 		}
@@ -316,8 +330,9 @@ class AnimacoesTest {
 		final Map<String, JsonObject> ossos = new TreeMap<>();
 		for (JsonElement e : ler("models/entity/" + especie + ".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones"))
 			ossos.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject());
+		final String bico = java.util.stream.Stream.of("cabeca", "rosto", "bico").filter(n -> ossos.containsKey(n) && ossos.get(n).has("cubes")).min(Comparator.comparingDouble(n -> frente(ossos.get(n)))).orElseThrow();
 		final Vector3d ponta = new Vector3d(0, 0, 999);
-		for (JsonElement c : ossos.get("cabeca").getAsJsonArray("cubes")) {
+		for (JsonElement c : ossos.get(bico).getAsJsonArray("cubes")) {
 			final double[] de = numeros(c.getAsJsonObject(), "origin"), mede = numeros(c.getAsJsonObject(), "size");
 			if (de[2] < ponta.z)
 				ponta.set(de[0] + mede[0] / 2, de[1] + mede[1] / 2, de[2]);
@@ -325,7 +340,7 @@ class AnimacoesTest {
 		double hora = 0, menor = 1e9;
 		for (double t = 0; t <= clipe.get("animation_length").getAsDouble(); t += 0.01) {
 			final Vector3d p = new Vector3d(ponta);
-			for (JsonObject o = ossos.get("cabeca"); o != null; o = o.has("parent") ? ossos.get(o.get("parent").getAsString()) : null) {
+			for (JsonObject o = ossos.get(bico); o != null; o = o.has("parent") ? ossos.get(o.get("parent").getAsString()) : null) {
 				final String nome = o.get("name").getAsString();
 				final double[] pino = numeros(o, "pivot"), anda = em(clipe, nome, "position", t);
 				quat(numeros(o, "rotation"), em(clipe, nome, "rotation", t)).transform(p.sub(pino[0], pino[1], pino[2]));
@@ -337,6 +352,14 @@ class AnimacoesTest {
 			}
 		}
 		return hora;
+	}
+
+	/** Até onde esta peça vai para a frente (o menor z). */
+	private static double frente(JsonObject osso) {
+		double z = 999;
+		for (JsonElement c : osso.getAsJsonArray("cubes"))
+			z = Math.min(z, numeros(c.getAsJsonObject(), "origin")[2]);
+		return z;
 	}
 
 	private static double[] numeros(JsonObject o, String nome) {

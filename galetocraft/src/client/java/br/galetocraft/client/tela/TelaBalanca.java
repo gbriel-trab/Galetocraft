@@ -185,7 +185,7 @@ public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	/** De que distância o mostrador e o galeto cabem inteiros acima da faixa, com o campo de visão que a pessoa usa. */
 	private double longe() {
 		final GaloEntity ele = corpo();
-		final double alto = Math.max(MOSTRADOR, ele == null ? 0 : BalancaBlock.TAMPO + ele.getBbHeight()), grosso = ele == null ? 0 : ele.getBbWidth() / 2;
+		final double alto = Math.max(MOSTRADOR, ele == null ? 0 : BalancaBlock.TAMPO + ele.alturaDoDesenho()), grosso = ele == null ? 0 : ele.getBbWidth() / 2;
 		return (alto + 0.2 - MIRA) / Math.tan(Math.toRadians(minecraft.options.fov().get()) / 2) + grosso + 0.2;
 	}
 

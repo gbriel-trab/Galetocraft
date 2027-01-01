@@ -284,6 +284,36 @@ class ChefesTest {
 		assertEquals(4 - falta, a.ele().hp / a.ele().vigorDeUm(), 0.02);
 	}
 
+	// ------------------------------------------------------------------ o Nidhárok
+
+	@Test
+	void oDevoradorLutaEmTresPartes() {
+		final Cena c = new Cena("salambrasa+faiscoco", "nidharok", new Chefes.Abismo());
+		final Combatente ele = c.ele();
+		c.rinha.escolhaAdv = r -> r.adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow();
+		assertFalse("santuario_sombras".equals(c.rinha.campo.santuario), "a luz só some na segunda parte");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("engole a luz"), "" + c.narracao);
+		assertEquals("santuario_sombras", c.rinha.campo.santuario);
+		assertFalse(c.rinha.chefe.age());
+		assertTrue(c.rinha.chefe.aviso(c.rinha).texto().contains("rodada livre"));
+		c.narracao.clear();
+		final int meu = c.eu().hp;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("toma fôlego e não ataca"));
+		assertEquals(meu, c.eu().hp);
+		assertTrue(c.rinha.chefe.aviso(c.rinha).cuidado(), "nas sombras é hora de se segurar");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("O peito de"), "" + c.narracao);
+		assertEquals(0, ele.risco);
+		assertTrue(ele.mods.stream().anyMatch(m -> m.dano == 25 && m.recebido == 25), "bate mais forte e sofre mais");
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.rinha.chefe.age());
+		assertFalse(c.rinha.chefe.aviso(c.rinha).cuidado(), "de peito aberto é hora de bater");
+	}
+
 	// ------------------------------------------------------------------ em massa
 
 	/** Centenas de Rinhas contra cada chefe, com três e com cinco de cada lado: todas acabam, e nada sai do lugar. */
@@ -297,14 +327,15 @@ class ChefesTest {
 			final int quantos = k % 2 == 0 ? 3 : 5;
 			for (int i = 0; i < quantos; i++)
 				meus.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
-			final Chefe chefe = switch (k % 6) {
+			final Chefe chefe = switch (k % 7) {
 				case 0 -> new Chefes.Lenda();
 				case 1 -> new Chefes.Rei();
 				case 2 -> Chefes.casa();
 				case 3 -> Chefes.daRuina(3);
+				case 4 -> new Chefes.Abismo();
 				default -> Chefes.dono("Dono", 3);
 			};
-			final String lenda = chefe instanceof Chefes.Lenda ? "quetzalcoco" : chefe instanceof Chefes.Rei ? "wukoco" : null;
+			final String lenda = chefe instanceof Chefes.Lenda ? "quetzalcoco" : chefe instanceof Chefes.Rei ? "wukoco" : chefe instanceof Chefes.Abismo ? "nidharok" : null;
 			deles.add(SimuladorRinha.galeto(lenda != null ? br.galetocraft.dados.DadosGaletocraft.get().especie(lenda) : especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
 			for (int i = 1; i < quantos && lenda == null; i++)
 				deles.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));

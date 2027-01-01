@@ -114,16 +114,16 @@ public final class ItemNoAr {
 			final float t = v.idade + parte, fim = v.dura(), f = Math.min(1, t / fim);
 			final Gesto g = gesto(v.item);
 			final boolean voa = !v.leve && (g == Gesto.JOGA || g == Gesto.VAI_E_VOLTA);
-			final double corpo = Mth.clamp(Math.max(v.de.getBbWidth() * 0.85, v.de.getBbHeight() * 0.62), 0.6, 2);
+			final double corpo = Mth.clamp(Math.max(v.de.getBbWidth() * 0.85, v.de.alturaDoDesenho() * 0.62), 0.6, 2);
 			double tam = corpo * (v.leve ? 0.55 : voa ? 0.75 : 0.95) * salta(Math.min(1, t / (v.leve ? 4 : 6)));
 			if (!voa)
 				tam *= Math.clamp((fim - t) / 5, 0, 1);
 			if (tam < 0.02)
 				continue;
-			final Vec3 base = v.de.getPosition(parte), alto = base.add(0, v.de.getBbHeight() + corpo * (v.leve ? 0.35 : 0.6), 0);
+			final Vec3 base = v.de.getPosition(parte), alto = base.add(0, v.de.alturaDoDesenho() + corpo * (v.leve ? 0.35 : 0.6), 0);
 			Vec3 la = alto.add(0, corpo * (v.leve ? 0.15 : 0.3) * salta(Math.min(1, t / 8)) + 0.03 * Math.sin(t * 0.3), 0);
 			if (voa) {
-				final Vec3 alvo = v.para.getPosition(parte).add(0, v.para.getBbHeight() * 0.6, 0);
+				final Vec3 alvo = v.para.getPosition(parte).add(0, v.para.alturaDoDesenho() * 0.6, 0);
 				final double ida = Math.min(1, t / VOA), k = g == Gesto.JOGA ? ida : t <= VOA ? ida : 1 - Mth.smoothstep(Math.min(1, (t - VOA) / VOA));
 				// o bumerangue faz a curva de um lado na ida e do outro na volta; o resto vai em arco
 				final Vec3 rumo = alvo.subtract(la), lado = new Vec3(-rumo.z, 0, rumo.x).normalize();

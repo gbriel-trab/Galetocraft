@@ -241,7 +241,7 @@ public final class EfeitosDosGolpes {
 	/** O meio do corpo dele neste instante, já com o salto ou o voo da animação. */
 	public static Vec3 corpo(GaloEntity g) {
 		final Vec3 v = Pontas.onde(g, "corpo"), p = v != null ? v : Pontas.onde(g, "peito");
-		return p != null ? p : g.position().add(0, 0.5 * g.getBbHeight(), 0);
+		return p != null ? p : g.position().add(0, 0.5 * g.alturaDoDesenho(), 0);
 	}
 
 	/** No golpe de várias pancadas, isto só acontece no começo da primeira ("uma:1" faz o mesmo com qualquer outro gesto). */

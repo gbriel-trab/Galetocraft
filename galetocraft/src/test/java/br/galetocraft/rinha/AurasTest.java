@@ -102,7 +102,8 @@ class AurasTest {
 	@Test
 	void todaPassivaTemOEstouroDela() {
 		for (String id : especies())
-			assertTrue(Efeitos.get().sinais().containsKey("passiva_" + DadosGaletocraft.get().especie(id).passivaId()), "falta o estouro da passiva de " + id);
+			if (!"Passiva a escolher".equals(DadosGaletocraft.get().especie(id).passiva())) // ficha provisória: quem escolhe é o dono
+				assertTrue(Efeitos.get().sinais().containsKey("passiva_" + DadosGaletocraft.get().especie(id).passivaId()), "falta o estouro da passiva de " + id);
 	}
 
 	/** O servidor só manda nome que o cliente sabe desenhar. */

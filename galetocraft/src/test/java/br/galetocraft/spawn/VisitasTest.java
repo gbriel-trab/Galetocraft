@@ -25,7 +25,7 @@ class VisitasTest {
 	private static final Set<String> ENCONTROS = encontros();
 
 	private static Set<String> encontros() {
-		final Set<String> s = new TreeSet<>(Set.of("frankoco", "quetzalcoco", "wukoco"));
+		final Set<String> s = new TreeSet<>(Set.of("frankoco", "quetzalcoco", "wukoco", "nidharok"));
 		for (Especie e : DadosGaletocraft.get().especies())
 			if (e.raridade().equals("Mítico"))
 				s.add(e.id());

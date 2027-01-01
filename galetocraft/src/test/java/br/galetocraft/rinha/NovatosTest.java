@@ -842,6 +842,8 @@ class NovatosTest {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final String id = DadosGaletocraft.get().especie(n).id();
 			final String passiva = DadosGaletocraft.get().especie(n).passivaId();
+			if ("Passiva a escolher".equals(DadosGaletocraft.get().especie(n).passiva())) // ficha provisória: quem escolhe é o dono
+				continue;
 			assertTrue(AGE.containsKey(passiva), "falta dizer como a passiva de " + id + " age");
 			final Cena c = new Cena(id, "cocorrego");
 			c.eu().passivaAgiu = false; // o que ela fez ao entrar já teve a fita dela

@@ -88,7 +88,7 @@ class EfeitosTest {
 	void tudoOQueAsReceitasPedemTemModelo3D() throws IOException {
 		final Map<String, Integer> m = modelos();
 		m.forEach((nome, cubinhos) -> assertTrue(cubinhos > 6, nome + " " + cubinhos));
-		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "ceu", "anel", "aro", "circulo", "arma", "asa_e", "asa_d");
+		final Set<String> lugares = Set.of("bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai", "ceu", "anel", "aro", "circulo", "arma", "asa_e", "asa_d", "isca");
 		todas().forEach(r -> {
 			assertTrue(m.containsKey(r.miudo()), r.miudo());
 			assertEquals(10, E.paleta(r.paleta()).length);
@@ -106,7 +106,7 @@ class EfeitosTest {
 	void cadaEspecieTemOBicoNoLugar() {
 		DadosGaletocraft.get().especies().forEach(e -> {
 			final double[] b = E.bico(e.id());
-			assertTrue(b[0] > 0.3 && b[0] < 0.95 && b[1] > 0.1 && b[1] < 0.7, e.id());
+			assertTrue(b[0] > 0.3 && b[0] < 0.95 && b[1] > 0.1 && b[1] < 0.8, e.id()); // o do Tartugalo fica lá na frente: ele anda de quatro
 		});
 	}
 

@@ -36,10 +36,18 @@ class EnquadramentoTest {
 		for (double pes : PES)
 			for (EntityType<GaloEntity> t : ModEntidades.GALOS)
 				for (double noAr : new double[] { 0, Sessao.NO_AR }) {
-					final double alto = t.getHeight() + noAr + FOLGA;
+					final double alto = ModEntidades.alturaDoDesenho(t) + noAr + FOLGA;
 					final Enquadramento e = Enquadramento.para(alto, pes);
 					assertTrue(cabe(e, pes) >= alto - 0.01, EntityType.getKey(t) + " " + alto + " não cabe: " + e + " mostra " + cabe(e, pes));
 				}
+	}
+
+	/** Só o Nidhárok, do tamanho de uma casa, manda a câmera mais para trás do que os outros. */
+	@Test
+	void soONidharokMandaACameraLaLonge() {
+		for (double pes : PES)
+			for (EntityType<GaloEntity> t : ModEntidades.GALOS)
+				assertEquals(t == ModEntidades.NIDHAROK, Enquadramento.para(ModEntidades.alturaDoDesenho(t) + FOLGA, pes).longe() > Enquadramento.LONGE + 0.06, EntityType.getKey(t).toString());
 	}
 
 	/** Os pequenos são vistos pela lente; de trás da máquina, só quem não cabe nela. */
@@ -72,7 +80,7 @@ class EnquadramentoTest {
 			final double perto = 2.5 + de.get(2).getAsDouble() / 16, longe = 2.5 + ate.get(2).getAsDouble() / 16, alto = ate.get(1).getAsDouble() / 16;
 			assertTrue(perto > Enquadramento.LENTE + 0.04, "a câmera está dentro da lente: " + el);
 			assertTrue(alto < perto * Enquadramento.SOBE, "de trás, isto tapa os pés de quem posa: " + el);
-			for (double atras : new double[] { Enquadramento.ATRAS, Enquadramento.LONGE })
+			for (double atras : new double[] { Enquadramento.ATRAS, Enquadramento.LONGE, Enquadramento.LONGISSIMO })
 				for (double s = 0; s <= 1.0001; s += 0.02) {
 					final double d = Enquadramento.longe(s, atras), a = Enquadramento.alto(s, atras);
 					final double foraD = Math.max(0, Math.max(perto - d, d - longe)), foraA = Math.max(0, a - alto);

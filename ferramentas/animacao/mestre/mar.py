@@ -187,7 +187,7 @@ def nado(e, j):
     return c
 
 # ------------------------------------------------------------------ o resto da vida: em qualquer gesto, a água continua mexendo com ele
-QUIETO = {"dormir": .3, "deitado": .45, "desmaio": 0, "levantar": 0}
+QUIETO = {"dormir": .3, "deitado": .3, "desmaio": 0, "levantar": 0}
 def vida(c):
     """Uma onda pequena por baixo de todo gesto: o rabo, as fitas e os tentáculos soltos nunca congelam."""
     import jeitos

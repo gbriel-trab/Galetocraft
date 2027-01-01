@@ -74,14 +74,14 @@ class TimeGalistaTest {
 				vistos.add(g.especie());
 				assertTrue(Set.of("Comum", "Raro").contains(especie(g).raridade()), g.especie());
 			}
-		assertEquals(15, vistos.size(), "todo Caipira e Raçudo tem a sua vez: " + vistos);
+		assertEquals(22, vistos.size(), "todo Caipira e Raçudo tem a sua vez: " + vistos);
 
 		int comCampeao = 0, primeiro = 0;
 		for (int i = 0; i < 2000; i++) {
 			final List<Guardado> time = TimeGalista.sortear(bando(26, 26, 26), DadosGalista.get(), RND);
 			final long campeoes = time.stream().filter(g -> "Épico".equals(especie(g).raridade())).count();
 			assertTrue(campeoes <= 1, "no máximo um Campeão");
-			assertTrue(time.stream().noneMatch(g -> Set.of("Mítico", "Lendário Original").contains(especie(g).raridade())), "nunca Encantado nem Lenda");
+			assertTrue(time.stream().noneMatch(g -> Set.of("Mítico", "Lendário", "Lendário Original").contains(especie(g).raridade())), "nunca Encantado nem Lenda");
 			comCampeao += (int) campeoes;
 			primeiro += "Épico".equals(especie(time.get(0)).raridade()) ? 1 : 0;
 		}

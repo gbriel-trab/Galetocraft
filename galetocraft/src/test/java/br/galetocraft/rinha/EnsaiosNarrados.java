@@ -323,6 +323,9 @@ final class EnsaiosNarrados {
 		coroa.usa("G002").descansar().usa("G002").descansar().usa("G002", "garra_afiada").descansar().uso("gc032o004").uso("gc032o003").descansar();
 		coroa.r.meu().adaptado.put(br.galetocraft.dados.Elemento.AGUA, 1);
 		coroa.uso("gc032o005").descansar().usa("inverno_nos_ossos").rodada().usa("inverno_nos_ossos").rodada();
+		coroa.r.meu().estado = "Congelamento";
+		coroa.r.meu().limparEstado();
+		coroa.descansar().usa("inverno_nos_ossos"); // o que ele já venceu não pega mais
 		final Palco vespera = new Palco("vespera", "vesperon+cocorak", "taturico");
 		vespera.uso("gc041o005").descansar().uso("gc041o004").uso("gc041o004").uso("gc041o005").descansar().uso("gc041o003").uso("concentracao").usa("gc041o004"); // e quem não tem asa caída uiva à toa
 		final Palco joelhos = new Palco("joelhos", "vesperon", "cocorak");

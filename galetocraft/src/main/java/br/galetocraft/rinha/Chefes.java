@@ -18,7 +18,11 @@ public final class Chefes {
 		final Especie e = alvo.dadosEspecie();
 		if (e == null || !Regras.lendario(e.raridade()))
 			return null;
-		return "wukoco".equals(e.id()) ? new Rei() : new Lenda();
+		return switch (e.id()) {
+			case "wukoco" -> new Rei();
+			case "nidharok" -> new Abismo();
+			default -> new Lenda();
+		};
 	}
 
 	/** Um Dono do Pedaço: na metade do Vigor, ele chama um ajudante, que luta no lugar dele até cair. */
@@ -189,6 +193,48 @@ public final class Chefes {
 			if (!age() || r.vaiSeGabar())
 				return new Aviso(r.t("chefe.rei.aviso.gaba"), false);
 			return new Aviso(r.t("chefe.rei.aviso." + (parte + 1)), parte == 2);
+		}
+	}
+
+	/**
+	 * O Nidhárok, o Devorador do Abismo, em três partes. No escuro ele só junta fôlego para o golpe mais caro; depois engole a luz, e as
+	 * sombras tomam a arena (trocar o Santuário o enfraquece); no fim a rachadura do peito se abre: ele bate mais forte e também sofre
+	 * mais. Entre uma parte e outra ele toma fôlego, e a rodada é livre. Provisório, como a ficha dele, que é do dono.
+	 */
+	static final class Abismo extends Chefe {
+		/** Quanto por cento ele bate e sofre a mais de peito aberto. */
+		private static final int PEITO = 25;
+
+		Abismo() {
+			super(3, 2 / 3.0, 1 / 3.0);
+		}
+
+		@Override
+		void aoComecar(Rinha r) {
+			r.cantar(r.t("chefe.abismo.carimbo.1"), r.t("chefe.abismo.parte.1", r.nomeDele()));
+		}
+
+		@Override
+		void aoMudar(Rinha r, int parte) {
+			parar(1);
+			r.cantar(r.t("chefe.abismo.carimbo." + (parte + 1)), r.t("chefe.abismo.parte." + (parte + 1), r.nomeDele()));
+			if (parte == 1)
+				r.chamarCampo("santuario_sombras");
+			else {
+				final Modificador peito = new Modificador("peito_aberto", r.t("chefe.abismo.peito"));
+				peito.dano = peito.recebido = PEITO;
+				quem.mods.add(peito);
+			}
+		}
+
+		@Override
+		String porQueNaoAge(Rinha r) {
+			return r.t("chefe.abismo.folego", r.nomeDele());
+		}
+
+		@Override
+		Aviso aviso(Rinha r) {
+			return new Aviso(r.t(age() ? "chefe.abismo.aviso." + (parte + 1) : "chefe.abismo.aviso.folego"), age() && parte == 1);
 		}
 	}
 

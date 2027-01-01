@@ -168,7 +168,7 @@ final class Permanentes {
 
 	private Vec3 cabeca() {
 		final Vec3 v = Pontas.onde(g, "cabeca");
-		return v != null ? v : g.position().add(0, g.getBbHeight() * 0.95, 0);
+		return v != null ? v : g.position().add(0, g.alturaDoDesenho() * 0.95, 0);
 	}
 
 	/** Uma coisa que dá voltas nele: a distância em corpos, a altura de 0 (pés) a 1 (crista) e a pressa. */

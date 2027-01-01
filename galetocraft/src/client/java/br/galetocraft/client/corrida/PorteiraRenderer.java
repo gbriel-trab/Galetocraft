@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 public final class PorteiraRenderer implements BlockEntityRenderer<PorteiraMemoria, PorteiraRenderer.Estado> {
 	private static final Identifier TEXTURA = GaletocraftMod.id("textures/entity/corrida/porteira.png"), SETA = GaletocraftMod.id("textures/entity/corrida/seta.png");
 	/** Do meio aos mastros, onde fica a medalha e quanto a crista sobe na largada: os de ferramentas/gerar_porteira.py, em pixels. */
-	public static final int MASTRO = 34, MEDALHA = 85, FAIXA = 6;
+	public static final int MASTRO = 34, MEDALHA = 91, FAIXA = 6;
 	/** Até quantos blocos abaixo da chapa um mastro procura o chão. */
 	private static final int FUNDO = 8;
 	private static final int FACHO = 0xFFFFC861;
