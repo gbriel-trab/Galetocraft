@@ -233,7 +233,7 @@ final class Combatente {
 		return Math.max(0, Math.min(hp - Math.max(1, risco), preco));
 	}
 
-	/** O Vigor chegou no risco: a luta vai mudar, e nada mais o fere até lá. */
+	/** O Vigor chegou no risco: a luta vai mudar, e até lá nada mais o fere, nem o cura. */
 	boolean noRisco() {
 		return risco > 0 && hp <= risco;
 	}
@@ -516,7 +516,7 @@ final class Combatente {
 	}
 
 	int curar(int quanto) {
-		if (mods.stream().anyMatch(m -> m.semCura))
+		if (noRisco() || mods.stream().anyMatch(m -> m.semCura))
 			return 0;
 		final int antes = hp;
 		hp = Math.min(hpMax, hp + Math.max(0, Especiais.curaRecebida(this, quanto)));

@@ -319,6 +319,20 @@ class ChefesTest {
 		assertFalse(c.rinha.chefe.aviso(c.rinha).cuidado(), "de peito aberto é hora de bater");
 	}
 
+	/** Encostado no risco, ele não escapa da troca de parte se curando na mesma rodada. */
+	@Test
+	void noRiscoNemAMordidaDoDevoradorOCura() {
+		final Cena c = new Cena("faiscoco+salambrasa", "nidharok", new Chefes.Abismo());
+		final Combatente ele = c.ele();
+		ele.hp = ele.risco;
+		assertEquals(0, ele.curar(50));
+		ele.hp = ele.risco + 1;
+		assertEquals(20, ele.curar(20), "fora dele, a cura vale");
+		ele.hp = ele.risco + 1;
+		c.rinha.acao(golpe(c.eu())); // mais rápido, bate primeiro; e ele responde com o Devorador de Trevas
+		assertTrue(c.narrou("engole a luz"), "" + c.narracao);
+	}
+
 	// ------------------------------------------------------------------ em massa
 
 	/** Centenas de Rinhas contra cada chefe, com três e com cinco de cada lado: todas acabam, e nada sai do lugar. */

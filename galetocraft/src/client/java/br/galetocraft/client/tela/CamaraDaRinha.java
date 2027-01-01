@@ -38,6 +38,8 @@ final class CamaraDaRinha {
 	private static final float RASO = -12, FUNDO = 86;
 	/** No cinema: o mínimo que ela anda para a frente, quanto se vira para quem age (0 a 1) e quanto da largura da tela os dois ocupam. */
 	private static final double CHEGA = 0.08, VIRA = 0.35, ENCHE = 0.82;
+	/** Mais alto que isto, ele não cabe na cena dos outros: a câmera se afasta e mira mais em cima. */
+	private static final double GIGANTE = 3.6;
 	/** Por segundo: as teclas que giram, que inclinam e que aproximam. */
 	private static final float GIRA = 100, INCLINA = 60;
 	private static final double ANDA = 7;
@@ -151,7 +153,8 @@ final class CamaraDaRinha {
 			final double h = Math.max(e.de.alturaDoDesenho(), e.em.alturaDoDesenho()), larga = 0.5 * (eixo.length() + 0.5 * e.de.getBbWidth() + 0.5 * e.em.getBbWidth());
 			final double deitada = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()), longe = Math.max(1.25 * larga / deitada, 0.85 * h / emPe) + 0.5 * e.em.getBbWidth();
 			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.55);
-			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale(-0.3 * longe)).add(0, 0.12 * h, 0);
+			// quem bate com o tamanho de uma casa é visto do lado de quem leva: de trás, as asas dele tapariam o golpe
+			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale((e.de.alturaDoDesenho() > GIGANTE ? 0.22 : -0.3) * longe)).add(0, 0.12 * h, 0);
 			corte = 2;
 		}
 		final HitResult bateu = eu.level().clip(new ClipContext(foco, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
@@ -165,7 +168,13 @@ final class CamaraDaRinha {
 		onde = p;
 		giro = giroDe(para);
 		desce = desceDe(para);
-		return new MostraOMundo.Camara(p, giro, desce, true);
+		return new MostraOMundo.Camara(p, giro, desce, !naFrente(eu, p, foco));
+	}
+
+	/** O treinador está entre a câmera e o que ela mostra? Ele então não aparece: assim de perto, taparia a luta. */
+	private static boolean naFrente(LocalPlayer eu, Vec3 daqui, Vec3 foco) {
+		final Vec3 ate = foco.subtract(daqui), dele = eu.position().add(0, 1, 0).subtract(daqui);
+		return dele.length() < ate.length() && dele.normalize().dot(ate.normalize()) > 0.55;
 	}
 
 	void teclas(int girar, int inclinar, int chegar) {
@@ -239,10 +248,12 @@ final class CamaraDaRinha {
 			final Vec3 entre = entreOsDois(meio), alvo = quem == null ? entre : quem.getBoundingBox().getCenter();
 			ator = ator == null ? alvo : ator.lerp(alvo, 1 - Math.exp(-4 * dt));
 			final Vec3 rumo = entre.lerp(ator, VIRA);
-			final double anda = Math.max(CHEGA, 1 - queCabe(mc, olho, entre) / Math.max(0.1, olho.distanceTo(entre)));
-			quer = olho.lerp(rumo, acao < 0.01 ? 0 : anda * acao);
-			final Vec3 para = rumo.subtract(quer);
-			final double f = acao < 0.01 ? 0 : acao;
+			final double ate = Math.max(0.1, olho.distanceTo(entre)), cabe = queCabe(mc, olho, entre);
+			// um gigante não cabe na vista do treinador: ela recua, por cima da cabeça dele, e fica lá com golpe ou sem
+			final double recua = maior > GIGANTE ? Math.max(0, cabe - ate) : 0;
+			final double f = recua > 0 ? 1 : acao < 0.01 ? 0 : acao;
+			quer = recua > 0 ? recuando(eu, olho, entre, recua) : olho.lerp(rumo, f * Math.max(CHEGA, 1 - cabe / ate));
+			final Vec3 para = (recua > 0 ? entre.lerp(ator, 0.4 * VIRA) : rumo).subtract(quer);
 			giroQuer = Mth.rotLerp((float) f, eu.getViewYRot(tick), giroDe(para));
 			desceQuer = Mth.lerp((float) f, eu.getViewXRot(tick), desceDe(para));
 		} else {
@@ -264,6 +275,13 @@ final class CamaraDaRinha {
 			desce = Math.abs(desceQuer - desce) < 0.05f ? desceQuer : Mth.lerp((float) k, desce, desceQuer);
 		}
 		return new MostraOMundo.Camara(onde, giro, desce, angulo != Angulo.CINEMA && onde.distanceToSqr(olho) > 2.2 * 2.2);
+	}
+
+	/** Dos olhos do treinador para trás e um pouco para cima, até uma parede. */
+	private static Vec3 recuando(LocalPlayer eu, Vec3 olho, Vec3 entre, double quanto) {
+		final Vec3 quer = olho.add(olho.subtract(entre).multiply(1, 0, 1).normalize().scale(quanto)).add(0, 0.35 * quanto, 0);
+		final HitResult bateu = eu.level().clip(new ClipContext(olho, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
+		return bateu.getType() == HitResult.Type.MISS ? quer : olho.lerp(bateu.getLocation(), 0.85);
 	}
 
 	private static double desenho(@Nullable Entity e, double senao) {
@@ -304,6 +322,7 @@ final class CamaraDaRinha {
 
 	private Orbita pronta(Vec3 meio, Vec3 olho, @Nullable Entity meu, @Nullable Entity dele) {
 		final float daqui = giroDe(meio.subtract(olho));
+		final double sobra = Math.max(0, maior - GIGANTE);
 		return switch (angulo) {
 			case DE_TRAS -> {
 				if (lugarMeu == null || lugarDele == null || meu == null || dele == null)
@@ -312,8 +331,8 @@ final class CamaraDaRinha {
 				final double altura = Math.max(desenho(meu, 1), desenho(dele, 1));
 				yield new Orbita(lugarMeu.lerp(lugarDele, 0.55).add(0, 0.45 * altura, 0), giroDe(v) + 24, 17, 0.55 * v.horizontalDistance() + 2.4 + 0.8 * altura);
 			}
-			case DO_ALTO -> new Orbita(meio.add(0, 0.5, 0), daqui, 55, 9);
-			case DA_FRENTE -> new Orbita(meio.add(0, 0.6, 0), daqui + 148, 33, 8);
+			case DO_ALTO -> new Orbita(meio.add(0, 0.5 + 0.3 * sobra, 0), daqui, 55, 9 + 1.3 * sobra);
+			case DA_FRENTE -> new Orbita(meio.add(0, 0.6 + 0.3 * sobra, 0), daqui + 148, 33, 8 + 1.3 * sobra);
 			default -> new Orbita(meio.add(0, 1, 0), daqui, 15, 7);
 		};
 	}

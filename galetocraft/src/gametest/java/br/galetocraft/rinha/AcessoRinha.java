@@ -67,6 +67,11 @@ public final class AcessoRinha {
 		});
 	}
 
+	/** Guarda a Rinha de agora para {@link #venceu} e {@link #situacao}, sem mexer nela. */
+	public static void guardar(ServerPlayer p) {
+		ultima = rinha(p);
+	}
+
 	/** Em que pé está, ou ficou, a Rinha do último {@link #semForcas}, para o registro. */
 	public static String situacao(ServerPlayer p) {
 		final Rinha r = ultima;

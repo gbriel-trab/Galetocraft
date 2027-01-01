@@ -119,7 +119,7 @@ public final class MarCena implements CenaNoJogo {
 		for (String fundo : List.of("", "kelp_plant", "brain_coral_block")) {
 			palco.semNinguem();
 			if (!fundo.isEmpty())
-				palco.comando("fill -2 -56 22 3 -54 27 minecraft:" + fundo + " replace water");
+				palco.comando("fill -2 " + (fundo.startsWith("kelp") ? -59 : -56) + " 22 3 -54 27 minecraft:" + fundo + " replace water"); // a alga nasce do fundo
 			final UUID id = solta("polvoco", 0.5, 24);
 			palco.esperar(140);
 			olhar(id, 3, 40, 1.3);
@@ -132,7 +132,7 @@ public final class MarCena implements CenaNoJogo {
 				palco.foto("2_polvoco_" + fundo + "_descoberto");
 				palco.comando("gamemode spectator @p");
 			}
-			palco.comando("fill -2 -56 22 3 -54 27 minecraft:water");
+			palco.comando("fill -2 -59 22 3 -54 27 minecraft:water");
 		}
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.comando("gamemode survival @p");
@@ -158,6 +158,7 @@ public final class MarCena implements CenaNoJogo {
 		palco.conferir(lancar(id), "de dentro da água, a Rinha abre");
 		palco.conferir(palco.noServidor(p -> p.isPassenger()), "e ele ganha uma barrica para sentar");
 		LutaDeTeste.suaVez(palco);
+		palco.fazerNoServidor(AcessoRinha::guardar);
 		palco.log("a Rinha: " + palco.noServidor(AcessoRinha::situacao));
 		palco.esperar(50);
 		palco.foto("3_jangada");

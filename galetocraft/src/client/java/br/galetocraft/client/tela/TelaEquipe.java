@@ -487,7 +487,7 @@ public class TelaEquipe extends TelaBase {
 				Acoes.de("ficha", null, () -> abrir(new TelaGaleto(this, ele)))));
 		if (Evolucao.pronto(ele))
 			l.addFirst(Acoes.de("evoluir", null, () -> EvolucaoNaTela.evoluir(ele)));
-		final int vao = 3, bw = (w - vao * (l.size() - 1)) / l.size();
+		final int vao = l.size() > 5 ? 2 : 3, bw = (w - vao * (l.size() - 1)) / l.size();
 		for (int i = 0; i < l.size(); i++) {
 			final Acoes.Acao a = l.get(i);
 			final int bx = x + i * (bw + vao);

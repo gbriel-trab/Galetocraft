@@ -91,6 +91,18 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O que vale agora na luta de um chefe cabe inteiro na tabuleta debaixo da plaquinha dele. */
+	@Test
+	void oAvisoDoChefeCabeNaTabuleta() {
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values())
+			l.textos().forEach((chave, texto) -> {
+				if (chave.startsWith("chefe.") && chave.contains(".aviso."))
+					cabe(longos, l, texto, 146); // RinhaPlacas.MAIOR
+			});
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** Na Prancheta de Obra, o nome do povo cabe entre as duas setas, e o da casa, na largura da imagem dela. */
 	@Test
 	void osNomesDaObraCabemNaPrancheta() {
