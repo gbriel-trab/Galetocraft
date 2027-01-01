@@ -258,7 +258,7 @@ public final class EntregaCena implements CenaNoJogo {
 		for (Especie e : todas) {
 			if (++i % 2 == 0)
 				continue;
-			final double giro = i * 2.4, raio = nome.equals("vila") ? 44 + 1.4 * i : 14 + 2.6 * i;
+			final double giro = i * 2.4, raio = nome.equals("vila") ? 44 + 0.9 * i : 14 + 1.5 * i; // são 51 espécies: o último ainda cai no pedaço carregado
 			nasce(e.id() + ":12", onde.getX() + (int) (raio * Math.cos(giro)), onde.getZ() + (int) (raio * Math.sin(giro)));
 		}
 		palco.esperarAte(900, () -> palco.noCliente(mc -> Mapa.chaoEmDia()));
