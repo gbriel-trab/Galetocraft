@@ -115,6 +115,12 @@ public final class HabitatGaletos {
 		return NOTURNOS.contains(especie);
 	}
 
+	/** As regiões onde esta espécie mora, a dela em primeiro; nenhuma se ela só aparece de outro jeito. */
+	public static Set<Regioes.Regiao> regioes(String especie) {
+		final Habitat h = HABITATS.get(especie);
+		return Regioes.deQuemMora(especie, h == null ? List.of() : h.biomas());
+	}
+
 	/** O habitat de todas as espécies, pelo id. */
 	static Map<String, Habitat> habitats() {
 		return HABITATS;

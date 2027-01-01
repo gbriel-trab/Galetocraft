@@ -425,6 +425,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		return false;
 	}
 
+	/** Ela se desenha em cima do mundo: aparece no lugar, sem deslizar. */
+	@Override
+	boolean desliza() {
+		return false;
+	}
+
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
 		// sem escurecer nem desfocar: a Rinha acontece no próprio mundo

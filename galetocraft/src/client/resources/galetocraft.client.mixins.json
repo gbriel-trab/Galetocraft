@@ -16,6 +16,7 @@
 		"ItemStackMixin",
 		"JanelaAcesso",
 		"PlayerModelMixin",
+		"ScreenMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"OssoProntoMixin",

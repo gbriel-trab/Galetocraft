@@ -214,23 +214,22 @@ public class TelaEspecie extends TelaBase {
 
 		// prancha com o modelo 3D de frente e a proporção de sexos no canto
 		final int topo = ey + 13, base = yTitAtr - 5;
-		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
 		// no meio do espaço que sobra entre o que ela deixa e os trabalhos dela: quem tem asa larga não fica atrás dos desenhos
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, (DESPOJOS - Oficios.larguraNoCanto(esp.id(), capturada)) / 2, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, (DESPOJOS - Oficios.larguraNoCanto(esp.id(), capturada)) / 2, mx, my, dica, Terreiro.TEXTO);
 		final double pm = esp.probabilidadeMacho();
 		if (!capturada)
-			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
+			Cenario.letreiro(g, font, "♂ ? ♀ ?", x + 5, topo + 5, Terreiro.SUAVE);
 		else if (pm >= 0.999)
-			g.drawString(font, Textos.s("especie.so_macho"), x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
+			Cenario.letreiro(g, font, Textos.s("especie.so_macho"), x + 5, topo + 5, Cenario.MACHO);
 		else if (pm <= 0.001)
-			g.drawString(font, Textos.s("especie.so_femea"), x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
+			Cenario.letreiro(g, font, Textos.s("especie.so_femea"), x + 5, topo + 5, Cenario.FEMEA);
 		else if (!Simples.ligado()) {
 			final String m = "♂ " + Math.round(pm * 100) + "%", f = "♀ " + Math.round((1 - pm) * 100) + "%";
 			// na tela pequena, um ao lado do outro: embaixo fica o que ela deixa
 			final boolean lado = base - topo < 50;
-			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
-			g.drawString(font, f, x + 6 + (lado ? font.width(m) + 4 : 0), topo + (lado ? 5 : 15), LivroAntigo.TINTA_ROSA, false);
+			final int ml = Cenario.letreiro(g, font, m, x + 5, topo + 5, Cenario.MACHO);
+			Cenario.letreiro(g, font, f, x + 5 + (lado ? ml + 1 : 0), topo + (lado ? 5 : 18), Cenario.FEMEA);
 		}
 		despojos(g, x + 5, base - 21, mx, my, dica);
 		Oficios.canto(g, font, toque, esp.id(), capturada, x + w - 5, topo + 5, mx, my, dica);
@@ -241,10 +240,9 @@ public class TelaEspecie extends TelaBase {
 		final Despojos.DaEspecie d = Despojos.de(esp.id());
 		if (d == null)
 			return;
-		g.fill(x, y, x + 18, y + 18, 0x30A0783C);
+		Terreiro.nicho(g, x, y, 18, 18, false);
 		g.renderItem(d.deixa(), x + 1, y + 1);
-		g.fill(x + 20, y, x + 38, y + 18, 0x30A0783C);
-		g.renderOutline(x + 20, y, 18, 18, 0xFFC9962E);
+		Terreiro.nicho(g, x + 20, y, 18, 18, true);
 		g.renderItem(d.raro(), x + 21, y + 1);
 		if (!toque.ler("despojos", x, y, DESPOJOS, 18, mx, my))
 			return;

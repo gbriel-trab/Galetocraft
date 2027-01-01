@@ -90,9 +90,7 @@ public class TelaFilhote extends TelaBase {
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = (width - LARGURA) / 2, y = (height - ALTURA) / 2;
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, x + 12, y + 16, FOTO_L, ALTURA - 28, 0xFF2B5633);
-		modelo(g, pede.especie(), x + 13, y + 17, x + 11 + FOTO_L, y + ALTURA - 13, mx, my);
-		g.renderOutline(x + 11, y + 15, FOTO_L + 2, ALTURA - 26, COR_BORDA_FRACA);
+		Cenario.vitrine(g, pede.especie(), x + 14, y + 18, FOTO_L - 4, ALTURA - 32, mx, my, 0.82f);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERDE);
 		final int tx = x + 12 + FOTO_L + 10, tw = x + LARGURA - 12 - tx;
 		final Guardado quem = escolhido == null ? null : equipe().achar(escolhido);

@@ -214,7 +214,7 @@ public class TelaVelho extends TelaBase {
 			e.bodyRot = lado * 16;
 			e.yRot = lado * 14;
 			e.xRot = -12;
-			g.submitEntityRenderState(e, ESCALA, new Vector3f(0, (alto / 2f - 6) / ESCALA, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + DELE_L, y + alto);
+			vivo(g, e, ESCALA, new Vector3f(0, (alto / 2f - 6) / ESCALA, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + DELE_L, y + alto);
 		}
 		g.renderOutline(x - 1, y - 1, DELE_L + 2, alto + 2, COR_BORDA_FRACA);
 	}

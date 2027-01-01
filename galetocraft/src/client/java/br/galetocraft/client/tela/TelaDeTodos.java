@@ -124,9 +124,7 @@ public class TelaDeTodos extends TelaBase {
 		final int lado = x + 14, coluna = x + LARGURA - 14 - COLUNA, baixo = y + ALTURA - 12;
 		final List<String> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.plumagem(g, lado, y + 18, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
-		modelo(g, especie(), lado, y + 18, lado + RETRATO_L, y + 18 + RETRATO_A, mx, my);
-		g.renderOutline(lado - 1, y + 17, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
+		Cenario.vitrine(g, especie(), lado + 2, y + 20, RETRATO_L - 4, RETRATO_A - 4, mx, my, 0.84f);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
 		premio(g, lado, y + 18 + RETRATO_A + 6, mx, my, dica);
 

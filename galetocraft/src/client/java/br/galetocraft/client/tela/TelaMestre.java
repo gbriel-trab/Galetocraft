@@ -149,7 +149,7 @@ public class TelaMestre extends TelaBase {
 			v.xRot = -altura * 14;
 		}
 		final float alto = e instanceof MestreRenderer.Estado m ? m.alto : e.boundingBoxHeight; // inteiro, com a crista, o chapéu ou a copa
-		g.submitEntityRenderState(e, Math.max(10, (y2 - y1) / (alto + 0.2f)), new Vector3f(0, alto / 2 + 0.02f, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x1, y1, x2, y2);
+		vivo(g, e, Math.max(10, (y2 - y1) / (alto + 0.2f)), new Vector3f(0, alto / 2 + 0.02f, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x1, y1, x2, y2);
 	}
 
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,

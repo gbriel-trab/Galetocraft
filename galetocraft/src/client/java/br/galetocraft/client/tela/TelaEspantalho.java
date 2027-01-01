@@ -413,7 +413,7 @@ public class TelaEspantalho extends TelaBase {
 			e.blockRenderState = new Display.BlockDisplay.BlockRenderState(estado);
 			e.renderState = new Display.RenderState(t -> onde, Display.BillboardConstraints.FIXED, -1, t -> 0, t -> 0, -1);
 			e.lightCoords = 15728880;
-			g.submitEntityRenderState(e, escala, new Vector3f(0, 1.2f, 0), pose, camera, x1, y1, x2, y2);
+			vivo(g, e, escala, new Vector3f(0, 1.2f, 0), pose, camera, x1, y1, x2, y2);
 		}
 	}
 }

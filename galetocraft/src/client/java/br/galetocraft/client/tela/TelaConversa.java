@@ -227,7 +227,7 @@ public final class TelaConversa extends TelaBase {
 		final Quaternionf camera = new Quaternionf(), pose = new Quaternionf().rotateZ((float) Math.PI);
 		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
 		final float meio = e.alto - (RETRATO_A / 2f - 6) / ESCALA;
-		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
+		vivo(g, e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 
 	/** O saco e o grão que cai do furo, na cor do que aquela vila guarda: um pulinho de cada vez, para o lado de fora. */

@@ -65,7 +65,7 @@ public class TelaSons extends TelaBase {
 			new Linha("mapa.op.mostra", Stream.of(Filtro.values()).map(TelaSons::filtro).toList()));
 	private final List<Linha> ajuda = List.of(new Linha("ajuda.op.companheiro", Stream.of("desligada", "so_pedindo", "ligada").map(this::ajuda).toList()),
 			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()), ligado("ajuda.op.guia", Opcoes::guia, Opcoes::guia), ligado("ajuda.op.time", Opcoes::time, Opcoes::time),
-			escolha("ajuda.op.numeros", () -> Opcoes.detalhes() ? 1 : 0, i -> Opcoes.detalhes(i == 1), "ajuda.op.numeros.simples", "ajuda.op.numeros.todos"));
+			escolha("ajuda.op.numeros", () -> Opcoes.detalhes() ? 1 : 0, i -> Opcoes.detalhes(i == 1), "ajuda.op.numeros.simples", "ajuda.op.numeros.todos"), ligado("ajuda.op.movimento", Opcoes::movimento, Opcoes::movimento));
 	private final List<Linha> mundo = Stream.of(AjustesDoMundo.Ajuste.values()).map(TelaSons::doMundo).toList();
 	private Parte parte;
 

@@ -70,6 +70,12 @@ public class TelaRoda extends TelaBase {
 	}
 
 	/** O mundo não embaça: só o meio escurece um pouco, para o que está escrito se ler. */
+	/** Ela se desenha em cima do mundo: aparece no lugar, sem deslizar. */
+	@Override
+	boolean desliza() {
+		return false;
+	}
+
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
 		g.fill(0, 0, width, height, (int) (0x58 * abriu()) << 24 | 0x140A04);

@@ -309,6 +309,6 @@ public class TelaCadeira extends TelaBase {
 		final Quaternionf camera = new Quaternionf(), pose = new Quaternionf().rotateZ((float) Math.PI);
 		// o alto da crista ou do chapéu fica a uns pixels da moldura
 		final float meio = e.alto - (RETRATO_A / 2f - 5) / ESCALA;
-		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
+		vivo(g, e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 }

@@ -27,6 +27,7 @@
   "time.zzz": ["z", "z"],
   "time.dica": ["Clique: escolher e ver tudo. Botão direito: só escolher", "Click: choose and see everything. Right-click: just choose"],
   "ajuda.op.time": ["Time na tela", "On-screen team"],
+  "ajuda.op.movimento": ["Movimento", "Motion"],
   "bando.caixa": ["Na Caixa: %s", "In the Box: %s"],
   "caixa.titulo": ["Caixa de Galetos", "Galeto Box"],
   "caixa.numero": ["Caixa %s", "Box %s"],

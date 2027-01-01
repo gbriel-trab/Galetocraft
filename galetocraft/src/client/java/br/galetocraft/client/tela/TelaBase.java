@@ -31,11 +31,13 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -90,6 +92,13 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	private final @Nullable Screen anterior;
 	/** Onde o mouse está neste desenho. */
 	private int ratoX, ratoY;
+	/** Quando esta tela apareceu, e de que lado ela vem: do mundo sobe; de outra página entra pela direita, e quem volta, pela esquerda. */
+	private long apareceu;
+	private int vemDe;
+	/** A página que acabou de fechar para voltar à anterior. */
+	private static @Nullable Screen voltandoPara;
+	/** O quanto o desenho desta tela está fora do lugar agora: o galeto em 3D não segue o desenho sozinho. */
+	private static int desvioX, desvioY;
 
 	protected TelaBase(Component titulo) {
 		super(titulo);
@@ -109,7 +118,47 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	/** Sair daqui, com o Esc ou com o botão do canto, é voltar à página anterior; sem nenhuma, ao jogo. */
 	@Override
 	public void onClose() {
+		voltandoPara = anterior;
 		Minecraft.getInstance().setScreen(anterior);
+	}
+
+	/** Esta tela desliza ao aparecer? As que se desenham em cima do mundo ficam no lugar. */
+	boolean desliza() {
+		return true;
+	}
+
+	/** De 0 a 1: quanto desta tela já chegou. */
+	private float chegada() {
+		return !Movimento.ligado() ? 1 : Movimento.macio((Util.getMillis() - apareceu) / (float) (vemDe == 0 ? Movimento.TELA : Movimento.PAGINA));
+	}
+
+	/** Chamadas pelo jogo antes e depois do desenho inteiro desta tela (ScreenMixin). */
+	public final void chegando(GuiGraphics g) {
+		final float falta = desliza() ? 1 - chegada() : 0;
+		desvioX = Math.round(falta * 14 * vemDe);
+		desvioY = vemDe == 0 ? Math.round(falta * 12) : 0;
+		g.pose().pushMatrix();
+		g.pose().translate(desvioX, desvioY);
+	}
+
+	public final void chegou(GuiGraphics g) {
+		g.pose().popMatrix();
+		desvioX = desvioY = 0;
+	}
+
+	/** O mundo fica macio e escuro atrás da tela, com a luz no meio dela; umas penas caem devagar. */
+	@Override
+	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
+		if (minecraft.level == null) {
+			super.renderBackground(g, mx, my, tick);
+			return;
+		}
+		renderBlurredBackground(g);
+		final float luz = vemDe == 0 ? chegada() : 1;
+		g.fill(0, 0, width, height, (int) (0x58 * luz) << 24 | 0x1A0E06);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.peca("vinheta"), 0, 0, width, height, luz);
+		Movimento.penas(g, width, height, luz);
+		minecraft.gui.renderDeferredSubtitles();
 	}
 
 	@Override
@@ -258,6 +307,10 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	@Override
 	public void added() {
 		super.added();
+		apareceu = Util.getMillis();
+		vemDe = voltandoPara == this ? -1 : anterior != null ? 1 : 0;
+		voltandoPara = null;
+		Movimento.limpar();
 		caberNaJanela();
 		toque.soltar();
 		Terreiro.linha = null;
@@ -309,7 +362,14 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 
 	static void barra(GuiGraphics g, int x, int y, int w, int h, double fracao, int cor) {
 		g.fill(x, y, x + w, y + h, 0xFF1A100A);
-		g.fill(x, y, x + (int) Math.round(w * Math.max(0, Math.min(1, fracao))), y + h, cor);
+		final int l = Math.round(w * Movimento.barra(x, y, w, h, fracao));
+		if (l <= 0)
+			return;
+		g.fill(x, y, x + l, y + h, cor);
+		if (h >= 3) { // a luz em cima e a sombra no pé, como um canudo
+			g.fill(x, y, x + l, y + 1, 0x60FFFFFF);
+			g.fill(x, y + h - 1, x + l, y + h, 0x40000000);
+		}
 	}
 
 	/** Modelo do galeto da espécie, centrado na caixa e olhando para o mouse. */
@@ -416,7 +476,12 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		if (!cabe(x1, y1, x2, y2))
 			return;
 		final Quaternionf camera = new Quaternionf().rotateX(inclinacao * Mth.DEG_TO_RAD);
-		g.submitEntityRenderState(estado, escala, centro, new Quaternionf().rotateZ((float) Math.PI).mul(camera), camera, x1, y1, x2, y2);
+		vivo(g, estado, escala, centro, new Quaternionf().rotateZ((float) Math.PI).mul(camera), camera, x1, y1, x2, y2);
+	}
+
+	/** Alguém em 3D na tela, no lugar em que o desenho dela está agora: enquanto a página desliza, ele desliza junto. */
+	static void vivo(GuiGraphics g, EntityRenderState estado, float escala, Vector3f centro, Quaternionf pose, Quaternionf camera, int x1, int y1, int x2, int y2) {
+		g.submitEntityRenderState(estado, escala, centro, pose, camera, x1 + desvioX, y1 + desvioY, x2 + desvioX, y2 + desvioY);
 	}
 
 	/**
@@ -503,7 +568,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		e.xRot = -altura * 14 - (Aprendizes.ehAprendiz(e.quem) && e.quem.endsWith("_0") ? 18 : 0); // o chapéu emprestado tapa os olhos de quem não levanta a cabeça
 		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
 		final float meio = e.alto - (a / 2f - 6) / escala;
-		g.submitEntityRenderState(e, escala, new Vector3f(0, meio, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + l, y + a);
+		vivo(g, e, escala, new Vector3f(0, meio, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + l, y + a);
 	}
 
 	static final int PRESENTE_L = 110, PRESENTE_A = 136;

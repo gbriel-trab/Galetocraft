@@ -247,7 +247,7 @@ public class TelaEquipe extends TelaBase {
 		final int w = MEIO_L, fim = y + PAINEL_A;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), x, y, w, PAINEL_A);
 		vestindo(ele.leva());
-		giro.desenhar(g, font, toque, ele.especie(), x + 6, y + 28, x + w - 6, fim - 27, fim - 27, 0.86f, 0, mx, my, new ArrayList<>(), LivroAntigo.TINTA);
+		giro.desenhar(g, font, toque, ele.especie(), x + 9, y + 32, x + w - 9, fim - 30, fim - 30, 0.84f, 0, mx, my, new ArrayList<>(), Terreiro.TEXTO);
 		// o nome, e o lápis que o muda
 		final String nome = LivroAntigo.caber(font, Apelidos.chamado(ele), w - 34);
 		final int nl = font.width(nome), nx = x + (w - nl - 12) / 2;
@@ -276,7 +276,7 @@ public class TelaEquipe extends TelaBase {
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 		// a medalha do que ele leva: clicar nela é dar ou trocar
-		final int ml = Medalha.LADO, tx = x + 7, ty = y + 31;
+		final int ml = Medalha.LADO, tx = x + 11, ty = y + 34;
 		final boolean medalha = toque.por("medalha", tx, ty, ml, ml, mx, my, () -> {
 			dando = !dando;
 			racao = -1;
