@@ -147,7 +147,7 @@ public final class MovimentoCena implements CenaNoJogo {
 	private static final Map<String, String[]> CASA = Map.ofEntries(Map.entry("tartugalo", new String[] { "sand", "4000" }), Map.entry("polvoco", new String[] { "sand", "4000" }),
 			Map.entry("baiaco", new String[] { "sand", "4000" }), Map.entry("martelion", new String[] { "smooth_sandstone", "4000" }), Map.entry("morsgard", new String[] { "snow_block", "4000" }),
 			Map.entry("medusiria", new String[] { "prismarine", "4000" }), Map.entry("abissolume", new String[] { "deepslate", "12900" }), Map.entry("glacibala", new String[] { "snow_block", "4000" }),
-			Map.entry("orcarrasco", new String[] { "smooth_basalt", "4000" }), Map.entry("nidharok", new String[] { "crimson_nylium", "12700" }));
+			Map.entry("orcarrasco", new String[] { "smooth_basalt", "4000" }), Map.entry("nidharok", new String[] { "crimson_nylium", "4000" }));
 
 	private void desfile(String especie) {
 		this.palco.limpar();
@@ -169,7 +169,10 @@ public final class MovimentoCena implements CenaNoJogo {
 			mundo.addFreshEntity(g);
 			return g;
 		});
-		this.palco.esperar(20);
+		for (int i = 0; i < 20; i++) { // a câmera já começa no lugar
+			this.palco.esperar(1);
+			this.palco.fazerNoCliente(this::acompanhar);
+		}
 		filme("desfile_" + especie);
 		final double[] maior = new double[5];
 		final double passeio = this.palco.noServidor(j -> this.ele.modPasseio());
