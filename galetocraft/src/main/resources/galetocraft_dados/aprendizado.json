@@ -28573,6 +28573,27 @@
     "balanceado": "revisao_22_12"
    },
    {
+    "id": "ruido_branco",
+    "nome": "Ruído Branco",
+    "elemento": "Escuridão",
+    "categoria": "suporte",
+    "poder": null,
+    "energia": 30,
+    "descricao": "O próximo ataque do adversário causa 50% menos dano.",
+    "efeito": "O próximo ataque do adversário causa 50% menos dano.",
+    "estado": null,
+    "chance_estado": null,
+    "efeito_nucleo": {},
+    "banco": {
+     "energia": 40,
+     "descricao": "Golpe suporte de Ar."
+    },
+    "exclusivo": false,
+    "metodo": "nivel",
+    "nivel": 9,
+    "balanceado": "revisao_22_12"
+   },
+   {
     "id": "gc019a005",
     "nome": "Corte do Manto",
     "elemento": "Neutro",
@@ -28591,24 +28612,6 @@
      "estado": null,
      "chance_estado": null
     },
-    "exclusivo": false,
-    "metodo": "nivel",
-    "nivel": 9,
-    "balanceado": "revisao_22_12"
-   },
-   {
-    "id": "bote_no_breu",
-    "nome": "Bote no Breu",
-    "elemento": "Escuridão",
-    "categoria": "fisico",
-    "poder": 70,
-    "energia": 30,
-    "descricao": "+50% de dano em quem está com um estado negativo.",
-    "efeito": "+50% de dano em quem está com um estado negativo.",
-    "estado": null,
-    "chance_estado": null,
-    "efeito_nucleo": {},
-    "banco": null,
     "exclusivo": false,
     "metodo": "nivel",
     "nivel": 13,
@@ -28633,20 +28636,20 @@
     "balanceado": "revisao_22_12"
    },
    {
-    "id": "ruido_branco",
-    "nome": "Ruído Branco",
-    "elemento": "Escuridão",
+    "id": "G099",
+    "nome": "Passo Firme",
+    "elemento": null,
     "categoria": "suporte",
     "poder": null,
     "energia": 30,
-    "descricao": "O próximo ataque do adversário causa 50% menos dano.",
-    "efeito": "O próximo ataque do adversário causa 50% menos dano.",
+    "descricao": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
+    "efeito": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
     "estado": null,
     "chance_estado": null,
     "efeito_nucleo": {},
     "banco": {
-     "energia": 40,
-     "descricao": "Golpe suporte de Ar."
+     "energia": 35,
+     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
     },
     "exclusivo": false,
     "metodo": "nivel",
@@ -28693,21 +28696,18 @@
     "balanceado": "revisao_22_12"
    },
    {
-    "id": "G099",
-    "nome": "Passo Firme",
-    "elemento": null,
-    "categoria": "suporte",
-    "poder": null,
+    "id": "bote_no_breu",
+    "nome": "Bote no Breu",
+    "elemento": "Escuridão",
+    "categoria": "fisico",
+    "poder": 70,
     "energia": 30,
-    "descricao": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
-    "efeito": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
+    "descricao": "+50% de dano em quem está com um estado negativo.",
+    "efeito": "+50% de dano em quem está com um estado negativo.",
     "estado": null,
     "chance_estado": null,
     "efeito_nucleo": {},
-    "banco": {
-     "energia": 35,
-     "descricao": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia."
-    },
+    "banco": null,
     "exclusivo": false,
     "metodo": "nivel",
     "nivel": 33,

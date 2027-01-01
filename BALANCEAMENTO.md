@@ -637,17 +637,17 @@ Tudo em % de vitórias; a última coluna são os pontos que a passiva acrescenta
 
 **Conferido também, antes e depois:** os treinos com os Mestres, a Noite dos sete, a Copa e o trio continuam na mesma dificuldade, dentro da margem do sorteio. A escada do galinheiro ficou uns 4 pontos mais fácil no começo e lá no alto, e quase igual no meio: no degrau 1 um time razoável vence 92 em 100 (eram 89), no degrau 15 vence 56 (eram 59) e no degrau 30 vence 33 (eram 28), com 3.000 lutas por degrau. Para o meio dela não afrouxar, os trios do degrau 14 ao 19 vêm com menos Caipiras, e os do 14 ao 16 jogam um pouco melhor. Os chefes (a Lenda, os Donos do Pedaço, os chefões) ficaram um pouco mais fáceis, uns 5 pontos de vitória em média, porque o bando de Caipiras e Raçudos de quem desafia ficou mais parelho.
 
-## Os 51 galetos, todos contra todos (01/01/2027, versão 0.24.0)
+## Os 51 galetos, todos contra todos (01/01/2027, versão 0.24.1)
 
-Mesma conta da 0.23.0 (`ferramentas/simular_rinha.sh torneio 24`, níveis 12, 25 e 50), agora com os dez galetos novos e com a ficha fechada do Vésperon. **Força** é a média de duelo, mato e 3 contra 3 nos três níveis, em % de vitórias.
+Mesma conta da 0.23.0 (`ferramentas/simular_rinha.sh torneio 24`, níveis 12, 25 e 50), agora com os dez galetos novos e com o Vésperon equilibrado. **Força** é a média de duelo, mato e 3 contra 3 nos três níveis, em % de vitórias.
 
 | Raridade | Quantos | Do mais fraco ao mais forte | Média | Na 0.23.0 |
 |---|---|---|---|---|
 | Caipiras | 15 | **27% a 37%** | **33%** | 31% a 35% |
-| Raçudos | 15 | **33% a 50%** | **42%** | 35% a 46% |
-| Campeões | 3 | **53% a 58%** | **55%** | 49% a 55% |
-| Encantados | 13 | **51% a 76%** | **60%** | 54% a 67% |
-| Lendas | 2 | **81% a 84%** | **82%** | 80% a 86% |
+| Raçudos | 15 | **33% a 49%** | **42%** | 35% a 46% |
+| Campeões | 3 | **53% a 58%** | **56%** | 49% a 55% |
+| Encantados | 13 | **51% a 66%** | **60%** | 54% a 67% |
+| Lendas | 2 | **81% a 84%** | **83%** | 80% a 86% |
 
 As faixas não contam Glacibala, Orcarrasco e Nidhárok: os números deles são provisórios, à espera das fichas do dono ([Glacibala](FICHA_GLACIBALA.md), [Orcarrasco](FICHA_ORCARRASCO.md) e [Nidhárok](FICHA_NIDHAROK.md)).
 
@@ -668,27 +668,38 @@ As faixas não contam Glacibala, Orcarrasco e Nidhárok: os números deles são 
 
 | Galeto | Passiva | Duelo, níveis 12 / 25 / 50 | Ele no mato | 3 contra 3 | Força | Quanto a passiva vale |
 |---|---|---|---|---|---|---|
-| Baiacó | Espinhos | 39 / 30 / 44 | 33 | 42 | **37** | +13 |
 | Polvocó | Bicada Dupla | 42 / 36 / 34 | 33 | 42 | **37** | +6 |
-| Tartugalo | Osso Duro | 34 / 52 / 32 | 17 | 43 | **33** | +16 |
-| Morsgard | Osso Duro | 53 / 58 / 47 | 41 | 52 | **48** | +13 |
-| Medusíria | Cura Ligeira | 51 / 51 / 54 | 41 | 50 | **48** | +5 |
-| Martélion | Sangue Quente | 56 / 51 / 48 | 39 | 49 | **46** | +10 |
-| Abissolume | Oportunista | 49 / 39 / 38 | 32 | 45 | **40** | +4 |
-| Glacibala (provisório) | – | 63 / 61 / 65 | 49 | 57 | **56** | – |
-| Orcarrasco (provisório) | – | 52 / 55 / 66 | 45 | 52 | **52** | – |
-| Nidhárok (provisório) | – | 56 / 53 / 56 | 42 | 53 | **50** | – |
+| Baiacó | Espinhos | 39 / 30 / 44 | 33 | 40 | **37** | +13 |
+| Tartugalo | Osso Duro | 34 / 53 / 32 | 17 | 45 | **34** | +16 |
+| Morsgard | Osso Duro | 53 / 58 / 47 | 42 | 51 | **49** | +13 |
+| Medusíria | Cura Ligeira | 52 / 51 / 54 | 40 | 50 | **47** | +5 |
+| Martélion | Sangue Quente | 57 / 51 / 48 | 38 | 49 | **46** | +11 |
+| Abissolume | Oportunista | 50 / 39 / 38 | 32 | 45 | **40** | +4 |
+| Glacibala (provisório) | – | 64 / 61 / 66 | 49 | 56 | **56** | – |
+| Orcarrasco (provisório) | – | 53 / 56 / 66 | 45 | 52 | **52** | – |
+| Nidhárok (provisório) | – | 56 / 54 / 56 | 43 | 55 | **51** | – |
 
 - **Os sete Caipiras e Raçudos** usam as passivas divididas (o Morsgard, Osso Duro; o Tartugalo também) e têm três golpes só deles, nos níveis 17, 37 e 50.
 - **O Nidhárok luta sem passiva**, e por isso hoje vence como um Campeão: ela e a ficha são do dono. Ele leva o quádruplo de um golpe de Água, e 16 dos 51 são de Água.
 
-### O Vésperon com a Asa Caída
+### O Vésperon, antes e depois
 
-| Galeto | Passiva | Duelo, níveis 12 / 25 / 50 | Ele no mato | 3 contra 3 | Força | Quanto a passiva vale |
+O dono pediu para equilibrar ele em 01/01/2027.
+
+| | Duelo, níveis 12 / 25 / 50 | Só contra Encantados | Ele no mato | 3 contra 3 | Força | Quanto a asa vale |
 |---|---|---|---|---|---|---|
-| Vésperon | Asa Caída | 94 / 90 / 78 | 72 | 70 | **76** | +7 |
+| 0.24.0 | 94 / 90 / 78 | 92 / 84 / 62 | 72 | 70 | **76** | +7 |
+| **Agora** | 76 / 75 / 70 | 60 / 56 / 51 | 60 | 60 | **65** | +12 |
+| Os outros Encantados | 51 a 83 / 43 a 74 / 56 a 76 | – | 42 a 66 | 52 a 62 | 51 a 66 | – |
 
-Ele ficou **bem acima dos outros Encantados**, mais ainda nos níveis baixos (94% no 12, 90% no 25 e 78% no 50). Os números são os que o dono fechou, e mexer neles é decisão dele.
+**Por que ele sobrava:** Gelo e Escuridão batem em dobro em seis dos oito elementos, ele não tem fraqueza nenhuma e, desde o nível 9, o Corte do Manto tirava 25% de todo golpe que ele levava. Ganhava a luta antes de precisar da asa.
+
+**O que mudou** (a soma continua 550, e o Ataque Físico continua 160):
+
+- Defesa Física de 95 para 80, Defesa Mágica de 80 para 70, Vigor de 130 para 120 e Agilidade de 60 para 50. O que saiu foi para o Ataque Mágico, de 25 para 70, que nenhum golpe dele usa.
+- O Corte do Manto vem no nível 13, em vez do 9, e deixa o kit mais cedo. Trocaram de nível também o Ruído Branco (21 para 9), o Passo Firme (33 para 21) e o Bote no Breu (13 para 33).
+
+**O que foi medido e não serviu:** só baixar o Ataque Físico (com 120, ele ainda vencia 91% no nível 12, porque as lutas já estavam decididas com folga) e fazer a asa repetir 25% em vez de 50% (91%, 88% e 72%, e a passiva dele virava enfeite).
 
 ### O Nidhárok do mato é um chefe
 
@@ -696,7 +707,7 @@ Ele só existe no Nether e luta sozinho contra o Bando, em três partes (ver [FI
 
 | Lenda do mato | Bando comum | Os três certos para ela | Os três certos, com comida | Rodadas |
 |---|---|---|---|---|
-| Quetzalcocó | 4 | 53 | 63 | 12 |
+| Quetzalcocó | 4 | 53 | 62 | 12 |
 | Wukocó | 14 | 38 | 49 | 14 |
 | **Nidhárok** | 19 | 50 | 68 | 11 |
 
@@ -704,43 +715,43 @@ Ele só existe no Nether e luta sozinho contra o Bando, em três partes (ver [FI
 
 | Galeto | Passiva | Duelo, níveis 12 / 25 / 50 | Ele no mato | 3 contra 3 | Força | Quanto a passiva vale |
 |---|---|---|---|---|---|---|
-| Espinhocó | Espinhos | 39 / 39 / 38 | 30 | 41 | **37** | +9 |
-| Axococó | Cura Ligeira | 34 / 42 / 40 | 27 | 42 | **36** | +9 |
-| Libelocó | Bicada Dupla | 35 / 34 / 43 | 26 | 42 | **35** | +7 |
+| Espinhocó | Espinhos | 39 / 39 / 38 | 30 | 42 | **37** | +9 |
+| Axococó | Cura Ligeira | 34 / 42 / 40 | 27 | 43 | **36** | +9 |
+| Libelocó | Bicada Dupla | 35 / 34 / 43 | 27 | 42 | **35** | +7 |
+| Vagaló | Pequeno Valente | 22 / 43 / 38 | 24 | 45 | **34** | +8 |
 | Castorocó | Osso Duro | 34 / 47 / 42 | 16 | 46 | **34** | +12 |
-| Vagaló | Pequeno Valente | 22 / 43 / 38 | 24 | 43 | **34** | +7 |
-| Quartzaló | Espinhos | 38 / 38 / 35 | 23 | 41 | **34** | +7 |
+| Quartzaló | Espinhos | 38 / 38 / 35 | 23 | 42 | **34** | +7 |
 | Mariposocó | Oportunista | 40 / 25 / 31 | 27 | 39 | **33** | +4 |
-| Carangocó | Casca Grossa | 31 / 38 / 35 | 21 | 41 | **32** | +18 |
-| Garnaparte | Pequeno Valente | 19 / 38 / 21 | 23 | 39 | **29** | +6 |
-| Taturico | Casca Grossa | 22 / 34 / 27 | 19 | 39 | **29** | +11 |
-| Morcegalo | Oportunista | 21 / 34 / 31 | 16 | 37 | **28** | +4 |
-| Salambrasa | Sangue Quente | 25 / 26 / 27 | 18 | 37 | **27** | +5 |
-| Marulino | Cura Ligeira | 42 / 59 / 57 | 46 | 50 | **50** | +10 |
-| Trovim | Bicada Dupla | 46 / 46 / 54 | 39 | 50 | **46** | +7 |
-| Cisneve | Casca Grossa | 50 / 42 / 50 | 41 | 49 | **46** | +15 |
+| Carangocó | Casca Grossa | 32 / 38 / 36 | 21 | 40 | **32** | +18 |
+| Garnaparte | Pequeno Valente | 19 / 38 / 21 | 22 | 40 | **29** | +6 |
+| Taturico | Casca Grossa | 22 / 35 / 28 | 19 | 38 | **28** | +12 |
+| Morcegalo | Oportunista | 21 / 34 / 31 | 17 | 36 | **27** | +4 |
+| Salambrasa | Sangue Quente | 25 / 26 / 27 | 18 | 36 | **27** | +5 |
+| Marulino | Cura Ligeira | 42 / 59 / 57 | 46 | 50 | **49** | +10 |
+| Trovim | Bicada Dupla | 47 / 46 / 54 | 39 | 50 | **46** | +8 |
+| Cisneve | Casca Grossa | 51 / 42 / 50 | 41 | 47 | **45** | +15 |
 | Oleana | Cura Ligeira | 52 / 45 / 39 | 43 | 48 | **45** | +6 |
-| Ventisco | Oportunista | 41 / 44 / 51 | 40 | 47 | **44** | +4 |
-| Esporacus | Sangue Quente | 47 / 49 / 48 | 34 | 48 | **44** | +8 |
-| Kintsugema | Emendas de Ouro | 40 / 45 / 37 | 25 | 44 | **37** | +10 |
-| Faíscocó | Bicada Dupla | 44 / 42 / 25 | 28 | 41 | **35** | +4 |
-| Dunico | Sangue Quente | 38 / 31 / 40 | 29 | 40 | **35** | +9 |
-| Cinerim | Osso Duro | 33 / 27 / 40 | 27 | 42 | **34** | +11 |
-| Corvino | Pequeno Valente | 26 / 36 / 40 | 23 | 43 | **33** | +7 |
-| Cabacocó | Maldição do Lar Faminto | 76 / 60 / 50 | 56 | 56 | **58** | +4 |
-| Karakanto | Laca Venenosa | 68 / 69 / 57 | 48 | 55 | **56** | +6 |
-| Frankocó | Instinto de Reconstrução | 60 / 49 / 58 | 49 | 53 | **53** | +8 |
-| Cocórion | Dançarino dos Ventos | 73 / 68 / 67 | 66 | 62 | **66** | +14 |
-| Cocórrego | Maré de Refluxo | 62 / 74 / 76 | 63 | 63 | **65** | +9 |
-| Sirenocó | Partitura das Marés | 65 / 63 / 70 | 62 | 59 | **62** | +0 |
-| Alectarion | Adaptação | 81 / 64 / 59 | 64 | 54 | **62** | +18 |
-| Esporocó | Simbiose Venenosa | 58 / 62 / 55 | 66 | 56 | **60** | +4 |
-| Renacocó | Três Chamas da Vida | 82 / 52 / 68 | 51 | 58 | **59** | +14 |
-| Cocórvolt | Senhor da Tempestade | 58 / 68 / 60 | 56 | 57 | **58** | +8 |
-| Corvéu | Ilusão de Penas | 54 / 68 / 70 | 54 | 57 | **58** | +24 |
-| Cisnevão | Zero Absoluto | 72 / 54 / 56 | 51 | 59 | **57** | +13 |
-| Cocórak | Fúria do Deserto | 60 / 56 / 70 | 52 | 52 | **55** | +12 |
-| Alvorante | Eclipse Total | 51 / 53 / 57 | 50 | 52 | **52** | +11 |
-| Pirococó | Chama Reencarnada | 63 / 42 / 69 | 43 | 53 | **51** | +21 |
+| Ventisco | Oportunista | 42 / 44 / 52 | 40 | 48 | **44** | +4 |
+| Esporacus | Sangue Quente | 47 / 49 / 49 | 34 | 49 | **44** | +8 |
+| Kintsugema | Emendas de Ouro | 40 / 45 / 37 | 26 | 42 | **36** | +10 |
+| Faíscocó | Bicada Dupla | 44 / 42 / 25 | 28 | 43 | **36** | +4 |
+| Dunico | Sangue Quente | 38 / 31 / 41 | 29 | 40 | **35** | +10 |
+| Cinerim | Osso Duro | 33 / 27 / 41 | 27 | 42 | **34** | +12 |
+| Corvino | Pequeno Valente | 26 / 36 / 39 | 24 | 42 | **33** | +7 |
+| Cabacocó | Maldição do Lar Faminto | 77 / 60 / 50 | 56 | 57 | **58** | +4 |
+| Karakanto | Laca Venenosa | 69 / 69 / 57 | 48 | 54 | **56** | +6 |
+| Frankocó | Instinto de Reconstrução | 60 / 50 / 58 | 49 | 54 | **53** | +8 |
+| Cocórion | Dançarino dos Ventos | 74 / 68 / 67 | 66 | 62 | **66** | +14 |
+| Cocórrego | Maré de Refluxo | 63 / 74 / 76 | 62 | 62 | **65** | +10 |
+| Sirenocó | Partitura das Marés | 65 / 63 / 70 | 63 | 60 | **63** | +0 |
+| Alectarion | Adaptação | 82 / 65 / 59 | 64 | 55 | **62** | +18 |
+| Esporocó | Simbiose Venenosa | 58 / 62 / 56 | 66 | 56 | **60** | +4 |
+| Cocórvolt | Senhor da Tempestade | 58 / 69 / 60 | 57 | 59 | **59** | +8 |
+| Renacocó | Três Chamas da Vida | 83 / 53 / 69 | 51 | 58 | **59** | +15 |
+| Corvéu | Ilusão de Penas | 55 / 69 / 70 | 55 | 57 | **59** | +24 |
+| Cisnevão | Zero Absoluto | 73 / 55 / 56 | 52 | 58 | **57** | +13 |
+| Cocórak | Fúria do Deserto | 60 / 57 / 70 | 53 | 52 | **56** | +12 |
+| Alvorante | Eclipse Total | 51 / 53 / 58 | 50 | 52 | **52** | +11 |
+| Pirococó | Chama Reencarnada | 63 / 43 / 70 | 42 | 53 | **51** | +22 |
 | Wukocó | Bastão Indomável | 94 / 93 / 90 | 79 | 82 | **84** | +6 |
-| Quetzalcocó | Soberania dos Ventos Eternos | 92 / 86 / 77 | 80 | 78 | **81** | +17 |
+| Quetzalcocó | Soberania dos Ventos Eternos | 92 / 87 / 77 | 80 | 78 | **81** | +16 |

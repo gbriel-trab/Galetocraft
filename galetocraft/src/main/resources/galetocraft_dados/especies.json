@@ -1537,11 +1537,11 @@
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 160,
-    "ataque_magico": 25,
-    "defesa_fisica": 95,
-    "defesa_magica": 80,
-    "hp": 130,
-    "velocidade": 60
+    "ataque_magico": 70,
+    "defesa_fisica": 80,
+    "defesa_magica": 70,
+    "hp": 120,
+    "velocidade": 50
    },
    "peso_kg": 38.0,
    "passiva": "Asa Caída",

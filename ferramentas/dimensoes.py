@@ -14,7 +14,7 @@ RAIZ = AQUI.parent
 
 #            id            (altura, largura, comprimento)
 DIMENSOES = {
-    "pirococo":   (2.00, 1.45, 2.10),   # #001 mítico (2 blocos a pedido do dono em 19/11; era 2,80)
+    "pirococo":   (2.50, 1.75, 2.55),   # #001 mítico (da altura do Renacocó, a pedido do dono em 01/01/2027; era 2,00)
     "cocorrego":  (2.75, 2.55, 1.30),   # #002 mítico (PROVISÓRIO, ficha Galetário de 19/11: 2,6–2,9 blocos, sem cauda; a tabela antiga dizia 2,10 × 2,45 × 2,60)
     "esporoco":   (1.75, 1.55, 2.15),   # #003 mítico
     "cocorak":    (3.50, 2.55, 4.00),   # #004 mítico (3,5 blocos decididos pelo dono em 22/11; largura e comprimento medidos no modelo v15: 56 e 87 u de 77)

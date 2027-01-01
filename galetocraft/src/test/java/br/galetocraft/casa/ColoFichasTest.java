@@ -4,11 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.StreamSupport;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.registro.ModEntidades;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.world.entity.EntityDimensions;
 import org.junit.jupiter.api.Test;
 
@@ -63,6 +74,40 @@ class ColoFichasTest {
 			assertTrue(tamanho.height() > s.alto() + 1.1, e);
 			assertTrue(tamanho.width() <= 1.4f, e);
 		}
+	}
+
+	/** As partes que somem para quem monta e as que viram para trás têm de existir no modelo: um nome errado não esconderia nada. */
+	@Test
+	void asPartesQueSomemExistemNoModelo() throws Exception {
+		for (String e : ESPECIES) {
+			final ColoFichas.Sela s = ColoFichas.sela(e);
+			if (s == null)
+				continue;
+			final Set<String> ossos = ossos(e).keySet();
+			assertTrue(ossos.containsAll(s.some()), e + ": " + s.some());
+			assertTrue(ossos.containsAll(s.abre().keySet()), e + ": " + s.abre());
+		}
+	}
+
+	/** Com 2,5 blocos, a crista do Pirococó ficou na linha dos olhos de quem senta nas costas dele. */
+	@Test
+	void aCristaDoPirococoNaoTapaAMira() throws Exception {
+		final JsonObject crista = ossos("pirococo").get("crista");
+		double topo = 0;
+		for (JsonObject osso : ossos("pirococo").values())
+			for (JsonElement c : osso.has("cubes") ? osso.getAsJsonArray("cubes") : new JsonArray())
+				topo = Math.max(topo, c.getAsJsonObject().getAsJsonArray("origin").get(1).getAsDouble() + c.getAsJsonObject().getAsJsonArray("size").get(1).getAsDouble());
+		final double olhos = (ColoFichas.sela("pirococo").alto() + 1.02) / ModEntidades.alturaDoDesenho(ModEntidades.PIROCOCO) * topo;
+		assertTrue(crista.getAsJsonArray("pivot").get(1).getAsDouble() < olhos && olhos < topo, "a crista está na frente dos olhos");
+		assertTrue(ColoFichas.sela("pirococo").some().contains("crista"));
+	}
+
+	private static Map<String, JsonObject> ossos(String especie) throws IOException {
+		final Map<String, JsonObject> m = new HashMap<>();
+		for (JsonElement o : JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/galetocraft/geckolib/models/entity", especie + ".geo.json")))
+				.getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones"))
+			m.put(o.getAsJsonObject().get("name").getAsString(), o.getAsJsonObject());
+		return m;
 	}
 
 	@Test

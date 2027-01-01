@@ -32,6 +32,16 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## O Vésperon equilibrado e o Pirococó mais alto (01/01/2027, versão 0.24.1, pedido do dono)
+
+O dono pediu: "Pode equilibrar bem o vésperon, com isso aumente a altura do Pirococó também ele está muito baixinho quero da mesma altura do renacocó."
+
+| O que mudou | Como se vê | Código | Cena |
+|---|---|---|---|
+| **Vésperon equilibrado** | Bate tão forte quanto antes, mas aguenta menos pancada e é mais lento. O Corte do Manto, que o protegia toda rodada desde o nível 9, vem mais tarde. Ele luta como os outros Encantados em todos os níveis, e a asa dele decide mais. Os números estão no [BALANCEAMENTO.md](BALANCEAMENTO.md) e na [ficha](FICHA_VESPERON.md). | `ferramentas/completar_dados.py`, `especies.json`, `aprendizado.json`; prova `EquilibrioTest` | Passivas (`asa`), Telas |
+| **Pirococó da altura do Renacocó** | Cresceu de 2 para 2,5 blocos até a crista. O modelo e a textura são os mesmos, e todos os movimentos foram gravados de novo para o tamanho novo: o passo é mais largo e os pés não escorregam. Quem monta nele senta mais alto e, em primeira pessoa, não vê a crista, que taparia a mira. Como o Renacocó e quase todos os Encantados, agora ele precisa de três blocos de altura para passar: numa porta comum, de dois, não cabe mais. | `registro/ModEntidades`, `pirococo.animation.json`, `colo_e_montaria.json`; provas `TamanhosTest`, `ColoFichasTest` | LadoALado, MontariaFotos, Montaria, Golpes |
+| **Vaga de golpe nunca fica vazia** | Se um golpe escolhido não vale mais (mudou de nível numa versão nova, ou o galeto luta num nível menor, como na Noite dos Sete), entra no lugar dele um golpe do kit automático, de ataque primeiro. Antes, ele lutava com menos golpes. | `dados/Aprendizado`; prova `AprendizadoTest` | – |
+
 ## Dez galetos do mar e do abismo, o Pirococó novo e o Galetário em ordem (01/01/2027, versão 0.24.0, pedido do dono)
 
 O dono pediu: todos os modelos novos do GitHub no jogo, com liberdade total nos Caipiras e Raçudos; Campeões e Lenda com a ficha dele, que vem depois; o modelo novo do Pirococó; todas as animações, com as do Pirococó e do Nidhárok no nível das do Vésperon; e o Galetário renumerado, com os iniciais no começo, a forma pequena antes da final e as Lendas por último.

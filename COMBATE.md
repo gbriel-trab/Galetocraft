@@ -499,10 +499,10 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Raridade | Do mais fraco ao mais forte | Média |
 |---|---|---|
 | Caipiras | 27 a 37 | 33 |
-| Raçudos | 33 a 50 | 42 |
-| Campeões | 53 a 58 | 55 |
-| Encantados | 51 a 76 | 60 |
-| Lendas | 81 a 84 | 82 |
+| Raçudos | 33 a 49 | 42 |
+| Campeões | 53 a 58 | 56 |
+| Encantados | 51 a 66 | 60 |
+| Lendas | 81 a 84 | 83 |
 <!-- fim FAIXAS -->
 
 Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.

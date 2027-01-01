@@ -31,8 +31,8 @@ public final class ModEntidades {
 	// galo(id, largura e altura da caixa em blocos, imune a fogo, vida, velocidade, dano)
 	// O modelo é desenhado com a ALTURA da caixa (GaloRenderer mede e escala), então a altura daqui é o tamanho no jogo.
 	// ferramentas/integrar_aprovados.py e ferramentas/animacao/gerar.py leem estas linhas (altura e velocidade).
-	/** #001 Pirococó, o galo-fênix das chamas (2 blocos, pedido do dono em 19/11/2026; imune a fogo). */
-	public static final EntityType<GaloEntity> PIROCOCO = galo("pirococo", 0.85f, 2.0f, true, 40, 0.27, 6);
+	/** #001 Pirococó, o galo-fênix das chamas (da altura do Renacocó, pedido do dono em 01/01/2027; imune a fogo). */
+	public static final EntityType<GaloEntity> PIROCOCO = galo("pirococo", 0.96f, 2.5f, true, 40, 0.27, 6);
 	/** #002 Cocórrego, o Galo do Mar (pesado e resistente). */
 	public static final EntityType<GaloEntity> COCORREGO = galo("cocorrego", 1.2f, 2.75f, false, 52, 0.22, 7);
 	/** #003 Esporocó, a galoa das plantas tóxicas. */
@@ -67,7 +67,7 @@ public final class ModEntidades {
 	public static final EntityType<GaloEntity> CASTOROCO = galo("castoroco", 0.95f, 1.34f, false, 46, 0.22, 6);
 	/** #018 Mariposocó, o galo-mariposa (imune a fogo). */
 	public static final EntityType<GaloEntity> MARIPOSOCO = galo("mariposoco", 0.85f, 1.65f, true, 34, 0.28, 5);
-	/** #019 Renacocó, o curandeiro das três chamas (imune a fogo; altura provisória). */
+	/** #019 Renacocó, o curandeiro das três chamas (imune a fogo). O Pirococó tem a mesma altura: mudou um, mude o outro. */
 	public static final EntityType<GaloEntity> RENACOCO = galo("renacoco", 0.96f, 2.5f, true, 60, 0.28, 5);
 	/** #020 Frankocó, o galo remendado (altura provisória). */
 	public static final EntityType<GaloEntity> FRANKOCO = galo("frankoco", 1.3f, 2.88f, false, 58, 0.21, 9);
