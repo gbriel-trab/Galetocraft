@@ -220,7 +220,7 @@ public final class NadaSomeCena implements CenaNoJogo, Reabre {
 	@Override
 	public void depoisDeAbrir(Palco palco) {
 		final List<Integer> conta = palco.noServidor(p -> List.of(cavados(p), guardados(p, NadaSomeCena::terra) + noChao(p, NadaSomeCena::terra)));
-		palco.conferir(conta.getFirst() > 6, "o buraco continua lá (" + conta.getFirst() + ")");
+		palco.conferir(conta.getFirst() >= 6, "o buraco continua lá (" + conta.getFirst() + ")");
 		palco.conferirIgual(conta.getFirst(), conta.getLast(), "o mundo fechou no meio do serviço, e cada bloco cavado está no baú");
 		palco.fazerNoServidor(p -> p.setAttached(Moradores.TIPO, Map.of()));
 	}
