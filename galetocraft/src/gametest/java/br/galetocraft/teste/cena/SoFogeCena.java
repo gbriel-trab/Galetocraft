@@ -80,6 +80,17 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.limpar();
 	}
 
+	/** O clipe de andar que o galeto está tocando na tela. */
+	private String passo(UUID id) {
+		return palco.noCliente(mc -> {
+			for (var e : mc.level.entitiesForRendering())
+				if (e.getUUID().equals(id) && e instanceof GaloEntity g)
+					return g.getAnimatableInstanceCache().getManagerForId(g.getId()).getAnimationControllers().get("movimento").getCurrentRawAnimation()
+							.getAnimationStages().get(0).animationName();
+			return "";
+		});
+	}
+
 	/** Com o botão de verdade, de espada na mão. */
 	private void deEspada() {
 		palco.bando("cocorrego:30");
@@ -96,13 +107,12 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.esperar(8);
 		RinhaNoPalco.mirar(palco, id, 0);
 		palco.foto("1_correndo");
-		palco.conferir(palco.noCliente(mc -> {
-			for (var e : mc.level.entitiesForRendering())
-				if (e.getUUID().equals(id) && e instanceof GaloEntity g)
-					return g.getAnimatableInstanceCache().getManagerForId(g.getId()).getAnimationControllers().get("movimento").getCurrentRawAnimation()
-							.getAnimationStages().get(0).animationName();
-			return "";
-		}).matches(".*(corrida|walk)"), "corre com o clipe de correr");
+		// enquanto pega velocidade ele passa pelo trote: o que se confere é que chega a correr
+		final java.util.Set<String> clipes = new java.util.LinkedHashSet<>();
+		palco.conferir(palco.esperarAte(20, () -> {
+			clipes.add(passo(id));
+			return clipes.stream().anyMatch(c -> c.endsWith("corrida"));
+		}), "corre com o clipe de correr " + clipes);
 		final double longe = correu(id, de);
 		palco.conferir(longe >= 11 && longe < 24, "correu " + longe + " blocos");
 		palco.conferir(inteiro(id), "sem perder vida");
