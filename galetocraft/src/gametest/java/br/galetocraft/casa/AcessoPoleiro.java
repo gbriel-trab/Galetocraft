@@ -57,4 +57,9 @@ public final class AcessoPoleiro {
 	public static Vec3 balaio(PoleiroMemoria p) {
 		return PoleiroBlock.balaio(p.getBlockPos(), p.getBlockState());
 	}
+
+	/** Como se ninguém tivesse viajado por este poleiro. */
+	public static void semJornada(PoleiroMemoria casa) {
+		casa.jornada(null);
+	}
 }
