@@ -92,11 +92,12 @@ public final class MarCena implements CenaNoJogo {
 			final double longe = Math.max(3, palco.noServidor(p -> (double) RinhaNoPalco.achar(p, id).alturaDoDesenho()) * 1.7);
 			olhar(id, longe, 50, longe * 0.45);
 			palco.foto("1_" + e + "_boia");
+			final double lado = de.x > 0 ? -9 : 9, fundo = de.z > 24 ? -6 : 6;
 			double andou = 0;
 			for (int i = 0; i < 12 && andou < 2; i++) { // ele passeia quando quer
 				palco.fazerNoServidor(p -> {
 					final GaloEntity g = RinhaNoPalco.achar(p, id);
-					final Vec3 para = new Vec3(0.5 + (g.getX() > 0 ? -9 : 9), TONA - 0.5, 24 + (g.getZ() > 24 ? -6 : 6));
+					final Vec3 para = new Vec3(0.5 + lado, TONA - 0.5, 24 + fundo);
 					g.getNavigation().moveTo(para.x, para.y, para.z, 1);
 				});
 				palco.esperar(20);
@@ -123,11 +124,22 @@ public final class MarCena implements CenaNoJogo {
 			palco.esperar(140);
 			olhar(id, 3, 40, 1.3);
 			palco.foto("2_polvoco_" + (fundo.isEmpty() ? "mar" : fundo));
-			palco.log("pele do Polvocó perto de " + (fundo.isEmpty() ? "nada" : fundo) + ": " + palco.noServidor(p -> String.valueOf(RinhaNoPalco.achar(p, id).disfarce())));
+			palco.conferirIgual(fundo.isEmpty() ? "a dele" : fundo.startsWith("kelp") ? "alga" : "coral", pele(id), "a cor do Polvocó perto de " + (fundo.isEmpty() ? "nada" : fundo));
+			if (!fundo.isEmpty()) { // alguém chega perto
+				palco.comando("gamemode creative @p");
+				palco.esperar(30);
+				palco.conferirIgual("a dele", pele(id), "e com alguém por perto");
+				palco.foto("2_polvoco_" + fundo + "_descoberto");
+				palco.comando("gamemode spectator @p");
+			}
 			palco.comando("fill -2 -56 22 3 -54 27 minecraft:water");
 		}
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.comando("gamemode survival @p");
+	}
+
+	private String pele(UUID id) {
+		return palco.noCliente(mc -> mc.level.getEntity(id) instanceof GaloEntity g && g.disfarce() != null ? g.disfarce() : "a dele");
 	}
 
 	private boolean naAgua() {
@@ -146,6 +158,7 @@ public final class MarCena implements CenaNoJogo {
 		palco.conferir(lancar(id), "de dentro da água, a Rinha abre");
 		palco.conferir(palco.noServidor(p -> p.isPassenger()), "e ele ganha uma barrica para sentar");
 		LutaDeTeste.suaVez(palco);
+		palco.log("a Rinha: " + palco.noServidor(AcessoRinha::situacao));
 		palco.esperar(50);
 		palco.foto("3_jangada");
 		final double[] pes = palco.noServidor(p -> java.util.Arrays.stream(AcessoRinha.emCampo(p)).mapToDouble(g -> g.getY()).toArray());
@@ -160,7 +173,7 @@ public final class MarCena implements CenaNoJogo {
 			palco.fazerNoServidor(AcessoRinha::semForcas);
 			RinhaNoPalco.agir(palco);
 		}
-		palco.conferir(palco.noServidor(p -> AcessoRinha.venceu()), "venceu no mar");
+		palco.conferir(AcessoRinha.venceu(), "venceu no mar");
 		palco.esperar(20);
 		palco.foto("3_jangada_fim");
 		palco.conferir(palco.noServidor(p -> p.isAlive() && p.getY() > TONA - 3), "no fim, o jogador continua à tona");

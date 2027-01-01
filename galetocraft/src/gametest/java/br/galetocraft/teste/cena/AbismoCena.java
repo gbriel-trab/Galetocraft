@@ -97,16 +97,17 @@ public final class AbismoCena implements CenaNoJogo {
 		palco.bando("cocorak:50", "kintsugema:50", "garnaparte:50");
 		final UUID id = naFrente();
 		palco.conferir(RinhaNoPalco.lancar(palco, id), "a Rinha com ele abre");
-		RinhaNoPalco.vez(palco);
+		LutaDeTeste.suaVez(palco);
+		palco.esperar(70);
 		for (int parte = 0; parte < 3; parte++) {
 			palco.foto("2_parte" + (parte + 1) + "_aviso");
-			String usou = "";
-			for (int i = 0; i < 6 && !usou.equals(GOLPES.get(parte)); i++) { // o galeto da pessoa pode se esquivar, e ele, perder a vez
+			String usou = null;
+			for (int i = 0; i < 6 && !GOLPES.get(parte).equals(usou); i++) { // o galeto da pessoa pode se esquivar, e ele, perder a vez
 				palco.fazerNoServidor(AcessoRinha::descansarSeus);
 				palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "concentracao"));
 				final int p0 = parte, vez = i;
 				LutaDeTeste.jogar(palco, false);
-				for (int f = 0; f < 200 / (PASSO + 1) && !palco.noCliente(mc -> !(mc.screen instanceof br.galetocraft.client.tela.TelaRinha t) || t.aguardando()); f++) {
+				for (int f = 0; f < 200 / (PASSO + 1) && palco.noCliente(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaRinha t && t.aguardando()); f++) {
 					palco.esperar(PASSO);
 					palco.foto(String.format("2_parte%d_vez%d_%02d", p0 + 1, vez, f));
 				}

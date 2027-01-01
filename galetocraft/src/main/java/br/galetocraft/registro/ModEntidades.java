@@ -24,6 +24,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
+	/** Quem é desenhado maior que a caixa: a asa erguida passa por cima dela (altura do desenho, em blocos). */
+	private static final Map<String, Float> DESENHO = Map.of("nidharok", 6.0f);
 
 	// ---- As espécies aprovadas (modelos/aprovados), pela ordem em que foram criadas (a do Galetário é outra: DadosGaletocraft#especies).
 	// galo(id, largura e altura da caixa em blocos, imune a fogo, vida, velocidade, dano)
@@ -140,9 +142,6 @@ public final class ModEntidades {
 	/** #051 Nidhárok, o Devorador do Abismo: 6 blocos até a ponta da asa erguida, e a caixa só até a cabeça (ver DESENHO). A ficha é provisória. */
 	public static final EntityType<GaloEntity> NIDHAROK = galo("nidharok", 2.6f, 4.2f, true, 120, 0.27, 12);
 
-	/** Quem é desenhado maior que a caixa: a asa erguida passa por cima dela (altura do desenho, em blocos). */
-	private static final Map<String, Float> DESENHO = Map.of("nidharok", 6.0f);
-
 	/** A altura que o modelo desta espécie tem no jogo, em blocos: a da caixa, menos em quem tem asa erguida. */
 	public static float alturaDoDesenho(EntityType<?> tipo) {
 		return DESENHO.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getPath(), tipo.getHeight());
@@ -169,6 +168,8 @@ public final class ModEntidades {
 
 		if (imuneAFogo)
 			builder = builder.fireImmune();
+		if (DESENHO.containsKey(nome)) // o nome, por cima da asa
+			builder = builder.nameTagOffset(DESENHO.get(nome));
 
 		final EntityType<GaloEntity> tipo = registrar(nome, builder);
 		ATRIBUTOS.put(tipo, GaloEntity.criarAtributos(vida, velocidade, dano).add(Attributes.WATER_MOVEMENT_EFFICIENCY, Nado.sabe(nome) ? 1 : 0));

@@ -63,6 +63,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -1181,6 +1182,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				brilhar();
 			if (feitoCasa() == FeitoCasa.ACESA && getRandom().nextInt(14) == 0)
 				fumegar();
+			if (this.tickCount % 10 == 0 && "polvoco".equals(especie()))
+				esconder();
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
 			tomarFolego();
@@ -1775,7 +1778,37 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	private @Nullable String disfarce, escolhida;
 
 	public @Nullable String disfarce() {
-		return this.disfarce;
+		if (this.escolhida != null)
+			return this.disfarce;
+		final int ha = this.tickCount - this.trocouEm;
+		return ha < 10 && ha / 2 % 2 == 0 ? this.corDeAntes : this.fundo;
+	}
+
+	/** A que distância ele se vê descoberto, em blocos. */
+	private static final double DESCOBERTO = 6;
+	/** Cliente: a cor do lugar em que o Polvocó do mato está escondido (null = a dele), a de antes dela e quando trocou. */
+	private @Nullable String fundo, corDeAntes;
+	private int trocouEm = -99;
+
+	/** No mato, o Polvocó toma a cor da alga ou do coral que há por perto; quando alguém chega, ele pisca e volta a ser roxo. */
+	private void esconder() {
+		final String quer = papel() != Papel.MATO || emRinha() || level().getNearestPlayer(this, DESCOBERTO) != null ? null : corDoFundo();
+		if (java.util.Objects.equals(quer, this.fundo))
+			return;
+		this.corDeAntes = this.fundo;
+		this.fundo = quer;
+		this.trocouEm = this.tickCount;
+	}
+
+	private @Nullable String corDoFundo() {
+		for (BlockPos p : BlockPos.betweenClosed(blockPosition().offset(-2, -5, -2), blockPosition().offset(2, 1, 2))) {
+			final BlockState b = level().getBlockState(p);
+			if (b.is(Blocks.KELP) || b.is(Blocks.KELP_PLANT) || b.is(Blocks.SEAGRASS) || b.is(Blocks.TALL_SEAGRASS))
+				return "alga";
+			if (b.is(net.minecraft.tags.BlockTags.CORALS) || b.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS))
+				return "coral";
+		}
+		return null;
 	}
 
 	/** Ao se camuflar, e na entrada em que finge ser pedra, a pele do Polvocó pisca de uma cor para a outra até acertar, e volta do mesmo jeito. */
