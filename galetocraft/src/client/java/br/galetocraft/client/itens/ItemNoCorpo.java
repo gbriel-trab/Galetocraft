@@ -68,6 +68,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	private static final float CRESCE = 7, CAI = 9;
 	/** O chapéu do trabalho, em larguras de cabeça, e quanto ele entra nela. */
 	private static final float CHAPEU = 1.42f, ENTERRA = 0.07f;
+	private static final float[] SEM_PLUMAGEM = { 1, 0 };
+	/** Cabeça pequena debaixo de muita pena: o chapéu cresce (vezes) e fica mais para cima (em partes dele). */
+	private static final Map<String, float[]> PLUMAGEM = Map.of("renacoco", new float[] { 1.45f, 0.06f });
 	/** A estrela, em larguras de cabeça, e onde ela fica na escultura dela: abaixo do meio e na frente, em partes do tamanho. */
 	private static final float ESTRELA = 0.95f, ESTRELA_BAIXO = 0.22f, ESTRELA_FRENTE = 0.4f;
 	/** Além daqui, em blocos, ele seria um ponto na tela. */
@@ -132,7 +135,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** O alto do chapéu deste trabalho na cabeça deste modelo, em blocos e sem a escala do desenho. */
 	public static float altoDoChapeu(BakedGeoModel modelo, String especie, Talento t) {
 		final Lugares l = medir(modelo, especie);
-		return l == null ? -Float.MAX_VALUE : l.cabecaTopo + (alto(t) / 16 - ENTERRA) * CHAPEU * l.lado;
+		final float[] pluma = PLUMAGEM.getOrDefault(especie, SEM_PLUMAGEM);
+		return l == null ? -Float.MAX_VALUE : l.cabecaTopo + (alto(t) / 16 - ENTERRA + pluma[1]) * CHAPEU * pluma[0] * l.lado;
 	}
 
 	private static ItemStackRenderState oficio(GaloEntity galo, String qual) {
@@ -232,7 +236,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		if (sela != null) // debaixo de quem monta: comprida para trás, do tamanho da cabeça dele
 			por(info, desenha, "peito", new Veste(sela, ItemDeRinha.MATRACA, 1000, false, 0), 0, l.costasY + 0.12f * l.lado, l.costasZ, 1.25f * l.lado, 1.05f * l.lado, 1.25f * l.lado, 90, 0);
 		if (trabalho != null)
-			trabalho(info, desenha, l, trabalho);
+			trabalho(info, desenha, l, trabalho, this.especie);
 		if (v == null)
 			return;
 		float t = l.lado * tamanho(v.qual);
@@ -274,8 +278,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	}
 
 	/** O chapéu e a pena em cima da cabeça, com a frente para a frente, e a estrela como uma medalha no peito. */
-	private static void trabalho(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, Lugares l, Oficio o) {
-		final float c = CHAPEU * l.lado, y = l.cabecaTopo + (0.5f - ENTERRA) * c;
+	private static void trabalho(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, Lugares l, Oficio o, String especie) {
+		final float[] pluma = PLUMAGEM.getOrDefault(especie, SEM_PLUMAGEM);
+		final float c = CHAPEU * pluma[0] * l.lado, y = l.cabecaTopo + (0.5f - ENTERRA + pluma[1]) * c;
 		if (o.chapeu != null)
 			por(info, desenha, "cabeca", o.chapeu, l.cabecaX, y, l.cabecaZ, c, c, c, 180, 0);
 		if (o.pena != null)

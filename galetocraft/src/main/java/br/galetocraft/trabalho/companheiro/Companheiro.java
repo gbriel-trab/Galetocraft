@@ -575,7 +575,7 @@ public final class Companheiro {
 		c.labuta().conhecer(g, Expediente.doDia(quem, g.id()));
 		final Talento t = Talentos.deveObraPrima(g);
 		if (t != null && passos != null && passos.parado(agora) && c.onGround() && ObraPrima.haQuemVeja(quem, c))
-			comecar(l, t, new FazObraPrima(c, g, t), null);
+			comecar(l, t, new FazObraPrima(quem, c, g, t), null);
 		else
 			c.pedir(t == null ? GaloEntity.PEDE_NADA : GaloEntity.PEDE_MOSTRAR);
 	}

@@ -368,7 +368,7 @@ public final class Lida implements Folia {
 			return;
 		}
 		if (o.chegou && ObraPrima.haQuemVeja(dono, o.corpo) && o.corpo.onGround() && gente.stream().noneMatch(v -> v.afazer instanceof FazObraPrima))
-			passar(mundo, o, new FazObraPrima(dono, g, t), agora);
+			passar(mundo, o, new FazObraPrima(dono, o.corpo, g, t), agora);
 		else
 			o.corpo.pedir(GaloEntity.PEDE_MOSTRAR);
 	}
@@ -386,8 +386,10 @@ public final class Lida implements Folia {
 		private final ServerPlayer dono;
 		private final Guardado g;
 		private final Talento t;
+		private final ObraPrima.Bancada bancada;
 
-		FazObraPrima(ServerPlayer dono, Guardado g, Talento t) {
+		FazObraPrima(ServerPlayer dono, GaloEntity corpo, Guardado g, Talento t) {
+			this.bancada = ObraPrima.Bancada.entre(corpo, dono);
 			this.dono = dono;
 			this.g = g;
 			this.t = t;
@@ -395,7 +397,7 @@ public final class Lida implements Folia {
 
 		@Override
 		boolean fazer(ServerLevel mundo, Obreiro o, int quando) {
-			return ObraPrima.cena(mundo, dono, o.corpo, g, t, quando, gente.stream().map(v -> v.corpo).toList());
+			return ObraPrima.cena(mundo, dono, o.corpo, g, t, bancada, quando, gente.stream().map(v -> v.corpo).toList());
 		}
 
 		@Override

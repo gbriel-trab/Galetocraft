@@ -94,6 +94,15 @@ public final class ObraPrima {
 		}
 	}
 
+	/** Onde a peça nasce: no chão, entre ele e a pessoa, e ele de frente para as duas. */
+	public record Bancada(Vec3 chao, float giro) {
+		public static Bancada entre(GaloEntity c, ServerPlayer dono) {
+			final Vec3 para = dono.position().subtract(c.position());
+			final float giro = para.horizontalDistanceSqr() < 0.01 ? c.getYRot() : (float) Math.toDegrees(Math.atan2(para.z, para.x)) - 90;
+			return new Bancada(c.position().add(Vec3.directionFromRotation(0, giro).scale(c.getBbWidth() / 2 + 0.35)), giro);
+		}
+	}
+
 	public static void registrar() {
 		PayloadTypeRegistry.playS2C().register(Nasce.TIPO, Nasce.FIO);
 		for (Talento t : Talento.values()) {
@@ -121,13 +130,16 @@ public final class ObraPrima {
 	}
 
 	/** Um tick da cena. Ela anda sozinha: bate oito vezes, cada vez mais agudo, e a peça salta; no fim vai para o dono. False = acabou. */
-	public static boolean cena(ServerLevel mundo, ServerPlayer dono, GaloEntity c, Guardado g, Talento t, int quando, List<GaloEntity> plateia) {
-		final Vec3 frente = Vec3.directionFromRotation(0, c.getYRot()), bancada = c.position().add(frente.scale(c.getBbWidth() / 2 + 0.35)).add(0, 0.25, 0);
+	public static boolean cena(ServerLevel mundo, ServerPlayer dono, GaloEntity c, Guardado g, Talento t, Bancada onde, int quando, List<GaloEntity> plateia) {
+		final Vec3 bancada = onde.chao.add(0, 0.25, 0);
+		c.setYRot(onde.giro);
+		c.setYBodyRot(onde.giro);
+		c.setYHeadRot(onde.giro);
 		if (quando == 0) {
 			c.labuta().vestir(t);
 			c.tocar("obra_prima");
 			c.pedir(GaloEntity.PEDE_NADA);
-			final Nasce nasce = new Nasce(c.getId(), t, bancada.add(0, -0.25, 0), c.getYRot());
+			final Nasce nasce = new Nasce(c.getId(), t, onde.chao, onde.giro);
 			PlayerLookup.tracking(c).forEach(p -> ServerPlayNetworking.send(p, nasce));
 		}
 		final int n = quando - BATE;

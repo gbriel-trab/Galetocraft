@@ -17,29 +17,29 @@ final class FazObraPrima implements Tarefa {
 	private final Guardado g;
 	private final Talento t;
 	private final BlockPos onde;
-	private final Vec3 foco;
+	private final ObraPrima.Bancada bancada;
 	private int quando;
 	private boolean acabou;
 
-	FazObraPrima(GaloEntity corpo, Guardado g, Talento t) {
+	FazObraPrima(ServerPlayer dono, GaloEntity corpo, Guardado g, Talento t) {
 		this.corpo = corpo;
 		this.g = g;
 		this.t = t;
 		this.onde = corpo.blockPosition();
-		this.foco = corpo.position().add(Vec3.directionFromRotation(0, corpo.getYRot()).scale(0.6 + corpo.getBbWidth() / 2)).add(0, 0.3, 0);
+		this.bancada = ObraPrima.Bancada.entre(corpo, dono);
 	}
 
 	@Override
 	public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 		if (corpo.isRemoved() || Companheiro.corpo(quem) != corpo)
 			return false;
-		acabou = !ObraPrima.cena(quem.level(), quem, corpo, g, t, quando++, List.of());
+		acabou = !ObraPrima.cena(quem.level(), quem, corpo, g, t, bancada, quando++, List.of());
 		return !acabou;
 	}
 
 	@Override
 	public Vec3 foco() {
-		return foco;
+		return bancada.chao().add(0, 0.3, 0);
 	}
 
 	@Override
