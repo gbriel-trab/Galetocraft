@@ -30,7 +30,7 @@ import net.minecraft.util.Mth;
  * de compadre, a tela diz qual ele esquece antes de valer.
  */
 public class TelaCompadres extends TelaBase {
-	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, LINHA = 13, LINHAS = 5, COLUNA = 186, LADO = 22;
+	private static final int LARGURA = 404, ALTURA = 226, PALCO_A = 88, LINHA = 13, LINHAS = 5, COLUNA = 186, LADO = 22, CARTAO_L = 78, CARTAO_A = 76, NICHO = 50;
 	/** Tempos da cena, em ticks: a espiga se parte, os dois comem, os golpes aparecem. */
 	private static final int PARTE = 8, COME = 46;
 
@@ -156,7 +156,7 @@ public class TelaCompadres extends TelaBase {
 		if (b != null)
 			nome(g, b, dentro + w - 5, topo + PALCO_A - 11, true);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_DOURADO);
-		if (partiu < 0)
+		if (partiu < 0 && b != null)
 			quemDivide(g, outros, x + LARGURA / 2, topo + PALCO_A - LADO - 5, mx, my, dica);
 
 		final int ly = topo + PALCO_A + 6, dx = dentro + w - COLUNA;
@@ -170,7 +170,8 @@ public class TelaCompadres extends TelaBase {
 			lista(g, 0, a, b, dentro, ly, mx, my, dica);
 			lista(g, 1, b, a, dx, ly, mx, my, dica);
 		} else {
-			g.drawCenteredString(font, Textos.s(outros.isEmpty() ? "compadres.sozinho" : "compadres.com_quem"), x + LARGURA / 2, ly + 34, Terreiro.TEXTO);
+			g.drawCenteredString(font, Textos.s(outros.isEmpty() ? "compadres.sozinho" : "compadres.com_quem"), x + LARGURA / 2, outros.isEmpty() ? ly + 34 : ly, Terreiro.TEXTO);
+			cartoes(g, outros, x + LARGURA / 2, ly + 13, mx, my, dica);
 		}
 
 		final int by = y + ALTURA - 27, bw = 200, bx = x + (LARGURA - bw) / 2;
@@ -223,6 +224,22 @@ public class TelaCompadres extends TelaBase {
 			final double r = i * 2.39996, v = 2.2 + (i * 37 % 10) / 5.0;
 			final double gx = cx + Math.cos(r) * v * t, gy = cy + 4 + Math.sin(r) * v * t * 0.7 - 1.4 * t + 0.11 * t * t;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("grao"), (int) gx, (int) gy, 4, 4, (int) (255 * Math.min(1, (26 - t) / 8)) << 24 | 0xFFFFFF);
+		}
+	}
+
+	/** Antes de escolher: os outros do Bando em cartões grandes, de corpo inteiro. */
+	private void cartoes(GuiGraphics g, List<Guardado> outros, int cx, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		int x = cx - (outros.size() * (CARTAO_L + 6) - 6) / 2;
+		for (Guardado o : outros) {
+			final boolean sobre = toque.por("outro." + o.id(), x, y, CARTAO_L, CARTAO_A, mx, my, () -> escolher(o.id()));
+			Terreiro.placa(g, x, y, CARTAO_L, CARTAO_A, sobre, true);
+			TelaAgrado.nicho(g, especie(o), x + 3, y + 3, CARTAO_L - 6, NICHO);
+			modelo(g, o.especie(), x + 4, y + 5, x + CARTAO_L - 4, y + 2 + NICHO, mx, my, 0.86f);
+			g.drawCenteredString(font, LivroAntigo.caber(font, Apelidos.chamado(o), CARTAO_L - 6), x + CARTAO_L / 2, y + NICHO + 6, sobre ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
+			g.drawCenteredString(font, Textos.s("tela.nivel", o.individuo().nivel()), x + CARTAO_L / 2, y + NICHO + 16, Terreiro.SUAVE);
+			if (sobre)
+				dica.addAll(Galinheiro.dica(font, o));
+			x += CARTAO_L + 6;
 		}
 	}
 

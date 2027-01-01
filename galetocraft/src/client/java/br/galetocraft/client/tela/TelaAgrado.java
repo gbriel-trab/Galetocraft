@@ -328,7 +328,7 @@ public class TelaAgrado extends TelaBase {
 		return ate <= de ? 1 : Math.clamp((i.xp() - de) / (double) (ate - de), 0, 1);
 	}
 
-	private static void nicho(GuiGraphics g, @Nullable Especie esp, int x, int y, int w, int h) {
+	static void nicho(GuiGraphics g, @Nullable Especie esp, int x, int y, int w, int h) {
 		final int cor = esp == null || esp.elementos().isEmpty() ? 0x8A6A40 : esp.elementos().getFirst().cor;
 		g.fill(x, y, x + w, y + h, 0xFF2A180E);
 		g.fillGradient(x, y + 6, x + w, y + h, cor & 0xFFFFFF, 0xA0000000 | cor & 0xFFFFFF);
