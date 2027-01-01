@@ -165,7 +165,8 @@ public final class VozesCena implements CenaNoJogo {
 			});
 			palco.esperar(3);
 			final String v = "voz." + e.id();
-			if (!ouviu().equals(List.of(v + ".canto", v + ".alegria", v + ".queda")) || Ouvido.SONS.stream().anyMatch(s -> s.nome().startsWith(v) && s.tom() != 1))
+			// solto, ele também chama à toa de vez em quando: esse não conta
+			if (!ouviu().stream().filter(s -> !s.equals(v + ".chamado")).toList().equals(List.of(v + ".canto", v + ".alegria", v + ".queda")) || Ouvido.SONS.stream().anyMatch(s -> s.nome().startsWith(v) && s.tom() != 1))
 				erros.add(e.id() + " " + ouviu());
 			palco.fazerNoServidor(p -> g.discard());
 		}
