@@ -18,6 +18,7 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.regiao.Andancas;
 import br.galetocraft.regiao.Regioes;
 import br.galetocraft.regiao.Regioes.Pedido;
@@ -152,17 +153,7 @@ public final class TelaAtlas extends TelaDoLivro {
 		if (!acesa)
 			return;
 		dica.add(Component.literal(viu ? e.nome() : "???").withStyle(ChatFormatting.GOLD).getVisualOrderText());
-		dica.add(Textos.t("raridade." + chave(e.raridade())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-	}
-
-	private static String chave(String raridade) {
-		return switch (raridade) {
-			case "Comum" -> "comum";
-			case "Raro" -> "raro";
-			case "Épico" -> "epico";
-			case "Mítico" -> "mitico";
-			default -> "lendario";
-		};
+		dica.add(Component.literal(Nomes.raridade(Textos.Lingua.daTela(), e.raridade())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
 	}
 
 	/** O recanto desta região: os três pedidos e o que a base ganha com todos. */
