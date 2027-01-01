@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
@@ -38,6 +39,8 @@ public class TelaMestre extends TelaBase {
 	private static final int LINHA = 11;
 
 	private final int entidade;
+	/** Em que quarteto do time o Mestre do Terreiro está. */
+	private int vezDeles;
 	private final String slug;
 	private final int classe;
 	/** Dias do jogo que faltam para ele seguir viagem; -1 = não vai embora sozinho. */
@@ -184,11 +187,13 @@ public class TelaMestre extends TelaBase {
 			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, mx, my);
 		}
 		final List<Especie> time = Mestres.especiesDoTime(m);
-		final boolean todos = time.size() > 4; // o do Terreiro luta com qualquer um
-		final int lado = todos ? 13 : 26, fila = todos ? 4 : 2;
-		for (int i = 0; i < time.size(); i++) {
-			final Especie e = time.get(i);
-			final int longe = 26 + i / 2 % fila * lado, ix = x + w / 2 + (i % 2 == 0 ? -longe - lado : longe), iy = ly + ph - 6 - (i / 2 / fila + 1) * lado;
+		// o do Terreiro luta com qualquer um: eles se revezam, quatro por vez, e esperam enquanto a pessoa olha
+		if (Movimento.ligado() && !(mx >= x && mx < x + w && my >= ly && my < ly + ph))
+			vezDeles = (int) (Util.getMillis() / 3000 % 100_000);
+		final int lado = 26, primeiro = time.size() > 4 ? vezDeles * 4 : 0;
+		for (int i = 0; i < Math.min(4, time.size()); i++) {
+			final Especie e = time.get((primeiro + i) % time.size());
+			final int longe = 26 + i / 2 * lado, ix = x + w / 2 + (i % 2 == 0 ? -longe - lado : longe), iy = ly + ph - 6 - lado;
 			figura(g, e.id(), ix, iy, lado, 0xFFFFFFFF);
 			if (toque.ler("parceiro." + e.id(), ix, iy, lado, lado, mx, my))
 				dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
