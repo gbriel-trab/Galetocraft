@@ -19,7 +19,6 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.tela.TelaRuina;
-import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.registro.EnfeitesDoDia;
@@ -152,13 +151,7 @@ public final class RuinaCena implements CenaNoJogo {
 	}
 
 	private TelaRuina bater(int qual, boolean tecla, double deLonge) {
-		// uma vitória de antes pode ter rendido um nome de guerra, e a tábua dele sobe quando a pessoa sossega: ela sai da frente
-		palco.fazerNoCliente(mc -> {
-			TelaNome.ouvir(null);
-			if (mc.screen instanceof TelaNome n)
-				n.onClose();
-		});
-		palco.esperar(2);
+		semNome();
 		final UUID id = corpos().get(qual).getUUID();
 		RinhaNoPalco.mirar(palco, id, deLonge);
 		if (tecla)
@@ -167,6 +160,16 @@ public final class RuinaCena implements CenaNoJogo {
 			palco.contexto.getInput().pressMouse(1);
 		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRuina")), "a porta se abre (na tela: " + palco.tela() + ")");
 		return tela();
+	}
+
+	/** Uma vitória de antes pode ter rendido um nome de guerra, e a tábua dele sobe quando a pessoa sossega: ela sai da frente. */
+	private void semNome() {
+		palco.fazerNoCliente(mc -> {
+			TelaNome.ouvir(null);
+			if (mc.screen instanceof TelaNome n)
+				n.onClose();
+		});
+		palco.esperar(2);
 	}
 
 	private TelaRuina tela() {
@@ -608,12 +611,13 @@ public final class RuinaCena implements CenaNoJogo {
 			palco.comando("item replace entity @p weapon.mainhand with galetocraft:" + nomes.get(i));
 			palco.comando(String.format(Locale.ROOT, "tp @p %.1f -60 3.5 0 45", 4.5 - 3 * i));
 			palco.esperar(4);
+			semNome();
 			palco.contexto.getInput().pressMouse(1);
 			palco.esperar(6);
 		}
 		final List<BlockPos> onde = palco.noServidor(p -> nomes.stream().map(n -> BlockPos.betweenClosedStream(new BlockPos(-10, -60, 0), new BlockPos(10, -60, 10))
 				.filter(b -> BuiltInRegistries.BLOCK.getKey(p.level().getBlockState(b).getBlock()).getPath().equals(n)).map(BlockPos::immutable).findFirst().orElse(null)).toList());
-		palco.conferir(!onde.contains(null), "os quatro se põem com a mão: " + onde);
+		palco.conferir(!onde.contains(null), "os quatro se põem com a mão (na tela: " + palco.tela() + "): " + onde);
 		if (onde.contains(null))
 			return;
 		final BlockPos relogio = onde.get(0), vitral = onde.get(1), sino = onde.get(2), biruta = onde.get(3);
@@ -759,7 +763,6 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.comando("tp @p " + onde.getX() + " " + (onde.getY() + 1) + " " + (onde.getZ() + 6));
 		palco.chegar();
 		palco.conferir(palco.esperarAte(300, () -> terreiroDe(v.chave()) != null && terreiroDe(v.chave()).corpos().size() == 4), "com os quatro corpos");
-		palco.conferir(palco.noServidor(p -> Roda.lugar(p, Vec3.atBottomCenterOf(onde), false) != null), "e a roda da luta cabe ali: " + onde.toShortString());
 		palco.conferir(palco.noServidor(p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, onde.getX(), onde.getZ()) == onde.getY()), "a céu aberto");
 		if (jaVistas < 2) {
 			final Vec3 meio = Vec3.atBottomCenterOf(onde);

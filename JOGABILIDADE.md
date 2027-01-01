@@ -52,7 +52,7 @@ O dono pediu: "Veja a mecânica do Ô de casa dentro do mod, sinto ela meio buga
 
 | O que mudou | Como se vê | Código | Cena |
 |---|---|---|---|
-| **Os moradores ficam na porta** | O dono e os moradores apareciam a 14, 20 e até 26 blocos da parede, e na torre, a uns 45 do meio dela. Agora ficam quase sempre a 8 ou 9, diante da porta. O jogo errava a medida da torre (contava como parede as tendas e gaiolas espalhadas em volta) e só procurava chão a partir de 11 blocos. Os mundos já abertos escolhem o lugar de novo. | `chefe/Ruinas` (`caixa`, `porOnde`, `emVolta`, `rodaPerto`), `ruinas.json` (`aneis`); prova `RuinasTest` | Ruina, com `GALETO_MUNDO=inteiro` |
+| **Os moradores ficam na porta** | O dono e os moradores apareciam a 14, 20 e até 26 blocos da parede, e na torre, a uns 45 do meio dela. Agora, em 13 ruínas de um mundo de verdade, 8 ficam a 9 blocos, 2 a 11, e as outras a 13, 15 e 20 (esta numa mansão cercada de mata fechada). Na torre foi de 22 para 9. O jogo errava a medida da torre (contava como parede as tendas e gaiolas espalhadas em volta) e só procurava chão a partir de 11 blocos. Os mundos já abertos escolhem o lugar de novo. | `chefe/Ruinas` (`caixa`, `porOnde`, `emVolta`, `rodaPerto`), `ruinas.json` (`aneis`); prova `RuinasTest` | Ruina, com `GALETO_MUNDO=inteiro` |
 | **Cinco lutas, uma Rinha** | Cai um, entra o próximo, sem voltar à porta entre eles. O fôlego volta e a primeira troca de cada luta é de graça; o Vigor não volta. A porta mostra a fila inteira, e é ali que se escolhe quem atende em cada luta. | `rinha/Desafio.Seguidas`, `Rinha.entreLutas`, `client/tela/TelaRuina`; prova `SeguidasTest` | Ruina |
 | **Cada vitória é sua na hora** | Quem perde ou foge no meio fica com a XP, a Têmpera e os Grãos de cada um que já caiu. Ao voltar, a visita segue da luta em que parou. | `EventosRinha.Resultado.premiadas` | Ruina (`parar`) |
 | **A luta é onde eles estão** | A roda se abre no terreiro deles, mesmo que o galeto tenha sido lançado de longe. Os moradores só voltam a aparecer depois da cena do fim: antes, surgiam no meio da festa. | `Ruinas.roda`, `Ruinas.quemLuta` | Ruina |
@@ -1227,11 +1227,11 @@ O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do
 
 | Nível do time | Time comum, sem comer | Time comum, com as duas comidas | Time escolhido, sem comer | Time escolhido, com as duas comidas |
 |---|---|---|---|---|
-| 20 | 51 | 63 | 89 | 94 |
-| 50 | 60 | 71 | 91 | 95 |
-| 80 | 45 | 60 | 85 | 90 |
+| 20 | 55 | 71 | 92 | 96 |
+| 50 | 62 | 75 | 92 | 96 |
+| 80 | 49 | 62 | 88 | 92 |
 
-  Quase todo mundo chega ao dono (de 96 a 99 em 100): quem decide é a última luta. A mais dura é a torre (54 em 100 no nível 50, sem comer) e a mais mansa é o templo (66).
+  Quase todo mundo chega ao dono (de 98 a 99 em 100): quem decide é a última luta. A mais mansa é o templo (76 em 100 no nível 50, sem comer) e a mais dura é o navio (50; no nível 80, só 22).
 
 **Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; as lutas seguidas em `rinha/Desafio.Seguidas` e `Rinha.entreLutas`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
 
