@@ -182,6 +182,9 @@
   "motor.passiva.gastou_emendas": ["%s gastou as Emendas de Ouro na onda.", "%s spent its Golden Seams on the wave."],
   "motor.passiva.adaptou": ["%1$s aprendeu o elemento %2$s: recebe −%3$s%% de dano dele!", "%1$s learned %2$s: takes −%3$s%% damage from it!"],
   "motor.nada_a_aprender": ["%s não tem mais o que aprender com este adversário.", "%s has nothing left to learn from this foe."],
+  "motor.passiva.asa": ["A asa caída de %s acordou: ela bate junto com a espada, e nenhuma cura funciona mais!", "%s's fallen wing woke up: it strikes along with the sword, and no healing works anymore!"],
+  "motor.asa_ja_acordada": ["A asa de %s já está acordada.", "%s's wing is already awake."],
+  "motor.sem_asa": ["%s não tem uma asa caída para acordar.", "%s has no fallen wing to wake."],
   "motor.passiva.estado_vencido": ["%2$s não pega mais em %1$s.", "%2$s no longer sticks to %1$s."],
   "motor.passiva.venceu_estado": ["%1$s se adaptou! %2$s passou e não pega mais.", "%1$s adapted! %2$s wore off and won't stick again."],
   "motor.ilusao.criou": ["Uma ilusão ficou no lugar de %s: o próximo golpe acerta nela!", "An illusion took %s's place: the next move will hit it instead!"],
@@ -217,6 +220,8 @@
   "motor.ativo.ilusao": ["Ilusão: o próximo golpe acerta nela", "Illusion: the next move hits it instead"],
   "motor.ativo.adaptado": ["Coroa: recebe −%2$s%% de dano de %1$s", "Crown: takes −%2$s%% damage from %1$s"],
   "motor.ativo.estados_vencidos": ["Não pega mais: %s", "Won't stick again: %s"],
+  "motor.ativo.asa": ["Asa acordada: bate com metade do dano da espada, e nenhuma cura funciona", "Wing awake: strikes for half the sword's damage, and no healing works"],
+  "motor.ativo.ja_ajoelhou": ["Já aguentou de joelhos nesta Rinha", "Already held on its knees in this Rinha"],
   "motor.ativo.emendas": ["%1$s: %2$s (−%3$s%% de dano recebido)", "%1$s: %2$s (takes −%3$s%% damage)"],
   "motor.ativo.emenda_dupla": ["A próxima emenda vale por 2", "The next seam is worth 2"],
 

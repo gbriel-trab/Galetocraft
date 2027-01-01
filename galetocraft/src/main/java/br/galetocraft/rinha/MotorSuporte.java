@@ -299,6 +299,7 @@ final class MotorSuporte {
 			case "ilusao" -> Novatos.criarIlusao(usuario, ctx);
 			// Véu de Penas (Alectarion)
 			case "adaptar" -> Novatos.veuDePenas(usuario, alvo, ctx);
+			case "acorda_asa" -> Novatos.uivar(usuario, ctx);
 			// Guarda de Porcelana (Kintsugema): a próxima emenda vale por duas
 			case "emenda_dupla" -> usuario.emendaDupla = usuario.tem("kintsugema");
 			case "torcida" -> {
@@ -616,6 +617,7 @@ final class MotorSuporte {
 				case "usuario_eclipse" -> usuario.eclipse > 0 == v.getAsBoolean();
 				case "usuario_ilusao" -> usuario.ilusao == v.getAsBoolean();
 				case "usuario_adaptado" -> Novatos.adaptadoA(usuario, alvo) == v.getAsBoolean();
+				case "usuario_asa" -> usuario.asa == v.getAsBoolean();
 				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
 				case "usuario_renasceu" -> usuario.renasceu;
 				case "usuario_estreia" -> usuario.acoesEmCampo == 0;

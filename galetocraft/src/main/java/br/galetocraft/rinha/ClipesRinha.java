@@ -13,12 +13,24 @@ import br.galetocraft.entidade.GaloEntity;
  * vida desce nesse momento). Golpe sem clipe próprio usa o gesto dele ({@link GestosDoCorpo}): a bicada, a esporada, o sopro...
  */
 final class ClipesRinha {
-	/** Um clipe do modelo, o tick do impacto e se o galeto avança no alvo enquanto ele toca (golpe de contato) ou fica no lugar. */
-	record Clipe(String nome, int impacto, boolean avanca) {
+	/**
+	 * Um clipe do modelo, o tick do impacto e se o galeto avança no alvo enquanto ele toca (golpe de contato) ou fica no lugar. {@code outros}:
+	 * os ticks das outras pancadas do golpe de vários acertos, quando o clipe já traz todas; sem eles, o corpo repete o gesto a cada acerto.
+	 */
+	record Clipe(String nome, int impacto, boolean avanca, int... outros) {
+		/** Quantos ticks entre a pancada {@code n} (a primeira é 0) e a de antes, no corpo; 0 se este clipe não tem essa pancada. */
+		int vao(int n) {
+			return n < 1 || n > outros.length ? 0 : outros[n - 1] - (n == 1 ? impacto : outros[n - 2]);
+		}
+
 		Clipe(String nome, int impacto) {
 			this(nome, impacto, false);
 		}
 	}
+
+	/** O golpe da asa caída do Vésperon, logo depois do da espada, e ele de joelhos com a espada cravada. */
+	static final Clipe ASA_CAIDA = new Clipe("asa_caida", 22, true);
+	static final String DE_JOELHOS = "de_joelhos";
 
 	private ClipesRinha() {}
 
@@ -91,7 +103,7 @@ final class ClipesRinha {
 				case "gc041o003" -> new Clipe("estocada", 23, true);
 				case "bote_no_breu" -> new Clipe("ceifa", 45, true);
 				case "gc041o004" -> new Clipe("uivo", 61);
-				case "gc041o005" -> new Clipe("salto", 69, true);
+				case "gc041o005" -> new Clipe("salto", 22, true, 40, 69);
 				default -> null;
 			};
 			// as primeiras formas: o truque que cada uma aprendeu a fazer, num golpe do comecinho e num dos fortes

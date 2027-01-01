@@ -37,7 +37,7 @@ final class Cena {
 	boolean deCima;
 	/** Uma pancada no meio do golpe, longe de quem leva: tudo dela acontece neste ponto do chão, onde a lâmina bateu. */
 	@org.jspecify.annotations.Nullable Vec3 fixo;
-	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). */
+	/** É um golpe de um no outro, e não um sinal (estado, passiva, clima). A asa do Vésperon bate como golpe, mesmo sem ser um. */
 	final boolean golpe;
 	private boolean fim;
 	private int parada;
@@ -50,7 +50,7 @@ final class Cena {
 		this.ele = ele;
 		this.bate = ticks;
 		this.tamanho = receita.forca();
-		this.golpe = eu != ele && !qual.startsWith("sinal:") && !qual.startsWith("fica");
+		this.golpe = eu != ele && (qual.equals("sinal:asa_caida") || !qual.startsWith("sinal:") && !qual.startsWith("fica"));
 		this.rnd = RandomSource.create(qual.hashCode() * 31L + eu.getId());
 	}
 

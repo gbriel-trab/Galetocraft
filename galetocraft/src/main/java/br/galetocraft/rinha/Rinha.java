@@ -945,6 +945,7 @@ final class Rinha {
 				case 0 -> {
 					estadoFimDeRodada(meu(), true);
 					estadoFimDeRodada(adv, false);
+					olharAsas();
 				}
 				case 1 -> {
 					anatomiaFimDeRodada(meu(), true);
@@ -955,6 +956,7 @@ final class Rinha {
 					efeitosDeRodada(adv, false);
 					contarArmadilhas(armadilhasMeuLado, meu(), true);
 					contarArmadilhas(armadilhasLadoAdv, adv, false);
+					olharAsas();
 				}
 				default -> {
 					virarRodada();
@@ -1526,6 +1528,7 @@ final class Rinha {
 		});
 		if (!c.vivo())
 			chamaReencarnada(c, meuLado);
+		Novatos.olharAsa(c, ctx);
 	}
 
 	/** A ponte entre o motor dos suportes e esta Rinha. */
@@ -1762,6 +1765,7 @@ final class Rinha {
 					|| (e.has("lado") ? armadilhasLadoAdv : armadilhasMeuLado).stream().anyMatch(a -> a.fonte().equals(g.id())))
 					|| tipo.equals("ilusao") && adv.ilusao
 					|| tipo.equals("adaptar") && !Novatos.podeAdaptar(adv, meu())
+					|| tipo.equals("acorda_asa") && adv.asa
 					|| tipo.equals("estado") && !e.has("alvo") && Novatos.imune(meu(), e.get("estado").getAsString())
 					|| tipo.equals("campo") && campo.ativo(e.get("campo").getAsString())
 					|| tipo.equals("estado") && !e.has("alvo") && (meu().estado != null || meu().semCongelar > 0 && "Congelamento".equals(e.get("estado").getAsString())))
@@ -1828,6 +1832,17 @@ final class Rinha {
 	void executar(Combatente atk, Combatente def, Golpe cartao, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
+		usarGolpe(atk, def, cartao, usarPena, atkMeu, mira);
+		olharAsas();
+	}
+
+	/** Quem está em campo perdeu Vigor de um jeito ou de outro (o preço, o tranco, o estado): a asa do Vésperon pode ter acordado. */
+	private void olharAsas() {
+		Novatos.olharAsa(meu(), ctx);
+		Novatos.olharAsa(adv, ctx);
+	}
+
+	private void usarGolpe(Combatente atk, Combatente def, Golpe cartao, boolean usarPena, boolean atkMeu, int mira) {
 		final Golpe g = Novatos.comoSai(cartao, atk, def);
 		atk.disco = false;
 		feitos.vaiAgir(def);
@@ -2248,6 +2263,13 @@ final class Rinha {
 			for (int i = 1; i < n; i++)
 				fracao[i] = numero(ac, "fracao_segundo", 1.0);
 			multiplo = true;
+		} else if (regras != null && regras.has("quedas")) { // Três Quedas: o poder do cartão dividido em pancadas cada vez mais fortes
+			final double[] quedas = regras.getAsJsonArray("quedas").asList().stream().mapToDouble(com.google.gson.JsonElement::getAsDouble).toArray();
+			final double soma = java.util.Arrays.stream(quedas).sum();
+			chances = new double[quedas.length];
+			java.util.Arrays.fill(chances, 1.0);
+			fracao = java.util.Arrays.stream(quedas).map(q -> q / soma).toArray();
+			multiplo = true;
 		} else {
 			boolean segundo = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd);
 			// Lâminas de Vento: chance própria de segundo golpe, verificada à parte da Agilidade (máximo 2)
@@ -2307,10 +2329,17 @@ final class Rinha {
 		// Fivelas de Reserva: o que este golpe ainda pode tirar
 		final double teto = atravessa ? 0 : def.tetoDano();
 		int resta = teto > 0 ? (int) Math.ceil(def.vigorDeUm() * teto - 1e-9) : Integer.MAX_VALUE;
+		// Asa Caída: ela bate depois da espada, se nada a parou no caminho; aqui se soma o que cada acerto tirou
+		boolean parou = false;
+		int somaBruta = 0, ultimoAcerto = -1;
+		final int[] antesDaAsa = { -1 };
+		final ClipesRinha.Clipe corpo = ClipesRinha.toca(atk.id(), g);
 		// golpe embalado (Torcida), Pluma de Corte e alvo Preso ou marcado: sem esquiva
 		final boolean inesquivavel = atk.embalado || noEclipse || Agrados.naoErra(atk) || marca(regras, "sem_esquiva") || MotorSuporte.valeSe(regras, "sem_esquiva_se", atk, def, campo) || def.semEsquiva() || protecao != null && protecao.semEsquiva;
 
 		for (int h = 0; h < chances.length && def.vivo(); h++) {
+			final int vez = h;
+			encaixar(corpo.vao(h));
 			// golpe em sequência: cada acerto seguinte tem a sua chance
 			if (h > 0 && rnd.nextDouble() >= chances[h]) {
 				passo(t(h == 1 ? "rinha.parou.acerto" : "rinha.parou.acertos", g.nome(lingua), h), null);
@@ -2326,6 +2355,7 @@ final class Rinha {
 					passar(g.id(), atkMeu);
 				});
 				aoEsquivar(def);
+				parou = true;
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= precisao) {
@@ -2334,13 +2364,15 @@ final class Rinha {
 					voltarInvestida();
 					passar(g.id(), atkMeu);
 				});
+				parou = true;
 				break;
 			}
 			// o golpe ia acertar, mas quem estava ali era a ilusão; os outros acertos da mesma ação já pegam nele
 			if (def.ilusao) {
 				aBatida = true;
 				passo(t("rinha.ilusao", alvo), () -> {
-					voltarInvestida();
+					if (corpo.vao(vez + 1) == 0 || !baterDeNovo(ent(atkMeu), ateABatida(estaAcao), vez))
+						voltarInvestida();
 					passar(g.id(), atkMeu);
 					sinal("ilusao", !atkMeu);
 					comecarDeNovo(g.id(), atkMeu, estaAcao);
@@ -2348,7 +2380,7 @@ final class Rinha {
 				Novatos.desfazerIlusao(def, ctx);
 				continue;
 			}
-			final int poder = (int) Math.floor(poderBase * fracao[h]);
+			final int poder = (int) Math.floor(poderBase * fracao[h] + 1e-9);
 			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa,
 					Regras.fatorNivel(d, atk.individuo.nivel())), mult);
 			final List<String> notas = new ArrayList<>();
@@ -2430,26 +2462,15 @@ final class Rinha {
 			dano += Passivas.soltarMare(lingua, atk, notas);
 			final int bruto = Math.min(resta, (int) Math.max(1, Math.ceil(dano - 1e-9)));
 			resta -= bruto;
-			// o escudo absorve antes do Vigor
-			final int noEscudo = atravessa ? 0 : Math.min(def.escudo, bruto);
-			if (noEscudo > 0) {
-				def.escudo -= noEscudo;
+			somaBruta += bruto;
+			ultimoAcerto = h;
+			final Pancada pancada = aparar(def, bruto, atravessa, protecao, salva, firme);
+			final int noEscudo = pancada.noEscudo(), final_ = pancada.vigor();
+			salvou |= pancada.salvou();
+			if (noEscudo > 0)
 				notas.add(t("rinha.nota.escudo", noEscudo));
-			}
-			int calculado = def.aguenta(bruto - noEscudo);
-			// Revide das Marés: o golpe coberto não derruba; Asas da Vigília: segura só o golpe que derrubaria
-			if (protecao != null && protecao.hpMinimo > 0)
-				calculado = Math.max(0, Math.min(calculado, def.hp - protecao.hpMinimo));
-			if (salva != null && calculado >= def.hp) {
-				calculado = Math.max(0, def.hp - salva.hpMinimo);
-				salvou = true;
-			}
-			if (calculado >= def.hp && (firme || Passivas.aguentaFirme(def))) { // vale para todas as batidas deste golpe
-				calculado = def.hp - 1;
-				firme = true;
-			}
-			final int final_ = calculado;
-			passou = bruto - noEscudo - calculado;
+			firme |= pancada.firme();
+			passou = bruto - noEscudo - final_;
 			// a guarda aparece ANTES do impacto (com a vida ainda cheia): a barra só desce no passo do impacto
 			if (h == 0 && guardaCerta)
 				passo(t("rinha.guarda.certa", alvo, reg.curto(lingua)), null, PASSO_GUARDA);
@@ -2497,14 +2518,35 @@ final class Rinha {
 			aBatida = true;
 			final boolean emCheio = mult >= 2 || final_ >= DOR_FORTE * def.vigorDeUm();
 			passo(eficacia != null ? eficacia + " " + perdeu : perdeu, () -> {
-						if (!baterDeNovo(ent(atkMeu), ateABatida(estaAcao)))
+						final boolean asaVem = antesDaAsa[0] == vez;
+						if (!(asaVem ? asaCaida(ent(atkMeu), ateABatida(estaAcao)) : baterDeNovo(ent(atkMeu), ateABatida(estaAcao), vez)))
 							voltarInvestida();
 						doer(ent(!atkMeu), emCheio);
 						bater(g.id(), atkMeu, mult >= 2 ? 2 : mult <= 0.5 ? 0 : 1);
-						comecarDeNovo(g.id(), atkMeu, estaAcao);
+						comecarDeNovo(asaVem ? "sinal:asa_caida" : g.id(), atkMeu, estaAcao);
 						if (atkMeu && mult >= 2)
 							Caderneta.marcar(jogador, Caderneta.Meta.VANTAGEM);
 					}, POS_IMPACTO);
+			feriu(def, !atkMeu, pancada);
+		}
+		// Asa Caída: com ela acordada, o ataque físico que acertou ganha um golpe dela, com metade do que a espada tirou (uma vez por ataque)
+		if (fisico && atk.asa && acertou && !parou && def.vivo() && resta > 0) {
+			antesDaAsa[0] = ultimoAcerto;
+			final Pancada daAsa = aparar(def, Math.min(resta, (int) Math.ceil(somaBruta * Novatos.ASA - 1e-9)), atravessa, protecao, salva, firme);
+			salvou |= daAsa.salvou();
+			firme |= daAsa.firme();
+			def.hp -= daAsa.vigor();
+			total += daAsa.vigor();
+			evento(!atkMeu, daAsa.vigor(), "dano");
+			carimbo(t("rinha.carimbo.asa"), 0xB48CFF);
+			aBatida = true;
+			passo(t("rinha.asa_bateu") + " " + Textos.maiuscula(daAsa.noEscudo() == 0 ? t("rinha.perdeu", alvo, daAsa.vigor())
+					: t("rinha.perdeu_com", alvo, daAsa.vigor(), t("rinha.nota.escudo", daAsa.noEscudo()))), () -> {
+						voltarInvestida();
+						doer(ent(!atkMeu), daAsa.vigor() >= DOR_FORTE * def.vigorDeUm());
+						bater("sinal:asa_caida", atkMeu, mult >= 2 ? 2 : mult <= 0.5 ? 0 : 1);
+					}, POS_IMPACTO);
+			feriu(def, !atkMeu, daAsa);
 		}
 		def.escapou = !acertou;
 		// golpe de Fogo derrete quem está congelado
@@ -2570,6 +2612,7 @@ final class Rinha {
 						() -> sinal("tranco", atkMeu));
 			}
 		}
+		Novatos.olharAsa(atk, ctx);
 		// Pacto da Retomada: o primeiro ataque que acerta depois de entrar cura
 		final Modificador retomada = atk.vivo() ? atk.gastarCuraAoAcertar() : null;
 		if (retomada != null) {
@@ -2657,6 +2700,46 @@ final class Rinha {
 		}
 		if (!atk.vivo())
 			chamaReencarnada(atk, atkMeu);
+	}
+
+	/** O que uma pancada tira de verdade: do escudo, do Vigor, e o que impediu a queda (a proteção, o Osso Duro, ou o Vésperon de joelhos). */
+	private record Pancada(int noEscudo, int vigor, boolean salvou, boolean firme, boolean deJoelhos) {}
+
+	/** O que segura o dano antes de ele chegar ao Vigor de quem leva. O escudo já sai gasto daqui; o Vigor, quem tira é quem chama. */
+	private static Pancada aparar(Combatente def, int bruto, boolean atravessa, @Nullable Protecao protecao, @Nullable Protecao salva, boolean jaFirme) {
+		// o escudo absorve antes do Vigor
+		final int noEscudo = atravessa ? 0 : Math.min(def.escudo, bruto);
+		def.escudo -= noEscudo;
+		int vigor = def.aguenta(bruto - noEscudo);
+		// Revide das Marés: o golpe coberto não derruba; Asas da Vigília: segura só o golpe que derrubaria
+		if (protecao != null && protecao.hpMinimo > 0)
+			vigor = Math.max(0, Math.min(vigor, def.hp - protecao.hpMinimo));
+		final boolean salvou = salva != null && vigor >= def.hp;
+		if (salvou)
+			vigor = Math.max(0, def.hp - salva.hpMinimo);
+		// Osso Duro: uma vez por Rinha, e vale para todas as batidas do mesmo golpe
+		final boolean firme = vigor >= def.hp && (jaFirme || Passivas.aguentaFirme(def));
+		if (firme)
+			vigor = def.hp - 1;
+		// Asa Caída: o golpe que o derrubaria com a asa dormindo o deixa com 1 de Vigor, uma vez por Rinha
+		final boolean deJoelhos = vigor >= def.hp && Novatos.ajoelha(def);
+		if (deJoelhos) {
+			def.ajoelhou = true;
+			vigor = def.hp - 1;
+		}
+		return new Pancada(noEscudo, vigor, salvou, firme, deJoelhos);
+	}
+
+	/** Depois de cada pancada, já contada: o Vésperon que ela derrubaria crava a espada, e a asa de quem ficou abaixo da metade acorda. */
+	private void feriu(Combatente def, boolean meuLado, Pancada p) {
+		if (p.deJoelhos()) {
+			carimbo(t("rinha.carimbo.de_joelhos"), 0xB48CFF);
+			passo(t("rinha.de_joelhos", nomeLado(def, meuLado)), () -> {
+				if (ent(meuLado) != null)
+					ent(meuLado).tocar(ClipesRinha.DE_JOELHOS);
+			}, DESMAIO);
+		}
+		Novatos.olharAsa(def, ctx);
 	}
 
 	/** Espinhos ferem quem bateu (Armadura de Brasa) e o Refúgio do Manto cura quem aguentou. */
@@ -2930,7 +3013,7 @@ final class Rinha {
 		if (quantas(comida) == 0)
 			return "rinha.item.nao.tem";
 		return switch (comida) {
-			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.mods.stream().anyMatch(m -> m.semCura) ? "rinha.item.nao.cura" : null;
+			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.asa || c.mods.stream().anyMatch(m -> m.semCura) ? "rinha.item.nao.cura" : null;
 			case CALDO_DE_CANA -> c.energia >= Regras.ENERGIA_MAX ? "rinha.item.nao.folego" : null;
 			case SAIS_DE_CHEIRO -> desafio != null && desafio.pedido != null && desafio.pedido.emPe() ? "rinha.item.nao.pedido" : noBanco(comida).isEmpty() ? "rinha.item.nao.ninguem_caiu" : null;
 			case SOPA_DE_PEDRA -> noBanco(comida).isEmpty() ? "rinha.item.nao.banco" : null;
@@ -3506,19 +3589,53 @@ final class Rinha {
 	private ClipesRinha.@Nullable Clipe gestoDaAcao;
 	private @Nullable GaloEntity quemRepete;
 	private int repeteEm;
+	private String gestoQueRepete = "";
 	/** O gesto que ainda vai começar, e em quantos ticks: houve aviso demais antes da pancada. */
 	private @Nullable Runnable gestoGuardado;
 	private int gestoEm;
 
 	/** Golpe de vários acertos: ele fica onde está e faz o gesto outra vez, na conta de bater junto com o próximo acerto. */
-	private boolean baterDeNovo(@Nullable GaloEntity quem, int falta) {
-		if (quem == null || gestoDaAcao == null || falta <= 0)
+	private boolean baterDeNovo(@Nullable GaloEntity quem, int falta, int vez) {
+		return gestoDaAcao != null && emendar(quem, falta, gestoDaAcao.vao(vez + 1) > 0 ? null : gestoDaAcao); // o clipe que já traz a próxima pancada só segue
+	}
+
+	/** O golpe da asa do Vésperon, emendado no da espada. */
+	private boolean asaCaida(@Nullable GaloEntity quem, int falta) {
+		return emendar(quem, falta, ClipesRinha.ASA_CAIDA);
+	}
+
+	private boolean emendar(@Nullable GaloEntity quem, int falta, ClipesRinha.@Nullable Clipe gesto) {
+		if (quem == null || falta <= 0)
 			return false;
-		quemRepete = quem;
-		repeteEm = Math.max(1, falta - gestoDaAcao.impacto());
+		if (gesto != null) {
+			quemRepete = quem;
+			gestoQueRepete = gesto.nome();
+			repeteEm = Math.max(1, falta - gesto.impacto());
+		}
 		if (investindo == quem && tickVolta < 0)
 			maximoInvestida = tickInvestida + falta + INV_MAXIMO;
 		return true;
+	}
+
+	/**
+	 * Golpe com todas as pancadas num clipe só: a próxima cai {@code vao} ticks depois da de antes. Os avisos do meio (a ilusão que se
+	 * desfez, a asa que acordou) ficam na tela só o que couber entre as duas.
+	 */
+	private void encaixar(int vao) {
+		if (vao <= 0 || ensaio())
+			return;
+		final Deque<Passo> avisos = new ArrayDeque<>();
+		while (!fila.isEmpty() && fila.peekLast().batida() != acao)
+			avisos.addFirst(fila.pollLast());
+		final Passo antes = fila.pollLast();
+		final int cada = Math.max(1, vao / (avisos.size() + 1) - 1);
+		int tempo = 0;
+		for (Passo p : avisos)
+			tempo += Math.min(p.espera(), cada) + 1;
+		if (antes != null)
+			fila.addLast(antes.comEspera(Math.max(1, vao - tempo - 1)));
+		for (Passo p : avisos)
+			fila.addLast(p.comEspera(Math.min(p.espera(), cada)));
 	}
 
 	/** O corpo começa o golpe na conta de a batida do gesto cair junto com a pancada, que vem daqui a {@code falta} ticks. */
@@ -3542,8 +3659,8 @@ final class Rinha {
 	private void repetirGesto() {
 		if (repeteEm <= 0 || --repeteEm > 0)
 			return;
-		if (quemRepete != null && quemRepete.isAlive() && gestoDaAcao != null && !quemRepete.isDesmaiado())
-			quemRepete.tocar(gestoDaAcao.nome());
+		if (quemRepete != null && quemRepete.isAlive() && !quemRepete.isDesmaiado())
+			quemRepete.tocar(gestoQueRepete);
 		quemRepete = null;
 	}
 

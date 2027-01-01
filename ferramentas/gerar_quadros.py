@@ -806,6 +806,8 @@ def arcanos(larg, alt):
     c.galeto("quartzalo", -1.5, 0.08, -0.9, giro=12, clipe="cantar", t=0.3, tamanho=1.0)
     c.galeto("kintsugema", 0.0, 0.08, -1.0, giro=4, clipe="exibir", t=0.3)
     c.galeto("karakanto", 1.55, 0.08, -0.9, giro=-24, clipe="cantar", t=0.3)
+    pedra(c, 2.05, 0.45, 3.2, (0.95, 0.95, 0.7), "#7d7464", 27, lado=0.15, rugas=0.05)
+    c.galeto("vesperon", 2.05, 1.4, 3.1, giro=-10, clipe="exibir", t=0.3, tamanho=1.05)                         # um degrau abaixo dele, na sombra das pedras
     desenho = mato(RUPESTRE, {"r": "#c9553a"})
     r = np.random.default_rng(8)
     for x, z, l, h, g, risco in ((-3.75, 2.6, 1.3, 3.3, 12, True), (3.55, 2.6, 1.35, 3.6, -10, True), (1.9, 4.6, 0.9, 2.3, -4, True), (-1.9, 5.0, 0.9, 2.0, 6, False), (-0.2, 5.4, 0.8, 1.6, 2, False)):

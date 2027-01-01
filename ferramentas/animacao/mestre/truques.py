@@ -116,6 +116,18 @@ def _(a):   # crava a espada, ajoelha e deixa a escuridão entrar: a asa caída 
     a.p(3.04, y=.06, pit=-9, ppit=-14, cpit=-42, cy=.1, d_frente=.8, d_varre=20, e_abre=96, e_frente=.2, est=1.07, cauda=32, d_pz=.1, e_pz=-.16, jeito="volta").p(4.2, y=.04, cpit=-46, e_abre=104, est=1.05).canta(3.04, 4.2, 1.5).treme(3.04, 3.5, 2.2, 18).vaivem("e_abre", 3.1, 4.2, 6, 3)
     a.acorda((.9, 0), (1.5, .6), (2.8, .8), (3.04, 1), (4.2, 1), (4.7, 0)).fumo((.84, 1), (2.8, 2.1, "entra"), (3.1, 2.7, "tiro"), (4.2, 2.3), (5.0, 1))
     a.p(4.65, y=-.18, pit=10, ppit=6, cpit=12, cy=0, d_frente=.5, d_varre=8, d_abre=20, e_abre=4, e_frente=0, est=.97, cauda=6).p(5.2, y=-.02, pit=2, ppit=0, cpit=0, d_frente=.02, d_varre=0, d_abre=6, e_abre=0, est=1, d_pz=0, e_pz=0, cauda=0)
+@de("vesperon", "asa_caida", 2.4)
+def _(a):   # a espada ainda está baixa quando a asa que não obedece se ergue sozinha por trás, passa por cima da cabeça e desaba no rival
+    a.c.crava = {"d", "e"}; a.p(.3, y=-.24, pit=12, ppit=4, cpit=6, yaw=14, d_frente=.5, d_varre=14, d_abre=8, e_abre=26, e_frente=-.05, est=.97, d_pz=.2, e_pz=-.2).p(.66, y=-.04, pit=-9, ppit=-6, cpit=-8, yaw=-26, pyaw=-16, cyaw=12, rol=7, e_abre=34, e_frente=1.35, d_frente=.2, d_varre=0, d_abre=20, est=1.05, d_pz=.1, e_pz=-.14, cauda=8)
+    a.p(.94, y=.02, yaw=-30, pyaw=-18, pit=-12, e_abre=28, e_frente=1.6).p(1.1, y=-.38, yaw=24, pyaw=18, cyaw=-6, pit=25, ppit=10, cpit=-4, rol=-6, e_abre=4, e_frente=.9, d_abre=34, d_frente=-.1, est=.92, cauda=24, d_pz=-.36, e_pz=.38, bico=16, jeito="tiro").treme(1.09, 1.42, 2.3, 17).p(1.5, y=-.36, pit=25, cpit=6, est=.96, bico=4)
+    a.acorda((.12, 0), (.5, 1), (1.5, 1), (1.85, .1, "entra"), (2.2, 0)).fumo((.12, 1), (.7, 1.7), (1.12, 2.0, "tiro"), (1.6, 1.5), (2.2, 1)).p(1.85, y=-.14, yaw=6, pyaw=0, cyaw=0, rol=3, pit=10, ppit=3, cpit=6, e_frente=.1, e_abre=0, d_abre=10, d_frente=0, est=.99, cauda=4, bico=0, d_pz=0, e_pz=0).p(2.15, y=-.03, yaw=0, rol=0, pit=3, ppit=0, cpit=0)
+@de("vesperon", "de_joelhos", 4.2)
+def _(a):   # o golpe que era o último: recua, crava a espada e cai de joelhos em cima dela; quieto... até a escuridão tomar a asa e pôr ele de pé
+    a.c.crava = {"d"}; a.p(.16, y=-.02, pit=-15, ppit=-9, cpit=-18, z=-.2, d_frente=1.3, d_varre=18, d_abre=10, e_abre=20, est=1.03, bico=22, cauda=-10, d_pz=.16, e_pz=-.2, jeito="tiro").p(.5, y=-.36, pit=20, ppit=10, cpit=26, z=-.12, d_frente=.87, d_varre=22, d_abre=0, e_abre=2, est=.93, bico=6, cauda=12, d_pz=.26, e_pz=-.32, jeito="tiro").treme(.5, .8, 2.2, 17)
+    a.p(.95, y=-.47, pit=24, ppit=13, cpit=38, d_frente=.9, est=.9, olhos=.8, bico=0, cauda=-4).p(1.72, y=-.49, pit=25, cpit=41, olhos=1, est=.89).treme(1.0, 1.7, .6, 13).vaivem("e_abre", 1.35, 2.0, 11, 5)
+    a.p(1.98, y=-.45, pit=22, cpit=34, e_abre=10, olhos=1).p(2.14, y=-.3, pit=12, ppit=2, cpit=-14, e_abre=100, e_frente=.25, est=1.03, olhos=0, bico=20, cauda=20, jeito="volta").treme(2.12, 2.6, 2.4, 18).p(2.75, y=-.24, pit=10, cpit=-10, e_abre=92, bico=8, est=1.0)
+    a.acorda((1.3, 0), (1.9, .5), (2.12, 1, "tiro"), (3.0, 1), (3.7, 0)).fumo((.5, 1), (1.7, 1.5, "entra"), (2.14, 2.7, "tiro"), (2.9, 2.2), (3.8, 1))
+    a.p(3.2, y=.02, pit=-3, ppit=-5, cpit=-6, z=0, d_frente=1.1, d_varre=12, d_abre=4, e_abre=40, e_frente=.1, est=1.03, bico=0, d_pz=.08, e_pz=-.1).p(3.75, y=-.08, pit=6, ppit=1, cpit=2, d_frente=.1, d_varre=0, d_abre=14, e_abre=2, e_frente=0, est=.99, cauda=2, d_pz=0, e_pz=0)
 # ---- os de treinador -----------------------------------------------------------------------------------------
 @de("garnaparte", "poleiro", 5.6)
 def _(a):   # arma o banquinho com um pulo, passa a tropa em revista lá de cima e canta a ordem

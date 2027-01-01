@@ -60,9 +60,9 @@ final class Especiais {
 		return bonus < 0 && "ventania".equals(campo) && g.elemento() == Elemento.PLANTA && e(atk, "quetzalcoco") ? 0 : bonus;
 	}
 
-	/** Selo da Cabana: quem está marcado recupera só metade. */
+	/** Selo da Cabana: quem está marcado recupera só metade. Asa Caída: com ela acordada, o Vésperon não recupera nada. */
 	static int curaRecebida(Combatente c, int quanto) {
-		return c.marcas.containsKey(SELO) ? (int) Math.ceil(quanto * SELO_CURA) : quanto;
+		return c.asa ? 0 : c.marcas.containsKey(SELO) ? (int) Math.ceil(quanto * SELO_CURA) : quanto;
 	}
 
 	// ------------------------------------------------------------------ no golpe

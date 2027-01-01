@@ -444,6 +444,11 @@ HABITATS["alectarion"] = {
     "descricao": "General de olhos cobertos: cada pancada gira a coroa de pedra, e nenhuma o pega duas vezes do mesmo jeito.",
     "biomas": ["minecraft:windswept_gravelly_hills", "minecraft:eroded_badlands"], "peso": 1, "chance": 0.35,
     "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
+# o Cavaleiro da Asa Caída: a ficha é do dono (FICHA_VESPERON.md, 30/12/2026), com a frase dele. Só ele mora nesses dois lugares
+HABITATS["vesperon"] = {
+    "descricao": "O Cavaleiro da Asa Caída arrasta a espada pela neve quando o Sol se põe. Uma asa ainda obedece a ele. A outra só obedece à noite.",
+    "biomas": ["minecraft:grove", "minecraft:snowy_taiga"], "peso": 1, "chance": 0.35,
+    "horario": "noite", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 128}
 # os textos daqui são só de partida: a regra e a frase que valem são da revisão
 ATAQUES |= {i: {"nome": n, "texto": n} for i, n in (("gc024o003", "Giro do Bastão Dourado"), ("gc024o004", "Salto da Nuvem Dourada"),
                                                     ("gc024o005", "Queda da Montanha"))}
@@ -564,8 +569,8 @@ def com_os_de_escuridao(especies, golpes, aprendizado):
         aprendizado[str(n)] += [{**{k: v for k, v in i.items() if k != "nivel"}, "metodo": "mestre"} for gid, i in fichas.items() if gid not in sabe]
 
 
-# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030), Corvéu (#031) e
-# Alectarion (#032). Fechadas com o dono em 27 e 28/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
+# ================================================================ AS FICHAS DO DONO: Karakanto (#026), Alvorante (#027), Cisnevão (#030), Corvéu (#031),
+# Alectarion (#032) e Vésperon (#041). Fechadas com o dono de 27 a 30/12/2026, uma por uma (FICHA_*.md). Aqui moram os atributos, quem aprende o quê e quando; os números, os
 # textos dos golpes, as passivas e os hábitos são da revisão (revisao_golpes.py).
 SO_DAS_FICHAS = [
     {"numero": 30, "id": "cisnevao", "nome": "Cisnevão", "raridade": "Mítico", "elementos": ["Gelo"],
@@ -583,6 +588,11 @@ SO_DAS_FICHAS = [
                             "velocidade": 45},
      "peso_kg": 64.0, "passiva": "Adaptação", "passiva_descricao": None, "ala_principal": "Colossais", "ala_secundaria": "Couraçados",
      "probabilidade_macho": 0.5},
+    {"numero": 41, "id": "vesperon", "nome": "Vésperon", "raridade": "Mítico", "elementos": ["Escuridão", "Gelo"],
+     "atributos_nivel_50": {"ataque_fisico": 160, "ataque_magico": 25, "defesa_fisica": 95, "defesa_magica": 80, "hp": 130,
+                            "velocidade": 60},
+     "peso_kg": 38.0, "passiva": "Asa Caída", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": "Arcanos",
+     "probabilidade_macho": 0.5},
 ]
 # os que já tinham ficha no banco: só mudam os atributos
 ATRIBUTOS_DO_DONO = {
@@ -597,6 +607,8 @@ GOLPES_DAS_FICHAS = {
     "gc031o005": ("Revoada do Eclipse", "Escuridão", "fisico"),
     "gc032o003": ("Pena-Lâmina", "Terra", "fisico"), "gc032o004": ("Véu de Penas", "Terra", "suporte"),
     "gc032o005": ("Oitava Volta", "Terra", "fisico"),
+    "gc041o003": ("Estocada do Inverno", "Gelo", "fisico"), "gc041o004": ("Uivo da Véspera", "Escuridão", "suporte"),
+    "gc041o005": ("Três Quedas", "Escuridão", "fisico"),
     "lasca_de_gelo": ("Lasca de Gelo", "Gelo", "magico"), "sopro_polar": ("Sopro Polar", "Gelo", "magico"),
     "estalactite": ("Estalactite", "Gelo", "magico"), "avalanche": ("Avalanche", "Gelo", "magico"),
     "espora_de_granizo": ("Espora de Granizo", "Gelo", "fisico"), "espelho_de_gelo": ("Espelho de Gelo", "Gelo", "suporte"),
@@ -632,11 +644,17 @@ GRADE_DAS_FICHAS = {
           37: "gc032o004", 41: "gc020a006", 44: "guarda_do_tatu", 47: "gc020a009", 50: "gc032o005"},
          ["G002", "G016", "G030", "G058", "G072", "espora_de_granizo", "bote_no_breu", "G044", "G046", "G047", "G045", "G053", "G102",
           "N014", "G091"]),
+    # fora de propósito: Rasante Ressonante e Instinto de Briga (com a asa acordada bateriam demais), os mágicos, as curas e os outros elementos
+    41: (["garra_afiada", "concentracao", "gc041o003", "gc041o004", "gc041o005"],
+         {5: "carta_na_manga", 9: "gc019a005", 13: "bote_no_breu", 17: "gc041o003", 21: "ruido_branco", 25: "G087", 29: "espora_de_granizo",
+          33: "G099", 37: "gc041o004", 41: "luz_apagada", 44: "fumaca_e_espelhos", 47: "G090", 50: "gc041o005"},
+         ["cai_a_noite", "truque_trocado", "primeira_neve", "espelho_de_gelo", "inverno_nos_ossos", "G085", "G091", "G088", "G089", "G094",
+          "G141", "G136", "G100", "G098", "guarda_do_tatu"]),
 }
 
 
 def com_as_fichas_do_dono(especies, golpes, aprendizado):
-    """Os atributos, os golpes e a grade dos cinco. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
+    """Os atributos, os golpes e a grade dos seis. Pode rodar de novo à vontade. Os números dos golpes são da revisão."""
     novos = {e["numero"] for e in SO_DAS_FICHAS}
     especies = sorted([e for e in especies if e["numero"] not in novos] + SO_DAS_FICHAS, key=lambda e: e["numero"])
     for e in especies:

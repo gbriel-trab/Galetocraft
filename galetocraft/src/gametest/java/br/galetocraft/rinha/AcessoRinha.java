@@ -240,12 +240,12 @@ public final class AcessoRinha {
 
 	/** Quem está em campo de um lado, em números: o que a passiva deixou nele. */
 	public record Lado(String id, int vigor, int inteiro, int folego, String estado, boolean renasceu, int danoFisico, int danoMagico, int recebeFisico, int escudo, int bastao, int chamas,
-			int mare, int nuvens, boolean encantado, java.util.Set<String> marcas, boolean ilusao, int emendas, int eclipse) {}
+			int mare, int nuvens, boolean encantado, java.util.Set<String> marcas, boolean ilusao, int emendas, int eclipse, boolean asa) {}
 
 	public static Lado lado(ServerPlayer p, boolean meu) {
 		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
 		return new Lado(c.id(), c.hp, c.hpMax, c.energia, c.estado, c.renasceu, c.danoCausado(true), c.danoCausado(false), c.danoRecebido(true, false), c.escudo, c.bastao, c.chamas, c.mare,
-				c.nuvens, c.encantado, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.emendas, c.eclipse);
+				c.nuvens, c.encantado, java.util.Set.copyOf(c.marcas.keySet()), c.ilusao, c.emendas, c.eclipse, c.asa);
 	}
 
 	/** O elemento com que este golpe sai agora, contra quem está do outro lado. */
