@@ -25,6 +25,14 @@ O Galo-Fênix mede 2 blocos das garras ao topo da crista na pose neutra. A vers�
 
 Os recursos do manifesto usam a escala de trabalho do renderizador atual, com 63,9 unidades e fator `32f / 63.9f`. A cópia de 32 unidades serve para edição sem redução. Aplicar o fator nessa cópia reduziria a altura duas vezes. O código do jogo continua inalterado. A ligação dos novos movimentos aos controladores, incluindo a corrida e o ataque simples, e o teste no cliente ficam para a integração.
 
+## Abissário V1 · O Capitão dos Naufrágios
+
+O Abissário é um Cocorídeo mítico de Água e Escuridão. Mede 2 blocos em repouso e tem 15 animações. O modelo aprovado fica fora da seleção numerada de #001 a #024.
+
+[Ficha 3D](Abissario_V1.md) · [Quatro vistas](Abissario_V1_Vistas.jpg) · [Comparação com Renacocó e Vésperon](Abissario_V1_Comparacao.jpg) · [Rinha e brilho](Abissario_V1_Rinha.jpg) · [Vídeo dos movimentos](Abissario_V1_Movimentos.mp4)
+
+[Blockbench](Abissario_V1.bbmodel) · [GLB](Abissario_V1.glb) · [Pacote para o Claude](Galetocraft_Abissario_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Abissario_V1_MC1.21.11.zip)
+
 ## Glacibala e Orcarrasco · Marinhos V1
 
 Os dois épicos têm 13 animações cada e manifestos próprios no pacote para o Claude. Eles ficam fora da numeração #001 a #024.
