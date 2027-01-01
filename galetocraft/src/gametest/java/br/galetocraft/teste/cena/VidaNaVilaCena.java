@@ -58,7 +58,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.bando("taturico:20");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 1000", "weather clear");
 		VilaCena.desenharLonge(palco, 8);
-		int x = 3000;
+		int x = 13000; // longe das vilas que a cena Vila ergue no mesmo mundo
 		for (String t : quais)
 			vila(palco, t, System.getenv().getOrDefault("GALETO_ESTILO", POVO.get(t)), x += 1000);
 		palco.comando("forceload remove all");
