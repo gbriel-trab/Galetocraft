@@ -319,6 +319,35 @@ nicho("nicho", ((26, 15, 9), (40, 25, 15)))
 nicho("nicho_sobre", ((58, 37, 20), (78, 52, 28)), OURO[3])
 
 
+# --------------------------------------------------------------- a plaquinha da tela de fora: madeira escura que deixa ver o mundo por trás
+
+def plaquinha(nome, beira, prego, luz):
+    L, A = 32, 20
+    t = Tela(L, A)
+    rng = random.Random(7)
+    veio = [rng.choice((0, 0, 0, 1, 2)) for _ in range(A)]
+    for y in range(A):
+        for x in range(L):
+            fora = min(x, L - 1 - x) + min(y, A - 1 - y)
+            if fora < 1:
+                continue
+            d = min(x, y, L - 1 - x, A - 1 - y)
+            if d == 0:
+                t.p(x, y, beira[0] if y == 0 or x == 0 else beira[1], 235)
+            elif d == 1:
+                t.p(x, y, luz if y == 1 else PRETO if y == A - 2 else mistura(MADEIRA[1], MADEIRA[2], 0.5), 215)
+            else:
+                c = mistura(MADEIRA[3], MADEIRA[1], (y - 2) / (A - 4))
+                t.p(x, y, mistura(c, MADEIRA[0], veio[y] * 0.22), 226)
+    for x, y in ((2, 2), (L - 3, 2), (2, A - 3), (L - 3, A - 3)):
+        t.p(x, y, prego, 235)
+    t.guardar(nome, 4, True)
+
+
+plaquinha("plaquinha", (MADEIRA[0], PRETO), OURO[1], MADEIRA[4])
+plaquinha("plaquinha_ouro", (OURO[3], OURO[2]), OURO[4], MADEIRA[5])
+
+
 # --------------------------------------------------------------- a barra: um canudo de madeira e o que corre dentro dele
 
 def canudo():

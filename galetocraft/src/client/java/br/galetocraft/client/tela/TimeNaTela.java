@@ -33,6 +33,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.Mth;
 
 /**
@@ -127,7 +128,7 @@ public final class TimeNaTela {
 		final int vigor = Saude.agora(eu, quem.id()), cara = h - 1;
 		final boolean dorme = Saude.dorme(eu, quem.id());
 		AjudaNaTela.placa(g, x, y, w, h);
-		g.fill(x, y, x + 2, y + h, fora ? VERDE : 0xFF7A4E2C);
+		fita(g, x, y, h, fora ? VERDE : 0xFF7A4E2C);
 		TelaBase.figura(g, quem.especie(), x + 3, y + (h - cara) / 2, cara, dorme ? 0xFF6A5A50 : -1);
 		final int tx = x + cara + 5, ty = y + (h - 11) / 2 + 1;
 		final String n = String.valueOf(quem.individuo().nivel());
@@ -187,13 +188,11 @@ public final class TimeNaTela {
 	static void vaga(GuiGraphics g, Font font, LocalPlayer eu, Guardado quem, int x, int y, int w, int h, boolean escolhido, boolean fora) {
 		final int vigor = Saude.agora(eu, quem.id());
 		final boolean dorme = Saude.dorme(eu, quem.id());
-		AjudaNaTela.placa(g, x, y, w, h);
+		AjudaNaTela.placa(g, x, y, w, h, escolhido);
 		final boolean pronto = Evolucao.pronto(quem);
 		if (pronto) // a beirada pulsa: ele quer evoluir
 			g.renderOutline(x - 1, y - 1, w + 2, h + 2, 90 + (int) (80 * Mth.sin(System.currentTimeMillis() % 6283 / 300f)) << 24 | 0xFFE27A);
-		if (escolhido)
-			g.renderOutline(x, y, w, h, Terreiro.DOURADO);
-		g.fill(x, y, x + 2, y + h, fora ? VERDE : escolhido ? Terreiro.DOURADO : 0xFF7A4E2C);
+		fita(g, x, y, h, fora ? VERDE : escolhido ? Terreiro.DOURADO : 0xFF7A4E2C);
 		final int cara = cara(h);
 		TelaBase.figura(g, quem.especie(), x + 3, y + (h - cara) / 2, cara, dorme ? 0xFF6A5A50 : -1);
 		if (w < cara + 30) // só a cara cabe: a barrinha vai embaixo dela
@@ -220,8 +219,12 @@ public final class TimeNaTela {
 
 	/** Lugar sem ninguém: só a sombra, para se ver que ainda cabe gente. */
 	private static void vazia(GuiGraphics g, int x, int y, int h) {
-		g.fill(x, y, x + 20, y + h, 0x5024140A);
-		g.fill(x, y, x + 2, y + h, 0x607A4E2C);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.peca("plaquinha"), x, y, 20, h, 0.4f);
+	}
+
+	/** A fitinha da esquerda, que diz quem está solto: clara em cima, escura embaixo. */
+	private static void fita(GuiGraphics g, int x, int y, int h, int cor) {
+		g.fillGradient(x, y + 1, x + 2, y + h - 1, LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.25), LivroAntigo.misturar(cor, 0xFF000000, 0.25));
 	}
 
 	static int corDoVigor(int vigor) {

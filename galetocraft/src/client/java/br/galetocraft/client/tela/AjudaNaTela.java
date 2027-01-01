@@ -88,9 +88,13 @@ public final class AjudaNaTela {
 
 	/** Um pedaço de madeira escura, que deixa ver o mundo por trás. */
 	static void placa(GuiGraphics g, int x, int y, int w, int h) {
-		g.fill(x, y, x + w, y + h, 0xC024140A);
-		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x905B3820);
-		g.fill(x + 1, y + 1, x + w - 1, y + 2, 0xA07A4E2C);
+		placa(g, x, y, w, h, false);
+	}
+
+	/** A mesma, com a beirada de ouro de quem é o escolhido. */
+	static void placa(GuiGraphics g, int x, int y, int w, int h, boolean ouro) {
+		g.fill(x + 2, y + h, x + w, y + h + 1, 0x40000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Terreiro.peca(ouro ? "plaquinha_ouro" : "plaquinha"), x, y, w, h);
 	}
 
 	/** O medalhão do mapa: a cara dele, nítida em qualquer tamanho de interface. */
