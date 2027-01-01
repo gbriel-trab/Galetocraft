@@ -28,7 +28,7 @@ public class AssentoEntity extends Entity {
 	public interface DeSentar {}
 
 	/** Até onde a cabeça de quem está sentado vira para o lado, em graus. */
-	private static final float VIRA = 100;
+	public static final float VIRA = 100;
 
 	public static final EntityType<AssentoEntity> TIPO = ModEntidades.registrar("assento",
 			EntityType.Builder.<AssentoEntity>of(AssentoEntity::new, MobCategory.MISC).sized(0.1f, 0.01f).noSummon().fireImmune().clientTrackingRange(8));
