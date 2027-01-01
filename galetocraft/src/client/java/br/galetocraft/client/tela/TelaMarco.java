@@ -155,7 +155,7 @@ public final class TelaMarco extends TelaBase {
 			sprite(g, pronto ? "estrela" : "estrela_vazia", x + CARTAO - 14, y + 28, 9, CHEIO);
 			if (acesa) {
 				ler(Recantos.pedido(r, p), 0xFFF4E0);
-				ler(Textos.t("marco.tem", m.tem().get(i), p.quantos()), pronto ? 0x8FD08A : 0xFFC23D);
+				ler(Textos.t("marco.tem", tem, p.quantos()), pronto ? 0x8FD08A : 0xFFC23D);
 				ler(Textos.t("marco.ate"), Galinheiro.DICA_SUAVE);
 			}
 		}
