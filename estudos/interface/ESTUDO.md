@@ -74,7 +74,7 @@ escolhido ganha a plaquinha dourada, além do tamanho: o destaque não depende s
 
 ## O que não mudou, de propósito
 
-Os textos, o lugar das coisas em cada tela, as teclas, os sons e a tela da Rinha, que o dono do jogo já escolheu.
+As teclas, os sons e a tela da Rinha, que o dono do jogo já escolheu. Nas outras telas, quase tudo ficou no lugar de antes.
 
 ## Onde está cada coisa
 
