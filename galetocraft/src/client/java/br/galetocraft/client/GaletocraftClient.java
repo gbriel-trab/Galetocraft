@@ -201,6 +201,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		});
 		br.galetocraft.client.casa.BaseNoMundo.registrar();
 		br.galetocraft.client.obra.ObraNoCliente.registrar();
+		br.galetocraft.client.trabalho.PecaNascendo.registrar();
 
 		// ---- desafios: cadeira, Noite dos Mestres, escada e espantalho ----
 		br.galetocraft.client.tela.TelaEstandarte.ouvir();

@@ -16,17 +16,21 @@ import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
-import br.galetocraft.trabalho.Talentos;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -66,14 +70,32 @@ public final class ObraPrima {
 	static BlockEntityType<ObraPrimaBlock.Memoria> memoria;
 
 	/** A cena, em ticks, igual ao clipe "obra_prima": a primeira batida, o compasso delas e quantas são; quando a peça aparece; e o fim. */
-	private static final int BATE = 16, CADA = 8, BATIDAS = 8, PRONTA = 92, MOSTRA = 116;
+	public static final int BATE = 16, CADA = 8, BATIDAS = 8, PRONTA = 92;
+	private static final int MOSTRA = 116;
 	public static final int CENA = 124;
 	/** Até onde o dono tem de estar para ele começar: a cena é para ser vista. */
 	private static final double PERTO = 12;
 
 	private ObraPrima() {}
 
+	/**
+	 * Servidor → quem vê o galeto: a peça começou a nascer neste ponto do chão (o resto é desenho, no compasso da cena).
+	 *
+	 * @param de quem a faz; ela some se ele sumir
+	 */
+	public record Nasce(int de, Talento oficio, Vec3 onde, float giro) implements CustomPacketPayload {
+		public static final Type<Nasce> TIPO = new Type<>(GaletocraftMod.id("obra_prima_nasce"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Nasce> FIO = StreamCodec.composite(ByteBufCodecs.VAR_INT, Nasce::de, ByteBufCodecs.STRING_UTF8.map(Talento::de, Talento::id), Nasce::oficio,
+				Vec3.STREAM_CODEC, Nasce::onde, ByteBufCodecs.FLOAT, Nasce::giro, Nasce::new);
+
+		@Override
+		public Type<Nasce> type() {
+			return TIPO;
+		}
+	}
+
 	public static void registrar() {
+		PayloadTypeRegistry.playS2C().register(Nasce.TIPO, Nasce.FIO);
 		for (Talento t : Talento.values()) {
 			final String nome = "obra_prima_" + t.id();
 			final int luz = t == Talento.FOGO ? 10 : t == Talento.ENERGIA ? 7 : t == Talento.MINA ? 5 : 0;
@@ -85,14 +107,6 @@ public final class ObraPrima {
 
 	public static Map<Talento, Block> todas() {
 		return Collections.unmodifiableMap(PECAS);
-	}
-
-	/** O ofício em que ele já é mestre e ainda não fez a peça dele (null = nenhum). */
-	public static @Nullable Talento deve(Guardado g) {
-		for (Talento t : Talentos.de(g).keySet())
-			if (Talentos.aprendeu(g, t) && !g.memoria().comObraPrima(t))
-				return t;
-		return null;
 	}
 
 	/** O dono está ali para ver, de dia e acordado? */
@@ -113,6 +127,8 @@ public final class ObraPrima {
 			c.labuta().vestir(t);
 			c.tocar("obra_prima");
 			c.pedir(GaloEntity.PEDE_NADA);
+			final Nasce nasce = new Nasce(c.getId(), t, bancada.add(0, -0.25, 0), c.getYRot());
+			PlayerLookup.tracking(c).forEach(p -> ServerPlayNetworking.send(p, nasce));
 		}
 		final int n = quando - BATE;
 		if (n >= 0 && n % CADA == 0 && n / CADA < BATIDAS) {

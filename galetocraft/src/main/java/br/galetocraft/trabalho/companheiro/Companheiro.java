@@ -573,7 +573,7 @@ public final class Companheiro {
 		if (c == null)
 			return;
 		c.labuta().conhecer(g, Expediente.doDia(quem, g.id()));
-		final Talento t = ObraPrima.deve(g);
+		final Talento t = Talentos.deveObraPrima(g);
 		if (t != null && passos != null && passos.parado(agora) && c.onGround() && ObraPrima.haQuemVeja(quem, c))
 			comecar(l, t, new FazObraPrima(c, g, t), null);
 		else

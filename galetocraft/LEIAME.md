@@ -44,7 +44,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
 | Rinha (regras, passivas, clipe de cada golpe, chuva do céu, estandarte) | `src/main/java/br/galetocraft/rinha/` |
 | Visitas, encontros raros, a Lenda, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
-| Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
+| Mestres, fogueira, cadeira na calçada e Noite dos nove | `src/main/java/br/galetocraft/mestre/` |
 | Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
 | Vilas, sítios e cidades: casas, moradores, rotina do dia, galetos que moram lá, quadro de pedidos | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` e os onze povos do mundo ficam em `galetocraft_dados/povos/` |
 | Galetos na base: talentos, companheiro, postos e Prancheta de Obra | `src/main/java/br/galetocraft/trabalho/`; quem sabe o quê fica em `galetocraft_dados/talentos.json` |

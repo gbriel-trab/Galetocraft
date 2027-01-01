@@ -115,6 +115,12 @@ public class TelaMestre extends TelaBase {
 				.toList();
 	}
 
+	/** Quem já vem escolhido: o da vez, se há golpe aqui para ele; senão, o primeiro do Bando que tem o que aprender. */
+	private EquipeTreinador.Guardado primeiroAprendiz(EquipeTreinador eq) {
+		final EquipeTreinador.Guardado daVez = Escolhendo.de(minecraft.player);
+		return faltamAqui(daVez) > 0 ? daVez : eq.equipe().stream().filter(g -> faltamAqui(g) > 0).findFirst().orElse(daVez);
+	}
+
 	/** Quantos golpes este galeto ainda pode aprender aqui, hoje. */
 	private int faltamAqui(EquipeTreinador.Guardado g) {
 		return (int) treinaveis(g).stream().filter(i -> ensina(i) && !jaSabe(g, i.id())).count();
@@ -232,7 +238,7 @@ public class TelaMestre extends TelaBase {
 		int ax = x, ay = y + 11;
 		EquipeTreinador.Guardado achado = null;
 		if (aprendiz == null && !eq.equipe().isEmpty())
-			aprendiz = Escolhendo.de(minecraft.player).id();
+			aprendiz = primeiroAprendiz(eq).id();
 		for (EquipeTreinador.Guardado gd : eq.equipe()) {
 			final boolean e = gd.id().equals(aprendiz), s = toque.por("aprendiz." + gd.id(), ax, ay, 22, 22, mx, my, () -> {
 				aprendiz = gd.id();

@@ -23,6 +23,7 @@ import br.galetocraft.trabalho.Labuta;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Servico;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.Toada;
 import br.galetocraft.trabalho.base.Mimo;
 import br.galetocraft.trabalho.base.Ponto;
@@ -361,7 +362,7 @@ public final class Lida implements Folia {
 		if (g == null || o.afazer instanceof FazObraPrima)
 			return;
 		o.corpo.labuta().conhecer(g, casa.turma().doDia(g.id()));
-		final Talento t = ObraPrima.deve(g);
+		final Talento t = Talentos.deveObraPrima(g);
 		if (t == null || o.corpo.isDormindo()) {
 			o.corpo.pedir(porQueEspera(o));
 			return;

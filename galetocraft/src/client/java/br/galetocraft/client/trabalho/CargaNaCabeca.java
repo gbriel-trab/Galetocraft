@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -106,7 +107,8 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 		final float meia = (bloco ? 0.46f : 0.38f) * t; // o item assenta na metade da altura dele
 		final float torto = Mth.sin(andar * 2.4f + 0.6f) * 0.06f * t * Math.min(1, andar), vento = c.balanca * Mth.DEG_TO_RAD * andar * 2 * meia;
 		final Lugar l = this.lugar;
-		float x = l.x + torto + vento, y = topo(passe.model(), c.chapeu) + meia + andar * (bloco ? 1 : 0.42f) * t, z = l.z, vira = 0, achata = 1, cresce = 1;
+		final float chao = topo(passe.model(), c.chapeu);
+		float x = l.x + torto + vento, y = chao + meia + andar * (bloco ? 0.94f : 0.42f) * t, z = l.z, vira = 0, achata = 1, cresce = 1;
 		if (c.caindo) {
 			final float f = Math.clamp(desde / CAI, 0, 1);
 			y += (0.25f * Mth.sin(f * Mth.PI) - 0.9f * f * f) * t;
@@ -124,9 +126,13 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 			achata = 1 - 0.22f * Mth.sin((desde - SOBE) / ASSENTA * Mth.PI);
 		pose.pushPose();
 		osso.translateAwayFromPivotPoint(pose); // daqui em diante, as medidas do modelo inteiro
-		pose.translate(x, y - (1 - achata) * meia, z);
+		pose.translate(l.x, chao, l.z);
+		aprumar(pose);
+		pose.translate(x - l.x, y - (1 - achata) * meia - chao, z - l.z);
 		if (!bloco)
 			encarar(pose);
+		else
+			pose.mulPose(Axis.YP.rotationDegrees(Mth.sin(andar * 2.4f) * 17)); // cada bloco foi posto de um jeito
 		pose.mulPose(Axis.ZP.rotationDegrees(c.balanca));
 		pose.mulPose(Axis.XP.rotationDegrees(-vira));
 		pose.scale(t * cresce * (2 - achata), t * cresce * achata, t * cresce * (2 - achata));
@@ -137,6 +143,17 @@ public final class CargaNaCabeca<T extends LivingEntity & GeoAnimatable> extends
 	/** Onde a pilha assenta: no alto da cabeça, ou do chapéu. */
 	private float topo(BakedGeoModel modelo, @Nullable Talento chapeu) {
 		return chapeu == null ? this.lugar.topo : Math.max(this.lugar.topo, this.chapeus.computeIfAbsent(chapeu, t -> br.galetocraft.client.itens.ItemNoCorpo.altoDoChapeu(modelo, this.especie, t)));
+	}
+
+	/** Quem carrega uma pilha equilibra: a cabeça vira para um lado e a pilha quase não sai do prumo. */
+	private static void aprumar(PoseStack pose) {
+		final Matrix4f aqui = pose.last().pose();
+		final Vector3f pe = aqui.getTranslation(new Vector3f()), cima = aqui.transformDirection(0, 1, 0, new Vector3f()).normalize();
+		if (cima.y < -0.2f)
+			return; // de cabeça para baixo não há prumo
+		final Quaternionf gira = new Quaternionf().rotationTo(cima, new Vector3f(cima).lerp(new Vector3f(0, 1, 0), 0.75f).normalize());
+		aqui.set(new Matrix4f().translation(pe).rotate(gira).translate(-pe.x, -pe.y, -pe.z).mul(aqui));
+		pose.last().normal().rotateLocal(gira);
 	}
 
 	/** Um item é fino e sumiria visto de lado: fica no lugar e do tamanho em que está, em pé e virado para quem olha. */

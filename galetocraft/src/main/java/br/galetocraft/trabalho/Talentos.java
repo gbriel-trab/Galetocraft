@@ -92,6 +92,14 @@ public final class Talentos {
 		return n == 0 ? 0 : Math.min(NIVEL_MAXIMO, n + (aprendeu(g, t) ? 1 : 0));
 	}
 
+	/** O ofício em que ele já é mestre e ainda não fez a obra-prima dele (null = nenhum). */
+	public static @Nullable Talento deveObraPrima(Guardado g) {
+		for (Talento t : de(g).keySet())
+			if (aprendeu(g, t) && !g.memoria().comObraPrima(t))
+				return t;
+		return null;
+	}
+
 	/** Já trabalhou o bastante para subir um nível neste trabalho? */
 	public static boolean aprendeu(Guardado g, Talento t) {
 		return nivel(g.especie(), t) > 0 && g.memoria().servicos(t) >= PARA_APRENDER;

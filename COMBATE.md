@@ -287,7 +287,7 @@ O dono pediu pelo menos 20 itens de combate, "cada um com efeitos únicos e excl
 - Todo item que age aparece: a figura 3D dele salta de quem o carrega, com som e brilho próprios (`client/golpe/ItemNoAr`).
 
 **Detalhes que decidem nos itens de antes:**
-- **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos sete é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.
+- **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos nove é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.
 - O adversário nunca usa item.
 - Quem come fica exposto: ele come antes e o outro lado golpeia depois. O Caldo é a exceção: bebeu, continua na vez.
 - **Guizo:** cada ataque gasta um dos três toques, mesmo que erre; suporte não gasta. Contra outro "age primeiro", ou contra o Embalo do outro lado, decide a Agilidade.
@@ -452,7 +452,7 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 | Treino com Mestre | o trio dele, no nível do mais forte do seu Bando | ele mostra o golpe que você escolheu | XP, Têmpera e o golpe; na primeira vitória, a pluma dele |
 | Galista de passagem | 2 galetos, na média de nível dos três que lutam por você | — | XP, Têmpera e um segredo |
 | Mestre na cadeira | o trio dele, no nível do mais forte do seu Bando | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
-| Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa, o cordel com o seu nome e um presente, à sua escolha entre os dos três vencidos |
+| Noite dos nove | 3 dos 9 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa, o cordel com o seu nome e um presente, à sua escolha entre os dos três vencidos |
 | Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três que lutam por você, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | o recorde e a cor da fita; na primeira vez de cada cor, um desenho para o estandarte |
 | Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia contra cada dono, tenha ele quantos espantalhos tiver |
 
@@ -530,7 +530,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 - **No nível 50 o Cabacocó cai por causa da roda, não dos golpes:** agora apanha em dobro de Planta, e só empata com ela. Contra Terra e Elétrico ele manda. Quem quiser cobrir a falha treina com o Mestre o Sopro de Cinzas, o Cone de Vácuo ou a Aurora do Zênite. Na média dos três níveis (58%), continua com os outros Campeões.
 - **Vagaló, Morcegalo e Alvorante não perderam golpe.** Os golpes de Escuridão que não são assinatura entram no treino dos quatro, para quem não os tem por nível. O Colapso Sonoro do Morcegalo continua de Ar: de Escuridão, ele chegaria a 60% no nível 50.
 - **Quem sentiu:** os de Fogo, Terra e Elétrico, que a Escuridão vence, caem até 9 pontos (Quartzaló, Salambrasa, Faíscocó e Frankocó); os de Água e Ar sobem até 4.
-- **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; na Noite dos sete, o trio do Vagaló leva o Cocórrego como coringa, e o Frankocó entra no lugar do Cabacocó no trio do Mestre Cascalho; e a casa da mata passou de 2 para 2,5 galetos de Vigor.
+- **Reajustado por causa disso**, para cada luta continuar na faixa de antes: na estreia, o Pirococó encontra o Espinhocó e o Cocórvolt encontra o Axococó (o Vagaló e o Morcegalo passaram a ter vantagem sobre eles); o Kimulimuli chama o Mariposocó e tem Vigor de 5 galetos; o Paniki chama o Castorocó; na Noite dos nove, o trio do Vagaló leva o Cocórrego como coringa, e o Frankocó entra no lugar do Cabacocó no trio do Mestre Cascalho; e a casa da mata passou de 2 para 2,5 galetos de Vigor.
 - **O que já conta a Escuridão:** o balaio da manhã, a Cartela, os filtros da Caixa e da Galolpeteca, a estátua, os coringas dos Mestres e da escada.
 - **O que continua com os seis de antes:** a Lenda, o mote do Mestre Terreiro e o estandarte dos sete Mestres. O clima, o santuário e os Mestres de Gelo e Escuridão chegaram na 0.16.0.
 

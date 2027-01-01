@@ -15,7 +15,9 @@ import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.casa.BaseNoMundo;
 import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.client.tela.TelaTurma;
+import br.galetocraft.client.trabalho.PecaNascendo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.efeito.EfeitoNoLugar;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -70,6 +72,8 @@ public final class OficiosCena implements CenaNoJogo {
 		palco.comando("gamerule advance_time false");
 		if (parte("chapeus"))
 			chapeus();
+		if (parte("todas"))
+			todas();
 		if (parte("pilha"))
 			pilha();
 		if (parte("pancada"))
@@ -165,6 +169,27 @@ public final class OficiosCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 	}
 
+	/** As espécies todas, cada fila com um chapéu: nenhum flutua, afunda nem fica do tamanho errado. */
+	private void todas() {
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		final List<String> ids = new ArrayList<>();
+		for (Especie e : DadosGaletocraft.get().especies())
+			ids.add(e.id());
+		for (int i = 0; i < ids.size(); i += 6) {
+			final List<String> quem = ids.subList(i, Math.min(ids.size(), i + 6));
+			final double passo = quem.contains("nidharok") || quem.contains("glacibala") ? 3.4 : 1.9;
+			final Talento t = Talento.values()[i / 6 % 10];
+			final List<GaloEntity> l = fila(quem, passo, 180 + 25);
+			palco.fazerNoServidor(p -> l.forEach(g -> g.oficio(t, true)));
+			olhando(LA.add(0, 0.6, -passo * 2.3), LA.add(0, 1, 0));
+			palco.esperar(12);
+			palco.foto("todas_" + i / 6);
+			palco.fazerNoServidor(p -> l.forEach(GaloEntity::discard));
+			palco.esperar(1);
+		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+	}
+
 	// ---------------------------------------------------------------- a pilha
 
 	private void pilha() {
@@ -253,11 +278,14 @@ public final class OficiosCena implements CenaNoJogo {
 			palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> "obra_prima".equals(ColoEMontaria.corpo(p).gesto()))), c[0] + " virou mestre: começa a obra-prima ali mesmo");
 			palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 			final Vec3 dele = palco.noServidor(p -> ColoEMontaria.corpo(p).position()), para = palco.noServidor(p -> Vec3.directionFromRotation(0, ColoEMontaria.corpo(p).getYRot() + 30));
-			olhando(dele.add(para.scale(3.4)).add(0, -0.3, 0), dele.add(0, 1, 0));
+			olhando(dele.add(para.scale(2.9)).add(0, -0.4, 0), dele.add(0, 0.7, 0));
 			for (int i = 0; i < 8; i++) {
 				palco.esperar(i == 0 ? 6 : 11);
 				palco.foto("obra_" + c[0] + "_" + i);
+				if (i == 3)
+					palco.conferirIgual(1, palco.noCliente(mc -> PecaNascendo.testeNascendo()), "a peça está nascendo no chão");
 			}
+			palco.conferirIgual(0, palco.noCliente(mc -> PecaNascendo.testeNascendo()), "e, pronta, sai do chão");
 			palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 			palco.conferir(palco.esperarAte(160, () -> palco.noServidor(p -> p.getInventory().hasAnyMatching(s -> s.is(ObraPrima.todas().get(t).asItem())))), "a peça vem para a pessoa");
 			palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).equipe().getFirst().memoria().comObraPrima(t)), "e fica anotado: é uma só");
@@ -343,7 +371,7 @@ public final class OficiosCena implements CenaNoJogo {
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES);
 			p.setAttached(Moradores.TIPO, Map.of());
 			final List<Guardado> l = List.of(Palco.galeto("taturico:30", p.getRandom(), Jeito.CANTADOR), Palco.galeto("castoroco:35", p.getRandom(), Jeito.AMIGAO),
-					Palco.galeto("esporoco:30", p.getRandom(), Jeito.CAPRICHOSO), Palco.galeto("carangoco:30", p.getRandom(), Jeito.CURIOSO), Palco.galeto("pirococo:30", p.getRandom(), Jeito.LIGEIRO));
+					Palco.galeto("frankoco:30", p.getRandom(), Jeito.CAPRICHOSO), Palco.galeto("carangoco:30", p.getRandom(), Jeito.CURIOSO), Palco.galeto("pirococo:30", p.getRandom(), Jeito.LIGEIRO));
 			EquipeTreinador.gravar(p, new EquipeTreinador(l, List.of(), true, true));
 			return l.stream().map(Guardado::id).toList();
 		});

@@ -96,13 +96,13 @@ class JeitoTest {
 	@Test
 	void aObraPrimaEUmaSoPorOficioEFicaGuardada() {
 		Guardado g = galeto("castoroco", Jeito.AMIGAO);
-		assertNull(ObraPrima.deve(g));
+		assertNull(Talentos.deveObraPrima(g));
 		g = g.comMemoria(g.memoria().comServicos(Talento.OBRA, Talentos.PARA_APRENDER));
 		assertTrue(Talentos.aprendeu(g, Talento.OBRA));
-		assertEquals(Talento.OBRA, ObraPrima.deve(g));
+		assertEquals(Talento.OBRA, Talentos.deveObraPrima(g));
 		final int antes = g.memoria().servicos(Talento.OBRA);
 		g = g.comMemoria(g.memoria().fezObraPrima(Talento.OBRA));
-		assertNull(ObraPrima.deve(g));
+		assertNull(Talentos.deveObraPrima(g));
 		assertEquals(antes, g.memoria().servicos(Talento.OBRA), "fazer a peça não mexe na conta dos serviços");
 		final Memoria volta = Memoria.CODEC.parse(JsonOps.INSTANCE, Memoria.CODEC.encodeStart(JsonOps.INSTANCE, g.memoria()).getOrThrow()).getOrThrow();
 		assertTrue(volta.comObraPrima(Talento.OBRA));
