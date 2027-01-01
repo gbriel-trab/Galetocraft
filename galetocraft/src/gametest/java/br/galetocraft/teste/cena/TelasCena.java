@@ -437,8 +437,10 @@ public final class TelasCena implements CenaNoJogo {
 			palco.comando("setblock " + (MARCO.getX() - 2) + " " + (-60 + i % 3) + " " + (MARCO.getZ() + i / 3) + " oak_log");
 		palco.esperar(60);
 		palco.fazerNoServidor(p -> p.teleportTo(-5.5, -60, 6.5)); // de longe, a tela do marco se fecha
+		palco.esperar(10);
 		tela("marco", mc -> new TelaMarco(MARCO), x -> palco.esperar(5));
 		palco.fazerNoServidor(p -> p.teleportTo(0.5, -60, 3.5));
+		palco.esperar(10);
 		tela("batizar", mc -> new TelaBatizar(null, POLEIRO));
 		final Moradores.Abrir dele = new Moradores.Abrir(POLEIRO, true, "", List.of());
 		tela("viagem", mc -> new TelaViagem(dele));
