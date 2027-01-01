@@ -450,7 +450,7 @@ public final class GerenciadorRinhas {
 	}
 
 	/** Quanto mais longe do outro este precisa ficar para não lutar com a cabeça em cima dele: a do Nidhárok vai quase quatro blocos à frente. */
-	private static double pescoco(String especie, double tamanho) {
+	static double pescoco(String especie, double tamanho) {
 		final EntityType<?> tipo = BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie));
 		return Math.max(0, br.galetocraft.dados.Efeitos.get().bico(especie)[1] * br.galetocraft.registro.ModEntidades.alturaDoDesenho(tipo) * tamanho - PESCOCO);
 	}

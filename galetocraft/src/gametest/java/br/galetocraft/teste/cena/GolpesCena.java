@@ -135,8 +135,9 @@ public final class GolpesCena implements CenaNoJogo {
 				for (int k = 0; k < leva.size(); k++) {
 					final double x = largura - CASA / 2.0 - k % LARGO * CASA, y = Vitrines.CHAO + (ANDARES - 1 - k / LARGO) * ALTO;
 					final String passiva = daPassiva(leva.get(k)), eu = passiva != null ? dono(passiva) : leva.get(k).startsWith("fica:") ? "taturico" : QUEM != null ? QUEM : DadosGaletocraft.get().especie(quem.getOrDefault(leva.get(k), 1)).id();
-					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + 1.6, y, 0), 90, 1);
-					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - 1.6, y, 0), -90, 1)));
+					final double meio = 1.6 + (PERTO ? br.galetocraft.rinha.AcessoRinha.pescoco(eu) / 2 : 0); // como na Rinha: o pescoçudo fica mais longe
+					final GaloEntity a = Vitrines.galeto((ServerLevel) j.level(), eu, new Vec3(x + meio, y, 0), 90, 1);
+					l.add(new Par(a, passiva == null && (leva.get(k).startsWith("sinal:") || leva.get(k).startsWith("fica:")) ? a : Vitrines.galeto((ServerLevel) j.level(), "taturico", new Vec3(x - meio, y, 0), -90, 1)));
 				}
 				l.forEach(p -> {
 					j.level().addFreshEntity(p.eu());
@@ -146,7 +147,7 @@ public final class GolpesCena implements CenaNoJogo {
 				return l;
 			});
 			if (FILMA) { // o miúdo de perto e o grandão de longe: os dois enchem o quadro
-				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().getBbHeight());
+				final double porte = palco.noServidor(j -> (double) pares.getFirst().eu().alturaDoDesenho());
 				final boolean soNele = nele(daPassiva(leva.getFirst())); // passiva que acontece no próprio galeto: ele no meio, e mais de perto
 				Vitrines.olhar(palco, new Vec3(soNele ? 1.35 : 0, Vitrines.CHAO + 0.6 + porte * 0.25, 0), LONGE * (0.6 + 0.25 * porte) * (soNele ? 0.8 : 1), 24, 1.7);
 			}

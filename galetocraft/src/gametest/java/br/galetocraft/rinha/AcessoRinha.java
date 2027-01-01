@@ -326,4 +326,9 @@ public final class AcessoRinha {
 		final ClipesRinha.Clipe c = ClipesRinha.toca(especie, g);
 		return new Gesto(c.nome(), c.impacto(), c.avanca());
 	}
+
+	/** Quantos blocos a mais o adversário fica longe dele. */
+	public static double pescoco(String especie) {
+		return GerenciadorRinhas.pescoco(especie, 1);
+	}
 }
