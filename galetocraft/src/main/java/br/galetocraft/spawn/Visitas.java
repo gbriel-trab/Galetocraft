@@ -362,9 +362,8 @@ public final class Visitas {
 					quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
 				if (quem == null)
 					return Chegada.NINGUEM;
-			} else if (!serve(quem, mundo, pos))
-				continue;
-			if (!Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
+			}
+			if (!serve(quem, mundo, pos) || !Lugares.cabe(mundo, quem.quem().tipo(), pos, terreno))
 				continue;
 			final GaloEntity g = por(mundo, p, quem, pos, cantando, visto);
 			if (g == null)
@@ -557,16 +556,17 @@ public final class Visitas {
 		return g;
 	}
 
-	/** Numa terra ({@link br.galetocraft.terra.Terras}), cinco em cada seis chegadas são da espécie que manda nela, a qualquer hora: é a casa dela. */
+	/**
+	 * Numa terra ({@link br.galetocraft.terra.Terras}), cinco em cada seis chegadas são da espécie que manda nela, a qualquer hora: é a casa
+	 * dela. Se este ponto é no mar e ela não nada, ela espera outro em terra firme, em vez de deixar a vaga para quem é da água.
+	 */
 	private static Escolhido daTerra(ServerLevel mundo, BlockPos pos, RandomSource rnd) {
 		final String dono = br.galetocraft.terra.Terras.mandaEm(mundo, pos);
 		if (dono == null || rnd.nextInt(6) == 0)
 			return null;
 		for (Morador m : HabitatGaletos.moradores())
-			if (m.habitat().id().equals(dono)) {
-				final Escolhido e = new Escolhido(m, false, true);
-				return serve(e, mundo, pos) ? e : null;
-			}
+			if (m.habitat().id().equals(dono))
+				return new Escolhido(m, false, true);
 		return null;
 	}
 
