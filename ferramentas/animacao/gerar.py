@@ -52,6 +52,17 @@ PERFIS = {
     "corveu": dict(peso=0.5, energia=0.65, fisico="esporao", levanta="salto"),      # senhor dos corvos: manto pesado, bote rápido
     "alectarion": dict(peso=0.85, energia=0.3, fisico="esporao", levanta="balanco"),  # general de olhos cobertos: pesado e sem pressa
     "vesperon": dict(peso=0.72, energia=0.45, fisico="esporao", levanta="impulso"),    # cavaleiro ferido: arrasta a espada e explode no golpe
+    # a turma do mar e o devorador (01/01/2027): os clipes que valem são os do esqueleto-mestre (animacao/mestre); isto é só o peso de cada um
+    "tartugalo": dict(peso=0.75, energia=0.3, levanta="balanco"),      # navegante de casco: devagar e sempre
+    "polvoco": dict(peso=0.3, energia=0.7, levanta="salto"),           # oito braços moles: escorrega mais do que anda
+    "baiaco": dict(peso=0.35, energia=0.6, levanta="salto"),           # balão zangado
+    "martelion": dict(peso=0.65, energia=0.6, levanta="impulso"),      # gladiador: a cabeça pesa mais que o resto
+    "morsgard": dict(peso=0.9, energia=0.25, levanta="balanco"),       # morsa de guarda: barriga no chão
+    "medusiria": dict(peso=0.2, energia=0.5, levanta="impulso"),       # bailarina: flutua, não pisa
+    "abissolume": dict(peso=0.5, energia=0.45, levanta="impulso"),     # bocão do fundo: espera parado e morde
+    "glacibala": dict(peso=0.95, energia=0.2, levanta="balanco"),      # ilha que nada
+    "orcarrasco": dict(peso=0.85, energia=0.5, fisico="esporao", levanta="impulso"),  # carrasco: pesado e sem errar
+    "nidharok": dict(peso=1.0, energia=0.35, fisico="esporao", levanta="impulso"),    # o devorador: o chão treme
     # as primeiras formas dos iniciais: o jeito da forma adulta, mais leves e mais agitadas
     "cinerim": dict(peso=0.25, energia=0.85, levanta="salto"),
     "marulino": dict(peso=0.35, energia=0.6, levanta="salto"),

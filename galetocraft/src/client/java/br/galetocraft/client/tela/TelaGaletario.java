@@ -155,13 +155,13 @@ public class TelaGaletario extends TelaBase {
 	/** 12 pranchas em cada página. */
 	private void especies(GuiGraphics g, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final int folha = folha(), total = Math.min(d.totalEspecies(), (folha + 1) * POR_FOLHA);
+		final int folha = folha(), primeiro = folha * POR_FOLHA + 1;
 		final br.galetocraft.captura.Descobertas desc = descobertas();
 		final int colunas = COLUNAS, linhas = LINHAS, porPagina = colunas * linhas, esp = 3, vao = 1; // quase encostadas: assim cabe "Salambrasa"
 		List<FormattedCharSequence> dica = null;
-		for (int n = folha * POR_FOLHA + 1; n <= total; n++) {
-			final Especie e = d.especie(n);
-			if (e == null)
+		for (Especie e : d.especies()) {
+			final int n = e.lugar();
+			if (n < primeiro || n >= primeiro + POR_FOLHA)
 				continue;
 			final int i = (n - 1) % porPagina;
 			final boolean direita = (n - 1) % POR_FOLHA >= porPagina;
@@ -202,7 +202,7 @@ public class TelaGaletario extends TelaBase {
 						cx + (cw - lado) / 2 + 3, cy + 2, lado, lado, noJogo ? SEPIA_CLARA : 0xFFD2BC92);
 				pequeno(g, "???", cx + cw / 2f, cy + ch - 10, noJogo ? SEPIA : SEPIA_CLARA, true);
 			}
-			pequeno(g, String.format("%03d", n), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : conhecida ? TINTA_SUAVE : SEPIA, false);
+			pequeno(g, e.noGaletario(), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : conhecida ? TINTA_SUAVE : SEPIA, false);
 			if (s) {
 				dica = new ArrayList<>();
 				if (conhecida) {

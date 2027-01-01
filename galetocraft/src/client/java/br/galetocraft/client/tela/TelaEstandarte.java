@@ -152,11 +152,9 @@ public class TelaEstandarte extends TelaDoLivro {
 	private List<String> galetos() {
 		final Descobertas sabe = Descobertas.de(minecraft.player);
 		final List<String> l = new ArrayList<>();
-		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
-			final Especie e = DadosGaletocraft.get().especie(n);
-			if (e != null && sabe.conhecimento(e.id()) == Descobertas.Conhecimento.CAPTURADA)
+		for (Especie e : DadosGaletocraft.get().especies())
+			if (sabe.conhecimento(e.id()) == Descobertas.Conhecimento.CAPTURADA)
 				l.add(e.id());
-		}
 		return l;
 	}
 

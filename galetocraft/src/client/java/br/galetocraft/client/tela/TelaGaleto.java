@@ -115,7 +115,7 @@ public class TelaGaleto extends TelaBase {
 		}
 		paginaEsquerda(g, esp, ind, galeto.memoria(), lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
-		final String pag = String.format("%03d", esp.numero());
+		final String pag = esp.noGaletario();
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.numero", pag));
 		// no pé da página da direita, embaixo dos cinco golpes, no que ele ajuda
 		Oficios.fila(g, font, toque, esp.id(), atual(), lv.meio() + 8, lv.py() + lv.ph() - 16, mx, my, dica);
@@ -182,7 +182,7 @@ public class TelaGaleto extends TelaBase {
 	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, Memoria memoria, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
 		// cabeçalho: número e raridade
-		g.drawString(font, Textos.s("tela.numero", String.format("%03d", esp.numero())), x, y, VERMELHA, false);
+		g.drawString(font, Textos.s("tela.numero", esp.noGaletario()), x, y, VERMELHA, false);
 		final String raridade = Nomes.raridade(lingua, esp.raridade());
 		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
 

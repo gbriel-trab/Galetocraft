@@ -111,7 +111,7 @@ public class TelaEspecie extends TelaBase {
 
 	/** "Nº 021" */
 	private String numero() {
-		return Textos.s("tela.numero", String.format("%03d", esp.numero()));
+		return Textos.s("tela.numero", esp.noGaletario());
 	}
 
 	// ---------------------------------------------------------------- esquerda: a espécie

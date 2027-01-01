@@ -26,9 +26,11 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.evento.CantoRegras;
 import br.galetocraft.texto.Textos;
 
-/** Cada galo, sua voz: todas diferentes, e as da mesma ala sem chance de confundir. */
+/** Cada galo, sua voz: todas diferentes, e as que ainda são o cacarejo sem chance de confundir dentro da mesma ala. */
 class VozesTest {
 	private static final List<Especie> ESPECIES = new ArrayList<>();
+	private static final Set<String> SEM_VOZ = Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino", "vesperon",
+			"tartugalo", "polvoco", "baiaco", "martelion", "morsgard", "medusiria", "abissolume", "glacibala", "orcarrasco", "nidharok");
 
 	static {
 		DadosGaletocraft.get().especies().forEach(ESPECIES::add);
@@ -64,8 +66,9 @@ class VozesTest {
 				final Especie a = ESPECIES.get(i), b = ESPECIES.get(j);
 				final Set<String> juntas = alas(a);
 				juntas.retainAll(alas(b));
-				// cada canto varia até 4% para cada lado
-				if (razao(a, b) < (juntas.isEmpty() ? 1.02 : 1.04 / 0.96))
+				// quem já tem voz própria se conhece por ela; entre dois que ainda cacarejam, só o tom diz quem é, e cada canto varia até 4% para cada lado
+				final boolean soOTom = !Vozes.nova(a.id()) && !Vozes.nova(b.id());
+				if (razao(a, b) < (soOTom && !juntas.isEmpty() ? 1.04 / 0.96 : 1.02))
 					parecidas.add(a.id() + " e " + b.id() + " " + juntas);
 			}
 		assertEquals(List.of(), parecidas);
@@ -149,7 +152,7 @@ class VozesTest {
 		long total = 0;
 		int arquivos = 0;
 		for (Especie e : ESPECIES) {
-			if (Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino", "vesperon").contains(e.id())) { // a voz deles ainda vai ser feita e ouvida: até lá, o cacarejo
+			if (SEM_VOZ.contains(e.id())) { // a voz deles ainda vai ser feita e ouvida: até lá, o cacarejo
 				assertFalse(Vozes.nova(e.id()), e.id());
 				continue;
 			}
@@ -184,7 +187,7 @@ class VozesTest {
 				}
 			}
 		}
-		assertEquals((ESPECIES.size() - 12) * 6, arquivos);
+		assertEquals((ESPECIES.size() - SEM_VOZ.size()) * 6, arquivos);
 		assertTrue(total < 2_500_000, "as vozes pesam " + total + " bytes");
 	}
 

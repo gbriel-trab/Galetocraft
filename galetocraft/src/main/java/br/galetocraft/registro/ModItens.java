@@ -13,6 +13,7 @@ import br.galetocraft.itens.CornetaItem;
 import br.galetocraft.itens.PlumaViva;
 import br.galetocraft.itens.RedeDeDescanso;
 import br.galetocraft.comercio.GraosItem;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.Rarity;
 import br.galetocraft.entidade.GaloEntity;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -136,13 +138,15 @@ public final class ModItens {
 	/** Um punhado: dez Grãos, para dar a um amigo ou largar no baú. Clicando, vão para o Papo. */
 	public static final Item GRAOS = novo("graos", GraosItem::new, new Item.Properties());
 
-	/** Ovos geradores das espécies ("&lt;id&gt;_spawn_egg"), na ordem de {@link ModEntidades#GALOS}. */
+	/** Ovos geradores das espécies ("&lt;id&gt;_spawn_egg"), na ordem do Galetário. */
 	public static final List<Item> OVOS_GALOS;
 
 	static {
 		final List<Item> ovos = new ArrayList<>();
+		final List<EntityType<GaloEntity>> galos = new ArrayList<>(ModEntidades.GALOS);
+		galos.sort(Comparator.comparingInt(t -> DadosGaletocraft.get().lugar(ModEntidades.id(t))));
 
-		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {
+		for (EntityType<GaloEntity> tipo : galos) {
 			ovos.add(registrar(ModEntidades.id(tipo) + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(tipo)));
 		}
 

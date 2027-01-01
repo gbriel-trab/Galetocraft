@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -26,7 +27,9 @@ public final class DadosGaletocraft {
 	private static final String PASTA = "/galetocraft_dados/";
 	private static DadosGaletocraft instancia;
 
+	/** Na ordem do Galetário. */
 	private final Map<String, Especie> porId = new LinkedHashMap<>();
+	private final Map<String, Integer> lugares = new HashMap<>();
 	private final Map<Integer, Especie> porNumero = new HashMap<>();
 	private final Map<Integer, List<Golpe>> golpes = new HashMap<>();
 	private final Map<String, String> descricaoEstados = new HashMap<>();
@@ -61,10 +64,20 @@ public final class DadosGaletocraft {
 		return porId.get(id);
 	}
 
+	/** Pelo número de criação, o dos golpes ({@link Especie#numero}); o que se vê no jogo é o {@link #lugar}. */
 	public Especie especie(int numero) {
 		return porNumero.get(numero);
 	}
 
+	/** O lugar desta espécie no Galetário, de 1 em diante. */
+	public int lugar(String id) {
+		return lugares.get(id);
+	}
+
+	/**
+	 * Todas, na ordem do Galetário (a regra está em ferramentas/galetario.py): as famílias dos oito iniciais, cada primeira forma antes da
+	 * adulta; depois as outras, da raridade mais comum à mais rara. As Lendas fecham a fila.
+	 */
 	public Iterable<Especie> especies() {
 		return Collections.unmodifiableCollection(porId.values());
 	}
@@ -186,8 +199,10 @@ public final class DadosGaletocraft {
 	}
 
 	private void lerEspecies(JsonObject raiz) {
-		for (JsonElement el : raiz.getAsJsonArray("especies")) {
-			final JsonObject o = el.getAsJsonObject();
+		final List<JsonObject> fila = new ArrayList<>();
+		raiz.getAsJsonArray("especies").forEach(e -> fila.add(e.getAsJsonObject()));
+		fila.sort(Comparator.comparingInt(o -> o.get("galetario").getAsInt()));
+		for (JsonObject o : fila) {
 			final List<Elemento> elementos = new ArrayList<>();
 			for (JsonElement e : o.getAsJsonArray("elementos"))
 				elementos.add(Elemento.deNome(e.getAsString()));
@@ -203,6 +218,7 @@ public final class DadosGaletocraft {
 					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")), texto(o, "forma_adulta"));
 			emJogo.addAll(elementos);
 			porId.put(esp.id(), esp);
+			lugares.put(esp.id(), o.get("galetario").getAsInt());
 			porNumero.put(esp.numero(), esp);
 		}
 	}

@@ -25,7 +25,7 @@ public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
 
-	// ---- As espécies aprovadas (modelos/aprovados), na ordem do Galetário.
+	// ---- As espécies aprovadas (modelos/aprovados), pela ordem em que foram criadas (a do Galetário é outra: DadosGaletocraft#especies).
 	// galo(id, largura e altura da caixa em blocos, imune a fogo, vida, velocidade, dano)
 	// O modelo é desenhado com a ALTURA da caixa (GaloRenderer mede e escala), então a altura daqui é o tamanho no jogo.
 	// ferramentas/integrar_aprovados.py e ferramentas/animacao/gerar.py leem estas linhas (altura e velocidade).
@@ -78,7 +78,7 @@ public final class ModEntidades {
 	/** #024 Wukocó, o rei da nuvem dourada (altura com a nuvem; ficha provisória). */
 	public static final EntityType<GaloEntity> WUKOCO = galo("wukoco", 1.1f, 2.97f, false, 70, 0.30, 9);
 
-	// Os cinco de 27/12/2026 vêm no tamanho em que foram aprovados; o número deles no Galetário ainda pode mudar.
+	// Os cinco de 27/12/2026 vêm no tamanho em que foram aprovados.
 	/** #025 Garnaparte, o Imperador do Poleiro (garnisé). */
 	public static final EntityType<GaloEntity> GARNAPARTE = galo("garnaparte", 0.65f, 1.2f, false, 36, 0.29, 5);
 	/** #026 Karakanto, o Titereiro de Laca. */
@@ -96,7 +96,7 @@ public final class ModEntidades {
 	/** #032 Alectarion, o General das Oito Voltas: a coroa de pedra conta na altura. */
 	public static final EntityType<GaloEntity> ALECTARION = galo("alectarion", 1.15f, 3.08f, false, 58, 0.21, 7);
 
-	// As primeiras formas (28/12/2026), no tamanho em que foram aprovadas: pouco mais de um bloco. O número ainda pode mudar.
+	// As primeiras formas (28/12/2026), no tamanho em que foram aprovadas: pouco mais de um bloco.
 	/** #033 Cinerim, a primeira forma do Pirococó (imune a fogo, como ele). */
 	public static final EntityType<GaloEntity> CINERIM = galo("cinerim", 0.75f, 1.17f, true, 24, 0.27, 4);
 	/** #034 Marulino, a primeira forma do Cocórrego. */
@@ -148,7 +148,7 @@ public final class ModEntidades {
 		return DESENHO.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getPath(), tipo.getHeight());
 	}
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #051). */
+	/** Todas as espécies, pela ordem de criação (#001 a #051). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

@@ -7,6 +7,7 @@
  "especies": [
   {
    "numero": 1,
+   "galetario": 2,
    "id": "pirococo",
    "nome": "Pirococó",
    "raridade": "Mítico",
@@ -46,6 +47,7 @@
   },
   {
    "numero": 2,
+   "galetario": 4,
    "id": "cocorrego",
    "nome": "Cocórrego",
    "raridade": "Mítico",
@@ -91,6 +93,7 @@
   },
   {
    "numero": 3,
+   "galetario": 6,
    "id": "esporoco",
    "nome": "Esporocó",
    "raridade": "Mítico",
@@ -129,6 +132,7 @@
   },
   {
    "numero": 4,
+   "galetario": 8,
    "id": "cocorak",
    "nome": "Cocórak",
    "raridade": "Mítico",
@@ -160,6 +164,7 @@
   },
   {
    "numero": 5,
+   "galetario": 10,
    "id": "cocorion",
    "nome": "Cocórion",
    "raridade": "Mítico",
@@ -194,6 +199,7 @@
   },
   {
    "numero": 6,
+   "galetario": 12,
    "id": "cocorvolt",
    "nome": "Cocórvolt",
    "raridade": "Mítico",
@@ -228,6 +234,7 @@
   },
   {
    "numero": 7,
+   "galetario": 27,
    "id": "taturico",
    "nome": "Taturico",
    "raridade": "Comum",
@@ -267,6 +274,7 @@
   },
   {
    "numero": 8,
+   "galetario": 19,
    "id": "axococo",
    "nome": "Axococó",
    "raridade": "Comum",
@@ -301,6 +309,7 @@
   },
   {
    "numero": 9,
+   "galetario": 31,
    "id": "vagalo",
    "nome": "Vagaló",
    "raridade": "Comum",
@@ -340,6 +349,7 @@
   },
   {
    "numero": 10,
+   "galetario": 30,
    "id": "morcegalo",
    "nome": "Morcegalo",
    "raridade": "Comum",
@@ -376,6 +386,7 @@
   },
   {
    "numero": 11,
+   "galetario": 25,
    "id": "espinhoco",
    "nome": "Espinhocó",
    "raridade": "Comum",
@@ -415,6 +426,7 @@
   },
   {
    "numero": 12,
+   "galetario": 17,
    "id": "salambrasa",
    "nome": "Salambrasa",
    "raridade": "Comum",
@@ -455,6 +467,7 @@
   },
   {
    "numero": 13,
+   "galetario": 29,
    "id": "quartzalo",
    "nome": "Quartzaló",
    "raridade": "Comum",
@@ -488,6 +501,7 @@
   },
   {
    "numero": 14,
+   "galetario": 22,
    "id": "carangoco",
    "nome": "Carangocó",
    "raridade": "Comum",
@@ -521,6 +535,7 @@
   },
   {
    "numero": 15,
+   "galetario": 33,
    "id": "faiscoco",
    "nome": "Faíscocó",
    "raridade": "Raro",
@@ -554,6 +569,7 @@
   },
   {
    "numero": 16,
+   "galetario": 24,
    "id": "libeloco",
    "nome": "Libelocó",
    "raridade": "Comum",
@@ -593,6 +609,7 @@
   },
   {
    "numero": 17,
+   "galetario": 26,
    "id": "castoroco",
    "nome": "Castorocó",
    "raridade": "Comum",
@@ -629,6 +646,7 @@
   },
   {
    "numero": 18,
+   "galetario": 18,
    "id": "mariposoco",
    "nome": "Mariposocó",
    "raridade": "Comum",
@@ -675,6 +693,7 @@
   },
   {
    "numero": 19,
+   "galetario": 44,
    "id": "renacoco",
    "nome": "Renacocó",
    "raridade": "Mítico",
@@ -712,6 +731,7 @@
   },
   {
    "numero": 20,
+   "galetario": 43,
    "id": "frankoco",
    "nome": "Frankocó",
    "raridade": "Épico",
@@ -747,6 +767,7 @@
   },
   {
    "numero": 21,
+   "galetario": 42,
    "id": "cabacoco",
    "nome": "Cabacocó",
    "raridade": "Épico",
@@ -796,6 +817,7 @@
   },
   {
    "numero": 22,
+   "galetario": 45,
    "id": "sirenoco",
    "nome": "Sirenocó",
    "raridade": "Mítico",
@@ -859,6 +881,7 @@
   },
   {
    "numero": 23,
+   "galetario": 49,
    "id": "quetzalcoco",
    "nome": "Quetzalcocó",
    "raridade": "Lendário Original",
@@ -896,6 +919,7 @@
   },
   {
    "numero": 24,
+   "galetario": 50,
    "id": "wukoco",
    "nome": "Wukocó",
    "raridade": "Lendário",
@@ -939,6 +963,7 @@
   },
   {
    "numero": 25,
+   "galetario": 28,
    "id": "garnaparte",
    "nome": "Garnaparte",
    "raridade": "Comum",
@@ -979,6 +1004,7 @@
   },
   {
    "numero": 26,
+   "galetario": 41,
    "id": "karakanto",
    "nome": "Karakanto",
    "raridade": "Épico",
@@ -1024,6 +1050,7 @@
   },
   {
    "numero": 27,
+   "galetario": 47,
    "id": "alvorante",
    "nome": "Alvorante",
    "raridade": "Mítico",
@@ -1091,6 +1118,7 @@
   },
   {
    "numero": 28,
+   "galetario": 32,
    "id": "esporacus",
    "nome": "Esporacus",
    "raridade": "Raro",
@@ -1127,6 +1155,7 @@
   },
   {
    "numero": 29,
+   "galetario": 38,
    "id": "kintsugema",
    "nome": "Kintsugema",
    "raridade": "Raro",
@@ -1164,6 +1193,7 @@
   },
   {
    "numero": 30,
+   "galetario": 14,
    "id": "cisnevao",
    "nome": "Cisnevão",
    "raridade": "Mítico",
@@ -1206,6 +1236,7 @@
   },
   {
    "numero": 31,
+   "galetario": 16,
    "id": "corveu",
    "nome": "Corvéu",
    "raridade": "Mítico",
@@ -1248,6 +1279,7 @@
   },
   {
    "numero": 32,
+   "galetario": 46,
    "id": "alectarion",
    "nome": "Alectarion",
    "raridade": "Mítico",
@@ -1287,6 +1319,7 @@
   },
   {
    "numero": 33,
+   "galetario": 1,
    "id": "cinerim",
    "nome": "Cinerim",
    "raridade": "Raro",
@@ -1312,6 +1345,7 @@
   },
   {
    "numero": 34,
+   "galetario": 3,
    "id": "marulino",
    "nome": "Marulino",
    "raridade": "Raro",
@@ -1337,6 +1371,7 @@
   },
   {
    "numero": 35,
+   "galetario": 5,
    "id": "oleana",
    "nome": "Oleana",
    "raridade": "Raro",
@@ -1362,6 +1397,7 @@
   },
   {
    "numero": 36,
+   "galetario": 7,
    "id": "dunico",
    "nome": "Dunico",
    "raridade": "Raro",
@@ -1387,6 +1423,7 @@
   },
   {
    "numero": 37,
+   "galetario": 9,
    "id": "ventisco",
    "nome": "Ventisco",
    "raridade": "Raro",
@@ -1412,6 +1449,7 @@
   },
   {
    "numero": 38,
+   "galetario": 11,
    "id": "trovim",
    "nome": "Trovim",
    "raridade": "Raro",
@@ -1437,6 +1475,7 @@
   },
   {
    "numero": 39,
+   "galetario": 13,
    "id": "cisneve",
    "nome": "Cisneve",
    "raridade": "Raro",
@@ -1462,6 +1501,7 @@
   },
   {
    "numero": 40,
+   "galetario": 15,
    "id": "corvino",
    "nome": "Corvino",
    "raridade": "Raro",
@@ -1487,6 +1527,7 @@
   },
   {
    "numero": 41,
+   "galetario": 48,
    "id": "vesperon",
    "nome": "Vésperon",
    "raridade": "Mítico",
@@ -1527,6 +1568,7 @@
   },
   {
    "numero": 42,
+   "galetario": 23,
    "id": "tartugalo",
    "nome": "Tartugalo",
    "raridade": "Comum",
@@ -1569,6 +1611,7 @@
   },
   {
    "numero": 43,
+   "galetario": 20,
    "id": "polvoco",
    "nome": "Polvocó",
    "raridade": "Comum",
@@ -1587,7 +1630,7 @@
    "passiva": "Bicada Dupla",
    "passiva_descricao": "50% de chance de bater duas vezes (a 2ª com metade do dano).",
    "ala_principal": "Hidromorfos",
-   "ala_secundaria": "Arcanos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "passiva_id": "bicada_dupla",
    "habito": {
@@ -1606,6 +1649,7 @@
   },
   {
    "numero": 44,
+   "galetario": 21,
    "id": "baiaco",
    "nome": "Baiacó",
    "raridade": "Comum",
@@ -1650,6 +1694,7 @@
   },
   {
    "numero": 45,
+   "galetario": 34,
    "id": "martelion",
    "nome": "Martélion",
    "raridade": "Raro",
@@ -1669,7 +1714,7 @@
    "passiva": "Sangue Quente",
    "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
    "ala_principal": "Hidromorfos",
-   "ala_secundaria": "Zoomorfos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "passiva_id": "sangue_quente",
    "habito": {
@@ -1694,6 +1739,7 @@
   },
   {
    "numero": 46,
+   "galetario": 36,
    "id": "morsgard",
    "nome": "Morsgard",
    "raridade": "Raro",
@@ -1713,7 +1759,7 @@
    "passiva": "Casca Grossa",
    "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Hidromorfos",
-   "ala_secundaria": "Couraçados",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "passiva_id": "casca_grossa",
    "habito": {
@@ -1742,6 +1788,7 @@
   },
   {
    "numero": 47,
+   "galetario": 35,
    "id": "medusiria",
    "nome": "Medusíria",
    "raridade": "Raro",
@@ -1781,6 +1828,7 @@
   },
   {
    "numero": 48,
+   "galetario": 37,
    "id": "abissolume",
    "nome": "Abissolume",
    "raridade": "Raro",
@@ -1800,7 +1848,7 @@
    "passiva": "Oportunista",
    "passiva_descricao": "Causa +50% de dano em quem está abaixo da metade do Vigor.",
    "ala_principal": "Hidromorfos",
-   "ala_secundaria": "Zoomorfos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "passiva_id": "oportunista",
    "habito": {
@@ -1829,6 +1877,7 @@
   },
   {
    "numero": 49,
+   "galetario": 40,
    "id": "glacibala",
    "nome": "Glacibala",
    "raridade": "Épico",
@@ -1848,7 +1897,7 @@
    "passiva": "Passiva a escolher",
    "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
    "ala_principal": "Colossais",
-   "ala_secundaria": "Hidromorfos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "habito": {
     "texto": "Abaixo da metade do Vigor, canta para se curar.",
@@ -1866,6 +1915,7 @@
   },
   {
    "numero": 50,
+   "galetario": 39,
    "id": "orcarrasco",
    "nome": "Orcarrasco",
    "raridade": "Épico",
@@ -1885,7 +1935,7 @@
    "passiva": "Passiva a escolher",
    "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
    "ala_principal": "Colossais",
-   "ala_secundaria": "Hidromorfos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "habito": {
     "texto": "Quando você cai abaixo da metade do Vigor, vem para a Execução.",
@@ -1903,6 +1953,7 @@
   },
   {
    "numero": 51,
+   "galetario": 51,
    "id": "nidharok",
    "nome": "Nidhárok",
    "raridade": "Lendário",

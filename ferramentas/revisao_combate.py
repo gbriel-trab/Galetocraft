@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+import galetario
+
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados"
 ESTADO = {"chamusca": ("Queimadura", "Chamusca"), "veneno": ("Envenenamento", "Envenenamento"), "afogamento": ("Afogamento", "Afogamento"),
           "tontura": ("Tontura", "Tontura"), "choque": ("Paralisia", "Choque"), "congelamento": ("Congelamento", "Congelamento")}
@@ -758,6 +760,7 @@ def aplicar():
     gravar("golpes.json", golpes)
     gravar("suportes.json", sup)
     gravar("ataques.json", atq)
+    galetario.numerar(especies["especies"])
     gravar("especies.json", especies)
     gravar("campos.json", campos)
     print(f"{len(G)} golpes, {len(PASSIVAS) + len(DIVIDIDAS)} passivas e {len(CAMPOS)} campos revisados.")
@@ -790,10 +793,10 @@ def guia():
     especies = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
     lista = especies if isinstance(especies, list) else list(especies.values())
     passivas = ["| Espécie | Passiva | O que faz |", "|---|---|---|"] + [
-        f"| #{e['numero']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["numero"])]
+        f"| {e['galetario']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["galetario"])]
     habitos = ["| Espécie | Jeito de brigar |", "|---|---|"] + [
-        f"| #{e['numero']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono'} |"
-        for e in sorted(lista, key=lambda e: e["numero"])]
+        f"| {e['galetario']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono'} |"
+        for e in sorted(lista, key=lambda e: e["galetario"])]
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         tabela()

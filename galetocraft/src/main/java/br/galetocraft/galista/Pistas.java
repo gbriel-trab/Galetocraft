@@ -11,9 +11,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -67,7 +66,7 @@ public final class Pistas {
 	/** Da mais fácil de achar para a mais difícil: Caipira, Raçudo, Campeão, Encantado, Lenda. */
 	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário", "Lendário Original");
 	/** A mesma ordem e, na mesma raridade, a do Galetário. */
-	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt(Pistas::dificuldade).thenComparingInt(Especie::numero);
+	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt(Pistas::dificuldade).thenComparingInt(Especie::lugar);
 	private static final Set<String> NETHER = Set.of("nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest");
 
 	private Pistas() {}
@@ -110,7 +109,7 @@ public final class Pistas {
 	 */
 	public static @Nullable Component contar(ServerPlayer p, String quem, boolean soNovidade) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final List<Especie> todas = IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(Objects::nonNull).toList();
+		final List<Especie> todas = StreamSupport.stream(d.especies().spliterator(), false).toList();
 		final Especie e = escolher(todas, Descobertas.de(p), Agora.em(p.level()), p.getRandom());
 		if (e == null || soNovidade && Descobertas.de(p).pistas().containsKey(e.id()))
 			return null;

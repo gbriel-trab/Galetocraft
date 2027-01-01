@@ -27,14 +27,14 @@ import br.galetocraft.texto.Textos.Lingua;
 
 /** Os quadros das alas: quem é de cada turma, quando ela se completa e se cada quadro tem a pintura dele. */
 class QuadrosDasAlasTest {
-	/** O cartão que o dono aprovou, ala por ala, mais os de 27, 28 e 30/12. */
+	/** O cartão que o dono aprovou, ala por ala, mais os de 27, 28 e 30/12 e os dez de 01/01. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
-			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu", "vesperon"),
-			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco"),
-			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion"),
+			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu", "vesperon", "medusiria"),
+			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco", "polvoco", "baiaco", "tartugalo", "martelion", "medusiria", "morsgard", "abissolume"),
+			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion", "orcarrasco", "glacibala"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
 			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
-			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao", "alectarion", "vesperon"),
+			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao", "alectarion", "vesperon", "tartugalo"),
 			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco", "karakanto"),
 			"aligeros", Set.of("vagalo", "morcegalo", "libeloco", "mariposoco", "sirenoco"));
 
@@ -49,6 +49,15 @@ class QuadrosDasAlasTest {
 		final Set<String> s = new HashSet<>();
 		QuadrosDasAlas.aReceber(d, List.of(recebidos)).forEach(a -> s.add(a.slug()));
 		return s;
+	}
+
+	/** Uma ala inteira capturada, menos estes. */
+	private static String[] turma(String ala, String... menos) {
+		return TURMAS.get(ala).stream().filter(e -> !List.of(menos).contains(e)).toArray(String[]::new);
+	}
+
+	private static String[] juntas(String[] a, String... b) {
+		return java.util.stream.Stream.concat(java.util.Arrays.stream(a), java.util.Arrays.stream(b)).distinct().toArray(String[]::new);
 	}
 
 	@Test
@@ -67,31 +76,32 @@ class QuadrosDasAlasTest {
 	@Test
 	void umaDeCadaCompletaPelaPrincipalOuPelaSecundaria() {
 		// a Sirenocó é dos Hidromorfos e o Cocórrego também é dos Colossais, só pela ala secundária
-		assertEquals(Set.of(), aReceber(capturados("cocorrego", "axococo")));
-		assertEquals(Set.of("hidromorfos"), aReceber(capturados("cocorrego", "axococo", "sirenoco")));
-		assertEquals(Set.of("colossais"), aReceber(capturados("cocorrego", "cocorak", "frankoco", "alectarion")));
+		assertEquals(Set.of(), aReceber(capturados(turma("hidromorfos", "sirenoco"))));
+		assertEquals(Set.of("hidromorfos"), aReceber(capturados(turma("hidromorfos"))));
+		assertEquals(Set.of(), aReceber(capturados(turma("colossais", "cocorrego"))));
+		assertEquals(Set.of("colossais"), aReceber(capturados(turma("colossais"))));
 	}
 
 	@Test
 	void umGaletoPodeCompletarDuasAlas() {
-		final String[] antes = { "axococo", "sirenoco", "cocorak", "frankoco", "alectarion" };
+		final String[] antes = juntas(turma("hidromorfos", "cocorrego"), turma("colossais", "cocorrego"));
 		assertEquals(Set.of(), aReceber(capturados(antes)));
-		assertEquals(Set.of("hidromorfos", "colossais"), aReceber(capturados("axococo", "sirenoco", "cocorak", "frankoco", "alectarion", "cocorrego")));
+		assertEquals(Set.of("hidromorfos", "colossais"), aReceber(capturados(juntas(antes, "cocorrego"))));
 	}
 
 	@Test
 	void umaVezSoPorAla() {
-		assertEquals(Set.of(), aReceber(capturados("cocorrego", "axococo", "sirenoco"), "hidromorfos"));
+		assertEquals(Set.of(), aReceber(capturados(turma("hidromorfos")), "hidromorfos"));
 	}
 
 	@Test
 	void soVerNaoConta() {
-		final Descobertas so = capturados("cocorrego", "axococo");
+		final Descobertas so = capturados(turma("hidromorfos", "sirenoco"));
 		final Map<String, Descobertas.Registro> m = new HashMap<>(so.especies());
 		m.put("sirenoco", Descobertas.Registro.NOVO);
 		final Descobertas viu = new Descobertas(m, Map.of());
 		assertEquals(Set.of(), aReceber(viu));
-		assertEquals(2, QuadrosDasAlas.alas().stream().filter(a -> a.slug().equals("hidromorfos")).findFirst().orElseThrow().capturados(viu));
+		assertEquals(TURMAS.get("hidromorfos").size() - 1, QuadrosDasAlas.alas().stream().filter(a -> a.slug().equals("hidromorfos")).findFirst().orElseThrow().capturados(viu));
 	}
 
 	@Test

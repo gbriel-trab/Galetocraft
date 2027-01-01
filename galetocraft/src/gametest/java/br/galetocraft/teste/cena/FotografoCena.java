@@ -746,6 +746,9 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.conferirIgual("retratos2", folha(), "a seta passa para os retratos que não couberam na primeira folha");
 		foto("foto_album_vazio2");
 		botao("depois");
+		palco.conferirIgual("retratos3", folha(), "e para as Lendas, que ficam sozinhas na última");
+		foto("foto_album_vazio3");
+		botao("depois");
 		palco.conferirIgual("cenas", folha(), "a seta passa para as cenas");
 		botao("depois");
 		palco.conferirIgual("rolo", folha(), "e para as últimas fotos");
@@ -769,6 +772,7 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		botao("antes");
 		botao("antes");
 		botao("antes");
+		botao("antes");
 		foto("foto_album_metade");
 		for (int i = 0; i < todas.size(); i++) {
 			final int n = i;
@@ -777,9 +781,11 @@ public final class FotografoCena implements CenaNoJogo, Reabre {
 		palco.esperar(5);
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		foto("foto_album_cheio");
-		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && doServidor().ganhou(Moldura.LACA) && doServidor().ganhou(Moldura.CASCA) && !doServidor().ganhou(Moldura.MOSAICO), "as quatro páginas de retratos cheias dão quatro molduras");
+		palco.conferir(doServidor().ganhou(Moldura.PALHA) && doServidor().ganhou(Moldura.BARRO) && doServidor().ganhou(Moldura.LACA) && doServidor().ganhou(Moldura.CASCA) && doServidor().ganhou(Moldura.NOITE) && !doServidor().ganhou(Moldura.MOSAICO), "as cinco páginas de retratos cheias dão cinco molduras");
 		botao("depois");
 		foto("foto_album_cheio2");
+		botao("depois");
+		foto("foto_album_cheio3");
 		botao("depois");
 		botao("depois");
 		botao("moldura_barro");

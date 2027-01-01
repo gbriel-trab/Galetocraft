@@ -95,6 +95,7 @@
 	"album.moldura.latao": ["Latão", "Brass"],
 	"album.moldura.laca": ["Laca e ouro", "Lacquer and gold"],
 	"album.moldura.casca": ["Casca de ovo", "Eggshell"],
+	"album.moldura.noite": ["Noite das Lendas", "Night of Legends"],
 	"album.moldura.como.retratos": ["Encha a página %s de retratos: %s de %s", "Fill portrait page %s: %s of %s"],
 	"album.moldura.como.cenas": ["Encha a página %s de cenas: %s de %s", "Fill scene page %s: %s of %s"],
 	"album.colar.retrato": ["Usar como retrato", "Use as portrait"],

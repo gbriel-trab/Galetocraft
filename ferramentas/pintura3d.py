@@ -218,7 +218,10 @@ AGUA = 1
 def modelo(id_):
     geo = json.loads((RECURSOS / f"geckolib/models/entity/{id_}.geo.json").read_text(encoding="utf-8-sig"))
     pele = np.asarray(Image.open(RECURSOS / f"textures/entity/{id_}.png").convert("RGBA")).astype(np.float32) / 255
-    acesa = Image.open(RECURSOS / f"textures/entity/{id_}_glowmask.png").convert("RGBA").resize((pele.shape[1], pele.shape[0]), Image.NEAREST)
+    brilho = RECURSOS / f"textures/entity/{id_}_glowmask.png"
+    if not brilho.exists():  # nem todo galeto tem pedaço que acende
+        return geo, pele, np.zeros((*pele.shape[:2], 3), np.float32)
+    acesa = Image.open(brilho).convert("RGBA").resize((pele.shape[1], pele.shape[0]), Image.NEAREST)
     acesa = np.asarray(acesa).astype(np.float32) / 255
     return geo, pele, acesa[..., :3] * acesa[..., 3:]
 

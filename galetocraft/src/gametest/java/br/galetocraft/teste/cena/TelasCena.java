@@ -217,9 +217,9 @@ public final class TelasCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, eq);
 			p.setAttached(Descobertas.TIPO, Descobertas.VAZIA);
 			for (Especie e : DadosGaletocraft.get().especies())
-				if (e.numero() <= 14 || ELES.contains(e.id()))
+				if (e.lugar() <= 14 || ELES.contains(e.id()))
 					Descobertas.capturar(p, e, um.individuo());
-				else if (e.numero() <= 19)
+				else if (e.lugar() <= 19)
 					Descobertas.encontrar(p, e);
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES.subList(0, 3));
 			for (Guardado g : eq.equipe().subList(0, 2))

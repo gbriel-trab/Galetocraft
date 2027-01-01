@@ -121,7 +121,7 @@ def item():
 
 def moldura(nome, b):
     """Um quadrado que o jogo estica: os cantos ficam, as beiradas se repetem. {@code b}: a grossura, em pontos."""
-    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12, "laca": 12, "casca": 12}[nome]
+    passo = {"papel": 8, "palha": 8, "barro": 12, "mosaico": 8, "latao": 12, "laca": 12, "casca": 12, "noite": 12}[nome]
     n = 2 * b + passo * (2 if passo < 12 else 1)
     a = np.zeros((n, n, 4), np.float32)
     r = np.random.default_rng(6)
@@ -189,6 +189,19 @@ def moldura(nome, b):
                     cor = c("#6B4630")
                 if d == b - 1:
                     cor = c("#E9A93C")
+            elif nome == "noite":                                              # a noite das Lendas: azul fundo, uma estrela grande e outras pequenas, com a lua nos cantos
+                cor = (c("#1C2356") if (x * 7 + y * 3) % 5 else c("#27306E")) * luz
+                if b > 4 and not canto:
+                    estrela = {(4, 2): "#FFF6CF", (3, 2): "#E8C65A", (5, 2): "#E8C65A", (4, 1): "#E8C65A", (4, 3): "#E8C65A", (9, 3): "#DCE4FF", (1, 4): "#9FAEE8", (11, 1): "#9FAEE8", (7, 1): "#6F7CC4"}
+                    cor = c(estrela[k, d]) if (k, d) in estrela else cor
+                elif b <= 4 and d == 1:
+                    cor = c("#FFF0B8") if k % 6 == 2 else c("#8E9CE0") if k % 6 == 5 else cor
+                if canto and b > 4:                                            # a lua crescente, de boca para fora
+                    u, v = min(x, n - 1 - x) - 3.1, min(y, n - 1 - y) - 3.1
+                    if math.hypot(u, v) < 2.2 and math.hypot(u + 1.1, v + 1.1) > 1.9:
+                        cor = c("#FFE9A0")
+                if d == b - 1:
+                    cor = c("#C9A23C")
             else:                                                              # latão gravado, com um prego em cada canto
                 cor = c("#D9A83F") * luz * (0.97 + 0.05 * r.random())
                 if b > 4 and d == b // 2:
@@ -204,7 +217,7 @@ def moldura(nome, b):
 
 
 def molduras():
-    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca", "noite"):
         for b, resto in ((6, ""), (3, "_mini")):
             im, n = moldura(nome, b)
             arq = RECURSOS / f"textures/gui/sprites/foto/moldura_{nome}{resto}.png"
@@ -253,12 +266,12 @@ def ver(saida):
     b.paste(i, (0, 0), i)
     ims.append(b)
     alt = max(i.height for i in ims)
-    folha, x = Image.new("RGB", (sum(i.width for i in ims) + 8 * len(ims), alt + 230), fundo), 0
+    folha, x = Image.new("RGB", (sum(i.width for i in ims) + 8 * len(ims), alt + 400), fundo), 0
     for i in ims:
         folha.paste(i, (x, alt - i.height))
         x += i.width + 8
     x = 8
-    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca"):
+    for nome in ("papel", "palha", "barro", "mosaico", "latao", "laca", "casca", "noite"):
         for b in (6, 3):
             im, n = moldura(nome, b)
             l, h = (15, 11) if b == 3 else (24, 17)          # montada como o jogo monta: cantos fixos, meio repetido
@@ -275,6 +288,8 @@ def ver(saida):
                     elif xx < b or yy < b or xx >= W - b or yy >= H - b:
                         t.putpixel((xx, yy), (230, 214, 180, 255))
             t = t.resize((W * 2, H * 2), Image.NEAREST)
+            if x + t.width > folha.width:
+                x, alt = 8, alt + 175
             folha.paste(t, (x, alt + 20))
             x += t.width + 10
     folha.save(saida)
