@@ -38,6 +38,11 @@ PLACAS = {
     "vesperon": dict(placas=(1, 3), abre=0.30, sai=0.08,
                      olho={4: (1, [(34, 31, 64)]), 5: (1, [(34, 31, 64)] * 3), 6: (1, [(77, 66, 88), (34, 31, 64), (34, 31, 64), (34, 31, 64), (34, 31, 64)]),
                            7: (3, [(77, 66, 88), (77, 66, 88), (77, 66, 88), (77, 66, 88)])}),
+    # Glacibala e Orcarrasco V1: o dourado do olho (linhas 3 a 5 da face 11 × 7) some debaixo da pele da cara, com a dobra escura embaixo
+    "glacibala": dict(placas=(3, 11), abre=0.30, sai=0.06,
+                      olho={3: (2, [(207, 214, 246)] * 8), 4: (2, [(207, 214, 246)] * 7), 5: (3, [(124, 137, 192)] * 5), 6: (4, [(8, 8, 28)] * 3)}),
+    "orcarrasco": dict(placas=(5, 13), abre=0.30, sai=0.06,
+                       olho={3: (2, [(64, 70, 113)] * 8), 4: (2, [(45, 51, 86)] * 7), 5: (3, [(32, 36, 66)] * 5), 6: (4, [(8, 8, 28)] * 3)}),
 }
 ESCONDE = 0.4      # quanto a placa fica atrás da cara com o olho aberto (a animação traz 0,6 para a frente)
 

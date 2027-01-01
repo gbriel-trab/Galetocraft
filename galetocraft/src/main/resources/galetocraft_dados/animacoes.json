@@ -3167,6 +3167,69 @@
    ],
    "trotar": 1.368
   },
+  "tartugalo": {
+   "penas": [
+    "#F8C979",
+    "#39822D",
+    "#32BBA1"
+   ]
+  },
+  "polvoco": {
+   "penas": [
+    "#D77BFD",
+    "#AD42DC",
+    "#501476"
+   ]
+  },
+  "baiaco": {
+   "penas": [
+    "#FFDB25",
+    "#F6C886",
+    "#01B5B9"
+   ]
+  },
+  "martelion": {
+   "penas": [
+    "#687B9C",
+    "#056274",
+    "#3F425A"
+   ]
+  },
+  "morsgard": {
+   "penas": [
+    "#884433",
+    "#522931",
+    "#FFE6C4"
+   ]
+  },
+  "medusiria": {
+   "penas": [
+    "#F1B9C9",
+    "#FFECAC",
+    "#13A9E6"
+   ]
+  },
+  "abissolume": {
+   "penas": [
+    "#121937",
+    "#194E83",
+    "#11B3CF"
+   ]
+  },
+  "glacibala": {
+   "penas": [
+    "#E9EBFF",
+    "#5891C6",
+    "#A6BBE4"
+   ]
+  },
+  "orcarrasco": {
+   "penas": [
+    "#353B61",
+    "#1A1730",
+    "#F0DEDC"
+   ]
+  },
   "nidharok": {
    "penas": [
     "#3A1B55",

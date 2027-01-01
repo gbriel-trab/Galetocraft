@@ -22,9 +22,9 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
-sys.path.insert(0, str(AQUI / "animacao"))
+sys.path[:0] = [str(AQUI / "animacao"), str(AQUI)]
 import numpy as np
-import bedrock, estilo
+import adicionar_palpebras, bedrock, estilo
 from estilo import Animacao, _n
 from rig import Rig
 from galo import Gerador
@@ -461,10 +461,21 @@ def arquivos(m):
 
 def animado(destino): return destino.name.endswith(".animation.json")      # as animações aprovadas ficam no pacote: as do jogo são geradas
 
+def so_palpebras(nome):
+    """O arquivo do mod é o aprovado, com o osso das pálpebras a mais (modelo) ou com elas pintadas num canto que era transparente (textura)?"""
+    d = RAIZ / nome; dado = next(x for m in modelos() for x, dest, _ in arquivos(m) if dest == d)
+    if d.suffix == ".json":
+        novo, velho = json.loads(d.read_bytes()), json.loads(dado); g = novo["minecraft:geometry"][0]; g["bones"] = [b for b in g["bones"] if b["name"] != "palpebras"]; return novo == velho
+    import io
+    import numpy as np
+    from PIL import Image
+    novo, velho = (np.array(Image.open(io.BytesIO(x)).convert("RGBA")) for x in (d.read_bytes(), dado)); return novo.shape == velho.shape and not velho[(novo != velho).any(-1)][..., 3].any()
+
 def conferir():
     do_mod = [(d, s) for m in modelos() for _, d, s in arquivos(m) if not animado(d)]; total = len(do_mod)
     erros = [str(d.relative_to(RAIZ)) for d, s in do_mod if not d.exists() or sha(d.read_bytes()) != s]
-    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados")
+    com = [e for e in erros if Path(e).name.split(".")[0] in adicionar_palpebras.PLACAS and so_palpebras(e)]; erros = [e for e in erros if e not in com]
+    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados" + (f" ({len(com)} só com as pálpebras a mais)" if com else ""))
     for e in erros: print("  DIFERENTE:", e)
     return not erros
 
@@ -483,6 +494,7 @@ def integrar(m, altura):
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(dado)
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
+    if id_ in DIRETO and id_ in adicionar_palpebras.PLACAS: adicionar_palpebras.em_placas(id_, True)      # veio sem pálpebra: ganha duas placas finas por cima do olho, que só aparecem na piscada
     rig = Rig(geo)
     anims = bedrock.carregar_animacoes(pasta / f"{id_}.animation.json")
     if "efeito" in m:
@@ -548,6 +560,7 @@ def direto(pasta, id_, anims):
                     v = valor(a, osso, canal, t); d = max(abs(v[k] - aberto[k]) for k in range(3))
                     if d > melhor[0] + 1e-6: melhor = (d, a, t)
         if melhor[1]: fechado[osso] = {c: [_n(round(x, 4)) for x in valor(melhor[1], osso, c, melhor[2])] for c in ("position", "scale") if c in melhor[1].ossos[osso]}
+    if not fechado and id_ in adicionar_palpebras.PLACAS: fechado["palpebras"] = {"position": [0, 0, -adicionar_palpebras.PLACAS[id_]["abre"]]}
     vida = {"piscar": {"animation_length": .1667, "bones": {o: {c: {"0": v, "0.125": v, "0.1667": [_n(round(x, 4)) for x in (valor(parado, o, c, 0.0) if c in parado.ossos.get(o, {}) else PADRAO[c])]} for c, v in d.items()} for o, d in fechado.items()}}}
     if fechado: vida["dormir"] = {"loop": True, "animation_length": 1.0, "bones": {o: dict(d) for o, d in fechado.items()}}
     (pasta / f"{id_}_vida.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {f"animation.{id_}.{n}": a for n, a in vida.items()}}), encoding="utf-8")
