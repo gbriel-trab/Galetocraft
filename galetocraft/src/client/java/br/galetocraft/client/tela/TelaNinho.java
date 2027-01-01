@@ -127,7 +127,10 @@ public class TelaNinho extends TelaBase {
 		Cenario.quadro(g, quem.especie(), lado, topo, METADE, PALCO_A, Cenario.pes(topo + 1, topo + PALCO_A - 11, 0.84f), ponteiro, topo + PALCO_A / 2);
 		g.fillGradient(lado + 2, topo + PALCO_A - 24, lado + METADE - 2, topo + PALCO_A - 2, 0x00140A04, 0xD0140A04);
 		modeloGirado(g, quem.especie(), gx, topo + 1, gx + 110, topo + PALCO_A - 11, esquerda ? -48 : 48, 6, 0.84f);
-		final String n = LivroAntigo.caber(font, quem.individuo().sexo().simbolo + " " + Apelidos.nome(quem).getString(), 128);
+		final String sinal = quem.individuo().sexo().simbolo + " ", inteiro = sinal + Apelidos.nome(quem).getString();
+		// o nome fica dentro do quadro dele; o apelido só aparece quando cabe inteiro
+		final String n = font.width(inteiro) <= METADE - 10 ? inteiro
+				: LivroAntigo.caber(font, sinal + Apelidos.chamado(quem.especie(), quem.memoria().apelido()), METADE - 10);
 		g.drawString(font, n, esquerda ? dentro + 5 : dentro + w - 5 - font.width(n), topo + PALCO_A - 11, Terreiro.TEXTO, true);
 	}
 
@@ -243,7 +246,7 @@ public class TelaNinho extends TelaBase {
 			final int iy = y + 10 * a.ordinal(), piso = NinhoRegras.piso(mae, pai, a);
 			final String nome = a.nome(Lingua.daTela()), n = piso + "+";
 			g.drawString(font, nome, x, iy, Terreiro.SUAVE, true);
-			g.drawString(font, n, x + 106 - font.width(n), iy, piso >= FORTE ? Terreiro.DOURADO : Terreiro.TEXTO, true);
+			g.drawString(font, n, x + 108 - font.width(n), iy, piso >= FORTE ? Terreiro.DOURADO : Terreiro.TEXTO, true);
 			if (toque.ler("piso." + a.name(), x - 2, iy - 1, 110, 10, mx, my))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("ninho.piso", nome, piso)));
 		}
@@ -410,7 +413,7 @@ public class TelaNinho extends TelaBase {
 			// no meio, o que já se sabe dele: o que vem certo, em ouro, ou de quanto para cima ele sai
 			final boolean certoDela = ovo.vemCerto(a, true), certo = certoDela || ovo.vemCerto(a, false);
 			final String nome = a.nome(Lingua.daTela()), n = certo ? Integer.toString(certoDela ? dela : dele) : piso + "+";
-			final int nx = x + CELULA + 5, ate = x + COLUNA - CELULA - 5;
+			final int nx = x + CELULA + 3, ate = x + COLUNA - CELULA - 3;
 			g.drawString(font, nome, nx, iy + 2, certo ? Terreiro.TEXTO : Terreiro.SUAVE, true);
 			g.drawString(font, n, ate - font.width(n), iy + 2, certo ? Terreiro.DOURADO : Terreiro.TEXTO, true);
 			if (toque.ler("piso." + a.name(), nx - 2, iy, ate - nx + 4, LINHA - 1, mx, my))
