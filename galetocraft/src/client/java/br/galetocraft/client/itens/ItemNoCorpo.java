@@ -68,8 +68,15 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 5.5f, 47.5f, 55.5f, -10.5f, -1 }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
 			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 }, "cocorvolt", new float[] { 4.1f, 34.5f, 42, -9.3f, -1.5f });
 
-	/** As costas de quem tem corcova torta ou uma ilha nelas: a altura e o fundo do meio, quanto elas descem para trás (graus) e a largura. */
-	private static final Map<String, float[]> COSTAS = Map.of("nidharok", new float[] { 60, 5, 30, 32 }, "glacibala", new float[] { 39, 3, 4, 26 });
+	/**
+	 * As costas de quem tem corcova torta, uma ilha nelas, asas que se juntam atrás ou a crista até o rabo: a altura e o fundo do meio, quanto elas
+	 * descem para trás (graus) e a largura.
+	 */
+	private static final Map<String, float[]> COSTAS = Map.of("nidharok", new float[] { 60, 5, 30, 32 }, "glacibala", new float[] { 39, 3, 4, 26 },
+			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 });
+
+	/** As garras de quem tem a pata grande demais para uma bota, em pixels: quanto fica de fora de cada lado e na frente. */
+	private static final Map<String, float[]> GARRAS = Map.of("nidharok", new float[] { 7.5f, 7.5f });
 
 	/** O peito de quem anda com a cabeça longe dele: a altura e a frente. */
 	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 });
@@ -285,7 +292,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 		final boolean queixo = peito < 0.22f * lado;
 		return new Lugares(lado, cabeca, cx, topo, cz, peito, opeito != null ? opeito[0] / 16 : cabeca[2],
 				opeito != null ? opeito[1] / 16 : queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0], costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ,
-				ascostas != null ? new float[] { ascostas[0] / 16, ascostas[1] / 16, ascostas[2], ascostas[3] / 16 } : costas(raiz, tronco, cabeca, lado), pe(modelo, Ossos.nome(modelo, "pe_d")), pe(modelo, Ossos.nome(modelo, "pe_e")));
+				ascostas != null ? new float[] { ascostas[0] / 16, ascostas[1] / 16, ascostas[2], ascostas[3] / 16 } : costas(raiz, tronco, cabeca, lado), pe(modelo, especie, "pe_d"), pe(modelo, especie, "pe_e"));
 	}
 
 	/**
@@ -338,10 +345,17 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			tudo(filho, cubos);
 	}
 
-	private static float @Nullable [] pe(BakedGeoModel modelo, String osso) {
-		final float[] c = vazia();
-		modelo.getBone(osso).ifPresent(b -> so(b, c));
-		return c[0] > c[1] ? null : c;
+	private static float @Nullable [] pe(BakedGeoModel modelo, String especie, String qual) {
+		final float[] c = vazia(), garras = GARRAS.get(especie);
+		modelo.getBone(Ossos.nome(modelo, qual)).ifPresent(b -> so(b, c));
+		if (c[0] > c[1])
+			return null;
+		if (garras != null) {
+			c[0] += garras[0] / 16;
+			c[1] -= garras[0] / 16;
+			c[4] += garras[1] / 16;
+		}
+		return c;
 	}
 
 	/** Asas, cauda, pernas e cabeça não são tronco: mexem-se por conta própria. */
