@@ -41,10 +41,8 @@ class AprendizadoTest {
 	@Test
 	void quemLutaNumNivelMenorLevaOKitInteiro() {
 		for (Especie e : D.especies()) {
-			final List<String> todos = A.aprendidosAte(e.numero(), 50).stream().map(Aprendizado.Item::id).filter(id -> !"concentracao".equals(id)).toList();
-			if (todos.size() < 4)
-				continue;
-			final Individuo i = galeto(e, 50, todos.subList(todos.size() - 4, todos.size()));
+			// a mesma escolha que o jogo faria por ele no nível 50
+			final Individuo i = galeto(e, 50, A.equipados(e.numero(), 50).stream().map(Golpe::id).filter(id -> !"concentracao".equals(id)).toList());
 			for (int nivel = 1; nivel <= 50; nivel++) {
 				i.definirNivel(nivel);
 				final List<Golpe> kit = A.equipados(e.numero(), i);
