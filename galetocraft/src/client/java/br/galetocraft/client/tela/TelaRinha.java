@@ -1842,12 +1842,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		return true;
 	}
 
-	/** W, A, S e D (e as setas, fora da prateleira) são da câmera. */
 	/** Acabou a luta: as mensagens que faltam, a festa e a espera da Pena não se esperam. */
 	private static void pular() {
 		ClientPlayNetworking.send(new RedeRinha.Lancar());
 	}
 
+	/** W, A, S e D (e as setas, fora da prateleira) são da câmera. */
 	private boolean daCamara(int k) {
 		return k == 87 || k == 65 || k == 83 || k == 68 || k >= 262 && k <= 265 && !"itens".equals(menu);
 	}

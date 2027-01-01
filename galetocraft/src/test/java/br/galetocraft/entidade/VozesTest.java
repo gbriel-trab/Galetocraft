@@ -122,7 +122,6 @@ class VozesTest {
 		}
 	}
 
-	/** Toda espécie que já tem voz tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
 	/** Todo som do mod tem legenda nas duas línguas, e todo arquivo que ele chama existe. */
 	@Test
 	void todoSomTemLegendaEArquivo() throws Exception {
@@ -143,6 +142,7 @@ class VozesTest {
 		assertEquals(java.util.List.of(), falta);
 	}
 
+	/** Toda espécie que já tem voz tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
 	@Test
 	void todaEspecieTemAVozInteira() throws Exception {
 		final JsonObject sons;

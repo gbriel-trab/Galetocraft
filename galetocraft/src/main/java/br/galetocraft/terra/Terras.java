@@ -374,12 +374,12 @@ public final class Terras {
 		DE_NOVO.put(t.chave(), agora + RESPIRO + mundo.getRandom().nextInt(RESPIRO_MAIS) + BrigaGoal.DURA);
 	}
 
-	/** Destas espécies, as que podem querer a terra: adultas, de outra espécie, e nenhum Encantado. */
 	/** Os que vêm de longe: quem é do mar não atravessa a terra seca para brigar. */
 	private static List<String> deLonge(Terra t, java.util.Collection<String> quais) {
 		return forasteiros(t, quais).stream().filter(id -> !br.galetocraft.entidade.Nado.sabe(id)).toList();
 	}
 
+	/** Destas espécies, as que podem querer a terra: adultas, de outra espécie, e nenhum Encantado. */
 	private static List<String> forasteiros(Terra t, java.util.Collection<String> quais) {
 		return quais.stream().distinct().filter(id -> {
 			final Especie e = DadosGaletocraft.get().especie(id);

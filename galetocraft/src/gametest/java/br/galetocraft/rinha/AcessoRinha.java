@@ -230,8 +230,7 @@ public final class AcessoRinha {
 		contar(p);
 	}
 
-	/** Um golpe pelo id: original, aprendido no nível ou com um Mestre, de qualquer espécie. */
-	/** O golpe por este id, seja de quem for. */
+	/** Um golpe pelo id, seja de quem for: original, aprendido no nível ou com um Mestre. */
 	public static Golpe golpe(String id) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		for (int n = 1; n <= d.totalEspecies(); n++) {

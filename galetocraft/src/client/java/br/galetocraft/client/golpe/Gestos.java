@@ -1024,13 +1024,13 @@ final class Gestos {
 		}
 	}
 
-	/** O que roda parado no ar; o resto (galo, olho, coração) fica de pé. */
 	/** O que tem cara: fica virado para quem vê, balançando. */
 	private static final Set<String> DE_CARA = Set.of("olho", "galo", "coracao", "espelho", "lua", "sol", "carta", "vela", "sino", "tranca", "porta", "punho", "concha", "engrenagem", "ima", "nota");
 	/** Coisas compridas e finas: voando, precisam de mais tamanho para se ver. */
 	private static final Set<String> FININHAS = Set.of("pluma", "pena", "petala", "folha", "espinho", "risco", "faisca", "gota", "polen", "nota", "floco", "areia", "corte", "espora", "bico", "lanca");
 	/** O que é só força, sem forma própria: voa como a bola do elemento. */
 	private static final Set<String> DE_FORCA = Set.of("clarao", "bola", "brasa", "faisca", "gota", "bolha", "polen", "sombrinha", "floco", "estrelinha", "labareda", "raio", "jato");
+	/** O que roda parado no ar; o resto (galo, olho, coração) fica de pé. */
 	private static final Set<String> RODAM = Set.of("clarao", "bola", "engrenagem", "circulo", "aro", "redemoinho", "estrelinha");
 	private static final Set<String> MIUDOS = Set.of("brasa", "gota", "folha", "petala", "espinho", "polen", "pedra", "areia", "cristal", "risco", "pena", "faisca", "floco", "nota", "estrelinha",
 			"coracao", "seta", "barro", "rebite", "confete", "caquinho", "sombrinha"), MIUDO_GRANDE = Set.of("lanca", "pico", "pedra_grande", "bolha", "corvo", "carta", "pata", "espora");

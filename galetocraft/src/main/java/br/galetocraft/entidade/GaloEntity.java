@@ -1160,13 +1160,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		acionar(clipes().tem(CANTO) ? CANTO : CANTAR, 1);
 	}
 
-	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
 	/** O anel no pé dele, ou null. */
 	public @Nullable Anilha anilha() {
 		final byte qual = entityData.get(ANILHA);
 		return qual == 0 ? null : Anilha.values()[qual - 1];
 	}
 
+	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
 	public void calar(int ticks) {
 		this.ambientSoundTime = Math.min(this.ambientSoundTime, -ticks);
 	}

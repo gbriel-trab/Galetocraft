@@ -199,7 +199,6 @@ class ComercioTest {
 		assertEquals(new Preco(100, Motivo.NENHUM), Prateleira.preco(D, guizo, "", 0, false, true, 10000), "guizo não é comida");
 	}
 
-	/** De noite não há oferta nem xepa, mas o freguês e a terra continuam valendo: nunca sai mais caro que o preço de sempre. */
 	/** Troca custa zero: a tela divide pelo preço cheio para escrever o desconto, e o jogo fechava com erro para o freguês do mascate. */
 	@Test
 	void soTemDescontoOQueCustaGraos() {
@@ -213,6 +212,7 @@ class ComercioTest {
 		});
 	}
 
+	/** De noite não há oferta nem xepa, mas o freguês e a terra continuam valendo: nunca sai mais caro que o preço de sempre. */
 	@Test
 	void pelaJanelaOPrecoEODeSempre() {
 		final Mercadoria broa = uma("galetocraft:broa_de_fuba", 20);
