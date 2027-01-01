@@ -118,9 +118,9 @@ public final class AbismoCena implements CenaNoJogo {
 			if (parte == 2)
 				break;
 			palco.fazerNoServidor(AcessoRinha::pertoDoRisco);
-			palco.fazerNoServidor(AcessoRinha::descansarSeus);
-			palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "G047"));
-			for (int i = 0; i < 4; i++) { // o golpe que chega no risco
+			for (int i = 0; i < 10; i++) { // o golpe que chega no risco: se ele se esquivar, o galeto descansa e tenta de novo
+				palco.fazerNoServidor(AcessoRinha::descansarSeus);
+				palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "G047"));
 				LutaDeTeste.jogar(palco, true);
 				RinhaNoPalco.vez(palco);
 				if (palco.noServidor(p -> AcessoRinha.emCampo(p)[1] != null) && passou(parte + 1))
