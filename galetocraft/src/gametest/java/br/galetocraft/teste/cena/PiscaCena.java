@@ -50,8 +50,9 @@ public final class PiscaCena implements CenaNoJogo {
 					palco.esperar(30);
 				}
 				palco.foto(id + "_" + vez + "_aberto");
-				palco.fazerNoServidor(p -> g.triggerAnim("piscar", "piscar"));
-				palco.esperar(2);
+				// direto na tela de quem joga: o olho só fica fechado por dois ticks, e o aviso do servidor chegaria tarde para a foto
+				palco.fazerNoCliente(mc -> ((GaloEntity) mc.level.getEntity(g.getId())).triggerAnim("piscar", "piscar"));
+				palco.esperar(1);
 				palco.foto(id + "_" + vez + "_piscando");
 				palco.esperar(17);
 			}
