@@ -94,10 +94,11 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			else if (estilo != null && palco.noServidor(p -> p.level().registryAccess().lookupOrThrow(Registries.BIOME).containsKey(Identifier.withDefaultNamespace(qual))))
 				v = emTerra(palco, estilo, "em " + qual, (m, ela) -> bioma(m, ela).is(Identifier.withDefaultNamespace(qual)));
 			else {
-				if (todas == null)
+				if (todas == null) {
 					todas = levantar(palco, estilo);
 					if (estilo == null)
 						ninguemEmCima(palco, todas.keySet());
+				}
 				if (qual.equals("caminhos")) {
 					caminhos(palco, todas.keySet());
 					continue;
