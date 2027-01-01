@@ -598,6 +598,12 @@ public final class RuinaCena implements CenaNoJogo {
 		});
 	}
 
+	/** O que a pessoa tem na mão, dos dois lados, e para onde olha. */
+	private String mira() {
+		return palco.noCliente(mc -> mc.player.getMainHandItem() + " " + mc.hitResult.getType() + " " + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? b.getBlockPos().toShortString() : "")
+				+ " " + mc.gameMode.getPlayerMode() + " " + mc.player.position() + " " + mc.player.getXRot() + " câmera " + (mc.getCameraEntity() == mc.player)) + " / " + palco.noServidor(p -> p.getMainHandItem() + " " + p.gameMode.getGameModeForPlayer() + " " + p.position());
+	}
+
 	private void enfeites() {
 		palco.comando("fill -7 -60 34 8 -50 49 air");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
@@ -612,8 +618,10 @@ public final class RuinaCena implements CenaNoJogo {
 			palco.comando(String.format(Locale.ROOT, "tp @p %.1f -60 3.5 0 45", 4.5 - 3 * i));
 			palco.esperar(4);
 			semNome();
+			final String antes = mira();
 			palco.contexto.getInput().pressMouse(1);
 			palco.esperar(6);
+			palco.log("para pôr " + nomes.get(i) + ": " + antes + " → " + mira());
 		}
 		final List<BlockPos> onde = palco.noServidor(p -> nomes.stream().map(n -> BlockPos.betweenClosedStream(new BlockPos(-10, -60, 0), new BlockPos(10, -60, 10))
 				.filter(b -> BuiltInRegistries.BLOCK.getKey(p.level().getBlockState(b).getBlock()).getPath().equals(n)).map(BlockPos::immutable).findFirst().orElse(null)).toList());
