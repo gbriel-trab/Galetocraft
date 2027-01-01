@@ -157,6 +157,8 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte); GALETO_LINGUA=pt (ou en) fica só nesta língua.
  */
 public final class TelasCena implements CenaNoJogo {
+	/** GALETO_JANELA=1920,3 abre as telas de gente, do livro e da base numa janela desta largura, com a interface neste tamanho. */
+	private static final String JANELA = System.getenv().getOrDefault("GALETO_JANELA", "");
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	/** GALETO_ESPECIE=alectarion,corveu…: a página no Galetário e a ficha de cada um destes também. */
 	private static final List<String> ELES = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(",")).stream().filter(e -> !e.isEmpty()).toList();
@@ -174,6 +176,8 @@ public final class TelasCena implements CenaNoJogo {
 		palco.chegar();
 		palco.acordar(16);
 		encher();
+		if (!JANELA.isEmpty())
+			janela(Integer.parseInt(JANELA.split(",")[0]), Integer.parseInt(JANELA.split(",")[1]));
 		for (String l : List.of(System.getenv().getOrDefault("GALETO_LINGUA", "pt,en").split(","))) {
 			lingua = l;
 			final String antes = palco.lingua(l.equals("pt") ? "pt_br" : "en_us");
@@ -185,6 +189,8 @@ public final class TelasCena implements CenaNoJogo {
 			deConversa();
 			palco.lingua(antes);
 		}
+		if (!JANELA.isEmpty())
+			janela(854, 0);
 		if (querem("costumes"))
 			costumes();
 		if (querem("orelhas"))
@@ -205,6 +211,15 @@ public final class TelasCena implements CenaNoJogo {
 			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		});
 		palco.limpar();
+	}
+
+	/** A janela desta largura (16 por 9), com a interface deste tamanho (0 = automático). */
+	private void janela(int larga, int escala) {
+		palco.contexto.getInput().resizeWindow(larga, larga == 854 ? 480 : larga * 9 / 16);
+		palco.fazerNoCliente(mc -> {
+			mc.options.guiScale().set(escala);
+			mc.resizeDisplay();
+		});
 	}
 
 	private static boolean querem(String nome) {
