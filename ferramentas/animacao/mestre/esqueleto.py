@@ -114,6 +114,7 @@ PLANTAS = {
     "nidharok": {"d1": (("asa_d", "cotovelo_d"), "dobra", None)},
 }
 NO_AR = {"martelion": 2.6, "medusiria": 2.6, "abissolume": 2.6, "glacibala": 4.2, "orcarrasco": 2.2}      # nadam um palmo acima do chão (unidades do modelo)
+DUROS = ("casco", "ilha", "campanula", "volume")                 # nos do mar, o que é corpo também, com outro nome
 COLADA = {"baiaco"}                                             # a cara é pintada na barriga: quem vira é a bola inteira
 PESCOCAO = {"nidharok": ("pescoco", "arco_cervical")}           # pescoço de dois pedaços, que dobra para levar a cabeça aonde mandam
 CABECA = {"nidharok": 15.0, "baiaco": 5.5}                      # a altura da cabeça, quando os ossos dela enganam
@@ -247,7 +248,7 @@ class Esqueleto:
         self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
         # o que dobra e deita no chão em vez de atravessar: tudo que balança, as asas e o rabo
         r = set(self.moles) | {m for k in "de" if self.asa[k] and not self.quatro for m in self.desc(self.asa[k])} | (set(self.desc(self.cauda)) if self.cauda else set())
-        self.deitam = {n for n in r if n not in self.efeitos and n not in self.fincados and "_lod" not in n and n != "nuvem"}; self._deitam = {}
+        r |= {n for n in self.ordem if self.mar and n.startswith("leme_")}; self.deitam = {n for n in r if n not in self.efeitos and n not in self.fincados and "_lod" not in n and n != "nuvem"}; self._deitam = {}
 
     def folga(self, n):
         """Quantos graus este osso pode errar sem a ponta dele sair meio por cento da altura do lugar."""
@@ -376,12 +377,12 @@ class Cena:
             self.cpit, self.cyaw, self.crol, self.cx, self.cy, self.cz = (self.cpit * 0 for _ in range(6)); self.firme = self.firme * 0; self.firme_y = self.firme_y * 0
         if self.assenta is not None and np.any(self.assenta):   # primeiro sem molas, só para medir; duas vezes chega
             m, self.molas = self.molas, 0; self.medindo = True; e = self.e
-            partes = [(n, (e.cantos(n) - e.Nb[n]) @ e.NR[n]) for n in e.ordem if n not in e.escondidos and n not in e.efeitos and (n in ("corpo", "peito", "cabeca", "pescoco", e.crista) or n in e.asa.values()) and len(e.cantos(n))]
+            partes = [(n, (e.cantos(n) - e.Nb[n]) @ e.NR[n]) for n in e.ordem if n not in e.escondidos and n not in e.efeitos and (n in ("corpo", "peito", "cabeca", "pescoco", e.crista) or n in e.asa.values() or e.mar and n in DUROS) and len(e.cantos(n))]
             for _ in range(2):
                 self._assa(); baixo = np.min([(np.einsum("tij,pj->tpi", self.WR[n], q) + self.Wb[n][:, None, :])[..., 1].min(1) for n, q in partes], 0)
                 self.y = self.y - self.assenta * (baixo - e.chao) / e.L
             self.molas = m; self.medindo = False
-            if e.perna: self._desvia(("corpo",))
+            if e.perna or e.mar: self._desvia(("corpo",))
         elif self.desvia and (self.e.perna or self.e.mar): self._desvia()
         return self._assa()
     def _macio(self, d, jan=.11):
@@ -416,7 +417,7 @@ class Cena:
         if not hasattr(e, "_grupos"):
             cab = set(e.desc("cabeca")); rabo = set(e.desc(e.cauda)) if e.cauda else set(); asas = {k: set(e.desc(e.asa[k])) if e.asa[k] and not e.quatro else set() for k in "de"}; pernas = {n for k in e.perna for n in e.desc(e.perna[k][0])} | e.fincados | {n for m in e.fincados for n in e.desc(m)}
             vale = lambda n: n not in e.efeitos and n not in e.escondidos and n not in pernas and "_lod" not in n and len(e.cantos(n))
-            g = {"corpo": [n for n in ("corpo", e.peito) if n and vale(n)], "cabeca": [n for n in e.ordem if n in cab and vale(n)], "rabo": [n for n in e.ordem if n in rabo and vale(n)], **{k: [n for n in e.ordem if n in asas[k] and vale(n)] for k in "de"}}
+            g = {"corpo": [n for n in ("corpo", e.peito, *(DUROS if e.mar else ())) if n in e.ossos and vale(n)], "cabeca": [n for n in e.ordem if n in cab and vale(n)], "rabo": [n for n in e.ordem if n in rabo and vale(n)], **{k: [n for n in e.ordem if n in asas[k] and vale(n)] for k in "de"}}
             e._grupos = {q: [((e.cantos(n) - e.Nb[n]) @ e.NR[n], n) for n in v] for q, v in g.items() if v}
             e._piso = {q: min(e.chao, min(((p @ e.NR[n].T + e.Nb[n])[:, 1].min() for p, n in v))) for q, v in e._grupos.items()}
         def fundo(q): return np.maximum(0, e._piso[q] - .012 * e.H - np.min([(np.einsum("tij,pj->tpi", self.WR[n], p) + self.Wb[n][:, None, :])[..., 1].min(1) for p, n in e._grupos[q]], 0))
@@ -556,6 +557,7 @@ class Cena:
                 Rq, Xq, w = plantado[n]; PRr = so_rot(PR); Rl = PRr @ R; Xl = np.einsum("tij,tj->ti", PR, pv + pos) + Pb
                 d = Rq @ np.swapaxes(Rl, 1, 2); ang = np.arccos(np.clip((np.trace(d, axis1=1, axis2=2) - 1) / 2, -1, 1)); k = np.stack([d[:, 2, 1] - d[:, 1, 2], d[:, 0, 2] - d[:, 2, 0], d[:, 1, 0] - d[:, 0, 1]], -1); k = k / (np.linalg.norm(k, axis=-1, keepdims=True) + 1e-9)
                 R = np.swapaxes(PRr, 1, 2) @ np.where((w > .999)[:, None, None], Rq, eixo_ang(k, ang * w) @ Rl); pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), Xl + (Xq - Xl) * w[:, None] - Pb) - pv
+                if self.desvia and not any(n in e.desc(e.asa[k]) for k in self.crava if e.asa[k]): R = self._deita(n, PR, Pb, R, pos, S, pv)      # solta do chão, ela bate nele e deita: não atravessa
             if n in e.moles and n not in self.cru and n not in self.sem_mola and self.molas > 0:
                 R = self._mola(n, PR, Pb, R, pos, pv)
             if self.molas > 0 and self.desvia and n in e.deitam and n not in self.cru and n not in self.segura: R = self._deita(n, PR, Pb, R, pos, S, pv)

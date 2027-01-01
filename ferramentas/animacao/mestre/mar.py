@@ -238,7 +238,7 @@ def _caido(e, s, j):
     """Como cada um apaga. Peixe vira de barriga para cima; tartaruga também, e fica balançando; polvo escorre; água-viva murcha; foca e baleia encalham."""
     zero = dict(y=0, pit=0, yaw=0, rol=0, ppit=0, prol=0, cpit=0, crol=0, cyaw=0, olhos=1, bico=10, cristaa=-9, abre=0, frente=0, cauda=0)
     return zero | {
-        "tartaruga": dict(rol=180 * s, yaw=16 * s, cpit=-16, crol=10 * s, solto=1, abre=14, cauda=10), "baiacu": dict(rol=164 * s, yaw=10 * s, abre=34, est=.97), "nada": dict(rol=166 * s, yaw=-12 * s, pit=-3, cpit=-8, abre=-8, cauda=-10, cauday=14 * s),
+        "tartaruga": dict(rol=180 * s, yaw=16 * s, cpit=-22, crol=10 * s, cy=-.42, solto=1, abre=14, cauda=10), "baiacu": dict(rol=164 * s, yaw=10 * s, abre=34, est=.97), "nada": dict(rol=166 * s, yaw=-12 * s, pit=-3, cpit=-8, abre=-8, cauda=-10, cauday=14 * s),
         "espreita": dict(rol=160 * s, yaw=12 * s, abre=10, cpit=-6, bico=26, cauda=-8), "polvo": dict(y=-.1, pit=7, rol=5 * s, cpit=10, crol=12 * s, est=.84), "medusa": dict(pit=68, rol=10 * s, ppit=12, cpit=16, crol=10 * s, abre=18, frente=10, lequea=-8, est=.96),
         "baleia": dict(rol=26 * s, pit=4, cpit=8, crol=6 * s, abre=-6, cauda=-20), "orca": dict(rol=84 * s, pit=6, yaw=14 * s, cpit=10, crol=12 * s, abre=10, cauda=26), "foca": dict(rol=12 * s, pit=3, ppit=5, cpit=16, crol=14 * s, cy=-.16, cz=.08, abre=6)}[j.anda]
 def desmaio(e, j):

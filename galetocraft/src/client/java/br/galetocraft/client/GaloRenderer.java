@@ -94,6 +94,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	/** Onde ele está neste quadro, para o corpo sentir o caminho ({@link Maciez}). */
 	private static final DataTicket<Maciez.Quadro> QUADRO = DataTicket.create("galetocraft_quadro", Maciez.Quadro.class);
+	/** A pele do disfarce; sem ela, a da espécie. */
+	private static final DataTicket<Identifier> PELE = DataTicket.create("galetocraft_pele", Identifier.class);
 	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
 	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
 	/** A luz própria de quem cruza o céu numa cena, de 0 a 15. */
@@ -150,6 +152,12 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	public RenderType getRenderType(LivingEntityRenderState estado, Identifier textura) {
 		return estado.getOrDefaultGeckolibData(SOMBRA, false) ? RenderTypes.itemEntityTranslucentCull(textura) : RenderTypes.entityCutout(textura);
+	}
+
+	@Override
+	public Identifier getTextureLocation(LivingEntityRenderState estado) {
+		final Identifier pele = estado.getOrDefaultGeckolibData(PELE, (Identifier) null);
+		return pele != null ? pele : super.getTextureLocation(estado);
 	}
 
 	@Override
@@ -270,6 +278,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(QUADRO, animavel instanceof GaloEntity galo ? new Maciez.Quadro(Maciez.de(galo), estado.ageInTicks, estado.x, estado.y, estado.z, estado.bodyRot,
 				galo.onGround(), galo.emRinha(), galo.soDesenho || galo.isDormindo() || galo.isDeitado() || galo.isPassenger(), this.escala * estado.scale) : null);
 		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
+		estado.addGeckolibData(PELE, animavel instanceof GaloEntity galo && galo.disfarce() != null
+				? GaletocraftMod.id("textures/entity/" + galo.especie() + "_" + galo.disfarce() + ".png") : null);
 		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
 		if (animavel instanceof GaloEntity galo && galo.papel() == Papel.NO_CEU)
 			estado.lightCoords = LightTexture.pack(Math.max(LUZ_NO_CEU, LightTexture.block(estado.lightCoords)), LightTexture.sky(estado.lightCoords));

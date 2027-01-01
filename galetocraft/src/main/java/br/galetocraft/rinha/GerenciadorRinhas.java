@@ -348,6 +348,8 @@ public final class GerenciadorRinhas {
 
 	/** Do galeto do mato ao lançado: quanto mais perto de quem lança e, contando a largura do primeiro, quanto para o lado. */
 	private static final double ATRAS = 1.4, AO_LADO = 2.4;
+	/** Mais largo que isto, o galeto precisa de mais espaço que os outros para não lutar encostado. */
+	private static final double GRANDE = 1.65;
 	/** Desnível em que a luta ainda se vê bem, e o máximo que a arena aceita (ArenaTerreiro.chao). */
 	private static final double[] DEGRAUS = { 1.1, 2.2 };
 	/** No mato, os passos que quem lança pode dar para uma árvore sair da frente (menos que zero = para a esquerda). */
@@ -381,7 +383,7 @@ public final class GerenciadorRinhas {
 	 */
 	private static @Nullable Lugares pouso(ServerPlayer jogador, GaloEntity alvo, EntityDimensions corpo) {
 		final Vec3 destino = alvo.position(), aqui = jogador.position(), tras = aqui.subtract(destino).multiply(1, 0, 1).normalize();
-		final double lado = alvo.getBbWidth() / 2 + AO_LADO, olho = jogador.getEyeHeight(), daqui = aqui.subtract(destino).horizontalDistance();
+		final double lado = alvo.getBbWidth() / 2 + AO_LADO + 0.65 * Math.max(0, corpo.width() - GRANDE), olho = jogador.getEyeHeight(), daqui = aqui.subtract(destino).horizontalDistance();
 		final double boa = Math.min(8.5, 5 * Math.max(0.9 * corpo.height() - olho + ATRAS / 5, 0.9 * alvo.getBbHeight() - olho));
 		for (Vec3 pes : List.of(passo(jogador, aqui, tras, boa - daqui, destino), aqui)) {
 			final double longe = pes.subtract(destino).horizontalDistance(), atras = Math.min(2 * ATRAS, 0.6 * longe);
@@ -478,7 +480,8 @@ public final class GerenciadorRinhas {
 	private static Marcada marcar(ServerPlayer jogador, Desafio desafio, Vec3 dir, double passo, EntityDimensions meu, EntityDimensions adv) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 aqui = jogador.position(), lado = new Vec3(-dir.z, 0, dir.x), comando = dir.scale(2.4).add(lado.scale(-0.4));
-		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4)).add(lado.scale(-3.6)));
+		final double folga = Math.max(0, (meu.width() + adv.width()) / 2 - 0.9 * GRANDE);
+		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4 + folga)).add(lado.scale(-3.6)));
 		// primeiro, sem nada na frente dos dois; em chão torto, basta ver o peito; por fim, sem chão bom à esquerda, a arena não anda
 		for (int vez = 0; vez < 3; vez++) {
 			final boolean inteiro = vez == 0, presa = vez == 2 || desafio.tipo == Desafio.Tipo.NOITE; // a da Noite é em volta do fogo

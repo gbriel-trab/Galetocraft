@@ -1762,9 +1762,35 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return RawAnimation.begin().then(nomeClipe(clipe), LoopType.PLAY_ONCE);
 	}
 
+	/** Cliente: a pele que o Polvocó pôs no meio de um disfarce ("alga" ou "coral"); null = está com a dele. */
+	private @Nullable String disfarce, escolhida;
+
+	public @Nullable String disfarce() {
+		return this.disfarce;
+	}
+
+	/** Ao se camuflar, e na entrada em que finge ser pedra, a pele do Polvocó pisca de uma cor para a outra até acertar, e volta do mesmo jeito. */
+	private void disfarcar(AnimationTest<GaloEntity> teste) {
+		if (!"polvoco".equals(especie()))
+			return;
+		final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
+		final String clipe = acao != null && acao.isPlayingTriggeredAnimation() ? clipeDe(acao) : "";
+		final double de = clipe.equals("camuflagem") ? 0.38 : clipe.equals(APRESENTACAO) ? -1 : 99, ate = clipe.equals("camuflagem") ? 2.36 : 1.72;
+		final double t = de > 9 ? 0 : acao.getCurrentAnimationTime(), pisca = Math.min(t - de, ate - t);
+		if (pisca < 0) {
+			this.disfarce = this.escolhida = null;
+			return;
+		}
+		if (this.escolhida == null)
+			this.escolhida = level().getBiome(blockPosition()).is(net.minecraft.world.level.biome.Biomes.WARM_OCEAN) || getRandom().nextBoolean() ? "coral" : "alga";
+		final int qual = pisca > 0.2 ? 0 : (int) (pisca * 22) % 3;
+		this.disfarce = qual == 0 ? this.escolhida : qual == 1 ? "coral".equals(this.escolhida) ? "alga" : "coral" : null;
+	}
+
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
 	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
 		teste.setControllerSpeed(1);
+		disfarcar(teste);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
 		if (feitoCasa() != FeitoCasa.NAO)
