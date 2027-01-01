@@ -153,8 +153,8 @@ final class CamaraDaRinha {
 			final double h = Math.max(e.de.alturaDoDesenho(), e.em.alturaDoDesenho()), larga = 0.5 * (eixo.length() + 0.5 * e.de.getBbWidth() + 0.5 * e.em.getBbWidth());
 			final double deitada = emPe * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()), longe = Math.max(1.25 * larga / deitada, 0.85 * h / emPe) + 0.5 * e.em.getBbWidth();
 			foco = e.de.position().add(0, 0.5 * h, 0).lerp(em, 0.55);
-			// quem bate com o tamanho de uma casa é visto do lado de quem leva: de trás, as asas dele tapariam o golpe
-			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale((e.de.alturaDoDesenho() > GIGANTE ? 0.22 : -0.3) * longe)).add(0, 0.12 * h, 0);
+			// quem é largo como a Glacibala ou o Nidhárok é visto do lado de quem leva: de trás, as asas dele tapariam o golpe
+			quer = foco.add(lado.scale(0.95 * longe)).add(rumo.scale((e.de.getBbWidth() > 1.9 ? 0.22 : -0.3) * longe)).add(0, 0.12 * h, 0);
 			corte = 2;
 		}
 		final HitResult bateu = eu.level().clip(new ClipContext(foco, quer, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu));
