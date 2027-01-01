@@ -66,7 +66,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	 * testa, a frente e a nuca. Nos outros, o rosto é a cabeça inteira.
 	 */
 	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 5.5f, 47.5f, 55.5f, -10.5f, -1 }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
-			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 });
+			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 }, "cocorvolt", new float[] { 4.1f, 34.5f, 42, -9.3f, -1.5f });
 
 	private final String especie;
 	private @Nullable BakedGeoModel medido;
