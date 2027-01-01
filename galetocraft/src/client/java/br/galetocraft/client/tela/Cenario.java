@@ -108,6 +108,7 @@ final class Cenario {
 		final boolean anda = Movimento.ligado();
 		final float lado = anda ? Mth.clamp((mx - x - w / 2f) / 140f, -1, 1) : 0, alto = anda ? Mth.clamp((my - y - h / 2f) / 140f, -1, 1) : 0;
 		final int cor = luz(lugar);
+		pes = Math.max(pes, y + h + 3 - A + PISA); // num quadro alto, a pintura desce até a beira de baixo
 		g.enableScissor(x, y, x + w, y + h);
 		for (int k = 0; k < 3; k++) {
 			final float anda2 = -(1 + 2 * k) * lado, desce = -(k + 1) * 0.5f * alto;
