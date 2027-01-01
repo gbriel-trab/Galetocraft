@@ -56,6 +56,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		/** Em que tiques a luz de cada pedaço virou de subida para descida, ou o contrário. */
 		final List<List<Long>> viradas = new ArrayList<>();
 		int quadros;
+		long comeco;
 		double maiorSalto, antes = -1;
 
 		Medida() {
@@ -68,6 +69,7 @@ public final class ClaroesCena implements CenaNoJogo {
 			for (int i = 0; i < CELAS; i++) {
 				total += luz[i] / CELAS;
 				if (quadros == 0) {
+					comeco = tique;
 					extremo[i] = luz[i];
 					continue;
 				}
@@ -92,6 +94,21 @@ public final class ClaroesCena implements CenaNoJogo {
 			for (long de : viradas.stream().flatMap(List::stream).distinct().toList())
 				maior = Math.max(maior, viradas.stream().filter(v -> v.stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe).count());
 			return maior / (double) CELAS;
+		}
+
+		/** Onde e quando: as celas da tela (coluna, linha) que piscaram mais de tantas vezes no pior segundo, com os tiques das viradas. */
+		String onde(int maisDe) {
+			long pior = -1, maior = 0;
+			for (long de : viradas.stream().flatMap(List::stream).distinct().sorted().toList()) {
+				final long n = viradas.stream().filter(v -> v.stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe).count();
+				if (n > maior) {
+					maior = n;
+					pior = de;
+				}
+			}
+			final long de = pior;
+			return IntStream.range(0, CELAS).filter(i -> viradas.get(i).stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe)
+					.mapToObj(i -> "(" + i % COLUNAS + "," + i / COLUNAS + ") " + viradas.get(i).stream().filter(t -> t >= de && t < de + SEGUNDO).map(t -> t - comeco).toList()).collect(java.util.stream.Collectors.joining("; "));
 		}
 	}
 
@@ -216,6 +233,8 @@ public final class ClaroesCena implements CenaNoJogo {
 		fotos.forEach((t, luz) -> m.olhar(luz.join(), t));
 		palco.log(String.format(Locale.ROOT, "%s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
 				oQue, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
+		if (m.area(CLAROES) > PEQUENA / 2)
+			palco.log("onde: " + m.onde(CLAROES));
 		return m.area(CLAROES);
 	}
 
