@@ -51,7 +51,8 @@ public class TelaGaleto extends TelaBase {
 
 	private final Lingua lingua = Lingua.daTela();
 	private final Screen pai;
-	private final EquipeTreinador.Guardado galeto;
+	/** Como ele estava quando a ficha abriu: serve para achar o de agora, que é {@link #atual()}. */
+	private final EquipeTreinador.Guardado aoAbrir;
 	/** Arrastar o modelo 3D gira o galeto. */
 	private final GiroModelo giro = new GiroModelo();
 	/** Onde começa a placa de levar no braço, no pé da prancha. */
@@ -60,7 +61,7 @@ public class TelaGaleto extends TelaBase {
 	public TelaGaleto(Screen pai, EquipeTreinador.Guardado galeto) {
 		super(Component.literal("Galeto"));
 		this.pai = pai;
-		this.galeto = galeto;
+		this.aoAbrir = galeto;
 	}
 
 	@Override
@@ -128,9 +129,9 @@ public class TelaGaleto extends TelaBase {
 	private int fitasDosLacos(GuiGraphics g, int fim, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final EquipeTreinador eq = minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
 				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
-		if (eq.achar(galeto.id()) == null)
+		if (eq.achar(aoAbrir.id()) == null)
 			return fim;
-		final boolean noBando = eq.equipe().stream().anyMatch(q -> q.id().equals(galeto.id()));
+		final boolean noBando = eq.equipe().stream().anyMatch(q -> q.id().equals(aoAbrir.id()));
 		int x = fim;
 		for (String nome : new String[] { "compadres", "mato" }) {
 			final String txt = Textos.s(nome + ".fita");
@@ -138,7 +139,7 @@ public class TelaGaleto extends TelaBase {
 			final boolean pode = noBando || nome.equals("mato");
 			if (pode)
 				x = LivroAntigo.fita(g, font, toque, nome, ate, y, 12, nome.equals("mato") ? 0xFF6A4526 : LivroAntigo.FITA_DOURADA, txt, false, mx, my,
-						() -> minecraft.setScreen(nome.equals("mato") ? new TelaSoltar(this, atual()) : new TelaCompadres(this, galeto.id())));
+						() -> minecraft.setScreen(nome.equals("mato") ? new TelaSoltar(this, atual()) : new TelaCompadres(this, aoAbrir.id())));
 			else {
 				x -= font.width(txt) + 12;
 				toque.ler(nome + ".fora", x, y, ate - x, 20, mx, my);
@@ -167,7 +168,7 @@ public class TelaGaleto extends TelaBase {
 
 	/** Ele é do jogador (e não alguém que se está só olhando). */
 	private boolean meu() {
-		return minecraft != null && minecraft.player != null && EquipeTreinador.de(minecraft.player).achar(galeto.id()) != null;
+		return minecraft != null && minecraft.player != null && EquipeTreinador.de(minecraft.player).achar(aoAbrir.id()) != null;
 	}
 
 	private double[] peninha;
@@ -181,6 +182,7 @@ public class TelaGaleto extends TelaBase {
 
 	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, Memoria memoria, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
+		final EquipeTreinador.Guardado galeto = atual();
 		// cabeçalho: número e raridade
 		g.drawString(font, Textos.s("tela.numero", esp.noGaletario()), x, y, VERMELHA, false);
 		final String raridade = Nomes.raridade(lingua, esp.raridade());
@@ -188,7 +190,7 @@ public class TelaGaleto extends TelaBase {
 
 		// nome em letra grande (escala inteira, nítida)
 		final boolean pena = ind.penaDourada();
-		final String chamado = Apelidos.chamado(galeto);
+		final String chamado = nomeEscrito = Apelidos.chamado(galeto);
 		final int enfeites = LAPIS + 4 + (pena ? Galinheiro.PENA + 2 : 0) + (Anilha.de(ind.anilha()) != null ? 14 : 0);
 		final int escNome = font.width(chamado) * 2 + enfeites <= w ? 2 : 1;
 		g.pose().pushMatrix();
@@ -321,14 +323,14 @@ public class TelaGaleto extends TelaBase {
 		final boolean baixinha = i != null && y + l + 14 > placaLevar;
 		final int de = baixinha ? x : x - 3 - font.width(leva);
 		final boolean aqui = mao == null ? toque.ler("leva", de, y, direita - de, l, mx, my)
-				: toque.por("dar", de, y, direita - de, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0)));
+				: toque.por("dar", de, y, direita - de, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(aoAbrir.id(), mao == InteractionHand.OFF_HAND, 0)));
 		if (!baixinha)
 			g.drawString(font, leva, de, y + 6, TINTA_SUAVE, false);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");
 			final int tw = font.width(tirar) + 8, tx = baixinha ? x - 3 - tw : direita - tw, ty = baixinha ? y + 4 : y + l + 2;
-			final boolean sobre = toque.por("tirar", tx, ty, tw, 12, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(galeto.id())));
+			final boolean sobre = toque.por("tirar", tx, ty, tw, 12, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(aoAbrir.id())));
 			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
 			if (sobre) {
 				dica.clear(); // aqui o mouse está no botão, e não girando o galeto
@@ -350,15 +352,22 @@ public class TelaGaleto extends TelaBase {
 	/** A mão que segura uma marmita ou um adereço, se ele é do Bando e está sem nada; senão, null. */
 	private @Nullable InteractionHand maoComAgrado() {
 		if (minecraft == null || minecraft.player == null || atual().leva() != null || minecraft.player
-				.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().stream().noneMatch(q -> q.id().equals(galeto.id())))
+				.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().stream().noneMatch(q -> q.id().equals(aoAbrir.id())))
 			return null;
 		for (InteractionHand m : InteractionHand.values())
-			if (ItemDeRinha.de(minecraft.player.getItemInHand(m)) instanceof ItemDeRinha i && i.agrado() && i.serve(galeto))
+			if (ItemDeRinha.de(minecraft.player.getItemInHand(m)) instanceof ItemDeRinha i && i.agrado() && i.serve(atual()))
 				return m;
 		return null;
 	}
 
 	private double[] medalha;
+
+	/** Para o teste automático: o nome em letra grande, no alto da página. */
+	public String testeNome() {
+		return nomeEscrito;
+	}
+
+	private String nomeEscrito = "";
 
 	/** Para o teste automático: o meio da plaquinha "Tirar", ou null se ele não leva nada. */
 	public double[] testeTirar() {
@@ -541,13 +550,13 @@ public class TelaGaleto extends TelaBase {
 		if (minecraft != null && minecraft.player != null) {
 			final EquipeTreinador eq = minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			for (EquipeTreinador.Guardado g : eq.equipe())
-				if (g.id().equals(galeto.id()))
+				if (g.id().equals(aoAbrir.id()))
 					return g;
 			for (EquipeTreinador.Guardado g : eq.reservas())
-				if (g.id().equals(galeto.id()))
+				if (g.id().equals(aoAbrir.id()))
 					return g;
 		}
-		return galeto;
+		return aoAbrir;
 	}
 
 	/** Abre a escolha de golpes deste galeto (o teste também chama). */
