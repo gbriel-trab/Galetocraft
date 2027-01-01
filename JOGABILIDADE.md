@@ -47,6 +47,7 @@ Mestre Granizo (Gelo) e Mestra Penumbra (Escuridão) agora são Mestres por inte
 | Acampamento | os dois acampam pelo mundo, no bioma deles, como os outros |
 | História dos santuários, mapa, Galetário e guia | nove lugares, nove folhas, nove plumas |
 | Enfeites | cadeira e boneco de barro do Granizo e da Penumbra |
+| Casas no mundo | as nove nascem longe de vilas e cidades, e não mais em cima delas (vale para terreno novo) |
 
 **Cada Mestre só ensina golpes do próprio elemento.** O Mestre Terreiro ensina os Neutros e os que não têm elemento. Vale na tela e no servidor: um pedido de golpe de outro elemento é recusado. A tela já abre no galeto do Bando que tem o que aprender ali. Quem não tem nada a aprender ainda pode lutar com o Mestre pela pluma.
 
@@ -73,7 +74,7 @@ O estudo, com o que Palworld, Pikmin, Dwarf Fortress, Dragon Quest Builders, Min
 - **Toada e Pancada de Mestre.** Quem trabalha perto bate no mesmo compasso, com notinhas. Cada batida enche a toada, e mais depressa em companhia ou com você trabalhando ao lado. Cheia, sai a Pancada de Mestre: um golpe no trabalho, com o efeito do elemento do galeto, que vale por três blocos.
 - **Obra-prima.** Com 300 serviços num ofício, o galeto vira mestre dele. Quando você chega perto, ele faz a obra-prima na sua frente: a peça nasce no chão e cresce a cada batida. São dez peças, uma por ofício, com o nome de quem fez e o dia. Na base, a peça deixa aquele ofício 5% mais rápido.
 - **Pilha na cabeça.** Ele leva até quatro coisas empilhadas, equilibrando.
-- **Baú com moldura.** Pendure uma moldura com um item num baú: quem tem Carga guarda ali tudo da mesma família (minérios, pedras, terra, madeira, roça, comida, peixe, penas) e, quando não há mais o que levar, arruma o que está nos outros baús. Num baú com moldura vazia ninguém mexe.
+- **Baú com moldura.** Pendure uma moldura com um item num baú: quem tem Carga guarda ali tudo da mesma família (minérios, pedras, terra, madeira, roça, comida, peixe, penas) e, quando não há mais o que levar, arruma o que está nos outros baús. A família mais miúda manda: peixe vai para o baú do peixe e, só se não houver um, para o da comida. Num baú com moldura vazia ninguém mexe.
 - **Fim do expediente.** Quando o dia acaba, um cartão mostra o que o terreiro fez e quem foi o galeto do dia. Ele usa uma estrela no peito e trabalha 25% mais rápido até o próximo. Não é o mesmo dois dias seguidos, se outro também trabalhou.
 - **Balão em cima dele.** Parou? O desenho diz por quê. Com uma estrela, ele quer mostrar uma coisa: chegue perto.
 
