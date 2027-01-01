@@ -56,18 +56,18 @@ A ideia que liga tudo: **explorar → conhecer uma região → trazer coisas del
 
 | Região | Quem mora lá | Dom |
 |---|---|---|
-| **Campina** | Garnaparte, Libelocó, Alvorante | Plantio rende 25% mais na base toda. |
-| **Bosque** | Castorocó, Mariposocó, Vagaló | Lenha rende 25% mais na base toda. |
+| **Campina** | Libelocó, Garnaparte, Alvorante | Plantio rende 25% mais na base toda. |
+| **Bosque** | Vagaló, Castorocó, Mariposocó | Lenha rende 25% mais na base toda. |
 | **Mata Escura** | Espinhocó, Oleana, Cabacocó, Esporocó | Os ovos da base chocam 25% mais depressa. |
 | **Brejo** | Axococó, Carangocó, Libelocó, Kintsugema | Rega rende 25% mais na base toda. |
-| **Taiga** | Castorocó, Corvino, Esporacus, Corvéu | Obra rende 25% mais na base toda. |
+| **Taiga** | Castorocó, Esporacus, Corvino, Corvéu | Obra rende 25% mais na base toda. |
 | **Neve** | Garnaparte, Cisneve, Cisnevão, Vésperon | Cuidado rende 25% mais na base toda. |
-| **Picos** | Quartzaló, Trovim, Ventisco, Alectarion, Cocórion, Cocórvolt | Energia rende 25% mais na base toda. |
-| **Savana** | Taturico, Cinerim, Faíscocó, Frankocó, Pirococó | Fogo rende 25% mais na base toda. |
-| **Terras Secas** | Salambrasa, Taturico, Cinerim, Dunico, Alectarion, Cocórak, Pirococó | Mina rende 25% mais na base toda. |
-| **Selva** | Espinhocó, Esporacus, Karakanto, Wukocó | Os moradores deixam presentes melhores no balaio. |
-| **Mar Quente** | Baiacó, Carangocó, Tartugalo, Marulino, Medusíria, Cocórrego | Pesca rende 25% mais na base toda. |
-| **Mar Frio** | Polvocó, Abissolume, Martélion, Morsgard, Glacibala, Orcarrasco | Carga rende 25% mais na base toda. |
+| **Picos** | Quartzaló, Ventisco, Trovim, Frankocó, Cocórion, Cocórvolt, Alectarion, Wukocó | Energia rende 25% mais na base toda. |
+| **Savana** | Taturico, Faíscocó, Cinerim, Pirococó | Fogo rende 25% mais na base toda. |
+| **Terras Secas** | Taturico, Salambrasa, Cinerim, Dunico, Pirococó, Cocórak, Alectarion | Mina rende 25% mais na base toda. |
+| **Selva** | Espinhocó, Esporacus, Karakanto, Quetzalcocó | Os moradores deixam presentes melhores no balaio. |
+| **Mar Quente** | Carangocó, Tartugalo, Baiacó, Marulino, Medusíria, Cocórrego, Sirenocó | Pesca rende 25% mais na base toda. |
+| **Mar Frio** | Polvocó, Martélion, Morsgard, Abissolume, Glacibala, Orcarrasco | Carga rende 25% mais na base toda. |
 | **Cavernas** | Axococó, Morcegalo, Kintsugema | Trabalhar na base dá o dobro de XP. |
 | **Nether** | Renacocó, Nidhárok | A base inteira trabalha de noite também. |
 | **O Fim** | só quem está de passagem | Todo trabalho da base rende 10% mais. |
