@@ -17,8 +17,8 @@ from poses import poses, mais
 TAU = 2 * np.pi
 ESTILOS = {"nada", "espreita", "baleia", "orca", "medusa", "tartaruga", "polvo", "baiacu", "foca"}
 RABO = {"nada", "espreita", "baleia", "orca", "medusa", "baiacu"}      # não têm nem pé nem nadadeira no chão: chutam com o rabo
-FORCA = {"idle": .34, "virar": .6, "walk": 1.0, "trote": 1.3, "corrida": 1.65, "voo": 1.0, "esvoacar": 1.3, "briga": .6}
-FRENTE = {"walk": .6, "trote": 1.0, "corrida": 1.6, "voo": 1.0, "esvoacar": .5}
+FORCA = {"idle": .34, "virar": .6, "walk": 1.0, "trote": 1.3, "corrida": 1.65, "voo": 1.0, "esvoacar": 1.3, "nado": 1.25, "briga": .6}
+FRENTE = {"walk": .6, "trote": 1.0, "corrida": 1.6, "voo": 1.0, "esvoacar": .5, "nado": 1.0}
 RITMO = {"nada": 2.4, "espreita": 2.6, "baleia": 3.4, "orca": 2.6, "medusa": 2.2, "tartaruga": 2.8, "polvo": 2.6, "baiacu": 1.8, "foca": 3.0}      # segundos de uma onda, parado
 
 def _volta(c, seg): return max(1, round(c.dur / seg))
@@ -171,6 +171,20 @@ def no_ar(e, j, nome):
             for k in "de": c.p[k]["rol"] += 16 * np.sin(F - 1.4); c.p[k]["y"] += .1 + .12 * np.sin(F - 1.4)
         c.copiar(nome if nome in e.base else "idle", e.efeitos); return c
     return nadar(c, e, j, nome)
+
+def nado(e, j):
+    """Na água de verdade: quem andava de pé deita o corpo, e o que era apoio vira remo."""
+    c = no_ar(e, j, "nado"); F = TAU * c.t / c.dur
+    if j.anda == "orca": c.pit += 52; c.firme[:] = .94; c.firme_y[:] = .2; c.mais("curva", pit=20); c.cauda += 34; c.mais("leque", pit=22)
+    elif j.anda == "polvo":                                                         # a jato: fecha o guarda-chuva e dispara, com os tentáculos atrás
+        p = sino(c.t / c.dur); c.pit += 44 + 6 * np.sin(F - .6); c.firme[:] = .5; c.est *= 1 + .05 * (p - .5)
+        for q in c.q: i = int(q[1]); c.q[q]["pit"] += (1 if i < 3 else -1) * 16 * p
+    elif j.anda == "tartaruga": c.pit += -3 + 3 * np.sin(F - 1.0)
+    elif j.anda == "foca":                                                          # a onda desce do peito até os lemes
+        c.pit += 7 * np.sin(F - .2); c.mais("pescoco", pit=-5 * np.sin(F + .5))
+        for k, s in (("d", 1), ("e", -1)): c.mais(f"leme_{k}", pit=16 * np.sin(F - 2.0))
+    elif j.anda == "baiacu": c.cauday += 16 * np.sin(2 * F); c.yaw += 4 * np.sin(2 * F - .8); c.rol += 4 * np.sin(F)
+    return c
 
 # ------------------------------------------------------------------ o resto da vida: em qualquer gesto, a água continua mexendo com ele
 QUIETO = {"dormir": .3, "deitado": .45, "desmaio": 0, "levantar": 0}

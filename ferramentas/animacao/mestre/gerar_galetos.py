@@ -11,13 +11,13 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[2]
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "ferramentas")]
 import numpy as np
-import base, brasa, esqueleto, golpes, gestos, jeitos, luta, palco, profundezas, servico, truques, viver
+import base, brasa, esqueleto, golpes, gestos, jeitos, luta, mar, palco, profundezas, servico, truques, viver
 from curvas import K
 ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"; BASE = AQUI.parent / "base"
 
 SEM_CISCAR = {"libeloco", "wukoco"}                       # quem paira não cisca
 VOA = {"quetzalcoco", "sirenoco", "wukoco"}               # passeia pelo ar por conta própria: tem o laço "voo" no lugar do esvoaçar
-LACOS = {"idle", "solo", "walk", "virar", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "dancar", "dancar_par"}
+LACOS = {"idle", "solo", "walk", "virar", "trote", "corrida", "briga", "dormir", "deitado", "voo", "esvoacar", "nado", "dancar", "dancar_par"}
 SOMADOS = {"cantar", "olhar", "bocejar", "nota", "desafina", "dor_somado", "ataque_somado"}
 
 def lista(id_, dos_golpes):
@@ -27,6 +27,7 @@ def lista(id_, dos_golpes):
     r |= {"walk": viver.andar, "virar": viver.virar, "trote": viver.trotar, "corrida": viver.correr, "briga": luta.briga, "dormir": viver.dormir, "deitado": viver.deitado}
     if id_ in VOA: r["voo"] = viver.voo
     else: r["esvoacar"] = viver.esvoacar
+    if id_ in esqueleto.MAR: r["nado"] = mar.nado
     r |= {"dancar": servico.dancar, "dancar_par": servico.dancar_par}
     r |= {n: getattr(gestos, n) for n in ("cantar", "olhar", "bocejar", "nota", "desafina", "sacudir", "exibir", "desmaio", "levantar")}
     if id_ not in SEM_CISCAR: r["ciscar"] = gestos.ciscar

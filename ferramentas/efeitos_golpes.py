@@ -8,7 +8,8 @@ Saída (galetocraft/src/main/resources):
 
 A linha: id | paleta miúdo | gestos separados por ";". O vocabulário dos gestos está em client/golpe/Gestos.java; os modelos e as
 paletas, em ferramentas/efeitos_modelos.py. Opções: p:paleta m:miúdo n:quantos t:tamanho em:eu|ele|arma dura:ticks ang:graus.
-O que vem na batida também aceita antes:ticks e depois:ticks, para os golpes compridos que dão mais de uma pancada.
+O que vem na batida também aceita antes:ticks e depois:ticks, para os golpes compridos que dão mais de uma pancada; o que vem antes dela
+aceita uma:1, para não se repetir a cada pancada. "arte_<espécie>_<golpe>", nos sinais, é o jeito só dela de fazer um golpe de muitos.
 
 Uso: python3 ferramentas/efeitos_golpes.py            grava tudo
      python3 ferramentas/efeitos_golpes.py --conferir  só diz o que falta
@@ -27,7 +28,7 @@ DADOS = RECURSOS / "galetocraft_dados"
 
 # Nestes o mundo em volta escurece por um instante: os de muito poder e, de cada galeto, o golpe que é a marca dele.
 PALCO = 1.2
-COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA".split())
+COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA gc051o003".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -54,7 +55,7 @@ G009 | magma brasa | carga peito; orbe peito coracao; atira bola; estouro; colun
 G010 | magma barro | mira sombra:magma; carga corpo; coluna; racha barro; estouro fumo:cinza; chove pedra dura:18
 N002 | cinza areia | sopro fumaca p:areia; nuvem t:1.3; chove areia; setas desce em:ele
 N004 | ouro brasa | carga bico; feixe jato bico; estrela t:0.8; espalha estrelinha n:10; acende brasa
-ave_fenix | fogo pena | aura labareda; circulo; bando fenix n:1 t:1.4; estouro labareda; coluna; espalha pena n:22; racha p:magma
+ave_fenix | fogo pena | aura labareda; circulo; acende labareda em:eu antes:57 dura:16; escudo placa em:eu antes:57 dura:20 p:magma; anel chao em:eu antes:52 t:0.7; anel chao em:eu antes:47 t:0.8; anel chao em:eu antes:43 t:0.9; coluna em:eu antes:38 t:1.25; espalha pena em:eu antes:38 n:18; espalha caquinho em:eu antes:38 n:14 p:magma; anel chao em:eu antes:38 t:1.6; lamina asa_d t:1.5 dura:0; lamina asa_e t:1.5 dura:0; bando fenix n:1 t:1.7 leva:8; estouro labareda t:1.25; coluna t:1.25; racha p:magma t:1.2; espalha pena n:26; gruda labareda dura:26; anel chao t:1.7
 cococombustao | fogo brasa | sopro labareda; estouro; gruda labareda dura:26
 gc015o004 | cinza brasa | aura fumaca; tornado; nuvem; gira em:eu; espalha brasa p:fogo n:10
 gc015o005 | magma brasa | ceu sol p:magma; tornado; gira; prende labareda n:3 p:fogo; anel chao t:1.4
@@ -372,6 +373,39 @@ N006 | agua bolha | orbe peito bolha; armadilha redemoinho n:3 gira:1; gira dura
 N007 | agua bolha | orbe alto bolha; chove bolha n:1 em:eu; banho desce m:gota; cura; ondula em:eu
 ORIG_ARIA | som nota | notas; circulo p:agua; escudo concha n:6 p:som; orbita nota n:7; anel chao em:eu
 gc016o004 | agua gota | orbe peito bolha; selo bolha em:eu t:2 dura:28; banho m:gota; ondula em:eu
+# ------------------------------------------------------------------ os galetos do mar e o Nidhárok: cada hora é a da coreografia do corpo
+G122 | agua bolha | circulo em:ele; corre onda n:2 t:0.9; gira dura:20; gruda bolha dura:26; setas desce em:ele
+G130 | sangue_frio gota | carga bico; sopro fumaca; nuvem t:1.35; gruda gota dura:16; setas desce em:ele
+gc042o003 | terra pedra | gira vento p:areia em:eu antes:11 dura:10 t:0.8; rastro p:areia; corte ang:0 t:1.25; estrela t:1.1; anel chao t:1.2; racha t:0.75; espalha pedra n:12; espalha gota p:agua n:10; gira vento p:areia em:eu depois:2 dura:8 t:0.7
+gc042o004 | agua gota | orbe peito concha; escudo concha n:6 t:1.1; banho m:gota; anel chao em:eu t:1.2; espalha bolha n:8 em:eu
+gc042o005 | agua gota | carga corpo; corre onda n:6 t:1.35; rastro; estrela t:1.2; coluna t:1.15; ondula t:1.2; espalha gota n:22; suga gota n:10
+gc043o003 | agua bolha | circulo; nuvem em:eu antes:39 p:planta t:0.8; espalha folha em:eu antes:39 p:planta n:12; orbita folha em:eu antes:36 p:planta n:5 dura:18; nuvem em:eu antes:20 p:rosa t:0.8; espalha petala em:eu antes:20 p:rosa n:12; orbita petala em:eu antes:18 p:rosa n:5 dura:16; anel frente em:eu t:1.1; espalha gota n:16 em:eu; espalha estrelinha n:8 em:eu p:ouro; setas sobe
+gc043o004 | escuridao barro | carga bico; feixe jato bico dura:6; estouro fumo:escuridao; nuvem t:1.1; gruda barro dura:24; espalha barro n:12
+gc043o005 | agua gota | mira sombra:agua uma:1; tornado uma:1; gira dura:12 t:1.1; corte ang:0 vez:1; corte ang:90 vez:2; corte ang:-45 vez:3; prende jato n:3 dura:20 vez:4; coluna vez:4 t:1.1; ondula vez:4; espalha gota n:9
+gc044o003 | agua espinho | carga bico m:bolha; anel frente em:eu t:1.25; espalha espinho n:14 em:eu p:areia; escudo bolha n:5 t:1.1; orbita bolha n:6 dura:30; nuvem em:eu p:ar t:0.6 depois:30; espalha bolha n:10 em:eu depois:30
+gc044o004 | areia espinho | rajada espinho n:9; estrela t:0.85; espalha espinho n:8; espalha gota p:agua n:6; gruda polen p:veneno dura:12
+gc044o005 | agua espinho | aura bolha; orbe peito bolha; rastro; estouro bolha t:1.25; estrela t:1.1; anel frente t:1.35; espalha espinho p:areia n:18; espalha gota n:16; ondula t:1.2
+gc045o003 | terra pedra | lamina bico p:areia t:1.7 dura:5; gira vento p:areia em:eu antes:17 dura:12 t:0.7; rastro p:areia; estrela t:1.25; racha t:1.25; anel chao t:1.4; picos pedra_grande n:5 t:0.7; espalha pedra n:20; orbita estrelinha em:ele n:4 p:ouro dura:20
+gc045o004 | areia areia | circulo p:ouro t:1.5; aneis p:ouro; arena areia vento n:6; anel chao em:eu t:1.8 p:ouro; selo galo p:fogo t:0.8 dura:22; setas sobe p:fogo
+gc045o005 | agua gota | aura gota; rastro; golpe punho sobe t:1.25; corte ang:80 t:1.25; coluna t:1.05; estrela p:ouro t:1.1; espalha gota n:18; espalha estrelinha p:ouro n:9
+gc046o003 | gelo cristal | aura floco; racha pedra em:eu antes:6 t:1.35; anel chao em:eu antes:6 t:1.6; nuvem em:eu antes:6; espalha floco em:eu antes:6 n:12; brota pico leva:6; estrela t:1.1; picos pico n:7 t:0.95; espalha cristal n:18; nuvem
+gc046o004 | gelo pedra | carga corpo; picos pico em:eu n:9 t:1.15 longe:1.5; escudo pico n:6; anel chao em:eu t:1.3; nuvem em:eu; espalha floco n:12 em:eu; setas desce em:ele p:agua
+gc046o005 | porcelana cristal | carga bico p:gelo; golpe lanca desce lado:0.6; corte ang:75 p:gelo t:1.05; estrela p:agua t:0.9; espalha gota p:agua n:10; espalha cristal p:gelo n:9; garra ang:-85 vez:2 p:gelo; ondula vez:2 p:agua
+gc047o003 | eletrico faisca | lamina asa_d t:1.3 dura:3; lamina asa_e t:1.3 dura:3; gira em:eu antes:32 dura:26 p:agua t:0.9; orbita bolha em:eu antes:32 n:6 dura:30 p:agua; arcos em:eu antes:16 dura:18; feixe raio alto torto:0.08 dura:6; raio n:3 t:1.1; arcos dura:20; anel chao t:1.3; espalha faisca n:18; espalha bolha n:8 p:agua
+gc047o004 | rosa bolha | circulo p:agua; gira em:eu dura:20 p:agua t:0.9; orbita bolha n:7 dura:30 p:agua; anel chao em:eu t:1.2; espalha petala n:10 em:eu; setas sobe
+gc047o005 | agua bolha | ceu sol p:cristal t:0.9; circulo em:ele p:cristal; corre onda n:6 t:1.35; coluna t:1.25; prende jato n:2 dura:20; espalha bolha n:20; espalha estrelinha p:cristal n:12; ondula t:1.3
+gc048o003 | escuridao sombrinha | orbe isca clarao p:som t:0.7; nuvem em:eu antes:22 t:0.9; rastro; golpe mandibula aperta p:porcelana t:1.3; estrela; garra ang:-80; nuvem t:1.1; espalha sombrinha n:12; gruda sombrinha dura:14
+gc048o004 | som estrelinha | orbe isca clarao t:0.8; abre clarao em:eu t:0.7; suga estrelinha ele n:9; orbita estrelinha em:ele n:5 dura:28; prende corrente n:2 p:escuridao dura:26; selo olho em:ele laco:1 t:0.7 alto:1.3; nuvem p:escuridao
+gc048o005 | agua sombrinha | orbe bico redemoinho p:escuridao t:1.2; suga gota para:bico antes:16 n:12; golpe mandibula aperta p:escuridao t:1.5; estouro fumo:escuridao; gira dura:14; espalha gota n:16; suga sombrinha p:escuridao n:10; nuvem p:escuridao
+gc049o003 | gelo cristal | mira sombra:gelo; aura floco; racha t:1.2; picos pico n:9 t:1.25 longe:0.9; coluna t:1.1; estouro t:0.9; espalha cristal n:20; escudo pico n:4 em:eu
+gc049o004 | agua nota | notas; aneis; circulo p:planta; escudo concha n:5; cura m:nota; ondula em:eu t:1.3; orbita nota n:6 p:som; arena bolha sobe n:3
+gc049o005 | agua floco | circulo; coluna em:eu antes:8 t:1.2; ondula em:eu antes:8 t:1.3; anel chao em:eu antes:8 t:1.9; nuvem em:eu antes:8 p:gelo; espalha gota em:eu antes:8 n:18; corre onda leva:8 n:7 t:1.4; estouro t:1.2; picos pico p:gelo n:8; espalha floco p:gelo n:16; espalha gota n:16; nuvem p:gelo t:1.1
+gc050o003 | agua gota | lamina cauda p:fogo t:2 dura:6; rastro; corte ang:-90 t:1.5 p:fogo; racha p:magma t:1.25; anel chao t:1.5; coluna t:0.95; estrela p:fogo t:1.2; espalha gota n:16; espalha brasa p:fogo n:12
+gc050o004 | magma brasa | circulo em:ele; aneis; aura fumaca p:cinza; anel chao em:ele t:1.4; prende corrente n:2 p:cinza dura:26; selo martelo t:0.9 dura:22 p:fogo; arena brasa sobe n:4; setas desce em:ele
+gc050o005 | fogo brasa | carga corpo; acende labareda em:eu antes:22 dura:18; anel chao em:eu antes:12 t:0.9; coluna em:eu p:neutro t:1.25; nuvem em:eu p:neutro t:1.6; anel chao em:eu p:neutro t:2.2; estouro fumo:neutro t:1.2; coluna t:0.95; nuvem p:neutro t:1.2; gruda brasa dura:22; espalha brasa n:14; espalha gota p:agua n:10; ondula p:agua
+gc051o003 | escuridao sombrinha | carga bico; orbe bico redemoinho t:1.2; suga sombrinha para:bico antes:30 n:14; suga sombrinha para:bico antes:18 n:14; nuvem antes:26 t:0.9; golpe mandibula aperta t:1.5; estrela p:fogo t:1.1; estouro fumo:escuridao; garra ang:-80 t:1.1; suga brasa para:bico p:magma n:10; nuvem t:1.2; acende sombrinha em:eu depois:22 dura:16; setas sobe p:magma depois:34
+gc051o004 | escuridao sombrinha | mira; ceu lua eclipse:sim p:magma t:1.3; anel chao em:eu antes:46 p:areia t:1.2; nuvem em:eu antes:46 p:areia; anel chao em:eu antes:35 p:areia t:1.4; nuvem em:eu antes:35 p:areia; anel chao em:eu antes:25 p:areia t:1.6; nuvem em:eu antes:25 p:areia; coluna t:1.45; racha p:magma t:1.7 pedra:cinza; anel chao t:2.2; estouro fumo:escuridao t:1.3; picos cristal n:9 t:1.1 longe:1.4; espalha pedra p:cinza n:20; espalha sombrinha n:16; coluna depois:6 p:magma t:0.95; ondula depois:4 p:magma t:1.5
+gc051o005 | magma brasa | palco; carga bico uma:1; orbe bico clarao uma:1 t:1.3; anel chao em:eu antes:33 t:1.1; racha em:eu antes:33 t:0.9 pedra:cinza; suga brasa para:bico antes:28 n:14; suga areia para:bico antes:18 n:12 p:areia; varredura cedo:3 dura:27 espera:8; estouro vez:1 t:0.9; estouro vez:2; estouro vez:3 t:1.3 fumo:cinza; coluna vez:3 t:1.35; racha vez:3 t:1.5 pedra:cinza; gruda brasa vez:3 dura:26; espalha brasa n:12
 """
 
 SINAIS = """
@@ -396,7 +430,7 @@ ilusao | escuridao sombrinha | estouro; espalha sombrinha n:16; selo espelho dur
 embalo | ouro confete | coluna t:0.8; espalha confete n:22; espalha estrelinha n:10; anel chao t:1.5; setas sobe
 treino | cristal estrelinha | banho; orbita estrelinha n:6
 furia | areia areia | gira vento p:areia t:0.8 dura:14; espalha areia n:12; setas sobe
-cinzas | cinza brasa | nuvem t:1.1; gruda brasa p:fogo dura:24
+cinzas | cinza brasa | gruda brasa p:fogo dura:18; nuvem depois:20 t:1.1; espalha caquinho depois:20 n:10; anel chao depois:20 t:0.8; nuvem depois:27 t:0.8
 selo | escuridao sombrinha | selo porta p:madeira t:0.8 dura:14; gruda sombrinha dura:16
 dreno | planta folha | prende cipo n:1 dura:14; gruda folha dura:14
 eco | som nota | ondula; anel frente t:0.9; espalha nota n:6
@@ -461,7 +495,7 @@ passiva_oportunista | escuridao risco | selo olho p:fogo dura:22 alto:1.5 t:0.6;
 passiva_bicada_dupla | ar pena | anel frente t:0.7; estrela t:0.8 p:ouro; orbita pena n:4 dura:16; espalha pena n:8
 passiva_cura_ligeira | rosa bolha | cura p:rosa; gira p:agua t:0.9 dura:14; orbita coracao n:3 p:rosa dura:24; espalha bolha n:8 p:agua
 passiva_osso_duro | porcelana caquinho | escudo placa p:porcelana dura:24; abre clarao t:0.75; anel chao t:1.1; espalha caquinho n:14; espalha coracao n:5 p:rosa
-passiva_pirococo | fogo brasa | palco dura:26; abre fenix dura:26; coluna t:1.1; anel chao t:1.5; espalha brasa n:22; acende labareda dura:24
+passiva_pirococo | fogo brasa | palco dura:50; escudo placa p:magma dura:21; anel chao depois:4 t:0.7; anel chao depois:10 t:0.85; anel chao depois:15 t:1; abre fenix depois:21 dura:26; coluna depois:21 t:1.25; anel chao depois:21 t:1.8; espalha caquinho depois:21 n:14 p:magma; espalha pena depois:21 n:18; espalha brasa depois:21 n:22; acende labareda depois:21 dura:22
 passiva_cocorrego | agua gota | gira t:0.9 dura:12; coluna t:0.8; ondula t:1.2; orbita gota n:5 dura:20; espalha gota n:14
 passiva_esporoco | veneno polen | suga polen eu n:12; ondula t:0.6
 passiva_cocorak | areia areia | racha t:0.8 pedra:terra; anel chao t:1.4; gira vento p:areia t:0.85 dura:16; orbita pedra n:5 t:0.5 dura:22; setas sobe p:fogo; espalha pedra n:14
@@ -482,6 +516,13 @@ passiva_alectarion | ouro estrelinha | palco p:cristal dura:22; escudo cristal p
 passiva_vesperon | escuridao sombrinha | orbita sombrinha n:7 dura:24; nuvem t:0.8; escudo pico p:gelo dura:20; anel chao p:gelo t:1.1
 asa_caida | escuridao sombrinha | lamina asa_e t:1.5 dura:10; garra ang:-80; estouro t:0.8 fumo:escuridao; racha pedra t:0.8 p:gelo; nuvem t:0.9; espalha sombrinha n:12; espalha floco n:6 p:gelo
 arte_vesperon_bote_no_breu | escuridao sombrinha | lamina p:gelo dura:6; lamina asa_e t:1.5 dura:10; ondula em:eu antes:24 p:gelo; espalha floco em:eu antes:22 p:gelo n:12; nuvem em:eu antes:14 t:0.9; racha pedra t:1.1; estouro; garra ang:-80; nuvem t:1.2; prende sombrinha n:3 dura:18; espalha sombrinha n:14
+arte_pirococo_G009 | magma brasa | palco; lamina asa_d p:fogo t:1.8 dura:2; lamina asa_e p:fogo t:1.8 dura:2; circulo p:fogo; carga peito; orbe peito coracao; acende labareda em:eu antes:14 dura:10; anel chao em:eu antes:14 t:1.1; anel chao em:eu antes:4 t:1.5; atira bola de:asas voo:4 arco:0 t:1.5; estouro t:1.3; coluna t:1.15; racha t:1.1; gruda labareda dura:26; espalha brasa n:26; anel chao t:1.5; ondula p:fogo
+arte_pirococo_G010 | magma barro | palco; lamina asa_d p:fogo t:1.9 dura:10; mira sombra:magma; racha barro em:eu antes:21 t:1.35; anel chao em:eu antes:21 t:1.5; espalha brasa em:eu antes:21 n:16; nuvem em:eu antes:21 p:cinza; brota racha leva:14; coluna em:eu t:0.95 p:fogo; coluna t:1.5; estouro fumo:cinza t:1.25; racha barro t:1.4; chove pedra dura:18 p:cinza; espalha barro n:20; corte ang:90 t:1.1 p:fogo; anel chao t:1.7
+arte_pirococo_G011 | ouro brasa | palco p:fogo; lamina asa_d p:fogo t:1.7 dura:2; lamina asa_e p:fogo t:1.7 dura:2; circulo t:1.5; orbe alto sol t:1.6; anel chao em:eu antes:26 t:0.9; anel chao em:eu antes:8 t:1.1; abre clarao em:eu t:1.3; coluna em:eu t:1.3; anel chao em:eu t:2.3; arena brasa sobe; espalha estrelinha em:eu n:18; banho; setas sobe
+arte_pirococo_cococombustao | fogo brasa | palco; orbe asa_d clarao t:0.45; atira faisca de:asa_d voo:3 arco:0.05 t:0.6; estouro t:1.45; coluna t:1.2; racha p:magma t:1.1; anel chao t:1.7; gruda labareda dura:30; espalha brasa n:28; estouro depois:5; coluna depois:9 t:0.9; nuvem depois:9 p:cinza t:1.2
+arte_pirococo_penas_de_brasa | fogo pena | lamina asa_d t:1.5 dura:3; lamina asa_e t:1.5 dura:3; rajada pluma n:5 de:asas; corte ang:70 vez:1; corte ang:-15 vez:2; estouro vez:3 t:1.1; coluna vez:3; anel chao vez:3 t:1.4; gruda brasa dura:12; espalha pena n:10
+arte_nidharok_luz_apagada | escuridao sombrinha | palco dura:46; lamina asa_e p:magma t:2.4 dura:12; circulo em:ele p:magma; corte ang:-88 t:1.7 p:magma; racha pedra t:1.6 p:magma; estrela p:fogo t:1.25; anel chao t:1.8; estouro fumo:escuridao t:1.1; espalha sombrinha n:18; nuvem t:1.3; corte ang:8 depois:20 t:1.2 p:magma; nuvem depois:20 p:areia
+arte_nidharok_bote_no_breu | escuridao sombrinha | palco; lamina cauda p:magma t:2.2 dura:8; corte ang:0 antes:34 t:1.7 p:magma; nuvem antes:34 p:areia t:1.1; espalha pedra antes:34 p:cinza n:12; nuvem em:eu antes:18 t:0.9; estrela p:fogo t:1.35; garra ang:-88 t:1.2 p:magma; racha pedra t:1.5 p:magma; coluna t:1.1; estouro fumo:escuridao; prende sombrinha n:3 dura:18; espalha sombrinha n:16; nuvem t:1.2
 evolui_fogo | fogo brasa | circulo; aura labareda; orbe alto labareda t:0.7
 evolui_agua | agua gota | circulo; aura bolha; orbe alto bolha t:0.7
 evolui_planta | planta folha | circulo; aura folha; orbe alto flor t:0.7
@@ -569,8 +610,8 @@ def sons(pal, gestos, vira):
     return s
 
 
-ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina"}
-LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "asa_d", "asa_e", "arma"}
+ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina", "varredura"}
+LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "asa_d", "asa_e", "arma", "isca"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
                  "orbita", "armadilha", "arena", "banho", "acende", "abre"}

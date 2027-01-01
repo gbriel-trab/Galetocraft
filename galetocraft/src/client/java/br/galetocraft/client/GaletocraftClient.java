@@ -261,7 +261,7 @@ public class GaletocraftClient implements ClientModInitializer {
 			final String id = ModEntidades.id(tipo);
 			final float sombra = Math.max(0.4f, tipo.getWidth() * 0.8f);
 
-			EntityRenderers.register(tipo, contexto -> new GaloRenderer<>(contexto, id, tipo.getHeight(), sombra));
+			EntityRenderers.register(tipo, contexto -> new GaloRenderer<>(contexto, id, ModEntidades.alturaDoDesenho(tipo), sombra));
 		}
 	}
 }

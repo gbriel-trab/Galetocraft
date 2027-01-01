@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
+import br.galetocraft.client.Ossos;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.itens.ItemDeRinha;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -231,7 +232,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	/** Nem todo corpo tem o peito separado: aí vale o corpo inteiro. */
 	private static String osso(BakedGeoModel modelo, String qual) {
-		return qual.equals("peito") && modelo.getBone(qual).isEmpty() ? "corpo" : qual;
+		return Ossos.nome(modelo, qual);
 	}
 
 	// ---------------------------------------------------------------- medir
@@ -239,28 +240,31 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** Uma vez por modelo: a cabeça, a frente do peito logo abaixo dela, o alto das costas e os pés. */
 	private static @Nullable Lugares medir(BakedGeoModel modelo) {
 		final float[] cabeca = vazia(), tronco = vazia();
-		modelo.getBone("cabeca").ifPresent(b -> so(b, cabeca));
-		for (String n : new String[] { "corpo", "peito", "peitoral" })
+		final GeoBone dele = Ossos.de(modelo, "cabeca"), raiz = Ossos.de(modelo, "corpo");
+		if (dele == null || raiz == null)
+			return null;
+		final boolean soCabeca = Ossos.soCabeca(modelo); // polvo e baiacu: as costas e o pescoço deles também são a cabeça
+		so(dele, cabeca);
+		for (String n : soCabeca ? new String[] { dele.name() } : new String[] { "corpo", "tronco", "peito", "peitoral" })
 			modelo.getBone(n).ifPresent(b -> so(b, tronco));
 		if (cabeca[0] > cabeca[1] || tronco[0] > tronco[1])
 			return null;
-		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])), alto = cabeca[3] - cabeca[2];
+		final float lado = Math.min(cabeca[1] - cabeca[0], 1.25f * (cabeca[5] - cabeca[4])) * (soCabeca ? 0.66f : 1), alto = cabeca[3] - cabeca[2];
 		final float cx = (cabeca[0] + cabeca[1]) / 2, cz = (cabeca[4] + cabeca[5]) / 2;
 		// uma crista fina fura o chapéu e fica bem assim; topete cheio, folhagem ou outro chapéu, não: ele sobe até quase tudo ficar embaixo
 		final List<float[]> penteado = new ArrayList<>();
-		modelo.getBone("cabeca").ifPresent(b -> tudo(b, penteado));
+		tudo(dele, penteado);
 		float topo = cabeca[3];
 		while (topo < cabeca[3] + 2 * alto && emCima(penteado, topo, cx, cz, lado) > 0.05f * lado * lado * lado)
 			topo += 0.05f * alto;
 		final float fundo = tronco[5] - tronco[4], peito = cabeca[2] - tronco[2];
-		final GeoBone raiz = modelo.getBone("corpo").orElseThrow();
 		final float[] frente = { Float.MAX_VALUE };
 		naFrente(raiz, cabeca[2] - 0.4f * lado, cabeca[2], 0.22f * lado, frente);
 		final float costasZ = tronco[4] + 0.62f * fundo;
 		final float costas = coluna(raiz, 0, costasZ, 0.2f * lado);
 		final boolean queixo = peito < 0.22f * lado;
 		return new Lugares(lado, cabeca, cx, topo, cz, peito, cabeca[2], queixo ? cabeca[4] : frente[0] == Float.MAX_VALUE ? tronco[4] : frente[0],
-				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, costas(raiz, tronco, cabeca, lado), pe(modelo, "pe_d"), pe(modelo, "pe_e"));
+				costas == -Float.MAX_VALUE ? tronco[3] : costas, costasZ, costas(raiz, tronco, cabeca, lado), pe(modelo, Ossos.nome(modelo, "pe_d")), pe(modelo, Ossos.nome(modelo, "pe_e")));
 	}
 
 	/**
@@ -322,7 +326,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** Asas, cauda, pernas e cabeça não são tronco: mexem-se por conta própria. */
 	private static boolean solto(String osso) {
 		return osso.startsWith("cabeca") || osso.startsWith("asa") || osso.startsWith("cauda") || osso.startsWith("rabo") || osso.startsWith("perna") || osso.startsWith("coxa")
-				|| osso.startsWith("pe_") || osso.startsWith("canela") || osso.startsWith("pata") || osso.startsWith("capa") || osso.startsWith("manto");
+				|| osso.startsWith("pe_") || osso.startsWith("canela") || osso.startsWith("pata") || osso.startsWith("capa") || osso.startsWith("manto")
+				|| osso.startsWith("braco") || osso.startsWith("aleta") || osso.startsWith("defesa") || osso.startsWith("fita");
 	}
 
 	/** A face mais à frente do tronco nesta faixa de altura, bem no meio. */

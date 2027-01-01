@@ -242,9 +242,17 @@ public final class EfeitosDosGolpes {
 		return p != null ? p : g.position().add(0, 0.5 * g.getBbHeight(), 0);
 	}
 
+	/** No golpe de várias pancadas, isto só acontece no começo da primeira ("uma:1" faz o mesmo com qualquer outro gesto). */
+	private static final java.util.Set<String> UMA_VEZ = java.util.Set.of("circulo", "ceu", "aura", "varredura");
+
+	/** A câmera da luta sente isto, se não estiver sentindo coisa mais forte. */
+	static void tremer(float quanto) {
+		tremor = Math.max(tremor, quanto);
+	}
+
 	private static void comecar(Cena c, boolean outraVez) {
 		for (Gesto g : c.receita.gestos())
-			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (g.nome().equals("circulo") || g.nome().equals("ceu") || g.nome().equals("aura"))))
+			if (Gestos.ANTES.contains(g.nome()) && !(outraVez && (UMA_VEZ.contains(g.nome()) || g.opcoes().containsKey("uma"))))
 				Gestos.comecar(c, g);
 		if (!outraVez)
 			antesDaHora(c);

@@ -114,7 +114,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO}, {@link #LEVANTANDO}, {@link #ASSUSTADO} ou {@link #DEITADO}. */
 	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
-	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5, DEITADO = 6;
+	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5, DEITADO = 6, EM_CINZAS = 7, RENASCENDO = 8;
 	/** Tick em que a situação de agora começou (nos dois lados). */
 	private int situacaoDesde;
 
@@ -413,12 +413,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	public boolean isDesmaiado() {
-		return entityData.get(SITUACAO) == DESMAIADO;
+		return entityData.get(SITUACAO) == DESMAIADO || entityData.get(SITUACAO) == EM_CINZAS;
 	}
 
 	/** Está saindo do desmaio: levanta e sacode as penas ({@link #levantar}). */
 	public boolean isLevantando() {
-		return entityData.get(SITUACAO) == LEVANTANDO;
+		return entityData.get(SITUACAO) == LEVANTANDO || entityData.get(SITUACAO) == RENASCENDO;
 	}
 
 	/** Deitado de barriga no chão, de olho aberto: descansa, mas não dorme. */
@@ -883,6 +883,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Os que somam por cima do que ele estiver fazendo, andando ou parado, e os de corpo inteiro, que toda espécie tem. */
 	public static final String CANTAR = "cantar", DOR_SOMADA = "dor_somado", ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina",
 			EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar";
+	/** No lugar do tombo e da levantada, o da fênix: vira um monte de cinza com um ovo de brasa, que racha e solta ele de novo. */
+	public static final String CINZAS = "cinzas", RENASCER = "renascer";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes que somam por cima da pose de baixo; todos os outros que a espécie tem, fora os laços, são de corpo inteiro. */
 	private static final Set<String> SOMAM = Set.of(CANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "olhar");
@@ -1086,16 +1088,25 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 	}
 
+	/** Rinha: em vez de tombar, vira cinza, e fica assim até {@link #levantar}. Devolve false se a espécie não sabe fazer isso. */
+	public boolean virarCinzas() {
+		if (!clipes().tem(CINZAS) || !clipes().tem(RENASCER))
+			return false;
+		situacao(EM_CINZAS);
+		return tocar(CINZAS);
+	}
+
 	/** Quem está caído levanta e sacode as penas. Devolve quantos ticks isso leva (0 se ele não estava caído). */
 	public int levantar() {
 		if (level().isClientSide() || !isDesmaiado())
 			return 0;
-		if (!tocar(LEVANTAR)) {
+		final boolean renasce = entityData.get(SITUACAO) == EM_CINZAS;
+		if (!tocar(renasce ? RENASCER : LEVANTAR)) {
 			desmaiar(false);
 			return 0;
 		}
-		situacao(LEVANTANDO);
-		return clipes().ticks(LEVANTAR);
+		situacao(renasce ? RENASCENDO : LEVANTANDO);
+		return clipes().ticks(renasce ? RENASCER : LEVANTAR);
 	}
 
 	/** Canta agora: o canto da espécie, se ela tem um só dela, ou o canto curto de todas, com a voz. Devolve quanto dura, em ticks. */
@@ -1140,7 +1151,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			final Anilha anel = Anilha.de(individuo().anilha());
 			entityData.set(ANILHA, (byte) (anel == null ? 0 : anel.ordinal() + 1));
 			entityData.set(ENFEITES, (byte) ((individuo().purpurina() ? COM_PURPURINA : 0) | (montaria() && getControllingPassenger() instanceof Player p && br.galetocraft.itens.Uteis.temSela(p) ? COM_SELA : 0)));
-			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
+			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(entityData.get(SITUACAO) == RENASCENDO ? RENASCER : LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
 		if (level() instanceof ServerLevel mundo && individuo != null && individuo.penaDourada())
@@ -1206,10 +1217,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */
 	private void efeitosDaQueda() {
 		final int t = ticksNaSituacao();
-		if (isDesmaiado() && t == ESTRELAS_EM && !isDeadOrDying())
+		if (entityData.get(SITUACAO) == DESMAIADO && t == ESTRELAS_EM && !isDeadOrDying())
 			for (int i = 0; i < ESTRELAS; i++)
 				level().addParticle(ParticulasRinha.ESTRELA_TONTA, getX(), getY(), getZ(), getId(), (double) i / ESTRELAS, 0);
-		if (!isLevantando() || t < SACODE_DE || t >= SACODE_ATE || t % 2 != 0)
+		if (entityData.get(SITUACAO) != LEVANTANDO || t < SACODE_DE || t >= SACODE_ATE || t % 2 != 0)
 			return;
 		final var cores = clipes().penas();
 		for (int i = 0; i < 1 + getBbWidth(); i++) {
@@ -1692,14 +1703,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			if (SOMAM.contains(clipe))
 				vida.triggerableAnim(clipe, umaVez(clipe));
 			else if (deCorpoInteiro(ficha, clipe))
-				acao.triggerableAnim(clipe, clipe.equals(DESMAIO) ? RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)) : umaVez(clipe));
+				acao.triggerableAnim(clipe, clipe.equals(DESMAIO) || clipe.equals(CINZAS) ? RawAnimation.begin().thenPlayAndHold(nomeClipe(clipe)) : umaVez(clipe));
 		controladores.add(acao);
 		controladores.add(vida);
 	}
 
 	/** Levantou-se do desmaio: solta a pose caída (o GeckoLib prende para sempre um clipe que termina parado no fim). */
 	private PlayState acao(AnimationTest<GaloEntity> teste) {
-		if (!isDesmaiado() && !isDeadOrDying() && teste.controller().isTriggeredAnimation(DESMAIO))
+		if (!isDesmaiado() && !isDeadOrDying() && (teste.controller().isTriggeredAnimation(DESMAIO) || teste.controller().isTriggeredAnimation(CINZAS)))
 			teste.controller().reset();
 		return PlayState.STOP;
 	}

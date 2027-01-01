@@ -204,7 +204,9 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			this.escala = this.alturaCaixa / alturaModelo;
 			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
 			// só a cabeça mesmo: a crista, o topete e as orelhas são ossos presos nela e puxariam o quadro para longe dos olhos
-			modelo.getBone("cabeca").ifPresent(osso -> medirCubos(osso, cabeca));
+			final GeoBone dele = Ossos.de(modelo, "cabeca");
+			if (dele != null)
+				medirCubos(dele, cabeca);
 			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
 			if (maior > 0)
 				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
@@ -375,7 +377,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		olhar(info, ossos);
 		if (quadro != null)
 			quadro.dele().balancar(info.model(), quadro, longe, ossos);
-		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
+		baixarCrista(info.model(), info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 		balancar(info, ossos);
 		debater(info, ossos);
 		ossos.ifPresent("piscar", GaloRenderer::noTamanho);
@@ -415,9 +417,11 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			osso.setRotX(osso.getRotX() - cima * OLHAR_PESCOCO);
 			osso.setRotY(osso.getRotY() - lado * OLHAR_PESCOCO);
 		});
-		ossos.ifPresent("cabeca", osso -> {
-			osso.setRotX(osso.getRotX() - cima * OLHAR_CABECA);
-			osso.setRotY(osso.getRotY() - lado * OLHAR_CABECA);
+		// quem é só cabeça vira o corpo todo: a metade já basta
+		final float quanto = Ossos.soCabeca(info.model()) ? OLHAR_CABECA * 0.6f : OLHAR_CABECA;
+		ossos.ifPresent(Ossos.nome(info.model(), "cabeca"), osso -> {
+			osso.setRotX(osso.getRotX() - cima * quanto);
+			osso.setRotY(osso.getRotY() - lado * quanto);
 		});
 	}
 
@@ -445,24 +449,25 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (preso == null || preso.asas() <= 0)
 			return;
 		final float t = info.renderState().ageInTicks, bate = preso.asas() * (24 + 20 * (float) Math.sin(t * 1.5f));
-		girar(ossos, "asa_e", 0, -bate);
-		girar(ossos, "asa_d", 0, bate);
-		girar(ossos, "cabeca", preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
-		ossos.ifPresent("cabeca", osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
-		girar(ossos, "cauda", preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
+		final String cabeca = Ossos.nome(info.model(), "cabeca");
+		girar(ossos, Ossos.nome(info.model(), "asa_e"), 0, -bate);
+		girar(ossos, Ossos.nome(info.model(), "asa_d"), 0, bate);
+		girar(ossos, cabeca, preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
+		ossos.ifPresent(cabeca, osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
+		girar(ossos, Ossos.nome(info.model(), "cauda"), preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
 	}
 
 	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */
-	private static void baixarCrista(float peso, BoneSnapshots ossos) {
+	private static void baixarCrista(BakedGeoModel modelo, float peso, BoneSnapshots ossos) {
 		if (peso <= 0)
 			return;
 		girar(ossos, "peito", -10 * peso, 0);
 		girar(ossos, "pescoco", -14 * peso, 0);
-		girar(ossos, "cabeca", -34 * peso, 0);
+		girar(ossos, Ossos.nome(modelo, "cabeca"), (Ossos.soCabeca(modelo) ? -18 : -34) * peso, 0);
 		girar(ossos, "crista", 38 * peso, 0);
-		girar(ossos, "cauda", 30 * peso, 0);
-		girar(ossos, "asa_e", 0, 10 * peso);
-		girar(ossos, "asa_d", 0, -10 * peso);
+		girar(ossos, Ossos.nome(modelo, "cauda"), 30 * peso, 0);
+		girar(ossos, Ossos.nome(modelo, "asa_e"), 0, 10 * peso);
+		girar(ossos, Ossos.nome(modelo, "asa_d"), 0, -10 * peso);
 	}
 
 	/** Soma um giro (graus) ao osso, se o modelo tem esse osso. */

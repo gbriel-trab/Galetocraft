@@ -2873,9 +2873,9 @@ final class Rinha {
 		if (c.vivo() || c.renasceu || !c.tem("pirococo"))
 			return;
 		c.renasceu = true;
-		// primeiro ele cai de verdade, com a barra no zero: só quem viu a queda entende que ele voltou
+		// primeiro ele apaga de verdade, com a barra no zero: só quem viu o monte de cinza entende que ele voltou
 		passo(t("rinha.cinzas", nomeLado(c, meuLado)), () -> {
-			cair(ent(meuLado));
+			virarCinzas(ent(meuLado));
 			sinal("cinzas", meuLado);
 		}, CINZAS, CINZAS_MINIMO);
 		c.hp = Math.max(1, (int) Math.ceil(c.vigorDeUm() * 0.10 - 1e-9));
@@ -2891,12 +2891,24 @@ final class Rinha {
 	}
 
 	/** O Pirococó caído nas cinzas, o fogo que o levanta e quanto disso a Rinha acelerada ainda deixa ver, em ticks. */
-	private static final int CINZAS = 32, CINZAS_MINIMO = 24, RENASCER = 50, RENASCER_MINIMO = 36, CHAMAS = 34;
+	private static final int CINZAS = 38, CINZAS_MINIMO = 34, RENASCER = 58, RENASCER_MINIMO = 50;
+	/** Quando o ovo de brasa racha, no clipe de renascer: é nesta hora que a roda de fogo chega ao alto e se abre. */
+	private static final int CHAMAS = 21;
 	/** Quem está renascendo agora, e há quantos ticks. */
 	private GaloEntity emChamas;
 	private int tickChamas;
 
-	/** Levanta das cinzas: o fogo sobe em roda, ele fica de pé e se sacode ({@link GaloEntity#levantar}). */
+	/** Ele se apaga: vira cinza, com um ovo de brasa no meio. O outro já acha que ganhou. */
+	private void virarCinzas(@Nullable GaloEntity e) {
+		if (e == null || !e.isAlive() || !e.virarCinzas()) {
+			cair(e);
+			return;
+		}
+		Vozes.cair(e);
+		exibirSe(e == ent(true) ? ent(false) : ent(true));
+	}
+
+	/** Levanta das cinzas: o fogo sobe em roda, o ovo racha e ele sai de asas abertas ({@link GaloEntity#levantar}). */
 	private void renascer(GaloEntity e) {
 		if (e == null || !e.isAlive())
 			return;
