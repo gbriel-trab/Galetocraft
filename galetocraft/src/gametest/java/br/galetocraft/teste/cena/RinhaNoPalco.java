@@ -130,7 +130,8 @@ final class RinhaNoPalco {
 
 	/** Lança e vence: em toda rodada o outro lado está por um fio e sem fôlego. Só conta a vitória, não a Rinha que acabou. */
 	static boolean vencer(Palco palco, UUID alvo) {
-		if (!lancar(palco, alvo)) {
+		// se ele andou ou outro passou na frente, a mira erra: mira de novo
+		if (!lancar(palco, alvo) && !lancar(palco, alvo) && !lancar(palco, alvo)) {
 			palco.log("a Rinha não abriu: tela " + palco.tela() + ", " + palco.noServidor(p -> br.galetocraft.rinha.AcessoRinha.situacao(p) + ", na mira "
 					+ br.galetocraft.captura.CapturaPena.alvoNaMira(p, 16, br.galetocraft.rival.Rivais::naMira) + ", ele " + achar(p, alvo) + ", jogador em " + p.position()
 					+ (achar(p, alvo) == null || tapa(p, p.getEyePosition(), achar(p, alvo)) == null ? ", vista livre" : ", no meio há " + p.level().getBlockState(tapa(p, p.getEyePosition(), achar(p, alvo))))));
