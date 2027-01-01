@@ -145,8 +145,9 @@ public final class TelaMarco extends TelaBase {
 			final Pedido p = r.pedidos().get(i);
 			final int x = de + i * (CARTAO + 4), tem = Math.min(m.tem().get(i), p.quantos());
 			final boolean pronto = tem >= p.quantos(), acesa = toque.ler("pedido" + i, x, y, CARTAO, CARTAO_A, mx, my);
-			g.fill(x, y, x + CARTAO, y + CARTAO_A, acesa ? 0x90402818 : 0x66140A04);
-			g.renderOutline(x, y, CARTAO, CARTAO_A, pronto ? Terreiro.DOURADO : FUNDO);
+			Terreiro.nicho(g, x, y, CARTAO, CARTAO_A, pronto);
+			if (acesa)
+				g.fill(x + 2, y + 2, x + CARTAO - 2, y + CARTAO_A - 2, 0x28FFE0A0);
 			g.renderItem(TelaAtlas.item(p), x + 8, y + 5);
 			final String conta = tem + "/" + p.quantos();
 			g.drawString(font, conta, x + 30, y + 10, pronto ? Terreiro.DOURADO : Terreiro.TEXTO, true);

@@ -94,8 +94,7 @@ public final class TelaViagem extends TelaBase {
 	}
 
 	private static void caixa(GuiGraphics g, int x, int y, int w, int h, boolean acesa) {
-		g.fill(x, y, x + w, y + h, acesa ? 0x90402818 : 0x66140A04);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Terreiro.nicho(g, x, y, w, h, acesa);
 	}
 
 	private void frase(GuiGraphics g, String chave, int x, int y, int w, int cor) {

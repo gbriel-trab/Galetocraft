@@ -152,8 +152,7 @@ public final class TelaTurma extends TelaBase {
 	}
 
 	private void caixa(GuiGraphics g, int x, int y, int w, int h, boolean acesa) {
-		g.fill(x, y, x + w, y + h, acesa ? 0x90402818 : 0x66140A04);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Terreiro.nicho(g, x, y, w, h, acesa);
 	}
 
 	/** O desenho do nível, o que ele dá e as três metas do próximo. */

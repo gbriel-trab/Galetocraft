@@ -255,8 +255,7 @@ public class TelaEspantalho extends TelaBase {
 		final int cx = colunaX();
 		int cy = y0() + 14;
 		for (Ficha f : dele.trio()) {
-			g.fill(cx, cy, cx + coluna(), cy + 32, 0x66140A04);
-			g.renderOutline(cx, cy, coluna(), 32, COR_BORDA_FRACA);
+			Terreiro.nicho(g, cx, cy, coluna(), 32, false);
 			figura(g, f.especie(), cx + 2, cy + 2, 28, 0xFFFFFFFF);
 			final Especie e = DadosGaletocraft.get().especie(f.especie());
 			final String apelido = apelido(f), especie = Apelidos.chamado(f.especie(), f.apelido());
@@ -302,8 +301,7 @@ public class TelaEspantalho extends TelaBase {
 			// a cópia guardada mostra o nível de quando foi feita; a escolha nova, o de agora
 			final Guardado agora = i < marcados.size() ? meu(marcados.get(i)) : null;
 			final Ficha copia = mesmos() || escolha == null ? i < dele.trio().size() ? dele.trio().get(i) : null : agora == null ? null : Ficha.de(agora);
-			g.fill(v[0], v[1], v[0] + v[2], v[1] + v[3], 0x66140A04);
-			g.renderOutline(v[0], v[1], v[2], v[3], copia == null ? COR_BORDA_FRACA : COR_BORDA);
+			Terreiro.nicho(g, v[0], v[1], v[2], v[3], copia != null);
 			if (copia == null) {
 				g.drawCenteredString(font, Integer.toString(i + 1), v[0] + v[2] / 2, v[1] + 14, Terreiro.APAGADO);
 				continue;

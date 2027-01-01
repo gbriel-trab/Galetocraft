@@ -175,8 +175,7 @@ public final class TelaConversa extends TelaBase {
 
 	/** Um galeto dele: o retrato, o nome e o nível. */
 	private void ficha(GuiGraphics g, Galistas.Galeto gd, int x, int y) {
-		g.fill(x, y, x + LADO_L, y + FICHA_A, 0x66140A04);
-		g.renderOutline(x, y, LADO_L, FICHA_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, LADO_L, FICHA_A, false);
 		figura(g, gd.especie(), x + 2, y + 1, FICHA_A - 2, 0xFFFFFFFF);
 		final var especie = DadosGaletocraft.get().especie(gd.especie());
 		g.drawString(font, especie == null ? gd.especie() : especie.nome(), x + FICHA_A + 4, y + 4, Terreiro.TEXTO, true);

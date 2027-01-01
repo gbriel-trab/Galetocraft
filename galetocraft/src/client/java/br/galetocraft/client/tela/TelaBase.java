@@ -594,8 +594,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	 */
 	final boolean presente(GuiGraphics g, int i, ItemStack coisa, Component nome, int x, int y, int mx, int my, Runnable levar) {
 		final boolean sobre = toque.ler("coisa" + i, x, y, PRESENTE_L, PRESENTE_A - 26, mx, my);
-		g.fill(x, y, x + PRESENTE_L, y + PRESENTE_A, sobre ? 0x80563721 : 0x66140A04);
-		g.renderOutline(x, y, PRESENTE_L, PRESENTE_A, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, PRESENTE_L, PRESENTE_A, sobre);
 		if (!coisa.isEmpty()) {
 			g.pose().pushMatrix();
 			g.pose().translate(x + PRESENTE_L / 2f - 28, y + 10 + (sobre ? Mth.sin(System.currentTimeMillis() % 6283 / 200f) : 0));

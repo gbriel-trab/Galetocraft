@@ -231,8 +231,7 @@ public class TelaVelho extends TelaBase {
 	/** O que ele diz hoje; com um presente esperando, o botão de ir escolher. */
 	private void fala(GuiGraphics g, int x, int y, int mx, int my) {
 		final int alto = 2 * CARTAO_A + VAO - DELE_A - 4;
-		g.fill(x, y, x + DELE_L, y + alto, 0x66140A04);
-		g.renderOutline(x, y, DELE_L, alto, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, DELE_L, alto, false);
 		if (!a.presentes().isEmpty()) {
 			botao(g, "presentes", x + 5, y + alto - BOTAO_A - 5, DELE_L - 10, BOTAO_A, Textos.s("velho.tela.tem_presente"), true, mx, my, () -> folha = Folha.PRESENTE);
 			g.drawCenteredString(font, Textos.s("velho.tela.um_presente"), x + DELE_L / 2, y + 12, Terreiro.DOURADO);
@@ -248,8 +247,7 @@ public class TelaVelho extends TelaBase {
 	}
 
 	private void cartao(GuiGraphics g, int x, int y, String titulo) {
-		g.fill(x, y, x + CARTAO_L, y + CARTAO_A, 0x66140A04);
-		g.renderOutline(x, y, CARTAO_L, CARTAO_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, CARTAO_L, CARTAO_A, false);
 		g.drawString(font, titulo, x + 6, y + 5, Terreiro.DOURADO, true);
 	}
 
@@ -429,9 +427,8 @@ public class TelaVelho extends TelaBase {
 			if (!vao.remove(gd.id()))
 				vao.add(gd.id());
 		}) : toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my);
-		g.fill(x, y, x + VAGA, y + VAGA, ordem >= 0 ? 0x90704A1C : sobre ? 0x80563721 : 0x66140A04);
+		Terreiro.vaga(g, x, y, VAGA, ordem >= 0, sobre);
 		figura(g, gd.especie(), x + 3, y + 3, VAGA - 6, ordem >= 0 ? 0xFFFFFFFF : serve ? 0xFFB8A898 : 0xFF4E443E);
-		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		if (ordem >= 0 && !fixo && pedido().seus() > 1)
 			g.drawString(font, "" + (ordem + 1), x + 3, y + 3, Terreiro.DOURADO, true);
 		if (!sobre)

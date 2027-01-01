@@ -168,9 +168,8 @@ public class TelaDono extends TelaBase {
 		final int ordem = vao.indexOf(gd.id());
 		final boolean cheio = ordem < 0 && vao.size() >= Mote.quantos(dono.mote());
 		final boolean sobre = cheio ? toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my) : toque.por("galeto" + i, x, y, VAGA, VAGA, mx, my, () -> alternar(gd));
-		g.fill(x, y, x + VAGA, y + VAGA, ordem >= 0 ? 0x90704A1C : sobre ? 0x80563721 : 0x66140A04);
+		Terreiro.vaga(g, x, y, VAGA, ordem >= 0, sobre);
 		figura(g, gd.especie(), x + 3, y + 3, VAGA - 6, ordem >= 0 || sobre ? 0xFFFFFFFF : 0xFFB8A898);
-		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		if (ordem >= 0) {
 			g.fill(x + VAGA - 11, y + VAGA - 12, x + VAGA - 1, y + VAGA - 1, Terreiro.PANO_VERMELHO);
 			g.drawString(font, String.valueOf(ordem + 1), x + VAGA - 8, y + VAGA - 10, 0xFFFFF0D8, false);

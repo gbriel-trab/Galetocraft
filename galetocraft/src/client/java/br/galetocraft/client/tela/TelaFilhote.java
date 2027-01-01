@@ -134,9 +134,8 @@ public class TelaFilhote extends TelaBase {
 				final Guardado q = l1.get(i);
 				final int cx = x + i % POR_FILA * (CARA + 4), cy = y + i / POR_FILA * (CARA + 4);
 				final boolean sobre = toque.por("filhote_" + i, cx, cy, CARA, CARA, mx, my, () -> escolhido = q.id());
-				g.fill(cx, cy, cx + CARA, cy + CARA, sobre ? 0x90704A1C : 0x66140A04);
+				Terreiro.vaga(g, cx, cy, CARA, sobre, sobre);
 				figura(g, q.especie(), cx + 2, cy + 2, CARA - 4, 0xFFFFFFFF);
-				g.renderOutline(cx, cy, CARA, CARA, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
 				if (sobre)
 					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText(), Textos.t("pedido.filhote.paga", pede.paga(q)).getVisualOrderText()), mx, my);
 			}

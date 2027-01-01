@@ -283,8 +283,7 @@ public class TelaNinho extends TelaBase {
 	private void lista(GuiGraphics g, int lado, List<Guardado> quem, @Nullable Guardado par, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		g.drawString(font, Textos.t(lado == MAE ? "ninho.maes" : "ninho.pais"), x, y, Terreiro.DOURADO, true);
 		final int ly = y + 11, h = FILEIRAS * (LADO + 2) + 2;
-		g.fill(x, ly, x + COLUNA, ly + h, 0x66140A04);
-		g.renderOutline(x, ly, COLUNA, h, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, ly, COLUNA, h, false);
 		if (quem.isEmpty()) {
 			final List<FormattedCharSequence> linhas = font.split(Textos.t(lado == MAE ? "ninho.sem_mae" : "ninho.sem_pai"), COLUNA - 16);
 			for (int i = 0; i < linhas.size(); i++)
@@ -378,8 +377,7 @@ public class TelaNinho extends TelaBase {
 	/** No lugar de "Puxou a quem?", o que se sabe de um ovo que ninguém viu ser posto. */
 	private void achado(GuiGraphics g, int x, int y) {
 		g.drawCenteredString(font, Textos.t("ninho.achado"), x + COLUNA / 2, y, Terreiro.DOURADO);
-		g.fill(x, y + 11, x + COLUNA, y + 11 + 6 * LINHA - 1, 0x66140A04);
-		g.renderOutline(x, y + 11, COLUNA, 6 * LINHA - 1, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y + 11, COLUNA, 6 * LINHA - 1, false);
 		final List<FormattedCharSequence> linhas = font.split(Textos.t("ninho.achado.texto"), COLUNA - 16);
 		for (int i = 0; i < linhas.size(); i++)
 			g.drawCenteredString(font, linhas.get(i), x + COLUNA / 2, y + 11 + 3 * LINHA - 5 * linhas.size() + 10 * i, Terreiro.TEXTO);
@@ -471,8 +469,7 @@ public class TelaNinho extends TelaBase {
 		// um ovo sem pais, com o Bando vazio, não tem quem lhe ensine nada
 		final List<Aprendizado.Item> itens = este == null ? List.of() : Aprendizado.paraLer(Compadres.ensina(este, NinhoRegras.aluno(ovo)), l);
 		final int ly = y + 11 + LADO + 3;
-		g.fill(x, ly, x + COLUNA, ly + GOLPES * LINHA + 2, 0x66140A04);
-		g.renderOutline(x, ly, COLUNA, GOLPES * LINHA + 2, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, ly, COLUNA, GOLPES * LINHA + 2, false);
 		if (itens.isEmpty())
 			g.drawCenteredString(font, Textos.s(este == null ? "ninho.golpe.ninguem" : "compadres.nada"), x + COLUNA / 2, ly + 22, Terreiro.SUAVE);
 		final int primeiro = golpes.medir(itens.size(), GOLPES);

@@ -153,6 +153,13 @@ final class Terreiro {
 		peca(g, aceso ? "nicho_sobre" : "nicho", x, y, w, h);
 	}
 
+	/** O lugar de um galeto que se escolhe: apagado, claro com o mouse em cima e, escolhido, de borda dourada e por dentro quente. */
+	static void vaga(GuiGraphics g, int x, int y, int lado, boolean escolhido, boolean sobre) {
+		nicho(g, x, y, lado, lado, escolhido);
+		if (escolhido || sobre)
+			g.fill(x + 2, y + 2, x + lado - 2, y + lado - 2, escolhido ? 0x50D08A30 : 0x28FFE0A0);
+	}
+
 	/**
 	 * A dica ao lado do mouse, inteira dentro da janela. O jogo só cuida do texto na borda direita (a moldura passava dela)
 	 * e não cuida do alto: com o mouse perto do topo, a dica saía da janela. A de uma linha ou de um botão fica fora dele.

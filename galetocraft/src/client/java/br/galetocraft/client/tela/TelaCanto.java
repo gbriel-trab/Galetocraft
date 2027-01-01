@@ -231,8 +231,7 @@ public final class TelaCanto extends TelaBase implements MostraOMundo {
 
 	/** Um dos três da vila: o galeto e de quem ele é. */
 	private void carta(GuiGraphics g, Cantor c, int x, int y) {
-		g.fill(x, y, x + CARTA_L, y + CARTA_A, 0x66140A04);
-		g.renderOutline(x, y, CARTA_L, CARTA_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, CARTA_L, CARTA_A, false);
 		figura(g, c.especie(), x + (CARTA_L - 34) / 2, y + 2, 34, 0xFFFFFFFF);
 		g.drawCenteredString(font, LivroAntigo.caber(font, c.galeto(), CARTA_L - 6), x + CARTA_L / 2, y + 37, Terreiro.TEXTO);
 		g.drawCenteredString(font, LivroAntigo.caber(font, c.dono(), CARTA_L - 6), x + CARTA_L / 2, y + 47, Terreiro.SUAVE);

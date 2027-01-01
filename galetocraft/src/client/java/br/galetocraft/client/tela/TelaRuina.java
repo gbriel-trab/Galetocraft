@@ -263,8 +263,7 @@ public class TelaRuina extends TelaBase {
 		final int n = Numeros.COMIDAS, x = ate - n * (MEDALHA + 4) + 4;
 		for (int i = 0; i < n; i++) {
 			final int px = x + i * (MEDALHA + 4);
-			g.fill(px, y, px + MEDALHA, y + MEDALHA, 0x66140A04);
-			g.renderOutline(px, y, MEDALHA, MEDALHA, COR_BORDA_FRACA);
+			Terreiro.nicho(g, px, y, MEDALHA, MEDALHA, false);
 			final ItemDeRinha c = i < a.comeu().size() ? ItemDeRinha.de(a.comeu().get(i)) : null;
 			if (c != null)
 				g.renderItem(new ItemStack(c.item()), px + 1, y + 1);
@@ -307,9 +306,8 @@ public class TelaRuina extends TelaBase {
 		final int lugar = a.vao().indexOf(gd.id()), vigor = lugar < 0 ? inteiro : Math.min(inteiro, a.vigor().get(lugar));
 		final boolean cheio = ordem < 0 && vao.size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA, fixo = cheio || comecou();
 		final boolean sobre = fixo ? toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my) : toque.por("galeto" + i, x, y, VAGA, VAGA, mx, my, () -> alternar(gd));
-		g.fill(x, y, x + VAGA, y + VAGA, vigor <= 0 ? 0x66140A04 : ordem >= 0 ? 0x90704A1C : sobre ? 0x80563721 : 0x66140A04);
+		Terreiro.vaga(g, x, y, VAGA, ordem >= 0 && vigor > 0, sobre && vigor > 0);
 		figura(g, gd.especie(), x + 4, y + 2, VAGA - 8, vigor <= 0 ? 0xFF5E5048 : ordem >= 0 || sobre ? 0xFFFFFFFF : 0xFFB8A898);
-		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 && vigor > 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		barra(g, x + 3, y + VAGA - 6, VAGA - 6, 3, (double) vigor / inteiro, vigor * 4 <= inteiro ? VIGOR_POUCO : VIGOR);
 		if (!sobre)
 			return;

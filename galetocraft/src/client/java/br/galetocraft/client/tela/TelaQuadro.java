@@ -339,8 +339,7 @@ public class TelaQuadro extends TelaBase {
 	private void guardado(GuiGraphics g, Anotado a, int x, int y, int mx, int my) {
 		final Bilhete b = a.bilhete();
 		final boolean sobre = toque.ler("guardado_" + b.coisa().id(), x, y, PAPEL_L - 14, GUARDADO_A, mx, my);
-		g.fill(x, y, x + PAPEL_L, y + GUARDADO_A, 0x66140A04);
-		g.renderOutline(x, y, PAPEL_L, GUARDADO_A, sobre ? OURO : COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, PAPEL_L, GUARDADO_A, sobre);
 		CoisaNaTela.desenhar(g, medida(b.coisa(), false), 0, x + 3, y + 3, x + 37, y + GUARDADO_A - 3);
 		final Component onde = a.levando() ? b.destino().map(Bilhete.Destino::nome).orElse(a.vila()) : a.vila();
 		g.pose().pushMatrix();

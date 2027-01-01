@@ -228,8 +228,7 @@ public final class TelaPrancheta extends TelaBase {
 	}
 
 	private static void caixa(GuiGraphics g, int x, int y, int w, int h, boolean acesa) {
-		g.fill(x, y, x + w, y + h, acesa ? 0x90402818 : 0x66140A04);
-		g.renderOutline(x, y, w, h, FUNDO);
+		Terreiro.nicho(g, x, y, w, h, acesa);
 	}
 
 	private void seta(GuiGraphics g, String nome, int x, int y, boolean direita, int mx, int my, Runnable acao) {

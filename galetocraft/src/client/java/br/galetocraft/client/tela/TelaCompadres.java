@@ -250,8 +250,7 @@ public class TelaCompadres extends TelaBase {
 		if (toque.ler("ensina" + lado, x, y - 1, COLUNA - 28, 11, mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("compadres.fora.dica")));
 		final int ly = y + 11;
-		g.fill(x, ly, x + COLUNA, ly + LINHAS * LINHA + 2, 0x66140A04);
-		g.renderOutline(x, ly, COLUNA, LINHAS * LINHA + 2, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, ly, COLUNA, LINHAS * LINHA + 2, false);
 		if (itens.isEmpty())
 			g.drawCenteredString(font, Textos.s("compadres.nada"), x + COLUNA / 2, ly + 28, Terreiro.SUAVE);
 		final int primeiro = listas[lado].medir(itens.size(), LINHAS);
@@ -301,8 +300,7 @@ public class TelaCompadres extends TelaBase {
 			return;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, y, 9, 9);
 		g.drawString(font, Textos.s("compadres.aprendeu", br.galetocraft.captura.Apelidos.chamado(quem)), x + 13, y + 1, Terreiro.DOURADO, true);
-		g.fill(x, y + 14, x + COLUNA, y + 14 + LINHA + 6, 0x66140A04);
-		g.renderOutline(x, y + 14, COLUNA, LINHA + 6, COR_BORDA);
+		Terreiro.nicho(g, x, y + 14, COLUNA, LINHA + 6, true);
 		golpe(g, font, item, x + 2, y + 17, COLUNA - 4, false, false);
 		if (toque.ler("aprendeu." + quem.id(), x, y + 14, COLUNA, LINHA + 6, mx, my))
 			dica.addAll(DicaGolpe.linhas(font, item));

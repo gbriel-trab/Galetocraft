@@ -144,8 +144,7 @@ public class TelaEscada extends TelaBase {
 
 	/** Um dos três que esperam: a figura, o nível e os elementos, para o jogador se preparar. */
 	private void guarda(GuiGraphics g, Ficha f, int x, int y) {
-		g.fill(x, y, x + FICHA_L, y + FICHA_A, 0x66140A04);
-		g.renderOutline(x, y, FICHA_L, FICHA_A, COR_BORDA_FRACA);
+		Terreiro.nicho(g, x, y, FICHA_L, FICHA_A, false);
 		figura(g, f.especie(), x + (FICHA_L - 34) / 2, y + 2, 34, 0xFFFFFFFF);
 		final Especie e = DadosGaletocraft.get().especie(f.especie());
 		final String nome = LivroAntigo.caber(font, br.galetocraft.captura.Apelidos.chamado(f.especie(), f.apelido()), FICHA_L - 4), nivel = Textos.s("espantalho.placa.nivel", f.nivel());
