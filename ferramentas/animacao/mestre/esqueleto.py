@@ -85,7 +85,10 @@ PROPRIAS = {("trovim", "crista"): (5.6, .42, 4, .35),              # a crista de
             ("vesperon", "asa_e"): (1.5, .34, 22, 1.2), ("vesperon", "arrasto"): (1.8, .26, 26, 1.3)}      # a asa caída: peso morto, que chega sempre depois
 CAIDA = {"vesperon": "e"}                                       # a asa que não obedece: dos controles só chega nela esta parte
 MORTA = .22
-SO_IDLE = {"vesperon"}                                          # o efeito aprovado dele é um só: todo laço usa o do parado
+SO_IDLE = {"vesperon"}
+SEM_PLACAS = {"nidharok"}                                     # as figuras chapadas do sopro e do redemoinho ficam guardadas: no jogo quem desenha isso são os efeitos de cubinhos
+ERGUIDA = {"nidharok": "e"}                                   # a asa que vive aberta para o alto: levar para a frente é tombar por cima, não subir por baixo
+MULETA = {"nidharok": ("d1", "e")}                            # a asa de apoio anda junto com este pé                                          # o efeito aprovado dele é um só: todo laço usa o do parado
 JOELHO = {"vesperon", "nidharok"}                                           # dobra a perna para a frente, como gente; os outros, para trás, como ave
 # quem tem outro corpo: o nome que o modelo dá a um osso -> o nome que ele tem aqui dentro (os clipes saem com o nome do modelo).
 # Na Glacibala e no Orcarrasco o modelo chama de "e" o lado direito: aqui direita é sempre direita.
@@ -263,7 +266,7 @@ class Esqueleto:
     def aponta(self, k):
         """Quantos graus de 'frente' a asa deste lado precisa para ficar reta apontando para a frente (saindo de onde ela descansa)."""
         n = self.asa.get(k)
-        if not n: return 90.0
+        if not n or ERGUIDA.get(self.id) == k: return 90.0
         q = np.concatenate([self.cantos(m) for m in self.desc(n) if len(self.cantos(m))] or [self.P[n][None]]) - self.P[n]
         r = np.linalg.norm(q, axis=1); p = q[r > .85 * r.max()].mean(0)                          # a ponta (z do modelo: negativo é a frente)
         return float(np.clip(np.degrees(np.arctan2(-p[1], -p[2])) % 360, 40, 200))
@@ -307,6 +310,7 @@ class Cena:
         self.rabo_sobe = False                                                                 # False: o rabo comprido deita no chão; True: levanta inteiro
         self.so_corpo = False                                                                  # toca por cima de um laço: o efeito que o clipe não mexe segue vivo no laço
         self.desvia = True                                                                     # nada entra na terra (quem deita usa assenta)
+        self.agarra = set()                                                                    # apoios (d1...) que seguram o chão mesmo com os pés no ar
         self.crava = set()                                                                     # asas (d, e) que são arma: podem entrar no chão, cravadas
         self.viva = z()                                                                        # 0..1: quanto a asa caída acorda e obedece
         self.segura = {}                                                                       # osso: coisa levada na ponta da asa (ver pega)
@@ -349,6 +353,10 @@ class Cena:
 
     def copiar(self, clipe, ossos, escala_tempo=None, de=0.0):
         """Traz do clipe aprovado os canais destes ossos (efeitos), no tempo dele ou esticado."""
+        if self.e.id in SEM_PLACAS:
+            for n in ossos:
+                if n.startswith("efeito"): self.cru[n] = [np.zeros((self.n, 3)), np.zeros((self.n, 3)), np.full((self.n, 3), 1e-4)]
+            return
         b = self.e.base.get(clipe) or (self.e.base.get("idle") if self.laco and self.e.id in SO_IDLE else None)
         if not b: return
         if self.laco:                                          # quantas voltas inteiras do aprovado cabem nesta
@@ -362,6 +370,7 @@ class Cena:
     # -------------------------------------------------- resolver
     def assar(self):
         if self.e.mar: import mar; mar.vida(self)
+        if self.e.id in SEM_PLACAS and not self.soma: self.copiar("", self.e.efeitos)
         if self.e.id in COLADA:                                 # o que era da cabeça vai para a bola
             self.ppit = self.ppit + .5 * self.cpit; self.pyaw = self.pyaw + .7 * self.cyaw; self.prol = self.prol + .7 * self.crol; hc = self.e.cab_h / self.e.L * .5; self.y = self.y + self.cy * hc; self.z = self.z + self.cz * hc; self.x = self.x + self.cx * hc
             self.cpit, self.cyaw, self.crol, self.cx, self.cy, self.cz = (self.cpit * 0 for _ in range(6)); self.firme = self.firme * 0; self.firme_y = self.firme_y * 0
@@ -513,7 +522,7 @@ class Cena:
                 elif n in (e.asa["d"], e.asa["e"]) and not e.quatro:
                     k = "d" if n == e.asa["d"] else "e"; s = e.lados[k]; a = self.a[k]
                     w = MORTA + (1 - MORTA) * self.viva if k == e.caida else 1.0
-                    d = _y(s * a["varre"] * w) @ _z(s * a["abre"] * w) @ _x(a["frente"] * w) @ _y(s * a["torce"] * w); m = np.stack([s * a["x"], a["y"], -a["z"]], -1) * L
+                    d = _y(s * a["varre"] * w) @ _z(s * a["abre"] * w) @ _x(a["frente"] * (-w if ERGUIDA.get(e.id) == k else w)) @ _y(s * a["torce"] * w); m = np.stack([s * a["x"], a["y"], -a["z"]], -1) * L
                 elif n in (e.braco["d"], e.braco["e"]): k = "d" if n == e.braco["d"] else "e"; s = e.lados[k]; w = MORTA + (1 - MORTA) * self.viva if k == e.caida else 1.0; d = _x(self.a[k]["dobra"] * w) @ _z(s * self.a[k]["leque"] * .5 * w)
                 elif n in (e.mao["d"], e.mao["e"]): k = "d" if n == e.mao["d"] else "e"; d = _x(self.a[k]["mao"])
                 elif re.fullmatch(r"(leque|remiges|ponta|penas|primarias)_[de]\d?", n) and not e.quatro:
@@ -546,7 +555,7 @@ class Cena:
                 if n not in plantado: self._planta(n, PR, Pb, pv, Rcorpo, corpo_leva, plantado)
                 Rq, Xq, w = plantado[n]; PRr = so_rot(PR); Rl = PRr @ R; Xl = np.einsum("tij,tj->ti", PR, pv + pos) + Pb
                 d = Rq @ np.swapaxes(Rl, 1, 2); ang = np.arccos(np.clip((np.trace(d, axis1=1, axis2=2) - 1) / 2, -1, 1)); k = np.stack([d[:, 2, 1] - d[:, 1, 2], d[:, 0, 2] - d[:, 2, 0], d[:, 1, 0] - d[:, 0, 1]], -1); k = k / (np.linalg.norm(k, axis=-1, keepdims=True) + 1e-9)
-                R = np.swapaxes(PRr, 1, 2) @ eixo_ang(k, ang * w) @ Rl; pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), Xl + (Xq - Xl) * w[:, None] - Pb) - pv
+                R = np.swapaxes(PRr, 1, 2) @ np.where((w > .999)[:, None, None], Rq, eixo_ang(k, ang * w) @ Rl); pos = np.einsum("tij,tj->ti", np.linalg.inv(PR), Xl + (Xq - Xl) * w[:, None] - Pb) - pv
             if n in e.moles and n not in self.cru and n not in self.sem_mola and self.molas > 0:
                 R = self._mola(n, PR, Pb, R, pos, pv)
             if self.molas > 0 and self.desvia and n in e.deitam and n not in self.cru and n not in self.segura: R = self._deita(n, PR, Pb, R, pos, S, pv)
@@ -561,7 +570,7 @@ class Cena:
         e = self.e; L = e.L; nome = next(q for q, p in e.plantas.items() if n in p["ossos"]); pl = e.plantas[nome]; c1 = pl["ossos"][0]; fim = pl["ossos"][-1]; s = e.lados[nome[0]]; o = self.q[nome]
         px, py, pz, pit, yaw, rol = (o[a] for a in ("x", "y", "z", "pit", "yaw", "rol"))
         if pl["pe"]: p = self.p[pl["pe"]]; px, py, pz, pit, yaw, rol = px + p["x"], py + p["y"], pz + p["z"], pit + p["pit"], yaw + p["yaw"], rol + p["rol"]
-        ar = np.maximum(self.solto["d"], self.solto["e"]); w = np.ones(self.n) - self.ergue[nome]
+        ar = np.maximum(self.solto["d"], self.solto["e"]) * (nome not in self.agarra); w = np.ones(self.n) - self.ergue[nome]
         if pl["asa"]:
             a = self.a[nome[0]]; m = np.maximum.reduce([np.abs(a["abre"]), np.abs(a["frente"]), np.abs(a["varre"]), np.abs(a["torce"]), 2 * np.abs(a["dobra"])]); u = np.clip((m - 15) / 22, 0, 1); w = w * (1 - u * u * (3 - 2 * u))
         r_ = self.yaw - 360 * np.round(self.yaw / 360); sobra = self.yaw - np.sign(r_) * np.minimum(np.abs(r_), 40 * (180 - np.abs(r_)) / 140); Rs = gira(0 * self.t, sobra, 0 * self.t); off = np.stack([s * px * L, py * L, -pz * L], -1); H0 = e.P[c1]; O = np.einsum("tij,j->ti", PR, pv + e.n_pos[c1]) + Pb

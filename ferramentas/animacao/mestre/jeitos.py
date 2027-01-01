@@ -95,7 +95,7 @@ JEITOS = {
     "abissolume": J(peso=.5, t_andar=1.3, t_corre=.66, anda="espreita", nervo=.3, nobre=.5, t_resp=2.4, troca=0, pulo=.5, t_pulo=1.0, guarda=dict(y=-.05, pit=7, cpit=4, bico=10, abre=14)),
     "glacibala": J(peso=1.0, t_andar=2.0, t_corre=1.0, anda="baleia", nervo=.05, nobre=1.0, t_resp=3.4, troca=0, pulo=.15, t_pulo=1.7, guarda=dict(y=-.02, pit=3, cpit=2, abre=8)),
     "orcarrasco": J(peso=.75, t_andar=1.3, t_corre=.68, anda="orca", nervo=.2, nobre=.6, t_resp=2.4, troca=0, pulo=.6, t_pulo=.9, guarda=dict(y=-.06, pit=9, ppit=4, cpit=3, yaw=-16, d_frente=12, e_frente=34, abre=16)),
-    "nidharok": J(peso=.9, t_andar=1.5, passo=.74, alto=.22, quica=.6, ginga=.8, reb=.7, tronco=2, cabeceio=.3, braco=0, nervo=.12, nobre=1.0, t_resp=3.0, troca=.5, t_corre=.8, pulo=.15, t_pulo=1.7, guarda=dict(y=-.08, pit=5, ppit=3, cpit=3, abre=0, frente=0, d_pz=0, e_pz=0, px=0)),
+    "nidharok": J(peso=.9, t_andar=1.5, passo=.74, alto=.22, quica=.6, ginga=.8, reb=.7, tronco=2, cabeceio=.3, braco=0, nervo=.12, nobre=1.0, t_resp=3.0, troca=.5, t_corre=1.0, corre="muleta", pulo=.15, t_pulo=1.7, guarda=dict(y=-.08, pit=5, ppit=3, cpit=3, abre=0, frente=0, d_pz=0, e_pz=0, px=0)),
     # ---- as primeiras formas: o mesmo gênio do adulto, em miniatura
     "cinerim": replace(FILHOTE, tronco=-3, queixo=-3, nervo=.6),
     "marulino": replace(FILHOTE, t_andar=.7, quica=1.0, ginga=1.7, nervo=.4, nobre=.5, pulo=1.0),

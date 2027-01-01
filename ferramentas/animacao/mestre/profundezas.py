@@ -1,6 +1,7 @@
 """A turma do mar: a entrada em cena, a mania e o golpe que só cada um tem. (Como nadam, quicam e se arrastam está em mar.py.)"""
 import numpy as np
 from curvas import K, pulso, treme
+from poses import poses, mais
 from palco import de as entra
 from manias import mania
 from truques import de as golpe
@@ -174,3 +175,75 @@ def _(a):   # a cauda vermelha é o machado: recolhe, sobe girando de ponta-cabe
     a.p(.4, y=-.14, pit=14, ppit=8, cpit=-4, abre=24, frente=-.1, est=.94).p(.62, y=-.2, pit=18, est=.91); a.pulo(.66, 1.5, .8, .1); a.c.pit += K(a.t, [(0, 0), (.66, 0), (1.0, 80, "lin"), (1.22, 150), (1.5, 258, "entra"), (1.58, 250), (2.0, 254), (2.45, 360, "io")]); a.c.firme[:] = 0; a.c.assenta = K(a.t, [(0, 0), (1.44, 0), (1.5, 1), (2.0, 1), (2.2, 0)])
     a.p(.9, pit=0, ppit=0, abre=70, est=1.06, bico=14).p(1.24, abre=84).p(1.5, abre=40, frente=.2, est=.95, bico=0, jeito="tiro").treme(1.5, 1.95, 2.6, 17).p(2.1, abre=46).pulo(2.1, 2.55, .3).p(2.55, y=-.1, pit=6, abre=18, frente=0, est=.95, cpit=4).p(2.85, y=0, pit=-4, ppit=-4, cpit=-8, abre=34, est=1.02).p(3.15, pit=0, ppit=0, cpit=0, abre=2, est=1)
     a.c.sem_mola |= {"cauda", "curva", "leque"}; rabo_orca(a, "pit", (.62, 30), (1.0, 20), (1.24, -30), (1.44, 62, "tiro"), (2.0, 66), (2.5, 10), (2.9, 0))
+
+# ------------------------------------------------------------------ Nidhárok, o Devorador do Abismo
+RABO = ["cauda", "cauda_1", "cauda_2", "cauda_3", "cauda_4"]
+def goela(a, t0, forca=.16, dura=.9):
+    """Alguma coisa desce pelo pescoço: o caroço passa do arco para a base e some no peito."""
+    for i, n in enumerate(("arco_cervical", "pescoco", "peito")): a.c.tam[n] = a.c.tam.get(n, 1.0) * (1 + forca * (1, .9, .45)[i] * pulso(a.t, t0 + i * dura * .36, dura * .3))
+    return a
+def mao(a, canal, *chaves): return bracos(a, canal, *chaves, onde=["d1"])
+def solta_mao(a, *chaves): return bracos(a, "ergue", *chaves, onde=["d1"])
+@entra("nidharok", 6.0)
+def _(a):   # o chão treme; uma mão rasga a terra, procura apoio e puxa o resto do abismo para cima, em dois trancos. Ele abre a asa, e só então ruge
+    c = a.c; c.desvia = False; c.agarra = {"d1"}; c.y += K(a.t, [(0, 0), (.02, -2.75, "fica"), (1.15, -2.7), (1.3, -2.9), (1.75, -1.75, "suave"), (2.15, -1.9), (2.35, -2.02), (2.95, .06, "suave"), (3.2, 0)])
+    for k in "de": c.solto[k] = np.maximum(c.solto[k], K(a.t, [(0, 0), (.02, 1, "fica"), (2.62, 1), (2.82, 0)]))
+    mao(a, "y", (.02, -1.6, "fica"), (.5, -1.5), (.62, .5, "tiro"), (.74, .42), (.9, 0, "entra"), (2.95, 0), (3.1, .3), (3.28, 0, "entra")); mao(a, "z", (.02, .5, "fica"), (2.95, .5), (3.28, 0)); mao(a, "x", (.02, -.1, "fica"), (2.95, -.1), (3.28, 0))
+    a.p(.02, e_frente=-.85, jeito="fica").p(.1, pit=-10, cpit=-10, cy=-.4, e_abre=-10, olhos=1).p(1.2, pit=-14, cpit=-16, cy=-.3, rol=-6, e_frente=-.85).p(1.72, e_frente=-.3, pit=10, ppit=4, cpit=-16, cy=.25, cz=.2, rol=8, bico=14, olhos=0, jeito="sai").p(2.12, pit=14, cpit=6, cy=-.1, bico=4, cyaw=-14).p(2.34, pit=17, cyaw=-10).p(2.9, pit=-8, ppit=-4, cpit=4, cy=.2, cz=0, rol=0, cyaw=0, e_abre=14, e_frente=0, est=1.02, jeito="suave").p(3.22, pit=6, y=-.1, cpit=10, cy=-.1, e_abre=-6, est=.975, bico=0)
+    a.treme(.15, .62, .7, 21).treme(.9, 1.1, 1.4, 17).treme(2.95, 3.35, 1.8, 15); a.p(3.62, y=-.14, pit=9, cpit=16, cy=-.2, cz=-.2, e_abre=-12, est=.97, olhos=.7).p(3.95, y=.05, pit=-11, ppit=-7, cpit=-20, cy=.55, cz=.3, e_abre=30, e_frente=-.1, est=1.045, bico=42, olhos=0, cauda=14, jeito="volta")
+    a.canta(3.95, 5.0, 1.2).treme(3.95, 4.9, 2.0, 17).p(5.0, y=.04, pit=-10, cpit=-17, cy=.5, e_abre=27, bico=36, est=1.035).p(5.3, y=-.05, pit=4, ppit=1, cpit=6, cy=0, cz=.05, bico=6, e_abre=0, e_frente=0, est=.99, cauda=0).p(5.5, bico=0)
+    a.corrente(RABO, "yaw", (3.6, 0), (4.0, -46), (4.6, 30), (5.1, -14), (5.6, 0), atraso=.06); c.sem_mola |= {"d1"}
+@mania("nidharok", 3.0)           # fareja o chão atrás de raiz, acha, mastiga, e a foice do rabo bate de contente
+def _(a): a.p(.7, cpit=24, cy=-1.0, cz=.3, pit=7, ppit=5, bico=5).p(1.05, cpit=26, cy=-1.1, cyaw=9).p(1.35, cyaw=-6, cy=-1.15, bico=14).p(1.55, cyaw=0, cy=-1.2, bico=0).p(2.0, cpit=-4, cy=-.1, cz=0, pit=0, ppit=0, bico=9).vaivem("bico", 1.9, 2.7, 7, 4)
+@golpe("nidharok", "ruina_abissal", 5.8)
+def _(a):   # finca a mão, arqueia o pescoço e puxa o ar do mundo inteiro; solta varrendo o chão de um lado ao outro, e dá as costas antes de a terra explodir
+    mao(a, "z", (.1, 0), (.42, .5, "sai"), (4.3, .5), (4.9, 0)); mao(a, "y", (.1, 0), (.28, .4), (.44, 0, "entra"), (4.3, 0), (4.6, .3), (4.9, 0)); a.treme(.44, .7, 1.6, 17)
+    a.p(.42, y=-.2, pit=9, ppit=3, cpit=8, cy=-.2, rol=4, est=.975).p(.9, y=-.16, pit=-2, cpit=-6, cy=.5, cz=-.5, bico=16, e_abre=10, rol=0).p(1.72, y=-.2, pit=-9, ppit=-6, cpit=-15, cy=1.0, cz=-1.0, bico=34, e_abre=30, e_frente=-.14, est=.965, olhos=.45).treme(.7, 1.3, .7, 15).treme(1.2, 1.86, 1.8, 20)
+    a.p(1.96, y=-.24, pit=14, ppit=7, cpit=17, cyaw=34, yaw=12, cy=-.25, cz=.75, bico=46, e_abre=20, e_frente=.05, est=1.035, olhos=0, cauda=18, jeito="tiro").p(3.25, y=-.22, pit=13, cpit=15, cyaw=-34, yaw=-12, cy=-.2, cz=.7, bico=44, e_abre=24, jeito="io").treme(1.94, 3.3, 1.9, 21)
+    a.p(3.42, y=-.06, pit=-3, ppit=-4, cpit=-10, cyaw=-20, yaw=-5, cy=.5, cz=0, bico=0, e_abre=4, est=1.01, jeito="sai").p(3.85, y=-.03, pit=-2, cpit=3, cyaw=-62, crol=-5, yaw=-16, cy=.4, olhos=.55).treme(3.7, 4.35, 1.3, 15).p(4.35, cyaw=-62, yaw=-16, cy=.38, olhos=.55).p(4.95, y=-.03, pit=2, ppit=0, cpit=2, cyaw=0, crol=0, yaw=0, cy=0, cz=0, e_abre=0, e_frente=0, olhos=0, est=1, cauda=0)
+    a.corrente(RABO, "yaw", (.9, 24), (1.8, 50), (2.1, -24, "tiro"), (3.3, 30), (4.2, -10), (5.0, 0), atraso=.05); a.efeitos = [n for n in a.efeitos if n.startswith("efeito")]
+@golpe("nidharok", "devorador_de_trevas", 4.8)
+def _(a):   # a boca vira um poço: a escuridão em volta escorre para dentro dela; fecha de uma vez, joga a cabeça para trás e engole. Dá para ver descendo
+    a.p(.5, y=-.06, pit=-4, ppit=-3, cpit=-6, cy=.4, cz=-.4, est=.985, e_abre=8).p(.85, y=-.24, pit=14, ppit=7, cpit=6, cy=-.5, cz=.5, bico=40, e_abre=34, est=.98, jeito="sai").p(1.95, y=-.26, pit=15, cpit=4, cy=-.45, cz=.35, bico=46, e_abre=40, est=1.0, olhos=.3).treme(.85, 1.5, .8, 14).treme(1.4, 2.05, 2.0, 19).vaivem("crol", .9, 2.0, 7, 1.6)
+    a.p(2.06, z=-.12, cz=.05, cy=-.3, cpit=-8, bico=50, pit=10).p(2.22, z=.38, y=-.2, pit=19, ppit=9, cpit=6, cy=-.3, cz=1.0, bico=52, est=1.04, e_abre=10, jeito="tiro").p(2.28, z=.42, cz=.95, bico=0, cpit=14, est=.975, jeito="tiro").treme(2.27, 2.6, 2.6, 18).vaivem("cyaw", 2.34, 2.8, 15, 3.6)
+    a.p(2.8, z=.3, cpit=10, cz=.7).p(3.05, z=.1, y=-.03, pit=-8, ppit=-8, cpit=-46, cy=.9, cz=-.2, bico=12, e_abre=20, est=1.02, jeito="sai").p(3.7, cpit=-42, bico=0, olhos=.8).p(4.2, z=0, y=-.07, pit=5, ppit=2, cpit=10, cy=0, cz=0, olhos=.2, e_abre=0, est=.985).p(4.45, bico=12, cpit=6, est=1).p(4.65, bico=0)
+    goela(a, 3.15, .2, 1.1); mao(a, "z", (1.95, 0), (2.2, .3, "tiro"), (3.0, .3), (3.5, 0)); mao(a, "y", (1.95, 0), (2.08, .3), (2.22, 0, "entra"), (3.0, 0), (3.25, .25), (3.5, 0)); a.corrente(RABO, "yaw", (.85, 30), (2.0, 40), (2.3, -36, "tiro"), (3.0, 12), (4.2, 0), atraso=.06); a.efeitos = [n for n in a.efeitos if n.startswith("efeito")]
+@golpe("nidharok", "guilhotina", 4.2)
+def _(a):   # a asa que vive erguida é a lâmina: ele pesa o corpo para trás, mede o pescoço do rival... ela desaba, e volta arrastando
+    a.p(.55, yaw=24, pyaw=8, cyaw=-22, pit=-5, ppit=-4, rol=7, y=-.06, e_frente=-.05, e_abre=-6, e_dobra=-34, cy=.2, cz=-.2, est=.99).p(1.15, yaw=29, pyaw=10, cyaw=-27, pit=-9, rol=9, y=.0, e_frente=.06, e_abre=-10, e_dobra=-100, cy=.4, est=1.03).treme(.8, 1.2, .8, 18)
+    a.p(1.22, yaw=30, e_frente=.0, e_dobra=-104, y=.02).p(1.38, yaw=-16, pyaw=-10, cyaw=10, pit=20, ppit=9, rol=-8, y=-.34, e_frente=1.2, e_abre=-14, e_dobra=-138, e_varre=42, cy=-.3, cz=.1, cpit=-6, est=.955, bico=18, cauda=24, jeito="tiro").treme(1.37, 1.95, 3.0, 16).p(1.95, yaw=-17, pit=21, e_frente=1.19, e_dobra=-136, e_varre=42, y=-.35, est=.985, bico=4)
+    a.p(2.55, yaw=14, pyaw=8, cyaw=-10, pit=10, ppit=2, rol=3, y=-.24, e_frente=1.05, e_abre=6, e_dobra=-120, e_varre=-44, cpit=6, cz=-.1, jeito="suave").p(2.95, yaw=10, pit=-3, rol=2, y=-.03, e_frente=.4, e_abre=20, e_dobra=-50, e_varre=-16, cyaw=0, cpit=0, cy=.1).p(3.5, yaw=0, pyaw=0, pit=2, ppit=0, rol=0, y=-.05, e_frente=0, e_abre=0, e_dobra=0, e_varre=0, cy=0, cz=0, est=.99, cauda=0)
+    a.c.crava = {"e"}; a.corrente(RABO, "yaw", (.55, -24), (1.2, -34), (1.42, 44, "tiro"), (2.5, -16), (3.4, 0), atraso=.06)
+@golpe("nidharok", "foice", 4.6)
+def _(a):   # o rabo de foice varre rente ao chão numa volta inteira; ele para abaixado, e a foice vem de novo, por cima das costas, como ferrão
+    a.p(.5, y=-.2, yaw=-26, pyaw=-10, cyaw=22, pit=8, rol=-4, est=.975, cy=-.2).p(.66, yaw=-30, y=-.24); solta_mao(a, (.6, 0), (.74, 1), (1.5, 1), (1.66, 0)); a.giro(.66, 1.6, 1, "suave"); a.p(.9, yaw=0, pyaw=0, cyaw=0, y=-.16, pit=12, rol=7, e_abre=14, d_abre=8, est=1.01).p(1.5, rol=6, y=-.18).p(1.7, y=-.3, pit=16, rol=0, e_abre=0, d_abre=0, cpit=8, cy=-.5, est=.965)
+    a.corrente(RABO, "yaw", (.6, -50), (1.1, 76, "sai"), (1.5, 50), (1.9, 0), atraso=.05); a.osso("cauda", "pit", (1.7, 0), (2.1, -12), (2.55, 104, "suave"), (2.72, 96), (2.86, 166, "tiro"), (3.25, 162), (3.95, 0)); a.corrente(RABO[1:], "pit", (.6, 6), (1.1, 16), (1.6, 0), (2.1, -40), (2.55, -112), (2.72, -120), (2.86, -80, "tiro"), (3.25, -82), (3.9, 0), atraso=.02); a.corrente(RABO[1:], "yaw", (1.95, 0), (2.55, 34), (2.86, 50), (3.25, 50), (3.9, 0), atraso=0); a.treme(1.0, 1.35, 1.4, 17)
+    a.p(2.1, y=-.38, pit=20, ppit=5, cpit=-4, cy=-.7, bico=0, est=.95).p(2.7, y=-.3, pit=25, ppit=7, cy=-.9, cpit=-6, bico=10).p(2.84, y=-.4, pit=30, cy=-1.0, bico=24, est=.94, jeito="tiro").treme(2.84, 3.25, 2.6, 17).p(3.25, y=-.38, pit=28, bico=10).p(3.85, y=-.04, pit=0, ppit=0, cpit=0, cy=0, bico=0, est=1)
+    a.c.sem_mola |= set(RABO)
+@golpe("nidharok", "queda_do_abismo", 5.6)
+def _(a):   # sobe em três batidas de asa até tapar o céu, para, fecha as duas... e cai
+    c = a.c; c.y += K(a.t, [(0, 0), (.62, 0), (.95, .8, "sai"), (1.15, .75), (1.45, 1.65, "sai"), (1.65, 1.6), (1.95, 2.5, "sai"), (2.45, 2.62), (2.56, 2.55), (2.86, -.22, "entra"), (3.5, -.2), (4.3, 0)])
+    for k in "de": c.solto[k] = np.maximum(c.solto[k], K(a.t, [(0, 0), (.62, 0), (.68, 1), (2.78, 1), (2.86, 0)]))
+    solta_mao(a, (.56, 0), (.66, 1), (2.74, 1), (2.86, 0)); a.p(.5, y=-.3, pit=12, ppit=5, cpit=-4, est=.95, e_abre=-10, cy=-.3)
+    for h in (.62, 1.14, 1.64): a.p(h, d_abre=96, e_abre=-20, d_frente=0, e_frente=0, e_dobra=-46, lequea=8, est=.985, pit=7).p(h + .28, d_abre=-4, e_abre=84, d_frente=.25, e_frente=.25, e_dobra=-70, lequea=-6, est=1.035, pit=-6, jeito="sai")
+    a.p(2.2, d_abre=92, e_abre=-6, d_frente=-.05, e_frente=-.05, e_dobra=-96, pit=-14, ppit=-8, cpit=-14, cy=.6, cz=.1, bico=40, est=1.03, lequea=10).treme(2.1, 2.5, 1.6, 18).p(2.52, pit=18, cpit=20, cy=0, bico=0, d_abre=40, e_abre=8, e_dobra=-40, lequea=0).p(2.84, pit=54, ppit=10, cpit=16, cz=.5, d_abre=46, d_frente=-.3, e_abre=10, e_frente=-.5, e_dobra=-20, est=1.07, olhos=.4, jeito="entra")
+    a.p(2.92, pit=24, ppit=10, cpit=4, y=-.3, cy=-.6, cz=.3, d_abre=0, d_frente=0, e_abre=-6, e_frente=1.12, e_dobra=-104, e_varre=34, est=.9, bico=20, olhos=0, cauda=34, jeito="tiro").treme(2.88, 3.6, 3.4, 14).p(3.5, pit=22, y=-.28, e_frente=1.1, e_dobra=-102, e_varre=34, est=.97, bico=4).p(4.3, pit=-3, ppit=-3, cpit=-4, y=-.02, cy=.2, cz=0, e_frente=.25, e_abre=14, e_dobra=-20, e_varre=0, cauda=4).p(4.9, pit=0, ppit=0, cpit=0, cy=0, e_frente=0, e_abre=0, e_dobra=0, cauda=0, est=1, y=0)
+    c.crava = {"e"}; a.corrente(RABO, "pit", (.7, -20), (2.3, 26), (2.84, -34), (3.0, 30, "tiro"), (3.9, 0), atraso=.05)
+
+
+DERRUBADO = dict(y=-.5, pit=3, rol=7, yaw=5, ppit=5, cpit=10, crol=22, cyaw=-10, cy=-1.75, cz=.55, olhos=1, bico=12, e_frente=104, e_abre=-6, e_dobra=-134, e_varre=24, cristaa=-9)
+def _rabo_mole(c, w):
+    for i, n in enumerate(RABO): c.mais(n, pit=(-8, -24, -26, -26, -20)[i] * w)
+def tomba(e, j):
+    """O Devorador cai: aguenta a pancada, as pernas falham uma de cada vez, um último bramido... e desaba em cima da própria mão, a asa erguida vem por último."""
+    D = 3.0; c = e.cena("desmaio", D); c.solta_fim = 0; t = c.t; k = DERRUBADO
+    poses(c, [(0, {a: 0.0 for a in k}), (.18, dict(pit=-9, cpit=-16, crol=-8, cy=.3, bico=30, e_abre=14, olhos=.2), "tiro"), (.55, dict(y=-.14, pit=6, rol=6, cpit=8, crol=8, cy=-.2, bico=8, olhos=.5)), (.85, dict(y=-.2, rol=-6, pit=4, crol=-10, cy=-.3, olhos=.7)),
+        (1.3, dict(y=-.05, pit=-9, ppit=-5, rol=-2, cpit=-26, crol=0, cy=.6, bico=36, e_abre=20, olhos=.3)), (1.48, dict(y=-.06, bico=32)), (1.86, k | dict(e_frente=10, e_abre=20, e_dobra=-20, e_varre=0), "entra"), (1.98, dict(y=k["y"] + .05, cy=k["cy"] + .25)), (2.12, k | dict(e_frente=40, e_abre=10, e_dobra=-60), "entra"), (2.3, k, "entra"), (D, k)], passo=0)
+    w = K(t, [(0, 0), (1.45, 0), (1.86, 1, "entra"), (D, 1)]); c.assenta = w; _rabo_mole(c, w); c.y += .05 * pulso(t, 2.34, .08); c.caiu = 1; c.obriga_final = True; c.crava = {"d", "e"}; c.firme[:] = .5; c.firme_y[:] = 0; return c
+def ergue(e, j):
+    """Volta a si: a mão procura o chão, a asa se arrasta e sobe, ele empurra o mundo para baixo e se sacode."""
+    D = 4.0; c = e.cena("levantar", D); t = c.t; k = DERRUBADO
+    poses(c, [(0, k), (.35, k | dict(bico=2, olhos=.7)), (.6, k | dict(bico=10, olhos=.95, cpit=14)), (1.0, k | dict(olhos=.2, cy=-1.2, cpit=2, crol=6, e_frente=70, e_abre=12)), (1.35, dict(y=-.42, pit=8, rol=3, cy=-.9, crol=0, cyaw=6, e_frente=50, e_abre=22, e_dobra=-70, olhos=0)), (1.5, dict(y=-.46, pit=10, cy=-1.0)),
+        (2.1, dict(y=.03, pit=-7, ppit=-4, rol=0, yaw=0, cpit=-8, cyaw=0, cy=.3, cz=.1, bico=0, e_frente=0, e_abre=16, e_dobra=0, e_varre=0, cristaa=0), "suave"), (2.45, dict(y=-.1, pit=5, ppit=2, cpit=8, cy=-.2, cz=0, e_abre=-4)), (3.3, dict(y=-.04, pit=0, ppit=0, cpit=4, cy=0, e_abre=4, bico=8)), (D, mais(j.pose, dict(y=0, pit=0, ppit=0, cpit=0, cy=0, e_abre=0, bico=0)))], passo=0)
+    w = K(t, [(0, 1), (.9, 1), (1.5, .6), (2.1, 0)]); c.assenta = w; _rabo_mole(c, K(t, [(0, 1), (1.0, 1), (2.0, 0)])); f = 3.6; c.rol += 4 * treme(t, f, 2.4, 3.3); c.crol += 10 * treme(t, f, 2.35, 3.2); c.a["e"]["abre"] += 8 * treme(t, f, 2.5, 3.4); c.cauday += 10 * treme(t, f, 2.6, 3.5)
+    c.crava = {"d", "e"}; c.firme = K(t, [(0, .5), (2.1, .55), (D, .7)]); c.firme_y[:] = 0; return c
