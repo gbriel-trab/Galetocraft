@@ -755,3 +755,24 @@ Ele só existe no Nether e luta sozinho contra o Bando, em três partes (ver [FI
 | Pirococó | Chama Reencarnada | 63 / 43 / 70 | 42 | 53 | **51** | +22 |
 | Wukocó | Bastão Indomável | 94 / 93 / 90 | 79 | 82 | **84** | +6 |
 | Quetzalcocó | Soberania dos Ventos Eternos | 92 / 87 / 77 | 80 | 78 | **81** | +16 |
+
+## O ritmo da base (01/01/2027, versão 0.25.0)
+
+Tudo o que apressa o trabalho **soma**, e nada tira. O que cada um recebe aparece no jogo, na aba Base: é só apontar para o posto.
+
+| De onde vem | Quanto | O que pede |
+|---|---|---|
+| Nível da base | até +20% | as metas de cada nível |
+| Mimos | +5% cada, até +25% | feno, fogueira, água, caixa de música e alvo a até 12 blocos do poleiro |
+| Comida no cocho | +25% | servir todo dia |
+| Dínamo | +25% (+50% com uma turma forte) | posto a até 12 blocos |
+| Em casa | +25% só para ele | um recanto da região dele, com uma estrela |
+| Dom do recanto | +25% num trabalho (o Fim: +10% em todos) | o recanto com três estrelas |
+| Compadre ao lado | +10% | dois compadres no mesmo trabalho |
+| Alguém cuida | +10% | um morador com o talento Cuidado livre |
+
+Os números estão em `galetocraft_dados/base.json`, em `pressa_em_cem` e `niveis`.
+
+**Viagem:** até três galetos parados na Caixa, um dia fora, um punhado de blocos da região para cada um e a experiência de 50 serviços (em dobro, os dois, para quem é de lá). Um galeto que mora no poleiro rende mais que isso em um dia: a viagem é o uso de quem ficaria parado.
+
+**Quem aparece:** cada bioma tem um Caipira dono. De cada quatro que chegam, três são dele e um está de passagem (da mesma região; da vizinha, com um quinto do peso). Raçudo e Campeão não perdem chance nenhuma para quem passa.

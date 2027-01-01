@@ -58,6 +58,19 @@ class BaseRegrasTest {
 			assertNull(BaseRegras.tora(outro), outro.toString());
 	}
 
+	/** Cinco mimos diferentes dão 25%: nem mais que o cocho nem menos que um nível. E cada um tem ícone e vaga que fazem sentido. */
+	@Test
+	void osMimosSoSomamUmPouco() {
+		assertEquals(5, BaseRegras.doMimo());
+		assertEquals(5, Mimo.values().length);
+		assertTrue(BaseRegras.doMimo() * Mimo.values().length <= BaseRegras.N.pressa().cocho(), "mimo é agrado, não substitui a comida");
+		final Set<Item> icones = new HashSet<>();
+		for (Mimo m : Mimo.values()) {
+			assertTrue(icones.add(m.icone), m + " com ícone repetido");
+			assertTrue(m == Mimo.MUSICA ? m.cabem == 0 : m.cabem > 0, m + " sem vaga");
+		}
+	}
+
 	@Test
 	void todoPostoTemOSeuTempo() {
 		for (String posto : List.of("pedreira", "toco", "estaca", "bica", "fole", "dinamo", "pesqueiro"))
