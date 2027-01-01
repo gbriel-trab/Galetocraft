@@ -146,6 +146,8 @@ public final class ChefoesCena implements CenaNoJogo {
 		final String novo = palco.noServidor(p -> Chefoes.testeQuem((ServerLevel) p.level(), chave));
 		palco.log("dias depois: " + novo);
 		palco.conferir(novo != null, "dias depois, chega outro no lugar");
+		// enquanto a cena do fim corre, o que lutou ainda está na arena: o de agora espera ela acabar
+		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "a cena do fim acaba");
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> Chefoes.testeCorpo(chave) != null)), "e ele aparece");
 		palco.fazerNoServidor(p -> p.teleportTo(p.getX() + 260, p.getY(), p.getZ()));
 		palco.conferir(palco.esperarAte(120, () -> palco.noServidor(p -> Chefoes.testeCorpo(chave) == null)), "quem vai embora o deixa para trás, sem corpo esquecido no mundo");
