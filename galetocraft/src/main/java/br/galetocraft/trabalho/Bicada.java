@@ -107,7 +107,6 @@ public final class Bicada {
 		final Vec3 meio = Vec3.atCenterOf(p);
 		if (!era.isAir() && era.getFluidState().isEmpty())
 			mundo.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, era), meio.x, meio.y, meio.z, 14, 0.28, 0.28, 0.28, 0.12);
-		mundo.sendParticles(ParticleTypes.CRIT, meio.x, meio.y, meio.z, 4, 0.3, 0.3, 0.3, 0.1);
 	}
 
 	/** Largou este bloco: a rachadura some. */

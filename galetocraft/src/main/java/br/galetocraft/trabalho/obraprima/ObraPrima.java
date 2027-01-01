@@ -25,7 +25,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -145,8 +144,7 @@ public final class ObraPrima {
 		final int n = quando - BATE;
 		if (n >= 0 && n % CADA == 0 && n / CADA < BATIDAS) {
 			final int qual = n / CADA;
-			mundo.sendParticles(ParticleTypes.CRIT, bancada.x, bancada.y, bancada.z, 5 + qual, 0.15, 0.1, 0.15, 0.25);
-			mundo.sendParticles(ParticleTypes.CLOUD, bancada.x, bancada.y - 0.15, bancada.z, 2, 0.2, 0.02, 0.2, 0.02);
+			EfeitoNoLugar.soltar(mundo, "peca_batida", c, bancada);
 			mundo.playSound(null, c.blockPosition(), som(t), SoundSource.NEUTRAL, 0.5f, 0.8f + 0.05f * qual);
 			mundo.playSound(null, c.blockPosition(), br.galetocraft.trabalho.Toada.instrumento(t).value(), SoundSource.NEUTRAL, 0.45f, (float) Math.pow(2, (new int[] { -7, -5, -3, 0, 2, 4, 7, 9 }[qual]) / 12.0));
 		}
