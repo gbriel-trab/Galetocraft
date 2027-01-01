@@ -31,15 +31,24 @@ public final class PiscaCena implements CenaNoJogo {
 				p.level().addFreshEntity(x);
 				return x;
 			});
-			final double alto = g.getBbHeight();
-			palco.fazerNoServidor(p -> {
-				p.getAbilities().flying = true;
-				p.onUpdateAbilities();
-				p.connection.teleport(LA.x, LA.y + alto * 0.82 - 1.62, LA.z - g.getBbWidth() / 2 - alto * 0.75, 0, 0);
-				p.setDeltaMovement(Vec3.ZERO);
-			});
-			palco.esperar(30);
+			// a cara é onde está o bico: cada um tem o seu lugar (o do Nidhárok fica quase quatro blocos à frente do corpo)
+			final double alto = g.alturaDoDesenho();
+			final double[] bico = br.galetocraft.dados.Efeitos.get().bico(id);
+			final Vec3 cara = LA.add(0, (bico[0] + 0.07) * alto, -bico[1] * alto * 0.8);
 			for (int vez = 0; vez < 4; vez++) {
+				if (vez % 2 == 0) {
+					// de frente e depois meio de lado, para quem tem os olhos dos lados da cabeça
+					final double volta = vez == 0 ? 0.25 : 1.05, longe = 1.1 + alto * 0.95;
+					final Vec3 olho = cara.add(Math.sin(volta) * longe, 0.15, -Math.cos(volta) * longe);
+					final float giro = (float) Math.toDegrees(volta);
+					palco.fazerNoServidor(p -> {
+						p.getAbilities().flying = true;
+						p.onUpdateAbilities();
+						p.connection.teleport(olho.x, olho.y - 1.62, olho.z, giro, (float) Math.toDegrees(Math.atan2(0.15, longe)));
+						p.setDeltaMovement(Vec3.ZERO);
+					});
+					palco.esperar(30);
+				}
 				palco.foto(id + "_" + vez + "_aberto");
 				palco.fazerNoServidor(p -> g.triggerAnim("piscar", "piscar"));
 				palco.esperar(2);
