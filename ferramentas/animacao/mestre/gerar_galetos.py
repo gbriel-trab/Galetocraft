@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[2]
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "ferramentas")]
 import numpy as np
-import base, esqueleto, golpes, gestos, jeitos, luta, palco, profundezas, servico, truques, viver
+import base, brasa, esqueleto, golpes, gestos, jeitos, luta, palco, profundezas, servico, truques, viver
 from curvas import K
 ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"; BASE = AQUI.parent / "base"
 
