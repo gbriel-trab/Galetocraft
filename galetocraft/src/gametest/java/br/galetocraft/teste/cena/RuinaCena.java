@@ -559,9 +559,19 @@ public final class RuinaCena implements CenaNoJogo {
 				.flatMap(id -> java.util.Collections.nCopies(p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", id))), id).stream()).toList());
 	}
 
-	/** Quanto há de cada coisa, menos Espigas Pequenas (qualquer Rinha vencida pode deixar uma) e Grãos (o guia de quem começa dá 50). */
-	private List<Integer> mochila() {
-		return palco.noServidor(p -> p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.is(ModItens.ESPIGA_PEQUENA) && !i.is(ModItens.GRAOS)).map(ItemStack::getCount).filter(n -> n > 0).toList());
+	/**
+	 * Quanto há de cada coisa na mochila e no chão em volta (o prêmio salta do chão, e a pessoa pode ainda não ter passado por cima), menos Espigas
+	 * Pequenas (qualquer Rinha vencida pode deixar uma) e Grãos (o guia de quem começa dá 50).
+	 */
+	private java.util.Map<String, Integer> mochila() {
+		return palco.noServidor(p -> {
+			final java.util.Map<String, Integer> m = new java.util.TreeMap<>();
+			java.util.stream.Stream.concat(p.getInventory().getNonEquipmentItems().stream(),
+					p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream().map(net.minecraft.world.entity.item.ItemEntity::getItem))
+					.filter(i -> !i.isEmpty() && !i.is(ModItens.ESPIGA_PEQUENA) && !i.is(ModItens.GRAOS))
+					.forEach(i -> m.merge(BuiltInRegistries.ITEM.getKey(i.getItem()).getPath(), i.getCount(), Integer::sum));
+			return m;
+		});
 	}
 
 	private void premio() {
@@ -569,7 +579,7 @@ public final class RuinaCena implements CenaNoJogo {
 		if (!vencerTudo())
 			return;
 		palco.conferirIgual(1, quantos("vitral_de_cogumelos"), "o vitral da primeira vez");
-		final List<Integer> antes = mochila();
+		final java.util.Map<String, Integer> antes = mochila();
 		final long xp = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().mapToLong(g -> g.individuo().xp()).sum());
 		TelaRuina t = bater(0, false);
 		if (t == null)
@@ -622,6 +632,8 @@ public final class RuinaCena implements CenaNoJogo {
 			palco.comando(String.format(Locale.ROOT, "tp @p %.1f -60 3.5 0 45", 4.5 - 3 * i));
 			palco.esperar(4);
 			semNome();
+			final String qual = nomes.get(i);
+			palco.esperarAte(100, () -> palco.noCliente(mc -> BuiltInRegistries.ITEM.getKey(mc.player.getMainHandItem().getItem()).getPath().equals(qual) && mc.player.getXRot() == 45)); // com a máquina cheia, ele demora a chegar à mão
 			final String antes = mira();
 			palco.contexto.getInput().pressMouse(1);
 			palco.esperar(6);
