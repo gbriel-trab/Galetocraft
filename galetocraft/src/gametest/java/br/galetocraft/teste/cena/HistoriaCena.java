@@ -109,6 +109,8 @@ public final class HistoriaCena implements CenaNoJogo {
 		final UUID aluno = palco.bando("taturico:20", "axococo:20", "pirococo:20").get(0);
 		final MestreEntity mare = PlumasCena.trazer(palco, "mare");
 		PlumasCena.treinar(palco, aluno, "mare");
+		// a façanha depende da sorte da Rinha (se o aluno cai, outro entra): aqui ela é dada, e quem a reconhece é prova da Rinha
+		palco.fazerNoServidor(p -> br.galetocraft.captura.NomeDeGuerra.vitoria(p, java.util.Map.of(aluno, br.galetocraft.rinha.Facanha.RAPA_TUDO)));
 		palco.conferir(PlumasCena.vencer(palco), "o treino acaba em vitória");
 		palco.conferir(palco.esperarAte(400, () -> !palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim da Rinha acaba");
 		palco.conferirIgual("", onde(), "até aí, nenhuma folha");
