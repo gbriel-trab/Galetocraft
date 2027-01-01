@@ -126,7 +126,7 @@ Extraia o pacote para o Claude em uma pasta própria. Use o `manifesto.json` e e
 
 ## Dez modelos adicionais aprovados
 
-Vésperon V4 E3, Nidhárok V5, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 120 clipes ao todo. O Vésperon inclui somente o ciclo de fumaça. Use o Nidhárok V5 para integração. As versões V2 e V3 ficam como histórico. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
+Vésperon V5, Nidhárok V5, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 134 clipes ao todo. Use o Vésperon V5 com 15 clipes para integração. A [V4 E3](Vesperon_V4_E3.md) fica como histórico. Use o Nidhárok V5 para integração. As versões V2 e V3 ficam como histórico. Para o Cisnevão e o Corvéu, use apenas os arquivos V7.5 indicados na tabela. As versões V7.3 do Cisnevão e V7.4 do Corvéu permanecem disponíveis para comparação. A numeração destas espécies continua em aberto.
 
 | Modelo e instruções | Tipo e raridade | Clipes | Modelos 3D | Pacotes |
 |---|---|---:|---|---|
@@ -139,7 +139,7 @@ Vésperon V4 E3, Nidhárok V5, Alectarion V7.5, Corvéu V7.5, Cisnevão V7.5, Ki
 | [Corvéu](Corveu_V7_5.md) | Escuridão · Inicial | 14 | [BBMODEL](Corveu_V7_5.bbmodel) · [GLB](Corveu_V7_5.glb) | [Claude](Galetocraft_Corveu_V7_5_Opus.zip) · [Minecraft](Galetocraft_Corveu_V7_5_MC1.21.11.zip) |
 | [Alectarion](Alectarion_V7_5.md) | Terra · Raridade em aberto | 14 | [BBMODEL](Alectarion_V7_5.bbmodel) · [GLB](Alectarion_V7_5.glb) | [Claude](Galetocraft_Alectarion_V7_5_Opus.zip) · [Minecraft](Galetocraft_Alectarion_V7_5_MC1.21.11.zip) |
 | [Nidhárok](Nidharok_V5.md) | Escuridão e Fogo · Lendário | 14 | [BBMODEL](Nidharok_V5.bbmodel) · [GLB](Nidharok_V5.glb) | [Claude](Galetocraft_Nidharok_V5_Opus.zip) · [Minecraft](Galetocraft_Nidharok_V5_MC1.21.11.zip) |
-| [Vésperon](Vesperon_V4_E3.md) | Escuridão e Terra · Raridade em aberto | 1 | [BBMODEL](Vesperon_V4_E3.bbmodel) · [GLB](Vesperon_V4_E3.glb) | [Claude](Galetocraft_Vesperon_V4_E3_Opus.zip) · [Minecraft](Galetocraft_Vesperon_V4_E3_MC1.21.11.zip) |
+| [Vésperon](Vesperon_V5.md) | Escuridão e Terra · Raridade em aberto | 15 | [BBMODEL](Vesperon_V5.bbmodel) · [GLB](Vesperon_V5.glb) | [Claude](Galetocraft_Vesperon_V5_Opus.zip) · [Minecraft](Galetocraft_Vesperon_V5_MC1.21.11.zip) |
 
 Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes dez modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
 
