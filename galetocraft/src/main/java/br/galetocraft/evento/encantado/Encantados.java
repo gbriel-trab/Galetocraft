@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -153,6 +154,7 @@ public final class Encantados {
 				CARREGADOS.add(g);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Encantados::tick);
+		ServerPlayerEvents.LEAVE.register(p -> VEEM.remove(p.getUUID())); // a tela dela esqueceu tudo: na volta, recebe de novo
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			cenario = null;
 			busca = null;
@@ -221,8 +223,8 @@ public final class Encantados {
 		}
 		final Vec3 meio = Vec3.atBottomCenterOf(e.onde());
 		final double perto = mundo.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).mapToDouble(p -> p.position().subtract(meio).horizontalDistance()).min().orElse(9999);
-		// todos já foram capturados, ou foram embora (o terreno que acabou de chegar demora um pouco a trazer os bichos dele)
-		semCorpo = e.veio() && mundo.areEntitiesLoaded(new ChunkPos(e.onde()).toLong()) && corpos(mundo, e).stream().noneMatch(Encantados::aindaDoEvento) ? semCorpo + 1 : 0;
+		// todos já foram capturados, ou foram embora (o terreno que acabou de chegar demora um pouco a trazer os bichos dele, e eles passeiam até os pedaços vizinhos)
+		semCorpo = e.veio() && ChunkPos.rangeClosed(new ChunkPos(e.onde()), 1).allMatch(c -> mundo.areEntitiesLoaded(c.toLong())) && corpos(mundo, e).stream().noneMatch(Encantados::aindaDoEvento) ? semCorpo + 1 : 0;
 		if (semCorpo > 3) {
 			fechar(s);
 			return;

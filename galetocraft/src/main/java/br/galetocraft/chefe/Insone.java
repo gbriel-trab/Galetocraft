@@ -219,7 +219,8 @@ public final class Insone extends DeTodos {
 
 		@Override
 		public void tirar(double galetos) {
-			vez().ifPresent(v -> gravar(v.cansado(galetos)));
+			if (galetos > 0)
+				vez().ifPresent(v -> gravar(v.cansado(galetos)));
 		}
 	}
 
@@ -666,7 +667,10 @@ public final class Insone extends DeTodos {
 	protected void tirou(Dentro d, double galetos) {
 		vez().filter(v -> galetos > 0 && v.ajudaram().containsKey(d.quem)).ifPresent(v -> {
 			final Ajuda a = v.ajudaram().get(d.quem);
+			final boolean caiu = barra.resta() <= 0;
 			gravar(v.com(d.quem, new Ajuda(a.nome(), a.nivel(), a.lutaram(), a.tirou() + galetos)));
+			if (caiu) // mais um ajudante aumenta o cansaço, mas não de quem já caiu: o golpe que o derruba vale para todos
+				barra.tirar(barra.resta());
 		});
 	}
 

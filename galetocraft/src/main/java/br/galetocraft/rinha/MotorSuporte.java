@@ -259,6 +259,7 @@ final class MotorSuporte {
 						c.hp = Math.max(1, (int) Math.ceil(c.vigorDeUm() * numero(e, "fracao")));
 						c.estado = null;
 						c.ocorrenciasVeneno = 0;
+						c.caiu = false; // se cair de novo, o outro lado ganha outro nocaute
 						ctx.nota(new Nota(ctx.t("motor.voltou_a_vida", ctx.nome(usuario), ctx.nome(c)), usuario, Visual.CURA));
 						break;
 					}
@@ -365,12 +366,12 @@ final class MotorSuporte {
 
 	/** Bônus que pode ser roubado ou passado no revezamento (só ajuda, não atrapalha). */
 	private static boolean roubavel(Modificador m) {
-		return m.bonus() && !m.reducao();
+		return m.bonus() && !m.reducao() && !m.doChefe;
 	}
 
 	/** Proteções, escudo e bônus de defesa somem (Quebra-Forja, Cipó Descascador). Devolve true se havia algum. */
 	static boolean arrancarDefesas(Combatente alvo) {
-		final boolean bonus = alvo.mods.removeIf(Modificador::defende);
+		final boolean bonus = alvo.mods.removeIf(m -> m.defende() && !m.doChefe);
 		final boolean havia = bonus || alvo.escudo > 0 || !alvo.protecoes.isEmpty();
 		alvo.protecoes.clear();
 		alvo.escudo = alvo.escudoRodadas = 0;
@@ -439,8 +440,10 @@ final class MotorSuporte {
 		if (m.drenoRodada > 0 && !marca(e, "sem_dono"))
 			m.drenoPara = usuario;
 		if (marca(e, "trava_golpe")) {
-			if (quem.ultimoGolpe == null) {
-				ctx.nota(new Nota(ctx.t("motor.nenhum_golpe", ctx.nome(quem)), quem, Visual.FALHA));
+			// a Concentração ninguém trava: sempre dá para recuperar o fôlego
+			final boolean respirou = quem.golpes.stream().anyMatch(g -> g.id().equals(quem.ultimoGolpe) && Combatente.concentracao(g));
+			if (quem.ultimoGolpe == null || respirou) {
+				ctx.nota(new Nota(ctx.t(respirou ? "motor.nada_trava" : "motor.nenhum_golpe", ctx.nome(quem)), quem, Visual.FALHA));
 				return;
 			}
 			m.travaGolpe = quem.ultimoGolpe;

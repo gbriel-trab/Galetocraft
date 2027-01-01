@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho;
 
+import org.jspecify.annotations.Nullable;
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +39,6 @@ public interface Servico {
 	/** Quantos blocos já fez. */
 	int feitos();
 
-	/** Ele vai embora: o que estava pela metade se resolve aqui, e nada se perde. */
-	void largar(ServerLevel mundo, ServerPlayer quem, GaloEntity c);
+	/** Ele vai embora: o que estava pela metade se resolve aqui, e nada se perde. {@code c} null = o corpo dele já saiu do mundo. */
+	void largar(ServerLevel mundo, ServerPlayer quem, @Nullable GaloEntity c);
 }

@@ -129,6 +129,14 @@ public final class Cata {
 		return caidos.size();
 	}
 
+	/** Ele vai embora, e o que ainda está no chão fica lá: só o que levava. */
+	public List<ItemStack> soltar() {
+		caidos.clear();
+		final List<ItemStack> tudo = List.copyOf(leva);
+		leva.clear();
+		return tudo;
+	}
+
 	/** Ele vai embora agora: tudo o que levava e o que ainda ia catar, de uma vez. */
 	public List<ItemStack> esvaziar(Level mundo) {
 		for (ItemEntity i : caidos)
@@ -136,9 +144,6 @@ public final class Cata {
 				leva.add(i.getItem().copy());
 				i.discard();
 			}
-		caidos.clear();
-		final List<ItemStack> tudo = List.copyOf(leva);
-		leva.clear();
-		return tudo;
+		return soltar();
 	}
 }

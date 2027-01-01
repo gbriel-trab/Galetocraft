@@ -1,5 +1,6 @@
 package br.galetocraft.balanca;
 
+import java.util.UUID;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
@@ -35,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 public final class Pesagem {
 	private enum Fase { CHEGA, PULA, PESA, MOSTRA }
 
-	/** Quanto ele espera antes de pular e quanto fica em cima depois de o ponteiro parar; com menos do primeiro, ninguém o troca por outro. Em ticks. */
+	/** Quanto ele espera antes de pular e quanto fica em cima depois de o ponteiro parar; com menos do primeiro, chamá-lo outra vez não recomeça nada. Em ticks. */
 	private static final int RESPIRA = 9, FICA = 80;
 	/** A que distância do meio do estrado ele aparece, em blocos. */
 	private static final double AO_LADO = 1.7;
@@ -85,8 +86,9 @@ public final class Pesagem {
 		return new Pesagem(quem, balanca, galeto, corpo, meio.relative(fora, Math.max(0, (corpo.getBbWidth() - 1) / 2)).add(0, BalancaBlock.TAMPO, 0));
 	}
 
-	boolean acabouDeChegar() {
-		return fase == Fase.CHEGA;
+	/** É este mesmo, e ele ainda nem pulou? */
+	boolean acabouDeChegar(UUID qual) {
+		return fase == Fase.CHEGA && galeto.id().equals(qual);
 	}
 
 	private void passar(Fase nova) {

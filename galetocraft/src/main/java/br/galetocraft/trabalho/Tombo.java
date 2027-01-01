@@ -83,9 +83,11 @@ public final class Tombo {
 	/** O que cai em cada pedaço de chão, na ordem em que a árvore se estende. */
 	private final Map<BlockPos, List<ItemStack>> deu = new LinkedHashMap<>();
 	private final List<ItemStack> mudas = new ArrayList<>();
+	private final ServerLevel mundo;
 	private int toras, tick;
 
-	private Tombo(BlockPos pe, Direction rumo, List<BlockPos> pes) {
+	private Tombo(ServerLevel mundo, BlockPos pe, Direction rumo, List<BlockPos> pes) {
+		this.mundo = mundo;
 		this.pe = pe;
 		this.rumo = rumo;
 		this.pes = pes;
@@ -166,7 +168,7 @@ public final class Tombo {
 		final Direction rumo = rumo(mundo, a, meio, daqui);
 		// gira na beirada do último tronco para aquele lado
 		final BlockPos pe = a.toras().stream().filter(t -> t.getY() == meio.getY() && t.closerThan(meio, 2.5)).max(java.util.Comparator.comparingInt(t -> t.get(rumo.getAxis()) * rumo.getAxisDirection().getStep())).orElse(meio);
-		final Tombo t = new Tombo(pe, rumo, a.pes());
+		final Tombo t = new Tombo(mundo, pe, rumo, a.pes());
 		final List<Pedaco> pedacos = new ArrayList<>();
 		final Set<BlockPos> minhas = new HashSet<>(a.toras()), folhas = new HashSet<>(soltas(mundo, a, minhas));
 		for (BlockPos p : a.toras()) {
@@ -286,17 +288,17 @@ public final class Tombo {
 	 *
 	 * @param solta recebe o que caiu, e onde
 	 */
-	public boolean andar(ServerLevel mundo, ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
+	public boolean andar(ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
 		if (++tick < CAI + ASSENTA)
 			return true;
 		deu.forEach((p, l) -> solta.accept(livre(mundo, p), l));
 		deu.clear();
-		plantar(mundo, quem, solta);
+		plantar(quem, solta);
 		return false;
 	}
 
 	/** Uma muda para cada pé: a árvore de quatro troncos só cresce de novo com as quatro. */
-	private void plantar(ServerLevel mundo, ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
+	private void plantar(ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
 		for (BlockPos p : pes)
 			if (!mudas.isEmpty() && mudas.getLast().getItem() instanceof BlockItem b && Maos.por(mundo, quem, p, b.getBlock().defaultBlockState()))
 				mudas.removeLast();
@@ -305,10 +307,10 @@ public final class Tombo {
 		mudas.clear();
 	}
 
-	/** Alguém foi embora com ela no ar: o que falta cai já. */
-	public void acabar(ServerLevel mundo, ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
+	/** Alguém foi embora com ela no ar: o que falta cai já, no mundo dela. */
+	public void acabar(ServerPlayer quem, BiConsumer<Vec3, List<ItemStack>> solta) {
 		tick = CAI + ASSENTA;
-		andar(mundo, quem, solta);
+		andar(quem, solta);
 	}
 
 	/** O primeiro lugar sem parede daqui para cima. */
@@ -317,6 +319,11 @@ public final class Tombo {
 		for (int i = 0; i < 8 && mundo.getBlockState(q).isSuffocating(mundo, q); i++)
 			q = q.above();
 		return Vec3.atCenterOf(q);
+	}
+
+	/** O mundo em que ela caiu: a pessoa pode já estar noutro. */
+	public ServerLevel mundo() {
+		return mundo;
 	}
 
 	public int toras() {

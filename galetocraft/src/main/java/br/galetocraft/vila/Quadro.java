@@ -161,6 +161,11 @@ public final class Quadro {
 		return velho == null ? Component.empty() : velho;
 	}
 
+	/** Ao pé do quadro ou de uma das coisas dele, que ficam pelo largo: os papéis se abrem dos dois jeitos. */
+	static boolean aoAlcance(ServerPlayer p, QuadroMemoria q) {
+		return p.blockPosition().closerThan(q.getBlockPos(), ALCANCE) || q.postos().stream().anyMatch(x -> p.position().closerThan(x.meio(), ALCANCE));
+	}
+
 	private static void mexer(ServerPlayer p, Mexe m) {
 		if (!m.pega()) {
 			final Anotados meus = Anotados.de(p);
@@ -172,7 +177,7 @@ public final class Quadro {
 			return;
 		}
 		final QuadroMemoria q = QuadroMemoria.abertos(p.level()).filter(x -> x.getBlockPos().equals(m.quadro()) && m.praca().equals(x.praca())).findFirst().orElse(null);
-		if (q == null || !p.isAlive() || p.isSpectator() || !p.blockPosition().closerThan(m.quadro(), ALCANCE) && q.postos().stream().noneMatch(x -> p.position().closerThan(x.meio(), ALCANCE)))
+		if (q == null || !p.isAlive() || p.isSpectator() || !aoAlcance(p, q))
 			return;
 		final LugarMemoria largo = q.largo();
 		final Bilhete b = q.deHoje().stream().filter(x -> x.coisa() == m.coisa()).findFirst().orElse(null);

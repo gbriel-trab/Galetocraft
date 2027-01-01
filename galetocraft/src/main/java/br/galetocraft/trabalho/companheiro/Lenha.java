@@ -77,7 +77,7 @@ final class Lenha implements Ordem {
 		public boolean andar(ServerPlayer quem, double ritmo, boolean chegou) {
 			final ServerLevel mundo = quem.level();
 			if (tombo != null)
-				return tombo.andar(mundo, quem, (onde, l) -> Companheiro.cair(quem, onde, l));
+				return tombo.andar(quem, (onde, l) -> Companheiro.cair(quem, onde, l));
 			if (!Natureza.tora(mundo.getBlockState(pe)) || !Maos.pode(mundo, quem, pe))
 				return false;
 			final GaloEntity c = Companheiro.corpo(quem);
@@ -148,7 +148,7 @@ final class Lenha implements Ordem {
 		public void encerrar(ServerPlayer quem) {
 			bicada.parar(quem.level(), Companheiro.corpo(quem));
 			if (tombo != null)
-				tombo.acabar(quem.level(), quem, (onde, l) -> Companheiro.cair(quem, onde, l));
+				tombo.acabar(quem, (onde, l) -> Companheiro.cair(quem, tombo.mundo(), onde, l));
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package br.galetocraft.captura;
 
+import java.util.regex.Pattern;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -11,10 +12,27 @@ import br.galetocraft.texto.Textos.Lingua;
  * É assim que se guarda quem ensinou um golpe e quem são os pais, os avós e o padrinho.
  */
 public final class Assinatura {
+	private static final Pattern ID = Pattern.compile("\\|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$");
+
 	private Assinatura() {}
 
 	public static String de(Guardado g) {
 		return g.especie() + "|" + Apelidos.sexo(g.individuo()) + "|" + g.memoria().apelido();
+	}
+
+	/** O mesmo, com quem ele é no fim: continua sendo ele depois de mudar de nome ou de evoluir. */
+	public static String comId(Guardado g) {
+		return de(g) + "|" + g.id();
+	}
+
+	/** Esta anotação é deste galeto? As antigas não têm o id, e valem pelo que está escrito. */
+	public static boolean eh(Guardado g, String assinado) {
+		return ID.matcher(assinado).find() ? assinado.endsWith("|" + g.id()) : assinado.equals(de(g));
+	}
+
+	/** Sem o id do fim, se ela tem um. */
+	public static String semId(String assinado) {
+		return ID.matcher(assinado).replaceFirst("");
 	}
 
 	/** O id da espécie ("" se não há ninguém anotado). */
@@ -33,8 +51,9 @@ public final class Assinatura {
 		if (quem.length < 3)
 			return "";
 		final Especie esp = DadosGaletocraft.get().especie(quem[0]);
-		final String nome = esp == null ? quem[0] : esp.nome();
-		return quem[2].isEmpty() ? nome : Textos.em(l, "apelido.completo." + quem[1], nome,
-				quem[2].startsWith("#") ? Textos.em(l, "apelido." + quem[2].substring(1) + "." + quem[1]) : quem[2]);
+		final String apelido = semId(quem[2]), proprio = Apelidos.proprio(apelido), guerra = Apelidos.guerra(apelido);
+		final String nome = !proprio.isEmpty() ? proprio : esp == null ? quem[0] : esp.nome();
+		return guerra.isEmpty() ? nome : Textos.em(l, "apelido.completo." + quem[1], nome,
+				guerra.startsWith("#") ? Textos.em(l, "apelido." + guerra.substring(1) + "." + quem[1]) : guerra);
 	}
 }

@@ -75,6 +75,11 @@ public final class Fotografo extends Morador {
 	}
 
 	private void chegou(ServerLevel mundo, BlockPos posto) {
+		if (maquina(mundo) == null) { // tiraram o pano enquanto ela vinha: não há mais estúdio
+			noPosto = false;
+			ficar(20);
+			return;
+		}
 		noPosto = true;
 		parou(posto);
 		eu.trabalhar(!eu.trabalhando() && sorte.nextInt(3) == 0);

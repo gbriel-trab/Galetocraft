@@ -100,6 +100,7 @@ public final class GerenciadorRinhas {
 			if (CENAS.get(p.getUUID()) instanceof CenaFinal c)
 				c.aoSair();
 			encerrarCenas(c -> c.de(p));
+			SEM_PENA.remove(p.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
 			// antes de o mundo ser gravado: o prêmio de quem já venceu sai, a arena se desmonta e o amigo desce do feno

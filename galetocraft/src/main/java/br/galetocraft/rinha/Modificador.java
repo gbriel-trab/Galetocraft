@@ -34,6 +34,8 @@ final class Modificador {
 	/** Rodadas, além da rodada em que foi criado; o que age no fim da rodada já conta nela ({@link #porRodada}). */
 	int rodadas;
 	boolean recemCriado;
+	/** É da luta do chefe (o couro, a zanga, a nuvem): a plaquinha diz que vale, e nenhum golpe ou item o rouba, arranca ou vira. */
+	boolean doChefe;
 
 	// ---- dano
 	/** % no dano dos ataques do afetado (+50 = +50%; −25 = causam 25% menos); só da categoria, se houver. */
@@ -136,11 +138,13 @@ final class Modificador {
 
 	/** Tem alguma coisa que subiu ou desceu (atributo, dano, esquiva, mira)? */
 	boolean viravel() {
-		return dano != 0 || recebido != 0 || esquiva != 0 || precisao != 0 || pct.values().stream().anyMatch(v -> v != 0);
+		return !doChefe && (dano != 0 || recebido != 0 || esquiva != 0 || precisao != 0 || pct.values().stream().anyMatch(v -> v != 0));
 	}
 
 	/** Limão em Conserva: o que tinha subido desce, e o que tinha descido sobe. */
 	void virar() {
+		if (doChefe)
+			return;
 		dano = -dano;
 		recebido = -recebido;
 		esquiva = -esquiva;

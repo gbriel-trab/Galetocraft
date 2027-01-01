@@ -104,7 +104,7 @@ public final class Chefoes implements ChefeNoMundo {
 	private static final Map<String, Presenca> CORPOS = new HashMap<>();
 	private static final Map<String, BlockPos> PONTOS = new HashMap<>();
 	private static final Map<String, Long> TENTAR = new HashMap<>();
-	private static final Map<String, UUID> LUTANDO = new HashMap<>();
+	private static final Map<String, UUID> LUTANDO = new HashMap<>(), ACABANDO = new HashMap<>();
 	private static final Map<String, Set<UUID>> VIU = new HashMap<>();
 
 	private Chefoes() {}
@@ -115,7 +115,7 @@ public final class Chefoes implements ChefeNoMundo {
 		ServerTickEvents.END_SERVER_TICK.register(Chefoes::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			SABIDOS.clear();
-			for (Map<?, ?> m : List.of(CORPOS, PONTOS, TENTAR, LUTANDO, VIU))
+			for (Map<?, ?> m : List.of(CORPOS, PONTOS, TENTAR, LUTANDO, ACABANDO, VIU))
 				m.clear();
 		});
 		Lugares.fonte((p, saida) -> {
@@ -243,7 +243,7 @@ public final class Chefoes implements ChefeNoMundo {
 	}
 
 	private static void olhar(ServerLevel mundo, Lugar a) {
-		if (LUTANDO.containsKey(a.chave()) || !Visitas.podeChegar(mundo))
+		if (LUTANDO.containsKey(a.chave()) || naCena(mundo, a.chave()) || !Visitas.podeChegar(mundo))
 			return;
 		final Presenca corpo = CORPOS.computeIfAbsent(a.chave(), k -> new Presenca());
 		final BlockPos onde = corpo.corpo() != null ? PONTOS.getOrDefault(a.chave(), a.centro()) : ponto(mundo, a);
@@ -346,8 +346,18 @@ public final class Chefoes implements ChefeNoMundo {
 		}
 	}
 
+	/** A cena do fim da luta com ele ainda corre: o corpo que lutou está na arena, e o do mundo ainda não volta. */
+	private static boolean naCena(ServerLevel mundo, String qual) {
+		final UUID quem = ACABANDO.get(qual);
+		if (quem != null && mundo.getServer().getPlayerList().getPlayer(quem) instanceof ServerPlayer p && GerenciadorRinhas.emCena(p))
+			return true;
+		ACABANDO.remove(qual);
+		return false;
+	}
+
 	private static void acabou(EventosRinha.Resultado r, Lugar a, Vec3 onde) {
 		LUTANDO.remove(a.chave());
+		ACABANDO.put(a.chave(), r.jogador().getUUID());
 		if (!r.venceu())
 			return;
 		final ServerPlayer quemVenceu = r.jogador();
@@ -428,7 +438,7 @@ public final class Chefoes implements ChefeNoMundo {
 		p.level().getServer().overworld().removeAttached(CAIRAM);
 		p.removeAttached(VISTOS);
 		CORPOS.values().forEach(Presenca::tirar);
-		for (Map<?, ?> m : List.of(CORPOS, PONTOS, TENTAR, LUTANDO, VIU, SABIDOS))
+		for (Map<?, ?> m : List.of(CORPOS, PONTOS, TENTAR, LUTANDO, ACABANDO, VIU, SABIDOS))
 			m.clear();
 	}
 }

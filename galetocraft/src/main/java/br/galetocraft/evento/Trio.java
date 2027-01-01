@@ -366,8 +366,12 @@ public final class Trio {
 
 	/** Quem foi atrás deles, ainda não lutou e está a tantos blocos do esconderijo. */
 	static List<ServerPlayer> topou(ServerLevel mundo, Caso c, double longe) {
+		return porPerto(mundo, c, longe, Vez.FOI);
+	}
+
+	private static List<ServerPlayer> porPerto(ServerLevel mundo, Caso c, double longe, Vez... quais) {
 		final Vec3 la = Vec3.atBottomCenterOf(c.esconderijo());
-		return mundo.players().stream().filter(p -> c.vez(p) == Vez.FOI && !p.isSpectator() && p.position().closerThan(la, longe)).toList();
+		return mundo.players().stream().filter(p -> List.of(quais).contains(c.vez(p) == null ? Vez.PAGO : c.vez(p)) && !p.isSpectator() && p.position().closerThan(la, longe)).toList();
 	}
 
 	/** Clicaram em alguém: se é quem cuida do celeiro, ou um dos três, a conversa é esta. */
@@ -482,7 +486,7 @@ public final class Trio {
 		final ServerPlayer p = r.jogador();
 		Caso novo = c.com(p.getUUID(), r.venceu() ? Vez.VENCEU : Vez.PERDEU);
 		if (r.venceu())
-			for (ServerPlayer amigo : topou(mundo, novo, JUNTO))
+			for (ServerPlayer amigo : porPerto(mundo, c, JUNTO, Vez.FOI, Vez.PERDEU)) // quem já perdeu e ficou para ver também vence junto
 				novo = novo.com(amigo.getUUID(), Vez.VENCEU);
 		final boolean fogem = r.venceu() || topou(mundo, novo, JUNTO).isEmpty();
 		if (fogem)

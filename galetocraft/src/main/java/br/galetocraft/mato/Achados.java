@@ -121,7 +121,7 @@ public final class Achados {
 		if (Bravos.ligado(mundo) && !EquipeTreinador.de(p).equipe().isEmpty() && !Bravos.abrigada(p) && p.getRandom().nextInt(100) < DONO) {
 			final GaloEntity dono = Visitas.trazerComum(p, 7, 14);
 			if (dono != null)
-				dono.embravecer(true);
+				Bravos.ofender(dono);
 		}
 	}
 

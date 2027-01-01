@@ -32,6 +32,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -138,6 +139,7 @@ public final class Terras {
 			ULTIMA.clear();
 			EM_GUARDA.clear();
 		});
+		ServerPlayerEvents.LEAVE.register(p -> ONDE.remove(p.getUUID())); // quem volta noutro dia, dentro dela, chega de novo
 		EventosRinha.TERMINOU.register(Terras::terminou);
 		Lugares.fonte((p, saida) -> p.getAttachedOrElse(MINHAS, Map.of()).values().forEach(m -> saida.accept(new Lugar("terra", Level.OVERWORLD, m.centro(),
 				Textos.t(m.amiga() ? "terra.mapa.amiga" : "terra.nome", nome(m.especie()))))));
@@ -491,6 +493,19 @@ public final class Terras {
 		final boolean era = r.indomado() != null ? ehChefe(r.indomado())
 				: t.longe(p.blockPosition()) < DO_CHEFE && r.adversarios().stream().anyMatch(e -> e.id().equals(t.especie())) && r.nivelAdv() == nivelDoChefe(mundo, t) && achar(mundo, t) == null;
 		if (era)
+			venceu(mundo, p, t);
+	}
+
+	/** A Pena pegou este galeto no mato, sem Rinha: se era o invasor ou o chefe daqui, vale como vencer. */
+	public static void capturou(ServerPlayer p, GaloEntity g) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		final Terra t = ehInvasor(g) || ehChefe(g) ? daqui(mundo, g.blockPosition()) : null;
+		if (t == null)
+			return;
+		if (ehInvasor(g)) {
+			INVASORES.remove(t.chave());
+			defendeu(mundo, p, t);
+		} else
 			venceu(mundo, p, t);
 	}
 

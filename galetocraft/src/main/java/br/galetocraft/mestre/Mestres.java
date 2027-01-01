@@ -394,7 +394,7 @@ public final class Mestres {
 				continue;
 			final Holder<Biome> bioma = mundo.getBiome(c.fogueira());
 			for (Aprendizado.Mestre m : Aprendizado.get().mestres())
-				if (disponivel(m) && combina(bioma, m.biomas()) && !emCasaPerto(mundo, c.fogo(), m.slug()))
+				if (disponivel(m) && !Plumas.DE_FORA.contains(m.slug()) && combina(bioma, m.biomas()) && !emCasaPerto(mundo, c.fogo(), m.slug()))
 					vagas.computeIfAbsent(m, x -> new ArrayList<>()).add(c);
 		}
 		final Aprendizado.Mestre m = Acampamento.sortear(List.copyOf(vagas.keySet()), x -> Plumas.venceu(p, x.slug()), rnd);

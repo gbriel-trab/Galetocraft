@@ -48,7 +48,7 @@ public final class Uteis {
 	/** O que está solto no chão vem até a pessoa. O que alguém jogou fora fica onde está, e o que não cabe na mochila também. */
 	private static void puxar(ServerPlayer p) {
 		final double longe = Numeros.IMA_BLOCOS;
-		for (ItemEntity e : p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(longe), e -> e.isAlive() && !e.hasPickUpDelay() && !(e.getOwner() instanceof Player))) {
+		for (ItemEntity e : p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(longe), e -> e.isAlive() && !e.hasPickUpDelay() && !(e.getOwner() instanceof Player) && !Premios.deOutro(e, p))) {
 			if (p.getInventory().getFreeSlot() < 0 && p.getInventory().getSlotWithRemainingSpace(e.getItem()) < 0)
 				continue;
 			final Vec3 ate = p.position().add(0, 0.6, 0).subtract(e.position());

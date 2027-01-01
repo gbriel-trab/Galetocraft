@@ -54,7 +54,7 @@ public class TelaQuadro extends TelaBase {
 	private static final int NOME_L = 75, NOME_LINHAS = 3;
 	/** A caixa do desenho, dentro do papel, e o canto do rosto e do selo. */
 	private static final int FIGURA_L = 70, FIGURA_A = 60, LADO = 82, ROSTO = 24;
-	private static final double LONGE = 10;
+	static final double LONGE = 10;
 	/** O papel do filhote fica preso do lado de fora da tábua. */
 	private static final int FILHOTE_L = 36, FILHOTE_A = 74;
 	private static final int TINTA = 0xFF4A2A16, TINTA_FRACA = 0xFF92724E, TINTA_OURO = 0xFF9A6408, TINTA_VERDE = 0xFF2F6B3A;

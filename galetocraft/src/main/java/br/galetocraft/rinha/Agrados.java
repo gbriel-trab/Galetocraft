@@ -187,8 +187,11 @@ final class Agrados {
 		narrar(c, ctx, "agrado.antolhos", ctx.nome(c), g.nome(ctx.lingua()));
 	}
 
-	/** O ataque acabou: o Guizo, o Taiko e o Bumerangue contam mesmo se errar; o resto, só se acertou. {@code disfarce}: a Máscara agiu. */
-	static void atacou(Combatente atk, Combatente def, boolean acertou, boolean disfarce, MotorSuporte.Contexto ctx) {
+	/**
+	 * O ataque acabou: o Guizo, o Taiko e o Bumerangue contam mesmo se errar; o resto, só se acertou. {@code aMais}: o acerto a mais, o do
+	 * Bumerangue, chegou. {@code disfarce}: a Máscara agiu.
+	 */
+	static void atacou(Combatente atk, Combatente def, boolean acertou, boolean aMais, boolean disfarce, MotorSuporte.Contexto ctx) {
 		if (guizo(atk))
 			atk.agradoUsos++;
 		atk.batidas++;
@@ -200,7 +203,7 @@ final class Agrados {
 		}
 		if (atk.arremesso) {
 			atk.arremesso = false;
-			if (acertou)
+			if (aMais)
 				narrar(atk, ctx, "agrado.bumerangue", ctx.nome(atk));
 		}
 		if (acertou && disfarce) {

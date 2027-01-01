@@ -1,5 +1,6 @@
 package br.galetocraft.mato;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import br.galetocraft.itens.ItemDoTerreiro;
@@ -7,8 +8,12 @@ import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -23,14 +28,21 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.AllOfCondition;
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -87,11 +99,24 @@ public final class Milho {
 	static void registrar() {
 		CompostingChanceRegistry.INSTANCE.add(ESPIGA, 0.65f);
 		LootTableEvents.MODIFY.register((qual, tabela, origem, registros) -> {
-			if (!origem.isBuiltin() || !Blocks.SHORT_GRASS.getLootTable().equals(java.util.Optional.of(qual)) && !Blocks.TALL_GRASS.getLootTable().equals(java.util.Optional.of(qual)))
+			if (!origem.isBuiltin())
 				return;
-			tabela.withPool(LootPool.lootPool().add(LootItem.lootTableItem(ESPIGA))
+			final LootPool.Builder espiga = LootPool.lootPool().add(LootItem.lootTableItem(ESPIGA))
 					.when(LootItemRandomChanceCondition.randomChance(NO_CAPIM))
-					.when(InvertedLootItemCondition.invert(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registros.lookupOrThrow(Registries.ITEM), Items.SHEARS)))));
+					.when(InvertedLootItemCondition.invert(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registros.lookupOrThrow(Registries.ITEM), Items.SHEARS))));
+			if (Blocks.SHORT_GRASS.getLootTable().equals(Optional.of(qual)))
+				tabela.withPool(espiga);
+			else if (Blocks.TALL_GRASS.getLootTable().equals(Optional.of(qual))) // as duas metades caem juntas: sorteia só a primeira, a que ainda tem a outra de pé
+				tabela.withPool(espiga.when(AnyOfCondition.anyOf(inteiro(registros, DoubleBlockHalf.LOWER, 1), inteiro(registros, DoubleBlockHalf.UPPER, -1))));
 		});
+	}
+
+	/** Esta metade do capim alto, com a outra ainda no lugar. */
+	private static LootItemCondition.Builder inteiro(HolderLookup.Provider registros, DoubleBlockHalf metade, int outra) {
+		return AllOfCondition.allOf(
+				LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.TALL_GRASS)
+						.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, metade)),
+				LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(registros.lookupOrThrow(Registries.BLOCK), Blocks.TALL_GRASS)
+						.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, metade.getOtherHalf()))), new BlockPos(0, outra, 0)));
 	}
 }

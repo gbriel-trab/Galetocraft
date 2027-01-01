@@ -310,8 +310,8 @@ public class TelaCaixa extends TelaBase {
 			return;
 		naMao = null;
 		final UUID quem = de.quem().id(), outro = onde == null || onde.quem() == null ? null : onde.quem().id();
-		// fora de tudo, no próprio lugar, numa caixa cheia do quadro ou entre dois achados (que não estão no lugar deles): nada muda
-		if (onde == null || quem.equals(outro) || !onde.noBando() && onde.casa() < 0 || !de.noBando() && !onde.noBando() && procurando())
+		// fora de tudo, no próprio lugar, numa vaga do Bando para quem já é dele, numa caixa cheia do quadro ou entre dois achados (que não estão no lugar deles): nada muda
+		if (onde == null || quem.equals(outro) || !onde.noBando() && onde.casa() < 0 || !de.noBando() && !onde.noBando() && procurando() || outro == null && de.noBando() && onde.noBando())
 			return;
 		solto = quem;
 		soltoEm = new Voo(mx - FIGURA / 2.0, my - FIGURA / 2.0, Util.getMillis());
