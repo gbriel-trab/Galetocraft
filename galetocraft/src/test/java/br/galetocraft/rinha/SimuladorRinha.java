@@ -341,6 +341,19 @@ final class SimuladorRinha {
 		return soma / (es.size() - 1);
 	}
 
+	/** Em %: quantos duelos esta espécie vence, neste nível, contra cada uma das outras, os dois sempre com o golpe de maior efeito. */
+	static double duelos(String id, int nivel, int n) {
+		final Especie e = DadosGaletocraft.get().especie(id);
+		final List<Especie> outras = IntStream.rangeClosed(1, DadosGaletocraft.get().totalEspecies()).filter(i -> i != e.numero()).mapToObj(DadosGaletocraft.get()::especie).toList();
+		return outras.parallelStream().mapToInt(o -> {
+			final RandomSource rnd = RandomSource.create(1000L * e.numero() + o.numero());
+			int ganhou = 0;
+			for (int k = 0; k < n; k++)
+				ganhou += lutar(new Rinha(List.of(galeto(e, nivel, rnd, null)), List.of(galeto(o, nivel, rnd, null)), rnd, 0, false), null, new int[1]) ? 1 : 0;
+			return ganhou;
+		}).sum() * 100.0 / (n * outras.size());
+	}
+
 	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
 	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
 		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passivaId(), e.passiva(), e.alaPrincipal(),

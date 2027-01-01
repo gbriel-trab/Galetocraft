@@ -616,9 +616,10 @@ SO_DAS_FICHAS = [
                             "velocidade": 45},
      "peso_kg": 64.0, "passiva": "Adaptação", "passiva_descricao": None, "ala_principal": "Colossais", "ala_secundaria": "Couraçados",
      "probabilidade_macho": 0.5},
+    # números refeitos em 01/01/2027, a pedido do dono: vencia 94% dos duelos no nível 12 e 90% no 25 (ver FICHA_VESPERON.md)
     {"numero": 41, "id": "vesperon", "nome": "Vésperon", "raridade": "Mítico", "elementos": ["Escuridão", "Gelo"],
-     "atributos_nivel_50": {"ataque_fisico": 160, "ataque_magico": 25, "defesa_fisica": 95, "defesa_magica": 80, "hp": 130,
-                            "velocidade": 60},
+     "atributos_nivel_50": {"ataque_fisico": 160, "ataque_magico": 70, "defesa_fisica": 80, "defesa_magica": 70, "hp": 120,
+                            "velocidade": 50},
      "peso_kg": 38.0, "passiva": "Asa Caída", "passiva_descricao": None, "ala_principal": "Couraçados", "ala_secundaria": "Arcanos",
      "probabilidade_macho": 0.5},
     # do mar, com a criação livre. Só dois têm segunda ala: a turma de um quadro vai até dez (e os Hidromorfos já são dez com eles)
@@ -737,8 +738,8 @@ GRADE_DAS_FICHAS = {
           "N014", "G091"]),
     # fora de propósito: Rasante Ressonante e Instinto de Briga (com a asa acordada bateriam demais), os mágicos, as curas e os outros elementos
     41: (["garra_afiada", "concentracao", "gc041o003", "gc041o004", "gc041o005"],
-         {5: "carta_na_manga", 9: "gc019a005", 13: "bote_no_breu", 17: "gc041o003", 21: "ruido_branco", 25: "G087", 29: "espora_de_granizo",
-          33: "G099", 37: "gc041o004", 41: "luz_apagada", 44: "fumaca_e_espelhos", 47: "G090", 50: "gc041o005"},
+         {5: "carta_na_manga", 9: "ruido_branco", 13: "gc019a005", 17: "gc041o003", 21: "G099", 25: "G087", 29: "espora_de_granizo",
+          33: "bote_no_breu", 37: "gc041o004", 41: "luz_apagada", 44: "fumaca_e_espelhos", 47: "G090", 50: "gc041o005"},
          ["cai_a_noite", "truque_trocado", "primeira_neve", "espelho_de_gelo", "inverno_nos_ossos", "G085", "G091", "G088", "G089", "G094",
           "G141", "G136", "G100", "G098", "guarda_do_tatu"]),
     # os galetos do mar
