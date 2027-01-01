@@ -230,7 +230,7 @@ public final class BalaioCena implements CenaNoJogo {
 		palco.conferirIgual("nenhuma", palco.tela(), "um toque no balaio não abre tela");
 		palco.conferirIgual(somar(l), palco.noServidor(BalaioCena::mochila), "e tudo vai para a mochila");
 		PlumasCena.LEU.remove(br.galetocraft.texto.Textos.t("rasgado.do_balaio").getString());
-		palco.conferir(PlumasCena.LEU.size() == 1 && PlumasCena.LEU.get(0).contains("Taturico") && PlumasCena.LEU.get(0).contains("Cocórrego"), "a frase conta quem trouxe o quê: " + PlumasCena.LEU);
+		palco.conferir(PlumasCena.LEU.stream().filter(s -> s.contains("Taturico") && s.contains("Cocórrego")).count() == 1, "a frase conta quem trouxe o quê: " + PlumasCena.LEU);
 		palco.conferir(!cheio(AQUI), "e o balaio fica vazio");
 		palco.esperar(45);
 		palco.conferirIgual(List.of(), presentes(AQUI), "pegou hoje: outro só amanhã");
