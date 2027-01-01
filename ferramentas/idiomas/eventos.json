@@ -50,7 +50,7 @@
   "trio.chama.1": ["Ei! Levaram %s do nosso celeiro!", "Hey! Somebody took %s from our barn!"],
   "trio.chama.2": ["Você aí! Viu alguém passar com um saco furado? Levaram %s!", "You there! Did you see anyone with a torn sack? They took %s!"],
   "trio.chama.3": ["O celeiro amanheceu vazio! Levaram %s!", "The barn was empty this morning! They took %s!"],
-  "trio.pedido": ["Três pessoas levaram %s do celeiro esta noite. O saco tem um furo no fundo e deixou um rastro no chão. Você vai atrás?", "Three people took %s from the barn last night. The sack has a hole in the bottom and left a trail on the ground. Will you go after them?"],
+  "trio.pedido": ["Levaram %s do celeiro! O saco furado deixou um rastro no chão. Você vai atrás?", "Someone took %s from the barn! The torn sack left a trail. Will you follow it?"],
   "trio.vou": ["Vamos!", "Let's go!"],
   "trio.nao": ["Hoje não", "Not today"],
   "trio.hoje_nao": ["Sem problema. A gente se vira.", "No trouble. We'll manage."],

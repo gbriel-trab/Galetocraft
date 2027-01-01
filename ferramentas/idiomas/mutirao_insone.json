@@ -129,7 +129,7 @@
 	],
 	"insone.chegou": [
 		"Um trovão acordou um %1$s, e ele esqueceu como se dorme! Está na saída de %2$s, cantando fora de hora.",
-		"Thunder woke a %1$s, and it forgot how to sleep! It's outside %2$s, crowing at all hours."
+		"Thunder woke %1$s, and it forgot how to sleep! It's outside %2$s, crowing at all hours."
 	],
 	"insone.outra": [
 		"%1$s chegou a %2$s. Esta noite ninguém dorme!",
