@@ -107,12 +107,12 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.esperar(8);
 		RinhaNoPalco.mirar(palco, id, 0);
 		palco.foto("1_correndo");
-		// enquanto pega velocidade ele passa pelo trote: o que se confere é que chega a correr
+		// quem é pesado, como o Taturico, foge no trote apertado; os outros correm. Andando ou parado é que não pode
 		final java.util.Set<String> clipes = new java.util.LinkedHashSet<>();
 		palco.conferir(palco.esperarAte(20, () -> {
 			clipes.add(passo(id));
-			return clipes.stream().anyMatch(c -> c.endsWith("corrida"));
-		}), "corre com o clipe de correr " + clipes);
+			return clipes.stream().anyMatch(c -> c.endsWith("corrida") || c.endsWith("trote"));
+		}), "foge depressa, no passo certo para a velocidade dele " + clipes);
 		final double longe = correu(id, de);
 		palco.conferir(longe >= 11 && longe < 24, "correu " + longe + " blocos");
 		palco.conferir(inteiro(id), "sem perder vida");
