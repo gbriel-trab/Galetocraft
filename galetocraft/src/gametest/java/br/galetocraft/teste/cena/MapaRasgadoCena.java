@@ -545,6 +545,7 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		palco.esperar(24);
 		palco.foto("rasgado_15_galeto_cava");
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getBlockState(xis).is(BauBlock.BAU))), "o galeto cava e o baú aparece");
+		palco.esperarAte(100, () -> tenho("minecraft:dirt") == 1); // ela cai no chão, ele a cata e a joga para a pessoa
 		palco.conferirIgual(1, tenho("minecraft:dirt"), "e a terra vem para a mochila");
 		palco.comando("setblock " + xis.getX() + " " + xis.getY() + " " + xis.getZ() + " grass_block");
 	}
