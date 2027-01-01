@@ -90,6 +90,7 @@ public final class Chefes {
 		void aoMudar(Rinha r, int parte) {
 			final Modificador zanga = new Modificador("chefao_zangado", r.t("chefe.chefao.zanga"));
 			zanga.dano = ZANGA;
+			zanga.doChefe = true;
 			quem.mods.add(zanga);
 			r.cantar(r.t("chefe.chefao.zanga"), r.t("chefe.chefao.zangou", r.nomeDele(), ZANGA));
 		}
@@ -170,6 +171,7 @@ public final class Chefes {
 		void aoComecar(Rinha r) {
 			nuvem = new Modificador("nuvem_dourada", r.t("chefe.rei.nuvem"));
 			nuvem.esquiva = ESQUIVA;
+			nuvem.doChefe = true;
 			quem.mods.add(nuvem);
 			r.cantar(r.t("chefe.rei.carimbo.1"), r.t("chefe.rei.parte.1", r.nomeDele()));
 		}
@@ -221,6 +223,7 @@ public final class Chefes {
 			final Modificador m = new Modificador(id, nome);
 			m.dano = FORCA;
 			m.recebido = recebido;
+			m.doChefe = true;
 			quem.mods.add(m);
 		}
 

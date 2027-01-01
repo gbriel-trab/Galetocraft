@@ -32,6 +32,76 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Todas as mecânicas revisitadas (01/01/2027, pedido do dono)
+
+O dono pediu: "Vou te dar uma função agora de revisitar todas as mecânicas aprovadas no jogo até agora, você vai revisar cada uma e ver o que está errado ou com bugs."
+
+Cada mecânica deste documento foi lida contra o código, em oito partes. Só entrou na lista o que se confirmou no código, e o conserto foi sempre para o jogo fazer o que já estava combinado: o que mudaria uma regra está em "Para o dono decidir", no fim.
+
+**Nada mais some do bico do galeto.** Era o pior: o que ele carregava sumia em cinco situações.
+
+| O que estava errado | Como ficou | Código | Prova |
+|---|---|---|---|
+| Recolher o companheiro, sair do mundo ou começar uma Rinha com ele trabalhando na Estaca | Vai para o baú da Estaca. Se ela não está mais lá, cai no chão. | `trabalho/area/{Servente,Construtor}`, `ComServico` | NadaSome (`recolher`, `muro`) |
+| Recolher o companheiro com a árvore ainda caindo | As toras vão para a pessoa | `trabalho/{Companheiro,Tombo}`, `Papo` | NadaSome (`arvore`) |
+| Morrer com o companheiro carregado | Cai no chão junto com as coisas da pessoa (ou fica com ela, se o mundo guarda o inventário) | `Papo`, `Cata` | NadaSome (`morte`) |
+| Quebrar a Estaca sem baú ao lado, com o galeto carregado | Cai no chão | `trabalho/base/Estaca` | NadaSome (`estaca quebrada`) |
+| Fechar o mundo com os moradores da base no meio do serviço | Vai para o baú antes de o mundo gravar | `casa/Moradores`, `PoleiroMemoria` | NadaSome, com `GALETO_REABRE` |
+
+**Trabalho e base**
+
+- **Z sem mirar em nada** para o galeto de verdade: ele voltava sozinho à Estaca um segundo depois.
+- A Estaca dizia "falta gente" com o companheiro trabalhando nela, e ficava travada de cheia mesmo depois de ganhar um baú ao lado.
+- Com um item a mais de 32 blocos, o galeto ia e voltava sem se decidir. Agora ele deixa esse e segue.
+- **Prancheta:** limpar o terreno só com o companheiro destruía os minérios, e o que sobrava na caixa ficava preso nela depois de "Parar".
+- A aba Base mandava fazer a Pedreira e o Toco do Lenhador, aposentados na 0.14.0.
+
+**Rinha**
+
+- **O que é da luta do chefe é dele:** o couro do Nidhárok, a zanga dos chefões e a nuvem do Wukocó podiam ser roubados, arrancados ou virados do avesso. Os bônus que o chefe ganha lutando continuam à mercê de todo mundo.
+- **Silêncio do Selo** não travava o Nidhárok nem o golpe que um Mestre ensina. E a Concentração, que ninguém pode travar, agora avisa isso em vez de deixar uma trava que não faz nada.
+- Quem volta pelo **Juramento da Fênix** e cai outra vez conta como outro nocaute, como já era com os Sais de Cheiro.
+- O pedido **Todos de pé**, do velho do Fim, recusava os Sais de Cheiro, mas deixava passar o Juramento da Fênix, que faz o mesmo.
+- Com a cura cortada (Selo Antissutura), o Frankocó gastava a costura e o Renacocó as chamas sem recuperar nada. Agora eles guardam. Também sumiu o aviso "recupera 0 de Vigor".
+- No **Ô de casa!**, quem esperava na fila contava como aliado de quem lutava. Agora é um contra um.
+- **Bumerangue:** dizia "bateu duas vezes" mesmo quando o primeiro acerto já derrubava, e não voltava quando um golpe em sequência parava no meio (o Cerco das Pinças). **Dominó:** não passava adiante o que sobrava da asa do Vésperon.
+
+**Nível de quem está do outro lado:** a Escada, o galista e o aprendiz olhavam para os três primeiros do Bando, e não para os três que lutam.
+
+**Mundo, chefes e eventos**
+
+- O **dono do ninho** se acalmava em dois segundos no sol. Agora fica 30 segundos atrás de quem mexeu no ninho, como combinado.
+- O **ímã** e o galeto de carga puxavam prêmios reservados para outra pessoa.
+- **Galeto famoso:** pagava duas vezes se fosse capturado depois de vencido, e o chefe de terra pagava também o prêmio de famoso.
+- **Chefe de terra** capturado sem Rinha não contava: a terra continuava brava e nascia outro.
+- **Redutos no mar aberto** nunca traziam ninguém.
+- **Chefe de todos:** quem estava na tela de morte na hora da vitória ficava sem o prêmio. Agora ele espera a pessoa voltar.
+- **O galo que não dorme:** descansava quando se curava na luta, e, depois de cair, voltava a ficar de pé se mais alguém tivesse entrado para ajudar.
+- **Encantado do evento:** o evento podia acabar sozinho quando ele passeava até o terreno vizinho, e o aviso sumia para quem saía do jogo e voltava.
+- **Presente da terra amiga:** quem saía do jogo dentro dela e voltava noutro dia não o recebia.
+- **O trio atrapalhado:** quem perdeu a sua Rinha e ficou por perto agora também vence junto com quem vence depois. O texto já dizia isso: "quem topou e está por perto na hora da vitória vence junto".
+- **Donos e chefões:** na cena do fim da luta apareciam dois do mesmo.
+- **Mestre Granizo e Mestra Penumbra** acampavam pelo mundo. Agora ficam só nas casas deles, como combinado em 29/12.
+- **Capim alto:** dava Milho no dobro do combinado (10 em 100, no lugar de 5), porque cada metade sorteava a sua espiga.
+
+**Vilas, casa e telas**
+
+- Quebrar o pano do **estúdio do fotógrafo** enquanto ele andava até o posto derrubava o servidor.
+- O papel de quem quer um **filhote** fechava sozinho, e o **baú do mapa rasgado** podia ser quebrado por outra pessoa, e o dono perdia o que havia nele. Agora só o dono o quebra antes de abrir.
+- **Compadres** deixavam de ser compadres quando um mudava de nome ou evoluía. Os antigos voltam a ser, desde que ainda estejam como no dia.
+- No criativo, com a mochila cheia, o **ovo** sumia. A Linhagem escrevia nomes como "=Bolinha=".
+- A **Caixa** avisava "Bando cheio" quando não era o caso, e a **Balança** ignorava um segundo galeto escolhido depressa.
+- No **Concurso de canto**, dois cliques rápidos ao inscrever o galeto fechavam a tela. E a **roda** do galeto, ao voltar da ficha, achava que a tecla ainda estava segurada.
+
+**Textos corrigidos aqui:** os prêmios da Copa, a tabela dos Ninhos do mato, a Pena Pintada (vale o galeto escolhido) e a espécie do filhote, que não batiam com o jogo.
+
+Provas novas: `AcertosDoMotorTest` (12 casos da Rinha), `CompadresTest` e as cenas NadaSome e Acertos (ninho, ímã, prêmio na tela de morte, baú do mapa, Estaca cheia e capim alto).
+
+**Para o dono decidir:**
+
+- **Selo da Cabana**, do Cabacocó: o texto diz 5% por rodada, por 2 rodadas, mas ele tira em 3 fins de rodada, 15% no total. Está no jogo como sempre esteve. Acertar para 10% enfraquece o Cabacocó; a outra saída é acertar o texto.
+- **Mestre Granizo** levava o Cisneve, que é uma primeira forma; os outros Mestres só levam galetos formados. Pus o Morsgard no lugar dele; se o dono preferir outro, é só dizer.
+
 ## O Ô de casa! numa luta só, e na porta de verdade (01/01/2027, pedido do dono)
 
 O dono pediu: "Veja a mecânica do Ô de casa dentro do mod, sinto ela meio bugada, os galetos aparecendo muito longe e que poderia ser um combate sequencial."
@@ -763,7 +833,7 @@ Pedido do dono: *"Quero que refaça as penas de captura dentro do jogo, deixe el
 | de Chumbo | galeto de 10 kg ou mais | +30 |
 | Pé de Vento | Agilidade 100 ou mais | +30 |
 | Figurinha | espécie que você já capturou | +30 |
-| Pintada | mesmo elemento do primeiro do seu Bando | +30 |
+| Pintada | mesmo elemento do galeto escolhido (o da barrinha de baixo) | +30 |
 | Teimosa | ele já escapou de você | +30 |
 | de Primeira | só na primeira tentativa | +50; se errar, ele cisma na hora |
 | de Cafuné | sempre | não soma nada, mas ele chega com 20 de Têmpera no melhor atributo |
@@ -1131,7 +1201,7 @@ Caipira também manda. Seis galetos da espécie mais comum possível, um para ca
 Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça de chaminé e uma janela acesa num canto que estava vazio: é uma cabana, e ela é um Cabacocó sentado.
 
 1. **Quando ela vem:** a cada três noites, no máximo, para quem anda de noite na mata com três galetos ou mais no Bando. Aparece de 30 a 50 blocos, ao lado ou atrás de quem passa, nunca na frente dos olhos. Não está no mapa, e a mira não conta quem é: a surpresa é dela. Ao amanhecer, some em fumaça.
-2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três primeiros do Bando e com o Vigor de dois galetos e meio.
+2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três que vão lutar e com o Vigor de dois galetos e meio.
 3. **A regra é a janela.** Acesa, porta aberta: pode bater. Apagada, porta fechada: os golpes quase não passam, e ela não ataca. É a hora de respirar, comer ou se curar.
 4. **Vencida, ela escolhe com você:** *Vem comigo* (entra no Bando ou na Caixa, no máximo no nível 50, sem gastar a Pena, mas é preciso ter uma) ou *Vai morar na vila* (senta na beira da vila conhecida mais perto que ainda não tem casa assim, com a janela acesa toda noite e um bom-dia para quem passa). Sem pressa: ela lembra que está esperando, e, se você for embora sem responder, volta noutra noite, em qualquer lugar.
 
@@ -1269,19 +1339,19 @@ Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para q
 
 No largo de toda cidade há um espantalho segurando uma lousa. Um clique nele abre a chave: oito Bandos, três lutas seguidas (quartas, semifinal e final), sem inscrição nem aposta, quantas vezes a pessoa quiser.
 
-1. **Quem compete:** cópias dos Bandos de quem joga neste mundo, estejam as pessoas no jogo ou não (até seis), e, no que faltar, gente dos povos, com os galetos da terra de cada um. Pelo menos um é sempre da própria cidade. No lugar de um amigo fica um espantalho com o nome dele. O mundo lembra os três primeiros do Bando de cada um, dos 32 que jogaram por último.
+1. **Quem compete:** cópias dos Bandos de quem joga neste mundo, estejam as pessoas no jogo ou não (até seis), e, no que faltar, gente dos povos, com os galetos da terra de cada um. Pelo menos um é sempre da própria cidade. No lugar de um amigo fica um espantalho com o nome dele. O mundo lembra os três que lutam por cada um (o escolhido e mais dois), dos 32 que jogaram por último.
 2. **O que se sabe antes:** quem são os oito, os três galetos de cada um e a regra (o mote) de cada fase. Os golpes ficam em segredo.
 3. **Entre uma luta e outra:** a pessoa vê quem vem e escolhe outros três, do Bando ou da Caixa, na ordem em que entram. O Bando volta inteiro, os do outro lado vêm no nível do trio, e não vale comida nem adereço.
 4. **As outras lutas** se resolvem sozinhas, com o mesmo motor, no nível de quem joga. Quem cai vê a Copa chegar até o fim e começa outra quando quiser. Só não conta a luta que o próprio mundo atrapalhou.
 
 | Até onde foi | O que leva (cada prêmio sai uma vez por semana do jogo) |
 |---|---|
-| Semifinal | 2 pratos do povo de quem ela venceu |
-| Vice | 3 pratos e, à escolha, 2 Penas de Cafuné ou 2 Penas Pé de Vento |
-| Campeã | a **Taça da Copa**, o desenho *Taça de palha* do estandarte, a planta da estátua do galeto do último golpe e, à escolha, 1 Pena de Primeira, 4 pratos ou 1 adereço |
+| Semifinal | 1 prato do povo de quem ela venceu e 2 Espigas pequenas |
+| Vice | 2 pratos, 1 Espiga média e, à escolha, 2 Espigas médias, 1 Purpurina ou 2 Penas de Cafuné |
+| Campeã | a **Taça da Copa**, o desenho *Taça de palha* do estandarte, a planta da estátua do galeto do último golpe e, à escolha, 1 Milho Dourado, 2 Purpurinas ou 1 adereço |
 
 - **A taça** tem na chapa o nome de quem ganhou e o do galeto do último golpe, e na alça uma fita da cor do elemento dele. Quebrada, volta para a mochila com tudo escrito. O nome do último campeão fica também na plaqueta do espantalho daquela cidade, para todos.
-- **A estátua:** se a do galeto do último golpe já está no Livro de Plantas, vem a de outro do time; se estão todas, 3 marmitas no lugar.
+- **A estátua:** se a do galeto do último golpe já está no Livro de Plantas, vem a de outro do time; se estão todas, 2 Espigas grandes no lugar.
 - **XP e Têmpera:** cada fase rende na primeira vitória da semana. Grão, nunca.
 - **No mapa:** a cidade fica marcada enquanto há uma Copa no meio ou um prêmio esperando.
 - **Como jogam os outros:** quanto mais perto da taça, melhor eles escolhem golpes e trocam de galeto (`fases`, em `copa.json`).
@@ -1555,16 +1625,16 @@ Nascem no chão do mundo, em **terreno novo**: na superfície, nas cavernas, no 
 
 | Lugar | Duas destas | 25 em 100 | 5 em 100 |
 |---|---|---|---|
-| Fim | 1-2 Pérola de Ender, 2-4 Fruta-do-Coro, 2-4 Pena, 1-2 Membrana de Espectro | 1 Casco de Shulker, 1-2 Bafo do Dragão, 1-2 Diamante | 1 Pena de Cafuné, 2 Casco de Shulker, 1 disco C418 – 11 |
-| Nether | 2-4 Quartzo do Nether, 3-6 Pepita de Ouro, 1-2 Fungo do Nether, 1-2 Creme de Magma, 1-3 Pó de Pedra-Luminosa, 1-2 Bola de Fogo | 1 Vara de Blaze, 1-2 Lingote de Ouro, 1 Lágrima de Ghast | 1 Detritos Ancestrais, 1 Crânio de Esqueleto-Wither, 1 disco C418 – mall |
-| Fundo da terra (abaixo de 0) | 1-3 Ferro Bruto, 2-4 Pó de Redstone, 2-4 Lápis-Lazúli, 1-2 Ouro Bruto, 3-5 Tocha | 1 Diamante, 1 Pena de Toca, 2-4 Fragmento de Ametista | 2 Diamante, 1-2 Fragmento de Eco, 1 disco C418 – 13 |
-| Caverna | 1-3 Carvão, 1-2 Ferro Bruto, 1-3 Cobre Bruto, 1-2 Linha, 2-4 Tocha | 1 Pena de Toca, 2-4 Pó de Redstone, 1-2 Ouro Bruto | 1 Diamante, 1 Etiqueta, 1 disco C418 – cat |
-| Neve e gelo | 1-2 Pele de Coelho, 1-2 Couro, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1 Esmeralda, 2-4 Gelo Compactado | 1 Diamante, 1 Pena Pintada, 1 disco C418 – wait |
-| Montanha | 1-3 Carvão, 1-3 Sílex, 1-2 Ferro Bruto, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1 Esmeralda, 1-2 Ouro Bruto | 1 Diamante, 3 Esmeralda, 1 disco C418 – stal |
-| Deserto e savana | 1-3 Cobre Bruto, 2-4 Pepita de Ouro, 1-2 Osso, 1-2 Pele de Coelho, 1-3 Pena | 1 Pena Pé de Vento, 1-2 Ouro Bruto, 1 Escama de Tatu | 1 Pé de Coelho, 1 Maçã Dourada, 1 disco C418 – strad |
-| Praia, rio e mangue | 1-3 Bola de Argila, 1-2 Bacalhau Cru, 1-2 Bola de Slime, 1-2 Bolsa de Tinta, 1-2 Fragmento de Prismarinho, 1-3 Pena | 1 Pena Molhada, 1 Escama de Tartaruga, 1 Concha de Náutilo | 1 Esponja, 1 Coração do Mar, 1 disco C418 – mellohi |
-| Floresta, taiga e selva | 1-2 Maçã, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo, 1-2 Favo de Mel, 2-4 Graveto | 1 Pena do Sereno, 1 Quirera, 1 Frasco de Mel | 1 Maçã Dourada, 1 Sela, 1 disco C418 – chirp |
-| Campo e o resto | 1-3 Milho, 1-3 Sementes de Trigo, 1-3 Pena, 1-2 Ovo, 1-2 Cenoura, 1-2 Batata | 1 Quirera, 1 Pena Pintada, 1-2 Punhado de Grãos | 1 Maçã Dourada, 1 Etiqueta, 1 disco C418 – far |
+| Fim | 1-2 Pérola de Ender, 2-4 Fruta-do-Coro, 2-4 Pena, 1-2 Membrana de Espectro | 1 Casco de Shulker, 1-2 Bafo do Dragão, 1-2 Espiga Média, 1 Sais de Cheiro | 1 Pena de Cafuné, 1 Espiga Grande, 1 disco C418 – 11 |
+| Nether | 2-4 Quartzo do Nether, 3-6 Pepita de Ouro, 1-2 Fungo do Nether, 1-2 Creme de Magma, 1-3 Pó de Pedra-Luminosa, 1-2 Bola de Fogo | 1 Vara de Blaze, 1 Espiga Média, 1 Lágrima de Ghast, 1 Pimenta-Malagueta | 1 Detritos Ancestrais, 1 Crânio de Esqueleto-Wither, 1 disco C418 – mall |
+| Fundo da terra (abaixo de 0) | 1-3 Ferro Bruto, 2-4 Pó de Redstone, 2-4 Lápis-Lazúli, 1-2 Ouro Bruto, 3-5 Tocha | 1 Espiga Média, 1 Pena de Toca, 2-4 Fragmento de Ametista, 1 Disco Riscado | 1 Espiga Grande, 1-2 Fragmento de Eco, 1 disco C418 – 13 |
+| Caverna | 1-3 Carvão, 1-2 Ferro Bruto, 1-3 Cobre Bruto, 1-2 Linha, 2-4 Tocha | 1 Pena de Toca, 2-4 Pó de Redstone, 1-2 Espiga Pequena, 1 Sopa de Pedra | 1 Espiga Grande, 1 Etiqueta, 1 disco C418 – cat |
+| Neve e gelo | 1-2 Pele de Coelho, 1-2 Couro, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1-2 Espiga Pequena, 2-4 Gelo Compactado, 1 Chá de Boldo | 1 Espiga Grande, 1 Pena Pintada, 1 disco C418 – wait |
+| Montanha | 1-3 Carvão, 1-3 Sílex, 1-2 Ferro Bruto, 1-3 Pena, 1-2 Ovo | 1 Pena de Chumbo, 1-2 Espiga Pequena, 1-2 Ouro Bruto, 1 Angu Reforçado | 1 Espiga Grande, 3 Esmeralda, 1 disco C418 – stal |
+| Deserto e savana | 1-3 Cobre Bruto, 2-4 Pepita de Ouro, 1-2 Osso, 1-2 Pele de Coelho, 1-3 Pena | 1 Pena Pé de Vento, 1-2 Espiga Pequena, 1 Escama de Tatu, 1 Limão em Conserva | 1 Pé de Coelho, 1 Espiga Grande, 1 disco C418 – strad |
+| Praia, rio e mangue | 1-3 Bola de Argila, 1-2 Bacalhau Cru, 1-2 Bola de Slime, 1-2 Bolsa de Tinta, 1-2 Fragmento de Prismarinho, 1-3 Pena | 1 Pena Molhada, 1 Escama de Tartaruga, 1 Concha de Náutilo, 1 Tinta de Lula | 1 Espiga Grande, 1 Coração do Mar, 1 disco C418 – mellohi |
+| Floresta, taiga e selva | 1-2 Maçã, 1-3 Bagas Doces, 1-3 Pena, 1-2 Ovo, 1-2 Favo de Mel, 2-4 Graveto | 1 Pena do Sereno, 1 Quirera, 1-2 Espiga Pequena, 1 Gengibre Cristalizado | 1 Espiga Grande, 1 Sela, 1 disco C418 – chirp |
+| Campo e o resto | 1-3 Milho, 1-3 Sementes de Trigo, 1-3 Pena, 1-2 Ovo, 1-2 Cenoura, 1-2 Batata | 1 Quirera, 1 Pena Pintada, 1-2 Espiga Pequena, 1 Rapadura | 1 Espiga Grande, 1 Etiqueta, 1 disco C418 – far |
 
 
 ### Minerar
@@ -1607,7 +1677,7 @@ Pedido do dono: "Pode começar a reprodução dos galetos". No meio do caminho e
 
 ### As regras
 
-- **Espécie:** a da mãe. Se a espécie dela só tem machos no jogo, a do pai.
+- **Espécie:** a da mãe. Se a espécie do pai só tem machos no jogo (Ventisco, Trovim), a dele, senão ela nunca nasceria.
 - **Sangue:** o atributo escolhido é garantido. Cada um dos outros cinco tem 50 em 100 de sair igual ao da mãe ou ao do pai; se não sair, é sorteado, mas **nunca abaixo do mais fraco dos dois** (0.9.0). Antes de gastar o milho, a tela mostra o que pode sair em cada atributo ("24+").
 - **Pena dourada:** se a mãe ou o pai tem, 10 em 100.
 - **O golpe ensinado** ocupa a vaga de compadre. O filhote pode trocá-lo depois, dividindo espiga, como qualquer galeto.

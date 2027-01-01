@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,6 +39,8 @@ public class TelaFilhote extends TelaBase {
 	private final Segurar segurar = new Segurar(40);
 	/** Quem ela pensa em mandar (null = ainda escolhe). */
 	private @Nullable UUID escolhido;
+	/** De onde ela a abriu: do quadro ou de uma coisa do outro lado do largo. */
+	private @Nullable Vec3 daqui;
 
 	public TelaFilhote(Screen pai, Quadro.Mostra mostra, PedeFilhote pede) {
 		super(Textos.t("pedido.filhote"));
@@ -70,7 +73,9 @@ public class TelaFilhote extends TelaBase {
 
 	@Override
 	public void tick() {
-		if (minecraft.player == null || !minecraft.player.isAlive() || !minecraft.player.blockPosition().closerThan(mostra.quadro(), Quadro.ALCANCE)) {
+		if (daqui == null && minecraft.player != null)
+			daqui = minecraft.player.position();
+		if (minecraft.player == null || !minecraft.player.isAlive() || !minecraft.player.position().closerThan(daqui, TelaQuadro.LONGE)) {
 			escolhido = null;
 			minecraft.setScreen(null);
 			return;

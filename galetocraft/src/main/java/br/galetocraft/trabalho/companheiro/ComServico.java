@@ -72,8 +72,6 @@ public abstract class ComServico implements Tarefa {
 
 	@Override
 	public void encerrar(ServerPlayer quem) {
-		final GaloEntity c = Companheiro.corpo(quem);
-		if (c != null)
-			servico.largar(quem.level(), quem, c);
+		servico.largar(quem.level(), quem, Companheiro.corpo(quem)); // sem o corpo também: recolhido ou guardado às pressas, o que ele levava não some
 	}
 }

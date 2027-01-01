@@ -208,7 +208,7 @@ public final class Servente implements Servico {
 	}
 
 	private boolean tombar(ServerLevel mundo, ServerPlayer quem) {
-		if (tombo.andar(mundo, quem, (o, l) -> cata.cair(mundo, o, null, l)))
+		if (tombo.andar(quem, (o, l) -> cata.cair(mundo, o, null, l)))
 			return true;
 		tombo = null;
 		arvore = null;
@@ -354,13 +354,16 @@ public final class Servente implements Servico {
 	}
 
 	@Override
-	public void largar(ServerLevel mundo, ServerPlayer quem, GaloEntity c) {
+	public void largar(ServerLevel aqui, ServerPlayer quem, @Nullable GaloEntity c) {
+		final ServerLevel mundo = (ServerLevel) estaca.getLevel(); // a pessoa pode já estar noutra dimensão
 		if (tombo != null)
-			tombo.acabar(mundo, quem, (o, l) -> cata.cair(mundo, o, null, l));
+			tombo.acabar(quem, (o, l) -> cata.cair(mundo, o, null, l));
 		tombo = null;
 		bicada.parar(mundo, c);
-		c.abrir(null);
-		c.levar(ItemStack.EMPTY);
+		if (c != null) {
+			c.abrir(null);
+			c.levar(ItemStack.EMPTY);
+		}
 		for (ItemStack s : cata.esvaziar(mundo))
 			estaca.entregarTudo(mundo, s);
 		if (!mao.isEmpty())

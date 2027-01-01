@@ -512,7 +512,7 @@ public final class Visitas {
 			return null;
 		final Terreno terreno = teto ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
 		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
-			final BlockPos pos = Lugares.ponto(p, terreno, subsolo || teto ? 8 : 14, 32, null);
+			final BlockPos pos = Lugares.ponto(p, terreno, subsolo || teto ? 8 : 14, 32, null, h.agua() && Nado.sabe(especie));
 			if (pos == null || pos.distToCenterSqr(centro.getX(), pos.getY(), centro.getZ()) > raio * raio || i < Lugares.ESCONDIDAS && Lugares.visto(mundo, pos)
 					|| Lugares.naAguaRasa(mundo, pos) && !h.agua() || !Lugares.cabe(mundo, g.getType(), pos, terreno))
 				continue;

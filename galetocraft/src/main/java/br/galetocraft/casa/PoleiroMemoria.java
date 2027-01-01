@@ -231,6 +231,12 @@ public final class PoleiroMemoria extends BlockEntity {
 		return vida.lida();
 	}
 
+	/** O mundo vai fechar, e nenhum tick mais corre: quem trabalhava entrega agora o que levava. */
+	void fechou() {
+		if (!isRemoved())
+			vida.recolher();
+	}
+
 	void tomarPosse(Player jogador) {
 		tomarPosse(jogador.getUUID(), jogador.getPlainTextName());
 	}
@@ -267,10 +273,11 @@ public final class PoleiroMemoria extends BlockEntity {
 		setChanged();
 	}
 
-	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível, o apelido e o que ele sabe fazer. */
+	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível, o apelido, o que ele sabe fazer e de quem é compadre. */
 	private static boolean igual(Guardado r, Guardado g) {
 		return r.id().equals(g.id()) && r.especie().equals(g.especie()) && r.individuo().nivel() == g.individuo().nivel()
-				&& r.memoria().apelido().equals(g.memoria().apelido()) && Talentos.de(r).equals(Talentos.de(g));
+				&& r.memoria().apelido().equals(g.memoria().apelido()) && Talentos.de(r).equals(Talentos.de(g))
+				&& r.individuo().quemEnsinou().equals(g.individuo().quemEnsinou());
 	}
 
 	// ---------------------------------------------------------------- o balaio

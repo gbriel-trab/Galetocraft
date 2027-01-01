@@ -49,6 +49,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -341,6 +342,7 @@ public final class Companheiro {
 			Dupla.chamou(quem);
 		} else if (l != null && l.tarefa != null) {
 			l.depois = null;
+			l.area = null;
 			largar(quem, l);
 		} else if (!ColoEMontaria.montado(quem))
 			ColoEMontaria.recolher(quem);
@@ -513,7 +515,7 @@ public final class Companheiro {
 			final int catou = l.papo.viver(quem, corpo(quem), agora);
 			if (catou > 0 && (l.tarefa == null || l.tarefa instanceof Catar))
 				l.somar(Talento.CARGA, Talentos.nivel(g, Talento.CARGA) > 0 ? catou : 0);
-			if (l.tarefa == null && l.depois == null && !l.papo.entregando() && l.papo.noChao() > 0)
+			if (l.tarefa == null && l.depois == null && !l.papo.entregando() && l.papo.haPerto(quem.position(), new Catar(l.papo, quem.position()).longe()))
 				comecar(l, l.talento, new Catar(l.papo, quem.position()), null);
 			if (l.area != null && l.tarefa == null && l.depois == null && !l.papo.entregando() && agora >= l.voltaEm)
 				voltarAArea(quem, g, l, agora);
@@ -618,10 +620,11 @@ public final class Companheiro {
 	}
 
 	private static void sair(ServerPlayer quem) {
-		final Lida l = LIDAS.remove(quem.getUUID());
+		final Lida l = LIDAS.get(quem.getUUID());
 		if (l == null)
 			return;
-		fechar(quem, l);
+		fechar(quem, l); // com ela ainda aqui: a árvore que estava no ar cai no papo dele, e dele vai para a pessoa
+		LIDAS.remove(quem.getUUID());
 		ServerPlayNetworking.send(quem, Andamento.NINGUEM);
 	}
 
@@ -674,9 +677,14 @@ public final class Companheiro {
 
 	/** O que saiu deste bloco cai ali mesmo, e ele cata depois. */
 	static void cair(ServerPlayer quem, Vec3 onde, List<ItemStack> oque) {
+		cair(quem, quem.level(), onde, oque);
+	}
+
+	/** O mesmo, no mundo em que o bloco estava: se a pessoa já foi para outro, ele leva junto. */
+	static void cair(ServerPlayer quem, ServerLevel mundo, Vec3 onde, List<ItemStack> oque) {
 		final Lida l = LIDAS.get(quem.getUUID());
 		if (l != null)
-			l.papo.cair(quem, onde, oque);
+			l.papo.cair(quem, mundo, onde, oque);
 	}
 
 	/** O que ele fisgou pula da água para o lado dele. */

@@ -46,6 +46,7 @@
   "motor.sem_redutores": ["%s não tinha redutores.", "%s had no debuffs."],
   "motor.ignorou_reducao": ["%s ignorou a redução!", "%s ignored the debuff!"],
   "motor.nenhum_golpe": ["%s ainda não usou nenhum golpe.", "%s hasn't used a move yet."],
+  "motor.nada_trava": ["O último golpe de %s foi a Concentração, e essa ninguém trava.", "The last move of %s was Deep Breath, and nobody can lock that one."],
   "motor.roubou": ["%1$s roubou %2$s de %3$s!", "%1$s stole %2$s from %3$s!"],
   "motor.arrancou_defesas": ["%1$s arrancou as defesas de %2$s!", "%1$s tore the defenses off %2$s!"],
   "motor.sem_defesas": ["%s não tinha defesas para arrancar.", "%s had no defenses to tear off."],

@@ -9,8 +9,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -34,9 +36,13 @@ final class Papo {
 	private boolean entregando;
 
 	/** Isto saiu daqui: cai no chão. */
-	void cair(ServerPlayer quem, Vec3 onde, List<ItemStack> oque) {
+	void cair(ServerPlayer quem, ServerLevel mundo, Vec3 onde, List<ItemStack> oque) {
+		if (mundo != quem.level()) {
+			oque.forEach(cata::devolver);
+			return;
+		}
 		final GaloEntity c = Companheiro.corpo(quem);
-		cata.cair(quem.level(), onde, c == null ? null : c.position(), oque);
+		cata.cair(mundo, onde, c == null ? null : c.position(), oque);
 	}
 
 	/** O mesmo, num pulo até o pé dele: o peixe que sai da água. */
@@ -123,8 +129,19 @@ final class Papo {
 		return cata.noChao();
 	}
 
-	/** Ele vai embora agora: o que levava e o que ainda ia catar vão direto para a pessoa. */
+	/** Há o que catar a esta distância da pessoa? O que acabou de cair ainda vai parar. */
+	boolean haPerto(Vec3 pessoa, double longe) {
+		final ItemEntity i = cata.noChao() == 0 ? null : cata.maisPerto(pessoa);
+		return cata.noChao() > 0 && (i == null || i.position().closerThan(pessoa, longe));
+	}
+
+	/** Ele vai embora agora: o que levava e o que ainda ia catar vão direto para a pessoa. Ela morreu: cai tudo ali, com o que era dela. */
 	void esvaziar(ServerPlayer quem) {
+		if (!quem.isAlive() && !quem.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
+			for (ItemStack s : cata.soltar())
+				Containers.dropItemStack(quem.level(), quem.getX(), quem.getY(), quem.getZ(), s);
+			return;
+		}
 		voando.removeIf(v -> chegou(quem, v, v.chega));
 		for (ItemStack s : cata.esvaziar(quem.level())) {
 			guardar(quem, s);

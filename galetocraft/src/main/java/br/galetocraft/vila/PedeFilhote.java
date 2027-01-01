@@ -155,7 +155,7 @@ public record PedeFilhote(String especie, int atributo, Pessoa quem, int dias, b
 		final ServerLevel mundo = p.level();
 		final QuadroMemoria q = QuadroMemoria.abertos(mundo).filter(x -> x.getBlockPos().equals(e.quadro())).findFirst().orElse(null);
 		final PedeFilhote pede = q == null || !p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p)
-				|| !p.blockPosition().closerThan(e.quadro(), Quadro.ALCANCE) ? null : q.filhote(mundo);
+				|| !Quadro.aoAlcance(p, q) ? null : q.filhote(mundo);
 		final EquipeTreinador eq = EquipeTreinador.de(p);
 		final Guardado g = eq.achar(e.galeto());
 		if (pede == null || g == null || pede.feito || !pede.especie.equals(e.especie()) || pede.atributo != e.atributo() || !pede.serve(g) || trava(eq, g) != Mato.Trava.NENHUMA)

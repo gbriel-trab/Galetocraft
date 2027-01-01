@@ -7,11 +7,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.jogador.Recados;
+import br.galetocraft.mixin.ItemNoChaoAcesso;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
@@ -89,6 +91,12 @@ public final class Premios {
 			e.setPickUpDelay(30);
 			mundo.addFreshEntity(e);
 		}
+	}
+
+	/** Este item no chão é prêmio de outra pessoa? */
+	public static boolean deOutro(ItemEntity i, Player quem) {
+		final UUID dono = ((ItemNoChaoAcesso) i).galetocraft$deQuem();
+		return dono != null && !dono.equals(quem.getUUID());
 	}
 
 	/** As coisas saltam do chão, na frente da pessoa, e vão para ela. */

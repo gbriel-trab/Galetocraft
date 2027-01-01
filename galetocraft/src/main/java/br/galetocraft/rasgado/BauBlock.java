@@ -6,6 +6,7 @@ import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.LugarBlock;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -49,6 +50,13 @@ public final class BauBlock extends BlocoDoTerreiro implements EntityBlock {
 	static void registrar() {
 		BAU = ModBlocos.registrar("bau_do_galeto", BauBlock::new, LugarBlock.daVila(propriedades()).mapColor(MapColor.WOOD).sound(SoundType.WOOD).lightLevel(e -> 4), ModBlocos.comDica("bau_do_galeto"));
 		BauMemoria.TIPO = ModBlocos.memoria("bau_do_galeto", BauMemoria::new, BAU);
+		PlayerBlockBreakEvents.BEFORE.register((mundo, quem, onde, estado, memoria) -> {
+			if (!(memoria instanceof BauMemoria m) || m.ehDe(quem) || m.entregue())
+				return true;
+			if (quem instanceof ServerPlayer p)
+				deOutro(p, m);
+			return false;
+		});
 	}
 
 	/** O baú que estava ali aparece, com a frente para quem cavou. */
@@ -85,11 +93,15 @@ public final class BauBlock extends BlocoDoTerreiro implements EntityBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	private static void deOutro(ServerPlayer p, BauMemoria m) {
+		p.displayClientMessage(Textos.t("rasgado.bau_de", m.dono()).withStyle(ChatFormatting.GOLD), true);
+	}
+
 	private static void abrir(ServerPlayer p, BauMemoria m, BlockPos onde) {
 		if (m.aberto())
 			return;
 		if (!m.ehDe(p)) {
-			p.displayClientMessage(Textos.t("rasgado.bau_de", m.dono()).withStyle(ChatFormatting.GOLD), true);
+			deOutro(p, m);
 			return;
 		}
 		m.abrir();

@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.obra;
 
+import org.jspecify.annotations.Nullable;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Bicada;
 import br.galetocraft.trabalho.Servico;
@@ -70,5 +71,5 @@ final class Construtor implements Servico {
 	}
 
 	@Override
-	public void largar(ServerLevel mundo, ServerPlayer quem, GaloEntity c) {}
+	public void largar(ServerLevel mundo, ServerPlayer quem, @Nullable GaloEntity c) {}
 }

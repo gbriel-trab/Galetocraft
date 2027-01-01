@@ -99,7 +99,7 @@ public final class Compadres {
 	}
 
 	private static Guardado aprendeu(Guardado aluno, Guardado professor, String golpe) {
-		return aprendeu(aluno, Assinatura.de(professor), golpe);
+		return aprendeu(aluno, Assinatura.comId(professor), golpe);
 	}
 
 	/**
@@ -124,7 +124,7 @@ public final class Compadres {
 
 	/** Um destes dois ensinou um golpe ao outro? */
 	public static boolean saoCompadres(Guardado um, Guardado outro) {
-		return Assinatura.de(um).equals(outro.individuo().quemEnsinou()) || Assinatura.de(outro).equals(um.individuo().quemEnsinou());
+		return Assinatura.eh(um, outro.individuo().quemEnsinou()) || Assinatura.eh(outro, um.individuo().quemEnsinou());
 	}
 
 	/** Quem ensinou o golpe de compadre, como se lê: "Taturico, o Teimoso". "" se ninguém ensinou. */

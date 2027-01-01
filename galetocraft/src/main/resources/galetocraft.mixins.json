@@ -10,6 +10,7 @@
 		"EndDragonFightMixin",
 		"EntityTypeMixin",
 		"FornalhaAcesso",
+		"ItemNoChaoAcesso",
 		"JigsawPlacementPlacerMixin",
 		"LivingEntityMixin",
 		"NaturalSpawnerMixin",

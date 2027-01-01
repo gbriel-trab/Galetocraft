@@ -12,6 +12,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.client.casa.BaseNoMundo;
+import br.galetocraft.registro.AbaDoMod;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
@@ -238,7 +239,7 @@ public final class TelaTurma extends TelaBase {
 			g.drawString(font, f, x, linha, Terreiro.SUAVE, true);
 			linha += 10;
 		}
-		final List<Block> blocos = PostosDaBase.todos();
+		final List<Block> blocos = PostosDaBase.todos().stream().filter(b -> !AbaDoMod.aposentado(b)).toList();
 		for (int i = 0; i < blocos.size(); i++)
 			g.renderItem(new ItemStack(blocos.get(i)), x + i * (w / blocos.size()), linha + 6);
 	}

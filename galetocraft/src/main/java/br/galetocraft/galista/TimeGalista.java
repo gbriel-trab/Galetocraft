@@ -19,7 +19,7 @@ public final class TimeGalista {
 
 	private TimeGalista() {}
 
-	/** A média dos três primeiros do Bando, arredondada; nunca acima do maior deles. */
+	/** A média dos três que lutam pelo jogador (o escolhido e mais dois), arredondada; nunca acima do maior deles. */
 	public static int nivel(List<EquipeTreinador.Guardado> bando) {
 		final int[] n = bando.stream().limit(CONTAM).mapToInt(g -> g.individuo().nivel()).toArray();
 		if (n.length == 0)

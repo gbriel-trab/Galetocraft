@@ -38,19 +38,24 @@ public final class Famosos {
 	private static final int DICAS = 3;
 	private static final AttachmentType<Integer> VIU = AttachmentRegistry.create(GaletocraftMod.id("brigas_vistas"), b -> b.persistent(Codec.INT).copyOnDeath());
 
+	/** O nome de um famoso, e se ainda há prêmio por ele: cada um paga uma vez só, e os das terras já pagam o prêmio delas. */
+	private record Nome(String apelido, boolean paga) {}
+
 	/** O nome de cada famoso que está no mundo: na captura, só o indivíduo passa adiante. */
-	private static final Map<Individuo, String> NOMES = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<Individuo, Nome> NOMES = Collections.synchronizedMap(new WeakHashMap<>());
 
 	private Famosos() {}
 
 	static void registrar() {
 		EventosRinha.TERMINOU.register(r -> {
 			final GaloEntity g = r.indomado();
-			if (r.venceu() && g != null && !Terras.ehChefe(g) && !Terras.ehInvasor(g) && !g.apelidoDoMato().isEmpty()) // os das terras já pagam o prêmio delas
-				premiar(r.jogador(), Apelidos.chamado(g.especie(), g.apelidoDoMato()));
+			if (!r.venceu() || g == null || !(NOMES.get(g.individuo()) instanceof Nome n) || !n.paga())
+				return;
+			NOMES.put(g.individuo(), new Nome(n.apelido(), false)); // a última Pena ainda pode pegá-lo: o nome vai junto, o prêmio já saiu
+			premiar(r.jogador(), Apelidos.chamado(g.especie(), g.apelidoDoMato()));
 		});
 		EventosRinha.CAPTUROU.register((p, novo, especieNova, naRinha) -> {
-			if (NOMES.remove(novo.individuo()) != null)
+			if (NOMES.remove(novo.individuo()) instanceof Nome n && n.paga())
 				premiar(p, Apelidos.chamado(novo));
 		});
 	}
@@ -61,15 +66,19 @@ public final class Famosos {
 		p.displayClientMessage(Textos.t("famoso.venceu", nome, GRAOS, PENAS).withStyle(ChatFormatting.GOLD), true);
 	}
 
-	/** O galeto do mundo se chama assim: quem o capturar fica com o nome. */
-	public static void lembrar(Individuo ind, String apelido) {
-		if (ind != null && !apelido.isEmpty())
-			NOMES.put(ind, apelido);
+	/** O galeto do mundo se chama assim ("" = perdeu o nome): quem o capturar fica com o nome. */
+	public static void lembrar(GaloEntity g, String apelido) {
+		if (g.individuo() == null)
+			return;
+		if (apelido.isEmpty())
+			NOMES.remove(g.individuo());
+		else
+			NOMES.put(g.individuo(), new Nome(apelido, !Terras.ehChefe(g) && !Terras.ehInvasor(g)));
 	}
 
 	/** O nome que este indivíduo tinha no mato; "" = nenhum. */
 	public static String nomeDe(Individuo ind) {
-		return NOMES.getOrDefault(ind, "");
+		return NOMES.get(ind) instanceof Nome n ? n.apelido() : "";
 	}
 
 	/** Dá a ele um dos apelidos da espécie, na língua de quem está mais perto. */

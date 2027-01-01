@@ -6,6 +6,7 @@ import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.Premios;
 import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Talento;
@@ -121,7 +122,7 @@ final class Carga implements Ordem {
 	/** O que caiu no chão por perto é para ele catar. O que alguém jogou fora de propósito fica onde está. */
 	static void procurar(ServerPlayer quem, Vec3 onde, Papo papo, int nivel) {
 		for (ItemEntity i : quem.level().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(onde, 0, 0, 0).inflate(Medidas.de("carga", nivel)),
-				i -> i.isAlive() && !i.hasPickUpDelay() && !(i.getOwner() instanceof Player)))
+				i -> i.isAlive() && !i.hasPickUpDelay() && !(i.getOwner() instanceof Player) && !Premios.deOutro(i, quem)))
 			papo.catar(i);
 	}
 }

@@ -191,7 +191,7 @@ public class TelaLinhagem extends TelaBase {
 
 	/** O golpe que ele já trouxe do ovo. Se ele o trocou por outro, de um compadre, fica só o nome do padrinho. */
 	private boolean golpe(GuiGraphics g, Guardado galeto, Linhagem l, int ate, int y, int mx, int my, List<FormattedCharSequence> dica) {
-		final String quem = galeto.individuo().quemEnsinou();
+		final String quem = Assinatura.semId(galeto.individuo().quemEnsinou());
 		final Aprendizado.Item item = Aprendizado.get().item(galeto.individuo().golpeDeCompadre());
 		final boolean doOvo = item != null && !quem.isEmpty() && (quem.equals(l.mae()) || quem.equals(l.pai()) || quem.equals(l.padrinho()));
 		if (l.padrinho().isEmpty() && !doOvo)

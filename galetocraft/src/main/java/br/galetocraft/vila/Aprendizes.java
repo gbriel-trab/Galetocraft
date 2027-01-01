@@ -24,6 +24,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Escolhido;
 import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -284,7 +285,7 @@ public final class Aprendizes {
 
 	private static List<Guardado> time(ServerPlayer p, Aprendiz a, Rivalidade r) {
 		final List<Guardado> bando = EquipeTreinador.de(p).equipe();
-		return time(bando, maisUsada(p.getAttachedOrElse(USADOS, List.of())), a.compadre.paraARinha(TimeGalista.nivel(bando)), DadosDaVila.galetos(a.vila().estilo()), r.encontros(),
+		return time(bando, maisUsada(p.getAttachedOrElse(USADOS, List.of())), a.compadre.paraARinha(TimeGalista.nivel(Escolhido.time(p))), DadosDaVila.galetos(a.vila().estilo()), r.encontros(),
 				HashCommon.murmurHash3(a.vila().praca().asLong() ^ p.getUUID().getLeastSignificantBits()));
 	}
 

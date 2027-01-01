@@ -691,7 +691,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public void apelidarNoMato(String apelido) {
 		entityData.set(APELIDO, apelido);
-		br.galetocraft.mato.Famosos.lembrar(individuo(), apelido);
+		br.galetocraft.mato.Famosos.lembrar(this, apelido);
 	}
 
 	/** Está brigando com outro galeto agora. */

@@ -109,8 +109,8 @@ public final class Balanca {
 		final Guardado g = EquipeTreinador.de(p).equipe().stream().filter(x -> x.id().equals(qual)).findFirst().orElse(null);
 		final GlobalPos la = GlobalPos.of(mundo.dimension(), onde);
 		final Pesagem ja = EM_CIMA.get(la);
-		if (g == null || ja != null && (ja.quem != p || ja.acabouDeChegar()))
-			return; // a tela já mostra que é a vez de outra pessoa
+		if (g == null || ja != null && (ja.quem != p || ja.acabouDeChegar(qual)))
+			return; // a tela já mostra que é a vez de outra pessoa, ou foi um clique a mais no mesmo
 		recolher(p);
 		final Pesagem nova = Pesagem.chamar(p, m, g);
 		if (nova != null)

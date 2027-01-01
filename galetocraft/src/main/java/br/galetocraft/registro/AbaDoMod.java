@@ -75,6 +75,11 @@ public enum AbaDoMod {
 		this.ordem = List.of(ordem);
 	}
 
+	/** Este bloco ainda funciona, mas ninguém mais o faz? */
+	public static boolean aposentado(Block b) {
+		return APOSENTADOS.contains(BuiltInRegistries.BLOCK.getKey(b).getPath());
+	}
+
 	static void registrar() {
 		for (AbaDoMod a : values()) // o número no nome é a ordem: o criativo põe as abas dos mods em ordem alfabética
 			ABAS.put(a, Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("aba_" + a.ordinal() + "_" + a.id), FabricItemGroup.builder()

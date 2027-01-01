@@ -227,7 +227,7 @@ def secao():
           for de, ate in [(5, 10), *((n, n + 10) for n in range(10, 100, 10)), (5, 50), (50, 100)]),
         "",
         f"A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma "
-        f"vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três primeiros. Do 5 ao 50 "
+        f"vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três que lutam. Do 5 ao 50 "
         f"são {num(math.ceil(contra_iguais(5, 50) / 3))} Rinhas contra trios, e do 50 ao 100, {num(math.ceil(contra_iguais(50, 100) / 3))}. "
         f"A exceção do mato é a Lenda, sempre no {MATO['lenda']}: vencê-la vale {num(vitoria(MATO['lenda'], TETO, RARIDADE['Lendário']))} "
         f"de XP para quem está no {TETO}, contra {num(vitoria(TETO, TETO))} de um Caipira do {TETO}.",

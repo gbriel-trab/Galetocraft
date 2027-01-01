@@ -66,6 +66,7 @@ public class TelaRoda extends TelaBase {
 	public void removed() {
 		minecraft.options.hideGui = semBarra;
 		guardou = false;
+		segura = false; // na ficha, nos golpes ou no nome a tecla é solta sem a roda ver
 		super.removed();
 	}
 

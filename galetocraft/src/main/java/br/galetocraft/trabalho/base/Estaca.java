@@ -200,6 +200,12 @@ public final class Estaca extends PostoComCaixa {
 		gente.remove(s);
 	}
 
+	/** Quem anda com a pessoa também conta: com ele aqui, ela não está parada. */
+	@Override
+	protected boolean ajudado(ServerLevel mundo) {
+		return gente.values().stream().anyMatch(v -> mundo.getGameTime() - v.sinal <= SUMIU);
+	}
+
 	/** O melhor bico dos que estão aqui, com o corpo ou só na conta. */
 	public int melhorBico() {
 		return Math.max(nivel(), gente.values().stream().mapToInt(v -> v.nivel).max().orElse(0));
@@ -322,6 +328,11 @@ public final class Estaca extends PostoComCaixa {
 		return baus;
 	}
 
+	@Override
+	protected List<BlockPos> encostados(ServerLevel mundo) {
+		return baus(mundo);
+	}
+
 	/** Aonde se leva isto: ao baú em que cabe; a semente e a muda que faltam na caixa, e o que não tem baú, à própria estaca. */
 	public BlockPos deposito(ServerLevel mundo, ItemStack oque) {
 		if (roteiro != null && area.faina() != Faina.CONSTRUIR && tenho(oque) < roteiro.guarda(oque))
@@ -340,6 +351,10 @@ public final class Estaca extends PostoComCaixa {
 			return Baus.guardar(mundo, List.of(onde), oque, false);
 		if (area != null && area.faina() == Faina.CONSTRUIR && !Roteiro.material(oque)) {
 			Containers.dropItemStack(mundo, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), oque);
+			return ItemStack.EMPTY;
+		}
+		if (isRemoved()) { // ela foi quebrada: o que estava dentro já caiu, e isto cai também
+			Containers.dropItemStack(mundo, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), oque);
 			return ItemStack.EMPTY;
 		}
 		final ItemStack resto = oque.copy();
@@ -414,7 +429,7 @@ public final class Estaca extends PostoComCaixa {
 		final Arvore a = r.arvore(mundo, p);
 		final List<ItemStack> deu = new ArrayList<>();
 		if (a != null)
-			Tombo.derrubar(mundo, quem, null, foco(), a, ItemStack.EMPTY).acabar(mundo, quem, (o, l) -> deu.addAll(l));
+			Tombo.derrubar(mundo, quem, null, foco(), a, ItemStack.EMPTY).acabar(quem, (o, l) -> deu.addAll(l));
 		else {
 			final List<ItemStack> l = r.fazer(mundo, quem, null, p, Math.max(1, nivel()));
 			if (l == null || area.faina() == Faina.CONSTRUIR && !porBloco(mundo, quem, p))
