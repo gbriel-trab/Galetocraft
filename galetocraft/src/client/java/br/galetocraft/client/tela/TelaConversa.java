@@ -168,7 +168,7 @@ public final class TelaConversa extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, RABO, x - 8, y + 12, 9, 11);
 		final List<FormattedCharSequence> linhas = font.split(fala, LADO_L - 14);
 		if (linhas.size() * 10 > BALAO_A)
-			TESTE_APERTADOS.add(fala.getString() + " (" + linhas.size() + " linhas no balão)");
+			TESTE_APERTADOS.add(fala.getString() + " (" + linhas.size() * 10 + " > " + BALAO_A + ")");
 		int ly = y + (BALAO_A - linhas.size() * 10) / 2 + 1;
 		for (FormattedCharSequence l : linhas) {
 			g.drawString(font, l, x + 7, ly, TINTA, false);

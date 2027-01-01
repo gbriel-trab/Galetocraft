@@ -346,7 +346,8 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	/** O galeto inteiro no meio da caixa, com {@code ocupacao} da altura dela. */
 	private static void inteiro(GuiGraphics g, LivingEntity e, LivingEntityRenderState estado, float ocupacao, float inclinacao, int x1, int y1, int x2, int y2) {
 		final float alto = alto(e), meio = alto > 1 ? alto / 2 : estado.boundingBoxHeight / 2;
-		desenhar(g, estado, (int) Math.max(8, (y2 - y1) * ocupacao / alto), new Vector3f(0, meio + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
+		// sem tamanho mínimo: no quadro baixo da página da espécie, o Nidhárok (6 blocos) fica com menos de 6 pontos por bloco
+		desenhar(g, estado, (y2 - y1) * ocupacao / alto, new Vector3f(0, meio + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
 	}
 
 	/** A altura que tem de caber na caixa: a do desenho, que em quem tem a asa erguida passa da do corpo. */
