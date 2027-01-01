@@ -103,10 +103,8 @@ public final class AbismoCena implements CenaNoJogo {
 			palco.foto("2_parte" + (parte + 1) + "_aviso");
 			String usou = null;
 			for (int i = 0; i < 6 && !GOLPES.get(parte).equals(usou); i++) { // o galeto da pessoa pode se esquivar, e ele, perder a vez
-				palco.fazerNoServidor(AcessoRinha::descansarSeus);
-				palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "concentracao"));
 				final int p0 = parte, vez = i;
-				LutaDeTeste.jogar(palco, false);
+				usar("concentracao");
 				for (int f = 0; f < 200 / (PASSO + 1) && palco.noCliente(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaRinha t && t.aguardando()); f++) {
 					palco.esperar(PASSO);
 					palco.foto(String.format("2_parte%d_vez%d_%02d", p0 + 1, vez, f));
@@ -118,18 +116,23 @@ public final class AbismoCena implements CenaNoJogo {
 			if (parte == 2)
 				break;
 			palco.fazerNoServidor(AcessoRinha::pertoDoRisco);
-			for (int i = 0; i < 10; i++) { // o golpe que chega no risco: se ele se esquivar, o galeto descansa e tenta de novo
-				palco.fazerNoServidor(AcessoRinha::descansarSeus);
-				palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "G047"));
-				LutaDeTeste.jogar(palco, true);
+			for (int i = 0; i < 10 && !passou(parte + 1); i++) { // o golpe que chega no risco: se ele se esquivar, de novo
+				usar("G047");
 				RinhaNoPalco.vez(palco);
-				if (palco.noServidor(p -> AcessoRinha.emCampo(p)[1] != null) && passou(parte + 1))
-					break;
 			}
 			palco.conferir(passou(parte + 1), "a luta muda para a parte " + (parte + 2));
 		}
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 		palco.conferir(palco.esperarAte(300, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena)), "a luta acaba");
+	}
+
+	/** O galeto da pessoa, descansado, usa este golpe. A lista nova chega à tela antes do clique, e a rodada já corre quando isto volta. */
+	private void usar(String golpe) {
+		palco.fazerNoServidor(AcessoRinha::descansarSeus);
+		palco.fazerNoServidor(p -> AcessoRinha.soCom(p, golpe));
+		palco.esperar(4);
+		LutaDeTeste.jogar(palco, true);
+		palco.esperar(4);
 	}
 
 	private boolean passou(int parte) {
