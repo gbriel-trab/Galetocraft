@@ -224,6 +224,7 @@ public final class BalaioCena implements CenaNoJogo {
 		palco.conferirIgual("TelaPoleiro", palco.tela(), "com o balaio cheio, tocar no mourão ainda abre a tela");
 		palco.conferirIgual(3, presentes(AQUI).size(), "e não leva nada");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		limparMochila(); // os prêmios do guia de quem começa chegam nessa hora
 		PlumasCena.LEU.clear();
 		tocar(olhoNaFrente(Direction.NORTH, 1.6), balaio());
 		palco.foto("pegou");
