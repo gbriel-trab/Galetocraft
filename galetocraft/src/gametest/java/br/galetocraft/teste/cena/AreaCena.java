@@ -367,6 +367,7 @@ public final class AreaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> PostosCena.por(p, PoleiroBlock.POLEIRO, new BlockPos(4, -60, -1), 0)), "um poleiro por perto");
 		palco.fazerNoServidor(p -> {
 			p.setPos(2.5, -60, 1.5);
+			p.setAttached(Moradores.TIPO, java.util.Map.of()); // os de outra cena não contam
 			for (EquipeTreinador.Guardado g : EquipeTreinador.de(p).todos())
 				Moradores.atender(p, new Moradores.Morar(new BlockPos(4, -60, -1), g.id(), true));
 		});
