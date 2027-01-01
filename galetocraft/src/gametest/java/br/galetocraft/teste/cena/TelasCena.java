@@ -341,6 +341,14 @@ public final class TelasCena implements CenaNoJogo {
 			tela(e + "_ficha", mc -> new TelaGaleto(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 			tela(e + "_golpes", mc -> new TelaGolpes(null, EquipeTreinador.de(mc.player).todos().stream().filter(g -> g.especie().equals(e)).findFirst().orElseThrow()));
 		}
+		if (querem("parado")) // depois da entrada dele, o galeto tem de caber inteiro no quadro
+			for (String e : ELES) {
+				palco.fazerNoCliente(mc -> mc.setScreen(new TelaEspecie(null, DadosGaletocraft.get().especie(e))));
+				for (int i = 0; i < 4; i++) {
+					palco.esperar(45);
+					palco.foto(lingua + "_" + e + "_parado" + i);
+				}
+			}
 		tela("caderneta", TelaCaderneta::new);
 		tela("recados", TelaRecados::new);
 		tela("cartela", TelaCartela::new);
