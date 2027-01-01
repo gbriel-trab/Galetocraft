@@ -11,11 +11,14 @@ import java.util.function.Predicate;
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
@@ -34,7 +37,10 @@ import org.jspecify.annotations.Nullable;
 /** Os baús em volta de um lugar: guardar neles e tirar deles, como quem arruma a casa (junta com o que já tem igual). */
 public final class Baus {
 	/** Quantas vezes se passa por todos os baús para guardar uma coisa ({@link #vez}). */
-	private static final int VOLTAS = 4;
+	private static final int VOLTAS = 5;
+	/** As famílias (tags/item/familia), da mais miúda para a maior: peixe também é comida, mas um peixe na moldura quer dizer peixe. */
+	static final List<String> FAMILIAS = List.of("penas", "peixe", "roca", "minerios", "madeira", "terra", "pedras", "comida");
+	private static final List<TagKey<Item>> TAGS = FAMILIAS.stream().map(f -> TagKey.create(Registries.ITEM, GaletocraftMod.id("familia/" + f))).toList();
 
 	private Baus() {}
 
@@ -68,16 +74,26 @@ public final class Baus {
 		return la == null ? aqui : la;
 	}
 
-	/** O item deste baú é da mesma família: minério com minério, madeira com madeira (as listas estão em tags/item/familia). */
-	public static boolean daFamilia(ItemStack etiqueta, ItemStack oque) {
-		return ItemStack.isSameItem(etiqueta, oque) || etiqueta.getTags().anyMatch(t -> t.location().getNamespace().equals(GaletocraftMod.MOD_ID) && t.location().getPath().startsWith("familia/") && oque.is(t));
+	/** A família mais miúda em que isto entra (null = nenhuma). */
+	private static @Nullable TagKey<Item> familia(ItemStack oque) {
+		for (TagKey<Item> t : TAGS)
+			if (oque.is(t))
+				return t;
+		return null;
 	}
 
-	/** Em que volta este baú recebe isto: o da moldura certa, o que já tem igual, um sem moldura e, se não houver outro, o de outra coisa. */
+	/** Quanto o baú com esta moldura quer isto: 0 = é o mesmo item ou a mesma família; 1 = a família dele também aceita (peixe no baú da comida); 2 = não é dali. */
+	public static int quer(ItemStack etiqueta, ItemStack oque) {
+		final TagKey<Item> dela = familia(etiqueta);
+		return ItemStack.isSameItem(etiqueta, oque) || dela != null && dela == familia(oque) ? 0 : dela != null && oque.is(dela) ? 1 : 2;
+	}
+
+	/** Em que volta este baú recebe isto: o da moldura certa, o da moldura que aceita, o que já tem igual, um sem moldura e, se não houver outro, o de outra coisa. */
 	private static int vez(@Nullable ItemStack etiqueta, Container c, ItemStack oque) {
 		if (etiqueta == null)
-			return tem(c, oque) ? 1 : 2;
-		return daFamilia(etiqueta, oque) ? 0 : 3;
+			return tem(c, oque) ? 2 : 3;
+		final int quer = quer(etiqueta, oque);
+		return quer == 2 ? 4 : quer;
 	}
 
 	/** Uma coisa no baú errado: está num sem moldura, e há um com a moldura dela e com lugar. */
@@ -93,9 +109,9 @@ public final class Baus {
 			final Container c = certos.contains(p) || !deixa.test(p) ? null : dentro(mundo, p);
 			for (int i = 0; c != null && i < c.getContainerSize(); i++) {
 				final ItemStack s = c.getItem(i);
-				if (!s.isEmpty())
+				for (int quer = 0; quer < 2 && !s.isEmpty(); quer++)
 					for (BlockPos certo : certos)
-						if (daFamilia(etiqueta(mundo, etiquetas, certo), s) && cabe(dentro(mundo, certo), s))
+						if (quer(etiqueta(mundo, etiquetas, certo), s) == quer && cabe(dentro(mundo, certo), s))
 							return new ForaDoLugar(p, s, certo);
 			}
 		}

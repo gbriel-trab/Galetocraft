@@ -23,6 +23,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.trabalho.Baus;
 import br.galetocraft.trabalho.Jeito;
 import br.galetocraft.trabalho.Labuta;
 import br.galetocraft.trabalho.Talento;
@@ -355,6 +356,10 @@ public final class OficiosCena implements CenaNoJogo {
 		return n;
 	}
 
+	private static int quer(Item moldura, Item oque) {
+		return Baus.quer(new ItemStack(moldura), new ItemStack(oque));
+	}
+
 	private static void moldura(ServerPlayer p, BlockPos bau, Item oque) {
 		final ItemFrame m = new ItemFrame(p.level(), bau.south(), Direction.SOUTH);
 		m.setItem(new ItemStack(oque), false);
@@ -409,6 +414,10 @@ public final class OficiosCena implements CenaNoJogo {
 				n += quantos(bau(p, b), Items.GRANITE);
 			return n;
 		}), "e nada aparece nem some");
+
+		// a moldura diz a família, e a mais miúda manda
+		palco.conferirIgual(List.of(0, 2, 1, 1, 0, 0, 0, 2, 2), palco.noServidor(p -> List.of(quer(Items.COD, Items.SALMON), quer(Items.COD, Items.BREAD), quer(Items.BREAD, Items.COD), quer(Items.BREAD, Items.CARROT),
+				quer(Items.WHEAT, Items.CARROT), quer(Items.RAW_IRON, Items.DIAMOND), quer(Items.OAK_LOG, Items.BIRCH_PLANKS), quer(Items.COBBLESTONE, Items.DIRT), quer(Items.NAME_TAG, Items.SADDLE))), "cada coisa na família dela");
 
 		// anoitece
 		palco.comando("tp @p 0.5 -60 7.5 180 0");

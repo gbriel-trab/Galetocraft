@@ -59,7 +59,6 @@ final class Lenha implements Ordem {
 		private @Nullable BlockPos ramo;
 		private Vec3 daqui = Vec3.ZERO;
 		private @Nullable ServerLevel mundo;
-		private int treme;
 		/** Ela já está caindo (null = ainda de pé). */
 		private @Nullable Tombo tombo;
 
