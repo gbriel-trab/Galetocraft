@@ -12,6 +12,16 @@ import net.minecraft.world.phys.Vec3;
 public final class PiscaCena implements CenaNoJogo {
 	private static final Vec3 LA = new Vec3(0.5, -60, 40.5);
 
+	private static void agora(GaloEntity g) {
+		try {
+			final var hora = GaloEntity.class.getDeclaredField("proximoPiscar");
+			hora.setAccessible(true);
+			hora.setDouble(g, 0);
+		} catch (ReflectiveOperationException erro) {
+			throw new IllegalStateException(erro);
+		}
+	}
+
 	@Override
 	public void rodar(Palco palco) {
 		palco.comando("time set noon");
@@ -50,10 +60,12 @@ public final class PiscaCena implements CenaNoJogo {
 					palco.esperar(30);
 				}
 				palco.foto(id + "_" + vez + "_aberto");
-				// direto na tela de quem joga: o olho só fica fechado por dois ticks, e o aviso do servidor chegaria tarde para a foto
-				palco.fazerNoCliente(mc -> ((GaloEntity) mc.level.getEntity(g.getId())).triggerAnim("piscar", "piscar"));
+				// a piscada dele mesmo, só que agora: chamada de fora, a de antes ainda conta como acabada e esta não começa
+				palco.fazerNoCliente(mc -> agora((GaloEntity) mc.level.getEntity(g.getId())));
 				palco.esperar(1);
 				palco.foto(id + "_" + vez + "_piscando");
+				palco.esperar(1);
+				palco.foto(id + "_" + vez + "_piscando2");
 				palco.esperar(17);
 			}
 			palco.fazerNoServidor(p -> g.discard());
