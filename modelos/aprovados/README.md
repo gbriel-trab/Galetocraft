@@ -1,6 +1,6 @@
 # Galetocraft · Galetário 3D
 
-24 Cocorídeos de #001 a #024 · Seleção de 22 de dezembro de 2026
+24 Cocorídeos de #001 a #024 · Seleção de 31 de dezembro de 2026
 
 [Manifesto com versões e hashes](manifesto.json) · [Verificador local](validar.py) · [Instruções para o Claude](PROMPT_CLAUDE.txt)
 
@@ -13,6 +13,32 @@ Para cada modelo novo ou revisado, coloque o personagem lado a lado com o [Renac
 O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrupe as penas em volumes simples, use a pintura em pixels para separar as camadas e mantenha suaves as transições entre elas. Confira a silhueta com as asas em repouso e em movimento. Sirenocó e Wukocó continuam como referências complementares.
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
+
+## #001 · Pirococó V8
+
+O Galo-Fênix mede 2 blocos das garras ao topo da crista na pose neutra. A versão V8 tem 14 animações, 44 ossos e 12 gotas na cauda tripla. A V7.4 fica como referência histórica.
+
+[Quatro vistas](Pirococo_V8_Celular.jpg) · [Comparação com Renacocó e V7.4](Pirococo_V8_Comparacao.jpg) · [Rinha e brilho](Pirococo_V8_Rinha.jpg) · [Vídeo dos 14 movimentos](Pirococo_V8_Movimentos.mp4)
+
+- [Blockbench para o mod](Pirococo_V8.bbmodel) · [Blockbench em escala direta](Pirococo_V8_2_Blocos.bbmodel) · [GLB](Pirococo_V8.glb)
+- [Pacote para o Claude](Galetocraft_Pirococo_V8_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Pirococo_V8_MC1.21.11.zip)
+
+Os recursos do manifesto usam a escala de trabalho do renderizador atual, com 63,9 unidades e fator `32f / 63.9f`. A cópia de 32 unidades serve para edição sem redução. Aplicar o fator nessa cópia reduziria a altura duas vezes. O código do jogo continua inalterado. A ligação dos novos movimentos aos controladores, incluindo a corrida e o ataque simples, e o teste no cliente ficam para a integração.
+
+## Glacibala e Orcarrasco · Marinhos V1
+
+Os dois épicos têm 13 animações cada e manifestos próprios no pacote para o Claude. Eles ficam fora da numeração #001 a #024.
+
+| Espécie | Elementos | Ação visual de Rinha | Arquivos |
+|---|---|---|---|
+| Glacibala · A Ilha Errante | Água e Gelo | Maré glacial | [BBMODEL](Glacibala_V1.bbmodel) · [GLB](Glacibala_V1.glb) · [Textura](Glacibala_V1.png) · [Máscara](Glacibala_V1_glowmask.png) · [Ficha](Glacibala_V1_Celular.jpg) |
+| Orcarrasco · O Executor dos Mares | Água e Fogo | Erupção de vapor | [BBMODEL](Orcarrasco_V1.bbmodel) · [GLB](Orcarrasco_V1.glb) · [Textura](Orcarrasco_V1.png) · [Máscara](Orcarrasco_V1_glowmask.png) · [Ficha](Orcarrasco_V1_Celular.jpg) |
+
+[Comparação com o Renacocó](Glacibala_Orcarrasco_V1_Comparacao.jpg) · [Gelo e magma](Glacibala_Orcarrasco_V1_Gelo_e_Magma.jpg) · [Vídeo dos 26 movimentos](Glacibala_Orcarrasco_V1.mp4)
+
+[Pacote para o Claude](Galetocraft_Glacibala_Orcarrasco_V1_Opus.zip) · [Recursos para Minecraft 1.21.11](Galetocraft_Glacibala_Orcarrasco_V1_MC1.21.11.zip)
+
+Extraia o pacote completo da dupla e execute `python3 Glacibala/validar.py` e `python3 Orcarrasco/validar.py`. A geometria GeckoLib já está dimensionada. O registro das entidades e o teste no cliente ficam para a integração.
 
 ## Medusíria e Abissolume · Marinhos V1
 
@@ -131,11 +157,11 @@ Na raiz da entrega, com Python 3.9 ou posterior, execute
 python3 modelos/aprovados/validar.py
 ```
 
-No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 188 clipes.
+No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 196 clipes.
 
 ## Escolha das versões
 
-O Pirococó usa as pernas originais da V7.4. A Esporocó usa a V5 aprovada. A revisão de olhos V5.1 aparece no estudo de estilo, com aprovação específica ainda sem confirmação. O Cocórak usa a V5.2 de barriga quadrada. O Cocórion usa a crista Vendaval. O Faíscocó Raro substitui a versão do lote V6. O Quetzalcocó e o Wukocó foram confirmados na V7.3.
+O Pirococó V8 mede 2 blocos em pose neutra com o fator de escala `32f / 63.9f` do renderizador. A Esporocó usa a V5 aprovada. A revisão de olhos V5.1 aparece no estudo de estilo, com aprovação específica ainda sem confirmação. O Cocórak usa a V5.2 de barriga quadrada. O Cocórion usa a crista Vendaval. O Faíscocó Raro substitui a versão do lote V6. O Quetzalcocó e o Wukocó foram confirmados na V7.3.
 
 ## Modelos e arquivos de jogo
 
@@ -143,7 +169,7 @@ As origens no manifesto são relativas à pasta deste documento. A pasta [recurs
 
 | Nº | Cocorídeo | Versão | Clipes | Edição e prévia | GeckoLib |
 |---|---|---|---:|---|---|
-| 001 | Pirococó | V7.4 | 6 | [BBMODEL](Pirococo_V7_4.bbmodel) · [GLB](Pirococo_V7_4.glb) | [Geometria](recursos/pirococo.geo.json) · [Animações](recursos/pirococo.animation.json) |
+| 001 | Pirococó | V8 | 14 | [BBMODEL](Pirococo_V8.bbmodel) · [GLB](Pirococo_V8.glb) | [Geometria](recursos/pirococo.geo.json) · [Animações](recursos/pirococo.animation.json) |
 | 002 | Cocórrego | V6.1 | 6 | [BBMODEL](Cocorrego_V6_1.bbmodel) · [GLB](Cocorrego_V6_1.glb) | [Geometria](recursos/cocorrego.geo.json) · [Animações](recursos/cocorrego.animation.json) |
 | 003 | Esporocó | V5 | 8 | [BBMODEL](Esporoco_V5.bbmodel) · [GLB](Esporoco_V5.glb) | [Geometria](recursos/esporoco.geo.json) · [Animações](recursos/esporoco.animation.json) |
 | 004 | Cocórak | V5.2 Barriga Quadrada | 7 | [BBMODEL](Cocorak_V5_2_Barriga_Quadrada.bbmodel) · [GLB](Cocorak_V5_2_Barriga_Quadrada.glb) | [Geometria](recursos/cocorak.geo.json) · [Animações](recursos/cocorak.animation.json) |
