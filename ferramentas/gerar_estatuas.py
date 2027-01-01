@@ -3,7 +3,7 @@
 Uso: python3 ferramentas/gerar_estatuas.py [espécie…]             (escreve em galetocraft/src/main/resources/data/galetocraft/structure/planta/estatua)
      python3 ferramentas/gerar_estatuas.py ver <folha.png> [espécie…]    (só desenha: o modelo e a estátua dele, de dois lados)
      python3 ferramentas/gerar_estatuas.py perto <folha.png> [espécie…]  (o mesmo, maior, e a estátua de três lados)
-     python3 ferramentas/gerar_estatuas.py rosto <folha.png> <espécie>…  (a cabeça de frente com os números de cada bloco, para acertar à mão)
+     python3 ferramentas/gerar_estatuas.py rosto <folha.png> <espécie[:y do alto]>…  (a cabeça de frente com os números de cada bloco, para acertar à mão)
 
 Os modelos são só lidos. É estátua pintada, de bloco inteiro: onde o modelo ocupa quase metade do lugar de um bloco, ali vai um bloco, e a
 cor que mais aparece naquele pedaço de pele escolhe o bloco. Parte mais fina que um bloco (canela, haste, antena) vira uma fileira. O que
@@ -25,7 +25,8 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 PASTA = RAIZ / "data/galetocraft/structure/planta/estatua"
 MODELOS, PELES = RAIZ / "assets/galetocraft/geckolib", RAIZ / "assets/galetocraft/textures/entity"
 ESPECIES = ("pirococo cocorrego esporoco cocorak cocorion cocorvolt taturico axococo vagalo morcegalo espinhoco salambrasa quartzalo carangoco "
-            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion vesperon").split()
+            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion vesperon "
+            "tartugalo polvoco baiaco martelion morsgard medusiria abissolume glacibala orcarrasco nidharok").split()
 
 CORES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
 # a tinta: concreto e barro das dezesseis cores e mais uns poucos de cor lisa
@@ -42,7 +43,8 @@ GRUPOS = 10                                                                     
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
              quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
-             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=18)
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=18,
+             tartugalo=15, polvoco=15, baiaco=14, martelion=16, morsgard=16, medusiria=21, abissolume=16, glacibala=17, orcarrasco=21, nidharok=19)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
 LETRAS = dict(w="white_concrete", k="black_concrete", y="yellow_concrete", o="orange_concrete", r="red_wool", s="smooth_sandstone", a="light_blue_concrete", c="cyan_concrete",
@@ -135,6 +137,52 @@ def armadura_do_vesperon(c):
                 c.setdefault((x0, round(y) - d, round(z)), "light_blue_concrete" if i > .74 * n else "blue_concrete" if d == 0 else "black_concrete")
 
 
+def asas_do_pirococo(c):
+    """As penas vermelhas de fogo vivo, com as pontas em laranja e ouro, e o dourado da cauda."""
+    for (x, y, z), cor in list(c.items()):
+        if cor == "crimson_planks" and (abs(x) >= 3 or z >= 6) and y > 3:
+            c[x, y, z] = "red_wool" if (x + 2 * y + z) % 3 else "red_concrete"
+    for x, z in {(q[0], q[2]) for q in c if abs(q[0]) >= 4 and q[1] < 12}:
+        ponta = min(q[1] for q in c if q[0] == x and q[2] == z)
+        if ponta >= 2:
+            for dy, cor in enumerate(("yellow_concrete", "orange_concrete")):
+                if (x, ponta + dy, z) in c and ponta + dy < 9:
+                    c[x, ponta + dy, z] = cor
+
+
+def casco_do_tartugalo(c):
+    """O casco de musgo com a estrela-guia acesa bem no alto."""
+    for q in [q for q in c if c[q] == "lime_concrete"]:
+        c[q] = "moss_block"
+    topo = {}
+    for x, y, z in c:
+        if z >= 7 and (y > topo.get((x, z), -1)):
+            topo[x, z] = y
+    meio = 12
+    for x, z in ((0, -3), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (0, 3), (-3, 0), (-2, 0), (-1, 0), (1, 0), (2, 0), (3, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+        if (x, meio + z) in topo:
+            c[x, topo[x, meio + z], meio + z] = "ochre_froglight" if x == z == 0 else "yellow_concrete"
+
+
+def plumagem_do_nidharok(c):
+    """Pena roxa nas costas, pedra-negra no peito e nas pernas, a asa rasgada em vinho e as garras de osso."""
+    for (x, y, z), cor in list(c.items()):
+        conta = (x * 5 + y * 3 + z * 7) % 11
+        if cor == "blue_concrete":
+            c[x, y, z] = "purple_concrete" if conta < 4 else "blue_terracotta"
+        elif cor == "blue_terracotta":
+            c[x, y, z] = "purple_concrete" if conta == 0 else "black_concrete" if conta < 4 else "polished_blackstone"
+        elif cor == "magenta_terracotta" and y > 1:
+            c[x, y, z] = "crimson_planks"
+
+
+def pele_do_polvoco(c):
+    """Lilás em cima e roxo embaixo, com manchas, e as ventosas rosadas na ponta dos braços."""
+    for (x, y, z), cor in list(c.items()):
+        if cor == "purple_concrete":
+            c[x, y, z] = "amethyst_block" if y >= 9 and (x * 3 + y * 5 + z * 2) % 7 < 2 or y == 10 else "purple_wool" if y >= 5 else "purple_concrete" if (x + y + z) % 5 else "purple_wool"
+
+
 # O acerto à mão. Lugares contados do meio: x para a esquerda de quem o olha de frente, y do chão, z da frente para trás.
 #   troca   {tinta que a conta escolheu: a que fica melhor}, ou [(função de x, y, z que diz onde, {…}), …]
 #   poe     {(x, y, z): tinta, ou None para tirar}, antes do rosto
@@ -144,8 +192,8 @@ def armadura_do_vesperon(c):
 #   vidro   daqui para fora (em x), a asa tem borda pintada e miolo desta tinta
 #   mao     função que mexe direto nos blocos, antes do rosto
 FICHAS = {
-    "pirococo": dict(troca={"magenta_concrete": "crimson_planks", "blue_concrete": "purple_concrete"}, pes=2, rosto=(19, [
-        "..lpl..", ".tlplt.", "..ksk..", ".wsysw.", ".ssrss.", "..srs..", ".wpppw.", "..ppp..", "y..w..y", "..sss..", "..sss..", "..sss..", "..sss..", "...s..."])),
+    "pirococo": dict(troca={"magenta_concrete": "crimson_planks", "blue_concrete": "purple_concrete", "light_blue_terracotta": "white_concrete"}, mao=asas_do_pirococo, pes=2, rosto=(21, [
+        "..ror..", "..ror..", "..ppp..", ".ypppy.", ".ykwky.", ".ssYss.", ".srrrs.", "..srs..", "wppsppw", ".wpjpw.", "..wjw..", "..sss..", "..sss..", "..sss..", "..sss..", "...s..."])),
     "cocorrego": dict(troca=[(lambda x, y, z: y >= 17, {"light_blue_concrete": "blue_concrete"})], poe={(1, 15, 0): None, (-1, 15, 0): None}, rosto=(15, [".wkykw.", "..aya.."])),
     "esporoco": dict(troca=[(lambda x, y, z: x >= 6, {"pink_terracotta": "red_concrete", "orange_terracotta": "red_concrete"})], pes=2, rosto=(15, [".kssk..", ".gyyg..", ".srrs..", ".srrs..", ".ssss..", ".ssss..", "..ss...", "..ss..."])),
     "cocorak": dict(troca={"blue_concrete": "purple_concrete"}, rosto=(12, [".pysyp.", "..sYs..", ".srrrs.", "..srs.."])),
@@ -194,6 +242,21 @@ FICHAS = {
     "alectarion": dict(troca=[(lambda x, y, z: y < 7, {"yellow_terracotta": "blue_terracotta", "smooth_red_sandstone": "yellow_concrete"})], mao=coroa_do_alectarion,
                        rosto=(16, ["..rrr..", ".wwrww.", ".wwYww.", "..wrw..", "kwwrwwk", "wkwwwkw", "wwkwkww", "wwwkwww", "yyyYyyy", "ddydydd", ".dydyd.", "..ddd.."],
                               dict(w="smooth_quartz", d="blue_terracotta"))),
+    "tartugalo": dict(mao=casco_do_tartugalo, rosto=(10, ["kw...wk", "kb...bk", "s.yYy.s", "..rrr..", "..r.r.."])),
+    "polvoco": dict(mao=pele_do_polvoco, rosto=(10, ["kk...kk", "vvk.kvv", ".vkokv.", "uuoOouu", "uueueuu", "usuuusu", "uusssuu"], dict(v="verdant_froglight", e="pink_terracotta", u="purple_wool"))),
+    "baiaco": dict(rosto=(9, ["kk.....kk", ".wkk.kkw.", ".wwk.kww.", "...oOo...", "...rrr...", "...r.r..."])),
+    "martelion": dict(troca={"white_terracotta": "smooth_sandstone"}, rosto=(10, ["bkkkbbbbbbbkkkb", "bbyykbbYbbkyybb", "......rrr......", "......r.r......"])),
+    "morsgard": dict(troca=[(lambda x, y, z: y >= 13, {"prismarine_bricks": "packed_ice", "light_blue_concrete": "blue_ice"}), (lambda x, y, z: True, {"white_terracotta": "smooth_sandstone"})],
+                     rosto=(12, [".ssslsss.", ".skalaks.", ".sssYsss.", ".ssdsdss.", ".ssesess.", ".csdsdsc.", ".scesecs.", ".csdsdsc.", ".ssysyss."], dict(d="red_terracotta", e="orange_terracotta"))),
+    "medusiria": dict(troca=[(lambda x, y, z: y >= 14 or abs(x) <= 3 and y <= 10, {"blue_concrete": "purple_wool"})],
+                      rosto=(16, ["yukwwwkuy", "yupwYwpuy", ".yywewyy.", "...eee..."], dict(u="purple_wool", e="pink_concrete"))),
+    "abissolume": dict(troca={"prismarine_bricks": "sea_lantern"}, rosto=(10, ["qdd..dq", "dwkwkwd", "dkkkkkd", "dwrrrwd", "ddwdwdd"], dict(q="sea_lantern", d="blue_terracotta", r="red_concrete"))),
+    "glacibala": dict(troca={"prismarine_bricks": "packed_ice"}, rosto=(8, [".kykwkyk.", ".wwyYyww."])),
+    "orcarrasco": dict(troca=[(lambda x, y, z: y >= 16 or y <= 4, {"orange_concrete": "red_wool"})],
+                       rosto=(16, ["..kkk..", ".kysyk.", ".kkSkk.", "..rwr..", "..owo..", "..ywy.."])),
+    "nidharok": dict(mao=plumagem_do_nidharok, poe={(4, 7, 9): "shroomlight", (3, 7, 8): "shroomlight", (3, 6, 8): "shroomlight", (2, 6, 8): "shroomlight", (3, 5, 9): "shroomlight"},
+                     rosto=(12, ["h.vvv.h", "hvvvvvh", "hhvvvhh", ".hhhhh.", ".ednde.", ".ddNdd.", "..rdr..", "..rdr.."],
+                            dict(h="white_terracotta", v="red_concrete", d="black_concrete", e="pearlescent_froglight", n="gray_concrete"))),
     "vesperon": dict(mao=armadura_do_vesperon, rosto=(15, ["..www..", ".wwkww.", ".kakak.", "..kSk..", ".zrrrz.", ".zzrzz.", "..wzw..", "..wkw..", "...w..."], dict(s="smooth_stone"))),
 }
 
@@ -521,13 +584,13 @@ def fotos(p, giros, lado=420, desce=18):
     return [cena.pintar(D.aerea((X / 2, Y * .45, Z / 2), g, desce, k, lado, lado), lado, lado) for g in giros]
 
 
-def rosto(id_, lado=26):
+def rosto(id_, lado=26, topo=None):
     """O modelo e a estátua de frente, na mesma medida, com o número de cada x e de cada y."""
     menor, maior = modelo(id_)[3:5]
     chao = max(0, menor[1])
     k = (maior[1] - chao) / ALTOS[id_]
     c = pronta(id_)
-    x0, x1, y1 = min(q[0] for q in c), max(q[0] for q in c), max(q[1] for q in c)
+    x0, x1, y1 = min(q[0] for q in c), max(q[0] for q in c), min(topo or 99, max(q[1] for q in c))
     y0 = max(0, y1 - 13)
     larg, alt = (x1 - x0 + 1) * lado, (y1 - y0 + 1) * lado
     pele = np.asarray(Image.open(PELES / (id_ + ".png")).convert("RGBA"))
@@ -559,7 +622,7 @@ def rosto(id_, lado=26):
 def main():
     que = sys.argv[1:2]
     if que == ["rosto"]:
-        l = [rosto(i) for i in sys.argv[3:]]
+        l = [rosto(i.split(":")[0], topo=int(i.split(":")[1]) if ":" in i else None) for i in sys.argv[3:]]
         cols = 2
         w, h = max(i.size[0] for i in l), max(i.size[1] for i in l)
         f = Image.new("RGB", (w * cols, h * -(-len(l) // cols)), (24, 24, 28))

@@ -1173,6 +1173,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	@Override
 	public void tick() {
 		super.tick();
+		if (montaria())
+			this.deitaNado = Mth.clamp(this.deitaNado + (nadando() ? 0.1f : -0.1f), 0, 1);
 		if (level().isClientSide()) {
 			efeitosDaQueda();
 			if (comPurpurina())
@@ -1266,8 +1268,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	// ---- montaria (ideia 9): as contas estão em casa/Montaria ----
+	/** Está deitado nadando, de cabeça para a frente: quem monta já vê por cima dela. */
+	public boolean deitadoNaAgua() {
+		return this.deitaNado > 0.5f;
+	}
+
 	/** Cliente: quanto o passo dele sobe e desce o assento agora, em blocos (medido pelo desenho). */
 	public float balanco;
+	/** Quanto ele já se deitou para nadar com alguém em cima, de 0 a 1: o assento desce junto com as costas. */
+	private float deitaNado;
 	/** Cliente: o que o desenho lembra deste corpo de um quadro para o outro (client.movimento.Maciez). */
 	public @Nullable Object noDesenho;
 	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
@@ -1293,7 +1302,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity quem, EntityDimensions tamanho, float escala) {
-		return montaria() ? Montaria.assento(especie(), getYRot()) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
+		return montaria() ? Montaria.assento(especie(), getYRot(), (float) Mth.smoothstep(this.deitaNado)) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
 	}
 
 	/** Parado com alguém na sela, o Minecraft não vira o corpo de bicho nenhum: o cargueiro vira aos poucos para onde o mandam. */

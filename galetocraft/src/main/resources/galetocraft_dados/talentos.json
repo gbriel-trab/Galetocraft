@@ -40,6 +40,16 @@
 		"corveu": { "carga": 3, "mina": 2 },
 		"alectarion": { "lenha": 3, "mina": 2 },
 		"vesperon": { "mina": 3, "lenha": 2 },
+		"tartugalo": { "carga": 2, "pesca": 1 },
+		"polvoco": { "obra": 2, "pesca": 1 },
+		"baiaco": { "rega": 2, "pesca": 1 },
+		"martelion": { "obra": 2, "mina": 2 },
+		"morsgard": { "lenha": 2, "carga": 2 },
+		"medusiria": { "energia": 2, "cuidado": 2 },
+		"abissolume": { "pesca": 2, "energia": 2 },
+		"glacibala": { "carga": 3, "rega": 2 },
+		"orcarrasco": { "lenha": 3, "fogo": 2 },
+		"nidharok": { "mina": 4, "fogo": 4, "carga": 4 },
 		"cinerim": { "fogo": 2 },
 		"marulino": { "rega": 2, "pesca": 1, "carga": 1 },
 		"oleana": { "plantio": 2, "cuidado": 1 },
@@ -49,7 +59,7 @@
 		"cisneve": { "cuidado": 2, "obra": 1 },
 		"corvino": { "carga": 2, "mina": 1 }
 	},
-	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu", "corvino", "vesperon"],
+	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu", "corvino", "vesperon", "abissolume", "nidharok"],
 	"ritmo_por_nivel_do_galeto": 1,
 	"servicos_para_aprender": 300
 }

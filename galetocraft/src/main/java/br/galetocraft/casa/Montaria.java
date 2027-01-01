@@ -37,10 +37,17 @@ public final class Montaria {
 		return EntityDimensions.scalable(Math.min(dele.width(), LARGURA_MAXIMA), ColoFichas.alturaMontado(especie, dele.height())).withEyeHeight(dele.eyeHeight());
 	}
 
-	/** Onde o jogador senta, em relação aos pés do galeto virado para {@code giro}. */
 	public static Vec3 assento(String especie, float giro) {
+		return assento(especie, giro, 0);
+	}
+
+	/** Onde o jogador senta, em relação aos pés do galeto virado para {@code giro}; {@code nado} vai de 0 (em pé) a 1 (deitado, nadando). */
+	public static Vec3 assento(String especie, float giro, float nado) {
 		final ColoFichas.Sela s = ColoFichas.sela(especie);
-		return s == null ? Vec3.ZERO : new Vec3(0, s.alto(), -s.atras()).yRot(-giro * Mth.DEG_TO_RAD);
+		if (s == null)
+			return Vec3.ZERO;
+		final double alto = s.nado() == null ? s.alto() : Mth.lerp(nado, s.alto(), s.nado()[0]), atras = s.nado() == null ? s.atras() : Mth.lerp(nado, s.atras(), s.nado()[1]);
+		return new Vec3(0, alto, -atras).yRot(-giro * Mth.DEG_TO_RAD);
 	}
 
 	/** Só no cliente: a corrida ainda não começou, e a montaria da pessoa espera parada. */

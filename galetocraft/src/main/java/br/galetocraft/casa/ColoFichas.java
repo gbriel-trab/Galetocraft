@@ -16,6 +16,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.jspecify.annotations.Nullable;
 
 /** Quem vai debaixo do braço, quem vira montaria e as medidas de cada um (galetocraft_dados/colo_e_montaria.json). */
 public final class ColoFichas {
@@ -39,8 +40,9 @@ public final class ColoFichas {
 	 * @param osso   a parte do corpo que balança o assento
 	 * @param some   as partes que quem monta não vê em primeira pessoa, porque tapariam a mira
 	 * @param abre   as partes que viram para trás (em graus) enquanto há alguém em cima, para não o atravessarem
+	 * @param nado   o assento de quem se deita para nadar, {alto, atrás}; null = o mesmo do chão
 	 */
-	public record Sela(double alto, double atras, float pernas, double passo, String osso, List<String> some, Map<String, Float> abre) {}
+	public record Sela(double alto, double atras, float pernas, double passo, String osso, List<String> some, Map<String, Float> abre, double @Nullable [] nado) {}
 
 	/** Do assento até o alto da cabeça de quem está sentado. */
 	private static final float ACIMA_DO_ASSENTO = 1.25f;
@@ -96,7 +98,8 @@ public final class ColoFichas {
 				SELA.put(e.getKey(), new Sela(o.get("alto").getAsDouble(), o.get("atras").getAsDouble(), o.get("pernas").getAsFloat(), o.get("passo").getAsDouble(),
 						o.has("osso") ? o.get("osso").getAsString() : "corpo",
 						o.has("some") ? o.getAsJsonArray("some").asList().stream().map(JsonElement::getAsString).toList() : List.of(),
-						o.has("abre") ? o.getAsJsonObject("abre").entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, x -> x.getValue().getAsFloat())) : Map.of()));
+						o.has("abre") ? o.getAsJsonObject("abre").entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, x -> x.getValue().getAsFloat())) : Map.of(),
+						o.has("nado") ? new double[] { o.getAsJsonObject("nado").get("alto").getAsDouble(), o.getAsJsonObject("nado").get("atras").getAsDouble() } : null));
 			});
 			final JsonObject v = raiz.getAsJsonObject("velocidade");
 			final JsonArray agilidade = v.getAsJsonArray("agilidade"), blocos = v.getAsJsonArray("blocos");

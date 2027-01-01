@@ -162,5 +162,45 @@
 	"vesperon": {
 		"pt": ["Vésper", "Lua Nova", "Escarcha", "Vigília", "Sentinela", "Lâmina Fria", "Crepúsculo", "Noite Branca"],
 		"en": ["Vesper", "New Moon", "Hoarfrost", "Vigil", "Sentinel", "Cold Blade", "Gloaming", "White Night"]
+	},
+	"tartugalo": {
+		"pt": ["Bússola", "Jangada", "Bombordo", "Estibordo", "Casquinho", "Estrela-Guia", "Vento em Popa", "Timoneiro"],
+		"en": ["Compass", "Raft", "Port Side", "Starboard", "Shellby", "North Star", "Full Sail", "Helmsman"]
+	},
+	"polvoco": {
+		"pt": ["Camaleão", "Faz de Conta", "Tinteiro", "Ventosa", "Oito Mãos", "Nanquim", "Fui Ali", "Truque"],
+		"en": ["Chameleon", "Make-Believe", "Inkwell", "Suction Cup", "Eight Hands", "India Ink", "Peekaboo", "Sleight"]
+	},
+	"baiaco": {
+		"pt": ["Bexiga", "Estufado", "Balãozinho", "Bolota", "Sopro", "Fofura", "Redondo", "Emburrado"],
+		"en": ["Bubblegum", "Puffy", "Balloon", "Roly-Poly", "Deep Breath", "Squish", "Roundy", "Grumpuff"]
+	},
+	"martelion": {
+		"pt": ["Bigorna", "Gládio", "Arena", "Marretada", "Centurião", "Prego", "Escudo do Mar", "Bate-Estaca"],
+		"en": ["Anvil", "Gladius", "Arena", "Mallet", "Centurion", "Nailhead", "Sea Shield", "Pile Driver"]
+	},
+	"morsgard": {
+		"pt": ["Fiorde", "Runa", "Barba-Ruiva", "Drácar", "Machadinha", "Aurora Fria", "Maré Gelada", "Bigodão"],
+		"en": ["Fjord", "Rune", "Redbeard", "Longship", "Hatchet", "Northlight", "Icy Tide", "Big Whiskers"]
+	},
+	"medusiria": {
+		"pt": ["Pirueta", "Tule", "Valsa", "Sapatilha", "Faísca do Mar", "Fita", "Água-Viva", "Rodopio"],
+		"en": ["Pirouette", "Tulle", "Waltz", "Slipper", "Sea Spark", "Ribbon", "Jelly", "Twirl"]
+	},
+	"abissolume": {
+		"pt": ["Lanterna", "Farol", "Abismo", "Isca", "Fundura", "Luzinha", "Meia-Noite", "Bocarra"],
+		"en": ["Lantern", "Lighthouse", "Abyss", "Lure", "Fathom", "Nightlight", "Midnight", "Big Bite"]
+	},
+	"glacibala": {
+		"pt": ["Iceberg", "Ilhota", "Geleira", "Canto Grave", "Nevada", "Arquipélago", "Floco", "Continente"],
+		"en": ["Iceberg", "Islet", "Glacier", "Deep Song", "Snowcap", "Archipelago", "Flake", "Continent"]
+	},
+	"orcarrasco": {
+		"pt": ["Capuz", "Carrasco", "Vapor", "Cutelo", "Basalto", "Erupção", "Maré Rubra", "Sentença"],
+		"en": ["Hood", "Headsman", "Steam", "Cleaver", "Basalt", "Eruption", "Red Tide", "Verdict"]
+	},
+	"nidharok": {
+		"pt": ["Breu", "Ossada", "Fim dos Tempos", "Raiz Roída", "Asa Rasgada", "Colosso", "Cataclismo", "Pesadelo"],
+		"en": ["Pitch", "Bonepile", "World's End", "Rootgnawer", "Torn Wing", "Colossus", "Cataclysm", "Nightmare"]
 	}
 }

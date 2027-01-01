@@ -24,13 +24,17 @@
   "trovim": {"altura": 0.62, "lado": 0.46, "cima": -0.65, "frente": 0.05},
   "cisneve": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
   "corvino": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "tartugalo": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "polvoco": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "baiaco": {"altura": 0.56, "lado": 0.44, "cima": -0.62, "frente": 0.05},
+  "abissolume": {"altura": 0.68, "lado": 0.46, "cima": -0.68, "frente": 0.05},
   "kintsugema": {"altura": 0.66, "lado": 0.46, "cima": -0.67, "frente": 0.05}
  },
- "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira; abre = partes que viram para trás enquanto há alguém em cima, em graus (a cauda em arco do Karakanto dá lugar à cabeça de quem monta).",
+ "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira; abre = partes que viram para trás enquanto há alguém em cima, em graus (a cauda em arco do Karakanto dá lugar à cabeça de quem monta); nado = o assento de quem se deita para nadar (o Orcarrasco anda em pé na cauda e nada de barriga para baixo).",
  "_velocidade": "blocos por segundo, da Agilidade mais baixa à mais alta entre os grandes. Correr a pé dá 5,6; um cavalo bom, 12.",
  "velocidade": {"agilidade": [35, 165], "blocos": [6.5, 11.5]},
  "montaria": {
-  "pirococo": {"alto": 1.03, "atras": 0.43, "pernas": 25, "passo": 3.0},
+  "pirococo": {"alto": 1.10, "atras": 0.40, "pernas": 28, "passo": 3.0},
   "cocorrego": {"alto": 1.25, "atras": 0.76, "pernas": 40, "passo": 3.0, "some": ["pescoco"]},
   "esporoco": {"alto": 0.95, "atras": 0.40, "pernas": 30, "passo": 3.0},
   "cocorak": {"alto": 2.65, "atras": 0.62, "pernas": 35, "passo": 2.6, "some": ["gola"]},
@@ -47,6 +51,12 @@
   "corveu": {"alto": 1.52, "atras": 0.44, "pernas": 36, "passo": 3.0, "some": ["crista"]},
   "alectarion": {"alto": 1.60, "atras": 0.46, "pernas": 38, "passo": 3.0, "some": ["coroa", "crista"]},
   "vesperon": {"alto": 1.20, "atras": 0.20, "pernas": 38, "passo": 3.0, "some": ["crista"]},
+  "martelion": {"alto": 1.08, "atras": 0.30, "pernas": 34, "passo": 2.6},
+  "morsgard": {"alto": 1.30, "atras": 0.55, "pernas": 40, "passo": 2.6},
+  "medusiria": {"alto": 2.30, "atras": 0.02, "pernas": 44, "passo": 2.6, "osso": "corpo"},
+  "glacibala": {"alto": 2.36, "atras": -0.95, "pernas": 38, "passo": 2.6},
+  "orcarrasco": {"alto": 1.85, "atras": 0.52, "pernas": 36, "passo": 2.6, "some": ["cabeca"], "nado": {"alto": 1.70, "atras": 0.05}},
+  "nidharok": {"alto": 3.70, "atras": -0.55, "pernas": 42, "passo": 2.6, "osso": "tronco"},
   "wukoco": {"alto": 0.62, "atras": 0.64, "pernas": 30, "passo": 1.6, "osso": "nuvem", "some": ["corpo", "coxa_d", "coxa_e"]}
  }
 }

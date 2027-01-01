@@ -245,6 +245,76 @@
 							}
 						},
 						{
+							"when": "tartugalo",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/tartugalo"
+							}
+						},
+						{
+							"when": "polvoco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/polvoco"
+							}
+						},
+						{
+							"when": "baiaco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/baiaco"
+							}
+						},
+						{
+							"when": "martelion",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/martelion"
+							}
+						},
+						{
+							"when": "morsgard",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/morsgard"
+							}
+						},
+						{
+							"when": "medusiria",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/medusiria"
+							}
+						},
+						{
+							"when": "abissolume",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/abissolume"
+							}
+						},
+						{
+							"when": "glacibala",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/glacibala"
+							}
+						},
+						{
+							"when": "orcarrasco",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/orcarrasco"
+							}
+						},
+						{
+							"when": "nidharok",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/nidharok"
+							}
+						},
+						{
 							"when": "cinerim",
 							"model": {
 								"type": "minecraft:model",
@@ -542,6 +612,76 @@
 					"model": {
 						"type": "minecraft:model",
 						"model": "galetocraft:item/em_3d/ovo/vesperon"
+					}
+				},
+				{
+					"when": "tartugalo",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/tartugalo"
+					}
+				},
+				{
+					"when": "polvoco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/polvoco"
+					}
+				},
+				{
+					"when": "baiaco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/baiaco"
+					}
+				},
+				{
+					"when": "martelion",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/martelion"
+					}
+				},
+				{
+					"when": "morsgard",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/morsgard"
+					}
+				},
+				{
+					"when": "medusiria",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/medusiria"
+					}
+				},
+				{
+					"when": "abissolume",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/abissolume"
+					}
+				},
+				{
+					"when": "glacibala",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/glacibala"
+					}
+				},
+				{
+					"when": "orcarrasco",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/orcarrasco"
+					}
+				},
+				{
+					"when": "nidharok",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/nidharok"
 					}
 				},
 				{

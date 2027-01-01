@@ -116,12 +116,16 @@ def esporoco(i):
 
 
 def pirococo(i):
-    topete(i, "#7A1E34", (((12, 8), (9, 4), (10, 0.8)), ((16, 7), (15, 3), (17.4, 0.4)), ((20, 8), (22, 4.4), (25, 2.4))), 2.3)
-    i.casca("#B02E3E")
-    i.estampa("#F2E6F0", lambda x, y: 20 <= y <= 22 + (x % 4 in (1, 2)))
-    for x, y in ((9, 25), (15, 25), (20, 25)):
-        i.carimbo(x, y, [".x.", "xxx", ".x."], "#F2A62E")
-    i.cara("#F2A62E", pele="#E8B8A0")
+    for p in (((9, 10), (5.6, 5.4), (4.4, 0.8)), ((23, 10), (26.4, 5.4), (27.6, 0.8))):  # as duas penas de ouro
+        i.cano(p, lambda s: 1.4 - 0.9 * s, OURO)
+    topete(i, "#D0202C", (((12, 8), (10.6, 4), (11, 0.8)), ((16, 7), (16, 3), (16, 0.2)), ((20, 8), (21.4, 4), (21, 0.8))), 2.5)
+    i.casca("#C4202C")
+    i.estampa("#8E1420", lambda x, y: (x * 2 + y) % 7 < 2 and y > 24), i.estampa("#F2A62E", lambda x, y: y > 25 and abs(x - 15.5) > 5 and (x + y) % 5 == 0)
+    i.estampa("#F6E6C4", lambda x, y: y > 22 and abs(x - 15.5) < 4.6 - (y - 22) * 0.2)  # o peito claro
+    i.estampa("#F4EEF8", lambda x, y: 20 <= y - abs(x - 15.5) * 0.12 * -1 <= 23), i.estampa("#8A3CB4", lambda x, y: 21 <= y + abs(x - 15.5) * 0.12 <= 22.4 and x % 5 == 1)  # a gola de gala
+    i.carimbo(14, 23, [".xx.", "xxxx", ".xx."], OURO), i.ponto(15, 24, "#FF7A1E", True), i.ponto(16, 24, "#FFB83A", True)  # a medalha de brasa
+    i.cara("#F2A62E", pele="#F6E6C4", papada=VERMELHO)
+    i.estampa("#9A4CC8", lambda x, y: y in (11, 12) and abs(x - 15.5) < 7.4 and (y == 11 or abs(x - 15.5) > 2))  # a máscara roxa da testa
 
 
 def axococo(i):
@@ -452,6 +456,142 @@ def vesperon(i):
                 i.ponto(*p, c)
 
 
+def tartugalo(i):
+    crista(i)
+    i.casca("#4F9A2C")
+    i.estampa("#2F6E1C", lambda x, y: y < 24 and ((x + (y // 5 % 2) * 4) % 8 == 0 or y % 5 == 0))  # as placas do casco
+    for x, y in ((8, 21), (22, 21), (15, 6)):
+        i.carimbo(x, y, [".x.", "xxx", ".x."], "#F2D24A")  # as estrelas do mar
+    i.estampa("#F0DFB4", lambda x, y: y in (24, 25)), i.estampa("#D8B77A", lambda x, y: y > 25), i.estampa("#F0DFB4", lambda x, y: y > 25 and x % 5 == 0)
+    i.cara("#8A4A1C", pele="#27A893", papada=VERMELHO)
+    i.carimbo(9, 18, ["x.", "xx"], "#9CE8D0"), i.carimbo(21, 18, [".x", "xx"], "#9CE8D0")
+
+
+def polvoco(i):
+    i.cano(((11, 9), (12, 4.6), (18, 3), (22.4, 5), (21, 8), (18.6, 6.4)), lambda s: 3 - 1.3 * s, "#D83A4C")  # o topete em caracol
+    i.casca("#8E34C8")
+    i.estampa("#6A1EA0", lambda x, y: y < 12 and (x * 3 + y * 5) % 11 < 2), i.estampa("#B45CF0", lambda x, y: y > 21 and x % 5 < 2)
+    i.estampa("#F6E6BC", lambda x, y: 20 <= y <= 24 and abs(abs(x - 15.5) - (24.4 - y) * 1.5) < 1.1)  # o decote claro
+    for x in (8, 12, 18, 22):  # as ventosas
+        i.carimbo(x, 26, ["xx", "xx"], "#F4A08A"), i.carimbo(x, 26, ["x"], "#FFD8C8")
+    i.cara("#54F0A4", bico=BICO, papada="#F4A08A", brilha=True)
+
+
+def baiaco(i):
+    for a in range(-150, 331, 30):  # os espinhos, todos para fora
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        if not (-110 < a < -70):
+            i.cano(((16 + 8 * c, 17.6 + 10 * s), (16 + 12.4 * c, 17.6 + 13.6 * s)), lambda q: 1.3 - 0.9 * q, "#1E8E8A")
+    crista(i, "#DC3448", tam=0.96)
+    i.casca("#F2C81E")
+    i.estampa("#F2E3BC", lambda x, y: y > 20 + (x % 4 == 0)), i.estampa("#157A78", lambda x, y: y < 11 and (x * 2 + y * 3) % 9 < 2)
+    i.cara("#F4F0F8", papada=VERMELHO)
+    for lado in (-1, 1):  # o olhão bravo
+        for a, b in ((4, 15), (4, 16), (3, 16), (5, 16)):
+            i.ponto(int(15.5 + lado * (a + 0.5)), b, "#F4F0F8")
+
+
+def martelion(i):
+    crista(i, alto=0.6)
+    i.casca("#1E7A74")
+    i.estampa("#12585A", lambda x, y: (x * 2 + y) % 6 < 2 and y > 20), i.estampa("#F2DDB4", lambda x, y: y > 19 and abs(x - 15.5) < 4.6 - (y - 24) * 0.25 - (y % 3 == 0))
+    i.estampa("#4A5A78", lambda x, y: y > 27)
+    i.placa(((0.8, 12.6), (4, 11.4), (16, 12.8), (28, 11.4), (31.2, 12.6), (30.4, 18.8), (26, 19.4), (16, 17.8), (6, 19.4), (1.6, 18.8)), "#C47A3A")  # a cabeça de martelo
+    for lado in (-1, 1):  # os olhos moram nas pontas
+        q = lambda a, b, c, br=False: i.ponto(int(15.5 + lado * (a + 0.5)), b, c, br)
+        for a in range(8, 15):
+            q(a, 14 if a < 11 else 13, "#2A1410")
+        for a in range(9, 14):
+            q(a, 15, "#1E1218" if a in (9, 11) else "#FFE46A"), q(a, 16, "#1E1218" if a in (9, 11, 13) else OURO), q(a, 17, "#2A1410")
+        for a in (11, 12, 13):
+            q(a, 14, "#1E1218" if a == 11 else "#FFE46A")
+        q(5, 16, "#A8321E"), q(6, 15, "#A8321E"), q(7, 16, "#A8321E"), q(6, 17, "#A8321E")  # a pintura de guerra
+    for x, y, c in ((14, 15, "#FFE48A"), (15, 15, "#FFE48A"), (16, 15, OURO), (17, 15, OURO), (15, 16, OURO), (16, 16, "#C47E14"), (15, 17, VERMELHO), (16, 17, "#8E1C1C"), (15, 18, "#A82420"), (16, 18, "#8E1C1C")):
+        i.ponto(x, y, c)
+
+
+def morsgard(i):
+    for x, y, a in ((11, 8, 8.4), (21, 8, 23.6), (16, 6, 16)):  # a crista de gelo
+        i.placa(((x - 2.2, y + 3), (a - 0.8, y - 5.4), (a + 0.8, y - 5.4), (x + 2.2, y + 3)), "#4FC0F2")
+    i.casca("#7A3E24")
+    i.estampa("#55281A", lambda x, y: (x + y * 2) % 7 < 2 and y > 11), i.estampa("#6C87A8", lambda x, y: y in (9, 10)), i.estampa("#9DB4CE", lambda x, y: y == 9)
+    i.cara("#58D0FF", pele="#F0DDB8", bico=OURO, brilha=True)
+    i.estampa("#F6E8CC", lambda x, y: 18 <= y <= 21 and 2 < abs(x - 15.5) < 8.4 - (y - 18) * 0.4), i.estampa("#D8BC8C", lambda x, y: 18 <= y <= 21 and 2 < abs(x - 15.5) < 8 and (x + y) % 3 == 0)  # o bigodão
+    for y in range(20, 29):  # a barba trançada, com o anel de ouro na ponta
+        for x in (14, 15, 16, 17):
+            i.ponto(x, y, (OURO if x < 16 else "#C8901C") if y > 26 else "#C4502A" if (x + y) % 3 else "#8E3016")
+    for lado in (-1, 1):  # as runas
+        for a, b in ((7, 23), (7, 24), (6, 24), (6, 25), (7, 26)):
+            i.ponto(int(15.5 + lado * (a + 0.5)), b, "#7ADCF8")
+
+
+def medusiria(i):
+    for k, (x, c) in enumerate(((7.4, "#8E4AD8"), (11, "#38C4E8"), (16, "#8E4AD8"), (21, "#38C4E8"), (24.6, "#8E4AD8"))):  # as fitas, balançando embaixo
+        w = -1.6 if k % 2 else 1.6
+        i.cano(((x, 25), (x + w, 28), (x - w * 0.4, 31.2)), lambda s: 1.5 - 0.6 * s, c), i.ponto(round(x - w * 0.4), 31, "#FFE04A")
+    for x, y, r in ((16, 4.4, 2.6), (12.4, 5.4, 2), (19.6, 5.4, 2)):
+        i.bola(x, y, r, r, "#F078B0")
+    i.casca("#DCC6F6", cy=17, ry=10.8)
+    i.estampa("#8E4AD8", lambda x, y: y < 11 - 0.03 * (x - 15.5) ** 2 + 2), i.estampa("#C89AF6", lambda x, y: y < 10 and (x * 3 + y * 4) % 10 < 3)  # o sino
+    i.estampa("#F2A84A", lambda x, y: y in (12, 13) and abs(y - 12.6 + 0.03 * (x - 15.5) ** 2 - 0.9) < 1.4), i.estampa("#F078B0", lambda x, y: y == 11 and x % 4 < 2)
+    i.estampa("#2A9BE4", lambda x, y: y > 17 and abs(x - 15.5) > 6.4), i.estampa("#FFE04A", lambda x, y: y > 17 and abs(x - 15.5) > 6.4 and (x + y * 2) % 7 == 0)  # as asas e os raios nelas
+    i.estampa("#F4B4D8", lambda x, y: y > 24 and (x + y) % 3 == 0)
+    i.cara("#F060B8", sobra="#3A1E5A", bico=OURO, papada="#F078B0", y=16, brilha=True)
+
+
+def abissolume(i):
+    topete(i, "#A8163E", (((18, 8), (13, 3.6), (7.4, 4.4)), ((19, 8), (16, 2), (11, 0.8)), ((21, 9), (22.4, 4), (19.6, 1.4))), 2.3)
+    i.casca("#1E2A50")
+    i.estampa("#0F4E6E", lambda x, y: (x * 2 + y) % 6 < 3 and y > 21), i.estampa("#1FA6C4", lambda x, y: y > 26 and (x + y) % 4 == 0), i.estampa("#121A36", lambda x, y: y < 12 and (x * 3 + y) % 7 < 2)
+    i.cara("#3CF0F0", bico="#4A4460", brilha=True)
+    i.estampa("#7A1438", lambda x, y: 19 <= y <= 22 and abs(x - 15.5) < 5.6)  # a bocarra
+    for x in range(10, 22):
+        if x % 2 == 0:
+            i.ponto(x, 19, "#F4E6D0"), i.ponto(x + 1, 22, "#E8CFB0")
+    i.cano(((14, 8), (8, 4.6), (3.6, 9), (4.4, 14)), 0.9, "#A8163E")  # a isca, com a lanterna na ponta
+    i.bola(4.6, 17, 2.5, 3.1, "#3CF0F0", "gema")
+    i.ponto(4, 16, "#E8FFFF", True), i.ponto(5, 17, "#9CFFFF", True), i.ponto(4, 18, "#5CF8F8", True)
+
+
+def glacibala(i):
+    for x, a, h in ((9.4, 7, 3.4), (22.6, 25, 3.4), (16, 16, 0.4)):  # a ilha de gelo nas costas
+        i.placa(((x - 3.2, 10), (a - 1, h), (a + 1, h), (x + 3.2, 10)), "#A8E4F8")
+    i.casca("#E4ECF6")
+    i.estampa("#1E6EC4", lambda x, y: 8 <= y <= 13 and abs(x - 15.5) < 7.6), i.estampa("#58BCF2", lambda x, y: 8 <= y <= 13 and abs(x - 15.5) < 7.6 and (x + y) % 5 < 2)  # a testa de gelo
+    i.estampa("#22466E", lambda x, y: y > 17 and abs(x - 15.5) > 7), i.estampa("#B4C4DC", lambda x, y: y > 20 and (x + (y // 3) * 2) % 4 == 0 and abs(x - 15.5) < 7)
+    i.cara("#B4762A", bico=OURO)
+    for x, c in ((14, 3), (16, 4), (17, 2)):  # os pingentes de gelo no lugar da barbela
+        for k in range(c):
+            i.ponto(x, 19 + k, "#5CE4F0" if k < c - 1 else "#C8FFFF")
+
+
+def orcarrasco(i):
+    for x, y, r in ((10, 4.4, 2), (21.6, 4, 2.1), (16, 2.6, 2.4)):  # o vapor
+        i.bola(x, y, r, r, "#F2F0F4")
+    i.casca("#1E2444")
+    i.estampa("#F2EEF2", lambda x, y: y > 19 and abs(x - 15.5) < 6.4 - (y % 3 == 0)), i.estampa("#C4C2D2", lambda x, y: y > 20 and abs(x - 15.5) < 6 and (x * 2 + y) % 7 == 0)
+    i.estampa("#F28A1E", lambda x, y: y > 18 and abs(x - 15.5) > 6.8 and (x + y) % 4 == 0), i.estampa("#D8321E", lambda x, y: y > 18 and abs(x - 15.5) > 6.8 and (x + y) % 4 == 1)
+    i.cara("#FFC83A", pele="#14172E", bico="#E8B03A", papada=VERMELHO, brilha=True)
+    i.estampa("#C41E22", lambda x, y: y < 13), i.estampa("#8A1018", lambda x, y: y == 12 or y < 12 and (x + y * 2) % 8 == 0)  # o capuz do carrasco
+    i.placa(((3, 25.4), (12, 28.4), (22, 27), (29.4, 22.4), (28, 29.6), (16, 31.6), (5, 30.6)), "#C41E22")  # a lâmina
+    for k in range(14):
+        i.ponto(8 + k, round(29.6 - 0.018 * (k - 4) ** 2), "#F4F0F4" if k % 4 else "#C4C2D2")
+
+
+def nidharok(i):
+    for p in (((10, 9), (4.6, 7), (3, 1.6)), ((22, 9), (27.4, 7), (29, 1.6))):  # os chifres de osso
+        i.cano(p, lambda s: 2.1 - 1.5 * s, "#E2BCA4")
+    topete(i, "#8E1848", (((13, 8), (11, 3.6), (9.4, 0.8)), ((16, 8), (16, 3), (16, 0.2)), ((19, 8), (21, 3.6), (22.6, 0.8))), 2)
+    i.casca("#3E2C78")
+    i.estampa("#5A46A4", lambda x, y: (x * 2 + y * 3) % 9 < 3 and y > 11), i.estampa("#24174C", lambda x, y: y > 26 + (x % 3 == 0))
+    i.cara("#D46CFF", pele="#22163E", bico="#5A4C74", papada="#A8163E", brilha=True)
+    for x, y in ((9, 20), (10, 21), (10, 22), (9, 23), (10, 24), (11, 25), (10, 26), (11, 21), (8, 24)):  # a brasa que racha o peito
+        if (x, y) in i.pele:
+            i.ponto(x, y, "#FFB020" if (x + y) % 3 else "#FF6A14", True)
+    for x in (10, 15, 20):  # as garras
+        i.cano(((x, 27.4), (x + 1, 31)), lambda s: 1.5 - 0.9 * s, "#E2BCA4")
+
+
 def cinerim(i):
     for x in (11.2, 20.8):  # a coroinha vermelha, com o buraco no meio
         i.bola(x, 6.6, 2.5, 3.6, "#E23A46")
@@ -537,7 +677,8 @@ def corvino(i):
 
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, vesperon, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, vesperon, tartugalo, polvoco, baiaco, martelion, morsgard, medusiria,
+            abissolume, glacibala, orcarrasco, nidharok, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
 
 
 def fazer(f):

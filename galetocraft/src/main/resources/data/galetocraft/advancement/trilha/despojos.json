@@ -136,6 +136,36 @@
     },
     "corvino": {
       "trigger": "minecraft:impossible"
+    },
+    "tartugalo": {
+      "trigger": "minecraft:impossible"
+    },
+    "polvoco": {
+      "trigger": "minecraft:impossible"
+    },
+    "baiaco": {
+      "trigger": "minecraft:impossible"
+    },
+    "martelion": {
+      "trigger": "minecraft:impossible"
+    },
+    "morsgard": {
+      "trigger": "minecraft:impossible"
+    },
+    "medusiria": {
+      "trigger": "minecraft:impossible"
+    },
+    "abissolume": {
+      "trigger": "minecraft:impossible"
+    },
+    "glacibala": {
+      "trigger": "minecraft:impossible"
+    },
+    "orcarrasco": {
+      "trigger": "minecraft:impossible"
+    },
+    "nidharok": {
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
