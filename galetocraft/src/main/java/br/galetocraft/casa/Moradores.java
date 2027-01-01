@@ -308,6 +308,7 @@ public final class Moradores {
 					poleiro.deixarPresentes((ServerLevel) poleiro.getLevel());
 					Jornadas.conferir((ServerLevel) poleiro.getLevel(), poleiro);
 				}
+			Jornadas.liberar(servidor);
 			NomeDoTerreiro.receber(servidor);
 		}
 		// só no fim do tick, nunca no meio de um carregamento: quem some, some com segurança

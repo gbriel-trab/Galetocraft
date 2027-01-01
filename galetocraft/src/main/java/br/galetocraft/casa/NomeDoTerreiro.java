@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -55,6 +56,7 @@ public final class NomeDoTerreiro {
 	static void registrar() {
 		PayloadTypeRegistry.playC2S().register(Batizar.TIPO, Batizar.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Batizar.TIPO, (p, ctx) -> batizar(ctx.player(), p));
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> AQUI.clear());
 	}
 
 	public static String limpar(String escrito) {

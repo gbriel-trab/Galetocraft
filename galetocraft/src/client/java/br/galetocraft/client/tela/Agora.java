@@ -18,7 +18,6 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.casa.Jornadas;
-import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.regiao.Andancas;
 import br.galetocraft.regiao.Regioes;
 import br.galetocraft.chefe.Donos;
@@ -120,11 +119,9 @@ final class Agora {
 		return Ajuda.TECLA.isUnbound() ? null : Dupla.Convite.de(eu);
 	}
 
-	/** Há galeto parado na Caixa, e o poleiro dele, aqui perto, não tem ninguém na estrada? De longe não dá para saber: então não se diz nada. */
+	/** Há galeto parado na Caixa, e ninguém na estrada? */
 	private static boolean podeViajar(LocalPlayer eu) {
-		final BlockPos casa = maisPerto(eu, "poleiro");
-		return casa != null && !Andancas.regioes(eu).isEmpty() && eu.level().getBlockEntity(casa) instanceof PoleiroMemoria p && (p.jornada() == null || p.jornada().voltou())
-				&& !Jornadas.livres(eu).isEmpty();
+		return !Andancas.regioes(eu).isEmpty() && Jornadas.fora(eu).isEmpty() && !Jornadas.livres(eu).isEmpty();
 	}
 
 	private static int ultimoDegrau() {

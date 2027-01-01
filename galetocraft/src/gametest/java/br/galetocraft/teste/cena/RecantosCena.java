@@ -366,6 +366,7 @@ public final class RecantosCena implements CenaNoJogo {
 			palco.foto("viagem_partida_" + i);
 			palco.esperar(18);
 		}
+		palco.conferirIgual(3, palco.noServidor(p -> Jornadas.livres(p).size()), "quem está na estrada não pode sair por outro poleiro");
 		palco.conferir(!palco.noServidor(p -> Jornadas.partir(p, new Jornadas.Partir(CASA, "campina", antes))), "uma viagem de cada vez");
 		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> g.papel() == Papel.COMPANHIA))), "quem partiu some ao longe");
 		final var eles = palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum());
@@ -384,6 +385,7 @@ public final class RecantosCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> AcessoPoleiro.presentes(casa(p)).size()) >= noBalaio + 3, "com três coisas a mais no balaio");
 		palco.conferir(palco.noServidor(p -> br.galetocraft.captura.EquipeTreinador.de(p).reservas().stream().filter(g -> j.quem().contains(g.id())).mapToLong(g -> g.individuo().xp() + g.individuo().nivel() * 1000000L).sum()) > eles,
 				"e mais espertos do que foram");
+		palco.conferirIgual(6, palco.noServidor(p -> Jornadas.livres(p).size()), "de volta, todos podem viajar outra vez");
 		abrir(TelaViagem::new);
 		palco.foto("viagem_de_novo");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));

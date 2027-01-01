@@ -32,6 +32,49 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
 
+## Cada região com os seus galetos, e a base que conta por onde você andou (01/01/2027, versão 0.25.0, pedido do dono)
+
+O dono pediu: separar bem os galetos por bioma, sem redundância, para o jogador ter de explorar; ligar as mecânicas que já existem, com tudo natural e com significado; e focar na criação de base, fácil, útil, pessoal e diferente do comum.
+
+A ideia que liga tudo: **explorar → conhecer uma região → trazer coisas dela → montar um recanto na base → os galetos de lá se sentem em casa, trabalham melhor e chamam visita.**
+
+| O que mudou | Como se joga | Código | Cena |
+|---|---|---|---|
+| **Quinze regiões** | O mundo inteiro é dividido em 15 regiões, e cada bioma está em uma só. Cada galeto mora em um ou dois biomas; dois da mesma raridade nunca são donos do mesmo bioma (conferido em `VisitasTest`). Quem só está de passagem vem da mesma região ou, mais raro, da vizinha. | `regioes.json`, `habitats.json`, `regiao/Regioes`, `spawn/HabitatGaletos` | Visitas, Mato |
+| **Atlas** | Uma orelha nova no livro (tecla H). As regiões se pintam conforme você pisa nelas; a página de cada uma mostra quem mora lá, os lugares que faltam e como montar o recanto dela. Região nova dá Grãos e um letreiro. | `regiao/Andancas`, `client/tela/TelaAtlas`, `ferramentas/gerar_regioes.py` | Telas (`atlas`) |
+| **Marco do Recanto** | Um bloco só, perto do poleiro. Ele conta o que há em volta e reconhece sozinho a região: três pedidos, três estrelas. ★ os galetos de lá ficam em casa (+25% no trabalho) e passeiam no recanto; ★★ um Caipira ou Raçudo de lá que você já encontrou vem visitar, um por dia; ★★★ a base ganha o dom da região. Cabe um recanto por nível da base. O ar do lugar muda: pétalas, neve, brasas, vaga-lumes. | `regiao/{Recanto,MarcoBlock,MarcoMemoria}`, `trabalho/base/RecantosDaBase`, `client/golpe/ArDoRecanto`, `client/tela/TelaMarco` | Recantos |
+| **Viagens** | Terceira aba do poleiro. Escolha uma região que você já conhece e até três galetos parados na Caixa. Eles partem a pé, voltam no outro dia com o que trouxeram na cabeça e deixam no balaio. Quem é de lá traz e aprende o dobro. Às vezes contam de um galeto que viram. | `casa/{Jornada,Jornadas}`, `client/tela/TelaViagem`; números em `base.json`, `viagem` | Recantos (`viagem`) |
+| **Foco** | A bandeirinha ao lado de cada posto: aquele trabalho vem primeiro. | `Base.foco`, `Turma.escalar` | Recantos (`pessoal`) |
+| **Ânimo às claras** | Aponte para um posto: a lista diz quanto ele rende a mais, e por quê (nível, cocho, em casa, dom, dínamo, compadre, cuidado). Só existe bônus: nada na base castiga. | `Turma.animo`, `TelaTurma` | Recantos (`pessoal`) |
+| **Nome do terreiro** | O lápis da tela do poleiro. O nome vira o título da tela, aparece no mapa e, grande, para quem chega. Há um dado com ideias. Com a regra `so_nomes_prontos` ligada, ninguém escreve. | `casa/NomeDoTerreiro`, `client/tela/TelaBatizar` | Recantos (`pessoal`) |
+| **Metas da base** | Três das metas de nível agora pedem recanto montado e região conhecida: para a base crescer, é preciso sair dela. | `base.json`, `niveis` | – |
+| **Guia e "Agora"** | O guia do começo ganhou o passo "Monte um recanto" (quem monta o poleiro ganha o Marco). O "Agora" sugere conhecer uma região nova e mandar uma turma viajar. | `guia/Passo`, `meta/Proximo`, `client/tela/{Agora,Ideia}` | Guia, Agora |
+
+**O dom de cada região** (três estrelas):
+
+| Região | Quem mora lá | Dom |
+|---|---|---|
+| **Campina** | Garnaparte, Libelocó, Alvorante | Plantio rende 25% mais na base toda. |
+| **Bosque** | Castorocó, Mariposocó, Vagaló | Lenha rende 25% mais na base toda. |
+| **Mata Escura** | Espinhocó, Oleana, Cabacocó, Esporocó | Os ovos da base chocam 25% mais depressa. |
+| **Brejo** | Axococó, Carangocó, Libelocó, Kintsugema | Rega rende 25% mais na base toda. |
+| **Taiga** | Castorocó, Corvino, Esporacus, Corvéu | Obra rende 25% mais na base toda. |
+| **Neve** | Garnaparte, Cisneve, Cisnevão, Vésperon | Cuidado rende 25% mais na base toda. |
+| **Picos** | Quartzaló, Trovim, Ventisco, Alectarion, Cocórion, Cocórvolt | Energia rende 25% mais na base toda. |
+| **Savana** | Taturico, Cinerim, Faíscocó, Frankocó, Pirococó | Fogo rende 25% mais na base toda. |
+| **Terras Secas** | Salambrasa, Taturico, Cinerim, Dunico, Alectarion, Cocórak, Pirococó | Mina rende 25% mais na base toda. |
+| **Selva** | Espinhocó, Esporacus, Karakanto, Wukocó | Os moradores deixam presentes melhores no balaio. |
+| **Mar Quente** | Baiacó, Carangocó, Tartugalo, Marulino, Medusíria, Cocórrego | Pesca rende 25% mais na base toda. |
+| **Mar Frio** | Polvocó, Abissolume, Martélion, Morsgard, Glacibala, Orcarrasco | Carga rende 25% mais na base toda. |
+| **Cavernas** | Axococó, Morcegalo, Kintsugema | Trabalhar na base dá o dobro de XP. |
+| **Nether** | Renacocó, Nidhárok | A base inteira trabalha de noite também. |
+| **O Fim** | só quem está de passagem | Todo trabalho da base rende 10% mais. |
+
+As Lendas e a Sirenocó têm terras mais largas (`#is_jungle`, `#is_mountain`, `#is_ocean`, `#is_beach`) e só aparecem nos eventos delas.
+
+
+**O que se respeitou:** recanto, viagem e foco só somam. Base sem nada disso funciona como antes, e um mundo antigo abre sem perder nada.
+
 ## O Vésperon equilibrado e o Pirococó mais alto (01/01/2027, versão 0.24.1, pedido do dono)
 
 O dono pediu: "Pode equilibrar bem o vésperon, com isso aumente a altura do Pirococó também ele está muito baixinho quero da mesma altura do renacocó."

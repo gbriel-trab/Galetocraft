@@ -8,8 +8,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.mojang.serialization.Codec;
+
 import org.jspecify.annotations.Nullable;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -21,6 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -86,20 +93,50 @@ public final class Jornadas {
 
 	private static final List<Chegada> CHEGANDO = new ArrayList<>();
 
+	/** Quem está na estrada, de qualquer poleiro deste dono, e o dia em que saiu: ninguém viaja por dois lugares ao mesmo tempo. O cliente sabe. */
+	private static final AttachmentType<Map<UUID, Long>> FORA = AttachmentRegistry.create(GaletocraftMod.id("na_estrada"),
+			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG)).copyOnDeath()
+					.syncWith(ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.VAR_LONG), AttachmentSyncPredicate.targetOnly()));
+
 	private Jornadas() {}
 
 	static void registrar() {
 		PayloadTypeRegistry.playC2S().register(Partir.TIPO, Partir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Partir.TIPO, (p, ctx) -> partir(ctx.player(), p));
 		ServerTickEvents.END_SERVER_TICK.register(s -> CHEGANDO.removeIf(Jornadas::andar));
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> CHEGANDO.clear());
 	}
 
 	// ---------------------------------------------------------------- quem pode ir
 
 	/** Os galetos da Caixa que não moram em poleiro nenhum: os que estão sem o que fazer. */
-	public static List<Guardado> livres(Player jogador) {
+	private static List<Guardado> parados(Player jogador) {
 		final var casas = Moradores.de(jogador);
 		return EquipeTreinador.de(jogador).reservas().stream().filter(g -> !casas.containsKey(g.id())).toList();
+	}
+
+	/** Desses, os que não estão na estrada. */
+	public static List<Guardado> livres(Player jogador) {
+		return parados(jogador).stream().filter(g -> !fora(jogador).containsKey(g.id())).toList();
+	}
+
+	/** Os galetos dele que estão viajando agora, e o dia em que saíram. */
+	public static Map<UUID, Long> fora(Player jogador) {
+		return jogador.getAttachedOrElse(FORA, Map.of());
+	}
+
+	/** Uma vez por segundo: quem saiu ontem já pode viajar de novo, mesmo que o poleiro dele esteja longe. */
+	static void liberar(MinecraftServer servidor) {
+		for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
+			final Map<UUID, Long> antes = fora(p);
+			if (antes.isEmpty())
+				continue;
+			final long hoje = Dia.hoje(p.level());
+			final Map<UUID, Long> agora = new HashMap<>(antes);
+			agora.values().removeIf(saiu -> saiu < hoje);
+			if (agora.size() < antes.size())
+				p.setAttached(FORA, Map.copyOf(agora));
+		}
 	}
 
 	/** Este galeto é daquela região? */
@@ -120,6 +157,9 @@ public final class Jornadas {
 		if (vao.isEmpty())
 			return false;
 		casa.jornada(new Jornada(r.id(), vao.stream().map(Guardado::id).toList(), Dia.hoje(mundo), false));
+		final Map<UUID, Long> agora = new HashMap<>(fora(jogador));
+		vao.forEach(g -> agora.put(g.id(), Dia.hoje(mundo)));
+		jogador.setAttached(FORA, Map.copyOf(agora));
 		for (int i = 0; i < vao.size(); i++)
 			saiDeCena(mundo, jogador, casa, vao.get(i), i);
 		jogador.displayClientMessage(Textos.t("viagem.partiram", r.nome()).withStyle(ChatFormatting.GREEN), true);
@@ -132,6 +172,7 @@ public final class Jornadas {
 		final GaloEntity c = onde == null ? null : GaloEntity.porCopia(mundo, g, Papel.COMPANHIA, onde, 0);
 		if (c == null)
 			return;
+		c.setInvulnerable(true);
 		c.setCustomName(Apelidos.nome(g));
 		PoleiroVida.sopro(mundo, c);
 		c.despedirDe(jogador);
@@ -159,7 +200,7 @@ public final class Jornadas {
 			return;
 		casa.jornada(j.deVolta());
 		final Regiao r = Regioes.de(j.regiao());
-		final List<Guardado> foram = livres(dono).stream().filter(g -> j.quem().contains(g.id())).toList();
+		final List<Guardado> foram = parados(dono).stream().filter(g -> j.quem().contains(g.id())).toList();
 		if (r == null || foram.isEmpty())
 			return; // o dono os chamou de volta antes da hora
 		final List<Balaio.Presente> trazem = trazer(r, foram, mundo.getRandom().nextInt(r.traz().size()));
