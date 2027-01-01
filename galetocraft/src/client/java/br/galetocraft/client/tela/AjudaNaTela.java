@@ -145,30 +145,30 @@ public final class AjudaNaTela {
 		final Especie dele = NivelNaMira.alvo() == null ? null : DadosGaletocraft.get().especie(NivelNaMira.alvo().especie());
 		final Guardado meu = Escolhendo.de(mc.player);
 		final int contra = meu == null ? 0 : Vantagem.contra(DadosGaletocraft.get().especie(meu.especie()), dele);
-		// de uma espécie que já se conhece, os elementos; e, de uma que já se tem, o certo ao lado de "Capturar"
+		// de uma espécie que já se conhece, os elementos ao lado de "Rinha!"; e, de uma que já se tem, o certo ao lado de "Capturar"
 		final Descobertas.Conhecimento sei = dele == null ? null : Descobertas.de(mc.player).conhecimento(dele.id());
 		final List<Elemento> els = sei == null || sei == Descobertas.Conhecimento.DESCONHECIDA ? List.of() : dele.elementos().stream().filter(e -> LivroAntigo.spriteElemento(e) != null).toList();
 		final boolean tenho = sei == Descobertas.Conhecimento.CAPTURADA;
-		final int tecla = mc.font.width(nome) + 5, sinal = contra == 0 ? 0 : 11, w = 6 + Math.max(els.size() * 13, Math.max(luta ? tecla + 4 + mc.font.width(rinha) + sinal : 0, pena ? 15 + mc.font.width(captura) + (tenho ? 11 : 0) : 0)),
-				h = (luta ? 18 : 2) + (pena ? 15 : 0) + (els.isEmpty() ? 0 : 13);
+		final int tecla = mc.font.width(nome) + 5, sinal = contra == 0 ? 0 : 11, figuras = els.size() * 13, primeira = luta ? tecla + 4 + mc.font.width(rinha) + sinal + (figuras > 0 ? figuras + 2 : 0) : figuras,
+				w = 6 + Math.max(primeira, pena ? 15 + mc.font.width(captura) + (tenho ? 11 : 0) : 0), h = 2 + (luta || figuras > 0 ? 16 : 0) + (pena ? 15 : 0);
 		if (!luta && !pena || FeixeDaPena.usando(mc.player.getId())) // no meio da captura, nada fica na frente dele
 			return;
 		final int x = g.guiWidth() / 2 + DA_MIRA;
 		int y = g.guiHeight() / 2 + 7; // abaixo da mira: na altura dela e em cima fica a etiqueta dele, com o nível e o "cansado"
 		placa(g, x, y, w, h);
 		int ex = x + 3;
+		if (luta) {
+			tecla(g, mc.font, nome, ex, y + 2, tecla);
+			g.drawString(mc.font, rinha, x + 7 + tecla, y + 5, Terreiro.TEXTO, true);
+			ex = x + 9 + tecla + mc.font.width(rinha);
+		}
 		for (Elemento e : els) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(e)), ex, y + 2, 12, 12);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(e)), ex, y + 3, 12, 12);
 			ex += 13;
 		}
-		if (!els.isEmpty())
-			y += 13;
-		if (luta) {
-			tecla(g, mc.font, nome, x + 3, y + 2, tecla);
-			g.drawString(mc.font, rinha, x + 7 + tecla, y + 5, Terreiro.TEXTO, true);
-			TimeNaTela.seta(g, x + 10 + tecla + mc.font.width(rinha), y + 6, contra);
+		TimeNaTela.seta(g, ex + 1, y + 6, luta ? contra : 0);
+		if (luta || figuras > 0)
 			y += 16;
-		}
 		if (pena) {
 			rato(g, x + 4, y + 2, true);
 			g.drawString(mc.font, captura, x + 17, y + 4, Terreiro.TEXTO, true);
