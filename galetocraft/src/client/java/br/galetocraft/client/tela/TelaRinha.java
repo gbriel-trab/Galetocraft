@@ -758,6 +758,12 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			t.camara.golpe(qual, de, em, ticks);
 	}
 
+	/** O golpe especial ainda tem outra pancada, daqui a tantos tiques: a câmera espera por ela. */
+	public static void especialSegue(br.galetocraft.entidade.GaloEntity de, int ticks) {
+		if (net.minecraft.client.Minecraft.getInstance().screen instanceof TelaRinha t)
+			t.camara.segue(de, ticks);
+	}
+
 	/** Em que corte de um golpe especial a câmera está: 0 = nenhum, 1 = quem faz, 2 = o impacto (para os testes). */
 	public int testeCorte() {
 		return camara.corte();

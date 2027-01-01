@@ -184,8 +184,10 @@ public final class EfeitosDosGolpes {
 					c.sons("inicio", c.meio(de));
 					if (!leves() && (dele != null || soDele(e.qual())))
 						br.galetocraft.client.tela.TelaRinha.especial(e.qual(), de, em, e.ticks());
-				} else
+				} else {
 					c.deNovo(e.ticks());
+					br.galetocraft.client.tela.TelaRinha.especialSegue(de, e.ticks());
+				}
 				comecar(c, c.batidas > 0);
 			}
 			case BATEU -> {

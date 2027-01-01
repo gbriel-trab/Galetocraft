@@ -191,6 +191,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		}
 	}
 
+	/** A altura em que ele é desenhado agora, em blocos: maior que a caixa em quem tem a asa erguida por cima dela. */
+	public float alturaDoDesenho() {
+		return br.galetocraft.registro.ModEntidades.alturaDoDesenho(getType()) * getBbHeight() / getType().getHeight();
+	}
+
 	/** É do mar: nada de verdade ({@link Nado}) em vez de boiar como os bichos de terra. */
 	public boolean nada() {
 		return Nado.sabe(especie());

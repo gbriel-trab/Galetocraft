@@ -338,9 +338,14 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 			return;
 		andarRelogio(e);
 		vestir(e);
-		final float altura = Math.max(1.0f, e.getBbHeight());
+		final float altura = alto(e);
 		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
+	}
+
+	/** A altura que tem de caber na caixa: a do desenho, que em quem tem a asa erguida passa da do corpo. */
+	private static float alto(LivingEntity e) {
+		return Math.max(1.0f, e instanceof GaloEntity g ? g.alturaDoDesenho() : e.getBbHeight());
 	}
 
 	/**
@@ -354,7 +359,7 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 		vestir(e);
 		final LivingEntityRenderState estado = estado(e, giro);
 		estado.yRot = estado.xRot = 0;
-		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / Math.max(1.0f, e.getBbHeight()));
+		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / alto(e));
 		desenhar(g, estado, escala, new Vector3f(0, estado.boundingBoxHeight / 2.0f + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
 	}
 
