@@ -265,7 +265,10 @@ public final class PrimeiraHoraCena implements CenaNoJogo {
 	private void mestre() {
 		MestreEntity m = null;
 		for (int i = 0; i < 60 && m == null; i++) {
-			m = palco.noServidor(Mestres::chegarPerto);
+			m = palco.noServidor(p -> { // às vezes um já chegou sozinho durante a caminhada, e aí não vem outro
+				final var la = p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(200), e -> !e.convidado());
+				return la.isEmpty() ? Mestres.chegarPerto(p) : la.getFirst();
+			});
 			palco.esperar(1);
 		}
 		palco.conferir(m != null, "um Mestre acha onde acampar perto da vila");
