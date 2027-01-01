@@ -2444,7 +2444,7 @@ final class Rinha {
 				calculado = Math.max(0, def.hp - salva.hpMinimo);
 				salvou = true;
 			}
-			if (calculado >= def.hp && Passivas.aguentaFirme(def)) {
+			if (calculado >= def.hp && (firme || Passivas.aguentaFirme(def))) { // vale para todas as batidas deste golpe
 				calculado = def.hp - 1;
 				firme = true;
 			}

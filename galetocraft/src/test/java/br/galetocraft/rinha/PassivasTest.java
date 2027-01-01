@@ -289,6 +289,12 @@ class PassivasTest {
 		porUmFio.fimDaRodada();
 		assertEquals(1, porUmFio.eu().hp);
 		assertTrue(porUmFio.narrou("Osso Duro"));
+		final Cena chuva = new Cena("castoroco", "cocorak"); // golpe de três batidas: o osso segura o golpe inteiro, não só a primeira
+		chuva.eu().hp = 2;
+		chuva.usa("G038");
+		assertEquals(1, chuva.eu().hp);
+		chuva.usa(BASICO); // e no golpe seguinte ele cai
+		assertFalse(chuva.eu().vivo());
 	}
 
 	/** O teto da soma dos golpes não esmaga as passivas: elas multiplicam à parte. */
