@@ -251,7 +251,7 @@ public final class BlocosCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> {
 			final CreativeModeInventoryScreen tela = new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false);
 			mc.setScreen(tela);
-			((FabricCreativeInventoryScreen) tela).setSelectedItemGroup(BuiltInRegistries.CREATIVE_MODE_TAB.getValue(GaletocraftMod.id("galetocraft")));
+			((FabricCreativeInventoryScreen) tela).setSelectedItemGroup(br.galetocraft.registro.AbaDoMod.aba());
 		});
 		palco.esperar(5);
 		palco.foto("aba_do_criativo");

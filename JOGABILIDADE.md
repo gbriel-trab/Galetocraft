@@ -29,8 +29,61 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre (os que faltam viram um número: "+9 por descobrir"). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** A aba das fotos chegou em 27/12 (ver "O fotógrafo da praça"). Falta Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
-| 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
+| 5b. Mestres Elementais | Os 9 Mestres surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Nove Mestres, e galetos que trabalham com personalidade (01/01/2027, versão 0.27.0, pedido do dono)
+
+O dono pediu: "Agora tem que arrumar os 7 mestres, que deveriam se tornar 9 né agora, arrume tudo relacionado a eles e passe para 9!!!! Cada mestre só pode ensinar golpes do próprio elemento, lembre disso !! Os galetos trabalham, estude ao máximo sobre isso em jogos que já fazem e/ou propostas e ideias para melhorar isso ao máximo dentro do galetocraft, lembre sempre que eu prezo pela animação e beleza, mas sempre com muita funcionalidade, faça algo perfeito e deixe com muita personalidade dentro do jogo".
+
+### Os nove Mestres
+
+Mestre Granizo (Gelo) e Mestra Penumbra (Escuridão) agora são Mestres por inteiro.
+
+| Onde | Como ficou |
+|---|---|
+| Plumas, Pena Mestra e estandarte | nove plumas, com as duas novas desenhadas |
+| Noite dos nove | três dos nove vêm lutar e oito assistem sentados; estrofes, motes, presentes e cadeiras próprias dos dois novos |
+| Acampamento | os dois acampam pelo mundo, no bioma deles, como os outros |
+| História dos santuários, mapa, Galetário e guia | nove lugares, nove folhas, nove plumas |
+| Enfeites | cadeira e boneco de barro do Granizo e da Penumbra |
+
+**Cada Mestre só ensina golpes do próprio elemento.** O Mestre Terreiro ensina os Neutros e os que não têm elemento. Vale na tela e no servidor: um pedido de golpe de outro elemento é recusado. A tela já abre no galeto do Bando que tem o que aprender ali. Quem não tem nada a aprender ainda pode lutar com o Mestre pela pluma.
+
+Onde mora cada coisa: `mestre/Plumas` (a lista dos nove), `mestre/NoiteDosMestres` e `noite_dos_mestres.json`, `aprendizado.json` (quem ensina o quê). Provas: `MestresTest`, `NoiteTest`, `HistoriaTest`; cenas Noite, Plumas, SeteCasos, Estandarte, CasasDosMestres e Telas.
+
+### O trabalho dos galetos
+
+O estudo, com o que Palworld, Pikmin, Dwarf Fortress, Dragon Quest Builders, MineColonies, Pokopia e os cantos de trabalho de verdade ensinam, está em [estudos/trabalho_dos_galetos](estudos/trabalho_dos_galetos/README.md).
+
+- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 51 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
+- **Jeito.** Cada galeto tem um jeito só dele, para sempre. Ele se vê no corpo, entre uma batida e outra, e está na ficha.
+
+| Jeito | O que faz |
+|---|---|
+| Caprichoso | a Pancada de Mestre dele pega um bloco a mais |
+| Ligeiro | trabalha 10% mais rápido |
+| Cantador | a toada dele enche em dobro |
+| Comilão | a comida do cocho vale em dobro para ele |
+| Curioso | de vez em quando acha uma coisinha para você |
+| Dorminhoco | volta da soneca com a toada cheia |
+| Amigão | quem trabalha perto dele enche a toada mais depressa |
+| Corujão | vara a noite trabalhando |
+
+- **Toada e Pancada de Mestre.** Quem trabalha perto bate no mesmo compasso, com notinhas. Cada batida enche a toada, e mais depressa em companhia ou com você trabalhando ao lado. Cheia, sai a Pancada de Mestre: um golpe no trabalho, com o efeito do elemento do galeto, que vale por três blocos.
+- **Obra-prima.** Com 300 serviços num ofício, o galeto vira mestre dele. Quando você chega perto, ele faz a obra-prima na sua frente: a peça nasce no chão e cresce a cada batida. São dez peças, uma por ofício, com o nome de quem fez e o dia. Na base, a peça deixa aquele ofício 5% mais rápido.
+- **Pilha na cabeça.** Ele leva até quatro coisas empilhadas, equilibrando.
+- **Baú com moldura.** Pendure uma moldura com um item num baú: quem tem Carga guarda ali tudo da mesma família (minérios, pedras, terra, madeira, roça, comida, peixe, penas) e, quando não há mais o que levar, arruma o que está nos outros baús. Num baú com moldura vazia ninguém mexe.
+- **Fim do expediente.** Quando o dia acaba, um cartão mostra o que o terreiro fez e quem foi o galeto do dia. Ele usa uma estrela no peito e trabalha 25% mais rápido até o próximo. Não é o mesmo dois dias seguidos, se outro também trabalhou.
+- **Balão em cima dele.** Parou? O desenho diz por quê. Com uma estrela, ele quer mostrar uma coisa: chegue perto.
+
+Nada disso pede cuidado: não há fome, cansaço nem castigo.
+
+**Animação.** Nove clipes novos para cada uma das 51 espécies: a Pancada de Mestre, a obra-prima, o aplauso e as manias dos jeitos (enxugar a testa, admirar o serviço, arrumar o chapéu, bater na barriga, espiar, esticar).
+
+**Números:** `base.json`, parte `oficio` (toada 30 batidas, Ligeiro 10%, obra-prima 5%, galeto do dia 25%, achadinho 1 em 50). O dono pode mudar.
+
+Onde mora cada coisa: `trabalho/{Jeito,Toada,Labuta}`, `trabalho/obraprima/`, `trabalho/base/{Expediente,Achadinho}`, `trabalho/Baus`; no cliente, `client/itens/ItemNoCorpo`, `client/trabalho/{CargaNaCabeca,PecaNascendo}`, `client/tela/FimDoExpediente`. Arte: `ferramentas/oficios3d.py` e `ferramentas/animacao/mestre/oficio.py`. Provas: `JeitoTest`, `BausTest`; cena Oficios.
 
 ## Todas as mecânicas revisitadas (01/01/2027, versão 0.26.1, pedido do dono)
 
@@ -81,7 +134,7 @@ Cada mecânica deste documento foi lida contra o código, em oito partes. Só en
 - **Presente da terra amiga:** quem saía do jogo dentro dela e voltava noutro dia não o recebia.
 - **O trio atrapalhado:** quem perdeu a sua Rinha e ficou por perto agora também vence junto com quem vence depois. O texto já dizia isso: "quem topou e está por perto na hora da vitória vence junto".
 - **Donos e chefões:** na cena do fim da luta apareciam dois do mesmo.
-- **Mestre Granizo e Mestra Penumbra** acampavam pelo mundo. Agora ficam só nas casas deles, como combinado em 29/12.
+- **Mestre Granizo e Mestra Penumbra** acampavam pelo mundo, fora do combinado de 29/12. (Desde a 0.27.0, acampam de verdade.)
 - **Capim alto:** dava Milho no dobro do combinado (10 em 100, no lugar de 5), porque cada metade sorteava a sua espiga.
 
 **Vilas, casa e telas**
