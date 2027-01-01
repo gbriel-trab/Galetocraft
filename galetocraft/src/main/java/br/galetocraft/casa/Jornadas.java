@@ -92,6 +92,8 @@ public final class Jornadas {
 	}
 
 	private static final List<Chegada> CHEGANDO = new ArrayList<>();
+	/** Os corpos que ainda estão se despedindo: se o dia vira antes de eles sumirem (o dono foi dormir), dão lugar a quem volta. */
+	private static final Map<UUID, GaloEntity> SAINDO = new HashMap<>();
 
 	/** Quem está na estrada, de qualquer poleiro deste dono, e o dia em que saiu: ninguém viaja por dois lugares ao mesmo tempo. O cliente sabe. */
 	private static final AttachmentType<Map<UUID, Long>> FORA = AttachmentRegistry.create(GaletocraftMod.id("na_estrada"),
@@ -104,7 +106,10 @@ public final class Jornadas {
 		PayloadTypeRegistry.playC2S().register(Partir.TIPO, Partir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Partir.TIPO, (p, ctx) -> partir(ctx.player(), p));
 		ServerTickEvents.END_SERVER_TICK.register(s -> CHEGANDO.removeIf(Jornadas::andar));
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> CHEGANDO.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			CHEGANDO.clear();
+			SAINDO.clear();
+		});
 	}
 
 	// ---------------------------------------------------------------- quem pode ir
@@ -176,6 +181,7 @@ public final class Jornadas {
 		c.setCustomName(Apelidos.nome(g));
 		PoleiroVida.sopro(mundo, c);
 		c.despedirDe(jogador);
+		SAINDO.put(g.id(), c);
 	}
 
 	/** Um lugar no chão a esta distância do poleiro, o mais perto possível deste rumo, em graus. */
@@ -199,6 +205,10 @@ public final class Jornadas {
 		if (j == null || j.voltou() || Dia.hoje(mundo) <= j.saiu() || casa.dono() == null || !(mundo.getServer().getPlayerList().getPlayer(casa.dono()) instanceof ServerPlayer dono))
 			return;
 		casa.jornada(j.deVolta());
+		j.quem().forEach(q -> {
+			if (SAINDO.remove(q) instanceof GaloEntity c)
+				c.discard();
+		});
 		final Regiao r = Regioes.de(j.regiao());
 		final List<Guardado> foram = parados(dono).stream().filter(g -> j.quem().contains(g.id())).toList();
 		if (r == null || foram.isEmpty())
