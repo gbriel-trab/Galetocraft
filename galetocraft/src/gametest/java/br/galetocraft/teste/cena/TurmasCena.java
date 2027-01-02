@@ -113,6 +113,13 @@ public final class TurmasCena implements CenaNoJogo {
 			if (palco.esperarAte(1800, () -> palco.noServidor(p -> mato(p).stream().anyMatch(g -> g.objetivos().contains("CuriosoGoal")))))
 				visto.add("CuriosoGoal");
 		}
+		if (!visto.contains("BeberGoal")) { // ninguém passou perto das poças: com a água a poucos blocos, um deles tem de ir beber
+			palco.comando("tp @p 0.5 -60 0.5 0 8");
+			for (int i = 0; i < 3; i++)
+				RinhaNoPalco.indomado(palco, "garnaparte:" + (5 + i), 6 + i * 3, 7);
+			if (palco.esperarAte(1800, () -> palco.noServidor(p -> mato(p).stream().anyMatch(g -> g.objetivos().contains("BeberGoal")))))
+				visto.add("BeberGoal");
+		}
 		for (String s : List.of("CiscarGoal", "PegaPegaGoal", "BeberGoal", "PassearGoal", "BrigaGoal", "CuriosoGoal"))
 			palco.conferir(visto.contains(s), "em dois minutos aconteceu sozinho: " + s);
 		folgas.sort(null);

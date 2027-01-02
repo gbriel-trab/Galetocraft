@@ -820,7 +820,7 @@ Duelo / mato / 3 contra 3, em % de vitórias contra os outros galetos do jogo.
 | Ventisco | Oportunista | 40 / 32 / 44 | 48 / 35 / 48 |
 | Corvino | Pequeno Valente | 31 / 21 / 42 | 34 / 24 / 43 |
 
-Em 3 contra 3, a distância entre o melhor e o pior é de 7 pontos no nível 10 e de 11 no nível 18 (a meta era 8). **O Corvino segue o mais fraco**, e não é pela passiva: boa parte dos atributos dele está no Ataque Mágico, e quase todos os golpes dele são físicos. Os atributos das primeiras formas seguem a proporção da forma adulta, por decisão do dono de 29/12, e por isso não foram mexidos. Falta o dono dizer se abre uma exceção.
+Na Força (duelo, mato e 3 contra 3 juntos, níveis 12, 25 e 50), a distância entre o melhor e o pior caiu de 16 para 13 pontos. **A meta era 8, e não foi atingida.** Só em 3 contra 3, ela é de 7 no nível 10 e de 11 no nível 18. **O Corvino segue o mais fraco**, e não é pela passiva: boa parte dos atributos dele está no Ataque Mágico, e quase todos os golpes dele são físicos. Os atributos das primeiras formas seguem a proporção da forma adulta, por decisão do dono de 29/12, e por isso não foram mexidos. Falta o dono dizer se abre uma exceção.
 
 ### As faixas, de novo
 
