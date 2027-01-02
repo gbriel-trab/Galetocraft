@@ -276,7 +276,7 @@ class AnimacoesTest {
 			// quem nada bate como no mar, mais devagar quanto maior; os outros, depressa
 			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= (Animacoes.de(e.id()).tem("nado") ? 20 : 14), e.id() + ": bate depressa");
 		}
-		assertEquals(48, novos);
+		assertEquals(49, novos);
 	}
 
 	@Test

@@ -470,7 +470,7 @@ PASSIVAS = {
     6: ("Senhor da Tempestade", "Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque."),
     19: ("Três Chamas da Vida", "Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva."),
     20: ("Instinto de Reconstrução", "Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%."),
-    21: ("Maldição do Lar Faminto", "Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele "
+    21: ("Maldição do Lar Faminto", "Ataques de Escuridão dele deixam o Selo da Cabana por 3 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele "
                                     "valem metade."),
     22: ("Partitura das Marés", "Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o "
                                 "adversário: ele perde a próxima vez."),

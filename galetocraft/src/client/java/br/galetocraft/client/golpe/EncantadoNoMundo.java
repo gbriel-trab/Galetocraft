@@ -294,15 +294,15 @@ public final class EncantadoNoMundo {
 			rumoDaAgulha = rumoDaAgulha.lerp(falta.normalize(), 0.3).add(mc.level.random.nextGaussian() * 0.012 * Math.max(0, 6 - falta.length()), 0, 0).normalize();
 		if (!BUSSOLA.isEmpty())
 			return;
-		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "bussola", "ouro", eu.getEyePosition()).tam(0.27).fica().guia((p, i) -> naMao(eu, p, false))));
-		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "ponteiro", "fogo", eu.getEyePosition()).tam(0.19).fica().guia((p, i) -> naMao(eu, p, true))));
+		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "bussola", "ouro", eu.getEyePosition()).tam(0.235).fica().guia((p, i) -> naMao(eu, p, false))));
+		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "ponteiro", "fogo", eu.getEyePosition()).tam(0.175).fica().guia((p, i) -> naMao(eu, p, true))));
 		som(mc.level, eu.position(), SoundEvents.LODESTONE_COMPASS_LOCK, 1, 1);
 	}
 
 	private static void naMao(Entity eu, Peca p, boolean agulha) {
 		final Vec3 frente = eu.getViewVector(1), lado = new Vec3(-Math.cos(Math.toRadians(eu.getYRot())), 0, -Math.sin(Math.toRadians(eu.getYRot()))), cima = lado.cross(frente);
 		final Vec3 cara = cima.scale(0.78).subtract(frente.scale(0.626)), longe = frente.scale(0.78).add(cima.scale(0.626)); // um pouco virada para quem olha
-		p.vai(eu.getEyePosition().add(frente.scale(1.4)).subtract(cima.scale(0.6)).add(cara.scale(agulha ? 0.045 : 0)));
+		p.vai(eu.getEyePosition().add(frente.scale(1.4)).subtract(cima.scale(0.49)).add(cara.scale(agulha ? 0.045 : 0)));
 		if (!agulha) {
 			p.eixo(cara);
 			p.costas(longe.cross(cara), longe);

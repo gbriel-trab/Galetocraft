@@ -52,7 +52,7 @@
   "passiva.frankoco.texto": ["Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%%.", "Once per Rinha, when a move leaves it below half Vigor, it stitches itself up and recovers 25%%."],
   "habito.frankoco": ["Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte.", "Below half Vigor, it flies into a rage and only uses its strongest move."],
   "passiva.cabacoco": ["Maldição do Lar Faminto", "Curse of the Hungry Hut"],
-  "passiva.cabacoco.texto": ["Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5%% do Vigor por rodada e as curas dele valem metade.", "Its Dark attacks leave the Hut Seal for 2 rounds: the foe loses 5%% Vigor per round and its healing is halved."],
+  "passiva.cabacoco.texto": ["Ataques de Escuridão dele deixam o Selo da Cabana por 3 rodadas: o adversário perde 5%% do Vigor por rodada e as curas dele valem metade.", "Its Dark attacks leave the Hut Seal for 3 rounds: the foe loses 5%% Vigor per round and its healing is halved."],
   "habito.cabacoco": ["Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo.", "Puts the Hut Seal on you, then unleashes its strongest move. Switch to get rid of the Seal."],
   "passiva.sirenoco": ["Partitura das Marés", "Song of the Tides"],
   "passiva.sirenoco.texto": ["Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez.", "A Water magic move, an Air magic move and a support are notes. With all three, in any order, the melody charms the foe: it loses its next turn."],

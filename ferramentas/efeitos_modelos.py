@@ -637,8 +637,8 @@ def bussola():
 
 
 def ponteiro():
-    """A agulha da bússola: aponta para +y."""
-    f = F(22, 8, 22, 4); return [f.poe((abs(f.x) < np.interp(f.y, [-10, -1, 0, 10.6], [.4, 2.1, 2.6, .3])) & (abs(f.z) < 1) & (f.y > 0), 4).poe((abs(f.x) < np.interp(f.y, [-10, 0], [.5, 2.4])) & (abs(f.z) < 1) & (f.y <= 0) & (f.y > -9.6), 1).poe(f.ovo((0, 0, 0), (1.8, 1.8, 2)), 5)]
+    """A agulha da bússola: a seta vermelha aponta para +y."""
+    f = F(22, 11, 22, 4); return [f.poe((abs(f.x) < 1.1) & (abs(f.z) < 1) & (abs(f.y) < 9), 1).poe((abs(f.x) < np.interp(f.y, [1.6, 1.7, 10.8], [0, 4.6, .3])) & (abs(f.z) < 1.2) & (f.y > 1.6), 2).poe((abs(f.x) < np.interp(f.y, [1.6, 8], [1.6, .2])) & (abs(f.z) < 1.9) & (f.y > 1.8), 3).poe(f.ovo((0, 0, 0), (2, 2, 2.2)), 5)]
 
 
 def ancora():

@@ -419,6 +419,10 @@ class EspeciaisTest {
 
 	// ------------------------------------------------------------------ suportes próprios de #019 e #020
 
+	private static final java.util.Map<String, Integer> GELO_A_MAIS = java.util.Map.ofEntries(java.util.Map.entry("morsgard", 3), java.util.Map.entry("garnaparte", 2), java.util.Map.entry("castoroco", 2), java.util.Map.entry("quartzalo", 2),
+			java.util.Map.entry("kintsugema", 2), java.util.Map.entry("frankoco", 1), java.util.Map.entry("polvoco", 2), java.util.Map.entry("martelion", 1), java.util.Map.entry("medusiria", 1), java.util.Map.entry("abissolume", 2),
+			java.util.Map.entry("sirenoco", 1), java.util.Map.entry("libeloco", 1));
+
 	@Test
 	void todaEspecieTemGradeDeAprendizado() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
@@ -430,8 +434,8 @@ class EspeciaisTest {
 			assertEquals(n == 7 ? 14 : adulta != null ? 12 : 15, ap.porNivel(n).size(), "#" + n);
 			if (adulta != null)
 				assertEquals(ap.porMestre(adulta.numero()).size(), ap.porMestre(n).size(), "#" + n);
-			else if (n >= 13)
-				assertEquals((n == 27 ? 20 : n == 21 ? 18 : 15) + (n < 41 && DadosGaletocraft.get().especie(n).elementos().stream().anyMatch(e -> e == Elemento.GELO || e == Elemento.ESCURIDAO) ? 1 : 0), ap.porMestre(n).size(), "#" + n);
+			else if (n >= 13) // e desde 02/01/2027 uns tantos aprendem um, dois ou três de Gelo a mais com o Mestre Granizo
+				assertEquals((n == 27 ? 20 : n == 21 ? 18 : 15) + GELO_A_MAIS.getOrDefault(DadosGaletocraft.get().especie(n).id(), 0) + (n < 41 && DadosGaletocraft.get().especie(n).elementos().stream().anyMatch(e -> e == Elemento.GELO || e == Elemento.ESCURIDAO) ? 1 : 0), ap.porMestre(n).size(), "#" + n);
 			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
 			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
 		}

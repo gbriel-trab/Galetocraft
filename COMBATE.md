@@ -193,7 +193,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | 039 Orcarrasco | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | 040 Glacibala | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 | 041 Karakanto | Laca Venenosa | Cada golpe físico recebido tem 25% de chance de deixar Envenenado quem bateu. Quem está Envenenado perde 25% de Agilidade enquanto ele estiver em campo. |
-| 042 Cabacocó | Maldição do Lar Faminto | Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade. |
+| 042 Cabacocó | Maldição do Lar Faminto | Ataques de Escuridão dele deixam o Selo da Cabana por 3 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade. |
 | 043 Frankocó | Instinto de Reconstrução | Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%. |
 | 044 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva. |
 | 045 Sirenocó | Partitura das Marés | Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez. |

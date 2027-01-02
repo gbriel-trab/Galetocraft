@@ -28,6 +28,7 @@ def lista(id_, dos_golpes):
     if id_ in VOA: r["voo"] = viver.voo
     else: r["esvoacar"] = viver.esvoacar
     if id_ in esqueleto.MAR: r["nado"] = mar.nado
+    if id_ == "abissario": import capitao; r["nado"] = capitao.nado
     r |= {"dancar": servico.dancar, "dancar_par": servico.dancar_par}
     r |= {n: getattr(gestos, n) for n in ("cantar", "olhar", "bocejar", "nota", "desafina", "sacudir", "exibir", "desmaio", "levantar")}
     if id_ not in SEM_CISCAR: r["ciscar"] = gestos.ciscar

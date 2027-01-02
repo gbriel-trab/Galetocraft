@@ -1,5 +1,5 @@
 {
-	"_leia": "A manhã em que o galo não cantou (mestre/Historia): uma folha de cada Mestre e o fim, na Noite dos nove. Os versos moram em ferramentas/idiomas/historia.json. O dono aprovou os versos em 27/12/2026, menos os das folhas em \"por_aprovar\", que esperam a leitura dele e não aparecem. Com \"vale\" em false, nada dela aparece no jogo.",
+	"_leia": "A manhã em que o galo não cantou (mestre/Historia): uma folha de cada Mestre e o fim, na Noite dos nove. Os versos moram em ferramentas/idiomas/historia.json. O dono aprovou os versos em 27/12/2026, e os do Granizo e da Penumbra em 02/01/2027. Folha nova com versos que ele ainda não leu entra em \"por_aprovar\" e não aparece. Com \"vale\" em false, nada dela aparece no jogo.",
 	"vale": true,
-	"por_aprovar": ["granizo", "penumbra"]
+	"por_aprovar": []
 }

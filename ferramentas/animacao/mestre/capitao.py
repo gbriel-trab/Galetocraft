@@ -62,3 +62,21 @@ def _(a):
     a.p(.5, e_frente=.05, e_abre=108, cpit=4, pit=1, crol=-4).p(.78, cpit=12, pit=3, ppit=2).p(1.3, cpit=12).p(1.55, cpit=0, pit=0, ppit=0, crol=0).p(1.72, e_abre=112).p(2.4, e_frente=0, e_abre=0).garra((1.66, 0), (1.8, .5), (1.9, -.25, "tiro"), (2.0, .5), (2.1, -.25, "tiro"), (2.3, 0))
     a.p(4.5, e_frente=0, e_abre=0, y=0).p(5.1, e_frente=.2, e_abre=106, y=.03, pit=-2, ppit=-4, cpit=3, d_abre=10, olhos=.35, est=1.012).p(5.5, cyaw=-38, pyaw=-6, yaw=-5).p(6.3, cyaw=-40).p(7.7, cyaw=36, pyaw=6, yaw=5, cpit=4).p(8.4, cyaw=38).p(8.8, cyaw=0, yaw=0, pyaw=0, olhos=0, cpit=0).p(9.2, e_frente=.2, e_abre=72, y=0, pit=0, ppit=0, est=1, d_abre=3).p(10.2, e_frente=0, e_abre=0, d_abre=0).garra((8.9, 0), (9.05, .7), (9.16, -.25, "tiro"), (9.3, .6), (9.4, -.25, "tiro"), (9.7, 0))
     a.pano((.1, 0), (4.6, 0), (5.2, 6), (6.5, 3), (7.6, 8), (8.8, 2), (9.6, 0))
+
+def nado(e, j):
+    """Na água: peito de capitão, braçada larga e sem pressa. A pinça abre na frente, morde a água e puxa; o impulso ergue o peito, a capa boia atrás e o chapéu não molha."""
+    c = e.cena("nado", 1.9, laco=True); f = c.t / c.dur; F = TAU * f
+    puxa = K(f, [(0, 1), (.1, 1), (.44, -1, "sai"), (.56, -1), (.94, 1, "io"), (1, 1)])                 # 1 = asas esticadas à frente, -1 = coladas atrás
+    larga = K(f, [(0, 0), (.1, .1), (.27, 1), (.46, .15), (.6, 0), (.8, .12), (1, 0)])                  # a braçada abre por fora e volta junto do corpo
+    vai = np.sin(F - .9)                                                                               # o impulso chega depois da puxada
+    c.pit += 46 - 7 * vai; c.ppit += -12 - 3 * vai; c.cpit += -8; c.y += .07 * np.sin(F - 1.5); c.cz += .05 + .03 * vai; c.rol += 3.5 * np.sin(F); c.est *= 1 + .025 * vai
+    for k, s in (("d", 1), ("e", -1)):
+        a = c.a[k]; a["frente"] += .42 + 1.0 * puxa + (.14 if k == "e" else 0); a["abre"] += 20 + 72 * larga; a["torce"] += -16 * puxa; a["leque"] += 12 * larga - 4
+        b = np.sin(2 * F + (0 if s > 0 else np.pi)); c.solto[k][:] = 1                                    # as pernas batem curto, uma de cada vez
+        c.p[k]["y"] += .1 + .07 * b; c.p[k]["z"] += -.56 - .06 * b; c.p[k]["pit"] += 74 + 16 * np.sin(2 * F + (0 if s > 0 else np.pi) - .8)
+    c.firme[:] = .95; c.firme_y[:] = .55; c.tenaz = c.tenaz + K(f, [(0, .9), (.12, 1), (.18, -.2, "tiro"), (.5, 0), (.8, .5), (1, .9)])
+    c.cauda += 16 + 6 * np.sin(F - 2.0); c.cauday += 7 * np.sin(F - 1.2); c.vento = 7
+    for i, n in enumerate(("capa", "franjas", "barra")):
+        if n in e.ossos: c.mais(n, pit=(4, 5, 6)[i] + (7, 9, 10)[i] * np.sin(F - 1.4 - .8 * i), rol=3 * np.sin(F - 1.0 - .6 * i))
+    c.copiar("nado" if "nado" in e.base else "idle", e.efeitos)
+    return c

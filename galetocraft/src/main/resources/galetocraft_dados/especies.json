@@ -785,7 +785,7 @@
    },
    "peso_kg": 18.0,
    "passiva": "Maldição do Lar Faminto",
-   "passiva_descricao": "Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade.",
+   "passiva_descricao": "Ataques de Escuridão dele deixam o Selo da Cabana por 3 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele valem metade.",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5,

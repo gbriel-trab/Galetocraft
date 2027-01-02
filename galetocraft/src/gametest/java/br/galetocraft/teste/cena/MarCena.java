@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * quem lançou sentado numa barrica. No fim ninguém fica preso nem se afoga. GALETO_PARTE=nadam,disfarce,jangada,beira roda só algumas partes.
  */
 public final class MarCena implements CenaNoJogo {
-	private static final List<String> NADAM = List.of("tartugalo", "polvoco", "baiaco", "martelion", "morsgard", "medusiria", "abissolume", "glacibala", "orcarrasco");
+	private static final List<String> NADAM = List.of("tartugalo", "polvoco", "baiaco", "martelion", "morsgard", "medusiria", "abissolume", "glacibala", "orcarrasco", "abissario");
 	/** O tanque vai de −30 a 30 para os lados e de 0 a 60 para a frente; a água chega a esta altura. */
 	private static final int TONA = -52;
 	private final List<String> partes = List.of(System.getenv().getOrDefault("GALETO_PARTE", "nadam,disfarce,jangada,beira").split(","));

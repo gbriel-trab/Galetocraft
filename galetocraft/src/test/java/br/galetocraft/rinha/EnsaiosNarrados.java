@@ -456,6 +456,8 @@ final class EnsaiosNarrados {
 		aplicar("trava", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");
 		t.deles.get(0).ultimoGolpe = "G085";
 		aplicar("trava de novo", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");
+		t.deles.get(0).ultimoGolpe = t.deles.get(0).golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow().id();
+		aplicar("trava a Concentração", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");
 		aplicar("imune a redutores", t, "{'tipo':'mod','alvo':'alvo','imune_reducao':true,'rodadas':3}", "{'tipo':'mod','alvo':'alvo','dano':-25,'ataques':1}");
 
 		t = contexto();
