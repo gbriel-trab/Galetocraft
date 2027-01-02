@@ -179,7 +179,7 @@ gc020a004 | cobre rebite | rastro; estrela p:eletrico; espalha rebite n:16; arco
 gc020a008 | eletrico faisca | golpe ima aperta p:sangue_frio; prende raio n:2; arcos; setas desce em:ele
 gc020o004 | eletrico faisca | golpe punho estoca p:cobre; estrela; arcos dura:16; nuvem p:cinza; espalha faisca n:14
 gc020o005 | eletrico faisca | orbe peito coracao; ceu fumaca p:sangue_frio; golpe punho desce p:cobre t:1.2; raio n:3; estouro; escudo placa n:5; arcos dura:18
-rele_luminoso | eletrico faisca | rastro; golpe asa estoca; corte ang:0; espalha faisca n:14; gira em:eu dura:10
+rele_luminoso | eletrico faisca | rastro; golpe asa estoca; corte ang:0; espalha faisca n:10; gira em:eu dura:5
 G076 | eletrico faisca | feixe raio bico torto:0.12 dura:5; estrela t:0.6; suga faisca n:6
 G077 | eletrico faisca | carga peito; aneis aro; anel frente t:1.2; arcos dura:8; setas sobe
 G078 | eletrico faisca | circulo em:ele; prende raio n:3 dura:16; anel chao; arcos

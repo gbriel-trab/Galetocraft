@@ -41,6 +41,8 @@ public final class ClaroesCena implements CenaNoJogo {
 	private static final int COLUNAS = 32, LINHAS = 18, CELAS = COLUNAS * LINHAS, SEGUNDO = 20, CLAROES = 3;
 	/** GALETO_QUADROS=1: guarda as fotos, para ver o que piscou. */
 	private static final boolean GUARDA = System.getenv("GALETO_QUADROS") != null;
+	/** GALETO_VELOCIDADE=normal ou acelerada: os golpes só nessa; sem nada, nas duas. */
+	private static final String SO_EM = System.getenv("GALETO_VELOCIDADE");
 	/** Um quarto de 341 × 256 pontos numa tela de 1024 × 768. */
 	private static final double PEQUENA = 0.25 * 341 * 256 / (1024 * 768);
 	private static final double[] LINEAR = new double[256];
@@ -124,7 +126,8 @@ public final class ClaroesCena implements CenaNoJogo {
 			double pior = 0;
 			for (Luta l : lutas())
 				for (boolean acelerada : new boolean[] { false, true }) // na acelerada tudo vem mais junto
-					pior = Math.max(pior, lutar(palco, l.especie, l.golpes, acelerada));
+					if (SO_EM == null || SO_EM.equals("acelerada") == acelerada)
+						pior = Math.max(pior, lutar(palco, l.especie, l.golpes, acelerada));
 			LutaDeTeste.acelerar(palco, false);
 			calmo(palco, "nenhum golpe", pior);
 		}
