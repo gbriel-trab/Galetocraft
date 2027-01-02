@@ -260,6 +260,24 @@ class PassivasTest {
 		assertFalse(c.eu().resguardado, "nem quem saiu e voltou");
 	}
 
+	/** Numa luta que não acaba, chega uma hora em que apoio não protege mais. */
+	@Test
+	void naLutaCompridaOResguardoAcaba() {
+		final Cena c = new Cena("vagalo", "taturico");
+		c.comResguardo = true;
+		while (c.rinha.turno() < br.galetocraft.dados.Regras.RESGUARDO_ATE) {
+			c.descansar();
+			c.fimDaRodada();
+		}
+		c.descansar();
+		c.uso("G011");
+		assertTrue(c.eu().resguardado, "na rodada " + c.rinha.turno());
+		c.fimDaRodada();
+		c.descansar();
+		c.uso("G011");
+		assertFalse(c.eu().resguardado, "na rodada " + c.rinha.turno());
+	}
+
 	/** O adversário que faz a conta sabe do resguardo. */
 	@Test
 	void aContaDoAdversarioSabeDoResguardo() {

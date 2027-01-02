@@ -2062,7 +2062,7 @@ final class Rinha {
 			}
 			if (!ofensivo) {
 				suporte(atk, def, g, atkMeu);
-				atk.resguardado = !Combatente.concentracao(g) && ctx.emCampo(atk);
+				atk.resguardado = turno <= Regras.RESGUARDO_ATE && !Combatente.concentracao(g) && ctx.emCampo(atk);
 				return;
 			}
 			atacar(atk, def, g, usarPena, atkMeu, mira);

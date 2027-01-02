@@ -28,7 +28,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 2. Quem tem mais Agilidade age antes e pode acertar 2 vezes (15% a 50% de chance; a segunda com metade do dano). "Age primeiro" passa na frente; "age por último" fica para trás. Todo ataque pode ser esquivado: 5% a 10% de chance, maior para o mais ágil.
 3. Golpe gasta fôlego. Todo galeto entra com 100 e recupera 20 por rodada. A Concentração não gasta nada, dá +40 e tem 50% de chance de tirar o estado negativo.
 4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa) × fator do nível de quem ataca (0,25 no nível 1, 1 no 50, 1,5 no 100), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
-5. **Resguardo:** quem usa um golpe de apoio recebe metade do dano até agir de novo (0.28.0). Vale para os dois lados e multiplica por fora dos bônus. A Concentração é descanso, e não protege.
+5. **Resguardo:** quem usa um golpe de apoio recebe metade do dano até agir de novo (0.28.0). Vale para os dois lados e multiplica por fora dos bônus. A Concentração é descanso, e não protege. Depois da rodada 30 ninguém mais se resguarda, para que dois galetos que só se cuidam não lutem para sempre.
 6. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem entra no lugar de um galeto que caiu não sofre dano de estado nesse fim de rodada. Quem entra por troca sofre.
 
 **Durações:**

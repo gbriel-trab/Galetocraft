@@ -298,7 +298,9 @@ public final class Donos implements ChefeNoMundo {
 
 	/** Quem chega enquanto outra pessoa luta com ele lê que tem de esperar, uma vez em cada luta. */
 	private static void esperar(ServerLevel mundo, Dono d, BlockPos onde) {
-		final UUID quem = LUTANDO.get(d.especie());
+		final UUID quem = LUTANDO.getOrDefault(d.especie(), ACABANDO.get(d.especie())); // na cena do fim, quem acabou de lutar
+		if (quem == null)
+			return;
 		final Player luta = mundo.getPlayerByUUID(quem);
 		for (ServerPlayer p : mundo.players())
 			if (!p.getUUID().equals(quem) && !p.isSpectator() && longe(p, onde) < 24 && ESPERAM.computeIfAbsent(d.especie(), k -> new HashSet<>()).add(p.getUUID()))
