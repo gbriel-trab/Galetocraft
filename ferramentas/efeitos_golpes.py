@@ -31,7 +31,7 @@ PALCO = 1.2
 COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA gc051o003".split())
 # Estes, medidos pela cena Claroes, chegavam perto ou passavam de três clarões por segundo numa parte grande da tela. Os desenhos deles trocam
 # de quadro mais devagar e têm menos contraste (na Rinha acelerada, os de todos os golpes).
-CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005".split())
+CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005 gc052o005 arte_pirococo_G011 arte_vesperon_bote_no_breu".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -671,7 +671,7 @@ def main():
             for c in coisas:
                 if c not in GRANDES and c not in MIUDOS and c not in RODAS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
             if o.get("p", "fogo") not in PALETAS: erros.append(f"{i}: paleta {o['p']}?")
-    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas]
+    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas and i not in sinais]
     for e in erros: print("  ERRO", e)
     if erros: raise SystemExit(1)
     if "--conferir" in sys.argv: print(f"{len(receitas)} golpes, {len(sinais)} sinais: tudo certo"); return

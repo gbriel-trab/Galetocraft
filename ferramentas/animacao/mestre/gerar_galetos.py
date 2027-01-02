@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[2]
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "ferramentas")]
 import numpy as np
-import base, brasa, capitao, esqueleto, golpes, gestos, jeitos, luta, mar, oficio, palco, profundezas, servico, truques, viver
+import base, brasa, capitao, esqueleto, golpes, gestos, jeitos, luta, mar, oficio, palco, presenca, profundezas, servico, truques, viver
 from curvas import K
 ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"; BASE = AQUI.parent / "base"
 
@@ -38,7 +38,7 @@ def lista(id_, dos_golpes):
     r |= {n: getattr(luta, n) for n in sorted(dos_golpes)}
     r["apresentacao"] = palco.apresentacao
     r |= {n: (lambda e, j, n=n: truques.faz(e, j, n)) for n in truques.TRUQUES.get(id_, {})}
-    return r
+    return r | {n: presenca.com(id_, n, r[n]) for n in presenca.A_MAIS.get(id_, {})}
 
 def estrelas(c):
     """O anel de estrelas em volta da cabeça de quem está caído, em blocos a partir dos pés: [esquerda dele, cima, frente, raio]."""
