@@ -98,12 +98,12 @@ final class Chao {
 
 	/** A marca que o golpe deixa. {@code jeito}: a família do elemento. */
 	static void marca(Cena c, String jeito, String paleta, Vec3 meio, double raio, int dura) {
-		EfeitosDosGolpes.solta(new Marca(c.mundo, jeito, paleta, meio, raio, c.rnd)).calma(c.receita.calmo()).vive(dura);
+		EfeitosDosGolpes.solta(new Marca(c.mundo, jeito, paleta, meio, raio, c.rnd)).calma(c.calmo).vive(dura);
 	}
 
 	/** Uma onda de choque: um anel baixo do elemento que abre pelo chão, com cubinhos sempre do mesmo tamanho. */
 	static void onda(Cena c, String paleta, Vec3 meio, double raio, double alto, int dura) {
-		EfeitosDosGolpes.solta(new Onda(c.mundo, paleta, meio, raio, alto, c.rnd)).calma(c.receita.calmo()).vive(dura);
+		EfeitosDosGolpes.solta(new Onda(c.mundo, paleta, meio, raio, alto, c.rnd)).calma(c.calmo).vive(dura);
 	}
 
 	// ------------------------------------------------------------------ as peças
