@@ -129,6 +129,13 @@ final class ClipesRinha {
 				case "bote_no_breu" -> new Clipe("foice", 57, true);
 				default -> null;
 			};
+			// a pinça que agarra e bate duas vezes, a ordem que chama o navio, e a onda que o ergue e desaba
+			case "abissario" -> switch (g.id()) {
+				case "gc052o003" -> new Clipe("pinca", 23, true, 47);
+				case "gc052o004" -> new Clipe("abordagem", 44);
+				case "gc052o005" -> new Clipe("mare_abissal", 66, true);
+				default -> null;
+			};
 			// o casulo que choca e vira fênix, a fornalha do peito, o gancho de magma, o sol do meio-dia, o estalo de asa e as penas em leque
 			case "pirococo" -> switch (g.id()) {
 				case "ave_fenix" -> new Clipe("fenix", 68);

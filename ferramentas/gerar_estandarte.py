@@ -40,7 +40,7 @@ GALETOS = {
     "pirococo": (75, 20, 4), "quartzalo": (90, 26, 6), "quetzalcoco": (90, 25, 6), "renacoco": (75, 13, 6), "salambrasa": (60, 23, 11),
     "sirenoco": (90, 25, 7), "taturico": (75, 25, 10), "vagalo": (75, 21, 10), "wukoco": (60, 10, 6),
     "garnaparte": (60, 24, 11), "karakanto": (90, 19, 9), "alvorante": (90, 18, 8), "esporacus": (90, 20, 9), "kintsugema": (90, 21, 7),
-    "cisnevao": (90, 18, 8), "corveu": (90, 18, 8), "alectarion": (90, 18, 8), "vesperon": (120, 24, 5),
+    "cisnevao": (90, 18, 8), "corveu": (90, 18, 8), "alectarion": (90, 18, 8), "vesperon": (120, 24, 5), "abissario": (52, 24, 5),
     "tartugalo": (75, 25, 7), "polvoco": (0, 7, 11, 15, 11), "baiaco": (60, 23, 11, 27, 11), "martelion": (0, 5, 11, 23, 11), "morsgard": (60, 24, 6),
     "medusiria": (30, 17, 6), "abissolume": (90, 21, 6), "glacibala": (75, 26, 9), "orcarrasco": (90, 17, 7), "nidharok": (75, 24, 9),
     "cinerim": (90, 16, 10), "marulino": (90, 10, 10), "oleana": (90, 16, 10),

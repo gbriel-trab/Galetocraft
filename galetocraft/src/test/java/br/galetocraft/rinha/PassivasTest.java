@@ -174,7 +174,7 @@ class PassivasTest {
 
 	@Test
 	void cascaGrossa() {
-		for (String id : new String[] { "taturico", "carangoco", "cisneve" }) {
+		for (String id : new String[] { "taturico", "carangoco", "cisneve", "cinerim", "dunico" }) {
 			final Cena c = new Cena(id, "cocorion");
 			c.usa(BASICO);
 			assertTrue(c.narrou("Casca Grossa −50%"), id);
@@ -202,7 +202,7 @@ class PassivasTest {
 
 	@Test
 	void sangueQuente() {
-		for (String id : new String[] { "salambrasa", "esporacus", "dunico" }) {
+		for (String id : new String[] { "salambrasa", "esporacus", "martelion" }) {
 			final Cena c = new Cena(id, "cocorrego");
 			c.eu().hp = c.eu().hpMax / 2 + 1;
 			final int frio = c.uso(BASICO);
@@ -223,7 +223,7 @@ class PassivasTest {
 		for (String id : new String[] { "garnaparte", "vagalo", "corvino" }) {
 			final Cena maior = new Cena(id, "cocorrego");
 			maior.uso(BASICO);
-			assertTrue(maior.narrou("Pequeno Valente +25%"), id);
+			assertTrue(maior.narrou("Pequeno Valente +50%"), id);
 			final Cena menor = new Cena(id, "ventisco"); // 1,9 kg: o mais leve de todos
 			menor.uso(BASICO);
 			assertFalse(menor.narrou("Pequeno Valente"), id);
@@ -231,6 +231,60 @@ class PassivasTest {
 			igual.uso(BASICO);
 			assertFalse(igual.narrou("Pequeno Valente"), id);
 		}
+	}
+
+	// ---------------------------------------------------------------- o resguardo dos golpes de apoio
+
+	/** Quem usa um golpe de apoio recebe metade do dano até agir de novo; a Concentração é descanso, e não protege. */
+	@Test
+	void apoioResguardaAteAgirDeNovo() {
+		final Cena c = new Cena("vagalo", "taturico");
+		c.comResguardo = true;
+		final int cheio = c.usa(BASICO);
+		c.descansar();
+		c.uso("G011");
+		assertTrue(c.eu().resguardado);
+		assertTrue(c.eu().efeitosAtivos(Lingua.PT).contains("Resguardo: metade do dano até agir de novo"), "" + c.eu().efeitosAtivos(Lingua.PT));
+		assertEquals(cheio * 0.5, c.usa(BASICO), 1, "o primeiro golpe");
+		assertTrue(c.narrou("resguardo −50%"), "" + c.narracao);
+		assertEquals(cheio * 0.5, c.usa(BASICO), 1, "e o segundo, se ele ainda não agiu");
+		c.descansar();
+		c.uso(BASICO);
+		assertEquals(cheio, c.usa(BASICO), 1, "agiu, passou");
+		c.uso("G011");
+		c.uso("concentracao");
+		assertFalse(c.eu().resguardado, "a Concentração não protege");
+		c.uso("G011");
+		c.eu().sairDeCampo();
+		c.eu().entrar();
+		assertFalse(c.eu().resguardado, "nem quem saiu e voltou");
+	}
+
+	/** Numa luta que não acaba, chega uma hora em que apoio não protege mais. */
+	@Test
+	void naLutaCompridaOResguardoAcaba() {
+		final Cena c = new Cena("vagalo", "taturico");
+		c.comResguardo = true;
+		while (c.rinha.turno() < br.galetocraft.dados.Regras.RESGUARDO_ATE) {
+			c.descansar();
+			c.fimDaRodada();
+		}
+		c.descansar();
+		c.uso("G011");
+		assertTrue(c.eu().resguardado, "na rodada " + c.rinha.turno());
+		c.fimDaRodada();
+		c.descansar();
+		c.uso("G011");
+		assertFalse(c.eu().resguardado, "na rodada " + c.rinha.turno());
+	}
+
+	/** O adversário que faz a conta sabe do resguardo. */
+	@Test
+	void aContaDoAdversarioSabeDoResguardo() {
+		final Cena c = new Cena("vagalo", "cocorrego");
+		final double antes = Comandante.dano(c.rinha, c.ele(), c.eu(), Cena.golpe(BASICO));
+		c.eu().resguardado = true;
+		assertEquals(antes * 0.5, Comandante.dano(c.rinha, c.ele(), c.eu(), Cena.golpe(BASICO)), 1e-6);
 	}
 
 	@Test
@@ -274,7 +328,7 @@ class PassivasTest {
 
 	@Test
 	void ossoDuro() {
-		for (String id : new String[] { "castoroco", "cinerim" }) {
+		for (String id : new String[] { "castoroco", "tartugalo" }) {
 			final Cena c = new Cena(id, "cocorak");
 			c.eu().hp = 2;
 			c.usa(BASICO);

@@ -27,10 +27,10 @@ import br.galetocraft.texto.Textos.Lingua;
 
 /** Os quadros das alas: quem é de cada turma, quando ela se completa e se cada quadro tem a pintura dele. */
 class QuadrosDasAlasTest {
-	/** O cartão que o dono aprovou, ala por ala, mais os de 27, 28 e 30/12 e os dez de 01/01. */
+	/** O cartão que o dono aprovou, ala por ala, mais os de 27, 28 e 30/12 os dez de 01/01 e o de 02/01. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
 			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu", "vesperon", "medusiria"),
-			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco", "polvoco", "baiaco", "tartugalo", "martelion", "medusiria", "morsgard", "abissolume"),
+			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco", "polvoco", "baiaco", "tartugalo", "martelion", "medusiria", "morsgard", "abissolume", "abissario"),
 			"colossais", Set.of("cocorrego", "cocorak", "frankoco", "alectarion", "orcarrasco", "glacibala"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
 			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
@@ -67,7 +67,7 @@ class QuadrosDasAlasTest {
 			final Set<String> ids = new HashSet<>();
 			for (Especie e : a.turma())
 				assertTrue(ids.add(e.id()), a.slug() + " tem " + e.id() + " duas vezes");
-			assertTrue(ids.size() >= 3 && ids.size() <= 10, a.slug() + ": " + ids.size());
+			assertTrue(ids.size() >= 3 && ids.size() <= 12, a.slug() + ": " + ids.size());
 			veio.put(a.slug(), ids);
 		}
 		assertEquals(TURMAS, veio);

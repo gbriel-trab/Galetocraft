@@ -68,7 +68,7 @@ class NarracaoEmInglesTest {
 
 	@BeforeAll
 	static void ensaiar() throws IOException {
-		for (String arquivo : List.of("motor", "rinha", "captura", "agrados"))
+		for (String arquivo : List.of("motor", "rinha", "turmas", "captura", "agrados"))
 			JsonParser.parseString(Files.readString(Path.of("../ferramentas/idiomas/" + arquivo + ".json"))).getAsJsonObject().entrySet().forEach(e -> {
 				final JsonArray par = e.getValue().getAsJsonArray();
 				FRASES.put(e.getKey(), Map.of(Lingua.PT, par.get(0).getAsString(), Lingua.EN, par.get(1).getAsString()));

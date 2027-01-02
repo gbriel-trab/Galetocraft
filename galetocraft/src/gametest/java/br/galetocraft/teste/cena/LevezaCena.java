@@ -50,7 +50,7 @@ public final class LevezaCena implements CenaNoJogo {
 	private static void brilho(Palco palco) {
 		final String[][] grupos = { { "vagalo", "renacoco", "vesperon", "corveu", "cocorvolt" }, { "quartzalo", "mariposoco", "sirenoco", "quetzalcoco", "salambrasa" },
 				{ "alectarion", "kintsugema", "cabacoco", "cisnevao", "morcegalo" }, { "pirococo", "alvorante", "wukoco", "faiscoco", "trovim" },
-				{ "abissolume", "medusiria", "martelion", "polvoco", "orcarrasco" }, { "morsgard", "baiaco", "tartugalo", "glacibala", "pirococo" } };
+				{ "abissolume", "medusiria", "martelion", "polvoco", "orcarrasco" }, { "morsgard", "baiaco", "tartugalo", "glacibala", "abissario" } };
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		for (int i = 0; i < grupos.length; i++) {
 			palco.limpar();

@@ -377,6 +377,7 @@ public final class PassivasCena implements CenaNoJogo {
 			List.of("tartugalo", "gc042o003", "gc042o004", "gc042o005"), List.of("polvoco", "gc043o003", "gc043o004", "gc043o005"), List.of("baiaco", "gc044o003", "gc044o004", "gc044o005"),
 			List.of("martelion", "gc045o003", "gc045o004", "gc045o005"), List.of("morsgard", "gc046o003", "gc046o004", "gc046o005"), List.of("medusiria", "gc047o003", "gc047o004", "gc047o005"),
 			List.of("abissolume", "gc048o003", "gc048o004", "gc048o005", "luz_apagada"), List.of("glacibala", "gc049o003", "gc049o004", "gc049o005"), List.of("orcarrasco", "gc050o003", "gc050o004", "gc050o005"),
+			List.of("abissario", "gc052o003", "gc052o004", "gc052o005"),
 			List.of("nidharok", "gc051o003", "gc051o004", "gc051o005", "luz_apagada", "bote_no_breu"), List.of("pirococo", "ave_fenix", "G009", "G010", "G011", "cococombustao", "penas_de_brasa"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
@@ -519,7 +520,7 @@ public final class PassivasCena implements CenaNoJogo {
 			new Prova("cocorvolt", "", "cocorrego:30", "G076", FISICO, nada(), 6, "o segundo acerto Elétrico derruba o raio", f -> f.euAntes.nuvens() == 1 && f.eu.nuvens() == 0 && "Paralisia".equals(f.ele.estado())),
 			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a casca segura metade do golpe físico", f -> f.disse("−50%")),
 			new Prova("axococo", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "recupera 5% por rodada", f -> f.subiu(vinteAvos(f.eu))),
-			new Prova("vagalo", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+25% em quem é mais pesado", f -> f.disse("+25%")),
+			new Prova("vagalo", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem é mais pesado", f -> f.disse("+50%")),
 			new Prova("morcegalo", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixarDele(p, 40, 100, null), 4, "+50% em quem está abaixo da metade", f -> f.disse("+50%")),
 			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
 			new Prova("salambrasa", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixar(p, 40, 100, null), 4, "abaixo da metade, +50%", f -> f.disse("+50%")),

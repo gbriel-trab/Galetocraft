@@ -84,6 +84,10 @@ public final class Regras {
 	// números redondos da revisão de 22/12/2026 (10, 25 e 50): ferramentas/revisao_golpes.py
 	/** Queimadura: 10% do HP máximo por rodada e 25% menos dano. */
 	public static final double QUEIMADURA_POR_RODADA = 0.10, QUEIMADURA_DANO = 0.25;
+	/** Resguardo: quem usa um golpe de apoio recebe metade do dano até agir de novo (a Concentração é descanso, e não conta). */
+	public static final double RESGUARDO = 0.5;
+	/** Depois desta rodada, apoio não protege mais: dois que só se cuidam não ficam ali para sempre. */
+	public static final int RESGUARDO_ATE = 30;
 	/** Tontura: 25% de chance de se atrapalhar (golpe falha; ofensivo machuca o usuário com 50% do dano). */
 	public static final double TONTURA_CHANCE = 0.25, TONTURA_AUTODANO = 0.5;
 	/** Paralisia: 25% de chance de perder a ação (sem gastar energia); facilita a captura, como todo estado ruim. */

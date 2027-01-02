@@ -22,7 +22,7 @@ class RegrasTest {
 
 	@Test
 	void especiesDoModExistemNoBanco() {
-		assertEquals(51, d.totalEspecies());
+		assertEquals(52, d.totalEspecies());
 		for (String id : List.of("pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico",
 				"axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa", "renacoco"))
 			esp(id);

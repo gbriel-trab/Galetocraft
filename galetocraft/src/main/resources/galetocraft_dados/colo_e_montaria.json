@@ -51,6 +51,7 @@
   "corveu": {"alto": 1.52, "atras": 0.44, "pernas": 36, "passo": 3.0, "some": ["crista"]},
   "alectarion": {"alto": 1.60, "atras": 0.46, "pernas": 38, "passo": 3.0, "some": ["coroa", "crista"]},
   "vesperon": {"alto": 1.20, "atras": 0.20, "pernas": 38, "passo": 3.0, "some": ["crista"]},
+  "abissario": {"alto": 1.20, "atras": 0.24, "pernas": 38, "passo": 2.8, "some": ["cabeca"]},
   "martelion": {"alto": 1.08, "atras": 0.30, "pernas": 34, "passo": 2.6},
   "morsgard": {"alto": 1.30, "atras": 0.55, "pernas": 40, "passo": 2.6},
   "medusiria": {"alto": 2.30, "atras": 0.02, "pernas": 44, "passo": 2.6, "osso": "corpo"},

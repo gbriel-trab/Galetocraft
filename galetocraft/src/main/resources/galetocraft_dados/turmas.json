@@ -1,0 +1,15 @@
+{
+	"_leia": "As turmas do mato: dois ou três da mesma espécie que chegam juntos, vivem juntos e topam a briga juntos. Escrito à mão; o dono pode mudar. A medida está em estudos/niveis_do_mato/ESTUDO.md.",
+	"_campos": {
+		"chance": "de cada cem chegadas desta raridade, quantas vêm em turma. As outras raridades andam sozinhas. Com 0, ninguém vem em turma",
+		"de_tres": "de cada cem turmas, quantas são de três; o resto é de dois",
+		"nivel": "só quem já tem no Bando alguém deste nível encontra turmas, e só contra essa pessoa elas lutam juntas",
+		"mais_fracos": "os outros da turma ficam até tantos níveis abaixo do mais forte dela",
+		"ate": "a quantos blocos do desafiado um companheiro ainda entra na briga"
+	},
+	"chance": { "Comum": 25, "Raro": 20 },
+	"de_tres": 50,
+	"nivel": 10,
+	"mais_fracos": 2,
+	"ate": 16
+}

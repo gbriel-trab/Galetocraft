@@ -580,9 +580,85 @@ def argola():
     return [f]
 
 
+# ------------------------------------------------------------------ as coisas do Capitão dos Naufrágios
+def casco():
+    """O navio que bateu no costão, adernado e meio enterrado: proa para +x, a popa arrancada, as costelas de fora."""
+    f = F(64, 64, 34, 30); x = f.x + 32; y = f.y + 17; boca = np.interp(x, [0, 30, 48, 60], [11.5, 12.5, 9, .6]); sobe = np.interp(x, [0, 26, 50, 62], [0, 0, 3.2, 8]); alto = np.interp(x, [0, 20, 44, 62], [17, 15.5, 18.5, 25]); r = np.random.default_rng(41)
+    fundo = np.clip((y - sobe) / 13, 0, 1) ** .42; l = boca * fundo; costas = (abs(f.z) <= l) & (abs(f.z) > l - 2.1) & (y >= sobe) & (y <= alto); costas |= (abs(f.z) <= l) & (y >= sobe) & (y < sobe + 2)
+    falta = (x < 10 + 4.5 * np.sin(np.floor(y / 3) * 2.3)) | (np.hypot((x - 31) / 6.5, (y - 9) / 4.6) < 1 + .16 * np.sin(np.floor(y / 3) * 4)) & (f.z > 0)
+    f.poe(costas & ~falta, 3).poe(costas & ~falta & (np.floor(y) % 3 == 0), 2).poe(costas & ~falta & (abs(y - alto) < 1.3), 5).poe(costas & ~falta & (abs(y - alto + 4.4) < .9), 4)
+    for k in range(3, 60, 6):  # as costelas, à vista onde a tábua caiu
+        c = (abs(x - k) < 1.1) & (abs(f.z) <= l - 1.2) & (abs(f.z) > l - 3.6) & (y >= sobe) & (y <= alto + (2.6 if k < 14 else .4)); f.poe(c, 2)
+    f.poe((abs(y - 11.5) < 1.1) & (abs(f.z) < l - 2) & (x > 12) & (x < 52) & (r.random(f.t.shape[0])[:, None, None] < .84), 3).poe((abs(y - 11.5) < 1.1) & (abs(f.z) < l - 2) & (x > 12) & (x < 52) & (np.floor(f.z) % 4 == 0) & (f.t == 3), 2)
+    f.poe(f.seg((22, 7, 0), (31.5, 15.5, 0), 1.5, .9), 2).poe(f.ovo((29, 3, 0), (2.6, 4.4, 2.4)), 4).poe(f.ovo((30.5, 7, 0), 2.1), 5); f.poe((abs(x - 3) < 1.6) & (abs(f.z) < 1.6) & (y < 21), 2)
+    return [f.pele(301, .2)]
+
+
+def mastro():
+    """O mastro partido, com a verga torta, a vela em farrapos e o cesto da gávea."""
+    f = F(56, 40, 56, 14); f.poe(f.seg((0, -28, 0), (1.4, 25, 0), 1.9, 1.2), 2).poe(f.seg((-17, 15.5, 1.6), (17, 19, 1.6), 1.1), 2)
+    v = (abs(f.x) < 15.5) & (f.y < 15.5 + f.x * .1) & (abs(f.z - 2.6 - 2.2 * np.cos(f.x * .1) * np.clip((16 - f.y) / 12, 0, 1)) < .9); baixo = -6 + 5.5 * np.sin(np.floor(f.x / 3) * 1.9) + 2.5 * np.sin(np.floor(f.x / 2) * 4.1)
+    v &= (f.y > baixo) & ~(np.hypot(f.x + 6, (f.y - 6) * .8) < 2.7) & ~(np.hypot((f.x - 8) * .8, f.y - 1) < 3); f.poe(v, 4).poe(v & (np.floor(f.x) % 6 == 0), 3).poe(v & (f.y > 13 + f.x * .1), 5)
+    f.poe((f.rev(lambda y: np.where((y > 19) & (y < 24), 4.6, 0))) & ~(f.rev(lambda y: np.where(y > 20.5, 3.3, 0))), 3).poe(f.toro((1.2, 24, 0), 4.3, .9), 5)
+    b = (abs(f.z) < .8) & (f.x > 1) & (f.x < 11 - abs(f.y - 27.4) * .0) & (abs(f.y - 26.4 - .7 * np.sin(f.x * .7)) < 1.9) & ~((f.x > 8) & (abs(f.y - 26.4) < .8)); return [f.poe(b, 1).pele(302, .12)]
+
+
+def navio():
+    """O navio fantasma inteiro, de velas cheias: navega para +z."""
+    f = F(40, 20, 40, 40); z = f.z + 20; y = f.y + 20; boca = np.interp(z, [0, 4, 24, 36, 40], [5, 6.4, 6.6, 2.6, .3]); sobe = np.interp(z, [0, 8, 28, 40], [2, 0, 0, 7]); alto = np.interp(z, [0, 9, 10, 30, 40], [14, 13, 9.5, 9.5, 14]); l = boca * np.clip((y - sobe) / 7, 0, 1) ** .45
+    m = (abs(f.x) <= l) & (y >= sobe) & (y <= alto) & ((abs(f.x) > l - 1.4) | (y < alto - 2)); f.poe(m, 2).poe(m & (np.floor(y) % 3 == 0), 1).poe(m & (abs(y - alto) < 1.1), 4).poe((abs(f.x) > l - 1.2) & m & (abs(y - 6.4) < 1) & (np.floor(z) % 5 == 2) & (z > 7) & (z < 31), 5)
+    f.poe(f.seg((0, -9, 16), (0, -2, 21), .9), 2)
+    for c, h, w in ((-9, 33, 7.4), (2, 39, 9), (12, 31, 6.4)):
+        f.poe(f.seg((0, -12, c), (0, h - 20, c), .9), 2)
+        for a, b, g in ((.34, .66, 1), (.69, .95, .74)):
+            ya, yb = a * h, b * h; u = np.clip((y - ya) / (yb - ya), 0, 1); v = (y > ya + 1.2 * np.sin(np.floor(f.x / 2) * 2.6 + c)) & (y < yb) & (abs(f.x) < w * g * (1.06 - .14 * u)) & (abs(f.z - c - 1.2 - 2.4 * np.sin(u * math.pi) * (1 - (f.x / (w * 1.3)) ** 2)) < .8); f.poe(v, 4).poe(v & (u > .84), 5).poe(v & (np.floor(f.x) % 5 == 0), 3)
+    return [f.poe(f.caixa((0, 19, 4), (.9, 1.8, 5)), 5).pele(303, .1, False)]
+
+
+def lanterna():
+    """A lanterna do navio: apagada, com craca; no segundo quadro, acesa."""
+    q = []
+    for acesa in (False, True):
+        f = F(22, 14, 22, 14); vidro = (abs(f.x) < 3.6) & (abs(f.z) < 3.6) & (abs(f.y + 1.4) < 4.6); f.poe(vidro, 4 if acesa else 1)
+        if acesa: f.poe(vidro & (np.hypot(f.x, f.z) < 3 - abs(f.y + 1.6) * .35) | vidro & (abs(f.y + 1.4) < 2), 5)
+        for x in (-1, 1):
+            for z in (-1, 1): f.poe(f.caixa((x * 4, -1.4, z * 4), (1.4, 10, 1.4)), 2)
+        f.poe(f.caixa((0, -7.4, 0), (11, 2.4, 11)), 2).poe(f.caixa((0, -9.4, 0), (8, 1.8, 8)), 1).poe((np.maximum(abs(f.x), abs(f.z)) < 5.8 - (f.y - 3.4) * 1.1) & (f.y > 3.4) & (f.y < 7.4), 3).poe(f.toro((0, 8.2, 0), 2.3, .8, "z"), 3)
+        if not acesa: [f.poe(f.ovo(c, 1.5), 4) for c in ((4.4, -4.6, 2), (-3.4, -6.4, 4.4), (1.6, 4.4, 4))]
+        q.append(f.pele(304, .1))
+    return q
+
+
+def bussola():
+    """A caixa da bússola do capitão, aberta e deitada: a rosa dos ventos olha para +y, o norte é +z."""
+    f = F(28, 28, 8, 28); r, a = np.hypot(f.x, f.z), np.arctan2(f.x, f.z); f.poe((r < 12.6) & (abs(f.y + 1.6) < 2), 2).poe((r < 10.6) & (abs(f.y + .2) < .8), 4).poe(f.toro((0, .6, 0), 11.8, 1.5), 3)
+    c = (f.y > -.9) & (f.y < .7) & (r < 10.4)
+    f.poe(f.toro((0, .4, -13.2), 2, .8), 3).pele(305, .05); return [f.poe(c, 5).poe(c & (r < 9.8 * np.clip(1 - abs((((a + math.pi / 4) * 2 / math.pi) % 1) - .5) * 2.8, 0, 1)), 2).poe(c & (r < 6.4 * np.clip(1 - abs(((a * 2 / math.pi) % 1) - .5) * 2.8, 0, 1)), 3).poe(c & (r > 9.6) & (np.floor((a + math.pi) * 8 / math.pi + .5) % 2 == 0), 2)]
+
+
+def ponteiro():
+    """A agulha da bússola: a seta vermelha aponta para +y."""
+    f = F(22, 11, 22, 4); return [f.poe((abs(f.x) < 1.1) & (abs(f.z) < 1) & (abs(f.y) < 9), 1).poe((abs(f.x) < np.interp(f.y, [1.6, 1.7, 10.8], [0, 4.6, .3])) & (abs(f.z) < 1.2) & (f.y > 1.6), 2).poe((abs(f.x) < np.interp(f.y, [1.6, 8], [1.6, .2])) & (abs(f.z) < 1.9) & (f.y > 1.8), 3).poe(f.ovo((0, 0, 0), (2, 2, 2.2)), 5)]
+
+
+def ancora():
+    """A âncora: as unhas para +y (é a parte que bate), a argola atrás."""
+    f = F(30, 26, 30, 7); f.poe(f.seg((0, -9, 0), (0, 11, 0), 1.9, 2.3), 3).poe(f.caixa((0, -7, 0), (15, 2.8, 3.4)), 2).poe(f.toro((0, -11.8, 0), 2.9, 1.2, "z"), 4)
+    for l in (-1, 1): f.poe(f.fita([(0, 12.4, 0), (l * 5, 11.6, 0), (l * 9, 7.6, 0), (l * 10.6, 2, 0)], [2.3, 2.1, 1.8, 1.4]), 3).poe(f.prisma([(l * 7.4, 4), (l * 12.8, 4), (l * 11, -2.6)], -2.4, 2.4), 5).poe(f.ovo((l * 7.6, -7, 0), 1.8), 4)
+    return [f.poe(f.ovo((0, 12.6, 0), (2.8, 2.4, 2.6)), 5).pele(306, .14)]
+
+
+def leme():
+    """A roda do leme, de pé, olhando para +z."""
+    f = F(30, 30, 30, 6); f.poe(f.toro((0, 0, 0), 9.4, 1.5, "z"), 3)
+    for k in range(8):
+        a = k * math.pi / 4; d = (math.cos(a), math.sin(a)); f.poe(f.seg((0, 0, 0), (d[0] * 13.6, d[1] * 13.6, 0), 1), 2).poe(f.seg((d[0] * 11.4, d[1] * 11.4, 0), (d[0] * 14, d[1] * 14, 0), 1.4), 4).poe(f.ovo((d[0] * 9.4, d[1] * 9.4, 1.2), 1.2), 5)
+    return [f.poe(f.ovo((0, 0, 0), (3.2, 3.2, 2.6)), 4).poe(f.ovo((0, 0, 1.6), 1.6), 5).pele(307, .08)]
+
+
 GRANDES = {f.__name__: f for f in (estrela, lasca, corte, racha, clarao, bico, espora, pata, asa, pluma, bola, cauda, punho, palma, pinca, mandibula, lanca, martelo, bastao, carta, vela, porta, olho, lua, sol, engrenagem, ima, tranca,
                                    espelho, tambor, sino, rede, bigorna, tesoura, corvo, fenix, cisne, galo, pedra_grande, pico, raiz, flor, tronco, onda, coluna, labareda, redemoinho, raio, cipo, corrente, fio, jato, coroa_de_chefe, placa, ninho, concha, caco, bolha, fumaca, graveto, cogumelo, monte, haste,
-                                   braseiro, argola)}
+                                   braseiro, argola, casco, mastro, navio, lanterna, bussola, ponteiro, ancora, leme)}
 MIUDOS = {f.__name__: f for f in (brasa, gota, folha, petala, espinho, polen, pedra, areia, cristal, risco, pena, faisca, floco, nota, estrelinha, coracao, seta, barro, rebite, confete, caquinho, sombrinha)}
 RODAS = ("anel", "aro", "circulo")  # estes o jogo monta pedra por pedra, em roda: crescem sem engrossar
 

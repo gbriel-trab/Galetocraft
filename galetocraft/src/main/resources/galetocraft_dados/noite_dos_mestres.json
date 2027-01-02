@@ -57,5 +57,5 @@
 		"vagalo": ["gc020o004", "rele_luminoso", "G081", "choque_estatico"],
 		"vesperon": ["gc041o003", "bote_no_breu", "gc041o005", "G091"]
 	},
-	"versos_por_aprovar": ["meio.1", "luta.granizo", "luta.penumbra"]
+	"versos_por_aprovar": []
 }

@@ -186,6 +186,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** O cliente também precisa saber que o galeto está numa Rinha, para trocar a parada pela "briga". */
 	private static final EntityDataAccessor<Boolean> EM_RINHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Byte> TURMA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** As pedras acesas da coroa do Alectarion na Rinha: dois bits por elemento (0 apagada, 1 fraca, 2 forte), na ordem de Elemento. */
 	private static final EntityDataAccessor<Integer> COROA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
 
@@ -249,6 +250,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(BRAVO, false);
 		dados.define(APELIDO, "");
 		dados.define(BRIGA, (byte) 0);
+		dados.define(TURMA, (byte) 1);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -273,9 +275,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public Individuo individuo() {
 		if (individuo == null)
 			individuo = level() instanceof ServerLevelAccessor && dadosEspecie() != null
-					? Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()))
+					? Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom(), level(), blockPosition()))
 					: Individuo.selvagem(dadosEspecie(), getRandom());
 		return individuo;
+	}
+
+	/** De quantos do mato é a turma que entra na briga com ele, contando com ele (1 = anda sozinho). O cliente também sabe. */
+	public int naTurma() {
+		return entityData.get(TURMA);
 	}
 
 	/** O nível que este computador conhece: no cliente, o que o servidor mandou (0 = ainda nada). */
@@ -797,8 +804,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			EntitySpawnReason motivo, SpawnGroupData dados) {
 		final boolean nasceAgora = individuo == null;
 		if (individuo == null && dadosEspecie() != null)
-			individuo = Individuo.novo(dadosEspecie(), getRandom(), motivo == EntitySpawnReason.NATURAL
-					? NiveisDoMato.sortear(dadosEspecie(), getRandom(), NiveisDoMato.tetoDe(mundo, blockPosition())) : NiveisDoMato.sortear(dadosEspecie(), getRandom()));
+			individuo = Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom(), mundo, blockPosition()));
 		if (nasceAgora && individuo != null)
 			individuo.sortearPenaDourada(getRandom(), mundo instanceof ServerLevel m ? br.galetocraft.mundo.LuaCheia.penaDourada(m) : br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
@@ -1281,6 +1287,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 				esconder();
 		} else {
 			entityData.set(NIVEL, individuo().nivel());
+			if (this.tickCount % 20 == 1)
+				entityData.set(TURMA, (byte) br.galetocraft.spawn.TurmasDoMato.tamanho(this));
 			tomarFolego();
 			if (this.labuta != null)
 				this.labuta.tick();

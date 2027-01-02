@@ -67,6 +67,12 @@ public final class AcessoRinha {
 		});
 	}
 
+	/** Os outros da turma ainda não deixam a Pena chegar perto? */
+	public static boolean penasNegadas(ServerPlayer p) {
+		final List<CapturaPena.Opcao> l = rinha(p).penas();
+		return !l.isEmpty() && l.stream().allMatch(o -> "rinha.captura.turma".equals(o.porque()));
+	}
+
 	/** Guarda a Rinha de agora para {@link #venceu} e {@link #situacao}, sem mexer nela. */
 	public static void guardar(ServerPlayer p) {
 		ultima = rinha(p);

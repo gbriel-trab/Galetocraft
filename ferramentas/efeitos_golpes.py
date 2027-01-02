@@ -31,7 +31,7 @@ PALCO = 1.2
 COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA gc051o003".split())
 # Estes, medidos pela cena Claroes, chegavam perto ou passavam de três clarões por segundo numa parte grande da tela. Os desenhos deles trocam
 # de quadro mais devagar e têm menos contraste (na Rinha acelerada, os de todos os golpes).
-CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005".split())
+CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005 arte_pirococo_G011 arte_vesperon_bote_no_breu".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -408,6 +408,9 @@ gc050o004 | magma brasa | circulo em:ele; aneis; aura fumaca p:cinza; anel chao 
 gc050o005 | fogo brasa | carga corpo; acende labareda em:eu antes:22 dura:18; anel chao em:eu antes:12 t:0.9; coluna em:eu p:neutro t:1.25; nuvem em:eu p:neutro t:1.6; anel chao em:eu p:neutro t:2.2; estouro fumo:neutro t:1.2; coluna t:0.95; nuvem p:neutro t:1.2; gruda brasa dura:22; espalha brasa n:14; espalha gota p:agua n:10; ondula p:agua
 gc051o003 | escuridao sombrinha | carga bico; orbe bico redemoinho t:1.2; suga sombrinha para:bico antes:30 n:14; suga sombrinha para:bico antes:18 n:14; nuvem antes:26 t:0.9; golpe mandibula aperta t:1.5; estrela p:fogo t:1.1; estouro fumo:escuridao; garra ang:-80 t:1.1; suga brasa para:bico p:magma n:10; nuvem t:1.2; acende sombrinha em:eu depois:22 dura:16; setas sobe p:magma depois:34
 gc051o004 | escuridao sombrinha | mira; ceu lua eclipse:sim p:magma t:1.3; anel chao em:eu antes:46 p:areia t:1.2; nuvem em:eu antes:46 p:areia; anel chao em:eu antes:35 p:areia t:1.4; nuvem em:eu antes:35 p:areia; anel chao em:eu antes:25 p:areia t:1.6; nuvem em:eu antes:25 p:areia; coluna t:1.45; racha p:magma t:1.7 pedra:cinza; anel chao t:2.2; estouro fumo:escuridao t:1.3; picos cristal n:9 t:1.1 longe:1.4; espalha pedra p:cinza n:20; espalha sombrinha n:16; coluna depois:6 p:magma t:0.95; ondula depois:4 p:magma t:1.5
+gc052o003 | agua gota | lamina arma dura:3; rastro; golpe pinca aperta t:1.25; estrela t:0.9; prende corrente n:2 p:sangue_frio dura:26; suga gota n:10; corte ang:-90 vez:2 t:1.2; coluna vez:2 t:0.95; racha pedra vez:2 t:1.1; anel chao vez:2 t:1.4; ondula vez:2 t:1.1; espalha gota vez:2 n:16
+gc052o004 | escuridao gota | aneis; aporta navio cedo:20 dura:46; anel chao em:eu antes:18 p:agua t:1.7; ondula em:eu antes:18 p:agua t:1.5; espalha gota em:eu antes:18 p:agua n:14; anel chao em:eu t:1.5; selo leme em:eu p:ouro alto:1.1 t:0.85 dura:22; orbita ancora n:3 em:eu p:sangue_frio dura:30; espalha sombrinha em:eu n:12; setas sobe
+gc052o005 | escuridao sombrinha | palco dura:76; suga gota eu antes:52 p:agua n:14; anel chao em:eu antes:34 p:agua t:1.3; gira em:eu antes:33 dura:26 p:agua t:1.1; coluna em:eu antes:30 p:agua t:1; orbita bolha em:eu antes:32 n:3 dura:26 p:agua; corre onda leva:8 n:6 t:1.4 p:agua; cai ancora p:sangue_frio t:1.3; estouro fumo:escuridao t:1.2; coluna p:agua t:1.4; racha pedra t:1.4 p:cinza; anel chao t:2; ondula p:agua t:1.5; espalha gota p:agua n:18; espalha sombrinha n:14; prende jato dura:22 p:agua; gira depois:5 dura:18 t:1.1
 gc051o005 | magma brasa | palco; carga bico uma:1; orbe bico clarao uma:1 t:1.3; anel chao em:eu antes:33 t:1.1; racha em:eu antes:33 t:0.9 pedra:cinza; suga brasa para:bico antes:28 n:14; suga areia para:bico antes:18 n:12 p:areia; varredura cedo:3 dura:27 espera:8; estouro vez:1 t:0.9; estouro vez:2; estouro vez:3 t:1.3 fumo:cinza; coluna vez:3 t:1.35; racha vez:3 t:1.5 pedra:cinza; gruda brasa vez:3 dura:26; espalha brasa n:12
 """
 
@@ -528,6 +531,7 @@ passiva_cisnevao | gelo floco | picos pico n:6 t:0.65; nuvem t:0.7; prende floco
 passiva_corveu | escuridao pena | anel chao t:1.2; estouro t:0.55; espalha pena n:22; orbita corvo n:3 dura:22; setas sobe
 passiva_alectarion | ouro estrelinha | palco p:cristal dura:22; escudo cristal p:cristal dura:24; banho; orbita cristal n:5 p:cristal dura:22; abre clarao t:0.7
 passiva_vesperon | escuridao sombrinha | orbita sombrinha n:7 dura:24; nuvem t:0.8; escudo pico p:gelo dura:20; anel chao p:gelo t:1.1
+passiva_abissario | agua gota | palco p:escuridao dura:26; selo leme p:ouro t:0.85 dura:24; gira t:1.1 dura:16; ondula t:1.3; anel chao p:escuridao t:1.2; orbita bolha n:5 dura:22; espalha gota n:16
 asa_caida | escuridao sombrinha | lamina asa_e t:1.5 dura:10; garra ang:-80; estouro t:0.8 fumo:escuridao; racha pedra t:0.8 p:gelo; nuvem t:0.9; espalha sombrinha n:12; espalha floco n:6 p:gelo
 arte_vesperon_bote_no_breu | escuridao sombrinha | lamina p:gelo dura:6; lamina asa_e t:1.5 dura:10; ondula em:eu antes:24 p:gelo; espalha floco em:eu antes:22 p:gelo n:12; nuvem em:eu antes:14 t:0.9; racha pedra t:1.1; estouro; garra ang:-80; nuvem t:1.2; prende sombrinha n:3 dura:18; espalha sombrinha n:14
 arte_pirococo_G009 | magma brasa | palco; lamina asa_d p:fogo t:1.8 dura:2; lamina asa_e p:fogo t:1.8 dura:2; circulo p:fogo; carga peito; orbe peito coracao; acende labareda em:eu antes:14 dura:10; anel chao em:eu antes:14 t:1.1; anel chao em:eu antes:4 t:1.5; atira bola de:asas voo:4 arco:0 t:1.5; estouro t:1.3; coluna t:1.15; racha t:1.1; gruda labareda dura:26; espalha brasa n:26; anel chao t:1.5; ondula p:fogo
@@ -593,7 +597,7 @@ SOM_DA_COISA = {
     "sino": ("bate", "block.bell.use", .6, 1.2), "tambor": ("inicio", "block.note_block.basedrum", .9, .7), "concha": ("bate", "block.coral_block.place", .9, .9), "bolha": ("bate", "block.bubble_column.upwards_ambient", .6, 1.2),
     "bico": ("bate", "entity.phantom.bite", .5, 1.4), "mandibula": ("bate", "entity.evoker_fangs.attack", .5, 1.1), "pinca": ("bate", "entity.sheep.shear", .6, .7), "tesoura": ("bate", "entity.sheep.shear", .9, 1),
     "corvo": ("inicio", "entity.phantom.flap", .8, .8), "fenix": ("inicio", "entity.blaze.shoot", .4, .8), "cisne": ("inicio", "entity.phantom.flap", .7, 1.5), "caco": ("bate", "block.decorated_pot.shatter", .5, 1.3),
-    "bastao": ("bate", "block.bamboo.break", .9, .6), "lanca": ("bate", "item.trident.hit", .6, 1), "flor": ("bate", "block.spore_blossom.place", .9, 1.1), "nota": ("voa", "block.note_block.harp", .7, 1.2),
+    "navio": ("voa", "block.bell.use", .8, .5), "ancora": ("bate", "block.anvil.land", .5, .6), "bastao": ("bate", "block.bamboo.break", .9, .6), "lanca": ("bate", "item.trident.hit", .6, 1), "flor": ("bate", "block.spore_blossom.place", .9, 1.1), "nota": ("voa", "block.note_block.harp", .7, 1.2),
 }
 
 
@@ -624,7 +628,7 @@ def sons(pal, gestos, vira):
     return s
 
 
-ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina", "varredura"}
+ANTES = {"carga", "orbe", "circulo", "aura", "rastro", "arma", "mira", "ceu", "notas", "atira", "sopro", "feixe", "chicote", "corre", "brota", "cai", "aneis", "rajada", "golpe", "tornado", "bando", "palco", "lamina", "varredura", "aporta"}
 LUGARES = {"ceu", "bico", "peito", "pes", "cauda", "alto", "corpo", "asas", "asa_d", "asa_e", "arma", "isca"}
 JEITOS = {"estoca", "desce", "varre", "sobe", "pisa", "aperta", "chao", "frente", "eu", "ele", "vento", "cai"}
 NOMES = ANTES | {"estrela", "corte", "garra", "espalha", "anel", "estouro", "racha", "picos", "coluna", "gira", "prende", "raio", "arcos", "gruda", "nuvem", "chove", "selo", "ondula", "suga", "escudo", "setas", "cura",
@@ -667,7 +671,7 @@ def main():
             for c in coisas:
                 if c not in GRANDES and c not in MIUDOS and c not in RODAS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
             if o.get("p", "fogo") not in PALETAS: erros.append(f"{i}: paleta {o['p']}?")
-    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas]
+    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas and i not in sinais]
     for e in erros: print("  ERRO", e)
     if erros: raise SystemExit(1)
     if "--conferir" in sys.argv: print(f"{len(receitas)} golpes, {len(sinais)} sinais: tudo certo"); return

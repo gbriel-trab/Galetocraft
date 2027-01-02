@@ -17,8 +17,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /**
- * Quem está solto no mundo mostra o nível a quem mira nele, até a distância em que dá para desafiá-lo: o nível é sorteado, e o
- * jogador precisa vê-lo antes de comprar a briga. O desenho é do {@link GaloRenderer}.
+ * Quem está solto no mundo mostra o nível a quem mira nele, até a distância em que dá para desafiá-lo: e, se ele
+ * anda em turma, de quantos ela é. O jogador precisa ver isso antes de comprar a briga. O desenho é do {@link GaloRenderer}.
  */
 public final class NivelNaMira {
 	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B, COR_BRAVO = 0xFF5A48, COR_CANSADO = 0x9FD8FF;
@@ -77,7 +77,8 @@ public final class NivelNaMira {
 	static Component comNivel(Component nome, GaloEntity g) {
 		if (g.nivelVisto() <= 0 || g.emRinha())
 			return nome;
-		final Component comNivel = Textos.t("mira.nivel", nome.getStyle().getColor() != null ? nome : nome.copy().withColor(COR_NOME), Component.literal(String.valueOf(g.nivelVisto())).withColor(COR_NIVEL)).withColor(COR_NIVEL);
+		final Component sozinho = Textos.t("mira.nivel", nome.getStyle().getColor() != null ? nome : nome.copy().withColor(COR_NOME), Component.literal(String.valueOf(g.nivelVisto())).withColor(COR_NIVEL)).withColor(COR_NIVEL);
+		final Component comNivel = g.naTurma() > 1 ? Textos.t("mira.turma", sozinho, g.naTurma()).withColor(COR_BRAVO) : sozinho;
 		final Minecraft mc = Minecraft.getInstance();
 		final boolean cismado = mc.player != null && g.papel() != Papel.RIVAL_VENCIDO && g.papel() != Papel.TONTO && Cisma.cismado(g, mc.player);
 		if (g.bravo())

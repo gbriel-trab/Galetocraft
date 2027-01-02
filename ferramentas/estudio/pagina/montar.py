@@ -32,7 +32,7 @@ SO_DELE = {
     "sirenoco": {"canto": "O canto dela"}, "quetzalcoco": {"tempestade": "gc023o003"}, "wukoco": {"bastao": "gc024o003"}, "cocorvolt": {"trovoada": "julgamento_dos_raios"}, "garnaparte": {"poleiro": "gc025o004"},
     "karakanto": {"ferrao": "gc026o003", "marionete": "gc026o004"}, "alvorante": {"esgrima": "gc027o003", "voo": "gc027o005"}, "esporacus": {"espora": "gc028o003", "espeto": "gc028o005"},
     "kintsugema": {"guarda": "gc029o004", "mare": "gc029o005"}, "cisnevao": {"voo": "gc030o003", "aurora": "gc030o005"}, "corveu": {"pressagio": "gc031o003", "voo": "gc031o004", "revoada": "gc031o005"},
-    "alectarion": {"adaptacao": "gc032o004", "oitava_volta": "gc032o005"}, "vesperon": {"estocada": "gc041o003", "ceifa": "bote_no_breu", "uivo": "gc041o004", "salto": "gc041o005"},
+    "alectarion": {"adaptacao": "gc032o004", "oitava_volta": "gc032o005"}, "vesperon": {"estocada": "gc041o003", "ceifa": "bote_no_breu", "uivo": "gc041o004", "salto": "gc041o005"}, "abissario": {"pinca": "gc052o003", "abordagem": "gc052o004", "mare_abissal": "gc052o005"},
     "pirococo": {"fenix": "ave_fenix", "fornalha": "G009", "magma": "G010", "meio_dia": "G011", "estalo": "cococombustao", "penas": "penas_de_brasa", "cinzas": "Cai em cinzas", "renascer": "Renasce"},
     "tartugalo": {"giro_do_casco": "gc042o003"}, "polvoco": {"camuflagem": "gc043o003"}, "baiaco": {"inflar": "gc044o003"}, "martelion": {"golpe_martelo": "gc045o003"}, "morsgard": {"impacto_glacial": "gc046o003"},
     "medusiria": {"danca_voltaica": "gc047o003"}, "abissolume": {"mordida_abissal": "gc048o003"}, "glacibala": {"mare_glacial": "gc049o005"}, "orcarrasco": {"execucao": "gc050o003", "erupcao_de_vapor": "gc050o005"},

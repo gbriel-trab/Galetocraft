@@ -12,6 +12,7 @@ import br.galetocraft.evento.encantado.Quadro.Fase;
 import br.galetocraft.evento.encantado.Quadro.Que;
 import br.galetocraft.rinha.RedeRinha;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -80,6 +81,7 @@ public final class EncantadoNoMundo {
 	}
 
 	private static void esquecer() {
+		BUSSOLA.clear();
 		agora = null;
 		onde = null;
 		FIGURAS.clear();
@@ -90,6 +92,7 @@ public final class EncantadoNoMundo {
 	}
 
 	private static void apagar() {
+		BUSSOLA.forEach(p -> p.some(8));
 		FIGURAS.values().forEach(f -> f.some(10));
 		LUZES.forEach(p -> p.some(20));
 		CASULO.forEach(p -> p.some(12));
@@ -150,6 +153,7 @@ public final class EncantadoNoMundo {
 
 	private static void tick(Minecraft mc) {
 		FIGURAS.values().forEach(Figura::tick);
+		bussola(mc);
 		if (agora.fase() != Fase.VEIO && LUZES.size() > 1 && mc.level.getGameTime() % (EfeitosDosGolpes.leves() ? 6 : 2) == 0)
 			noAr(mc.level);
 		if (vem > 0 && agora.fase() == Fase.VEM)
@@ -190,6 +194,13 @@ public final class EncantadoNoMundo {
 			case "cocorrego", "sirenoco" -> {
 				if (t % 2 == 0)
 					miudos(mundo, "gota", "agua", m, 2, 3.2, 0.34);
+			}
+			case "abissario" -> { // o sino do navio chama a tripulação, e a água sobe em volta do casco
+				if (t % 18 == 2)
+					som(mundo, m, SoundEvents.BELL_BLOCK, 1.3f, 0.5f);
+				miudos(mundo, "gota", "agua", m, 2, 4.4, 0.36);
+				if (t % 4 == 0)
+					poeira(mundo, "sangue_frio", m.add((s.nextDouble() - 0.5) * 9, 0.3, (s.nextDouble() - 0.5) * 9), 1.1);
 			}
 			case "cocorak" -> {
 				if (t % 2 == 0)
@@ -263,6 +274,45 @@ public final class EncantadoNoMundo {
 				.anda(new Vec3((s.nextDouble() - 0.5) * 0.04, desce ? -0.05 : 0.04 + s.nextDouble() * 0.03, (s.nextDouble() - 0.5) * 0.04)).peso(0, 0.995).tomba(new Vec3(s.nextDouble() - 0.5, 1, s.nextDouble() - 0.5), s.nextDouble() * 6, 0.06));
 	}
 
+	// ---------------------------------------------------------------- a bússola do capitão
+
+	/** A bússola e a agulha: cada pessoa vê a sua, na frente dela, apontando para a lanterna perdida mais perto. */
+	private static final List<Peca> BUSSOLA = new ArrayList<>();
+	private static Vec3 rumoDaAgulha = new Vec3(0, 0, 1);
+
+	private static void bussola(Minecraft mc) {
+		final Entity eu = mc.player;
+		final Vec3 perdida = eu == null || agora.fase() != Fase.TAREFA || eu.position().distanceTo(agora.meio()) > BEIRA + 8 ? null
+				: FIGURAS.values().stream().filter(f -> f.c.que() == Que.LANTERNA && f.c.estado() == 0).map(f -> f.aqui).min(Comparator.comparingDouble(eu.position()::distanceToSqr)).orElse(null);
+		if (perdida == null) {
+			BUSSOLA.forEach(p -> p.some(8));
+			BUSSOLA.clear();
+			return;
+		}
+		final Vec3 falta = new Vec3(perdida.x - eu.getX(), 0, perdida.z - eu.getZ());
+		if (falta.lengthSqr() > 0.01) // a agulha vira macio, e treme quando está quase lá
+			rumoDaAgulha = rumoDaAgulha.lerp(falta.normalize(), 0.3).add(mc.level.random.nextGaussian() * 0.012 * Math.max(0, 6 - falta.length()), 0, 0).normalize();
+		if (!BUSSOLA.isEmpty())
+			return;
+		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "bussola", "ouro", eu.getEyePosition()).tam(0.235).fica().guia((p, i) -> naMao(eu, p, false))));
+		BUSSOLA.add(EfeitosDosGolpes.solta(new Peca(mc.level, "ponteiro", "fogo", eu.getEyePosition()).tam(0.175).fica().guia((p, i) -> naMao(eu, p, true))));
+		som(mc.level, eu.position(), SoundEvents.LODESTONE_COMPASS_LOCK, 1, 1);
+	}
+
+	private static void naMao(Entity eu, Peca p, boolean agulha) {
+		final Vec3 frente = eu.getViewVector(1), lado = new Vec3(-Math.cos(Math.toRadians(eu.getYRot())), 0, -Math.sin(Math.toRadians(eu.getYRot()))), cima = lado.cross(frente);
+		final Vec3 cara = cima.scale(0.78).subtract(frente.scale(0.626)), longe = frente.scale(0.78).add(cima.scale(0.626)); // um pouco virada para quem olha
+		p.vai(eu.getEyePosition().add(frente.scale(1.4)).subtract(cima.scale(0.41)).add(cara.scale(agulha ? 0.045 : 0)));
+		if (!agulha) {
+			p.eixo(cara);
+			p.costas(longe.cross(cara), longe);
+			return;
+		}
+		final Vec3 reto = new Vec3(-Math.sin(Math.toRadians(eu.getYRot())), 0, Math.cos(Math.toRadians(eu.getYRot()))), v = longe.scale(rumoDaAgulha.dot(reto)).add(lado.scale(rumoDaAgulha.dot(lado)));
+		p.eixo(v);
+		p.costas(cara.cross(v.normalize()), cara);
+	}
+
 	// ---------------------------------------------------------------- pedacinhos
 
 	private static void som(ClientLevel mundo, Vec3 p, net.minecraft.sounds.SoundEvent qual, float volume, float tom) {
@@ -310,7 +360,11 @@ public final class EncantadoNoMundo {
 		private final List<Peca> doEstado = new ArrayList<>();
 		private Coisa c;
 		private Vec3 aqui;
-		private int idade;
+		private int idade, mudouEm;
+		/** Só no navio: o quanto ele está deitado de lado e o quanto já boiou. */
+		private double aderna = 0.34, boia;
+		/** Onde cada lanterna se pendura no navio: para a proa, para cima e para o lado. */
+		private static final double[][] GANCHOS = { { 4, 4.4, 0 }, { -3.7, 3, 0 }, { -0.4, 5.6, 1.9 }, { -0.4, 5.1, -1.9 } };
 
 		private Figura(ClientLevel mundo, Coisa c) {
 			this.mundo = mundo;
@@ -404,6 +458,35 @@ public final class EncantadoNoMundo {
 					p.vai(alto(0.76));
 					p.quadro(c.estado() == 0 ? 0 : 1);
 				}));
+				case NAVIO -> {
+					por(new Peca(mundo, "casco", "madeira", aqui).tam(4.2).apagada().guia((p, i) -> {
+						p.vai(noNavio(0, 2.2, 0));
+						p.eixo(prumo());
+						p.costas(proa().scale(-1), proa());
+					}));
+					por(new Peca(mundo, "mastro", "madeira", aqui).tam(3.6).apagada().guia((p, i) -> {
+						p.vai(noNavio(-0.5, 4.5, 0));
+						p.eixo(prumo().add(proa().scale(-0.12)));
+						p.costas(lado().scale(-1), proa());
+					}));
+				}
+				case LANTERNA -> por(new Peca(mundo, "lanterna", "ouro", aqui).tam(0.5).apagada().rolo(giro, 0).guia((p, i) -> {
+					final int e = c.estado();
+					p.quadro(e > 0 ? 1 : 0);
+					if (e > 0 && navio() instanceof Figura n) { // voa em arco até o gancho dela e fica balançando lá
+						final double f = Math.min(1, (idade - mudouEm) / 26.0), s = f * f * (3 - 2 * f);
+						final double[] g = GANCHOS[(e - 1) % GANCHOS.length];
+						p.vai(aqui.add(0, 0.5, 0).lerp(n.noNavio(g[0], g[1], g[2]), s).add(0, 3.2 * Math.sin(Math.PI * s), 0));
+						p.eixo(new Vec3(0.16 * Math.sin(i * 0.09 + e), 1, 0.16 * Math.cos(i * 0.07 + e)));
+						return;
+					}
+					// enterrada até a metade: só aparece para quem está chegando perto
+					final Entity eu = Minecraft.getInstance().player;
+					final double q = eu == null ? 0 : Mth.clamp((6.5 - eu.position().subtract(aqui).horizontalDistance()) / 2.5, 0.02, 1);
+					p.vai(alto(0.5 * q - 0.16));
+					p.eixo(new Vec3(0.34 * Math.sin(giro), 1, 0.34 * Math.cos(giro)));
+					p.forma(q, q, q);
+				}));
 				case RODA -> por(new Aro(mundo, agora == null ? "neutro" : elemento(agora.especie()), aqui, c.giro(), () -> aqui, false));
 			}
 		}
@@ -440,6 +523,10 @@ public final class EncantadoNoMundo {
 					if (e == 1)
 						doEstado.add(Luz.acende(mundo, cor, 3, alto(1.6), 5, 1.2, 100_000).firme());
 				}
+				case LANTERNA -> {
+					if (e > 0)
+						doEstado.add(Luz.acende(mundo, "ouro", 3, aqui, 3.4, 1, 100_000).segue(() -> pecas.getFirst().onde(1)).firme());
+				}
 				case VELA -> {
 					if (e == 0) {
 						noEstado(new Peca(mundo, "labareda", "som", alto(1.5)).tam(0.2).laco(3).guia((p, i) -> p.vai(alto(1.52))));
@@ -473,6 +560,15 @@ public final class EncantadoNoMundo {
 					estoura(mundo, "estrelinha", "ouro", aqui, 30, 0.3);
 					Luz.acende(mundo, "ouro", 4, aqui, 9, 1.4, 16);
 				}
+				case LANTERNA -> {
+					mudouEm = idade;
+					estoura(mundo, "faisca", "ouro", alto(0.6), 16, 0.24);
+					estoura(mundo, "areia", "areia", alto(0.1), 12, 0.2);
+				}
+				case NAVIO -> {
+					mudouEm = idade;
+					estoura(mundo, "gota", "agua", alto(0.3), 24, 0.36);
+				}
 				case RODA -> EfeitosDosGolpes.solta(new Roda(mundo, Roda.Jeito.ARO, "neutro", alto(0.15)).tam(0.4, c.giro()).vive(12).beiras(0, 5));
 				case VELA -> {
 					if (c.estado() == 1)
@@ -486,6 +582,15 @@ public final class EncantadoNoMundo {
 
 		/** Foi embora: pega por alguém, ou acabou. */
 		private void sair(boolean valendo) {
+			if (c.que() == Que.NAVIO && agora.fase() == Fase.VEIO) { // ele arrebenta o casco ao subir: tábua e água para todo lado
+				for (double k = -3; k <= 3; k += 1.5) {
+					estoura(mundo, "confete", "madeira", noNavio(k, 1.6, 0), 18, 0.5);
+					estoura(mundo, "gota", "agua", noNavio(k, 0.6, 0), 14, 0.55);
+					poeira(mundo, "sangue_frio", noNavio(k, 0.8, 0), 1.6);
+				}
+				som(mundo, aqui, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.9f, 0.6f);
+				som(mundo, aqui, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 0.6f);
+			}
 			if (valendo)
 				switch (c.que()) {
 					case CONCHA -> estoura(mundo, "bolha", "agua", alto(0.5), 14, 0.2);
@@ -532,12 +637,48 @@ public final class EncantadoNoMundo {
 					if (c.estado() == 1 && idade % 5 == 0)
 						arcos();
 				}
+				case NAVIO -> { // endireita um pouco a cada lanterna; quando ele vem vindo, boia de vez
+					final boolean vem = agora != null && agora.fase() == Fase.VEM;
+					aderna += ((vem ? 0.05 : 0.34 - 0.06 * c.estado()) - aderna) * 0.08;
+					boia += ((vem ? 1.5 : 0.1 * c.estado()) - boia) * 0.05;
+					if (idade % 7 == 0)
+						poeira(mundo, "sangue_frio", noNavio(s.nextDouble() * 10 - 5, 0.1, s.nextDouble() * 6 - 3), 0.9);
+				}
+				case LANTERNA -> { // as bolhas contam onde ela está
+					if (c.estado() == 0 && (idade + c.id() * 11) % 12 == 0)
+						miudos(mundo, "bolha", "agua", alto(0.1), 1, 0.3, 0.06);
+				}
 				case GRAVETO -> {
 					if (c.quem() < 0 && (idade + c.id() * 9) % 30 == 0)
 						mundo.addParticle(Miudos.ESTRELINHA, aqui.x, aqui.y + 0.4, aqui.z, 0, 0.02, 0);
 				}
 				default -> {}
 			}
+		}
+
+		/** O navio na conta dele: para a proa, para cima e para o lado, em blocos, já com a inclinação e o balanço. */
+		private Vec3 noNavio(double proa, double alto, double lado) {
+			return aqui.add(0, boia - 0.8, 0).add(proa().scale(proa)).add(prumo().scale(alto)).add(lado().scale(lado));
+		}
+
+		private Vec3 proa() {
+			final double a = Math.toRadians(c.giro());
+			return new Vec3(Math.sin(a), 0, Math.cos(a));
+		}
+
+		private Vec3 lado() {
+			final Vec3 p = proa();
+			return new Vec3(p.z, 0, -p.x);
+		}
+
+		/** Para onde aponta o alto do navio: adernado, e mexendo com a maré. */
+		private Vec3 prumo() {
+			final double a = aderna + 0.03 * Math.sin(idade * 0.05) * (1 + boia), b = 0.06 - 0.02 * boia + 0.02 * boia * Math.sin(idade * 0.07);
+			return new Vec3(0, 1, 0).add(lado().scale(a)).add(proa().scale(-b)).normalize();
+		}
+
+		private static @Nullable Figura navio() {
+			return FIGURAS.values().stream().filter(f -> f.c.que() == Que.NAVIO).findFirst().orElse(null);
 		}
 
 		/** Entre esta haste e a próxima acesa, a eletricidade pula. */

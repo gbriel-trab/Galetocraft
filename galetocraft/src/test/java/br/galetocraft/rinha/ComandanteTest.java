@@ -1,6 +1,7 @@
 package br.galetocraft.rinha;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,20 @@ class ComandanteTest {
 		// Pluma Vazia (custa 30): +50% se sobrar menos de 50
 		bonus("N017", 79, 100, true);
 		bonus("N017", 80, 100, false);
+	}
+
+	/** Quem já tem Plumas encontra Mestres que pensam mais; quem está começando, os de sempre. */
+	@Test
+	void comMaisPlumasOsMestresPensamMais() {
+		assertEquals(Comandante.MESTRE, Comandante.comPlumas(0));
+		assertEquals(Comandante.MESTRE, Comandante.comPlumas(2));
+		double antes = 0;
+		for (int plumas = 3; plumas <= br.galetocraft.mestre.Plumas.MESTRES.size(); plumas++) {
+			final double agora = Comandante.comPlumas(plumas).esperteza();
+			assertTrue(agora >= antes && agora > 0 && agora <= 0.5, plumas + " Plumas: " + agora);
+			antes = agora;
+		}
+		assertTrue(antes > Comandante.comPlumas(3).esperteza(), "e no fim mais do que no meio");
 	}
 
 	/** O bônus vale (ou não) nos dois lugares: na conta e na luta. */

@@ -161,7 +161,7 @@ final class Chao {
 					float sobe = Math.max(cubo * 0.25f, Math.round((h * f * f * (0.55 + 0.75 * grosso) + (fino > 0.8 ? cubo : 0) * (s > -0.6 ? 1 : 0)) / cubo * 2) * cubo / 2);
 					final float ox = (float) (x - b.olho.x), oy = (float) (y - b.olho.y), oz = (float) (z - b.olho.z);
 					sobe = (float) (sobe * Mth.clamp((Math.hypot(ox, oz) - 1.2) / 3.2, 0.12, 1)); // aos pés de quem vê ela passa rasa
-					final int tampa = b.tinta(paleta[s > -0.35 + 0.5 * fino ? crista : s > -1.2 + 0.7 * fino ? crista - 1 : crista - 2]), lado = b.tinta(paleta[s > -0.5 && fino > 0.4 ? corpo + 1 : corpo]);
+					final int tampa = b.tinta(paleta, s > -0.35 + 0.5 * fino ? crista : s > -1.2 + 0.7 * fino ? crista - 1 : crista - 2), lado = b.tinta(paleta, s > -0.5 && fino > 0.4 ? corpo + 1 : corpo);
 					if (oy + sobe < 0)
 						Marca.cara(b, 2, ox, oy, oz, cubo, sobe, Pincel3D.escurece(tampa, 1, 255), luz);
 					if (sobe < cubo * 0.4f)
@@ -342,7 +342,7 @@ final class Chao {
 				final float cresce = Math.min(1, (v - q[4]) * vive() / 3), some = Math.min(1, (q[5] - v) * vive() / 5), c = q[7], alto = Math.max(0.008f, q[3] * c * cresce * some);
 				final float x = ox + q[0], y = oy + q[1], z = oz + q[2];
 				final boolean aceso = brilha && q[6] >= 2 && q[6] < 5;
-				final int cor = b.tinta(paleta[Math.min(paleta.length - 1, (int) q[6])]), lu = aceso ? 0xF000F0 : luz;
+				final int cor = b.tinta(paleta, Math.min(paleta.length - 1, (int) q[6])), lu = aceso ? 0xF000F0 : luz;
 				if (y + alto < 0)
 					cara(b, 2, x, y, z, c, alto, Pincel3D.escurece(cor, 1, 255), lu);
 				if (alto < 0.03f)

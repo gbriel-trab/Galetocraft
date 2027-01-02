@@ -63,8 +63,10 @@ MOLAS = [
     (r"cauda_[mde][01]_brilho", (2.0, .3, 15, .8)),
     (r"cauda", (3.0, .34, 15, .8)),
     (r"cauda_(alta|media|baixa|fundo|d|e)|pluma_\d|plumas|onda_(d|e|central)|topete|fragmento_\d+|folhas|fogo_brilho", (2.8, .24, 20, 1.1)),
-    (r"foice_\d", (2.5, .24, 15, 1.0)),
-    (r"capa", (2.0, .3, 15, 1.0)),
+    (r"foice_\d", (2.5, .24, 15, 1.0)), (r"remiges", (2.5, .25, 17, 1.0)),
+    (r"barba_[de]", (2.1, .2, 20, 1.0)), (r"barbicha_[de]", (1.7, .17, 30, 1.3)), (r"bigode_[de]", (2.6, .2, 24, 1.1)),          # barba de tentáculo: mole, cada pedaço atrás do outro
+    (r"capa", (2.0, .3, 15, 1.0)), (r"franjas|barra", (1.7, .22, 22, 1.2)),          # a barra da capa chega depois da capa
+    (r"ombreira", (4.2, .34, 5, .5)),
     (r"leque", (3.2, .3, 12, .8)),
     (r"curva", (2.5, .32, 14, .9)),                                # o meio do rabo de baleia
     (r"fita_[de]_\d", (1.9, .24, 20, 1.0)),                        # os tentáculos da água-viva, um pedaço atrás do outro
@@ -82,11 +84,20 @@ MOLAS = [
     (r"chapeu_brilho", (5.0, .3, 5, .5)),
 ]
 PROPRIAS = {("trovim", "crista"): (5.6, .42, 4, .35),              # a crista dele é o chapéu: pano duro, quase não balança
+            # as cinco camadas da capa do Pirococó: as de fora mais leves, as de dentro mais presas; a gola e as duas barbelas soltas
+            **{("pirococo", f"penas_{k}{i}"): (3.9 - .3 * i, .3, 16, .75) for k in "de" for i in range(5)},
+            **{("pirococo", f"{n}_{k}"): m for k in "de" for n, m in (("gola", (4.2, .3, 9, .7)), ("barbela", (3.5, .17, 34, 1.5)))},
+            # o capitão: o leque é barbatana dura, a pinça pesa, o pano da barra é grosso de sal
+            ("abissario", "leque_d"): (3.0, .32, 11, .8), ("abissario", "cotovelo_e"): (3.4, .4, 7, .5), ("abissario", "barra"): (1.6, .24, 20, 1.1), ("abissario", "cauda"): (1.7, .34, 10, .8), ("abissario", "crista"): (3.4, .22, 15, 1.0),
             ("vesperon", "asa_e"): (1.5, .34, 22, 1.2), ("vesperon", "arrasto"): (1.8, .26, 26, 1.3)}      # a asa caída: peso morto, que chega sempre depois
 CAIDA = {"vesperon": "e"}                                       # a asa que não obedece: dos controles só chega nela esta parte
 MORTA = .22
 SO_IDLE = {"vesperon"}
 SEM_PLACAS = {"nidharok"}                                     # as figuras chapadas do sopro e do redemoinho ficam guardadas: no jogo quem desenha isso são os efeitos de cubinhos
+BOCA = {"abissario": "bico"}                                  # quem abre é a parte de baixo do bico
+PINCA = {"abissario": ("tenaz", "e", (-11.5, 2.2, 28.0))}     # a garra que abre e fecha: o osso do dedo, de que asa, e quanto gira toda aberta
+# a onda que um galeto leva nas costas é água de verdade: incha, derrama espuma e tem um redemoinho que não para de girar
+MARE = {"abissario": dict(onda="onda", espuma="espuma", olho="abismo")}
 ERGUIDA = {"nidharok": "e"}                                   # a asa que vive aberta para o alto: levar para a frente é tombar por cima, não subir por baixo
 MULETA = {"nidharok": ("d1", "e")}                            # a asa de apoio anda junto com este pé                                          # o efeito aprovado dele é um só: todo laço usa o do parado
 JOELHO = {"vesperon", "nidharok"}                                           # dobra a perna para a frente, como gente; os outros, para trás, como ave
@@ -100,6 +111,7 @@ APELIDOS = {
     "baiaco": {"volume": "peito", "rosto": "cabeca", "aleta_d": "asa_d", "aleta_e": "asa_e"},
     "morsgard": {"pata_d": "mao_d", "pata_e": "mao_e", "cauda_d": "leme_d", "cauda_e": "leme_e"},
     "tartugalo": {"pata_d": "leme_d", "pata_e": "leme_e"},
+    "abissario": {"leque": "leque_d", "pinca": "cotovelo_e", **{f"ponta_{k}": f"barbicha_{k}" for k in "de"}},
     "glacibala": _trocado("asa", "penas", "barbela"), "orcarrasco": _trocado("asa", "basalto", "barbela"),
 }
 def apelido(id_, n): return APELIDOS.get(id_, {}).get(n, n)
@@ -120,6 +132,10 @@ PESCOCAO = {"nidharok": ("pescoco", "arco_cervical")}           # pescoço de do
 CABECA = {"nidharok": 15.0, "baiaco": 5.5}                      # a altura da cabeça, quando os ossos dela enganam
 FLUTUA = {"coroa": (1.7, .62)}                                  # solta no ar, seguindo a cabeça: frequência e freio
 
+
+# a asa que é capa: fechada, desce como um manto; ao subir, torce para mostrar a cara e abre um leque de camadas, uma depois da outra.
+# leque = quanto cada camada gira com o leque todo aberto; torce = quanto a asa vira para a frente; ordem = quem sai primeiro
+CAPA = {"pirococo": dict(leque=(-62, 34, 12, -34, -12), torce=80, ordem=(4, 0, 1, 3, 2), mao=.9)}
 
 def mola_de(nome, id_=None):
     if "_lod" in nome: return None
@@ -181,9 +197,9 @@ class Esqueleto:
         self.lados = {"d": 1, "e": -1}                         # d = direita do bicho = +x
         t = self.primeiro
         self.corpo, self.peito, self.cabeca, self.pescoco = "corpo", t("peito"), "cabeca", t("pescoco")
-        self.boca = t("maxila", "mandibula"); self.crista = t("crista"); self.cauda = t("cauda", "cauda_1", "cauda_01", "haste")
+        self.boca = t("maxila", "mandibula") or BOCA.get(self.id); self.garra = PINCA.get(self.id); self.mare = MARE.get(self.id); self.crista = t("crista"); self.cauda = t("cauda", "cauda_1", "cauda_01", "haste")
         self.asa = {k: t(f"asa_{k}", f"ombro_{k}") for k in "de"}
-        self.braco = {k: t(f"cotovelo_{k}", f"antebraco_{k}") for k in "de"}; self.caida = CAIDA.get(self.id)
+        self.capa = CAPA.get(self.id); self.braco = {k: t(f"cotovelo_{k}", f"antebraco_{k}", *([f"dobra_{k}"] if self.capa else [])) for k in "de"}; self.caida = CAIDA.get(self.id)
         if self.tem("lamina"): self.braco = {"d": "lamina", "e": "arrasto"}; self.peito = self.peito or "pescoco"      # a asa que virou espada dobra na lâmina; sem peito, quem se curva é o pescoço
         self.mao = {k: t(f"mao_{k}", f"punho_{k}") for k in "de"}
         self.quatro = self.id == "salambrasa"                  # as asas dela são as patas da frente
@@ -243,8 +259,8 @@ class Esqueleto:
             self.ponta[n] = v / l if l > .15 else np.array([0, -1.0, 0])
         self.moles = {n: m for n, m in self.moles.items() if m}
 
-        estrutura = re.compile(r"galeto|raiz|(tentaculo|pontinha|leme|aleta|defesa|barbela|penas|fita|basalto)_[de].*|casco|saia|campanula|ilha|dorsal|curva|leque|isca|lanterna|arco_cervical|corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|(asa|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe|pata)_[de]|cauda|crista|gola|ombreira|lamina|peitoral")
-        self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and "_lod" not in n]
+        estrutura = re.compile(r"galeto|raiz|(tentaculo|pontinha|leme|aleta|defesa|barbela|penas|fita|basalto)_[de].*|casco|saia|campanula|ilha|dorsal|curva|leque|isca|lanterna|arco_cervical|corpo|peito|cabeca|pescoco|maxila|mandibula|bico.*|palpebras|sobrancelhas|piscar.*|pisca_.*|quadril|(asa|dobra|gola|ombro|cotovelo|antebraco|mao|punho|eixo|coxa|canela|perna|pe|pata)_[de]|cauda|crista|gola|ombreira|lamina|peitoral|tricornio|cintura|tenaz")
+        self.efeitos = [n for n in self.ordem if n != self.id and not estrutura.fullmatch(n) and n not in self.moles and n not in (self.mare or {}).values() and "_lod" not in n]
         self.escondidos = [n for n in self.ordem if min(self.n_esc[n]) < .05]
         # o que dobra e deita no chão em vez de atravessar: tudo que balança, as asas e o rabo
         r = set(self.moles) | {m for k in "de" if self.asa[k] and not self.quatro for m in self.desc(self.asa[k])} | (set(self.desc(self.cauda)) if self.cauda else set())
@@ -299,8 +315,11 @@ class Cena:
         self.est = np.ones(self.n)                                                             # estica (>1) e achata (<1)
         self.centro = e.C                                                                      # em volta de onde o corpo gira
         self.tam = {}                                                                          # osso: escala no tempo (some/aparece)
+        self.roda = {}                                                                         # osso: (eixo no mundo neutro, graus): gira em volta de um eixo só dele
+        self.tenaz = z(); self._aberta = z(); self.bravo = z(); self.cheia = np.ones(self.n)                       # a pinça (0 fechada, 1 aberta), quanto a maré está brava e o tamanho da onda
         self.extra = {}                                                                        # osso: (rot (T,3) com sentido, pos (T,3))
         self.cru = {}                                                                          # osso: {canal: (T,3)} copiado do aprovado
+        self.sopro = 0.0                                                                       # a brisa que passa pelas camadas da capa (1 = de leve; pode variar no tempo)
         self.vento = 0.0                                                                       # panos e penas deitam para trás (graus)
         self.molas = 1.0; self.solta_fim = .16; self.sem_mola = set(); self.medindo = False
         self.assenta = None                                                                    # 0..1: quanto o ponto mais baixo do corpo encosta no chão
@@ -369,8 +388,43 @@ class Cena:
             self.cru[n] = [np.array([q[n][c] for q in am], float) for c in range(3)]
 
     # -------------------------------------------------- resolver
+    def _caudas(self):
+        """As três caudas de chama nunca param: cada uma ondula no tempo dela e a ponta vem depois da raiz."""
+        v = np.ones(self.n) if self.laco or self.ciclo else np.clip(np.minimum(self.t, self.dur - self.t) / .4, 0, 1); n = max(1, round(.62 * self.dur)) if self.laco or self.ciclo else .62 * self.dur; f = self.t / self.dur
+        for i, k in enumerate("mde"):
+            for o in (0, 1):
+                z = .29 * i + .16 * o; self.mais(f"cauda_{k}{o}_brilho", pit=v * (3 + 2.5 * o) * np.sin(2 * np.pi * (n * f - z)), yaw=v * (4 + 4 * o) * np.sin(2 * np.pi * (n * f - z - .2)))
+
+    def _mare(self):
+        """A onda das costas: incha e cai como o mar respirando, a espuma da crista corre atrás dela e o redemoinho gira sem parar, mais depressa quando a maré está brava."""
+        m = self.e.mare; t, D = self.t, self.dur; volta = self.laco or self.ciclo; v = np.ones(self.n) if volta else np.clip(np.minimum(t, D - t) / .4, 0, 1); n = max(1, round(.4 * D)) if volta else .4 * D
+        g = self._lenta(np.asarray(self.bravo, float), .1); s = lambda vezes, atraso: np.sin(2 * np.pi * (vezes * n * t / D - atraso)); sobe = s(1, 0)
+        self.mais(m["onda"], pit=v * (2.6 + 3 * g) * s(1, .12), yaw=v * (2.2 + 2 * g) * s(1, .3), rol=v * (1.8 + 3.5 * g) * s(1, .05), y=v * (.28 + .5 * g) * sobe)
+        self.mais(m["espuma"], pit=v * (2.4 + 4 * g) * s(2, .2), rol=v * (1.6 + 3 * g) * s(1, .28), y=v * (.16 + .5 * g) * s(1, .18), z=v * (.1 + .25 * g) * s(2, .1))
+        self.tam[m["onda"]] = self.tam.get(m["onda"], 1.0) * self.cheia * (1 + v * (.018 + .03 * g) * sobe)
+        self.tam[m["espuma"]] = self.tam.get(m["espuma"], 1.0) * (1 + v * (.02 + .07 * g) * s(1, .2))
+        eixo = self.e.NR[m["olho"]] @ euler(self.e.ossos[m["olho"]]["cubos"][0]["rot"]) @ np.array([0, 0, 1.0]); w = .22 + 1.5 * g; a = np.concatenate([[0], np.cumsum((w[1:] + w[:-1]) / 2 * np.diff(t))]); voltas = max(1, round(a[-1]))
+        self.roda[m["olho"]] = (eixo, 360 * voltas * a / a[-1])
+
+    def _barba(self):
+        """A barba é de tentáculos, e eles nunca dormem: cada um enrola e desenrola no tempo dele, a ponta sempre atrás da raiz."""
+        t, D = self.t, self.dur; volta = self.laco or self.ciclo; v = np.ones(self.n) if volta else np.clip(np.minimum(t, D - t) / .3, 0, 1); q = (1 + .8 * self._lenta(np.asarray(self.bravo, float), .1)) * v
+        for i, k in enumerate("de"):
+            n = max(1, round((.47 + .1 * i) * D)) if volta else (.47 + .1 * i) * D; s = lambda a: np.sin(2 * np.pi * (n * t / D - a - .3 * i)); l = self.e.lados[k]
+            self.mais(f"barba_{k}", pit=2.6 * q * s(0), rol=4.5 * l * q * s(.12)); self.mais(f"barbicha_{k}", pit=8 * q * s(.2), rol=10 * l * q * s(.3)); self.mais(f"bigode_{k}", pit=3 * q * s(.4), rol=5 * l * q * s(.52))
+
+    def _garra(self):
+        """A pinça vive: abre enquanto o braço viaja e estala quando ele chega; de braço erguido fica aberta, à mostra."""
+        a = self.a[self.e.garra[1]]; volta = self.laco or self.ciclo; anda = np.sqrt(sum(np.gradient(a[c], self.dt) ** 2 for c in ("frente", "abre", "varre"))); i = np.arange(self.n) + max(1, round(.05 / self.dt))
+        v = np.clip((self._lenta(anda[i % (self.n - 1)] if volta else anda[np.minimum(i, self.n - 1)], .06) - 70) / 330, 0, 1); alto = np.clip((np.maximum(a["abre"], .7 * a["frente"]) - 30) / 45, 0, 1)
+        q = np.clip(.85 * v + .45 * alto + self.tenaz, -.24, 1.15); u = 1 if volta else np.clip(np.minimum(self.t, self.dur - self.t) / .12, 0, 1); self._aberta = q * u if not volta else q
+
     def assar(self):
         if self.e.mar: import mar; mar.vida(self)
+        if self.e.capa and not self.soma: self._caudas()
+        if self.e.mare and not self.soma: self._mare()
+        if self.e.garra: self._garra()
+        if self.e.tem("barbicha_d") and not self.soma: self._barba()
         if self.e.id in SEM_PLACAS and not self.soma: self.copiar("", self.e.efeitos)
         if self.e.id in COLADA:                                 # o que era da cabeça vai para a bola
             self.ppit = self.ppit + .5 * self.cpit; self.pyaw = self.pyaw + .7 * self.cyaw; self.prol = self.prol + .7 * self.crol; hc = self.e.cab_h / self.e.L * .5; self.y = self.y + self.cy * hc; self.z = self.z + self.cz * hc; self.x = self.x + self.cx * hc
@@ -498,6 +552,7 @@ class Cena:
                 a = self.a[k]; F1 = F0 + np.stack([s * a["x"] * L, a["y"] * L, -a["z"] * L], -1); O = corpo_leva(e.P[n])
                 R1 = arco(np.broadcast_to(F0 - e.P[n], (T, 3)), F1 - O); mundo[n] = (R1 @ e.NR[n], F1 - np.einsum("tij,j->ti", R1, F0 - e.P[n]))
         dcab = None; plantado = {}; meta = None
+        capa = self._capa() if e.capa else None
         for n in e.ordem:
             pai = e.pai(n); PR, Pb = (WR[pai], Wb[pai]) if pai in WR else (um, np.zeros((T, 3)))
             NP = e.NR[pai] if pai in e.NR else np.eye(3)
@@ -523,9 +578,15 @@ class Cena:
                 elif n in (e.asa["d"], e.asa["e"]) and not e.quatro:
                     k = "d" if n == e.asa["d"] else "e"; s = e.lados[k]; a = self.a[k]
                     w = MORTA + (1 - MORTA) * self.viva if k == e.caida else 1.0
+                    if capa: a = {**a, "torce": a["torce"] + capa[k][1], "abre": a["abre"] + capa[k][2]}
                     d = _y(s * a["varre"] * w) @ _z(s * a["abre"] * w) @ _x(a["frente"] * (-w if ERGUIDA.get(e.id) == k else w)) @ _y(s * a["torce"] * w); m = np.stack([s * a["x"], a["y"], -a["z"]], -1) * L
                 elif n in (e.braco["d"], e.braco["e"]): k = "d" if n == e.braco["d"] else "e"; s = e.lados[k]; w = MORTA + (1 - MORTA) * self.viva if k == e.caida else 1.0; d = _x(self.a[k]["dobra"] * w) @ _z(s * self.a[k]["leque"] * .5 * w)
-                elif n in (e.mao["d"], e.mao["e"]): k = "d" if n == e.mao["d"] else "e"; d = _x(self.a[k]["mao"])
+                elif n in (e.mao["d"], e.mao["e"]):
+                    k = "d" if n == e.mao["d"] else "e"; d = _x(self.a[k]["mao"])
+                    if capa: d = _y(-e.lados[k] * capa[k][1] * e.capa["mao"]) @ d                    # a palma continua olhando para a frente
+                elif capa and re.fullmatch(r"penas_[de]\d", n): d = _x(capa[n[6]][0][int(n[7])])
+                elif capa and n == "quadril": d = gira(-.35 * self.ppit, -.4 * self.pyaw, -.4 * self.prol)      # o quadril faz o contrário do peito
+                elif capa and n[:5] == "gola_": d = _z(e.lados[n[5]] * .45 * self.cristaa)
                 elif re.fullmatch(r"(leque|remiges|ponta|penas|primarias)_[de]\d?", n) and not e.quatro:
                     k = n.split("_")[1][0]; s = e.lados[k]; a = self.a[k]; f = .5 if n.startswith("penas") else 1.0; d = _z(s * a["leque"] * f)
                 elif n == e.boca: d = _x(-self.bico)
@@ -537,6 +598,8 @@ class Cena:
                 elif n in e.olho:
                     f = self.olhos[:, None]; r, p, s_ = e.olho[n]; R = euler(e.n_rot[n] + r * f); pos = pos + p * f; S = S + s_ * f
                 if n in self.tam: S = S * np.broadcast_to(np.asarray(self.tam[n], float), (T,))[:, None]
+                if e.garra and n == e.garra[0]: R = euler(e.n_rot[n] + self._aberta[:, None] * np.array(e.garra[2]))
+                if n in self.roda: d = eixo_ang(np.broadcast_to(self.roda[n][0], (T, 3)), self.roda[n][1] * G)
                 if n in self.extra:
                     r, p = self.extra[n]; dx = gira(r[:, 0], r[:, 1], r[:, 2]); d = dx if d is None else d @ dx; m = p if m is None else m + p
                 if d is not None: R = NP.T @ d @ NP @ R
@@ -566,6 +629,23 @@ class Cena:
             saida[n] = (R, pos, S)
         self._pecas(WR, Wb, saida); self.WR, self.Wb = WR, Wb
         return None if self.medindo else self._canais(saida)
+
+    def _capa(self):
+        """A capa de penas: {lado: (giro de cada camada, quanto a asa vira a cara para a frente, quanto ela se junta ao corpo)}, tirados do quanto
+        a asa está aberta e de para onde ela aponta. Subindo, o leque fecha e corta o ar; descendo, abre e empurra (é o que a asa de verdade faz);
+        cada camada sai um pouco depois da outra; e trazida para a frente sem abrir, ela cobre o corpo como um manto."""
+        e = self.e; q = e.capa; r = {}; macio = lambda x: (x := np.clip(x, 0, 1)) * x * (3 - 2 * x)
+        for k in "de":
+            ab, lq, fr = self.a[k]["abre"], self.a[k]["leque"], self.a[k]["frente"]; u = np.clip((ab - 6) / 88, 0, 1.15); u = u * u * (3 - 2 * np.minimum(u, 1)); v = np.gradient(ab, self.dt)
+            perto = 1 - macio((ab - 8) / 34); manto = macio((fr - 8) / 22) * (1 - macio((fr - 52) / 30)) * perto; lamina = macio((fr - 50) / 30) * perto
+            f = np.clip(u - .3 * np.tanh(self._lenta(v, .05) / 420) * np.clip((ab - 25) / 30, 0, 1), 0, 1.25) + lq / 42 + .45 * manto + .3 * lamina
+            n = max(1, round(1.15 * self.dur)); camadas = []
+            for i, g in enumerate(q["leque"]):
+                at = q["ordem"].index(i) * .028; h = self.t - at
+                brisa = self.sopro * (2.2 + .9 * i) * np.sin(2 * np.pi * (n * self.t / self.dur - .17 * i - (.31 if k == "e" else 0)))
+                camadas.append(g * (np.interp(h % self.dur, self.t, f) if self.laco else np.interp(h, self.t, f)) + brisa)
+            r[k] = (camadas, q["torce"] * np.clip(ab / 95, 0, 1) ** 1.25 + 66 * manto, -14 * manto)
+        return r
 
     def _planta(self, n, PR, Pb, pv, Rcorpo, corpo_leva, saida):
         """Onde ficam os ossos de uma nadadeira (ou tentáculo, ou asa de apoio) com a ponta no chão: {osso: (giro, lugar, quanto vale)}."""

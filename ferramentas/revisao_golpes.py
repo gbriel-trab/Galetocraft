@@ -210,6 +210,8 @@ A("gc050o005", 80, chance("chamusca", 50))
 A("gc051o003", 50, dreno(50))
 A("gc051o004", 70, atravessa())
 A("gc051o005", 80, acertos(3), extra=20)
+A("gc052o003", 40, prende(2))
+A("gc052o005", 80, so_garantido("afogamento", "preso"), extra=10)
 A("lasca_de_gelo", 0, mais(50, "lerdo"))
 A("sopro_polar", 20, atrasa(25, 2))
 A("estalactite", 30, chance("congelamento", 25, preco=20))
@@ -419,6 +421,7 @@ S("gc048o004", 40, prende(2), expoe(25, 2))
 # provisórios, até a ficha do dono
 S("gc049o004", 50, cura(25), protege(25, 2))
 S("gc050o004", 40, provoca(2), expoe(25, 2))
+S("gc052o004", 40, ataques(25, 3), bote())
 
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))
@@ -448,15 +451,15 @@ DIVIDIDAS = {
     "casca_grossa": ("Casca Grossa", "Golpe físico causa metade do dano nele."),
     "espinhos": ("Espinhos", "Quem acerta um golpe físico nele perde 10% do Vigor."),
     "sangue_quente": ("Sangue Quente", "Abaixo da metade do Vigor, causa +50% de dano."),
-    "pequeno_valente": ("Pequeno Valente", "Causa +25% de dano em galeto mais pesado que ele."),
+    "pequeno_valente": ("Pequeno Valente", "Causa +50% de dano em galeto mais pesado que ele."),
     "oportunista": ("Oportunista", "Causa +50% de dano em quem está abaixo da metade do Vigor."),
     "bicada_dupla": ("Bicada Dupla", "50% de chance de bater duas vezes (a 2ª com metade do dano)."),
     "cura_ligeira": ("Cura Ligeira", "Recupera 5% do Vigor por rodada."),
     "osso_duro": ("Osso Duro", "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria."),
 }
 QUEM_DIVIDE = {
-    "casca_grossa": [7, 14, 39], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 36, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
-    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 33, 42, 46],
+    "casca_grossa": [7, 14, 33, 36, 39], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
+    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 42, 46],
 }
 PASSIVAS = {
     1: ("Chama Reencarnada", "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),
@@ -467,7 +470,7 @@ PASSIVAS = {
     6: ("Senhor da Tempestade", "Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque."),
     19: ("Três Chamas da Vida", "Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva."),
     20: ("Instinto de Reconstrução", "Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%."),
-    21: ("Maldição do Lar Faminto", "Ataques de Escuridão dele deixam o Selo da Cabana por 2 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele "
+    21: ("Maldição do Lar Faminto", "Ataques de Escuridão dele deixam o Selo da Cabana por 3 rodadas: o adversário perde 5% do Vigor por rodada e as curas dele "
                                     "valem metade."),
     22: ("Partitura das Marés", "Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o "
                                 "adversário: ele perde a próxima vez."),
@@ -581,6 +584,8 @@ HABITOS = {
     49: ("Abaixo da metade do Vigor, canta para se curar.", [{"se": FERIDO, "golpes": ["gc049o004"]}]),
     50: ("Quando você cai abaixo da metade do Vigor, vem para a Execução.", [{"se": {"alvo_vigor_menor": 0.5}, "golpes": ["gc050o003"]}]),
     51: ("Só quer o golpe mais caro: junta fôlego parado até poder usar.", [{"usa": "mais_caro"}]),
+    52: ("Primeiro prende você na pinça, depois solta a maré. Troque de galeto antes de ele fechar a pinça.",
+         [{"se": {"alvo_preso": True}, "usa": "mais_forte"}, {"se": {"nao": {"alvo_preso": True}}, "golpes": ["gc052o003"]}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

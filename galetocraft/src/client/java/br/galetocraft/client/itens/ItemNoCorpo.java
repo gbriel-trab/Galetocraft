@@ -80,7 +80,7 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	 * O rosto de quem tem coroa, aba de capuz ou chifre no mesmo osso da cabeça, em pixels do modelo: quanto ele vai para cada lado, o queixo, a
 	 * testa, a frente e a nuca. Nos outros, o rosto é a cabeça inteira.
 	 */
-	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 5.5f, 47.5f, 55.5f, -10.5f, -1 }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
+	private static final Map<String, float[]> ROSTO = Map.of("pirococo", new float[] { 4.6f, 49.2f, 56, -11, -0.5f }, "vesperon", new float[] { 3.6f, 20, 25.4f, -12.3f, -5.8f }, "abissario", new float[] { 3.6f, 21.4f, 27, -7.8f, -1.5f }, "orcarrasco", new float[] { 6.2f, 32.5f, 38.9f, -15, -4.5f },
 			"nidharok", new float[] { 7.5f, 38, 49.5f, -56, -41 }, "cocorvolt", new float[] { 4.1f, 34.5f, 42, -9.3f, -1.5f });
 
 	/**
@@ -88,13 +88,13 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	 * descem para trás (graus) e a largura.
 	 */
 	private static final Map<String, float[]> COSTAS = Map.of("nidharok", new float[] { 60, 5, 30, 32 }, "glacibala", new float[] { 39, 3, 4, 26 },
-			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 });
+			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 }, "abissario", new float[] { 18.3f, 5.6f, 64, 9.5f });
 
 	/** As garras de quem tem a pata grande demais para uma bota, em pixels: quanto fica de fora de cada lado e na frente. */
 	private static final Map<String, float[]> GARRAS = Map.of("nidharok", new float[] { 7.5f, 7.5f });
 
-	/** O peito de quem anda com a cabeça longe dele: a altura e a frente. */
-	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 });
+	/** O peito de quem anda com a cabeça longe dele, ou com a barbela e o broche na frente do pescoço: a altura e a frente. */
+	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 }, "pirococo", new float[] { 44, -9.5f });
 
 	private final String especie;
 	private @Nullable BakedGeoModel medido;

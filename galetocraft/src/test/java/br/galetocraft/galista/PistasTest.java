@@ -117,7 +117,7 @@ class PistasTest {
 
 	@Test
 	void aFraseDeCadaEspecieSaiInteiraNasDuasLinguas() {
-		assertEquals(51, TODAS.size());
+		assertEquals(52, TODAS.size());
 		for (Especie e : TODAS)
 			for (Lingua l : Lingua.values()) {
 				final String t = ler(Pistas.texto(e), l);

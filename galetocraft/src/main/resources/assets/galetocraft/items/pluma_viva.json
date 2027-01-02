@@ -14,9 +14,16 @@
 					"index": 0,
 					"fallback": {
 						"type": "minecraft:model",
-						"model": "galetocraft:item/pluma_viva/alectarion"
+						"model": "galetocraft:item/pluma_viva/abissario"
 					},
 					"cases": [
+						{
+							"when": "abissario",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/pluma_viva/abissario"
+							}
+						},
 						{
 							"when": "alectarion",
 							"model": {
@@ -118,9 +125,16 @@
 			"index": 0,
 			"fallback": {
 				"type": "minecraft:model",
-				"model": "galetocraft:item/em_3d/pluma_viva/alectarion"
+				"model": "galetocraft:item/em_3d/pluma_viva/abissario"
 			},
 			"cases": [
+				{
+					"when": "abissario",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/pluma_viva/abissario"
+					}
+				},
 				{
 					"when": "alectarion",
 					"model": {

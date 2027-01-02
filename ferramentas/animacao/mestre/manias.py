@@ -1,5 +1,6 @@
 """A mania de cada um: um gesto pequeno, de um segundo e pouco, que o galeto repete quando está parado. É por ela que se reconhece quem é de longe."""
-from viver import ASSINA
+import numpy as np
+from viver import ASSINA, TAU
 from palco import Mania
 
 def mania(id_, fim, onde=.14):
@@ -8,8 +9,12 @@ def mania(id_, fim, onde=.14):
         ASSINA[id_] = faz; return fn
     return f
 
-@mania("pirococo", 1.7)            # estala os punhos
-def _(a): a.p(.35, frente=.6, abre=0, cpit=5, y=-.02).p(.6, d_frente=.72, e_frente=.52).p(.85, d_frente=.52, e_frente=.72).p(1.2, frente=.6, crol=6).treme(.45, .95, .8, 15)
+@mania("pirococo", 6.6, .08)       # afasta a capa com uma das asas, olha a brasa na palma da mão, guarda; mais tarde arrepia a gola e assenta as penas
+def _(a):
+    a.c.sopro = 1.0 + .5 * np.sin(TAU * a.c.t / a.D)
+    a.p(.5, yaw=-5, pyaw=-5, x=.03, cpit=5, d_abre=14, d_frente=.02).p(1.0, yaw=8, pyaw=8, d_abre=54, d_frente=.16, d_lequea=5, d_mao=-34, cyaw=16, cpit=9, crol=5, est=1.01, y=.01).p(1.3, d_abre=50, cyaw=26, cpit=15, crol=8).p(2.3, d_abre=53, d_frente=.18, cyaw=27, cpit=16, crol=8, olhos=.25)
+    a.p(2.7, d_abre=30, d_frente=.3, d_lequea=0, cyaw=12, cpit=8, yaw=3, pyaw=2, olhos=0).p(3.1, d_abre=-4, d_frente=.1, d_mao=0, yaw=0, pyaw=0, cyaw=0, cpit=0, crol=0, x=0, est=1, y=0)
+    a.p(4.35, cristaa=0, y=0).p(4.6, y=.025, cristaa=46, ppit=-5, cpit=-5, abre=16, est=1.02).vaivem("crol", 4.6, 5.3, 6, 5).vaivem("prol", 4.6, 5.3, 3, 5, .1).vaivem("d_abre", 4.62, 5.35, 6, 5.5).vaivem("e_abre", 4.62, 5.35, 6, 5.5).p(5.25, cristaa=30, abre=10, cpit=2).p(5.7, cristaa=-6, y=-.02, abre=-2, ppit=1, cpit=3, est=.992, olhos=.7).p(6.1, olhos=0)
 @mania("cocorrego", 2.2)           # recolhe as mãos nas mangas e respira
 def _(a): a.p(.5, frente=.5, abre=-4, cpit=6, olhos=1, y=-.03).p(1.0, est=1.015, y=.005).p(1.6, frente=.5, est=.995, olhos=1)
 @mania("esporoco", 1.8)            # deixa a flor dar uma volta
@@ -70,8 +75,11 @@ def _(a): a.p(.2, rol=3, crol=8, y=-.04, jeito="tiro").treme(.18, .42, 1.2, 23).
 def _(a): a.p(.5, cyaw=62, cpit=24, crol=-8, d_abre=22, d_lequea=6).p(1.3, cyaw=64, cpit=28, d_abre=24).vaivem("cpit", .55, 1.4, 5, 4).p(1.8, cyaw=0, cpit=-6, d_abre=8, est=1.01)
 @mania("corveu", 1.7)              # a cabeça pula de um ângulo para outro
 def _(a): a.p(.1, crol=24, cyaw=14, jeito="tiro").p(.5, crol=24, cyaw=14).p(.6, crol=-20, cyaw=-22, jeito="tiro").p(1.0, crol=-20, cyaw=-22).p(1.1, crol=6, cyaw=30, jeito="tiro").p(1.35, cyaw=30)
-@mania("vesperon", 2.4)           # a asa caída se mexe sozinha; ele olha para ela até ela parar
-def _(a): a.p(.3, e_abre=16, e_frente=-.05, jeito="tiro").p(.42, cyaw=-6).p(.7, cyaw=-40, crol=-8, cpit=10, yaw=-4, y=-.03).p(1.5, cyaw=-40, crol=-8, cpit=13, e_abre=10).p(1.62, e_abre=0, jeito="tiro").vaivem("e_abre", .1, 1.5, 13, 7).acorda((.05, 0), (.15, 1), (1.45, .8), (1.65, 0))
+@mania("vesperon", 10.6, .08)      # a asa caída se mexe sozinha; ele olha para ela até ela parar. Depois finca a espada na frente, apoia nela e faz a vigília
+def _(a):
+    a.c.crava = {"d"}; a.p(4.1, yaw=0, y=0).p(4.55, yaw=-7, y=-.03, d_abre=16, d_frente=.12, cpit=5).p(5.1, yaw=0, y=.02, pit=-3, ppit=-3, cpit=-4, d_abre=5, d_frente=1.02, d_varre=20, est=1.015).p(5.36, y=-.13, pit=7, ppit=3, cpit=8, d_abre=0, d_frente=.8, d_varre=23, est=.975, cauda=7, jeito="tiro").treme(5.36, 5.6, .6, 16)
+    a.p(6.1, y=-.15, pit=8, ppit=4, cpit=17, olhos=.85, est=.985).p(7.4, y=-.14, pit=7, ppit=3, cpit=18, olhos=1, est=.995).p(8.6, y=-.15, pit=8, cpit=17, olhos=1, est=.985).p(8.95, cpit=2, cyaw=-22, olhos=0, jeito="volta").p(9.35, cpit=2, cyaw=-22).p(9.75, y=-.03, pit=2, ppit=1, cpit=2, cyaw=0, d_frente=.42, d_varre=8, d_abre=14, est=1, cauda=2).p(10.25, d_frente=0, d_varre=0, d_abre=3)
+    a.pano((.1, 0), (1.0, 4), (2.2, -2), (4.5, 0), (5.36, -6), (5.7, 14, "volta"), (6.6, 2), (8.0, 6), (9.3, 0), (9.8, 9), (10.5, 0)); a.p(.3, e_abre=16, e_frente=-.05, jeito="tiro").p(.42, cyaw=-6).p(.7, cyaw=-40, crol=-8, cpit=10, yaw=-4, y=-.03).p(1.5, cyaw=-40, crol=-8, cpit=13, e_abre=10).p(1.62, e_abre=0, jeito="tiro").vaivem("e_abre", .1, 1.5, 13, 7).acorda((.05, 0), (.15, 1), (1.45, .8), (1.65, 0))
 @mania("alectarion", 2.6)          # fecha os olhos. Só isso
 def _(a): a.p(.5, olhos=1, cpit=7, y=-.02).p(1.9, olhos=1, cpit=7, est=1.01)
 @mania("cinerim", 1.3)             # soluço de fumaça

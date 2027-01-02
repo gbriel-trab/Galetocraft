@@ -35,7 +35,7 @@ class PrimeirasFormasTest {
 	@Test
 	void saoOitoECadaUmaTemAAdultaDela() {
 		assertEquals(FAMILIAS, StreamSupport.stream(D.especies().spliterator(), false).filter(Especie::primeiraForma).collect(Collectors.toMap(Especie::id, Especie::formaAdulta)));
-		assertEquals(43, D.adultas().size());
+		assertEquals(44, D.adultas().size());
 		FAMILIAS.forEach((menor, maior) -> {
 			final Especie p = D.especie(menor), a = D.especie(maior);
 			assertFalse(a.primeiraForma(), maior);

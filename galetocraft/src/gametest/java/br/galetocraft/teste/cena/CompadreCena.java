@@ -244,7 +244,7 @@ public final class CompadreCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> aponta() == Proximo.GALETARIO), "sem escolher, é o próximo passo do jogo: " + aponta());
 		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		final List<Proximo> vistas = new ArrayList<>();
-		for (String v : List.of("passear", "passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
+		for (String v : List.of("passear", "passear", "passear", "passear", "cuidar", "cuidar", "cuidar", "cuidar", "cuidar", "cuidar", "lutar", "lutar", "lutar")) {
 			tocar("carimbo_" + v);
 			Ponteiro.mover(palco, 2, 2);
 			palco.esperar(6);
@@ -253,10 +253,10 @@ public final class CompadreCena implements CenaNoJogo {
 			vistas.add(p);
 			palco.foto("20_" + vistas.size() + "_" + v + "_" + p);
 		}
-		palco.conferirIgual(List.of(Proximo.POVO, Proximo.FOTO, Proximo.NINHO, Proximo.GALETARIO), vistas.subList(0, 4), "quem já estava no passeio vai para o próximo, e dá a volta");
-		palco.conferirIgual(Set.of(Proximo.BASE, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), Set.copyOf(vistas.subList(4, 8)), "quatro coisas para cuidar: " + vistas.subList(4, 8));
-		palco.conferirIgual(vistas.get(4), vistas.get(8), "e volta à primeira");
-		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(9, 12), "para lutar");
+		palco.conferirIgual(List.of(Proximo.REGIAO, Proximo.POVO, Proximo.FOTO, Proximo.NINHO), vistas.subList(0, 4), "quem já estava no passeio vai para o próximo, e dá a volta");
+		palco.conferirIgual(Set.of(Proximo.BASE, Proximo.VIAGEM, Proximo.NINHADA, Proximo.PEDIDO, Proximo.OBRA), Set.copyOf(vistas.subList(4, 9)), "cinco coisas para cuidar: " + vistas.subList(4, 9));
+		palco.conferirIgual(vistas.get(4), vistas.get(9), "e volta à primeira");
+		palco.conferirIgual(List.of(Proximo.ESCADA, Proximo.LENDA, Proximo.ESCADA), vistas.subList(10, 13), "para lutar");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.esperar(10);
 		abrir();
@@ -287,7 +287,7 @@ public final class CompadreCena implements CenaNoJogo {
 		tocar("caminho");
 		palco.conferirIgual("nenhuma", palco.tela(), "o livro se fecha");
 		final String lado = palco.noCliente(mc -> Textos.s("comercio.rumo.4"));
-		palco.conferir(aviso().matches("\\?{3}: .*\\b[34]0 .*") && aviso().contains(lado), "o aviso diz quem e para onde, sem contar o segredo: " + aviso());
+		palco.conferir(aviso().matches("\\?{3}: .*\\b[345]0 .*") && aviso().contains(lado), "o aviso diz quem e para onde, sem contar o segredo: " + aviso());
 		palco.conferir(palco.noCliente(mc -> Mapa.radar().vistos().stream().anyMatch(Rumo::ehEste)), "e o mapa segue o galeto");
 		palco.esperar(35);
 		palco.foto("30_penas");
@@ -359,8 +359,8 @@ public final class CompadreCena implements CenaNoJogo {
 			palco.esperar(3);
 			if (b.equals("carimbo_cuidar"))
 				palco.conferir(aponta().vontade().id().equals("cuidar") && aponta() != antes, "o Enter carimba: " + aponta());
-			if (b.equals("carimbo_cuidar") && !tem("caminho")) // a ideia de hoje não tem lugar certo: a terceira é a Obra, que abre o livro de plantas
-				for (int i = 0; i < 3 && !tem("caminho"); i++) {
+			if (b.equals("carimbo_cuidar") && !tem("caminho")) // a ideia de hoje não tem lugar certo: uma das outras é a Obra, que abre o livro de plantas
+				for (int i = 0; i < 5 && !tem("caminho"); i++) {
 					palco.contexto.getInput().pressKey(InputConstants.KEY_RETURN);
 					palco.esperar(3);
 				}

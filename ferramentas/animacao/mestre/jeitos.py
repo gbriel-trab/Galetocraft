@@ -29,6 +29,7 @@ class Jeito:
     respira: float = 1.0
     t_resp: float = 2.0
     troca: float = 1.0        # troca o peso de uma perna para a outra
+    t_parado: float = 0.0     # segundos da volta do parado (0 = a do clipe aprovado)
     # briga
     guarda: dict = field(default_factory=dict)    # o que esta guarda tem de diferente
     pulo: float = 1.0         # quica na guarda como boxeador
@@ -40,8 +41,8 @@ FILHOTE = J(peso=.2, t_andar=.62, passo=1.25, alto=.62, quica=1.5, ginga=2.2, re
 
 JEITOS = {
     # ---- os iniciais, formas finais
-    "pirococo": J(peso=.6, t_andar=.98, passo=.86, ginga=.8, reb=1.3, tronco=-3, cabeceio=.35, braco=.9, nervo=.25, nobre=.6, corre="ave", t_corre=.5, pulo=.7, t_pulo=.8,
-                  guarda=dict(yaw=-14, pyaw=-6, cyaw=0, d_frente=34, e_frente=46, d_abre=16, e_abre=10, d_mao=50, e_mao=62)),
+    "pirococo": J(peso=.55, t_andar=1.12, passo=.94, alto=.3, quica=.7, ginga=.75, reb=1.2, tronco=-4, cabeceio=.3, braco=.25, nervo=.2, nobre=.85, t_resp=2.67, t_parado=8.0, corre="capa", t_corre=.52, pulo=.45, t_pulo=1.1,
+                  guarda=dict(yaw=-18, pyaw=-6, cyaw=0, pit=3, y=-.06, d_pz=-.3, e_pz=.3, px=.05, d_frente=-38, d_abre=26, d_lequea=8, d_mao=-20, e_frente=30, e_abre=-8, e_lequea=4)),
     "cocorrego": J(peso=.55, t_andar=1.15, passo=.7, alto=.14, quica=.28, ginga=.35, reb=.6, tronco=0, cabeceio=.15, braco=.15, anda="desliza", nervo=.12, nobre=.9, t_resp=2.67, corre="desliza", t_corre=.56, pulo=.3, t_pulo=1.2,
                    guarda=dict(yaw=-22, pyaw=0, e_frente=52, d_frente=18, e_dobra=18, d_dobra=30, d_abre=12)),
     "esporoco": J(peso=.3, t_andar=.84, passo=1.05, quica=1.2, reb=1.3, tronco=-2, cabeceio=1.2, nervo=.6, t_corre=.44, pulo=1.2),
@@ -64,8 +65,11 @@ JEITOS = {
     "corveu": J(peso=.45, t_andar=1.1, passo=1.0, alto=.3, quica=.6, ginga=.6, reb=1.1, tronco=6, queixo=5, cabeceio=.8, braco=.15, nervo=.2, nobre=.5, corre="ninja", t_corre=.5, pulo=.3, t_pulo=1.2,
                 guarda=dict(y=-.2, pit=20, ppit=6, cpit=6, abre=26, frente=8)),
     "alectarion": J(peso=.6, t_andar=1.3, passo=.86, alto=.26, quica=.35, ginga=.4, reb=.7, tronco=-4, cabeceio=.3, braco=.1, nervo=.08, nobre=1, t_resp=2.67, corre="desliza", t_corre=.62, pulo=.2, t_pulo=1.4, guarda=dict(pit=-2, ppit=-4, abre=24, y=-.04)),
-    "vesperon": J(peso=.72, t_andar=1.24, passo=.9, alto=.2, quica=.5, ginga=1.5, reb=.5, tronco=7, queixo=5, cabeceio=.12, braco=.12, nervo=.1, nobre=.9, t_resp=2.67, troca=.5, corre="arrasta", t_corre=.56, pulo=.2, t_pulo=1.4,
+    "vesperon": J(peso=.72, t_andar=1.24, passo=.9, alto=.2, quica=.5, ginga=1.5, reb=.5, tronco=7, queixo=5, cabeceio=.12, braco=.12, nervo=.1, nobre=.9, t_resp=2.67, t_parado=12.0, troca=.5, corre="arrasta", t_corre=.56, pulo=.2, t_pulo=1.4,
                   pose=dict(pit=3, cpit=4), guarda=dict(yaw=-16, y=-.1, pit=8, ppit=2, cpit=5, d_frente=-14, d_abre=6, d_pz=.12, e_pz=-.1, px=.02)),
+    # o capitão dos naufrágios: pernas de mar. Anda como quem está num convés que balança; tudo pesa, tudo escorre
+    "abissario": J(peso=.78, t_andar=1.28, passo=.86, alto=.26, quica=.5, ginga=1.9, reb=.8, tronco=-3, queixo=2, cabeceio=.2, braco=.3, nervo=.14, nobre=.75, t_resp=3.0, t_parado=12.0, troca=.6, anda="conves", corre="carga", t_corre=.58, pulo=.2, t_pulo=1.5,
+                   guarda=dict(yaw=22, y=-.1, pit=7, ppit=2, cpit=4, e_frente=46, e_abre=10, d_frente=-16, d_abre=30, d_pz=-.26, e_pz=.24, px=.06)),
     # ---- comuns, raros e épicos
     "taturico": J(peso=.85, t_andar=.66, passo=.62, alto=.24, quica=.9, ginga=1.4, reb=1.2, tronco=3, cabeceio=.5, nervo=.5, corre="bola", t_corre=.5, pulo=.5, t_pulo=.8, guarda=dict(y=-.18, pit=12, cpit=8)),
     "axococo": J(peso=.4, t_andar=.78, passo=.9, alto=.4, quica=1.3, ginga=2.0, reb=1.4, tronco=0, cabeceio=.6, braco=.8, nervo=.6, nobre=.4, t_corre=.46, pulo=1.3),

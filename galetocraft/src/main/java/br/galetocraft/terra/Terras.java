@@ -12,7 +12,6 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
-import br.galetocraft.evolucao.Evolucao;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
@@ -487,9 +486,7 @@ public final class Terras {
 
 	/** Um pouco mais forte que o mais forte dali. */
 	private static int nivelDoChefe(ServerLevel mundo, Terra t) {
-		final Especie e = DadosGaletocraft.get().especie(t.especie());
-		final boolean adulta = DadosGaletocraft.get().primeiraFormaDe(e) != e;
-		return Math.max(adulta ? Evolucao.NIVEL + 2 : 1, Math.min(NiveisDoMato.tetoDa(e), NiveisDoMato.tetoDe(mundo, t.centro()) + 2));
+		return NiveisDoMato.doChefe(DadosGaletocraft.get().especie(t.especie()), NiveisDoMato.bandoPerto(mundo, t.centro()), NiveisDoMato.tetoDe(mundo, t.centro()));
 	}
 
 	private static void terminou(EventosRinha.Resultado r) {

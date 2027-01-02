@@ -38,7 +38,7 @@ public final class OficinaCena implements CenaNoJogo {
 			Map.entry("sirenoco", Talento.PESCA), Map.entry("renacoco", Talento.CUIDADO), Map.entry("pirococo", Talento.FOGO),
 			Map.entry("cocorrego", Talento.REGA), Map.entry("cocorak", Talento.MINA), Map.entry("frankoco", Talento.CARGA),
 			Map.entry("cabacoco", Talento.OBRA), Map.entry("wukoco", Talento.MINA), Map.entry("quetzalcoco", Talento.PLANTIO),
-			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA), Map.entry("vesperon", Talento.MINA),
+			Map.entry("cisnevao", Talento.CUIDADO), Map.entry("corveu", Talento.CARGA), Map.entry("alectarion", Talento.LENHA), Map.entry("vesperon", Talento.MINA), Map.entry("abissario", Talento.PESCA),
 			Map.entry("garnaparte", Talento.OBRA), Map.entry("karakanto", Talento.LENHA), Map.entry("alvorante", Talento.CARGA),
 			Map.entry("esporacus", Talento.FOGO), Map.entry("kintsugema", Talento.REGA),
 			Map.entry("cinerim", Talento.FOGO), Map.entry("marulino", Talento.REGA), Map.entry("oleana", Talento.PLANTIO),
@@ -49,7 +49,7 @@ public final class OficinaCena implements CenaNoJogo {
 	private static final Item[] CARGAS = {Items.OAK_LOG, Items.IRON_ORE, Items.CARROT, Items.BRICKS, Items.COD, Items.CHEST, Items.WHEAT, Items.STONE};
 	private static final int POR_FOTO = 6, Z = 6;
 	/** Os que não cabem no espaço dos outros. */
-	private static final java.util.Map<String, Double> ESPACO = java.util.Map.of("nidharok", 8.5, "glacibala", 4.6, "orcarrasco", 4.6);
+	private static final java.util.Map<String, Double> ESPACO = java.util.Map.of("nidharok", 8.5, "glacibala", 4.6, "orcarrasco", 4.6, "abissario", 3.4);
 
 	@Override
 	public void rodar(Palco palco) {

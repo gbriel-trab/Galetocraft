@@ -153,30 +153,28 @@ class XpBandoTest {
 	private static final Conta VITORIA = (nivel, maior) -> XpBando.vitoria(CAIPIRA, nivel, maior),
 			CAPTURA_REPETIDA = (nivel, maior) -> XpBando.captura(CAIPIRA, nivel, maior, false);
 
-	/** O que um encontro com um Caipira rende em média, pelo sorteio do mato, para quem só enfrenta até tantos níveis acima do seu. */
-	private static double mediaAte(Conta conta, int acima, int maior, double... partes) {
-		double soma = 0, peso = 0;
-		for (NiveisDoMato.Faixa f : NiveisDoMato.FAIXAS)
-			for (int nivel = f.de(); nivel <= Math.min(Math.min(f.ate(), NiveisDoMato.tetoDa(DadosGaletocraft.get().especie("taturico"))), maior + acima); nivel++) {
-				final double cada = f.chance() / (f.ate() - f.de() + 1);
-				long xp = conta.xp(nivel, maior);
-				for (double p : partes)
-					xp = PartilhaXp.parte(xp, p);
-				soma += cada * xp;
-				peso += cada;
-			}
-		return soma / peso;
+	/** O que um encontro com um Caipira rende em média, longe do começo do mundo. */
+	private static double media(Conta conta, int maior, double... partes) {
+		final NiveisDoMato.Faixa f = NiveisDoMato.para(DadosGaletocraft.get().especie("taturico"), maior, NiveisDoMato.TETO);
+		double soma = 0;
+		for (int nivel = f.de(); nivel <= f.ate(); nivel++) {
+			long xp = conta.xp(nivel, maior);
+			for (double p : partes)
+				xp = PartilhaXp.parte(xp, p);
+			soma += xp;
+		}
+		return soma / (f.ate() - f.de() + 1);
 	}
 
 	private static double media(int maior, double... partes) {
-		return mediaAte(VITORIA, Regras.NIVEL_MAXIMO, maior, partes);
+		return media(VITORIA, maior, partes);
 	}
 
 	private static int encontros(Conta conta, int de, int ate, double... partes) {
 		double xp = D.xpTotal(de);
 		int n = 0;
 		for (; xp < D.xpTotal(ate); n++)
-			xp += mediaAte(conta, Regras.NIVEL_MAXIMO, Regras.nivelPorXp(D, (long) xp), partes);
+			xp += media(conta, Regras.nivelPorXp(D, (long) xp), partes);
 		return n;
 	}
 
@@ -213,14 +211,13 @@ class XpBandoTest {
 
 	@Test
 	void aTabelaDoMatoQueParaNoTetoSaiDoMotor() throws IOException {
-		final List<MatchResult> linhas = linhas("\\| (\\d+) ao (\\d+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\|");
+		final List<MatchResult> linhas = linhas("\\| (\\d+) ao (\\d+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\|");
 		assertEquals(12, linhas.size(), REFAZER);
 		for (MatchResult l : linhas) {
 			final int de = Integer.parseInt(l.group(1)), ate = Integer.parseInt(l.group(2));
 			assertEquals(vitorias(de, ate, XpBandoTest::media), numero(l.group(3)), l.group() + " " + REFAZER);
-			assertEquals(vitorias(de, ate, n -> mediaAte(VITORIA, 5, n)), numero(l.group(4)), l.group() + " " + REFAZER);
-			assertEquals(vitorias(de, ate, n -> media(n) + XpBando.daCartela(n) / 3.0), numero(l.group(5)), l.group() + " " + REFAZER); // uma cartela a cada 3 lutas
-			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(6)), l.group() + " " + REFAZER);
+			assertEquals(vitorias(de, ate, n -> media(n) + XpBando.daCartela(n) / 3.0), numero(l.group(4)), l.group() + " " + REFAZER); // uma cartela a cada 3 lutas
+			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(5)), l.group() + " " + REFAZER);
 		}
 	}
 

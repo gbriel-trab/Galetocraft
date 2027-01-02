@@ -214,59 +214,59 @@ Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Ban
 
 A captura repetida não usa a conta da vitória porque não custa luta nenhuma: com ela, passar a Pena em galeto fraco seria o melhor treino do jogo.
 
-**Como ler:** vitórias ou capturas contra um Caipira do nível que o jogo sorteia (do 1 ao 10, 59,7015%; do 11 ao 19, 40,2985%), na média das faixas e vencendo todas. Raçudo vale 1,25 vez, Campeão 1,9, Encantado 2,3 e Lenda 2,8. Captura de espécie nova conta como uma vitória. **Antes** do cartão 15, quem assiste nunca subia, e captura não dava XP a ninguém.
+**Como ler:** vitórias ou capturas contra um Caipira do nível em que ele nasce (até 5 acima ou abaixo do mais forte do Bando, sem passar do 44), na média e vencendo todas. Raçudo vale 1,25 vez, Campeão 1,9, Encantado 2,3 e Lenda 2,8. Captura de espécie nova conta como uma vitória. **Antes** do cartão 15, quem assiste nunca subia, e captura não dava XP a ninguém.
 
 | Do nível | XP que falta | Vitórias de quem luta | Vitórias de quem assiste | Capturas repetidas, quem lutou | Capturas repetidas, quem assistiu |
 |---|--:|--:|--:|--:|--:|
-| 5 ao 10 | 1.315 | 3 | 5 | 5 | 10 |
-| 10 ao 15 | 3.165 | 6 | 11 | 13 | 26 |
-| 15 ao 20 | 5.765 | 9 | 18 | 28 | 56 |
-| 20 ao 25 | 9.115 | 14 | 27 | 54 | 108 |
-| 25 ao 30 | 13.215 | 19 | 37 | 99 | 199 |
-| 30 ao 35 | 18.065 | 24 | 47 | 180 | 361 |
-| 35 ao 40 | 23.665 | 28 | 55 | 310 | 624 |
-| 40 ao 45 | 30.015 | 31 | 62 | 475 | 958 |
-| 45 ao 50 | 37.115 | 34 | 68 | 609 | 1.229 |
-| 50 ao 60 | 98.530 | 78 | 156 | 1.615 | 3.261 |
-| 60 ao 70 | 135.930 | 92 | 183 | 2.228 | 4.498 |
-| 70 ao 80 | 179.330 | 105 | 210 | 2.940 | 5.934 |
-| 80 ao 90 | 228.730 | 118 | 236 | 3.749 | 7.568 |
-| 90 ao 100 | 284.130 | 132 | 263 | 4.657 | 9.401 |
-| 5 ao 50 | 141.435 | 163 | 326 | 1.769 | 3.566 |
-| 5 ao 100 | 1.068.085 | 686 | 1.372 | 16.957 | 34.226 |
+| 5 ao 10 | 1.315 | 3 | 6 | 7 | 13 |
+| 10 ao 15 | 3.165 | 5 | 10 | 11 | 21 |
+| 15 ao 20 | 5.765 | 7 | 13 | 14 | 28 |
+| 20 ao 25 | 9.115 | 9 | 17 | 17 | 34 |
+| 25 ao 30 | 13.215 | 10 | 20 | 21 | 41 |
+| 30 ao 35 | 18.065 | 12 | 23 | 24 | 48 |
+| 35 ao 40 | 23.665 | 14 | 27 | 28 | 55 |
+| 40 ao 45 | 30.015 | 16 | 32 | 34 | 67 |
+| 45 ao 50 | 37.115 | 20 | 39 | 43 | 85 |
+| 50 ao 60 | 98.530 | 69 | 138 | 208 | 416 |
+| 60 ao 70 | 135.930 | 92 | 183 | 516 | 1.033 |
+| 70 ao 80 | 179.330 | 105 | 210 | 788 | 1.577 |
+| 80 ao 90 | 228.730 | 118 | 236 | 1.005 | 2.012 |
+| 90 ao 100 | 284.130 | 132 | 263 | 1.248 | 2.499 |
+| 5 ao 50 | 141.435 | 92 | 183 | 194 | 387 |
+| 5 ao 100 | 1.068.085 | 606 | 1.211 | 3.954 | 7.920 |
 
 **O Bando andando junto.** Todos começam no nível 5 e o mesmo galeto luta sempre:
 
 | Quem luta chega ao nível | Vitórias | Quem só assistiu, antes | Quem só assistiu, agora |
 |---|--:|--:|--:|
-| 10 | 3 | 5 | 9 |
-| 20 | 16 | 5 | 15 |
-| 30 | 48 | 5 | 23 |
-| 40 | 99 | 5 | 31 |
-| 50 | 163 | 5 | 39 |
-| 75 | 383 | 5 | 59 |
-| 100 | 686 | 5 | 78 |
+| 10 | 3 | 5 | 8 |
+| 20 | 15 | 5 | 16 |
+| 30 | 33 | 5 | 23 |
+| 40 | 57 | 5 | 31 |
+| 50 | 92 | 5 | 39 |
+| 75 | 303 | 5 | 59 |
+| 100 | 606 | 5 | 78 |
 
-### O teto do mato: 19 para o Caipira, até 50 para os mais raros
+### O mato acompanha o Bando até o 50
 
-O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém mais forte. O Caipira nunca passa do 19; o Raçudo vai até o 30, o Campeão até o 40 e o Encantado até o 50. As contas daqui são só contra Caipiras: quem já passou deles sobe mais depressa com os raros e os Mestres, mas a vitória contra o mais fraco ainda vale pelo menos a metade da de um igual.
+Desde 02/01/2027 o nível do mato fica em volta do mais forte do Bando, como no Cobblemon (`estudos/niveis_do_mato/ESTUDO.md`), dentro da faixa de cada raridade: Caipira do 1 ao 44, Raçudo do 8 ao 47, Campeão do 16 ao 49 e Encantado do 24 ao 50. Passando disso, o Bando só encontra gente mais fraca, e a vitória contra ela ainda vale pelo menos a metade da de um igual. As contas daqui são contra Caipiras, um de cada vez. Quem vence um bando de três leva as três vitórias.
 
-A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada 3 lutas. No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. As outras colunas, e as tabelas de cima, não contam a cartela.
+A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A segunda coluna supõe uma cartela a cada 3 lutas. No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. As outras colunas, e as tabelas de cima, não contam a cartela.
 
-| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |
-|---|--:|--:|--:|--:|
-| 5 ao 10 | 3 | 4 | 2 | 4 |
-| 10 ao 20 | 14 | 15 | 11 | 13 |
-| 20 ao 30 | 32 | 32 | 21 | 19 |
-| 30 ao 40 | 51 | 51 | 31 | 26 |
-| 40 ao 50 | 65 | 65 | 39 | 33 |
-| 50 ao 60 | 78 | 78 | 47 | 39 |
-| 60 ao 70 | 92 | 92 | 55 | 46 |
-| 70 ao 80 | 105 | 105 | 63 | 53 |
-| 80 ao 90 | 118 | 118 | 71 | 59 |
-| 90 ao 100 | 132 | 132 | 79 | 66 |
-| 5 ao 50 | 163 | 165 | 102 | 93 |
-| 50 ao 100 | 524 | 524 | 314 | 262 |
+| Do nível | No mato, vencendo quem vier | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |
+|---|--:|--:|--:|
+| 5 ao 10 | 3 | 3 | 4 |
+| 10 ao 20 | 12 | 9 | 13 |
+| 20 ao 30 | 18 | 14 | 19 |
+| 30 ao 40 | 25 | 19 | 26 |
+| 40 ao 50 | 36 | 26 | 33 |
+| 50 ao 60 | 69 | 44 | 39 |
+| 60 ao 70 | 92 | 55 | 46 |
+| 70 ao 80 | 105 | 63 | 53 |
+| 80 ao 90 | 118 | 71 | 59 |
+| 90 ao 100 | 132 | 79 | 66 |
+| 5 ao 50 | 92 | 70 | 93 |
+| 50 ao 100 | 514 | 311 | 262 |
 
 A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma vez por noite, cada Mestre) trazem três por Rinha; o espantalho de um amigo, o trio dele, uma vez por dia; o galista, dois, na média dos três que lutam. Do 5 ao 50 são 31 Rinhas contra trios, e do 50 ao 100, 88. A exceção do mato é a Lenda, sempre no 50: vencê-la vale 6.510 de XP para quem está no 50, contra 2.325 de um Caipira do 50.
 
@@ -274,9 +274,9 @@ A última coluna conta galetos vencidos, e é a dos adversários que acompanham 
 
 - **Quem luta leva a vitória inteira.** O 100% não mudou; o que mudou é que ninguém do Bando fica parado.
 - **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
-- **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 29 vitórias entrando em campo uma vez por Rinha (como antes) e em 57 só assistindo.
-- **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 1.769 capturas, contra 163 vitórias.
-- **Espécie nova acaba.** As 51 espécies juntas valem umas 82 vitórias contra Caipira, metade do caminho do 5 ao 50, uma vez só por jogador.
+- **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 21 vitórias entrando em campo uma vez por Rinha (como antes) e em 42 só assistindo.
+- **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 194 capturas, contra 92 vitórias.
+- **Espécie nova acaba.** As 52 espécies juntas valem umas 84 vitórias contra Caipira, 91% do caminho do 5 ao 50, uma vez só por jogador.
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->
@@ -682,6 +682,13 @@ As faixas não contam Glacibala, Orcarrasco e Nidhárok: os números deles são 
 - **Os sete Caipiras e Raçudos** usam as passivas divididas (o Morsgard, Osso Duro; o Tartugalo também) e têm três golpes só deles, nos níveis 17, 37 e 50.
 - **O Nidhárok luta sem passiva**, e por isso hoje vence como um Campeão: ela e a ficha são do dono. Ele leva o quádruplo de um golpe de Água, e 16 dos 51 são de Água.
 
+### O Abissário (02/01/2027, versão 0.28.0, provisório)
+
+Entrou com números provisórios, à espera da [ficha do dono](FICHA_ABISSARIO.md): 120 / 80 / 95 / 85 / 110 / 60 (soma 550, como os outros Encantados) e **sem passiva**. Sem ela, vence 40 de cada 100 duelos no nível 20 e 46 no nível 50. No nível 50, o Pirococó sem a passiva dele venceria 37, o Esporocó 51, o Vésperon 56 e o Cocórrego 69: o Abissário está no meio, falta só a passiva.
+
+- **Escada do galinheiro:** como ele entra no sorteio dos Encantados, um trio de nível 20 no degrau 30 passou de 32 para 35 vitórias em 100. Sem ele no sorteio, continua em 32.
+- **Golpes de Gelo com o Mestre Granizo:** eram 11 aprendizados, agora são 43. A escada não mudou nada com eles.
+
 ### O Vésperon, antes e depois
 
 O dono pediu para equilibrar ele em 01/01/2027.
@@ -776,3 +783,72 @@ Os números estão em `galetocraft_dados/base.json`, em `pressa_em_cem` e `nivei
 **Viagem:** até três galetos parados na Caixa, um dia fora, um punhado de blocos da região para cada um e a experiência de 50 serviços (em dobro, os dois, para quem é de lá). Um galeto que mora no poleiro rende mais que isso em um dia: a viagem é o uso de quem ficaria parado.
 
 **Quem aparece:** cada bioma tem um Caipira dono. De cada quatro que chegam, três são dele e um está de passagem (da mesma região; da vizinha, com um quinto do peso). Raçudo e Campeão não perdem chance nenhuma para quem passa.
+
+## O mato com perigo: turmas, Mestres, apoios e iniciais (02/01/2027, versão 0.28.0)
+
+### Turmas do mato
+
+Três galetos da pessoa contra a turma, com os níveis de verdade do mato. A meta era, no nível 30 contra três, 55% a 75% para quem ataca ao acaso e 75% a 90% para quem dá sempre o golpe mais forte. Ficou em **73% e 89%**. A tabela inteira está no [estudo](estudos/niveis_do_mato/ESTUDO.md).
+
+### Mestres que pensam
+
+Três contra três, com a pessoa dando sempre o golpe mais forte. O número é quantas vezes, em 100, ela vence.
+
+| Plumas da pessoa | O Mestre faz a conta em | Nível 12 | Nível 25 | Nível 50 |
+|---|---|--:|--:|--:|
+| 0 a 2 | 0 de 100 | 77 | 65 | 61 |
+| 3 a 5 | 15 de 100 | 72 | 62 | 60 |
+| 6 ou mais | 30 de 100 | 71 | 59 | 58 |
+
+Com 50 em 100, a vitória caía para 53 no nível 25: castigava quem está aprendendo. E pensar vale a pena: no nível 25, contra o Mestre mais esperto, quem faz a conta antes de escolher vence **77 em 100** (60 lutas).
+
+### Golpes de apoio
+
+Quanto vale abrir a luta com um apoio em vez de um ataque, em pontos de vitória (3 contra 3, média dos 118 apoios). Zero quer dizer "tanto faz", que é o ideal.
+
+| Quem usa apoio, até agir de novo | Nível 25 | Nível 50 |
+|---|--:|--:|
+| não tinha proteção (até a 0.27.1) | −2,26 | −2,73 |
+| recebe 25% menos dano | −1,00 | |
+| **recebe metade do dano (0.28.0)** | **+0,20** | **−0,25** |
+
+### Os oito iniciais
+
+Duelo / mato / 3 contra 3, em % de vitórias contra os outros galetos do jogo.
+
+| Galeto | Passiva | Nível 10 | Nível 18 |
+|---|---|---|---|
+| Oleana | Cura Ligeira | 55 / 48 / 48 | 44 / 37 / 47 |
+| Cisneve | Casca Grossa | 53 / 42 / 46 | 47 / 36 / 50 |
+| Trovim | Bicada Dupla | 46 / 36 / 45 | 41 / 35 / 47 |
+| Cinerim | Casca Grossa | 41 / 39 / 46 | 33 / 29 / 39 |
+| Dunico | Casca Grossa | 45 / 30 / 46 | 43 / 28 / 45 |
+| Marulino | Cura Ligeira | 40 / 35 / 44 | 41 / 31 / 44 |
+| Ventisco | Oportunista | 40 / 32 / 44 | 48 / 35 / 48 |
+| Corvino | Pequeno Valente | 31 / 21 / 42 | 34 / 24 / 43 |
+
+Na Força (duelo, mato e 3 contra 3 juntos, níveis 12, 25 e 50), a distância entre o melhor e o pior caiu de 16 para 13 pontos. **A meta era 8, e não foi atingida.** Só em 3 contra 3, ela é de 7 no nível 10 e de 11 no nível 18. **O Corvino segue o mais fraco**, e não é pela passiva: boa parte dos atributos dele está no Ataque Mágico, e quase todos os golpes dele são físicos. Os atributos das primeiras formas seguem a proporção da forma adulta, por decisão do dono de 29/12, e por isso não foram mexidos. Falta o dono dizer se abre uma exceção.
+
+### As faixas, de novo
+
+Mesma conta da 0.24.1, com todos os 51 (`ferramentas/simular_rinha.sh torneio 14`, níveis 12, 25 e 50). Como antes, sem os três que esperam ficha.
+
+| Raridade | Quantos | Do mais fraco ao mais forte | Média | Na 0.24.1 |
+|---|---|---|---|---|
+| Caipiras | 15 | **26% a 39%** | **34%** | 27% a 37% |
+| Raçudos | 15 | **36% a 50%** | **43%** | 33% a 49% |
+| Campeões | 3 | **52% a 59%** | **55%** | 53% a 58% |
+| Encantados | 13 | **52% a 66%** | **60%** | 51% a 66% |
+| Lendas | 2 | **82% a 84%** | **83%** | 81% a 84% |
+
+Quem mudou 3 pontos ou mais:
+
+| Galeto | Passiva | Antes | Agora |
+|---|---|--:|--:|
+| Dunico | Casca Grossa | 35 | **41** |
+| Garnaparte | Pequeno Valente | 29 | **34** |
+| Corvino | Pequeno Valente | 33 | **38** |
+| Cinerim | Casca Grossa | 34 | **37** |
+| Axococó | Cura Ligeira | 36 | **39** |
+| Vagaló | Pequeno Valente | 34 | **37** |
+| Pirococó | Chama Reencarnada | 51 | **54** |

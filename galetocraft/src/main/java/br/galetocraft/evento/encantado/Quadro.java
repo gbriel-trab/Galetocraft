@@ -30,7 +30,7 @@ public record Quadro(String especie, Vec3 meio, Fase fase, int feitos, int total
 	}
 
 	/** O que é cada coisa do cenário. */
-	public enum Que { NINHO, GRAVETO, CONCHA, COGUMELO, MONTE, ARGOLA, HASTE, BRASEIRO, NOTA, SOL, LUA, LUZ, VELA, RODA }
+	public enum Que { NINHO, GRAVETO, CONCHA, COGUMELO, MONTE, ARGOLA, HASTE, BRASEIRO, NOTA, SOL, LUA, LUZ, VELA, RODA, NAVIO, LANTERNA }
 
 	/**
 	 * Uma coisa do cenário.

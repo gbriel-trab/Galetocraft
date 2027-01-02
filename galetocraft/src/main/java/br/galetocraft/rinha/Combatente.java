@@ -102,6 +102,8 @@ final class Combatente {
 	int seguidos;
 	/** Fôlego gasto no golpe desta ação (0 fora dela) e ações desde que entrou em campo (Choque de Ombros). */
 	int folegoGasto, acoesEmCampo;
+	/** Usou um golpe de apoio e ainda não agiu de novo ({@link Regras#RESGUARDO}). */
+	boolean resguardado;
 	/** Desde a última ação própria: levou um golpe; recuperou Vigor (a cura da última ação de suporte também conta). */
 	boolean atingidoDesdeAcao, curadoDesdeAcao;
 	private boolean curadoNestaAcao;
@@ -280,6 +282,7 @@ final class Combatente {
 		estadosVencidos.clear(); // o estado curado no banco não ensina nada
 		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
 		seguidos = acoesEmCampo = 0;
+		resguardado = false;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = jaAgiu = escapou = false;
 		soEste = null;
 		arremesso = agrado == ItemDeRinha.BUMERANGUE;
@@ -560,6 +563,8 @@ final class Combatente {
 		final List<String> l = new ArrayList<>();
 		if (preso > 0)
 			l.add(Textos.em(lingua, "motor.ativo.preso") + " · " + Modificador.porRodadas(lingua, preso));
+		if (resguardado)
+			l.add(Textos.em(lingua, "motor.ativo.resguardo"));
 		for (Modificador m : mods)
 			l.add(m.texto(lingua));
 		for (Protecao p : protecoes)

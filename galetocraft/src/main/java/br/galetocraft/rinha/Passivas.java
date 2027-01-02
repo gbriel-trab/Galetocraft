@@ -21,7 +21,7 @@ final class Passivas {
 	/** Em %: o que a casca segura, o que os espinhos tiram de quem bate e o que a cura ligeira devolve por rodada. */
 	private static final int CASCA = 50, ESPINHO = 10, CURA = 5;
 	/** Em %: o dano a mais de quem está ferido, de quem encara um mais pesado e de quem pega o outro já ferido. */
-	private static final int SANGUE = 50, TOPETE = 25, OPORTUNO = 50;
+	private static final int SANGUE = 50, TOPETE = 50, OPORTUNO = 50;
 	/** Em %: a chance de a Bicada Dupla bater de novo, com metade do dano. */
 	private static final int BIS = 50;
 

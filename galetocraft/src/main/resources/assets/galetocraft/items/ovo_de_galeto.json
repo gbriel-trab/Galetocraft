@@ -245,6 +245,13 @@
 							}
 						},
 						{
+							"when": "abissario",
+							"model": {
+								"type": "minecraft:model",
+								"model": "galetocraft:item/ovo/abissario"
+							}
+						},
+						{
 							"when": "tartugalo",
 							"model": {
 								"type": "minecraft:model",
@@ -612,6 +619,13 @@
 					"model": {
 						"type": "minecraft:model",
 						"model": "galetocraft:item/em_3d/ovo/vesperon"
+					}
+				},
+				{
+					"when": "abissario",
+					"model": {
+						"type": "minecraft:model",
+						"model": "galetocraft:item/em_3d/ovo/abissario"
 					}
 				},
 				{

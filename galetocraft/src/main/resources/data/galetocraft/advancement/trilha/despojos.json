@@ -113,6 +113,9 @@
     "vesperon": {
       "trigger": "minecraft:impossible"
     },
+    "abissario": {
+      "trigger": "minecraft:impossible"
+    },
     "cinerim": {
       "trigger": "minecraft:impossible"
     },

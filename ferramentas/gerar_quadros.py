@@ -515,6 +515,15 @@ def hidromorfos(larg, alt):
     pedra(c, 2.75, 0.1, 2.3, (1.25, 1.0, 0.8), "#8f7c68", 3, musgo="#6b8a3e")
     pedra(c, -2.75, 0.05, 2.3, (1.35, 0.9, 0.9), "#85735f", 5, musgo="#6b8a3e")
     pedra(c, 4.6, -0.1, 3.6, (0.9, 0.7, 0.7), "#7d6d5c", 6)
+    # o capitão na proa do navio dele, que chega de trás
+    r = np.random.default_rng(12)
+    for k in range(7):
+        w = 0.5 + 0.34 * k
+        c.caixa((0.28, 0.25 + 0.27 * k, 5.2 - 0.1 * k), (w, 0.26, 2.6), cor("#5a3a24" if k % 2 else "#6b4730"), graos=8, forca=0.2, sorte=r)
+    c.caixa((0.28, 2.16, 5.0), (2.9, 0.12, 2.9), cor("#c9962e"), graos=8, sorte=r)
+    for x in (-1.1, 1.66):
+        c.caixa((x, 2.5, 4.0), (0.1, 0.7, 0.1), cor("#4a2f1e"), graos=6, sorte=r)
+    c.galeto("abissario", 0.28, 2.2, 4.6, giro=8, clipe="exibir", t=0.3, tamanho=1.12)
     c.galeto("morsgard", -2.7, 0.85, 2.1, giro=16, clipe="cantar", t=0.3)                     # o guardião em cima da pedra dele
     c.galeto("cocorrego", -0.75, -0.1, 2.2, giro=10, clipe="cantar", t=0.3)
     c.galeto("medusiria", 1.0, 0.75, 2.6, giro=-8, clipe="exibir", t=0.3)                      # dança sem encostar na água
@@ -528,7 +537,7 @@ def hidromorfos(larg, alt):
     coqueiro(c, -4.5, 0.0, 4.6, 4.2, inclina=16, semente=2, comp=2.3)
     coqueiro(c, -5.9, 0.0, 6.6, 5.0, inclina=-8, semente=4, comp=2.1)
     # a jangada: vela triangular de pano cru
-    jx, jz = 0.35, 24.0
+    jx, jz = -3.4, 24.0
     c.caixa((jx, 0.12, jz), (2.8, 0.2, 0.8), cor("#8a5c34"), graos=6)
     c.caixa((jx - 0.55, 1.9, jz), (0.12, 3.6, 0.1), cor("#5b3a20"))
     for k in range(14):

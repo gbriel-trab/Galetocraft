@@ -1623,6 +1623,23 @@
    "texto": "Acerta 3 vezes.",
    "acertos": 3
   },
+  "gc052o003": {
+   "nome": "Pinça do Capitão",
+   "texto": "O adversário fica Preso por 2 rodadas: não troca nem esquiva.",
+   "apos_dano": [
+    {
+     "tipo": "prender",
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc052o005": {
+   "nome": "Maré Abissal",
+   "texto": "Afogamento garantido em quem está Preso.",
+   "estado_garantido_se": {
+    "alvo_preso": true
+   }
+  },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
    "texto": "Usa a Defesa Física no lugar do Ataque.",

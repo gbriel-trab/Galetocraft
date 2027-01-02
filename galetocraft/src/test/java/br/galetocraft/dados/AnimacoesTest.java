@@ -180,7 +180,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(51, DadosGaletocraft.get().totalEspecies());
+		assertEquals(52, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final Map<String, JsonObject> clipes = clipes(e.id());
 			final JsonObject desmaio = clipes.get("desmaio"), levantar = clipes.get("levantar"), parado = clipes.get("idle");
@@ -214,7 +214,7 @@ class AnimacoesTest {
 	/** Com que peças dança quem não tem um osso "pe_": o do Vésperon é da mesma peça que a canela; os do mar andam nas asas, nos braços e nas fitas. */
 	private static final Map<String, String> PISA = Map.ofEntries(Map.entry("vesperon", "canela_"), Map.entry("tartugalo", "pata_"), Map.entry("morsgard", "pata_"), Map.entry("nidharok", "pata_"),
 			Map.entry("polvoco", "ponta_"), Map.entry("baiaco", "aleta_"), Map.entry("medusiria", "fita_"), Map.entry("martelion", "asa_"), Map.entry("abissolume", "asa_"), Map.entry("glacibala", "asa_"),
-			Map.entry("orcarrasco", "asa_"));
+			Map.entry("orcarrasco", "asa_"), Map.entry("abissario", "pata_"));
 
 	/** A peça que leva o corpo inteiro: no Nidhárok é o tronco. */
 	private static String inteiro(JsonObject ossos) {
@@ -276,7 +276,7 @@ class AnimacoesTest {
 			// quem nada bate como no mar, mais devagar quanto maior; os outros, depressa
 			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= (Animacoes.de(e.id()).tem("nado") ? 20 : 14), e.id() + ": bate depressa");
 		}
-		assertEquals(48, novos);
+		assertEquals(49, novos);
 	}
 
 	@Test

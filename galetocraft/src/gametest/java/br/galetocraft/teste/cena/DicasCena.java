@@ -66,6 +66,7 @@ public final class DicasCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(AcessoTelas.pluma(2)));
 		palco.esperar(3);
 		palco.foto("lugar_do_mestre" + lingua);
+		palco.fazerNoServidor(p -> br.galetocraft.meta.Caderneta.marcar(p, br.galetocraft.meta.Caderneta.Meta.COMPADRES)); // já cumprida: está à vista
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(3);
 		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("compadres")));

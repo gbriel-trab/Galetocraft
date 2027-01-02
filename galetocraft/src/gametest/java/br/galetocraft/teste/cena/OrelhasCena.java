@@ -15,6 +15,7 @@ import br.galetocraft.desafio.Escada;
 import br.galetocraft.guia.Guia;
 import br.galetocraft.guia.Passo;
 import br.galetocraft.jogador.Recados;
+import br.galetocraft.meta.Caderneta;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ public final class OrelhasCena implements CenaNoJogo {
 		palco.bando("taturico:12");
 		palco.fazerNoServidor(p -> { // quem começa ainda não tem os recados: aqui, já passou do começo
 			Escada.testePor(p, 0, 3);
+			List.of(Caderneta.Meta.values()).subList(0, 6).forEach(m -> Caderneta.marcar(p, m)); // com seis cumpridas, todas as metas grandes estão à vista
 			Guia.testePassos(p, List.of(Passo.values()));
 			Recados.guardar(p, Recados.Assunto.values()[0], Component.literal("Um recado de teste"), null);
 		});

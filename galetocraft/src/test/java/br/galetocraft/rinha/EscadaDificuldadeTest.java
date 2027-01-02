@@ -31,7 +31,7 @@ class EscadaDificuldadeTest {
 		final double[] vence = java.util.stream.Stream.of(new int[] { 20, 20, 20 }, new int[] { 58, 1, 1 }).parallel()
 				.mapToDouble(time -> SimuladorRinha.vitoriasNaEscada(30, time, LUTAS_DO_CARREGADO)).toArray();
 		final double trio = vence[0], carregado = vence[1];
-		assertTrue(trio > 0.18 && trio < 0.35, "o trio parelho continua perto de 26%: " + trio);
+		assertTrue(trio > 0.18 && trio < 0.38, "o trio parelho continua perto de 32% (35% enquanto o Abissário, que é sorteado entre os Míticos, não tem a passiva dele): " + trio);
 		assertTrue(carregado > 0.08 && carregado < trio, "o carregado fica perto de 24%, abaixo do trio parelho: " + carregado);
 	}
 }

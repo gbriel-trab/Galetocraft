@@ -456,6 +456,21 @@ def vesperon(i):
                 i.ponto(*p, c)
 
 
+def abissario(i):
+    topete(i, "#A8202C", (((17, 7), (19, 1.6), (22.6, 1.4)), ((18, 7.4), (23, 3), (26, 4.4))), 2)  # a pluma vermelha do chapéu
+    i.casca("#39464F")
+    i.estampa("#52636C", lambda x, y: (x + y * 2) % 7 < 2 and y > 15), i.estampa("#222B33", lambda x, y: y > 27 + (x % 3 == 0))
+    i.cara("#FFC83A", pele="#46545C", bico="#F0A028", papada="#B8222E", brilha=True)
+    i.estampa("#1B2029", lambda x, y: y < 11), i.estampa("#2A313D", lambda x, y: y < 8 and (x + y) % 5 == 0)  # o tricórnio
+    for x in range(2, 30):  # a aba larga, com o galão de ouro
+        y = 10.4 - 0.022 * (x - 15.5) ** 2
+        i.ponto(x, round(y), "#1B2029"), i.ponto(x, round(y) - 1, "#F0B428" if x % 5 else "#FFE27A")
+    for p, c in (((15, 5), "#F0B428"), ((16, 5), "#FFE27A"), ((14, 6), "#F0B428"), ((17, 6), "#F0B428"), ((15, 7), "#F0B428"), ((16, 7), "#F0B428")):  # o emblema
+        i.ponto(*p, c)
+    i.estampa("#2FA896", lambda x, y: 17 < y < 23 and x in (11, 13, 18, 20) and (x + y) % 3 != 0), i.estampa("#8FF0DC", lambda x, y: 17 < y < 23 and x in (11, 20) and y % 3 == 0)  # a barba de tentáculos
+    i.estampa("#B8222E", lambda x, y: y in (24, 25)), i.estampa("#F0B428", lambda x, y: y in (24, 25) and x in (15, 16))  # a faixa e a bússola
+
+
 def tartugalo(i):
     crista(i)
     i.casca("#4F9A2C")
@@ -677,7 +692,7 @@ def corvino(i):
 
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
             quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
-            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, vesperon, tartugalo, polvoco, baiaco, martelion, morsgard, medusiria,
+            garnaparte, karakanto, alvorante, esporacus, kintsugema, cisnevao, corveu, alectarion, vesperon, abissario, tartugalo, polvoco, baiaco, martelion, morsgard, medusiria,
             abissolume, glacibala, orcarrasco, nidharok, cinerim, marulino, oleana, dunico, ventisco, trovim, cisneve, corvino)
 
 

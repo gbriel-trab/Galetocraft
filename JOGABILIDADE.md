@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 43 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 44 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para a Caixa (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Caixa | Tecla **G** abre o Bando numa página só (refeito na 0.19.0): os cinco à esquerda, o escolhido no meio, o que importa dele à direita e os botões embaixo. A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -31,6 +31,63 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 9 Mestres surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Três galetos refeitos para brilhar (02/01/2027, versão 0.28.0, pedido do dono)
+
+O dono pediu: "Pegue os modelos novos que estão no GitHub, e principalmente o novo do Pirococó que está maravilhoso, nele você vai fazer as melhores animações possíveis, mesmo que tenha que estudar mais, eu quero ele muito bem animado, da melhor forma que você conseguir" e depois "aplique essas animações a todos os 3". Aprovou também as quatro perguntas da entrega anterior.
+
+### Os três
+
+| Galeto | Modelo | Clipes | O jeito dele |
+|---|---|---|---|
+| **Pirococó** | V10 | 71 | as asas são uma capa: fechada, esconde; jogada para trás, ameaça; aberta inteira, é a fênix. O peito respira em brasa e a cauda acende da base para a ponta |
+| **Vésperon** | V5 | 74 | duelista: a asa direita é lâmina, a esquerda arrasta fumaça, a capa chega sempre depois do corpo |
+| **Abissário** (novo) | V1 | 71 | capitão velho: anda com balanço de convés, a maré das costas recua antes de bater, a garra de caranguejo fala por ele, e nada com a onda de vela |
+
+Geometria e textura são as aprovadas, sem nenhuma mudança (`ferramentas/integrar_aprovados.py --conferir`). Só entraram as pálpebras, para eles piscarem. O jeito de cada um mora em `ferramentas/animacao/mestre/`: `brasa.py` é do Pirococó e `capitao.py`, do Abissário. Os gestos do dia a dia (cantar, bocejar, dar nota, sacudir, se exibir) são do corpo inteiro nos três: a capa sobe com o canto, as penas abrem em leque e a garra do capitão estala (`presenca.py`).
+
+### O Abissário no mundo
+
+O Capitão dos Naufrágios: **Encantado** (Mítico), **Água e Escuridão**, 046 no Galetário. Tem tudo o que os outros têm: ovo, estátua, retrato, constelação, estandarte, quadro, pluma viva, ícone do mapa, apelidos, o que deixa e trabalho na base. **A ficha é provisória e é do dono:** [FICHA_ABISSARIO.md](FICHA_ABISSARIO.md).
+
+- **O evento dele é o Navio naufragado**, de noite, na praia nevada ou na costa de pedra. Um casco encalhado aparece no meio. A pessoa recebe na mão a bússola do capitão, e a seta vermelha aponta para a lanterna enterrada mais perto. Cada lanterna desenterrada voa para o navio e acende; a cada uma ele se endireita e ganha um pano de vela. Com as quatro, o navio se abre e o capitão chega.
+- **Três golpes só dele:** Pinça do Capitão (17), Ordem de Abordagem (37) e Maré Abissal (50).
+
+### As quatro respostas aprovadas
+
+| Ponto | Como ficou |
+|---|---|
+| Versos do Granizo, da Penumbra e da Noite dos nove | estão no jogo: as duas folhas da história, as duas estrofes de vitória e a estrofe que chama os nove |
+| Mais golpes de Gelo | o Mestre Granizo ensina golpes novos a 18 galetos: de 11 para 43 aprendizados |
+| Morsgard no time do Granizo | fica, nos dois trios |
+| Selo da Cabana (Cabacocó) | dura 3 rodadas, como já durava; o texto é que dizia 2 |
+
+**Golpes que não cansam a vista:** três golpes deles piscavam um pouco além da régua da casa (2,8% da tela) e foram acalmados. De quebra, na Rinha acelerada o branco dos efeitos agora puxa a cor do elemento: a espuma fica azul-clara e a faísca, alaranjada, onde antes ficavam cinza.
+
+Provas: `EspeciaisTest`, `NarracaoEmInglesTest`, `VozesTest`, `QuadrosDasAlasTest`, `PistasTest`; cenas Encantados, Golpes, Movimento, Mar, Vestidos e Claroes.
+
+## O mato com perigo, e o começo mais leve (02/01/2027, versão 0.28.0, pedido do dono)
+
+O dono pediu: *"pesquise os níveis dos selvagens em jogos nesse estilo, principalmente cobblemon e pixelmon, veja como funciona para eles e replique. Após isso veja os nossos pontos fracos em geral e corrija"*. A pesquisa está em [estudos/niveis_do_mato/ESTUDO.md](estudos/niveis_do_mato/ESTUDO.md), e as medidas, no fim do [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
+| O que mudou | Como se vê | Código e dados | Cena |
+|---|---|---|---|
+| **Nível em volta do Bando** | O galeto do mato nasce até 5 níveis acima ou abaixo do mais forte do Bando de quem está mais perto, dentro da faixa da raridade dele. Perto do começo do mundo, quem está começando só encontra gente fraca. | `spawn/NiveisDoMato`, `niveis_do_mato.json` | Niveis |
+| **Turmas do mato** | Um em cada quatro Caipiras, e um em cada cinco Raçudos, chega com mais um ou dois da mesma espécie, a 5 a 9 blocos uns dos outros. Quem desafia um enfrenta todos, um de cada vez. A mira avisa antes: "turma de 3". A Pena só serve no último. | `spawn/TurmasDoMato`, `rinha/TurmaNaRinha`, `turmas.json` | TurmaNaRinha, Turmas, Visitas |
+| **O botão diz o que o golpe faz** | Três barrinhas mostram se o ataque é leve, forte ou muito forte. O coração é de quem cura, e a estrela, de quem ajuda. Não precisa passar o mouse. | `client/tela/{Simples,TelaRinha}` | Simples |
+| **Mestres que pensam** | A cada três Plumas da pessoa, os Mestres e os galistas de passagem escolhem melhor o golpe. Os primeiros continuam como eram. | `rinha/Comandante`, `comandantes.json` | |
+| **Resguardo** | Quem usa um golpe de apoio recebe metade do dano até agir de novo. A Concentração não conta, e depois da rodada 30 ninguém mais se resguarda. | `dados/Regras`, `rinha/Rinha` | |
+| **Iniciais mais próximos** | Cinerim e Dunico passam a ter a Casca Grossa, e a Pequeno Valente (Corvino, Vagaló e Garnaparte) sobe de +25% para +50%. | `ferramentas/revisao_golpes.py` | |
+| **O livro se abre aos poucos** | Quem começa vê cinco metas e uma coleção. A cada três metas cumpridas, quaisquer que sejam, aparecem mais cinco, e as outras coleções vêm junto. O que a pessoa já fez nunca some. | `meta/Caderneta`, `client/tela/TelaCaderneta` | Agora, Orelhas |
+
+**Travamento consertado:** vencer um Dono de terra derrubava o jogo. Enquanto a cena da vitória corria, `chefe/Donos` procurava quem estava lutando, e já não havia ninguém. Acontecia desde 01/01 (versões 0.26.1 a 0.27.1). A cena Donos prova.
+
+**O galo sem sono dorme no largo:** às vezes o chão do largo ainda não tinha carregado quando ele caía, e ele deitava no meio do mato. Agora ele procura a cama outra vez enquanto boceja.
+
+**Duas decisões antigas do dono mudaram em parte:**
+
+- Em 24/12, os níveis do mato eram "completamente aleatórios" até o 50. O teto de 50 e o sorteio ficam, agora em volta do Bando.
+- Em 30/12, os galetos passaram a chegar "um de cada vez, espalhados". A maioria continua assim. As turmas são a minoria, não ficam coladas e só existem para quem leva três galetos e já tem um no nível 10. Para desligar, é só pôr 0 nas duas chances do `turmas.json`.
 
 ## Nove Mestres, e galetos que trabalham com personalidade (01/01/2027, versão 0.27.0, pedido do dono)
 
@@ -57,7 +114,7 @@ Onde mora cada coisa: `mestre/Plumas` (a lista dos nove), `mestre/NoiteDosMestre
 
 O estudo, com o que Palworld, Pikmin, Dwarf Fortress, Dragon Quest Builders, MineColonies, Pokopia e os cantos de trabalho de verdade ensinam, está em [estudos/trabalho_dos_galetos](estudos/trabalho_dos_galetos/README.md).
 
-- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 51 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
+- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 52 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
 - **Jeito.** Cada galeto tem um jeito só dele, para sempre. Ele se vê no corpo, entre uma batida e outra, e está na ficha.
 
 | Jeito | O que faz |
@@ -218,7 +275,7 @@ A ideia que liga tudo: **explorar → conhecer uma região → trazer coisas del
 | **Savana** | Taturico, Faíscocó, Cinerim, Pirococó | Fogo rende 25% mais na base toda. |
 | **Terras Secas** | Taturico, Salambrasa, Cinerim, Dunico, Pirococó, Cocórak, Alectarion | Mina rende 25% mais na base toda. |
 | **Selva** | Espinhocó, Esporacus, Karakanto, Quetzalcocó | Os moradores deixam presentes melhores no balaio. |
-| **Mar Quente** | Carangocó, Tartugalo, Baiacó, Marulino, Medusíria, Cocórrego, Sirenocó | Pesca rende 25% mais na base toda. |
+| **Mar Quente** | Carangocó, Tartugalo, Baiacó, Marulino, Medusíria, Cocórrego, Sirenocó, Abissário | Pesca rende 25% mais na base toda. |
 | **Mar Frio** | Polvocó, Martélion, Morsgard, Abissolume, Glacibala, Orcarrasco | Carga rende 25% mais na base toda. |
 | **Cavernas** | Axococó, Morcegalo, Kintsugema | Trabalhar na base dá o dobro de XP. |
 | **Nether** | Renacocó, Nidhárok | A base inteira trabalha de noite também. |
@@ -394,6 +451,7 @@ O primeiro vem no segundo dia, e os outros a cada dia e meio, mais ou menos. Cad
 | Corvéu | roda de corvos | encoste no que olha para você |
 | Alectarion | o general de olhos cobertos | chegue perto dele agachado, sem barulho |
 | Vésperon | velas da véspera | acenda as velas que se apagarem |
+| Abissário | navio naufragado | siga a bússola e acenda as lanternas do navio |
 
 Todos os números estão em `dados/encantados.json`. Para testar: `/galetos encantado <espécie>`.
 
@@ -403,7 +461,7 @@ O dono pediu briga territorial, apelidos com a cara de cada galeto, chefões pel
 
 | O que mudou | Como se vê | Código | Cena |
 |---|---|---|---|
-| **Um de cada vez, espalhados** | Os galetos do mato chegam sozinhos, de 24 a 64 blocos da pessoa, e nenhum aparece a menos de 16 blocos de outro (8 na caverna); cabem até 20 em volta de cada um. No mapinha os desenhos são menores, e quem ficaria um em cima do outro vira um só, com o número. Nas terras, a guarda do chefe fica numa roda larga em volta dele. Ninguém mais nasce em bolo nem vem andando atrás de quem joga: cada um passeia em volta do seu lugar. | `spawn/{Visitas,Lugares}`, `mato/vida/PassearGoal`, `client/mapa/{Mapinha,Radar}` | Visitas, Mapa |
+| **Um de cada vez, espalhados** | Os galetos do mato chegam sozinhos (desde a 0.28.0, um em cada quatro ou cinco traz a turma dele), de 24 a 64 blocos da pessoa, e quem não é da mesma turma nunca aparece a menos de 16 blocos de outro (8 na caverna); cabem até 20 em volta de cada um. No mapinha os desenhos são menores, e quem ficaria um em cima do outro vira um só, com o número. Nas terras, a guarda do chefe fica numa roda larga em volta dele. Ninguém mais nasce em bolo nem vem andando atrás de quem joga: cada um passeia em volta do seu lugar. | `spawn/{Visitas,Lugares}`, `mato/vida/PassearGoal`, `client/mapa/{Mapinha,Radar}` | Visitas, Mapa |
 | **Briga por território** | Um canta, o vizinho responde, os dois se encaram e trocam golpes de verdade, com os gestos e os efeitos da Rinha. Quem perde larga penas e foge. Quem ganha canta, vira o dono do pedaço e fica cansado por um minuto: quem o desafiar nessa hora o encontra com metade do Vigor. | `mato/vida/{BrigaGoal,Conversa}`, `mato/Famosos`, `rinha/GolpeSolto` | Brigas |
 | **Invasão** | De vez em quando, um galeto de fora entra numa terra dominada e briga com o chefe dela, na frente de todos, até alguém ajudar um dos lados. Expulsar o invasor rende grãos e a amizade daquela terra. | `terra/Terras` | Terras |
 | **Chefões** | Galetos enormes, de coroa, espalhados pelo mundo. A coroa diz a força (tabela abaixo) e aparece no mapa. Na metade da Vida ele se zanga e bate mais forte. | `chefe/Chefoes`, `dados/chefoes.json` | Chefoes |
@@ -535,7 +593,7 @@ O dono pediu: inicial na primeira forma, evolução no nível 20, mecânicas que
 | **Mato cheio** | Os galetos chegam em turmas com um chefe: seguem, brincam de pega-pega, ciscam, bebem, medem forças, chegam perto de quem passa e debandam juntos. | `spawn/Visitas`, `mato/vida/` | Turmas |
 | **Terras com dono** | Pedaços do mapa em que uma espécie manda, com uma estátua gigante no meio e um chefe bem maior que os outros. Quem o vence fica amigo da terra: ganha um prêmio e, a cada dia em que volta, um presente. | `terra/Terras`, `terra/TerraEstrutura` | Terras |
 | **Treze maravilhas** | Construções soltas pelo mapa: Labirinto Verde, Ninho Gigante, Galo de Pedra, Balão-Galo, Moinho Velho, Torre do Vigia, Acampamento Vazio, Navio Encalhado, Casa na Árvore, Esfinge-Galo, Ovo de Gelo, Carroça Tombada e Pegada Gigante. Cada achado dá Grãos e entra no mapa; as treze dão uma Pena Mestra. | `terra/Maravilhas`, `terra/Solta`; desenho em `ferramentas/` | Terras |
-| **Níveis do mato** | Caipira até o 19, Raçudo até o 30, Campeão até o 40, Encantado até o 50, Lenda no 50. Perto do começo do mundo, só galetos fracos. | `spawn/NiveisDoMato`, `niveis_do_mato.json` | Niveis |
+| **Níveis do mato** | Até 5 níveis acima ou abaixo do mais forte do Bando, dentro da faixa de cada raridade (Caipira até o 44, Encantado até o 50), e a Lenda sempre no 50. Perto do começo do mundo, quem está começando só encontra gente fraca. | `spawn/NiveisDoMato`, `niveis_do_mato.json` | Niveis |
 
 ## Só galetos aprovados no jogo
 
@@ -693,7 +751,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Passivas e golpes originais de #019 a #024** funcionam na Rinha (`rinha/Especiais.java`), com teste automático para cada um. A **Ventania do Quetzalcocó** não acaba sozinha: aparece com "∞" na tela, até outro clima entrar.
 
-**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. De manhã, um galo puxa o outro (cartão aprovado em 23/12): quem já está por ali, até 64 blocos, canta numa fila com as visitas que chegam, do mais longe ao mais perto, um de cada vez, até 8 em uns 10 segundos, e quem fecha é o que dormiu no alto do poleiro. Uma fila por manhã, a mesma para os amigos que estão juntos; debaixo da terra ou numa Rinha não se ouve. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez; desde 27/12 a planície tem morador, o Garnaparte, e eles fazem companhia a ele. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
+**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez (desde a 0.28.0, às vezes em turma). Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. De manhã, um galo puxa o outro (cartão aprovado em 23/12): quem já está por ali, até 64 blocos, canta numa fila com as visitas que chegam, do mais longe ao mais perto, um de cada vez, até 8 em uns 10 segundos, e quem fecha é o que dormiu no alto do poleiro. Uma fila por manhã, a mesma para os amigos que estão juntos; debaixo da terra ou numa Rinha não se ouve. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez; desde 27/12 a planície tem morador, o Garnaparte, e eles fazem companhia a ele. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, e as duas Lendas: o Quetzalcocó, que só desce na tempestade para quem já tem galetos dos 6 elementos, e o Wukocó, que só vem quando ela acaba. Os três primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
@@ -2239,7 +2297,7 @@ O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ga
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, que faltava ao kit ofensivo dele, entrou em 29/11.
 
-**Indomados** (pedido do dono, terceira leva): o nível é sorteado e não olha jogador nenhum. Do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. Desde a 0.13.0 cada raridade tem o seu teto: Caipira até o 19, Raçudo até o 30, Campeão até o 40, Encantado até o 50, também para o rival que volta mais forte. Perto do começo do mundo todos são mansos: até 160 blocos, ninguém passa do 8, e daí em diante cabe um nível a mais a cada 30 blocos. A Lenda é sempre 50 (até a 0.12.0, era 80). Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
+**Indomados** (02/01/2027, pedido do dono: "veja como funciona no Cobblemon e no Pixelmon e replique"): o nível fica em volta do mais forte do Bando de quem está mais perto, **até 5 acima ou abaixo**, e quem está começando encontra do 1 ao 10. Cada raridade tem a sua faixa: Caipira do 1 ao 44, Raçudo do 8 ao 47, Campeão do 16 ao 49, Encantado do 24 ao 50. Quem é forte demais para o Bando sai do quarto de baixo da faixa dele, e quem é fraco demais, do quarto de cima. Perto do começo do mundo é manso para quem está começando: até 160 blocos, quem está abaixo do nível 8 só encontra até o 8, e daí em diante cabe um nível a mais a cada 30 blocos. A Lenda é sempre 50. Até a 0.27.1 o nível era sorteado sem olhar ninguém, e o mato não dava trabalho a partir do nível 20 (a pesquisa e as medidas estão em `estudos/niveis_do_mato/ESTUDO.md`). Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
 
 ## Escolha do inicial (21/11)
 

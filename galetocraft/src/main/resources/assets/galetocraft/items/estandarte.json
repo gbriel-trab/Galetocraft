@@ -446,6 +446,13 @@
 				}
 			},
 			{
+				"when": "galeto_abissario",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_abissario"
+				}
+			},
+			{
 				"when": "galeto_abissolume",
 				"model": {
 					"type": "minecraft:model",

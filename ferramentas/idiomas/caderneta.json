@@ -1,6 +1,8 @@
 {
   "caderneta.raiz.titulo": ["Metas do galista", "Galista's Goals"],
   "caderneta.raiz.verso": ["Vinte linhas, sem cobrança:\nquem caminha sempre alcança.", "Twenty lines, nobody's keeping score:\ntake a step, then take one more."],
+  "caderneta.abre": ["Cumpra mais %s, e aparecem outras metas.", "Finish %s more to reveal new goals."],
+  "caderneta.abre.uma": ["Cumpra mais uma, e aparecem outras metas.", "Finish one more to reveal new goals."],
   "caderneta.raiz.como": ["Vinte metas curtas para conhecer o terreiro. Nenhuma dá força.", "Twenty short goals to learn your way around. None of them makes you stronger."],
 
   "caderneta.inicial.titulo": ["Primeiro parceiro", "First Partner"],

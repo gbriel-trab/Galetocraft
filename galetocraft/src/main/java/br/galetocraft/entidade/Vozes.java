@@ -64,8 +64,8 @@ public final class Vozes {
 
 	private static final Map<String, Float> TONS = Map.ofEntries(
 			// gigantes: vêm do fundo do peito
-			Map.entry("alectarion", 0.5065f), Map.entry("quetzalcoco", 0.52f), Map.entry("nidharok", 0.534f), Map.entry("vesperon", 0.549f), Map.entry("frankoco", 0.56f), Map.entry("glacibala", 0.5855f),
-			Map.entry("karakanto", 0.60f), Map.entry("morsgard", 0.615f), Map.entry("cocorak", 0.63f), Map.entry("orcarrasco", 0.65f), Map.entry("cabacoco", 0.68f), Map.entry("cisnevao", 0.70f),
+			Map.entry("alectarion", 0.50565f), Map.entry("quetzalcoco", 0.52f), Map.entry("nidharok", 0.534f), Map.entry("vesperon", 0.5478f), Map.entry("frankoco", 0.5588f), Map.entry("abissario", 0.57f), Map.entry("glacibala", 0.5855f),
+			Map.entry("karakanto", 0.60f), Map.entry("morsgard", 0.6176f), Map.entry("cocorak", 0.63f), Map.entry("orcarrasco", 0.65f), Map.entry("cabacoco", 0.68f), Map.entry("cisnevao", 0.70f),
 			Map.entry("martelion", 0.7145f), Map.entry("cocorrego", 0.73f), Map.entry("alvorante", 0.75f), Map.entry("wukoco", 0.77f),
 			// pesados e mandões
 			Map.entry("abissolume", 0.79f), Map.entry("carangoco", 0.81f), Map.entry("corveu", 0.83f), Map.entry("cocorvolt", 0.85f), Map.entry("tartugalo", 0.87f), Map.entry("castoroco", 0.89f), Map.entry("renacoco", 0.93f),

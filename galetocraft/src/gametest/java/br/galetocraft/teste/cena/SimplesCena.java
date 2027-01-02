@@ -79,6 +79,8 @@ public final class SimplesCena implements CenaNoJogo {
 			palco.esperar(4);
 			palco.foto("golpes_na_rinha");
 		});
+		palco.esperar(6);
+		palco.foto("golpes_na_janela_pequena");
 		palco.conferir(!embalo(), "sem a Torcida cheia, nada de Embalo");
 		palco.fazerNoServidor(p -> AcessoRinha.soCom(p, "G002")); // um golpe de ataque: o de apoio não gasta o Embalo
 		vigorCheio();

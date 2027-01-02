@@ -45,6 +45,7 @@ final class Provas {
 			case "corvos" -> new Corvos();
 			case "passos" -> new Passos();
 			case "velas" -> new Velas();
+			case "naufragio" -> new Naufragio();
 			default -> throw new IllegalArgumentException("tarefa que não existe: " + nome);
 		};
 	}
@@ -799,6 +800,39 @@ final class Provas {
 		@Override
 		boolean fica(Coisa x) {
 			x.estado = 1; // antes de ele chegar, todas se apagam
+			return true;
+		}
+	}
+
+	// ---------------------------------------------------------------- Abissário: o navio naufragado
+
+	/** A bússola do capitão aponta para a lanterna perdida mais perto. Quem chega nela a acende, e ela volta voando para o navio. */
+	private static final class Naufragio extends Prova {
+		private Coisa navio;
+
+		@Override
+		void montar() {
+			navio = c.por(Que.NAVIO, c.meio);
+			navio.giro = c.mundo.getRandom().nextFloat() * 360;
+			for (int i = 0; i < c.evento.passos(); i++)
+				c.por(Que.LANTERNA, c.algum(6.5, Cenario.RAIO, 6, c.todas(Que.LANTERNA).stream().map(k -> k.onde).toList())).giro = c.mundo.getRandom().nextFloat() * 360;
+		}
+
+		@Override
+		double alcance(Coisa x) {
+			return x.que == Que.LANTERNA && x.estado == 0 ? 1.8 : 0;
+		}
+
+		@Override
+		void tocou(ServerPlayer p, Coisa x) {
+			c.fez(x.onde);
+			x.estado = navio.estado = c.feitos(); // o número diz em que gancho do navio ela vai ficar
+			c.som(x.onde, SoundEvents.FLINTANDSTEEL_USE, 0.8f, 0.9f);
+			c.som(c.meio, SoundEvents.BELL_BLOCK, 0.9f, 0.55f + 0.05f * x.estado);
+		}
+
+		@Override
+		boolean fica(Coisa x) {
 			return true;
 		}
 	}

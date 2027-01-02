@@ -1,0 +1,8 @@
+{
+  "mira.turma": ["%1$s · turma de %2$s", "%1$s · gang of %2$s"],
+  "rinha.turma.topou": ["Uma turma topou a briga: %1$s de uma vez! %2$s vem na frente!", "A gang of %1$s takes the challenge! %2$s goes first!"],
+  "rinha.turma.entra": ["Agora é a vez de outro %s da turma!", "Another %s from the gang steps in!"],
+  "rinha.turma.sai": ["%s dá lugar a outro da turma.", "%s makes way for another one."],
+  "rinha.turma.venceu": ["%s caiu, e era o último da turma!", "%s is down, the last of the gang!"],
+  "rinha.captura.turma": ["Os outros da turma não deixam! A Pena só serve no último.", "The gang won't let you! The Feather only works on the last one."]
+}

@@ -142,12 +142,15 @@ public final class ModEntidades {
 	/** #051 Nidhárok, o Devorador do Abismo: 6 blocos até a ponta da asa erguida, e a caixa só até a cabeça (ver DESENHO). A ficha é provisória. */
 	public static final EntityType<GaloEntity> NIDHAROK = galo("nidharok", 2.6f, 4.2f, true, 120, 0.27, 12);
 
+	/** #052 Abissário, o Capitão dos Naufrágios (02/01/2027): 2 blocos até a crista, como foi aprovado. A ficha é provisória. */
+	public static final EntityType<GaloEntity> ABISSARIO = galo("abissario", 1.0f, 2.0f, false, 52, 0.27, 8);
+
 	/** A altura que o modelo desta espécie tem no jogo, em blocos: a da caixa, menos em quem tem asa erguida. */
 	public static float alturaDoDesenho(EntityType<?> tipo) {
 		return DESENHO.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getPath(), tipo.getHeight());
 	}
 
-	/** Todas as espécies, pela ordem de criação (#001 a #051). */
+	/** Todas as espécies, pela ordem de criação (#001 a #052). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */
