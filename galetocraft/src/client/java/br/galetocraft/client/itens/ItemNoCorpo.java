@@ -88,13 +88,13 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	 * descem para trás (graus) e a largura.
 	 */
 	private static final Map<String, float[]> COSTAS = Map.of("nidharok", new float[] { 60, 5, 30, 32 }, "glacibala", new float[] { 39, 3, 4, 26 },
-			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 });
+			"medusiria", new float[] { 22, 4.5f, 75, 10.5f }, "abissolume", new float[] { 16, 4, 20, 14 }, "abissario", new float[] { 18.3f, 5.6f, 64, 9.5f });
 
 	/** As garras de quem tem a pata grande demais para uma bota, em pixels: quanto fica de fora de cada lado e na frente. */
 	private static final Map<String, float[]> GARRAS = Map.of("nidharok", new float[] { 7.5f, 7.5f });
 
-	/** O peito de quem anda com a cabeça longe dele: a altura e a frente. */
-	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 });
+	/** O peito de quem anda com a cabeça longe dele, ou com a barbela e o broche na frente do pescoço: a altura e a frente. */
+	private static final Map<String, float[]> PEITO = Map.of("nidharok", new float[] { 26, -28 }, "pirococo", new float[] { 44, -9.5f });
 
 	private final String especie;
 	private @Nullable BakedGeoModel medido;
