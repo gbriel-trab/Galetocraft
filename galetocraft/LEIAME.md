@@ -1,6 +1,6 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**: 43 espécies adultas e oito primeiras formas, do **Cinerim** (001 no Galetário) ao **Nidhárok** (051), com captura,
+Galos lendários para o Minecraft **1.21.11**: 44 espécies adultas e oito primeiras formas, do **Cinerim** (001 no Galetário) ao **Nidhárok** (052), com captura,
 Rinha por turnos, Mestres, Galetário, mapa e vilas com lojas.
 
 ## Versões
@@ -21,7 +21,7 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.27.1.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.28.0.jar`.
 
 Para entregar, vale apertar o arquivo sem mudar nada por dentro (uns 4 MB a menos): `pip install pyoxipng deflate pillow` e depois
 `python ../ferramentas/enxugar_jar.py ENTRADA.jar SAIDA.jar`. Ele só grava se cada arquivo abrir igualzinho ao de antes.
@@ -31,7 +31,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.27.1.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
+   - `galetocraft-0.28.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
 3. No jogo, os ovos geradores de todas as espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
@@ -123,12 +123,13 @@ lugar certo quando se roda `revisao_combate.py`. Para ver esta tabela de novo: `
 | 043 | Frankocó | Épico | Terra e Elétrico | #020 |
 | 044 | Renacocó | Mítico | Fogo | #019 |
 | 045 | Sirenocó | Mítico | Água e Ar | #022 |
-| 046 | Alectarion | Mítico | Terra | #032 |
-| 047 | Alvorante | Mítico | Ar e Escuridão | #027 |
-| 048 | Vésperon | Mítico | Escuridão e Gelo | #041 |
-| 049 | Quetzalcocó | Lendário | Ar e Planta | #023 |
-| 050 | Wukocó | Lendário | Ar e Terra | #024 |
-| 051 | Nidhárok | Lendário | Escuridão e Fogo | #051 |
+| 046 | Abissário | Mítico | Água e Escuridão | #052 |
+| 047 | Alectarion | Mítico | Terra | #032 |
+| 048 | Alvorante | Mítico | Ar e Escuridão | #027 |
+| 049 | Vésperon | Mítico | Escuridão e Gelo | #041 |
+| 050 | Quetzalcocó | Lendário | Ar e Planta | #023 |
+| 051 | Wukocó | Lendário | Ar e Terra | #024 |
+| 052 | Nidhárok | Lendário | Escuridão e Fogo | #051 |
 
 ## Atualizar um modelo
 A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada

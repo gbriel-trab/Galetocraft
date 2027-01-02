@@ -197,12 +197,13 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | 043 Frankocó | Instinto de Reconstrução | Uma vez por Rinha, quando um golpe o deixa abaixo da metade do Vigor, ele se costura e recupera 25%. |
 | 044 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha. No fim da rodada, queima uma e cura 10% do Vigor do mais ferido do Bando, em campo ou na reserva. |
 | 045 Sirenocó | Partitura das Marés | Golpe mágico de Água, golpe mágico de Ar e suporte são notas. Com as três, em qualquer ordem, a melodia encanta o adversário: ele perde a próxima vez. |
-| 046 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
-| 047 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
-| 048 Vésperon | Asa Caída | Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir. |
-| 049 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
-| 050 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
-| 051 Nidhárok | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| 046 Abissário | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
+| 047 Alectarion | Adaptação | Depois do primeiro golpe de um elemento, recebe 25% menos dano dele; depois do segundo, 50%. Golpe Neutro fura. Um estado negativo dura só 1 rodada, e depois não pega mais. Perde tudo ao sair de campo. |
+| 048 Alvorante | Eclipse Total | Entra em campo com a Lua no céu. Ataque físico que acerta acende o Sol; mágico, a Lua. Com os dois, recupera 40 de fôlego, e o próximo ataque causa +100% de dano e ninguém esquiva. Se derrubar, o Eclipse continua. |
+| 049 Vésperon | Asa Caída | Abaixo da metade do Vigor, a asa acorda: todo ataque físico que acerta ganha um golpe dela, com metade do dano, e nenhuma cura funciona nele. Uma vez por Rinha, o golpe que o derrubaria com a asa dormindo o deixa de joelhos, com 1 de Vigor. Sair de campo põe a asa para dormir. |
+| 050 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano, os de Planta não enfraquecem e golpes super eficazes causam 50% menos dano nele. |
+| 051 Wukocó | Bastão Indomável | Nenhum estado negativo pega nele. Cada golpe físico que acerta e cada estado negativo que tentam pôr nele fazem o bastão crescer: +25% de dano físico, depois +50%, até sair de campo. |
+| 052 Nidhárok | Passiva a escolher | Este galeto ainda não tem passiva: ela vai ser escolhida. |
 <!-- fim PASSIVAS -->
 
 ## Comida, marmita e adereço
@@ -408,12 +409,13 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | 043 Frankocó | Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte. |
 | 044 Renacocó | Abaixo da metade do Vigor, para de atacar e se cura. |
 | 045 Sirenocó | Canta a melodia inteira: um golpe de Água, um de Ar e um suporte. Derrube-a antes da terceira nota. |
-| 046 Alectarion | Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento. |
-| 047 Alvorante | Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia. |
-| 048 Vésperon | Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
-| 049 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
-| 050 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
-| 051 Nidhárok | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
+| 046 Abissário | Primeiro prende você na pinça, depois solta a maré. Troque de galeto antes de ele fechar a pinça. |
+| 047 Alectarion | Estudioso: primeiro se adapta ao seu elemento, depois junta fôlego e solta o golpe mais forte. Bata com golpe Neutro ou troque por um galeto de outro elemento. |
+| 048 Alvorante | Alterna físico e mágico. No Eclipse Total, solta o golpe mais forte. Derrube-o antes ou troque por quem aguenta magia. |
+| 049 Vésperon | Duelista: primeiro uiva e acorda a asa, depois vem com o golpe mais forte. Bata nele enquanto uiva. |
+| 050 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
+| 051 Wukocó | Exibido: com o bastão pequeno, usa golpes baratos. No tamanho máximo, perde uma rodada se gabando e depois só solta o golpe mais forte. |
+| 052 Nidhárok | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
 <!-- fim HABITOS -->
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
@@ -650,7 +652,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Sinal de Revezamento | 40 | O próximo aliado a entrar causa +25% de dano nos 3 primeiros ataques. |
 | Descarga Sináptica | 50 | Os 2 próximos ataques acertam mais 1 vez, com metade do dano. |
 
-### Escuridão · ataques (15)
+### Escuridão · ataques (16)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -662,6 +664,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Devorador de Trevas | 50 | 80 físico | Recupera 50% do dano causado. |
 | Luz Apagada | 50 | 80 físico | +50% de esquiva por 1 rodada. |
 | Queda do Abismo | 70 | 110 físico | Atravessa proteções, escudos e bônus de defesa. |
+| Maré Abissal | 80 | 130 físico | Afogamento garantido em quem está Preso. |
 | Revoada do Eclipse | 80 | 130 físico | Acerta 2 vezes se tiver uma ilusão (a 2ª com metade do dano). |
 | Três Quedas | 80 | 130 físico | Acerta 3 vezes, cada queda mais forte: 20, 40 e 70 de poder. |
 | Vulto na Janela | 30 | 70 mágico | O próximo ataque do adversário causa 25% menos dano. |
@@ -670,7 +673,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Veredito da Porta Fechada | 70 | 120 mágico | +50% de dano em quem tem o Selo da Cabana, e o Selo se desfaz. |
 | Noite ao Meio-Dia | 80 | 130 mágico | No Eclipse Total, atravessa proteções, escudos e bônus de defesa. |
 
-### Escuridão · suportes (8)
+### Escuridão · suportes (9)
 
 | Golpe | Fôlego | O que faz |
 |---|---|---|
@@ -678,6 +681,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
 | Fumaça e Espelhos | 40 | Por 3 rodadas, os ataques do adversário têm 25% de chance de errar. |
 | Luz que Chama | 40 | O adversário fica Preso por 2 rodadas: não troca nem esquiva. Os 2 próximos golpes no adversário causam +25% de dano. |
+| Ordem de Abordagem | 40 | Os 3 próximos ataques causam +25% de dano. O próximo ataque age primeiro. |
 | Presságio | 40 | Cria uma ilusão: o próximo golpe recebido acerta nela. Não pode ser usado duas vezes seguidas. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Truque Trocado | 40 | Age primeiro. Troca por um aliado da reserva, que entra com uma ilusão. |
@@ -938,7 +942,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
 | Véu de Penas | 40 | Ele se adapta uma vez ao elemento do adversário, sem precisar apanhar. |
 
-### Água · ataques (31)
+### Água · ataques (32)
 
 | Golpe | Fôlego | Poder | O que faz |
 |---|---|---|---|
@@ -949,6 +953,7 @@ Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
 | Açoite de Corredeira | 40 | 70 físico | O adversário perde 20 de fôlego (40 se estiver Afogado). |
 | Execução | 40 | 80 físico | +50% de dano em quem está abaixo da metade do Vigor. |
 | Fôlego de Ressaca | 40 | 70 físico | Rouba 10 de fôlego do adversário. |
+| Pinça do Capitão | 40 | 70 físico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Espirro de Espinhos | 50 | 30 físico | Acerta 3 vezes. Cada acerto tem 25% de chance de Envenenamento. |
 | Quebra-Cais | 60 | 100 físico | Usa a Defesa Física no lugar do Ataque. +50% de dano se o adversário tiver mais fôlego que o usuário. |
 | Boca do Abismo | 70 | 100 físico | Recupera 50% do dano causado. |

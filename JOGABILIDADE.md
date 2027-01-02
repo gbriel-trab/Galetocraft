@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 43 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 44 espécies e oito primeiras formas, matriz elemental com tipagem dupla, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para a Caixa (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Caixa | Tecla **G** abre o Bando numa página só (refeito na 0.19.0): os cinco à esquerda, o escolhido no meio, o que importa dele à direita e os botões embaixo. A **Caixa de Galetos** (um bloco, desde a 0.13.0) organiza quem anda no Bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -31,6 +31,38 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 9 Mestres surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Três galetos refeitos para brilhar (02/01/2027, versão 0.28.0, pedido do dono)
+
+O dono pediu: "Pegue os modelos novos que estão no GitHub, e principalmente o novo do Pirococó que está maravilhoso, nele você vai fazer as melhores animações possíveis, mesmo que tenha que estudar mais, eu quero ele muito bem animado, da melhor forma que você conseguir" e depois "aplique essas animações a todos os 3". Aprovou também as quatro perguntas da entrega anterior.
+
+### Os três
+
+| Galeto | Modelo | Clipes | O jeito dele |
+|---|---|---|---|
+| **Pirococó** | V10 | 71 | as asas são uma capa: fechada, esconde; jogada para trás, ameaça; aberta inteira, é a fênix. O peito respira em brasa e a cauda acende da base para a ponta |
+| **Vésperon** | V5 | 74 | duelista: a asa direita é lâmina, a esquerda arrasta fumaça, a capa chega sempre depois do corpo |
+| **Abissário** (novo) | V1 | 71 | capitão velho: anda com balanço de convés, a maré das costas recua antes de bater, a garra de caranguejo fala por ele, e nada com a onda de vela |
+
+Geometria e textura são as aprovadas, sem nenhuma mudança (`ferramentas/integrar_aprovados.py --conferir`). Só entraram as pálpebras, para eles piscarem. O jeito de cada um mora em `ferramentas/animacao/mestre/`: `brasa.py` é do Pirococó e `capitao.py`, do Abissário.
+
+### O Abissário no mundo
+
+O Capitão dos Naufrágios: **Encantado** (Mítico), **Água e Escuridão**, 046 no Galetário. Tem tudo o que os outros têm: ovo, estátua, retrato, constelação, estandarte, quadro, pluma viva, ícone do mapa, apelidos, o que deixa e trabalho na base. **A ficha é provisória e é do dono:** [FICHA_ABISSARIO.md](FICHA_ABISSARIO.md).
+
+- **O evento dele é o Navio naufragado**, de noite, na praia nevada ou na costa de pedra. Um casco encalhado aparece no meio. A pessoa recebe na mão a bússola do capitão, e a seta vermelha aponta para a lanterna enterrada mais perto. Cada lanterna desenterrada voa para o navio e acende; a cada uma ele se endireita e ganha um pano de vela. Com as quatro, o navio se abre e o capitão chega.
+- **Três golpes só dele:** Pinça do Capitão (17), Ordem de Abordagem (37) e Maré Abissal (50).
+
+### As quatro respostas aprovadas
+
+| Ponto | Como ficou |
+|---|---|
+| Versos do Granizo, da Penumbra e da Noite dos nove | estão no jogo: as duas folhas da história, as duas estrofes de vitória e a estrofe que chama os nove |
+| Mais golpes de Gelo | o Mestre Granizo ensina golpes novos a 18 galetos: de 11 para 43 aprendizados |
+| Morsgard no time do Granizo | fica, nos dois trios |
+| Selo da Cabana (Cabacocó) | dura 3 rodadas, como já durava; o texto é que dizia 2 |
+
+Provas: `EspeciaisTest`, `NarracaoEmInglesTest`, `VozesTest`, `QuadrosDasAlasTest`, `PistasTest`; cenas Encantados, Golpes, Movimento, Mar, Vestidos e Claroes.
 
 ## Nove Mestres, e galetos que trabalham com personalidade (01/01/2027, versão 0.27.0, pedido do dono)
 
@@ -57,7 +89,7 @@ Onde mora cada coisa: `mestre/Plumas` (a lista dos nove), `mestre/NoiteDosMestre
 
 O estudo, com o que Palworld, Pikmin, Dwarf Fortress, Dragon Quest Builders, MineColonies, Pokopia e os cantos de trabalho de verdade ensinam, está em [estudos/trabalho_dos_galetos](estudos/trabalho_dos_galetos/README.md).
 
-- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 51 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
+- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 52 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
 - **Jeito.** Cada galeto tem um jeito só dele, para sempre. Ele se vê no corpo, entre uma batida e outra, e está na ficha.
 
 | Jeito | O que faz |
@@ -218,7 +250,7 @@ A ideia que liga tudo: **explorar → conhecer uma região → trazer coisas del
 | **Savana** | Taturico, Faíscocó, Cinerim, Pirococó | Fogo rende 25% mais na base toda. |
 | **Terras Secas** | Taturico, Salambrasa, Cinerim, Dunico, Pirococó, Cocórak, Alectarion | Mina rende 25% mais na base toda. |
 | **Selva** | Espinhocó, Esporacus, Karakanto, Quetzalcocó | Os moradores deixam presentes melhores no balaio. |
-| **Mar Quente** | Carangocó, Tartugalo, Baiacó, Marulino, Medusíria, Cocórrego, Sirenocó | Pesca rende 25% mais na base toda. |
+| **Mar Quente** | Carangocó, Tartugalo, Baiacó, Marulino, Medusíria, Cocórrego, Sirenocó, Abissário | Pesca rende 25% mais na base toda. |
 | **Mar Frio** | Polvocó, Martélion, Morsgard, Abissolume, Glacibala, Orcarrasco | Carga rende 25% mais na base toda. |
 | **Cavernas** | Axococó, Morcegalo, Kintsugema | Trabalhar na base dá o dobro de XP. |
 | **Nether** | Renacocó, Nidhárok | A base inteira trabalha de noite também. |
@@ -394,6 +426,7 @@ O primeiro vem no segundo dia, e os outros a cada dia e meio, mais ou menos. Cad
 | Corvéu | roda de corvos | encoste no que olha para você |
 | Alectarion | o general de olhos cobertos | chegue perto dele agachado, sem barulho |
 | Vésperon | velas da véspera | acenda as velas que se apagarem |
+| Abissário | navio naufragado | siga a bússola e acenda as lanternas do navio |
 
 Todos os números estão em `dados/encantados.json`. Para testar: `/galetos encantado <espécie>`.
 

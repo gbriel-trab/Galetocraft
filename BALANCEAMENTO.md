@@ -276,7 +276,7 @@ A última coluna conta galetos vencidos, e é a dos adversários que acompanham 
 - **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
 - **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 29 vitórias entrando em campo uma vez por Rinha (como antes) e em 57 só assistindo.
 - **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 1.769 capturas, contra 163 vitórias.
-- **Espécie nova acaba.** As 51 espécies juntas valem umas 82 vitórias contra Caipira, metade do caminho do 5 ao 50, uma vez só por jogador.
+- **Espécie nova acaba.** As 52 espécies juntas valem umas 84 vitórias contra Caipira, metade do caminho do 5 ao 50, uma vez só por jogador.
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->
@@ -681,6 +681,13 @@ As faixas não contam Glacibala, Orcarrasco e Nidhárok: os números deles são 
 
 - **Os sete Caipiras e Raçudos** usam as passivas divididas (o Morsgard, Osso Duro; o Tartugalo também) e têm três golpes só deles, nos níveis 17, 37 e 50.
 - **O Nidhárok luta sem passiva**, e por isso hoje vence como um Campeão: ela e a ficha são do dono. Ele leva o quádruplo de um golpe de Água, e 16 dos 51 são de Água.
+
+### O Abissário (02/01/2027, versão 0.28.0, provisório)
+
+Entrou com números provisórios, à espera da [ficha do dono](FICHA_ABISSARIO.md): 120 / 80 / 95 / 85 / 110 / 60 (soma 550, como os outros Encantados) e **sem passiva**. Sem ela, vence 40 de cada 100 duelos no nível 20 e 46 no nível 50. No nível 50, o Pirococó sem a passiva dele venceria 37, o Esporocó 51, o Vésperon 56 e o Cocórrego 69: o Abissário está no meio, falta só a passiva.
+
+- **Escada do galinheiro:** como ele entra no sorteio dos Encantados, um trio de nível 20 no degrau 30 passou de 32 para 35 vitórias em 100. Sem ele no sorteio, continua em 32.
+- **Golpes de Gelo com o Mestre Granizo:** eram 11 aprendizados, agora são 43. A escada não mudou nada com eles.
 
 ### O Vésperon, antes e depois
 
