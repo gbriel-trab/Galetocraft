@@ -32,7 +32,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** O que um galo do telhado lembra: quem o pôs, para que Mestre (ou, vencidos os sete, para que Dono do Pedaço) aponta e os lugares que já achou. */
+/** O que um galo do telhado lembra: quem o pôs, para que Mestre (ou, vencidos os nove, para que Dono do Pedaço) aponta e os lugares que já achou. */
 public final class GaloDoTelhadoMemoria extends BlockEntity {
 	private static final Codec<Map<String, BlockPos>> LUGARES = Codec.unboundedMap(Codec.STRING, BlockPos.CODEC);
 	/** De quanto em quanto tempo ele confere se o Mestre para quem aponta já foi vencido. */
@@ -141,7 +141,7 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		return true;
 	}
 
-	/** O próximo Dono do Pedaço de quem já venceu os sete Mestres e tem um galeto à altura, ou null. */
+	/** O próximo Dono do Pedaço de quem já venceu os nove Mestres e tem um galeto à altura, ou null. */
 	private static Donos.@Nullable Proximo chefe(ServerLevel mundo, @Nullable ServerPlayer d) {
 		return d != null && mundo == mundo.getServer().overworld() && Donos.pareo(d) ? Donos.proximo(d).orElse(null) : null;
 	}
@@ -221,7 +221,7 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 				mestre.startsWith(DONO) ? Textos.t("galo_do_telhado.lugar.dono", DonosRegras.N.dono(mestre).nivel()) : Textos.t("galo_do_telhado.lugar." + mestre));
 	}
 
-	/** Os sete já têm cor, e ele não aponta para ninguém: faltam Donos, e o Bando ainda é fraco; ou não falta mais nada. */
+	/** Os nove já têm cor, e ele não aponta para ninguém: faltam Donos, e o Bando ainda é fraco; ou não falta mais nada. */
 	private MutableComponent depoisDosSete(ServerLevel mundo) {
 		final ServerPlayer d = noJogo(mundo);
 		if (d != null && Donos.proximo(d).isPresent() && !Donos.pareo(d))

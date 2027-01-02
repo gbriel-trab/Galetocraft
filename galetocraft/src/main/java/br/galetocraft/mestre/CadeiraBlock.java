@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Cadeira de macarrão de um Mestre: ferro redondo pintado e fios de plástico esticados. São sete, uma por Mestre, e cada uma tem a
+ * Cadeira de macarrão de um Mestre: ferro redondo pintado e fios de plástico esticados. São nove, uma por Mestre, e cada uma tem a
  * cor, o trançado e o recorte do encosto dele. Não tem receita: é prêmio.
  *
  * <p>Ao pôr do sol o dono da cor vem sentar nela ({@link Cadeiras}); fora disso, quem quiser senta.
@@ -73,7 +73,7 @@ public final class CadeiraBlock extends BlocoDoTerreiro implements EntityBlock, 
 		MEMORIA = ModBlocos.memoria("cadeira", CadeiraMemoria::new, CADEIRAS.values().toArray(Block[]::new));
 	}
 
-	/** As sete cadeiras, pelo Mestre, na ordem das plumas. */
+	/** As nove cadeiras, pelo Mestre, na ordem das plumas. */
 	public static Map<String, CadeiraBlock> cadeiras() {
 		return Collections.unmodifiableMap(CADEIRAS);
 	}

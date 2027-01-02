@@ -32,13 +32,14 @@ public final class LevantarCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> Palco.galetos(p).forEach(g -> g.desmaiar(true)));
 			palco.esperar(44);
 			palco.foto(nome + "_caido");
-			palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().allMatch(g -> g.levantar() == 64 && g.levantar() == 0)), nome + ": levantar dura 64 ticks e só vale para quem caiu");
+			palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.levantar() == g.clipes().ticks("levantar") && g.levantar() == 0).count()) == fila.size(), nome + ": levantar dura o que dura o clipe de cada um (64 ticks; 80 no Nidhárok) e só vale para quem caiu");
 			int t = 0;
 			for (int foto : FOTOS) {
 				palco.esperar(foto - t);
 				t = foto;
 				palco.foto(String.format("%s_t%02d", nome, foto));
 			}
+			palco.esperar(8);
 			palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> g.isDesmaiado() || g.isLevantando())), nome + ": todos de pé");
 		}
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);

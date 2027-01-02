@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=south": {
+			"model": "galetocraft:block/obra_prima_obra"
+		},
+		"facing=west": {
+			"model": "galetocraft:block/obra_prima_obra",
+			"y": 90
+		},
+		"facing=north": {
+			"model": "galetocraft:block/obra_prima_obra",
+			"y": 180
+		},
+		"facing=east": {
+			"model": "galetocraft:block/obra_prima_obra",
+			"y": 270
+		}
+	}
+}

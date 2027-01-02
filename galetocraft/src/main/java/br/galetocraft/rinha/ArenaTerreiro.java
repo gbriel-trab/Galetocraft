@@ -324,7 +324,7 @@ final class ArenaTerreiro {
 	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada lado, atrás da luta, com um estandarte de pano
 	 * pendurado numa travessa e ponta em losango. O do adversário (à direita de quem olha) é vermelho, com um emblema
 	 * dourado. O do jogador (à esquerda) tem o pano, o desenho e o nome que ele escolheu no Galetário ({@link Estandarte}) e é
-	 * coroado pelas sete plumas dos Mestres (ideia 19): fica no pedaço da cerca em que ninguém o tapa e na altura em que os
+	 * coroado pelas nove plumas dos Mestres (ideia 19): fica no pedaço da cerca em que ninguém o tapa e na altura em que os
 	 * cartões da tela não o cobrem. Em terreno torto nenhum dos dois aparece.
 	 *
 	 * @param pessoa o adversário de carne e osso, que assiste de dentro da roda (null contra indomado)

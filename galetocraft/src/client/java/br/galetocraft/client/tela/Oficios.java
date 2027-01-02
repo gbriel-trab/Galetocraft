@@ -7,6 +7,7 @@ import java.util.Map;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.Jeito;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import net.minecraft.client.gui.Font;
@@ -50,10 +51,10 @@ final class Oficios {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, i >= nivel ? VAZIO : aprendeu && i == nivel - 1 ? APRENDIDO : CHEIO, x, y, PONTO, PONTO);
 	}
 
-	/** De que largura é a fila desta espécie. */
+	/** De que largura é a fila de um galeto desta espécie, com o jeito dele no fim. */
 	static int largura(String especie) {
 		final int n = Talentos.de(especie).size();
-		return Math.max(0, n * (LARGURA + VAO) - VAO) + (Talentos.varaANoite(especie) ? VAO + LUA : 0);
+		return n == 0 ? 0 : n * (LARGURA + VAO) + (Talentos.varaANoite(especie) ? LUA + VAO : 0) + DESENHO;
 	}
 
 	/**
@@ -70,11 +71,25 @@ final class Oficios {
 				dica.addAll(dica(font, t, especie, dele));
 			x += LARGURA + VAO;
 		}
-		if (!Talentos.varaANoite(especie))
+		if (Talentos.varaANoite(especie)) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, DA_NOITE, x, y + (DESENHO - LUA) / 2, LUA, LUA);
+			if (toque != null && toque.ler("trabalho.noite", x - 1, y + 2, LUA + 2, DESENHO - 4, mx, my))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("oficio.noite")));
+			x += LUA + VAO;
+		}
+		if (dele == null || Talentos.de(especie).isEmpty())
 			return;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, DA_NOITE, x, y + (DESENHO - LUA) / 2, LUA, LUA);
-		if (toque != null && toque.ler("trabalho.noite", x - 1, y + 2, LUA + 2, DESENHO - 4, mx, my))
-			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("oficio.noite")));
+		final Jeito j = Jeito.de(dele);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, j.desenho(), x, y, DESENHO, DESENHO);
+		if (toque != null && toque.ler("trabalho.jeito", x, y, DESENHO, DESENHO, mx, my))
+			dica.addAll(doJeito(font, j));
+	}
+
+	/** O jeito dele, e o que ele traz de bom. */
+	static List<FormattedCharSequence> doJeito(Font font, Jeito j) {
+		final List<FormattedCharSequence> l = new ArrayList<>(Galinheiro.frase(font, 0xFFC23D, Textos.t("jeito.titulo", j.nome())));
+		l.addAll(Galinheiro.frase(font, 0xFFF4E0, j.frase()));
+		return l;
 	}
 
 	/** De que largura são os da espécie no canto da prancha dela, com a lua. */
@@ -139,9 +154,10 @@ final class Oficios {
 		l.addAll(Galinheiro.frase(font, 0xFFF4E0, t.frase()));
 		if (dele == null)
 			return l;
-		if (Talentos.aprendeu(dele, t))
-			l.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("oficio.aprendeu")));
-		else if (nasce < Talentos.NIVEL_MAXIMO)
+		if (Talentos.aprendeu(dele, t)) {
+			for (String s : new String[] { "oficio.aprendeu", dele.memoria().comObraPrima(t) ? "oficio.obra_prima" : "oficio.falta_mostrar" })
+				l.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t(s)));
+		} else if (nasce < Talentos.NIVEL_MAXIMO)
 			l.addAll(Galinheiro.frase(font, 0xDCC3A0, Textos.t("oficio.falta", dele.memoria().servicos(t), Talentos.PARA_APRENDER)));
 		return l;
 	}

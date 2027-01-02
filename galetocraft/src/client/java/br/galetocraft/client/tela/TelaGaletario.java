@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Espécies</b> (da página 3 em diante): as pranchas numeradas, 24 em cada folha. Só o que já foi capturado mostra o ícone e o
  * nome (status só depois de obter o galeto, pedido do dono); o resto é silhueta em sépia.</li>
  * <li><b>Galolpeteca</b>: os golpes.</li>
- * <li><b>Plumas</b>: o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa. Abre-se pelas metas ({@link TelaCaderneta}).</li>
+ * <li><b>Plumas</b>: o estandarte com as nove plumas dos Mestres e o lugar onde cada um acampa. Abre-se pelas metas ({@link TelaCaderneta}).</li>
  * </ul>
  * Pouco texto: o detalhe aparece ao passar o mouse.
  */
@@ -325,8 +325,8 @@ public class TelaGaletario extends TelaBase {
 		return plumas().ponto(i);
 	}
 
-	/** Para o teste automático: o meio do botão "Chamar os sete". */
-	public int[] testeBotaoDosSete() {
+	/** Para o teste automático: o meio do botão "Chamar os nove". */
+	public int[] testeBotaoDaNoite() {
 		return plumas().botao();
 	}
 

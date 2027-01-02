@@ -23,7 +23,7 @@ final class Permanentes {
 	private static final int SOME = 9;
 	/** Estes são contas: quando a conta sobe, chega mais um; quando desce, o último se quebra. */
 	private static final Set<String> CONTA = Set.of("chamas", "emendas", "bastao", "mare", "osso", "ventos");
-	private static final Efeitos.Receita NADA = new Efeitos.Receita("neutro", "estrelinha", 1, List.of(), List.of());
+	private static final Efeitos.Receita NADA = new Efeitos.Receita("neutro", "estrelinha", 1, List.of(), List.of(), false);
 	private static final double VOLTA = Math.PI * 2;
 	private static final Vec3 CIMA = new Vec3(0, 1, 0);
 	private static final Map<Integer, Permanentes> DE_QUEM = new HashMap<>();

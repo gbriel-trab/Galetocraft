@@ -17,7 +17,7 @@ import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.terra.Maravilhas.Vista;
@@ -145,7 +145,7 @@ public final class CasasDosMestres {
 	/** O dono está em casa? Se não está, e nada o chamou para outro lugar aqui perto, aparece sentado no lugar dele. */
 	static @Nullable MestreEntity receber(ServerLevel mundo, String slug, MestreEntity.Casa casa) {
 		final BlockPos onde = BlockPos.containing(casa.assento());
-		if (!mundo.isPositionEntityTicking(onde) || !mundo.areEntitiesLoaded(ChunkPos.asLong(onde)) || NoiteDosSete.perto(mundo, casa.assento(), OUTRO)
+		if (!mundo.isPositionEntityTicking(onde) || !mundo.areEntitiesLoaded(ChunkPos.asLong(onde)) || NoiteDosMestres.perto(mundo, casa.assento(), OUTRO)
 				|| Mestres.convidadoPerto(mundo, casa.assento(), slug, OUTRO))
 			return null;
 		final MestreEntity m = Mestres.convidar(mundo, slug, casa.assento(), casa.giro());

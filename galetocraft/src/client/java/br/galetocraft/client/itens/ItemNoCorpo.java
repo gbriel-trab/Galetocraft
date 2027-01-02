@@ -1,5 +1,9 @@
 package br.galetocraft.client.itens;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.core.component.DataComponents;
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.trabalho.Talento;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +48,9 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	/** @param ha há quantos ticks vestiu (ou deixou cair) */
 	private record Veste(ItemStackRenderState item, ItemDeRinha qual, float ha, boolean caindo, float balanca) {}
 
+	/** O chapéu do trabalho que está fazendo, a pena de quem é mestre nele e a estrela do galeto do dia (null = não tem). */
+	private record Oficio(@Nullable Veste chapeu, @Nullable Veste pena, @Nullable Veste estrela) {}
+
 	/**
 	 * No modelo inteiro, em blocos e sem a escala do desenho.
 	 * @param lado a largura da cabeça, a medida de tudo
@@ -57,7 +64,15 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 
 	private static final DataTicket<ItemStackRenderState> SELA = DataTicket.create("galetocraft_sela", ItemStackRenderState.class);
 	private static final DataTicket<Veste> VESTE = DataTicket.create("galetocraft_veste", Veste.class);
+	private static final DataTicket<Oficio> OFICIO = DataTicket.create("galetocraft_oficio", Oficio.class);
 	private static final float CRESCE = 7, CAI = 9;
+	/** O chapéu do trabalho, em larguras de cabeça, e quanto ele entra nela. */
+	private static final float CHAPEU = 1.42f, ENTERRA = 0.07f;
+	private static final float[] SEM_PLUMAGEM = { 1, 0 };
+	/** Cabeça pequena debaixo de muita pena: o chapéu cresce (vezes) e fica mais para cima (em partes dele). */
+	private static final Map<String, float[]> PLUMAGEM = Map.of("renacoco", new float[] { 1.45f, 0.06f });
+	/** A estrela, em larguras de cabeça, e onde ela fica na escultura dela: abaixo do meio e na frente, em partes do tamanho. */
+	private static final float ESTRELA = 0.95f, ESTRELA_BAIXO = 0.22f, ESTRELA_FRENTE = 0.4f;
 	/** Além daqui, em blocos, ele seria um ponto na tela. */
 	private static final double LONGE = 48;
 
@@ -99,6 +114,37 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			case MATRACA, TAIKO, PONCHO, GONGO, CATAVENTO, PIPA, BUMERANGUE, LUNETA, PEDRA_DE_AMOLAR, CAIXINHA_DE_MUSICA -> Onde.COSTAS;
 			default -> i.uso == ItemDeRinha.Uso.MARMITA ? Onde.COSTAS : Onde.PESCOCO;
 		};
+	}
+
+	/** Fica na cabeça: some enquanto ele usa o chapéu do trabalho. */
+	private static boolean naCabeca(ItemDeRinha i) {
+		return onde(i) == Onde.CABECA || onde(i) == Onde.TESTA || onde(i) == Onde.CARA;
+	}
+
+	/** Até onde vai o chapéu deste trabalho, em dezesseis avos do tamanho dele: o que se leva em cima assenta ali. */
+	private static float alto(Talento t) {
+		return switch (t) {
+			case OBRA, LENHA, PLANTIO -> 8;
+			case REGA, ENERGIA -> 7;
+			case MINA, CUIDADO -> 6;
+			case FOGO, PESCA -> 5;
+			case CARGA -> 3;
+		};
+	}
+
+	/** O alto do chapéu deste trabalho na cabeça deste modelo, em blocos e sem a escala do desenho. */
+	public static float altoDoChapeu(BakedGeoModel modelo, String especie, Talento t) {
+		final Lugares l = medir(modelo, especie);
+		final float[] pluma = PLUMAGEM.getOrDefault(especie, SEM_PLUMAGEM);
+		return l == null ? -Float.MAX_VALUE : l.cabecaTopo + (alto(t) / 16 - ENTERRA + pluma[1]) * CHAPEU * pluma[0] * l.lado;
+	}
+
+	private static ItemStackRenderState oficio(GaloEntity galo, String qual) {
+		final ItemStack s = new ItemStack(Items.PAPER);
+		s.set(DataComponents.ITEM_MODEL, GaletocraftMod.id("oficio/" + qual));
+		final ItemStackRenderState item = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, s, ItemDisplayContext.NONE, galo.level(), galo, galo.getId());
+		return item;
 	}
 
 	/** Fica nas costas: é de trás que se vê. */
@@ -151,11 +197,20 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(sela, new ItemStack(br.galetocraft.registro.ModItens.SELA), ItemDisplayContext.NONE, galo.level(), null, 0);
 			estado.addGeckolibData(SELA, sela);
 		}
+		if (estado.distanceToCameraSq > LONGE * LONGE)
+			return;
 		final boolean noMundo = galo.level().getEntity(galo.getId()) == galo; // o boneco das telas não faz a cena de vestir
-		final ItemDeRinha veste = galo.vestindo();
+		final float trabalhaHa = noMundo ? galo.oficioHa(parcial) : 1000;
+		final boolean tira = galo.oficio() == null && trabalhaHa < CAI && galo.oficioAntes() != null;
+		final Talento oficio = tira ? galo.oficioAntes() : galo.oficio();
+		final ItemDeRinha veste = oficio != null && galo.vestindo() != null && naCabeca(galo.vestindo()) ? null : galo.vestindo();
+		if (oficio != null || galo.doDia())
+			estado.addGeckolibData(OFICIO, new Oficio(oficio == null ? null : new Veste(oficio(galo, oficio.id()), ItemDeRinha.CHAPEU_DE_PALHA, trabalhaHa, tira, 0),
+					oficio == null || tira || !galo.mestreNoOficio() ? null : new Veste(oficio(galo, "pena"), ItemDeRinha.CHAPEU_DE_PALHA, trabalhaHa, false, 0),
+					!galo.doDia() || veste != null && onde(veste) == Onde.PESCOCO ? null : new Veste(oficio(galo, "estrela"), ItemDeRinha.GUIZO, 1000, false, 4 * Mth.sin(estado.ageInTicks * 0.1f))));
 		final float ha = noMundo ? galo.vestiuHa(parcial) : 1000;
-		final boolean caindo = veste == null && ha < CAI && galo.vestiaAntes() != null;
-		if (veste == null && !caindo || estado.distanceToCameraSq > LONGE * LONGE)
+		final boolean caindo = veste == null && oficio == null && ha < CAI && galo.vestiaAntes() != null;
+		if (veste == null && !caindo)
 			return;
 		final ItemDeRinha qual = caindo ? galo.vestiaAntes() : veste;
 		final ItemStackRenderState item = new ItemStackRenderState();
@@ -168,7 +223,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 	public void addPerBoneRender(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha) {
 		final Veste v = info.willRender() ? info.getOrDefaultGeckolibData(VESTE, (Veste) null) : null;
 		final ItemStackRenderState sela = info.willRender() ? info.getOrDefaultGeckolibData(SELA, (ItemStackRenderState) null) : null;
-		if (v == null && sela == null)
+		final Oficio trabalho = info.willRender() ? info.getOrDefaultGeckolibData(OFICIO, (Oficio) null) : null;
+		if (v == null && sela == null && trabalho == null)
 			return;
 		if (info.model() != this.medido) {
 			this.medido = info.model();
@@ -179,6 +235,8 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 			return;
 		if (sela != null) // debaixo de quem monta: comprida para trás, do tamanho da cabeça dele
 			por(info, desenha, "peito", new Veste(sela, ItemDeRinha.MATRACA, 1000, false, 0), 0, l.costasY + 0.12f * l.lado, l.costasZ, 1.25f * l.lado, 1.05f * l.lado, 1.25f * l.lado, 90, 0);
+		if (trabalho != null)
+			trabalho(info, desenha, l, trabalho, this.especie);
 		if (v == null)
 			return;
 		float t = l.lado * tamanho(v.qual);
@@ -217,6 +275,21 @@ public final class ItemNoCorpo<T extends LivingEntity & GeoAnimatable> extends G
 				calcar(info, desenha, "pe_e", v, l.peE);
 			}
 		}
+	}
+
+	/** O chapéu e a pena em cima da cabeça, com a frente para a frente, e a estrela como uma medalha no peito. */
+	private static void trabalho(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, Lugares l, Oficio o, String especie) {
+		final float[] pluma = PLUMAGEM.getOrDefault(especie, SEM_PLUMAGEM);
+		final float c = CHAPEU * pluma[0] * l.lado, y = l.cabecaTopo + (0.5f - ENTERRA + pluma[1]) * c;
+		if (o.chapeu != null)
+			por(info, desenha, "cabeca", o.chapeu, l.cabecaX, y, l.cabecaZ, c, c, c, 180, 0);
+		if (o.pena != null)
+			por(info, desenha, "cabeca", o.pena, l.cabecaX, y, l.cabecaZ, c, c, c, 180, 0);
+		if (o.estrela == null)
+			return;
+		final boolean queixo = l.peito < 0.22f * l.lado;
+		final float t = ESTRELA * l.lado * (queixo ? 0.7f : 1);
+		por(info, desenha, queixo ? "cabeca" : "peito", o.estrela, queixo ? l.cabecaX : 0, l.peitoY + (ESTRELA_BAIXO - 0.3f) * t, l.peitoZ + (ESTRELA_FRENTE - 0.04f) * t, t, t, t, 180, o.estrela.balanca);
 	}
 
 	private void calcar(RenderPassInfo<LivingEntityRenderState> info, BiConsumer<GeoBone, PerBoneRender<LivingEntityRenderState>> desenha, String osso, Veste v, float[] pe) {

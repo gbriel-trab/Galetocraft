@@ -1,4 +1,4 @@
-"""As sete plumas dos Mestres (ideia 19): o leque que coroa o estandarte verde do jogador.
+"""As nove plumas dos Mestres (ideia 19): o leque que coroa o estandarte verde do jogador.
 
 A mesma pluma é desenhada em dois tamanhos, sempre na resolução final (nada é reduzido):
   arena: textures/item/plumas/<slug>.png (pintada) e palha_<i>.png (sem cor), 80×80, uma por pluma. O estandarte da Rinha é
@@ -16,9 +16,11 @@ from pathlib import Path
 from PIL import Image
 
 RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/assets/galetocraft"
-ORDEM = ["braseiro", "mare", "verdejar", "cascalho", "ventania", "faisca", "terreiro"]
+ORDEM = ["braseiro", "mare", "verdejar", "cascalho", "ventania", "faisca", "granizo", "penumbra", "terreiro"]
 ELEMENTO = {"braseiro": "fogo", "mare": "agua", "verdejar": "planta", "cascalho": "terra", "ventania": "ar", "faisca": "eletrico",
-            "terreiro": "terreiro"}
+            "granizo": "gelo", "penumbra": "escuridao", "terreiro": "terreiro"}
+# quantas são, a do meio e quantos graus entre uma e outra (os mesmos números em LequeDePlumas.java e PaginaPlumas.java)
+QUANTAS, MEIO, PASSO = len(ORDEM), len(ORDEM) // 2, 19
 
 
 def hexa(c, a=255):
@@ -33,6 +35,8 @@ CORES = {
     "cascalho": ("3F2613", "7D5328", "AC7840", "DBAC6B", "F4DDB0"),
     "ventania": ("3E6C72", "8DBFC4", "C3E6E7", "F0FFFF", "FFFFFF"),
     "faisca": ("6E4A0C", "C08E1C", "F2C62E", "FFEE8C", "FFFBD8"),
+    "granizo": ("1E3F63", "6FA3CC", "A3D2F2", "DDF3FF", "FFFFFF"),
+    "penumbra": ("1B1030", "3B2560", "5C3D92", "8E6CC9", "E0CDF7"),
     "terreiro": ("17130F", "2E2822", "443C34", "6B6055", "C9BEAE"),
     "palha": ("8C7443", "C4A970", "DFC994", "F1E2B8", "FAF1D6"),
 }
@@ -84,6 +88,20 @@ SIMBOLOS = {
                  "...##..",
                  "..##...",
                  ".##...."],
+    "gelo": ["...#...",
+             "#..#..#",
+             ".#.#.#.",
+             "..###..",
+             ".#.#.#.",
+             "#..#..#",
+             "...#..."],
+    "escuridao": ["..###..",
+                  ".##....",
+                  "##...#.",
+                  "##.....",
+                  "##.....",
+                  ".##...#",
+                  "..####."],
     "terreiro": [".#.#.#.",
                  ".#####.",
                  "..####.",
@@ -117,14 +135,14 @@ def mapa(linhas, cores):
 
 
 class Leque:
-    """Sete plumas abertas a partir de um nó, da esquerda para a direita, na ordem dos Mestres."""
+    """Nove plumas abertas a partir de um nó, da esquerda para a direita, na ordem dos Mestres."""
 
     def __init__(self, larg, alt, no, comp, meia, passo, simbolo_em, fendas, raio_no=0):
         self.larg, self.alt, self.no, self.comp, self.meia, self.passo = larg, alt, no, comp, meia, passo
         self.simbolo_em, self.fendas, self.raio_no = simbolo_em, fendas, raio_no
         self.dono = {}
         # as do meio ficam na frente: quem vem depois na lista cobre
-        for i in (0, 6, 1, 5, 2, 4, 3):
+        for i in sorted(range(QUANTAS), key=lambda k: (-abs(k - MEIO), k)):
             for y in range(alt):
                 for x in range(larg):
                     if self.dentro(i, x, y) and not self.no_no(x, y):
@@ -145,7 +163,7 @@ class Leque:
         return im
 
     def angulo(self, i):
-        return math.radians((i - 3) * self.passo)
+        return math.radians((i - MEIO) * self.passo)
 
     def local(self, i, x, y):
         """Posição do pixel na pluma i: s ao longo da haste, u para o lado (negativo = lado da luz)."""
@@ -225,7 +243,7 @@ class Leque:
                 for x in range(int(cx - r - 2), int(cx + r + 3)):
                     d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
                     if d <= r + 1.1 and self.dono.get((x, y)) == i:
-                        im.putpixel((x, y), (hexa(CORES[ORDEM[i]][0]) if ORDEM[i] == "ventania" else CREME) if d <= r else TINTA)
+                        im.putpixel((x, y), (hexa(CORES[ORDEM[i]][0]) if ORDEM[i] in ("ventania", "granizo") else CREME) if d <= r else TINTA)
             im.alpha_composite(sim, (x0, y0))
             return
         cheio = {(x, y) for x in range(sim.width) for y in range(sim.height) if sim.getpixel((x, y))[3]}
@@ -332,7 +350,7 @@ def gravar_json(dados, caminho):
 
 def main():
     # ---- arena
-    arena = Leque(80, 80, (40, 62), 40.5, 6.6, 24, 0.74, (), 7.6)
+    arena = Leque(80, 80, (40, 62), 40.5, 5.7, PASSO, 0.76, (), 7.6)
     itens = RAIZ / "textures/item/plumas"
     gravar(arena.pintar_no(), itens / "no.png")
     gravar_json({"parent": "minecraft:item/generated", "textures": {"layer0": "galetocraft:item/plumas/no"}}, RAIZ / "models/item/plumas/no.json")
@@ -350,7 +368,7 @@ def main():
     gravar_json({"model": {"type": "minecraft:composite", "models": modelos}}, RAIZ / "items/plumas.json")
 
     # ---- livro
-    livro = Leque(168, 92, (84, 91), 86, 13.6, 24, 0.745, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
+    livro = Leque(168, 92, (84, 91), 86, 11.6, PASSO, 0.77, ((-1, 0.36, 0.45), (1, 0.52, 0.55)))
     gui = RAIZ / "textures/gui/plumas"
     icones = RAIZ / "textures/gui/sprites/galetario"
     gravar(mapa(*TERREIRO), icones / "terreiro.png")

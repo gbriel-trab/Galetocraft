@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/cadeira_penumbra"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/cadeira_penumbra",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/cadeira_penumbra",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/cadeira_penumbra",
+			"y": 270
+		}
+	}
+}

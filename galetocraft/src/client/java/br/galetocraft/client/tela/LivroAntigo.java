@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O livro antigo do Galetário (pedido do dono, 21/11): capa de couro com cantoneiras douradas e título gravado,
@@ -134,6 +135,12 @@ final class LivroAntigo {
 		g.fill(x, y, x + w, y + h, 0x20A0783C);
 		g.renderOutline(x, y, w, h, cor);
 		g.renderOutline(x + 2, y + 2, w - 4, h - 4, misturar(PERGAMINHO, cor, 0.45));
+	}
+
+	/** O símbolo do elemento; o galo do terreiro para quem não tem nenhum. */
+	static String simbolo(br.galetocraft.dados.@Nullable Elemento e) {
+		final String s = spriteElemento(e);
+		return s == null ? "terreiro" : s;
 	}
 
 	/** Sprite em pixel art do elemento (null para Neutro, que não tem ícone). */

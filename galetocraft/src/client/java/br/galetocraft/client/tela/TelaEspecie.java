@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.captura.Descobertas;
@@ -15,6 +16,8 @@ import br.galetocraft.mato.Despojos;
 import br.galetocraft.ninho.NinhoRegras;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.mestre.Mestres;
+import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -302,7 +305,8 @@ public class TelaEspecie extends TelaBase {
 	private void paginaDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
 		final Aprendizado ap = Aprendizado.get();
 		final boolean mestre = lista == 1;
-		final List<Aprendizado.Item> itens = Aprendizado.paraLer(mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero()), lingua);
+		final List<Aprendizado.Item> itens = Aprendizado.paraLer(mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero()), lingua).stream()
+				.sorted(Comparator.comparingInt(i -> mestre ? Plumas.MESTRES.indexOf(ap.quemEnsina(i).slug()) : 0)).toList(); // juntos, os de um mesmo Mestre
 		g.drawString(font, mestre ? Textos.s("especie.mestre") : Textos.s("especie.nivel"), x, y, VERMELHA, false);
 		// só os que já se conhece; dos outros, numa linha só, quantos faltam
 		final List<Aprendizado.Item> sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).toList();
@@ -320,7 +324,7 @@ public class TelaEspecie extends TelaBase {
 			return;
 		}
 		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, linhas)));
-		final int colNivel = mestre ? 0 : font.width("50") + 6;
+		final int colNivel = mestre ? 7 : font.width("50") + 6;
 		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
 		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(linhas, cabe); // linhas cujo texto cabe inteiro
 		toque.lista(rolagem);
@@ -330,8 +334,10 @@ public class TelaEspecie extends TelaBase {
 			final int c = LivroAntigo.tinta(it.elemento());
 			if (sobre)
 				g.fill(x - 2, ly - 1, x + w + 2, ly + 9, 0x30A0783C);
-			g.fill(x, ly, x + 2, ly + 8, c);
-			if (!mestre) {
+			if (mestre)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.simbolo(it.elemento())), x, ly - 1, 10, 10);
+			else {
+				g.fill(x, ly, x + 2, ly + 8, c);
 				final String nv = sabeNivel ? String.valueOf(it.nivel()) : "?";
 				g.drawString(font, nv, x + 4 + colNivel - 4 - font.width(nv), ly, TINTA_SUAVE, false);
 			}
@@ -351,7 +357,9 @@ public class TelaEspecie extends TelaBase {
 							.withColor(0xFFC23D), 200));
 				else if (mestre) {
 					final int classe = Aprendizado.complexidade(it);
-					dica.addAll(font.split(Textos.t(classe == 0 ? "especie.mestre.qualquer" : "mestres.forte." + classe).withColor(0x9FD0FF), 200));
+					dica.addAll(font.split(Textos.t("especie.mestre.quem", Mestres.nome(ap.quemEnsina(it).slug())).withColor(0x9FD0FF), 200));
+					if (classe > 0)
+						dica.addAll(font.split(Textos.t("mestres.forte." + classe).withColor(0xDCC3A0), 200));
 				} else if (sabeNivel)
 					dica.addAll(font.split(Textos.t("especie.nivel.aprende", it.nivel()).withColor(0xB8F0A0), 200));
 				else

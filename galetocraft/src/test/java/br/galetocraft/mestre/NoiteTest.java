@@ -29,7 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-/** A Noite dos sete Mestres e o cordel (cartão 23): trios, horas, lugares, falas e versos. */
+/** A Noite dos nove Mestres e o cordel (cartão 23): trios, horas, lugares, falas e versos. */
 class NoiteTest {
 	private static final NoiteRegras REGRAS = NoiteRegras.get();
 	private static final RandomSource RND = RandomSource.create(7);
@@ -43,7 +43,7 @@ class NoiteTest {
 	@Test
 	void cadaMestreTrazTresDiferentesComCoringa() {
 		assertEquals(new HashSet<>(NoiteLugar.ORDEM), REGRAS.trios().keySet());
-		assertEquals(new HashSet<>(Plumas.MESTRES), new HashSet<>(NoiteLugar.ORDEM), "os sete são os das plumas");
+		assertEquals(new HashSet<>(Plumas.MESTRES), new HashSet<>(NoiteLugar.ORDEM), "os nove são os das plumas");
 		REGRAS.trios().forEach((mestre, trios) -> {
 			assertTrue(trios.size() >= 2, mestre + " não traz sempre o mesmo trio");
 			final var dele = Aprendizado.get().mestre(mestre).elementoBase();
@@ -83,11 +83,14 @@ class NoiteTest {
 		assertEquals(REGRAS.noite(REGRAS.chegamAte()), REGRAS.noite(24000 + 18000));
 	}
 
+	/** As nove cadeiras na altura do chão do meio. */
+	private static final int REAIS = java.util.stream.IntStream.range(0, 9).map(i -> NoiteLugar.LADEIRA << i * NoiteLugar.BITS).sum();
+
 	@Test
 	void ninguemSentaEmCimaDeNinguem() {
 		for (float giro = -180; giro < 180; giro += 37) {
-			final NoiteLugar l = new NoiteLugar(new BlockPos(10, 64, -5), giro, 0x7777777, 0x7777777);
-			for (int i = 0; i < 7; i++) {
+			final NoiteLugar l = new NoiteLugar(new BlockPos(10, 64, -5), giro, REAIS, REAIS);
+			for (int i = 0; i < Plumas.MESTRES.size(); i++) {
 				assertEquals(64, l.cadeira(i).y, 1e-6);
 				assertTrue(l.palanque(i).distanceTo(l.meio()) > 7, "o palanque fica fora da arena");
 				olha(l.cadeira(i), l.olhaDaCadeira(i), l.meio());
@@ -98,7 +101,7 @@ class NoiteTest {
 				}
 				assertTrue(l.cadeira(i).distanceTo(l.doJogador()) > 4, "a meia-lua fica diante do jogador, não em cima dele");
 			}
-			assertTrue(l.doJogador().subtract(l.meio()).dot(l.cadeira(3).subtract(l.meio())) < 0, "o Mestre do meio fica de frente para o jogador");
+			assertTrue(l.doJogador().subtract(l.meio()).dot(l.cadeira(NoiteLugar.MEIO).subtract(l.meio())) < 0, "o Mestre do meio fica de frente para o jogador");
 		}
 	}
 
@@ -178,7 +181,7 @@ class NoiteTest {
 		assertEquals("Mestre Terreiro", texto.author());
 		assertTrue(NoiteCordel.titulo(Lingua.EN, "NomeCompridoDe16").length() <= 32);
 		assertEquals("galetocraft:cordel", livro.get(DataComponents.ITEM_MODEL).toString());
-		for (String a : List.of("items/cordel.json", "models/item/cordel.json", "textures/item/cordel.png", "textures/gui/plumas/lugar_sete.png"))
+		for (String a : List.of("items/cordel.json", "models/item/cordel.json", "textures/item/cordel.png", "textures/gui/plumas/lugar_noite.png"))
 			try (InputStream in = NoiteTest.class.getResourceAsStream("/assets/galetocraft/" + a)) {
 				assertNotNull(in, a);
 			}

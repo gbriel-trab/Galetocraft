@@ -122,15 +122,17 @@ public class GaletocraftMod implements ModInitializer {
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();
 		br.galetocraft.trabalho.base.PostosDaBase.registrar();
+		br.galetocraft.trabalho.obraprima.ObraPrima.registrar();
+		br.galetocraft.efeito.EfeitoNoLugar.registrar();
 		br.galetocraft.trabalho.base.Turma.registrar();
 		br.galetocraft.trabalho.area.AreaNaTela.registrar();
 		br.galetocraft.trabalho.companheiro.Companheiro.registrar();
 		br.galetocraft.trabalho.Tombo.registrar();
 		br.galetocraft.trabalho.obra.Prancheta.registrar();
 
-		// ---- desafios: cadeira, Noite dos sete, escada, espantalho e Copa ----
+		// ---- desafios: cadeira, Noite dos Mestres, escada, espantalho e Copa ----
 		br.galetocraft.mestre.Cadeiras.registrar();
-		br.galetocraft.mestre.NoiteDosSete.registrar();
+		br.galetocraft.mestre.NoiteDosMestres.registrar();
 		br.galetocraft.mestre.Historia.registrar();
 		br.galetocraft.desafio.Escada.registrar();
 		br.galetocraft.desafio.Espantalhos.registrar();

@@ -270,6 +270,12 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 		contado = false;
 	}
 
+	@Override
+	public final void pancada(int servicos) {
+		if (!turma.isEmpty())
+			andamento += servicos; // o próximo tick os faz, se houver com quê
+	}
+
 	/** Faz os serviços do tempo que passou. False se ainda espera o mundo em volta chegar. */
 	private boolean acertar(ServerLevel mundo) {
 		final long agora = mundo.getGameTime(), passou = conta == 0 ? 0 : Math.max(0, agora - conta);

@@ -21,6 +21,14 @@
     "galetocraft:flauta_dos_andes",
     "galetocraft:canoa_dupla",
     "galetocraft:curador",
-    "galetocraft:caixa"
+    "galetocraft:caixa",
+    "galetocraft:obra_prima_obra",
+    "galetocraft:obra_prima_lenha",
+    "galetocraft:obra_prima_plantio",
+    "galetocraft:obra_prima_fogo",
+    "galetocraft:obra_prima_energia",
+    "galetocraft:obra_prima_carga",
+    "galetocraft:obra_prima_pesca",
+    "galetocraft:obra_prima_cuidado"
   ]
 }

@@ -41,6 +41,8 @@ public final class ClaroesCena implements CenaNoJogo {
 	private static final int COLUNAS = 32, LINHAS = 18, CELAS = COLUNAS * LINHAS, SEGUNDO = 20, CLAROES = 3;
 	/** GALETO_QUADROS=1: guarda as fotos, para ver o que piscou. */
 	private static final boolean GUARDA = System.getenv("GALETO_QUADROS") != null;
+	/** GALETO_VELOCIDADE=normal ou acelerada: os golpes só nessa; sem nada, nas duas. */
+	private static final String SO_EM = System.getenv("GALETO_VELOCIDADE");
 	/** Um quarto de 341 × 256 pontos numa tela de 1024 × 768. */
 	private static final double PEQUENA = 0.25 * 341 * 256 / (1024 * 768);
 	private static final double[] LINEAR = new double[256];
@@ -56,6 +58,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		/** Em que tiques a luz de cada pedaço virou de subida para descida, ou o contrário. */
 		final List<List<Long>> viradas = new ArrayList<>();
 		int quadros;
+		long comeco;
 		double maiorSalto, antes = -1;
 
 		Medida() {
@@ -68,6 +71,7 @@ public final class ClaroesCena implements CenaNoJogo {
 			for (int i = 0; i < CELAS; i++) {
 				total += luz[i] / CELAS;
 				if (quadros == 0) {
+					comeco = tique;
 					extremo[i] = luz[i];
 					continue;
 				}
@@ -93,6 +97,21 @@ public final class ClaroesCena implements CenaNoJogo {
 				maior = Math.max(maior, viradas.stream().filter(v -> v.stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe).count());
 			return maior / (double) CELAS;
 		}
+
+		/** Onde e quando: as celas da tela (coluna, linha) que piscaram mais de tantas vezes no pior segundo, com os tiques das viradas. */
+		String onde(int maisDe) {
+			long pior = -1, maior = 0;
+			for (long de : viradas.stream().flatMap(List::stream).distinct().sorted().toList()) {
+				final long n = viradas.stream().filter(v -> v.stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe).count();
+				if (n > maior) {
+					maior = n;
+					pior = de;
+				}
+			}
+			final long de = pior;
+			return IntStream.range(0, CELAS).filter(i -> viradas.get(i).stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe)
+					.mapToObj(i -> "(" + i % COLUNAS + "," + i / COLUNAS + ") " + viradas.get(i).stream().filter(t -> t >= de && t < de + SEGUNDO).map(t -> t - comeco).toList()).collect(java.util.stream.Collectors.joining("; "));
+		}
 	}
 
 	@Override
@@ -106,7 +125,10 @@ public final class ClaroesCena implements CenaNoJogo {
 		if (!"captura".equals(quais)) {
 			double pior = 0;
 			for (Luta l : lutas())
-				pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
+				for (boolean acelerada : new boolean[] { false, true }) // na acelerada tudo vem mais junto
+					if (SO_EM == null || SO_EM.equals("acelerada") == acelerada)
+						pior = Math.max(pior, lutar(palco, l.especie, l.golpes, acelerada));
+			LutaDeTeste.acelerar(palco, false);
 			calmo(palco, "nenhum golpe", pior);
 		}
 		palco.comando("time set noon");
@@ -133,7 +155,7 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	/**
 	 * Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez;
-	 * com GALETO_CLAROES=G117,G111, só estes (com partes ou lista, a captura fica de fora); com GALETO_CLAROES=captura, nenhum: só a captura.
+	 * com GALETO_CLAROES=G117,G111, só estes, e com GALETO_CLAROES=vagalo:G077,vagalo:G083, só estes com este galeto (com partes ou lista, a captura fica de fora); com GALETO_CLAROES=captura, nenhum: só a captura.
 	 */
 	private static List<Luta> lutas() {
 		final String parte = System.getenv("GALETO_CLAROES");
@@ -142,6 +164,9 @@ public final class ClaroesCena implements CenaNoJogo {
 					new Luta("quartzalo", List.of("O01304", "G066", "G078", "G103")),
 					new Luta("renacoco", List.of("gc019a002", "gc019a001", "gc019a008", "gc019a024")),
 					new Luta("vagalo", List.of("rele_luminoso", "choque_estatico", "G083", "G077")));
+		if (parte.contains(":"))
+			return Stream.of(parte.split(",")).map(x -> x.split(":")).collect(java.util.stream.Collectors.groupingBy(x -> x[0], LinkedHashMap::new, java.util.stream.Collectors.mapping(x -> x[1], java.util.stream.Collectors.toList())))
+					.entrySet().stream().map(e -> new Luta(e.getKey(), e.getValue())).toList();
 		final boolean lista = !parte.contains("/");
 		final Set<String> so = Set.of(parte.split(",")), vistos = new HashSet<>();
 		final List<Luta> todas = new ArrayList<>();
@@ -157,7 +182,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		return IntStream.range(0, todas.size()).filter(i -> i % de == qual - 1).mapToObj(todas::get).toList();
 	}
 
-	private static double lutar(Palco palco, String especie, List<String> golpes) throws IOException {
+	private static double lutar(Palco palco, String especie, List<String> golpes, boolean acelerada) throws IOException {
 		palco.limpar();
 		palco.comando("time set midnight"); // limpar o palco traz o meio-dia de volta
 		palco.fazerNoServidor(p -> {
@@ -173,6 +198,7 @@ public final class ClaroesCena implements CenaNoJogo {
 			palco.conferir(false, "a Rinha de " + especie + " abre");
 			return 1;
 		}
+		LutaDeTeste.acelerar(palco, acelerada);
 		double pior = 0;
 		final List<String> faltam = new ArrayList<>(golpes);
 		for (int rodada = 0; rodada < 14 && !faltam.isEmpty() && LutaDeTeste.suaVez(palco); rodada++) {
@@ -192,9 +218,9 @@ public final class ClaroesCena implements CenaNoJogo {
 				continue;
 			}
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", qual));
-			final double este = medir(palco, especie + ", " + nome, 320, true);
+			final double este = medir(palco, especie + ", " + nome + (acelerada ? ", acelerada" : ""), 320, true);
 			if (este > PEQUENA)
-				palco.log("PISCA DEMAIS: " + especie + ", " + nome);
+				palco.log("PISCA DEMAIS: " + especie + ", " + nome + (acelerada ? ", acelerada" : ""));
 			pior = Math.max(pior, este);
 		}
 		palco.conferirIgual(List.of(), faltam, "todos os golpes de " + especie + " foram medidos");
@@ -216,6 +242,8 @@ public final class ClaroesCena implements CenaNoJogo {
 		fotos.forEach((t, luz) -> m.olhar(luz.join(), t));
 		palco.log(String.format(Locale.ROOT, "%s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
 				oQue, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
+		if (m.area(CLAROES) > PEQUENA / 2)
+			palco.log("onde: " + m.onde(CLAROES));
 		return m.area(CLAROES);
 	}
 

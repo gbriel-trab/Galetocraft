@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
@@ -273,9 +272,9 @@ final class Agora {
 		return lugar(eu, l -> fogueiraQueServe(l, Plumas.de(eu)));
 	}
 
-	/** A fogueira de um Mestre que ele já venceu fica acesa mais uns dias, mas dali não vem pluma, nem da dos Mestres de longe. A de quem ele ainda não viu, quem sabe. */
+	/** A fogueira de um Mestre que ele já venceu fica acesa mais uns dias, mas dali não vem pluma. A de quem ele ainda não viu, quem sabe. */
 	static boolean fogueiraQueServe(Lugar l, Collection<String> plumas) {
-		return l.tipo().equals("mestre") && Stream.concat(plumas.stream(), Plumas.DE_FORA.stream()).noneMatch(s -> l.nome().equals(Textos.t("mapa.lugar.mestre", Mestres.nome(s))));
+		return l.tipo().equals("mestre") && plumas.stream().noneMatch(s -> l.nome().equals(Textos.t("mapa.lugar.mestre", Mestres.nome(s))));
 	}
 
 	/** Para que lado fica a vila mais perto, das que há por ali e das de que ela ouviu falar. */

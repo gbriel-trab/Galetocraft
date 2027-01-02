@@ -10,7 +10,7 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.mestre.Acampamento;
 import br.galetocraft.mestre.Historia;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
@@ -26,13 +26,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * As páginas das plumas no Galetário (ideia 19). À esquerda, o estandarte do jogador com as sete plumas; à direita, a
+ * As páginas das plumas no Galetário (ideia 19). À esquerda, o estandarte do jogador com as nove plumas; à direita, a
  * gravura do lugar onde acampa o Mestre da pluma tocada. Enquanto falta vencê-lo a página não diz quem ele é: só o lugar. A folha
  * que ele contou da história fica presa no canto da gravura.
  */
 final class PaginaPlumas {
 	/** Medidas dos desenhos de ferramentas/gerar_plumas.py (o leque nasce no nó) e ferramentas/gerar_lugares.py. */
-	private static final int LARG = 168, ALT = 172, LEQUE = 92, NO_X = 84, NO_Y = 91, LUGAR_L = 156, LUGAR_A = 100;
+	private static final int LARG = 168, ALT = 172, LEQUE = 92, NO_X = 84, NO_Y = 91, LUGAR_L = 156, LUGAR_A = 100,
+			MEIO = Plumas.MESTRES.size() / 2, PASSO = 19;
 	/** A folha da história, em miniatura. */
 	private static final int FOLHA_L = 52, FOLHA_A = 33;
 	/** A pluma tocada, lembrada enquanto o jogo está aberto (-1 = nenhuma: a página conta o que elas são). */
@@ -80,7 +81,7 @@ final class PaginaPlumas {
 			final String slug = Plumas.MESTRES.get(i);
 			final int k = i;
 			final int[] p = ponto(i);
-			if (toque.por("pluma" + i, p[0] - 12, p[1] - 12, 24, 24, mx, my, (x, y) -> pluma(x, y) == k, () -> tocar(k)))
+			if (toque.por("pluma" + i, p[0] - 11, p[1] - 11, 22, 22, mx, my, (x, y) -> pluma(x, y) == k, () -> tocar(k)))
 				sob = i;
 			toque.folha();
 			imagem(g, vencidos.contains(slug) ? slug : "palha_" + i, ex, ey, LARG, LEQUE);
@@ -121,22 +122,22 @@ final class PaginaPlumas {
 		linhas(g, Textos.t("plumas.fumaca", Acampamento.regras().dias()), x, ly + LUGAR_A + 5, w, LivroAntigo.TINTA_SUAVE);
 	}
 
-	// ---------------------------------------------------------------- a Noite dos sete
+	// ---------------------------------------------------------------- a Noite dos Mestres
 
 	private static final int BOTAO_L = 124, BOTAO_A = 20;
-	/** Canto do botão "Chamar os sete" na última vez em que foi desenhado (fora da tela = não apareceu). */
+	/** Canto do botão "Chamar os nove" na última vez em que foi desenhado (fora da tela = não apareceu). */
 	private int bx = -1000, by = -1000;
 
-	/** Com o estandarte completo, a página é o convite: a roda dos sete e o botão de chamar. */
+	/** Com o estandarte completo, a página é o convite: a roda dos Mestres e o botão de chamar. */
 	private void chamado(GuiGraphics g, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
-		final NoiteDosSete.Situacao s = situacao();
-		imagem(g, "lugar_sete", x + (w - LUGAR_L) / 2, y, LUGAR_L, LUGAR_A);
+		final NoiteDosMestres.Situacao s = situacao();
+		imagem(g, "lugar_noite", x + (w - LUGAR_L) / 2, y, LUGAR_L, LUGAR_A);
 		folha(g, Historia.FIM, x + (w + LUGAR_L) / 2, y + LUGAR_A, mx, my, dica);
 		bx = x + (w - BOTAO_L) / 2;
 		by = y + LUGAR_A + 4;
-		final boolean pode = s == NoiteDosSete.Situacao.LIVRE, sobre = pode && toque.por("sete", bx, by, BOTAO_L, BOTAO_A, mx, my, () -> {
-			// a tela fecha: é hora de achar um bom lugar e esperar os sete
-			ClientPlayNetworking.send(new NoiteDosSete.Chamar());
+		final boolean pode = s == NoiteDosMestres.Situacao.LIVRE, sobre = pode && toque.por("noite", bx, by, BOTAO_L, BOTAO_A, mx, my, () -> {
+			// a tela fecha: é hora de achar um bom lugar e esperar os Mestres
+			ClientPlayNetworking.send(new NoiteDosMestres.Chamar());
 			Minecraft.getInstance().setScreen(null);
 		});
 		Terreiro.botao(g, font, bx, by, BOTAO_L, BOTAO_A, Textos.s("noite.botao"), sobre, pode);
@@ -145,7 +146,7 @@ final class PaginaPlumas {
 	}
 
 	/** O que a página diz em cima da gravura: o convite, o combinado de hoje ou que a vez já foi. */
-	private static String convite(NoiteDosSete.Situacao s) {
+	private static String convite(NoiteDosMestres.Situacao s) {
 		return switch (s) {
 			case MARCADA -> "noite.botao.marcada";
 			case JA_FOI -> "noite.botao.ja_foi";
@@ -153,12 +154,12 @@ final class PaginaPlumas {
 		};
 	}
 
-	private static NoiteDosSete.Situacao situacao() {
+	private static NoiteDosMestres.Situacao situacao() {
 		final var jogador = Minecraft.getInstance().player;
-		return jogador == null ? NoiteDosSete.Situacao.FALTA : NoiteDosSete.situacao(jogador);
+		return jogador == null ? NoiteDosMestres.Situacao.FALTA : NoiteDosMestres.situacao(jogador);
 	}
 
-	/** O meio do botão "Chamar os sete" (para o teste automático). */
+	/** O meio do botão "Chamar os nove" (para o teste automático). */
 	int[] botao() {
 		return new int[] { bx + BOTAO_L / 2, by + BOTAO_A / 2 };
 	}
@@ -246,15 +247,15 @@ final class PaginaPlumas {
 		final double dx = mx - ex - NO_X, dy = ey + NO_Y - my, longe = Math.hypot(dx, dy);
 		if (longe < 18 || longe > 87)
 			return -1;
-		final double passos = Math.toDegrees(Math.atan2(dx, dy)) / 24;
+		final double passos = Math.toDegrees(Math.atan2(dx, dy)) / PASSO;
 		final int i = (int) Math.round(passos);
-		// a pluma tem uns 13 px para cada lado da haste
-		return Math.abs(i) > 3 || Math.abs(Math.toRadians((passos - i) * 24)) * longe > 13 ? -1 : i + 3;
+		// a pluma tem uns 11 px para cada lado da haste
+		return Math.abs(i) > MEIO || Math.abs(Math.toRadians((passos - i) * PASSO)) * longe > 11 ? -1 : i + MEIO;
 	}
 
 	/** Onde clicar na pluma {@code i} (para o teste automático): bem no símbolo dela. */
 	int[] ponto(int i) {
-		final double a = Math.toRadians((i - 3) * 24);
-		return new int[] { (int) Math.round(ex + NO_X + Math.sin(a) * 64), (int) Math.round(ey + NO_Y - Math.cos(a) * 64) };
+		final double a = Math.toRadians((i - MEIO) * PASSO);
+		return new int[] { (int) Math.round(ex + NO_X + Math.sin(a) * 66), (int) Math.round(ey + NO_Y - Math.cos(a) * 66) };
 	}
 }

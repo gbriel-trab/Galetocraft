@@ -21,7 +21,7 @@ import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.AssentoEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.EnfeitesDoVelho;
 import br.galetocraft.rinha.EventosRinha;
@@ -82,7 +82,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> {
 			VelhoDoFim.testeEsquecer(p);
-			NoiteDosSete.testeLevados(p, 0, List.of());
+			NoiteDosMestres.testeLevados(p, 0, List.of());
 			Trofeus.testePor(p, List.of());
 			p.stopRiding();
 		});
@@ -114,7 +114,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.comando("effect give @p minecraft:slow_falling infinite 0 true");
 		palco.fazerNoServidor(p -> {
 			p.stopRiding();
-			NoiteDosSete.testeLevados(p, 1, List.of());
+			NoiteDosMestres.testeLevados(p, 1, List.of());
 			VelhoDoFim.testeLivro(p, Livro.NOVO);
 			Trofeus.testePor(p, List.of());
 			Recados.testeEsquecer(p);
@@ -261,14 +261,14 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			palco.foto("1_lado_e_roda");
 		});
 		// quem não venceu a Noite é só olhado
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLevados(p, 0, List.of()));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLevados(p, 0, List.of()));
 		clicar();
 		final int quem = corpo().getId();
-		palco.conferirIgual("nenhuma", palco.tela(), "sem a Noite dos sete, a conversa não se abre");
+		palco.conferirIgual("nenhuma", palco.tela(), "sem a Noite dos Mestres, a conversa não se abre");
 		palco.conferirIgual(Textos.s("velho.ainda_nao"), palco.noCliente(mc -> mc.level.getEntity(quem) instanceof VelhoEntity v ? v.fala().getString() : ""), "ele só diz isto");
 		palco.foto("1_ainda_nao");
 		palco.conferir(!livro().conhece() && !MapaCena.noMapa(palco, "velho"), "e ele não vai para o mapa");
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLevados(p, 1, List.of()));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLevados(p, 1, List.of()));
 		// o cochicho: uma vez cada um, e só para quem ainda não o achou
 		palco.conferirIgual(List.of(true, true, false, false), palco.noServidor(p -> List.of(VelhoDoFim.cochicho(p, VelhoDoFim.GALISTA) != null, VelhoDoFim.cochicho(p, VelhoDoFim.QUADRO) != null,
 				VelhoDoFim.cochicho(p, VelhoDoFim.GALISTA) != null, VelhoDoFim.cochicho(p, VelhoDoFim.QUADRO) != null)), "um galista e um quadro cochicham, uma vez cada um");

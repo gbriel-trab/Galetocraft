@@ -1,0 +1,26 @@
+{
+  "values": [
+    {
+      "id": "#c:seeds",
+      "required": false
+    },
+    {
+      "id": "#c:crops",
+      "required": false
+    },
+    "minecraft:sugar_cane",
+    "minecraft:cactus",
+    "minecraft:bamboo",
+    "minecraft:pumpkin",
+    "minecraft:melon",
+    "minecraft:kelp",
+    "minecraft:hay_block",
+    "minecraft:bone_meal",
+    "minecraft:nether_wart",
+    "minecraft:cocoa_beans",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "galetocraft:milho",
+    "galetocraft:quirera"
+  ]
+}

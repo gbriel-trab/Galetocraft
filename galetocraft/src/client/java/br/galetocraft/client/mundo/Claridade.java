@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Claridade que só existe no jogo de quem vê: blocos de luz invisíveis que o cliente põe no ar para si mesmo e tira depois. Ela
- * ilumina o chão, os galetos e a arena de verdade para os olhos, e o servidor nunca fica sabendo. Cada dono (a roda dos sete
+ * ilumina o chão, os galetos e a arena de verdade para os olhos, e o servidor nunca fica sabendo. Cada dono (a roda dos Mestres
  * Mestres, um galeto na Rinha) cuida da sua.
  */
 public final class Claridade {

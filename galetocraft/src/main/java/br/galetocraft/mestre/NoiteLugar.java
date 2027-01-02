@@ -12,26 +12,30 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Onde fica cada coisa na Noite dos sete. São dois arranjos em volta do mesmo ponto: a roda (os sete em meia-lua em volta
+ * Onde fica cada coisa na Noite dos Mestres. São dois arranjos em volta do mesmo ponto: a roda (os nove em meia-lua em volta
  * do fogo) e, na hora da luta, o palanque atrás da arquibancada, de onde eles assistem por cima do feno.
  *
  * @param centro o bloco do fogo, que é também o meio da arena
  * @param giro   para que lado olha quem está diante da meia-lua, em graus do jogo (0 = sul)
- * @param chaoDasCadeiras  a altura do chão em cada cadeira, contada do centro (4 bits cada)
+ * @param chaoDasCadeiras  a altura do chão em cada cadeira, contada do centro (3 bits cada)
  * @param chaoDoPalanque   o mesmo no palanque
  */
 public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int chaoDoPalanque) {
 	/** Quem senta em cada cadeira, da esquerda para a direita: o Mestre Terreiro fica no meio. */
-	public static final List<String> ORDEM = List.of("braseiro", "mare", "verdejar", "terreiro", "cascalho", "ventania", "faisca");
+	public static final List<String> ORDEM = List.of("braseiro", "mare", "verdejar", "granizo", "terreiro", "penumbra", "cascalho", "ventania", "faisca");
+	/** O lugar do meio. */
+	public static final int MEIO = ORDEM.size() / 2;
 	/** A meia-lua em volta do fogo e o palanque: raio e graus entre um e outro. */
-	private static final double RAIO_RODA = 4.7, PASSO_RODA = 26, RAIO_PALANQUE = 10.2, PASSO_PALANQUE = 17;
+	private static final double RAIO_RODA = 5.2, PASSO_RODA = 21, RAIO_PALANQUE = 10.2, PASSO_PALANQUE = 13;
 	/** Quem luta assiste uns passos à direita: o palanque vira meio lugar para a esquerda, e o leque e o estandarte da arena tapam menos Mestres. */
 	private static final double VIRA_PALANQUE = -PASSO_PALANQUE / 2;
 	/** Altura do palanque: a cabeça deles aparece entre a última fila da torcida e os cartões da tela da Rinha. */
 	public static final double ALTO = 2.1;
 	/** Do jogador ao meio da arena, para a frente e para o lado, como em {@code GerenciadorRinhas.iniciar}. */
 	private static final double A_FRENTE = 3.9, AO_LADO = 3.4, ATE_O_MEIO = Math.hypot(A_FRENTE, AO_LADO);
-	private static final int LADEIRA = 7, SEM_CHAO = 99;
+	private static final int SEM_CHAO = 99;
+	/** A altura de cada cadeira cabe em três bits: de 0 a 7, com {@code LADEIRA} no nível do meio. */
+	static final int LADEIRA = 3, BITS = 3;
 
 	public Vec3 meio() {
 		return Vec3.atBottomCenterOf(centro);
@@ -49,11 +53,11 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 
 	/** O ponto do chão da cadeira {@code i}. */
 	public Vec3 cadeira(int i) {
-		return meio().add(rumo((i - 3) * PASSO_RODA).scale(RAIO_RODA)).add(0, altura(chaoDasCadeiras, i), 0);
+		return meio().add(rumo((i - MEIO) * PASSO_RODA).scale(RAIO_RODA)).add(0, altura(chaoDasCadeiras, i), 0);
 	}
 
 	private static double grausNoPalanque(int i) {
-		return (i - 3) * PASSO_PALANQUE + VIRA_PALANQUE;
+		return (i - MEIO) * PASSO_PALANQUE + VIRA_PALANQUE;
 	}
 
 	/** O ponto do chão embaixo do lugar {@code i} do palanque. */
@@ -63,7 +67,7 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 
 	/** O giro de quem senta no lugar {@code i}: de frente para o fogo. */
 	public float olhaDaCadeira(int i) {
-		return Mth.wrapDegrees((float) (giro + (i - 3) * PASSO_RODA + 180));
+		return Mth.wrapDegrees((float) (giro + (i - MEIO) * PASSO_RODA + 180));
 	}
 
 	public float olhaDoPalanque(int i) {
@@ -72,23 +76,23 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 
 	/** Onde o sorteado para em pé: entre a cadeira dele e o fogo. */
 	public Vec3 diante(int i) {
-		return meio().add(rumo((i - 3) * PASSO_RODA).scale(2.7));
+		return meio().add(rumo((i - MEIO) * PASSO_RODA).scale(2.9));
 	}
 
 	/** Um passo à frente da cadeira: onde cada um fica na festa. */
 	public Vec3 emPe(int i) {
-		return meio().add(rumo((i - 3) * PASSO_RODA).scale(3.6));
+		return meio().add(rumo((i - MEIO) * PASSO_RODA).scale(4.1));
 	}
 
 	/** Os dois lampiões, nas pontas da meia-lua. */
 	public Vec3 lampiao(boolean direita, boolean noPalanque) {
 		final int lado = direita ? 1 : -1;
-		return meio().add(noPalanque ? rumo(71 * lado + VIRA_PALANQUE).scale(RAIO_PALANQUE) : rumo(102 * lado).scale(RAIO_RODA));
+		return meio().add(noPalanque ? rumo(71 * lado + VIRA_PALANQUE).scale(RAIO_PALANQUE) : rumo(105 * lado).scale(RAIO_RODA));
 	}
 
 	/** De onde eles saem do escuro, todos lado a lado. */
 	public Vec3 chegada(int i, double longe) {
-		return meio().add(rumo(0).scale(longe + Math.abs(i - 3) * 0.6)).add(rumo(90).scale((i - 3) * 1.8));
+		return meio().add(rumo(0).scale(longe + Math.abs(i - MEIO) * 0.5)).add(rumo(90).scale((i - MEIO) * 1.7));
 	}
 
 	/** De onde sobe um foguete: atrás da meia-lua, de uma ponta (-1) à outra (1). */
@@ -107,7 +111,7 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 	}
 
 	private static int altura(int todas, int i) {
-		return (todas >> i * 4 & 15) - LADEIRA;
+		return (todas >> i * BITS & 7) - LADEIRA;
 	}
 
 	// ---- achar lugar
@@ -159,12 +163,12 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 				return null;
 		int cadeiras = 0, palanque = 0;
 		for (int i = 0; i < ORDEM.size(); i++) {
-			final int c = desnivel.applyAsInt(l.meio().add(l.rumo((i - 3) * PASSO_RODA).scale(RAIO_RODA)));
+			final int c = desnivel.applyAsInt(l.meio().add(l.rumo((i - MEIO) * PASSO_RODA).scale(RAIO_RODA)));
 			final int p = desnivel.applyAsInt(l.meio().add(l.rumo(grausNoPalanque(i)).scale(RAIO_PALANQUE)));
 			if (Math.abs(c) > (rigor == 2 ? 1 : 2) || rigor == 2 && Math.abs(p) > 2 || rigor == 1 && p > 2 && p != SEM_CHAO)
 				return null;
-			cadeiras |= c + LADEIRA << i * 4;
-			palanque |= (Math.abs(p) > 2 ? 0 : p) + LADEIRA << i * 4;
+			cadeiras |= c + LADEIRA << i * BITS;
+			palanque |= (Math.abs(p) > 2 ? 0 : p) + LADEIRA << i * BITS;
 		}
 		return new NoiteLugar(centro, giro, cadeiras, palanque);
 	}

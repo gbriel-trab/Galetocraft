@@ -12,7 +12,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mestre.Mestres;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.NoiteRegras;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -22,16 +22,16 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
-/** Antes de cada luta da Noite dos sete, com o trio que o Mestre sorteado trouxe. Fechou sem lutar, é só clicar no Mestre para ver de novo. */
+/** Antes de cada luta da Noite dos Mestres, com o trio que o Mestre sorteado trouxe. Fechou sem lutar, é só clicar no Mestre para ver de novo. */
 public final class TelaNoite extends TelaDeTrio {
 	private static final int RETRATO_L = 62;
 	private static final float RETRATO_ESCALA = 48;
 
-	private final NoiteDosSete.Escolher convite;
+	private final NoiteDosMestres.Escolher convite;
 	private final String slug;
 	private final List<Especie> trio;
 
-	public TelaNoite(NoiteDosSete.Escolher convite) {
+	public TelaNoite(NoiteDosMestres.Escolher convite) {
 		super(Textos.t("noite.titulo"));
 		this.convite = convite;
 		this.trio = convite.trio().stream().map(DadosGaletocraft.get()::especie).toList();
@@ -40,9 +40,9 @@ public final class TelaNoite extends TelaDeTrio {
 	}
 
 	/** O convite que espera o jogador fechar outra tela (o nome de guerra, o inventário). */
-	private static NoiteDosSete.Escolher esperando;
+	private static NoiteDosMestres.Escolher esperando;
 
-	public static void chamar(NoiteDosSete.Escolher convite) {
+	public static void chamar(NoiteDosMestres.Escolher convite) {
 		esperando = convite;
 	}
 
@@ -107,7 +107,7 @@ public final class TelaNoite extends TelaDeTrio {
 	}
 
 	private void lutar() {
-		ClientPlayNetworking.send(new NoiteDosSete.Lutar(vao().stream().map(Guardado::id).toList()));
+		ClientPlayNetworking.send(new NoiteDosMestres.Lutar(vao().stream().map(Guardado::id).toList()));
 		onClose();
 	}
 }

@@ -23,7 +23,7 @@ import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
@@ -364,21 +364,21 @@ public final class LadoCena implements CenaNoJogo {
 	}
 
 	private void noite() {
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
 		palco.comando("time set midnight");
 		palco.esperar(3);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "os sete são chamados");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "os nove são chamados");
 		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400) && NoiteCena.ateAFase(palco, "ESPERA", 900), "e vem o desafio");
-		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+		palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, ids.subList(0, 3)));
 		abriu("noite");
 		inteiro("noite");
 		palco.conferirIgual(List.of(), palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(40)).stream().filter(m -> {
 			final double[] cabeca = naTela(mc, m.position().add(0, 1.5, 0));
 			return cabeca[0] < 0 || cabeca[0] > mc.getWindow().getGuiScaledWidth() || cabeca[1] < CARTAO || cabeca[1] > PAINEL;
-		}).map(MestreEntity::slug).toList()), "a cabeça de cada um dos sete Mestres aparece entre os cartões e o painel");
+		}).map(MestreEntity::slug).toList()), "a cabeça de cada um dos nove Mestres aparece entre os cartões e o painel");
 		fugir();
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 	}
 
 	// ---------------------------------------------------------------- os cartões

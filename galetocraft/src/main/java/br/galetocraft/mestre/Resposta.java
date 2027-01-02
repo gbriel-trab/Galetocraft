@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O fim da história, na Noite dos sete. O primeiro galeto do Bando canta, todos se calam para escutar e, lá do alto, a Lenda responde: passa
+ * O fim da história, na Noite dos Mestres. O primeiro galeto do Bando canta, todos se calam para escutar e, lá do alto, a Lenda responde: passa
  * voando por cima da roda e deixa cair penas douradas. É só uma cena: ninguém a vê de perto, e ela não vale como encontro.
  */
 final class Resposta {
@@ -152,7 +152,7 @@ final class Resposta {
 			Vozes.cantar(mundo, lenda, LENDA, INDO);
 	}
 
-	/** Os sete, de pé, com os olhos em quem canta. */
+	/** Os nove, de pé, com os olhos em quem canta. */
 	private void olharPara(Entity alvo) {
 		if (t % 2 == 0)
 			for (MestreEntity m : mestres)

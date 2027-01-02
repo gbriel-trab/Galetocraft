@@ -1,4 +1,4 @@
-"""Desenho dos blocos do terreiro: poleiro, sete cadeiras de macarrão, escada do galinheiro, espantalho e galo do telhado.
+"""Desenho dos blocos do terreiro: poleiro, nove cadeiras de macarrão, escada do galinheiro, espantalho e galo do telhado.
 
 Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates e modelos de item. O dono aprovou
 estes desenhos em 23/12/2026. Para mudar uma cor, mexa em CORES, rode o script e abra o jogo de novo.
@@ -773,12 +773,16 @@ CORES.update({
     "cascalho": ("4A2D16", "7D5328", "AC7840", "D6A565", "F0D3A0"),
     "ventania": ("4F8F9B", "6FB2BD", "9FD3DA", "DDF4F5", "FFFFFF"),
     "faisca": ("7A530C", "C08E1C", "F2C62E", "FFE36A", "FFF6B4"),
+    "granizo": ("1E3F63", "4F86B4", "8CC4EC", "CBEBFF", "FFFFFF"),
+    "penumbra": ("150C26", "2C1B49", "4A3078", "8E6CC9", "FFE9A8"),
     "terreiro": ("17130F", "2E2822", "4A4139", "CFC4B2", "F4ECDC"),
     "ferro_vinho": ("2A0B08", "4A140E", "74231A", "A23A2A"),
     "ferro_prata": ("59646A", "87949A", "B7C3C8", "E4ECEE"),
     "ferro_escuro": ("15110F", "2A2421", "443B36", "655A52"),
     "ferro_branco": ("8C8B86", "BDBBB4", "E3E0D8", "FBF9F3"),
     "ferro_verde": ("0D2A12", "1A4A20", "2F6B33", "4F9250"),
+    "ferro_gelo": ("2C4C66", "4E7FA3", "86B8DA", "CFEAFA"),
+    "ferro_noite": ("120B1E", "241738", "3E2A5E", "6A4F96"),
     "ferro_barro": ("2E1A0F", "4F301B", "74492A", "9C6A41"),
 })
 
@@ -838,6 +842,63 @@ def trama_terreiro(x, y, alt):
     return None if f % 2 else ("terreiro", 4 if f == 0 else 1)
 
 
+CRISTAL = """
+.....##.....
+.....##.....
+...#.##.#...
+....####....
+.#...##...#.
+.##..##..##.
+...######...
+....####....
+...######...
+.##..##..##.
+.#...##...#.
+....####....
+...#.##.#...
+.....##.....
+""".strip().split("\n")
+
+
+def trama_granizo(x, y, alt):
+    """Um cristal de neve branco, de seis pontas, sobre fios de pé azuis."""
+    if CRISTAL[y + (14 - alt) // 2][x] == "#":
+        return "granizo", 4
+    return ("granizo", 1 if y % 4 else 2) if meio(x) % 2 == 0 else None
+
+
+ESTRELAS = {(1, 2), (9, 4), (3, 6), (7, 8), (10, 10), (1, 10), (5, 11), (5, 4)}
+
+
+def trama_penumbra(x, y, alt):
+    """Céu da noite: fios deitados, mais claros perto do chão, e uma estrela aqui e outra ali."""
+    if (x, y) in ESTRELAS:
+        return "penumbra", 4
+    return None if y % 3 == 2 else ("penumbra", 1 + (y > alt * .45) + (y > alt * .8 and y % 3 == 0))
+
+
+def nevada(m):
+    """Neve no alto do encosto e pingentes de gelo na beira do assento."""
+    for u, v, larg, alt, g in ((0, 12.6, 2.6, 1.3, 1.9), (-2.2, 11.5, 2.4, 1.2, 1.7), (2.2, 11.5, 2.4, 1.2, 1.7), (-4.3, 10.2, 2.1, 1.0, 1.5), (4.3, 10.2, 2.1, 1.0, 1.5)):
+        t = Tela(3, 2).liso("granizo", 4).linha(1, -1)
+        f = {l: t for l in ("north", "south", "west", "east")}
+        f["up"] = f["down"] = Tela(3, 2).liso("granizo", 4)
+        m.solta(no_encosto(u, v + .3), (larg, alt, g), f, giro(INCLINA))
+    for u, alt in ((-3.6, 2.2), (-1.9, 3.1), (-.2, 1.8), (1.5, 2.7), (3.3, 2.0)):
+        for larg, de, ate in ((.9, 0, alt * .6), (.5, alt * .6, alt)):
+            t = Tela(1, 3).liso("granizo", 3).tom(0, 2, 1)
+            m.solta((8 + u, 6.3 - (de + ate) / 2, 2.8), (larg, ate - de, larg), {l: t for l in ("north", "south", "west", "east", "down")})
+
+
+def estrela(m):
+    """A estrela entre as duas pontas da lua, num fio de ferro."""
+    tubo(m, [no_encosto(0, 7, 0), no_encosto(0, 9.6, 0)], ("ferro_noite", 2), g=.5)
+    t = Tela(3, 3).liso("ouro", 3).tom(0, 0, 1)
+    f = {l: t for l in ("north", "south", "up", "down", "west", "east")}
+    for g in (0, 45):
+        m.solta(no_encosto(0, 11.1, 0), (2.3, 2.3, .9 + g / 450), f, vezes(giro(INCLINA), giro(z=g)), light_emission=7)
+
+
 def nervura(m):
     """O talo da folha, no meio do encosto."""
     tubo(m, [no_encosto(0, 0, -.5), no_encosto(0, 13, -.5)], ("ferro_verde", 1), g=.9)
@@ -862,6 +923,8 @@ def cadeiras():
     roda = [(-5.8 * math.sin(math.radians(g)), 7.2 - 5.8 * math.cos(math.radians(g))) for g in range(24, 337, 24)]
     cadeira("ventania", [(-2.4, 0)] + roda + [(2.4, 0)], trama_ventania, ("ferro_prata", 2))
     cadeira("faisca", espelhado([(-6, 0), (-6, 12.2), (-4, 8.8), (-2, 12.8), (0, 9.2)]), trama_faisca, ("ferro_escuro", 1))
+    cadeira("granizo", espelhado([(-4.2, 0), (-6.3, 3.4), (-6.3, 9.2), (0, 12.9)]), trama_granizo, ("ferro_gelo", 2), nevada)
+    cadeira("penumbra", espelhado([(-4.4, 0), (-6.2, 3.2), (-6.6, 6.8), (-6.1, 10.2), (-4.5, 13.2), (-4.5, 10.8), (-3.2, 8.4), (0, 7)]), trama_penumbra, ("ferro_noite", 2), estrela)
     cadeira("terreiro", espelhado([(-6, 0), (-6, 6.4), (-5.2, 8.8), (-3.4, 10.4), (-1, 11)]), trama_terreiro, ("ferro_escuro", 0), crista)
 
 

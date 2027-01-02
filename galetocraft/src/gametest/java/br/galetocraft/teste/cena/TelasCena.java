@@ -97,7 +97,7 @@ import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Motes;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rasgado.AcessoRasgado;
 import br.galetocraft.rasgado.Mesa;
@@ -355,7 +355,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("livro_golpes", () -> new TelaGaletario(2), t -> ((TelaGaletario) t).selecionarGolpe("G067"));
 		tela("livro_plumas", () -> new TelaGaletario(3));
 		plumas(Plumas.MESTRES.size());
-		tela("livro_sete", () -> new TelaGaletario(3));
+		tela("livro_mestres", () -> new TelaGaletario(3));
 		plumas(3);
 		for (int i = 0; i < 4; i++) {
 			final int lista = i;
@@ -527,7 +527,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("mestre_golpe", () -> new TelaMestre(new Mestres.Abrir(doTerreiro, "terreiro", 2, 0)),
 				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
 		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false, true)));
-		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
+		tela("noite", () -> new TelaNoite(new NoiteDosMestres.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
 		tela("galista", () -> TelaConversa.galista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
 		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));
 		ninho();

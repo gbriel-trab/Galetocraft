@@ -18,8 +18,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Boneco de barro de um Mestre, para enfeitar a casa. São sete e não têm receita: um deles é sempre um dos presentes da Noite dos
- * sete ({@link Presentes}). O desenho sai do corpo de cada Mestre (ferramentas/gerar_bonecos.py).
+ * Boneco de barro de um Mestre, para enfeitar a casa. São nove e não têm receita: um deles é sempre um dos presentes da Noite dos
+ * Mestres ({@link Presentes}). O desenho sai do corpo de cada Mestre (ferramentas/gerar_bonecos.py).
  */
 public final class BonecoBlock extends BlocoDoTerreiro {
 	private static final Map<String, BonecoBlock> BONECOS = new LinkedHashMap<>();
@@ -41,7 +41,7 @@ public final class BonecoBlock extends BlocoDoTerreiro {
 		return "boneco_" + mestre;
 	}
 
-	/** Os sete bonecos, pelo Mestre, na ordem das plumas. */
+	/** Os nove bonecos, pelo Mestre, na ordem das plumas. */
 	public static Map<String, BonecoBlock> bonecos() {
 		return Collections.unmodifiableMap(BONECOS);
 	}

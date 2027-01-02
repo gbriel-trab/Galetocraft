@@ -30,13 +30,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Desafio {
 	public enum Tipo {
-		/** Treino com Mestre: ensina um golpe. */
+		/** Treino com Mestre: ensina um golpe, se a pessoa escolheu um. */
 		TREINO,
 		/** Galista de passagem (ideia 21). */
 		GALISTA,
 		/** Mestre vencido, sentado na cadeira da calçada (ideia 22). */
 		REVANCHE,
-		/** Noite dos sete Mestres (ideia 23). */
+		/** Noite dos nove Mestres (ideia 23). */
 		NOITE,
 		/** Escada do galinheiro (ideia 25). */
 		ESCADA,
@@ -150,7 +150,7 @@ public final class Desafio {
 		this.agrados = tipo.comAgrados();
 	}
 
-	/** Treino com um Mestre: ele demonstra {@code golpe}, e o primeiro galeto escolhido é o aprendiz. */
+	/** Treino com um Mestre: ele demonstra {@code golpe} (null = é só um desafio), e o primeiro galeto escolhido é o aprendiz. */
 	public static Desafio treino(Textos.Lingua lingua, br.galetocraft.dados.Aprendizado.Mestre mestre, List<EquipeTreinador.Guardado> galetos, Golpe golpe) {
 		return new Desafio(Tipo.TREINO, mestre.nome(lingua), mestre.curto(lingua), galetos, golpe);
 	}

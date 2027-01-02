@@ -12,18 +12,18 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * O leque de sete plumas que coroa o estandarte verde do jogador na arena da Rinha (ideia 19): cor de palha para o Mestre que
+ * O leque de nove plumas que coroa o estandarte verde do jogador na arena da Rinha (ideia 19): cor de palha para o Mestre que
  * falta, pintada e com o símbolo dele para quem já foi vencido. É uma peça de exibição só (o desenho de cada pluma é
  * escolhido por marca em {@code items/plumas.json}, gerado por ferramentas/gerar_plumas.py) e vai embora com a arena.
  */
 public final class LequeDePlumas {
 	private static final String MARCA = "galetocraft_plumas", TAMANHO = MARCA + "_tam_";
 	/** No desenho (80 px de lado), da ponta das plumas ao nó, do nó ao meio e do nó ao símbolo (as medidas do gerador). */
-	private static final double LADO = 80 / 40.5, AO_MEIO = 22 / 40.5, AO_SIMBOLO = 0.74, PASSO = Math.toRadians(24);
+	private static final double LADO = 80 / 40.5, AO_MEIO = 22 / 40.5, AO_SIMBOLO = 0.76, PASSO = Math.toRadians(19);
 	/** O leque se deita um pouco para trás: pega a luz de cima, e as cores saem claras de qualquer lado. */
 	private static final double DEITA = 22;
 	/** Cor da tinta que salta quando a pluma pinta, na ordem de {@link Plumas#MESTRES}. */
-	private static final int[] TINTAS = { 0xDB4A2C, 0x3F86D8, 0x52A63F, 0xAC7840, 0xC3E6E7, 0xF2C62E, 0xF4ECDC };
+	private static final int[] TINTAS = { 0xDB4A2C, 0x3F86D8, 0x52A63F, 0xAC7840, 0xC3E6E7, 0xF2C62E, 0xA3D2F2, 0x5C3D92, 0xF4ECDC };
 
 	private LequeDePlumas() {}
 
@@ -55,7 +55,7 @@ public final class LequeDePlumas {
 					.findFirst().orElse(150) / 100.0;
 			final double giro = Math.toRadians(leque.getYRot());
 			final Vec3 olhar = new Vec3(-Math.sin(giro), 0, Math.cos(giro));
-			final Vec3 p = leque.position().subtract(pontoNoLeque(olhar, 0, AO_MEIO * tam)).add(pontoNoLeque(olhar, (i - 3) * PASSO, AO_SIMBOLO * tam))
+			final Vec3 p = leque.position().subtract(pontoNoLeque(olhar, 0, AO_MEIO * tam)).add(pontoNoLeque(olhar, (i - Plumas.MESTRES.size() / 2) * PASSO, AO_SIMBOLO * tam))
 					.subtract(olhar.scale(0.15));
 			mundo.sendParticles(new DustParticleOptions(TINTAS[i], 1.4f), p.x, p.y, p.z, 26, 0.22, 0.22, 0.22, 0);
 			mundo.sendParticles(Miudos.ESTRELINHA, p.x, p.y, p.z, 10, 0.1, 0.1, 0.1, 0.06);

@@ -92,6 +92,14 @@ public final class Talentos {
 		return n == 0 ? 0 : Math.min(NIVEL_MAXIMO, n + (aprendeu(g, t) ? 1 : 0));
 	}
 
+	/** O ofício em que ele já é mestre e ainda não fez a obra-prima dele (null = nenhum). */
+	public static @Nullable Talento deveObraPrima(Guardado g) {
+		for (Talento t : de(g).keySet())
+			if (aprendeu(g, t) && !g.memoria().comObraPrima(t))
+				return t;
+		return null;
+	}
+
 	/** Já trabalhou o bastante para subir um nível neste trabalho? */
 	public static boolean aprendeu(Guardado g, Talento t) {
 		return nivel(g.especie(), t) > 0 && g.memoria().servicos(t) >= PARA_APRENDER;
@@ -99,7 +107,7 @@ public final class Talentos {
 
 	/** Quantas vezes ele é mais rápido que um galeto de talento 1 e nível 0 (0 = não faz este trabalho). */
 	public static double ritmo(Guardado g, Talento t) {
-		return ritmo(nivel(g, t), g.individuo().nivel());
+		return ritmo(nivel(g, t), g.individuo().nivel()) * (Jeito.de(g) == Jeito.LIGEIRO ? 1 + Toada.ligeiro() / 100.0 : 1);
 	}
 
 	public static double ritmo(int nivelDoTalento, int nivelDoGaleto) {

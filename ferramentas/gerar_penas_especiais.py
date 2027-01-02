@@ -225,7 +225,7 @@ def de_cafune():
 
 
 def mestra():
-    """O olho do pavão e as sete contas, uma por Mestre."""
+    """O olho do pavão e as nove contas, uma por Mestre."""
     t = Tela(-11)
     t.fita([(7.4, 25.0), (9.6, 18.4), (13.4, 12.6), (19.6, 8.2)], perfil([(0, 2.0), (.1, 3.4), (.45, 4.2), (.8, 5.0), (1, 5.0)]), perfil([(0, 2.2), (.1, 3.6), (.45, 4.4), (.8, 5.2), (1, 5.0)]), 2.8, fase=0.3, serra=1.9, bico=1.2)
     t.reduzir()
@@ -242,10 +242,10 @@ def mestra():
                     t.ponto(x, y, "#052422", meia=0.5)
     t.ponto(20, 7, "#FFFFFF", meia=1.5, brasa=True), t.ponto(21, 7, "#DDE6FF", meia=1.5, brasa=True), t.ponto(20, 8, "#DDE6FF", meia=1.5, brasa=True)
     base_da_pena(t, 11, 18)
-    contas = ("#FF6A2A", "#3AA0F4", "#58B83A", "#B07A44", "#BFE6F4", "#FFD83A", "#F0E0C0")
+    contas = ("#FF6A2A", "#3A8CF4", "#58B83A", "#B07A44", "#E4F2F2", "#FFD83A", "#5FD8EE", "#8A52D0", "#F0E0C0")
     for i, c in enumerate(contas):  # em arco, em volta do olho
-        a = math.radians(238 - i * 27)
-        x, y = 22.2 + math.cos(a) * 9.4, 9.2 - math.sin(a) * 9.4
+        a = math.radians(250 - i * 27)
+        x, y = 22.2 + math.cos(a) * 8.3, 9.4 - math.sin(a) * 8.3
         x, y = int(round(x - 0.5)), int(round(y - 0.5))
         for (p, q), k in {(0, 0): 0.35, (1, 0): 0, (0, 1): 0, (1, 1): -0.3}.items():
             cor = tuple(round(v + ((255 if k > 0 else 0) - v) * abs(k)) for v in rgb(c))

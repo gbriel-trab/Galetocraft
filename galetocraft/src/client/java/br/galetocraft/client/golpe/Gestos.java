@@ -256,7 +256,7 @@ final class Gestos {
 				final String filme = coisa.equals("raio") && torto > 0.03 ? "eletrico_feixe" : Cena.daMateria("feixe", p);
 				junta(c, p, de, 0.5 * meu, Math.max(2, T - 3 - agora));
 				c.caminho(T - 3, T - 2, i -> {
-					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).vive(dura).beiras(1, 0);
+					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).calma(c.receita.calmo()).vive(dura).beiras(1, 0);
 					Luz.acende(c, p, 3, c.ponto(c.eu, de), 0.8 * u, 1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, de));
 					Luz.acende(c, p, 2, c.meio(c.ele), 1.5 * u, 1, dura).sobe(3).firme().segue(() -> c.meio(c.ele));
 				});
@@ -437,7 +437,7 @@ final class Gestos {
 		};
 		final int acaba = sai + dura, explode = acaba + espera;
 		c.durante(sai, sai + 1, i -> {
-			EfeitosDosGolpes.solta(new Feixe(c.mundo, Cena.daMateria("feixe", p), p, () -> c.ponto(c.eu, "bico"), alcanca, 1.15 * u, 3)).vive(dura).beiras(1, 0);
+			EfeitosDosGolpes.solta(new Feixe(c.mundo, Cena.daMateria("feixe", p), p, () -> c.ponto(c.eu, "bico"), alcanca, 1.15 * u, 3)).calma(c.receita.calmo()).vive(dura).beiras(1, 0);
 			Luz.acende(c, p, 3, c.ponto(c.eu, "bico"), 1.3 * u, 1.1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, "bico"));
 			Luz.acende(c, p, 2, alcanca.get(), 1.9 * u, 1.1, dura + 4).firme().segue(alcanca);
 		});
@@ -660,13 +660,13 @@ final class Gestos {
 			}
 			case "garra" -> // três rasgos juntos
 				c.fio("garra", p, 1.2 * u, g.numero("ang", -52) * (c.batidas % 2 == 0 ? -1 : 1));
-			case "espalha" -> { // voa miúdo para todo lado
+			case "espalha" -> { // voa miúdo para todo lado; "v" é até onde (0.5 = a metade)
 				final GaloEntity quem = em(c, g, c.ele);
 				final String coisa = g.coisa(0, m);
 				final Vec3 onde = c.meio(quem);
 				for (int j = c.quantos(g.numero("n", 12)); j > 0; j--) {
-					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u));
-					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem))), v, fino(c, quem) * c.sorte(1.15, 1.85) * g.numero("t", 1));
+					final Vec3 v = c.qualquer().add(c.rumo().scale(quem == c.ele && c.eu != c.ele ? 0.45 : 0)).add(0, 0.35, 0).scale(c.sorte(0.09, 0.2) * (0.7 + 0.3 * u) * g.numero("v", 1));
+					solto(c, coisa, p, onde.add(v.normalize().scale(0.55 * c.corpo(quem) * g.numero("v", 1))), v, fino(c, quem) * c.sorte(1.15, 1.85) * g.numero("t", 1));
 				}
 			}
 			case "anel" -> { // a onda de choque

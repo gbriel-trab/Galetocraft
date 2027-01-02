@@ -50,9 +50,9 @@ public final class Caderneta {
 		CADEIRA,
 		/** Subiu cinco degraus na escada do galinheiro. */
 		ESCADA,
-		/** As sete plumas. */
-		SETE_PLUMAS,
-		/** Venceu a Noite dos sete Mestres. */
+		/** As nove plumas. */
+		NOVE_PLUMAS,
+		/** Venceu a Noite dos nove Mestres. */
 		NOITE;
 
 		public String id() {

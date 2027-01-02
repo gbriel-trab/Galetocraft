@@ -58,7 +58,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.bando("taturico:20");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 1000", "weather clear");
 		VilaCena.desenharLonge(palco, 8);
-		int x = 3000;
+		int x = 13000; // longe das vilas que a cena Vila ergue no mesmo mundo
 		for (String t : quais)
 			vila(palco, t, System.getenv().getOrDefault("GALETO_ESTILO", POVO.get(t)), x += 1000);
 		palco.comando("forceload remove all");
@@ -308,7 +308,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 			}));
 			if (n[0] == 0 && vez % 5 == 4)
 				palco.log(nome + ": ainda a caminho: " + palco.noServidor(p -> x.pessoa().position() + ", " + AcessoVilas.faz(x.pessoa()) + "; " + AcessoVilas.porQueNaoAnda(x.pessoa())));
-			if (!foto && n[0] > 90)
+			if (!foto && n[0] >= 150 && volta[0] > 2 * Math.PI) // a conta para enquanto a câmera se ajeita: primeiro a volta, depois a foto
 				foto = dupla(palco, x, nome.replace(' ', '_') + "_par_pega_pega");
 		}
 		palco.log(String.format(Locale.ROOT, "%s: pega-pega de %s por %d ticks, %.1f voltas, o galeto na frente em %d", nome, retrato(x), n[0], volta[0] / 2 / Math.PI, n[1]));

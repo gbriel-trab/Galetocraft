@@ -422,7 +422,7 @@ public final class PoleiroVida {
 	private void chegar(ServerLevel mundo, Morador m, Guardado g, boolean aVista) {
 		final var tipo = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(br.galetocraft.GaletocraftMod.id(g.especie()));
 		final boolean dormem = cena != Cena.SOLTOS && cena != Cena.DESCENDO || PoleiroRegras.hora(mundo) != Hora.DIA;
-		final Vec3 noPosto = aVista || dormem && !casa.turma().varaANoite(g.especie()) ? null : lida.nasce(mundo, m.id, tipo.getWidth(), tipo.getHeight());
+		final Vec3 noPosto = aVista || dormem && !casa.turma().varaANoite(g.id(), g.especie()) ? null : lida.nasce(mundo, m.id, tipo.getWidth(), tipo.getHeight());
 		final Vec3 onde = noPosto != null ? noPosto
 				: lugarNoChao(mundo, centro(), 1.2 + tipo.getWidth() / 2, aVista ? 4 : 8, tipo.getWidth(), tipo.getHeight(), mundo.getRandom().nextInt(360), m);
 		if (onde == null)

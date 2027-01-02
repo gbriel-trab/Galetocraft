@@ -20,7 +20,7 @@ import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
@@ -225,7 +225,7 @@ public final class Passagem {
 
 	/** Um galista, um Mestre, a roda da Noite ou outro viajante chegando por ali: um de cada vez. */
 	private static boolean alguemChegando(ServerLevel mundo, Vec3 onde, double raio) {
-		return chegando(mundo, onde, raio) || Galistas.porPerto(mundo, onde, raio) || Mestres.chegando(mundo, onde, raio) || NoiteDosSete.perto(mundo, onde, (int) raio);
+		return chegando(mundo, onde, raio) || Galistas.porPerto(mundo, onde, raio) || Mestres.chegando(mundo, onde, raio) || NoiteDosMestres.perto(mundo, onde, (int) raio);
 	}
 
 	/** Há gente de passagem chegando ou armando a esta distância? O galista e o Mestre esperam a vez deles. */
@@ -302,7 +302,7 @@ public final class Passagem {
 		final Feira antes = FEIRAS.get(onde);
 		if (antes != null && antes.dia == dia && !antes.olharDeNovo())
 			return antes;
-		if (!mundo.isPositionEntityTicking(sino) || Vilas.daqui(mundo, sino) != null || NoiteDosSete.perto(mundo, Vec3.atCenterOf(sino), 48)
+		if (!mundo.isPositionEntityTicking(sino) || Vilas.daqui(mundo, sino) != null || NoiteDosMestres.perto(mundo, Vec3.atCenterOf(sino), 48)
 				|| FEIRAS.values().stream().anyMatch(f -> f.mundo == mundo && f.dia == dia && !f.vazia() && f.sino.closerThan(sino, 64)))
 			return null;
 		final Feira f = Feira.montar(mundo, sino, dia);

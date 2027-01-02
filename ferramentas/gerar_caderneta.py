@@ -26,9 +26,9 @@ FILAS = [
     ["inicial", "pena", "noturno", "bando", "mato"],
     ["rinha", "vantagem", "inedito", "embalo", "revanche"],
     ["colo", "poleiro", "apelido", "compadres", "escada"],
-    ["galista", "pluma", "cadeira", "sete_plumas", "noite"],
+    ["galista", "pluma", "cadeira", "nove_plumas", "noite"],
 ]
-MOLDURA = {"embalo": "goal", "revanche": "goal", "pluma": "goal", "escada": "goal", "sete_plumas": "challenge", "noite": "challenge"}
+MOLDURA = {"embalo": "goal", "revanche": "goal", "pluma": "goal", "escada": "goal", "nove_plumas": "challenge", "noite": "challenge"}
 
 CORES = {
     "k": (46, 18, 22), "W": (246, 246, 242), "w": (204, 206, 220), "g": (148, 150, 168),
@@ -328,22 +328,22 @@ ktk.............
 .kkk..kwk....kwk
 ......kwk....kwk
 ......kkk....kkk""",
-    "sete_plumas": """
+    "nove_plumas": """
 .kkkkkkkkkkkkkk.
 kTTTTTTTTTTTTTTk
 .kkkkkkkkkkkkkk.
-..kGGGGGGGGGGk..
-..kGRGGYYGGUGk..
-..kGRGGYYGGUGk..
-..kGRGGYYGGUGk..
-..kGGGGGGGGGGk..
-..kGGOGGGGCGGk..
-..kGGOGGGGCGGk..
-..kGPGGWWGGBGk..
-..kGPGGWWGGBGk..
-..kdGGGkkGGGdk..
-..kdGGk..kGGdk..
-..kdGk....kGdk..
+..kNNNNNNNNNNk..
+..kRRNNUUNNGGk..
+..krrNNuuNNddk..
+..kNNNNNNNNNNk..
+..kBBNNCCNNYYk..
+..kbbNNUUNNyyk..
+..kNNNNNNNNNNk..
+..kWWNNPPNNttk..
+..kCCNNppNNTTk..
+..kNNNNNNNNNNk..
+..knNNNkkNNNnk..
+..knNk....kNnk..
 ..kkk......kkk..""",
     "noite": """
 ...kkkkkkkkkkk..

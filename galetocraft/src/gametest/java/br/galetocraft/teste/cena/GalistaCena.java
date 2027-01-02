@@ -190,6 +190,7 @@ public final class GalistaCena implements CenaNoJogo {
 	private void visita() {
 		palco.fazerNoServidor(Galistas::testeOutroDia);
 		palco.comando("gamerule spawn_mobs true");
+		palco.esperarAte(100, () -> palco.noServidor(p -> br.galetocraft.vila.Estrada.rumo(p) != null)); // acabou de ser teleportado: para o jogo, ele ainda viaja depressa
 		int i = 0;
 		double pior = 0;
 		for (; i < 12 && ele == null; i++) {
@@ -204,7 +205,7 @@ public final class GalistaCena implements CenaNoJogo {
 		}
 		if (ele == null)
 			palco.log("não veio: " + palco.noServidor(p -> "hora " + p.level().getDayTime() % 24000 + ", recebe " + br.galetocraft.vila.Estrada.recebe(p) + ", rumo " + br.galetocraft.vila.Estrada.rumo(p) + ", mascate "
-					+ br.galetocraft.vila.passagem.Passagem.chegando(p.level(), p.position(), 64) + ", noite " + br.galetocraft.mestre.NoiteDosSete.perto(p.level(), p.position(), 64)));
+					+ br.galetocraft.vila.passagem.Passagem.chegando(p.level(), p.position(), 64) + ", noite " + br.galetocraft.mestre.NoiteDosMestres.perto(p.level(), p.position(), 64)));
 		palco.log("veio na tentativa " + i + "; a mais demorada levou " + Math.round(pior * 10) / 10.0 + " ms do servidor");
 		palco.comando("gamerule spawn_mobs false");
 	}

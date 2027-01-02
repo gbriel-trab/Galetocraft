@@ -54,7 +54,8 @@ final class Luz extends Peca {
 	}
 
 	static Luz acende(ClientLevel mundo, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {
-		final double f = forca * BRILHO.getOrDefault(Efeitos.get().familia(paleta), 1.0);
+		// acelerada, as pancadas de um golpe em sequência vêm a cada quarto de segundo, e o chão acenderia e apagaria com elas
+		final double f = forca * BRILHO.getOrDefault(Efeitos.get().familia(paleta), 1.0) * (EfeitosDosGolpes.calmos() ? 0.4 : 1);
 		final Luz l = new Luz(mundo, Efeitos.get().paleta(paleta)[tom], onde, raio, f > 0.05 && EfeitosDosGolpes.quantaLuz(CABEM) ? f : 0);
 		l.vive(dura);
 		if (l.forca > 0)

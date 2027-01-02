@@ -24,7 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A luz e a fumaça da Noite dos sete, só no jogo de quem vê. A claridade do fogo e dos lampiões ilumina o chão, os galetos e a
+ * A luz e a fumaça da Noite dos Mestres, só no jogo de quem vê. A claridade do fogo e dos lampiões ilumina o chão, os galetos e a
  * arena, mas não existe no mundo ({@link Claridade}), e se apaga quando a roda some.
  */
 public final class NoiteNoTerreiro {

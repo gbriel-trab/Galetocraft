@@ -14,7 +14,7 @@ import br.galetocraft.client.tela.TelaNome;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.mestre.Historia;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import br.galetocraft.mestre.NoiteLugar;
 import br.galetocraft.mestre.NoiteRoda;
 import br.galetocraft.mestre.Plumas;
@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-/** Noite dos sete Mestres (cartão 23), o caminho inteiro: chamada, chegada, escolha, três lutas, festa e cordel. */
+/** Noite dos nove Mestres (cartão 23), o caminho inteiro: chamada, chegada, escolha, três lutas, festa e cordel. */
 @SuppressWarnings("UnstableApiUsage")
 public final class NoiteCena implements CenaNoJogo {
 	static final String[] BANDO = { "taturico:50", "axococo:50", "cocorvolt:50", "espinhoco:50", "libeloco:50" };
@@ -51,7 +51,7 @@ public final class NoiteCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- comum às duas cenas
 
 	static String fase(Palco palco) {
-		return palco.noServidor(NoiteDosSete::testeFase);
+		return palco.noServidor(NoiteDosMestres::testeFase);
 	}
 
 	static boolean ateAFase(Palco palco, String fase, int limite) {
@@ -73,10 +73,10 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.conferirIgual("", fase(palco), quando + ": a noite acabou");
 	}
 
-	static void comAsSete(Palco palco) {
+	static void comAsNove(Palco palco) {
 		palco.limpar();
 		palco.fazerNoServidor(p -> {
-			p.removeAttached(NoiteDosSete.TIPO);
+			p.removeAttached(NoiteDosMestres.TIPO);
 			p.setAttached(Plumas.TIPO, List.copyOf(Plumas.MESTRES));
 			Historia.testePor(p, Historia.FOLHAS); // o fim dela tem a prova própria (HistoriaCena)
 			p.getInventory().clearContent();
@@ -104,7 +104,7 @@ public final class NoiteCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- a chamada
 
 	private static void chamada(Palco palco) {
-		comAsSete(palco);
+		comAsNove(palco);
 		PlumasCena.ouvir();
 		final List<UUID> ids = palco.bando(BANDO);
 		palco.fazerNoServidor(p -> {
@@ -118,14 +118,14 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(3)));
 		palco.esperar(6);
 		palco.foto("pagina_1_convite");
-		final int[] b = palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeBotaoDosSete());
-		palco.conferirIgual(NoiteDosSete.Situacao.LIVRE, palco.noCliente(mc -> NoiteDosSete.situacao(mc.player)), "com as sete plumas dá para chamar");
+		final int[] b = palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeBotaoDaNoite());
+		palco.conferirIgual(NoiteDosMestres.Situacao.LIVRE, palco.noCliente(mc -> NoiteDosMestres.situacao(mc.player)), "com as nove plumas dá para chamar");
 		mouse(palco, b[0], b[1]);
 		palco.foto("pagina_2_dica");
 		clicar(palco, b);
 		palco.esperar(5);
 		palco.conferirIgual("nenhuma", palco.tela(), "o livro fecha");
-		palco.conferirIgual(NoiteDosSete.Situacao.MARCADA, palco.noCliente(mc -> NoiteDosSete.situacao(mc.player)), "de dia fica marcado");
+		palco.conferirIgual(NoiteDosMestres.Situacao.MARCADA, palco.noCliente(mc -> NoiteDosMestres.situacao(mc.player)), "de dia fica marcado");
 		palco.conferirIgual(1L, PlumasCena.leu(palco, "noite.combinado"), "e o jogador é avisado");
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(3)));
 		palco.esperar(4);
@@ -141,7 +141,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.comando("time set 13600");
 		palco.conferir(palco.esperarAte(60, () -> "CHEGANDO".equals(fase(palco))), "ao anoitecer eles vêm");
 		olharDe(palco, 0.5, -60, -2.5, 0, 2);
-		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> mestres(p).size()) == 7), "os sete saem do escuro juntos");
+		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> mestres(p).size()) == 9), "os nove saem do escuro juntos");
 		palco.esperar(12);
 		palco.foto("chegada_1_no_escuro");
 		palco.esperar(35);
@@ -179,7 +179,7 @@ public final class NoiteCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- a escolha e as lutas
 
 	static MestreEntity sorteado(ServerPlayer p, int luta) {
-		final String slug = NoiteDosSete.testeSorteados(p).get(luta);
+		final String slug = NoiteDosMestres.testeSorteados(p).get(luta);
 		return mestres(p).stream().filter(m -> m.slug().equals(slug)).findFirst().orElseThrow();
 	}
 
@@ -221,7 +221,7 @@ public final class NoiteCena implements CenaNoJogo {
 					"o time tem um do Plantel no nível 12");
 			clicar(palco, palco.noCliente(mc -> ((TelaNoite) mc.screen).testeOnde("lutar", 0)));
 		} else
-			palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(luta - 1, luta + 2)));
+			palco.fazerNoServidor(p -> NoiteDosMestres.testeLutar(p, ids.subList(luta - 1, luta + 2)));
 	}
 
 	static void lutar(Palco palco, int luta, boolean vencer) {
@@ -235,7 +235,7 @@ public final class NoiteCena implements CenaNoJogo {
 			if (mc.screen instanceof TelaRinha t)
 				t.fecharBoasVindas();
 		});
-		palco.conferir(palco.noServidor(p -> mestres(p).stream().filter(MestreEntity::sentado).count()) == 6, "seis assistem sentados");
+		palco.conferir(palco.noServidor(p -> mestres(p).stream().filter(MestreEntity::sentado).count()) == 8, "oito assistem sentados");
 		palco.esperar(50);
 		palco.foto("luta_" + (luta + 1) + "_a");
 		LutaDeTeste.acelerar(palco, true);
@@ -280,7 +280,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.esperar(35);
 		palco.foto("festa_1");
 		palco.conferir(palco.noServidor(p -> !p.level().getEntitiesOfClass(FireworkRocketEntity.class, p.getBoundingBox().inflate(60)).isEmpty()), "tem foguete no céu");
-		palco.conferir(palco.noServidor(p -> mestres(p).stream().noneMatch(MestreEntity::sentado)), "os sete de pé");
+		palco.conferir(palco.noServidor(p -> mestres(p).stream().noneMatch(MestreEntity::sentado)), "os nove de pé");
 		for (int i = 2; i < 6; i++) {
 			palco.esperar(14);
 			palco.foto("festa_" + i);
@@ -288,7 +288,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(120, () -> !palco.noServidor(p -> cordel(p).isEmpty())), "o cordel chega à mão do jogador");
 		palco.esperar(15);
 		palco.foto("festa_cordel");
-		palco.conferir(palco.noServidor(p -> PlumasCena.meta(p, "noite")), "a caderneta marca a Noite dos sete");
+		palco.conferir(palco.noServidor(p -> PlumasCena.meta(p, "noite")), "a caderneta marca a Noite dos Mestres");
 		palco.conferir(palco.noServidor(p -> cordel(p).get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw().contains(p.getName().getString())), "com o nome do jogador no título");
 		palco.conferir(palco.noServidor(p -> cordel(p).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().anyMatch(x -> x.raw().getString().contains("Pipoca"))), "e o apelido do galeto");
 		presentes(palco);
@@ -317,9 +317,9 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.comando("tp @p ~ ~ ~ 0 2");
 		palco.esperar(45);
 		palco.foto("presentes_1");
-		final Map<String, UUID> trazem = palco.noServidor(NoiteDosSete::testePresentes);
+		final Map<String, UUID> trazem = palco.noServidor(NoiteDosMestres::testePresentes);
 		palco.conferirIgual(3, trazem.size(), "cada vencido traz um: " + trazem.keySet());
-		palco.conferirIgual(new java.util.HashSet<>(palco.noServidor(NoiteDosSete::testeSorteados)),
+		palco.conferirIgual(new java.util.HashSet<>(palco.noServidor(NoiteDosMestres::testeSorteados)),
 				palco.noServidor(p -> mestres(p).stream().filter(m -> !m.getMainHandItem().isEmpty()).map(MestreEntity::slug).collect(java.util.stream.Collectors.toSet())),
 				"e o mostra na mão");
 		palco.conferir(trazem.containsKey("pena_mestra"), "na primeira vitória, um deles é a Pena Mestra");
@@ -340,7 +340,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("presentes_3_levou");
 		palco.conferirIgual(List.of(1, 0), palco.noServidor(p -> List.of(quantos(p, boneco), quantos(p, "pena_mestra"))), "leva só o que escolheu");
 		palco.conferir(palco.noServidor(p -> mestres(p).stream().allMatch(m -> m.getMainHandItem().isEmpty())), "e os outros guardam os seus");
-		palco.conferirIgual(1, palco.noServidor(NoiteDosSete::testeNoites), "a primeira Noite vencida");
+		palco.conferirIgual(1, palco.noServidor(NoiteDosMestres::testeNoites), "a primeira Noite vencida");
 	}
 
 	static int quantos(ServerPlayer p, String item) {
@@ -363,8 +363,8 @@ public final class NoiteCena implements CenaNoJogo {
 
 	private static void depois(Palco palco) {
 		estante(palco);
-		palco.conferirIgual(NoiteDosSete.Situacao.JA_FOI, palco.noCliente(mc -> NoiteDosSete.situacao(mc.player)), "uma vez por noite");
-		palco.conferir(!palco.noServidor(NoiteDosSete::chamar), "chamar de novo na mesma noite não vale");
+		palco.conferirIgual(NoiteDosMestres.Situacao.JA_FOI, palco.noCliente(mc -> NoiteDosMestres.situacao(mc.player)), "uma vez por noite");
+		palco.conferir(!palco.noServidor(NoiteDosMestres::chamar), "chamar de novo na mesma noite não vale");
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(3)));
 		palco.esperar(4);
 		palco.foto("pagina_4_ja_foi");
@@ -388,7 +388,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.comando("time set 1000");
 		palco.comando("time add 24000");
 		palco.esperar(5);
-		palco.conferirIgual(NoiteDosSete.Situacao.LIVRE, palco.noCliente(mc -> NoiteDosSete.situacao(mc.player)), "no outro dia dá para chamar outra vez");
+		palco.conferirIgual(NoiteDosMestres.Situacao.LIVRE, palco.noCliente(mc -> NoiteDosMestres.situacao(mc.player)), "no outro dia dá para chamar outra vez");
 	}
 
 	/** Quantos bonecos do Mestre Terreiro há com a pessoa e no chão em volta dela. */
@@ -397,10 +397,10 @@ public final class NoiteCena implements CenaNoJogo {
 				i -> i.getItem().getHoverName().getString().contains("Terreiro")).size() + quantos(p, "boneco_terreiro");
 	}
 
-	/** Os sete bonecos de barro em cima de uma prateleira, de dia e de perto. */
+	/** Os nove bonecos de barro em cima de uma prateleira, de dia e de perto. */
 	private static void estante(Palco palco) {
 		palco.comando("time set noon");
-		int x = -3;
+		int x = -4;
 		for (String m : NoiteLugar.ORDEM) {
 			palco.comando("setblock " + x + " -60 14 minecraft:spruce_planks");
 			palco.comando("setblock " + x + " -59 14 galetocraft:boneco_" + m + "[facing=north]");
@@ -420,7 +420,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("bonecos_4_todos");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		final int tinha = palco.noServidor(NoiteCena::doTerreiro); // o presente da Noite pode ter sido este mesmo boneco
-		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(0, -59, 14)));
+		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(NoiteLugar.ORDEM.indexOf("terreiro") - 4, -59, 14)));
 		palco.esperar(5);
 		palco.conferirIgual(tinha + 1, palco.noServidor(NoiteCena::doTerreiro), "quebrado, o boneco volta para o dono");
 		palco.comando("fill -4 -60 13 4 -57 16 minecraft:air");

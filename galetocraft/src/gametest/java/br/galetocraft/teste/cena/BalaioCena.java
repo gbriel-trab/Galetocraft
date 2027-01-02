@@ -135,6 +135,17 @@ public final class BalaioCena implements CenaNoJogo {
 
 	/** Um toque de verdade: olha para este ponto e aperta o botão. */
 	private void tocar(Vec3 olho, Vec3 alvo) {
+		for (int vez = 0; vez < 4; vez++) {
+			umToque(olho, alvo);
+			if (List.of("nenhuma", "TelaPoleiro").contains(palco.tela()))
+				return;
+			palco.log("entrou alguém na frente: " + palco.tela()); // um morador passou bem na hora, e o toque abriu a ficha dele
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+			palco.esperar(5);
+		}
+	}
+
+	private void umToque(Vec3 olho, Vec3 alvo) {
 		semGenteNaFrente();
 		olhar(olho, alvo);
 		// no servidor dedicado o jogador ainda vê por uns instantes, na frente do balaio, quem já foi tirado dali: clicaria nele
@@ -227,13 +238,14 @@ public final class BalaioCena implements CenaNoJogo {
 		palco.conferirIgual("TelaPoleiro", palco.tela(), "com o balaio cheio, tocar no mourão ainda abre a tela");
 		palco.conferirIgual(3, presentes(AQUI).size(), "e não leva nada");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		limparMochila(); // os prêmios do guia de quem começa chegam nessa hora
 		PlumasCena.LEU.clear();
 		tocar(olhoNaFrente(Direction.NORTH, 1.6), balaio());
 		palco.foto("pegou");
 		palco.conferirIgual("nenhuma", palco.tela(), "um toque no balaio não abre tela");
 		palco.conferirIgual(somar(l), palco.noServidor(BalaioCena::mochila), "e tudo vai para a mochila");
 		PlumasCena.LEU.remove(br.galetocraft.texto.Textos.t("rasgado.do_balaio").getString());
-		palco.conferir(PlumasCena.LEU.size() == 1 && PlumasCena.LEU.get(0).contains("Taturico") && PlumasCena.LEU.get(0).contains("Cocórrego"), "a frase conta quem trouxe o quê: " + PlumasCena.LEU);
+		palco.conferir(PlumasCena.LEU.stream().filter(s -> s.contains("Taturico") && s.contains("Cocórrego")).count() == 1, "a frase conta quem trouxe o quê: " + PlumasCena.LEU);
 		palco.conferir(!cheio(AQUI), "e o balaio fica vazio");
 		palco.esperar(45);
 		palco.conferirIgual(List.of(), presentes(AQUI), "pegou hoje: outro só amanhã");

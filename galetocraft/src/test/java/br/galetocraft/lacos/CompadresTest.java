@@ -112,7 +112,7 @@ class CompadresTest {
 	}
 
 	@Test
-	void oGolpeDoCompadreVaiParaARinhaETambemParaANoiteDosSete() {
+	void oGolpeDoCompadreVaiParaARinhaETambemParaANoiteDosMestres() {
 		final Guardado a = galeto("taturico", 20), b = galeto("vagalo", 20);
 		final String deA = Compadres.ensina(a, b).get(0).id(), deB = Compadres.ensina(b, a).get(0).id();
 		final Individuo ta = Compadres.aplicar(bando(a, b), new Dividir(a.id(), b.id(), deA, deB)).achar(a.id()).individuo();

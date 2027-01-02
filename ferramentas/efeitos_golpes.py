@@ -29,6 +29,9 @@ DADOS = RECURSOS / "galetocraft_dados"
 # Nestes o mundo em volta escurece por um instante: os de muito poder e, de cada galeto, o golpe que é a marca dele.
 PALCO = 1.2
 COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA gc051o003".split())
+# Estes, medidos pela cena Claroes, chegavam perto ou passavam de três clarões por segundo numa parte grande da tela. Os desenhos deles trocam
+# de quadro mais devagar e têm menos contraste (na Rinha acelerada, os de todos os golpes).
+CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -179,7 +182,7 @@ gc020a004 | cobre rebite | rastro; estrela p:eletrico; espalha rebite n:16; arco
 gc020a008 | eletrico faisca | golpe ima aperta p:sangue_frio; prende raio n:2; arcos; setas desce em:ele
 gc020o004 | eletrico faisca | golpe punho estoca p:cobre; estrela; arcos dura:16; nuvem p:cinza; espalha faisca n:14
 gc020o005 | eletrico faisca | orbe peito coracao; ceu fumaca p:sangue_frio; golpe punho desce p:cobre t:1.2; raio n:3; estouro; escudo placa n:5; arcos dura:18
-rele_luminoso | eletrico faisca | rastro; golpe asa estoca; corte ang:0; espalha faisca n:14; gira em:eu dura:10
+rele_luminoso | eletrico faisca | rastro; golpe asa estoca; corte ang:0; espalha faisca n:10; gira em:eu dura:5
 G076 | eletrico faisca | feixe raio bico torto:0.12 dura:5; estrela t:0.6; suga faisca n:6
 G077 | eletrico faisca | carga peito; aneis aro; anel frente t:1.2; arcos dura:8; setas sobe
 G078 | eletrico faisca | circulo em:ele; prende raio n:3 dura:16; anel chao; arcos
@@ -442,6 +445,17 @@ campo_santuario_raizes | planta folha | picos raiz n:6; arena folha sobe
 campo_santuario_raios | eletrico faisca | raio n:3; arena faisca sobe
 campo_nevasca | gelo floco | ceu fumaca p:gelo; arena floco cai n:9; anel chao t:1.3
 campo_santuario_sombras | escuridao sombrinha | ceu lua p:ouro; arena sombrinha sobe
+pancada_fogo | fogo brasa | estrela; anel frente t:0.9; estouro labareda t:0.55; espalha brasa n:12
+pancada_agua | agua gota | estrela; ondula; espalha gota n:14; espalha bolha n:5
+pancada_planta | planta folha | estrela p:ouro; anel frente t:0.9; espalha folha n:12; espalha petala n:5 p:rosa
+pancada_terra | terra caquinho | estrela p:ouro; anel chao; racha t:0.55; espalha pedra n:9
+pancada_ar | ar risco | estrela; gira vento t:0.6 dura:10; anel frente; espalha pena n:6
+pancada_eletrico | eletrico faisca | estrela; anel frente t:0.8; espalha faisca n:16; espalha estrelinha n:5
+pancada_gelo | gelo floco | estrela; anel frente t:0.9; espalha cristal n:9; espalha floco n:9
+pancada_escuridao | escuridao sombrinha | estrela p:rosa; estouro t:0.5; espalha sombrinha n:12
+pancada_neutro | ouro estrelinha | estrela; anel frente t:0.9; espalha estrelinha n:10; espalha pena n:5
+peca_batida | madeira caquinho | espalha caquinho n:5 t:0.7 v:0.45; espalha areia n:4 t:0.7 v:0.35; espalha estrelinha n:2 p:ouro t:0.8 v:0.5
+obra_prima | ouro estrelinha | estrela t:1.2; anel chao t:1.4; coluna t:0.8; espalha confete n:22; espalha estrelinha n:12
 item_broa_de_fuba | areia caquinho | cura p:areia; espalha caquinho n:10
 item_caldo_de_cana | planta gota | banho m:gota; espalha gota n:8
 item_cha_de_boldo | planta folha | nuvem p:neutro t:0.6; orbita folha n:4 dura:18
@@ -653,12 +667,13 @@ def main():
             for c in coisas:
                 if c not in GRANDES and c not in MIUDOS and c not in RODAS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
             if o.get("p", "fogo") not in PALETAS: erros.append(f"{i}: paleta {o['p']}?")
+    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas]
     for e in erros: print("  ERRO", e)
     if erros: raise SystemExit(1)
     if "--conferir" in sys.argv: print(f"{len(receitas)} golpes, {len(sinais)} sinais: tudo certo"); return
     def monta(i, r, forca):
         p, m, g = r; g = ["palco", *g] if forca >= PALCO or i in COM_PALCO else g; vira = 0.92 + (sum(map(ord, i)) * 7 % 17) / 100
-        return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira)}
+        return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira), **({"calmo": True} if i in CALMOS else {})}
     def forca(g): return 1.0 if g["poder"] is None else round(min(1.32, 0.82 + g["poder"] * 0.0036), 2)
     def linha(o): return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
     def bloco(d): return "{\n" + ",\n".join(f'    "{k}": {linha(v)}' for k, v in d.items()) + "\n  }"

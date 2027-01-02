@@ -25,7 +25,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.util.RandomSource;
 
-/** Os presentes da Noite dos sete: um para a Rinha, um para o mato e um para a casa. */
+/** Os presentes da Noite dos Mestres: um para a Rinha, um para o mato e um para a casa. */
 class PresentesTest {
 	private static final List<String> TRES = List.of("mare", "faisca", "terreiro");
 	private static final RandomSource RND = RandomSource.create(11);
@@ -95,7 +95,7 @@ class PresentesTest {
 		vezes.clear();
 		for (int vez = 0; vez < 90; vez++)
 			vezes.merge(doTipo(Presentes.sortear(TRES, new Levados(9, Plumas.MESTRES), Set.of(), RND), Tipo.CASA).mestre(), 1, Integer::sum);
-		assertEquals(new HashSet<>(TRES), vezes.keySet(), "com os sete na estante, vem um repetido, para dar de presente");
+		assertEquals(new HashSet<>(TRES), vezes.keySet(), "com os nove na estante, vem um repetido, para dar de presente");
 	}
 
 	@Test

@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
+import br.galetocraft.trabalho.Jeito;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
@@ -194,10 +195,17 @@ public final class Palco {
 		});
 	}
 
-	/** Um galeto guardado ("taturico:12" = espécie e nível). */
+	/** Um galeto guardado ("taturico:12" = espécie e nível). Nas cenas todos têm o mesmo jeito de trabalhar, para elas darem sempre o mesmo resultado. */
 	public static EquipeTreinador.Guardado galeto(String especieENivel, RandomSource rnd) {
+		return galeto(especieENivel, rnd, Jeito.DORMINHOCO);
+	}
+
+	public static EquipeTreinador.Guardado galeto(String especieENivel, RandomSource rnd, Jeito jeito) {
 		final String[] g = especieENivel.split(":");
-		return new EquipeTreinador.Guardado(UUID.randomUUID(), g[0], Individuo.novo(DadosGaletocraft.get().especie(g[0]), rnd, Integer.parseInt(g[1])));
+		UUID id = UUID.randomUUID();
+		while (Jeito.de(id) != jeito)
+			id = UUID.randomUUID();
+		return new EquipeTreinador.Guardado(id, g[0], Individuo.novo(DadosGaletocraft.get().especie(g[0]), rnd, Integer.parseInt(g[1])));
 	}
 
 	/** Os galetos que estão no mundo agora. */

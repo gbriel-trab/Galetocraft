@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -33,10 +34,15 @@ public final class Servente implements Servico {
 	private static final int TRAZ = 32;
 	/** Quanto insiste num item antes de o deixar, de quanto em quanto tempo tira uma pilha do papo, e quando fecha a tampa (ticks). */
 	private static final int INSISTE = 160, TIRA = 6, FECHA = 10;
+	/** Depois da Pancada de Mestre, de quanto em quanto cai cada bloco da emenda (ticks) e até onde está o seguinte. */
+	private static final int EMENDA = 4;
+	private static final double VIZINHO = 2.3;
+	/** Uma vez em tantas ele para um instante e faz a mania dele. */
+	private static final int MANIA = 8;
 	/** De quanto em quanto olha de novo se há lugar no baú, ou serviço (ticks). */
 	private static final int DE_NOVO = 20;
 
-	private enum Passo { PROCURA, FAZ, TOMBA, CATA, ENTREGA, BUSCA }
+	private enum Passo { PROCURA, FAZ, EMENDA, TOMBA, CATA, ENTREGA, BUSCA, MANIA }
 
 	private final Estaca estaca;
 	private final Cata cata = new Cata();
@@ -71,6 +77,8 @@ public final class Servente implements Servico {
 		return switch (passo) {
 			case PROCURA -> procurar(mundo, c);
 			case FAZ -> fazer(mundo, quem, c, ritmo, chegou);
+			case EMENDA -> emendar(mundo, quem, c);
+			case MANIA -> relogio < c.duracao(c.labuta().jeito().mania) || voltar();
 			case TOMBA -> tombar(mundo, quem);
 			case CATA -> catar(c);
 			case ENTREGA -> entregar(mundo, c, chegou);
@@ -87,8 +95,7 @@ public final class Servente implements Servico {
 	/** O que ele leva, em cima da cabeça. */
 	private void mostrar(GaloEntity c) {
 		final ItemStack s = mao.isEmpty() ? cata.topo() : mao;
-		if (!ItemStack.isSameItemSameComponents(s, c.levando()))
-			c.levar(s);
+		c.levar(s, GaloEntity.pilha(mao.isEmpty() ? cata.quantos() : mao.getCount()));
 	}
 
 	// ---------------------------------------------------------------- escolher
@@ -158,7 +165,7 @@ public final class Servente implements Servico {
 		}
 		if (arvore != null) {
 			final boolean cai = bicada.bicar(mundo, c, onde, Tombo.bicadas(arvore, ritmo), Talento.LENHA);
-			if (relogio % Bicada.ENTRE == Bicada.PEGA)
+			if (bicada.bateu())
 				Tombo.tremer(mundo, arvore);
 			if (cai) {
 				tombo = Tombo.derrubar(mundo, quem, c, c.position(), arvore, ItemStack.EMPTY);
@@ -170,6 +177,19 @@ public final class Servente implements Servico {
 			bicadas = r.bicadas(mundo, p, ritmo);
 		if (!bicada.bicar(mundo, c, p, bicadas, gesto))
 			return true;
+		final boolean fez = bloco(mundo, quem, c, r, p);
+		soltar(mundo, c, r, p, fez);
+		if (!fez)
+			return true;
+		if (bicada.emendar())
+			ir(Passo.EMENDA, onde);
+		else if (feitos > 0 && c.getRandom().nextInt(MANIA) == 0 && c.tocar(c.labuta().jeito().mania))
+			ir(Passo.MANIA, onde);
+		return true;
+	}
+
+	/** Faz este bloco agora: quebra, colhe, planta ou põe, e guarda o que ele der. */
+	private boolean bloco(ServerLevel mundo, ServerPlayer quem, GaloEntity c, Roteiro r, BlockPos p) {
 		final List<ItemStack> deu = r.serve(mundo, p, nivel) ? r.fazer(mundo, quem, c, p, nivel) : null;
 		boolean fez = deu != null;
 		if (fez) {
@@ -184,7 +204,31 @@ public final class Servente implements Servico {
 		}
 		if (fez)
 			fez();
+		return fez;
+	}
+
+	/** A força da Pancada de Mestre corre para os blocos do lado: um de cada vez, sem ele sair do lugar. */
+	private boolean emendar(ServerLevel mundo, ServerPlayer quem, GaloEntity c) {
+		if (relogio % EMENDA != 0)
+			return true;
+		final Roteiro r = estaca.roteiro(mundo);
+		final BlockPos p = r == null || r instanceof Muro && mao.isEmpty() ? null : estaca.reservar(this, mundo, Vec3.atCenterOf(onde), nivel);
+		if (p == null || !p.closerToCenterThan(Vec3.atCenterOf(onde), VIZINHO) || r.arvore(mundo, p) != null) {
+			estaca.soltar(this);
+			return voltar();
+		}
+		final BlockState era = mundo.getBlockState(p);
+		final boolean fez = bloco(mundo, quem, c, r, p);
+		if (fez)
+			Bicada.estalar(mundo, p, era);
 		soltar(mundo, c, r, p, fez);
+		if (fez && bicada.emendar())
+			ir(Passo.EMENDA, onde); // sempre em volta do bloco em que ele bateu: nada se quebra longe dele
+		return true;
+	}
+
+	private boolean voltar() {
+		ir(Passo.PROCURA, onde);
 		return true;
 	}
 

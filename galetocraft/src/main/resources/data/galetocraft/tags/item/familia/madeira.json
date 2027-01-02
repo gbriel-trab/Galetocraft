@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "#minecraft:saplings",
+    "#minecraft:leaves",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_fences",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_trapdoors",
+    "minecraft:stick",
+    "minecraft:bamboo",
+    "minecraft:bamboo_block",
+    "minecraft:mangrove_roots"
+  ]
+}

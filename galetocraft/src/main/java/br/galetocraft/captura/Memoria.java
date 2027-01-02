@@ -117,4 +117,15 @@ public record Memoria(String apelido, boolean nomeOferecido, boolean favorito, b
 		m.merge(t.id(), quantos, Integer::sum);
 		return new Memoria(apelido, nomeOferecido, favorito, inicial, lugar, dia, rinhas, vitorias, primeiroDono, Map.copyOf(m), vaga);
 	}
+
+	/** Já fez a obra-prima deste ofício? Fica guardado com os serviços, com uma estrelinha no nome. */
+	public boolean comObraPrima(Talento t) {
+		return servicos.containsKey("*" + t.id());
+	}
+
+	public Memoria fezObraPrima(Talento t) {
+		final Map<String, Integer> m = new HashMap<>(servicos);
+		m.put("*" + t.id(), 1);
+		return new Memoria(apelido, nomeOferecido, favorito, inicial, lugar, dia, rinhas, vitorias, primeiroDono, Map.copyOf(m), vaga);
+	}
 }

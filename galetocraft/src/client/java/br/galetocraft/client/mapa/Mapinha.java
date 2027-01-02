@@ -67,7 +67,7 @@ public final class Mapinha {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, GaletocraftMod.id("mapinha"), Mapinha::desenhar);
 	}
 
-	/** Some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos sete e enquanto os cartões da troca estão no ar: ele cobriria o nome do da esquerda. */
+	/** Some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos Mestres e enquanto os cartões da troca estão no ar: ele cobriria o nome do da esquerda. */
 	public static boolean aparece() {
 		final Minecraft mc = Minecraft.getInstance();
 		return Opcoes.mapinha() && Mapa.pronto() && mc.player != null && mc.screen == null && !mc.options.hideGui

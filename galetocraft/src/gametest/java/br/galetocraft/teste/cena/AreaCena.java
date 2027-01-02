@@ -52,7 +52,9 @@ public final class AreaCena implements CenaNoJogo {
 
 	/** O que se viu de cada bloco quebrado por um galeto: o mais longe do corpo mais perto, quantos, e quantos no mesmo tick pelo mesmo corpo. */
 	private static double maisLonge;
-	private static int quebrados, juntos;
+	private static int quebrados, juntos, emendados;
+	/** Os blocos quebrados agora há pouco com o galeto do lado, e quando. */
+	private static final java.util.Map<BlockPos, Long> PERTO = new java.util.HashMap<>();
 	/** Os blocos quebrados neste instante, e que instante é. */
 	private static final List<BlockPos> AGORA = new java.util.ArrayList<>();
 	private static long instante;
@@ -114,7 +116,8 @@ public final class AreaCena implements CenaNoJogo {
 	private void vigiar() {
 		palco.fazerNoServidor(p -> {
 			maisLonge = 0;
-			quebrados = juntos = 0;
+			quebrados = juntos = emendados = 0;
+			PERTO.clear();
 			AGORA.clear();
 		});
 		if (vigia)
@@ -126,6 +129,14 @@ public final class AreaCena implements CenaNoJogo {
 			final List<GaloEntity> todos = Palco.galetos(p);
 			final GaloEntity c = todos.stream().min(Comparator.comparingDouble(g -> longe(g, b))).orElse(null);
 			quebrados++;
+			// a Pancada de Mestre corre para os vizinhos do bloco em que o bico bateu: sem sair do lugar, um de cada vez
+			PERTO.values().removeIf(t -> mundo.getGameTime() - t > 40);
+			final boolean emenda = c != null && longe(c, b) > 1.95 && PERTO.keySet().stream().anyMatch(v -> v.closerToCenterThan(net.minecraft.world.phys.Vec3.atCenterOf(b), 2.3));
+			if (emenda) {
+				emendados++;
+				return;
+			}
+			PERTO.put(b.immutable(), mundo.getGameTime());
 			maisLonge = Math.max(maisLonge, c == null ? 99 : longe(c, b));
 			if (instante != mundo.getGameTime())
 				AGORA.clear();
@@ -154,8 +165,8 @@ public final class AreaCena implements CenaNoJogo {
 	}
 
 	private void conferirDePerto(int aoMenos) {
-		palco.conferir(palco.noServidor(p -> quebrados >= aoMenos && maisLonge <= 1.95 && juntos == 0),
-				"quebrou " + quebrados + ", um de cada vez, sempre ao lado (o mais longe a " + Math.round(maisLonge * 100) / 100.0 + " blocos do bico)");
+		palco.conferir(palco.noServidor(p -> quebrados >= aoMenos && maisLonge <= 1.95 && juntos == 0 && emendados * 4 <= quebrados),
+				"quebrou " + quebrados + ", um de cada vez, sempre ao lado (o mais longe a " + Math.round(maisLonge * 100) / 100.0 + " blocos do bico; " + emendados + " mais adiante, na emenda da Pancada de Mestre)");
 	}
 
 	/** De fora, em volta da pessoa. */

@@ -29,6 +29,15 @@ class BausTest {
 		assertEquals(6, c.getItem(0).getCount());
 	}
 
+	/** Cada família da moldura tem a sua lista, e nenhuma lista ficou sem dono. */
+	@Test
+	void asFamiliasDaMolduraSaoAsDasListas() throws java.io.IOException {
+		try (var l = java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/data/galetocraft/tags/item/familia"))) {
+			assertEquals(new java.util.TreeSet<>(Baus.FAMILIAS), l.map(p -> p.getFileName().toString().replace(".json", "")).collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new)));
+		}
+		assertTrue(Baus.FAMILIAS.indexOf("peixe") < Baus.FAMILIAS.indexOf("comida") && Baus.FAMILIAS.indexOf("roca") < Baus.FAMILIAS.indexOf("comida"), "a mais miúda vem antes");
+	}
+
 	@Test
 	void oQueNaoCabeFicaNaMao() {
 		final SimpleContainer c = new SimpleContainer(2);

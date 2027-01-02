@@ -58,6 +58,9 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
@@ -71,6 +74,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Terras {
 	private static final ResourceKey<StructureSet> CONJUNTO = ResourceKey.create(Registries.STRUCTURE_SET, GaletocraftMod.id("terras"));
+	/** As vilas e os sítios tomam o lugar das vilas do Minecraft; as cidades são outro conjunto. De quantos pedaços para mais longe de cada uma nasce alguma coisa. */
+	private static final ResourceKey<StructureSet> VILAS = BuiltinStructureSets.VILLAGES, CIDADES = ResourceKey.create(Registries.STRUCTURE_SET, GaletocraftMod.id("cidades"));
+	private static final int DA_VILA = 8, DA_CIDADE = 10;
 	/** O tamanho de uma terra, do meio até a beira, e de quão perto do meio se encontra o chefe. */
 	public static final int RAIO = 128;
 	private static final int DO_CHEFE = 56, LONGE = 128;
@@ -199,6 +205,11 @@ public final class Terras {
 		return pertoDe(CONJUNTO, registros, semente, pedaco, 5);
 	}
 
+	/** Daqui, uma construção destas cairia em cima de uma vila ou de uma cidade: a regra do Minecraft só sabe se afastar de um conjunto, e elas são dois. */
+	static boolean pertoDeVila(net.minecraft.core.RegistryAccess registros, long semente, ChunkPos pedaco) {
+		return pertoDe(VILAS, registros, semente, pedaco, DA_VILA) || pertoDe(CIDADES, registros, semente, pedaco, DA_CIDADE);
+	}
+
 	/** Este pedaço está a menos de tantos pedaços de um lugar onde pode nascer alguém deste conjunto. */
 	static boolean pertoDe(ResourceKey<StructureSet> qual, net.minecraft.core.RegistryAccess registros, long semente, ChunkPos pedaco, int longe) {
 		final StructureSet conjunto = registros.lookupOrThrow(Registries.STRUCTURE_SET).getValue(qual);
@@ -220,10 +231,17 @@ public final class Terras {
 			final var fonte = mundo.getChunkSource();
 			final ChunkPos pedaco = lugar.getPotentialStructureChunk(fonte.getGeneratorState().getLevelSeed(), cx * lugar.spacing(), cz * lugar.spacing());
 			t = Optional.ofNullable(lugar.isStructureChunk(fonte.getGeneratorState(), pedaco.x, pedaco.z)
-					? nasceria(fonte.getGenerator(), fonte.randomState(), mundo, mundo.getSeed(), pedaco) : null);
+					&& (!pertoDeVila(mundo.registryAccess(), mundo.getSeed(), pedaco) || jaHavia(mundo, lugar, pedaco)) ? nasceria(fonte.getGenerator(), fonte.randomState(), mundo, mundo.getSeed(), pedaco) : null);
 			SABIDAS.put(chave, t);
 		}
 		return t.orElse(null);
+	}
+
+	/** Perto de vila não nasce mais terra; a que já estava num mundo de antes continua lá: a estátua está de pé, ou alguém já venceu o chefe dela. */
+	private static boolean jaHavia(ServerLevel mundo, RandomSpreadStructurePlacement lugar, ChunkPos pedaco) {
+		final Structure ela = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(GaletocraftMod.id("terra"));
+		return ela != null && mundo.structureManager().checkStructurePresence(pedaco, ela, lugar, false) != StructureCheckResult.START_NOT_PRESENT
+				|| mundo.getServer().overworld().getAttachedOrElse(CAIU, Map.of()).containsKey(pedaco.x + "," + pedaco.z);
 	}
 
 	// ---------------------------------------------------------------- quem chega

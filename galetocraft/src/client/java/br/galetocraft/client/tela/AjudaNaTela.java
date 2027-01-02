@@ -68,13 +68,16 @@ public final class AjudaNaTela {
 				ctx.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.7f, 0.5f));
 			}
 		});
+		FimDoExpediente.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			resta = Math.max(0, resta - 1);
 			AvisoDoTalento.mostrar(mc);
+			FimDoExpediente.mostrar(mc);
 		});
 		AoSair.registrar(() -> {
 			resta = 0;
 			AvisoDoTalento.esquecer();
+			FimDoExpediente.esquecer();
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, GaletocraftMod.id("dica_da_mira"), AjudaNaTela::dica);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, GaletocraftMod.id("companheiro"), AjudaNaTela::quemEstaFora);

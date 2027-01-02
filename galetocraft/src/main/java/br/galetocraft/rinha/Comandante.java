@@ -21,7 +21,7 @@ import br.galetocraft.dados.Suportes;
 public record Comandante(double suporte, int trocas, double esperteza, boolean naoPerdoa) {
 	/** O jeito dos Mestres, de quem lança o desafio e do espantalho. */
 	public static final Comandante MESTRE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0);
-	/** Na Noite dos sete, a prova final, o Mestre não deixa passar. */
+	/** Na Noite dos Mestres, a prova final, o Mestre não deixa passar. */
 	public static final Comandante DA_NOITE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0, true);
 
 	public Comandante(double suporte, int trocas, double esperteza) {

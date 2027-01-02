@@ -29,8 +29,62 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre (os que faltam viram um número: "+9 por descobrir"). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** A aba das fotos chegou em 27/12 (ver "O fotógrafo da praça"). Falta Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
-| 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
+| 5b. Mestres Elementais | Os 9 Mestres surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Rinha entre jogadores e as primeiras formas dos outros galetos. (Já entraram: a evolução dos oito iniciais, em 29/12; climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12; reprodução, ninhos e o golpe que vem dos pais, em 28/12.) | Várias partes ainda pendentes no banco. |
+
+## Nove Mestres, e galetos que trabalham com personalidade (01/01/2027, versão 0.27.0, pedido do dono)
+
+O dono pediu: "Agora tem que arrumar os 7 mestres, que deveriam se tornar 9 né agora, arrume tudo relacionado a eles e passe para 9!!!! Cada mestre só pode ensinar golpes do próprio elemento, lembre disso !! Os galetos trabalham, estude ao máximo sobre isso em jogos que já fazem e/ou propostas e ideias para melhorar isso ao máximo dentro do galetocraft, lembre sempre que eu prezo pela animação e beleza, mas sempre com muita funcionalidade, faça algo perfeito e deixe com muita personalidade dentro do jogo".
+
+### Os nove Mestres
+
+Mestre Granizo (Gelo) e Mestra Penumbra (Escuridão) agora são Mestres por inteiro.
+
+| Onde | Como ficou |
+|---|---|
+| Plumas, Pena Mestra e estandarte | nove plumas, com as duas novas desenhadas |
+| Noite dos nove | três dos nove vêm lutar e oito assistem sentados; estrofes, motes, presentes e cadeiras próprias dos dois novos |
+| Acampamento | os dois acampam pelo mundo, no bioma deles, como os outros |
+| História dos santuários, mapa, Galetário e guia | nove lugares, nove folhas, nove plumas |
+| Enfeites | cadeira e boneco de barro do Granizo e da Penumbra |
+| Casas no mundo | as nove nascem longe de vilas e cidades, e não mais em cima delas (vale para terreno novo) |
+
+**Cada Mestre só ensina golpes do próprio elemento.** O Mestre Terreiro ensina os Neutros e os que não têm elemento. Vale na tela e no servidor: um pedido de golpe de outro elemento é recusado. A tela já abre no galeto do Bando que tem o que aprender ali. Quem não tem nada a aprender ainda pode lutar com o Mestre pela pluma.
+
+Onde mora cada coisa: `mestre/Plumas` (a lista dos nove), `mestre/NoiteDosMestres` e `noite_dos_mestres.json`, `aprendizado.json` (quem ensina o quê). Provas: `MestresTest`, `NoiteTest`, `HistoriaTest`; cenas Noite, Plumas, SeteCasos, Estandarte, CasasDosMestres e Telas.
+
+### O trabalho dos galetos
+
+O estudo, com o que Palworld, Pikmin, Dwarf Fortress, Dragon Quest Builders, MineColonies, Pokopia e os cantos de trabalho de verdade ensinam, está em [estudos/trabalho_dos_galetos](estudos/trabalho_dos_galetos/README.md).
+
+- **Chapéu do ofício.** Quem trabalha põe o chapéu daquele trabalho: são dez, em 3D, e servem nas 51 espécies. Quem virou mestre do ofício tem uma pena dourada no chapéu.
+- **Jeito.** Cada galeto tem um jeito só dele, para sempre. Ele se vê no corpo, entre uma batida e outra, e está na ficha.
+
+| Jeito | O que faz |
+|---|---|
+| Caprichoso | a Pancada de Mestre dele pega um bloco a mais |
+| Ligeiro | trabalha 10% mais rápido |
+| Cantador | a toada dele enche em dobro |
+| Comilão | a comida do cocho vale em dobro para ele |
+| Curioso | de vez em quando acha uma coisinha para você |
+| Dorminhoco | volta da soneca com a toada cheia |
+| Amigão | quem trabalha perto dele enche a toada mais depressa |
+| Corujão | vara a noite trabalhando |
+
+- **Toada e Pancada de Mestre.** Quem trabalha perto bate no mesmo compasso, com notinhas. Cada batida enche a toada, e mais depressa em companhia ou com você trabalhando ao lado. Cheia, sai a Pancada de Mestre: um golpe no trabalho, com o efeito do elemento do galeto, que vale por três blocos.
+- **Obra-prima.** Com 300 serviços num ofício, o galeto vira mestre dele. Quando você chega perto, ele faz a obra-prima na sua frente: a peça nasce no chão e cresce a cada batida. São dez peças, uma por ofício, com o nome de quem fez e o dia. Na base, a peça deixa aquele ofício 5% mais rápido.
+- **Pilha na cabeça.** Ele leva até quatro coisas empilhadas, equilibrando.
+- **Baú com moldura.** Pendure uma moldura com um item num baú: quem tem Carga guarda ali tudo da mesma família (minérios, pedras, terra, madeira, roça, comida, peixe, penas) e, quando não há mais o que levar, arruma o que está nos outros baús. A família mais miúda manda: peixe vai para o baú do peixe e, só se não houver um, para o da comida. Num baú com moldura vazia ninguém mexe.
+- **Fim do expediente.** Quando o dia acaba, um cartão mostra o que o terreiro fez e quem foi o galeto do dia. Ele usa uma estrela no peito e trabalha 25% mais rápido até o próximo. Não é o mesmo dois dias seguidos, se outro também trabalhou.
+- **Balão em cima dele.** Parou? O desenho diz por quê. Com uma estrela, ele quer mostrar uma coisa: chegue perto.
+
+Nada disso pede cuidado: não há fome, cansaço nem castigo.
+
+**Animação.** Nove clipes novos para cada uma das 51 espécies: a Pancada de Mestre, a obra-prima, o aplauso e as manias dos jeitos (enxugar a testa, admirar o serviço, arrumar o chapéu, bater na barriga, espiar, esticar).
+
+**Números:** `base.json`, parte `oficio` (toada 30 batidas, Ligeiro 10%, obra-prima 5%, galeto do dia 25%, achadinho 1 em 50). O dono pode mudar.
+
+Onde mora cada coisa: `trabalho/{Jeito,Toada,Labuta}`, `trabalho/obraprima/`, `trabalho/base/{Expediente,Achadinho}`, `trabalho/Baus`; no cliente, `client/itens/ItemNoCorpo`, `client/trabalho/{CargaNaCabeca,PecaNascendo}`, `client/tela/FimDoExpediente`. Arte: `ferramentas/oficios3d.py` e `ferramentas/animacao/mestre/oficio.py`. Provas: `JeitoTest`, `BausTest`; cena Oficios.
 
 ## Todas as mecânicas revisitadas (01/01/2027, versão 0.26.1, pedido do dono)
 
@@ -81,11 +135,13 @@ Cada mecânica deste documento foi lida contra o código, em oito partes. Só en
 - **Presente da terra amiga:** quem saía do jogo dentro dela e voltava noutro dia não o recebia.
 - **O trio atrapalhado:** quem perdeu a sua Rinha e ficou por perto agora também vence junto com quem vence depois. O texto já dizia isso: "quem topou e está por perto na hora da vitória vence junto".
 - **Donos e chefões:** na cena do fim da luta apareciam dois do mesmo.
-- **Mestre Granizo e Mestra Penumbra** acampavam pelo mundo. Agora ficam só nas casas deles, como combinado em 29/12.
+- **Mestre Granizo e Mestra Penumbra** acampavam pelo mundo, fora do combinado de 29/12. (Desde a 0.27.0, acampam de verdade.)
 - **Capim alto:** dava Milho no dobro do combinado (10 em 100, no lugar de 5), porque cada metade sorteava a sua espiga.
 
 **Vilas, casa e telas**
 
+- **Nada mais nasce em cima de vila:** as maravilhas, as terras e as casas dos Mestres só se afastavam das cidades. Uma Esfinge-Galo podia cair no meio da rua de uma vila. Agora elas ficam longe das vilas e dos sítios também, e mais longe das cidades. Vale para terreno novo: o que já está construído fica, e a terra que já tinha estátua, ou cujo chefe alguém venceu, continua sendo terra. Quem põe uma delas com `/place` escolhe o lugar, e ali a distância não conta.
+- **A Rinha acelerada piscava demais:** com um golpe em cima do outro, uns 15 deles passavam do limite de três clarões por segundo numa parte grande da tela (a régua das páginas da internet, para quem é sensível à luz). Na acelerada, os desenhos grandes agora trocam de quadro mais devagar e têm menos contraste, e o carimbo "2º acerto!" não cresce de novo a cada pancada. Na velocidade normal, os mesmos desenhos calmos valem só para os 18 golpes que passavam do limite ou chegavam perto (a lista está em `ferramentas/efeitos_golpes.py`), e o **Relé Luminoso** ficou com menos brilho em volta do galeto. A cena Claroes mede agora as duas velocidades.
 - Quebrar o pano do **estúdio do fotógrafo** enquanto ele andava até o posto derrubava o servidor.
 - O papel de quem quer um **filhote** fechava sozinho, e o **baú do mapa rasgado** podia ser quebrado por outra pessoa, e o dono perdia o que havia nele. Agora só o dono o quebra antes de abrir.
 - **Compadres** deixavam de ser compadres quando um mudava de nome ou evoluía. Os antigos voltam a ser, desde que ainda estejam como no dia.
@@ -95,7 +151,7 @@ Cada mecânica deste documento foi lida contra o código, em oito partes. Só en
 
 **Textos corrigidos aqui:** os prêmios da Copa, a tabela dos Ninhos do mato, a Pena Pintada (vale o galeto escolhido) e a espécie do filhote, que não batiam com o jogo.
 
-Provas novas: `AcertosDoMotorTest` (12 casos da Rinha), `CompadresTest` e as cenas NadaSome e Acertos (ninho, ímã, prêmio na tela de morte, baú do mapa, Estaca cheia e capim alto).
+Provas novas: `AcertosDoMotorTest` (12 casos da Rinha), `CompadresTest` e as cenas NadaSome e Acertos (ninho, ímã, prêmio na tela de morte, baú do mapa, Estaca cheia e capim alto). A cena VilaNoMundo agora confere também que nada nasce em cima das vilas de uma região inteira.
 
 **Para o dono decidir:**
 
@@ -181,7 +237,7 @@ O dono pediu: "Pode equilibrar bem o vésperon, com isso aumente a altura do Pir
 |---|---|---|---|
 | **Vésperon equilibrado** | Bate tão forte quanto antes, mas aguenta menos pancada e é mais lento. O Corte do Manto, que o protegia toda rodada desde o nível 9, vem mais tarde. Ele luta como os outros Encantados em todos os níveis, e a asa dele decide mais. Os números estão no [BALANCEAMENTO.md](BALANCEAMENTO.md) e na [ficha](FICHA_VESPERON.md). | `ferramentas/completar_dados.py`, `especies.json`, `aprendizado.json`; prova `EquilibrioTest` | Passivas (`asa`), Telas |
 | **Pirococó da altura do Renacocó** | Cresceu de 2 para 2,5 blocos até a crista. O modelo e a textura são os mesmos, e todos os movimentos foram gravados de novo para o tamanho novo: o passo é mais largo e os pés não escorregam. Quem monta nele senta mais alto e, em primeira pessoa, não vê a crista, que taparia a mira. Como o Renacocó e quase todos os Encantados, agora ele precisa de três blocos de altura para passar: numa porta comum, de dois, não cabe mais. | `registro/ModEntidades`, `pirococo.animation.json`, `colo_e_montaria.json`; provas `TamanhosTest`, `ColoFichasTest` | LadoALado, MontariaFotos, Montaria, Golpes |
-| **Vaga de golpe nunca fica vazia** | Se um golpe escolhido não vale mais (mudou de nível numa versão nova, ou o galeto luta num nível menor, como na Noite dos Sete), entra no lugar dele um golpe do kit automático, de ataque primeiro. Antes, ele lutava com menos golpes. | `dados/Aprendizado`; prova `AprendizadoTest` | – |
+| **Vaga de golpe nunca fica vazia** | Se um golpe escolhido não vale mais (mudou de nível numa versão nova, ou o galeto luta num nível menor, como na Noite dos nove), entra no lugar dele um golpe do kit automático, de ataque primeiro. Antes, ele lutava com menos golpes. | `dados/Aprendizado`; prova `AprendizadoTest` | – |
 
 ## Dez galetos do mar e do abismo, o Pirococó novo e o Galetário em ordem (01/01/2027, versão 0.24.0, pedido do dono)
 
@@ -539,7 +595,7 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 
 - **O Mestre mora lá.** Fica sentado, repara em quem chega e ensina como no acampamento. O treino é no terreiro da frente da casa, e depois ele volta a sentar.
 - **Achar a casa** dá 25 Grãos, um recado, o nome dela na tela e um ponto no mapa. Dentro há um baú.
-- **O acampamento continua.** O Mestre não acampa perto da própria casa, e ela fica vazia na Noite dos sete.
+- **O acampamento continua.** O Mestre não acampa perto da própria casa, e ela fica vazia na Noite dos nove.
 - **Nenhuma árvore do Minecraft nasce dentro** (`vila/Clareira`).
 - **Onde mora cada coisa:** `ferramentas/gerar_casas_dos_mestres.py` (as nove construções), `terra/CasasDosMestres`, `mestre/MestreEntity` (`morar`), `casas_dos_mestres.json`.
 
@@ -547,7 +603,7 @@ As fichas dos dois ([Cisnevão](FICHA_CISNEVAO.md) e [Corvéu](FICHA_CORVEU.md))
 
 - **Nevasca**, o clima do Gelo, e **Santuário das Sombras**, da Escuridão (números em [COMBATE.md](COMBATE.md)).
 - **Dois golpes que os chamam:** Primeira Neve e Cai a Noite. Só se aprendem com Mestre, para não mexer na ficha de ninguém.
-- **Dois Mestres novos:** Mestre Granizo, Escultor do Inverno Longo, e Mestra Penumbra, Titereira das Sombras. Eles moram nas casas deles e não acampam. Ficam **fora do estandarte e da Noite dos sete**, que continuam com os sete de antes: quem já completou não perde nada. Vencer um deles dá a Pena Mestra.
+- **Dois Mestres novos:** Mestre Granizo, Escultor do Inverno Longo, e Mestra Penumbra, Titereira das Sombras. Desde a 0.27.0 eles são Mestres como os outros: acampam, entram no estandarte, na Noite dos nove, na história e nos enfeites.
 - **É tudo proposta:** nomes, visual, números e golpes esperam a opinião do dono (`ferramentas/gelo_e_escuridao.py`).
 
 **Os itens são 3D.** As 45 comidas, bebidas, enfeites e ferramentas que eram um desenho chato, e os ovos de todas as espécies, agora são esculturas de cubinhos na mão, no chão, na estante e na cabeça do galeto que carrega. Na mochila e no quadro continua o desenho de sempre. Cada um tem uma receita em `ferramentas/itens3d_receitas.py`, e `ferramentas/itens3d.py --ver folha.png` mostra todos.
@@ -693,8 +749,8 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 - **Números:** os arquivos `.json` da tabela ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão. Os outros dessa pasta (golpes, espécies, captura e mais alguns) são refeitos por programa: o que você mudar neles se perde quando ele rodar de novo.
 - **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
-- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, balaio do poleiro, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
-- **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos sete, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria, para ajudar (tecla Z) ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
+- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, balaio do poleiro, reduto e Noite dos nove perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
+- **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos Mestres, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria, para ajudar (tecla Z) ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
 - **Teste no Minecraft:** `GALETO_MODULO=<cena> gradlew runClientGameTest` (várias cenas: separe com vírgula; em inglês, some `GALETO_LINGUA=en_us`). `GALETO_ANTIGO=1` abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.
 
 | Ideia | Código | Números e textos | Cena |
@@ -735,7 +791,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Bandinha da Torcida | `banda/`, `client/banda/` | `banda.json`; para ouvir sem abrir o jogo, `ferramentas/previa_banda.py` | Bandinha |
 | Amigo na arquibancada | `rinha/Arquibancada` | `xp_bando.json`, `idiomas/festa.json` | Arquibancada |
 | Cadeira na calçada e motes | `mestre/Cadeiras`, `mestre/Motes`, `rinha/Mote` | `cadeira.json`, `idiomas/cadeira.json` | Cadeira |
-| Noite dos sete Mestres | `mestre/NoiteDosSete`, `mestre/Noite*` | `noite_dos_sete.json`, `idiomas/noite.json` | Noite, SeteCasos |
+| Noite dos nove | `mestre/NoiteDosMestres`, `mestre/Noite*` | `noite_dos_mestres.json`, `idiomas/noite.json` | Noite, SeteCasos |
 | Escada do galinheiro (o trio vem no meio do caminho entre a média e o mais forte dos três que lutam) | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
 | Espantalho desafiante | `desafio/Espantalho*`, `desafio/Bilhete` | `idiomas/desafios.json` | Espantalho |
 | Quadros das alas | `captura/QuadrosDasAlas`, `mixin/PaintingMixin` (voltar igual da parede); tela `TelaAlas` | `idiomas/alas.json`; as pinturas saem de `ferramentas/gerar_quadros.py`, e o tamanho na parede mora ali também | Quadros; `GALETO_QUADROS=1` (mundo antigo) |
@@ -815,7 +871,7 @@ Desde a 0.14.0 as duas últimas saem sem tecla, para haver menos o que decorar. 
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos sete e enquanto os cartões de uma troca entre amigos estão no ar, para não tapar ninguém. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos nove e enquanto os cartões de uma troca entre amigos estão no ar, para não tapar ninguém. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -931,11 +987,11 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra, a Lenda que desceu ou foi embora: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
 - **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem todos.
 - **Nada cortado no meio.** No espantalho só aparecem bilhetes inteiros. Texto que não cabe termina em reticências, e a dica diz tudo. Nome de guerra comprido quebra em outro lugar do cartão. A dica nunca passa da beira da janela, e a de uma linha ou de um botão aparece em cima ou embaixo dele, sem tapar o que está escrito.
-- **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
+- **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a nona pluma explica como chamar os nove; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
 - **Os blocos do terreiro se explicam.** Poleiro, escada, espantalho, cadeiras e galo do telhado dizem na dica do item para que servem e como se usam. A página da espécie diz que Mestre ensina cada golpe, a das plumas conta do galo do telhado, e a meta dos compadres diz onde fica a fita.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
-- **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
+- **A Noite dos nove dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
 
 ### Telas sem mouse (24/12)
 
@@ -1058,7 +1114,7 @@ Quem mora longe de vila também recebe visita.
 - **Quando:** um dia em cada três vem o mascate ou o regatão, um dos dois, entre 6h30 e 14h30. Quem tem a vez é sorteado; se o lugar não deixa (não há água, não há caminho), vem o outro. Cada sino tem o dia dele, também um em cada três.
 - **Chegam de verdade:** saem de um lugar que ninguém está vendo, a 32 a 48 blocos, vêm devagar e gritam o pregão de longe ("Olha a panela!"). Quem está de viagem os encontra pela frente. Às 17h arrumam tudo, acenam e pegam a estrada, e só somem quando ninguém está olhando. Se alguém está com a loja deles aberta, esperam até um minuto; depois se despedem e a loja se fecha.
 - **O galista também:** antes ele só vinha até quem estava parado por ali. Agora encontra pela frente quem está de viagem, como o mascate.
-- **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos sete. Dois jogadores perto um do outro recebem o mesmo.
+- **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos nove. Dois jogadores perto um do outro recebem o mesmo.
 - **Comprar:** clicar na pessoa, no galeto carregado, na canoa, na toalha ou no balcão abre a mesma loja. O mascate e o regatão só trocam; os da feira vendem por Grãos, como nas bancas das vilas.
 - **Quem conta:** parado para conversar, o mascate ou o regatão diz que um sino no terreiro chama feira. A ferraria das vilas vende um por 100 Grãos, nos dias em que ele está na prateleira.
 - **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino e onde se chegue a pé dele: ninguém arma no telhado nem do outro lado do muro. Num quintal murado, eles aparecem quando você não está olhando; com o sino no alto de uma torre, a feira arma no pé dela e o sino toca pela corda. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
@@ -1250,7 +1306,7 @@ Caipira também manda. Seis galetos da espécie mais comum possível, um para ca
 - **Prêmio:** um desenho do estandarte com a cara dele. Quem vence os seis ganha um sétimo.
 - **Revanche:** quantas quiser; uma por dia dá XP e Têmpera. Quem já o venceu ganha um aceno quando passa.
 - **Uma luta de cada vez:** se alguém está lutando com ele, os outros leem com quem.
-- **O galo do telhado aponta os Donos** depois que os sete Mestres já têm pluma, a partir de um galeto de nível 40 no Bando.
+- **O galo do telhado aponta os Donos** depois que os nove Mestres já têm pluma, a partir de um galeto de nível 40 no Bando.
 - **Onde moram:** a procura acontece uma vez em cada mundo, a mais de 300 blocos do começo e a mais de 250 um do outro, sempre num pedaço grande do bioma dele e fora das vilas. Medido em doze mundos: o mais perto fica a uns 330 blocos na metade deles, e o mais longe (o Semender) a uns 2.500.
 - **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): de 49 a 68 em cada 100 com um Bando qualquer, de 87 a 99 com o elemento certo.
 
@@ -1358,9 +1414,9 @@ Um trovão acordou um Frankocó, e ele esqueceu como se dorme. Por três noites 
 
 ### O velho do Fim
 
-Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para quem chega, olhando o escuro. O manto dele tem um retalho de cada povo do jogo. Não diz o nome, e o jogo não avisa que ele existe: depois da Noite dos sete, um galista de passagem e o quadro de pedidos de uma vila cochicham uma vez cada um, e só.
+Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para quem chega, olhando o escuro. O manto dele tem um retalho de cada povo do jogo. Não diz o nome, e o jogo não avisa que ele existe: depois da Noite dos nove, um galista de passagem e o quadro de pedidos de uma vila cochicham uma vez cada um, e só.
 
-1. **Quem ele recebe:** quem já venceu a Noite dos sete. Os outros ganham uma frase e as costas dele. Depois da primeira conversa ele entra no mapa.
+1. **Quem ele recebe:** quem já venceu a Noite dos nove. Os outros ganham uma frase e as costas dele. Depois da primeira conversa ele entra no mapa.
 2. **A Rinha grande:** 5 contra 5, os dele no nível 100, sem comida nem adereço. O primeiro é da espécie que a pessoa escolheu no começo do jogo; depois vêm Frankocó, Castorocó, Salambrasa e Libelocó. A cada revanche há uma regra nova riscada na roda à frente dele. Com dez vitórias, o Bando dele passa a ser o da pessoa, igualzinho.
 3. **O pedido de hoje:** um por dia do jogo, o mesmo para todos, com prêmio próprio. Em nove dias saem os nove.
 4. **Olhar o céu:** sentando na pedra ao lado, acendem-se 29 constelações, uma por espécie, tiradas do contorno dos próprios modelos. A de quem a pessoa já teve brilha inteira e, olhada, conta uma história de duas linhas; a que falta é só um pontinho. Cada um vê o seu céu.
@@ -1569,7 +1625,7 @@ Sem seta e sem prazo. Dá para jogar o mapa fora na mesa e começar outro. Num l
 
 Aprovada pelo dono em 25/12. Na primeira página do Galetário, o primeiro galeto do Bando aponta com o bico **uma** coisa para fazer: um quadrinho com ele, a coisa e uma frase num balão.
 
-- **Uma coisa por vez, na ordem do jogo:** a estreia, a primeira ajuda (tecla Z), encher o Bando, o poleiro, a primeira vila, as sete plumas, a Noite dos sete, os Donos do Pedaço, o Galetário, a escada e a Lenda.
+- **Uma coisa por vez, na ordem do jogo:** a estreia, a primeira ajuda (tecla Z), encher o Bando, o poleiro, a primeira vila, as nove plumas, a Noite dos nove, os Donos do Pedaço, o Galetário, a escada e a Lenda.
 - **Três carimbos trocam a ideia:** uma para lutar, uma para passear, uma para cuidar. Tocar de novo no carimbo aceso dá outra do mesmo tipo.
 - **"Ver o caminho":** penas douradas voam para lá por alguns segundos, o mapa marca o lugar com uma pena e o livro se fecha. Quando a coisa se faz numa tela, o botão a abre. Tocar no quadrinho faz o mesmo que o botão.
 - **O segredo continua:** espécie que a pessoa nunca encontrou aparece só como vulto, com um "?". Da que ela só encontrou, ele mostra o caminho, sem dizer a lista de lugares.
@@ -1599,7 +1655,7 @@ A foto não é uma cópia da tela. O jogo guarda a espécie, a pose, o lugar, a 
 **A manhã em que o galo não cantou** é uma história em oito folhas, nas duas línguas.
 
 1. **Cada Mestre sabe um pedaço.** Quem o vence ouve a folha dele ali mesmo, uma vez só. Dá para pular, e ela espera se você estiver escolhendo um nome de guerra.
-2. **O fim se ouve na Noite dos sete.** O primeiro galeto do seu Bando canta, a roda se cala, e lá do alto alguém responde.
+2. **O fim se ouve na Noite dos nove.** O primeiro galeto do seu Bando canta, a roda se cala, e lá do alto alguém responde.
 3. **As folhas ficam no Galetário**, na página da pluma de cada Mestre, para reler quando quiser. Quem já tinha vencido um Mestre antes da 0.5.0 encontra a folha dele lá.
 
 Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Historia`, `mestre/Resposta` e `client/tela/TelaFolha`; os versos em `ferramentas/idiomas/historia.json`; as gravuras saem de `ferramentas/gerar_historia.py`; a chave que liga e desliga tudo é `galetocraft_dados/historia.json`. Prova no jogo: módulo `Historia`.
@@ -2023,7 +2079,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
 - **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
 - **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
 - **Quem lança se ajeita:** de perto demais, o galista recua até o rosto de um galeto alto sair de trás do cartão (até 8,5 blocos do adversário); e, se o galeto dele fosse tapar o outro num lugar apertado, chega um passo para a direita. No mato, com uma árvore na frente de um dos dois, o galeto pousa noutro lugar ou o galista dá até três passos para o lado, até os dois aparecerem inteiros (numa mata de teste, isso acontecia em 72 de cada 100 lutas; agora, em 91). Só em chão firme e à vista. Com espaço e um galeto baixinho, ele fica onde está.
-- **Nas Rinhas marcadas** (Mestre, galista, escada, espantalho, cadeira, Noite dos sete), o jogador assiste até três blocos mais à direita (quatro, com o Cocórak ou o Quetzalcocó no time), e por isso o galeto dele aparece do rosto aos pés, entre o cartão e o painel, sem tapar o outro; no fim, volta para onde estava. Se ali alguma coisa ficaria na frente (o espantalho ou a escada, para quem clica de perto), ele anda menos e a arena é que vai o resto para a esquerda. A arena abre no chão seco: em cima da água, só quando não há outro lugar.
+- **Nas Rinhas marcadas** (Mestre, galista, escada, espantalho, cadeira, Noite dos nove), o jogador assiste até três blocos mais à direita (quatro, com o Cocórak ou o Quetzalcocó no time), e por isso o galeto dele aparece do rosto aos pés, entre o cartão e o painel, sem tapar o outro; no fim, volta para onde estava. Se ali alguma coisa ficaria na frente (o espantalho ou a escada, para quem clica de perto), ele anda menos e a arena é que vai o resto para a esquerda. A arena abre no chão seco: em cima da água, só quando não há outro lugar.
 - **Luz da arena (24/12):** de noite, na trovoada ou dentro de uma caverna, os lampiões dos estandartes clareiam os galetos e a arena. A luz só existe no jogo de quem vê (`client/mundo/LuzDaRinha`), se apaga quando a arena vai embora e não muda nada no mundo.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.

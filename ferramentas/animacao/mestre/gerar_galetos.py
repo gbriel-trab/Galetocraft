@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[2]
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "ferramentas")]
 import numpy as np
-import base, brasa, esqueleto, golpes, gestos, jeitos, luta, mar, palco, profundezas, servico, truques, viver
+import base, brasa, esqueleto, golpes, gestos, jeitos, luta, mar, oficio, palco, profundezas, servico, truques, viver
 from curvas import K
 ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"; DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"; BASE = AQUI.parent / "base"
 
@@ -32,6 +32,7 @@ def lista(id_, dos_golpes):
     r |= {n: getattr(gestos, n) for n in ("cantar", "olhar", "bocejar", "nota", "desafina", "sacudir", "exibir", "desmaio", "levantar")}
     if id_ not in SEM_CISCAR: r["ciscar"] = gestos.ciscar
     r |= {f"trabalho_{t}": getattr(servico, f"trabalho_{t}") for t in servico.TRABALHOS}
+    r |= {n: getattr(oficio, n) for n in oficio.GESTOS}
     r |= {n: getattr(luta, n) for n in ("dor", "dor_forte", "dor_somado", "esquiva", "ataque", "ataque_somado", "vitoria")}
     r |= {n: getattr(luta, n) for n in sorted(dos_golpes)}
     r["apresentacao"] = palco.apresentacao

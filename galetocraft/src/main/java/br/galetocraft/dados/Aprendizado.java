@@ -22,8 +22,8 @@ import br.galetocraft.texto.Textos.Lingua;
 /**
  * Como cada espécie aprende os golpes (grade oficial v1261 do banco, exportada por
  * {@code ferramentas/exportar_aprendizado.py}): por nível (com o nível de cada golpe) ou em treino com um Mestre
- * Elemental. Pela regra oficial, qualquer um dos 7 Mestres ensina qualquer golpe compartilhado: o que decide é a classe
- * dele ({@link #complexidade}). Hereditários não entram no treino.
+ * Elemental. Cada um dos nove Mestres só ensina golpes do próprio elemento ({@link Mestre#ensina}), e a classe dele diz até que força
+ * ({@link #complexidade}). Hereditários não entram no treino.
  */
 public final class Aprendizado {
 	/** Um golpe da grade de uma espécie. {@code nivel} = 0 nos golpes de Mestre. */
@@ -77,6 +77,11 @@ public final class Aprendizado {
 			return Textos.dado(l, "mestre." + slug + ".fala", fala);
 		}
 
+		/** Este golpe é do elemento dele? O Terreiro ensina o que não tem elemento. */
+		public boolean ensina(Item i) {
+			return elementoBase() == (i.elemento() == Elemento.NEUTRO ? null : i.elemento());
+		}
+
 		private static String semTitulo(String nome) {
 			final int i = nome.indexOf(' ');
 			return i < 0 ? nome : nome.substring(i + 1);
@@ -120,6 +125,14 @@ public final class Aprendizado {
 			if (m.slug().equals(slug))
 				return m;
 		return null;
+	}
+
+	/** O único Mestre que ensina este golpe: o do elemento dele. */
+	public Mestre quemEnsina(Item i) {
+		for (Mestre m : mestres)
+			if (m.ensina(i))
+				return m;
+		throw new IllegalStateException("Nenhum Mestre ensina " + i.id());
 	}
 
 	private static Aprendizado instancia;
@@ -189,6 +202,11 @@ public final class Aprendizado {
 	/** Golpes ensinados em treino com Mestre Elemental, em ordem alfabética. */
 	public List<Item> porMestre(int especie) {
 		return porEspecie.getOrDefault(especie, List.of()).stream().filter(Item::porMestre).sorted(Comparator.comparing(i -> i.nome())).toList();
+	}
+
+	/** O que este Mestre ensina a esta espécie, em ordem alfabética. */
+	public List<Item> porMestre(int especie, Mestre mestre) {
+		return porMestre(especie).stream().filter(mestre::ensina).toList();
 	}
 
 	/** Golpes por nível já aprendidos por um galeto da espécie no nível dado (retrodesbloqueio: todos até o nível). */

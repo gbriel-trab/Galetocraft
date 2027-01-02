@@ -7,7 +7,7 @@ import java.util.Map;
 import br.galetocraft.mestre.CadeiraBlock;
 import br.galetocraft.mestre.Cadeiras;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.NoiteDosMestres;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
-/** O mesmo Mestre no acampamento, na cadeira e na Noite dos sete: ele só pode estar num lugar de cada vez. */
+/** O mesmo Mestre no acampamento, na cadeira e na Noite dos Mestres: ele só pode estar num lugar de cada vez. */
 @SuppressWarnings("UnstableApiUsage")
 public final class UmSoCena implements CenaNoJogo {
 	private static final BlockPos CADEIRA = new BlockPos(0, -60, -6);
@@ -24,7 +24,7 @@ public final class UmSoCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
-		NoiteCena.comAsSete(palco);
+		NoiteCena.comAsNove(palco);
 		palco.bando(NoiteCena.BANDO);
 		palco.fazerNoServidor(Cadeiras::testeOutraNoite);
 		try {
@@ -91,7 +91,7 @@ public final class UmSoCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 20.5 0 4");
 		palco.comando("time set 13600");
 		palco.esperar(5);
-		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "o jogador chama os sete");
+		palco.conferir(palco.noServidor(NoiteDosMestres::chamar), "o jogador chama os sete");
 		palco.conferir(palco.esperarAte(60, () -> "CHEGANDO".equals(NoiteCena.fase(palco))), "eles estão a caminho");
 		palco.conferir(palco.esperarAte(30, () -> palco.noServidor(p -> {
 			final MestreEntity m = naCadeira(p);
@@ -112,7 +112,7 @@ public final class UmSoCena implements CenaNoJogo {
 	}
 
 	private void daRodaParaACadeira() {
-		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		palco.fazerNoServidor(NoiteDosMestres::testeDesfazer);
 		palco.comando("tp @p 0.5 -60 1.5 180 4");
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> naCadeira(p) != null)), "a roda acabou e ainda é noite: ele volta para a cadeira");
 		palco.conferir(palco.noServidor(p -> !naCadeira(p).sentado()), "andando, sem aparecer do nada já sentado");

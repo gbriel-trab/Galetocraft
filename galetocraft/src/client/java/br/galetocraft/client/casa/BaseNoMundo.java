@@ -8,6 +8,7 @@ import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.AoSair;
@@ -51,6 +52,8 @@ import org.jspecify.annotations.Nullable;
 public final class BaseNoMundo {
 	/** De quão longe a plaquinha aparece para quem olha, e o balão para o dono, em blocos. */
 	private static final double OLHA = 9, CHAMA = 16;
+	/** Até onde do posto está quem trabalha nele: o balão sai do bloco e vai para cima da cabeça dele. */
+	private static final double AO_LADO = 5;
 	/** De quantos em quantos ticks se procura em volta, até quantos pedaços de terreno, e quanto o alcance fica desenhado depois da tela. */
 	private static final int PROCURA = 10, PEDACOS = 3, FICA = 300;
 	/** A cortina do alcance: a altura e a cor. */
@@ -58,6 +61,8 @@ public final class BaseNoMundo {
 	private static final int OURO = 0xFFC23D, MADEIRA = 0xFF3A2416, BEIRA = 0xFF6A4A2A, CREME = 0xFFFFF1D6;
 
 	private static List<PostoMemoria> postos = List.of();
+	/** Os galetos por perto com um recado, e o posto de que cada um fala (null = é dele mesmo: quer mostrar uma coisa). */
+	private static final Map<GaloEntity, PostoMemoria> PEDEM = new LinkedHashMap<>();
 	private static @Nullable BlockEntity naMira;
 	/** O alcance de cada base que está desenhada: em cada beirada do quadrado, a altura do chão. */
 	private static final Map<BlockPos, Beira> BEIRAS = new LinkedHashMap<>();
@@ -74,6 +79,7 @@ public final class BaseNoMundo {
 		WorldRenderEvents.END_MAIN.register(BaseNoMundo::desenharAlcance);
 		AoSair.registrar(() -> {
 			postos = List.of();
+			PEDEM.clear();
 			naMira = null;
 			mostrada = null;
 			BEIRAS.clear();
@@ -94,6 +100,11 @@ public final class BaseNoMundo {
 
 	public static @Nullable BlockPos testeNaMira() {
 		return naMira == null ? null : naMira.getBlockPos();
+	}
+
+	/** Para as cenas de teste: os galetos com um recado em cima agora. */
+	public static List<GaloEntity> testePedem() {
+		return List.copyOf(PEDEM.keySet());
 	}
 
 	/** Para as cenas de teste: os postos que têm o balão agora. */
@@ -123,6 +134,13 @@ public final class BaseNoMundo {
 						else if (comPosto && b instanceof PoleiroMemoria p && p.ehDe(mc.player))
 							bases.put(p.getBlockPos(), p.base().raio());
 		postos = achados;
+		PEDEM.clear();
+		for (GaloEntity g : mc.level.getEntitiesOfClass(GaloEntity.class, mc.player.getBoundingBox().inflate(CHAMA), g -> g.pede() != GaloEntity.PEDE_NADA))
+			if (g.pede() == GaloEntity.PEDE_MOSTRAR)
+				PEDEM.put(g, null);
+			else
+				postos.stream().filter(p -> chama(p, mc.player) && !PEDEM.containsValue(p) && p.porQueParou().ordinal() == g.pede() - GaloEntity.PEDE_PARADO
+						&& p.getBlockPos().closerToCenterThan(g.position(), AO_LADO)).findFirst().ifPresent(p -> PEDEM.put(g, p));
 		if (mostrada != null && agora < ate)
 			bases.put(mostrada, raioMostrado);
 		BEIRAS.keySet().retainAll(bases.keySet());
@@ -149,15 +167,25 @@ public final class BaseNoMundo {
 		final float parcial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		if (naMira instanceof PostoMemoria p && !p.isRemoved())
 			placa(ctx, mc, p, parcial);
+		final float tick = mc.player.tickCount + parcial;
+		PEDEM.keySet().removeIf(g -> g.isRemoved() || g.pede() == GaloEntity.PEDE_NADA);
+		PEDEM.forEach((g, p) -> {
+			if (p == null || p != naMira && chama(p, mc.player))
+				balao(ctx, g.getPosition(parcial).add(0, g.getBbHeight() + 0.45, 0), p == null ? "do_dia" : "parado/" + p.porQueParou().id(), tick + g.getId() * 7);
+		});
 		for (PostoMemoria p : postos)
-			if (p != naMira && chama(p, mc.player))
-				balao(ctx, p, mc.player.tickCount + parcial);
+			if (p != naMira && !PEDEM.containsValue(p) && chama(p, mc.player))
+				balao(ctx, emCima(p, 0.22), "parado/" + p.porQueParou().id(), tick + p.getBlockPos().hashCode() % 100);
 	}
 
-	/** Um ponto acima do bloco, de frente para quem olha: devolve o tamanho do ponto, que cresce um pouco de longe. */
-	private static float emCima(PoseStack pose, CameraRenderState camera, BlockEntity b, double mais) {
-		final double alto = b.getBlockState().getShape(b.getLevel(), b.getBlockPos()).isEmpty() ? 1 : b.getBlockState().getShape(b.getLevel(), b.getBlockPos()).bounds().maxY;
-		final Vec3 la = Vec3.atBottomCenterOf(b.getBlockPos()).add(0, alto + mais, 0).subtract(camera.pos);
+	private static Vec3 emCima(BlockEntity b, double mais) {
+		final var forma = b.getBlockState().getShape(b.getLevel(), b.getBlockPos());
+		return Vec3.atBottomCenterOf(b.getBlockPos()).add(0, (forma.isEmpty() ? 1 : forma.bounds().maxY) + mais, 0);
+	}
+
+	/** Leva o desenho até ali e devolve o tamanho de um ponto, que cresce um pouco de longe. */
+	private static float ali(PoseStack pose, CameraRenderState camera, Vec3 onde) {
+		final Vec3 la = onde.subtract(camera.pos);
 		pose.translate(la.x, la.y, la.z);
 		return 0.017f * (float) Mth.clamp(la.length() / 4, 0.75, 2.2);
 	}
@@ -171,7 +199,7 @@ public final class BaseNoMundo {
 		final CameraRenderState camera = ctx.worldState().cameraRenderState;
 		final Parado porque = p.porQueParou();
 		pose.pushPose();
-		final float k = emCima(pose, camera, p, 0.25);
+		final float k = ali(pose, camera, emCima(p, 0.25));
 		if (porque != null) {
 			// uma obra não precisa de base: qualquer construtor do Bando serve
 			final Component frase = porque == Parado.SEM_GENTE && p instanceof Prancheta ? Textos.t("obra.sem_gente", Ajuda.TECLA.getTranslatedKeyMessage()) : porque.frase();
@@ -197,11 +225,11 @@ public final class BaseNoMundo {
 	}
 
 	/** O balãozinho com o desenho do que falta, balançando devagar. */
-	private static void balao(WorldRenderContext ctx, PostoMemoria p, float tick) {
+	private static void balao(WorldRenderContext ctx, Vec3 onde, String desenho, float tick) {
 		final PoseStack pose = ctx.matrices();
 		final CameraRenderState camera = ctx.worldState().cameraRenderState;
 		pose.pushPose();
-		final float k = emCima(pose, camera, p, 0.22 + 0.04 * Math.sin(tick * 0.09 + p.getBlockPos().hashCode()));
+		final float k = ali(pose, camera, onde.add(0, 0.04 * Math.sin(tick * 0.09), 0));
 		pose.mulPose(camera.orientation);
 		pose.scale(k, -k, k);
 		final Pincel t = Pincel.noAr(pose, ctx.commandQueue());
@@ -214,7 +242,7 @@ public final class BaseNoMundo {
 		t.quadro(-3, -7, 6, 1, CREME);
 		t.quadro(-2, -6, 4, 1, CREME);
 		t.quadro(-1, -5, 2, 1, CREME);
-		t.figura(textura("parado/" + p.porQueParou().id()), -8, -25, 16, 16);
+		t.figura(textura(desenho), -8, -25, 16, 16);
 		pose.popPose();
 	}
 

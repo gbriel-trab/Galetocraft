@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 
-/** O Mestre que vai à Noite dos sete leva a cadeira dele nas costas, com o encosto junto do corpo. */
+/** O Mestre que vai à Noite dos Mestres leva a cadeira dele nas costas, com o encosto junto do corpo. */
 final class CadeiraNasCostas extends RenderLayer<MestreRenderer.Estado, MestreRenderer.Modelo> {
 	private static final float TAMANHO = 0.72f;
 

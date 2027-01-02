@@ -238,8 +238,17 @@ final class FeiraNoPalco {
 		palco.esperar(5);
 		int vem = abrir(palco, SINO);
 		palco.conferir(vem >= 3, "cabe uma feira no quintal (" + vem + ")");
-		Relogio.acelerar(palco, 1200);
-		palco.conferirIgual(0, gente(SINO).size(), "com alguém de olho no quintal, ninguém surge nele");
+		// um canto pode cair ao lado do jogador, fora da tela dele: ali alguém pode surgir. Onde ele vê, não
+		final Set<Integer> vistos = new HashSet<>();
+		final List<String> surgiu = new ArrayList<>(), foraDaTela = new ArrayList<>();
+		Relogio.acelerar(palco, 1200, s -> {
+			final ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			for (ViajanteEntity v : feirantes(p, SINO))
+				if (vistos.add(v.getId()))
+					(naTela(p, v) ? surgiu : foraDaTela).add(v.getCustomName().getString() + " em " + v.blockPosition().toShortString());
+		});
+		palco.log("surgiu fora da tela: " + foraDaTela);
+		palco.conferirIgual(List.of(), surgiu, "com alguém de olho no quintal, ninguém surge onde ele vê");
 		palco.comando("tp @p 0.5 -60 1.5 180 0"); // de costas para o sino
 		armamSemSurgirAVista(SINO, vem, "murado e tudo, a feira arma");
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
@@ -295,13 +304,17 @@ final class FeiraNoPalco {
 		final Set<String> avista = new HashSet<>();
 		final boolean todos = PassagemCena.correrAte(palco, 4800, () -> palco.noServidor(p -> {
 			final List<ViajanteEntity> l = feirantes(p, sino);
-			l.stream().filter(v -> v.tickCount <= 8 && p.hasLineOfSight(v) && p.getViewVector(1).dot(v.getEyePosition().subtract(p.getEyePosition()).normalize()) > 0.35)
+			l.stream().filter(v -> v.tickCount <= 8 && naTela(p, v))
 					.forEach(v -> avista.add(v.getCustomName().getString()));
 			return l.size() == quantos && l.stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO"));
 		}));
 		palco.conferir(todos, oQue + " " + palco.noServidor(p -> feirantes(p, sino).stream().map(Passagem::testeMomento).toList()));
 		palco.conferirIgual(Set.of(), avista, "sem ninguém surgir à vista");
 		conferirCantos(palco, sino, quantos);
+	}
+
+	private static boolean naTela(ServerPlayer p, ViajanteEntity v) {
+		return p.hasLineOfSight(v) && p.getViewVector(1).dot(v.getEyePosition().subtract(p.getEyePosition()).normalize()) > 0.35;
 	}
 
 	private boolean tocando() {

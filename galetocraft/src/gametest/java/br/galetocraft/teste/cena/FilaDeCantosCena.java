@@ -303,8 +303,9 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 				.ifPresent(g -> palco.log("visita: " + g.especie() + " a " + (int) g.distanceTo(p) + " esperando a vez")));
 		palco.esperar(260);
 		palco.comando("gamerule spawn_mobs false");
-		final List<Canto> l = cantos();
-		palco.log("com as visitas: " + l);
+		palco.log("com as visitas: " + cantos());
+		// acabada a fila, o dia segue e alguém pode cantar por conta própria: o canto da fila se conhece pela altura, que sai da distância
+		final List<Canto> l = cantos().stream().filter(c -> Math.abs(ouve(c) - AcessoFila.altura(c.longe())) < 0.03).toList();
 		palco.conferirIgual(5, l.size(), "os dois que já estavam e as três visitas, cada um uma vez");
 		palco.conferirIgual(List.of("frankoco", "cocorrego"), quem(l).subList(0, 2), "quem está mais longe canta antes das visitas");
 		palco.conferir(chegando(l, 6) && menorIntervalo(l) >= 20 && l.getLast().quando() <= 220, "tudo uma cena só, em " + l.getLast().quando() + " ticks");

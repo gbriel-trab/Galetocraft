@@ -177,10 +177,7 @@ public final class CasasDosMestresCena implements CenaNoJogo {
 		});
 		palco.conferir(PlumasCena.vencer(palco), slug + ": o treino acabou");
 		palco.conferir(palco.noServidor(p -> Plumas.venceu(p, slug)), slug + ": venceu o Mestre");
-		if (Plumas.DE_FORA.contains(slug)) {
-			palco.conferirIgual(0, palco.noServidor(p -> Plumas.quantas(p)), slug + ": o de longe não pinta pluma dos sete");
-			palco.conferir(palco.noServidor(p -> p.getInventory().contains(s -> s.is(ModItens.PENAS_ESPECIAIS.get(br.galetocraft.captura.PenaEspecial.MESTRA)))), slug + ": mas deixa a Pena Mestra");
-		}
+		palco.conferirIgual(1, palco.noServidor(p -> Plumas.quantas(p)), slug + ": e pinta a pluma dele");
 		palco.conferir(palco.esperarAte(700, () -> palco.noServidor(p -> dono(p, slug) instanceof MestreEntity m && m.sentado() && m.position().distanceTo(casa.assento()) < 0.3)), slug + ": e volta a sentar em casa");
 		palco.fazerNoCliente(mc -> mc.setScreen(null)); // a pergunta do nome de guerra
 		palco.esperar(5);

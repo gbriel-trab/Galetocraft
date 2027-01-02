@@ -1,4 +1,4 @@
-"""Os Mestres (os sete e os dois de fora, Granizo e Penumbra), um corpo para cada um, a partir da descrição oficial (galetocraft_dados/aprendizado.json, "visual").
+"""Os nove Mestres, um corpo para cada um, a partir da descrição oficial (galetocraft_dados/aprendizado.json, "visual").
 
 Uso: python3 ferramentas/gente_mestres.py [--ver PASTA] [quem ...]
 Saída: assets/galetocraft/gente/mestre/<id>.geo.json, textures/entity/mestre/<id>.png e <id>_brilho.png (o que fica aceso no escuro).

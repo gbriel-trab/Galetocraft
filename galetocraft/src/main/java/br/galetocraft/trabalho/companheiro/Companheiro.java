@@ -32,6 +32,10 @@ import br.galetocraft.trabalho.Maos;
 import br.galetocraft.trabalho.Roca;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.trabalho.base.Achadinho;
+import br.galetocraft.trabalho.base.BaseRegras;
+import br.galetocraft.trabalho.base.Expediente;
+import br.galetocraft.trabalho.obraprima.ObraPrima;
 import br.galetocraft.trabalho.area.NaArea;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -70,6 +74,8 @@ public final class Companheiro {
 	public static final String AJUDA = "ajuda", SOZINHO = "ajuda_sozinho";
 	/** Entre um gesto e outro (ticks): mais depressa que isto, um corta o outro. O que ele já fez vai para a conta dele a cada minuto. */
 	private static final int GESTO = 12, MINUTO = 1200;
+	/** Quantos segundos de trabalho vale, na conta do dia, cada coisa que o companheiro faz. */
+	private static final int SUOR = 4;
 	/** Com tantos feitos num serviço só, ele canta baixo no fim. */
 	private static final int CANTA = 4;
 	/** Sem chão para o corpo dele por este tempo todo (ticks), ele larga o serviço. */
@@ -519,6 +525,8 @@ public final class Companheiro {
 				comecar(l, l.talento, new Catar(l.papo, quem.position()), null);
 			if (l.area != null && l.tarefa == null && l.depois == null && !l.papo.entregando() && agora >= l.voltaEm)
 				voltarAArea(quem, g, l, agora);
+			if (agora % 20 == 0 && l.tarefa == null && l.depois == null && !l.papo.entregando())
+				obraPrima(quem, g, l, agora);
 			if (agora >= l.ninhoEm && ninhoPerto(quem, l, agora))
 				l.ninhoEm = agora + Medidas.um("ninho");
 		}
@@ -558,6 +566,20 @@ public final class Companheiro {
 		return true;
 	}
 
+	/** Virou mestre num ofício e está parado ao lado da pessoa: faz a obra-prima dele, na frente dela. */
+	private static void obraPrima(ServerPlayer quem, Guardado g, Lida l, int agora) {
+		final GaloEntity c = corpo(quem);
+		final AoLado passos = ColoEMontaria.aoLado(quem);
+		if (c == null)
+			return;
+		c.labuta().conhecer(g, Expediente.doDia(quem, g.id()));
+		final Talento t = Talentos.deveObraPrima(g);
+		if (t != null && passos != null && passos.parado(agora) && c.onGround() && ObraPrima.haQuemVeja(quem, c))
+			comecar(l, t, new FazObraPrima(quem, c, g, t), null);
+		else
+			c.pedir(t == null ? GaloEntity.PEDE_NADA : GaloEntity.PEDE_MOSTRAR);
+	}
+
 	private static void comecar(Lida l, Talento t, Tarefa nova, @Nullable Ordem ordem) {
 		l.tarefa = nova;
 		l.ordem = ordem;
@@ -581,12 +603,15 @@ public final class Companheiro {
 			largar(quem, l);
 			return;
 		}
-		final boolean chegou = c != null && passos != null && passos.chegou(t.onde()), segue = t.andar(quem, Talentos.ritmo(g, l.talento), chegou);
+		final boolean chegou = c != null && passos != null && passos.chegou(t.onde()), segue = t.andar(quem, Talentos.ritmo(g, l.talento) * (Expediente.doDia(quem, g.id()) ? 1 + BaseRegras.oficio().doDia() / 100.0 : 1), chegou);
 		final int novos = t.feitos() - l.contados;
 		if (novos > 0) {
 			l.contados += novos;
-			if (t.ensina())
+			if (t.ensina()) {
 				l.somar(l.talento, novos);
+				if (c != null && Achadinho.achou(g.id(), novos, c.getRandom()))
+					Achadinho.oque(quem.level(), c.blockPosition()).forEach(s -> Achadinho.mostrar(quem.level(), c, s));
+			}
 		}
 		if (c != null && chegou && !t.bica() && agora >= l.gestoEm && (novos > 0 || t.total() == 0)) {
 			t.gesto(c, l.talento);
@@ -638,6 +663,7 @@ public final class Companheiro {
 				m = m.comServicos(e.getKey(), e.getValue());
 			final Guardado depois = antes.comMemoria(m);
 			EquipeTreinador.gravar(quem, eq.mudar(l.galeto, g -> depois));
+			l.feitos.forEach((t, n) -> Expediente.somar(quem, l.galeto, t, n, SUOR));
 			for (Talento t : l.feitos.keySet())
 				if (!Talentos.aprendeu(antes, t) && Talentos.aprendeu(depois, t))
 					ServerPlayNetworking.send(quem, new Aviso(Assunto.APRENDEU, t, depois.especie(), Talentos.nivel(depois, t), false));

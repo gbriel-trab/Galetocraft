@@ -151,18 +151,17 @@ public final class RuinaCena implements CenaNoJogo {
 	}
 
 	private TelaRuina bater(int qual, boolean tecla, double deLonge) {
-		for (int vez = 0; vez < 3; vez++) { // a tábua do nome pode subir bem na hora do toque: ela sai da frente, e a pessoa toca de novo
+		final UUID id = corpos().get(qual).getUUID();
+		for (int vez = 0; vez < 3 && !palco.tela().equals("TelaRuina"); vez++) { // a tábua do nome pode subir bem nessa hora: ela sai, e se bate de novo
 			semNome();
-			RinhaNoPalco.mirar(palco, corpos().get(qual).getUUID(), deLonge);
+			RinhaNoPalco.mirar(palco, id, deLonge);
 			if (tecla)
 				palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 			else
 				palco.contexto.getInput().pressMouse(1);
-			palco.esperarAte(60, () -> List.of("TelaRuina", "TelaNome").contains(palco.tela()));
-			if (!palco.tela().equals("TelaNome"))
-				break;
+			palco.esperarAte(60, () -> palco.tela().equals("TelaRuina") || palco.tela().equals("TelaNome"));
 		}
-		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRuina")), "a porta se abre (na tela: " + palco.tela() + ")");
+		palco.conferir(palco.tela().equals("TelaRuina"), "a porta se abre (na tela: " + palco.tela() + ")");
 		return tela();
 	}
 
