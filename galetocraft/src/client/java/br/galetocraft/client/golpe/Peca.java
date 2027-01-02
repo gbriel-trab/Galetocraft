@@ -48,6 +48,7 @@ class Peca {
 	private boolean fixa;
 	private boolean solida, parou, morta;
 	boolean acesa = true;
+	boolean calma;
 	private @Nullable Guia guia;
 
 	Peca(ClientLevel mundo, @Nullable String modelo, String paleta, Vec3 p) {
@@ -207,6 +208,12 @@ class Peca {
 	/** De pé, de cara para quem vê, com um balanço que mostra os lados. */
 	Peca olha() {
 		vira = Vira.OLHA;
+		return this;
+	}
+
+	/** Troca de quadro mais devagar e tem menos contraste, para não piscar. */
+	Peca calma(boolean sim) {
+		calma = sim;
 		return this;
 	}
 
@@ -414,7 +421,8 @@ class Peca {
 		final int n = modelo.quantos();
 		if (b.passada == Pincel3D.Passada.BLOCO || b.passada == Pincel3D.Passada.LUZ)
 			return;
-		final int q = quadroFixo >= 0 ? quadroFixo : laco > 0 ? idade / laco % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
+		final int vez = laco > 0 ? idade / (b.calmo ? laco * 2 : laco) % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
+		final int q = quadroFixo >= 0 ? quadroFixo : b.calmo && laco <= 0 ? vez / 2 * 2 : vez;
 		final int gasto = gasto(b.parcial);
 		if (gasto >= Modelo.GASTOS)
 			return;

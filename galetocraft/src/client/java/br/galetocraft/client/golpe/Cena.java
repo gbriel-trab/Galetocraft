@@ -245,7 +245,7 @@ final class Cena {
 			case "anel" -> new Roda(mundo, Roda.Jeito.ANEL, paleta, onde);
 			case "aro" -> new Roda(mundo, Roda.Jeito.ARO, paleta, onde);
 			case "circulo" -> new Roda(mundo, Roda.Jeito.CIRCULO, paleta, onde);
-			default -> new Peca(mundo, coisa, paleta, onde);
+			default -> new Peca(mundo, coisa, paleta, onde).calma(receita.calmo());
 		});
 	}
 
@@ -260,7 +260,7 @@ final class Cena {
 
 	/** Um filme de cubinhos, que toca uma vez no tempo certo dele. {@code tam}: metade do tamanho inteiro, em blocos. */
 	Peca filme(String nome, String paleta, Vec3 onde, double tam) {
-		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, onde)).tam(tam).vive(Modelo.de(nome).quantos()).beiras(0, 0);
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, onde)).calma(receita.calmo()).tam(tam).vive(Modelo.de(nome).quantos()).beiras(0, 0);
 	}
 
 	/** Um filme que veste o corpo deste galeto, dos pés à cabeça, e anda com ele. {@code miolo}: quantos cubinhos vão do meio até a parte de dentro dele. */
@@ -268,7 +268,7 @@ final class Cena {
 		final double larga = Math.max(g.getBbWidth() * 0.62, 0.42) * folga, alta = Math.max(0.75, altura(g) * 1.12) * folga, cubo = 2.0 / Modelo.INTEIRO;
 		final Modelo m = Modelo.de(nome);
 		final double tam = larga / (miolo * cubo);
-		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).calma(receita.calmo()).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
 	}
 
 	/** O filme de um golpe que passa em arco em volta de quem levou, do lado de quem bateu. {@code inclina}: 0 = deitado, 90 = de baixo para cima. */

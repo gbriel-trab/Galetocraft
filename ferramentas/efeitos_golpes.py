@@ -29,6 +29,9 @@ DADOS = RECURSOS / "galetocraft_dados"
 # Nestes o mundo em volta escurece por um instante: os de muito poder e, de cada galeto, o golpe que é a marca dele.
 PALCO = 1.2
 COM_PALCO = set("G010 N013 danca_dos_vendavais palma_celeste gc023o003 gc023o004 gc023o005 gc026o005 G037 diluvio_branquial gc015o005 gc016o005 gc017o005 gc018o005 gc019o004 gc019o005 avalanche prisao_abissal jardim_da_discordia impacto_blindado rele_luminoso colapso_sonoro rajada_de_espinhos G144 O01305 O01403 ORIG_ARIA gc051o003".split())
+# Estes, medidos pela cena Claroes, chegavam perto ou passavam de três clarões por segundo numa parte grande da tela. Os desenhos deles trocam
+# de quadro mais devagar e têm menos contraste (na Rinha acelerada, os de todos os golpes).
+CALMOS = set("gc047o003 gc047o004 gc028o003 gc023o003 gc023o004 gc023o005 G066 G081 G139 G114 G073 N017 ORIG_ARIA danca_dos_vendavais prisao_abissal revide_das_mares gc050o005 gc026o005".split())
 GOLPES = """
 # ------------------------------------------------------------------ FOGO
 G001 | fogo brasa | rastro; golpe bico aperta; estrela t:0.8; gruda brasa dura:12
@@ -664,12 +667,13 @@ def main():
             for c in coisas:
                 if c not in GRANDES and c not in MIUDOS and c not in RODAS and c not in LUGARES and c not in JEITOS: erros.append(f"{i}: {c}?")
             if o.get("p", "fogo") not in PALETAS: erros.append(f"{i}: paleta {o['p']}?")
+    erros += [f"calmo que não existe: {i}" for i in CALMOS if i not in receitas]
     for e in erros: print("  ERRO", e)
     if erros: raise SystemExit(1)
     if "--conferir" in sys.argv: print(f"{len(receitas)} golpes, {len(sinais)} sinais: tudo certo"); return
     def monta(i, r, forca):
         p, m, g = r; g = ["palco", *g] if forca >= PALCO or i in COM_PALCO else g; vira = 0.92 + (sum(map(ord, i)) * 7 % 17) / 100
-        return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira)}
+        return {"p": p, "m": m, "f": forca, "g": g, "s": [] if any("leve:" in x for x in g) else sons(p, g, vira), **({"calmo": True} if i in CALMOS else {})}
     def forca(g): return 1.0 if g["poder"] is None else round(min(1.32, 0.82 + g["poder"] * 0.0036), 2)
     def linha(o): return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
     def bloco(d): return "{\n" + ",\n".join(f'    "{k}": {linha(v)}' for k, v in d.items()) + "\n  }"

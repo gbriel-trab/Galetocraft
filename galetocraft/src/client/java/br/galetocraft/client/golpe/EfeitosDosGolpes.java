@@ -112,6 +112,14 @@ public final class EfeitosDosGolpes {
 		return Opcoes.golpes() == Opcoes.Golpes.LEVES || Opcoes.golpes() == Opcoes.Golpes.AUTO && cansou;
 	}
 
+	/**
+	 * Na Rinha acelerada os golpes vêm um em cima do outro, e um desenho claro e grande que gira perto da câmera piscaria mais
+	 * de três vezes por segundo, o que faz mal a quem é sensível à luz. Ali os desenhos trocam de quadro mais devagar e têm menos contraste.
+	 */
+	static boolean calmos() {
+		return Minecraft.getInstance().screen instanceof br.galetocraft.client.tela.TelaRinha t && t.acelerada();
+	}
+
 	/** No automático, repara se o jogo engasga enquanto há golpe no ar. Quem limitou os quadros a menos que isso não está engasgando. */
 	private static void medir(Minecraft mc) {
 		if (cansou || CENAS.isEmpty() || Opcoes.golpes() != Opcoes.Golpes.AUTO || !mc.isWindowActive())
@@ -151,8 +159,10 @@ public final class EfeitosDosGolpes {
 		if (PECAS.isEmpty() || mc.level == null)
 			return;
 		final Pincel3D b = new Pincel3D(ctx.matrices().last(), ctx.consumers().getBuffer(tinta), ctx.worldState().cameraRenderState.pos, passada, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-		for (int i = 0; i < PECAS.size(); i++)
+		for (int i = 0; i < PECAS.size(); i++) {
+			b.calmo = b.todosCalmos || PECAS.get(i).calma;
 			PECAS.get(i).desenha(b);
+		}
 		noQuadro = passada == Pincel3D.Passada.SOLIDO ? b.faces : noQuadro + b.faces;
 		if (passada == Pincel3D.Passada.LUZ)
 			maisFaces = Math.max(maisFaces, noQuadro);
