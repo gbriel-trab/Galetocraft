@@ -35,6 +35,14 @@ O Galo-Fênix mede 2 blocos das garras ao topo da crista na pose neutra. A vers�
 
 Os recursos do manifesto usam a escala de trabalho do renderizador atual, com 63,9 unidades e fator `32f / 63.9f`. A cópia de 32 unidades serve para edição sem redução. Aplicar o fator nessa cópia reduziria a altura duas vezes. O código do jogo continua inalterado. A ligação dos novos movimentos aos controladores, incluindo a corrida e o ataque simples, e o teste no cliente ficam para a integração.
 
+## Niten V2 · O Mestre dos Cinco Anéis
+
+O Niten é um Cocorídeo mítico de Ar e Terra. O modelo aprovado tem 147 cubos, 32 ossos e textura de 256 × 256 pixels. As cinco penas da cauda e as duas penas-lâminas têm articulações independentes. A guarda é uma pose estática. As animações ficam para a próxima etapa.
+
+[Blockbench](Niten_V2.bbmodel) · [Geometria GeckoLib](Niten_V2.geo.json) · [Textura](Niten_V2.png) · [GLB](Niten_V2.glb)
+
+[Repouso](Niten_V2_Principal.png) · [Comparação V1 e V2](Niten_V2_Comparacao.png) · [Guarda das duas lâminas](Niten_V2_Guarda.png)
+
 ## Abissário V1 · O Capitão dos Naufrágios
 
 O Abissário é um Cocorídeo mítico de Água e Escuridão. Mede 2 blocos em repouso e tem 15 animações. O modelo aprovado fica fora da seleção numerada de #001 a #024.
