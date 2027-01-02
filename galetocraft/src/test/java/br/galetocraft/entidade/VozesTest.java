@@ -29,7 +29,7 @@ import br.galetocraft.texto.Textos;
 /** Cada galo, sua voz: todas diferentes, e as que ainda são o cacarejo sem chance de confundir dentro da mesma ala. */
 class VozesTest {
 	private static final List<Especie> ESPECIES = new ArrayList<>();
-	private static final Set<String> SEM_VOZ = Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino", "vesperon",
+	private static final Set<String> SEM_VOZ = Set.of("cisnevao", "corveu", "alectarion", "cinerim", "marulino", "oleana", "dunico", "ventisco", "trovim", "cisneve", "corvino", "vesperon", "abissario",
 			"tartugalo", "polvoco", "baiaco", "martelion", "morsgard", "medusiria", "abissolume", "glacibala", "orcarrasco", "nidharok");
 
 	static {

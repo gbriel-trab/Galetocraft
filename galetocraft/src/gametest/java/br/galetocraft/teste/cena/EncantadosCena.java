@@ -192,6 +192,7 @@ public final class EncantadosCena implements CenaNoJogo {
 				case "hastes" -> perto(Que.HASTE, c -> c.estado() == 0);
 				case "musica" -> perto(Que.NOTA, c -> true);
 				case "velas" -> perto(Que.VELA, c -> c.estado() == 1);
+				case "naufragio" -> naufragio(f);
 				case "luz" -> {
 					vai(coisas(Que.LUZ, c -> true).getFirst().onde());
 					palco.esperar(8);
@@ -255,6 +256,34 @@ public final class EncantadosCena implements CenaNoJogo {
 		final Vec3 p = aqui();
 		coisas(que, qual).stream().min(Comparator.comparingDouble(c -> c.onde().distanceTo(p))).ifPresent(c -> vai(c.onde()));
 		palco.esperar(3);
+	}
+
+	/** Anda até a lanterna perdida, com a bússola na mão; de longe ela nem aparece, de perto sai do chão, e acesa voa para o navio. */
+	private void naufragio(int feitos) {
+		final Vec3 p = aqui();
+		final Coisa l = coisas(Que.LANTERNA, c -> c.estado() == 0).stream().min(Comparator.comparingDouble(c -> c.onde().distanceTo(p))).orElse(null);
+		if (l == null) {
+			palco.esperar(3);
+			return;
+		}
+		final Vec3 meio = quadro().meio(), fora = l.onde().subtract(meio).multiply(1, 0, 1).normalize();
+		if (feitos == 0) {
+			olhando(l.onde().add(fora.scale(8)), meio.add(0, 1.5, 0));
+			palco.esperar(30);
+			palco.foto("abissario_2a_bussola_longe");
+			olhando(l.onde().add(fora.scale(4)), l.onde().add(0, 0.6, 0));
+			palco.esperar(20);
+			palco.foto("abissario_2b_bussola_perto");
+		}
+		vai(l.onde());
+		palco.conferir(palco.esperarAte(10, () -> fase() != Fase.TAREFA || quadro().feitos() > feitos), "a lanterna acende");
+		if (feitos == 1) {
+			olhando(meio.add(fora.scale(10)).add(0, 1, 0), meio.add(0, 2.4, 0));
+			palco.esperar(9);
+			palco.foto("abissario_2c_lanterna_voando");
+			palco.esperar(26);
+			palco.foto("abissario_2d_no_navio");
+		}
 	}
 
 	/** Entra na argola da vez e deixa o vento levar: ele tem de cair perto da seguinte. */

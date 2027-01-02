@@ -147,7 +147,8 @@ public final class MovimentoCena implements CenaNoJogo {
 	private static final Map<String, String[]> CASA = Map.ofEntries(Map.entry("tartugalo", new String[] { "sand", "4000" }), Map.entry("polvoco", new String[] { "sand", "4000" }),
 			Map.entry("baiaco", new String[] { "sand", "4000" }), Map.entry("martelion", new String[] { "smooth_sandstone", "4000" }), Map.entry("morsgard", new String[] { "snow_block", "4000" }),
 			Map.entry("medusiria", new String[] { "prismarine", "4000" }), Map.entry("abissolume", new String[] { "deepslate", "12900" }), Map.entry("glacibala", new String[] { "snow_block", "4000" }),
-			Map.entry("orcarrasco", new String[] { "smooth_basalt", "4000" }), Map.entry("nidharok", new String[] { "crimson_nylium", "4000" }));
+			Map.entry("orcarrasco", new String[] { "smooth_basalt", "4000" }), Map.entry("nidharok", new String[] { "crimson_nylium", "4000" }),
+			Map.entry("abissario", new String[] { "gravel", "12900" }));
 
 	private void desfile(String especie) {
 		this.palco.limpar();
