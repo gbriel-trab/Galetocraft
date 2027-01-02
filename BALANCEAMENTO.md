@@ -276,7 +276,7 @@ A última coluna conta galetos vencidos, e é a dos adversários que acompanham 
 - **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
 - **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 21 vitórias entrando em campo uma vez por Rinha (como antes) e em 42 só assistindo.
 - **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 194 capturas, contra 92 vitórias.
-- **Espécie nova acaba.** As 52 espécies juntas valem umas 82 vitórias contra Caipira, 89% do caminho do 5 ao 50, uma vez só por jogador.
+- **Espécie nova acaba.** As 52 espécies juntas valem umas 84 vitórias contra Caipira, 91% do caminho do 5 ao 50, uma vez só por jogador.
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->
