@@ -85,7 +85,7 @@ diluvio_branquial | agua gota | ceu fumaca p:sangue_frio; chove gota n:4 dura:20
 estalo_das_branquias | agua bolha | orbe peito bolha; aneis aro; estouro bolha; anel frente t:1.3
 gc016o005 | agua gota | tornado; gira; chove gota n:3; arcos p:ar
 gc029o005 | porcelana estrelinha | circulo p:ouro; corre onda n:5 t:1.3 p:ouro; coluna p:ouro; espalha caquinho n:16; gruda estrelinha p:ouro
-prisao_abissal | agua bolha | orbe alto bolha; selo bolha t:1.9 dura:26; prende corrente n:2 p:sangue_frio; gruda bolha dura:26
+prisao_abissal | agua bolha | orbe alto bolha; selo bolha t:1.5 dura:26; prende corrente n:2 p:sangue_frio; gruda bolha dura:26
 # ------------------------------------------------------------------ PLANTA
 G029 | planta folha | carga cauda; chicote cipo; corte ang:150; estrela; espalha folha n:14
 G030 | planta espinho | golpe espora estoca p:veneno; estrela t:0.7; gruda polen p:veneno; espalha espinho n:6
