@@ -519,7 +519,7 @@ public final class PassivasCena implements CenaNoJogo {
 			new Prova("cocorvolt", "", "cocorrego:30", "G076", FISICO, nada(), 6, "o segundo acerto Elétrico derruba o raio", f -> f.euAntes.nuvens() == 1 && f.eu.nuvens() == 0 && "Paralisia".equals(f.ele.estado())),
 			new Prova("taturico", "", "cocorion:30", PARADO, FISICO, nada(), 6, "a casca segura metade do golpe físico", f -> f.disse("−50%")),
 			new Prova("axococo", "", "taturico:30", PARADO, PARADO, p -> AcessoRinha.deixar(p, 50, 100, null), 1, "recupera 5% por rodada", f -> f.subiu(vinteAvos(f.eu))),
-			new Prova("vagalo", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+25% em quem é mais pesado", f -> f.disse("+25%")),
+			new Prova("vagalo", "", "cocorrego:30", FISICO, PARADO, nada(), 4, "+50% em quem é mais pesado", f -> f.disse("+50%")),
 			new Prova("morcegalo", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixarDele(p, 40, 100, null), 4, "+50% em quem está abaixo da metade", f -> f.disse("+50%")),
 			new Prova("espinhoco", "", "taturico:30", PARADO, FISICO, nada(), 4, "quem bate se espeta em 10%", f -> f.ele.vigor() == f.ele.inteiro() - decimo(f.ele)),
 			new Prova("salambrasa", "", "cocorrego:30", FISICO, PARADO, p -> AcessoRinha.deixar(p, 40, 100, null), 4, "abaixo da metade, +50%", f -> f.disse("+50%")),
