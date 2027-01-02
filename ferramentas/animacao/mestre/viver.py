@@ -76,12 +76,25 @@ def andar(e, j):
         c.a[k]["leque"] += 1.8 * q * np.cos(4 * np.pi * (f - .30))
     c.cauda += 2 + 3.2 * q * np.cos(4 * np.pi * (f - .20)); c.cauday += 7 * j.reb * np.cos(TAU * (f - .10)); c.caudar += 3 * j.ginga * np.sin(TAU * (f - .16))
     if e.quatro: patas_da_frente(c, S, beta, j.alto * .8)
+    if e.capa: toga(c, f, 1.0)
+    if e.caida: manca(c, f)
     if j.anda == "duro":                                     # anda de braço esticado, perna que não dobra e tranco em cada passo
         for k, s in (("d", 1), ("e", -1)): c.a[k]["frente"] += 58 + 5 * np.sin(TAU * f + s); c.p[k]["pit"] *= .35
         c.crol += 7 * np.sin(TAU * (f - .12)); c.firme[:] = .4
     c.vento = 6 if j.corre in ("ninja", "desliza") else 3
     c.velocidade = v; c.copiar("walk", e.efeitos)
     return c
+
+def toga(c, f, forca):
+    """A capa de quem anda: uma ponta vem presa na frente do corpo, como toga; a outra balança ao contrário da perna e chega depois dela."""
+    a, b = c.a["d"], c.a["e"]; c.sopro = 1.1 * forca
+    a["frente"] += -7 - 8 * forca * np.cos(TAU * (f - .17)); a["abre"] += 7 + 4 * np.cos(4 * np.pi * (f - .3)); a["leque"] += 3.5 * np.cos(4 * np.pi * (f - .42)); a["varre"] += 3 * np.cos(TAU * (f - .22))
+    b["frente"] += 27 + 4.5 * forca * np.cos(TAU * (f - .2)); b["abre"] += -7 + 2.5 * np.cos(4 * np.pi * (f - .33)); b["leque"] += 3 * np.cos(4 * np.pi * (f - .45)); b["mao"] += 24
+
+def manca(c, f):
+    """Quem arrasta uma asa morta: o corpo cai para o lado dela, aquele passo pesa mais, e a espada do outro lado risca o chão no tempo contrário."""
+    g = (f - .5) % 1.0; g[-1] = g[0]; p = np.exp(-g * 7) * np.sin(np.minimum(g * 16, np.pi)); c.rol += -2.6 - 3.0 * p; c.y -= .05 * p; c.crol += 2.2 + 1.5 * p; c.cpit += 4 * p; c.est *= 1 - .02 * p
+    c.a["d"]["frente"] += 9 * np.cos(TAU * (f - .1)); c.a["d"]["abre"] += 3 + 3 * np.cos(TAU * (f - .3)); c.mais("capa", pit=5 + 5 * np.cos(4 * np.pi * (f - .25)), yaw=4 * np.sin(TAU * (f - .2))); c.mais("franjas", pit=6 * np.cos(4 * np.pi * (f - .38)), yaw=6 * np.sin(TAU * (f - .32)))
 
 def patas_da_frente(c, S, beta, alto, fase=(.5, 0.0)):
     """Salambrasa: cada pata da frente anda com o pé de trás do outro lado, como lagarto."""
@@ -115,6 +128,7 @@ def virar(e, j):
     c.yaw += -3 * j.reb * np.cos(TAU * f); c.pyaw += 3.5 * j.reb * np.cos(TAU * (f - .03)); c.pit += j.tronco * .5
     c.cpit += j.queixo; c.firme[:] = .95; c.firme_y[:] = .85
     for k in "de": c.a[k]["abre"] += 4 + 2.5 * q * np.cos(4 * np.pi * (f - .22))
+    if e.capa: toga(c, f, .6)
     c.cauda += 2 + 2 * q * np.cos(4 * np.pi * (f - .20)); c.cauday += 6 * j.reb * np.cos(TAU * (f - .10))
     if j.anda == "duro":
         for k in "de": c.a[k]["frente"] += 58; c.p[k]["pit"] *= .35
@@ -134,7 +148,7 @@ def trotar(e, j):
     alto = (.75 if curto else .46) if tipo == "pulinho" else .34 if j.anda in ("desliza", "duro") else .42
     v = passada(c, j, S, T, beta, alto, puxa=70, fora=.03)
     c.y += -.05 + .06 * q * (1.7 if curto else 1) * np.cos(4 * np.pi * (f - .5)); pisada(c, j, .2 + .9 * j.peso)
-    c.pit += j.tronco * .6 + w * {"ninja": 26, "duro": 9, "desliza": 15, "arrasta": 20, "pulinho": 7, "quatro": 0}.get(tipo, 12) + 2.4 * q * np.cos(4 * np.pi * (f - .18))
+    c.pit += j.tronco * .6 + w * {"ninja": 26, "duro": 9, "desliza": 15, "arrasta": 20, "pulinho": 7, "quatro": 0, "capa": 18}.get(tipo, 12) + 2.4 * q * np.cos(4 * np.pi * (f - .18))
     c.x += .07 * j.ginga * np.sin(TAU * (f - .05)); c.rol += 4 * j.ginga * np.sin(TAU * (f - .03)); c.prol += -2 * j.ginga * np.sin(TAU * (f - .07))
     c.yaw += -6 * j.reb * np.cos(TAU * f); c.pyaw += 8 * j.reb * np.cos(TAU * (f - .03)); c.ppit += -3 - 2 * q * np.cos(4 * np.pi * (f - .22))
     c.cz += .05 + .07 * j.cabeceio * np.cos(4 * np.pi * (f - .2)); c.cpit += j.queixo * .5 + 2.2 * np.cos(4 * np.pi * (f - .14)); c.crol += 1.4 * j.ginga * np.sin(TAU * (f - .1))
@@ -144,18 +158,19 @@ def trotar(e, j):
         if j.anda == "duro": a["frente"] += 66 + 7 * np.sin(4 * np.pi * f + s); a["abre"] += 3; c.p[k]["pit"] *= .5
         elif tipo == "arrasta": a["frente"] += -10 + 6 * np.sin(TAU * (f - .1)); a["abre"] += 9 + 3 * np.cos(4 * np.pi * (f - .3))      # a espada vem atrás, riscando o chão
         elif tipo == "ninja": a["frente"] += -36 + 4 * np.sin(4 * np.pi * f + s); a["abre"] += 8 + 3 * np.cos(4 * np.pi * (f - .26)); a["leque"] += 5 * np.cos(4 * np.pi * (f - .36))
+        elif tipo == "capa": a["frente"] += -24 + 5 * np.sin(4 * np.pi * (f - .1) + .5 * s); a["abre"] += 24 + 5 * np.cos(4 * np.pi * (f - .3)); a["leque"] += 3 + 5 * np.cos(4 * np.pi * (f - .42)); c.sopro = 1.8
         elif tipo == "pulinho": a["abre"] += 20 + 15 * np.cos(4 * np.pi * (f - .4)); a["leque"] += 7 * np.cos(4 * np.pi * (f - .5))
         else: a["frente"] += -8 - 16 * j.braco * s * np.cos(TAU * (f - .04)); a["abre"] += 8 + 5 * q * np.cos(4 * np.pi * (f - .34)); a["leque"] += 3 + 4 * q * np.cos(4 * np.pi * (f - .44))
     if e.quatro: patas_da_frente(c, S, beta, .42)
     c.cauda += 5 + 4.5 * q * np.cos(4 * np.pi * (f - .30)); c.cauday += 8 * j.reb * np.cos(TAU * (f - .11)); c.caudar += 3 * j.ginga * np.sin(TAU * (f - .16)); c.cristaa += -3
-    c.vento = {"ninja": 14, "desliza": 13}.get(tipo, 9); c.velocidade = v; c.copiar("walk", e.efeitos)
+    c.vento = {"ninja": 14, "desliza": 13, "capa": 12}.get(tipo, 9); c.velocidade = v; c.copiar("walk", e.efeitos)
     return c
 
 # ------------------------------------------------------------------ correr
 def ritmo_da_corrida(e, j):
     """(passada, parte no chão, segundos) da corrida deste galeto."""
     T = j.t_corre; tipo = j.corre; curto = e.L < .28 * e.H     # perna de primeira forma
-    S = {"ave": 1.75, "ninja": 1.9, "duro": 1.3, "desliza": 1.5, "pulinho": 2.3 if curto else 1.7, "arrasta": 1.6}[tipo]; beta = {"ave": .42, "ninja": .38, "duro": .52, "desliza": .46, "pulinho": .42, "arrasta": .46}[tipo]
+    S = {"ave": 1.75, "capa": 1.9, "ninja": 1.9, "duro": 1.3, "desliza": 1.5, "pulinho": 2.3 if curto else 1.7, "arrasta": 1.6}[tipo]; beta = {"ave": .42, "capa": .38, "ninja": .38, "duro": .52, "desliza": .46, "pulinho": .42, "arrasta": .46}[tipo]
     if e.bloco:                                                # galeto alto não precisa de passada de avestruz: a corrida natural fica perto da que o jogo pede
         v = S / beta / T * e.L * e.bloco; alvo = 5.4
         if v > alvo: S = max(1.3, S * (alvo / v) ** .55); v = S / beta / T * e.L * e.bloco
@@ -177,24 +192,25 @@ def correr(e, j):
         return paira(c, e, j, frente=1.0, correndo=1.0) if tipo == "paira" else bola(c, e, j) if tipo == "bola" else galope(c, e, j)
     if tipo == "muleta": return galope_de_tres(e, j)
     curto = e.L < .28 * e.H; S, beta, T = ritmo_da_corrida(e, j); c = e.cena("corrida", T, laco=True); f = c.t / T
-    alto = {"ave": .56, "ninja": .5, "duro": .4, "desliza": .4, "arrasta": .42, "pulinho": 1.0 if curto else .6}[tipo]; q = {"ave": 1.0, "ninja": .55, "duro": .9, "desliza": .35, "arrasta": .8, "pulinho": 2.4 if curto else 1.3}[tipo] * (.7 + .3 * j.quica)
+    alto = {"ave": .56, "capa": .54, "ninja": .5, "duro": .4, "desliza": .4, "arrasta": .42, "pulinho": 1.0 if curto else .6}[tipo]; q = {"ave": 1.0, "capa": .8, "ninja": .55, "duro": .9, "desliza": .35, "arrasta": .8, "pulinho": 2.4 if curto else 1.3}[tipo] * (.7 + .3 * j.quica)
     v = passada(c, j, S, T, beta, alto, puxa=78)
     poses(c, [(0, j.pose)])
     c.y += {"ninja": -.2, "desliza": -.1}.get(tipo, -.06) + .075 * q * np.cos(4 * np.pi * (f - .46)); pisada(c, j, .35 + .9 * j.peso)
-    c.pit += {"ave": 15, "ninja": 40, "duro": 12, "desliza": 20, "arrasta": 30, "pulinho": 9}[tipo] + 3 * q * np.cos(4 * np.pi * (f - .16))
+    c.pit += {"ave": 15, "capa": 27, "ninja": 40, "duro": 12, "desliza": 20, "arrasta": 30, "pulinho": 9}[tipo] + 3 * q * np.cos(4 * np.pi * (f - .16))
     c.x += .05 * j.ginga * np.sin(TAU * (f - .05)); c.rol += (3.2 + (4 if tipo == "pulinho" else 0)) * j.ginga * np.sin(TAU * (f - .03)); c.yaw += -7 * j.reb * np.cos(TAU * f); c.pyaw += 9 * j.reb * np.cos(TAU * (f - .03))
-    c.ppit += {"ninja": -8, "desliza": -4, "arrasta": -6}.get(tipo, -3) - 2.4 * q * np.cos(4 * np.pi * (f - .2))
+    c.ppit += {"ninja": -8, "capa": -7, "desliza": -4, "arrasta": -6}.get(tipo, -3) - 2.4 * q * np.cos(4 * np.pi * (f - .2))
     c.cz += (.1 if tipo != "duro" else 0) + .05 * j.cabeceio * np.cos(4 * np.pi * (f - .2)); c.cy += -.04; c.cpit += {"ninja": 5, "duro": 4}.get(tipo, 1) + 2.4 * np.cos(4 * np.pi * (f - .12)); c.firme[:] = .92; c.firme_y[:] = .75
     for k, s in (("d", 1), ("e", -1)):
         a = c.a[k]
         if tipo == "ninja": a["frente"] += -74 + 4 * np.sin(4 * np.pi * f + s); a["abre"] += 12 + 3 * np.cos(4 * np.pi * (f - .2)); a["dobra"] += -4; a["leque"] += 8 + 5 * np.sin(4 * np.pi * (f - .1))
+        elif tipo == "capa": a["frente"] += -46 + 7 * np.sin(4 * np.pi * (f - .08) + .6 * s); a["abre"] += 30 + 7 * np.cos(4 * np.pi * (f - .3)); a["leque"] += 6 + 7 * np.cos(4 * np.pi * (f - .44)); a["varre"] += -6 + 4 * np.cos(4 * np.pi * (f - .36)); c.sopro = 2.6
         elif tipo == "arrasta": a["frente"] += -16 + 8 * np.sin(TAU * (f - .08)); a["abre"] += 16 + 4 * q * np.cos(4 * np.pi * (f - .3))
         elif tipo == "pulinho": a["abre"] += 34 + 24 * np.cos(4 * np.pi * (f - .36)); a["frente"] += -8; a["leque"] += 10 * np.cos(4 * np.pi * (f - .46))
         elif tipo == "duro" and j.anda == "duro": a["frente"] += 74 + 8 * np.sin(4 * np.pi * f + s); a["abre"] += 4
         elif tipo == "desliza": a["frente"] += -34 + 3 * np.sin(4 * np.pi * f); a["abre"] += 16 + 3 * np.cos(4 * np.pi * (f - .2)); a["leque"] += 8 + 4 * np.cos(4 * np.pi * (f - .3))
         else: a["frente"] += -16 - 20 * j.braco * s * np.cos(TAU * (f - .04)); a["abre"] += 13 + 7 * q * np.cos(4 * np.pi * (f - .3)); a["leque"] += 6 + 6 * q * np.cos(4 * np.pi * (f - .4))
     c.cauda += {"ninja": 6, "duro": 4}.get(tipo, 9) + 5 * q * np.cos(4 * np.pi * (f - .28)); c.cauday += 9 * j.reb * np.cos(TAU * (f - .12)); c.cristaa += -7
-    c.olhos += .12; c.vento = {"ninja": 26, "desliza": 22, "arrasta": 24, "duro": 10}.get(tipo, 16)
+    c.olhos += .12; c.vento = {"ninja": 26, "desliza": 22, "capa": 20, "arrasta": 24, "duro": 10}.get(tipo, 16)
     c.velocidade = v; c.copiar("corrida", e.efeitos)
     return c
 
@@ -259,7 +275,7 @@ def respiro(c, j, forca=1.0, voltas=None):
     for k in "de": c.a[k]["abre"] += 1.7 * a * (s2 + .6); c.a[k]["leque"] += 1.0 * a * s2
 
 def parado(e, j, nome="idle"):
-    base = e.base[nome if nome in e.base else "idle"].duracao; D = base * (2 if base < 5.2 else 1); c = e.cena(nome, D, laco=True); t = c.t
+    base = e.base[nome if nome in e.base else "idle"].duracao; D = j.t_parado or base * (2 if base < 5.2 else 1); c = e.cena(nome, D, laco=True); t = c.t
     if j.anda == "paira": paira(c, e, j); olhares(c, e, j); return assina(c, e, j)
     if j.anda in mar.ESTILOS: poses(c, [(0, j.pose)]); respiro(c, j, .8); mar.nadar(c, e, j, "idle"); olhares(c, e, j); return assina(c, e, j)
     poses(c, [(0, j.pose)]); respiro(c, j); olhares(c, e, j)
@@ -298,6 +314,7 @@ def dormir(e, j, nome="dormir", acordado=False):
     c.est *= 1 + .022 * j.respira * s; c.pit += 1.0 * s; c.ppit += -2.0 * s
     for k in "de": c.a[k]["abre"] += -2 + 2.4 * s2; c.a[k]["leque"] += 1.4 * s2
     c.cauda += -7 + 2.4 * s2; c.cristaa += -5
+    if e.capa: c.asas(frente=18 if not acordado else 0, abre=-4, leque=-4 if not acordado else 0); c.sopro = .5      # dorme embrulhado na capa
     grande = e.cab_h > .4 * e.H
     if acordado:
         c.firme[:] = .95; c.firme_y[:] = .75; olhares(c, e, replace_nervo(j, .6), nome="deitado", amp=.9); c.cpit += 2; c.y += 0

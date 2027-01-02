@@ -1,7 +1,7 @@
-"""Coloca no mod os 51 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 52 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 51
+  python ferramentas/integrar_aprovados.py                 # copia modelo e textura e gera as animações das 52
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
@@ -24,7 +24,7 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path[:0] = [str(AQUI / "animacao"), str(AQUI)]
 import numpy as np
-import adicionar_palpebras, bedrock, estilo
+import adicionar_palpebras, bedrock, estilo, mascara_de_brilho
 from estilo import Animacao, _n
 from rig import Rig
 from galo import Gerador
@@ -54,7 +54,7 @@ PRIMEIRAS_FORMAS = [(33, "cinerim", "Cinerim", "V2", "Iniciais"), (34, "marulino
 
 # Aprovados sem movimento nenhum além do efeito (a fumaça do Vésperon): corpo e textura vêm do pacote, conferidos pelo manifesto dele; todo
 # o resto nasce no esqueleto-mestre, a partir da pose em que ele foi modelado.
-SO_O_CORPO = [(41, "vesperon", "Vésperon", "V4_E3", "fumaca")]
+SO_O_CORPO = [(41, "vesperon", "Vésperon", "V5", "fumaca")]
 
 # Os dez de 31/12/2026: a turma do mar e o Nidhárok. Vêm em zips de dois ou três, cada um com o manifesto dele. O corpo de quase todos não tem
 # perna de galo, e por isso o gerador antigo não passa por eles: pose de descanso, olho fechado e efeitos saem direto dos clipes aprovados.
@@ -62,7 +62,13 @@ DEZ_NOVOS = [(42, "tartugalo", "Tartugalo", "V1", "Tartugalo_Martelion_Morsgard"
              (45, "martelion", "Martélion", "V1", "Tartugalo_Martelion_Morsgard"), (46, "morsgard", "Morsgard", "V1", "Tartugalo_Martelion_Morsgard"),
              (47, "medusiria", "Medusíria", "V1", "Medusiria_Abissolume"), (48, "abissolume", "Abissolume", "V1", "Medusiria_Abissolume"),
              (49, "glacibala", "Glacibala", "V1", "Glacibala_Orcarrasco"), (50, "orcarrasco", "Orcarrasco", "V1", "Glacibala_Orcarrasco"), (51, "nidharok", "Nidhárok", "V5", "Nidharok")]
-DIRETO = {id_ for _, id_, *_ in DEZ_NOVOS} | {"pirococo"}        # o Pirococó V8 também traz tudo que o esqueleto-mestre precisa
+# 02/01/2027: o Abissário, com o zip e o manifesto dele.
+DEZ_NOVOS.append((52, "abissario", "Abissário", "V1", "Abissario"))
+DIRETO = {id_ for _, id_, *_ in DEZ_NOVOS}
+# Corpo novo de quem já estava na coleção numerada, aprovado só no visual, sem clipe nem máscara de brilho: modelo e textura vêm byte a byte
+# destes arquivos, todo movimento nasce no esqueleto-mestre e a máscara sai da própria textura (mascara_de_brilho.py).
+CORPO_NOVO = {"pirococo": {"geometria": ("Pirococo_V10.geo.json", "3b4ac101c2d925db6c75c096e8cfde4c2f5de67323b0ffe7795de84ba1f7267b"),
+                           "textura": ("Pirococo_V10.png", "9c5352ed2042aaaca91dea795e9000702cb46ffd404b55c7fc201f0e91c108d9")}}
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -436,6 +442,12 @@ def acertar_escala(dado, k):
 
 def arquivos(m):
     """(o que vai para o mod, destino, sha256) dos 4 recursos da espécie, depois de conferidos com os aprovados."""
+    if m["id"] in CORPO_NOVO:
+        for tipo, (nome, soma) in CORPO_NOVO[m["id"]].items():
+            dado = (APROVADOS / nome).read_bytes()
+            if sha(dado) != soma: raise SystemExit(f"{nome}: não é o arquivo aprovado")
+            yield dado, ASSETS / (f"geckolib/models/entity/{m['id']}.geo.json" if tipo == "geometria" else f"textures/entity/{m['id']}.png"), soma
+        return
     if "recursos" in m:
         for tipo, r in m["recursos"].items():
             dado = (APROVADOS / r["arquivo"]).read_bytes()
@@ -494,13 +506,18 @@ def integrar(m, altura):
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(dado)
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
-    if id_ in DIRETO and id_ in adicionar_palpebras.PLACAS: adicionar_palpebras.em_placas(id_, True)      # veio sem pálpebra: ganha duas placas finas por cima do olho, que só aparecem na piscada
+    if id_ in CORPO_NOVO: mascara_de_brilho.gravar(id_)
+    if (id_ in DIRETO or id_ in CORPO_NOVO or "efeito" in m) and id_ in adicionar_palpebras.PLACAS: adicionar_palpebras.em_placas(id_, True)      # veio sem pálpebra: ganha duas placas finas por cima do olho, que só aparecem na piscada
     rig = Rig(geo)
+    if id_ in CORPO_NOVO:
+        (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps({"_aviso": "Ele parado na pose em que foi modelado; a pálpebra é a acrescentada.", "animations": {
+            "idle": {"loop": True, "animation_length": 1.0, "bones": {}}, "piscar": piscada(id_)}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return fechar(m, pasta, geo, rig, "corpo novo: tudo nasce no esqueleto-mestre")
     anims = bedrock.carregar_animacoes(pasta / f"{id_}.animation.json")
     if "efeito" in m:
         cru = json.loads((pasta / f"{id_}.animation.json").read_text(encoding="utf-8"))["animations"][f"animation.{id_}.{m['efeito']}"]
-        (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps({"_aviso": "Ele parado na pose em que foi modelado, com o efeito aprovado; não tem pálpebra.", "animations": {
-            "idle": cru, "piscar": {"animation_length": .1667, "bones": {}}}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps({"_aviso": "Ele parado na pose em que foi modelado, com o efeito aprovado; a pálpebra é a acrescentada.", "animations": {
+            "idle": cru, "piscar": piscada(id_)}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         return fechar(m, pasta, geo, rig, "só o corpo: tudo nasce no esqueleto-mestre")
     if id_ in DIRETO: return fechar(m, pasta, geo, rig, direto(pasta, id_, anims))
     gera = Gerador(rig, perfil(id_))
@@ -544,6 +561,11 @@ def integrar(m, altura):
     import base
     (AQUI / f"animacao/base/{id_}.json").write_text(json.dumps(base.enxuta(pasta, ASSETS, id_), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return fechar(m, pasta, geo, rig, f"{len(anims)} clipes aprovados{'' if olho else '  SEM PISCAR'}")
+
+def piscada(id_):
+    """O clipe de piscar de quem ganhou as placas de pálpebra: elas andam para fora da cara e voltam."""
+    fora = [0, 0, -adicionar_palpebras.PLACAS[id_]["abre"]]
+    return {"animation_length": .1667, "bones": {"palpebras": {"position": {"0": fora, "0.125": fora, "0.167": {"pre": fora, "post": [0, 0, 0]}}}}}
 
 def direto(pasta, id_, anims):
     """Pose de descanso, olho fechado e efeitos, tirados só dos clipes aprovados."""

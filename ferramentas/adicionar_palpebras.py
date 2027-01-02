@@ -34,10 +34,19 @@ ESPECIES = {
 # quem tem o olho pintado em placas inclinadas, e não na frente da cabeça: a pálpebra é outra placa igual, com a mesma face da textura
 # transparente menos no olho. {placas}: quais cubos da cabeça; {olho}: em cada linha da face, a coluna de início e as cores.
 PLACAS = {
-    # Vésperon V4: a fenda azul (linhas 4 a 7 da face 9 × 12) apaga e fica a pele azul-noite, com a dobra lilás embaixo
-    "vesperon": dict(placas=(1, 3), abre=0.30, sai=0.08,
-                     olho={4: (1, [(34, 31, 64)]), 5: (1, [(34, 31, 64)] * 3), 6: (1, [(77, 66, 88), (34, 31, 64), (34, 31, 64), (34, 31, 64), (34, 31, 64)]),
-                           7: (3, [(77, 66, 88), (77, 66, 88), (77, 66, 88), (77, 66, 88)])}),
+    # Vésperon V5: a fenda azul (linhas 5 a 8 da face 13 × 15) apaga e fica a pele azul-noite, com a dobra lilás embaixo
+    "vesperon": dict(placas=(2, 6), abre=0.34, sai=0.08,
+                     olho={5: (3, [(23, 21, 47)]), 6: (4, [(23, 21, 47)] * 3), 7: (4, [(104, 88, 115), (23, 21, 47), (23, 21, 47), (23, 21, 47), (23, 21, 47), (23, 21, 47)]),
+                           8: (5, [(104, 88, 115)] * 5)}),
+    # Pirococó V10: o olho amarelo (linhas 2 a 5 da face 8 × 7) some debaixo da máscara escura, com o cílio de brasa embaixo. Cada olho é
+    # um bloco só dele (pisca_d_brilho, pisca_e_brilho)
+    "pirococo": dict(placas=(("pisca_d_brilho", 0), ("pisca_e_brilho", 0)), abre=0.60, sai=0.10,
+                     olho={2: (1, [(32, 15, 35)] * 6), 3: (1, [(32, 15, 35)] * 6), 4: (1, [(32, 15, 35)] * 6), 5: (1, [(122, 46, 26)] * 6)}),
+    # Abissário V1: o ouro do olho (linhas 1 a 10 da face 16 × 14) some debaixo das penas cinzentas da testa, com o risco preto embaixo
+    "abissario": dict(placas=(1, 12), abre=0.34, sai=0.08,
+                      olho={1: (10, [(96, 117, 117)] * 6), 2: (8, [(96, 117, 117)] * 8), 3: (6, [(96, 117, 117)] * 10), 4: (4, [(96, 117, 117)] * 12),
+                            5: (2, [(96, 117, 117)] * 14), 6: (1, [(96, 117, 117)] * 15), 7: (1, [(114, 133, 124)] * 15), 8: (0, [(114, 133, 124)] * 12 + [(13, 14, 28)] * 4),
+                            9: (0, [(13, 14, 28)] * 14), 10: (2, [(13, 14, 28)] * 5)}),
     # Glacibala e Orcarrasco V1: o dourado do olho (linhas 3 a 5 da face 11 × 7) some debaixo da pele da cara, com a dobra escura embaixo
     "glacibala": dict(placas=(3, 11), abre=0.30, sai=0.06,
                       olho={3: (2, [(207, 214, 246)] * 8), 4: (2, [(207, 214, 246)] * 7), 5: (3, [(124, 137, 192)] * 5), 6: (4, [(8, 8, 28)] * 3)}),
@@ -92,18 +101,20 @@ def em_placas(id_, salvar):
         raise SystemExit(f"{id_} já tem pálpebras")
     i = next(k for k, b in enumerate(g["bones"]) if b["name"] == "cabeca"); cabeca = g["bones"][i]
     tex = np.array(Image.open(tp).convert("RGBA"))
-    w, h = map(abs, cabeca["cubes"][cfg["placas"][0]]["uv"]["north"]["uv_size"])
+    de_quem = [p if isinstance(p, tuple) else ("cabeca", p) for p in cfg["placas"]]; cubo = {p: next(b for b in g["bones"] if b["name"] == p[0])["cubes"][p[1]] for p in de_quem}
+    w, h = map(abs, cubo[de_quem[0]]["uv"]["north"]["uv_size"])
     u, v = lugar_livre(tex, retangulos_usados(g), w, h, [])
     for j, (de, cores) in cfg["olho"].items():
         for k, cor in enumerate(cores):
             tex[v + j, u + de + k] = (*cor, 255)
     cubos = []
-    for n in cfg["placas"]:
-        c = json.loads(json.dumps(cabeca["cubes"][n])); r = gira(c["rotation"])
+    for n in de_quem:
+        c = json.loads(json.dumps(cubo[n])); r = gira(c["rotation"])
         # fechada, ela fica {sai} para fora da placa, seja qual for o lado que a placa mostra; aberta, volta {abre} para dentro da cabeça
         normal = r @ np.array([0, 0, 1.0]); normal *= np.sign(normal[2] or 1)
         anda = r.T @ (-normal * cfg["sai"] + np.array([0, 0, cfg["abre"]]))
         c["origin"] = [round(float(a + b), 6) for a, b in zip(c["origin"], anda)]
+        if n[0] != "cabeca": c["uv"] = {k: f for k, f in c["uv"].items() if k == "north"}      # o bloco do olho é grosso: a pálpebra é só a face da frente dele
         for f in c["uv"].values():
             x, l = f["uv"][0], f["uv_size"][0]
             f["uv"] = [u if l > 0 else u + w, v]

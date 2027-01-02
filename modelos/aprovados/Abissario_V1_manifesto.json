@@ -1,0 +1,81 @@
+{
+  "nome": "Abissário",
+  "titulo": "O Capitão dos Naufrágios",
+  "id": "abissario",
+  "versao": "V1",
+  "elementos": [
+    "Água",
+    "Escuridão"
+  ],
+  "identificador_geometria": "geometry.abissario",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Abissario_V1.bbmodel",
+      "bytes": 2921316,
+      "sha256": "9ce1726c52968e2d313cdf94e906b967d0f580a6718b0411c0784e1999247923"
+    },
+    "glb": {
+      "arquivo": "Abissario_V1.glb",
+      "bytes": 691568,
+      "sha256": "995f865b1b13e12f6eedff844dfd3d50ee3839faf6187358a6a11cd93743dbd7"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/abissario.animation.json",
+      "bytes": 479379,
+      "sha256": "ef8ae2df70ff3c7e533c787420d06b4c79b552ff1a04601ac4318d5038741a49",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/abissario.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/abissario.geo.json",
+      "bytes": 117310,
+      "sha256": "4776e5beacc33bda250ffd06325da9bba98e5a86881f3e49c054aff1811e1fc8",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/abissario.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/abissario.png",
+      "bytes": 18483,
+      "sha256": "1e15ba152d627c92c570ad20b5c0d38dd39cce4176059c001233a401a2c9209d",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/abissario.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/abissario_glowmask.png",
+      "bytes": 780,
+      "sha256": "c42e3c0998ff5389fc70c9dd15db1113e81aae5f20b9b47f20043d74010e4c68",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/abissario_glowmask.png"
+    }
+  },
+  "altura_visual_blocos": 2.0,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "descricao_medida": "Do chão ao topo da crista em repouso.",
+  "ossos": 34,
+  "pecas": 339,
+  "volumes": 339,
+  "planos": 0,
+  "textura_px": [
+    256,
+    256
+  ],
+  "clipes": [
+    "animation.abissario.idle",
+    "animation.abissario.walk",
+    "animation.abissario.corrida",
+    "animation.abissario.briga",
+    "animation.abissario.repouso",
+    "animation.abissario.nado",
+    "animation.abissario.apresentacao",
+    "animation.abissario.ataque",
+    "animation.abissario.ataque_investida",
+    "animation.abissario.esquiva",
+    "animation.abissario.dor",
+    "animation.abissario.canto",
+    "animation.abissario.vitoria",
+    "animation.abissario.mare_abissal",
+    "animation.abissario.pinca"
+  ],
+  "total_clipes": 15,
+  "raridade": "Mítico",
+  "cores_opacas": 56
+}

@@ -1,0 +1,80 @@
+{
+  "nome": "Vésperon",
+  "titulo": "O Cavaleiro da Asa Caída",
+  "id": "vesperon",
+  "versao": "V5",
+  "elementos": [
+    "Escuridão",
+    "Terra"
+  ],
+  "identificador_geometria": "geometry.vesperon",
+  "modelos": {
+    "blockbench": {
+      "arquivo": "Vesperon_V5.bbmodel",
+      "bytes": 2152864,
+      "sha256": "78f4905ed54562f09fe0ec5f836e5df0c26b8cf36f570c6b80fc888c2531f877"
+    },
+    "glb": {
+      "arquivo": "Vesperon_V5.glb",
+      "bytes": 515576,
+      "sha256": "9dc8bc3a61f8ca00b19d15b8a5ae5425234268d1f03fe4c15a34f6f8e46b9dfa"
+    }
+  },
+  "recursos": {
+    "animacoes": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/animations/entity/vesperon.animation.json",
+      "bytes": 340847,
+      "sha256": "7ff4bc431ec19f86ad6c78fca896cb8ef7e8f54a569cb956c139c695e3be261b",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/vesperon.animation.json"
+    },
+    "geometria": {
+      "arquivo": "recursos/assets/galetocraft/geckolib/models/entity/vesperon.geo.json",
+      "bytes": 86249,
+      "sha256": "e269e2c55c9bbd014790b460f6e1ec6ecf55cee436233accc36b7d77bc67e711",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/vesperon.geo.json"
+    },
+    "textura": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/vesperon.png",
+      "bytes": 18673,
+      "sha256": "531a56a341d163d516a8d498a98758bf367ab753e35913f5ad8afa3637879a96",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/vesperon.png"
+    },
+    "mascara": {
+      "arquivo": "recursos/assets/galetocraft/textures/entity/vesperon_glowmask.png",
+      "bytes": 1299,
+      "sha256": "ca13f43e1844b9bb6fca7b387f862b8876f32461915e26eeb2f6293b2f646e90",
+      "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/vesperon_glowmask.png"
+    }
+  },
+  "altura_visual_blocos": 1.9,
+  "unidades_por_bloco": 16,
+  "referencia": "Renacocó V7.1",
+  "descricao_medida": "Do chão ao topo da crista em repouso.",
+  "ossos": 27,
+  "pecas": 246,
+  "volumes": 242,
+  "planos": 4,
+  "textura_px": [
+    256,
+    256
+  ],
+  "clipes": [
+    "animation.vesperon.idle",
+    "animation.vesperon.walk",
+    "animation.vesperon.corrida",
+    "animation.vesperon.briga",
+    "animation.vesperon.repouso",
+    "animation.vesperon.voo",
+    "animation.vesperon.apresentacao",
+    "animation.vesperon.ataque",
+    "animation.vesperon.ataque_investida",
+    "animation.vesperon.esquiva",
+    "animation.vesperon.dor",
+    "animation.vesperon.canto",
+    "animation.vesperon.vitoria",
+    "animation.vesperon.corte_do_abismo",
+    "animation.vesperon.fumaca"
+  ],
+  "total_clipes": 15,
+  "cores_opacas": 61
+}
