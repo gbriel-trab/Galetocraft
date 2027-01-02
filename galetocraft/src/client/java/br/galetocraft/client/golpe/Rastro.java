@@ -116,7 +116,7 @@ final class Rastro extends Peca {
 			final long k = e.getLongKey();
 			final int x = solta(k, 42), y = solta(k, 21), z = solta(k, 0);
 			final float v = idade(e.getValue(), k, agora), quente = 1.1f - v * 0.9f - 0.35f * (1 - e.getValue().forca);
-			final int cor = paleta[quente > 0.78f ? 4 : quente > 0.45f ? 3 : 2];
+			final int cor = b.tinta(paleta[quente > 0.78f ? 4 : quente > 0.45f ? 3 : 2]);
 			final float px = (float) (x * (double) cubo - b.olho.x), py = (float) (y * (double) cubo - b.olho.y), pz = (float) (z * (double) cubo - b.olho.z);
 			if (px * px + py * py + pz * pz < 0.5f)
 				continue;
