@@ -141,6 +141,8 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 	private String carimboTexto;
 	private int carimboCor, ultimoCarimbo;
 	private long carimboInicio;
+	/** Por quantos milésimos de segundo o carimbo aparece grande, ao chegar. */
+	private static final int CARIMBO_ENTRA = 120;
 	/** A fita da passiva que acabou de agir, de cada lado (0 = o seu, 1 = o adversário): o nome, a última vista, desde quando e até quando. */
 	private final String[] fitaNome = new String[2];
 	private final int[] fitaVista = new int[2];
@@ -203,9 +205,10 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			final int id = im.get("id").getAsInt();
 			if (id > ultimoCarimbo) {
 				ultimoCarimbo = id;
+				// acelerada, "2º acerto!", "3º acerto!"... vêm colados: o papel troca de palavra sem crescer de novo, senão a tela pisca
+				carimboInicio = System.currentTimeMillis() - (sempreAcelerado && carimboTexto != null ? CARIMBO_ENTRA : 0);
 				carimboTexto = im.get("texto").getAsString();
 				carimboCor = im.get("cor").getAsInt();
-				carimboInicio = System.currentTimeMillis();
 			}
 		}
 		passivaAgiu(novo, "passivaMinha", 0);
@@ -943,7 +946,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		final int alfa = t > 850 ? (int) (255 * Math.max(0, 1 - (t - 850) / 250f)) : 255;
 		if (alfa < 10)
 			return;
-		final int esc = t < 120 ? 3 : 2;
+		final int esc = t < CARIMBO_ENTRA ? 3 : 2;
 		final int tw = font.width(carimboTexto) * esc, th = 8 * esc;
 		final int pw = tw + 20, ph = th + 14;
 		g.pose().pushMatrix();

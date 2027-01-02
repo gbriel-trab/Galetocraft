@@ -114,11 +114,11 @@ final class Pincel3D {
 	/** Aproxima a cor de um cinza médio dela mesma: o claro escurece bastante, e o escuro quase não muda. */
 	private static int acalma(int rgb) {
 		final int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
-		final float luz = (0.3f * r + 0.59f * g + 0.11f * b) / 255, s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.35f) / luz;
+		final float luz = (0.3f * r + 0.59f * g + 0.11f * b) / 255, s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.25f) / luz;
 		return (int) (r * s) << 16 | (int) (g * s) << 8 | (int) (b * s);
 	}
 
-	private static final float CALMA = 0.5f;
+	private static final float CALMA = 0.45f;
 
 	private static int cor(int[] paleta, int tom) {
 		final int t = tom < 6 ? tom - 1 : tom < 8 ? tom - 4 : tom < 13 ? tom - 3 : tom - 6;
