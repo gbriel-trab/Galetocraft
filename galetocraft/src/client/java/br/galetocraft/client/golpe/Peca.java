@@ -48,6 +48,7 @@ class Peca {
 	private boolean fixa;
 	private boolean solida, parou, morta;
 	boolean acesa = true;
+	boolean calma;
 	private @Nullable Guia guia;
 
 	Peca(ClientLevel mundo, @Nullable String modelo, String paleta, Vec3 p) {
@@ -207,6 +208,12 @@ class Peca {
 	/** De pé, de cara para quem vê, com um balanço que mostra os lados. */
 	Peca olha() {
 		vira = Vira.OLHA;
+		return this;
+	}
+
+	/** Troca de quadro mais devagar e tem menos contraste, para não piscar. */
+	Peca calma(boolean sim) {
+		calma = sim;
 		return this;
 	}
 

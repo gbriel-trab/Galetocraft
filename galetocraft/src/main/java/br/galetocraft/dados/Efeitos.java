@@ -50,8 +50,11 @@ public final class Efeitos {
 	/** Um som do próprio Minecraft: quando toca ("inicio", "voa", "bate" ou "depois"), qual, volume e tom. */
 	public record Som(String quando, String qual, float volume, float tom) {}
 
-	/** @param forca o tamanho do espetáculo: 0,85 num golpe fraquinho, 1,3 num dos mais fortes */
-	public record Receita(String paleta, String miudo, double forca, List<Gesto> gestos, List<Som> sons) {}
+	/**
+	 * @param forca o tamanho do espetáculo: 0,85 num golpe fraquinho, 1,3 num dos mais fortes
+	 * @param calmo os desenhos dele piscariam demais para quem é sensível à luz: trocam de quadro mais devagar e têm menos contraste
+	 */
+	public record Receita(String paleta, String miudo, double forca, List<Gesto> gestos, List<Som> sons, boolean calmo) {}
 
 	private static final Efeitos TODOS = new Efeitos();
 	private final Map<String, Receita> golpes = new LinkedHashMap<>(), sinais = new LinkedHashMap<>();
@@ -89,7 +92,7 @@ public final class Efeitos {
 				final JsonArray a = s.getAsJsonArray();
 				sons.add(new Som(a.get(0).getAsString(), a.get(1).getAsString(), a.get(2).getAsFloat(), a.get(3).getAsFloat()));
 			}
-			para.put(e.getKey(), new Receita(o.get("p").getAsString(), o.get("m").getAsString(), o.get("f").getAsDouble(), List.copyOf(gestos), List.copyOf(sons)));
+			para.put(e.getKey(), new Receita(o.get("p").getAsString(), o.get("m").getAsString(), o.get("f").getAsDouble(), List.copyOf(gestos), List.copyOf(sons), o.has("calmo")));
 		}
 	}
 

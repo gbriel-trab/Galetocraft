@@ -158,8 +158,10 @@ public final class EfeitosDosGolpes {
 		if (PECAS.isEmpty() || mc.level == null)
 			return;
 		final Pincel3D b = new Pincel3D(ctx.matrices().last(), ctx.consumers().getBuffer(tinta), ctx.worldState().cameraRenderState.pos, passada, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-		for (int i = 0; i < PECAS.size(); i++)
+		for (int i = 0; i < PECAS.size(); i++) {
+			b.calmo = b.todosCalmos || PECAS.get(i).calma;
 			PECAS.get(i).desenha(b);
+		}
 		noQuadro = passada == Pincel3D.Passada.SOLIDO ? b.faces : noQuadro + b.faces;
 		if (passada == Pincel3D.Passada.LUZ)
 			maisFaces = Math.max(maisFaces, noQuadro);

@@ -29,8 +29,9 @@ final class Pincel3D {
 	final Passada passada;
 	final boolean transparente;
 	final float parcial;
-	/** A Rinha acelerada pede desenhos que não pisquem ({@link EfeitosDosGolpes#calmos}). */
-	final boolean calmo;
+	/** A Rinha acelerada pede que nenhum desenho pisque ({@link EfeitosDosGolpes#calmos}); o de um golpe calmo não pisca nunca. */
+	final boolean todosCalmos;
+	boolean calmo;
 	/** Quantas faces este pincel já desenhou. */
 	int faces;
 	private final Vector3f v = new Vector3f();
@@ -45,7 +46,7 @@ final class Pincel3D {
 		this.passada = passada;
 		this.transparente = passada == Passada.VIDRO;
 		this.parcial = parcial;
-		this.calmo = EfeitosDosGolpes.calmos();
+		this.todosCalmos = this.calmo = EfeitosDosGolpes.calmos();
 	}
 
 	/** A sombra de uma face virada para lá, como nos blocos do jogo. O que brilha sozinho escurece menos. */
