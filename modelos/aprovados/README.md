@@ -14,6 +14,16 @@ O [Alectarion V7.5](Alectarion_V7_5.md) exemplifica o acabamento aprovado. Agrup
 
 [Comparação lado a lado com o Renacocó e as duas versões do Alectarion](Alectarion_V7_5_Comparacao.png)
 
+## #001 · Pirococó V10 · Visual aprovado
+
+A V10 é a base para as próximas animações. O modelo mede 2 blocos com a escala atual do renderizador e tem 159 peças, 55 ossos e textura de 128 × 128 pixels. As três penas da cauda são independentes. A abertura das asas nas prévias é uma pose estática.
+
+[Blockbench](Pirococo_V10.bbmodel) · [Geometria GeckoLib](Pirococo_V10.geo.json) · [Textura](Pirococo_V10.png)
+
+[Vista em três quartos](Pirococo_V10_Retrato.png) · [Frente, perfil e costas](Pirococo_V10_Vistas.png) · [Asas abertas](Pirococo_V10_Asas.png) · [Comparação V9 e V10](Pirococo_V10_Comparacao.png)
+
+O manifesto de #001 a #024 mantém a V8 animada até a conclusão das animações e da validação da V10 no jogo.
+
 ## #001 · Pirococó V8
 
 O Galo-Fênix mede 2 blocos das garras ao topo da crista na pose neutra. A versão V8 tem 14 animações, 44 ossos e 12 gotas na cauda tripla. A V7.4 fica como referência histórica.
