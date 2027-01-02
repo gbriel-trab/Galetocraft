@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -15,119 +14,110 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.spawn.NiveisDoMato.Faixa;
 import net.minecraft.util.RandomSource;
 
-/** O nível de quem nasce solto: o Caipira vai até o 19, o teto sobe com a raridade até o 50, o alto é raro, e a Lenda é sempre 50. */
+/** O nível de quem nasce solto: em volta do mais forte do Bando, dentro da faixa da raridade, manso perto do começo, e a Lenda é sempre 50. */
 class NiveisDoMatoTest {
-	private static final int SORTEIOS = 200_000;
-	private static final Especie TATURICO = DadosGaletocraft.get().especie("taturico"), QUETZALCOCO = DadosGaletocraft.get().especie("quetzalcoco");
+	private static final DadosGaletocraft D = DadosGaletocraft.get();
+	private static final Especie CAIPIRA = D.especie("taturico"), RACUDO = D.especie("faiscoco"), CAMPEAO = D.especie("frankoco"), ENCANTADO = D.especie("renacoco"),
+			LENDA = D.especie("quetzalcoco"), PEQUENO = D.especie("cinerim"), ADULTO = D.especie("pirococo");
+	private static final int LONGE = NiveisDoMato.TETO, NO_COMECO = NiveisDoMato.tetoA(0);
 
-	/** Quantos por cento saíram de um nível a outro, num monte de sorteios desta espécie. */
-	private static double porcento(int[] vezes, int de, int ate) {
-		return 100.0 * IntStream.rangeClosed(de, ate).map(n -> vezes[n]).sum() / SORTEIOS;
-	}
-
-	private static int[] sorteios(Especie e) {
-		final RandomSource rnd = RandomSource.create(7);
-		final int[] vezes = new int[101];
-		for (int i = 0; i < SORTEIOS; i++)
-			vezes[NiveisDoMato.sortear(e, rnd)]++;
-		return vezes;
+	private static Faixa f(int de, int ate) {
+		return new Faixa(de, ate);
 	}
 
 	@Test
-	void asFaixasSaemNaProporcaoPedidaAteOTetoDaRaridade() {
-		final int[] caipira = sorteios(TATURICO);
-		assertEquals(100.0 * 40 / 67, porcento(caipira, 1, 10), 0.5);
-		assertEquals(100.0 * 27 / 67, porcento(caipira, 11, 19), 0.5);
-		assertEquals(100, porcento(caipira, 1, 19), "Caipira nunca passa do 19");
-		for (int n = 1; n < 20; n++)
-			assertEquals(100.0 * (n > 10 ? 3 : 4) / 67, 100.0 * caipira[n] / SORTEIOS, 0.25, "nível " + n);
-		final int[] encantado = sorteios(DadosGaletocraft.get().especie("renacoco"));
-		final double[] quer = { 40, 30, 15, 10, 5 };
-		for (int f = 0; f < quer.length; f++)
-			assertEquals(quer[f], porcento(encantado, f * 10 + 1, f * 10 + 10), 0.5, "do " + (f * 10 + 1) + " em diante");
+	void ficaACincoDoMaisForteDoBando() {
+		assertEquals(f(15, 25), NiveisDoMato.para(CAIPIRA, 20, LONGE));
+		assertEquals(f(25, 35), NiveisDoMato.para(RACUDO, 30, LONGE));
+		assertEquals(f(38, 44), NiveisDoMato.para(CAIPIRA, 43, LONGE), "até o teto da raridade");
+		assertEquals(f(1, 10), NiveisDoMato.para(CAIPIRA, 1, LONGE), "quem começa encontra até o 10");
+		assertEquals(f(1, 10), NiveisDoMato.para(CAIPIRA, 5, LONGE));
+		assertEquals(f(8, 10), NiveisDoMato.para(RACUDO, 5, LONGE), "o Raçudo começa no 8");
 	}
 
 	@Test
-	void oTetoSobeComARaridade() {
-		int antes = 0;
-		for (String quem : List.of("taturico", "faiscoco", "frankoco", "renacoco")) {
-			final Especie e = DadosGaletocraft.get().especie(quem);
-			final int[] vezes = sorteios(e);
-			final int teto = NiveisDoMato.tetoDa(e);
-			assertTrue(teto > antes && teto <= 50, e.raridade() + " até o " + teto);
-			assertTrue(vezes[teto] > 0 && porcento(vezes, 1, teto) == 100, quem + " chega ao " + teto + " e não passa");
-			antes = teto;
-		}
-		assertEquals(19, NiveisDoMato.tetoDa(TATURICO));
-		assertEquals(50, antes);
-		for (Especie e : DadosGaletocraft.get().especies())
-			if (Regras.caipira(e.raridade()))
-				assertEquals(19, NiveisDoMato.tetoDa(e), e.id());
+	void foraDaFaixaValeOQuartoMaisPertoDoBando() {
+		assertEquals(f(16, 24), NiveisDoMato.para(CAMPEAO, 5, LONGE), "forte demais: o quarto de baixo");
+		assertEquals(f(24, 30), NiveisDoMato.para(ENCANTADO, 5, LONGE));
+		assertEquals(f(34, 44), NiveisDoMato.para(CAIPIRA, 90, LONGE), "fraco demais: o quarto de cima");
+		assertEquals(f(44, 50), NiveisDoMato.para(ENCANTADO, 100, LONGE));
+	}
+
+	/** Perto de onde o mundo começa ninguém é mais forte que o Bando; longe, o mato é o de sempre. */
+	@Test
+	void pertoDoComecoNinguemEMaisForteQueOBando() {
+		assertEquals(8, NO_COMECO);
+		assertEquals(8, NiveisDoMato.tetoA(160));
+		assertEquals(19, NiveisDoMato.tetoA(500));
+		assertEquals(NiveisDoMato.TETO, NiveisDoMato.tetoA(1500));
+		for (Especie e : List.of(CAIPIRA, RACUDO, CAMPEAO, ENCANTADO, PEQUENO))
+			for (int bando = 1; bando <= 100; bando++)
+				assertTrue(NiveisDoMato.para(e, bando, NO_COMECO).ate() <= Math.max(8, bando), e.id() + " com o Bando no " + bando);
+		assertEquals(f(1, 8), NiveisDoMato.para(CAMPEAO, 5, NO_COMECO), "nem o Campeão");
+		assertEquals(f(15, 20), NiveisDoMato.para(CAIPIRA, 20, NO_COMECO));
+		assertEquals(f(20, 20), NiveisDoMato.para(ADULTO, 5, NO_COMECO), "quem já evoluiu não existe abaixo do 20");
 	}
 
 	@Test
-	void asFaixasVaoSemBuracoEAMaisAltaNuncaEMaisComum() {
-		final List<Faixa> faixas = NiveisDoMato.FAIXAS;
-		assertEquals(1, faixas.getFirst().de());
-		assertEquals(50, NiveisDoMato.TETO);
-		for (int i = 0; i < faixas.size(); i++) {
-			final Faixa f = faixas.get(i);
-			assertTrue(f.ate() >= f.de() && f.chance() > 0, f.toString());
-			if (i > 0) {
-				final Faixa antes = faixas.get(i - 1);
-				assertEquals(antes.ate() + 1, f.de(), "sem buraco nem repetição");
-				assertTrue(f.chance() / (f.ate() - f.de() + 1) <= antes.chance() / (antes.ate() - antes.de() + 1), antes + " → " + f);
-			}
-		}
-	}
-
-	@Test
-	void ninguemPassaDoTetoEALendaESempre50() {
+	void todaEspecieCabeNaFaixaDelaEmQualquerLugar() {
 		final RandomSource rnd = RandomSource.create(9);
-		for (Especie e : DadosGaletocraft.get().especies())
-			for (int i = 0; i < 300; i++) {
-				final int n = NiveisDoMato.sortear(e, rnd);
-				assertTrue(Regras.lendario(e.raridade()) ? n == 50 : n >= 1 && n <= NiveisDoMato.tetoDa(e), e.id() + " no " + n);
-			}
-		assertTrue(Regras.lendario(QUETZALCOCO.raridade()));
+		for (Especie e : D.especies()) {
+			final Faixa faixa = NiveisDoMato.faixaDa(e);
+			final boolean lenda = Regras.lendario(e.raridade()), adulta = D.primeiraFormaDe(e) != e;
+			assertTrue(faixa.de() >= 1 && faixa.de() <= faixa.ate() && faixa.ate() <= 50, e.id() + " " + faixa);
+			for (int bando = 1; bando <= 100; bando++)
+				for (int lugar : new int[] { 8, 19, 30, 50 }) {
+					final Faixa p = NiveisDoMato.para(e, bando, lugar);
+					final int n = NiveisDoMato.sortear(e, rnd, bando, lugar);
+					assertTrue(p.de() >= 1 && p.de() <= p.ate() && n >= p.de() && n <= p.ate() && n <= faixa.ate(), e.id() + " no " + n + ", " + p + ", Bando no " + bando);
+					assertTrue(!lenda || n == 50, e.id());
+					assertTrue(!adulta || n >= 20, e.id() + " não existe no " + n);
+					assertTrue(!e.primeiraForma() || n < 20, e.id() + " já teria evoluído no " + n);
+				}
+			final int sozinho = NiveisDoMato.sortear(e, rnd);
+			assertTrue(sozinho >= faixa.de() && sozinho <= faixa.ate(), e.id());
+		}
+		assertTrue(Regras.lendario(LENDA.raridade()));
+		assertEquals(50, NiveisDoMato.TETO);
+	}
+
+	@Test
+	void aFaixaSobeComARaridade() {
+		Faixa antes = f(0, 0);
+		for (Especie e : List.of(CAIPIRA, RACUDO, CAMPEAO, ENCANTADO)) {
+			final Faixa faixa = NiveisDoMato.faixaDa(e);
+			assertTrue(faixa.de() > antes.de() && faixa.ate() > antes.ate(), e.raridade() + " " + faixa);
+			antes = faixa;
+		}
+	}
+
+	@Test
+	void oChefeDeUmaTerraEUmPoucoMaisForte() {
+		assertEquals(27, NiveisDoMato.doChefe(RACUDO, 20, LONGE));
+		assertEquals(10, NiveisDoMato.doChefe(RACUDO, 5, NO_COMECO), "perto do começo, também ele é manso");
+		assertEquals(22, NiveisDoMato.doChefe(ADULTO, 5, NO_COMECO));
+		assertEquals(47, NiveisDoMato.doChefe(RACUDO, 80, LONGE), "não passa do teto da raridade");
 	}
 
 	@Test
 	void oRivalSobeUmNivelAteOTeto() {
-		assertEquals(13, NiveisDoMato.depoisDeVencer(TATURICO, 12));
-		assertEquals(19, NiveisDoMato.depoisDeVencer(TATURICO, 18));
-		assertEquals(19, NiveisDoMato.depoisDeVencer(TATURICO, 19));
-		assertEquals(63, NiveisDoMato.depoisDeVencer(TATURICO, 63), "o de um mundo antigo não desce");
-		assertEquals(80, NiveisDoMato.depoisDeVencer(QUETZALCOCO, 80));
+		assertEquals(13, NiveisDoMato.depoisDeVencer(CAIPIRA, 12));
+		assertEquals(44, NiveisDoMato.depoisDeVencer(CAIPIRA, 43));
+		assertEquals(44, NiveisDoMato.depoisDeVencer(CAIPIRA, 44));
+		assertEquals(63, NiveisDoMato.depoisDeVencer(CAIPIRA, 63), "o de um mundo antigo não desce");
+		assertEquals(80, NiveisDoMato.depoisDeVencer(LENDA, 80));
 	}
 
 	@Test
 	void quandoOMundoAntigoAbreTodosCabemNoTeto() {
-		assertEquals(50, NiveisDoMato.noMundo(QUETZALCOCO, 80, Papel.MATO));
-		assertEquals(50, NiveisDoMato.noMundo(QUETZALCOCO, 30, Papel.MATO));
-		assertEquals(91, NiveisDoMato.noMundo(QUETZALCOCO, 91, Papel.RIVAL));
-		assertEquals(19, NiveisDoMato.noMundo(TATURICO, 70, Papel.MATO), "o Caipira forte demais desce");
-		assertEquals(19, NiveisDoMato.noMundo(TATURICO, 63, Papel.REDUTO));
-		assertEquals(12, NiveisDoMato.noMundo(TATURICO, 12, Papel.MATO));
-		assertEquals(63, NiveisDoMato.noMundo(TATURICO, 63, Papel.RIVAL), "o rival antigo não desce");
-		assertEquals(63, NiveisDoMato.noMundo(TATURICO, 63, Papel.RIVAL_VENCIDO));
-		assertEquals(88, NiveisDoMato.noMundo(TATURICO, 88, Papel.DESPEDIDA), "nem o que o dono soltou");
-	}
-
-	/** Perto de onde o mundo começa ninguém é forte demais para quem acabou de chegar; longe, o mato é o de sempre. */
-	@Test
-	void pertoDoComecoSoGenteMansa() {
-		org.junit.jupiter.api.Assertions.assertEquals(8, NiveisDoMato.tetoA(0));
-		org.junit.jupiter.api.Assertions.assertEquals(8, NiveisDoMato.tetoA(160));
-		org.junit.jupiter.api.Assertions.assertEquals(19, NiveisDoMato.tetoA(500));
-		org.junit.jupiter.api.Assertions.assertEquals(NiveisDoMato.TETO, NiveisDoMato.tetoA(1500));
-		final net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(3);
-		final var dados = br.galetocraft.dados.DadosGaletocraft.get();
-		for (int i = 0; i < 2000; i++) {
-			org.junit.jupiter.api.Assertions.assertTrue(NiveisDoMato.sortear(dados.especie("taturico"), rnd, 8) <= 8);
-			org.junit.jupiter.api.Assertions.assertTrue(NiveisDoMato.sortear(dados.especie("cinerim"), rnd, 8) <= 8);
-			org.junit.jupiter.api.Assertions.assertEquals(20, NiveisDoMato.sortear(dados.especie("pirococo"), rnd, 8));
-			org.junit.jupiter.api.Assertions.assertEquals(NiveisDoMato.LENDA, NiveisDoMato.sortear(dados.especie("wukoco"), rnd, 8));
-		}
+		assertEquals(50, NiveisDoMato.noMundo(LENDA, 80, Papel.MATO));
+		assertEquals(50, NiveisDoMato.noMundo(LENDA, 30, Papel.MATO));
+		assertEquals(91, NiveisDoMato.noMundo(LENDA, 91, Papel.RIVAL));
+		assertEquals(44, NiveisDoMato.noMundo(CAIPIRA, 70, Papel.MATO), "o Caipira forte demais desce");
+		assertEquals(44, NiveisDoMato.noMundo(CAIPIRA, 63, Papel.REDUTO));
+		assertEquals(12, NiveisDoMato.noMundo(CAIPIRA, 12, Papel.MATO));
+		assertEquals(63, NiveisDoMato.noMundo(CAIPIRA, 63, Papel.RIVAL), "o rival antigo não desce");
+		assertEquals(63, NiveisDoMato.noMundo(CAIPIRA, 63, Papel.RIVAL_VENCIDO));
+		assertEquals(88, NiveisDoMato.noMundo(CAIPIRA, 88, Papel.DESPEDIDA), "nem o que o dono soltou");
 	}
 }

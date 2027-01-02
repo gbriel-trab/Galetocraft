@@ -201,6 +201,8 @@
   "motor.nota.ventos": ["Soberania dos Ventos", "Reign of Winds"],
 
   "motor.ativo.preso": ["Preso: não troca nem esquiva", "Pinned: can't switch or dodge"],
+  "motor.ativo.resguardo": ["Resguardo: metade do dano até agir de novo", "Braced: half damage until its next move"],
+  "rinha.nota.resguardo": ["resguardo", "braced"],
   "motor.ativo.leitura": ["Leitura Perfeita", "Perfect Read"],
   "motor.ativo.escudo": ["Escudo: %s", "Shield: %s"],
   "motor.ativo.danca": ["%s: próximo ataque +50%%", "%s: next attack +50%%"],

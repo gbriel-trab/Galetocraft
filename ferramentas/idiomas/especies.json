@@ -24,7 +24,7 @@
   "passiva.cura_ligeira.texto": ["Recupera 5%% do Vigor por rodada.", "Recovers 5%% Vigor per round."],
   "habito.axococo": ["Sem Chuva, chama a Chuva antes de qualquer coisa.", "If it isn't raining, it calls down the Rain before anything else."],
   "passiva.pequeno_valente": ["Pequeno Valente", "Small but Brave"],
-  "passiva.pequeno_valente.texto": ["Causa +25%% de dano em galeto mais pesado que ele.", "Deals +25%% damage to galetos heavier than it."],
+  "passiva.pequeno_valente.texto": ["Causa +50%% de dano em galeto mais pesado que ele.", "Deals +50%% damage to galetos heavier than it."],
   "habito.vagalo": ["Se você está sem estado negativo, tenta te deixar em Choque.", "If you have no bad status, it tries to leave you Shocked."],
   "passiva.oportunista": ["Oportunista", "Opportunist"],
   "passiva.oportunista.texto": ["Causa +50%% de dano em quem está abaixo da metade do Vigor.", "Deals +50%% damage to anyone below half Vigor."],

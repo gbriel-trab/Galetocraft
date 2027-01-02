@@ -1,7 +1,12 @@
 package br.galetocraft.rinha;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -19,10 +24,28 @@ import br.galetocraft.dados.Suportes;
  * @param naoPerdoa se um golpe dele já derruba, é esse que ele dá, sempre
  */
 public record Comandante(double suporte, int trocas, double esperteza, boolean naoPerdoa) {
-	/** O jeito dos Mestres, de quem lança o desafio e do espantalho. */
+	/** O jeito dos Mestres com quem está começando ({@link #comPlumas}), de quem lança o desafio e do espantalho. */
 	public static final Comandante MESTRE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0);
 	/** Na Noite dos Mestres, a prova final, o Mestre não deixa passar. */
 	public static final Comandante DA_NOITE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0, true);
+
+	private static final int A_CADA_PLUMAS;
+	private static final double[] ESPERTEZA;
+
+	static {
+		try (InputStream in = Comandante.class.getResourceAsStream("/galetocraft_dados/comandantes.json")) {
+			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			A_CADA_PLUMAS = o.get("a_cada_plumas").getAsInt();
+			ESPERTEZA = o.getAsJsonArray("esperteza").asList().stream().mapToDouble(JsonElement::getAsDouble).toArray();
+		} catch (Exception e) {
+			throw new IllegalStateException("Erro lendo comandantes.json", e);
+		}
+	}
+
+	/** O jeito dos Mestres e dos galistas contra quem já tem tantas Plumas: quanto mais delas, mais eles pensam antes de escolher o golpe. */
+	public static Comandante comPlumas(int plumas) {
+		return new Comandante(MESTRE.suporte, MESTRE.trocas, ESPERTEZA[Math.min(ESPERTEZA.length - 1, plumas / A_CADA_PLUMAS)]);
+	}
 
 	public Comandante(double suporte, int trocas, double esperteza) {
 		this(suporte, trocas, esperteza, false);
@@ -60,6 +83,8 @@ public record Comandante(double suporte, int trocas, double esperteza, boolean n
 		v *= (1 + atk.danoCausado(fisico) / 100.0) * (1 + def.danoRecebido(fisico, atravessa) / 100.0);
 		if ("Queimadura".equals(atk.estado))
 			v *= 1 - Regras.QUEIMADURA_DANO;
+		if (def.resguardado)
+			v *= 1 - Regras.RESGUARDO;
 		if (atk.eclipse > 0)
 			v *= 2;
 		if (fisico && atk.asa)

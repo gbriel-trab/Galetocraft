@@ -39,7 +39,7 @@ Um tambor que faz o terceiro golpe trovejar, um bumerangue que volta e bate de n
 
 ## Rinha por turnos
 
-Três contra três, com fôlego, elementos, clima e uma torcida que empurra quem luta bem. São 351 golpes, cada um com o seu efeito em 3D.
+Três contra três, com fôlego, elementos, clima e uma torcida que empurra quem luta bem. São 351 golpes, cada um com o seu efeito em 3D. No mato, alguns andam em turma: quem desafia um enfrenta todos.
 
 **[GIF dos golpes]**
 
@@ -122,7 +122,7 @@ A drum that makes the third hit thunder, a boomerang that comes back for a secon
 
 ## Turn-based Rinha
 
-Three on three, with breath, elements, weather and a Crowd that backs whoever puts on a good show. There are 351 moves, each with its own 3D effect.
+Three on three, with breath, elements, weather and a Crowd that backs whoever puts on a good show. There are 351 moves, each with its own 3D effect. In the wild, some of them roam in gangs: challenge one and you face them all.
 
 **[GIF dos golpes]**
 

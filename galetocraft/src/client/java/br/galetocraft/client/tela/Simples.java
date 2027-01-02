@@ -99,7 +99,49 @@ final class Simples {
 
 	/** "golpe leve", "golpe forte" ou "golpe muito forte", contando todos os acertos dele; "" para quem não causa dano. */
 	static String forca(String golpe, Integer deCadaAcerto) {
+		return switch (degrau(golpe, deCadaAcerto)) {
+			case 0 -> "";
+			case 1 -> Textos.s("simples.leve");
+			case 2 -> Textos.s("simples.forte");
+			default -> Textos.s("simples.muito_forte");
+		};
+	}
+
+	/** O quanto este golpe bate, contando todos os acertos dele: 1 leve, 2 forte, 3 muito forte; 0 = não causa dano. */
+	static int degrau(String golpe, Integer deCadaAcerto) {
 		final int poder = br.galetocraft.dados.Suportes.get().poderInteiro(golpe, deCadaAcerto);
-		return poder <= 0 ? "" : Textos.s(poder < 65 ? "simples.leve" : poder < 100 ? "simples.forte" : "simples.muito_forte");
+		return poder <= 0 ? 0 : poder < 65 ? 1 : poder < 100 ? 2 : 3;
+	}
+
+	/** Quanto a {@link #marca} ocupa, com a folga. */
+	static final int MARCA = 11;
+	private static final int BARRA = 0xFFF6E7C4, BARRA_VAZIA = 0xFF4A3323, APOIO = 0xFF8FDDE8, CURA = 0xFFFF8FA0;
+
+	/**
+	 * O que o golpe faz, antes de ler o nome: três barrinhas dizem o quanto um ataque bate; o coração é de quem cura, e a estrela, de quem
+	 * ajuda de outro jeito. A Concentração é descanso, e não tem marca. São 8 por 7.
+	 */
+	static void marca(net.minecraft.client.gui.GuiGraphics g, int x, int y, int degrau, boolean cura, boolean pode) {
+		if (degrau > 0) {
+			for (int i = 0; i < 3; i++) {
+				final int alto = 3 + 2 * i;
+				g.fill(x + 3 * i, y + 7 - alto, x + 3 * i + 2, y + 7, i < degrau ? apagada(BARRA, pode) : BARRA_VAZIA);
+			}
+		} else if (cura) {
+			final int cor = apagada(CURA, pode);
+			g.fill(x, y + 1, x + 3, y + 3, cor);
+			g.fill(x + 4, y + 1, x + 7, y + 3, cor);
+			for (int i = 0; i < 4; i++)
+				g.fill(x + i, y + 3 + i, x + 7 - i, y + 4 + i, cor);
+		} else {
+			final int cor = apagada(APOIO, pode);
+			g.fill(x + 3, y, x + 4, y + 7, cor);
+			g.fill(x, y + 3, x + 7, y + 4, cor);
+			g.fill(x + 2, y + 2, x + 5, y + 5, cor);
+		}
+	}
+
+	private static int apagada(int cor, boolean pode) {
+		return pode ? cor : cor & 0xFFFFFF | 0x70000000;
 	}
 }

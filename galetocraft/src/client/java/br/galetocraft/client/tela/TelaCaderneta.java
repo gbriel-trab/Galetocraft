@@ -11,6 +11,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Fita;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.meta.Caderneta;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Cartela;
 import br.galetocraft.meta.Proximo;
@@ -33,19 +34,21 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A fita "Metas" do Galetário, com tudo o que há para fazer num lugar só: à esquerda, o bilhete "Agora", as cinco metas grandes (cada
- * uma abre a sua página) e os pedidos das vilas; à direita, as vinte linhas da Caderneta do galista.
+ * uma abre a sua página) e os pedidos das vilas; à direita, as vinte linhas da Caderneta do galista. Ela se abre aos poucos: quem
+ * começa vê cinco linhas e uma meta grande, e o resto aparece conforme ela anda ({@link Caderneta#fileiras}).
  */
 public class TelaCaderneta extends TelaDoLivro {
-	/** O desenho é a casa de 16 pontos com três de cada lado; as metas vão em quatro fileiras de cinco. */
-	private static final int DESENHO = 16, CASA = 22, COLUNAS = 5, FILEIRA = 23, LINHA = 20;
+	/** O desenho é a casa de 16 pontos com três de cada lado; as metas vão em até quatro fileiras de cinco. */
+	private static final int DESENHO = 16, CASA = 22, COLUNAS = Caderneta.FILEIRA, FILEIRA = 23, LINHA = 20;
 	private static final int APAGADO = 0x48FFFFFF, PAPEL = 0x90F0DFB6;
 
 	/**
 	 * Uma meta grande, que se vê crescer.
 	 *
-	 * @param pede quanto fecha a conta, ou a próxima prenda
+	 * @param desde com quantas fileiras de metas à vista ela aparece (ou antes, se a pessoa já tem alguma coisa dela)
+	 * @param pede  quanto fecha a conta, ou a próxima prenda
 	 */
-	private record Grande(String id, String desenho, int tem, int pede, Component dica, Supplier<Screen> abre) {}
+	private record Grande(String id, int desde, String desenho, int tem, int pede, Component dica, Supplier<Screen> abre) {}
 
 	/** A meta que a pessoa tocou; null = a primeira que falta. */
 	private @Nullable Meta tocada;
@@ -67,12 +70,18 @@ public class TelaCaderneta extends TelaDoLivro {
 		final int bilhete = Agora.bilhete(g, font, toque, Agora.doBilhete(eu), x, y, w, mx, my);
 		final List<Anotado> pedidos = Anotados.de(eu).lista();
 		linha = pedidos.isEmpty() ? LINHA : LINHA - 2;
-		sobra[0] = ate - (pedidos.isEmpty() ? 5 : 6) * linha - bilhete - 6;
-		final int gy = bilhete + 6 + Math.max(0, sobra[0] / 2);
-		grandes(g, eu, x, gy, w, mx, my);
+		final Set<Meta> feitas = Agora.feitas(eu);
+		final int fileiras = Caderneta.fileiras(feitas);
+		final List<Grande> grandes = grandes(eu).stream().filter(m -> fileiras >= m.desde || m.tem > 0).toList();
+		sobra[0] = ate - (grandes.size() + (pedidos.isEmpty() ? 0 : 1)) * linha - bilhete - 6;
+		int gy = bilhete + 6 + Math.max(0, sobra[0] / 2);
+		for (Grande m : grandes) {
+			grande(g, m, x, gy, w, mx, my);
+			gy += linha;
+		}
 		if (!pedidos.isEmpty())
-			pedidos(g, eu, pedidos, x, gy + 5 * linha, w, mx, my);
-		sobra[1] = ate - metas(g, Agora.feitas(eu), lv.meio() + 9, y, lv.pd() - lv.meio() - 17, mx, my);
+			pedidos(g, eu, pedidos, x, gy, w, mx, my);
+		sobra[1] = ate - metas(g, feitas, lv.meio() + 9, y, lv.pd() - lv.meio() - 17, mx, my);
 	}
 
 	/** Para o teste automático: em que passo está quem joga, e quanto sobra no pé das páginas (negativo = não coube). */
@@ -86,21 +95,18 @@ public class TelaCaderneta extends TelaDoLivro {
 
 	// ---------------------------------------------------------------- as metas grandes
 
-	private void grandes(GuiGraphics g, LocalPlayer eu, int x, int y, int w, int mx, int my) {
+	private static List<Grande> grandes(LocalPlayer eu) {
 		final Tinta tinta = Tinta.de(Cartela.de(eu).fechadas()).proxima();
 		final int degrau = Escada.de(eu).recorde();
 		final Fita fita = Fita.de(degrau), ultima = Fita.values()[Fita.values().length - 1], outra = fita == ultima ? null : Fita.values()[fita.ordinal() + 1];
-		for (Grande m : List.of(
-				new Grande("especies", "item/caderneta/inicial", Descobertas.de(eu).capturadas(), DadosGaletocraft.get().totalEspecies(), Textos.t("agora.meta.especies.dica"), () -> new TelaGaletario(1)),
-				new Grande("plumas", "item/caderneta/pluma", Plumas.de(eu).size(), Plumas.MESTRES.size(), Textos.t("agora.meta.plumas.dica"), () -> new TelaGaletario(3)),
-				new Grande("alas", "gui/sprites/galetario/orelha_alas", QuadrosDasAlas.recebidos(eu).size(), QuadrosDasAlas.alas().size(), Textos.t("agora.meta.alas.dica"), TelaAlas::new),
-				new Grande("cartelas", "gui/sprites/galetario/orelha_cartela", Cartela.de(eu).fechadas(), tinta == null ? Tinta.DE_FESTA.cartelas : tinta.cartelas,
+		return List.of(
+				new Grande("especies", 1, "item/caderneta/inicial", Descobertas.de(eu).capturadas(), DadosGaletocraft.get().totalEspecies(), Textos.t("agora.meta.especies.dica"), () -> new TelaGaletario(1)),
+				new Grande("plumas", 2, "item/caderneta/pluma", Plumas.de(eu).size(), Plumas.MESTRES.size(), Textos.t("agora.meta.plumas.dica"), () -> new TelaGaletario(3)),
+				new Grande("alas", 3, "gui/sprites/galetario/orelha_alas", QuadrosDasAlas.recebidos(eu).size(), QuadrosDasAlas.alas().size(), Textos.t("agora.meta.alas.dica"), TelaAlas::new),
+				new Grande("cartelas", 2, "gui/sprites/galetario/orelha_cartela", Cartela.de(eu).fechadas(), tinta == null ? Tinta.DE_FESTA.cartelas : tinta.cartelas,
 						tinta == null ? Textos.t("agora.meta.cartelas.dica.todas") : Textos.t("agora.meta.cartelas.dica", tinta.cartelas), TelaCartela::new),
-				new Grande("escada", "item/caderneta/escada", degrau, outra == null ? ultima.degrau() : outra.degrau(),
-						outra == null ? Textos.t("agora.meta.escada.dica.todas") : Textos.t("agora.meta.escada.dica", outra.degrau()), TelaEstandarte::new))) {
-			grande(g, m, x, y, w, mx, my);
-			y += linha;
-		}
+				new Grande("escada", 3, "item/caderneta/escada", degrau, outra == null ? ultima.degrau() : outra.degrau(),
+						outra == null ? Textos.t("agora.meta.escada.dica.todas") : Textos.t("agora.meta.escada.dica", outra.degrau()), TelaEstandarte::new));
 	}
 
 	/** Os pedidos das vilas que ela pegou: na dica, um por um; o toque mostra no mapa onde o primeiro espera. */
@@ -141,16 +147,16 @@ public class TelaCaderneta extends TelaDoLivro {
 
 	/** Devolve onde o texto acaba. */
 	private int metas(GuiGraphics g, Set<Meta> feitas, int x, int y, int w, int mx, int my) {
-		final Meta[] todas = Meta.values();
-		final String conta = feitas.size() + "/" + todas.length;
+		final List<Meta> todas = Caderneta.aVista(feitas);
+		final String conta = feitas.size() + "/" + todas.size();
 		g.drawString(font, title, x, y, LivroAntigo.TINTA_VERMELHA, false);
 		g.drawString(font, conta, x + w - font.width(conta), y, LivroAntigo.TINTA_SUAVE, false);
 		LivroAntigo.ornamento(g, x, y + 11, w);
 
 		Meta olha = tocada;
 		final int gy = y + 16, vao = (w - COLUNAS * CASA) / (COLUNAS - 1);
-		for (int i = 0; i < todas.length; i++) {
-			final Meta m = todas[i];
+		for (int i = 0; i < todas.size(); i++) {
+			final Meta m = todas.get(i);
 			final int cx = x + (w - COLUNAS * CASA - (COLUNAS - 1) * vao) / 2 + i % COLUNAS * (CASA + vao), cy = gy + i / COLUNAS * FILEIRA;
 			final boolean feita = feitas.contains(m);
 			if (toque.por(m.id(), cx, cy, CASA, CASA, mx, my, () -> tocada = m))
@@ -159,7 +165,10 @@ public class TelaCaderneta extends TelaDoLivro {
 				olha = m;
 			casa(g, m, feita, olha == m, cx, cy);
 		}
-		int ly = gy + (todas.length + COLUNAS - 1) / COLUNAS * FILEIRA + 2;
+		int ly = gy + (todas.size() + COLUNAS - 1) / COLUNAS * FILEIRA + 2;
+		final int falta = Caderneta.faltaParaAbrir(feitas);
+		if (falta > 0)
+			ly = linhas(g, Textos.t(falta == 1 ? "caderneta.abre.uma" : "caderneta.abre", falta), x, ly, w, LivroAntigo.TINTA_SUAVE) + 2;
 		LivroAntigo.ornamento(g, x, ly, w);
 		ly += 7;
 		final String qual = "caderneta." + (olha == null ? "completa" : olha.id());

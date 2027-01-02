@@ -90,6 +90,8 @@ final class Rinha {
 	private int ativoAdv;
 	Combatente adv;
 	GaloEntity entAdv;
+	/** Os do mato que toparam a briga juntos (null = é um só, ou o outro lado é de alguém). */
+	final @Nullable TurmaNaRinha turma;
 	/** Quem é o adversário: Mestre, galista, escada... (null contra um indomado). */
 	final Desafio desafio;
 	/** Quem comanda o lado de lá (null = ninguém: indomado). */
@@ -211,15 +213,15 @@ final class Rinha {
 	private int agradoAgiu;
 
 	/** Contra um indomado do mato, que pode ser um chefe (a Lenda). */
-	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv, @Nullable Chefe chefe) {
-		this(jogador, meus, List.of(adv), entMeu, entAdv, null, chefe);
+	Rinha(ServerPlayer jogador, List<Combatente> meus, List<Combatente> advs, GaloEntity entMeu, GaloEntity entAdv, @Nullable TurmaNaRinha turma, @Nullable Chefe chefe) {
+		this(jogador, meus, advs, entMeu, entAdv, null, turma, chefe);
 	}
 
 	Rinha(ServerPlayer jogador, List<Combatente> meus, List<Combatente> advs, GaloEntity entMeu, GaloEntity entAdv, Desafio desafio) {
-		this(jogador, meus, advs, entMeu, entAdv, desafio, desafio.chefe);
+		this(jogador, meus, advs, entMeu, entAdv, desafio, null, desafio.chefe);
 	}
 
-	private Rinha(ServerPlayer jogador, List<Combatente> meus, List<Combatente> advs, GaloEntity entMeu, GaloEntity entAdv, @Nullable Desafio desafio,
+	private Rinha(ServerPlayer jogador, List<Combatente> meus, List<Combatente> advs, GaloEntity entMeu, GaloEntity entAdv, @Nullable Desafio desafio, @Nullable TurmaNaRinha turma,
 			@Nullable Chefe chefe) {
 		this.jogador = jogador;
 		this.lingua = Textos.Lingua.de(jogador);
@@ -231,6 +233,7 @@ final class Rinha {
 		this.entMeu = entMeu;
 		this.entAdv = entAdv;
 		this.desafio = desafio;
+		this.turma = turma;
 		this.comandante = desafio == null ? null : desafio.comandante;
 		this.mote = desafio == null ? null : desafio.mote;
 		this.chefe = chefe;
@@ -272,6 +275,7 @@ final class Rinha {
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
 			passo(!entAdv.apelidoDoMato().isEmpty() ? t("famoso.entra", adv.nome(), adv.especie.nome())
+					: turma != null ? t("rinha.turma.topou", advs.size(), adv.nome())
 					: Apelidos.guerra(adv.apelido).isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
@@ -329,6 +333,7 @@ final class Rinha {
 		this.mundo = null;
 		this.meus = meus;
 		this.advs = advs;
+		this.turma = null;
 		this.adv = advs.get(0);
 		this.desafio = null;
 		this.posJogador = Vec3.ZERO;
@@ -794,7 +799,7 @@ final class Rinha {
 					passoFinal(); // galeto dos outros não se captura
 					return;
 				}
-				final String naoDa = CapturaPena.naoPodeNaRinha(jogador, entAdv, comoVai(), a.indice());
+				final String naoDa = temTurmaDePe() ? "rinha.captura.turma" : CapturaPena.naoPodeNaRinha(jogador, entAdv, comoVai(), a.indice());
 				if (naoDa != null) {
 					passo(t(naoDa), null);
 					passoFinal(); // recusa sem gastar a rodada nem a tentativa
@@ -1065,7 +1070,7 @@ final class Rinha {
 		final Combatente entra = adv;
 		if (!ensaio())
 			br.galetocraft.captura.Descobertas.encontrar(jogador, entra.especie);
-		passo(seguidas ? chamadaDaVez(entra) : chefe != null && entra == chefe.quem ? t("chefe.volta", entra.nome()) : t("rinha.manda", adversario(), entra.nome()),
+		passo(seguidas ? chamadaDaVez(entra) : chefe != null && entra == chefe.quem ? t("chefe.volta", entra.nome()) : manda(entra),
 				() -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
 		dispararArmadilhas(armadilhasLadoAdv, entra);
@@ -1278,7 +1283,12 @@ final class Rinha {
 
 	/** O adversário (Mestre) troca por vontade própria (golpe de troca ou desvantagem de elemento). */
 	private void trocarAdv(int i) {
-		trocarAdv(i, t("rinha.chama_de_volta", adversario(), adv.nome()), t("rinha.manda", adversario(), advs.get(i).nome()));
+		trocarAdv(i, turma != null ? t("rinha.turma.sai", adv.nome()) : t("rinha.chama_de_volta", adversario(), adv.nome()), manda(advs.get(i)));
+	}
+
+	/** Entra outro do lado de lá: ninguém manda na turma do mato, ela se reveza sozinha. */
+	private String manda(Combatente entra) {
+		return turma != null ? t("rinha.turma.entra", entra.nome()) : t("rinha.manda", adversario(), entra.nome());
 	}
 
 	/** O chefe sai de campo, e um ajudante luta no lugar dele até cair. Devolve false se não sobrou nenhum de pé. */
@@ -1850,7 +1860,7 @@ final class Rinha {
 	 * treino. Só depois que o galeto agiu uma vez e nunca antes de demonstrar o golpe do treino. −1 = não troca.
 	 */
 	int trocaDoMestre() {
-		if (advs.size() < 2 || seguidas || mote == Mote.SEM_TROCA || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
+		if (advs.size() < 2 || seguidas || turma != null || mote == Mote.SEM_TROCA || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
 				|| faltaDemonstrar())
 			return -1;
 		int melhor = -1;
@@ -1947,6 +1957,7 @@ final class Rinha {
 		atk.folegoCheio = atk.energia >= Regras.ENERGIA_MAX;
 		atk.folegoGasto = atk.preco(g);
 		atk.energia -= atk.custo(g);
+		atk.resguardado = false; // agiu de novo
 		atk.gengibre &= Combatente.concentracao(g);
 		if ("Tontura".equals(atk.estado) && !Combatente.concentracao(g) && rnd.nextDouble() < Regras.TONTURA_CHANCE) {
 			int autodano = 0;
@@ -2051,6 +2062,7 @@ final class Rinha {
 			}
 			if (!ofensivo) {
 				suporte(atk, def, g, atkMeu);
+				atk.resguardado = !Combatente.concentracao(g) && ctx.emCampo(atk);
 				return;
 			}
 			atacar(atk, def, g, usarPena, atkMeu, mira);
@@ -2494,6 +2506,8 @@ final class Rinha {
 				dano *= Passivas.bonus(t(danoRecebido < 0 ? "rinha.nota.defesa" : "rinha.nota.exposto"), danoRecebido, notas);
 			if (guardaDoLado != null)
 				dano *= Passivas.bonus(guardaDoLado.nome(), guardaDoLado.efeito().get("recebido").getAsInt(), notas);
+			if (def.resguardado)
+				dano *= Passivas.bonus(t("rinha.nota.resguardo"), -(int) Math.round(Regras.RESGUARDO * 100), notas);
 			dano *= Agrados.fatorDano(lingua, atk, def, notas);
 			if (mudou) {
 				atk.agradoBateu = true;
@@ -3291,7 +3305,15 @@ final class Rinha {
 
 	/** Cada pena que o jogador tem e se ela serve agora, para o menu ITENS. Galeto dos outros não se captura: nenhuma. */
 	List<CapturaPena.Opcao> penas() {
-		return desafio != null ? List.of() : CapturaPena.opcoesNaRinha(jogador, entAdv, comoVai());
+		if (desafio != null)
+			return List.of();
+		final List<CapturaPena.Opcao> l = CapturaPena.opcoesNaRinha(jogador, entAdv, comoVai());
+		return !temTurmaDePe() ? l : l.stream().map(o -> new CapturaPena.Opcao(o.indice(), o.item(), o.quantos(), false, "rinha.captura.turma")).toList();
+	}
+
+	/** Há outro do lado de lá à espera: os companheiros não deixam a Pena chegar perto. Ela só serve no último. */
+	private boolean temTurmaDePe() {
+		return turma != null && advs.stream().filter(Combatente::vivo).count() > 1;
 	}
 
 	/** A pena deste índice, no lugar da vez: o rubi pulsa três vezes e sai o resultado. */
@@ -3328,6 +3350,9 @@ final class Rinha {
 			final StringBuilder resumo = new StringBuilder(t("rinha.captura.resumo", adv.nome()));
 			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", XpBando.captura(adv.especie, adv.individuo.nivel(), maiorQueLutou(), especieNova),
 					novo.id(), resumo);
+			final List<Combatente> caidos = advs.stream().filter(c -> !c.vivo()).toList();
+			if (!caidos.isEmpty())
+				pagar(caidos, resumo); // os da turma que caíram antes dele
 			gravarEquipe();
 			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
 			podePular = true;
@@ -3355,7 +3380,7 @@ final class Rinha {
 		}
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
-		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
+		passo(turma != null ? t("rinha.turma.venceu", adv.nome()) : desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
 				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", Textos.noMeio(desafio.nome)), () -> {
 					cair(ent(false));
 					podePular = true;
@@ -3571,6 +3596,8 @@ final class Rinha {
 				GerenciadorRinhas.virarCamera(jogador, entMeu, entAdv);
 		}
 		GerenciadorRinhas.remover(jogador);
+		if (turma != null)
+			turma.soltar(entAdv);
 		plateiaMinha.arquibancada.terminou(comoAcabou, xpDaRinha);
 		if ((comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.DERROTA) && jogador.isAlive()
 				&& entMeu != null && entMeu.isAlive() && entAdv != null && entAdv.isAlive())

@@ -26,6 +26,7 @@ import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.ninho.Surpresas;
 import br.galetocraft.registro.ModSons;
+import br.galetocraft.rinha.Comandante;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -389,7 +390,7 @@ public final class Cadeiras {
 				.falando(mote == null ? new String[] { Textos.em(lingua, "cadeira.rinha.sem_mote", nome) }
 						: new String[] { mote.verso(lingua, 1) + " " + mote.verso(lingua, 2), mote.regra(lingua, elemento) })
 				.nofim(Textos.em(lingua, "cadeira.rinha.perdeu", nome), Textos.em(lingua, "cadeira.rinha.deixou", nome))
-				.com(m).em(lugar)
+				.com(m).em(lugar).comandadoPor(Comandante.comPlumas(Plumas.quantas(p)))
 				.aoTerminar(r -> acabou(r, m, slug, hoje, mote != null));
 		if (jaValeu(p, slug))
 			d.semXp().semTempera();

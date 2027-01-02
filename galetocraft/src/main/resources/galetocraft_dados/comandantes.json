@@ -1,0 +1,9 @@
+{
+	"_leia": "O quanto os Mestres (no treino e na cadeira) e os galistas pensam antes de escolher o golpe. Escrito à mão; o dono pode mudar. Medido com o motor em 02/01/2027, três contra três, no nível 25, com a pessoa dando sempre o golpe mais forte: com 0 ela vence 65 em 100; com 0.15, 62; com 0.3, 59; com 0.5, 53.",
+	"_campos": {
+		"a_cada_plumas": "a cada tantas Plumas que a pessoa já ganhou, eles passam para o número seguinte da lista",
+		"esperteza": "de 0 a 1, em quantas das vezes ele faz a conta e dá o golpe de mais dano, em vez de seguir o costume do galeto ou o acaso"
+	},
+	"a_cada_plumas": 3,
+	"esperteza": [0, 0.15, 0.3]
+}

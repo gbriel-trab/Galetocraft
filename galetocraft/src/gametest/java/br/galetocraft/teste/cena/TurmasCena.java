@@ -9,6 +9,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mato.vida.Turma;
@@ -41,6 +42,7 @@ public final class TurmasCena implements CenaNoJogo {
 	}
 
 	private void chegam() {
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.VAZIA)); // quem está começando: o mato responde ao Bando
 		palco.comando("tp @p 0.5 -60 0.5 0 8");
 		final int em30 = contar(600);
 		palco.log("em meio minuto: " + em30);
@@ -52,7 +54,7 @@ public final class TurmasCena implements CenaNoJogo {
 			final Map<String, Integer> especies = new TreeMap<>();
 			mato(p).forEach(g -> especies.merge(g.especie(), 1, Integer::sum));
 			palco.log("espécies: " + especies + "; turmas: " + turmas.values().stream().map(List::size).toList());
-			palco.conferir(turmas.values().stream().allMatch(t -> t.size() <= 2 && t.stream().anyMatch(g -> g.dadosEspecie().primeiraForma())), "ninguém anda em bando: só mãe e filhote (" + turmas.size() + " duplas)");
+			palco.conferir(turmas.values().stream().allMatch(t -> t.size() <= 2 && t.stream().anyMatch(g -> g.dadosEspecie().primeiraForma())), "quem está começando só encontra mãe e filhote juntos, e não uma turma (" + turmas.size() + " duplas)");
 			palco.conferir(especies.size() >= 4, "e há várias espécies em volta: " + especies);
 			palco.conferir(mato(p).stream().allMatch(g -> g.individuo().nivel() <= 20), "perto do começo do mundo ninguém é forte demais: "
 					+ mato(p).stream().map(g -> g.individuo().nivel()).sorted().toList());

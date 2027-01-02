@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Os níveis do mato: quem nasce solto não olha o Bando, a Lenda é sempre 50 (também a de um mundo antigo) e o nível aparece em
+ * Os níveis do mato: quem nasce solto fica perto do nível do Bando, a Lenda é sempre 50 (também a de um mundo antigo) e o nível aparece em
  * cima de quem está na mira, em português e em inglês, de perto e a 20 blocos, e nunca atrás de parede, com F1 ou na Rinha.
  */
 public final class NiveisCena implements CenaNoJogo {
@@ -88,8 +88,15 @@ public final class NiveisCena implements CenaNoJogo {
 			palco.comando("summon galetocraft:taturico " + (i % 8 * 2 - 7.5) + " -60 " + (6.5 + i / 8 * 2));
 		palco.esperar(3);
 		final List<Integer> niveis = palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.individuo().nivel()).sorted().toList());
-		palco.conferir(niveis.size() == 40 && niveis.getLast() <= 19 && niveis.getFirst() <= 9,
-				"com um nível 90 no Bando, 40 Caipiras do mato nascem de 1 a 19, e há fracos: " + niveis);
+		palco.conferir(niveis.size() == 40 && niveis.getLast() <= 44 && niveis.getFirst() >= 34,
+				"com um nível 90 no Bando, 40 Caipiras do mato nascem no alto da faixa deles, de 34 a 44: " + niveis);
+		palco.semNinguem();
+		palco.bando("cocorrego:20");
+		for (int i = 0; i < 20; i++)
+			palco.comando("summon galetocraft:taturico " + (i % 8 * 2 - 7.5) + " -60 " + (6.5 + i / 8 * 2));
+		palco.esperar(3);
+		final List<Integer> iguais = palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.individuo().nivel()).sorted().toList());
+		palco.conferir(iguais.size() == 20 && iguais.getFirst() >= 15 && iguais.getLast() <= 25, "com um nível 20, eles ficam perto do 20: " + iguais);
 		palco.semNinguem();
 
 		palco.comando("summon galetocraft:quetzalcoco 0.5 -60 8.5");
@@ -97,8 +104,8 @@ public final class NiveisCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:taturico 10.5 -60 8.5 {galeto:{nivel:70}}");
 		palco.comando("summon galetocraft:taturico 14.5 -60 8.5 {galeto:{nivel:63},papel:DESPEDIDA}");
 		palco.esperar(3);
-		palco.conferirIgual(List.of(50, 50, 19, 63), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
-				"a Lenda nasce no 50, a de um mundo antigo desce do 70 para o 50, o Caipira cabe no 19 e quem está de partida fica como estava");
+		palco.conferirIgual(List.of(50, 50, 44, 63), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
+				"a Lenda nasce no 50, a de um mundo antigo desce do 70 para o 50, o Caipira cabe no 44 e quem está de partida fica como estava");
 		palco.semNinguem();
 	}
 

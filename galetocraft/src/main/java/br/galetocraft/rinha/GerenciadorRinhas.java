@@ -248,7 +248,8 @@ public final class GerenciadorRinhas {
 		r.tick();
 		if (r.encerrada())
 			return;
-		if (!r.finalizando() && (!r.jogador.isAlive() || r.jogador.level() != r.mundo || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
+		if (!r.finalizando() && (!r.jogador.isAlive() || r.jogador.level() != r.mundo || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive()
+				|| r.turma != null && r.turma.falta())) {
 			r.encerrar(r.t("rinha.fim.interrompida"), EventosRinha.Fim.INTERROMPIDA);
 			return;
 		}
@@ -483,6 +484,19 @@ public final class GerenciadorRinhas {
 				&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())) ? v : null;
 	}
 
+	/** O companheiro do desafiado espera a vez um passo atrás dele, cada um de um lado. Se não há chão ali, fica onde está. */
+	private static void esperarAtras(ServerLevel mundo, GaloEntity meu, GaloEntity alvo, GaloEntity quem, int vez) {
+		final Vec3 tras = alvo.position().subtract(meu.position()).multiply(1, 0, 1).normalize(), lado = new Vec3(-tras.z, 0, tras.x).scale(vez % 2 == 0 ? 1 : -1);
+		final EntityDimensions corpo = quem.getDimensions(Pose.STANDING);
+		for (double longe : new double[] { 2.4, 1.8, 3.2 }) {
+			final Vec3 v = chaoFirme(mundo, alvo.position().add(tras.scale(longe)).add(lado.scale(1.1 + corpo.width() / 2)), DEGRAUS[0], corpo, alvo.isInWater());
+			if (v != null) {
+				quem.setPos(v);
+				return;
+			}
+		}
+	}
+
 	/** Onde cada um fica numa Rinha marcada: os dois galetos, quem comanda o adversário e o jogador. */
 	private record Marcada(Vec3 meu, Vec3 adv, Vec3 atras, Vec3 jogador) {}
 
@@ -586,6 +600,7 @@ public final class GerenciadorRinhas {
 		}
 		meus.forEach(c -> c.cansado(Saude.agora(jogador, c.guardado.id())));
 		alvo.pousar();
+		final List<GaloEntity> companheiros = br.galetocraft.spawn.TurmasDoMato.entramCom(jogador, alvo, meus.size());
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
 		if (alvo.folego() < 100)
 			adv.cansado(alvo.folego()); // acabou de brigar com outro galeto
@@ -628,7 +643,21 @@ public final class GerenciadorRinhas {
 		jogador.stopUsingItem();
 		virarCamera(jogador, meu, alvo);
 
-		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo, Chefes.doMato(alvo));
+		final List<Combatente> advs = new ArrayList<>(List.of(adv));
+		final TurmaNaRinha turma = companheiros.isEmpty() ? null : new TurmaNaRinha();
+		if (turma != null)
+			turma.entra(adv, alvo);
+		for (GaloEntity g : companheiros) {
+			g.pousar();
+			esperarAtras(mundo, meu, alvo, g, advs.size());
+			final Combatente c = new Combatente(g.dadosEspecie(), g.individuo(), null).comApelido(Rivais.apelidoDe(g));
+			if (g.folego() < 100)
+				c.cansado(g.folego());
+			advs.add(c);
+			turma.entra(c, g);
+			virar(g, meu.position());
+		}
+		final Rinha r = new Rinha(jogador, meus, advs, meu, alvo, turma, Chefes.doMato(alvo));
 		RINHAS.put(jogador.getUUID(), r);
 		if (jogador.isInWater() && !jogador.isPassenger() && !jogador.getAbilities().flying)
 			r.arena.barrica(jogador);
@@ -815,6 +844,11 @@ public final class GerenciadorRinhas {
 	static GaloEntity trocarEntidadeAdv(Rinha r, GaloEntity antigo, Combatente entra) {
 		final Vec3 pos = noLugarDe(r, antigo, entra, r.entMeu);
 		r.mundo.sendParticles(Miudos.NUVEM, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
+		if (r.turma != null && r.turma.trocar(antigo, entra, pos) instanceof GaloEntity deles) {
+			olharUmParaOOutro(deles, r.entMeu);
+			PenaDourada.entrarEmCampo(deles);
+			return deles;
+		}
 		antigo.discard();
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entMeu.position());
 		if (novo != null)

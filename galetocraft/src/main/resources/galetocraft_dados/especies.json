@@ -327,7 +327,7 @@
    },
    "peso_kg": 3.1,
    "passiva": "Pequeno Valente",
-   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
+   "passiva_descricao": "Causa +50% de dano em galeto mais pesado que ele.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5,
@@ -980,7 +980,7 @@
    },
    "peso_kg": 4.0,
    "passiva": "Pequeno Valente",
-   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
+   "passiva_descricao": "Causa +50% de dano em galeto mais pesado que ele.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0,
@@ -1336,12 +1336,12 @@
     "velocidade": 65
    },
    "peso_kg": 2.9,
-   "passiva": "Osso Duro",
-   "passiva_descricao": "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria.",
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
-   "passiva_id": "osso_duro"
+   "passiva_id": "casca_grossa"
   },
   {
    "numero": 34,
@@ -1414,12 +1414,12 @@
     "velocidade": 45
    },
    "peso_kg": 5.0,
-   "passiva": "Sangue Quente",
-   "passiva_descricao": "Abaixo da metade do Vigor, causa +50% de dano.",
+   "passiva": "Casca Grossa",
+   "passiva_descricao": "Golpe físico causa metade do dano nele.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,
-   "passiva_id": "sangue_quente"
+   "passiva_id": "casca_grossa"
   },
   {
    "numero": 37,
@@ -1519,7 +1519,7 @@
    },
    "peso_kg": 2.7,
    "passiva": "Pequeno Valente",
-   "passiva_descricao": "Causa +25% de dano em galeto mais pesado que ele.",
+   "passiva_descricao": "Causa +50% de dano em galeto mais pesado que ele.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,

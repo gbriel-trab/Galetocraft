@@ -24,10 +24,12 @@ import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.NoiteDosMestres;
+import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.rinha.Comandante;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rasgado.Rasgado;
@@ -267,7 +269,7 @@ public final class Galistas {
 		final Desafio d = new Desafio(Desafio.Tipo.GALISTA, nome, nome, g.time())
 				.falando(Textos.em(p, "galista.abertura." + (1 + p.getRandom().nextInt(ABERTURAS)), nome))
 				.nofim(Textos.em(p, "galista.fim.perdeu", nome), Textos.em(p, "galista.fim.deixou", nome))
-				.com(g)
+				.com(g).comandadoPor(Comandante.comPlumas(Plumas.quantas(p)))
 				.aoTerminar(r -> acabou(r, g));
 		final Vec3 lugar = Roda.lugar(p, g.position(), true);
 		if (lugar != null && GerenciadorRinhas.iniciar(p, d.em(lugar), null)) {

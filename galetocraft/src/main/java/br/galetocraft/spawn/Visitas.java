@@ -11,6 +11,7 @@ import java.util.UUID;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.ContaDaPena;
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.QuireraGoal;
 import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -44,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Visita no terreiro (ideia 2): sem bicho nenhum do Minecraft, os galetos são a única vida do mundo, e é daqui que eles vêm.
  * Eles não nascem com o mundo nem entram na lista de animais dos biomas: aparecem em volta de cada jogador, <b>um de cada vez</b> e
- * espalhados, nunca a menos de {@value #AFASTADOS} blocos de outro. Só o filhote vem com alguém: atrás da mãe.
+ * espalhados, nunca a menos de {@value #AFASTADOS} blocos de outro. Só vêm juntos o filhote, atrás da mãe, e as turmas ({@link TurmasDoMato}).
  * <ul>
  * <li><b>Explorando</b>: a 24–64 blocos, onde ninguém está olhando, depressa enquanto o mato está vazio e devagar quando já há
  *     movimento. Cada um vive onde apareceu: ninguém vem andando atrás do jogador.</li>
@@ -372,7 +373,7 @@ public final class Visitas {
 			if (g == null)
 				return Chegada.SEM_LUGAR;
 			Bravos.sortear(mundo, g, subsolo, cantando);
-			if (!g.bravo())
+			if (!g.bravo() && !turma(mundo, p, g, quem.dePassagem(), terreno))
 				filhote(mundo, quem.dePassagem(), g, terreno);
 			return Chegada.CHEGOU;
 		}
@@ -615,7 +616,16 @@ public final class Visitas {
 		filhote(mundo, false, mae, mundo.dimensionType().hasCeiling() ? Terreno.NIVEL : Terreno.SUPERFICIE);
 	}
 
-	/** Às vezes, a primeira forma de quem acabou de chegar vem correndo atrás dele. É a única dupla que o mato traz. */
+	/** Às vezes, quem acabou de chegar não veio sozinho ({@link TurmasDoMato}). Devolve se veio com alguém. */
+	private static boolean turma(ServerLevel mundo, ServerPlayer p, GaloEntity g, boolean dePassagem, Terreno terreno) {
+		final EquipeTreinador eq = EquipeTreinador.de(p);
+		final int quantos = TurmasDoMato.companheiros(g.dadosEspecie(), eq.equipe().size(), eq.maiorNivel(), mundo.getRandom());
+		for (int i = 0; i < quantos; i++)
+			acompanhar(mundo, g, g.getType(), terreno, dePassagem, 5, 9); // juntos, mas nunca um em cima do outro
+		return g.turma() != null;
+	}
+
+	/** Às vezes, a primeira forma de quem acabou de chegar vem correndo atrás dele. */
 	private static void filhote(ServerLevel mundo, boolean dePassagem, GaloEntity mae, Terreno terreno) {
 		final Especie especie = mae.dadosEspecie();
 		final Especie pequeno = especie == null ? null : DadosGaletocraft.get().primeiraFormaDe(especie);
@@ -633,9 +643,9 @@ public final class Visitas {
 		g.setYHeadRot(g.getYRot());
 		g.setYBodyRot(g.getYRot());
 		g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
-		// o chefe é o mais forte deles
-		if (g.getType() == chefe.getType() && g.individuo().nivel() >= chefe.individuo().nivel())
-			g.individuo().definirNivel(Math.max(1, chefe.individuo().nivel() - 1 - rnd.nextInt(3)));
+		// o chefe é o mais forte deles, e os outros não ficam longe
+		if (g.getType() == chefe.getType())
+			g.individuo().definirNivel(TurmasDoMato.nivel(g.dadosEspecie(), chefe.individuo().nivel(), rnd));
 		g.addTag(MARCA);
 		if (dePassagem)
 			g.addTag(MARCA_DE_PASSAGEM);
@@ -651,7 +661,8 @@ public final class Visitas {
 			final int x = centro.getX() + (int) Math.round(Math.cos(giro) * longe), z = centro.getZ() + (int) Math.round(Math.sin(giro) * longe);
 			for (int y = centro.getY() + 2; y >= centro.getY() - 2; y--) {
 				final BlockPos pos = new BlockPos(x, y, z);
-				if (Lugares.firme(mundo, pos.below()) && !Lugares.naAguaRasa(mundo, pos) && Lugares.cabe(mundo, tipo, pos, terreno) && !VassouraBlock.espanta(mundo, pos) && afastado(mundo, pos, i < 16 ? de : 2))
+				if (Lugares.firme(mundo, pos.below()) && !Lugares.naAguaRasa(mundo, pos) && Lugares.cabe(mundo, tipo, pos, terreno) && !VassouraBlock.espanta(mundo, pos)
+						&& !Lugares.pertoDeRinha(mundo, Vec3.atBottomCenterOf(pos)) && afastado(mundo, pos, i < 16 ? de : Math.min(de, 3)))
 					return pos;
 			}
 		}
