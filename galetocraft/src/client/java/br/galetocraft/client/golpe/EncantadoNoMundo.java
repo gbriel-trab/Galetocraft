@@ -302,7 +302,7 @@ public final class EncantadoNoMundo {
 	private static void naMao(Entity eu, Peca p, boolean agulha) {
 		final Vec3 frente = eu.getViewVector(1), lado = new Vec3(-Math.cos(Math.toRadians(eu.getYRot())), 0, -Math.sin(Math.toRadians(eu.getYRot()))), cima = lado.cross(frente);
 		final Vec3 cara = cima.scale(0.78).subtract(frente.scale(0.626)), longe = frente.scale(0.78).add(cima.scale(0.626)); // um pouco virada para quem olha
-		p.vai(eu.getEyePosition().add(frente.scale(1.4)).subtract(cima.scale(0.49)).add(cara.scale(agulha ? 0.045 : 0)));
+		p.vai(eu.getEyePosition().add(frente.scale(1.4)).subtract(cima.scale(0.41)).add(cara.scale(agulha ? 0.045 : 0)));
 		if (!agulha) {
 			p.eixo(cara);
 			p.costas(longe.cross(cara), longe);
