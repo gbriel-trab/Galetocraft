@@ -745,6 +745,10 @@ public final class Insone extends DeTodos {
 					melhor = b;
 				}
 			}
+		if (melhor.equals(aqui)) {
+			final BlockPos b = Estrada.chao(m, praca.getX() + 11, praca.getZ());
+			GaletocraftMod.LOGGER.info("O galo sem sono não achou onde deitar no largo de {}: o chão ali é {}, firme {}", praca, b.getY(), Estrada.chaoFirme(m, b));
+		}
 		return melhor;
 	}
 
