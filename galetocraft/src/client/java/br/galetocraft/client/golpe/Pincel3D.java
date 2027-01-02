@@ -3,6 +3,7 @@ package br.galetocraft.client.golpe;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -88,7 +89,7 @@ final class Pincel3D {
 			final float base = a.x * ox + a.y * oy + a.z * oz, passo = longe * longe;
 			final float luz = sombra(a.x * sinal / longe, a.y * sinal / longe, a.z * sinal / longe, acesa);
 			for (int t = 1; t < 15; t++)
-				cores[t] = escurece(tinta(cor(paleta, t)), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
+				cores[t] = escurece(tinta(paleta, qual(paleta, t)), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
 			final byte[] f = q.faces();
 			for (int i = ini; i < fim; i += 6) {
 				final int k = f[i];
@@ -112,23 +113,36 @@ final class Pincel3D {
 		}
 	}
 
-	/** Aproxima a cor de um cinza médio dela mesma: o claro escurece bastante, e o escuro quase não muda. */
 	/** A cor como ela sai deste pincel: com menos brilho, se a peça é calma. Quem não pinta por {@link #modelo} nem {@link #caixa} chama isto. */
 	int tinta(int rgb) {
 		return calmo ? acalma(rgb) : rgb;
 	}
 
+	/** O mesmo com uma cor da paleta, puxando para a cor viva dela no lugar do cinza: a espuma calma fica azul-clara, e a faísca calma, alaranjada. A luz é a mesma de {@link #acalma}. */
+	int tinta(int[] paleta, int i) {
+		final int rgb = paleta[i], viva = paleta[i < 5 || paleta.length < 8 ? 2 : 7];
+		final float luz = luz(rgb), alvo = CALMA + (luz - CALMA) * 0.25f, dela = luz(viva);
+		if (!calmo || luz <= CALMA || dela >= alvo || luz - dela < 0.01f)
+			return tinta(rgb);
+		return ARGB.srgbLerp(0.65f, acalma(rgb), ARGB.srgbLerp((alvo - dela) / (luz - dela), viva, rgb)) & 0xFFFFFF;
+	}
+
+	private static float luz(int rgb) {
+		return (0.3f * (rgb >> 16 & 255) + 0.59f * (rgb >> 8 & 255) + 0.11f * (rgb & 255)) / 255;
+	}
+
+	/** Aproxima a cor de um cinza médio dela mesma: o claro escurece bastante, e o escuro quase não muda. */
 	private static int acalma(int rgb) {
 		final int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
-		final float luz = (0.3f * r + 0.59f * g + 0.11f * b) / 255, s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.25f) / luz;
+		final float luz = luz(rgb), s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.25f) / luz;
 		return (int) (r * s) << 16 | (int) (g * s) << 8 | (int) (b * s);
 	}
 
 	private static final float CALMA = 0.45f;
 
-	private static int cor(int[] paleta, int tom) {
+	private static int qual(int[] paleta, int tom) {
 		final int t = tom < 6 ? tom - 1 : tom < 8 ? tom - 4 : tom < 13 ? tom - 3 : tom - 6;
-		return paleta[t < paleta.length ? t : t - 5];
+		return t < paleta.length ? t : t - 5;
 	}
 
 	/** Uma caixa qualquer: o meio e os três braços (meia largura para cada lado). */
