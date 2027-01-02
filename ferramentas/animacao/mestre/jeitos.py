@@ -67,6 +67,9 @@ JEITOS = {
     "alectarion": J(peso=.6, t_andar=1.3, passo=.86, alto=.26, quica=.35, ginga=.4, reb=.7, tronco=-4, cabeceio=.3, braco=.1, nervo=.08, nobre=1, t_resp=2.67, corre="desliza", t_corre=.62, pulo=.2, t_pulo=1.4, guarda=dict(pit=-2, ppit=-4, abre=24, y=-.04)),
     "vesperon": J(peso=.72, t_andar=1.24, passo=.9, alto=.2, quica=.5, ginga=1.5, reb=.5, tronco=7, queixo=5, cabeceio=.12, braco=.12, nervo=.1, nobre=.9, t_resp=2.67, t_parado=12.0, troca=.5, corre="arrasta", t_corre=.56, pulo=.2, t_pulo=1.4,
                   pose=dict(pit=3, cpit=4), guarda=dict(yaw=-16, y=-.1, pit=8, ppit=2, cpit=5, d_frente=-14, d_abre=6, d_pz=.12, e_pz=-.1, px=.02)),
+    # o capitão dos naufrágios: pernas de mar. Anda como quem está num convés que balança; tudo pesa, tudo escorre
+    "abissario": J(peso=.78, t_andar=1.28, passo=.86, alto=.26, quica=.5, ginga=1.9, reb=.8, tronco=-3, queixo=2, cabeceio=.2, braco=.3, nervo=.14, nobre=.75, t_resp=3.0, t_parado=12.0, troca=.6, anda="conves", corre="carga", t_corre=.58, pulo=.2, t_pulo=1.5,
+                   guarda=dict(yaw=22, y=-.1, pit=7, ppit=2, cpit=4, e_frente=46, e_abre=10, d_frente=-16, d_abre=30, d_pz=-.26, e_pz=.24, px=.06)),
     # ---- comuns, raros e épicos
     "taturico": J(peso=.85, t_andar=.66, passo=.62, alto=.24, quica=.9, ginga=1.4, reb=1.2, tronco=3, cabeceio=.5, nervo=.5, corre="bola", t_corre=.5, pulo=.5, t_pulo=.8, guarda=dict(y=-.18, pit=12, cpit=8)),
     "axococo": J(peso=.4, t_andar=.78, passo=.9, alto=.4, quica=1.3, ginga=2.0, reb=1.4, tronco=0, cabeceio=.6, braco=.8, nervo=.6, nobre=.4, t_corre=.46, pulo=1.3),

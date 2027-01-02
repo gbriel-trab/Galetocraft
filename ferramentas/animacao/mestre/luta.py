@@ -320,6 +320,7 @@ def esquiva(e, j):
 def vitoria(e, j):
     """Venceu: comemora do jeito dele. Leve pula duas vezes de asas abertas, pesado bate o pé e infla, nobre gira e se curva; todos fecham cantando."""
     if e.id == "vesperon": import truques; return truques.vitoria_do_cavaleiro(e, j)
+    if e.id == "abissario": import capitao; return capitao.vitoria(e, j)
     D = 2.8; c = e.cena("vitoria", D); t = c.t; P = j.pose; h = e.H / e.L; f = 1 - .4 * j.peso
     fim = [(1.5, mais(P, dict(y=-.16, pit=9, ppit=6, cpit=12, abre=8, est=.96, olhos=.4, x=0, rol=0, yaw=0, frente=0, cauda=-3))), (1.7, mais(P, dict(y=.07, pit=-9, ppit=-14, cpit=-35, cy=.15, abre=62, lequea=14, est=1.05, bico=36, cauda=24, leque=18, cristaa=14, olhos=.7, ppe=14)), "volta"), (2.3, mais(P, dict(y=.06, pit=-10, ppit=-15, cpit=-38, cy=.17, abre=70, lequea=16, est=1.055, bico=36, cauda=25, leque=18, cristaa=14, olhos=.8, ppe=16)), "lin"),
         (2.54, mais(P, dict(y=-.05, pit=3, ppit=2, cpit=5, cy=0, abre=6, lequea=0, est=.985, bico=2, cauda=2, leque=0, cristaa=0, olhos=.2, ppe=0))), (D, mais(P, dict(y=0, pit=0, ppit=0, cpit=0, abre=0, est=1, bico=0, cauda=0, olhos=0)))]

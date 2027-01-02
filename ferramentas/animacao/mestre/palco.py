@@ -65,6 +65,12 @@ class Palco:
     def pano(self, *chaves, atraso=.12):
         """A capa que enche de ar (+ = sobe para trás); a barra chega depois dela."""
         return self.corrente(("capa", "franjas", "barra"), "pit", *chaves, atraso=atraso, peso=[1, .9, .9])
+    def garra(self, *chaves):
+        """A pinça do capitão (0 = fechada, 1 = toda aberta; abaixo de 0 aperta), somada ao que ela já faz sozinha."""
+        self.c.tenaz += K(self.t, [(0, 0), *chaves]); return self
+    def mar(self, *chaves):
+        """A onda das costas. Chaves (tempo, tamanho, quanto está brava[, jeito])."""
+        ini = [] if chaves[0][0] == 0 else [(0, 1, 0)]; q = [*ini, *chaves]; self.c.cheia = self.c.cheia * K(self.t, [(h[0], h[1], *h[3:]) for h in q]); self.c.bravo += K(self.t, [(h[0], h[2], *h[3:]) for h in q]); return self
     def foices(self, *chaves):
         """As penas de foice do rabo se abrem em leque, para os lados."""
         for i, s in ((1, -1), (2, .1), (3, 1)): self.osso(f"foice_{i}", "yaw", *[(h[0], s * h[1], *h[2:]) for h in chaves]); self.osso(f"foice_{i}", "rol", *[(h[0], .6 * s * h[1], *h[2:]) for h in chaves])

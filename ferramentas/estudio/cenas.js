@@ -1,7 +1,7 @@
 /* As cenas que o filmar.mjs pede: carrega o galeto, enquadra e desenha tiras e filmes. */
 (function () {
 'use strict';
-const E = window.Estudio, VISTAS = { frente: [0, 6], lado: [90, 6], '34': [38, 14], tras: [180, 8], tras34: [215, 16], ladoe: [270, 6] };
+const E = window.Estudio, VISTAS = { frente: [0, 6], lado: [90, 6], '34': [38, 14], tras: [180, 8], tras34: [215, 16], ladoe: [270, 6], '34e': [-38, 14] };
 const gravado = {};
 const imagem = u => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 const json = u => fetch(u).then(r => r.ok ? r.json() : null);
