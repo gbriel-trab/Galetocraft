@@ -671,7 +671,7 @@ SO_DAS_FICHAS = [
     # o modelo, o nome, o título e os elementos são do dono (02/01/2027); o resto é provisório, até a ficha dele
     {"numero": 52, "id": "abissario", "nome": "Abissário", "raridade": "Mítico", "elementos": ["Água", "Escuridão"],
      "atributos_nivel_50": {"ataque_fisico": 120, "ataque_magico": 80, "defesa_fisica": 95, "defesa_magica": 85, "hp": 110, "velocidade": 60},
-     "peso_kg": 42.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": "Hidromorfos", "ala_secundaria": "Arcanos",
+     "peso_kg": 42.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": "Hidromorfos", "ala_secundaria": None,
      "probabilidade_macho": 0.5},
 ]
 # os que já tinham ficha no banco: só mudam os atributos

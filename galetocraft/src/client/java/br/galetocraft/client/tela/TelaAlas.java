@@ -82,7 +82,7 @@ public class TelaAlas extends TelaDoLivro {
 	private void ficha(GuiGraphics g, Ala ala, Descobertas sabe, boolean ganho, int x, int y, int w, int h, int mx, int my) {
 		centro(g, ala.nome().getString(), x + w / 2, y, LivroAntigo.TINTA_VERMELHA);
 		final int n = ala.turma().size(), linhas = (n + 1) / 2;
-		final int alto = n > 6 ? 18 : n > 4 ? 22 : 26;
+		final int alto = n > 10 ? 15 : n > 6 ? 18 : n > 4 ? 22 : 26;
 		final PaintingVariant pintura = pintura(ala);
 		final int bl = pintura == null ? 3 : pintura.width(), ba = pintura == null ? 2 : pintura.height();
 

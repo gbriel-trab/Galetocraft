@@ -2006,7 +2006,7 @@
    "passiva": "Passiva a escolher",
    "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
    "ala_principal": "Hidromorfos",
-   "ala_secundaria": "Arcanos",
+   "ala_secundaria": null,
    "probabilidade_macho": 0.5,
    "habito": {
     "texto": "Primeiro prende você na pinça, depois solta a maré. Troque de galeto antes de ele fechar a pinça.",
