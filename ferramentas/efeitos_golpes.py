@@ -169,7 +169,7 @@ N017 | ar pena | atira pluma n:3 passo:1; corte ang:30 t:0.8; nuvem; espalha pen
 N019 | som pena | atira pluma t:1.4; anel frente; ondula; orbita nota n:3 em:ele dura:22
 ORIG_CONTRAPONTO | som nota | notas; aneis aro p:ar; atira nota n:3 t:1.3; gira p:ar; prende aro n:2 dura:18; setas desce em:ele
 colapso_sonoro | som nota | carga peito; aneis; aneis aro p:rosa; estouro; anel frente t:1.6; arcos p:som
-gc023o003 | ar pena | ceu fumaca p:sangue_frio; tornado; raio n:2 p:ar; gira dura:20 t:1.3; espalha pena n:20 p:planta; anel chao t:1.5
+gc023o003 | ar pena | ceu fumaca p:sangue_frio; tornado; raio n:2 p:ar; gira dura:10 t:1.3; espalha pena n:20 p:planta; anel chao t:1.5
 gc023o005 | ouro pena | aura pena p:planta; circulo p:planta; bando fenix n:2 p:planta; corte n:2 ang:-45; estrela; coluna p:ouro; setas sobe
 # ------------------------------------------------------------------ ELÉTRICO
 G071 | eletrico faisca | golpe bico estoca; estrela t:0.8; arcos dura:8
@@ -394,7 +394,7 @@ gc045o005 | agua gota | aura gota; rastro; golpe punho sobe t:1.25; corte ang:80
 gc046o003 | gelo cristal | aura floco; racha pedra em:eu antes:6 t:1.35; anel chao em:eu antes:6 t:1.6; nuvem em:eu antes:6; espalha floco em:eu antes:6 n:12; brota pico leva:6; estrela t:1.1; picos pico n:7 t:0.95; espalha cristal n:18; nuvem
 gc046o004 | gelo pedra | carga corpo; picos pico em:eu n:9 t:1.15 longe:1.5; escudo pico n:6; anel chao em:eu t:1.3; nuvem em:eu; espalha floco n:12 em:eu; setas desce em:ele p:agua
 gc046o005 | porcelana cristal | carga bico p:gelo; golpe lanca desce lado:0.6; corte ang:75 p:gelo t:1.05; estrela p:agua t:0.9; espalha gota p:agua n:10; espalha cristal p:gelo n:9; garra ang:-85 vez:2 p:gelo; ondula vez:2 p:agua
-gc047o003 | eletrico faisca | lamina asa_d t:1.3 dura:3; lamina asa_e t:1.3 dura:3; gira em:eu antes:32 dura:26 p:agua t:0.9; orbita bolha em:eu antes:32 n:6 dura:30 p:agua; arcos em:eu antes:16 dura:18; feixe raio alto torto:0.08 dura:6; raio n:3 t:1.1; arcos dura:20; anel chao t:1.3; espalha faisca n:18; espalha bolha n:8 p:agua
+gc047o003 | eletrico faisca | lamina asa_d t:1.3 dura:3; lamina asa_e t:1.3 dura:3; gira em:eu antes:32 dura:12 p:agua t:0.9; orbita bolha em:eu antes:32 n:6 dura:30 p:agua; arcos em:eu antes:16 dura:8; feixe raio alto torto:0.08 dura:6; raio n:2 t:1.1; arcos dura:8; anel chao t:1.3; espalha faisca n:18; espalha bolha n:8 p:agua
 gc047o004 | rosa bolha | circulo p:agua; gira em:eu dura:20 p:agua t:0.9; orbita bolha n:7 dura:30 p:agua; anel chao em:eu t:1.2; espalha petala n:10 em:eu; setas sobe
 gc047o005 | agua bolha | ceu sol p:cristal t:0.9; circulo em:ele p:cristal; corre onda n:4 t:1.2; coluna t:1.05; prende jato dura:20; espalha bolha n:14; espalha estrelinha p:cristal n:8; ondula t:1.1
 gc048o003 | escuridao sombrinha | orbe isca clarao p:som t:0.7; nuvem em:eu antes:22 t:0.9; rastro; golpe mandibula aperta p:porcelana t:1.3; estrela; garra ang:-80; nuvem t:1.1; espalha sombrinha n:12; gruda sombrinha dura:14
