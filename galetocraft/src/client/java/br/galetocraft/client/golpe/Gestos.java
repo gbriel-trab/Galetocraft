@@ -331,6 +331,22 @@ final class Gestos {
 					});
 				}
 			}
+			case "aporta" -> { // um navio sobe do chão atrás dele, de velas cheias, balança e vai embora
+				final int vem = Math.max(agora, T - (int) g.numero("cedo", 20)), dura = (int) g.numero("dura", 44);
+				c.caminho(vem, vem + 1, i -> {
+					final double t0 = 1.35 * meu;
+					final Vec3 cima = c.rumo().cross(CIMA);
+					c.pinta(g.coisa(0, "navio"), p, c.pes(c.eu)).tam(t0).vive(dura).beiras(0, 0).cubinhos(5, 12).costas(cima, cima).guia((t, idade) -> {
+						final double f = Math.min(1, idade / 14.0), sobe = 1 - (1 - f) * (1 - f) * (1 - 2.4 * f); // passa um pouco da conta e assenta
+						t.vai(c.pes(c.eu).subtract(c.rumo().scale(0.95 * t0)).add(0, t0 * (-1.1 + 1.95 * sobe), 0));
+						t.eixo(CIMA.add(c.lado().scale(0.1 * Math.sin(idade * 0.2))).add(c.rumo().scale(0.16 * Math.cos(idade * 0.16) - 0.3 * (1 - f))));
+					});
+				});
+				c.caminho(vem, vem + 16, i -> {
+					for (int j = c.quantos(3); j > 0; j--)
+						solto(c, m, p, c.pes(c.eu).subtract(c.rumo().scale(c.sorte(0.2, 2.2) * meu)).add(c.lado().scale(c.sorte(-0.8, 0.8) * meu)), new Vec3(0, c.sorte(0.16, 0.4), 0), fino(c, c.eu) * 1.3);
+				});
+			}
 			case "cai" -> { // cai do céu em cima dele
 				final String coisa = g.coisa(0, "pedra_grande");
 				final int n = (int) g.numero("n", 1), leva = Math.max(3, Math.min(T - agora, 7));

@@ -531,7 +531,8 @@
    ],
    "dom": "pesca",
    "casa": [
-    "sirenoco"
+    "sirenoco",
+    "abissario"
    ],
    "traz": ["8 sand", "2 tube_coral_block", "3 sea_pickle"],
    "pedidos": [

@@ -41,6 +41,9 @@
   "encantado.lugar.vesperon": ["Velas da véspera", "Eve candles"],
   "encantado.aviso.vesperon": ["As velas da véspera acenderam, e o escuro quer apagar: um Vésperon vem aí!", "The eve candles are lit, and the dark wants them out: a Vésperon is coming!"],
   "encantado.tarefa.vesperon": ["Acenda as velas que se apagarem", "Relight the candles that go out"],
+  "encantado.lugar.abissario": ["Navio naufragado", "Wrecked ship"],
+  "encantado.aviso.abissario": ["Um navio afundado voltou à praia: o capitão dele, um Abissário, vem aí!", "A sunken ship is back on the beach: its captain, an Abissário, is coming!"],
+  "encantado.tarefa.abissario": ["Siga a bússola e acenda as lanternas do navio", "Follow the compass and light the ship's lanterns"],
   "encantado.onde": ["%1$s blocos %2$s · Mapa: %3$s", "%1$s blocks %2$s · Map: %3$s"],
   "encantado.apagou": ["A luz do %s se apagou. Logo outro Encantado aparece.", "The light of the %s went out. Another Enchanted one will show up soon."],
   "encantado.vem": ["%s vem aí!", "Here comes %s!"]

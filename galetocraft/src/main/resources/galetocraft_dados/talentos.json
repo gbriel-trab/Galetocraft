@@ -40,6 +40,7 @@
 		"corveu": { "carga": 3, "mina": 2 },
 		"alectarion": { "lenha": 3, "mina": 2 },
 		"vesperon": { "mina": 3, "lenha": 2 },
+		"abissario": { "pesca": 3, "carga": 3 },
 		"tartugalo": { "carga": 2, "pesca": 1 },
 		"polvoco": { "obra": 2, "pesca": 1 },
 		"baiaco": { "rega": 2, "pesca": 1 },
@@ -59,7 +60,7 @@
 		"cisneve": { "cuidado": 2, "obra": 1 },
 		"corvino": { "carga": 2, "mina": 1 }
 	},
-	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu", "corvino", "vesperon", "abissolume", "nidharok"],
+	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco", "karakanto", "corveu", "corvino", "vesperon", "abissario", "abissolume", "nidharok"],
 	"ritmo_por_nivel_do_galeto": 1,
 	"servicos_para_aprender": 300
 }

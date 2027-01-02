@@ -24,12 +24,12 @@ MODELOS = RAIZ / "assets/galetocraft/geckolib"
 
 ORDEM = ["pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico", "axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa",
          "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco",
-         "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema", "cisnevao", "corveu", "alectarion", "vesperon",
+         "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema", "cisnevao", "corveu", "alectarion", "vesperon", "abissario",
          "tartugalo", "polvoco", "baiaco", "martelion", "morsgard", "medusiria", "abissolume", "glacibala", "orcarrasco", "nidharok"]
 # quanto o galeto está virado e quantas estrelas ficam no contorno
 VISTA = {e: (52, 15) for e in ORDEM} | dict(cocorak=(90, 16), cocorvolt=(90, 16), taturico=(74, 15), axococo=(90, 15), salambrasa=(90, 15), castoroco=(90, 16), frankoco=(90, 15),
         sirenoco=(78, 16), quetzalcoco=(90, 17), carangoco=(52, 17), libeloco=(52, 17), cabacoco=(52, 17), wukoco=(52, 19), quartzalo=(66, 15),
-        karakanto=(90, 16), alvorante=(90, 17), esporacus=(66, 16), kintsugema=(90, 17), cisnevao=(90, 17), corveu=(90, 17), alectarion=(90, 18), vesperon=(90, 18),
+        karakanto=(90, 16), alvorante=(90, 17), esporacus=(66, 16), kintsugema=(90, 17), cisnevao=(90, 17), corveu=(90, 17), alectarion=(90, 18), vesperon=(90, 18), abissario=(52, 19),
         pirococo=(90, 18), tartugalo=(90, 16), polvoco=(30, 17), baiaco=(66, 17), martelion=(90, 17), morsgard=(66, 16), medusiria=(0, 23), abissolume=(90, 18),
         glacibala=(90, 17), orcarrasco=(90, 19), nidharok=(90, 22))
 

@@ -704,5 +704,11 @@
   "golpe.gc051o004": ["Queda do Abismo", "Fall of the Abyss"],
   "golpe.gc051o004.efeito": ["Atravessa proteções, escudos e bônus de defesa.", "Goes right through guards, shields and defense bonuses."],
   "golpe.gc051o005": ["Ruína Abissal", "Abyssal Ruin"],
-  "golpe.gc051o005.efeito": ["Acerta 3 vezes.", "Hits 3 times."]
+  "golpe.gc051o005.efeito": ["Acerta 3 vezes.", "Hits 3 times."],
+  "golpe.gc052o003": ["Pinça do Capitão", "Captain's Claw"],
+  "golpe.gc052o003.efeito": ["O adversário fica Preso por 2 rodadas: não troca nem esquiva.", "The opponent is Trapped for 2 rounds: no switching, no dodging."],
+  "golpe.gc052o004": ["Ordem de Abordagem", "Boarding Order"],
+  "golpe.gc052o004.efeito": ["Os 3 próximos ataques causam +25%% de dano. O próximo ataque age primeiro.", "The next 3 attacks deal +25%% damage. The next attack goes first."],
+  "golpe.gc052o005": ["Maré Abissal", "Abyssal Tide"],
+  "golpe.gc052o005.efeito": ["Afogamento garantido em quem está Preso.", "Guaranteed Drowning on anyone who is Trapped."]
 }

@@ -48,7 +48,7 @@ public final class Pontas<T extends LivingEntity & GeoAnimatable> extends GeoRen
 	private static final Map<BakedGeoModel, List<Ponta>> MEDIDOS = new IdentityHashMap<>();
 	/** Passado este tempo sem ser desenhado (milésimos), o lugar já não vale. */
 	private static final long VELHA = 250;
-	private static final String[] ARMAS = { "bastao", "espada_d", "leque_d", "leque", "mao_d", "lamina" };
+	private static final String[] ARMAS = { "tenaz", "bastao", "espada_d", "leque_d", "leque", "mao_d", "lamina" };
 
 	public Pontas(GeoRenderer<T, Void, LivingEntityRenderState> desenho) {
 		super(desenho);

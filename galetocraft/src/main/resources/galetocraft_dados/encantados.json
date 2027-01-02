@@ -37,6 +37,7 @@
     {"especie": "cisnevao", "prova": "luz", "hora": "qualquer", "passos": 10},
     {"especie": "corveu", "prova": "corvos", "hora": "noite", "passos": 3},
     {"especie": "alectarion", "prova": "passos", "hora": "qualquer", "passos": 3},
-    {"especie": "vesperon", "prova": "velas", "hora": "noite", "passos": 8}
+    {"especie": "vesperon", "prova": "velas", "hora": "noite", "passos": 8},
+    {"especie": "abissario", "prova": "naufragio", "hora": "noite", "passos": 4}
   ]
 }

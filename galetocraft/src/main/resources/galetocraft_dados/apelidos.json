@@ -163,6 +163,10 @@
 		"pt": ["Vésper", "Lua Nova", "Escarcha", "Vigília", "Sentinela", "Lâmina Fria", "Crepúsculo", "Noite Branca"],
 		"en": ["Vesper", "New Moon", "Hoarfrost", "Vigil", "Sentinel", "Cold Blade", "Gloaming", "White Night"]
 	},
+	"abissario": {
+		"pt": ["Capitão", "Almirante", "Gancho", "Sete Mares", "Rum-Rum", "Tesouro", "Barba de Polvo", "Tricórnio"],
+		"en": ["Captain", "Admiral", "Hook", "Seven Seas", "Yo-Ho", "Treasure", "Squidbeard", "Tricorn"]
+	},
 	"tartugalo": {
 		"pt": ["Bússola", "Jangada", "Bombordo", "Estibordo", "Casquinho", "Estrela-Guia", "Vento em Popa", "Timoneiro"],
 		"en": ["Compass", "Raft", "Port Side", "Starboard", "Shellby", "North Star", "Full Sail", "Helmsman"]

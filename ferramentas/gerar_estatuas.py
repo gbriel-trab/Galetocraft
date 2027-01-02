@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources"
 PASTA = RAIZ / "data/galetocraft/structure/planta/estatua"
 MODELOS, PELES = RAIZ / "assets/galetocraft/geckolib", RAIZ / "assets/galetocraft/textures/entity"
 ESPECIES = ("pirococo cocorrego esporoco cocorak cocorion cocorvolt taturico axococo vagalo morcegalo espinhoco salambrasa quartzalo carangoco "
-            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion vesperon "
+            "faiscoco libeloco castoroco mariposoco renacoco frankoco cabacoco sirenoco quetzalcoco wukoco garnaparte karakanto alvorante esporacus kintsugema cisnevao corveu alectarion vesperon abissario "
             "tartugalo polvoco baiaco martelion morsgard medusiria abissolume glacibala orcarrasco nidharok").split()
 
 CORES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
@@ -43,7 +43,7 @@ GRUPOS = 10                                                                     
 # Blocos do pé ao alto de tudo.
 ALTOS = dict(pirococo=22, cocorrego=20, esporoco=22, cocorak=18, cocorion=24, cocorvolt=20, taturico=14, axococo=16, vagalo=18, morcegalo=20, espinhoco=16, salambrasa=16,
              quartzalo=18, carangoco=16, faiscoco=18, libeloco=20, castoroco=16, mariposoco=20, renacoco=22, frankoco=18, cabacoco=20, sirenoco=20, quetzalcoco=24, wukoco=24,
-             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=18,
+             garnaparte=14, karakanto=20, alvorante=24, esporacus=18, kintsugema=18, cisnevao=22, corveu=23, alectarion=24, vesperon=18, abissario=19,
              tartugalo=15, polvoco=15, baiaco=14, martelion=16, morsgard=16, medusiria=21, abissolume=16, glacibala=17, orcarrasco=21, nidharok=19)
 
 # As letras das tintas nos desenhos de FICHAS (cada ficha pode ter mais).
@@ -102,6 +102,34 @@ def coroa_do_alectarion(c):
             c[8, y, z - 1] = c[8, y, z + 1] = "yellow_concrete"
         if (7, y, z) not in c and y > 5:
             c[7, y, z] = "smooth_quartz"
+
+
+def roupa_do_abissario(c):
+    """O tricórnio de galão dourado com a pluma e a capa vermelha nas costas."""
+    for q in [q for q in c if q[1] >= 16]:
+        del c[q]
+    for x in range(-5, 6):                                                                        # a aba: larga, erguida dos lados e com um bico na frente
+        for z in range(-1, 9):
+            if abs(x) + abs(z - 4) * .7 > 6.3:
+                continue
+            fora = abs(x) + 1 + abs(z - 4) * .7 > 6.3
+            c[x, 16, z] = "yellow_concrete" if fora else "black_concrete"
+            if abs(x) >= 4 and fora:
+                c[x, 17, z] = "yellow_concrete"
+                c[x, 16, z] = "black_concrete"
+    c[0, 16, -2] = "yellow_concrete"
+    for x in range(-2, 3):                                                                        # a copa
+        for z in range(2, 7):
+            c[x, 17, z] = "black_concrete"
+            if abs(x) <= 1 and 2 < z < 6:
+                c[x, 18, z] = "black_concrete"
+    c[0, 17, 1] = c[0, 18, 2] = c[-1, 17, 1] = c[1, 17, 1] = "yellow_concrete"                    # o emblema
+    for q in ((3, 17, 4), (3, 18, 4), (3, 18, 5), (3, 19, 5), (3, 20, 6), (3, 20, 7), (4, 20, 7), (4, 20, 8), (4, 19, 9), (4, 19, 5), (4, 19, 6)):
+        c[q] = "red_wool"                                                                         # a pluma
+    for y in range(2, 13):                                                                        # a capa
+        costas = max((q[2] for q in c if q[1] == min(y + 1, 11) and abs(q[0]) <= 1 and q[2] < 12), default=9) + 1
+        for x in range(-4 + (y > 10), 5 - (y > 10)):
+            c[x, y, max(costas, 9) + (y < 5)] = "yellow_concrete" if y == 2 and x % 2 == 0 else "red_wool" if (x + y) % 5 else "red_concrete"
 
 
 def armadura_do_vesperon(c):
@@ -242,6 +270,7 @@ FICHAS = {
     "alectarion": dict(troca=[(lambda x, y, z: y < 7, {"yellow_terracotta": "blue_terracotta", "smooth_red_sandstone": "yellow_concrete"})], mao=coroa_do_alectarion,
                        rosto=(16, ["..rrr..", ".wwrww.", ".wwYww.", "..wrw..", "kwwrwwk", "wkwwwkw", "wwkwkww", "wwwkwww", "yyyYyyy", "ddydydd", ".dydyd.", "..ddd.."],
                               dict(w="smooth_quartz", d="blue_terracotta"))),
+    "abissario": dict(mao=roupa_do_abissario, rosto=(15, ["kkkkkkk", "gyyoyyg", "ggoOogg", "cgrRrgc", "acgrgca", "cagggac", ".c.k.c."], dict(g="gray_concrete", c="prismarine_bricks", a="warped_planks"))),
     "tartugalo": dict(mao=casco_do_tartugalo, rosto=(10, ["kw...wk", "kb...bk", "s.yYy.s", "..rrr..", "..r.r.."])),
     "polvoco": dict(mao=pele_do_polvoco, rosto=(10, ["kk...kk", "vvk.kvv", ".vkokv.", "uuoOouu", "uueueuu", "usuuusu", "uusssuu"], dict(v="verdant_froglight", e="pink_terracotta", u="purple_wool"))),
     "baiaco": dict(rosto=(9, ["kk.....kk", ".wkk.kkw.", ".wwk.kww.", "...oOo...", "...rrr...", "...r.r..."])),
