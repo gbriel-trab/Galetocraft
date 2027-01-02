@@ -1735,6 +1735,11 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("galetocraft_rinha_acelerada.txt");
 	}
 
+	/** O jogador escolheu ver toda Rinha acelerada. */
+	public boolean acelerada() {
+		return sempreAcelerado;
+	}
+
 	/** Liga ou desliga a Rinha sempre acelerada, avisa o servidor e guarda a escolha (também usado pelo teste automático). */
 	public void acelerarSempre(boolean liga) {
 		sempreAcelerado = liga;

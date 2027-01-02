@@ -29,6 +29,8 @@ final class Pincel3D {
 	final Passada passada;
 	final boolean transparente;
 	final float parcial;
+	/** A Rinha acelerada pede desenhos que não pisquem ({@link EfeitosDosGolpes#calmos}). */
+	final boolean calmo;
 	/** Quantas faces este pincel já desenhou. */
 	int faces;
 	private final Vector3f v = new Vector3f();
@@ -43,6 +45,7 @@ final class Pincel3D {
 		this.passada = passada;
 		this.transparente = passada == Passada.VIDRO;
 		this.parcial = parcial;
+		this.calmo = EfeitosDosGolpes.calmos();
 	}
 
 	/** A sombra de uma face virada para lá, como nos blocos do jogo. O que brilha sozinho escurece menos. */
@@ -84,7 +87,7 @@ final class Pincel3D {
 			final float base = a.x * ox + a.y * oy + a.z * oz, passo = longe * longe;
 			final float luz = sombra(a.x * sinal / longe, a.y * sinal / longe, a.z * sinal / longe, acesa);
 			for (int t = 1; t < 15; t++)
-				cores[t] = escurece(cor(paleta, t), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
+				cores[t] = escurece(calmo ? acalma(cor(paleta, t)) : cor(paleta, t), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
 			final byte[] f = q.faces();
 			for (int i = ini; i < fim; i += 6) {
 				final int k = f[i];
@@ -107,6 +110,15 @@ final class Pincel3D {
 			}
 		}
 	}
+
+	/** Aproxima a cor de um cinza médio dela mesma: o claro escurece bastante, e o escuro quase não muda. */
+	private static int acalma(int rgb) {
+		final int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+		final float luz = (0.3f * r + 0.59f * g + 0.11f * b) / 255, s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.35f) / luz;
+		return (int) (r * s) << 16 | (int) (g * s) << 8 | (int) (b * s);
+	}
+
+	private static final float CALMA = 0.5f;
 
 	private static int cor(int[] paleta, int tom) {
 		final int t = tom < 6 ? tom - 1 : tom < 8 ? tom - 4 : tom < 13 ? tom - 3 : tom - 6;

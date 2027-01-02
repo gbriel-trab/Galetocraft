@@ -414,7 +414,8 @@ class Peca {
 		final int n = modelo.quantos();
 		if (b.passada == Pincel3D.Passada.BLOCO || b.passada == Pincel3D.Passada.LUZ)
 			return;
-		final int q = quadroFixo >= 0 ? quadroFixo : laco > 0 ? idade / laco % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
+		final int vez = laco > 0 ? idade / (b.calmo ? laco * 2 : laco) % n : Math.min(n - 1, (int) (vida(b.parcial) * n));
+		final int q = quadroFixo >= 0 ? quadroFixo : b.calmo && laco <= 0 ? vez / 2 * 2 : vez;
 		final int gasto = gasto(b.parcial);
 		if (gasto >= Modelo.GASTOS)
 			return;
