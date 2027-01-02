@@ -210,6 +210,8 @@ A("gc050o005", 80, chance("chamusca", 50))
 A("gc051o003", 50, dreno(50))
 A("gc051o004", 70, atravessa())
 A("gc051o005", 80, acertos(3), extra=20)
+A("gc052o003", 40, prende(2))
+A("gc052o005", 80, so_garantido("afogamento", "preso"), extra=10)
 A("lasca_de_gelo", 0, mais(50, "lerdo"))
 A("sopro_polar", 20, atrasa(25, 2))
 A("estalactite", 30, chance("congelamento", 25, preco=20))
@@ -419,6 +421,7 @@ S("gc048o004", 40, prende(2), expoe(25, 2))
 # provisórios, até a ficha do dono
 S("gc049o004", 50, cura(25), protege(25, 2))
 S("gc050o004", 40, provoca(2), expoe(25, 2))
+S("gc052o004", 40, ataques(25, 3), bote())
 
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))
@@ -581,6 +584,8 @@ HABITOS = {
     49: ("Abaixo da metade do Vigor, canta para se curar.", [{"se": FERIDO, "golpes": ["gc049o004"]}]),
     50: ("Quando você cai abaixo da metade do Vigor, vem para a Execução.", [{"se": {"alvo_vigor_menor": 0.5}, "golpes": ["gc050o003"]}]),
     51: ("Só quer o golpe mais caro: junta fôlego parado até poder usar.", [{"usa": "mais_caro"}]),
+    52: ("Primeiro prende você na pinça, depois solta a maré. Troque de galeto antes de ele fechar a pinça.",
+         [{"se": {"alvo_preso": True}, "usa": "mais_forte"}, {"se": {"nao": {"alvo_preso": True}}, "golpes": ["gc052o003"]}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

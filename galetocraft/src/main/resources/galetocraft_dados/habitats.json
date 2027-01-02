@@ -741,6 +741,19 @@
     "unico": true,
     "exige_nivel": 50
    }
+  },
+  "abissario": {
+   "descricao": "O Capitão dos Naufrágios ronda os costões onde os navios batem. Nas noites de neblina ele volta para buscar a tripulação.",
+   "biomas": [
+    "minecraft:snowy_beach",
+    "minecraft:stony_shore"
+   ],
+   "peso": 1,
+   "chance": 0.35,
+   "horario": "noite",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

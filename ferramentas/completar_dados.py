@@ -473,6 +473,10 @@ HABITATS |= {
         "descricao": "O Devorador do Abismo: dorme enterrado no fundo do Nether e acorda com fome.",
         "biomas": ["minecraft:nether_wastes", "minecraft:crimson_forest"], "peso": 1, "chance": 1.0, "horario": "qualquer", "ceu_aberto": False,
         "perto_de_agua": 0, "distancia_minima_mesma_especie": 0, "encontro": {"chance_por_minuto": 0.01, "unico": True, "exige_nivel": 50}},
+    "abissario": {
+        "descricao": "O Capitão dos Naufrágios ronda os costões onde os navios batem. Nas noites de neblina ele volta para buscar a tripulação.",
+        "biomas": ["minecraft:snowy_beach", "minecraft:stony_shore"], "peso": 1, "chance": 0.35, "horario": "noite", "ceu_aberto": True,
+        "perto_de_agua": 0, "distancia_minima_mesma_especie": 128},
 }
 # os textos daqui são só de partida: a regra e a frase que valem são da revisão
 ATAQUES |= {i: {"nome": n, "texto": n} for i, n in (("gc024o003", "Giro do Bastão Dourado"), ("gc024o004", "Salto da Nuvem Dourada"),
@@ -664,6 +668,11 @@ SO_DAS_FICHAS = [
      "atributos_nivel_50": {"ataque_fisico": 170, "ataque_magico": 90, "defesa_fisica": 125, "defesa_magica": 110, "hp": 150, "velocidade": 55},
      "peso_kg": 320.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": None, "ala_secundaria": None,
      "probabilidade_macho": 0.5},
+    # o modelo, o nome, o título e os elementos são do dono (02/01/2027); o resto é provisório, até a ficha dele
+    {"numero": 52, "id": "abissario", "nome": "Abissário", "raridade": "Mítico", "elementos": ["Água", "Escuridão"],
+     "atributos_nivel_50": {"ataque_fisico": 120, "ataque_magico": 80, "defesa_fisica": 95, "defesa_magica": 85, "hp": 110, "velocidade": 60},
+     "peso_kg": 42.0, "passiva": SEM_FICHA[0], "passiva_descricao": SEM_FICHA[1], "ala_principal": "Hidromorfos", "ala_secundaria": "Arcanos",
+     "probabilidade_macho": 0.5},
 ]
 # os que já tinham ficha no banco: só mudam os atributos
 ATRIBUTOS_DO_DONO = {
@@ -701,6 +710,8 @@ GOLPES_DAS_FICHAS = {
     "gc050o005": ("Erupção de Vapor", "Fogo", "fisico"),
     "gc051o003": ("Devorador de Trevas", "Escuridão", "fisico"), "gc051o004": ("Queda do Abismo", "Escuridão", "fisico"),
     "gc051o005": ("Ruína Abissal", "Fogo", "magico"),
+    "gc052o003": ("Pinça do Capitão", "Água", "fisico"), "gc052o004": ("Ordem de Abordagem", "Escuridão", "suporte"),
+    "gc052o005": ("Maré Abissal", "Escuridão", "fisico"),
     "lasca_de_gelo": ("Lasca de Gelo", "Gelo", "magico"), "sopro_polar": ("Sopro Polar", "Gelo", "magico"),
     "estalactite": ("Estalactite", "Gelo", "magico"), "avalanche": ("Avalanche", "Gelo", "magico"),
     "espora_de_granizo": ("Espora de Granizo", "Gelo", "fisico"), "espelho_de_gelo": ("Espelho de Gelo", "Gelo", "suporte"),
@@ -790,6 +801,11 @@ GRADE_DAS_FICHAS = {
           37: "gc051o004", 41: "luz_apagada", 44: "G004", 47: "G101", 50: "gc051o005"},
          ["vela_soprada", "troco_no_escuro", "vulto_na_janela", "fumaca_e_espelhos", "truque_trocado", "G005", "G009", "N004", "G007", "G011",
           "G012", "G003", "G098", "G136", "G141"]),
+    52: (["garra_afiada", "concentracao", "gc052o003", "gc052o004", "gc052o005"],
+         {5: "G015", 9: "ruido_branco", 13: "G016", 17: "gc052o003", 21: "bote_no_breu", 25: "N006", 29: "N005", 33: "G017",
+          37: "gc052o004", 41: "fumaca_e_espelhos", 44: "luz_apagada", 47: "G019", 50: "gc052o005"},
+         ["cai_a_noite", "truque_trocado", "carta_na_manga", "rasante_ressonante", "vulto_na_janela", "G018", "G022", "G025", "G026", "G027",
+          "G122", "G085", "G091", "G101", "G141"]),
 }
 
 

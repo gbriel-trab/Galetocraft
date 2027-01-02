@@ -7368,5 +7368,7 @@
   "subtitles.galetocraft.voz.nota": "Galeto holds a note",
   "subtitles.galetocraft.voz.queda": "Galeto goes down",
   "tag.item.galetocraft.folhas_de_cha": "Tea Leaves and Flowers",
-  "tag.item.galetocraft.grao_de_fuba": "Corn or wheat"
+  "tag.item.galetocraft.grao_de_fuba": "Corn or wheat",
+  "entity.galetocraft.abissario": "Abissário",
+  "item.galetocraft.abissario_spawn_egg": "Abissário Spawn Egg"
 }

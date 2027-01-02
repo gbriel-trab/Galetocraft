@@ -881,7 +881,7 @@
   },
   {
    "numero": 23,
-   "galetario": 49,
+   "galetario": 50,
    "id": "quetzalcoco",
    "nome": "Quetzalcocó",
    "raridade": "Lendário Original",
@@ -919,7 +919,7 @@
   },
   {
    "numero": 24,
-   "galetario": 50,
+   "galetario": 51,
    "id": "wukoco",
    "nome": "Wukocó",
    "raridade": "Lendário",
@@ -1050,7 +1050,7 @@
   },
   {
    "numero": 27,
-   "galetario": 47,
+   "galetario": 48,
    "id": "alvorante",
    "nome": "Alvorante",
    "raridade": "Mítico",
@@ -1279,7 +1279,7 @@
   },
   {
    "numero": 32,
-   "galetario": 46,
+   "galetario": 47,
    "id": "alectarion",
    "nome": "Alectarion",
    "raridade": "Mítico",
@@ -1527,7 +1527,7 @@
   },
   {
    "numero": 41,
-   "galetario": 48,
+   "galetario": 49,
    "id": "vesperon",
    "nome": "Vésperon",
    "raridade": "Mítico",
@@ -1953,7 +1953,7 @@
   },
   {
    "numero": 51,
-   "galetario": 51,
+   "galetario": 52,
    "id": "nidharok",
    "nome": "Nidhárok",
    "raridade": "Lendário",
@@ -1980,6 +1980,52 @@
     "regras": [
      {
       "usa": "mais_caro"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 52,
+   "galetario": 46,
+   "id": "abissario",
+   "nome": "Abissário",
+   "raridade": "Mítico",
+   "elementos": [
+    "Água",
+    "Escuridão"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 120,
+    "ataque_magico": 80,
+    "defesa_fisica": 95,
+    "defesa_magica": 85,
+    "hp": 110,
+    "velocidade": 60
+   },
+   "peso_kg": 42.0,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Primeiro prende você na pinça, depois solta a maré. Troque de galeto antes de ele fechar a pinça.",
+    "regras": [
+     {
+      "se": {
+       "alvo_preso": true
+      },
+      "usa": "mais_forte"
+     },
+     {
+      "se": {
+       "nao": {
+        "alvo_preso": true
+       }
+      },
+      "golpes": [
+       "gc052o003"
+      ]
      }
     ]
    }

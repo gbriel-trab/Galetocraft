@@ -2104,6 +2104,26 @@
     }
    ]
   },
+  "gc052o004": {
+   "nome": "Ordem de Abordagem",
+   "texto": "Os 3 próximos ataques causam +25% de dano. O próximo ataque age primeiro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "dano": 25,
+     "ataques": 3
+    },
+    {
+     "tipo": "mod",
+     "alvo": "usuario",
+     "age_primeiro": true,
+     "ataques": 1,
+     "parte": 2
+    }
+   ]
+  },
   "guarda_do_tatu": {
    "nome": "Guarda do Tatu",
    "texto": "Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu.",

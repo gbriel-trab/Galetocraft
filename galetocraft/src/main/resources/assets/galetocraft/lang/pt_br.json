@@ -7368,5 +7368,7 @@
   "subtitles.galetocraft.voz.nota": "Galeto segura a nota",
   "subtitles.galetocraft.voz.queda": "Galeto cai",
   "tag.item.galetocraft.folhas_de_cha": "Folha ou flor de chá",
-  "tag.item.galetocraft.grao_de_fuba": "Milho ou trigo"
+  "tag.item.galetocraft.grao_de_fuba": "Milho ou trigo",
+  "entity.galetocraft.abissario": "Abissário",
+  "item.galetocraft.abissario_spawn_egg": "Ovo Gerador de Abissário"
 }
