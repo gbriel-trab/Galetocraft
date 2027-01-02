@@ -44,7 +44,7 @@ O dono pediu: "Pegue os modelos novos que estão no GitHub, e principalmente o n
 | **Vésperon** | V5 | 74 | duelista: a asa direita é lâmina, a esquerda arrasta fumaça, a capa chega sempre depois do corpo |
 | **Abissário** (novo) | V1 | 71 | capitão velho: anda com balanço de convés, a maré das costas recua antes de bater, a garra de caranguejo fala por ele, e nada com a onda de vela |
 
-Geometria e textura são as aprovadas, sem nenhuma mudança (`ferramentas/integrar_aprovados.py --conferir`). Só entraram as pálpebras, para eles piscarem. O jeito de cada um mora em `ferramentas/animacao/mestre/`: `brasa.py` é do Pirococó e `capitao.py`, do Abissário.
+Geometria e textura são as aprovadas, sem nenhuma mudança (`ferramentas/integrar_aprovados.py --conferir`). Só entraram as pálpebras, para eles piscarem. O jeito de cada um mora em `ferramentas/animacao/mestre/`: `brasa.py` é do Pirococó e `capitao.py`, do Abissário. Os gestos do dia a dia (cantar, bocejar, dar nota, sacudir, se exibir) são do corpo inteiro nos três: a capa sobe com o canto, as penas abrem em leque e a garra do capitão estala (`presenca.py`).
 
 ### O Abissário no mundo
 
@@ -61,6 +61,8 @@ O Capitão dos Naufrágios: **Encantado** (Mítico), **Água e Escuridão**, 046
 | Mais golpes de Gelo | o Mestre Granizo ensina golpes novos a 18 galetos: de 11 para 43 aprendizados |
 | Morsgard no time do Granizo | fica, nos dois trios |
 | Selo da Cabana (Cabacocó) | dura 3 rodadas, como já durava; o texto é que dizia 2 |
+
+**Golpes que não cansam a vista:** três golpes deles piscavam um pouco além da régua da casa (2,8% da tela) e foram acalmados. De quebra, na Rinha acelerada o branco dos efeitos agora puxa a cor do elemento: a espuma fica azul-clara e a faísca, alaranjada, onde antes ficavam cinza.
 
 Provas: `EspeciaisTest`, `NarracaoEmInglesTest`, `VozesTest`, `QuadrosDasAlasTest`, `PistasTest`; cenas Encantados, Golpes, Movimento, Mar, Vestidos e Claroes.
 
