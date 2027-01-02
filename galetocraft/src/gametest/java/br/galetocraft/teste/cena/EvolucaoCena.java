@@ -201,6 +201,7 @@ public final class EvolucaoCena implements CenaNoJogo {
 		id = palco.bando("corvino:33", "marulino:12", "taturico:5").getFirst();
 		palco.esperar(20);
 		palco.foto("4_time");
+		palco.esperarAte(200, () -> palco.noCliente(mc -> EvolucaoNaTela.testeFaixa() == null)); // a faixa de quem acabou de evoluir ainda passa: a conta dos traços é só da tela
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
 		palco.esperar(8);
 		palco.foto("4_bando");
