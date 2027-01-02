@@ -256,7 +256,7 @@ final class Gestos {
 				final String filme = coisa.equals("raio") && torto > 0.03 ? "eletrico_feixe" : Cena.daMateria("feixe", p);
 				junta(c, p, de, 0.5 * meu, Math.max(2, T - 3 - agora));
 				c.caminho(T - 3, T - 2, i -> {
-					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).calma(c.receita.calmo()).vive(dura).beiras(1, 0);
+					EfeitosDosGolpes.solta(new Feixe(c.mundo, filme, p, () -> c.ponto(c.eu, de), () -> c.meio(c.ele), 0.95 * u, 3)).calma(c.calmo).vive(dura).beiras(1, 0);
 					Luz.acende(c, p, 3, c.ponto(c.eu, de), 0.8 * u, 1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, de));
 					Luz.acende(c, p, 2, c.meio(c.ele), 1.5 * u, 1, dura).sobe(3).firme().segue(() -> c.meio(c.ele));
 				});
@@ -437,7 +437,7 @@ final class Gestos {
 		};
 		final int acaba = sai + dura, explode = acaba + espera;
 		c.durante(sai, sai + 1, i -> {
-			EfeitosDosGolpes.solta(new Feixe(c.mundo, Cena.daMateria("feixe", p), p, () -> c.ponto(c.eu, "bico"), alcanca, 1.15 * u, 3)).calma(c.receita.calmo()).vive(dura).beiras(1, 0);
+			EfeitosDosGolpes.solta(new Feixe(c.mundo, Cena.daMateria("feixe", p), p, () -> c.ponto(c.eu, "bico"), alcanca, 1.15 * u, 3)).calma(c.calmo).vive(dura).beiras(1, 0);
 			Luz.acende(c, p, 3, c.ponto(c.eu, "bico"), 1.3 * u, 1.1, dura).firme().soNoAr().segue(() -> c.ponto(c.eu, "bico"));
 			Luz.acende(c, p, 2, alcanca.get(), 1.9 * u, 1.1, dura + 4).firme().segue(alcanca);
 		});

@@ -204,6 +204,7 @@ public final class EfeitosDosGolpes {
 			case BATEU -> {
 				if (c == null || c.batidas > 12) {
 					c = new Cena(mc.level, r, e.qual(), de, em, 0);
+					c.calmo |= haCalmo();
 					CENAS.add(c);
 					if (!c.golpe) // um sinal não tem preparo: o que ele põe no céu ou no chão vem junto
 						comecar(c, false);
@@ -221,6 +222,11 @@ public final class EfeitosDosGolpes {
 				Gestos.passar(c);
 			}
 		}
+	}
+
+	/** Ainda há um golpe calmo no ar? A passiva e o aviso que saem por cima dele somariam os seus clarões aos dele. */
+	private static boolean haCalmo() {
+		return CENAS.stream().anyMatch(c -> c.receita.calmo());
 	}
 
 	/** Um item agindo: "leve_" na frente é só o lembrete no meio de um golpe, sem os cubinhos em volta. */

@@ -88,7 +88,7 @@ final class Pincel3D {
 			final float base = a.x * ox + a.y * oy + a.z * oz, passo = longe * longe;
 			final float luz = sombra(a.x * sinal / longe, a.y * sinal / longe, a.z * sinal / longe, acesa);
 			for (int t = 1; t < 15; t++)
-				cores[t] = escurece(calmo ? acalma(cor(paleta, t)) : cor(paleta, t), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
+				cores[t] = escurece(tinta(cor(paleta, t)), luz, Mth.clamp((int) (255 * opaco * (t == 6 || t == 7 || t > 12 ? VE_ATRAS : 1)), 0, 255));
 			final byte[] f = q.faces();
 			for (int i = ini; i < fim; i += 6) {
 				final int k = f[i];
@@ -113,6 +113,11 @@ final class Pincel3D {
 	}
 
 	/** Aproxima a cor de um cinza médio dela mesma: o claro escurece bastante, e o escuro quase não muda. */
+	/** A cor como ela sai deste pincel: com menos brilho, se a peça é calma. Quem não pinta por {@link #modelo} nem {@link #caixa} chama isto. */
+	int tinta(int rgb) {
+		return calmo ? acalma(rgb) : rgb;
+	}
+
 	private static int acalma(int rgb) {
 		final int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
 		final float luz = (0.3f * r + 0.59f * g + 0.11f * b) / 255, s = luz <= CALMA ? 1 : (CALMA + (luz - CALMA) * 0.25f) / luz;
@@ -138,7 +143,7 @@ final class Pincel3D {
 			if (longe < 1e-5)
 				continue;
 			faces++;
-			final int tinge = escurece(rgb, sombra((float) (n.x / longe), (float) (n.y / longe), (float) (n.z / longe), acesa), Mth.clamp((int) (255 * opaco), 0, 255));
+			final int tinge = escurece(tinta(rgb), sombra((float) (n.x / longe), (float) (n.y / longe), (float) (n.z / longe), acesa), Mth.clamp((int) (255 * opaco), 0, 255));
 			for (int k = 0; k < 4; k++) {
 				final int q = f % 2 == 0 ? k : 3 - k;
 				final double su = q == 1 || q == 2 ? 1 : -1, sw = q >= 2 ? 1 : -1;

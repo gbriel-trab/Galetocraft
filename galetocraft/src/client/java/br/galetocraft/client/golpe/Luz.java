@@ -50,7 +50,7 @@ final class Luz extends Peca {
 
 	/** @param raio até onde o clarão alcança, em blocos @param forca 1 = o de uma pancada boa */
 	static Luz acende(Cena c, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {
-		return acende(c.mundo, paleta, tom, onde, raio, forca, dura);
+		return acende(c.mundo, paleta, tom, onde, raio, c.calmo ? forca * 0.5 : forca, dura);
 	}
 
 	static Luz acende(ClientLevel mundo, String paleta, int tom, Vec3 onde, double raio, double forca, int dura) {

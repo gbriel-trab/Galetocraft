@@ -25,6 +25,8 @@ final class Cena {
 
 	final ClientLevel mundo;
 	final Efeitos.Receita receita;
+	/** Os desenhos desta cena não podem piscar: a receita pede, ou ela é o aviso que sai por cima de um golpe que pede ({@link EfeitosDosGolpes#receber}). */
+	boolean calmo;
 	final GaloEntity eu, ele;
 	final RandomSource rnd;
 	/** O relógio da cena e o tick em que o golpe bate. */
@@ -46,6 +48,7 @@ final class Cena {
 	Cena(ClientLevel mundo, Efeitos.Receita receita, String qual, GaloEntity eu, GaloEntity ele, int ticks) {
 		this.mundo = mundo;
 		this.receita = receita;
+		this.calmo = receita.calmo();
 		this.eu = eu;
 		this.ele = ele;
 		this.bate = ticks;
@@ -232,11 +235,11 @@ final class Cena {
 
 	// ------------------------------------------------------------------ o pincel
 
-	/** Quantos soltar, pela opção de partículas do jogo e pela dos golpes ({@link EfeitosDosGolpes#leves}). Os desenhos grandes aparecem sempre. */
+	/** Quantos soltar, pela opção de partículas do jogo e pela dos golpes ({@link EfeitosDosGolpes#leves}). Um golpe calmo solta metade. Os desenhos grandes aparecem sempre. */
 	int quantos(double n) {
 		final ParticleStatus s = Minecraft.getInstance().options.particles().get();
 		final double parte = s == ParticleStatus.MINIMAL || EfeitosDosGolpes.leves() ? 0.3 : s == ParticleStatus.DECREASED ? 0.6 : 1;
-		return (int) Math.max(1, Math.round(n * parte));
+		return (int) Math.max(1, Math.round(n * parte * (calmo ? 0.5 : 1)));
 	}
 
 	/** Uma coisa 3D nesta paleta, pronta para ajustar. Já está no mundo. */
@@ -245,7 +248,7 @@ final class Cena {
 			case "anel" -> new Roda(mundo, Roda.Jeito.ANEL, paleta, onde);
 			case "aro" -> new Roda(mundo, Roda.Jeito.ARO, paleta, onde);
 			case "circulo" -> new Roda(mundo, Roda.Jeito.CIRCULO, paleta, onde);
-			default -> new Peca(mundo, coisa, paleta, onde).calma(receita.calmo());
+			default -> new Peca(mundo, coisa, paleta, onde).calma(calmo);
 		});
 	}
 
@@ -260,7 +263,7 @@ final class Cena {
 
 	/** Um filme de cubinhos, que toca uma vez no tempo certo dele. {@code tam}: metade do tamanho inteiro, em blocos. */
 	Peca filme(String nome, String paleta, Vec3 onde, double tam) {
-		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, onde)).calma(receita.calmo()).tam(tam).vive(Modelo.de(nome).quantos()).beiras(0, 0);
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, onde)).calma(calmo).tam(tam).vive(Modelo.de(nome).quantos()).beiras(0, 0);
 	}
 
 	/** Um filme que veste o corpo deste galeto, dos pés à cabeça, e anda com ele. {@code miolo}: quantos cubinhos vão do meio até a parte de dentro dele. */
@@ -268,7 +271,7 @@ final class Cena {
 		final double larga = Math.max(g.getBbWidth() * 0.62, 0.42) * folga, alta = Math.max(0.75, altura(g) * 1.12) * folga, cubo = 2.0 / Modelo.INTEIRO;
 		final Modelo m = Modelo.de(nome);
 		final double tam = larga / (miolo * cubo);
-		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).calma(receita.calmo()).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
+		return EfeitosDosGolpes.solta(new Peca(mundo, nome, paleta, pes(g))).calma(calmo).tam(tam).forma(1, alta / (m.medida(1) * tam), 1).vive(m.quantos()).beiras(0, 0).guia((t, idade) -> t.vai(pes(g)));
 	}
 
 	/** O filme de um golpe que passa em arco em volta de quem levou, do lado de quem bateu. {@code inclina}: 0 = deitado, 90 = de baixo para cima. */

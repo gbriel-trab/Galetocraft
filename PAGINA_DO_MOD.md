@@ -12,7 +12,7 @@ As fotos vão à parte, num pacote com o mesmo número de cada marca **[foto 1]*
 
 **[foto 1]**
 
-Quarenta e um galos-monstro para capturar, treinar e criar, num mundo com vilas de muitos povos.
+Cinquenta e um galos-monstro para capturar, treinar e criar, num mundo com vilas de muitos povos.
 
 - **Fácil de começar.** Escolha um filhote entre oito. Um guia mostra uma coisa por vez e dá um presente em cada passo.
 - **Ele cresce.** No nível 20, o filhote pode evoluir. Você escolhe a hora.
@@ -39,7 +39,7 @@ Um tambor que faz o terceiro golpe trovejar, um bumerangue que volta e bate de n
 
 ## Rinha por turnos
 
-Três contra três, com fôlego, elementos, clima e uma torcida que empurra quem luta bem. São 321 golpes, cada um com o seu efeito em 3D.
+Três contra três, com fôlego, elementos, clima e uma torcida que empurra quem luta bem. São 351 golpes, cada um com o seu efeito em 3D.
 
 **[GIF dos golpes]**
 
@@ -95,7 +95,7 @@ A estepe da Mongólia, o Nilo antigo, o Japão de Edo, os Kassena de Burkina Fas
 
 **[foto 1]**
 
-Forty-one monster roosters to capture, train and raise, in a world of villages from many cultures.
+Fifty-one monster roosters to capture, train and raise, in a world of villages from many cultures.
 
 - **Easy to pick up.** Choose one of eight little ones. A guide teaches one thing at a time, with a present for every step.
 - **It grows up.** At level 20, your little one can evolve. You pick the moment.
@@ -122,7 +122,7 @@ A drum that makes the third hit thunder, a boomerang that comes back for a secon
 
 ## Turn-based Rinha
 
-Three on three, with breath, elements, weather and a Crowd that backs whoever puts on a good show. There are 321 moves, each with its own 3D effect.
+Three on three, with breath, elements, weather and a Crowd that backs whoever puts on a good show. There are 351 moves, each with its own 3D effect.
 
 **[GIF dos golpes]**
 
