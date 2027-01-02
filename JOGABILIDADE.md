@@ -82,6 +82,8 @@ O dono pediu: *"pesquise os níveis dos selvagens em jogos nesse estilo, princip
 
 **Travamento consertado:** vencer um Dono de terra derrubava o jogo. Enquanto a cena da vitória corria, `chefe/Donos` procurava quem estava lutando, e já não havia ninguém. Acontecia desde 01/01 (versões 0.26.1 a 0.27.1). A cena Donos prova.
 
+**O galo sem sono dorme no largo:** às vezes o chão do largo ainda não tinha carregado quando ele caía, e ele deitava no meio do mato. Agora ele procura a cama outra vez enquanto boceja.
+
 **Duas decisões antigas do dono mudaram em parte:**
 
 - Em 24/12, os níveis do mato eram "completamente aleatórios" até o 50. O teto de 50 e o sorteio ficam, agora em volta do Bando.
