@@ -77,7 +77,7 @@ public final class Insone extends DeTodos {
 	/** A que distância ele repara em alguém, esquece de quem esperou, e ainda vai para o largo dormir. */
 	private static final double ESQUECE = 32, PERTO_DO_LARGO = 200;
 	/** Em ticks: o bocejo de quem enfim ficou com sono, e o tempo entre um e outro a caminho da cama. */
-	private static final int BOCEJO = 50, BOCEJA = 160;
+	private static final int BOCEJO = 50, BOCEJA = 160, PROCURA_CAMA = 4;
 	/** Quantos dias ele leva dormindo, a contar daquele em que deitou. */
 	private static final int DORME = 2;
 
@@ -234,6 +234,8 @@ public final class Insone extends DeTodos {
 	private @Nullable NaSaida procura;
 	/** O tick em que ele canta de novo, e até quando fica parado (cantando, ou no meio de um bocejo). */
 	private long cantaEm, paradoAte;
+	/** Quantas vezes ele ainda procura a cama no largo antes de deitar onde está. */
+	private int procuraCama;
 	/** Quanto ainda espera por quem chegou perto, em ticks. */
 	private int paciencia;
 	/** A última vila em que todos já souberam que ele está. */
@@ -367,6 +369,8 @@ public final class Insone extends DeTodos {
 		final Vez v = l.vez().get();
 		final long passou = hoje - v.chegou();
 		if (v.comSono()) {
+			if (procuraCama > 0)
+				procurarCama(m, v);
 			if (hoje - v.dormiu() >= DORME)
 				acordou(m, v);
 		} else if (naRoda().isEmpty() && passou >= N.noites())
@@ -453,6 +457,7 @@ public final class Insone extends DeTodos {
 	private void acabou(boolean cantando) {
 		gravar(new Livro(livro().ultimo(), Optional.empty()));
 		procura = null;
+		procuraCama = 0;
 		final GaloEntity g = corpo.largar();
 		if (g != null)
 			g.guiar(false);
@@ -477,8 +482,9 @@ public final class Insone extends DeTodos {
 		final GaloEntity g = corpo.olhar(m, aqui, () -> nascer(m, v, aqui));
 		if (g == null)
 			return;
-		if (v.dorme() != g.isDormindo() && agora >= paradoAte)
-			g.setDormindo(v.dorme());
+		final boolean dorme = v.dorme() && procuraCama == 0;
+		if (dorme != g.isDormindo() && agora >= paradoAte)
+			g.setDormindo(dorme);
 		v.viagem().ifPresent(e -> gravar(vez().orElse(v).indo(e.daqui(g.blockPosition(), agora))));
 	}
 
@@ -702,15 +708,15 @@ public final class Insone extends DeTodos {
 		final BlockPos aqui = BlockPos.containing(aqui(v, m.getGameTime()));
 		// a vila que agradece: a mais perto, entre a que ele deixou e aquela para onde ia
 		final Vila vila = v.paradas().stream().min(Comparator.comparingDouble(x -> Viagem.longe(x.praca(), aqui))).orElseThrow().vila(m);
-		final BlockPos cama = cama(m, vila.praca(), aqui);
 		final Vez sono = v.em(aqui, g == null ? v.giro() : g.getYRot()).comSono(Dia.hoje(m));
 		procura = null;
 		passada.recomecar();
-		gravar(cama.equals(aqui) ? sono : sono.indo(Viagem.nova(aqui, cama, m.getGameTime() + BOCEJO, COM_SONO)));
-		if (g != null) {
+		gravar(sono);
+		procuraCama = PROCURA_CAMA;
+		paradoAte = m.getGameTime() + BOCEJO;
+		procurarCama(m, sono);
+		if (g != null)
 			g.bocejar();
-			paradoAte = m.getGameTime() + BOCEJO;
-		}
 		final String nomes = String.join(", ", v.ajudaram().values().stream().filter(a -> a.tirou() > 0).map(Ajuda::nome).sorted().toList());
 		v.ajudaram().forEach((quem, a) -> {
 			if (a.tirou() <= 0)
@@ -723,6 +729,16 @@ public final class Insone extends DeTodos {
 		});
 		for (ServerPlayer outro : m.getServer().getPlayerList().getPlayers())
 			GerenciadorRinhas.dizer(outro, Textos.t("insone.dormiu", nome(quem()), vila.nome(), nomes).withStyle(ChatFormatting.GOLD));
+	}
+
+	/** Enquanto ele boceja: escolhe a cama e vai. O chão do largo pode levar um instante para carregar, e aí ele procura de novo. */
+	private void procurarCama(ServerLevel m, Vez v) {
+		final BlockPos aqui = BlockPos.containing(aqui(v, m.getGameTime()));
+		final BlockPos largo = v.paradas().stream().map(Parada::praca).min(Comparator.comparingDouble(x -> Viagem.longe(x, aqui))).orElseThrow();
+		final BlockPos cama = cama(m, largo, aqui);
+		procuraCama = cama.equals(aqui) ? procuraCama - 1 : 0;
+		if (!cama.equals(aqui))
+			gravar(v.indo(Viagem.nova(aqui, cama, Math.max(paradoAte, m.getGameTime()), COM_SONO)));
 	}
 
 	/** Um canto do largo, fora da roda em que se luta e longe de quem está ali; se a vila está longe, aqui mesmo. */
@@ -771,6 +787,7 @@ public final class Insone extends DeTodos {
 		procura = null;
 		mundo = null;
 		cantaEm = paradoAte = 0;
+		procuraCama = 0;
 		avisou = null;
 		paciencia = N.espera() * 20;
 	}
@@ -827,7 +844,7 @@ public final class Insone extends DeTodos {
 
 	/** "" = não está no mundo; "anda", "fica", "vai_dormir" ou "dorme". */
 	public static String testeFaz() {
-		return ELE.vez().map(v -> v.dorme() ? "dorme" : v.comSono() ? "vai_dormir" : v.viagem().isPresent() ? "anda" : "fica").orElse("");
+		return ELE.vez().map(v -> v.dorme() && ELE.procuraCama == 0 ? "dorme" : v.comSono() ? "vai_dormir" : v.viagem().isPresent() ? "anda" : "fica").orElse("");
 	}
 
 	public static @Nullable GaloEntity testeCorpo() {
