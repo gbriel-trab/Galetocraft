@@ -451,15 +451,15 @@ DIVIDIDAS = {
     "casca_grossa": ("Casca Grossa", "Golpe físico causa metade do dano nele."),
     "espinhos": ("Espinhos", "Quem acerta um golpe físico nele perde 10% do Vigor."),
     "sangue_quente": ("Sangue Quente", "Abaixo da metade do Vigor, causa +50% de dano."),
-    "pequeno_valente": ("Pequeno Valente", "Causa +25% de dano em galeto mais pesado que ele."),
+    "pequeno_valente": ("Pequeno Valente", "Causa +50% de dano em galeto mais pesado que ele."),
     "oportunista": ("Oportunista", "Causa +50% de dano em quem está abaixo da metade do Vigor."),
     "bicada_dupla": ("Bicada Dupla", "50% de chance de bater duas vezes (a 2ª com metade do dano)."),
     "cura_ligeira": ("Cura Ligeira", "Recupera 5% do Vigor por rodada."),
     "osso_duro": ("Osso Duro", "Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria."),
 }
 QUEM_DIVIDE = {
-    "casca_grossa": [7, 14, 39], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 36, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
-    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 33, 42, 46],
+    "casca_grossa": [7, 14, 33, 36, 39], "espinhos": [11, 13, 44], "sangue_quente": [12, 28, 45], "pequeno_valente": [9, 25, 40], "oportunista": [10, 18, 37, 48],
+    "bicada_dupla": [15, 16, 38, 43], "cura_ligeira": [8, 34, 35, 47], "osso_duro": [17, 42, 46],
 }
 PASSIVAS = {
     1: ("Chama Reencarnada", "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques."),

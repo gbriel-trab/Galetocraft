@@ -1,17 +1,15 @@
 {
-	"_leia": "O nível de quem nasce solto no mundo (visita, reduto, encontro raro, ovo do criativo). Escrito à mão; o dono pode mudar. O nível é sorteado e não olha jogador nenhum. Depois de mexer, refaça a conta das vitórias com python3 ferramentas/conta_xp.py --gravar.",
+	"_leia": "O nível de quem nasce solto no mundo (visita, reduto, encontro raro, revoada, ovo do criativo). Escrito à mão; o dono pode mudar. Desde 02/01/2027 ele acompanha o Bando, como no Cobblemon e no Pixelmon: a pesquisa está em estudos/niveis_do_mato/ESTUDO.md. Depois de mexer, refaça a conta das vitórias com python3 ferramentas/conta_xp.py --gravar.",
 	"_campos": {
-		"faixas": "de, ate = os níveis da faixa (dentro dela, todos têm a mesma chance); chance = quantos em cada 100 saem desta faixa. As faixas vão em ordem, sem buraco, e a de cima nunca é mais comum que a de baixo. O último ate é o teto do mato: o rival também não passa dele.",
-		"tetos": "o nível mais alto de cada raridade solta no mundo: o Caipira (Comum) nunca passa do 19, e o teto sobe com a raridade até o 50. O que as faixas sorteiam acima do teto é sorteado de novo. Vale também para o chefe de uma terra, o andarilho e o rival",
+		"janela": "o galeto do mato nasce no máximo a tantos níveis do mais forte do Bando de quem está mais perto, para cima ou para baixo",
+		"comeco_ate": "com o Bando ainda pequeno, a janela vai pelo menos até este nível",
+		"faixas": "do menor ao maior nível de cada raridade solta no mundo. Vale o que há em comum entre a faixa e a janela. Se não há nada em comum, quem é forte demais para o Bando sai do quarto de baixo da faixa dele, e quem é fraco demais, do quarto de cima. O maior nível vale também para o chefe de uma terra e para o rival",
+		"manso": "perto de onde o mundo começa, ninguém do mato é mais forte que o Bando: até tantos blocos dali, o nível mais alto é este (ou o do mais forte do Bando); depois cabe um a mais a cada tantos blocos. No Nether, no Fim e no fundo da terra não há lugar manso",
 		"lenda": "o nível de toda Lenda, venha de onde vier"
 	},
-	"faixas": [
-		{ "de": 1, "ate": 10, "chance": 40 },
-		{ "de": 11, "ate": 20, "chance": 30 },
-		{ "de": 21, "ate": 30, "chance": 15 },
-		{ "de": 31, "ate": 40, "chance": 10 },
-		{ "de": 41, "ate": 50, "chance": 5 }
-	],
-	"tetos": { "Comum": 19, "Raro": 30, "Épico": 40, "Mítico": 50 },
+	"janela": 5,
+	"comeco_ate": 10,
+	"faixas": { "Comum": [1, 44], "Raro": [8, 47], "Épico": [16, 49], "Mítico": [24, 50] },
+	"manso": { "blocos": 160, "nivel": 8, "blocos_por_nivel": 30 },
 	"lenda": 50
 }

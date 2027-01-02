@@ -232,16 +232,27 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.setAttached(Descobertas.TIPO, new Descobertas(m, Map.of())));
 	}
 
-	/** Uma meta apagada, apontada: a dica diz como se faz. */
+	private boolean temToque(String id) {
+		return palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(id)) != null;
+	}
+
+	/** Uma meta apagada, apontada: a dica diz como se faz. E o livro de quem começa, que se abre aos poucos. */
 	private void apontada() {
 		limpo();
 		marcar(Meta.INICIAL);
 		palco.bando("taturico:12");
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCaderneta()));
 		palco.esperar(5);
-		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(Meta.CADEIRA.id())));
+		palco.conferir(!temToque(Meta.VANTAGEM.id()) && !temToque("grande_plumas") && temToque("grande_especies"), "quem começa vê cinco metas e uma coleção");
+		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(Meta.EMBALO.id())));
 		palco.esperar(3);
 		palco.foto("meta_apontada");
+		palco.conferir(palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeSobra()[1]) >= 0, "e a página cabe");
+		marcar(Meta.PENA);
+		marcar(Meta.RINHA);
+		palco.esperar(8);
+		palco.conferir(temToque(Meta.VANTAGEM.id()) && temToque("grande_plumas") && !temToque(Meta.APELIDO.id()), "com três feitas, aparecem mais cinco, as Plumas e a Cartela");
+		palco.foto("segunda_fileira");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 

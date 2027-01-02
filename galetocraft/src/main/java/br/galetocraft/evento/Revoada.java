@@ -260,14 +260,15 @@ public final class Revoada {
 		final RandomSource rnd = mundo.getRandom();
 		final long agora = mundo.getGameTime(), dura = RevoadaRegras.ANOITECE - hora(mundo);
 		final double comprimento = pressa(especie.id()) * RevoadaRegras.N.andando() * dura / 20;
-		comecar(mundo, especie, RevoadaRegras.estrada(pessoa, comprimento, agora, agora + dura, rnd, agua(mundo)));
+		comecar(mundo, especie, RevoadaRegras.estrada(pessoa, comprimento, agora, agora + dura, rnd, agua(mundo)), BlockPos.containing(pessoa));
 	}
 
-	private static void comecar(ServerLevel mundo, Especie especie, Rota rota) {
+	/** @param perto onde está quem vai vê-la passar: o nível deles é em volta do Bando dessa pessoa */
+	private static void comecar(ServerLevel mundo, Especie especie, Rota rota, BlockPos perto) {
 		final RandomSource rnd = mundo.getRandom();
 		final List<Membro> todos = new ArrayList<>();
 		for (int i = 0; i < RevoadaRegras.N.quantos(); i++) {
-			final Individuo quem = Individuo.novo(especie, rnd, NiveisDoMato.sortear(especie, rnd));
+			final Individuo quem = Individuo.novo(especie, rnd, NiveisDoMato.sortear(especie, rnd, mundo, perto));
 			quem.sortearPenaDourada(rnd, PenaDourada.N.revoada());
 			todos.add(new Membro(i, quem));
 		}
@@ -709,7 +710,7 @@ public final class Revoada {
 	public static void testeComecar(ServerLevel mundo, String especie, BlockPos de, BlockPos ate, int dura) {
 		testeEsquecer(mundo);
 		final long agora = mundo.getGameTime();
-		comecar(mundo, DadosGaletocraft.get().especie(especie), new Rota(de, ate, agora, agora + dura));
+		comecar(mundo, DadosGaletocraft.get().especie(especie), new Rota(de, ate, agora, agora + dura), de);
 	}
 
 	/** A viagem que passa perto desta pessoa, como a de manhã, já chegando ao ponto da estrada mais perto dela. */

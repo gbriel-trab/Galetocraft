@@ -127,11 +127,20 @@ final class Cena {
 		throw new AssertionError("ninguém aprende " + id);
 	}
 
+	/** Cada golpe é medido sozinho: o resguardo de quem usa apoio ({@code Regras.RESGUARDO}) só entra na cena que pedir. */
+	boolean comResguardo;
+
+	private void semResguardo() {
+		if (!comResguardo)
+			eu().resguardado = ele().resguardado = false;
+	}
+
 	/** O galeto do jogador usa o golpe. Devolve o Vigor que o adversário perdeu. */
 	int uso(String id) {
 		final Combatente alvo = ele();
 		final int antes = alvo.hp;
 		rinha.executar(eu(), alvo, golpe(id), false, true, 0);
+		semResguardo();
 		return antes - alvo.hp;
 	}
 
@@ -140,6 +149,7 @@ final class Cena {
 		final Combatente alvo = eu();
 		final int antes = alvo.hp;
 		rinha.executar(ele(), alvo, golpe(id), false, false, 0);
+		semResguardo();
 		return antes - alvo.hp;
 	}
 

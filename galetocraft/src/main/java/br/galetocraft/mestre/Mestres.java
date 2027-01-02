@@ -19,6 +19,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModSons;
+import br.galetocraft.rinha.Comandante;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
@@ -327,7 +328,7 @@ public final class Mestres {
 				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), item == null ? null : Aprendizado.golpe(esp.numero(), item))
 				.falando(Textos.em(jogador, item == null ? "mestres.aceitou.desafio" : "mestres.aceitou", nome))
 				.nofim(Textos.em(jogador, "mestres.venceu", nome), Textos.em(jogador, "mestres.deixou"))
-				.com(mestre).em(lugar)
+				.com(mestre).em(lugar).comandadoPor(Comandante.comPlumas(Plumas.quantas(jogador)))
 				.aoTerminar(r -> {
 					if (r.venceu())
 						Plumas.vencer(jogador, m.slug());

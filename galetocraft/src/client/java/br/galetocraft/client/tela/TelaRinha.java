@@ -641,10 +641,10 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		return Math.clamp(w, 122, Math.max(122, Math.min(196, width * 43 / 100)));
 	}
 
-	/** O que vai à direita do nome do golpe: a seta de forte ou fraco e o fôlego que ele gasta. */
+	/** O que vai à direita do nome do golpe: se ele ataca ou ajuda, a seta de forte ou fraco e o fôlego que ele gasta. */
 	private int direitaDoGolpe(JsonObject gp) {
 		final int custo = gp.get("energia").getAsInt();
-		return (vantagem(gp) == 0 ? 0 : 10) + (custo > 0 ? (Simples.ligado() ? Simples.larguraDoFolego(custo) + 4 : font.width(String.valueOf(custo)) + 6) + 2 : 0) + 3;
+		return Simples.MARCA + (vantagem(gp) == 0 ? 0 : 10) + (custo > 0 ? (Simples.ligado() ? Simples.larguraDoFolego(custo) + 4 : font.width(String.valueOf(custo)) + 6) + 2 : 0) + 3;
 	}
 
 	private static int vantagem(JsonObject gp) {
@@ -1321,6 +1321,14 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			g.drawString(font, l, x, yl, LivroAntigo.TINTA, false);
 			yl += 10;
 		}
+		// golpe de apoio também protege quem usa
+		if (Simples.degrau(gp.get("id").getAsString(), poder) == 0 && !"concentracao".equals(gp.get("id").getAsString()))
+			for (FormattedCharSequence l : font.split(Component.literal(Textos.s("rinha.golpe.resguardo")), w)) {
+				if (yl + 8 > y + h + 2)
+					break;
+				g.drawString(font, l, x, yl, LivroAntigo.TINTA_SUAVE, false);
+				yl += 10;
+			}
 	}
 
 	static String categoria(String c) {
@@ -1380,7 +1388,7 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 			golpeSobMouse = golpeForcado;
 	}
 
-	/** Uma placa de golpe: o elemento, o nome, a seta de forte ou fraco contra quem está ali e o fôlego que ele gasta. */
+	/** Uma placa de golpe: o elemento, o nome, se ele ataca (e o quanto bate) ou ajuda, a seta de forte ou fraco contra quem está ali e o fôlego que ele gasta. */
 	private void golpe(GuiGraphics g, JsonObject gp, int i, int bx, int by, int bw, int bh, int mx, int my) {
 		lugar("golpe" + i, bx, by, bw, bh);
 		final boolean pode = gp.get("pode").getAsBoolean();
@@ -1427,6 +1435,9 @@ public class TelaRinha extends TelaBase implements MostraOMundo {
 		}
 		if (vantagem != 0)
 			seta(g, direita - 8, ty + 1, vantagem > 0, vantagem > 0 ? 0xFF9BE85A : 0xFFFF9A7A);
+		if (!"concentracao".equals(gp.get("id").getAsString()))
+			Simples.marca(g, direita - (vantagem != 0 ? 10 : 0) - Simples.MARCA + 2, ty, Simples.degrau(gp.get("id").getAsString(), gp.get("poder").getAsInt()),
+					"cura".equals(gp.get("categoria").getAsString()), pode);
 		final boolean ofensivo = gp.get("poder").getAsInt() > 0 && ("fisico".equals(gp.get("categoria").getAsString()) || "magico".equals(gp.get("categoria").getAsString()));
 		if (pode)
 			areas.add(new Area(bx, by, bw, bh, () -> escolheu(i, ofensivo, gp)));

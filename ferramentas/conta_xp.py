@@ -4,8 +4,8 @@ capturas leva cada nível, antes e depois, para quem luta e para quem assiste.
 As partes de cada um ficam em galetocraft_dados/xp_bando.json (escrito à mão). Mudou um número num dos dois? Rode com --gravar: a
 seção "XP do Bando" no fim do BALANCEAMENTO.md é refeita. O teste XpBandoTest confere as vitórias da tabela com o motor.
 
-Contas contra um Caipira (raridade Comum, 9 em cada 10 encontros), no nível em que o jogo põe o indomado: sorteado pelas
-faixas de galetocraft_dados/niveis_do_mato.json, sem olhar o Bando.
+Contas contra um Caipira (raridade Comum, 9 em cada 10 encontros), no nível em que o jogo põe o indomado longe do começo do
+mundo: em volta do mais forte do Bando, dentro da faixa do Caipira (galetocraft_dados/niveis_do_mato.json).
 
 Uso: python3 ferramentas/conta_xp.py             (escreve a seção na tela)
      python3 ferramentas/conta_xp.py --niveis    (nível por nível, do 5 ao 100)
@@ -24,8 +24,8 @@ INICIO, FIM = "<!-- xp-do-bando: gerado por ferramentas/conta_xp.py -->", "<!-- 
 PARTES = json.loads((DADOS / "xp_bando.json").read_text(encoding="utf-8"))
 PROGRESSAO = json.loads((DADOS / "progressao.json").read_text(encoding="utf-8"))
 MATO = json.loads((DADOS / "niveis_do_mato.json").read_text(encoding="utf-8"))
-TETO = MATO["faixas"][-1]["ate"]
-CAIPIRA = MATO["tetos"]["Comum"]  # o que as faixas sorteiam acima dele é sorteado de novo
+TETO = max(ate for _, ate in MATO["faixas"].values())
+DO_CAIPIRA, CAIPIRA = MATO["faixas"]["Comum"]
 RARIDADE = PROGRESSAO["xp_rinha"]["fator_raridade"]
 TOTAL = {n["nivel"]: n["xp_total"] for n in PROGRESSAO["niveis"]}
 ESPECIES = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
@@ -55,16 +55,18 @@ def parte(xp, *fracoes):
     return xp
 
 
-def media(maior, *fracoes, acima=100, conta=vitoria):
-    """O que um encontro rende em média, pelo sorteio do mato, para quem só enfrenta até {acima} níveis acima do seu."""
-    soma = peso = 0.0
-    for f in MATO["faixas"]:
-        cada = f["chance"] / (f["ate"] - f["de"] + 1)
-        for n in range(f["de"], min(f["ate"], CAIPIRA) + 1):
-            if n <= maior + acima:
-                soma += cada * parte(conta(n, maior), *fracoes)
-                peso += cada
-    return soma / peso
+def do_mato(maior):
+    """Os níveis em que um Caipira nasce longe do começo do mundo, com o mais forte do Bando neste nível (NiveisDoMato.para)."""
+    de, ate = max(1, maior - MATO["janela"]), min(max(TETO, maior), max(MATO["comeco_ate"], maior + MATO["janela"]))
+    if CAIPIRA < de:  # fraco demais para o Bando: o quarto de cima da faixa dele
+        return range(CAIPIRA - (CAIPIRA - DO_CAIPIRA) // 4, CAIPIRA + 1)
+    return range(max(DO_CAIPIRA, de), min(CAIPIRA, ate) + 1)
+
+
+def media(maior, *fracoes, conta=vitoria):
+    """O que um encontro no mato rende em média."""
+    niveis = do_mato(maior)
+    return sum(parte(conta(n, maior), *fracoes) for n in niveis) / len(niveis)
 
 
 def nivel(xp):
@@ -74,13 +76,13 @@ def nivel(xp):
     return n
 
 
-def quantos(de, ate, *fracoes, acima=100, conta=vitoria):
+def quantos(de, ate, *fracoes, conta=vitoria):
     """Quantos encontros levam um galeto do nível {de} ao {ate}, num Bando do nível dele (None = nunca chega)."""
     if any(f <= 0 for f in fracoes):
         return None
     xp, n = TOTAL[de], 0
     while xp < TOTAL[ate]:
-        xp += media(nivel(xp), *fracoes, acima=acima, conta=conta)
+        xp += media(nivel(xp), *fracoes, conta=conta)
         n += 1
     return n
 
@@ -121,14 +123,6 @@ def alcancar(novo, bando, ate, fracao):
         xp += media(bando, fracao)
         n += 1
     return n
-
-
-def faixas_do_mato():
-    """"do 1 ao 10, 40%; do 11 ao 20, 30%..." """
-    cabem = [(f["de"], min(f["ate"], CAIPIRA), f["chance"] * (min(f["ate"], CAIPIRA) - f["de"] + 1) / (f["ate"] - f["de"] + 1))
-             for f in MATO["faixas"] if f["de"] <= CAIPIRA]
-    total = sum(c for _, _, c in cabem)
-    return "; ".join(f"do {de} ao {ate}, {pct(c / total)}" for de, ate, c in cabem)
 
 
 def num(x):
@@ -195,7 +189,7 @@ def secao():
         "",
         "A captura repetida não usa a conta da vitória porque não custa luta nenhuma: com ela, passar a Pena em galeto fraco seria o melhor treino do jogo.",
         "",
-        f"**Como ler:** vitórias ou capturas contra um Caipira do nível que o jogo sorteia ({faixas_do_mato()}), na média das faixas e vencendo todas. Raçudo vale "
+        f"**Como ler:** vitórias ou capturas contra um Caipira do nível em que ele nasce (até {MATO['janela']} acima ou abaixo do mais forte do Bando, sem passar do {CAIPIRA}), na média e vencendo todas. Raçudo vale "
         f"{num(RARIDADE['Raro'])} vez, Campeão {num(RARIDADE['Épico'])}, Encantado {num(RARIDADE['Mítico'])} e Lenda {num(RARIDADE['Lendário'])}. "
         "Captura de espécie nova conta como uma vitória. **Antes** do cartão 15, quem assiste nunca subia, e captura não dava XP a ninguém.",
         "",
@@ -211,19 +205,19 @@ def secao():
         linhas.append(f"| {ate} | {num(n)} | 5 | {fica} |")
     linhas += [
         "",
-        f"### O teto do mato: {CAIPIRA} para o Caipira, até {TETO} para os mais raros",
+        f"### O mato acompanha o Bando até o {TETO}",
         "",
-        f"O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém mais forte. O Caipira nunca passa "
-        f"do {CAIPIRA}; o Raçudo vai até o {MATO['tetos']['Raro']}, o Campeão até o {MATO['tetos']['Épico']} e o Encantado até o {MATO['tetos']['Mítico']}. As contas daqui são só contra "
-        "Caipiras: quem já passou deles sobe mais depressa com os raros e os Mestres, mas a vitória contra o mais fraco ainda vale pelo menos a metade da de um igual.",
+        f"Desde 02/01/2027 o nível do mato fica em volta do mais forte do Bando, como no Cobblemon (`estudos/niveis_do_mato/ESTUDO.md`), dentro da faixa de cada raridade: Caipira do {DO_CAIPIRA} ao {CAIPIRA}, "
+        f"Raçudo do {MATO['faixas']['Raro'][0]} ao {MATO['faixas']['Raro'][1]}, Campeão do {MATO['faixas']['Épico'][0]} ao {MATO['faixas']['Épico'][1]} e Encantado do {MATO['faixas']['Mítico'][0]} ao {MATO['faixas']['Mítico'][1]}. "
+        f"Passando disso, o Bando só encontra gente mais fraca, e a vitória contra ela ainda vale pelo menos a metade da de um igual. As contas daqui são contra Caipiras, um de cada vez. Quem vence um bando de três leva as três vitórias.",
         "",
-        f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas. "
+        f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A segunda coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas. "
         "No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. "
         "As outras colunas, e as tabelas de cima, não contam a cartela.",
         "",
-        "| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |",
-        "|---|--:|--:|--:|--:|",
-        *(f"| {de} ao {ate} | {num(quantos(de, ate, 1.0))} | {num(quantos(de, ate, 1.0, acima=5))} | {num(com_cartela(de, ate))} | {num(contra_iguais(de, ate))} |"
+        "| Do nível | No mato, vencendo quem vier | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |",
+        "|---|--:|--:|--:|",
+        *(f"| {de} ao {ate} | {num(quantos(de, ate, 1.0))} | {num(com_cartela(de, ate))} | {num(contra_iguais(de, ate))} |"
           for de, ate in [(5, 10), *((n, n + 10) for n in range(10, 100, 10)), (5, 50), (50, 100)]),
         "",
         f"A última coluna conta galetos vencidos, e é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando) e a cadeira de macarrão (uma "

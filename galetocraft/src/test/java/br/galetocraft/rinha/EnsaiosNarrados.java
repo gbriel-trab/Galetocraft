@@ -349,6 +349,7 @@ final class EnsaiosNarrados {
 		for (int i = 0; i < 3; i++)
 			subida.descansar().uso("gc023o005").rodada();
 		new Palco("desvio", "pirococo", "quetzalcoco").uso("G006").rodada();
+		new Palco("trava a concentração", "taturico", "pirococo").usa("concentracao").uso("G136").rodada(); // essa ninguém trava
 	}
 
 	/** Toda espécie entra pela reserva: por vontade própria, no lugar de um caído e do outro lado. */

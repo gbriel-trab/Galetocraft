@@ -1246,7 +1246,7 @@ final class SimuladorRinha {
 			itens.addAll(Aprendizado.get().porMestre(e.numero()));
 			final double base = taxa(e, null, es, n * 3, bando);
 			for (Aprendizado.Item it : itens) {
-				if ("concentracao".equals(it.id()))
+				if ("concentracao".equals(it.id()) || Boolean.getBoolean("apoios") && it.poder() != null) // -Dapoios=true: só os de apoio
 					continue;
 				final Golpe g = Aprendizado.golpe(e.numero(), it);
 				final double t = taxa(e, g, es, n, bando);

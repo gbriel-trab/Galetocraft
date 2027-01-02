@@ -108,9 +108,11 @@ public final class Despojos {
 			ExperienceOrb.award(mundo, p.position().add(0, 0.5, 0), r.premiadas().stream().mapToInt(Despojos::xpDaRinha).sum());
 		final GaloEntity g = r.indomado();
 		if (r.venceu() && r.noMato() && g != null && g.dadosEspecie() != null && g.level() == mundo) {
-			final Queda q = daRinha(g.dadosEspecie(), r.nivelAdv(), g.bravo(), mundo.dimension().identifier(), p.getRandom());
-			soltar(mundo, naFrente(mundo, p, g.position()), p, 0.03, q.coisas());
-			Trilha.despojo(p, g.especie(), q.raro());
+			for (int i = 0; i < Math.max(1, r.adversarios().size()); i++) { // cada um da turma deixa o seu
+				final Queda q = daRinha(g.dadosEspecie(), r.nivelAdv(), g.bravo(), mundo.dimension().identifier(), p.getRandom());
+				soltar(mundo, naFrente(mundo, p, g.position()), p, 0.03, q.coisas());
+				Trilha.despojo(p, g.especie(), q.raro());
+			}
 		}
 	}
 

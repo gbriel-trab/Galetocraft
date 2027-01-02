@@ -28,7 +28,8 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 2. Quem tem mais Agilidade age antes e pode acertar 2 vezes (15% a 50% de chance; a segunda com metade do dano). "Age primeiro" passa na frente; "age por último" fica para trás. Todo ataque pode ser esquivado: 5% a 10% de chance, maior para o mais ágil.
 3. Golpe gasta fôlego. Todo galeto entra com 100 e recupera 20 por rodada. A Concentração não gasta nada, dá +40 e tem 50% de chance de tirar o estado negativo.
 4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa) × fator do nível de quem ataca (0,25 no nível 1, 1 no 50, 1,5 no 100), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
-5. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem entra no lugar de um galeto que caiu não sofre dano de estado nesse fim de rodada. Quem entra por troca sofre.
+5. **Resguardo:** quem usa um golpe de apoio recebe metade do dano até agir de novo (0.28.0). Vale para os dois lados e multiplica por fora dos bônus. A Concentração é descanso, e não protege.
+6. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem entra no lugar de um galeto que caiu não sofre dano de estado nesse fim de rodada. Quem entra por troca sofre.
 
 **Durações:**
 - "2 próximos ataques" conta quando o galeto ataca. Usar um suporte não gasta.
@@ -138,13 +139,13 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 
 | Passiva | O que faz | Quem tem |
 |---|---|---|
-| **Osso Duro** | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. | Cinerim, Tartugalo, Castorocó, Morsgard |
+| **Osso Duro** | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. | Tartugalo, Castorocó, Morsgard |
 | **Cura Ligeira** | Recupera 5% do Vigor por rodada. | Marulino, Oleana, Axococó, Medusíria |
-| **Sangue Quente** | Abaixo da metade do Vigor, causa +50% de dano. | Dunico, Salambrasa, Esporacus, Martélion |
+| **Sangue Quente** | Abaixo da metade do Vigor, causa +50% de dano. | Salambrasa, Esporacus, Martélion |
 | **Oportunista** | Causa +50% de dano em quem está abaixo da metade do Vigor. | Ventisco, Mariposocó, Morcegalo, Abissolume |
 | **Bicada Dupla** | 50% de chance de bater duas vezes (a 2ª com metade do dano). | Trovim, Polvocó, Libelocó, Faíscocó |
-| **Casca Grossa** | Golpe físico causa metade do dano nele. | Cisneve, Carangocó, Taturico |
-| **Pequeno Valente** | Causa +25% de dano em galeto mais pesado que ele. | Corvino, Garnaparte, Vagaló |
+| **Casca Grossa** | Golpe físico causa metade do dano nele. | Cinerim, Dunico, Cisneve, Carangocó, Taturico |
+| **Pequeno Valente** | Causa +50% de dano em galeto mais pesado que ele. | Corvino, Garnaparte, Vagaló |
 | **Espinhos** | Quem acerta um golpe físico nele perde 10% do Vigor. | Baiacó, Espinhocó, Quartzaló |
 
 Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de quem a tem, dos dois lados. O Pirococó tem cena própria: cai, as cinzas esquentam, e ele levanta em chamas com o carimbo RENASCEU! (o Vigor com que volta é o do texto: 10%).
@@ -152,13 +153,13 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 <!-- PASSIVAS: gerado -->
 | Espécie | Passiva | O que faz |
 |---|---|---|
-| 001 Cinerim | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
+| 001 Cinerim | Casca Grossa | Golpe físico causa metade do dano nele. |
 | 002 Pirococó | Chama Reencarnada | Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques. |
 | 003 Marulino | Cura Ligeira | Recupera 5% do Vigor por rodada. |
 | 004 Cocórrego | Maré de Refluxo | Guarda 25% do dano que leva. O próximo ataque dele que acertar devolve tudo. |
 | 005 Oleana | Cura Ligeira | Recupera 5% do Vigor por rodada. |
 | 006 Esporocó | Simbiose Venenosa | Ataques de Planta dela têm 25% de chance de Envenenamento. Sempre que o veneno fere o adversário, ela recupera 10% do Vigor. |
-| 007 Dunico | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
+| 007 Dunico | Casca Grossa | Golpe físico causa metade do dano nele. |
 | 008 Cocórak | Fúria do Deserto | Cada ataque físico gasta 5% do Vigor do Cocórak e causa +50% de dano. Na Tempestade de Areia, não gasta Vigor. |
 | 009 Ventisco | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
 | 010 Cocórion | Dançarino dos Ventos | +25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano. |
@@ -166,7 +167,7 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | 012 Cocórvolt | Senhor da Tempestade | Um acerto Elétrico chama a nuvem; o seguinte derruba o raio: o adversário perde 10% do Vigor e fica em Choque. |
 | 013 Cisneve | Casca Grossa | Golpe físico causa metade do dano nele. |
 | 014 Cisnevão | Zero Absoluto | Cada golpe mágico que acerta deixa o adversário com Geada por 2 rodadas: ele recebe +25% de dano do bando inteiro e causa 25% menos. Trocar de galeto tira a Geada. |
-| 015 Corvino | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 015 Corvino | Pequeno Valente | Causa +50% de dano em galeto mais pesado que ele. |
 | 016 Corvéu | Ilusão de Penas | Entra na Rinha com uma ilusão no lugar dele: o próximo golpe que levaria acerta nela e não causa dano. Quando ela se desfaz, o próximo ataque dele causa +50% de dano. |
 | 017 Salambrasa | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
 | 018 Mariposocó | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
@@ -179,10 +180,10 @@ Quando uma passiva age, uma **fita com o nome dela** desce embaixo do cartão de
 | 025 Espinhocó | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
 | 026 Castorocó | Osso Duro | Uma vez por Rinha, aguenta com 1 de Vigor o golpe que o derrubaria. |
 | 027 Taturico | Casca Grossa | Golpe físico causa metade do dano nele. |
-| 028 Garnaparte | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 028 Garnaparte | Pequeno Valente | Causa +50% de dano em galeto mais pesado que ele. |
 | 029 Quartzaló | Espinhos | Quem acerta um golpe físico nele perde 10% do Vigor. |
 | 030 Morcegalo | Oportunista | Causa +50% de dano em quem está abaixo da metade do Vigor. |
-| 031 Vagaló | Pequeno Valente | Causa +25% de dano em galeto mais pesado que ele. |
+| 031 Vagaló | Pequeno Valente | Causa +50% de dano em galeto mais pesado que ele. |
 | 032 Esporacus | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
 | 033 Faíscocó | Bicada Dupla | 50% de chance de bater duas vezes (a 2ª com metade do dano). |
 | 034 Martélion | Sangue Quente | Abaixo da metade do Vigor, causa +50% de dano. |
@@ -418,7 +419,11 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 | 052 Nidhárok | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
 <!-- fim HABITOS -->
 
+**Turmas do mato (0.28.0).** Quem desafia um galeto que anda em turma enfrenta todos, um de cada vez, na ordem de quem está mais perto. Nunca vêm mais do que os galetos que a pessoa leva, e só depois que ela tem um no nível 10. Eles não trocam no meio da luta. A Pena só serve no último, e cada um que cai dá XP, Têmpera e os despojos dele. Quem foge deixa a turma livre onde ela estava.
+
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
+
+**Mestres que pensam (0.28.0).** Com 0 a 2 Plumas, a pessoa encontra os Mestres de sempre: o hábito do galeto ou um ataque ao acaso. Com 3 a 5, em 15 de cada 100 vezes o Mestre faz a conta e dá o golpe de mais dano; com 6 ou mais, em 30. Vale no treino, na cadeira e para os galistas de passagem (`comandantes.json`). A Escada já tinha os degraus dela.
 
 **Mestres.** O trio tem dois parceiros do elemento dele, sem repetir, e um coringa Caipira ou Raçudo na reserva, que vence um elemento que vence o do Mestre. O Mestre Terreiro não tem elemento: traz três quaisquer, sem coringa. Em desvantagem de elemento, o Mestre chama o galeto de volta e manda outro melhor: até 2 vezes por treino, só depois que o galeto agiu uma vez, nunca antes de demonstrar o golpe e nunca se ele estiver Preso. A troca acontece antes dos golpes, então o seu golpe acerta quem entrou.
 
@@ -504,14 +509,14 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 <!-- FAIXAS: da grande simulação -->
 | Raridade | Do mais fraco ao mais forte | Média |
 |---|---|---|
-| Caipiras | 27 a 37 | 33 |
-| Raçudos | 33 a 49 | 42 |
-| Campeões | 53 a 58 | 56 |
-| Encantados | 51 a 66 | 60 |
-| Lendas | 81 a 84 | 83 |
+| Caipiras | 26 a 39 | 34 |
+| Raçudos | 36 a 50 | 43 |
+| Campeões | 52 a 59 | 55 |
+| Encantados | 52 a 66 | 60 |
+| Lendas | 82 a 84 | 83 |
 <!-- fim FAIXAS -->
 
-Cada raridade tem a faixa dela, e a de cima começa onde a de baixo termina.
+A média de cada raridade fica bem acima da anterior. Só as pontas se encostam: o Caipira mais forte empata com o Raçudo mais fraco, e o Campeão mais forte vence mais do que o Encantado mais fraco.
 
 **Jogador contra o indomado do mesmo nível** (com os hábitos): o jogador vence 62% no nível 12, 55% no 25 e 58% no 50. Antes dos hábitos e do kit novo era 59%, 54% e 53%: eles dão personalidade, não dificuldade.
 
