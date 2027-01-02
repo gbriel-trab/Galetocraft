@@ -76,9 +76,11 @@ O dono pediu: *"pesquise os níveis dos selvagens em jogos nesse estilo, princip
 | **Turmas do mato** | Um em cada quatro Caipiras, e um em cada cinco Raçudos, chega com mais um ou dois da mesma espécie, a 5 a 9 blocos uns dos outros. Quem desafia um enfrenta todos, um de cada vez. A mira avisa antes: "turma de 3". A Pena só serve no último. | `spawn/TurmasDoMato`, `rinha/TurmaNaRinha`, `turmas.json` | TurmaNaRinha, Turmas, Visitas |
 | **O botão diz o que o golpe faz** | Três barrinhas mostram se o ataque é leve, forte ou muito forte. O coração é de quem cura, e a estrela, de quem ajuda. Não precisa passar o mouse. | `client/tela/{Simples,TelaRinha}` | Simples |
 | **Mestres que pensam** | A cada três Plumas da pessoa, os Mestres e os galistas de passagem escolhem melhor o golpe. Os primeiros continuam como eram. | `rinha/Comandante`, `comandantes.json` | |
-| **Resguardo** | Quem usa um golpe de apoio recebe metade do dano até agir de novo. A Concentração não conta. | `dados/Regras`, `rinha/Rinha` | |
+| **Resguardo** | Quem usa um golpe de apoio recebe metade do dano até agir de novo. A Concentração não conta, e depois da rodada 30 ninguém mais se resguarda. | `dados/Regras`, `rinha/Rinha` | |
 | **Iniciais mais próximos** | Cinerim e Dunico passam a ter a Casca Grossa, e a Pequeno Valente (Corvino, Vagaló e Garnaparte) sobe de +25% para +50%. | `ferramentas/revisao_golpes.py` | |
 | **O livro se abre aos poucos** | Quem começa vê cinco metas e uma coleção. A cada três metas cumpridas, quaisquer que sejam, aparecem mais cinco, e as outras coleções vêm junto. O que a pessoa já fez nunca some. | `meta/Caderneta`, `client/tela/TelaCaderneta` | Agora, Orelhas |
+
+**Travamento consertado:** vencer um Dono de terra derrubava o jogo. Enquanto a cena da vitória corria, `chefe/Donos` procurava quem estava lutando, e já não havia ninguém. Acontecia desde 01/01 (versões 0.26.1 a 0.27.1). A cena Donos prova.
 
 **Duas decisões antigas do dono mudaram em parte:**
 
